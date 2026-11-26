@@ -44,6 +44,12 @@
 | H-35 | 遗忘的近端原因是旧类**彼此**的间距塌陷 | — | `x_sep_all` vs A_t | **supported（跨臂同一关系）** | 18 点合并 `A_t ≈ 25.0+38.6·sep_all`，`r=0.957`；两臂残差均值 ±1.66 |
 | H-36 | 以 `D(A(z))` 为对象的分布目标能约束读出用的 `A` | — | 单测 §8b | **refuted（存在反例族）** | `L_dist(c=0)=L_dist(c=9)=0.688622`，`max\|Δ\|=0`，而原型位移 20.27 |
 
+| H-37 | 直接保持旧类两两 Mahalanobis 关系能阻止 `sep_all` 下滑 | Brain §1.2 的相关性（r=0.957） | 持久 `J*` + `L_edge` | **refuted（30ep）** | pair 臂 `sep_all` 仍 0.975→0.464；A_last −0.28（噪声内） |
+| H-38 | 关系量应选仿射不变的形式（而非 W2） | 读出对共同仿射不变 | `pairwise_mahalanobis_relation` | **supported（数学）** | 共同仿射下 `J` 不变（rel err 2.3e-4），共同缩放损失 0.0025 ≈ identity 0.0036；秩 1 投影 11.47 |
+| H-39 | 成对捕获（ensemble capture）能提供增量 | — | `pair_capture` 加权 | **refuted 且惰性** | `A_max ≤ 1.8e-3`、`n_A>0.1 = 0`；cap 与 pair 的 `sep_all` 0.451 vs 0.464 |
+| H-40 | R5 的 D 加性 KL 项是安全的 | R5 按 `A_last` 判定 | `r3_full` | **refuted（按 sep_all）** | 加性项在时 `sep_all` t9 从 0.464 掉到 0.378，为四个臂最差 |
+| H-41 | 捕获写 `P_D` 的门控漏洞会污染 R2 结论 | Brain §2 | 实测 tr(P_D) 增量 | **supported-but-negligible** | `a_max=0.0172` 时增益 +0.105（1.0%）；R2 的失败量级是 −9 A_last |
+
 ## 三轴自查
 
 - 未用性能反推生物正确（H-06/H-07 生物侧均为 C1 级文献，但性能侧 refuted/untestable）。

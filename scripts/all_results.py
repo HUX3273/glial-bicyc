@@ -88,6 +88,15 @@ META = {
     "ecafr_fullF_30_s1993": ("R5", "ECAF-R fullF", "同上 + Fisher 掩码（任务 8 崩）"),
     "ecafr_dadd_30_s1993": ("R5", "ECAF-R dadd", "MSE + 1.0×KL（加性）"),
     "ecafr_loweng_30_s1993": ("R5", "ECAF-R loweng", "支持域 λ=0.05"),
+    # ---- round 7 -------------------------------------------------------------
+    "r3_base_30_s1993": ("R7", "R3-base", "ECAF 全关（新 covs_raw 语义）"),
+    "r3_base_30_s1994": ("R7", "R3-base", "ECAF 全关（新 covs_raw 语义）"),
+    "r3_pair_30_s1993": ("R7", "R3-Pair", "持久 pairwise 关系，等权"),
+    "r3_pair_30_s1994": ("R7", "R3-Pair", "持久 pairwise 关系，等权"),
+    "r3_cap_30_s1993": ("R7", "R3-Capture", "pairwise + 成对捕获加权"),
+    "r3_cap_30_s1994": ("R7", "R3-Capture", "pairwise + 成对捕获加权"),
+    "r3_full_30_s1993": ("R7", "R3-Full", "pairwise + 捕获 + R5 D 加性"),
+    "r3_full_30_s1994": ("R7", "R3-Full", "pairwise + 捕获 + R5 D 加性"),
     # ---- round 6 -------------------------------------------------------------
     "ecafr2_d_30_s1993": ("R6", "ECAF-R2 D", "D: MSE+KL，A: 原配对"),
     "ecafr2_a_30_s1993": ("R6", "ECAF-R2 A", "A: W2 分布 + 类间"),
@@ -221,7 +230,7 @@ def fmt(x):
 
 def collect():
     runs, notes = [], []
-    for sub in ("runs", "ecaf", "ecafr", "ecafr2"):
+    for sub in ("runs", "ecaf", "ecafr", "ecafr2", "ecafr3"):
         for d in sorted(glob.glob(os.path.join(EVID, sub, "*"))):
             if not os.path.isdir(d):
                 continue
@@ -247,7 +256,7 @@ def collect():
     return runs, notes
 
 
-ORDER = {"R0": 0, "R3": 1, "R4": 2, "R5": 3, "R6": 4, "?": 9}
+ORDER = {"R0": 0, "R3": 1, "R4": 2, "R5": 3, "R6": 4, "R7": 5, "?": 9}
 
 
 def split_by_seeds(runs):

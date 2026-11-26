@@ -22,11 +22,17 @@ evidence/ecafr2/ecafr2_smoke/args-2026-11-26-21-16-36.txt  1397  91cc1b159ad6a78
 evidence/ecafr2/ecafr2_smoke/raw_log-2026-11-26-21-16-36.txt  981  eede1b03e48f2ea58f3086112c339ee4
 evidence/ecafr2/ecafr2_smoke/stdout-2026-11-26-21-16-36.txt  4220  764f1ca29b944a6796bce38d6d5edbdb
 evidence/ecafr2/probe_base_30_s1993/args-2026-11-26-22-05-57.txt  1406  b0f1737575e100e43d6ef961b106d583
+evidence/ecafr2/probe_base_30_s1993/args-2026-11-26-22-49-05.txt  1406  b0f1737575e100e43d6ef961b106d583
 evidence/ecafr2/probe_base_30_s1993/raw_log-2026-11-26-22-05-57.txt  17916  d39c53dc7022ebeba66e8a3938439559
+evidence/ecafr2/probe_base_30_s1993/raw_log-2026-11-26-22-49-05.txt  0  d41d8cd98f00b204e9800998ecf8427e
 evidence/ecafr2/probe_base_30_s1993/stdout-2026-11-26-22-05-57.txt  45249  63c608688cc3474d59a192bd9e4f341d
+evidence/ecafr2/probe_base_30_s1993/stdout-2026-11-26-22-49-05.txt  467  878f276da65deceafc511aba6ef3efcf
 evidence/ecafr2/probe_r2a_30_s1993/args-2026-11-26-22-05-57.txt  1405  f3333767c3fc64461601b6358de9066b
+evidence/ecafr2/probe_r2a_30_s1993/args-2026-11-26-22-49-05.txt  1405  f3333767c3fc64461601b6358de9066b
 evidence/ecafr2/probe_r2a_30_s1993/raw_log-2026-11-26-22-05-57.txt  17917  68e0ea683a8e51cec477f356f91fd504
+evidence/ecafr2/probe_r2a_30_s1993/raw_log-2026-11-26-22-49-05.txt  976  10494a2ca7c4acc9a4e0e913537a0eec
 evidence/ecafr2/probe_r2a_30_s1993/stdout-2026-11-26-22-05-57.txt  45754  65894c9d3a15485d1a708a4151fcabbf
+evidence/ecafr2/probe_r2a_30_s1993/stdout-2026-11-26-22-49-05.txt  5623  9fa98d6b3c4b0fd14c07ee60007a56b2
 evidence/ecafr2/probe_r2b_30_s1993/args-2026-11-26-22-49-05.txt  1405  a9df6815f63293c079af69e3de2a62bf
 evidence/ecafr2/probe_r2b_30_s1993/raw_log-2026-11-26-22-49-05.txt  17917  9b8e293a10781e7d8baf1bbd35b1c075
 evidence/ecafr2/probe_r2b_30_s1993/stdout-2026-11-26-22-49-05.txt  45812  51d4cf75448c509d48ccfe6dd1fb304a

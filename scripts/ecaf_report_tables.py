@@ -101,8 +101,61 @@ def main():
     ap.add_argument("--diag", action="store_true")
     ap.add_argument("--r5", action="store_true")
     ap.add_argument("--r6", action="store_true")
+    ap.add_argument("--r7", action="store_true")
     a = ap.parse_args()
 
+    if a.r7:
+        R7 = [
+            ("R3-base s1993", "r3_base_30_s1993", "ECAF 全关（新 covs_raw 语义）"),
+            ("R3-base s1994", "r3_base_30_s1994", "ECAF 全关（新 covs_raw 语义）"),
+            ("R3-Pair s1993", "r3_pair_30_s1993", "持久 pairwise 关系，等权"),
+            ("R3-Pair s1994", "r3_pair_30_s1994", "持久 pairwise 关系，等权"),
+            ("R3-Capture s1993", "r3_cap_30_s1993", "pairwise + 成对捕获加权"),
+            ("R3-Capture s1994", "r3_cap_30_s1994", "pairwise + 成对捕获加权"),
+            ("R3-Full s1993", "r3_full_30_s1993", "pairwise + 捕获 + R5 D 加性"),
+            ("R3-Full s1994", "r3_full_30_s1994", "pairwise + 捕获 + R5 D 加性"),
+        ]
+        print("### ECAF-R3（第 7 轮）30ep 主表\\n")
+        print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs R3-base s1993 |")
+        print("|---|---|---:|---:|---:|---:|---:|---:|")
+        base = metrics(tag(os.path.join(DELIV, "evidence/ecafr3", "r3_base_30_s1993")))
+        for label, run, note in R7:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr3", run)))
+            if m is None:
+                print("| %s | %s | (pending) | | | | | |" % (label, note))
+                continue
+            d = (m["A_last"] - base["A_last"]) if base else float("nan")
+            print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                  (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                   m["task0"], d))
+        print("\\n### 逐任务 A_t\\n")
+        print("| run | " + " | ".join("t%d" % t for t in range(10)) + " |")
+        print("|---|" + "---:1" * 0 + "---: |" * 10)
+        for label, run, _ in R7:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr3", run)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        print("\\n### 逐任务 R3 审计（关系记忆 / 捕获 / 边缘损失）\\n")
+        print("| run | task | valid pairs | J*_mean | A_max | n_A>0.1 | edge | g_edge/g_pair |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|")
+        for label, run, _ in R7:
+            p = os.path.join(DELIV, "evidence/ecafr3/diag", run + ".jsonl")
+            if not os.path.exists(p):
+                print("| %s | — | (pending) | | | | | |" % label)
+                continue
+            for line in open(p, encoding="utf-8"):
+                r = json.loads(line)
+                pr = r.get("pairs") or {}
+                cp = r.get("pair_capture") or {}
+                au = r.get("audit") or {}
+                def _g(k):
+                    v = (au.get(k) or {}).get("last")
+                    return "—" if v is None else round(v, 4)
+                print("| %s | %d | %s | %s | %s | %s | %s | %s |" % (
+                    label, r["task"], pr.get("n_valid", "—"), pr.get("J_ref_mean", "—"),
+                    cp.get("max", "—"), cp.get("n_gt_0.1", "—"), _g("r3_edge"),
+                    _g("r3_g_edge")))
+        return
     if a.r6:
         print("### ECAF-R2（第 6 轮）30ep 主表\n")
         print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs D1 s1993 |")

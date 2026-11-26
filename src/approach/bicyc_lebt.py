@@ -161,6 +161,19 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        # R3: a pair's relation is recorded ONCE, when the newer class of the pair first
+        # enters long-term memory, and is never re-anchored afterwards (Brain §3.2).
+        if ctl is not None and getattr(ctl, "ecafr3", False):
+            try:
+                ctl._ecafr3_shrink = float(self.shrink)
+                info = ctl.update_pair_reference(self.means, self.covs, t,
+                                                 self.task_offset[t])
+                if info:
+                    print("[ecafr3] J* updated: new_pairs=%d valid=%d J_new_mean=%s"
+                          % (info["n_new_pairs"], info["n_valid_pairs"], info["J_new_mean"]),
+                          flush=True)
+            except Exception as exc:                     # never break a run on this
+                print("[ecafr3] update_pair_reference failed:", repr(exc), flush=True)
         # ---- glial mask-response audit (Brain §6): one JSONL record per task ----
         if ctl is not None:
             path = os.environ.get("GLIA_DIAG_PATH")
@@ -181,6 +194,14 @@ class Appr(OfficialAppr):
                 except Exception as exc:                     # never break training
                     print("[ecaf-diag] dump failed:", exc, flush=True)
             # ---- ECAF-R audit: relational KL / q / A-support / capture weights ----
+            zpath = os.environ.get("GLIA_ECAFR3_DIAG_PATH")
+            if zpath and getattr(ctl, "ecafr3", False):
+                try:
+                    import json as _json
+                    with open(zpath, "a", encoding="utf-8") as fh:
+                        fh.write(_json.dumps(ctl.ecafr3_diag(t), ensure_ascii=False) + "\n")
+                except Exception as exc:                     # never break training
+                    print("[ecafr3-diag] dump failed:", exc, flush=True)
             qpath = os.environ.get("GLIA_ECAFR2_DIAG_PATH")
             if qpath:
                 try:
@@ -230,7 +251,9 @@ class Appr(OfficialAppr):
         # ECAF-R2: ONE explicit target mode. The round-5 code tested ecafr_drel first,
         # so enabling the additive switch while the KL switch was also on silently ran
         # the replacement objective (Brain §1).
-        if ctl.ecafr2:
+        if ctl.ecafr3:
+            _dmode = "add" if ctl.ecafr3_dadd else "mse"
+        elif ctl.ecafr2:
             _dmode = ctl.ecafr2_dmode
         elif ctl.ecafr_dadd:
             _dmode = "add"
@@ -337,7 +360,8 @@ class Appr(OfficialAppr):
         st_old = None
         d_routed = None
         _need_support = ((ctl.ecafr and ctl.ecafr_aeng)
-                         or (ctl.ecafr2 and ctl.ecafr2_dist))
+                         or (ctl.ecafr2 and ctl.ecafr2_dist)
+                         or (ctl.ecafr3 and ctl.ecafr3_pair))
         if _need_support:
             try:
                 st_old = gauss_stats(old_means, old_covs)
@@ -384,6 +408,27 @@ class Appr(OfficialAppr):
                 L_engram = ctl.ecaf_engram_loss(A_g)
                 if L_engram is not None:
                     loss = loss + ctl.ecaf_leng * L_engram
+                if ctl.ecafr3 and ctl.ecafr3_pair and ctl.ecafr3_step():
+                    # Relation homeostasis goes on A's OWN output: no d_routed anywhere
+                    # (round-6 lesson: routing the target through the frozen D made the
+                    # objective blind to what the readout consumes).
+                    L_edge = ctl.ecafr3_relation_loss(A_g, old_means, old_covs)
+                    if L_edge is not None:
+                        if ctl.ecafr_probe_once("A3"):
+                            try:
+                                gp = [q for q in adapter.parameters() if q.requires_grad]
+                                g1 = torch.autograd.grad(loss, gp, retain_graph=True,
+                                                         allow_unused=True)
+                                g2 = torch.autograd.grad(ctl.ecafr3_edge * L_edge, gp,
+                                                         retain_graph=True, allow_unused=True)
+                                n1 = float(sum(float(x.pow(2).sum()) for x in g1 if x is not None)) ** 0.5
+                                n2 = float(sum(float(x.pow(2).sum()) for x in g2 if x is not None)) ** 0.5
+                                ctl.probe("r3_g_pair", n1); ctl.probe("r3_g_edge", n2)
+                                print(f"[ecafr3-probe] |g_pair|={n1:.4g} |g_edge|={n2:.4g} "
+                                      f"ratio={n2 / max(n1, 1e-9):.3g}", flush=True)
+                            except Exception as exc:
+                                print("[ecafr3-probe] failed:", repr(exc), flush=True)
+                        loss = loss + ctl.ecafr3_edge * L_edge
                 if st_old is not None and ctl.ecafr2 and ctl.ecafr2_dist:
                     L_sup = ctl.ecafr2_distribution_loss(A_g, d_routed, st_old,
                                                          ctl.ecafr2_capture_weight())
@@ -456,7 +501,7 @@ class Appr(OfficialAppr):
                         cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
-                    if ctl.ecafr_fixcov:
+                    if True:      # unconditional since round 7 (Brain §7D)
                         # ECAF-R coordinate consistency (Brain §1.4): covs_raw must be
                         # transported together with means/covs, otherwise Fisher's S_w
                         # (from covs_raw) and S_b (from means) live in different
@@ -495,7 +540,7 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
-            if ctl.ecafr or ctl.ecafr2 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
+            if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)
                     if acc_tr is not None:
@@ -512,7 +557,7 @@ class Appr(OfficialAppr):
                               f"proto_shift={ov['proto_shift']:.3f} sd", flush=True)
                 except Exception as exc:
                     print("[ecafr] separability probe failed:", repr(exc), flush=True)
-            if ctl.ecafr_fixcov and old_means.shape[0] > 0:
+            if old_means.shape[0] > 0:
                 # audit line for the coordinate fix: covs_raw now follows the
                 # transported prototypes, so Fisher's S_w and S_b share a frame.
                 print(f"[ecafr] covs_raw transported with means/covs "

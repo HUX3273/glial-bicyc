@@ -203,6 +203,47 @@ case "${1:-main}" in
       --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
     echo "[launch] $name (2 task x 2 ep, ECAF-R2)"
     ;;
+  r3)
+    # Round 7: ECAF-R3.  The covs_raw transport fix is now unconditional for every arm,
+    # so even the reference has to be re-run for comparability.
+    launch3 () {  # name gpu seed master pair cap dadd
+      local name=$1 gpu=$2 seed=$3 ms=$4 pr=$5 cp=$6 dd=$7
+      CUDA_VISIBLE_DEVICES=$gpu BICYC_SRC=$R/BiCyc/src \
+        env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+        GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+        GLIA_ECAF=0 GLIA_ECAFR=0 GLIA_ECAFR2=0 GLIA_ECAFR3=$ms \
+        GLIA_ECAFR3_PAIR=$pr GLIA_ECAFR3_CAP=$cp GLIA_ECAFR3_DADD=$dd \
+        GLIA_ECAFR3_DIAG_PATH=$LOGS/ecafr3_diag/${name}.jsonl \
+        setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 30 --num-tasks 10 --seed $seed \
+        --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+      echo "[launch] $name gpu=$gpu seed=$seed r3=$ms pair=$pr cap=$cp dadd=$dd"
+    }
+    mkdir -p $LOGS/ecafr3_diag
+    case "${2:-w1}" in
+      w1) launch3 r3_base_30_s1993 0 1993 0 0 0 0
+          launch3 r3_pair_30_s1993 1 1993 1 1 0 0
+          launch3 r3_cap_30_s1993  2 1993 1 1 1 0
+          launch3 r3_full_30_s1993 7 1993 1 1 1 1 ;;
+      w2) launch3 r3_base_30_s1994 0 1994 0 0 0 0
+          launch3 r3_pair_30_s1994 1 1994 1 1 0 0
+          launch3 r3_cap_30_s1994  2 1994 1 1 1 0
+          launch3 r3_full_30_s1994 7 1994 1 1 1 1 ;;
+      w3) ;;
+    esac
+    ;;
+  smoke_r3)
+    mkdir -p $LOGS/ecafr3_diag
+    name=r3_smoke
+    CUDA_VISIBLE_DEVICES=0 BICYC_SRC=$R/BiCyc/src \
+      env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+      GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+      GLIA_ECAF=0 GLIA_ECAFR=0 GLIA_ECAFR2=0 GLIA_ECAFR3=1 \
+      GLIA_ECAFR3_PAIR=1 GLIA_ECAFR3_CAP=1 GLIA_ECAFR3_DADD=1 \
+      GLIA_ECAFR3_DIAG_PATH=$LOGS/ecafr3_diag/${name}.jsonl \
+      setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 2 --num-tasks 2 --seed 1993 \
+      --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+    echo "[launch] $name (2 task x 2 ep, ECAF-R3 complete)"
+    ;;
   main200)
     # Round-5 first move (HANDOFF §3.1): the 30ep screen penalises a stability-biased
     # mechanism, because the plugin's round-3 failure was OVER-plasticity at 200ep.
@@ -217,5 +258,5 @@ case "${1:-main}" in
     done
     ;;
   *)
-    echo "usage: $0 {smoke|smoke_r|smoke_base|smoke_r2|probe|main|main2|alpha|ecafr|ecafr2fix|r2|r2seed2|main200|status}"; exit 2;;
+    echo "usage: $0 {smoke|smoke_r|smoke_base|smoke_r2|smoke_r3|probe|main|main2|alpha|ecafr|ecafr2fix|r2|r2seed2|r3|main200|status}"; exit 2;;
 esac

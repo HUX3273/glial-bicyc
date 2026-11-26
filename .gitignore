@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 
 # ---- local / private (never publish) ----
-docs/server_manual.txt
+docs/
 *.token
 *.pem
 token.txt

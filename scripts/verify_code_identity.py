@@ -24,9 +24,10 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DELIV = os.path.join(ROOT, "ASTRO_MEM_SPECTRAL_GLIAL_20261126")
-if os.path.basename(ROOT) == "ASTRO_MEM_SPECTRAL_GLIAL_20261126":
-    DELIV = ROOT
+# Works in three layouts: unzipped package (ASTRO_.../ inside a folder), inside the
+# package itself, and the GitHub repo where the delivery sits at the repo root.
+_CANDS = [os.path.join(ROOT, "ASTRO_MEM_SPECTRAL_GLIAL_20261126"), ROOT]
+DELIV = next((c for c in _CANDS if os.path.isdir(os.path.join(c, "evidence", "code"))), _CANDS[0])
 M3 = os.path.join(DELIV, "evidence", "code", "server_src_md5.txt")
 M2 = os.path.join(DELIV, "evidence", "code", "server_src_md5_v2_results.txt")
 

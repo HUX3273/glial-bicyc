@@ -88,7 +88,7 @@ def main() -> int:
     # fresh askpass helper: username prompt -> x-access-token, password prompt -> token
     fd, helper = tempfile.mkstemp(prefix="ghaskpass_", suffix=".sh")
     with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write('#!/bin/sh\ncase "$1" in\n  *sername*) echo "x-access-token" ;;\n'
+        fh.write('#!/bin/sh\ncase "$1" in\n  *sername*) echo "HUX3273" ;;\n'
                  '  *) cat "$GH_TOKEN_FILE" ;;\nesac\n')
     os.chmod(helper, stat.S_IRWXU)
 

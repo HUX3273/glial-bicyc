@@ -6,7 +6,7 @@
 > - 离线自检：`python scripts/verify_all_runs.py`（36 run / 1980 点）、`python scripts/ecaf_metrics.py`（第 4 轮 10 run / 550 点）、`python scripts/test_ecaf_ops.py`（ECAF 31 项不变量，需 torch，CPU 即可）
 > - 历史提交即往轮交付；`FINAL_REPORT.md` 每次覆盖为最新结论，旧版本见 git history。
 
-# ASTRO-MEM · 谱掩码胶质化 · 交付包
+# glial-bicyc · 谱掩码胶质化 · 交付包
 
 周期：2026-11-26（12h 迭代）
 代码真源：`src/`（官方 BiCyC **81** 个 .py 零改动 + 5 个新增实现 + 2 个 runner/test = 88，见 `evidence/code/server_src_md5.txt`）

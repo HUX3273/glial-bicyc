@@ -24,6 +24,7 @@
 | 3 | `ECAFR2_RESULTS.md` §6.1–6.2 | `sep_all / hit_old / proto_shift` 全部数据、`r = 0.957` 关系线、梯度比 1.34 |
 | 4 | `ECAFR2_DESIGN.md` | 规格→代码映射；自动温度、冻结语义、执行偏差 |
 | 5 | `ECAFR2_AUDIT.md` | 逐任务全表（dist / cov_ratio / sep_all / hit_old / shift / P_D） |
+| 6 | `README.md` §全部实验结果 | **跨 4 轮的两张预算表**（30ep / 200ep），所有数字由 `scripts/all_results.py` 从 raw_log 重算 |
 
 复核：
 
@@ -122,3 +123,7 @@ python scripts/test_ecaf_ops.py             # 91 项不变量（需 torch，CPU 
 | `ECAFR2_AUDIT.md` | 逐任务全表（由 `--r6` 生成） |
 | `evidence/ecafr2/` | 6 个 run 的 `raw_log/args/stdout` + `diag/` + `MANIFEST.txt` |
 | `code_diff/ecafr2_round6.diff` | +272 / −20 |
+
+### 本轮盘点发现的一处往轮证据缺陷（需你知悉）
+
+`evidence/runs/null_200_s1993|s1994` 与 `c1b_200_s1993|s1994` 在 200ep 上 **55/55 个评测点完全相同**（s1994 的 `raw_log` md5 亦相同）⇒ 同一次运行被复制成两个目录。因此第 3 轮「200ep NULL 零效应对照」**不成立**，README 表 B 已剔除该行并注明理由。30ep 上两者不同（仅 1/55 相同），故 30ep 表的 NULL 行仍可用。

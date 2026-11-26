@@ -201,6 +201,95 @@ def capture_gram(vhat, a):
     return G
 
 
+# ---------------------------------------------------------------------------
+# ECAF-R: old-class posterior as the object the D router preserves
+# ---------------------------------------------------------------------------
+
+@torch.no_grad()
+def gauss_stats(means, covs, jitter_rel=1e-4):
+    """Batched Gaussian sufficient statistics for the old-class posterior.
+
+        log pi_c(z) = -0.5 d_c^2(z) - 0.5 log|Sigma_c| + log(1/C)
+
+    Returns dict(mu, prec, logdet, logpi, chol).  `chol` is the Cholesky factor used
+    for exemplar-free sampling; `prec` for the Mahalanobis term.  One relative jitter
+    (1e-4 * mean diag) keeps both well conditioned without changing the scale.
+    """
+    mu = means.detach().float()
+    C, S = mu.shape
+    cov = covs.detach().float().clone()
+    cov = 0.5 * (cov + cov.transpose(1, 2))
+    d = torch.diagonal(cov, dim1=1, dim2=2).mean().clamp_min(1e-8)
+    eye = torch.eye(S, device=cov.device, dtype=cov.dtype)
+    # Jitter LADDER: transported covariances can be rank deficient (an adapter that
+    # collapses directions), and a fixed 1e-4*mean(diag) is then not enough -- this
+    # killed one round-5 arm at task 8 with "leading minor of order 53 is not
+    # positive-definite".  Escalate until Cholesky succeeds.
+    jit = float(jitter_rel) * float(d) + 1e-8
+    chol = None
+    for _ in range(8):
+        try:
+            chol = torch.linalg.cholesky(cov + jit * eye)
+            break
+        except Exception:
+            jit *= 10.0
+            chol = None
+    if chol is None:
+        raise RuntimeError("gauss_stats: covariance not PD even after jitter ladder")
+    cov = cov + jit * eye
+    logdet = 2.0 * torch.log(torch.diagonal(chol, dim1=1, dim2=2)).sum(-1)
+    return {"mu": mu, "prec": torch.cholesky_inverse(chol), "logdet": logdet,
+            "logpi": torch.full((C,), -float(np.log(C)), device=mu.device),
+            "chol": chol}
+
+
+def posterior_logits(z, st, tau=1.0):
+    """(B,C) tempered log posterior of each row of z under the stored Gaussians.
+
+        log pi_c(z) = [ -0.5 d_c^2(z) - 0.5 log|Sigma_c| + log(1/C) ] / tau
+
+    WHY tau: the un-tempered posterior is SATURATED on 64-d features. Measured on the
+    real statistics: logits span [-6046, +47] and a 0.5 sigma perturbation of a sample
+    leaves |p - q| = 0 in float32, so KL = 0 and dKL/dz = 0 exactly -- the relational
+    loss would never produce a gradient.  With tau = S = 64 the posterior is expressed
+    in the same units as the reactivation gate q_i (exp(-d^2/2S)), which keeps the
+    ordering (argmax) and the relative structure while leaving a usable gradient.
+    """
+    diff = z.unsqueeze(1) - st["mu"].unsqueeze(0)                     # (B,C,S)
+    tmp = torch.einsum("bcs,cst->bct", diff, st["prec"])
+    d2 = (tmp * diff).sum(-1).clamp_min(0.0)                          # (B,C)
+    logits = (-0.5 * d2 - 0.5 * st["logdet"] + st["logpi"]) / float(tau)
+    return logits, d2
+
+
+def relational_kl(z_ref, z_map, st, S, klmax=50.0, tau=1.0):
+    """Reactivation-weighted posterior KL  sum_i q_i KL[sg(pi(z_ref_i)) || pi(z_map_i)].
+
+        q_i = exp(-min_c d_c^2(z_ref_i) / (2S))
+
+    q_i is the "is this sample re-touching an old engram at all" gate: samples far from
+    every old class contribute ~nothing, so the D router is no longer forced to pull
+    them back to old coordinates.  z_ref is detached by construction (it is the
+    teacher), z_map carries the gradient.  The per-sample KL is clamped only as a
+    numerical guard (random D at task start can make it enormous); the clamp
+    fraction is logged.
+
+    Returns (loss, stats dict).
+    """
+    logit_p, d2_p = posterior_logits(z_ref.detach(), st, tau)
+    logit_q, _ = posterior_logits(z_map, st, tau)
+    logp = torch.log_softmax(logit_p, 1)
+    logq = torch.log_softmax(logit_q, 1)
+    kl = (logp.exp() * (logp - logq)).sum(1)                          # (B,)
+    q = torch.exp(-0.5 * d2_p.min(1).values / float(S))               # (B,)
+    clamped = (kl > float(klmax)).float().mean() if kl.numel() else kl.new_zeros(())
+    kl = kl.clamp(max=float(klmax))
+    denom = q.sum().clamp_min(1e-6)
+    loss = (q * kl).sum() / denom
+    return loss, {"kl": float(loss.detach()), "q": float(q.mean()),
+                  "clamped": float(clamped), "n": int(kl.numel())}
+
+
 class LEBTSpectralTransport(torch.nn.Module):
     """Residual spectral router around an official BiCyc MLP.
 
@@ -365,6 +454,46 @@ class LEBTController(torch.nn.Module):
         self._ecaf_leng_last = None
         self._ecaf_leng_sum = 0.0; self._ecaf_leng_n = 0
         self._ecaf_write_n = 0; self._ecaf_skip_n = 0
+        # ---- ECAF-R (Brain 2026-11-26, round 5): relational engram capture ----------
+        # The D router stops trying to reproduce the OLD FEATURE COORDINATES and starts
+        # preserving the OLD CLASS POSTERIOR; the capture state stops opening the D
+        # router and instead decides which old classes the A path is trained on.
+        self.ecafr = os.environ.get("GLIA_ECAFR", "0") == "1"
+        self.ecafr_fixcov = self.ecafr and os.environ.get("GLIA_ECAFR_FIXCOV", "1") == "1"
+        self.ecafr_drel = self.ecafr and os.environ.get("GLIA_ECAFR_DREL", "1") == "1"
+        self.ecafr_crel = self.ecafr and os.environ.get("GLIA_ECAFR_CREL", "1") == "1"
+        self.ecafr_aeng = self.ecafr and os.environ.get("GLIA_ECAFR_AENG", "1") == "1"
+        # Additive form: keep the coordinate MSE as the alignment anchor and ADD the
+        # relational term with its own weight, instead of replacing the anchor.
+        # (Measured: the replacement leaves the D path 25x weaker in loss magnitude.)
+        self.ecafr_dadd = self.ecafr and os.environ.get("GLIA_ECAFR_DADD", "0") == "1"
+        self.ecafr_relw = float(os.environ.get("GLIA_ECAFR_RELW", "1.0"))
+        self.ecafr_leng = float(os.environ.get("GLIA_ECAFR_LENG", "0.5"))
+        self.ecafr_kappa = float(os.environ.get("GLIA_ECAFR_KAPPA", "2.0"))
+        self.ecafr_nsamp = int(os.environ.get("GLIA_ECAFR_NSAMP", "4"))
+        self.ecafr_klmax = float(os.environ.get("GLIA_ECAFR_KLMAX", "50.0"))
+        # 0 -> auto-calibrated per task (median cross-class spread of the logits).
+        # The un-tempered posterior is saturated (see posterior_logits), so a fixed
+        # small tau leaves KL == 0 and dKL/dz == 0; one auto value per task keeps the
+        # posterior soft without adding a swept knob.
+        self.ecafr_tau = float(os.environ.get("GLIA_ECAFR_TAU", "0"))
+        self._ecafr_tau_eff = float(self.S)
+        self.ecafr_seed = int(os.environ.get("GLIA_ECAFR_SEED", "1993"))
+        self._ecafr_stats = {}        # per-task Gaussian stats of the OLD prototypes
+        self._ecafr_gen = None        # dedicated generator (never the global RNG)
+        self._ecafr_logs = []
+        self._ecafr_kl = []           # per-batch (mean KL, mean q, clamp frac)
+        self._ecafr_eng = []          # per-batch engram loss (A path)
+        self._ecafr_leng_last = None
+        self._ecafr_kl_clamped = 0
+        self._ecafr_b = 0
+        # loss-scale probe: the PLAIN MSE is always computed alongside the relational
+        # term so the two objectives can be compared in the same units. Without this
+        # the only way to know the balance is to guess (round-5 failure mode).
+        self._ecafr_probe = {"mse_D": [], "kl_D": [], "mse_A": [], "leng": [], "mse_old2new": [],
+                             "gnorm_mse": [], "gnorm_eng": [], "gnorm_kl": [], "gnorm_mseD": [],
+                             "transport_sep": [], "kl_add": [], "mse_add": []}
+        self._ecafr_probe_done = set()
 
     # ------------------------------------------------------------------ state
     @torch.no_grad()
@@ -614,6 +743,7 @@ class LEBTController(torch.nn.Module):
         self.P_D_base = self.P_D.clone()
         if self.ecaf:
             self.P_D_half = half_complement(self.P_D_base)
+        if self.ecaf or self.ecafr:
             self._ecaf_task_init(appr, n_old, t)
         self.version += 1
         self._wrap_cache = {}
@@ -1005,6 +1135,22 @@ class LEBTController(torch.nn.Module):
         self._ecaf_trace = []
         self._ecaf_leng_sum = 0.0; self._ecaf_leng_n = 0; self._ecaf_leng_last = None
         self._ecaf_write_n = 0; self._ecaf_skip_n = 0
+        if self.ecafr:
+            try:
+                self._ecafr_stats = gauss_stats(mu, cov)
+            except Exception as exc:                       # never break a run on this
+                print("[ecafr] gaussian stats failed:", repr(exc), flush=True)
+                self._ecafr_stats = {}
+            self._ecafr_gen = torch.Generator(device=str(mu.device))
+            self._ecafr_gen.manual_seed(int(self.ecafr_seed) + int(t))
+            self._ecafr_b = 0
+            # auto temperature: median over classes of the cross-class logit spread at
+            # the class centres.  Scale free (works at 10^4 and at 10^2 margins alike).
+            try:
+                lg_c, _ = posterior_logits(mu, self._ecafr_stats, 1.0)
+                self._ecafr_tau_eff = float(lg_c.std(dim=1).median().clamp_min(1e-6))
+            except Exception:
+                self._ecafr_tau_eff = float(self.S)
 
     @torch.no_grad()
     def ecaf_batch(self, t, base_loss, z_old):
@@ -1020,7 +1166,7 @@ class LEBTController(torch.nn.Module):
         Three-factor coincidence: re-touch without an event gives no capture (nu=0),
         an event without re-touch gives no engram-specific capture (e_c=0).
         """
-        if not (self.ecaf and self.ecaf_capture):
+        if not ((self.ecaf and self.ecaf_capture) or self.ecafr):
             return
         if t == 0 or self.U_old is None or self.M_D is None or self.ecaf_elig is None:
             return
@@ -1056,7 +1202,10 @@ class LEBTController(torch.nn.Module):
         # Unbounded accumulation (alpha > 1) is normalised here, so every consumer of
         # `ecaf_cap` (G, engram weights, audit) still sees a 0..1 capture profile.
         self.ecaf_cap = raw / m if m > 1.0 else raw
-        self._ecaf_write_PD()
+        # ECAF-R moves the capture out of the D router entirely: it now only weights
+        # which old classes the A path is trained on (see ecafr_weight()).
+        if not self.ecafr:
+            self._ecaf_write_PD()
 
     @torch.no_grad()
     def _ecaf_write_PD(self):
@@ -1206,6 +1355,126 @@ class LEBTController(torch.nn.Module):
             rec["operator_trace"] = {"n": len(tr), "first": tr[0], "last": tr[-1],
                                      "base": tr[0][0]}
         self._ecaf_logs.append(rec)
+        return rec
+
+    # ------------------------------------------------------------- ECAF-R (round 5)
+    def ecafr_tau_eff(self):
+        """Effective temperature: explicit env value, else the per-task auto value."""
+        return float(self.ecafr_tau or self._ecafr_tau_eff or self.S)
+
+    def ecafr_weight(self):
+        """Capture -> per-class training weight for the A path.
+
+            w_c = 1 + kappa * a_c / (max_j a_j + eps)
+
+        Scale free (the most captured class gets 1+kappa, the rest interpolate down to
+        1), so the *shape* of the capture profile decides the training support, not its
+        absolute magnitude — which is what made round 4's gain invisible.
+        """
+        if not self.ecafr or self.ecaf_cap is None:
+            return None
+        a = self.ecaf_cap.clamp_min(0.0)
+        if a.numel() < 2 or float(a.max()) <= 1e-12:
+            return torch.ones_like(a)
+        return 1.0 + self.ecafr_kappa * a / (a.max() + 1e-12)
+
+    def probe(self, key, value):
+        """Record one loss magnitude (float) for the scale audit."""
+        lst = self._ecafr_probe.get(key)
+        if lst is not None and value is not None:
+            lst.append(float(value))
+
+    def ecafr_probe_once(self, tag):
+        """True exactly once per task for each probe tag (gradient-scale audit)."""
+        if not self.ecafr:
+            return False
+        done = getattr(self, "_ecafr_probe_done", None)
+        if done is None:
+            done = set(); self._ecafr_probe_done = done
+        if tag in done:
+            return False
+        done.add(tag)
+        return True
+
+    def record_relational(self, tag, stat):
+        """Accumulate one relational-loss statistic (called from bicyc_lebt)."""
+        rec = dict(stat); rec["tag"] = tag; rec["batch"] = int(getattr(self, "_ecafr_b", 0))
+        if tag == "D":
+            self._ecafr_kl.append(rec)
+        else:
+            self._ecafr_eng.append(rec)
+        if stat.get("clamped", 0.0) > 0.0:
+            self._ecafr_kl_clamped += 1
+
+    def ecafr_engram_loss(self, A_g, d_routed, st, w):
+        """Engram-supported A training (Brain §2 mechanism 2).
+
+            L_engram = sum_c w_c E_{z~N(mu_c,Sigma_c)} [ -log pi_c(D(A(z))) ] / sum w_c
+
+        `z` are exemplar-free samples from the STORED Gaussians (no old images, no
+        replay buffer).  `d_routed` must apply the FROZEN D router with its network
+        output detached, so the gradient reaches only the adapter:
+            d_routed(u) = u + (D(u).detach() - u) @ P_D
+        """
+        if not self.ecafr or not self.ecafr_aeng or not st or A_g is None or w is None:
+            return None
+        C = int(st["mu"].shape[0])
+        if C < 2 or self._ecafr_gen is None:
+            return None
+        n = max(1, int(self.ecafr_nsamp))
+        eps = torch.randn(C, n, self.S, generator=self._ecafr_gen, device=st["mu"].device)
+        z = st["mu"].unsqueeze(1) + eps @ st["chol"].transpose(1, 2)   # (C,n,S)
+        z = z.reshape(-1, self.S)
+        y = d_routed(A_g(z))                                          # back in old space
+        logits, _ = posterior_logits(y, st, self.ecafr_tau_eff())
+        logp = torch.log_softmax(logits, 1)
+        idx = torch.arange(C, device=z.device).repeat_interleave(n)
+        nll = -logp[torch.arange(z.shape[0], device=z.device), idx].view(C, n).mean(1)
+        loss = (w * nll).sum() / w.sum().clamp_min(1e-8)
+        self._ecafr_leng_last = float(loss.detach())
+        return loss
+
+    @torch.no_grad()
+    def ecafr_diag(self, t):
+        """Per-task ECAF-R record: did the relational route and the A support act?"""
+        rec = {"task": int(t), "ecafr": bool(self.ecafr),
+               "switches": {"fixcov": bool(self.ecafr_fixcov), "drel": bool(self.ecafr_drel),
+                            "crel": bool(self.ecafr_crel), "aeng": bool(self.ecafr_aeng)},
+               "params": {"leng": self.ecafr_leng, "kappa": self.ecafr_kappa,
+                          "nsamp": self.ecafr_nsamp, "klmax": self.ecafr_klmax,
+                          "seed": self.ecafr_seed}}
+        if not self.ecafr:
+            return rec
+        if self._ecafr_kl:
+            kl = np.asarray([r["kl"] for r in self._ecafr_kl], float)
+            q = np.asarray([r["q"] for r in self._ecafr_kl], float)
+            rec["relational_D"] = {"n": int(kl.size), "kl_mean": round(float(kl.mean()), 5),
+                                   "kl_last": round(float(kl[-1]), 5),
+                                   "q_mean": round(float(q.mean()), 5),
+                                   "batches_with_clamp": int(self._ecafr_kl_clamped)}
+        if self._ecafr_eng:
+            e = np.asarray([r["kl"] for r in self._ecafr_eng], float)
+            rec["a_support"] = {"n": int(e.size), "eng_mean": round(float(e.mean()), 5),
+                                "eng_last": round(float(e[-1]), 5)}
+        if self.ecaf_cap is not None:
+            a = self.ecaf_cap
+            top = torch.topk(a, min(5, a.numel()))
+            w = self.ecafr_weight()
+            rec["capture"] = {"mean": round(float(a.mean()), 6),
+                              "max": round(float(a.max()), 6),
+                              "top5": [[int(i), round(float(v), 5)] for i, v in
+                                       zip(top.indices.tolist(), top.values.tolist())],
+                              "w_mean": (round(float(w.mean()), 5) if w is not None else None),
+                              "w_max": (round(float(w.max()), 5) if w is not None else None)}
+        rec["P_D_trace"] = (round(float(self.P_D.diagonal().sum()), 6)
+                            if self.P_D is not None else None)
+        p = self._ecafr_probe
+        if any(p.values()):
+            rec["loss_scale"] = {
+                k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
+                    "last": round(float(v[-1]), 6)}
+                for k, v in p.items() if v}
+        self._ecafr_logs.append(rec)
         return rec
 
     # ---------------------------------------------------------------- routing
@@ -1381,6 +1650,7 @@ class LEBTController(torch.nn.Module):
                    "n_events": len(self.r1_events_all), "settlements": self.r1_settlements,
                    "build_logs": self.r1_build_logs, "audit_fail": self.r1_audit_fail},
             "glial": extra,
+            "ecafr": {"enabled": bool(self.ecafr), "records": self._ecafr_logs},
             "ecaf": {"enabled": bool(self.ecaf), "switches": {
                          "fisher": bool(self.ecaf_fisher),
                          "capture": bool(self.ecaf_capture),

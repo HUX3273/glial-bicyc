@@ -63,10 +63,83 @@ def metrics(d):
             "rows": rows, "matrix": d}
 
 
+R5 = [
+    ("ecafr_fix s1993", "ecafr_fix_30_s1993", "coordinate fix only"),
+    ("ecafr_d s1993", "ecafr_d_30_s1993", "fix + relational D / old cycle"),
+    ("ecafr_a s1993", "ecafr_a_30_s1993", "fix + A-path engram support"),
+    ("ecafr_full s1993", "ecafr_full_30_s1993", "complete ECAF-R (D1 router)"),
+    ("ecafr_full s1994", "ecafr_full_30_s1994", "complete ECAF-R, 2nd seed"),
+    ("ecafr_fullF s1993", "ecafr_fullF_30_s1993", "complete ECAF-R on the Fisher router"),
+    ("ecafr_dadd s1993", "ecafr_dadd_30_s1993", "MSE + KL (additive), no A support"),
+    ("ecafr_loweng s1993", "ecafr_loweng_30_s1993", "A support at 1/10 weight"),
+]
+
+
+def metrics5(d):
+    m = metrics(d)
+    if m is None:
+        return None
+    return m
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--diag", action="store_true")
+    ap.add_argument("--r5", action="store_true")
     a = ap.parse_args()
+
+    if a.r5:
+        print("### ECAF-R（第 5 轮）30ep 主表\n")
+        print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs D1 s1993 |")
+        print("|---|---|---:|---:|---:|---:|---:|---:|")
+        base = metrics(tag(os.path.join(DELIV, REF[0][1])))
+        for label, rel, note in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                      (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                       m["task0"], m["A_last"] - base["A_last"]))
+        for label, run, note in R5:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr", run)))
+            if m is None:
+                print("| %s | %s | (pending) | | | | | |" % (label, note))
+                continue
+            print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                  (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                   m["task0"], m["A_last"] - base["A_last"]))
+        print("\n### 逐任务 A_t\n")
+        print("| run | " + " | ".join("t%d" % t for t in range(10)) + " |")
+        print("|---|" + "---:|" * 10)
+        for label, rel, _ in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        for label, run, _ in R5:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr", run)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        print("\n### 逐任务 ECAF-R 审计\n")
+        print("| run | task | KL_mean | q_mean | clamp | eng_mean | w_max | P_D_trace | mse_D | leng | mse_A | sep |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for label, run, _ in R5:
+            p = os.path.join(DELIV, "evidence/ecafr/diag", run + ".jsonl")
+            if not os.path.exists(p):
+                print("| %s | — | (pending) | | | | | |" % label)
+                continue
+            for line in open(p, encoding="utf-8"):
+                r = json.loads(line)
+                rd = r.get("relational_D", {}) or {}
+                au = r.get("a_support", {}) or {}
+                cp = r.get("capture", {}) or {}
+                ls = r.get("loss_scale", {}) or {}
+                def _m(k):
+                    return ls.get(k, {}).get("mean", "—")
+                print("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                    label, r["task"], rd.get("kl_mean", "—"), rd.get("q_mean", "—"),
+                    rd.get("batches_with_clamp", "—"), au.get("eng_mean", "—"),
+                    cp.get("w_max", "—"), r.get("P_D_trace", "—"),
+                    _m("mse_D"), _m("leng"), _m("mse_old2new"), _m("transport_sep")))
+        return
 
     if not a.diag:
         print("### 主表（30ep / CIFAR-100 B0-Inc10 / 10 task）\n")

@@ -53,7 +53,7 @@ from approach.bicyc import Appr as OfficialAppr
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
 
-from .lebt_controller import LEBTController
+from .lebt_controller import LEBTController, gauss_stats, relational_kl
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -180,6 +180,15 @@ class Appr(OfficialAppr):
                         fh.write(_json.dumps(ctl.ecaf_diag(t), ensure_ascii=False) + "\n")
                 except Exception as exc:                     # never break training
                     print("[ecaf-diag] dump failed:", exc, flush=True)
+            # ---- ECAF-R audit: relational KL / q / A-support / capture weights ----
+            rpath = os.environ.get("GLIA_ECAFR_DIAG_PATH")
+            if rpath and getattr(ctl, "ecafr", False):
+                try:
+                    import json as _json
+                    with open(rpath, "a", encoding="utf-8") as fh:
+                        fh.write(_json.dumps(ctl.ecafr_diag(t), ensure_ascii=False) + "\n")
+                except Exception as exc:                     # never break training
+                    print("[ecafr-diag] dump failed:", exc, flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -203,12 +212,55 @@ class Appr(OfficialAppr):
         A_g = ctl.wrap(adapter, "A")            # old -> new, routed in the NEW-space basis
         z_old_hat = D_g(z_new)
         z_new_hat = A_g(z_old)
-        L_new2old = F.mse_loss(z_old_hat, z_old)
+        # reference magnitude of the coordinate objective this round replaced
+        if ctl.ecafr:
+            ctl.probe("mse_D", float(F.mse_loss(z_old_hat.detach(), z_old)))
+        # ECAF-R: the D router preserves the OLD CLASS POSTERIOR of the re-touched
+        # samples, not the old feature coordinates.  Samples that re-touch no old
+        # engram get q_i ~ 0 and are simply not pulled back (Brain §2 mechanism 1).
+        st_old = getattr(ctl, "_ecafr_stats", None)
+        if ctl.ecafr_drel and st_old:
+            L_new2old, _st = relational_kl(z_old, z_old_hat, st_old, ctl.S, ctl.ecafr_klmax,
+                                           tau=ctl.ecafr_tau_eff())
+            ctl.record_relational("D", _st)
+            if ctl.ecafr_probe_once("D"):
+                try:
+                    mse_ref = F.mse_loss(z_old_hat, z_old)
+                    gp = [q for q in distiller.parameters() if q.requires_grad]
+                    g1 = torch.autograd.grad(L_new2old, gp, retain_graph=True, allow_unused=True)
+                    g2 = torch.autograd.grad(mse_ref, gp, retain_graph=True, allow_unused=True)
+                    n1 = float(sum(float(x.pow(2).sum()) for x in g1 if x is not None)) ** 0.5
+                    n2 = float(sum(float(x.pow(2).sum()) for x in g2 if x is not None)) ** 0.5
+                    ctl.probe("gnorm_kl", n1); ctl.probe("gnorm_mseD", n2)
+                    print(f"[ecafr-probe-D] |g_kl|={n1:.4g} |g_mse|={n2:.4g} "
+                          f"kl/mse={n1 / max(n2, 1e-9):.3g} mse_ref={float(mse_ref):.4g}", flush=True)
+                except Exception as exc:
+                    print("[ecafr-probe-D] failed:", repr(exc), flush=True)
+        elif ctl.ecafr_dadd and st_old:
+            _kl, _st = relational_kl(z_old, z_old_hat, st_old, ctl.S, ctl.ecafr_klmax,
+                                     tau=ctl.ecafr_tau_eff())
+            ctl.record_relational("D", _st)
+            L_new2old = F.mse_loss(z_old_hat, z_old) + ctl.ecafr_relw * _kl
+            ctl.probe("kl_add", float(_kl.detach()))
+            ctl.probe("mse_add", float(F.mse_loss(z_old_hat, z_old).detach()))
+        else:
+            L_new2old = F.mse_loss(z_old_hat, z_old)
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        if ctl.ecafr:
+            ctl.probe("mse_A", float(L_old2new.detach()))
         r_new = A_g(z_old_hat.detach()) - z_new.detach()        # cycle residual, NEW space
         r_old = D_g(z_new_hat.detach()) - z_old.detach()        # cycle residual, OLD space
         L_cycle_new = (((r_new @ ctl.U_new) ** 2) * ctl.W_cyc_new).mean()
-        L_cycle_old = (((r_old @ ctl.U_old) ** 2) * ctl.W_cyc).mean()
+        if ctl.ecafr_crel and st_old:
+            # same relational object on the old-space cycle: D(A(z_o)) must keep the
+            # posterior of z_o; the inner map is detached exactly as in the official
+            # cycle, so this term trains D against a fixed target produced by A.
+            L_cycle_old, _st2 = relational_kl(z_old, D_g(z_new_hat.detach()), st_old,
+                                              ctl.S, ctl.ecafr_klmax,
+                                              tau=ctl.ecafr_tau_eff())
+            ctl.record_relational("C", _st2)
+        else:
+            L_cycle_old = (((r_old @ ctl.U_old) ** 2) * ctl.W_cyc).mean()
         L_pair = torch.zeros((), device=self.device)
         if self.pair_preserve and self.lambda_pair > 0:
             L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
@@ -258,6 +310,31 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
+        # The adapter is otherwise supervised only on CURRENT-task features and then
+        # extrapolated to every old class Gaussian (the support mismatch Brain §1.3
+        # names).  We add exemplar-free samples from the stored old Gaussians and ask
+        # the FROZEN D router to still read the right class out of A's output.
+        st_old = None
+        d_routed = None
+        if ctl.ecafr and ctl.ecafr_aeng:
+            try:
+                st_old = gauss_stats(old_means, old_covs)
+            except Exception as exc:
+                print("[ecafr] adapt stats failed:", repr(exc), flush=True)
+                st_old = None
+            Dnet = getattr(self, "distiller_module", None)
+            P_D_now = ctl.P_D
+            if Dnet is not None and st_old is not None and P_D_now is not None:
+                def d_routed(u, _D=Dnet, _P=P_D_now):
+                    # D frozen: its output is detached, so the gradient reaches only
+                    # the adapter through the routing geometry (I - P_D).
+                    with torch.no_grad():
+                        _d = _D(u)
+                    return u + (_d - u) @ _P
+            else:
+                st_old = None
+                print("[ecafr] no frozen distiller / P_D -> A support disabled", flush=True)
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, _ in trn_loader:
@@ -271,6 +348,8 @@ class Appr(OfficialAppr):
                     ctl._sh_cnt += 1
                 z_old_to_new = A_g(z_old)
                 loss = F.mse_loss(z_old_to_new, z_new)
+                if ctl.ecafr:
+                    ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
@@ -280,6 +359,30 @@ class Appr(OfficialAppr):
                 L_engram = ctl.ecaf_engram_loss(A_g)
                 if L_engram is not None:
                     loss = loss + ctl.ecaf_leng * L_engram
+                if st_old is not None:
+                    L_sup = ctl.ecafr_engram_loss(A_g, d_routed, st_old, ctl.ecafr_weight())
+                    if L_sup is not None:
+                        ctl.probe("leng", ctl.ecafr_leng * float(L_sup.detach()))
+                        if ctl.ecafr_probe_once("A"):
+                            # gradient-scale audit: a small loss value does not bound its
+                            # gradient, and clip_grad_norm(1.0) makes the UPDATE direction
+                            # the property that matters, not the loss magnitude.
+                            try:
+                                gp = [q for q in adapter.parameters() if q.requires_grad]
+                                g1 = torch.autograd.grad(loss, gp, retain_graph=True,
+                                                         allow_unused=True)
+                                g2 = torch.autograd.grad(ctl.ecafr_leng * L_sup, gp,
+                                                         retain_graph=True, allow_unused=True)
+                                n1 = float(sum(float(x.pow(2).sum()) for x in g1 if x is not None)) ** 0.5
+                                n2 = float(sum(float(x.pow(2).sum()) for x in g2 if x is not None)) ** 0.5
+                                ctl.probe("gnorm_mse", n1); ctl.probe("gnorm_eng", n2)
+                                print(f"[ecafr-probe-A] |g_mse|={n1:.4g} |g_eng|={n2:.4g} "
+                                      f"eng/mse={n2 / max(n1, 1e-9):.3g}", flush=True)
+                            except Exception as exc:
+                                print("[ecafr-probe-A] failed:", repr(exc), flush=True)
+                        loss = loss + ctl.ecafr_leng * L_sup
+                        ctl.record_relational("A", {"kl": float(L_sup.detach()),
+                                                    "q": 0.0, "clamped": 0.0, "n": 1})
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -300,12 +403,18 @@ class Appr(OfficialAppr):
                     samples = dist.sample((self.N,))
                     samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
-                    cov_new = torch.cov(samples_new.t())
-                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    cov_raw_new = torch.cov(samples_new.t())
+                    cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
+                    if ctl.ecafr_fixcov:
+                        # ECAF-R coordinate consistency (Brain §1.4): covs_raw must be
+                        # transported together with means/covs, otherwise Fisher's S_w
+                        # (from covs_raw) and S_b (from means) live in different
+                        # feature spaces from the first adaptation onwards.
+                        self.covs_raw[c] = cov_raw_new
                     if sh is not None:
                         Uref = ctl.shadow["uref"]
                         tr_o = float(torch.diagonal(old_covs[c]).sum())
@@ -339,12 +448,58 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+            if ctl.ecafr or os.environ.get("GLIA_ECAFR_PROBE") == "1":
+                try:
+                    acc_tr = self._transport_separability(A_g, old_means, old_covs)
+                    if acc_tr is not None:
+                        ctl.probe("transport_sep", acc_tr)
+                        print(f"[ecafr] transported old-class separability = {acc_tr:.3f}",
+                              flush=True)
+                except Exception as exc:
+                    print("[ecafr] separability probe failed:", repr(exc), flush=True)
+            if ctl.ecafr_fixcov and old_means.shape[0] > 0:
+                # audit line for the coordinate fix: covs_raw now follows the
+                # transported prototypes, so Fisher's S_w and S_b share a frame.
+                print(f"[ecafr] covs_raw transported with means/covs "
+                      f"({old_means.shape[0]} old classes)", flush=True)
             # Diagnostic: per spectral mode, how far A_g displaces old means (new-space basis)
             if ctl.P_A is not None and old_means.shape[0] > 0:
                 disp = A_g(old_means) - old_means
                 ctl.transport_drift = ((disp @ ctl.U_new) ** 2).mean(0).sqrt().detach()
             if sh is not None:
                 ctl.shadow["tasks"].append(sh)
+
+    @torch.no_grad()
+    def _transport_separability(self, A_g, means, covs, n_per=8):
+        """Fraction of OLD-class Gaussian samples that land nearest to their own
+        TRANSPORTED prototype after A.  This is the direct answer to Brain's question
+        "A 路搬运后的旧类别分布是否仍然可分" -- if it collapses, the transport, not the
+        classifier, destroyed the old classes.
+        """
+        C = int(means.shape[0])
+        if C < 2:
+            return None
+        S = int(means.shape[1])
+        eye = torch.eye(S, device=means.device)
+        base = 0.5 * (covs.float() + covs.float().transpose(1, 2))
+        dg = torch.diagonal(base, dim1=1, dim2=2).mean().clamp_min(1e-8)
+        cj = base + (1e-4 * float(dg) + 1e-8) * eye
+        chol = torch.linalg.cholesky(cj)
+        # classify with the TRANSPORTED covariance (that is the classifier geometry),
+        # not the old-space one: samples and prototypes both live in the new space now.
+        nc = 0.5 * (self.covs.float() + self.covs.float().transpose(1, 2))
+        nd = torch.diagonal(nc, dim1=1, dim2=2).mean().clamp_min(1e-8)
+        prec = torch.linalg.inv(nc + (1e-4 * float(nd) + 1e-8) * eye)
+        g = torch.Generator(device=means.device).manual_seed(7)
+        eps = torch.randn(C, n_per, S, generator=g, device=means.device)
+        zs = means.unsqueeze(1) + eps @ chol.transpose(1, 2)
+        ys = A_g(zs.reshape(-1, S))
+        diff = ys.unsqueeze(1) - self.means.unsqueeze(0)
+        tmp = torch.einsum("bcs,cst->bct", diff, prec)
+        d2 = (tmp * diff).sum(-1)
+        pred = d2.argmin(1)
+        true = torch.arange(C, device=means.device).repeat_interleave(n_per)
+        return float((pred == true).float().mean())
 
     @torch.no_grad()
 

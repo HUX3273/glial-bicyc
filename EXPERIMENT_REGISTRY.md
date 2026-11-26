@@ -116,6 +116,27 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 **代码身份**：`lebt_controller.py` v1 `cc0f4499…`（前 7 臂）/ v2 `de60e8a8…`（fullA）；
 `bicyc_lebt.py` `37964f58…`；官方 `bicyc.py` `354a3180…` 未改。
 
+
+## 2.8 第 5 轮 ECAF-R（30ep / 10 task / CIFAR-100 B0-Inc10）
+
+基线：`GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05`；ECAF-R 开关见 `ECAFR_DESIGN.md §6`。
+证据：`evidence/ecafr/<run>/` + `evidence/ecafr/diag/<run>.jsonl`；重算 `scripts/ecaf_metrics.py`。
+
+| run | 配置 | A_inc | A_last | Forget | cur9 | task0 |
+|---|---|---:|---:|---:|---:|---:|
+| ecafr_fix_30_s1993 | 只开坐标修复 | 54.820 | 41.510 | 19.033 | 50.70 | 42.50 |
+| ecafr_d_30_s1993 | D 路 KL **替换** MSE | 48.101 | 28.530 | 40.444 | 59.50 | 13.20 |
+| ecafr_a_30_s1993 | A 路支持域 λ=0.5 | 41.402 | 24.200 | 50.189 | 61.60 | 0.00 |
+| ecafr_full_30_s1993 | 完整（D1 掩码） | 37.419 | 20.710 | 57.689 | 65.80 | 0.00 |
+| ecafr_full_30_s1994 | 完整（第二 seed） | 37.586 | 20.380 | 56.822 | 62.80 | 0.00 |
+| ecafr_dadd_30_s1993 | **MSE + 1.0×KL（加性）** | 54.662 | 41.470 | 18.700 | 50.30 | 43.00 |
+| ecafr_loweng_30_s1993 | 支持域 λ=0.05 | 54.722 | 41.360 | 19.956 | 52.30 | 40.90 |
+| ecafr_fullF_30_s1993 | 完整 + Fisher 掩码 | 崩于任务 8（cholesky） | — | — | — | — |
+| fd005_30_s1993（参照） | D1 基线 | 55.025 | 41.870 | 19.122 | 51.70 | 41.20 |
+
+判读：坐标修复安全且 task0 +1.30；替换式关系/支持域全部摧毁保留（task0 → 0）；
+加性关系安全且 task0 +1.80；支持域降权无效应。噪声地板 0.5 A_last。
+
 ## 3. 已完成的分析性证据
 
 | 项 | 结果 | 文件 |
@@ -124,7 +145,7 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 | 掩码语义确认 | `M` 越大越允许传输 | `FINAL_REPORT §3.1` |
 | ΔM 审计 | 17 个 run 的逐 task JSONL | `evidence/glial_diag/*.jsonl` |
 | 机制单元测试 | 13/13 PASS（对交付版 `43465cf4` 重跑） | `evidence/glial_mask_unit_test.txt` |
-| **ECAF 不变量测试** | **31/31 PASS**（Fisher 基、PSD 边界、退化性、捕获、engram 梯度） | `scripts/test_ecaf_ops.py` |
+| **ECAF/ECAF-R 不变量测试** | **71/71 PASS**（Fisher 基、PSD 边界、后验 KL、支持域、jitter 阶梯） | `scripts/test_ecaf_ops.py` |
 | **ECAF 逐任务审计** | K_F 7→15、捕获增益、算子 trace | `evidence/ecaf/diag/*.jsonl`、`ECAF_AUDIT.md` |
 | 预算反转 | 30ep +2.199/+1.630；200ep −0.436/−1.115 | `FINAL_REPORT §2` |
 | 逐 task 遗忘曲线 | task0 差 −6.05（30ep）/ −20.45（200ep） | `tables/main_results.csv` |

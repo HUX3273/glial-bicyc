@@ -42,6 +42,32 @@ case "${1:-main}" in
     # capture, both routers and the engram loss in 2 epochs per task.
     launch ecaf_smoke 5 1993 2 2 1 1 1
     ;;
+  smoke_base)
+    # Same 2-task smoke with ECAF-R OFF but the probe ON: gives the baseline value of
+    # "transported old-class separability" so the ECAF-R number can be interpreted.
+    mkdir -p $LOGS/ecafr_diag
+    name=base_smoke
+    CUDA_VISIBLE_DEVICES=6 BICYC_SRC=$R/BiCyc/src \
+      env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+      GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off GLIA_ECAFR=0 \
+      GLIA_ECAFR_PROBE=1 \
+      setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 2 --num-tasks 2 --seed 1993 \
+      --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+    echo "[launch] $name (baseline separability probe)"
+    ;;
+  smoke_r)
+    # ECAF-R smoke: relational D/cycle + A-path support + coordinate fix.
+    mkdir -p $LOGS/ecafr_diag
+    name=ecafr_smoke
+    CUDA_VISIBLE_DEVICES=5 BICYC_SRC=$R/BiCyc/src \
+      env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+      GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+      GLIA_ECAF=0 GLIA_ECAFR=1 GLIA_ECAFR_DREL=1 GLIA_ECAFR_CREL=1 GLIA_ECAFR_AENG=1 \
+      GLIA_ECAFR_DIAG_PATH=$LOGS/ecafr_diag/${name}.jsonl \
+      setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 2 --num-tasks 2 --seed 1993 \
+      --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+    echo "[launch] $name (2 task x 2 ep, ECAF-R complete)"
+    ;;
   main)
     # Component decomposition at seed 1993 + the full prototype at a second seed.
     # Every arm is the post-fix D1 base (shared=0, floor_D=0.05) plus ECAF switches.
@@ -74,6 +100,50 @@ case "${1:-main}" in
       --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
     echo "[launch] $name gpu=7 alpha=1.0 (saturating capture diagnostic)"
     ;;
+  ecafr)
+    # Round 5: ECAF-R.  All arms share the D1 D-router (shared=0, floor_D=0.05) unless
+    # the arm name ends in F, which additionally arms the round-4 Fisher operator.
+    launchr () {  # name gpu seed fisher drel crel aeng
+      local name=$1 gpu=$2 seed=$3 fis=$4 drel=$5 crel=$6 aeng=$7
+      CUDA_VISIBLE_DEVICES=$gpu BICYC_SRC=$R/BiCyc/src \
+        env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+        GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+        GLIA_ECAF=$fis GLIA_ECAFR=1 GLIA_ECAFR_DREL=$drel GLIA_ECAFR_CREL=$crel \
+        GLIA_ECAFR_AENG=$aeng \
+        GLIA_ECAFR_DIAG_PATH=$LOGS/ecafr_diag/${name}.jsonl \
+        setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 30 --num-tasks 10 --seed $seed \
+        --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+      echo "[launch] $name gpu=$gpu seed=$seed ecaf=$fis drel=$drel crel=$crel aeng=$aeng pid=$!"
+    }
+    mkdir -p $LOGS/ecafr_diag
+    launchr ecafr_fix_30_s1993    0 1993 0 0 0 0   # coordinate fix only
+    launchr ecafr_d_30_s1993      1 1993 0 1 1 0   # + relational D / old cycle
+    launchr ecafr_a_30_s1993      2 1993 0 0 0 1   # + A-path engram support
+    launchr ecafr_full_30_s1993   3 1993 0 1 1 1   # complete ECAF-R (D1 router)
+    launchr ecafr_full_30_s1994   4 1994 0 1 1 1   # complete ECAF-R, 2nd seed
+    launchr ecafr_fullF_30_s1993  5 1993 1 1 1 1   # complete ECAF-R on the Fisher router
+    ;;
+  ecafr2)
+    # Two single-knob corrections implied by the measured loss scales:
+    #  (a) additive relation: keep the D-path MSE, add the KL (w=1) instead of replacing;
+    #  (b) support term down-weighted to 10% of the A-path MSE (measured ratio at
+    #      convergence was 1.3x, i.e. the support term had become the main objective).
+    launchr2 () {  # name gpu dadd aeng leng
+      local name=$1 gpu=$2 dadd=$3 aeng=$4 leng=$5
+      CUDA_VISIBLE_DEVICES=$gpu BICYC_SRC=$R/BiCyc/src \
+        env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+        GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+        GLIA_ECAF=0 GLIA_ECAFR=1 GLIA_ECAFR_DREL=0 GLIA_ECAFR_CREL=0 \
+        GLIA_ECAFR_DADD=$dadd GLIA_ECAFR_AENG=$aeng GLIA_ECAFR_LENG=$leng \
+        GLIA_ECAFR_DIAG_PATH=$LOGS/ecafr_diag/${name}.jsonl \
+        setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 30 --num-tasks 10 --seed 1993 \
+        --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+      echo "[launch] $name gpu=$gpu dadd=$dadd aeng=$aeng leng=$leng"
+    }
+    mkdir -p $LOGS/ecafr_diag
+    launchr2 ecafr_dadd_30_s1993   6 1 0 0.5    # (a) MSE + KL, no A support
+    launchr2 ecafr_loweng_30_s1993 7 0 1 0.05   # (b) support at 1/10 weight
+    ;;
   main200)
     # Round-5 first move (HANDOFF §3.1): the 30ep screen penalises a stability-biased
     # mechanism, because the plugin's round-3 failure was OVER-plasticity at 200ep.
@@ -88,5 +158,5 @@ case "${1:-main}" in
     done
     ;;
   *)
-    echo "usage: $0 {smoke|main|main2|alpha|main200|status}"; exit 2;;
+    echo "usage: $0 {smoke|smoke_r|smoke_base|main|main2|alpha|ecafr|ecafr2|main200|status}"; exit 2;;
 esac

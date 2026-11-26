@@ -23,7 +23,8 @@ sys.path.insert(0, os.path.abspath(_SRC))
 
 from approach.lebt_controller import (                      # noqa: E402
     fisher_discriminative_basis, discriminative_share, fisher_d_operator,
-    half_complement, capture_operator, capture_gram, LEBTController)
+    half_complement, capture_operator, capture_gram, LEBTController,
+    gauss_stats, posterior_logits, relational_kl)
 
 torch.manual_seed(1993)
 S = 64
@@ -300,6 +301,100 @@ w = w_all[iu[0], iu[1]]
 check("weights >= 1 everywhere", float(w.min()) >= 1.0 - 1e-6)
 check("captured pairs weigh more", float(w.max()) > 1.0 + 1e-3,
       "w_max=%.4f" % float(w.max()))
+
+# ------------------------------------------------ 7. ECAF-R (round 5) --------
+print("[7] ECAF-R: posterior, relational KL, A-support")
+st = gauss_stats(means, covs)
+noise = torch.randn(C, S, generator=torch.Generator().manual_seed(21)) * 0.1
+lg, d2 = posterior_logits(means + noise, st)
+check("posterior peaks at the right class",
+      float((lg.argmax(1) == torch.arange(C)).float().mean()) > 0.95,
+      "acc=%.3f" % float((lg.argmax(1) == torch.arange(C)).float().mean()))
+check("gauss_stats prec inverts cov",
+      float((st["prec"] @ st["chol"] @ st["chol"].transpose(1, 2)
+             - torch.eye(S)).abs().max()) < 1e-4)
+_ld = (st["logdet"] - 2 * torch.log(torch.diagonal(st["chol"], dim1=1, dim2=2)).sum(-1)).abs().max()
+check("logdet consistent", float(_ld) < 0.1, "max|d|=%.3e" % float(_ld))
+
+# the un-tempered posterior is saturated on 64-d statistics: pick the same auto
+# temperature the controller uses (median cross-class logit spread at the centres).
+_lg_c, _ = posterior_logits(means, st, 1.0)
+TAU = float(_lg_c.std(dim=1).median().clamp_min(1e-6))
+print("   [dbg] auto temperature tau=%.2f (logit spread %.1f)"
+      % (TAU, float(_lg_c.std(dim=1).median())))
+# rank-deficient covariance (collapsed adapter) must still yield usable statistics
+bad_covs = covs.clone()
+bad_covs[0] = torch.zeros(S, S)                       # zero variance everywhere
+st_sing = gauss_stats(means, bad_covs)
+check("gauss_stats survives a rank-deficient class",
+      bool(torch.isfinite(st_sing["logdet"]).all()),
+      "logdet0=%.3f" % float(st_sing["logdet"][0]))
+z_ref = means[:8] + 0.3 * torch.randn(8, S, generator=torch.Generator().manual_seed(22))
+L_same, s_same = relational_kl(z_ref, z_ref.clone(), st, S, tau=TAU)
+check("KL(p||p) ~ 0", float(L_same) < 1e-5, "kl=%.2e" % float(L_same))
+perm = torch.tensor([1, 0, 2, 3, 4, 5, 6, 7])
+L_perm, s_perm = relational_kl(z_ref, z_ref[perm], st, S, tau=TAU)
+check("KL grows when the class identity is swapped", float(L_perm) > 0.5,
+      "kl=%.3f" % float(L_perm))
+check("q is high for in-distribution rows", s_perm["q"] > 0.2, "q=%.3f" % s_perm["q"])
+far = means[:8] + 40.0
+L_far, s_far = relational_kl(far, far[perm], st, S, tau=TAU)
+check("q collapses for rows that re-touch nothing", s_far["q"] < 0.02,
+      "q=%.4f" % s_far["q"])
+check("no re-touch -> loss gate closes", float(L_far) < float(L_perm) * 0.05,
+      "far=%.4f vs perm=%.4f" % (float(L_far), float(L_perm)))
+# gradient must be taken at a NON-minimal point: d KL / d logits = q - p = 0 at p == q,
+# which is correct behaviour (the identity is the minimum), not a broken graph.
+z_map = (z_ref + 0.5 * torch.randn(8, S, generator=torch.Generator().manual_seed(23))
+         ).clone().requires_grad_(True)
+Lg, _ = relational_kl(z_ref, z_map, st, S, tau=TAU)
+Lg.backward()
+check("KL gradient is usable at the auto temperature",
+      float(z_map.grad.abs().sum()) > 1e-6,
+      "|grad|=%.3e" % float(z_map.grad.abs().sum()))
+
+os.environ["GLIA_ECAF"] = "0"
+os.environ["GLIA_ECAFR"] = "1"
+ctl4 = LEBTController(appr, S=S, floor_D=0.05, shared=False)
+check("ecafr switches on", bool(ctl4.ecafr and ctl4.ecafr_aeng and ctl4.ecafr_drel))
+ctl4.U_old = U_old
+ctl4.M_D = torch.diagonal(U_old.t() @ P0 @ U_old)
+ctl4.P_D = P0.clone(); ctl4.P_D_base = P0.clone(); ctl4.P_D_half = None
+ctl4.fisher = f
+ctl4._ecaf_task_init(appr, C, t=1)
+check("ecafr builds posterior stats", bool(ctl4._ecafr_stats))
+check("ecafr has a private generator", ctl4._ecafr_gen is not None)
+Lc = torch.linalg.cholesky(covs[3] + 1e-6 * torch.eye(S))
+zz = means[3] + torch.randn(64, S, generator=torch.Generator().manual_seed(5)) @ Lc.t()
+ctl4.ecaf_batch(1, torch.tensor(2.5), zz)
+for i in range(50):
+    ctl4.ecaf_batch(1, torch.tensor(3.0), zz)
+check("ecafr: capture never writes P_D (it moved to the A path)",
+      float((ctl4.P_D - P0).abs().max()) == 0.0)
+w = ctl4.ecafr_weight()
+check("capture -> weight >= 1", float(w.min()) >= 1.0 - 1e-6)
+check("weight max == 1 + kappa", abs(float(w.max()) - (1 + ctl4.ecafr_kappa)) < 1e-4,
+      "w_max=%.4f" % float(w.max()))
+
+L_id = ctl4.ecafr_engram_loss(StubAdapter(), lambda u: u, ctl4._ecafr_stats, w)
+check("identity A + identity D -> small engram NLL", float(L_id) < 1.5,
+      "L=%.3f" % float(L_id))
+bad = StubAdapter()
+with torch.no_grad():
+    bad.lin.weight.copy_(torch.randn(S, S, generator=torch.Generator().manual_seed(33)) * 0.02)
+L_bad = ctl4.ecafr_engram_loss(bad, lambda u: u, ctl4._ecafr_stats, w)
+check("collapsing A -> large engram NLL", float(L_bad) > float(L_id) + 1.0,
+      "L=%.3f vs %.3f" % (float(L_bad), float(L_id)))
+ad4 = StubAdapter()
+with torch.no_grad():
+    ad4.lin.weight.copy_(torch.randn(S, S, generator=torch.Generator().manual_seed(34)) * 0.3)
+L4 = ctl4.ecafr_engram_loss(ad4, lambda u: u + (u - u) * 0.0, ctl4._ecafr_stats, w)
+L4.backward()
+check("engram gradient reaches the adapter", float(ad4.lin.weight.grad.abs().sum()) > 0)
+w_flat = torch.ones_like(w)
+L_flat = ctl4.ecafr_engram_loss(StubAdapter(), lambda u: u, ctl4._ecafr_stats, w_flat)
+check("weights are scale-free (flat weights still finite)", float(L_flat) >= 0)
+del os.environ["GLIA_ECAFR"]
 
 print()
 if FAIL:

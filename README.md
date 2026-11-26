@@ -1,9 +1,9 @@
 > **本仓库是每轮交付的唯一真源。** Brain 直接读这里的文件，不再需要 zip。
 >
-> - 当前快照：2026-11-26 21:40（第 5 轮：**ECAF-R** 关系目标 + 支持域 + 坐标修复；替换式失败、加性可行）
+> - 当前快照：2026-11-26 23:10（第 6 轮：**ECAF-R2** 修冻结 D 的输入 Jacobian + 类条件分布 W2；目标在降、保留更差；新增搬运审计定位到「旧类之间塌陷」）
 > - 实际运行代码：`src/`（官方 BiCyC 81 个 `.py` 未改 + 5 个新增实现 + 2 个 runner/test），逐字节副本在 `code_diff/`
-> - 逐 run 证据：`evidence/runs/`（第 3 轮）、`evidence/ecaf/`（第 4 轮）、`evidence/ecafr/`（第 5 轮）；诊断各自带 `diag/*.jsonl`
-> - 离线自检：`python scripts/verify_all_runs.py`（36 run / 1980 点）、`python scripts/ecaf_metrics.py`（第 4+5 轮 18 run / 971 点，不含冒烟）、`python scripts/test_ecaf_ops.py`（ECAF/ECAF-R 71 项不变量，需 torch，CPU 即可）
+> - 逐 run 证据：`evidence/runs/`（第 3 轮）、`evidence/ecaf/`（第 4 轮）、`evidence/ecafr/`（第 5 轮）、`evidence/ecafr2/`（第 6 轮）；诊断各自带 `diag/*.jsonl`
+> - 离线自检：`python scripts/verify_all_runs.py`（36 run / 1980 点）、`python scripts/ecaf_metrics.py`（第 4+5+6 轮 26 run / 1356 点，不含冒烟）、`python scripts/test_ecaf_ops.py`（ECAF/ECAF-R/R2 91 项不变量，需 torch，CPU 即可）
 > - 历史提交即往轮交付；`FINAL_REPORT.md` 每次覆盖为最新结论，旧版本见 git history。
 
 # glial-bicyc · 胶质持续学习机制 · 交付包
@@ -16,6 +16,8 @@
 | 顺序 | 文件 | 内容 |
 |---|---|---|
 | 0 | `HANDOFF.md` | **Brain 本轮阅读与裁决清单**（必读顺序、要认账的三条结论、4 个待裁决问题） |
+| 0.3 | `ECAFR2_RESULTS.md` | **第 6 轮主结果**：Jacobian 修复、W2 分布传递、`sep_all/hit_old` 审计、零空间退化性 |
+| 0.32 | `ECAFR2_DESIGN.md` | ECAF-R2 规格→代码映射、自动温度、冻结语义 |
 | 0.35 | `ECAFR_RESULTS.md` | **第 5 轮主结果**：替换式为何崩、加性为何安全、根因量化 |
 | 0.38 | `ECAFR_DESIGN.md` | ECAF-R 规格→代码、后验温度与 D 冻结的判断 |
 | 0.4 | `ECAF_RESULTS.md` | **第 4 轮主结果**：判别结构 vs 剂量匹配对照、捕获层为何没开、逐层失效诊断 |

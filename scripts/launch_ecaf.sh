@@ -36,6 +36,19 @@ launch () {  # name gpu seed nepochs ntask fisher capture engram
   echo "[launch] $name gpu=$gpu seed=$seed ep=$ep nt=$nt fisher=$fis capture=$cap engram=$eng pid=$!"
 }
 
+launchq () {  # name gpu seed dmode dist between
+      local name=$1 gpu=$2 seed=$3 dm=$4 di=$5 be=$6
+      CUDA_VISIBLE_DEVICES=$gpu BICYC_SRC=$R/BiCyc/src \
+        env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+        GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+        GLIA_ECAF=0 GLIA_ECAFR=0 GLIA_ECAFR2=1 \
+        GLIA_ECAFR2_DMODE=$dm GLIA_ECAFR2_DIST=$di GLIA_ECAFR2_BETWEEN=$be \
+        GLIA_ECAFR2_DIAG_PATH=$LOGS/ecafr2_diag/${name}.jsonl \
+        setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 30 --num-tasks 10 --seed $seed \
+        --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+      echo "[launch] $name gpu=$gpu seed=$seed dmode=$dm dist=$di between=$be"
+    }
+
 case "${1:-main}" in
   smoke)
     # t=0 (10 classes) then t=1 (90 classes): exercises build(), the per-batch
@@ -123,7 +136,7 @@ case "${1:-main}" in
     launchr ecafr_full_30_s1994   4 1994 0 1 1 1   # complete ECAF-R, 2nd seed
     launchr ecafr_fullF_30_s1993  5 1993 1 1 1 1   # complete ECAF-R on the Fisher router
     ;;
-  ecafr2)
+  ecafr2fix)
     # Two single-knob corrections implied by the measured loss scales:
     #  (a) additive relation: keep the D-path MSE, add the KL (w=1) instead of replacing;
     #  (b) support term down-weighted to 10% of the A-path MSE (measured ratio at
@@ -144,6 +157,52 @@ case "${1:-main}" in
     launchr2 ecafr_dadd_30_s1993   6 1 0 0.5    # (a) MSE + KL, no A support
     launchr2 ecafr_loweng_30_s1993 7 0 1 0.05   # (b) support at 1/10 weight
     ;;
+  r2)
+    # Round 6: ECAF-R2 = frozen-D input Jacobian (fixed) + Gaussian W2 distribution
+    # transport on the A path, D keeps coordinate MSE (+ optional relation).
+    mkdir -p $LOGS/ecafr2_diag
+    launchq ecafr2_d_30_s1993     0 1993 add 0 0
+    launchq ecafr2_a_30_s1993     1 1993 mse 1 1
+    launchq ecafr2_full_30_s1993  2 1993 add 1 1
+    launchq ecafr2_full_30_s1994  6 1994 add 1 1
+    ;;
+  r2seed2)
+    launchq ecafr2_full_30_s1994  6 1994 add 1 1
+    ;;
+  probe)
+    # Round-6 decomposition: same 30ep protocol, transport audits ON, baseline vs R2-A.
+    # Answers "why did preserving the class-conditional distribution hurt retention".
+    probeb () {  # name gpu ecafr2
+      local name=$1 gpu=$2 q=$3
+      CUDA_VISIBLE_DEVICES=$gpu BICYC_SRC=$R/BiCyc/src \
+        env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+        GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+        GLIA_ECAF=0 GLIA_ECAFR=0 GLIA_ECAFR2=$q \
+        GLIA_ECAFR2_DMODE=mse GLIA_ECAFR2_DIST=$q GLIA_ECAFR2_BETWEEN=$q \
+        GLIA_ECAFR_PROBE=1 \
+        GLIA_ECAFR2_DIAG_PATH=$LOGS/ecafr2_diag/${name}.jsonl \
+        setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 30 --num-tasks 10 --seed 1993 \
+        --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+      echo "[launch] $name gpu=$gpu ecafr2=$q (probe on)"
+    }
+    mkdir -p $LOGS/ecafr2_diag
+    probeb probe_base_30_s1993 0 0
+    probeb probe_r2a_30_s1993  1 1
+    probeb probe_r2b_30_s1993  0 1   # same recipe as r2a, gradient balance now armed
+    ;;
+  smoke_r2)
+    mkdir -p $LOGS/ecafr2_diag
+    name=ecafr2_smoke
+    CUDA_VISIBLE_DEVICES=6 BICYC_SRC=$R/BiCyc/src \
+      env GLIA_VAR=lebt GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05 GLIA_LAMBDA_BI=1 \
+      GLIA_LEBT_R1=off GLIA_LEBT_SHADOW=0 GLIA_GLIAL=off \
+      GLIA_ECAF=0 GLIA_ECAFR=0 GLIA_ECAFR2=1 GLIA_ECAFR2_DMODE=add \
+      GLIA_ECAFR2_DIST=1 GLIA_ECAFR2_BETWEEN=1 \
+      GLIA_ECAFR2_DIAG_PATH=$LOGS/ecafr2_diag/${name}.jsonl \
+      setsid $PY $R/run_lebt_plugin.py $COMMON --nepochs 2 --num-tasks 2 --seed 1993 \
+      --exp-name $name --results-path $OUT/ > $LOGS/$name.log 2>&1 < /dev/null &
+    echo "[launch] $name (2 task x 2 ep, ECAF-R2)"
+    ;;
   main200)
     # Round-5 first move (HANDOFF §3.1): the 30ep screen penalises a stability-biased
     # mechanism, because the plugin's round-3 failure was OVER-plasticity at 200ep.
@@ -158,5 +217,5 @@ case "${1:-main}" in
     done
     ;;
   *)
-    echo "usage: $0 {smoke|smoke_r|smoke_base|main|main2|alpha|ecafr|ecafr2|main200|status}"; exit 2;;
+    echo "usage: $0 {smoke|smoke_r|smoke_base|smoke_r2|probe|main|main2|alpha|ecafr|ecafr2fix|r2|r2seed2|main200|status}"; exit 2;;
 esac

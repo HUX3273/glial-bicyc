@@ -82,12 +82,77 @@ def metrics5(d):
     return m
 
 
+R6 = [
+    ("ecafr2_d s1993", "ecafr2_d_30_s1993", "D: MSE+KL, A: plain pair MSE"),
+    ("ecafr2_a s1993", "ecafr2_a_30_s1993", "D: MSE, A: W2 distribution + between"),
+    ("ecafr2_full s1993", "ecafr2_full_30_s1993", "complete R2"),
+    ("ecafr2_full s1994", "ecafr2_full_30_s1994", "complete R2, 2nd seed"),
+    ("probe_base s1993", "probe_base_30_s1993", "baseline + transport audit"),
+    ("probe_r2a s1993", "probe_r2a_30_s1993", "= ecafr2_a + transport audit"),
+    ("probe_r2b s1993", "probe_r2b_30_s1993", "= ecafr2_a + gradient balance"),
+]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--diag", action="store_true")
     ap.add_argument("--r5", action="store_true")
+    ap.add_argument("--r6", action="store_true")
     a = ap.parse_args()
 
+    if a.r6:
+        print("### ECAF-R2（第 6 轮）30ep 主表\n")
+        print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs D1 s1993 |")
+        print("|---|---|---:|---:|---:|---:|---:|---:|")
+        base = metrics(tag(os.path.join(DELIV, REF[0][1])))
+        for label, rel, note in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                      (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                       m["task0"], m["A_last"] - base["A_last"]))
+        for label, run, note in R6:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr2", run)))
+            if m is None:
+                print("| %s | %s | (pending) | | | | | |" % (label, note))
+                continue
+            print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                  (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                   m["task0"], m["A_last"] - base["A_last"]))
+        print("\n### 逐任务 A_t\n")
+        print("| run | " + " | ".join("t%d" % t for t in range(10)) + " |")
+        print("|---|" + "---:|" * 10)
+        for label, rel, _ in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        for label, run, _ in R6:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecafr2", run)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        print("\n### 逐任务 R2 审计（分布稳态是否真的动作）\n")
+        print("| run | task | dist | between | W2 | cov_ratio | sep_all | hit_old | shift | a_max | P_D |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for label, run, _ in R6:
+            p = os.path.join(DELIV, "evidence/ecafr2/diag", run + ".jsonl")
+            if not os.path.exists(p):
+                print("| %s | — | (pending) | | | | | |" % label)
+                continue
+            for line in open(p, encoding="utf-8"):
+                r = json.loads(line)
+                ls = r.get("losses", {}) or {}
+                cp = r.get("capture", {}) or {}
+                def _m(k):
+                    return ls.get(k, {}).get("mean", "—")
+                au = r.get("audit", {}) or {}
+                def _a(k):
+                    v = au.get(k, {}).get("last")
+                    return "—" if v is None else ("%.3f" % v if isinstance(v, float) else v)
+                print("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                    label, r["task"], _m("dist"), _m("between"), _m("w2_mean"),
+                    _m("cov_ratio"), _a("x_sep_all"), _a("x_hit_old"), _a("x_proto_shift"),
+                    cp.get("max", "—"), r.get("P_D_trace", "—")))
+        return
     if a.r5:
         print("### ECAF-R（第 5 轮）30ep 主表\n")
         print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs D1 s1993 |")

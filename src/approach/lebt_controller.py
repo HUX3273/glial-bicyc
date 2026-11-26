@@ -240,7 +240,7 @@ def gauss_stats(means, covs, jitter_rel=1e-4):
     logdet = 2.0 * torch.log(torch.diagonal(chol, dim1=1, dim2=2)).sum(-1)
     return {"mu": mu, "prec": torch.cholesky_inverse(chol), "logdet": logdet,
             "logpi": torch.full((C,), -float(np.log(C)), device=mu.device),
-            "chol": chol}
+            "chol": chol, "cov": cov}
 
 
 def posterior_logits(z, st, tau=1.0):
@@ -260,6 +260,40 @@ def posterior_logits(z, st, tau=1.0):
     d2 = (tmp * diff).sum(-1).clamp_min(0.0)                          # (B,C)
     logits = (-0.5 * d2 - 0.5 * st["logdet"] + st["logpi"]) / float(tau)
     return logits, d2
+
+
+@torch.no_grad()
+def psd_sqrt(cov):
+    """Batched symmetric PSD square root: U diag(sqrt(max(eig,0))) U^T."""
+    S = 0.5 * (cov + cov.transpose(-1, -2))
+    ev, U = torch.linalg.eigh(S)
+    ev = ev.clamp_min(0.0)
+    return (U * ev.sqrt().unsqueeze(-2)) @ U.transpose(-1, -2)
+
+
+def gaussian_w2_sq(mu_a, cov_a, mu_b, cov_b, jitter=1e-6):
+    """Batched squared 2-Wasserstein distance between Gaussians.
+
+        W2^2 = ||mu_a - mu_b||^2 + tr(A + B - 2 (A^{1/2} B A^{1/2})^{1/2})
+
+    `cov_b` is the FIXED target (old-class covariance), `cov_a` carries the gradient.
+    Both are jittered and symmetrised before any square root, and the eigenvalues are
+    clipped at 0 -- sample covariances from a few hundred points are routinely
+    rank-deficient, and a naive sqrt then returns NaN.
+    """
+    dmu = ((mu_a - mu_b) ** 2).sum(-1)
+    S = mu_a.shape[-1]
+    eye = torch.eye(S, device=cov_a.device, dtype=cov_a.dtype)
+    j = float(jitter) * torch.diagonal(cov_b, dim1=-2, dim2=-1).mean().clamp_min(1e-8)
+    A = cov_a + j * eye
+    B = cov_b + j * eye
+    A_half = psd_sqrt(A)
+    M = A_half @ B @ A_half
+    ev, _ = torch.linalg.eigh(0.5 * (M + M.transpose(-1, -2)))
+    tr_sqrt = ev.clamp_min(0.0).sqrt().sum(-1)
+    tr_a = torch.diagonal(A, dim1=-2, dim2=-1).sum(-1)
+    tr_b = torch.diagonal(B, dim1=-2, dim2=-1).sum(-1)
+    return dmu + tr_a + tr_b - 2.0 * tr_sqrt
 
 
 def relational_kl(z_ref, z_map, st, S, klmax=50.0, tau=1.0):
@@ -459,7 +493,6 @@ class LEBTController(torch.nn.Module):
         # preserving the OLD CLASS POSTERIOR; the capture state stops opening the D
         # router and instead decides which old classes the A path is trained on.
         self.ecafr = os.environ.get("GLIA_ECAFR", "0") == "1"
-        self.ecafr_fixcov = self.ecafr and os.environ.get("GLIA_ECAFR_FIXCOV", "1") == "1"
         self.ecafr_drel = self.ecafr and os.environ.get("GLIA_ECAFR_DREL", "1") == "1"
         self.ecafr_crel = self.ecafr and os.environ.get("GLIA_ECAFR_CREL", "1") == "1"
         self.ecafr_aeng = self.ecafr and os.environ.get("GLIA_ECAFR_AENG", "1") == "1"
@@ -468,6 +501,28 @@ class LEBTController(torch.nn.Module):
         # (Measured: the replacement leaves the D path 25x weaker in loss magnitude.)
         self.ecafr_dadd = self.ecafr and os.environ.get("GLIA_ECAFR_DADD", "0") == "1"
         self.ecafr_relw = float(os.environ.get("GLIA_ECAFR_RELW", "1.0"))
+        # ---- ECAF-R2 (Brain 2026-11-26 第三轮): captured distributional homeostasis ----
+        # A path stops chasing class identity (-log pi_c) and starts preserving the OLD
+        # CLASS CONDITIONAL DISTRIBUTION (mean + covariance, Bures/W2) plus the
+        # between-class layout.  D keeps the coordinate anchor and adds the relation.
+        self.ecafr2 = os.environ.get("GLIA_ECAFR2", "0") == "1"
+        # the coordinate fix is required by BOTH rounds (Fisher S_w/S_b, and the
+        # distribution target below lives in the same frame as the prototypes)
+        self.ecafr_fixcov = ((self.ecafr or self.ecafr2)
+                             and os.environ.get("GLIA_ECAFR_FIXCOV", "1") == "1")
+        self.ecafr2_dmode = os.environ.get("GLIA_ECAFR2_DMODE", "add")   # add|mse|kl
+        self.ecafr2_dist = self.ecafr2 and os.environ.get("GLIA_ECAFR2_DIST", "1") == "1"
+        self.ecafr2_between = self.ecafr2 and os.environ.get("GLIA_ECAFR2_BETWEEN", "1") == "1"
+        self.ecafr2_leng = float(os.environ.get("GLIA_ECAFR2_LENG", "0.5"))
+        self.ecafr2_lbetween = float(os.environ.get("GLIA_ECAFR2_LBETWEEN", "0.5"))
+        # 128 samples/class: the W2 estimate has a sampling floor ~sqrt(2/n) relative
+        # (measured 0.19 at n=96, S=64). The floor is a constant offset, but its
+        # gradient noise is not, so 128 is the default and the floor is logged.
+        self.ecafr2_nsamp = int(os.environ.get("GLIA_ECAFR2_NSAMP", "128"))
+        self.ecafr2_csub = int(os.environ.get("GLIA_ECAFR2_CSUB", "32"))
+        self._ecafr2_logs = []
+        self._ecafr2_probe = {"dist": [], "between": [], "w2_mean": [], "cov_ratio": [],
+                              "jac_open": [], "jac_closed": []}
         self.ecafr_leng = float(os.environ.get("GLIA_ECAFR_LENG", "0.5"))
         self.ecafr_kappa = float(os.environ.get("GLIA_ECAFR_KAPPA", "2.0"))
         self.ecafr_nsamp = int(os.environ.get("GLIA_ECAFR_NSAMP", "4"))
@@ -492,7 +547,9 @@ class LEBTController(torch.nn.Module):
         # the only way to know the balance is to guess (round-5 failure mode).
         self._ecafr_probe = {"mse_D": [], "kl_D": [], "mse_A": [], "leng": [], "mse_old2new": [],
                              "gnorm_mse": [], "gnorm_eng": [], "gnorm_kl": [], "gnorm_mseD": [],
-                             "transport_sep": [], "kl_add": [], "mse_add": []}
+                             "transport_sep": [], "kl_add": [], "mse_add": [],
+                             "x_sep_all": [], "x_hit_old": [], "x_proto_shift": [],
+                             "g_pair": [], "g_dist": []}
         self._ecafr_probe_done = set()
 
     # ------------------------------------------------------------------ state
@@ -743,7 +800,7 @@ class LEBTController(torch.nn.Module):
         self.P_D_base = self.P_D.clone()
         if self.ecaf:
             self.P_D_half = half_complement(self.P_D_base)
-        if self.ecaf or self.ecafr:
+        if self.ecaf or self.ecafr or self.ecafr2:
             self._ecaf_task_init(appr, n_old, t)
         self.version += 1
         self._wrap_cache = {}
@@ -1135,7 +1192,7 @@ class LEBTController(torch.nn.Module):
         self._ecaf_trace = []
         self._ecaf_leng_sum = 0.0; self._ecaf_leng_n = 0; self._ecaf_leng_last = None
         self._ecaf_write_n = 0; self._ecaf_skip_n = 0
-        if self.ecafr:
+        if self.ecafr or self.ecafr2:
             try:
                 self._ecafr_stats = gauss_stats(mu, cov)
             except Exception as exc:                       # never break a run on this
@@ -1166,7 +1223,7 @@ class LEBTController(torch.nn.Module):
         Three-factor coincidence: re-touch without an event gives no capture (nu=0),
         an event without re-touch gives no engram-specific capture (e_c=0).
         """
-        if not ((self.ecaf and self.ecaf_capture) or self.ecafr):
+        if not ((self.ecaf and self.ecaf_capture) or self.ecafr or self.ecafr2):
             return
         if t == 0 or self.U_old is None or self.M_D is None or self.ecaf_elig is None:
             return
@@ -1386,7 +1443,7 @@ class LEBTController(torch.nn.Module):
 
     def ecafr_probe_once(self, tag):
         """True exactly once per task for each probe tag (gradient-scale audit)."""
-        if not self.ecafr:
+        if not (self.ecafr or self.ecafr2):     # round-6: R2 arms need the probe too
             return False
         done = getattr(self, "_ecafr_probe_done", None)
         if done is None:
@@ -1433,6 +1490,107 @@ class LEBTController(torch.nn.Module):
         loss = (w * nll).sum() / w.sum().clamp_min(1e-8)
         self._ecafr_leng_last = float(loss.detach())
         return loss
+
+    # ------------------------------------------------------------- ECAF-R2 (round 6)
+    def ecafr2_capture_weight(self):
+        """w_c = 1 + a_c  (bounded in [1,2]; Brain §4 task C).
+
+        Bounded on purpose: a captured engram gets at most 2x the distribution-keeping
+        weight, and an uncaptured one is never left unmaintained.
+        """
+        if not (self.ecafr2 and self.ecaf_cap is not None):
+            return None
+        return 1.0 + self.ecaf_cap.clamp(0.0, 1.0)
+
+    def probe2(self, key, value):
+        lst = self._ecafr2_probe.get(key)
+        if lst is not None and value is not None:
+            lst.append(float(value))
+
+    def ecafr2_distribution_loss(self, A_g, d_routed, st, w):
+        """Captured distributional homeostasis (Brain §3.2-3.3).
+
+            y_c = D(A(z)),  z ~ N(mu_c, Sigma_c)          (exemplar free)
+            L_dist  = sum_c w_c [ W2^2(mu_c^y, Sigma_c^y ; mu_c, Sigma_c) / tr(Sigma_c) ]
+            L_between = || S_b^y - S_b ||_F^2 / || S_b ||_F^2
+
+        The class identity NLL only asks "is the argmax still c"; this asks whether the
+        whole conditional distribution survived the round trip.
+        """
+        if not (self.ecafr2 and self.ecafr2_dist) or not st or A_g is None:
+            return None
+        C = int(st["mu"].shape[0])
+        if C < 3 or self._ecafr_gen is None:
+            return None
+        m = min(C, max(3, int(self.ecafr2_csub)))
+        if m < C:
+            perm = torch.randperm(C, generator=self._ecafr_gen, device=st["mu"].device)[:m]
+        else:
+            perm = torch.arange(C, device=st["mu"].device)
+        mu_c = st["mu"][perm]
+        cov_c = st["cov"][perm]
+        chol_c = st["chol"][perm]
+        n = max(8, int(self.ecafr2_nsamp))
+        eps = torch.randn(m, n, self.S, generator=self._ecafr_gen, device=mu_c.device)
+        z = mu_c.unsqueeze(1) + eps @ chol_c.transpose(1, 2)
+        y = d_routed(A_g(z.reshape(-1, self.S))).reshape(m, n, self.S)
+        mu_y = y.mean(1)
+        yc = y - mu_y.unsqueeze(1)
+        cov_y = (yc.transpose(1, 2) @ yc) / float(n - 1)
+        w2 = gaussian_w2_sq(mu_y, cov_y, mu_c, cov_c)                  # (m,)
+        scale = torch.diagonal(cov_c, dim1=-2, dim2=-1).sum(-1).clamp_min(1e-6)
+        l_c = (w2 / scale).clamp_min(0.0)
+        ww = (w[perm] if w is not None and w.numel() == C else torch.ones(m, device=mu_c.device))
+        loss = (ww * l_c).sum() / ww.sum().clamp_min(1e-8)
+
+        between = None
+        if self.ecafr2_between:
+            mc = mu_y - mu_y.mean(0, keepdim=True)
+            oc = mu_c - mu_c.mean(0, keepdim=True)
+            sb_y = (mc.t() @ mc) / float(m)
+            sb_o = (oc.t() @ oc) / float(m)
+            between = (sb_y - sb_o).pow(2).sum() / (sb_o.pow(2).sum() + 1e-8)
+            loss = loss + self.ecafr2_lbetween * between
+
+        tr_ratio = (torch.diagonal(cov_y, dim1=-2, dim2=-1).sum(-1) / scale)
+        self.probe2("dist", float((ww * l_c).sum() / ww.sum().clamp_min(1e-8)))
+        self.probe2("w2_mean", float(w2.mean()))
+        self.probe2("cov_ratio", float(tr_ratio.mean()))
+        if between is not None:
+            self.probe2("between", float(between))
+        return loss
+
+    @torch.no_grad()
+    def ecafr2_diag(self, t):
+        rec = {"task": int(t), "ecafr2": bool(self.ecafr2),
+               "d_mode": self.ecafr2_dmode,
+               "switches": {"dist": bool(self.ecafr2_dist),
+                            "between": bool(self.ecafr2_between)},
+               "params": {"leng": self.ecafr2_leng, "lbetween": self.ecafr2_lbetween,
+                          "nsamp": self.ecafr2_nsamp, "csub": self.ecafr2_csub,
+                          "fixcov": bool(self.ecafr_fixcov)}}
+        # the transport audits are meaningful with ECAF-R2 OFF too (they are what makes
+        # the baseline comparable), so they are dumped before the early return.
+        if any(self._ecafr_probe.values()):
+            rec["audit"] = {k: {"n": len(v), "last": round(float(v[-1]), 6)}
+                            for k, v in self._ecafr_probe.items() if v}
+        if not self.ecafr2:
+            self._ecafr2_logs.append(rec)
+            return rec
+        p = self._ecafr2_probe
+        if any(p.values()):
+            rec["losses"] = {k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
+                                 "last": round(float(v[-1]), 6)}
+                             for k, v in p.items() if v}
+        if self.ecaf_cap is not None:
+            a = self.ecaf_cap
+            rec["capture"] = {"mean": round(float(a.mean()), 6),
+                              "max": round(float(a.max()), 6),
+                              "w_min": 1.0, "w_max": round(float(1.0 + a.max()), 4)}
+        rec["P_D_trace"] = (round(float(self.P_D.diagonal().sum()), 6)
+                            if self.P_D is not None else None)
+        self._ecafr2_logs.append(rec)
+        return rec
 
     @torch.no_grad()
     def ecafr_diag(self, t):
@@ -1651,6 +1809,7 @@ class LEBTController(torch.nn.Module):
                    "build_logs": self.r1_build_logs, "audit_fail": self.r1_audit_fail},
             "glial": extra,
             "ecafr": {"enabled": bool(self.ecafr), "records": self._ecafr_logs},
+            "ecafr2": {"enabled": bool(self.ecafr2), "records": self._ecafr2_logs},
             "ecaf": {"enabled": bool(self.ecaf), "switches": {
                          "fisher": bool(self.ecaf_fisher),
                          "capture": bool(self.ecaf_capture),

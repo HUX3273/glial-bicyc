@@ -44,6 +44,13 @@ RUNS = [
     ("ecafr_fullF_s1993", "evidence/ecafr/ecafr_fullF_30_s1993"),
     ("ecafr_dadd_s1993", "evidence/ecafr/ecafr_dadd_30_s1993"),
     ("ecafr_loweng_s1993", "evidence/ecafr/ecafr_loweng_30_s1993"),
+    # --- round-6 ECAF-R2 arms ---
+    ("ecafr2_d_s1993", "evidence/ecafr2/ecafr2_d_30_s1993"),
+    ("ecafr2_a_s1993", "evidence/ecafr2/ecafr2_a_30_s1993"),
+    ("ecafr2_full_s1993", "evidence/ecafr2/ecafr2_full_30_s1993"),
+    ("ecafr2_full_s1994", "evidence/ecafr2/ecafr2_full_30_s1994"),
+    ("probe_base_s1993", "evidence/ecafr2/probe_base_30_s1993"),
+    ("probe_r2a_s1993", "evidence/ecafr2/probe_r2a_30_s1993"),
     # --- reference rows (round 3, same code except ECAF off) ---
     ("fd005_s1993", "evidence/runs/d1fd005_30_s1993"),
     ("fd005_s1994", "evidence/runs/d1fd005_30_s1994"),

@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.abspath(_SRC))
 from approach.lebt_controller import (                      # noqa: E402
     fisher_discriminative_basis, discriminative_share, fisher_d_operator,
     half_complement, capture_operator, capture_gram, LEBTController,
-    gauss_stats, posterior_logits, relational_kl)
+    gauss_stats, posterior_logits, relational_kl, gaussian_w2_sq)
 
 torch.manual_seed(1993)
 S = 64
@@ -395,6 +395,142 @@ w_flat = torch.ones_like(w)
 L_flat = ctl4.ecafr_engram_loss(StubAdapter(), lambda u: u, ctl4._ecafr_stats, w_flat)
 check("weights are scale-free (flat weights still finite)", float(L_flat) >= 0)
 del os.environ["GLIA_ECAFR"]
+
+# ------------------------------------------- 8. ECAF-R2 (round 6) ------------
+print("[8] ECAF-R2: frozen-D input Jacobian + Gaussian W2 distribution transport")
+# --- the round-5 bug: no_grad on D killed dD/du, so d/du[u+(D(u)-u)P] = I - P = 0 on
+# --- every direction the D router already transmits fully.
+M8 = torch.rand(S, generator=torch.Generator().manual_seed(11)).clamp(0.05, 1.0)
+M8[:8] = 1.0
+P8 = (U_old * M8) @ U_old.t()
+e_open = U_old[:, 0]                     # M8[0] = 1.0 -> fully open direction
+Wd = StubAdapter()
+with torch.no_grad():
+    Wd.lin.weight.copy_(torch.randn(S, S, generator=torch.Generator().manual_seed(41)) * 0.3)
+
+
+def dr_old(u, _D=Wd, _P=P8):
+    with torch.no_grad():
+        _d = _D(u)
+    return u + (_d - u) @ _P
+
+
+def dr_new(u, _D=Wd, _P=P8):
+    return u + (_D(u) - u) @ _P
+
+
+def jac_probe(fn):
+    u = torch.zeros(1, S, requires_grad=True)
+    y = fn(u)
+    (y @ e_open).sum().backward()
+    return float(u.grad.norm())
+
+
+g_old, g_new = jac_probe(dr_old), jac_probe(dr_new)
+check("old detach-D kills the Jacobian on open modes", g_old < 1e-6, "|g|=%.2e" % g_old)
+check("frozen-param D keeps the input Jacobian", g_new > 1e-2, "|g|=%.4f" % g_new)
+with torch.no_grad():
+    Wd.lin.weight.requires_grad_(False)
+check("freezing removes only the parameter gradient", not Wd.lin.weight.requires_grad)
+u2 = torch.zeros(1, S, requires_grad=True)
+(dr_new(u2) @ e_open).sum().backward()
+check("input gradient survives parameter freezing", float(u2.grad.norm()) > 1e-2,
+      "|g|=%.4f" % float(u2.grad.norm()))
+
+# --- W2 sanity: identity, pure shift, pure scale
+mu4, cov4 = means[:4], covs[:4]
+w2_same = gaussian_w2_sq(mu4, cov4, mu4, cov4)
+check("W2(X,X) = 0 (float32)", float(w2_same.abs().max()) < 1e-4,
+      "max=%.2e" % float(w2_same.abs().max()))
+delta = torch.zeros(S); delta[0] = 2.0
+w2_shift = gaussian_w2_sq(mu4 + delta, cov4, mu4, cov4)
+check("W2 shift equals ||dmu||^2",
+      float((w2_shift - 4.0).abs().max()) < 1e-3, "max|err|=%.2e" % float((w2_shift - 4.0).abs().max()))
+w2_scale = gaussian_w2_sq(mu4, 0.25 * cov4, mu4, cov4)
+tr4 = torch.diagonal(cov4, dim1=-2, dim2=-1).sum(-1)
+check("W2 scale = (1+a-2*sqrt(a)) tr(Sigma)",
+      float(((w2_scale - 0.25 * tr4) / tr4.clamp_min(1e-6)).abs().max()) < 0.02,
+      "rel err=%.4f" % float(((w2_scale - 0.25 * tr4) / tr4.clamp_min(1e-6)).abs().max()))
+w2_collapse = gaussian_w2_sq(mu4, 1e-4 * cov4, mu4, cov4)
+check("W2 detects covariance collapse", float(w2_collapse.min()) > 0.9 * float(tr4.min()),
+      "min=%.3f vs tr=%.3f" % (float(w2_collapse.min()), float(tr4.min())))
+
+os.environ["GLIA_ECAFR2"] = "1"
+ctl5 = LEBTController(appr, S=S, floor_D=0.05, shared=False)
+check("ecafr2 switches on", bool(ctl5.ecafr2 and ctl5.ecafr2_dist and ctl5.ecafr2_between))
+ctl5.U_old = U_old
+ctl5.M_D = M8.clone()
+ctl5.P_D = P8.clone()
+ctl5.fisher = f
+ctl5._ecaf_task_init(appr, C, t=1)
+ctl5.ecaf_cap = torch.linspace(0.0, 0.5, C)
+w5 = ctl5.ecafr2_capture_weight()
+check("capture weight bounded in [1, 1+a_max]",
+      float(w5.min()) >= 1.0 - 1e-9 and float(w5.max()) <= 1.5 + 1e-9,
+      "w in [%.3f, %.3f]" % (float(w5.min()), float(w5.max())))
+L_id = ctl5.ecafr2_distribution_loss(StubAdapter(), lambda u: u, ctl5._ecafr_stats, w5)
+# NOTE: the loss has a SAMPLING FLOOR. With n samples in S dims the sample covariance
+# differs from the true one by O(sqrt(2/n)), so identity A gives ~0.14 at n=96, not 0.
+check("identity A + identity D -> only the sampling floor remains", float(L_id) < 0.30,
+      "L=%.3f (floor ~sqrt(2/n))" % float(L_id))
+n_old = ctl5.ecafr2_nsamp
+ctl5.ecafr2_nsamp = 4 * n_old
+L_id_big = ctl5.ecafr2_distribution_loss(StubAdapter(), lambda u: u, ctl5._ecafr_stats, w5)
+ctl5.ecafr2_nsamp = n_old
+check("more samples lowers the floor", float(L_id_big) < 0.75 * float(L_id),
+      "L(4n)=%.3f vs L(n)=%.3f" % (float(L_id_big), float(L_id)))
+check("cov ratio ~ 1 under identity", abs(ctl5._ecafr2_probe["cov_ratio"][-1] - 1.0) < 0.02,
+      "ratio=%.4f" % ctl5._ecafr2_probe["cov_ratio"][-1])
+bad2 = StubAdapter()
+with torch.no_grad():
+    bad2.lin.weight.copy_(torch.eye(S) * 0.05)
+L_bad = ctl5.ecafr2_distribution_loss(bad2, lambda u: u, ctl5._ecafr_stats, w5)
+check("collapsing A -> large distribution loss", float(L_bad) > float(L_id) + 1.0,
+      "L=%.2f vs %.2e" % (float(L_bad), float(L_id)))
+check("cov ratio detects the collapse", ctl5._ecafr2_probe["cov_ratio"][-1] < 0.05,
+      "ratio=%.4f" % ctl5._ecafr2_probe["cov_ratio"][-1])
+ad5 = StubAdapter()
+with torch.no_grad():
+    ad5.lin.weight.copy_(torch.randn(S, S, generator=torch.Generator().manual_seed(42)) * 0.3)
+L5 = ctl5.ecafr2_distribution_loss(ad5, lambda u: u, ctl5._ecafr_stats, w5)
+L5.backward()
+check("distribution loss gradient reaches the adapter",
+      float(ad5.lin.weight.grad.abs().sum()) > 0)
+# --- 8b. the distribution objective is INVARIANT to the null space of D ---------
+# This documents the round-6 failure mechanism: D(A(z)) can be perfectly matched while
+# A(z) is displaced arbitrarily far along ker(J_D), which is what the Bayes readout
+# actually consumes. A synthetic D that annihilates e_0 is the minimal witness.
+e0 = torch.zeros(S); e0[0] = 1.0
+D_null = StubAdapter()
+with torch.no_grad():
+    D_null.lin.weight.copy_(torch.eye(S) - torch.outer(e0, e0))   # D(u) = u - (u.e0) e0
+
+
+def A_shift(c):
+    ad = StubAdapter()
+    with torch.no_grad():
+        ad.lin.weight.copy_(torch.eye(S) + c * torch.outer(e0, e0))
+    ad.lin.weight.requires_grad_(False)
+    return ad
+
+
+w_flat2 = torch.ones(C)
+# reseed the controller's private generator so BOTH calls see the same Gaussian draws
+# (otherwise the difference only measures Monte-Carlo noise, not the invariance).
+ctl5._ecafr_gen.manual_seed(1234)
+L0 = ctl5.ecafr2_distribution_loss(A_shift(0.0), lambda u: D_null(u), ctl5._ecafr_stats, w_flat2)
+ctl5._ecafr_gen.manual_seed(1234)
+L9 = ctl5.ecafr2_distribution_loss(A_shift(9.0), lambda u: D_null(u), ctl5._ecafr_stats, w_flat2)
+check("null-space shift leaves the distribution loss unchanged (degeneracy)",
+      float((L0 - L9).abs()) < 1e-6, "L(0)=%.6f L(9)=%.6f" % (float(L0), float(L9)))
+_dup = D_null(A_shift(9.0)(means[:4])) - D_null(A_shift(0.0)(means[:4]))
+check("D o A is literally identical for both shifts",
+      float(_dup.abs().max()) < 1e-6, "max|d|=%.2e" % float(_dup.abs().max()))
+mu_probe = ctl5._ecafr_stats["mu"][:1].clone()
+dsp = (A_shift(9.0)(mu_probe) - mu_probe).norm().item()
+check("...while the prototype is displaced by 9 feature units", dsp > 8.9, "shift=%.2f" % dsp)
+
+del os.environ["GLIA_ECAFR2"]
 
 print()
 if FAIL:

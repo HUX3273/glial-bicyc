@@ -19,11 +19,14 @@ WHY THIS FILE EXISTS
 HOOKS (exhaustive — this is the entire mechanism surface)
     1. __init__              calls super(), then builds LEBTController (state only)
     2. pre_train_process     calls super(), then rebuilds the spectral operator
-    3. distill_bidirectional routes A/D through the spectral mask
-    4. adapt_distributions   routes the prototype transport through the same mask
+    3. distill_bidirectional routes A/D through the spectral mask; ECAF layers 2-5
+                             (class re-touch -> capture -> PSD opening + engram loss)
+    4. adapt_distributions   routes the prototype transport through the same mask and
+                             repeats the ECAF engram-geometry constraint
     5. eval                  primary readout (raw Mahalanobis + Ca gate); also
                              records the official readout for dual reporting
-    6. create_distributions  R1 task-end settlement (no-op unless R1 arm is on)
+    6. create_distributions  R1 task-end settlement (no-op unless R1 arm is on) and
+                             the per-task ECAF/fisher audit dump
 
     Everything else — train_loop, train_backbone, the body of
     create_distributions, norm_cov, _symmetrize, _safe_cholesky, _safe_mvn,
@@ -168,6 +171,15 @@ class Appr(OfficialAppr):
                         fh.write(_json.dumps(ctl.glial_diag(t), ensure_ascii=False) + "\n")
                 except Exception as exc:                     # never break training
                     print("[glial-diag] dump failed:", exc, flush=True)
+            # ---- ECAF audit: fisher K / capture / operator trace per task ----
+            epath = os.environ.get("GLIA_ECAF_DIAG_PATH")
+            if epath and getattr(ctl, "ecaf", False):
+                try:
+                    import json as _json
+                    with open(epath, "a", encoding="utf-8") as fh:
+                        fh.write(_json.dumps(ctl.ecaf_diag(t), ensure_ascii=False) + "\n")
+                except Exception as exc:                     # never break training
+                    print("[ecaf-diag] dump failed:", exc, flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -181,6 +193,10 @@ class Appr(OfficialAppr):
         with torch.no_grad():
             z_old = self.old_model(images)
         ctl._laa_batch(t, base_loss, z_old)
+        # ECAF layers 2-4: class-conditional re-touch of the old engrams, event-gated
+        # capture, and the resulting PSD-bounded opening of the D router. Runs BEFORE
+        # D_g is built so this batch already trains through the updated operator.
+        ctl.ecaf_batch(t, base_loss, z_old)
         z_new = features
         ctl.glial_step(z_new)          # glial modulation of M_A (no-op when GLIA_GLIAL=off)
         D_g = ctl.wrap(distiller, "D")          # new -> old, routed in the OLD-space basis
@@ -197,9 +213,14 @@ class Appr(OfficialAppr):
         if self.pair_preserve and self.lambda_pair > 0:
             L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
                    + self._pairwise_geom_loss(z_old.detach(), z_old_hat)
+        # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
+        # prototypes under the A router (adapter parameters only; no new parameters).
+        L_engram = ctl.ecaf_engram_loss(A_g)
         kd = self.lambda_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair
+        if L_engram is not None:
+            kd = kd + ctl.ecaf_leng * L_engram
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 
@@ -253,6 +274,12 @@ class Appr(OfficialAppr):
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
+                # ECAF layer 5 in the ADAPTATION loop as well: this is where the old
+                # prototypes are actually re-mapped, so a geometry constraint living
+                # only in backbone training would be discarded by the fresh adapter.
+                L_engram = ctl.ecaf_engram_loss(A_g)
+                if L_engram is not None:
+                    loss = loss + ctl.ecaf_leng * L_engram
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()

@@ -8,7 +8,9 @@
 
 | 角色 | 代码 | md5 / 身份 | 允许进 v2 表 |
 |---|---|---|---|
-| ours（P0B3 / LEBT） | `src/approach/bicyc_lebt.py` + `lebt_controller.py` + `glial_mask.py` | `e6c07499` / `3668a1e2` / `43465cf4` | ✅ |
+| ours（ECAF，第 4 轮起） | `src/approach/bicyc_lebt.py` + `lebt_controller.py` + `glial_mask.py` | `37964f58` / `de60e8a8`（ECAF）/ `43465cf4` | ✅ |
+| ours（P0B3 / D1，第 3 轮） | 同上，ECAF 开关关闭 | `e6c07499` / `97e5c91c`（routing fix）/ `43465cf4` | ✅（历史行，须注明代码版本） |
+| ours（ECAF α=1 诊断臂） | `lebt_controller.py` v2 + `GLIA_ECAF_ALPHA=1` | `de60e8a8` | ✅（只用于 `ecaf_fullA_30_s1993`） |
 | 官方 BiCyC | `src/approach/bicyc.py`（+ `src/` 其余 80 个 upstream .py，共 81） | `354a3180`（未改） | ✅ |
 | 官方 BiCyC 数据增强变体 | `src/datasets/data_loader.py`（**仅服务器**删 TrivialAugment；本地保留 upstream `f3d5806b`） | `20246166` | ✅（须注明） |
 | 官方 DPCR | `third_party/DPCR/`（200ep） | `lwf.py` `4bb7d6b7` | ✅ |

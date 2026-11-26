@@ -25,6 +25,12 @@
 | H-19 | `shared=1` 时 D 路由被新空间矩阵覆盖（坐标系错误） | — | 源码 + 合成测试 | **supported** | `lebt_controller.py:734` 原为 `P_D.copy_(P_A)`；P_A∈U_new、P_D∈U_old。修复后 T3：P_D 由 U_old 重建 err=0，且与"新基矩阵"差 0.265、与 P_A 差 0.294 |
 | H-20 | 修复后零调制是真正的 no-op | — | 逐位冒烟 | **supported** | `GLIA=A, λA=0` vs `GLIA=off`：2 task 3/3 评估点 `max|diff|=0.0`；`off_new` vs `off_old` 同样 3/3 为 0 |
 
+| H-21 | 旧记忆的重要性可用"类间判别结构"替代"类内协方差能量" | Dewa 2025 / Williamson（C2 级类比） | Fisher 子空间算子 | **supported（有因果效应）** | 同剂量方差 top-K 对照：task0 +3.10 / cur9 −9.90 / A_last −1.26（`ECAF_RESULTS §3`） |
+| H-22 | 判别结构保护的净收益为正（30ep） | — | — | **refuted** | 双 seed A_last −1.52、A_inc −0.96、cur9 −6.85（保留 +0.35） |
+| H-23 | 类别级再激活 × 事件捕获能选择性恢复可塑性 | BAE 两阶段（C1） | PSD 有界 D 算子 | **refuted（本实现/本方向）** | 有界 EMA：捕获 0.006、增益 0.013（=0）；饱和 α=1：增益 1.2–1.7，cur9 再 −1.50 |
+| H-24 | engram 拓扑损失能防止 A 路 OOD 搬运破坏旧类几何 | — | 类别夹角约束 | **untestable_as_implemented** | A 路 mask 本轮未动 ⇒ 约束对象未被扰动；`fe−f` = −0.01 |
+| H-25 | D 路运输是标量旋钮（越多越可塑） | — | — | **refuted** | `floor_D`↑ ⇒ cur9↑；沿旧判别方向↑ ⇒ cur9↓（方向决定符号） |
+
 ## 三轴自查
 
 - 未用性能反推生物正确（H-06/H-07 生物侧均为 C1 级文献，但性能侧 refuted/untestable）。

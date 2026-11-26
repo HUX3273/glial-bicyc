@@ -25,6 +25,182 @@ import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
 
+
+# =============================================================================
+# ECAF — Engram-Conditioned Astrocytic Fisher Capture (Brain 2026-11-26)
+# -----------------------------------------------------------------------------
+# The mechanism changes WHAT the glial controller protects, not how hard it pushes:
+#
+#   layer 1  fisher_discriminative_basis  -> the object called "old memory" is the
+#            between-class discriminative subspace, not the intra-class covariance
+#            energy (a high-variance direction can carry zero class information).
+#   layer 2  class-conditional reactivation r_c  -> the identity that is re-touched
+#            is a CLASS (engram), read off the stored Gaussian statistics; no images.
+#   layer 3  eligibility e_c + event nu_b + capture a_c -> protection only grows
+#            when local re-touch and a learning event coincide.
+#   layer 4  capture_operator  -> the capture becomes a PSD-bounded increment of the
+#            D router, spent only in the transport space the base mask left closed.
+#   layer 5  engram topology loss -> the A router may move the old prototypes, but not
+#            arbitrarily distort the between-class geometry it is supposed to keep.
+#
+# All four functions below are pure (no state, no RNG) so they can be tested without
+# a training loop; scripts/test_ecaf_ops.py asserts the invariants quoted in the docs.
+# =============================================================================
+
+@torch.no_grad()
+def fisher_discriminative_basis(means, covs, reg_rel=1e-2, cover=0.9, kmax=32,
+                                jitter=1e-6, max_tries=5):
+    """Regularised Fisher operator of the stored old-class Gaussians.
+
+        S_w = mean_c Cov_c                 (intra-class scatter, uniform pi_c)
+        S_b = mean_c (mu_c - mu_bar)(..)^T (inter-class scatter)
+        R   = (S_w + lambda I)^-1/2 ;  F = R S_b R ;  F = V diag(eig) V^T
+
+    Implemented through the Cholesky factor A = S_w + lambda I = L L^T, so no explicit
+    inverse square root is formed:
+
+        L^-1 S_b L^-T = (1/C) Y Y^T ,  Y = L^-1 (mu_c - mu_bar)^T
+        v_k = L^-T w_k                 (A-orthonormal Fisher directions)
+
+    `lambda` is RELATIVE to the feature scale, lambda = reg_rel * tr(S_w)/S, because an
+    absolute constant is meaningless across feature norms / budgets.
+
+    Returns a dict with
+        U_F : (S, K) orthonormal basis of the leading discriminative subspace
+        eig : (S,)   Fisher eigenvalues, descending
+        p   : (S,)   eig / sum(eig)          (discriminative energy share)
+        K   : int    leading count by cumulative share `cover` (not the covariance K90)
+        L   : (S,S)  Cholesky factor of S_w + lambda I (reused by the capture vectors)
+        mubar : (S,)
+        vhat  : (C,S) unit class Fisher vectors R (mu_c - mu_bar), rows
+        reg   : float lambda actually used
+    """
+    mu = means.detach().float()
+    C, S = mu.shape
+    if C < 2:
+        return None
+    Sw = covs.detach().float().mean(0)
+    Sw = 0.5 * (Sw + Sw.t())
+    tr = torch.diagonal(Sw).sum().clamp_min(1e-12)
+    reg = float(reg_rel) * float(tr) / S
+    I = torch.eye(S, device=mu.device, dtype=mu.dtype)
+    A = Sw + (reg + float(jitter)) * I
+    A = 0.5 * (A + A.t())
+    L = None
+    for i in range(max_tries):
+        try:
+            L = torch.linalg.cholesky(A + (10.0 ** i) * float(jitter) * I)
+            break
+        except Exception:
+            L = None
+    if L is None:                                    # pragma: no cover (degenerate)
+        return None
+    mubar = mu.mean(0)
+    Mc = mu - mubar.unsqueeze(0)                     # (C,S)
+    Y = torch.linalg.solve_triangular(L, Mc.t(), upper=False)      # L^-1 Mc^T (S,C)
+    M = (Y @ Y.t()) / float(C)
+    M = 0.5 * (M + M.t())
+    ev, W = torch.linalg.eigh(M)
+    ev = ev.flip(0).clamp_min(0.0)
+    W = W.flip(1)
+    tot = ev.sum().clamp_min(1e-12)
+    p = ev / tot
+    cum = torch.cumsum(p, 0)
+    K = int((cum < float(cover)).sum().item()) + 1
+    K = max(1, min(K, int(kmax), S))
+    V = torch.linalg.solve_triangular(L.t(), W, upper=True)        # L^-T W (S,S)
+    # SVD instead of QR: V's column norms can span orders of magnitude when A is
+    # ill-conditioned, and we only need the subspace, not a triangular factor.
+    U_F = torch.linalg.svd(V[:, :K], full_matrices=False)[0]
+    Vc = Y.t()                                       # rows = R (mu_c - mu_bar)
+    vhat = torch.nn.functional.normalize(Vc, p=2, dim=1)
+    return {"U_F": U_F.detach(), "eig": ev.detach(), "p": p.detach(), "K": int(K),
+            "L": L.detach(), "mubar": mubar.detach(), "vhat": vhat.detach(),
+            "reg": float(reg)}
+
+
+@torch.no_grad()
+def discriminative_share(U_old, U_F, p, K):
+    """Project the Fisher energy onto the modes of `U_old` (share, sums to 1).
+
+    s_j = sum_k p_k (u_F,k . u_old,j)^2.  Both bases are orthonormal, so
+    sum_j s_j = sum_k p_k over the retained k, hence a proper energy profile that the
+    existing `_consolidation` soft threshold can consume unchanged.  This is the
+    minimal substitution: same code path, same 0..1 scale, different object.
+    """
+    w = p[:K]
+    w = w / w.sum().clamp_min(1e-12)
+    A = U_old.t() @ U_F[:, :K]                       # (S_old, K)
+    s = (A * A) @ w
+    return s / s.sum().clamp_min(1e-12)
+
+
+@torch.no_grad()
+def fisher_d_operator(U_F, S, floor_D):
+    """Base D router in the DISCRIMINATIVE coordinates (Brain §2.1).
+
+        P_D^0 = floor_D * I + (1 - floor_D) * U_F U_F^T
+
+    Full residual transport inside the old classes' discriminative subspace, floor
+    everywhere else. This cannot be written as a diagonal mask in the covariance
+    eigenbasis: a K-dim subspace projected on S covariance modes is spread over all
+    of them (measured on the real task-1 state: top-8 modes carry 0.19 of the share,
+    and the 90%-cover point lands at 43/64 modes -- i.e. the "per-mode profile" would
+    have protected two thirds of the space and meant nothing). The operator is
+    therefore kept as a genuine S x S PSD matrix; `M_D` survives only as the
+    diagnostic diagonal in the covariance basis.
+    """
+    I = torch.eye(S, device=U_F.device, dtype=U_F.dtype)
+    P = float(floor_D) * I + (1.0 - float(floor_D)) * (U_F @ U_F.t())
+    return 0.5 * (P + P.t())
+
+
+@torch.no_grad()
+def half_complement(P0):
+    """B = (I - P0)^{1/2} for a symmetric P0 with 0 <= P0 <= I (one eigendecomposition).
+
+    Used once per task so the per-batch capture update is a single congruence
+    P_eff = P0 + eta B G B instead of an eigh per training step.
+    """
+    ev, U = torch.linalg.eigh(0.5 * (P0 + P0.t()))
+    s = torch.sqrt((1.0 - ev).clamp_min(0.0))
+    B = (U * s) @ U.t()
+    return 0.5 * (B + B.t())
+
+
+@torch.no_grad()
+def capture_operator(P0, B, G, eta):
+    """PSD-bounded D-router increment (Brain §2.4).
+
+        P_eff = P0 + eta (I - P0)^1/2 G (I - P0)^1/2 ,   0 <= eta <= 1
+
+    With G <= I,  x^T P_eff x <= sum_j lam_j y_j^2 + eta sum_j (1-lam_j) y_j^2 <= ||x||^2,
+    so 0 <= P0 <= P_eff <= I for every eta in [0,1]: no negative transport eigenvalue,
+    no breach of the upper bound, capture can only use transport space the base mask
+    left closed, and G = 0 returns P0 exactly.
+
+    Returns (P_eff, increment_matrix).
+    """
+    inc = (B @ G @ B)
+    inc = 0.5 * (inc + inc.t())
+    P = P0 + float(eta) * inc
+    P = 0.5 * (P + P.t())
+    return P, inc
+
+
+def capture_gram(vhat, a):
+    """G = sum_c a_c vhat_c vhat_c^T normalised to G <= I (max eigenvalue <= 1)."""
+    if vhat is None or a is None or a.numel() == 0:
+        return None
+    a = a.clamp(0.0, 1.0)
+    G = (vhat * a.unsqueeze(1)).t() @ vhat
+    G = 0.5 * (G + G.t())
+    lam = float(torch.linalg.eigvalsh(G).max())
+    if lam > 1.0:
+        G = G / lam
+    return G
+
+
 class LEBTSpectralTransport(torch.nn.Module):
     """Residual spectral router around an official BiCyc MLP.
 
@@ -140,6 +316,55 @@ class LEBTController(torch.nn.Module):
         # ratio; delta_c = transport displacement geometry. No mechanism effect.
         self.shadow_enabled = os.environ.get("GLIA_LEBT_SHADOW", "0") == "1"
         self.shadow = {"enabled": self.shadow_enabled, "uref_md5": None, "tasks": []}
+        # ---- ECAF (Brain 2026-11-26): engam-conditioned astrocytic Fisher capture ----
+        # Master switch defaults to OFF so every historical run stays reproducible by
+        # construction. The three sub-switches are the component-ablation arms.
+        self.ecaf = os.environ.get("GLIA_ECAF", "0") == "1"
+        try:
+            _fis = int(os.environ.get("GLIA_ECAF_FISHER", "1"))
+        except ValueError:
+            _fis = 1 if os.environ.get("GLIA_ECAF_FISHER", "1") not in ("", "0") else 0
+        # 0 = off, 1 = Fisher subspace operator, 2 = dose-matched variance control
+        self.ecaf_fisher_mode = (_fis if self.ecaf else 0)
+        self.ecaf_fisher = self.ecaf and self.ecaf_fisher_mode > 0
+        self.ecaf_capture = self.ecaf and os.environ.get("GLIA_ECAF_CAPTURE", "1") == "1"
+        self.ecaf_engram = self.ecaf and os.environ.get("GLIA_ECAF_ENGRAM", "1") == "1"
+        self.ecaf_reg = float(os.environ.get("GLIA_ECAF_REG", "1e-2"))
+        self.ecaf_cover = float(os.environ.get("GLIA_ECAF_COVER", "0.9"))
+        self.ecaf_kmax = int(os.environ.get("GLIA_ECAF_KMAX", "32"))
+        self.ecaf_eta = float(os.environ.get("GLIA_ECAF_ETA", "0.75"))
+        self.ecaf_rho_e = float(os.environ.get("GLIA_ECAF_RHO_E", "0.9"))
+        self.ecaf_rho_a = float(os.environ.get("GLIA_ECAF_RHO_A", "0.99"))
+        # Integration gain of the slow capture state. Default = 1 - rho_a turns the
+        # update into a bounded EMA (a_c in [0,1]); alpha > 1 makes a_c an unbounded
+        # accumulator whose *relative* profile is what the operator uses (normalised to
+        # max 1). The bounded EMA cannot integrate a ~50-batch event window at
+        # tau_a = 1/(1-rho_a) = 100 batches, so the two settings answer different
+        # questions and both are shipped.
+        self.ecaf_alpha = float(os.environ.get("GLIA_ECAF_ALPHA",
+                                               "%.6f" % (1.0 - self.ecaf_rho_a)))
+        self.ecaf_tau = float(os.environ.get("GLIA_ECAF_TAU", "0.2"))
+        self.ecaf_leng = float(os.environ.get("GLIA_ECAF_LENG", "1.0"))
+        self.ecaf_kappa = float(os.environ.get("GLIA_ECAF_KAPPA", "2.0"))
+        self.fisher = None            # dict from fisher_discriminative_basis()
+        self.disc_share = None        # (S,) Fisher share in the U_old basis
+        self.P_D_base = None          # (S,S) build-time D router (capture's floor)
+        self.P_D_half = None          # (S,S) (I - P_D_base)^{1/2}, cached per task
+        self.ecaf_elig = None         # (C,) fast eligibility trace e_c
+        self.ecaf_cap = None          # (C,) slow capture state a_c, always in [0,1]
+        self.ecaf_cap_raw = None      # (C,) unnormalised accumulator when alpha > 1
+        self.ecaf_react = None        # (C,) instantaneous r_c of the last batch
+        self._ecaf_task = None
+        self._ecaf_b = 0
+        self._ecaf_ce_base = None
+        self._ecaf_mu = None; self._ecaf_prec = None; self._ecaf_logdet = None
+        self._ecaf_vhat = None
+        self._ecaf_logs = []          # per-task ECAF records (JSON-able)
+        self._ecaf_nu = []            # per-batch surprise, capped list
+        self._ecaf_trace = []         # (base_trace, eff_trace, open_mass) per batch
+        self._ecaf_leng_last = None
+        self._ecaf_leng_sum = 0.0; self._ecaf_leng_n = 0
+        self._ecaf_write_n = 0; self._ecaf_skip_n = 0
 
     # ------------------------------------------------------------------ state
     @torch.no_grad()
@@ -238,6 +463,23 @@ class LEBTController(torch.nn.Module):
         lam, U_old = torch.linalg.eigh(Sig_n)
         lam = lam.flip(0).clamp_min(0); U_old = U_old.flip(1)             # energy-ranked
         e_old = lam / lam.sum().clamp_min(1e-8)
+        # --- ECAF layer 1: discriminative structure of the old engrams -----------------
+        # The Fisher operator answers "which directions separate the old CLASSES",
+        # which is the object classification actually needs; the covariance energy
+        # above answers "where does the old feature cloud fluctuate", which can be
+        # large and useless at the same time (Brain §1.1).
+        self.fisher = None; self.disc_share = None
+        if self.ecaf and n_old >= 2:
+            try:
+                self.fisher = fisher_discriminative_basis(
+                    appr.means[:n_old], appr.covs_raw[:n_old],
+                    reg_rel=self.ecaf_reg, cover=self.ecaf_cover, kmax=self.ecaf_kmax)
+            except Exception as exc:                       # never break a run on this
+                print("[ecaf] fisher basis failed:", repr(exc), flush=True)
+                self.fisher = None
+            if self.fisher is not None:
+                self.disc_share = discriminative_share(
+                    U_old, self.fisher["U_F"], self.fisher["p"], self.fisher["K"])
         # --- slow Ca trace (ambient operator, basis independent) ---
         self.C_slow = Sig_n if self.C_slow is None else self.tau * self.C_slow + (1.0 - self.tau) * Sig_n
         # --- new-space structure from current-task TRAIN activity ---
@@ -281,6 +523,26 @@ class LEBTController(torch.nn.Module):
             ca_old, K_old = self._consolidation(v_old / v_old.sum().clamp_min(1e-8), width=self.ca_width)
             ca_new, K_new = self._consolidation(v_new / v_new.sum().clamp_min(1e-8), width=self.ca_width)
             ca_src = "slow_ca"
+        # ECAF layer 1b: which old modes count as "old memory structure".
+        #   mode 1 (fisher):     the D router is built in the Fisher basis below; the
+        #                        per-mode profile is kept for diagnostics only.
+        #   mode 2 (sham):       DOSE-MATCHED control -- protect the top-K_F modes by
+        #                        VARIANCE instead of by discrimination, same K_F, same
+        #                        floor, same trace. If mode 1 == mode 2 then the gain
+        #                        was dose, not discriminative structure.
+        # `ca_energy` (covariance/slow-Ca energy) stays the definition used by the
+        # old-space CYCLE weights, so the ECAF ablation changes exactly one object:
+        # the D router.
+        ca_energy = ca_old.clone()
+        K_disc = None
+        if self.ecaf_fisher_mode == 1 and self.fisher is not None:
+            ca_old, K_old = self._consolidation(self.disc_share, width=self.ca_width)
+            ca_src = "ecaf_fisher_subspace"
+        elif self.ecaf_fisher_mode == 2 and self.fisher is not None:
+            K_disc = int(self.fisher["K"])
+            ca_old = (torch.arange(self.S, device=ca_old.device) < K_disc).float()
+            K_old = K_disc
+            ca_src = "ecaf_sham_topK_variance"
         # dual-component read log (R3 §5.3): inherited vs injected decomposition
         self.r1_build_logs.append({"task": int(t), "fallback": self.r1_fallback, "ca_src": ca_src,
                                    "ca_old_total": [round(float(x), 6) for x in ca_old]})
@@ -322,18 +584,37 @@ class LEBTController(torch.nn.Module):
         # NEW-space (A: old -> new): transport what old memory occupies in the new basis.
         core_n = ca_new * (1.0 - ov_new); bridge_n = ca_new * ov_new
         M_A = self.floor_A + (1.0 - self.floor_A) * ca_new
-        M_D = M_A.clone() if self.shared else self.floor_D + (1.0 - self.floor_D) * core + self.bridge_D * bridge
-        W_old = ca_old.clone(); W_new = ca_new.clone()
+        # ECAF forces an INDEPENDENT D router: with shared=1 M_D := M_A, which would
+        # silently discard the Fisher operator (and, as Brain §1.2 notes, an index-wise
+        # copy across two different bases is not a statement about identity at all).
+        use_shared = self.shared and not (self.ecaf and self.ecaf_fisher_mode > 0)
+        if self.ecaf_fisher_mode == 1 and self.fisher is not None:
+            P_D_new = fisher_d_operator(self.fisher["U_F"], self.S, self.floor_D)
+            M_D = torch.diagonal(U_old.t() @ P_D_new @ U_old)      # diagnostic only
+            mask_src = "fisher_subspace"
+        else:
+            M_D = M_A.clone() if use_shared else self.floor_D + (1.0 - self.floor_D) * core + self.bridge_D * bridge
+            P_D_new = (U_old * M_D) @ U_old.t()
+            mask_src = "shared_M_A" if use_shared else "cov_modes"
+        W_old = ca_energy.clone(); W_new = ca_new.clone()
         W_old = W_old / W_old.mean() if float(W_old.mean()) > 1e-6 else torch.ones_like(W_old)
         W_new = W_new / W_new.mean() if float(W_new.mean()) > 1e-6 else torch.ones_like(W_new)
         self.U_old, self.U_new = U_old.detach(), U_new.detach()
         self.ca, self.ov = ca_old.detach(), ov_old.detach()
+        self.ca_energy = ca_energy.detach()
         self.ca_new, self.ov_new = ca_new.detach(), ov_new.detach()
         self.core, self.bridge = core.detach(), bridge.detach()
         self.M_A, self.M_D = M_A.detach(), M_D.detach()
         self.W_cyc, self.W_cyc_new = W_old.detach(), W_new.detach()
         self.P_A = ((U_new * M_A) @ U_new.t()).detach()
-        self.P_D = ((U_old * M_D) @ U_old.t()).detach()
+        self.P_D = P_D_new.detach()
+        # ECAF: freeze the build-time D router as the capture floor, then (re)create
+        # the class-level glial state for THIS task. Capture is per-engram, so the
+        # state must be sized to the old classes only and start from zero.
+        self.P_D_base = self.P_D.clone()
+        if self.ecaf:
+            self.P_D_half = half_complement(self.P_D_base)
+            self._ecaf_task_init(appr, n_old, t)
         self.version += 1
         self._wrap_cache = {}
         self.records.append({
@@ -352,6 +633,13 @@ class LEBTController(torch.nn.Module):
             "align_best_abs_cos_mean": float(align),
             "e_old_top5": [float(x) for x in e_old[:5]],
             "tau": self.tau, "shared": self.shared, "shuffle": self.shuffle,
+            "shared_effective": bool(use_shared),
+            "mask_src": mask_src,
+            "P_D_trace": float(torch.diagonal(self.P_D).sum()),
+            "ecaf_fisher_K": (int(self.fisher["K"]) if self.fisher is not None else None),
+            "ecaf_K_disc_modes": K_disc,
+            "ecaf_eig_share_top5": ([round(float(x), 6) for x in self.fisher["p"][:5]]
+                                    if self.fisher is not None else None),
             "laa_arm": self.laa_arm, "r1_arm": self.r1_arm, "ca_src": ca_src,
             "r1_fallback": self.r1_fallback,
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
@@ -680,6 +968,246 @@ class LEBTController(torch.nn.Module):
         self.r1_events_task = []
         self._r1_batch_idx = 0
 
+    # ------------------------------------------------------------- ECAF (Brain)
+    @torch.no_grad()
+    def _ecaf_task_init(self, appr, n_old, t):
+        """Per-task class-level glial state (layers 2-3) and its read-out constants.
+
+        Everything here is derived from the stored Gaussian engrams
+        (`appr.means`, `appr.covs`) -- no old images, no new parameters, and no
+        growth of the optimizer state.
+        """
+        C = int(n_old)
+        mu = appr.means[:C].detach().float()
+        cov = appr.covs[:C].detach().float().clone()
+        d = torch.diagonal(cov, dim1=1, dim2=2).mean().clamp_min(1e-8)
+        eye = torch.eye(self.S, device=cov.device, dtype=cov.dtype)
+        cov = cov + (1e-4 * float(d) + 1e-8) * eye
+        self._ecaf_task = int(t)
+        self._ecaf_b = 0
+        self._ecaf_ce_base = None
+        self._ecaf_mu = mu
+        self._ecaf_prec = torch.linalg.inv(cov)
+        self._ecaf_logdet = torch.linalg.slogdet(cov).logabsdet
+        self._ecaf_logpi = torch.full((C,), -float(np.log(C)), device=mu.device)
+        if self.fisher is not None and self.fisher["vhat"].shape[0] == C:
+            self._ecaf_vhat = self.fisher["vhat"]
+            self._ecaf_vhat_src = "fisher"
+        else:
+            self._ecaf_vhat = torch.nn.functional.normalize(
+                mu - mu.mean(0, keepdim=True), p=2, dim=1)
+            self._ecaf_vhat_src = "centred_mean"
+        self.ecaf_elig = torch.zeros(C, device=mu.device)
+        self.ecaf_cap = torch.zeros(C, device=mu.device)
+        self.ecaf_cap_raw = torch.zeros(C, device=mu.device)
+        self.ecaf_react = torch.zeros(C, device=mu.device)
+        self._ecaf_nu = []
+        self._ecaf_trace = []
+        self._ecaf_leng_sum = 0.0; self._ecaf_leng_n = 0; self._ecaf_leng_last = None
+        self._ecaf_write_n = 0; self._ecaf_skip_n = 0
+
+    @torch.no_grad()
+    def ecaf_batch(self, t, base_loss, z_old):
+        """ECAF layers 2-4 for one training batch (train-only, no_grad, state only).
+
+        layer 2  r_c  = mean_i q_i p(c|z_i)      class-conditional re-touch of the
+                                                 old engram, from the stored Gaussians
+        layer 3  e_c <- rho_e e_c + (1-rho_e) r_c                fast eligibility
+                 nu_b = clip((ce - EWMA(ce))/tau, 0, 1)          learning event proxy
+                 a_c <- rho_a a_c + (1-rho_a) nu_b e_c           event-conditioned capture
+        layer 4  P_D <- P0 + eta (I-P0)^1/2 G (I-P0)^1/2         PSD-bounded opening
+
+        Three-factor coincidence: re-touch without an event gives no capture (nu=0),
+        an event without re-touch gives no engram-specific capture (e_c=0).
+        """
+        if not (self.ecaf and self.ecaf_capture):
+            return
+        if t == 0 or self.U_old is None or self.M_D is None or self.ecaf_elig is None:
+            return
+        if self._ecaf_task != int(t):
+            return
+        b = self._ecaf_b
+        self._ecaf_b += 1
+        z = z_old.detach().float()
+        step = max(1, int(z.shape[0]) // 128)          # bound cost, keep determinism
+        if step > 1:
+            z = z[::step]
+        diff = z.unsqueeze(1) - self._ecaf_mu.unsqueeze(0)
+        tmp = torch.einsum("bcs,cst->bct", diff, self._ecaf_prec)
+        d2 = (tmp * diff).sum(-1).clamp_min(0.0)       # (B,C) squared Mahalanobis
+        logits = -0.5 * d2 - 0.5 * self._ecaf_logdet + self._ecaf_logpi
+        post = torch.softmax(logits, dim=1)
+        q = torch.exp(-0.5 * d2.min(1).values / float(self.S))
+        r = (q.unsqueeze(1) * post).mean(0)            # (C,)
+        self.ecaf_react = r
+        self.ecaf_elig = self.ecaf_rho_e * self.ecaf_elig + (1.0 - self.ecaf_rho_e) * r
+        ce = float(base_loss.detach())
+        if self._ecaf_ce_base is None:
+            self._ecaf_ce_base = ce
+        nu = (ce - self._ecaf_ce_base) / max(self.ecaf_tau, 1e-6)
+        nu = float(min(1.0, max(0.0, nu)))
+        self._ecaf_ce_base = 0.98 * self._ecaf_ce_base + 0.02 * ce
+        self._ecaf_nu.append(round(nu, 5))
+        raw = self.ecaf_rho_a * self.ecaf_cap_raw + self.ecaf_alpha * nu * self.ecaf_elig
+        raw = raw.clamp_min(0.0)
+        self.ecaf_cap_raw = raw
+        m = float(raw.max())
+        # Bounded EMA (alpha = 1-rho_a) keeps a_c <= 1 and this is the identity.
+        # Unbounded accumulation (alpha > 1) is normalised here, so every consumer of
+        # `ecaf_cap` (G, engram weights, audit) still sees a 0..1 capture profile.
+        self.ecaf_cap = raw / m if m > 1.0 else raw
+        self._ecaf_write_PD()
+
+    @torch.no_grad()
+    def _ecaf_write_PD(self):
+        """Rebuild P_D in place from the frozen base and the current capture state."""
+        a = self.ecaf_cap
+        if a is None or float(a.max()) <= 1e-8:
+            self._ecaf_skip_n += 1
+            return
+        G = capture_gram(self._ecaf_vhat, a)
+        if G is None or self.P_D_half is None:
+            return
+        P_eff, _ = capture_operator(self.P_D_base, self.P_D_half, G, self.ecaf_eta)
+        self.P_D.copy_(P_eff)
+        self._ecaf_write_n += 1
+        self._ecaf_trace.append([round(float(self.P_D_base.diagonal().sum()), 6),
+                                 round(float(P_eff.diagonal().sum()), 6)])
+
+    def ecaf_engram_loss(self, A_g):
+        """ECAF layer 5: capture-weighted between-class angular geometry.
+
+            L_engram = sum_{c<d} w_cd (cos<new>_cd - cos<old>_cd)^2 / sum w_cd
+            w_cd     = 1 + kappa (a_c + a_d)
+
+        The adapter may move the whole old structure (no identity constraint); what it
+        may NOT do is distort which classes are close to which, least of all for the
+        engrams the glia has captured.  Returns None when the arm is off.
+        """
+        if not (self.ecaf and self.ecaf_engram):
+            return None
+        if self.ecaf_cap is None or self.ecaf_cap.numel() < 3:
+            return None
+        C = int(self.ecaf_cap.numel())
+        mu = self.appr.means[:C].detach().float()
+        if mu.shape[0] < 3:
+            return None
+        mc = mu - mu.mean(0, keepdim=True)
+        mt = A_g(mu)
+        mt = mt - mt.mean(0, keepdim=True)
+        Go = torch.nn.functional.normalize(mc, p=2, dim=1)
+        Gn = torch.nn.functional.normalize(mt, p=2, dim=1)
+        Go = Go @ Go.t(); Gn = Gn @ Gn.t()
+        a = self.ecaf_cap.clamp(0.0, 1.0)
+        W = 1.0 + self.ecaf_kappa * (a.unsqueeze(1) + a.unsqueeze(0))
+        iu = torch.triu_indices(C, C, offset=1, device=mu.device)
+        w = W[iu[0], iu[1]]
+        d = (Gn - Go)[iu[0], iu[1]] ** 2
+        loss = (w * d).sum() / w.sum().clamp_min(1e-8)
+        self._ecaf_leng_last = float(loss.detach())
+        self._ecaf_leng_sum += self._ecaf_leng_last
+        self._ecaf_leng_n += 1
+        return loss
+
+    @torch.no_grad()
+    def ecaf_diag(self, t):
+        """One JSON-able record per task: did the three layers actually act?"""
+        rec = {"task": int(t), "ecaf": bool(self.ecaf),
+               "switches": {"fisher": bool(self.ecaf_fisher),
+                            "capture": bool(self.ecaf_capture),
+                            "engram": bool(self.ecaf_engram)},
+               "params": {"eta": self.ecaf_eta, "reg": self.ecaf_reg,
+                          "cover": self.ecaf_cover, "rho_e": self.ecaf_rho_e,
+                          "rho_a": self.ecaf_rho_a, "tau": self.ecaf_tau,
+                          "leng": self.ecaf_leng, "kappa": self.ecaf_kappa,
+                          "kmax": self.ecaf_kmax}}
+        if not self.ecaf:
+            return rec
+        if self.fisher is not None:
+            f = self.fisher
+            rec["fisher"] = {"K": int(f["K"]), "reg": round(float(f["reg"]), 8),
+                             "eig_top8": [float(x) for x in f["eig"][:8]],
+                             "share_top8": [round(float(x), 6) for x in f["p"][:8]],
+                             "K90_cov_energy": (int(self.records[-1]["K90_old"])
+                                                if self.records else None)}
+        if self.disc_share is not None:
+            top = torch.topk(self.disc_share, min(8, self.S))
+            rec["disc_share"] = {"sum": round(float(self.disc_share.sum()), 6),
+                                 "top5": [[int(i), round(float(v), 6)] for i, v in
+                                          zip(top.indices.tolist()[:5], top.values.tolist()[:5])],
+                                 "top8_mass": round(float(top.values.sum()), 6),
+                                 "uniform_mass_8": round(8.0 / self.S, 6)}
+            # Fidelity of the PER-MODE PROXY (kept because it is the reason the mask
+            # is not built per-mode): fraction of each Fisher direction covered by the
+            # ca>0.5 mode set. On the real task-1 state this is ~0.84 over 43/64 modes,
+            # i.e. the proxy would have protected two thirds of the space -- a mode
+            # profile cannot express a K-dim subspace.
+            if self.ca is not None and self.fisher is not None and self.U_old is not None:
+                A2 = (self.U_old.t() @ self.fisher["U_F"][:, :self.fisher["K"]]) ** 2
+                prot = (self.ca > 0.5).float()
+                cov_k = (A2 * prot.unsqueeze(1)).sum(0)
+                rec["fisher"]["proxy_cover"] = {
+                    "mean": round(float(cov_k.mean()), 4),
+                    "min": round(float(cov_k.min()), 4),
+                    "n_modes_protected": int(prot.sum())}
+        if self.M_D is not None:
+            rec["mask"] = {"M_D_diag_sum": round(float(self.M_D.sum()), 6),
+                           "M_D_diag_mean": round(float(self.M_D.mean()), 6),
+                           "mask_src": (self.records[-1].get("mask_src")
+                                        if self.records else None),
+                           "ca_src": (self.records[-1]["ca_src"] if self.records else None)}
+            if self.ca is not None:
+                rec["mask"]["ca_mean"] = round(float(self.ca.mean()), 6)
+                rec["mask"]["n_ca_gt_half"] = int((self.ca > 0.5).sum())
+            if getattr(self, "ca_energy", None) is not None:
+                rec["mask"]["ca_energy_mean"] = round(float(self.ca_energy.mean()), 6)
+                rec["mask"]["n_ca_energy_gt_half"] = int((self.ca_energy > 0.5).sum())
+        if self.P_D_base is not None:
+            ev0 = torch.linalg.eigvalsh(0.5 * (self.P_D_base + self.P_D_base.t()))
+            rec["P_D_base"] = {"trace": round(float(self.P_D_base.diagonal().sum()), 6),
+                               "eig_min": round(float(ev0.min()), 8),
+                               "eig_max": round(float(ev0.max()), 8),
+                               "n_eig_gt_half": int((ev0 > 0.5).sum())}
+        if self.P_D is not None:
+            ev = torch.linalg.eigvalsh(0.5 * (self.P_D + self.P_D.t()))
+            rec["P_D_now"] = {"trace": round(float(self.P_D.diagonal().sum()), 6),
+                              "eig_min": round(float(ev.min()), 8),
+                              "eig_max": round(float(ev.max()), 8)}
+            if self.P_D_base is not None:
+                rec["P_D_gain"] = round(float(self.P_D.diagonal().sum()
+                                             - self.P_D_base.diagonal().sum()), 6)
+        if self.ecaf_cap is not None:
+            a = self.ecaf_cap
+            top = torch.topk(a, min(5, a.numel()))
+            rec["capture"] = {"mean": round(float(a.mean()), 6),
+                              "max": round(float(a.max()), 6),
+                              "n_gt_half": int((a > 0.5).sum()),
+                              "top5": [[int(i), round(float(v), 5)] for i, v in
+                                       zip(top.indices.tolist(), top.values.tolist())],
+                              "writes": int(self._ecaf_write_n),
+                              "skips": int(self._ecaf_skip_n),
+                              "vhat_src": getattr(self, "_ecaf_vhat_src", None)}
+        if self.ecaf_elig is not None:
+            rec["eligibility"] = {"mean": round(float(self.ecaf_elig.mean()), 6),
+                                  "max": round(float(self.ecaf_elig.max()), 6)}
+        if self._ecaf_nu:
+            nu = np.asarray(self._ecaf_nu, dtype=float)
+            rec["surprise"] = {"n": int(nu.size), "mean": round(float(nu.mean()), 5),
+                               "frac_gt_half": round(float((nu > 0.5).mean()), 4)}
+        if self.ecaf_react is not None:
+            rec["react"] = {"mean": round(float(self.ecaf_react.mean()), 6),
+                            "max": round(float(self.ecaf_react.max()), 6)}
+        if self._ecaf_leng_n:
+            rec["engram"] = {"last": round(float(self._ecaf_leng_last or 0.0), 6),
+                             "mean": round(float(self._ecaf_leng_sum / self._ecaf_leng_n), 6),
+                             "n": int(self._ecaf_leng_n)}
+        if self._ecaf_trace:
+            tr = self._ecaf_trace
+            rec["operator_trace"] = {"n": len(tr), "first": tr[0], "last": tr[-1],
+                                     "base": tr[0][0]}
+        self._ecaf_logs.append(rec)
+        return rec
+
     # ---------------------------------------------------------------- routing
     @torch.no_grad()
     def glial_diag(self, t):
@@ -767,6 +1295,10 @@ class LEBTController(torch.nn.Module):
         self.glial_writes += 1
         if self.U_old is None:
             return
+        # ECAF owns the D router when armed (its base operator is not diagonal in the
+        # covariance basis, so `M_D + d_old` would destroy the off-diagonal structure).
+        if self.ecaf:
+            return
         # ---- invariant 2: the D router is rebuilt in the OLD basis ---------------
         dM = Meff - self.M_A
         # diag(U_old^T  U_new diag(dM) U_new^T  U_old)  -- the same projection the
@@ -849,6 +1381,11 @@ class LEBTController(torch.nn.Module):
                    "n_events": len(self.r1_events_all), "settlements": self.r1_settlements,
                    "build_logs": self.r1_build_logs, "audit_fail": self.r1_audit_fail},
             "glial": extra,
+            "ecaf": {"enabled": bool(self.ecaf), "switches": {
+                         "fisher": bool(self.ecaf_fisher),
+                         "capture": bool(self.ecaf_capture),
+                         "engram": bool(self.ecaf_engram)},
+                     "records": self._ecaf_logs},
             "params": {"S": self.S, "k_act": self.k_act, "n_collect": self.n_collect, "tau": self.tau,
                        "floor_A": self.floor_A, "floor_D": self.floor_D, "bridge_D": self.bridge_D,
                        "ca_width": self.ca_width, "ov_width": self.ov_width},

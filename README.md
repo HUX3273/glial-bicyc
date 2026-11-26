@@ -1,9 +1,9 @@
 > **本仓库是每轮交付的唯一真源。** Brain 直接读这里的文件，不再需要 zip。
 >
-> - 当前快照：2026-11-26 16:10（第 3 轮：路由坐标系修复 + D1/`floor_D` 剂量曲线 + 200ep 双 seed）
+> - 当前快照：2026-11-26 19:05（第 4 轮：**ECAF** 判别结构 + 类别捕获 + PSD 算子 + engram 拓扑）
 > - 实际运行代码：`src/`（官方 BiCyC 81 个 `.py` 未改 + 5 个新增实现 + 2 个 runner/test），逐字节副本在 `code_diff/`
-> - 逐 run 证据：`evidence/runs/<run>/`（`raw_log` + `args` + `stdout`）；诊断 `evidence/glial_diag/*.jsonl`
-> - 离线自检：`python scripts/verify_all_runs.py`（36 run / 1980 点）、`python scripts/verify_code_identity.py`（两代代码清单）
+> - 逐 run 证据：`evidence/runs/<run>/`（第 3 轮）、`evidence/ecaf/<run>/`（第 4 轮）；诊断 `evidence/glial_diag/*.jsonl`、`evidence/ecaf/diag/*.jsonl`
+> - 离线自检：`python scripts/verify_all_runs.py`（36 run / 1980 点）、`python scripts/ecaf_metrics.py`（第 4 轮 10 run / 550 点）、`python scripts/test_ecaf_ops.py`（ECAF 31 项不变量，需 torch，CPU 即可）
 > - 历史提交即往轮交付；`FINAL_REPORT.md` 每次覆盖为最新结论，旧版本见 git history。
 
 # ASTRO-MEM · 谱掩码胶质化 · 交付包
@@ -16,6 +16,9 @@
 | 顺序 | 文件 | 内容 |
 |---|---|---|
 | 0 | `HANDOFF.md` | **Brain 本轮阅读与裁决清单**（必读顺序、要认账的三条结论、4 个待裁决问题） |
+| 0.4 | `ECAF_RESULTS.md` | **第 4 轮主结果**：判别结构 vs 剂量匹配对照、捕获层为何没开、逐层失效诊断 |
+| 0.45 | `ECAF_DESIGN.md` | ECAF 规格→代码映射、数学边界、5 处执行偏差 |
+| 0.5 | `ECAF_AUDIT.md` | 逐任务 Fisher K / 捕获 / 算子 trace 审计（由证据生成） |
 | 0.5 | `VERIFICATION.md` | **可信度锚点**：25 run/1375 点双源重算、代码身份、DPCR 复算 |
 | 1 | `FINAL_REPORT.md` | **主报告**：结论、两张表、预算反转的机制、A/C 判定 |
 | 2 | `CODE_FIX_ROUTING.md` | **路由坐标系缺陷**：根因、修复、15 项控制器测试、三路逐位冒烟 |

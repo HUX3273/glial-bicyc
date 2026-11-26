@@ -86,6 +86,36 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 > 证据取得方式：两个 run 结束后经 SFTP 从服务器拉取 `raw_log`/`args`/`stdout`，再归档到
 > `evidence/runs/<run>/`；拉取脚本含服务器凭据读取逻辑，**不随仓库分发**（本地运维脚本）。
 
+
+## 2.7 第 4 轮 ECAF（30ep / 10 task / CIFAR-100 B0-Inc10）
+
+基线沿用第 3 轮 D1：`GLIA_LEBT_SHARED=0 GLIA_LEBT_FLOOR_D=0.05`，ECAF 开关见 `ECAF_DESIGN.md §6`。
+证据：`evidence/ecaf/<run>/` + `evidence/ecaf/diag/<run>.jsonl`；离线重算 `scripts/ecaf_metrics.py`。
+
+| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | 证据目录 |
+|---|---|---:|---:|---:|---:|---:|---|
+| ecaf_full_30_s1993 | Fisher + 捕获 + engram | 53.976 | 40.220 | 16.711 | 45.00 | 42.90 | `evidence/ecaf/ecaf_full_30_s1993/` |
+| ecaf_full_30_s1994 | 同上 | 53.974 | 40.030 | 16.322 | 41.40 | 43.70 | `evidence/ecaf/ecaf_full_30_s1994/` |
+| **ecaf_full 均值** | — | **53.975** | **40.125** | **16.517** | **43.20** | **43.30** | — |
+| ecaf_f_30_s1993 | 仅 Fisher D 算子 | 54.074 | 40.160 | 16.856 | 45.20 | 43.30 | `evidence/ecaf/ecaf_f_30_s1993/` |
+| ecaf_f_30_s1994 | 同上 | 53.963 | 39.890 | 16.489 | 41.20 | 44.20 | `evidence/ecaf/ecaf_f_30_s1994/` |
+| **ecaf_f 均值** | — | **54.019** | **40.025** | **16.673** | **43.20** | **43.75** | — |
+| ecaf_fc_30_s1993 | Fisher + 捕获 | 54.041 | 40.310 | 16.778 | 46.00 | 43.20 | `evidence/ecaf/ecaf_fc_30_s1993/` |
+| ecaf_fe_30_s1993 | Fisher + engram | 53.997 | 40.150 | 16.833 | 45.20 | 43.70 | `evidence/ecaf/ecaf_fe_30_s1993/` |
+| ecaf_c_30_s1993 | 捕获开、Fisher 关（负对照） | 54.847 | 41.450 | 19.433 | 51.10 | 40.20 | `evidence/ecaf/ecaf_c_30_s1993/` |
+| ecaf_sham_30_s1993 | **剂量匹配**：方差 top-K_F | 54.479 | 41.420 | 19.856 | 55.10 | 40.20 | `evidence/ecaf/ecaf_sham_30_s1993/` |
+| ecaf_sham_30_s1994 | 同上 | 54.206 | 41.030 | 18.833 | 51.60 | 40.60 | `evidence/ecaf/ecaf_sham_30_s1994/` |
+| **ecaf_sham 均值** | — | **54.343** | **41.225** | **19.345** | **53.35** | **40.40** | — |
+| ecaf_fullA_30_s1993 | 饱和捕获（α=1，增益 100×） | 53.777 | 39.930 | 17.011 | 43.50 | 43.00 | `evidence/ecaf/ecaf_fullA_30_s1993/` |
+| d1fd005_30_s1993（参照） | D1 基线 | 55.025 | 41.870 | 19.122 | 51.70 | 41.20 | `evidence/runs/d1fd005_30_s1993/` |
+| d1fd005_30_s1994（参照） | D1 基线 | 54.853 | 41.420 | 18.522 | 48.40 | 44.70 | `evidence/runs/d1fd005_30_s1994/` |
+
+**噪声地板**：`ecaf_c` 与 `fd005` 只差 trace 0.02 的掩码扰动（0.1%），A_last 差 0.42
+⇒ 30ep 单 seed 下 |ΔA_last| < 0.5 不可解释。
+
+**代码身份**：`lebt_controller.py` v1 `cc0f4499…`（前 7 臂）/ v2 `de60e8a8…`（fullA）；
+`bicyc_lebt.py` `37964f58…`；官方 `bicyc.py` `354a3180…` 未改。
+
 ## 3. 已完成的分析性证据
 
 | 项 | 结果 | 文件 |
@@ -94,6 +124,8 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 | 掩码语义确认 | `M` 越大越允许传输 | `FINAL_REPORT §3.1` |
 | ΔM 审计 | 17 个 run 的逐 task JSONL | `evidence/glial_diag/*.jsonl` |
 | 机制单元测试 | 13/13 PASS（对交付版 `43465cf4` 重跑） | `evidence/glial_mask_unit_test.txt` |
+| **ECAF 不变量测试** | **31/31 PASS**（Fisher 基、PSD 边界、退化性、捕获、engram 梯度） | `scripts/test_ecaf_ops.py` |
+| **ECAF 逐任务审计** | K_F 7→15、捕获增益、算子 trace | `evidence/ecaf/diag/*.jsonl`、`ECAF_AUDIT.md` |
 | 预算反转 | 30ep +2.199/+1.630；200ep −0.436/−1.115 | `FINAL_REPORT §2` |
 | 逐 task 遗忘曲线 | task0 差 −6.05（30ep）/ −20.45（200ep） | `tables/main_results.csv` |
 | 空转偏移 | 30ep 均值 +0.124/+0.190；200ep 逐 seed +0.279/+1.82、−0.026/+0.19（均值 +0.127/+1.005） | 同上 |

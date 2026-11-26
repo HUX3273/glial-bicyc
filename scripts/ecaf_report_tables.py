@@ -1,0 +1,140 @@
+"""Generate the markdown tables of ECAF_RESULTS.md from the shipped evidence.
+
+Everything printed here is derived from files inside the delivery package:
+  evidence/ecaf/<run>/raw_log-*.txt     (55 evaluation points per run)
+  evidence/ecaf/diag/<run>.jsonl        (per-task Fisher/capture/operator audit)
+  evidence/runs/<run>/raw_log-*.txt     (round-3 reference rows)
+
+    python scripts/ecaf_report_tables.py            # all tables
+    python scripts/ecaf_report_tables.py --diag     # per-task audit table only
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DELIV = os.path.join(ROOT, "ASTRO_MEM_SPECTRAL_GLIAL_20261126")
+
+REF = [
+    # label, evidence dir, note
+    ("D1 fd=0.05 s1993", "evidence/runs/d1fd005_30_s1993", "reference (ECAF off)"),
+    ("D1 fd=0.05 s1994", "evidence/runs/d1fd005_30_s1994", "reference (ECAF off)"),
+    ("P0B3 s1993", "evidence/runs/p0_30_s1993", "shared=1, ECAF off"),
+    ("official BiCyC s1993", "evidence/runs/official_30ep_lbi1_s1993", "official"),
+]
+ARMS = [
+    ("ecaf_sham s1993", "ecaf_sham_30_s1993", "FISHER=2 dose-matched variance control"),
+    ("ecaf_f s1993", "ecaf_f_30_s1993", "Fisher D operator only"),
+    ("ecaf_fe s1993", "ecaf_fe_30_s1993", "Fisher + engram geometry"),
+    ("ecaf_fc s1993", "ecaf_fc_30_s1993", "Fisher + class capture"),
+    ("ecaf_c s1993", "ecaf_c_30_s1993", "capture on the cov-mode (D1) base"),
+    ("ecaf_full s1993", "ecaf_full_30_s1993", "complete ECAF"),
+    ("ecaf_full s1994", "ecaf_full_30_s1994", "complete ECAF, 2nd seed"),
+    ("ecaf_fullA s1993", "ecaf_fullA_30_s1993", "saturating capture (alpha=1)"),
+]
+
+
+def tag(d):
+    g = sorted(glob.glob(os.path.join(d, "raw_log-*.txt")))
+    if not g:
+        return {}
+    out = {}
+    for line in open(g[-1], errors="ignore"):
+        try:
+            r = json.loads(line)
+        except Exception:
+            continue
+        if r.get("group") == "test" and r.get("name") == "acc_tag":
+            out[(int(r["task"]), int(r["iter"]))] = float(r["value"])
+    return out
+
+
+def metrics(d):
+    if len(d) != 55:
+        return None
+    rows = [sum(d[(t, u)] for u in range(t + 1)) / (t + 1) for t in range(10)]
+    f = [max(d[(t, u)] for t in range(u, 10)) - d[(9, u)] for u in range(9)]
+    return {"A_inc": sum(rows) / 10, "A_last": rows[-1], "Forget": sum(f) / 9,
+            "cur9": d[(9, 9)], "task0": d[(9, 0)],
+            "rows": rows, "matrix": d}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--diag", action="store_true")
+    a = ap.parse_args()
+
+    if not a.diag:
+        print("### 主表（30ep / CIFAR-100 B0-Inc10 / 10 task）\n")
+        print("| run | 配置 | A_inc | A_last | Forget | cur9 | task0 | Δ A_last vs D1 s1993 |")
+        print("|---|---|---:|---:|---:|---:|---:|---:|")
+        base = metrics(tag(os.path.join(DELIV, REF[0][1])))
+        for label, rel, note in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m is None:
+                print("| %s | %s | — | — | — | — | — | — |" % (label, note))
+                continue
+            d = m["A_last"] - base["A_last"]
+            print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                  (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                   m["task0"], d))
+        for label, run, note in ARMS:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecaf", run)))
+            if m is None:
+                print("| %s | %s | (pending) | | | | | |" % (label, note))
+                continue
+            d = m["A_last"] - base["A_last"]
+            print("| %s | %s | %.3f | %.3f | %.3f | %.2f | %.2f | %+.3f |" %
+                  (label, note, m["A_inc"], m["A_last"], m["Forget"], m["cur9"],
+                   m["task0"], d))
+
+        print("\n### 逐任务 A_t（平均已见任务精度）\n")
+        print("| run | " + " | ".join("t%d" % t for t in range(10)) + " |")
+        print("|---|" + "---:|" * 10)
+        for label, rel, _ in REF:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+        for label, run, _ in ARMS:
+            m = metrics(tag(os.path.join(DELIV, "evidence/ecaf", run)))
+            if m:
+                print("| %s | %s |" % (label, " | ".join("%.1f" % x for x in m["rows"])))
+
+        print("\n### 末任务类组：task0 / cur9（保留 vs 可塑性）\n")
+        print("| run | task0 | cur9 | A_last |")
+        print("|---|---:|---:|---:|")
+        for label, rel, _ in REF + [(l, "evidence/ecaf/" + r, n) for l, r, n in ARMS]:
+            m = metrics(tag(os.path.join(DELIV, rel)))
+            if m:
+                print("| %s | %.2f | %.2f | %.3f |" % (label, m["task0"], m["cur9"], m["A_last"]))
+
+    print("\n### 逐任务 ECAF 审计（层 1–5 是否真的动作）\n")
+    print("| run | task | K_F | K90 | base_trace | now_trace | gain | a_mean | a_max | ν>0.5 | L_engram |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for label, run, _ in ARMS:
+        p = os.path.join(DELIV, "evidence/ecaf/diag", run + ".jsonl")
+        if not os.path.exists(p):
+            print("| %s | — | (pending) | | | | | | | | |" % label)
+            continue
+        for line in open(p, encoding="utf-8"):
+            r = json.loads(line)
+            f = r.get("fisher", {}) or {}
+            pb = r.get("P_D_base", {}) or {}
+            pn = r.get("P_D_now", {}) or {}
+            cap = r.get("capture", {}) or {}
+            sur = r.get("surprise", {}) or {}
+            eng = r.get("engram", {}) or {}
+            if r.get("task", 0) == 0 and not f:
+                continue
+            print("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                label, r["task"], f.get("K", "—"), f.get("K90_cov_energy", "—"),
+                pb.get("trace", "—"), pn.get("trace", "—"), r.get("P_D_gain", "—"),
+                cap.get("mean", "—"), cap.get("max", "—"), sur.get("frac_gt_half", "—"),
+                eng.get("mean", "—")))
+
+
+if __name__ == "__main__":
+    main()

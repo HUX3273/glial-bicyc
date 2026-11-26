@@ -83,6 +83,9 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 
 `--save-models` 的 checkpoint **不可用**（官方入口存的是孤儿 LLL_Net），详见 `CHECKPOINT_AUDIT.md`。
 
+> 证据取得方式：两个 run 结束后经 SFTP 从服务器拉取 `raw_log`/`args`/`stdout`，再归档到
+> `evidence/runs/<run>/`；拉取脚本含服务器凭据读取逻辑，**不随仓库分发**（本地运维脚本）。
+
 ## 3. 已完成的分析性证据
 
 | 项 | 结果 | 文件 |

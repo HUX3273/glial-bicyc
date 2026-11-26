@@ -1,0 +1,3 @@
+# keep bytes exactly as produced: md5 claims in BASELINE_CODE_LOCK.md / VERIFICATION.md
+# must survive a clone on any OS (no CRLF conversion)
+* -text

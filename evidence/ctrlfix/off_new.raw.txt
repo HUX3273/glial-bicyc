@@ -1,0 +1,9 @@
+{"group": "test", "iter": 0, "name": "loss", "task": 0, "time": "2026-11-26-10-53", "value": 0}
+{"group": "test", "iter": 0, "name": "acc_taw", "task": 0, "time": "2026-11-26-10-53", "value": 88.7000024318695}
+{"group": "test", "iter": 0, "name": "acc_tag", "task": 0, "time": "2026-11-26-10-53", "value": 88.7000024318695}
+{"group": "test", "iter": 0, "name": "loss", "task": 1, "time": "2026-11-26-10-55", "value": 0}
+{"group": "test", "iter": 0, "name": "acc_taw", "task": 1, "time": "2026-11-26-10-55", "value": 88.7000024318695}
+{"group": "test", "iter": 0, "name": "acc_tag", "task": 1, "time": "2026-11-26-10-55", "value": 73.60000014305115}
+{"group": "test", "iter": 1, "name": "loss", "task": 1, "time": "2026-11-26-10-56", "value": 0}
+{"group": "test", "iter": 1, "name": "acc_taw", "task": 1, "time": "2026-11-26-10-56", "value": 65.49999713897705}
+{"group": "test", "iter": 1, "name": "acc_tag", "task": 1, "time": "2026-11-26-10-56", "value": 57.30000138282776}

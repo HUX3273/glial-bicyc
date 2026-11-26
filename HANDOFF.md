@@ -21,7 +21,7 @@
 |---|---|---|
 | 1 | `ECAFR2_RESULTS.md` §2–§4 | 主表、逐任务曲线、**目标在降而指标在崩**的对照 |
 | 2 | `ECAFR2_RESULTS.md` §5 | 三种简单解释如何被逐一排除 + 真正的机制（`D∘A` vs `A`） |
-| 3 | `ECAFR2_RESULTS.md` §6.1 | `sep_all / hit_old / proto_shift` 的全部数据与 `r = 0.957` 那条关系线 |
+| 3 | `ECAFR2_RESULTS.md` §6.1–6.2 | `sep_all / hit_old / proto_shift` 全部数据、`r = 0.957` 关系线、梯度比 1.34 |
 | 4 | `ECAFR2_DESIGN.md` | 规格→代码映射；自动温度、冻结语义、执行偏差 |
 | 5 | `ECAFR2_AUDIT.md` | 逐任务全表（dist / cov_ratio / sep_all / hit_old / shift / P_D） |
 
@@ -67,6 +67,10 @@ python scripts/test_ecaf_ops.py             # 91 项不变量（需 torch，CPU 
 18 个点合并回归 `A_t ≈ 25.0 + 38.6·sep_all`，`r = 0.957`，
 两臂残差均值 ±1.66 ⇒ **R2-A 没改变遗忘的规律，只是把系统更快地推上同一条曲线。**
 
+**③b 也不是「权重不够」**：adapter 上 `|g_dist|/|g_pair| = 1.34`（0.7175 / 0.5335，任务 1）。
+第 5 轮是「损失大（1.26×）、梯度小（0.21×）」，本轮正好相反 —— 「**损失小（0.20×）、梯度大（1.34×）**」。
+所以拿损失量级判断谁在主导是错的；在 `clip_grad_norm(1.0)` 下决定方向的是梯度。
+
 **④ 加性关系项依然安全，且与第 5 轮逐位一致。**
 
 `ecafr2_d` = 54.662 / 41.470 / 18.700 / 50.30 / 43.00，与第 5 轮 `ecafr_dadd` **五项完全相同**。
@@ -101,7 +105,8 @@ python scripts/test_ecaf_ops.py             # 91 项不变量（需 torch，CPU 
 
 | 项 | 为什么 |
 |---|---|
-| `probe_r2b` 的梯度比 | 探针闸门 bug（`ecafr_probe_once` 只认 `self.ecafr`）导致前两个 probe 臂没采到；`r2b` 是补跑（闸门已修）。若它最终仍无 `g_pair/g_dist`，则本轮**没有**梯度比的直接测量，只能用「目标确实在下降」间接排除权重假说 |
+| ~~`probe_r2b` 的梯度比~~ | **已拿到**（`\|g_dist\|/\|g_pair\| = 1.34`，任务 1 一次测量）；原条目保留以记录这次闸门 bug |
+| ~~`probe_r2b` 的梯度比（原缺）~~ | 探针闸门 bug（`ecafr_probe_once` 只认 `self.ecafr`）导致前两个 probe 臂没采到；`r2b` 是补跑（闸门已修）。若它最终仍无 `g_pair/g_dist`，则本轮**没有**梯度比的直接测量，只能用「目标确实在下降」间接排除权重假说 |
 | 服务器端 `probe_r2a` 的 diag（12 行） | 被 22:49 的重复启动追加了 2 行；**交付的 10 行快照**才是有效证据（与 `ecafr2_a` 逐位相同） |
 | 2-task 冒烟的任何数字 | 每任务 1 个 adapt epoch，adapter 未收敛（第 5 轮已撤回过一次同类论据） |
 | `ECAF_DESIGN.md` / `ECAF_RESULTS.md` / `ECAFR_DESIGN.md` | 第 4/5 轮，只在对照时看 |

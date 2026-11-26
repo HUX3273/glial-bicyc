@@ -51,6 +51,7 @@ RUNS = [
     ("ecafr2_full_s1994", "evidence/ecafr2/ecafr2_full_30_s1994"),
     ("probe_base_s1993", "evidence/ecafr2/probe_base_30_s1993"),
     ("probe_r2a_s1993", "evidence/ecafr2/probe_r2a_30_s1993"),
+    ("probe_r2b_s1993", "evidence/ecafr2/probe_r2b_30_s1993"),
     # --- reference rows (round 3, same code except ECAF off) ---
     ("fd005_s1993", "evidence/runs/d1fd005_30_s1993"),
     ("fd005_s1994", "evidence/runs/d1fd005_30_s1994"),
@@ -65,6 +66,8 @@ def tag(d):
     g = sorted(glob.glob(os.path.join(d, "raw_log-*.txt")))
     if not g:
         return {}
+    # prefer the complete run when a re-launch left a truncated raw_log behind
+    g = [max(g, key=lambda f: sum(1 for l in open(f, errors="ignore") if '"acc_tag"' in l))]
     out = {}
     for line in open(g[-1], errors="ignore"):
         try:

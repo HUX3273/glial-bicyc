@@ -42,6 +42,9 @@ def tag(d):
     g = sorted(glob.glob(os.path.join(d, "raw_log-*.txt")))
     if not g:
         return {}
+    # A re-launch can leave a truncated second raw_log behind; pick the one with the
+    # most evaluation points instead of blindly taking the newest by name.
+    g = [max(g, key=lambda f: sum(1 for l in open(f, errors="ignore") if '"acc_tag"' in l))]
     out = {}
     for line in open(g[-1], errors="ignore"):
         try:

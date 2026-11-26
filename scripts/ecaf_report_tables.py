@@ -16,7 +16,8 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DELIV = os.path.join(ROOT, "ASTRO_MEM_SPECTRAL_GLIAL_20261126")
+_CANDS = [os.path.join(ROOT, "ASTRO_MEM_SPECTRAL_GLIAL_20261126"), ROOT]
+DELIV = next((c for c in _CANDS if os.path.isdir(os.path.join(c, "evidence", "ecaf"))), _CANDS[0])
 
 REF = [
     # label, evidence dir, note

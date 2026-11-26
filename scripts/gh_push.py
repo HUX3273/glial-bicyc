@@ -48,11 +48,56 @@ def read_token() -> str:
     )
 
 
+REPO_ONLY = {".git", ".gitignore", ".gitattributes"}   # never deleted by --re-stage
+GITIGNORE = """# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# ---- local / private (never publish) ----
+docs/
+*.token
+*.pem
+token.txt
+
+# ---- experiment leftovers / binaries ----
+packs/
+_ARCHIVE/
+_gh/
+_zipcheck/
+*.ckpt
+*.pth
+*.tar.gz
+*.zip
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+"""
+GITATTRIBUTES = """# keep bytes exactly as produced: md5 claims in BASELINE_CODE_LOCK.md / VERIFICATION.md
+# must survive a clone on any OS (no CRLF conversion)
+* -text
+"""
+
+
 def re_stage() -> None:
-    """Rebuild _gh from the current delivery folder + src (except SHA256SUMS)."""
+    """Refresh _gh from the delivery folder + src, keeping the git history intact.
+
+    Only the repo-only files (.git, .gitignore, .gitattributes) survive; everything
+    else is replaced by the current delivery snapshot.
+    """
     if STAGE.exists():
-        shutil.rmtree(STAGE)
-    STAGE.mkdir(parents=True)
+        for child in STAGE.iterdir():
+            if child.name in REPO_ONLY:
+                continue
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+    else:
+        STAGE.mkdir(parents=True)
+    if not (STAGE / ".gitignore").is_file():
+        (STAGE / ".gitignore").write_text(GITIGNORE, encoding="utf-8", newline="\n")
+    if not (STAGE / ".gitattributes").is_file():
+        (STAGE / ".gitattributes").write_text(GITATTRIBUTES, encoding="utf-8", newline="\n")
     n = 0
     for base in (DELIV, ROOT / "src"):
         for p in base.rglob("*"):

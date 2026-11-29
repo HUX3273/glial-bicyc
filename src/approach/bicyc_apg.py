@@ -103,6 +103,17 @@ class Appr(OfficialAppr):
         self.apg_horizon_tasks = float(apg_horizon_tasks)
         self.apg_stage = str(apg_stage)
 
+        # R1-S4 search controls.  Defaults reproduce the R1-S3 behaviour
+        # bit-for-bit; these are read from the environment so a single code
+        # tree can evaluate a grid of LEBT x APG designs.
+        self.apg_top_k_override = int(os.environ.get("GLIA_APG_TOPK", "0") or 0)
+        self.apg_free_gain = float(os.environ.get("GLIA_APG_FREE_GAIN", "0.5"))
+        self.apg_start_task = int(os.environ.get("GLIA_APG_START_TASK", "0") or 0)
+        self.apg_end_task = int(os.environ.get("GLIA_APG_END_TASK", "999999") or 999999)
+        self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
+        self.apg_late_scale = float(os.environ.get("GLIA_APG_LATE_SCALE", "1.0"))
+        self.apg_refresh = int(os.environ.get("GLIA_APG_REFRESH", "10") or 10)
+
         self._apg: Optional[APG] = None
         self._apg_event: Optional[EventCapture] = None
         self._apg_q: Optional[np.ndarray] = None
@@ -146,15 +157,17 @@ class Appr(OfficialAppr):
                 batches_per_task, horizon_tasks=self.apg_horizon_tasks
             )
             top_k = resolve_top_k(self.S)
+            if self.apg_top_k_override > 0:
+                top_k = min(int(self.apg_top_k_override), int(self.S))
             self._apg_event = EventCapture(self.S)
             self._apg = APG(
                 self.S,
                 rho=rho,
                 alpha=alpha,
                 beta=self.apg_beta,
-                refresh=10,
+                refresh=int(self.apg_refresh),
                 top_k=top_k,
-                free_gain=0.5,
+                free_gain=float(self.apg_free_gain),
             )
             self._apg_batches_per_task = batches_per_task
             self._apg_rho = rho
@@ -173,6 +186,12 @@ class Appr(OfficialAppr):
                 "seed": int(self.apg_seed),
                 "top_k": int(top_k),
                 "beta": float(self.apg_beta),
+                "free_gain": float(self.apg_free_gain),
+                "start_task": int(self.apg_start_task),
+                "end_task": int(self.apg_end_task),
+                "late_start": int(self.apg_late_start),
+                "late_scale": float(self.apg_late_scale),
+                "refresh": int(self.apg_refresh),
             })
         else:
             if self._apg is None or self._apg_event is None:
@@ -180,6 +199,10 @@ class Appr(OfficialAppr):
             # K and the geometry persist; only the coordinate-local fast state
             # is reset at a task boundary.
             self._apg_event.reset_fast()
+            if t >= self.apg_late_start:
+                self._apg.beta = float(self.apg_beta) * float(self.apg_late_scale)
+            else:
+                self._apg.beta = float(self.apg_beta)
             self._apg_emit({
                 "event": "task_boundary",
                 "task": int(t),
@@ -215,6 +238,10 @@ class Appr(OfficialAppr):
         measure that path separately from the routed CE/AC path.
         """
         if t == 0 or not features.requires_grad:
+            return features, features, {}, {}, []
+        if t < self.apg_start_task or t > self.apg_end_task:
+            # R1-S4: optional task window.  The APG state still accumulates,
+            # but the plastic-channel gradient is left un-routed outside it.
             return features, features, {}, {}, []
 
         P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)

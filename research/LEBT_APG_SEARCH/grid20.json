@@ -1,0 +1,22 @@
+[
+  {"name": "S01_C1_control", "approach": "bicyc_lebt", "lebt": true, "env": {}},
+  {"name": "S02_C3_b010", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.10, "env": {}},
+  {"name": "S03_C3_b025", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.25, "env": {}},
+  {"name": "S04_C3_b050", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.50, "env": {}},
+  {"name": "S05_C3_b100_bl025", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_BLEND": "0.25"}},
+  {"name": "S06_C3_b100_bl050", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_BLEND": "0.50"}},
+  {"name": "S07_C3_b100_bl075", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_BLEND": "0.75"}},
+  {"name": "S08_C3_b100_end2", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_END_TASK": "2"}},
+  {"name": "S09_C3_b100_end3", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_END_TASK": "3"}},
+  {"name": "S10_C3_b100_end4", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_END_TASK": "4"}},
+  {"name": "S11_C3_b300_late010", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 3.0, "env": {"GLIA_APG_LATE_START": "4", "GLIA_APG_LATE_SCALE": "0.1"}},
+  {"name": "S12_C3_b100_late010", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_LATE_START": "4", "GLIA_APG_LATE_SCALE": "0.1"}},
+  {"name": "S13_C3_b100_topk08", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_TOPK": "8"}},
+  {"name": "S14_C3_b100_topk16", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_TOPK": "16"}},
+  {"name": "S15_C3_b100_topk24", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_TOPK": "24"}},
+  {"name": "S16_C3_b100_free070", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_FREE_GAIN": "0.7"}},
+  {"name": "S17_C3_b100_free090", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_FREE_GAIN": "0.9"}},
+  {"name": "S18_C3_b100_oldmix050", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_OLD_PROJ": "0.5", "GLIA_APG_OLD_MIX": "0.5", "GLIA_APG_OLD_K": "16"}},
+  {"name": "S19_C3_b100_oldmix075", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_OLD_PROJ": "0.75", "GLIA_APG_OLD_MIX": "0.5", "GLIA_APG_OLD_K": "16"}},
+  {"name": "S20_C3_b025_oldmix", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.25, "env": {"GLIA_APG_OLD_PROJ": "0.5", "GLIA_APG_OLD_MIX": "0.5", "GLIA_APG_OLD_K": "16"}}
+]

@@ -34,6 +34,8 @@ from __future__ import annotations
 
 import os
 
+import numpy as np
+
 from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 
@@ -69,6 +71,54 @@ class Appr(LEBTAppr, APGAppr):
                 f"{raw} requires GLIA_VAR=lebt; got "
                 f"{os.environ.get('GLIA_VAR', 'base')!r}"
             )
+
+        # R1-S4 search knobs, all default-off.
+        #   GLIA_APG_BLEND:  P_eff = (1-b) I + b P_APG
+        #   GLIA_APG_OLD_PROJ / _MIX:  mix APG with an old-class
+        #       between-class projection  I - lambda Q Q^T
+        self.apg_blend = float(os.environ.get("GLIA_APG_BLEND", "1.0"))
+        self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
+        self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
+        self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))
+        if not (0.0 <= self.apg_blend <= 1.0):
+            raise ValueError(f"GLIA_APG_BLEND must be in [0,1], got {self.apg_blend}")
+        if not (0.0 <= self.apg_old_proj <= 1.0):
+            raise ValueError(f"GLIA_APG_OLD_PROJ must be in [0,1], got {self.apg_old_proj}")
+        if not (0.0 <= self.apg_old_mix <= 1.0):
+            raise ValueError(f"GLIA_APG_OLD_MIX must be in [0,1], got {self.apg_old_mix}")
+        self._apg_old_q = None
+
+    def pre_train_process(self, t, trn_loader):
+        """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
+        super().pre_train_process(t, trn_loader)
+        self._apg_old_q = self._build_old_class_basis()
+
+    def _build_old_class_basis(self):
+        """Top old-class between-class directions in the 64-D feature space."""
+        if self.apg_old_proj <= 0.0:
+            return None
+        means = getattr(self, "means", None)
+        if means is None or means.shape[0] < 2:
+            return None
+        M = means.detach().float().cpu().numpy()
+        M = M - M.mean(axis=0, keepdims=True)
+        # Economy SVD: rows are class means, columns are feature coordinates.
+        _, _, vt = np.linalg.svd(M, full_matrices=False)
+        k = max(1, min(int(self.apg_old_k), vt.shape[0], int(self.S)))
+        return np.ascontiguousarray(vt[:k].T)
+
+    def _current_operator(self) -> np.ndarray:
+        P = super()._current_operator()
+        if self.fusion_arm != "lebt_apg_transport_aware":
+            return P
+        dim = P.shape[0]
+        if self.apg_blend < 1.0:
+            P = (1.0 - self.apg_blend) * np.eye(dim) + self.apg_blend * P
+        if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
+            Q = self._apg_old_q
+            P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
+            P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+        return P
 
     def _apg_emit(self, record: dict):
         rec = dict(record)

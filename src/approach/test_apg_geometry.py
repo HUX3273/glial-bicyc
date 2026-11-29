@@ -8,8 +8,6 @@ The tests are deliberately independent of CIFAR/GPU.  They verify the
 mathematical invariants, the two gradient-routing equations, the B3/B4
 controls, the task-boundary state rule, and the structural B0 dispatch.
 """
-from __future__ import annotations
-
 import copy
 import sys
 from pathlib import Path
@@ -72,12 +70,23 @@ def test_top_k_and_time_scale():
           f"got {resolve_top_k(64)}")
     check("T1 top_k clamps to dim", resolve_top_k(1) == 1, f"got {resolve_top_k(1)}")
 
-    rho, alpha = calibrate_time_constant(39000, horizon_tasks=1.0)
+    # R1-F: 200 epochs/task, 5,000 samples/task, batch 256, drop_last=True
+    # => 19 updates/epoch, 3,800 updates/task.
+    rho, alpha = calibrate_time_constant(3800, horizon_tasks=1.0)
     gain = alpha / (1.0 - rho)
-    check("T1 rho at 39k batches", abs(rho - np.exp(-1.0 / 39000.0)) < 1e-15,
-          f"rho={rho:.12f}")
+    check("T1 rho at 3.8k batches", abs(rho - 0.9997368767282647) < 1e-15,
+          f"rho={rho:.15f}")
     check("T1 R059 gain preserved", abs(gain - 500.0) < 1e-6, f"gain={gain:.6f}")
     check("T1 alpha positive", alpha > 0.0, f"alpha={alpha:.8f}")
+
+    # R1-S: 30 epochs/task => 19 * 30 = 570 updates/task.
+    rho30, alpha30 = calibrate_time_constant(570, horizon_tasks=1.0)
+    gain30 = alpha30 / (1.0 - rho30)
+    check("T1 R1-S rho at 570 batches",
+          abs(rho30 - 0.9982471520705772) < 1e-15, f"rho30={rho30:.15f}")
+    check("T1 R1-S alpha at 570 batches",
+          abs(alpha30 - 0.8764239647113814) < 1e-12, f"alpha30={alpha30:.15f}")
+    check("T1 R1-S gain preserved", abs(gain30 - 500.0) < 1e-6, f"gain30={gain30:.6f}")
 
     rho2, alpha2 = calibrate_time_constant(100, horizon_tasks=2.0)
     check("T1 horizon scales with tasks",
@@ -104,7 +113,7 @@ def test_event_capture():
 
 def test_apg_invariants():
     dim = 64
-    rho, alpha = calibrate_time_constant(39000, horizon_tasks=1.0)
+    rho, alpha = calibrate_time_constant(3800, horizon_tasks=1.0)
     apg = APG(dim, rho=rho, alpha=alpha, beta=10.0, refresh=10, top_k=resolve_top_k(dim))
     rng = np.random.default_rng(7)
     q = None

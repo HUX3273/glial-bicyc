@@ -31,7 +31,7 @@ The official five-seed shell script also omits `--seed "$SEED"`. The BT-APG laun
 
 ### 3.1 APG time constant
 
-R059's `rho=0.999` was a ~1000-step horizon on 60–500-step toy tasks. BiCyC has ~39,000 steps/task. R1 uses a task-length-aware horizon
+R059's `rho=0.999` was a ~1000-step horizon on 60–500-step toy tasks. BiCyC-CIFAR100-10×10 has 5,000 samples/task; batch 256 with `drop_last=True` gives 19 updates/epoch, i.e. 570 updates for a 30-epoch task and 3,800 for a 200-epoch task (the earlier 39,000 figure incorrectly assumed 50,000 samples/task). R1 uses a task-length-aware horizon
 
 \[
 \rho=\exp(-1/H),\quad H=\text{horizon\_tasks}\times H_{\text{task}},
@@ -44,7 +44,7 @@ and rescales the innovation weight to preserve the R059 steady-state gain:
 \alpha/(1-\rho)=500.
 \]
 
-For `H=39,000`, `rho≈0.9999743593`, `alpha≈0.01282035`, `beta=10`. This is a time-unit conversion, not a scan. The resolved values are written to every diagnostic record.
+For `H=570` (R1-S), `rho≈0.9982471521`, `alpha≈0.8764239647`; for `H=3,800` (R1-F), `rho≈0.9997368767`, `alpha≈0.1315616359`; `beta=10`. This is a time-unit conversion, not a scan. The resolved values are written to every diagnostic record.
 
 ### 3.2 64-D spectral coverage
 

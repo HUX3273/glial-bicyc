@@ -19,8 +19,6 @@ Run:
     python scripts/verify_btapg_round1.py --preflight
     python scripts/verify_btapg_round1.py --b0-equivalence
 """
-from __future__ import annotations
-
 import argparse
 import copy
 import hashlib
@@ -178,13 +176,15 @@ def check_config(path: Path) -> dict:
 
 def run_unit_tests() -> dict:
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(SRC)
+    existing = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = str(SRC) + (os.pathsep + existing if existing else "")
     proc = subprocess.run(
         [sys.executable, str(SRC / "approach/test_apg_geometry.py")],
         cwd=str(ROOT),
         env=env,
-        text=True,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
     return {
         "ok": proc.returncode == 0,
@@ -221,8 +221,9 @@ class ToyDataset(Dataset):
 
     def __getitem__(self, index):
         img = torch.from_numpy(self.images[index]).permute(2, 0, 1).float() / 255.0
-        img = self.transform(transforms.functional.to_pil_image(img))
-        return img, int(self.labels[index])
+        mean = torch.tensor((0.5071, 0.4866, 0.4409), dtype=img.dtype).view(3, 1, 1)
+        std = torch.tensor((0.2009, 0.1984, 0.2023), dtype=img.dtype).view(3, 1, 1)
+        return (img - mean) / std, int(self.labels[index])
 
 
 def make_loader(ds: ToyDataset) -> Tuple[DataLoader, DataLoader]:

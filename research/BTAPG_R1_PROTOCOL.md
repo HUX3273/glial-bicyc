@@ -70,13 +70,15 @@ The BT-APG formal matrix must run on the **same track as its B0 comparator**. Th
 
 ### 3.1 Time constant: task-length-aware, R059 gain preserved
 
-R059 used 12-D toy streams with 60–500 optimizer steps per task and `rho=0.999`, i.e. a ~1000-step horizon spanning several tasks. BiCyC-CIFAR100-10×10 has about
+R059 used 12-D toy streams with 60–500 optimizer steps per task and `rho=0.999`, i.e. a ~1000-step horizon spanning several tasks. BiCyC-CIFAR100-10×10 does **not** have 50,000 samples per task: the 10-task split gives 5,000 samples/task. With batch 256 and the official `drop_last=True` loader,
 
 \[
-H_{\text{task}} \approx \left\lfloor \frac{50000}{256} \right\rfloor \times 200 \approx 39{,}000
+H_{\text{task}} = \left\lfloor \frac{5000}{256} \right\rfloor \times E = 19E
 \]
 
-optimizer steps per task. Copying `rho=0.999` would make K a ~1000-step (about five-epoch) window.
+updates per task. For R1-S (`E=30`) this is **570** updates; for R1-F (`E=200`) it is **3,800**. Copying `rho=0.999` would make K a short-window filter relative to either task.
+
+> Correction: an earlier draft used 50,000 samples/task and `H≈39,000`. That was an error in reading the 10×10 split. The implementation and this protocol now use the measured 5,000/task and 19 updates/epoch. No formal run used the erroneous 39k value.
 
 The implementation therefore uses
 
@@ -91,15 +93,14 @@ and rescales the innovation weight to preserve the R059 steady-state gain:
 \frac{\alpha}{1-\rho} = \frac{\alpha_{\text{ref}}}{1-\rho_{\text{ref}}} = 500.
 \]
 
-With `horizon_tasks=1.0`, `H=39,000`:
+With `horizon_tasks=1.0`:
 
-```
-rho   ≈ 0.999974359303
-alpha ≈ 0.01282035
-beta  = 10.0  (unchanged)
-```
+| Stage | Epochs/task | Updates/task | rho | alpha |
+|---|---:|---:|---:|---:|
+| R1-S | 30 | 570 | `0.9982471520705772` | `0.8764239647113814` |
+| R1-F | 200 | 3,800 | `0.9997368767282647` | `0.13156163586763858` |
 
-This is a time-unit conversion, not a hyper-parameter search. It keeps `beta*K` at the same dimensionless working point as R059 while changing only how long K remembers. `horizon_tasks` is fixed at 1.0 for R1 and is recorded in every diagnostic record.
+`beta=10.0` is unchanged. This is a time-unit conversion, not a hyper-parameter search. It keeps `beta*K` at the same dimensionless working point as R059 while changing only how long K remembers. `horizon_tasks` is fixed at 1.0 for R1 and is recorded in every diagnostic record.
 
 Task 0's rotation wrapper expands the number of actual updates by a factor of four. K is only accumulated during task 0 (APG is not applied at task 0), so this only makes the task-0 warm-up reach steady state faster; the time constant is defined on the standard un-rotated task length. This is recorded explicitly in the protocol rather than hidden.
 
@@ -181,7 +182,14 @@ is unchanged. `adapt_distributions()` is not overridden and remains the official
 | B3 | `bicyc_apg` | `shuffled` |
 | B4 | `bicyc_apg` | `isotropic` |
 
-Seeds: `1993 1994 1995`. Matrix: 5 methods × 3 seeds = 15 runs. Every run uses the archived 200-epoch/10-task configuration above.
+Seeds and matrix are now split by stage:
+
+| Stage | Epochs/task | Seeds | Matrix | Purpose |
+|---|---:|---|---:|---|
+| **R1-S** screening | 30 | `1993 1994` | 5 methods × 2 seeds = 10 runs | performance trend, gradient routing, glial geometry state |
+| **R1-F** full validation | 200 | `1993 1994 1995` | 5 methods × 3 seeds = 15 runs | formal Gate C/D adjudication, only if R1-S has a positive signal |
+
+R1-S and R1-F must never be merged into one table: their `rho/alpha` are different (Section 3.1), and R1-S is explicitly not a 200-epoch performance predictor. R1-S decision rules are in `research/BTAPG_R1S_PROTOCOL.md`.
 
 ## 5. Diagnostics
 
@@ -239,24 +247,31 @@ Compare B1 vs B2. If B2 > B1, keeping the BiCyC alignment gradient unmodulated i
 
 ## 7. Formal execution
 
-Dry run:
+Dry run (R1-S):
 
 ```bash
-DRY_RUN=1 TRACK=local ACCEPT_OBSERVED_RESNET18=1 \
+STAGE=R1S DRY_RUN=1 TRACK=local ACCEPT_OBSERVED_RESNET18=1 \
   bash scripts/run_btapg_round1.sh
 ```
 
-Formal server run (one process per GPU):
+Formal server R1-S run (one process per GPU; use currently free GPUs):
 
 ```bash
-GPU_IDS="0 1 2 3" TRACK=server \
+STAGE=R1S GPU_IDS="0 3 4 5" TRACK=server \
+  PYTHON_BIN=/home/hxz/miniconda3/envs/jittor_env/bin/python \
+  RUN_PYTHONPATH=shims:src \
+  RUN_LD_LIBRARY_PATH=/home/hxz/miniconda3/envs/jittor_env/lib \
+  ARCHIVED_ARGS=/data/hxz/official_repro/BiCyc/results_cf_lbi1/cifar100_icarl_bicyc_official_cf_lbi1_utv_s1993/args-2026-11-25-21-51-15.txt \
   bash scripts/run_btapg_round1.sh
 ```
 
-The launcher reads `ARCHIVED_ARGS` (default: the archived `official_cf_lbi1_s1993` args), asserts the frozen `lambda_bi/lamb/lambda_cycle` values, passes `--seed "$SEED"` explicitly, and writes to:
+`STAGE=R1F` switches to 200 epochs, seeds `1993 1994 1995`, and `results/BTAPG_R1`. Do not launch R1-F until R1-S has a positive signal.
+
+The launcher reads `ARCHIVED_ARGS`, asserts the frozen `lambda_bi/lamb/lambda_cycle` values, passes `--seed "$SEED"` explicitly, and writes to:
 
 ```
-results/BTAPG_R1/{args,raw_logs,checkpoints,metrics,apg_diag,tables,code_hashes}/
+results/BTAPG_R1S/{args,raw_logs,metrics,apg_diag,tables,code_hashes}/   # R1-S
+results/BTAPG_R1/{args,raw_logs,checkpoints,metrics,apg_diag,tables,code_hashes}/  # R1-F
 ```
 
 `GPU_IDS` defines the worker pool; each GPU receives at most one full training process at a time. The launcher does not backfill a freed GPU until the current batch drains; this is deliberate to avoid two processes sharing a GPU.
@@ -268,14 +283,18 @@ Completed in this implementation pass:
 - `src/approach/apg_geometry.py`
 - `src/approach/bicyc_apg.py`
 - `src/approach/test_apg_geometry.py`
-- `scripts/run_btapg_round1.sh`
+- `scripts/run_btapg_round1.sh` with `STAGE=R1S|R1F`
 - `scripts/verify_btapg_round1.py`
-- this protocol
-- `results/BTAPG_R1/` scaffolding and preflight/toy-smoke artifacts
+- `scripts/btapg_metrics.py`
+- this protocol and `research/BTAPG_R1S_PROTOCOL.md`
+- server worktree `/data/hxz/official_repro/BiCyc_btapg_r1s`
+- server preflight, toy B0/APG smoke, and one real CIFAR-100 1-task×1-epoch B2 smoke
+- `results/BTAPG_R1S/` scaffolding and 10-command server dry-run manifest
 
-Not done:
+Not done at the time of this protocol revision:
 
-- no 15-run formal matrix;
+- no completed 30-epoch R1-S run;
+- no 15-run 200-epoch R1-F matrix;
 - no CIFAR-100 200-epoch BT-APG result;
 - no performance adjudication;
 - no A-Jacobian transport;
@@ -283,6 +302,7 @@ Not done:
 
 ## 9. Known lock/protocol caveats
 
-1. `src/approach/models/resnet18.py` is listed as protected by the task spec but is absent from `BASELINE_CODE_LOCK.md`. Its measured md5 is recorded, but the lock cannot certify it. The verifier fails closed by default.
+1. `src/approach/models/resnet18.py` is listed as protected by the task spec but is absent from `BASELINE_CODE_LOCK.md`. Its measured md5 is `63743c728ce58d5ec52e69e0119c340b`. **R1-S protocol revision (2026-11-29): accepted as an explicit `OBSERVED_ONLY` item for this round.** All B0–B4 runs use the same file, preflight records its hash, and no run modifies it. This is a recorded protocol exception, not a claim that the original lock certified the file. See `research/BTAPG_R1S_PROTOCOL.md` §3 and `BASELINE_CODE_LOCK.md` §1.6.
 2. The local repo's `data_loader.py` is the upstream snapshot with `TrivialAugmentWide`; the server's is the crop+flip patch. The formal matrix must run on the same track as its B0 comparator.
-3. The official `--save-models` logger saves the outer `LLL_Net`, while `bicyc.Appr` replaces `self.model` with its own `resnet18`. Checkpoints from that path are not the trained BiCyC backbone. The BT-APG launcher therefore does not treat official checkpoints as the primary evidence; metrics and APG diagnostics are. A dedicated checkpoint hook is future work, not part of R1.
+3. The server `/data/cifar100` is a non-standard pickle (key `labels`). R1-S stages the standard CIFAR-100 copy at `<worktree>/data/cifar100` and uses a `sitecustomize.py` shim that redirects only requests for exactly `/data/cifar100`. The official `data_loader.py` is not modified. The shim and staged data hashes are recorded in `research/BTAPG_R1S_PROTOCOL.md` §3.
+4. The official `--save-models` logger saves the outer `LLL_Net`, while `bicyc.Appr` replaces `self.model` with its own `resnet18`. Checkpoints from that path are not the trained BiCyC backbone. The BT-APG launcher therefore does not treat official checkpoints as the primary evidence; metrics and APG diagnostics are. A dedicated checkpoint hook is future work, not part of R1.

@@ -8,12 +8,14 @@ Design notes that matter for reproducibility
 --------------------------------------------
 1. The R059 implementation was developed on 12-D toy streams with 60--500
    optimizer steps per task.  Its ``rho=0.999`` therefore had a horizon of
-   ~1000 steps, i.e. several tasks.  BiCyC-CIFAR100-10x10 has ~39,000 steps
-   per task, so copying ``rho=0.999`` literally would turn K into a 1,000-step
-   (about five-epoch) window.  ``calibrate_time_constant`` replaces the raw
-   per-step decay with a horizon measured in *whole tasks* and rescales
-   ``alpha`` so that the R059 steady-state gain ``alpha/(1-rho)=500`` is
-   preserved.  This is a time-unit conversion, not a hyper-parameter search.
+   ~1000 steps, i.e. several tasks.  BiCyC-CIFAR100-10x10 has 5,000 samples per
+   task; with batch 256 and drop_last=True that is 19 updates/epoch, so 570
+   updates for a 30-epoch task and 3,800 for a 200-epoch task.  Copying
+   ``rho=0.999`` literally would turn K into a short-window filter.
+   ``calibrate_time_constant`` replaces the raw per-step decay with a horizon
+   measured in *whole tasks* and rescales ``alpha`` so that the R059
+   steady-state gain ``alpha/(1-rho)=500`` is preserved.  This is a time-unit
+   conversion, not a hyper-parameter search.
 2. ``top_k=8`` was 8/12 of the R059 representation.  For a 64-D BiCyC feature
    we preserve that spectral coverage (2/3), giving ``top_k=43``.  The
    ``free_gain * (I - U U^T)`` term is a positive gain on the complement of
@@ -24,9 +26,7 @@ Design notes that matter for reproducibility
    adapter, or distiller parameters, and it runs inside ``backward`` before the
    official gradient clipping.
 """
-from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 import numpy as np

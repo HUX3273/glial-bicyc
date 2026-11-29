@@ -5,31 +5,74 @@
 # lamb / pair-preserve from that file.  It never hardcodes lambda-cycle.
 #
 # Usage (dry run first):
-#   DRY_RUN=1 TRACK=local ACCEPT_OBSERVED_RESNET18=1 bash scripts/run_btapg_round1.sh
+#   STAGE=R1S DRY_RUN=1 TRACK=local ACCEPT_OBSERVED_RESNET18=1 bash scripts/run_btapg_round1.sh
 #
 # Formal run on a multi-GPU server (one process per GPU, no sharing):
-#   GPU_IDS="0 1 2 3" TRACK=server bash scripts/run_btapg_round1.sh
+#   NOTE: lthpc GPU 0 failed twice with CUDA "illegal instruction" under full
+#   training load.  Do not use GPU 0 for R1-S/R1-F; use only healthy GPUs.
+#   STAGE=R1S GPU_IDS="2 3 4 5" TRACK=server \
+#     PYTHON_BIN=/home/hxz/miniconda3/envs/jittor_env/bin/python \
+#     RUN_PYTHONPATH=shims:src \
+#     RUN_LD_LIBRARY_PATH=/home/hxz/miniconda3/envs/jittor_env/lib \
+#     ARCHIVED_ARGS=/data/hxz/official_repro/BiCyc/results_cf_lbi1/.../args-....txt \
+#     bash scripts/run_btapg_round1.sh
 #
 # Optional overrides:
-#   SEEDS="1993 1994 1995" ARMS="B0 B1 B2 B3 B4" RESULTS_ROOT=...
-#   ARCHIVED_ARGS=... APG_HORIZON_TASKS=1.0 NUM_WORKERS=4 SAVE_MODELS=0
+#   SEEDS="1993 1994" ARMS="B0 B1 B2 B3 B4" RESULTS_ROOT=...
+#   APG_HORIZON_TASKS=1.0 NUM_WORKERS=4 SAVE_MODELS=0
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# Server runs need the conda runtime and the worktree-local shims on the path.
+# Keep these as explicit caller-provided values so a local dry run does not
+# silently inherit a server-only library path.
+if [ -n "${RUN_PYTHONPATH:-}" ]; then
+  export PYTHONPATH="$RUN_PYTHONPATH${PYTHONPATH:+:$PYTHONPATH}"
+fi
+if [ -n "${RUN_LD_LIBRARY_PATH:-}" ]; then
+  export LD_LIBRARY_PATH="$RUN_LD_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+STAGE="${STAGE:-R1F}"
+case "$STAGE" in
+  R1S)
+    DEFAULT_SEEDS_STR="1993 1994"
+    DEFAULT_NEPOCHS="30"
+    DEFAULT_RESULTS_ROOT="$REPO_ROOT/results/BTAPG_R1S"
+    EXPECTED_NEPOCHS="30"
+    ;;
+  R1F)
+    DEFAULT_SEEDS_STR="1993 1994 1995"
+    DEFAULT_NEPOCHS="200"
+    DEFAULT_RESULTS_ROOT="$REPO_ROOT/results/BTAPG_R1"
+    EXPECTED_NEPOCHS="200"
+    ;;
+  *)
+    echo "ERROR: unknown STAGE=$STAGE (expected R1S or R1F)" >&2
+    exit 1
+    ;;
+esac
+
 PYTHON_BIN="${PYTHON_BIN:-python}"
-ARCHIVED_ARGS="${ARCHIVED_ARGS:-$REPO_ROOT/evidence/runs/official_cf_lbi1_s1993/args-2026-11-25-21-51-15.txt}"
-RESULTS_ROOT="${RESULTS_ROOT:-$REPO_ROOT/results/BTAPG_R1}"
-SEEDS_STR="${SEEDS:-1993 1994 1995}"
+TRACK="${TRACK:-server}"
+if [ "$TRACK" = "server" ]; then
+  DEFAULT_ARCHIVED_ARGS="/data/hxz/official_repro/BiCyc/results_cf_lbi1/cifar100_icarl_bicyc_official_cf_lbi1_utv_s1993/args-2026-11-25-21-51-15.txt"
+else
+  DEFAULT_ARCHIVED_ARGS="$REPO_ROOT/evidence/runs/official_cf_lbi1_s1993/args-2026-11-25-21-51-15.txt"
+fi
+ARCHIVED_ARGS="${ARCHIVED_ARGS:-$DEFAULT_ARCHIVED_ARGS}"
+RESULTS_ROOT="${RESULTS_ROOT:-$DEFAULT_RESULTS_ROOT}"
+SEEDS_STR="${SEEDS:-$DEFAULT_SEEDS_STR}"
 ARMS_STR="${ARMS:-B0 B1 B2 B3 B4}"
 GPU_IDS_STR="${GPU_IDS:-0}"
 APG_HORIZON_TASKS="${APG_HORIZON_TASKS:-1.0}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
 SAVE_MODELS="${SAVE_MODELS:-0}"
-TRACK="${TRACK:-server}"
 ACCEPT_OBSERVED_RESNET18="${ACCEPT_OBSERVED_RESNET18:-0}"
 DRY_RUN="${DRY_RUN:-0}"
+NEPOCHS_ENV="${NEPOCHS:-}"
 
 read -r -a SEEDS <<< "$SEEDS_STR"
 read -r -a ARMS <<< "$ARMS_STR"
@@ -76,7 +119,8 @@ LAMBDA_CYCLE="${CFG[2]}"
 LAMBDA_PAIR="${CFG[3]}"
 ALPHA="${CFG[4]}"
 BETA="${CFG[5]}"
-NEPOCHS="${CFG[6]}"
+ARCHIVED_NEPOCHS="${CFG[6]}"
+NEPOCHS="${NEPOCHS_ENV:-$DEFAULT_NEPOCHS}"
 BATCH_SIZE="${CFG[7]}"
 S="${CFG[8]}"
 NUM_TASKS="${CFG[9]}"
@@ -105,6 +149,15 @@ if [ "$LAMBDA_BI" != "1.0" ] || [ "$LAMB" != "1.0" ] || [ "$LAMBDA_CYCLE" != "2.
   exit 1
 fi
 
+if [ "$ARCHIVED_NEPOCHS" != "200" ]; then
+  echo "ERROR: archived baseline nepochs=$ARCHIVED_NEPOCHS, expected 200." >&2
+  exit 1
+fi
+if [ "$NEPOCHS" != "$EXPECTED_NEPOCHS" ]; then
+  echo "ERROR: STAGE=$STAGE requires nepochs=$EXPECTED_NEPOCHS, got $NEPOCHS." >&2
+  exit 1
+fi
+
 PAIR_FLAG=()
 [ "$PAIR_PRESERVE" = "True" ] && PAIR_FLAG=(--pair-preserve)
 NORM_FLAG=()
@@ -116,8 +169,9 @@ VAL_FLAG=()
 SAVE_FLAG=()
 [ "$SAVE_MODELS" = "1" ] && SAVE_FLAG=(--save-models)
 
-if [ "$DRY_RUN" != "1" ]; then
-  PREFLIGHT_ARGS=(--preflight --track "$TRACK" --json-out "$RESULTS_ROOT/code_hashes/preflight_${TRACK}.json")
+if [ "$DRY_RUN" != "1" ] && [ "${SKIP_PREFLIGHT:-0}" != "1" ]; then
+  PREFLIGHT_ARGS=(--preflight --track "$TRACK" --archived-args "$ARCHIVED_ARGS" \
+                  --json-out "$RESULTS_ROOT/code_hashes/preflight_${TRACK}.json")
   if [ "$ACCEPT_OBSERVED_RESNET18" = "1" ]; then
     PREFLIGHT_ARGS+=(--accept-observed-resnet18)
   fi
@@ -141,22 +195,22 @@ run_one() {
     B1)
       approach="bicyc_apg"
       extra=(--apg-mode all --apg-seed "$seed" --apg-horizon-tasks "$APG_HORIZON_TASKS" \
-             --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
+             --apg-stage "$STAGE" --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
       ;;
     B2)
       approach="bicyc_apg"
       extra=(--apg-mode plastic --apg-seed "$seed" --apg-horizon-tasks "$APG_HORIZON_TASKS" \
-             --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
+             --apg-stage "$STAGE" --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
       ;;
     B3)
       approach="bicyc_apg"
       extra=(--apg-mode shuffled --apg-seed "$seed" --apg-horizon-tasks "$APG_HORIZON_TASKS" \
-             --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
+             --apg-stage "$STAGE" --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
       ;;
     B4)
       approach="bicyc_apg"
       extra=(--apg-mode isotropic --apg-seed "$seed" --apg-horizon-tasks "$APG_HORIZON_TASKS" \
-             --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
+             --apg-stage "$STAGE" --apg-diag-path "$RESULTS_ROOT/apg_diag/${exp}.jsonl")
       ;;
     *)
       echo "ERROR: unknown arm $arm" >&2
@@ -202,9 +256,11 @@ run_one() {
   )
 
   if [ "$DRY_RUN" = "1" ]; then
-    printf 'CUDA_VISIBLE_DEVICES=%s ' "$gpu"
-    printf '%q ' "${cmd[@]}"
-    printf '\n'
+    local cmd_str
+    printf -v cmd_str '%q ' "${cmd[@]}"
+    # Print one complete line atomically: background workers would otherwise
+    # interleave their CUDA prefix and command fragments.
+    printf 'CUDA_VISIBLE_DEVICES=%s %s\n' "$gpu" "$cmd_str"
     return 0
   fi
 

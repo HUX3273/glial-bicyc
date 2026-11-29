@@ -143,3 +143,16 @@ DPCR 关键事实（已逐行核实）：
 | ours B0P3（62.22/48.02） | 旧 `0ec8e5ce`（非插件） | crop+flip | 1 |
 | R1 六臂 | 旧 `423163d5`（非插件） | crop+flip | 1 |
 | **插件等价验证 A/B** | 官方原样 vs 插件+`GLIA_VAR=base` | crop+flip | 1 |
+
+## 1.6 BT-APG R1-S 协议修订：resnet18 观测项（2026-11-29）
+
+BT-APG R1-S 使用的 `src/approach/models/resnet18.py`：
+
+| 文件 | md5 | 状态 |
+|---|---|---|
+| `src/approach/models/resnet18.py` | `63743c728ce58d5ec52e69e0119c340b` | `OBSERVED_ONLY`，R1-S 明确接受 |
+
+- 该文件不是 BT-APG 新增或修改的文件；官方 `bicyc.py:188` 固定使用它。
+- B0–B4 全部使用同一文件，`scripts/verify_btapg_round1.py --preflight --track server` 会记录该 md5。
+- 本条是**显式协议修订**：接受其为 R1-S 的观测项，不把它声称为原锁已认证项。若未来修改该文件，必须重新登记并说明对已发表数字的影响。
+- 对应 R1-S 协议见 `research/BTAPG_R1S_PROTOCOL.md` §3.1。

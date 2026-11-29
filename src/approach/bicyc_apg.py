@@ -20,8 +20,6 @@ The split is implemented with a custom autograd Function whose forward is the
 identity and whose backward multiplies only the 64-D feature gradient by
 ``P.T``.  Classifier, adapter, and distiller parameter gradients are untouched.
 """
-from __future__ import annotations
-
 import copy
 import json
 import os
@@ -65,6 +63,8 @@ class Appr(OfficialAppr):
                             help="JSONL path for APG diagnostics; empty disables logging.")
         parser.add_argument("--apg-horizon-tasks", type=float, default=1.0,
                             help="APG memory horizon measured in whole tasks (default: 1.0).")
+        parser.add_argument("--apg-stage", type=str, default="",
+                            help="Optional stage label (R1S/R1F) written to diagnostics.")
         ours, extra = parser.parse_known_args(extra)
         for key, value in vars(ours).items():
             setattr(parent, key, value)
@@ -78,6 +78,7 @@ class Appr(OfficialAppr):
         apg_seed: int = 0,
         apg_diag_path: str = "",
         apg_horizon_tasks: float = 1.0,
+        apg_stage: str = "",
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -88,6 +89,7 @@ class Appr(OfficialAppr):
         self.apg_seed = int(apg_seed)
         self.apg_diag_path = str(apg_diag_path)
         self.apg_horizon_tasks = float(apg_horizon_tasks)
+        self.apg_stage = str(apg_stage)
 
         self._apg: Optional[APG] = None
         self._apg_event: Optional[EventCapture] = None
@@ -109,10 +111,18 @@ class Appr(OfficialAppr):
 
         if t == 0:
             # The loader here is the un-rotated task loader (batch size 256).
-            # Its length times nepochs is the standard 10x10 task length; task
-            # 0's rotation wrapper later expands the actual number of updates,
-            # which only means K reaches steady state faster during warm-up.
-            batches_per_epoch = max(1, len(trn_loader))
+            # The official train_backbone() rebuilds it with drop_last=True, so
+            # use floor(N/batch) rather than len(loader) (which includes the
+            # final partial batch).  CIFAR100-10x10 has 5,000 samples/task:
+            # 19 updates/epoch, 570 for 30 epochs and 3,800 for 200 epochs.
+            # Task 0's rotation wrapper later expands the actual number of
+            # updates, which only means K reaches steady state faster during
+            # warm-up.
+            bs = int(getattr(trn_loader, "batch_size", 0) or 0)
+            if bs > 0:
+                batches_per_epoch = max(1, len(trn_loader.dataset) // bs)
+            else:
+                batches_per_epoch = max(1, len(trn_loader))
             batches_per_task = max(1, batches_per_epoch * int(self.nepochs))
             rho, alpha = calibrate_time_constant(
                 batches_per_task, horizon_tasks=self.apg_horizon_tasks
@@ -141,6 +151,7 @@ class Appr(OfficialAppr):
                 "batches_per_epoch": int(batches_per_epoch),
                 "batches_per_task": int(batches_per_task),
                 "horizon_tasks": float(self.apg_horizon_tasks),
+                "nepochs": int(self.nepochs),
                 "seed": int(self.apg_seed),
                 "top_k": int(top_k),
             })
@@ -224,6 +235,8 @@ class Appr(OfficialAppr):
         self._apg_open_log()
         record = dict(record)
         record.setdefault("mode", self.apg_mode)
+        record.setdefault("stage", self.apg_stage or ("R1S" if int(self.nepochs) == 30 else "R1F"))
+        record.setdefault("nepochs", int(self.nepochs))
         record.setdefault("rho", self._apg_rho)
         record.setdefault("alpha", self._apg_alpha)
         record.setdefault("top_k", self._apg_top_k)

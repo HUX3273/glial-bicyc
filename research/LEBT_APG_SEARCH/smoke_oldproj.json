@@ -1,0 +1,30 @@
+[
+ {
+  "name": "O01_b025_op050_om050_k16_smoke",
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 2,
+  "env": {
+   "GLIA_APG_BLEND": "0.25",
+   "GLIA_APG_OLD_PROJ": "0.50",
+   "GLIA_APG_OLD_MIX": "0.50",
+   "GLIA_APG_OLD_K": "16"
+  }
+ },
+ {
+  "name": "O02_b025_op075_om050_k16_smoke",
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 2,
+  "env": {
+   "GLIA_APG_BLEND": "0.25",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.50",
+   "GLIA_APG_OLD_K": "16"
+  }
+ }
+]

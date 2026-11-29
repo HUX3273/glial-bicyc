@@ -1,0 +1,68 @@
+{
+  "apg_off": {
+    "A_inc": [
+      77.075,
+      77.075
+    ],
+    "A_last": [
+      65.45,
+      65.45
+    ],
+    "Forget": [
+      15.1,
+      15.1
+    ],
+    "cur9": [
+      57.3,
+      57.3
+    ],
+    "diffs": {
+      "0,0": 0.0,
+      "1,0": 0.0,
+      "1,1": 0.0
+    },
+    "left": "C1",
+    "max_abs_diff": 0.0,
+    "n_nonzero": 0,
+    "present": true,
+    "right": "C1off",
+    "shared_cells": 3,
+    "task0": [
+      73.6,
+      73.6
+    ]
+  },
+  "lebt_off": {
+    "A_inc": [
+      74.95,
+      74.95
+    ],
+    "A_last": [
+      61.8,
+      61.8
+    ],
+    "Forget": [
+      9.6,
+      9.6
+    ],
+    "cur9": [
+      45.1,
+      45.1
+    ],
+    "diffs": {
+      "0,0": 0.0,
+      "1,0": 0.0,
+      "1,1": 0.0
+    },
+    "left": "C2b1",
+    "max_abs_diff": 0.0,
+    "n_nonzero": 0,
+    "present": true,
+    "right": "C2base",
+    "shared_cells": 3,
+    "task0": [
+      78.5,
+      78.5
+    ]
+  }
+}

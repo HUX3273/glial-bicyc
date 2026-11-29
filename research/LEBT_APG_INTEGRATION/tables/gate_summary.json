@@ -1,0 +1,221 @@
+{
+  "deltas": {
+    "C3b1": {
+      "C0": {
+        "A_inc": -1.125,
+        "A_last": -2.425,
+        "Forget": 2.201,
+        "cur9": 0.7,
+        "task0": -0.05
+      },
+      "C1": {
+        "A_inc": -3.421,
+        "A_last": -4.12,
+        "Forget": -2.828,
+        "cur9": -9.45,
+        "task0": 5.3
+      },
+      "C4b1": {
+        "A_inc": -1.17,
+        "A_last": -1.015,
+        "Forget": -1.066,
+        "cur9": -2.15,
+        "task0": 2.7
+      },
+      "C4b3": {
+        "A_inc": -1.084,
+        "A_last": -1.205,
+        "Forget": -0.66,
+        "cur9": -3.05,
+        "task0": 2.6
+      }
+    },
+    "C3b3": {
+      "C0": {
+        "A_inc": -1.205,
+        "A_last": -2.14,
+        "Forget": 1.834,
+        "cur9": 1.35,
+        "task0": -0.3
+      },
+      "C1": {
+        "A_inc": -3.501,
+        "A_last": -3.835,
+        "Forget": -3.195,
+        "cur9": -8.8,
+        "task0": 5.05
+      },
+      "C4b1": {
+        "A_inc": -1.25,
+        "A_last": -0.73,
+        "Forget": -1.433,
+        "cur9": -1.5,
+        "task0": 2.45
+      },
+      "C4b3": {
+        "A_inc": -1.164,
+        "A_last": -0.92,
+        "Forget": -1.027,
+        "cur9": -2.4,
+        "task0": 2.35
+      }
+    }
+  },
+  "gate": {
+    "arms": {
+      "C3b1": {
+        "beats_isotropic": false,
+        "final_performance": false,
+        "gate": "B",
+        "isotropic_ref": "C4b1",
+        "late_new_task": false,
+        "old_knowledge_improved": true,
+        "plasticity_retained": false
+      },
+      "C3b3": {
+        "beats_isotropic": false,
+        "final_performance": false,
+        "gate": "B",
+        "isotropic_ref": "C4b3",
+        "late_new_task": false,
+        "old_knowledge_improved": true,
+        "plasticity_retained": false
+      }
+    },
+    "thresholds": {
+      "beats_isotropic": "C3 better than matched C4 on Forget by >= 0.5 or A_inc by >= 0.5, without >0.5 loss on the other",
+      "final_performance": "C3 A_last >= C1 A_last",
+      "late_new_task": "C3 cur9 >= C1 cur9 - 1.0",
+      "old_knowledge_improved": "C3 Forget <= C1 Forget - 1.0",
+      "plasticity_retained": "C3 A_inc >= C1 A_inc - 1.0"
+    }
+  },
+  "means": {
+    "C0": {
+      "A_inc": 52.76,
+      "A_inc_std": 0.368,
+      "A_last": 39.57,
+      "A_last_std": 0.63,
+      "Forget": 15.255,
+      "Forget_std": 0.133,
+      "arm": "C0",
+      "cur9": 40.95,
+      "cur9_std": 1.85,
+      "n": 2,
+      "task0": 44.75,
+      "task0_std": 0.35
+    },
+    "C1": {
+      "A_inc": 55.056,
+      "A_inc_std": 0.108,
+      "A_last": 41.265,
+      "A_last_std": 0.115,
+      "Forget": 20.284,
+      "Forget_std": 0.884,
+      "arm": "C1",
+      "cur9": 51.1,
+      "cur9_std": 3.0,
+      "n": 2,
+      "task0": 39.4,
+      "task0_std": 2.3
+    },
+    "C2b1": {
+      "A_inc": 48.635,
+      "A_inc_std": 0.482,
+      "A_last": 35.06,
+      "A_last_std": 0.58,
+      "Forget": 10.75,
+      "Forget_std": 0.094,
+      "arm": "C2b1",
+      "cur9": 28.3,
+      "cur9_std": 0.7,
+      "n": 2,
+      "task0": 59.6,
+      "task0_std": 1.1
+    },
+    "C2b3": {
+      "A_inc": 48.546,
+      "A_inc_std": 0.451,
+      "A_last": 34.825,
+      "A_last_std": 0.535,
+      "Forget": 10.895,
+      "Forget_std": 0.061,
+      "arm": "C2b3",
+      "cur9": 28.05,
+      "cur9_std": 0.65,
+      "n": 2,
+      "task0": 59.35,
+      "task0_std": 1.05
+    },
+    "C3b1": {
+      "A_inc": 51.635,
+      "A_inc_std": 0.262,
+      "A_last": 37.145,
+      "A_last_std": 0.155,
+      "Forget": 17.456,
+      "Forget_std": 0.511,
+      "arm": "C3b1",
+      "cur9": 41.65,
+      "cur9_std": 1.35,
+      "n": 2,
+      "task0": 44.7,
+      "task0_std": 0.3
+    },
+    "C3b3": {
+      "A_inc": 51.555,
+      "A_inc_std": 0.257,
+      "A_last": 37.43,
+      "A_last_std": 0.02,
+      "Forget": 17.089,
+      "Forget_std": 0.578,
+      "arm": "C3b3",
+      "cur9": 42.3,
+      "cur9_std": 0.2,
+      "n": 2,
+      "task0": 44.45,
+      "task0_std": 0.05
+    },
+    "C4b1": {
+      "A_inc": 52.805,
+      "A_inc_std": 0.073,
+      "A_last": 38.16,
+      "A_last_std": 0.5,
+      "Forget": 18.522,
+      "Forget_std": 0.089,
+      "arm": "C4b1",
+      "cur9": 43.8,
+      "cur9_std": 1.8,
+      "n": 2,
+      "task0": 42.0,
+      "task0_std": 0.6
+    },
+    "C4b3": {
+      "A_inc": 52.719,
+      "A_inc_std": 0.034,
+      "A_last": 38.35,
+      "A_last_std": 0.27,
+      "Forget": 18.116,
+      "Forget_std": 0.284,
+      "arm": "C4b3",
+      "cur9": 44.7,
+      "cur9_std": 1.9,
+      "n": 2,
+      "task0": 42.1,
+      "task0_std": 1.0
+    },
+    "C5b1": {
+      "A_inc": 51.139,
+      "A_inc_std": 0.431,
+      "A_last": 36.06,
+      "A_last_std": 0.02,
+      "Forget": 21.328,
+      "Forget_std": 1.306,
+      "arm": "C5b1",
+      "cur9": 46.7,
+      "cur9_std": 2.0,
+      "n": 2,
+      "task0": 35.3,
+      "task0_std": 1.5
+    }
+  }
+}

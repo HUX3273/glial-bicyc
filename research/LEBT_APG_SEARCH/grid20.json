@@ -1,5 +1,5 @@
 [
-  {"name": "S01_C1_control", "approach": "bicyc_lebt", "lebt": true, "env": {}},
+  {"name": "S21_C3_b300_late_start2_scale010", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 3.0, "env": {"GLIA_APG_LATE_START": "2", "GLIA_APG_LATE_SCALE": "0.1"}},
   {"name": "S02_C3_b010", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.10, "env": {}},
   {"name": "S03_C3_b025", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.25, "env": {}},
   {"name": "S04_C3_b050", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.50, "env": {}},

@@ -1,0 +1,3 @@
+[
+  {"name": "X02_C3_b100_oldproj_pure", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_OLD_PROJ": "0.5", "GLIA_APG_OLD_MIX": "1.0", "GLIA_APG_OLD_K": "16"}}
+]

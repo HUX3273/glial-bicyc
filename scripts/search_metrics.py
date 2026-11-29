@@ -18,7 +18,13 @@ from lebt_apg_metrics import _parse_matrix, _metrics  # noqa: E402
 
 def find_raw(results_root, name, seed):
     run_dir = os.path.join(results_root, "raw_logs", f"{name}_s{seed}")
-    cands = glob.glob(os.path.join(run_dir, "**", "raw_log-*.txt"), recursive=True)
+    pats = [
+        os.path.join(run_dir, "**", "raw_log-*.txt"),
+        os.path.join(results_root, "raw_logs", f"*{name}_s{seed}*", "**", "raw_log-*.txt"),
+    ]
+    cands = []
+    for pat in pats:
+        cands.extend(glob.glob(pat, recursive=True))
     if not cands:
         return None
     def count(path):

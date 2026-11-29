@@ -113,6 +113,9 @@ class Appr(OfficialAppr):
         self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
         self.apg_late_scale = float(os.environ.get("GLIA_APG_LATE_SCALE", "1.0"))
         self.apg_refresh = int(os.environ.get("GLIA_APG_REFRESH", "10") or 10)
+        self.apg_epoch_start = int(os.environ.get("GLIA_APG_EPOCH_START", "0") or 0)
+        self.apg_epoch_end = int(os.environ.get("GLIA_APG_EPOCH_END", "999999") or 999999)
+        self._apg_epoch = 0
 
         self._apg: Optional[APG] = None
         self._apg_event: Optional[EventCapture] = None
@@ -192,6 +195,8 @@ class Appr(OfficialAppr):
                 "late_start": int(self.apg_late_start),
                 "late_scale": float(self.apg_late_scale),
                 "refresh": int(self.apg_refresh),
+                "epoch_start": int(self.apg_epoch_start),
+                "epoch_end": int(self.apg_epoch_end),
             })
         else:
             if self._apg is None or self._apg_event is None:
@@ -242,6 +247,10 @@ class Appr(OfficialAppr):
         if t < self.apg_start_task or t > self.apg_end_task:
             # R1-S4: optional task window.  The APG state still accumulates,
             # but the plastic-channel gradient is left un-routed outside it.
+            return features, features, {}, {}, []
+        if self._apg_epoch < self.apg_epoch_start or self._apg_epoch > self.apg_epoch_end:
+            # R1-S4: optional within-task epoch window (e.g. consolidate only
+            # in the last 10 epochs, after the new task has been acquired).
             return features, features, {}, {}, []
 
         P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)
@@ -462,6 +471,7 @@ class Appr(OfficialAppr):
         )
 
         for epoch in range(self.nepochs):
+            self._apg_epoch = int(epoch)
             self.model.train()
             criterion.train()
             distiller.train()

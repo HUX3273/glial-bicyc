@@ -29,6 +29,8 @@ Design notes that matter for reproducibility
 
 from typing import Dict, Optional, Tuple
 
+import os
+
 import numpy as np
 import torch
 
@@ -180,6 +182,7 @@ class APG:
         self.refresh = int(refresh)
         self.top_k = int(resolve_top_k(self.dim) if top_k is None else top_k)
         self.free_gain = float(free_gain)
+        self.k_norm = bool(int(os.environ.get("GLIA_APG_K_NORM", "0") or 0))
 
         if not (0.0 <= self.rho < 1.0):
             raise ValueError(f"rho must be in [0,1), got {rho}")
@@ -233,6 +236,14 @@ class APG:
 
     def refresh_operator(self) -> None:
         K = 0.5 * (self.K + self.K.T)
+        if self.k_norm:
+            # R1-S4: the raw accumulator is non-stationary at CIFAR scale
+            # (trace ~1e6 after 30 epochs), which saturates beta and makes all
+            # beta in [0.1, 3] nearly indistinguishable.  Normalize the metric
+            # to unit mean eigenvalue before applying beta.
+            tr = float(np.trace(K)) / float(self.dim)
+            if tr > 1e-12:
+                K = K / tr
         w, V = np.linalg.eigh(K)
         w = np.clip(w, 0.0, None)
 

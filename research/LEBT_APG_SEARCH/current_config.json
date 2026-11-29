@@ -1,11 +1,11 @@
 {
-  "name": "BASE_C3b1",
-  "run_name": "C3b1",
+  "name": "S05_C3_b100_bl025",
+  "run_name": "S05_C3_b100_bl025",
   "approach": "bicyc_lebt_apg",
   "lebt": true,
   "apg_mode": "lebt_apg_transport_aware",
   "beta": 1.0,
-  "env": {},
-  "run_root": "/data/hxz/official_repro/BiCyc_btapg_r1s/results/LEBT_APG_INTEGRATION",
+  "env": {"GLIA_APG_BLEND": "0.25"},
+  "run_root": "/data/hxz/official_repro/BiCyc_search_r1s4_clean",
   "seed": 1993
 }

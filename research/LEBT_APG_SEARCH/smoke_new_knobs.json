@@ -1,0 +1,4 @@
+[
+  {"name": "SMK_S21_late", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 3.0, "env": {"GLIA_APG_LATE_START": "2", "GLIA_APG_LATE_SCALE": "0.1"}},
+  {"name": "SMK_S18_oldmix", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_OLD_PROJ": "0.5", "GLIA_APG_OLD_MIX": "0.5", "GLIA_APG_OLD_K": "16"}}
+]

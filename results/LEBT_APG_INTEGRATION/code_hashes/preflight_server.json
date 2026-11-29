@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "hashes": {
+    "ok": true,
+    "track": "server",
+    "files": {
+      "src/approach/bicyc.py": {
+        "expected": "354a3180412069941b483826cae3a0dc",
+        "actual": "354a3180412069941b483826cae3a0dc",
+        "status": "PASS"
+      },
+      "src/main_incremental.py": {
+        "expected": "002b273c3a9e917b221bf5a8ae6f2421",
+        "actual": "002b273c3a9e917b221bf5a8ae6f2421",
+        "status": "PASS"
+      },
+      "src/datasets/data_loader.py": {
+        "expected": "202461662ddb0a003b41922ebf7594f1",
+        "actual": "202461662ddb0a003b41922ebf7594f1",
+        "status": "PASS"
+      },
+      "src/utils.py": {
+        "expected": "452bbeea9818253888f336e4b5cfbdc2",
+        "actual": "452bbeea9818253888f336e4b5cfbdc2",
+        "status": "PASS"
+      },
+      "src/approach/models/resnet18.py": {
+        "expected": "63743c728ce58d5ec52e69e0119c340b",
+        "actual": "63743c728ce58d5ec52e69e0119c340b",
+        "status": "PASS"
+      }
+    }
+  },
+  "config": {
+    "ok": true,
+    "source": "/data/hxz/official_repro/BiCyc/results_cf_lbi1/cifar100_icarl_bicyc_official_cf_lbi1_utv_s1993/args-2026-11-25-21-51-15.txt",
+    "lambda_cycle": 2.0,
+    "lambda_bi": 1.0,
+    "lamb": 1.0,
+    "diffs": []
+  },
+  "unit_tests": {
+    "ok": true,
+    "returncode": 0,
+    "stdout_tail": "PASS T7 isotropic diagonal\nPASS T7 isotropic Frobenius matched  264.109530 vs 264.109530\nPASS T7 local RNG does not consume global numpy RNG\nPASS T7 local RNG does not consume global torch RNG\nPASS T8 task boundary resets e/h_prev only\nPASS T8 K persists across boundary\nPASS T8 q_nonzero_fraction\nPASS T8 q_saturated_fraction\nPASS T9 off mode calls official super()\nPASS T9 off mode forwards all arguments\n\nALL TESTS PASSED",
+    "stderr_tail": ""
+  }
+}

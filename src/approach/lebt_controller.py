@@ -1988,6 +1988,10 @@ class LEBTController(torch.nn.Module):
             rec["M_A_mean"] = round(float(self.M_A.mean()), 6)
         if self.P_A is not None:
             rec["P_A_trace"] = round(float(torch.diagonal(self.P_A).sum()), 6)
+            rec["P_A_fro"] = round(float(torch.linalg.matrix_norm(self.P_A, ord="fro")), 6)
+        if self.P_D is not None:
+            rec["P_D_trace"] = round(float(torch.diagonal(self.P_D).sum()), 6)
+            rec["P_D_fro"] = round(float(torch.linalg.matrix_norm(self.P_D, ord="fro")), 6)
         return rec
 
     @torch.no_grad()

@@ -1,0 +1,15 @@
+[2026-11-29T23:09:47+08:00] start C2b1_s1993 on GPU 3 (beta=1.0, approach=bicyc_apg)
+[2026-11-29T23:09:47+08:00] start C1_s1993 on GPU 2 (beta=1.0, approach=bicyc_lebt)
+[2026-11-29T23:09:47+08:00] start C2b3_s1993 on GPU 4 (beta=3.0, approach=bicyc_apg)
+[2026-11-29T23:09:47+08:00] start C3b1_s1993 on GPU 5 (beta=1.0, approach=bicyc_lebt_apg)
+[2026-11-29T23:42:31+08:00] done  C1_s1993
+[2026-11-29T23:42:53+08:00] done  C2b3_s1993
+[2026-11-29T23:43:08+08:00] done  C2b1_s1993
+[2026-11-29T23:57:27+08:00] done  C3b1_s1993
+[2026-11-29T23:57:27+08:00] start C3b3_s1993 on GPU 2 (beta=3.0, approach=bicyc_lebt_apg)
+[2026-11-29T23:57:27+08:00] start C4b1_s1993 on GPU 3 (beta=1.0, approach=bicyc_lebt_apg)
+[2026-11-29T23:57:27+08:00] start C4b3_s1993 on GPU 4 (beta=3.0, approach=bicyc_lebt_apg)
+[2026-11-29T23:57:27+08:00] start C5b1_s1993 on GPU 5 (beta=1.0, approach=bicyc_lebt_apg)
+[2026-11-30T00:28:36+08:00] done  C3b3_s1993
+[2026-11-30T00:30:14+08:00] done  C4b3_s1993
+[2026-11-30T00:30:48+08:00] done  C4b1_s1993

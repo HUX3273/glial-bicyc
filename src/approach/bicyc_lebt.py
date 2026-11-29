@@ -52,6 +52,7 @@ from approach.bicyc import Appr as OfficialAppr
 # explicitly is the only reason this line is here (bug found 2026-11-26:
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
+from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 
@@ -396,6 +397,14 @@ class Appr(OfficialAppr):
                     ctl._sh_acc += self._reactivation(z_new, old_means)
                     ctl._sh_cnt += 1
                 z_old_to_new = A_g(z_old)
+                # R1-S3 C5 diagnostic only: undifferentiated APG on the adapter
+                # transport update as well.  C3/C4 leave this attribute unset and
+                # therefore keep the original LEBT adapter update bit-for-bit.
+                _p_adapter = getattr(ctl, "apg_adapter_operator", None)
+                if _p_adapter is not None:
+                    _p_t = torch.as_tensor(_p_adapter, device=z_old_to_new.device,
+                                           dtype=z_old_to_new.dtype)
+                    z_old_to_new = route_gradient(z_old_to_new, _p_t)
                 loss = F.mse_loss(z_old_to_new, z_new)
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))

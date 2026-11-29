@@ -1,0 +1,28 @@
+{
+  "isotropic_dose_matching": {
+    "P_fro": 3.5160906314849854,
+    "iso_fro": 3.516090806243466,
+    "trace_beta1": 15.50490665435791,
+    "trace_beta10": 9.505891799926758
+  },
+  "transport_gradient_conservation": {
+    "P_fro": 3.766176700592041,
+    "c3_cls_err": 0.0,
+    "c3_r_T": 0.0,
+    "c3_transport_err": 0.0,
+    "c5_combined_err": 4.76837158203125e-07,
+    "c5_r_T": 0.4172728657722473
+  },
+  "update_order_checkpoint": {
+    "K_diff": 0.0,
+    "P_A_diff": 0.0,
+    "P_D_diff": 0.0,
+    "P_diff": 0.0,
+    "loss_diff": 0.0,
+    "loss_replay": 2.401421546936035,
+    "loss_step1": 2.5851521492004395,
+    "loss_step2": 2.401421546936035,
+    "model_diff": 0.0,
+    "opt_diff": 0.0
+  }
+}

@@ -46,6 +46,12 @@ from approach.apg_geometry import (
 
 
 _APG_MODES = ("off", "all", "plastic", "shuffled", "isotropic")
+# Fusion labels are accepted by the parser but are only meaningful for the
+# LEBT+APG combined approach (``bicyc_lebt_apg``).  Keeping them in the parser
+# lets the experiment command line name the *functional* arm directly instead
+# of translating it to an APG base mode by hand.
+_FUSION_MODES = ("lebt_apg_transport_aware", "lebt_apg_naive")
+_PARSER_MODES = _APG_MODES + _FUSION_MODES
 
 
 class Appr(OfficialAppr):
@@ -56,7 +62,9 @@ class Appr(OfficialAppr):
     def extra_parser(args):
         parent, extra = OfficialAppr.extra_parser(args)
         parser = ArgumentParser()
-        parser.add_argument("--apg-mode", type=str, default="off", choices=_APG_MODES)
+        parser.add_argument("--apg-mode", type=str, default="off", choices=_PARSER_MODES)
+        parser.add_argument("--apg-beta", type=float, default=10.0,
+                            help="APG spectral feedback strength (R059 default: 10.0).")
         parser.add_argument("--apg-seed", type=int, default=0,
                             help="Seed for the fixed B3 permutation (local RNG only).")
         parser.add_argument("--apg-diag-path", type=str, default="",
@@ -75,6 +83,7 @@ class Appr(OfficialAppr):
         self,
         *args,
         apg_mode: str = "off",
+        apg_beta: float = 10.0,
         apg_seed: int = 0,
         apg_diag_path: str = "",
         apg_horizon_tasks: float = 1.0,
@@ -86,6 +95,9 @@ class Appr(OfficialAppr):
         self.apg_mode = str(apg_mode).lower()
         if self.apg_mode not in _APG_MODES:
             raise ValueError(f"Unknown apg_mode={apg_mode!r}; expected one of {_APG_MODES}")
+        self.apg_beta = float(apg_beta)
+        if self.apg_beta < 0.0:
+            raise ValueError(f"apg_beta must be >=0, got {apg_beta}")
         self.apg_seed = int(apg_seed)
         self.apg_diag_path = str(apg_diag_path)
         self.apg_horizon_tasks = float(apg_horizon_tasks)
@@ -102,6 +114,12 @@ class Appr(OfficialAppr):
         self._apg_rho: Optional[float] = None
         self._apg_alpha: Optional[float] = None
         self._apg_top_k: Optional[int] = None
+        # Per-parameter-group gradient/update ledger (sampled).  This is pure
+        # instrumentation: it runs after backward and after optimizer.step(),
+        # never modifies gradients or parameter values.
+        self._apg_group_metrics: Optional[Dict[str, dict]] = None
+        self._apg_group_snapshot: Optional[Dict[str, List[torch.Tensor]]] = None
+        self._apg_group_names: List[str] = []
 
     # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
@@ -133,7 +151,7 @@ class Appr(OfficialAppr):
                 self.S,
                 rho=rho,
                 alpha=alpha,
-                beta=10.0,
+                beta=self.apg_beta,
                 refresh=10,
                 top_k=top_k,
                 free_gain=0.5,
@@ -154,6 +172,7 @@ class Appr(OfficialAppr):
                 "nepochs": int(self.nepochs),
                 "seed": int(self.apg_seed),
                 "top_k": int(top_k),
+                "beta": float(self.apg_beta),
             })
         else:
             if self._apg is None or self._apg_event is None:
@@ -220,6 +239,77 @@ class Appr(OfficialAppr):
 
         return features_cls, features_kd, probe_cls, probe_kd, handles
 
+    # ------------------------------------------------------- gradient ledger
+    @staticmethod
+    def _apg_param_norm(params) -> float:
+        sq = 0.0
+        for p in params:
+            if p.grad is not None:
+                sq += float(p.grad.detach().pow(2).sum())
+        return float(sq ** 0.5)
+
+    @staticmethod
+    def _apg_group_params(param_groups, names):
+        out = []
+        for name, group in zip(names, param_groups):
+            out.append((name, [p for p in group["params"] if p.requires_grad]))
+        return out
+
+    def _apg_is_profile_batch(self, batch_idx: int, num_batches: int) -> bool:
+        return batch_idx % 100 == 0 or batch_idx == num_batches - 1
+
+    def _apg_capture_gradients(self, param_groups, batch_idx: int, num_batches: int):
+        """Sample per-group pre-clip gradient norms and snapshot parameters.
+
+        The official non-pretrained path builds a *single* SGD parameter group
+        from ``flat_params``; ``param_groups`` here is the semantic partition
+        (backbone / classifier / distiller / adapter) used for audit only.
+        """
+        self._apg_group_metrics = None
+        self._apg_group_snapshot = None
+        if not self._apg_is_profile_batch(batch_idx, num_batches):
+            return
+        names = ["backbone", "classifier", "distiller", "adapter"]
+        self._apg_group_names = names
+        groups = self._apg_group_params(param_groups, names)
+        metrics: Dict[str, dict] = {}
+        snapshot: Dict[str, List[torch.Tensor]] = {}
+        total_sq = 0.0
+        for name, params in groups:
+            sq = 0.0
+            for p in params:
+                if p.grad is not None:
+                    sq += float(p.grad.detach().pow(2).sum())
+            total_sq += sq
+            metrics[name] = {
+                "grad_norm_preclip": float(sq ** 0.5),
+                "num_params": int(sum(p.numel() for p in params)),
+            }
+            snapshot[name] = [p.detach().clone() for p in params]
+        total = float(total_sq ** 0.5)
+        metrics["all"] = {"grad_norm_preclip": total}
+        metrics["clip_scale"] = float(min(1.0, 1.0 / (total + 1e-6)))
+        self._apg_group_metrics = metrics
+        self._apg_group_snapshot = snapshot
+
+    def _apg_capture_postclip(self, param_groups):
+        if self._apg_group_metrics is None:
+            return
+        groups = self._apg_group_params(param_groups, self._apg_group_names)
+        for name, params in groups:
+            self._apg_group_metrics[name]["grad_norm_postclip"] = self._apg_param_norm(params)
+
+    def _apg_capture_updates(self, param_groups):
+        if self._apg_group_metrics is None or self._apg_group_snapshot is None:
+            return
+        groups = self._apg_group_params(param_groups, self._apg_group_names)
+        for name, params in groups:
+            before = self._apg_group_snapshot.get(name, [])
+            sq = 0.0
+            for p, p0 in zip(params, before):
+                sq += float((p.detach() - p0).pow(2).sum())
+            self._apg_group_metrics[name]["update_norm"] = float(sq ** 0.5)
+
     # ---------------------------------------------------------- diagnostics
     def _apg_open_log(self):
         if self._apg_diag_fh is not None or not self.apg_diag_path:
@@ -240,6 +330,7 @@ class Appr(OfficialAppr):
         record.setdefault("rho", self._apg_rho)
         record.setdefault("alpha", self._apg_alpha)
         record.setdefault("top_k", self._apg_top_k)
+        record.setdefault("beta", float(self.apg_beta))
         if self._apg_diag_fh is not None:
             self._apg_diag_fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -276,6 +367,8 @@ class Appr(OfficialAppr):
             rec["P_delta_fro"] = 0.0
         else:
             rec["P_delta_fro"] = float(np.linalg.norm(P_np - self._apg_prev_P, ord="fro"))
+        if self._apg_group_metrics is not None:
+            rec["param_groups"] = self._apg_group_metrics
         self._apg_prev_P = P_np.copy()
         return rec
 
@@ -407,12 +500,17 @@ class Appr(OfficialAppr):
                         total_loss = total_loss + self.alpha * ac
 
                     total_loss.backward()
+                    self._apg_capture_gradients(
+                        param_groups, batch_idx, len(trn_loader)
+                    )
                 finally:
                     for handle in handles:
                         handle.remove()
 
                 torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+                self._apg_capture_postclip(param_groups)
                 optimizer.step()
+                self._apg_capture_updates(param_groups)
 
                 # APG observes the current batch only after the optimizer step;
                 # it can affect only the next batch.

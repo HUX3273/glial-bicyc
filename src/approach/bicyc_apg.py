@@ -1,0 +1,447 @@
+"""BT-APG R1 plugin for the official BiCyC Appr.
+
+Deployment
+----------
+This file is a *new* sibling module.  It does not modify ``approach/bicyc.py``
+or any other official file.  The official main discovers it automatically and
+runs it with ``--approach bicyc_apg``.
+
+Modes
+-----
+``off``       exact official ``train_backbone`` (direct ``super()`` call).
+``all``       B1: APG routes CE + anti-collapse + new->old distillation
+              gradients that reach the 64-D backbone feature.
+``plastic``   B2: APG routes CE + anti-collapse only; the new->old
+              distillation path receives the unmodified feature tensor.
+``shuffled``  B3: same as B2, with ``Q P Q^T`` (fixed per-run permutation Q).
+``isotropic`` B4: same as B2, with a Frobenius-norm-matched ``scale * I``.
+
+The split is implemented with a custom autograd Function whose forward is the
+identity and whose backward multiplies only the 64-D feature gradient by
+``P.T``.  Classifier, adapter, and distiller parameter gradients are untouched.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+from argparse import ArgumentParser
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import torch
+
+from approach.bicyc import Appr as OfficialAppr
+from approach.bicyc import compute_rotations, loss_ac
+
+from approach.apg_geometry import (
+    APG,
+    EventCapture,
+    calibrate_time_constant,
+    make_isotropic_operator,
+    make_shuffled_operator,
+    matrix_stats,
+    q_stats,
+    resolve_top_k,
+    route_gradient,
+)
+
+
+_APG_MODES = ("off", "all", "plastic", "shuffled", "isotropic")
+
+
+class Appr(OfficialAppr):
+    """Official BiCyC + APG feature-gradient routing."""
+
+    # ------------------------------------------------------------------ parser
+    @staticmethod
+    def extra_parser(args):
+        parent, extra = OfficialAppr.extra_parser(args)
+        parser = ArgumentParser()
+        parser.add_argument("--apg-mode", type=str, default="off", choices=_APG_MODES)
+        parser.add_argument("--apg-seed", type=int, default=0,
+                            help="Seed for the fixed B3 permutation (local RNG only).")
+        parser.add_argument("--apg-diag-path", type=str, default="",
+                            help="JSONL path for APG diagnostics; empty disables logging.")
+        parser.add_argument("--apg-horizon-tasks", type=float, default=1.0,
+                            help="APG memory horizon measured in whole tasks (default: 1.0).")
+        ours, extra = parser.parse_known_args(extra)
+        for key, value in vars(ours).items():
+            setattr(parent, key, value)
+        return parent, extra
+
+    # ------------------------------------------------------------------ init
+    def __init__(
+        self,
+        *args,
+        apg_mode: str = "off",
+        apg_seed: int = 0,
+        apg_diag_path: str = "",
+        apg_horizon_tasks: float = 1.0,
+        **kwargs,
+    ):
+        super().__init__(*args, **kwargs)
+
+        self.apg_mode = str(apg_mode).lower()
+        if self.apg_mode not in _APG_MODES:
+            raise ValueError(f"Unknown apg_mode={apg_mode!r}; expected one of {_APG_MODES}")
+        self.apg_seed = int(apg_seed)
+        self.apg_diag_path = str(apg_diag_path)
+        self.apg_horizon_tasks = float(apg_horizon_tasks)
+
+        self._apg: Optional[APG] = None
+        self._apg_event: Optional[EventCapture] = None
+        self._apg_q: Optional[np.ndarray] = None
+        self._apg_q_matrix: Optional[np.ndarray] = None
+        self._apg_diag_fh = None
+        self._apg_last_q: Optional[np.ndarray] = None
+        self._apg_prev_P: Optional[np.ndarray] = None
+        self._apg_batches_per_task: Optional[int] = None
+        self._apg_rho: Optional[float] = None
+        self._apg_alpha: Optional[float] = None
+        self._apg_top_k: Optional[int] = None
+
+    # ------------------------------------------------------------ task hooks
+    def pre_train_process(self, t, trn_loader):
+        super().pre_train_process(t, trn_loader)
+        if self.apg_mode == "off":
+            return
+
+        if t == 0:
+            # The loader here is the un-rotated task loader (batch size 256).
+            # Its length times nepochs is the standard 10x10 task length; task
+            # 0's rotation wrapper later expands the actual number of updates,
+            # which only means K reaches steady state faster during warm-up.
+            batches_per_epoch = max(1, len(trn_loader))
+            batches_per_task = max(1, batches_per_epoch * int(self.nepochs))
+            rho, alpha = calibrate_time_constant(
+                batches_per_task, horizon_tasks=self.apg_horizon_tasks
+            )
+            top_k = resolve_top_k(self.S)
+            self._apg_event = EventCapture(self.S)
+            self._apg = APG(
+                self.S,
+                rho=rho,
+                alpha=alpha,
+                beta=10.0,
+                refresh=10,
+                top_k=top_k,
+                free_gain=0.5,
+            )
+            self._apg_batches_per_task = batches_per_task
+            self._apg_rho = rho
+            self._apg_alpha = alpha
+            self._apg_top_k = top_k
+            if self.apg_mode == "shuffled":
+                from approach.apg_geometry import permutation_matrix
+                self._apg_q_matrix = permutation_matrix(self.S, self.apg_seed)
+            self._apg_emit({
+                "event": "init",
+                "task": int(t),
+                "batches_per_epoch": int(batches_per_epoch),
+                "batches_per_task": int(batches_per_task),
+                "horizon_tasks": float(self.apg_horizon_tasks),
+                "seed": int(self.apg_seed),
+                "top_k": int(top_k),
+            })
+        else:
+            if self._apg is None or self._apg_event is None:
+                raise RuntimeError("APG state is not initialized; task 0 must run first")
+            # K and the geometry persist; only the coordinate-local fast state
+            # is reset at a task boundary.
+            self._apg_event.reset_fast()
+            self._apg_emit({
+                "event": "task_boundary",
+                "task": int(t),
+                "K_trace": float(np.trace(self._apg.K)),
+                "P_fro_norm": float(np.linalg.norm(self._apg.operator(), ord="fro")),
+            })
+
+    # ------------------------------------------------------------- routing
+    def _current_operator(self) -> np.ndarray:
+        if self._apg is None:
+            raise RuntimeError("APG operator requested before initialization")
+        P = self._apg.operator()
+        if self.apg_mode == "shuffled":
+            if self._apg_q_matrix is None:
+                raise RuntimeError("B3 permutation matrix is missing")
+            return self._apg_q_matrix @ P @ self._apg_q_matrix.T
+        if self.apg_mode == "isotropic":
+            return make_isotropic_operator(P)
+        return P
+
+    def _route_features(
+        self,
+        features: torch.Tensor,
+        t: int,
+        P_np: np.ndarray,
+    ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, float], Dict[str, float], List]:
+        """Return (features_cls, features_kd, probe_cls, probe_kd, handles).
+
+        B2/B3/B4 use a separate identity view for the distillation path.  A
+        ``view_as`` is numerically identical to the original tensor and has an
+        identity backward, so the D path receives exactly the gradient it would
+        receive without APG; the view exists only so the diagnostic hook can
+        measure that path separately from the routed CE/AC path.
+        """
+        if t == 0 or not features.requires_grad:
+            return features, features, {}, {}, []
+
+        P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)
+        probe_cls: Dict[str, float] = {}
+        probe_kd: Dict[str, float] = {}
+        handles = []
+
+        if self.apg_mode == "all":
+            features_cls = route_gradient(features, P, probe_cls)
+            features_kd = route_gradient(features, P, probe_kd)
+        elif self.apg_mode in ("plastic", "shuffled", "isotropic"):
+            features_cls = route_gradient(features, P, probe_cls)
+            features_kd = features.view_as(features)
+
+            def _kd_hook(grad):
+                probe_kd["before"] = float(grad.detach().norm())
+                probe_kd["after"] = float(grad.detach().norm())
+
+            handles.append(features_kd.register_hook(_kd_hook))
+        else:
+            raise ValueError(f"Unsupported APG mode: {self.apg_mode}")
+
+        return features_cls, features_kd, probe_cls, probe_kd, handles
+
+    # ---------------------------------------------------------- diagnostics
+    def _apg_open_log(self):
+        if self._apg_diag_fh is not None or not self.apg_diag_path:
+            return
+        parent = os.path.dirname(os.path.abspath(self.apg_diag_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        self._apg_diag_fh = open(self.apg_diag_path, "w", encoding="utf-8", buffering=1)
+
+    def _apg_emit(self, record: dict):
+        if not self.apg_diag_path:
+            return
+        self._apg_open_log()
+        record = dict(record)
+        record.setdefault("mode", self.apg_mode)
+        record.setdefault("rho", self._apg_rho)
+        record.setdefault("alpha", self._apg_alpha)
+        record.setdefault("top_k", self._apg_top_k)
+        if self._apg_diag_fh is not None:
+            self._apg_diag_fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    def _apg_batch_record(
+        self,
+        t: int,
+        epoch: int,
+        batch: int,
+        q: np.ndarray,
+        P_np: np.ndarray,
+        probe_cls: Dict[str, float],
+        probe_kd: Dict[str, float],
+        refreshed_delta: int,
+    ) -> dict:
+        K = self._apg.K if self._apg is not None else np.zeros((self.S, self.S))
+        rec = {
+            "event": "batch",
+            "task": int(t),
+            "epoch": int(epoch),
+            "batch": int(batch),
+            "q": q_stats(q),
+            "K": matrix_stats(K, "K"),
+            "P": matrix_stats(P_np, "P"),
+            "P_is_identity": bool(np.allclose(P_np, np.eye(self.S), atol=1e-10)),
+            "K_is_zero": bool(np.trace(K) < 1e-12),
+            "apg_refreshed": bool(refreshed_delta > 0),
+            "refresh_delta": int(refreshed_delta),
+            "grad_cls_norm_before": float(probe_cls.get("before", 0.0)),
+            "grad_cls_norm_after": float(probe_cls.get("after", 0.0)),
+            "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
+            "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
+        }
+        if self._apg_prev_P is None:
+            rec["P_delta_fro"] = 0.0
+        else:
+            rec["P_delta_fro"] = float(np.linalg.norm(P_np - self._apg_prev_P, ord="fro"))
+        self._apg_prev_P = P_np.copy()
+        return rec
+
+    # --------------------------------------------------------- official loop
+    def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
+        # Off is a *direct* super() call: B0-equivalence is structural, not a
+        # reimplementation.  The on-path below mirrors bicyc.py:371-497.
+        if self.apg_mode == "off":
+            return super().train_backbone(t, trn_loader, val_loader, num_classes_in_t)
+
+        trn_loader = torch.utils.data.DataLoader(
+            trn_loader.dataset,
+            batch_size=trn_loader.batch_size,
+            num_workers=trn_loader.num_workers,
+            shuffle=True,
+            drop_last=True,
+        )
+        val_loader = torch.utils.data.DataLoader(
+            val_loader.dataset,
+            batch_size=val_loader.batch_size,
+            num_workers=val_loader.num_workers,
+            shuffle=False,
+            drop_last=True,
+        )
+
+        local_C = num_classes_in_t
+        if t == 0 and self.is_rotation:
+            local_C = 4 * num_classes_in_t
+            trn_loader = torch.utils.data.DataLoader(
+                trn_loader.dataset,
+                batch_size=max(1, trn_loader.batch_size // 4),
+                num_workers=trn_loader.num_workers,
+                shuffle=True,
+                drop_last=True,
+            )
+            val_loader = torch.utils.data.DataLoader(
+                val_loader.dataset,
+                batch_size=max(1, val_loader.batch_size // 4),
+                num_workers=trn_loader.num_workers,
+                shuffle=False,
+                drop_last=False,
+            )
+
+        distiller = self._build_mlp().to(self.device, non_blocking=True)
+        adapter = self._build_mlp().to(self.device, non_blocking=True)
+        criterion = self.criterion(local_C, self.S, self.device, smoothing=0.0)
+
+        flat_params = list(self.model.parameters()) + list(criterion.parameters()) \
+                    + list(distiller.parameters()) + list(adapter.parameters())
+
+        param_groups = [
+            {"params": list(self.model.parameters())[:-1], "lr": self.lr_backbone},
+            {"params": list(self.model.parameters())[-1:] + list(criterion.parameters())},
+            {"params": list(distiller.parameters()),
+             **({"lr": self.DA_lr} if self.DA_lr > 0 else {}),
+             **({"weight_decay": self.DA_wd} if self.DA_wd > 0 else {})},
+            {"params": list(adapter.parameters()),
+             **({"lr": self.DA_lr} if self.DA_lr > 0 else {"lr": self.lr_adapter}),
+             **({"weight_decay": self.DA_wd} if self.DA_wd > 0 else {})},
+        ]
+
+        optimizer, lr_scheduler = self.get_optimizer(
+            param_groups if self.pretrained else flat_params, t, self.wd
+        )
+
+        for epoch in range(self.nepochs):
+            self.model.train()
+            criterion.train()
+            distiller.train()
+            adapter.train()
+
+            train_total, train_hits = 0, 0.0
+            loss_sum, kd_sum = 0.0, 0.0
+
+            for batch_idx, (images, targets) in enumerate(trn_loader):
+                if t == 0 and self.is_rotation:
+                    images, targets = compute_rotations(images, targets, num_classes_in_t)
+
+                targets = targets - self.task_offset[t]
+
+                images = images.to(self.device, non_blocking=True)
+                targets = targets.to(self.device, non_blocking=True)
+
+                bsz = images.size(0)
+                train_total += bsz
+
+                optimizer.zero_grad()
+
+                # Read the operator formed by the PREVIOUS batch.  The current
+                # batch cannot influence its own preconditioner.
+                P_np = self._current_operator()
+                refresh_before = self._apg.refresh_count
+
+                features = self.model(images)
+                if epoch < int(self.nepochs * 0.01):
+                    features = features.detach()
+
+                features_cls, features_kd, probe_cls, probe_kd, handles = \
+                    self._route_features(features, t, P_np)
+
+                try:
+                    cls_loss, logits = criterion(features_cls, targets)
+
+                    total_loss, kd_loss = self.distill_bidirectional(
+                        t=t,
+                        base_loss=cls_loss,
+                        features=features_kd,
+                        distiller=distiller,
+                        adapter=adapter,
+                        images=images,
+                    )
+
+                    if (t == 0) and (self.rho_ce > 0) and (self.lambda_fp_ce > 0):
+                        def _ce_loss_fn(z_):
+                            l, _ = criterion(z_, targets)
+                            return l
+
+                        z_adv = self._fp_make_adv(features_cls, _ce_loss_fn, rho=self.rho_ce)
+                        if z_adv is not None:
+                            loss_adv, _ = criterion(z_adv, targets)
+                            total_loss = total_loss + self.lambda_fp_ce * loss_adv
+
+                            if self.fp_use_grad_norm and self.lambda_fp_gn > 0:
+                                gn = self._fp_gradnorm(z_adv, _ce_loss_fn)
+                                total_loss = total_loss + self.lambda_fp_gn * gn
+
+                    if self.alpha > 0:
+                        ac, _ = loss_ac(features_cls, self.beta)
+                        total_loss = total_loss + self.alpha * ac
+
+                    total_loss.backward()
+                finally:
+                    for handle in handles:
+                        handle.remove()
+
+                torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+                optimizer.step()
+
+                # APG observes the current batch only after the optimizer step;
+                # it can affect only the next batch.
+                h_np = features.detach().float().cpu().numpy()
+                q = self._apg_event.update(h_np)
+                self._apg_last_q = q
+                self._apg.form(h_np, q)
+                refreshed_delta = self._apg.refresh_count - refresh_before
+
+                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
+                    self._apg_emit(self._apg_batch_record(
+                        t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
+                        refreshed_delta,
+                    ))
+
+                with torch.no_grad():
+                    if logits is not None:
+                        train_hits += float((logits.argmax(1) == targets).sum())
+                    loss_sum += float(bsz * cls_loss.detach())
+                    kd_sum += float(bsz * kd_loss.detach())
+
+            lr_scheduler.step()
+            train_acc = train_hits / max(train_total, 1e-8)
+            print(f"Epoch {epoch:03d} | loss {loss_sum / max(train_total,1):.4f} "
+                  f"| kd {kd_sum / max(train_total,1):.4f} | acc {100 * train_acc:.2f}")
+            self._apg_emit({
+                "event": "epoch_end",
+                "task": int(t),
+                "epoch": int(epoch),
+                "train_acc": float(train_acc),
+                "K_trace": float(np.trace(self._apg.K)),
+                "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
+            })
+
+        self.distiller_module = copy.deepcopy(distiller).eval()
+        self.adapter_module = copy.deepcopy(adapter).eval()
+
+        self._apg_emit({
+            "event": "task_end",
+            "task": int(t),
+            "applied": bool(t > 0),
+            "K_trace": float(np.trace(self._apg.K)),
+            "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
+            "q_last_mean": float(self._apg_last_q.mean()) if self._apg_last_q is not None else 0.0,
+        })

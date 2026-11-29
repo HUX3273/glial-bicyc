@@ -1,0 +1,350 @@
+"""Astrocytic Plasticity Geometry (APG) for BiCyC-R1.
+
+This module is deliberately dependency-light: NumPy owns the 64-D geometry
+state, PyTorch owns the gradient-routing primitive.  It is a *new* file; no
+official BiCyC file imports it unless the ``bicyc_apg`` approach is selected.
+
+Design notes that matter for reproducibility
+--------------------------------------------
+1. The R059 implementation was developed on 12-D toy streams with 60--500
+   optimizer steps per task.  Its ``rho=0.999`` therefore had a horizon of
+   ~1000 steps, i.e. several tasks.  BiCyC-CIFAR100-10x10 has ~39,000 steps
+   per task, so copying ``rho=0.999`` literally would turn K into a 1,000-step
+   (about five-epoch) window.  ``calibrate_time_constant`` replaces the raw
+   per-step decay with a horizon measured in *whole tasks* and rescales
+   ``alpha`` so that the R059 steady-state gain ``alpha/(1-rho)=500`` is
+   preserved.  This is a time-unit conversion, not a hyper-parameter search.
+2. ``top_k=8`` was 8/12 of the R059 representation.  For a 64-D BiCyC feature
+   we preserve that spectral coverage (2/3), giving ``top_k=43``.  The
+   ``free_gain * (I - U U^T)`` term is a positive gain on the complement of
+   the top-k activity subspace: it keeps the low-covariance ("free") directions
+   plastic instead of shrinking every direction equally.
+3. ``GradientPrecondition`` is an identity in forward and applies ``P.T`` only
+   to the gradient of the 64-D feature tensor.  It never touches classifier,
+   adapter, or distiller parameters, and it runs inside ``backward`` before the
+   official gradient clipping.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, Optional, Tuple
+
+import numpy as np
+import torch
+
+
+# ---------------------------------------------------------------------------
+# Reference values from R059
+# ---------------------------------------------------------------------------
+
+R059_DIM = 12
+R059_TOP_K = 8
+R059_RHO = 0.999
+R059_ALPHA = 0.5
+R059_BETA = 10.0
+R059_REFRESH = 10
+R059_FREE_GAIN = 0.5
+
+
+def sigmoid(x: np.ndarray) -> np.ndarray:
+    """Numerically stable logistic function."""
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -60.0, 60.0)))
+
+
+def resolve_top_k(dim: int, ref_dim: int = R059_DIM, ref_top_k: int = R059_TOP_K) -> int:
+    """Preserve the R059 spectral-coverage ratio when the dimension changes."""
+    if dim <= 0:
+        raise ValueError(f"dim must be positive, got {dim}")
+    if ref_dim <= 0 or ref_top_k <= 0:
+        raise ValueError("reference dimension and top_k must be positive")
+    k = int(round(float(dim) * float(ref_top_k) / float(ref_dim)))
+    return max(1, min(int(dim), k))
+
+
+def calibrate_time_constant(
+    batches_per_task: int,
+    horizon_tasks: float = 1.0,
+    rho_ref: float = R059_RHO,
+    alpha_ref: float = R059_ALPHA,
+) -> Tuple[float, float]:
+    """Return ``(rho, alpha)`` for a task-length-aware APG horizon.
+
+    ``rho = exp(-1 / H)`` with ``H = horizon_tasks * batches_per_task``.
+    ``alpha`` is then chosen so that the steady-state gain
+    ``alpha / (1 - rho)`` equals the R059 gain ``alpha_ref / (1 - rho_ref)``.
+    This keeps ``beta * K`` at the same dimensionless working point as R059
+    while changing only the memory horizon.
+    """
+    if batches_per_task <= 0:
+        raise ValueError(f"batches_per_task must be positive, got {batches_per_task}")
+    if horizon_tasks <= 0:
+        raise ValueError(f"horizon_tasks must be positive, got {horizon_tasks}")
+    if not (0.0 < rho_ref < 1.0):
+        raise ValueError(f"rho_ref must be in (0,1), got {rho_ref}")
+
+    horizon_batches = max(1.0, float(batches_per_task) * float(horizon_tasks))
+    rho = float(np.exp(-1.0 / horizon_batches))
+    # Avoid exactly 1.0 in float64 for absurdly long horizons.
+    rho = min(rho, 1.0 - 1e-12)
+    alpha = float(alpha_ref) * (1.0 - rho) / (1.0 - float(rho_ref))
+    return rho, alpha
+
+
+# ---------------------------------------------------------------------------
+# Event capture
+# ---------------------------------------------------------------------------
+
+class EventCapture:
+    """Fast eligibility x slow event gate -> per-dimension capture q.
+
+    This is the R059 update rule verbatim.  ``reset_fast`` is used at a task
+    boundary: ``e`` and ``h_prev`` are coordinate-local and must not be carried
+    across a possible representation change; the slow ``c`` integral is kept,
+    matching the BT-APG R1 protocol ("K persistent, fast state reset").
+    """
+
+    def __init__(
+        self,
+        dim: int,
+        lam_e: float = 0.9,
+        lam_c: float = 0.99,
+        kappa: float = 30.0,
+        tau: float = 0.3,
+    ):
+        self.dim = int(dim)
+        self.e = np.zeros(self.dim, dtype=np.float64)
+        self.c = np.zeros(self.dim, dtype=np.float64)
+        self.lam_e = float(lam_e)
+        self.lam_c = float(lam_c)
+        self.kappa = float(kappa)
+        self.tau = float(tau)
+        self.h_prev: Optional[np.ndarray] = None
+
+    def reset_fast(self) -> None:
+        """Reset fast eligibility and the previous activity vector; keep c."""
+        self.e = np.zeros(self.dim, dtype=np.float64)
+        self.h_prev = None
+
+    def update(self, h_batch: np.ndarray) -> np.ndarray:
+        h_batch = np.asarray(h_batch, dtype=np.float64)
+        if h_batch.ndim != 2 or h_batch.shape[1] != self.dim:
+            raise ValueError(f"h_batch must be [B,{self.dim}], got {h_batch.shape}")
+        if not np.isfinite(h_batch).all():
+            raise FloatingPointError("EventCapture received non-finite features")
+
+        h = np.abs(h_batch).mean(axis=0)
+        if self.h_prev is None:
+            self.h_prev = h.copy()
+
+        self.e = self.lam_e * self.e + (1.0 - self.lam_e) * h * self.h_prev
+        self.c = self.lam_c * self.c + (h - self.h_prev) ** 2
+        self.h_prev = h.copy()
+
+        x = np.clip(self.kappa * (self.c - self.tau), -60.0, 60.0)
+        gate = 1.0 / (1.0 + np.exp(-x))
+        q = gate * self.e
+        if not np.isfinite(q).all():
+            raise FloatingPointError("EventCapture produced non-finite q")
+        return q
+
+
+# ---------------------------------------------------------------------------
+# APG operator
+# ---------------------------------------------------------------------------
+
+class APG:
+    """PSD activity-covariance state K and its feedback operator P.
+
+    K is updated with event-gated activity covariance.  P is the R059
+    operator ``(I + beta K)^(-1/2)`` plus a positive gain on the complement of
+    the top-k activity subspace.
+    """
+
+    def __init__(
+        self,
+        dim: int,
+        rho: float = R059_RHO,
+        alpha: float = R059_ALPHA,
+        beta: float = R059_BETA,
+        refresh: int = R059_REFRESH,
+        top_k: Optional[int] = None,
+        free_gain: float = R059_FREE_GAIN,
+    ):
+        self.dim = int(dim)
+        if self.dim <= 0:
+            raise ValueError(f"dim must be positive, got {dim}")
+        self.K = np.zeros((self.dim, self.dim), dtype=np.float64)
+        self.rho = float(rho)
+        self.alpha = float(alpha)
+        self.beta = float(beta)
+        self.refresh = int(refresh)
+        self.top_k = int(resolve_top_k(self.dim) if top_k is None else top_k)
+        self.free_gain = float(free_gain)
+
+        if not (0.0 <= self.rho < 1.0):
+            raise ValueError(f"rho must be in [0,1), got {rho}")
+        if self.alpha < 0.0:
+            raise ValueError(f"alpha must be >=0, got {alpha}")
+        if self.beta < 0.0:
+            raise ValueError(f"beta must be >=0, got {beta}")
+        if self.refresh <= 0:
+            raise ValueError(f"refresh must be positive, got {refresh}")
+
+        self._P = np.eye(self.dim, dtype=np.float64)
+        self._step = 0
+        self.refresh_count = 0
+
+    def form(self, h_batch: np.ndarray, q: np.ndarray, extra: Optional[np.ndarray] = None) -> None:
+        """Accumulate event-gated covariance from one batch.
+
+        ``h_batch`` is [B,D].  ``q`` is [D].  ``extra`` is reserved for a later
+        stage (old-knowledge reconstruction); BT-APG R1 does not use it.
+        """
+        h_batch = np.asarray(h_batch, dtype=np.float64)
+        q = np.asarray(q, dtype=np.float64)
+        if h_batch.ndim != 2 or h_batch.shape[1] != self.dim:
+            raise ValueError(f"h_batch must be [B,{self.dim}], got {h_batch.shape}")
+        if q.shape != (self.dim,):
+            raise ValueError(f"q must be [{self.dim}], got {q.shape}")
+        if not np.isfinite(h_batch).all() or not np.isfinite(q).all():
+            raise FloatingPointError("APG received non-finite h or q")
+
+        if extra is None:
+            H = h_batch
+        else:
+            extra = np.asarray(extra, dtype=np.float64)
+            if extra.ndim != 2 or extra.shape[1] != self.dim:
+                raise ValueError(f"extra must be [B,{self.dim}], got {extra.shape}")
+            H = np.concatenate([h_batch, extra], axis=0)
+
+        Hc = H - H.mean(axis=0, keepdims=True)
+        W = Hc[: h_batch.shape[0]] * np.sqrt(np.clip(q, 0.0, None))[None, :]
+        if extra is not None:
+            W = np.concatenate([W, Hc[h_batch.shape[0] :]], axis=0)
+
+        self.K = self.rho * self.K + self.alpha * (W.T @ W) / float(H.shape[0])
+        self.K = 0.5 * (self.K + self.K.T)
+        if not np.isfinite(self.K).all():
+            raise FloatingPointError("APG K became non-finite")
+
+        self._step += 1
+        if self._step % self.refresh == 0:
+            self.refresh_operator()
+
+    def refresh_operator(self) -> None:
+        K = 0.5 * (self.K + self.K.T)
+        w, V = np.linalg.eigh(K)
+        w = np.clip(w, 0.0, None)
+
+        P = (V * (1.0 + self.beta * w) ** -0.5) @ V.T
+        k = min(max(int(self.top_k), 0), self.dim)
+        if k > 0:
+            U = V[:, -k:]
+            P = P + self.free_gain * (np.eye(self.dim) - U @ U.T)
+        self._P = 0.5 * (P + P.T)
+        self.refresh_count += 1
+
+        if not np.isfinite(self._P).all():
+            raise FloatingPointError("APG P became non-finite")
+
+    def operator(self) -> np.ndarray:
+        return self._P.copy()
+
+    def state(self) -> np.ndarray:
+        return self.K.copy()
+
+
+# ---------------------------------------------------------------------------
+# Gradient routing
+# ---------------------------------------------------------------------------
+
+class GradientPrecondition(torch.autograd.Function):
+    """Identity forward; ``grad_output @ P.T`` backward.
+
+    The optional ``probe`` dict is a diagnostic sink.  It receives the norm of
+    the incoming gradient (before P) and of the returned gradient (after P),
+    which lets the training loop report the two paths separately.
+    """
+
+    @staticmethod
+    def forward(ctx, x, P, probe=None):  # type: ignore[override]
+        ctx.save_for_backward(P)
+        ctx.probe = probe
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad_output):  # type: ignore[override]
+        (P,) = ctx.saved_tensors
+        grad_input = grad_output @ P.T
+        if ctx.probe is not None:
+            ctx.probe["before"] = float(grad_output.detach().norm())
+            ctx.probe["after"] = float(grad_input.detach().norm())
+        return grad_input, None, None
+
+
+def route_gradient(
+    x: torch.Tensor,
+    P: torch.Tensor,
+    probe: Optional[Dict[str, float]] = None,
+) -> torch.Tensor:
+    """Route the gradient of a [B,D] feature tensor through ``P``."""
+    if x.ndim != 2:
+        raise ValueError(f"route_gradient expects [B,D], got {tuple(x.shape)}")
+    if P.shape != (x.shape[1], x.shape[1]):
+        raise ValueError(f"P must be [{x.shape[1]},{x.shape[1]}], got {tuple(P.shape)}")
+    return GradientPrecondition.apply(x, P.detach(), probe)
+
+
+# ---------------------------------------------------------------------------
+# Control operators
+# ---------------------------------------------------------------------------
+
+def permutation_matrix(dim: int, seed: int) -> np.ndarray:
+    """A fixed random permutation matrix; local RNG only."""
+    rng = np.random.default_rng(int(seed))
+    perm = rng.permutation(int(dim))
+    return np.eye(int(dim), dtype=np.float64)[perm]
+
+
+def make_shuffled_operator(P: np.ndarray, seed: int) -> np.ndarray:
+    """``Q P Q^T`` with a fixed permutation Q; eigenvalues preserved."""
+    P = np.asarray(P, dtype=np.float64)
+    if P.ndim != 2 or P.shape[0] != P.shape[1]:
+        raise ValueError(f"P must be square, got {P.shape}")
+    Q = permutation_matrix(P.shape[0], seed)
+    return Q @ P @ Q.T
+
+
+def make_isotropic_operator(P: np.ndarray) -> np.ndarray:
+    """Frobenius-norm-matched isotropic operator (dose-only control)."""
+    P = np.asarray(P, dtype=np.float64)
+    if P.ndim != 2 or P.shape[0] != P.shape[1]:
+        raise ValueError(f"P must be square, got {P.shape}")
+    scale = float(np.sqrt(np.sum(P * P) / float(P.shape[0])))
+    return scale * np.eye(P.shape[0], dtype=np.float64)
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics
+# ---------------------------------------------------------------------------
+
+def matrix_stats(M: np.ndarray, prefix: str) -> Dict[str, float]:
+    M = np.asarray(M, dtype=np.float64)
+    sym = 0.5 * (M + M.T)
+    w = np.linalg.eigvalsh(sym)
+    return {
+        f"{prefix}_min_eig": float(w[0]),
+        f"{prefix}_max_eig": float(w[-1]),
+        f"{prefix}_trace": float(np.trace(M)),
+        f"{prefix}_fro_norm": float(np.linalg.norm(M, ord="fro")),
+    }
+
+
+def q_stats(q: np.ndarray) -> Dict[str, float]:
+    q = np.asarray(q, dtype=np.float64)
+    return {
+        "q_mean": float(q.mean()),
+        "q_max": float(q.max()) if q.size else 0.0,
+        "q_nonzero_fraction": float((q > 1e-6).mean()) if q.size else 0.0,
+        "q_saturated_fraction": float((q > 0.99).mean()) if q.size else 0.0,
+    }

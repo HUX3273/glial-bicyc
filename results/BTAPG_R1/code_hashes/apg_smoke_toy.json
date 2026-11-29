@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "apg_smoke": {
+    "diag_path": "D:\\Desktop\\基于谱隙的胶质实现\\_gh\\results\\BTAPG_R1\\apg_diag\\_smoke_plastic.jsonl",
+    "n_records": 16,
+    "init_present": true,
+    "top_k_is_43": true,
+    "rho_recorded": true,
+    "batch_records": 8,
+    "q_seen_nonzero": true,
+    "q_seen_saturated": true,
+    "K_seen_nonzero": true,
+    "P_seen_non_identity": true,
+    "P_seen_changed": true,
+    "cls_grad_seen": true,
+    "distill_grad_seen": true,
+    "distill_path_unchanged": true,
+    "task_end_present": true,
+    "ok": true
+  }
+}

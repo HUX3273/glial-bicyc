@@ -93,6 +93,15 @@ class Appr(OfficialAppr):
                 "GLIA_LEBT_LAMBDA_TASK_SCALES needs one multiplier per task "
                 f"(got {len(self.lebt_lambda_task_scales)})")
         self.lebt_active = False
+        # TCTC (R1-S6): task-conditioned transport compensation on the old-class
+        # prototype geometry.  The adapter A is free to move features, but it may
+        # not collapse the relative distances among the stored old-class means:
+        # those distances are exactly what the Mahalanobis readout uses at test
+        # time.  This is a *local* constraint on the transport map, not another
+        # global distillation dose; it uses only stored means, no images/labels.
+        self.tctc_geom = float(os.environ.get("GLIA_TCTC_GEOM", "0") or 0)
+        self.tctc_geom_start = int(os.environ.get("GLIA_TCTC_GEOM_START", "0") or 0)
+        self.tctc_geom_end = int(os.environ.get("GLIA_TCTC_GEOM_END", "999999") or 999999)
         self.class_ca_states = torch.zeros(100, device=self.device)
         self._lebt = None
         self._official_history = []          # secondary readout, for dual reporting
@@ -246,6 +255,28 @@ class Appr(OfficialAppr):
                         fh.write(_json.dumps(ctl.ecafr_diag(t), ensure_ascii=False) + "\n")
                 except Exception as exc:                     # never break training
                     print("[ecafr-diag] dump failed:", exc, flush=True)
+        # R051/R054: small state dump for post-hoc class-geometry diagnosis.
+        # Means/covariances are already the model's entire old-class memory; the
+        # dump adds no training behaviour and is off unless explicitly requested.
+        ddir = os.environ.get("GLIA_DUMP_STATE_DIR")
+        if ddir:
+            try:
+                os.makedirs(ddir, exist_ok=True)
+                np.savez(os.path.join(ddir, f"task{int(t)}_state.npz"),
+                         means=self.means.detach().cpu().float().numpy(),
+                         covs=self.covs.detach().cpu().float().numpy(),
+                         covs_raw=self.covs_raw.detach().cpu().float().numpy(),
+                         task_offset=np.asarray(self.task_offset, dtype=np.int64))
+            except Exception as exc:
+                print("[state-dump] failed:", repr(exc), flush=True)
+        mdir = os.environ.get("GLIA_SAVE_MODEL_DIR")
+        if mdir:
+            try:
+                os.makedirs(mdir, exist_ok=True)
+                torch.save(self.model.state_dict(),
+                           os.path.join(mdir, f"task{int(t)}_model.pth"))
+            except Exception as exc:
+                print("[model-save] failed:", repr(exc), flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -316,6 +347,25 @@ class Appr(OfficialAppr):
         else:
             L_new2old = F.mse_loss(z_old_hat, z_old)
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        # TCTC local transport constraint: preserve the old-class prototype
+        # metric up to a global scale.  A global MSE can be small while two old
+        # classes are transported on top of each other; this term makes that
+        # collapse visible and penalises it exactly where the readout uses it.
+        L_tctc_geom = None
+        if (self.tctc_geom > 0.0 and int(t) >= self.tctc_geom_start
+                and int(t) <= self.tctc_geom_end and self.means.shape[0] >= 2):
+            _m0 = self.means.detach().float()
+            _m1 = A_g(_m0)
+            _d0 = torch.cdist(_m0, _m0)
+            _d1 = torch.cdist(_m1, _m1)
+            _iu = torch.triu_indices(_m0.shape[0], _m0.shape[0], offset=1,
+                                     device=_m0.device)
+            _v0 = _d0[_iu[0], _iu[1]]
+            _v1 = _d1[_iu[0], _iu[1]]
+            L_tctc_geom = F.mse_loss(
+                _v1 / _v1.mean().clamp_min(1e-6),
+                _v0 / _v0.mean().clamp_min(1e-6))
+            ctl.probe("tctc_geom", float(L_tctc_geom.detach()))
         if ctl.ecafr or ctl.ecafr2:
             ctl.probe("mse_A", float(L_old2new.detach()))
         r_new = A_g(z_old_hat.detach()) - z_new.detach()        # cycle residual, NEW space
@@ -344,6 +394,8 @@ class Appr(OfficialAppr):
         kd = lam_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair
+        if L_tctc_geom is not None:
+            kd = kd + self.tctc_geom * L_tctc_geom
         if L_engram is not None:
             kd = kd + ctl.ecaf_leng * L_engram
         ctl.log_cycle(r_new, r_old)

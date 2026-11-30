@@ -35,6 +35,7 @@ from __future__ import annotations
 import os
 
 import numpy as np
+import torch
 
 from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
@@ -80,6 +81,21 @@ class Appr(LEBTAppr, APGAppr):
         self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
         self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
         self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))
+        # TCTC (R1-S6): task-conditioned old-class projection.  Instead of one
+        # global Q built from all 100 old means, keep a small between-class basis
+        # per old task and reallocate the projection budget to the tasks whose
+        # stored class means are closest to the incoming task's class means.
+        # Risk is computed from training data of the incoming task and stored
+        # old means only: no test labels and no future-forgetting information.
+        self.task_proj = float(os.environ.get("GLIA_APG_TASK_PROJ", "0") or 0)
+        self.task_k = int(os.environ.get("GLIA_APG_TASK_K", "8") or 8)
+        self.task_temp = float(os.environ.get("GLIA_APG_TASK_TEMP", "0.1") or 0.1)
+        self.task_mix = float(os.environ.get("GLIA_APG_TASK_MIX", "0.5") or 0.5)
+        self.task_proj_base = float(os.environ.get("GLIA_APG_TASK_BASE", "0.75") or 0.75)
+        self._task_q = []
+        self._task_lambda = []
+        self._task_risk = []
+        self._task_p = None
         if not (0.0 <= self.apg_blend <= 1.0):
             raise ValueError(f"GLIA_APG_BLEND must be in [0,1], got {self.apg_blend}")
         if not (0.0 <= self.apg_old_proj <= 1.0):
@@ -92,6 +108,91 @@ class Appr(LEBTAppr, APGAppr):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
         self._apg_old_q = self._build_old_class_basis()
+        if self.task_proj > 0.0:
+            self._build_task_conditioned_basis(t, trn_loader)
+
+    @torch.no_grad()
+    def _build_task_conditioned_basis(self, t, trn_loader):
+        """Old-task bases + training-only closeness risk -> one PSD operator.
+
+        At the start of task ``t`` the backbone is still the old model and
+        ``self.means`` is expressed in that same old frame.  New-task features
+        collected here are therefore directly comparable to the old means.
+        """
+        import torch
+        self._task_q, self._task_lambda, self._task_risk = [], [], []
+        self._task_p = None
+        means = getattr(self, "means", None)
+        if means is None or means.shape[0] < 20:
+            return
+        n_old = int(means.shape[0])
+        n_tasks = n_old // 10
+        old = means[: n_tasks * 10].detach().float()
+        n_tasks = old.shape[0] // 10
+        if n_tasks < 2:
+            return
+        # Collect a small, deterministic probe of incoming-task features.
+        self.model.eval()
+        zs, ys = [], []
+        for images, target in trn_loader:
+            z = self.model(images.to(self.device))
+            zs.append(z.detach().float().cpu())
+            ys.append(target.detach().cpu())
+            if sum(x.shape[0] for x in zs) >= 512:
+                break
+        if not zs:
+            return
+        z = torch.cat(zs, 0)[:512]
+        y = torch.cat(ys, 0)[:512]
+        uniq = torch.unique(y)
+        new_means = []
+        for c in uniq.tolist():
+            sel = (y == int(c))
+            if int(sel.sum()) >= 2:
+                new_means.append(z[sel].mean(0))
+        if len(new_means) < 2:
+            return
+        Mnew = torch.stack(new_means, 0)
+        Mn = torch.nn.functional.normalize(Mnew, p=2, dim=1)
+        On = torch.nn.functional.normalize(old.cpu(), p=2, dim=1)
+        sim = Mn @ On.t()                                    # (C_new, C_old)
+        risk = sim.max(0).values.reshape(n_tasks, 10).max(1).values
+        # Mean-one reallocation: total projection budget stays fixed.
+        w = torch.softmax(risk / max(self.task_temp, 1e-6), 0) * float(n_tasks)
+        lam = (float(self.task_proj_base) * w).clamp(0.0, 1.0)
+        P = torch.eye(int(self.S), dtype=torch.float32)
+        for u in range(n_tasks):
+            Mu = old[u * 10:(u + 1) * 10]
+            Mu = Mu - Mu.mean(0, keepdim=True)
+            try:
+                _, _, Vh = torch.linalg.svd(Mu, full_matrices=False)
+            except Exception:
+                continue
+            k = max(1, min(int(self.task_k), Vh.shape[0]))
+            Q = Vh[:k].t()                       # (S, k) feature-space directions
+            self._task_q.append(Q)
+            self._task_lambda.append(float(lam[u]))
+            self._task_risk.append(float(risk[u]))
+            P = P - float(lam[u]) * (Q @ Q.t())
+        P = 0.5 * (P + P.t())
+        ev, U = torch.linalg.eigh(P)
+        P = (U * ev.clamp(0.0, 1.0)) @ U.t()
+        self._task_p = P.numpy()
+
+    def _current_operator(self) -> np.ndarray:
+        P = super()._current_operator()
+        if self.fusion_arm != "lebt_apg_transport_aware":
+            return P
+        dim = P.shape[0]
+        if self.task_proj > 0.0 and self._task_p is not None:
+            P = (1.0 - self.task_mix) * P + self.task_mix * self._task_p
+        if self.apg_blend < 1.0:
+            P = (1.0 - self.apg_blend) * np.eye(dim) + self.apg_blend * P
+        if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
+            Q = self._apg_old_q
+            P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
+            P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+        return P
 
     def _build_old_class_basis(self):
         """Top old-class between-class directions in the 64-D feature space."""

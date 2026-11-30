@@ -1,9 +1,0 @@
-{
-  "command": "python scripts/score_current_config.py --config research/LEBT_APG_SEARCH/current_config.json",
-  "cwd": "D:\\Desktop\\\u57fa\u4e8e\u8c31\u9699\u7684\u80f6\u8d28\u5b9e\u73b0\\_gh",
-  "duration_seconds": 0.516384,
-  "returncode": 0,
-  "stderr": "",
-  "stdout": "-2.270000\r\n",
-  "timed_out": false
-}

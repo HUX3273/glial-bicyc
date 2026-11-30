@@ -1,9 +1,0 @@
-{
-  "command": "python scripts/score_all3_config.py --config research/LEBT_APG_SEARCH/current_config.json",
-  "cwd": "D:\\Desktop\\\u57fa\u4e8e\u8c31\u9699\u7684\u80f6\u8d28\u5b9e\u73b0\\_gh",
-  "duration_seconds": 0.603329,
-  "returncode": 0,
-  "stderr": "{\"name\": \"S05_C3_b100_bl025\", \"seed\": 1993, \"A_inc\": 54.724, \"A_last\": 41.03, \"Forget\": 20.122, \"d_inc\": 1.964, \"d_last\": 1.46, \"d_forget\": -4.867, \"min3\": -4.867}\r\n",
-  "stdout": "-4.867000\r\n",
-  "timed_out": false
-}

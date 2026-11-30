@@ -20,9 +20,9 @@ if [[ "${DRY_RUN:-0}" == "1" ]]; then
 fi
 cd "$ROOT"
 if [[ "$PREFLIGHT_ONLY" == "1" ]]; then
-  "$PYTHON_BIN" scripts/full_budget/run_full_budget.py \\
-    --python-bin "$PYTHON_BIN" --ld-library-path "$LD_LIBRARY_PATH" \\
-    --data-root "$CIFAR100_ROOT" --results-root "$RESULTS_ROOT" \\
+  "$PYTHON_BIN" scripts/full_budget/run_full_budget.py \
+    --python-bin "$PYTHON_BIN" --ld-library-path "$LD_LIBRARY_PATH" \
+    --data-root "$CIFAR100_ROOT" --results-root "$RESULTS_ROOT" \
     --gpus "$GPU_IDS" --seeds "0 1 2 3 4" --phase "$PHASE" --preflight-only
   exit $?
 fi

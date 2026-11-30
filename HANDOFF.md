@@ -7,7 +7,7 @@
 3. 唯一启动入口：scripts/full_budget/launch_full_budget.sh。
 4. 默认 PHASE=all：官方 seeds 0–4 先跑，五个 run 全部通过参数、日志矩阵和完整性校验后，才自动启动 T05 seeds 0–4。
 5. 只允许按设备调整 PYTHON_BIN、LD_LIBRARY_PATH、CIFAR100_ROOT、GPU_IDS。GPU_IDS 必须是当前进程可见的唯一物理 GPU 编号。
-6. 建议先运行 DRY_RUN=1 bash scripts/full_budget/launch_full_budget.sh，再正式运行。
+6. 必须先运行 PREFLIGHT_ONLY=1 bash scripts/full_budget/launch_full_budget.sh。它真实检查源码、数据 MD5、Python/CUDA、GPU 并生成 launch_preview，不启动训练。DRY_RUN=1 只打印 shell 变量，不算预检。
 7. 若分阶段运行：先 PHASE=official，完成后保持同一代码、数据根目录、Python 环境和 GPU_IDS，再 PHASE=t05。T05 会比对原始 preflight；不一致会拒绝运行。
 8. 不要修改 src、lambda、增强、数据 split、训练轮数、seed、APG/LEBT 参数；不要运行 R1-S7 或其他历史脚本。
 9. 若任何 preflight/参数/日志校验失败，停止并把完整错误和 stdout 交回 Brain；禁止绕过检查或手工改指标。

@@ -4,6 +4,7 @@
 > - **必读协议：** research/FULL_BUDGET_REPRO/PROTOCOL.md
 > - **固定配置：** research/FULL_BUDGET_REPRO/official_config.json 与 t05_config.json
 > - **唯一启动入口：** scripts/full_budget/launch_full_budget.sh
+> - **正式训练前必须执行：** `PREFLIGHT_ONLY=1 bash scripts/full_budget/launch_full_budget.sh`，完成真实源码、数据、Python/CUDA/GPU 预检；不启动训练。
 > - **执行顺序：** 官方 BiCyC 200 epoch/task × 5 seeds，全部验证通过后，才运行 T05 同预算 × 同 seeds。
 > - **唯一允许的设备调整：** PYTHON_BIN、LD_LIBRARY_PATH、CIFAR100_ROOT、GPU_IDS。不要修改 src、配置或启动逻辑。
 > - 上游 shell 的 seed 循环漏传 --seed；本包明确传入 0–4，避免把同一个 seed 0 重复五次。

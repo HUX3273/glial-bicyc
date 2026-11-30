@@ -50,6 +50,9 @@
 | H-40 | R5 的 D 加性 KL 项是安全的 | R5 按 `A_last` 判定 | `r3_full` | **refuted（按 sep_all）** | 加性项在时 `sep_all` t9 从 0.464 掉到 0.378，为四个臂最差 |
 | H-41 | 捕获写 `P_D` 的门控漏洞会污染 R2 结论 | Brain §2 | 实测 tr(P_D) 增量 | **supported-but-negligible** | `a_max=0.0172` 时增益 +0.105（1.0%）；R2 的失败量级是 −9 A_last |
 
+
+| H-42 | T05 在 30ep crop+flip 下的性能优势能否迁移到官方 200ep + TrivialAugmentWide + 10% validation 全预算协议 | T05 30ep 三 seed相对 C0 通过门槛，但协议不同 | R1-FULL：官方 BiCyC 与 T05 同数据、同预算、同 seed 配对比较 | **pending / untested** | 以 5 个配对 seed 的 A_inc、A_last、Forget、逐任务矩阵裁决；当前无全预算结果 |
+
 ## 三轴自查
 
 - 未用性能反推生物正确（H-06/H-07 生物侧均为 C1 级文献，但性能侧 refuted/untestable）。

@@ -211,3 +211,22 @@ D1 相对 P0：task0 **+1.10**、A_last −0.06、cur9 −0.40 —— 未达 Bra
 3. **C 在 200ep 下 `C_n_match=0`**（θ=0.2），因此 200ep 的 C 结论是"未激活"，不是"无效"。
 4. `a1hi` / `a2` / `c1b_30` 只有单 seed。
 5. **DPCR 无 Forget/task0**：其日志只打印每任务均值，无 task×task 矩阵。
+
+## 5. R1-FULL — 官方 BiCyC 与 T05 全预算配对复现（prepared / not yet run）
+
+| 项目 | 冻结内容 |
+|---|---|
+| 分支 | full-budget-repro-v1 |
+| 协议 | research/FULL_BUDGET_REPRO/PROTOCOL.md |
+| 官方配置 | research/FULL_BUDGET_REPRO/official_config.json |
+| T05 配置 | research/FULL_BUDGET_REPRO/t05_config.json |
+| 启动入口 | scripts/full_budget/launch_full_budget.sh |
+| 预算 | 10 tasks；backbone 200 ep/task；adapter 100 ep/task（t>0） |
+| seeds | 0,1,2,3,4，官方与 T05 配对 |
+| 数据 | CIFAR-100 upstream split，10% validation；4,500 train images/task；17 batches/epoch |
+| 顺序 | OFFICIAL 五 seed 全部验收后才运行 T05 五 seed |
+| 完整性 | src tree SHA、关键源码 MD5/Git blob SHA、CIFAR train/test MD5、runtime/GPU preflight；T05 阶段要求与 OFFICIAL preflight 完全一致 |
+| 状态 | **prepared；无训练 run 已执行** |
+| 输出 | /data/hxz/official_repro/full_budget_repro_v1/ |
+
+注意：上游 shell 的 SEED 循环未传入 --seed，本轮显式传入 0–4，修正重复 seed 0 的启动缺陷。T05 的 APG horizon 从实际 loader 重新计算为 3,400 updates/task；不沿用 30ep/5,000-image 的旧 horizon。T05 的 GLIA_GLIAL=off，结果只代表当前性能配置，不代表自主星形胶质反馈机制。

@@ -1,3 +1,17 @@
+> **当前执行状态（2026-11-30）：R1-FULL 全预算可比性复现包已准备。**
+>
+> - **当前唯一执行分支：** full-budget-repro-v1
+> - **必读协议：** research/FULL_BUDGET_REPRO/PROTOCOL.md
+> - **固定配置：** research/FULL_BUDGET_REPRO/official_config.json 与 t05_config.json
+> - **唯一启动入口：** scripts/full_budget/launch_full_budget.sh
+> - **执行顺序：** 官方 BiCyC 200 epoch/task × 5 seeds，全部验证通过后，才运行 T05 同预算 × 同 seeds。
+> - **唯一允许的设备调整：** PYTHON_BIN、LD_LIBRARY_PATH、CIFAR100_ROOT、GPU_IDS。不要修改 src、配置或启动逻辑。
+> - 上游 shell 的 seed 循环漏传 --seed；本包明确传入 0–4，避免把同一个 seed 0 重复五次。
+> - 启动器锁定整个 src/ 源码树、CIFAR 文件 MD5、运行环境和阶段间 preflight；任何不一致都会停止。
+> - **下方 ECAF-R3/ECAF-R2 内容是历史档案，不是当前实验的启动说明。** 当前执行不要使用旧 runner 或旧配置。
+>
+> ---
+>
 > **本仓库是每轮交付的唯一真源。** Brain 直接读这里的文件，不再需要 zip。
 >
 > - 当前快照：2026-11-26 23:10（第 6 轮：**ECAF-R2** 修冻结 D 的输入 Jacobian + 类条件分布 W2；目标在降、保留更差；新增搬运审计定位到「旧类之间塌陷」）

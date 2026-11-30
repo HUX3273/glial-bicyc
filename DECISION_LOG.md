@@ -68,3 +68,5 @@
 3. checkpoint：stage 3 起用官方 `--save-models`（每 task `models/task{t}.ckpt`），
    支持双评估器复核；历史 run 仍是缺口。
 4. A/C 是否在**修复后**重跑：按 Brain 裁决暂停；若未来重启，必须重跑而非沿用旧数字。
+
+| D-49 | 下一轮先冻结并执行 R1-FULL：官方 BiCyC 全预算复现 → T05 同预算、同数据、同 seed 对照 | T05 30ep 优势尚未在官方 200ep/TrivialAugmentWide/10% validation 协议下验证；历史 run 配置混杂 | 继续 R1-S7 或机制实验 | 分支 full-budget-repro-v1；官方 200ep/task + adapter 100ep/task，seeds 0–4；先官方全部通过再跑 T05；src tree 与 data/runtime preflight 锁定 |

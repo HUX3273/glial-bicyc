@@ -1,3 +1,21 @@
+# CURRENT HANDOFF — R1-FULL（2026-11-30）
+
+**本轮 Executor 只执行一件事：按冻结包完成官方 BiCyC 全预算复现，再完成 T05 同预算对照。**
+
+1. Checkout 并 pull 分支：full-budget-repro-v1。
+2. 先读 research/FULL_BUDGET_REPRO/PROTOCOL.md；配置分别见 official_config.json、t05_config.json。
+3. 唯一启动入口：scripts/full_budget/launch_full_budget.sh。
+4. 默认 PHASE=all：官方 seeds 0–4 先跑，五个 run 全部通过参数、日志矩阵和完整性校验后，才自动启动 T05 seeds 0–4。
+5. 只允许按设备调整 PYTHON_BIN、LD_LIBRARY_PATH、CIFAR100_ROOT、GPU_IDS。GPU_IDS 必须是当前进程可见的唯一物理 GPU 编号。
+6. 建议先运行 DRY_RUN=1 bash scripts/full_budget/launch_full_budget.sh，再正式运行。
+7. 若分阶段运行：先 PHASE=official，完成后保持同一代码、数据根目录、Python 环境和 GPU_IDS，再 PHASE=t05。T05 会比对原始 preflight；不一致会拒绝运行。
+8. 不要修改 src、lambda、增强、数据 split、训练轮数、seed、APG/LEBT 参数；不要运行 R1-S7 或其他历史脚本。
+9. 若任何 preflight/参数/日志校验失败，停止并把完整错误和 stdout 交回 Brain；禁止绕过检查或手工改指标。
+
+**当前状态：** 仅完成协议、配置和启动器的仓库准备；Brain 未执行训练。旧 HANDOFF 正文保留为历史记录，不再作为当前执行说明。
+
+---
+
 # HANDOFF — 第 7 轮（ECAF-R3）交给 Brain 的阅读与裁决清单
 
 快照：2026-11-27 03:00。仓库 `main` 即真源，历史提交 = 往轮交付。

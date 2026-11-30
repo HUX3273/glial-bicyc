@@ -1,5 +1,5 @@
 {
-  "name": "T01_early1",
+  "name": "T05_early1_late305",
   "approach": "bicyc_lebt_apg",
   "lebt": true,
   "apg_mode": "lebt_apg_transport_aware",
@@ -12,9 +12,9 @@
     "GLIA_APG_OLD_PROJ": "0.75",
     "GLIA_APG_OLD_MIX": "0.75",
     "GLIA_APG_OLD_K": "16",
-    "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0,1.0,1.0,1.0,1.0"
+    "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339"
   },
-  "run_name": "T01_early1",
+  "run_name": "T05_early1_late305",
   "run_root": "/data/hxz/official_repro/BiCyc_search_r1s6_tctc",
   "seed": 1993
 }

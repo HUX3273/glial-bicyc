@@ -276,7 +276,15 @@ def orchestrate(a):
   "budget":{"backbone_epochs_per_task":200,"adapter_epochs_per_old_task":100,
             "tasks":10,"batch_size":256,"train_images_per_task_after_val":4500,
             "batches_per_epoch":17}}
- writej(outroot/"preflight.json",preflight)
+ preflight_path=outroot/"preflight.json"
+ if a.phase=="t05":
+  if not preflight_path.is_file(): raise RuntimeError("T05-only phase requires the original OFFICIAL preflight.json.")
+  original=json.loads(preflight_path.read_text(encoding="utf-8"))
+  if original!=preflight: raise RuntimeError("T05 preflight differs from OFFICIAL (code/data/runtime/GPU manifest); refusing an incomparable run.")
+ else:
+  if (outroot/"official").exists(): raise RuntimeError("OFFICIAL phase directory already exists; use PHASE=t05 to continue or choose a fresh RESULTS_ROOT.")
+  if a.phase=="all" and (outroot/"t05").exists(): raise RuntimeError("T05 phase directory already exists; choose a fresh RESULTS_ROOT.")
+  writej(preflight_path,preflight)
  phases=["official","t05"] if a.phase=="all" else [a.phase]
  summary={"preflight":str(outroot/"preflight.json"),"phases":{}}
  for method in phases:
@@ -294,7 +302,7 @@ def orchestrate(a):
     "--method",method,"--seed",str(seed),"--gpu",str(gpu),
     "--data-root",str(data_root),"--results-root",str(outroot),
     "--ld-library-path",a.ld_library_path]
-   env=os.environ.copy()
+   env=os.environ.copy(); env.pop("CUDA_VISIBLE_DEVICES",None)
    env["LD_LIBRARY_PATH"]=a.ld_library_path+(":"+env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
    env["PYTHONPATH"]=str(SRC)
    env["PYTHONHASHSEED"]=str(seed)

@@ -113,7 +113,7 @@ Separate phases:
 - PHASE=official bash scripts/full_budget/launch_full_budget.sh
 - PHASE=t05 bash scripts/full_budget/launch_full_budget.sh
 
-T05-only mode refuses to start unless all five OFFICIAL runs exist and pass validation. Use a fresh RESULTS_ROOT for a new full rerun; existing run directories are never overwritten or appended.
+T05-only mode refuses to start unless all five OFFICIAL runs exist and pass validation. It also requires an exact match with the OFFICIAL preflight manifest (repository/source hashes, data hashes and root, runtime, GPU IDs, seeds, and budget), so changing the dataset or environment between phases is rejected. Use a fresh RESULTS_ROOT for a new full rerun; existing run directories are never overwritten or appended.
 
 ## Outputs and acceptance
 

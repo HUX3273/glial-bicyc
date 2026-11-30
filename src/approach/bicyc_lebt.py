@@ -80,6 +80,18 @@ class Appr(OfficialAppr):
         gv = os.environ.get("GLIA_VAR", "base")
         self.lebt_mode = (gv == "lebt")
         self.lebt_start_task = int(os.environ.get("GLIA_LEBT_START_TASK", "0") or 0)
+        # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
+        # A comma-separated list of 10 multipliers, one per task.  Empty means the
+        # historical global lambda_bi.  This is the minimal task-conditioned arm:
+        # it changes only WHEN the transport objective is strong, not which
+        # classes it sees, so it can be compared at a matched total budget.
+        _lts = os.environ.get("GLIA_LEBT_LAMBDA_TASK_SCALES", "").strip()
+        self.lebt_lambda_task_scales = (
+            [float(x) for x in _lts.split(",") if x.strip()] if _lts else [])
+        if self.lebt_lambda_task_scales and len(self.lebt_lambda_task_scales) < 10:
+            raise ValueError(
+                "GLIA_LEBT_LAMBDA_TASK_SCALES needs one multiplier per task "
+                f"(got {len(self.lebt_lambda_task_scales)})")
         self.lebt_active = False
         self.class_ca_states = torch.zeros(100, device=self.device)
         self._lebt = None
@@ -124,7 +136,19 @@ class Appr(OfficialAppr):
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
         if not self.lebt_active:
-            return super().distill_bidirectional(t, base_loss, features, distiller, adapter, images)
+            # Task-conditioned budget must also cover the pre-LEBT tasks: Q03's
+            # historical run passed lambda_bi=2.95 to the *official* path for
+            # tasks 0-4, so "LEBT starts at 5" was not a clean late-start test.
+            # Apply the per-task multiplier here too, and restore the global
+            # value immediately so the active path still uses its own scaling.
+            old_lam = float(self.lambda_bi)
+            if self.lebt_lambda_task_scales:
+                self.lambda_bi = old_lam * float(self.lebt_lambda_task_scales[int(t)])
+            try:
+                return super().distill_bidirectional(
+                    t, base_loss, features, distiller, adapter, images)
+            finally:
+                self.lambda_bi = old_lam
         return self._distill_routed(t, base_loss, features, distiller, adapter, images)
 
     # ---------------------------------------------------------------- hook 4
@@ -314,7 +338,10 @@ class Appr(OfficialAppr):
         # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
         # prototypes under the A router (adapter parameters only; no new parameters).
         L_engram = ctl.ecaf_engram_loss(A_g)
-        kd = self.lambda_bi * (L_new2old + L_old2new) \
+        lam_bi = float(self.lambda_bi)
+        if self.lebt_lambda_task_scales:
+            lam_bi *= float(self.lebt_lambda_task_scales[int(t)])
+        kd = lam_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair
         if L_engram is not None:

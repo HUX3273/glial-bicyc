@@ -1,0 +1,70 @@
+[
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "name": "Q01_L5_lbi275_bl025",
+  "lambda_bi": 2.75,
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.25",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ },
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "name": "Q02_L5_lbi285_bl025",
+  "lambda_bi": 2.85,
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.25",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ },
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "name": "Q03_L5_lbi295_bl025",
+  "lambda_bi": 2.95,
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.25",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ },
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "name": "Q04_L5_lbi250_bl040",
+  "lambda_bi": 2.5,
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.4",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ }
+]

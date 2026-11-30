@@ -79,6 +79,8 @@ class Appr(OfficialAppr):
         super().__init__(*args, **kwargs)
         gv = os.environ.get("GLIA_VAR", "base")
         self.lebt_mode = (gv == "lebt")
+        self.lebt_start_task = int(os.environ.get("GLIA_LEBT_START_TASK", "0") or 0)
+        self.lebt_active = False
         self.class_ca_states = torch.zeros(100, device=self.device)
         self._lebt = None
         self._official_history = []          # secondary readout, for dual reporting
@@ -114,20 +116,21 @@ class Appr(OfficialAppr):
     def pre_train_process(self, t, trn_loader):
         """Official hook, then rebuild the spectral operator for this task."""
         super().pre_train_process(t, trn_loader)
-        if self.lebt_mode:
+        self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
+        if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 
     # ---------------------------------------------------------------- hook 3
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
-        if not self.lebt_mode:
+        if not self.lebt_active:
             return super().distill_bidirectional(t, base_loss, features, distiller, adapter, images)
         return self._distill_routed(t, base_loss, features, distiller, adapter, images)
 
     # ---------------------------------------------------------------- hook 4
     def adapt_distributions(self, t, trn_loader, val_loader):
         """Official prototype transport; adapter routed through the mask."""
-        if not (self.lebt_mode and self.adaptation_strategy != "none"):
+        if not (self.lebt_active and self.adaptation_strategy != "none"):
             return super().adapt_distributions(t, trn_loader, val_loader)
         return self._adapt_routed(t, trn_loader, val_loader)
 
@@ -139,7 +142,7 @@ class Appr(OfficialAppr):
         `_official_history`, so both can be reported without redefining what
         `aia` / `last` have always meant.
         """
-        if not self.lebt_mode:
+        if not self.lebt_active:
             return super().eval(t, val_loader)
         self._lebt.snapshot("eval_before")
         try:

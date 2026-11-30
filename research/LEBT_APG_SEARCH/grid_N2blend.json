@@ -1,0 +1,36 @@
+[
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "lambda_bi": 2.5,
+  "name": "N04_L5_lbi25_bl015",
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.15",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ },
+ {
+  "approach": "bicyc_lebt_apg",
+  "lebt": true,
+  "apg_mode": "lebt_apg_transport_aware",
+  "beta": 1.0,
+  "num_workers": 4,
+  "lambda_bi": 2.5,
+  "name": "N05_L5_lbi25_bl000",
+  "env": {
+   "GLIA_LEBT_START_TASK": "5",
+   "GLIA_APG_START_TASK": "5",
+   "GLIA_APG_BLEND": "0.0",
+   "GLIA_APG_OLD_PROJ": "0.75",
+   "GLIA_APG_OLD_MIX": "0.75",
+   "GLIA_APG_OLD_K": "16"
+  }
+ }
+]

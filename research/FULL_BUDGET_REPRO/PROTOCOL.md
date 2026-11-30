@@ -83,7 +83,7 @@ No data file is rewritten, regenerated, reordered, or augmented in place. Both p
 
 ## Code integrity
 
-The runner verifies these upstream core files using frozen MD5 and Git blob hashes:
+The runner pins the entire committed src/ tree at Git tree SHA 1cd31939d51b4733f4c7b15c71537ae6e3eabd86, freezing every imported training, dataset, model, and logger module. It also verifies these upstream core files using frozen MD5 and Git blob hashes:
 
 - src/approach/bicyc.py
 - src/main_incremental.py

@@ -10,6 +10,7 @@ DEFAULT_LD = "/home/hxz/miniconda3/envs/jittor_env/lib"
 DEFAULT_DATA = "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100"
 DEFAULT_OUTPUT = "/data/hxz/official_repro/full_budget_repro_v1"
 UPSTREAM_COMMIT = "73c9717621cfdb9d47d2a07b74809b1c2156a046"
+PINNED_SRC_TREE = "1cd31939d51b4733f4c7b15c71537ae6e3eabd86"
 
 # (expected MD5, expected Git blob SHA) for the exact prepared branch files.
 CORE = {
@@ -54,6 +55,8 @@ def blob_sha(p):
  return subprocess.check_output(["git","hash-object",str(p)],cwd=ROOT,text=True).strip()
 
 def check_code(include_t05=True):
+ actual_src_tree=subprocess.check_output(["git","rev-parse","HEAD:src"],cwd=ROOT,text=True).strip()
+ if actual_src_tree!=PINNED_SRC_TREE: raise RuntimeError(f"Source tree mismatch: {actual_src_tree} != {PINNED_SRC_TREE}")
  files=dict(CORE)
  if include_t05: files.update({k:(None,v) for k,v in T05.items()})
  out={}
@@ -64,6 +67,7 @@ def check_code(include_t05=True):
   if blob_actual!=blob_expected or (md5_expected and md5_actual!=md5_expected):
    raise RuntimeError(f"Source lock mismatch {rel}: md5={md5_actual}, blob={blob_actual}")
   out[rel]={"md5":md5_actual,"git_blob_sha":blob_actual}
+ out["_src_tree"]={"git_tree_sha":actual_src_tree}
  return out
 
 def check_data(root):
@@ -175,6 +179,20 @@ def parse_metrics(method,seed,outroot):
   "pair_preserve":saved.get("pair_preserve") is True,
   "lambda_pair":abs(float(saved.get("lambda_pair",-999))-0.05)<1e-8,
   "use_test_as_val":saved.get("use_test_as_val") is False,
+  "criterion":saved.get("criterion")=="ce",
+  "classifier":saved.get("classifier")=="bayes",
+  "S":int(saved.get("S",-1))==64,
+  "distillation":saved.get("distillation")=="projected_bi",
+  "lr":abs(float(saved.get("lr",-999))-0.1)<1e-8,
+  "weight_decay":abs(float(saved.get("weight_decay",-999))-0.0005)<1e-8,
+  "lr_backbone":abs(float(saved.get("lr_backbone",-999))-0.01)<1e-8,
+  "lr_adapter":abs(float(saved.get("lr_adapter",-999))-0.01)<1e-8,
+  "momentum":abs(float(saved.get("momentum",-999))-0.9)<1e-8,
+  "clipping":abs(float(saved.get("clipping",-999))-1.0)<1e-8,
+  "alpha":abs(float(saved.get("alpha",-999))-1.0)<1e-8,
+  "beta":abs(float(saved.get("beta",-999))-1.0)<1e-8,
+  "normalize":saved.get("normalize") is True,
+  "rotation":saved.get("rotation") is True,
  }
  if method=="official":
   checks["lamb"]=abs(float(saved.get("lamb",-999))-5.0)<1e-8
@@ -182,6 +200,10 @@ def parse_metrics(method,seed,outroot):
  else:
   checks["lamb"]=abs(float(saved.get("lamb",-999))-1.0)<1e-8
   checks["lambda_bi"]=abs(float(saved.get("lambda_bi",-999))-2.95)<1e-8
+  checks["apg_mode"]=saved.get("apg_mode")=="lebt_apg_transport_aware"
+  checks["apg_beta"]=abs(float(saved.get("apg_beta",-999))-1.0)<1e-8
+  checks["apg_horizon_tasks"]=abs(float(saved.get("apg_horizon_tasks",-999))-1.0)<1e-8
+  checks["apg_stage"]=saved.get("apg_stage")=="FULL200"
  if not all(checks.values()): raise RuntimeError(f"Args mismatch {method} s{seed}: {checks}")
  metrics["saved_args_checks"]=checks
  if method=="t05":
@@ -201,19 +223,21 @@ def parse_metrics(method,seed,outroot):
   init=next((r for r in recs if r.get("event")=="init"),None)
   if not init: raise RuntimeError("Missing APG init record")
   # Upstream split: 4500 training images/task -> floor(4500/256)=17 steps/epoch.
-  for k,v in {"nepochs":200,"batches_per_task":3400,"top_k":43}.items():
+  for k,v in {"nepochs":200,"batches_per_epoch":17,"batches_per_task":3400,"top_k":43}.items():
    if init.get(k)!=v: raise RuntimeError(f"APG diagnostic {k}: {init.get(k)} != {v}")
   if abs(float(init.get("beta",-999))-1.0)>1e-8: raise RuntimeError("APG beta is not 1.0")
   lebt=pathlib.Path(meta["glia_env"]["GLIA_DIAG_PATH"])
   if not lebt.is_file(): raise RuntimeError("Missing T05 LEBT diagnostics "+str(lebt))
   metrics["apg_init"]=init
   metrics["lebt_diag_records"]=sum(1 for _ in lebt.open())
+  if metrics["lebt_diag_records"]<1: raise RuntimeError("T05 LEBT diagnostics file is empty.")
  return metrics
 
 def repo_state():
  branch=subprocess.check_output(["git","branch","--show-current"],cwd=ROOT,text=True).strip()
  commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
  dirty=subprocess.check_output(["git","status","--porcelain"],cwd=ROOT,text=True).strip()
+ if branch!="full-budget-repro-v1": raise RuntimeError(f"Expected branch full-budget-repro-v1, got {branch!r}.")
  if dirty: raise RuntimeError("Working tree is dirty; commit or discard changes before launching.")
  return {"branch":branch,"commit":commit,"dirty":False}
 
@@ -225,7 +249,7 @@ def runtime_probe(python_bin,ld):
        "'cuda_available':torch.cuda.is_available(),"
        "'gpu_count':torch.cuda.device_count(),"
        "'gpu_names':[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]}))")
- env=os.environ.copy(); env["LD_LIBRARY_PATH"]=ld+(":"+env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else ""); env["PYTHONPATH"]=str(SRC)
+ env=os.environ.copy(); env.pop("CUDA_VISIBLE_DEVICES",None); env["LD_LIBRARY_PATH"]=ld+(":"+env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else ""); env["PYTHONPATH"]=str(SRC)
  p=subprocess.run([python_bin,"-c",code],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
  if p.returncode: raise RuntimeError("Runtime probe failed:\n"+p.stdout)
  return json.loads(p.stdout.strip().splitlines()[-1])
@@ -241,8 +265,13 @@ def orchestrate(a):
  gpus=[int(x) for x in a.gpus.split()]
  if seeds!=[0,1,2,3,4]: raise RuntimeError("Seeds are preregistered as 0 1 2 3 4.")
  if not gpus: raise RuntimeError("GPU list is empty.")
+ if len(set(gpus))!=len(gpus): raise RuntimeError("GPU_IDS must not contain duplicates.")
+ runtime=runtime_probe(a.python_bin,a.ld_library_path)
+ if not runtime.get("cuda_available"): raise RuntimeError("CUDA is unavailable in the selected Python environment.")
+ gpu_count=int(runtime.get("gpu_count",0))
+ if any(g<0 or g>=gpu_count for g in gpus): raise RuntimeError(f"GPU_IDS {gpus} are outside visible physical GPU range 0..{gpu_count-1}.")
  preflight={"upstream_commit":UPSTREAM_COMMIT,"repository":repo_state(),"code":check_code(True),
-  "data":check_data(data_root),"runtime":runtime_probe(a.python_bin,a.ld_library_path),
+  "data":check_data(data_root),"runtime":runtime,
   "data_root":str(data_root),"seeds":seeds,"gpu_ids":gpus,
   "budget":{"backbone_epochs_per_task":200,"adapter_epochs_per_old_task":100,
             "tasks":10,"batch_size":256,"train_images_per_task_after_val":4500,
@@ -254,13 +283,10 @@ def orchestrate(a):
   if method=="t05":
    summary["phases"]["official"]=[parse_metrics("official",s,outroot) for s in seeds]
   phase=outroot/method
-  approach="bicyc" if method=="official" else "bicyc_lebt_apg"
-  for s in seeds:
-   tag="FULL200_OFFICIAL" if method=="official" else "FULL200_T05"
-   exp=phase/f"cifar100_icarl_{approach}_{tag}_s{s}"
-   if exp.exists(): raise RuntimeError(f"Run directory already exists: {exp}; use a fresh RESULTS_ROOT to prevent log contamination.")
+  if phase.exists(): raise RuntimeError(f"Phase directory already exists: {phase}; use a fresh RESULTS_ROOT to prevent log contamination.")
   phase.mkdir(parents=True,exist_ok=True)
-  jobs=[(s,gpus[i%len(gpus)]) for i,s in enumerate(seeds)]
+  assignments={gpu:[] for gpu in gpus}
+  for i,seed in enumerate(seeds): assignments[gpus[i%len(gpus)]].append(seed)
   outcomes=[]
   def run_one(seed,gpu):
    log=phase/"_metadata"/f"worker_s{seed}.stdout.log"; log.parent.mkdir(parents=True,exist_ok=True)
@@ -280,11 +306,18 @@ def orchestrate(a):
     except Exception as exc: row["error"]=str(exc)
    else: row["error"]=f"worker exited {proc.returncode}"
    return row
-  with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(gpus),len(seeds))) as pool:
-   futs=[pool.submit(run_one,seed,gpu) for seed,gpu in jobs]
+  def run_gpu_queue(gpu,assigned_seeds):
+   rows=[]
+   for seed in assigned_seeds:
+    row=run_one(seed,gpu); rows.append(row)
+    if row["returncode"]!=0 or "metrics" not in row: break
+   return rows
+  with concurrent.futures.ThreadPoolExecutor(max_workers=len(gpus)) as pool:
+   futs=[pool.submit(run_gpu_queue,gpu,assigned) for gpu,assigned in assignments.items() if assigned]
    for fut in concurrent.futures.as_completed(futs):
-    row=fut.result(); outcomes.append(row)
-    print(json.dumps(row,ensure_ascii=False),flush=True)
+    for row in fut.result():
+     outcomes.append(row)
+     print(json.dumps(row,ensure_ascii=False),flush=True)
   outcomes.sort(key=lambda x:x["seed"])
   failed=[x for x in outcomes if x["returncode"]!=0 or "metrics" not in x]
   writej(phase/"phase_summary.json",{"method":method,"runs":outcomes,"failed":failed})

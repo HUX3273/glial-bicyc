@@ -117,7 +117,7 @@ def method_args(method,seed,outroot):
 
 def worker(method,seed,gpu,data_root,outroot,ld):
  os.environ["CUDA_VISIBLE_DEVICES"]=str(gpu)
- os.environ["LD_LIBRARY_PATH"]=ld+(":"+os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else "")
+ os.environ["LD_LIBRARY_PATH"]=ld
  os.environ["PYTHONUNBUFFERED"]="1"; os.environ["PYTHONHASHSEED"]=str(seed)
  os.environ["OMP_NUM_THREADS"]="4"; os.environ["MKL_NUM_THREADS"]="4"
  for k in list(os.environ):
@@ -285,6 +285,21 @@ def orchestrate(a):
   if (outroot/"official").exists(): raise RuntimeError("OFFICIAL phase directory already exists; use PHASE=t05 to continue or choose a fresh RESULTS_ROOT.")
   if a.phase=="all" and (outroot/"t05").exists(): raise RuntimeError("T05 phase directory already exists; choose a fresh RESULTS_ROOT.")
   writej(preflight_path,preflight)
+ if a.preflight_only:
+  preview=[]
+  for method in (["official","t05"] if a.phase=="all" else [a.phase]):
+   for i,seed in enumerate(seeds):
+    gpu=gpus[i%len(gpus)]
+    argv,method_env,name=method_args(method,seed,outroot)
+    preview.append({"method":method,"seed":seed,"physical_gpu":gpu,
+                    "approach":"bicyc" if method=="official" else "bicyc_lebt_apg",
+                    "argv":argv,"method_environment":method_env})
+  writej(preflight_path,preflight)
+  writej(outroot/"launch_preview.json",{"preflight":preflight,"jobs":preview})
+  print("[PREFLIGHT_ONLY] code/data/runtime/device checks passed; no training launched.")
+  print(json.dumps({"preflight":str(preflight_path),"preview":str(outroot/"launch_preview.json"),
+                    "jobs":preview},indent=2,ensure_ascii=False))
+  return 0
  phases=["official","t05"] if a.phase=="all" else [a.phase]
  summary={"preflight":str(outroot/"preflight.json"),"phases":{}}
  for method in phases:
@@ -360,6 +375,7 @@ def main():
  ap.add_argument("--gpus",default=os.environ.get("GPU_IDS","2 3 4 5"))
  ap.add_argument("--seeds",default="0 1 2 3 4")
  ap.add_argument("--phase",choices=["all","official","t05"],default=os.environ.get("PHASE","all"))
+ ap.add_argument("--preflight-only",action="store_true",default=os.environ.get("PREFLIGHT_ONLY","0")=="1")
  a=ap.parse_args()
  try:
   if a.worker:

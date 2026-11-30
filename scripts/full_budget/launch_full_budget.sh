@@ -7,7 +7,8 @@ CIFAR100_ROOT="${CIFAR100_ROOT:-/data/hxz/official_repro/BiCyc_btapg_r1s/data/ci
 RESULTS_ROOT="${RESULTS_ROOT:-/data/hxz/official_repro/full_budget_repro_v1}"
 GPU_IDS="${GPU_IDS:-2 3 4 5}"
 PHASE="${PHASE:-all}"
-export PYTHON_BIN LD_LIBRARY_PATH CIFAR100_ROOT RESULTS_ROOT GPU_IDS PHASE
+PREFLIGHT_ONLY="${PREFLIGHT_ONLY:-0}"
+export PYTHON_BIN LD_LIBRARY_PATH CIFAR100_ROOT RESULTS_ROOT GPU_IDS PHASE PREFLIGHT_ONLY
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
   echo "R1-FULL dry run: OFFICIAL then T05"
   echo "python=$PYTHON_BIN"; echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
@@ -18,6 +19,13 @@ if [[ "${DRY_RUN:-0}" == "1" ]]; then
   exit 0
 fi
 cd "$ROOT"
+if [[ "$PREFLIGHT_ONLY" == "1" ]]; then
+  "$PYTHON_BIN" scripts/full_budget/run_full_budget.py \\
+    --python-bin "$PYTHON_BIN" --ld-library-path "$LD_LIBRARY_PATH" \\
+    --data-root "$CIFAR100_ROOT" --results-root "$RESULTS_ROOT" \\
+    --gpus "$GPU_IDS" --seeds "0 1 2 3 4" --phase "$PHASE" --preflight-only
+  exit $?
+fi
 "$PYTHON_BIN" scripts/full_budget/run_full_budget.py \
   --python-bin "$PYTHON_BIN" --ld-library-path "$LD_LIBRARY_PATH" \
   --data-root "$CIFAR100_ROOT" --results-root "$RESULTS_ROOT" \

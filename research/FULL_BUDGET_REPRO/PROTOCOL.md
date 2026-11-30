@@ -107,7 +107,11 @@ bash scripts/full_budget/launch_full_budget.sh
 
 The launcher runs OFFICIAL seeds 0–4 first, with at most one process per listed GPU. It validates each run's saved arguments and all 55 test-matrix entries. Only after all five pass does it launch T05 seeds 0–4 using the same GPU pool and data root.
 
-Safe preview: DRY_RUN=1 bash scripts/full_budget/launch_full_budget.sh
+First run a real device/data/source preflight without training:
+
+PREFLIGHT_ONLY=1 bash scripts/full_budget/launch_full_budget.sh
+
+This verifies the pinned source tree, CIFAR hashes, Python/PyTorch/CUDA runtime, GPU IDs, and writes `preflight.json` plus `launch_preview.json`. It launches no training. Fix only device paths/GPU IDs if it fails, then run the complete pipeline. `DRY_RUN=1` is only a shell-variable display and is not a substitute for the real preflight.
 
 Separate phases:
 - PHASE=official bash scripts/full_budget/launch_full_budget.sh

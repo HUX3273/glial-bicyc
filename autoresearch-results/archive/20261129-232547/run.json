@@ -1,0 +1,25 @@
+{
+  "background": null,
+  "branch": "btapg-r1s4-lebt-apg-search",
+  "created_at": "2026-11-29T22:04:00Z",
+  "goal": "\u5728 30 epoch/task\u3001CIFAR-100 10x10 \u4e0a\u641c\u7d22 LEBT x APG \u7ec4\u5408\uff1b\u7528 10-task seed 1993 \u7684 search_score \u8861\u91cf\uff0c\u8981\u6c42\u81f3\u5c11\u4e24\u4e2a\u6307\u6807\uff08A_inc/A_last/Forgetting\uff09\u8d85\u8fc7\u5b98\u65b9 BiCyC C0\uff1b\u6700\u591a 20 \u4e2a trial\uff0c\u6700\u7ec8\u5bf9\u4f18\u80dc\u914d\u7f6e\u505a\u53cc seed \u590d\u6838\u3002",
+  "guard": null,
+  "max_iterations": 20,
+  "metric": {
+    "command": "python scripts/score_current_config.py --config research/LEBT_APG_SEARCH/current_config.json",
+    "direction": "higher",
+    "json_key": null,
+    "name": "search_score_10task_s1993"
+  },
+  "mode": "foreground",
+  "repo": "D:\\Desktop\\\u57fa\u4e8e\u8c31\u9699\u7684\u80f6\u8d28\u5b9e\u73b0\\_gh",
+  "run_id": "3e3703bc36c44a0986f43c5f3b5abedf",
+  "schema_version": 1,
+  "scope": [
+    "src/approach",
+    "research/LEBT_APG_SEARCH",
+    "scripts"
+  ],
+  "target": 0,
+  "timeout_seconds": 600
+}

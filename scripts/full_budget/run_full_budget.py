@@ -272,7 +272,7 @@ def orchestrate(a):
  if any(g<0 or g>=gpu_count for g in gpus): raise RuntimeError(f"GPU_IDS {gpus} are outside visible physical GPU range 0..{gpu_count-1}.")
  preflight={"upstream_commit":UPSTREAM_COMMIT,"repository":repo_state(),"code":check_code(True),
   "data":check_data(data_root),"runtime":runtime,
-  "data_root":str(data_root),"seeds":seeds,"gpu_ids":gpus,
+  "data_root":str(data_root),"python_bin":str(pathlib.Path(a.python_bin).expanduser().resolve()),"ld_library_path":a.ld_library_path,"seeds":seeds,"gpu_ids":gpus,
   "budget":{"backbone_epochs_per_task":200,"adapter_epochs_per_old_task":100,
             "tasks":10,"batch_size":256,"train_images_per_task_after_val":4500,
             "batches_per_epoch":17}}

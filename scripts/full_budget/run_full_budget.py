@@ -234,7 +234,7 @@ def parse_metrics(method,seed,outroot):
  return metrics
 
 def repo_state():
- branch=subprocess.check_output(["git","branch","--show-current"],cwd=ROOT,text=True).strip()
+ branch=subprocess.check_output(["git","rev-parse","--abbrev-ref","HEAD"],cwd=ROOT,text=True).strip()
  commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
  dirty=subprocess.check_output(["git","status","--porcelain"],cwd=ROOT,text=True).strip()
  if branch!="full-budget-repro-v1": raise RuntimeError(f"Expected branch full-budget-repro-v1, got {branch!r}.")

@@ -1,0 +1,47 @@
+{
+  "metric_name": "task0_gap_official",
+  "task0_gap": -5.8,
+  "A_inc_gap": 3.181551,
+  "A_last_gap": 2.950001,
+  "forget_delta": 3.555556,
+  "cur9_gap": 3.099999,
+  "task0_raw_gap": -14.499998,
+  "task0_curve_official": [
+    84.3,
+    74.6,
+    70.6,
+    64.7,
+    57.6,
+    54.6,
+    50.6,
+    51.9,
+    47.9,
+    48.0
+  ],
+  "task1_curve_official": [
+    48.9,
+    37.0,
+    33.0,
+    30.4,
+    28.3,
+    28.6,
+    26.3,
+    22.8,
+    23.5
+  ],
+  "official_readout": {
+    "A_inc": 49.0787,
+    "A_last": 36.07,
+    "Forget": 13.0889,
+    "cur9": 31.1,
+    "task0": 48.0
+  },
+  "raw_gate": {
+    "A_inc": 49.9518,
+    "A_last": 37.18,
+    "Forget": 15.2,
+    "cur9": 41.6,
+    "task0": 39.3
+  },
+  "points": 55
+}

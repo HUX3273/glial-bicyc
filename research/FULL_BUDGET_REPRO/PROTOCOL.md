@@ -1,6 +1,6 @@
 # R1-FULL — Official BiCyC full-budget reproduction and T05 matched full-budget evaluation
 
-**Status:** launch package prepared; no training run has been executed by Brain.  
+**Status:** completed 2026-12-01; 5/5 OFFICIAL and 5/5 T05 valid, 55/55 points each. See `RESULTS.md` and `BRAIN_RECEIPT.md`.
 **Branch:** full-budget-repro-v1  
 **Official source:** HXuSz11/BiCyc_ICLR2026, commit 73c9717621cfdb9d47d2a07b74809b1c2156a046.
 

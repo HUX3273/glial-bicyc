@@ -53,7 +53,9 @@ def main() -> int:
     if not dual.is_file():
         raise RuntimeError(f"missing dual readout: {dual}")
     off = json.loads(pathlib.Path(args.official_metrics).read_text(encoding="utf-8"))
-    if "official" in off:
+    if "official" in off and isinstance(off["official"], dict):
+        off = off["official"]
+    if "official" in off and isinstance(off["official"], dict):
         off = off["official"]
     t05_dirs = [p for p in (root / "raw_logs").rglob(f"*DIAG30_T05_s{args.t05_seed}")
                 if p.is_dir()]

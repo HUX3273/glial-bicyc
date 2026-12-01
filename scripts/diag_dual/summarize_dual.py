@@ -35,22 +35,59 @@ def read_raw_matrix(run_dir: pathlib.Path):
     return matrix
 
 
-def read_dual_matrix(path: pathlib.Path, key: str):
+def read_dual_records(path: pathlib.Path):
     latest = {}
     for rec in _json_lines(path):
         k = (int(rec["train_task"]), int(rec["eval_task"]))
         if k not in latest or int(rec.get("seq", -1)) >= int(latest[k].get("seq", -1)):
             latest[k] = rec
+    return latest
+
+
+def matrix_from_records(records, key, expected):
+    matrix = {}
+    for k in expected:
+        rec = records.get(k)
+        if rec is None or rec.get(key) is None:
+            raise RuntimeError(f"missing {key} at {k}: dual readout")
+        matrix[k] = float(rec[key])
+    return matrix
+
+
+def read_dual_matrix(path: pathlib.Path, key: str):
+    latest = read_dual_records(path)
     expected = {(t, u) for t in range(10) for u in range(t + 1)}
     if set(latest) != expected:
         raise RuntimeError(f"incomplete dual matrix {len(latest)}/55: {path}")
-    matrix = {}
-    for k, rec in latest.items():
-        val = rec.get(key)
-        if val is None:
-            raise RuntimeError(f"missing {key} at {k}: {path}")
-        matrix[k] = float(val)
-    return matrix
+    return matrix_from_records(latest, key, expected)
+
+
+def merge_dual_with_raw(raw_matrix, records):
+    """Fill pre-LEBT tasks (where LEBT is inactive) from the raw log.
+
+    In tasks 0-4 the method returns the official readout, so the two readouts
+    are identical by definition.  Later tasks must have an explicit dual record
+    produced by the same model state and loader.
+    """
+    expected = {(t, u) for t in range(10) for u in range(t + 1)}
+    late = {(t, u) for t in range(5, 10) for u in range(t + 1)}
+    missing = late - set(records)
+    if missing:
+        raise RuntimeError(f"missing late dual records: {sorted(missing)[:5]}")
+    raw = dict(raw_matrix)
+    off = {}
+    for k in expected:
+        if k in records:
+            rec = records[k]
+            raw[k] = float(rec["acc_raw"])
+            if rec.get("acc_official") is None:
+                raise RuntimeError(f"missing acc_official at {k}")
+            off[k] = float(rec["acc_official"])
+        else:
+            # Pre-LEBT: same code path, therefore identity by construction.
+            off[k] = float(raw_matrix[k])
+    return raw, off
+
 
 
 def metrics(matrix):
@@ -94,11 +131,12 @@ def main():
     t05_dirs = [p for p in (root / "raw_logs").rglob(t05_name) if p.is_dir()]
     if len(t05_dirs) != 1:
         raise RuntimeError(f"t05 run dirs: {t05_dirs}")
+    t05_raw_mat = read_raw_matrix(t05_dirs[0])
     dual_path = root / "dual_readout" / f"{t05_name}.jsonl"
     if not dual_path.is_file():
         raise RuntimeError(f"missing dual readout: {dual_path}")
-    raw_mat = read_dual_matrix(dual_path, "acc_raw")
-    off_mat_t05 = read_dual_matrix(dual_path, "acc_official")
+    records = read_dual_records(dual_path)
+    raw_mat, off_mat_t05 = merge_dual_with_raw(t05_raw_mat, records)
     out["t05"]["raw_gate"] = metrics(raw_mat)
     out["t05"]["official_readout"] = metrics(off_mat_t05)
     out["t05"]["dual_readout_path"] = str(dual_path)

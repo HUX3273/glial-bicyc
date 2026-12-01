@@ -90,6 +90,22 @@ def build(method: str, seed: int, outroot: pathlib.Path):
             "GLIA_DUAL_READOUT_PATH": str(outroot / "dual_readout" / f"{exp}.jsonl"),
             "GLIA_CHECKPOINT_DIR": str(outroot / "checkpoints" / exp),
         })
+        # Candidate environment overrides (Stage B / autoresearch).  The
+        # default T05 configuration above is untouched when this is empty.
+        _cfg_path = os.environ.get("GLIA_TRIAL_CONFIG", "").strip()
+        _extra = os.environ.get("GLIA_TRIAL_ENV", "").strip()
+        if _cfg_path:
+            with open(_cfg_path, "r", encoding="utf-8") as _fh:
+                _obj = json.load(_fh)
+            if not isinstance(_obj, dict):
+                raise ValueError("GLIA_TRIAL_CONFIG must contain a JSON object")
+            _obj = _obj.get("env", _obj)
+            env.update({str(k): str(v) for k, v in _obj.items()})
+        elif _extra:
+            _obj = json.loads(_extra)
+            if not isinstance(_obj, dict):
+                raise ValueError("GLIA_TRIAL_ENV must be a JSON object")
+            env.update({str(k): str(v) for k, v in _obj.items()})
     else:
         raise ValueError(method)
     return exp, argv, env

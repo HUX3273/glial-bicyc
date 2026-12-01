@@ -112,6 +112,18 @@ class Appr(OfficialAppr):
         self._dual_seq = 0
         self._dual_path = os.environ.get("GLIA_DUAL_READOUT_PATH", "").strip()
         self._ckpt_dir = os.environ.get("GLIA_CHECKPOINT_DIR", "").strip()
+        # Directional transport allocation (Stage B).  Defaults are exactly the
+        # historical symmetric objective: D(new->old) and A(old->new) both 1.0.
+        self.lambda_d = float(os.environ.get("GLIA_LAMBDA_D", "1") or 1.0)
+        self.lambda_a = float(os.environ.get("GLIA_LAMBDA_A", "1") or 1.0)
+        self.lambda_d_early = float(os.environ.get("GLIA_LAMBDA_D_EARLY",
+                                                   self.lambda_d) or self.lambda_d)
+        self.lambda_a_early = float(os.environ.get("GLIA_LAMBDA_A_EARLY",
+                                                   self.lambda_a) or self.lambda_a)
+        self.lambda_d_late = float(os.environ.get("GLIA_LAMBDA_D_LATE",
+                                                  self.lambda_d) or self.lambda_d)
+        self.lambda_a_late = float(os.environ.get("GLIA_LAMBDA_A_LATE",
+                                                  self.lambda_a) or self.lambda_a)
         if self.lebt_mode:
             self._lebt = LEBTController(
                 self, S=self.S,
@@ -162,11 +174,42 @@ class Appr(OfficialAppr):
             if self.lebt_lambda_task_scales:
                 self.lambda_bi = old_lam * float(self.lebt_lambda_task_scales[int(t)])
             try:
-                return super().distill_bidirectional(
+                if (abs(self.lambda_d_early - 1.0) < 1e-12
+                        and abs(self.lambda_a_early - 1.0) < 1e-12):
+                    return super().distill_bidirectional(
+                        t, base_loss, features, distiller, adapter, images)
+                return self._distill_official_weighted(
                     t, base_loss, features, distiller, adapter, images)
             finally:
                 self.lambda_bi = old_lam
         return self._distill_routed(t, base_loss, features, distiller, adapter, images)
+
+    def _distill_official_weighted(self, t, base_loss, features, distiller, adapter, images):
+        """Official projected_bi objective with independent D/A weights.
+
+        This is only used when GLIA_LAMBDA_D/A differ from 1; the default path
+        remains the untouched official method.
+        """
+        if t == 0:
+            return base_loss, torch.zeros((), device=self.device)
+        with torch.no_grad():
+            z_old = self.old_model(images)
+        z_new = features
+        z_old_hat = distiller(z_new)
+        z_new_hat = adapter(z_old)
+        L_new2old = F.mse_loss(z_old_hat, z_old)
+        L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        L_cycle_new = F.mse_loss(adapter(z_old_hat.detach()), z_new.detach())
+        L_cycle_old = F.mse_loss(distiller(z_new_hat.detach()), z_old.detach())
+        L_pair = torch.zeros((), device=self.device)
+        if self.pair_preserve and self.lambda_pair > 0:
+            L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
+                   + self._pairwise_geom_loss(z_old.detach(), z_old_hat)
+        kd = self.lambda_bi * (
+            self.lambda_d_early * L_new2old + self.lambda_a_early * L_old2new
+        ) + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
+          + self.lambda_pair * L_pair
+        return base_loss + kd, kd
 
     # ---------------------------------------------------------------- hook 4
     def adapt_distributions(self, t, trn_loader, val_loader):
@@ -185,7 +228,12 @@ class Appr(OfficialAppr):
         records the pair to JSONL; it does not change the returned value.
         """
         if not self.lebt_active:
-            return super().eval(t, val_loader)
+            out = super().eval(t, val_loader)
+            # LEBT is off, so the official readout is also the raw-gate readout.
+            # Record the identity pair anyway; Stage-A then has an explicit
+            # 55-point dual matrix instead of relying on an implicit fallback.
+            self._record_dual_readout(t, out, out[2], out[1])
+            return out
         self._lebt.snapshot("eval_before")
         try:
             out = self._evaluate_raw_gate(t, val_loader)
@@ -456,7 +504,7 @@ class Appr(OfficialAppr):
         lam_bi = float(self.lambda_bi)
         if self.lebt_lambda_task_scales:
             lam_bi *= float(self.lebt_lambda_task_scales[int(t)])
-        kd = lam_bi * (L_new2old + L_old2new) \
+        kd = lam_bi * (self.lambda_d_late * L_new2old + self.lambda_a_late * L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair
         if L_tctc_geom is not None:

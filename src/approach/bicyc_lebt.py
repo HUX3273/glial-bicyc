@@ -40,6 +40,7 @@ TERMINOLOGY
 """
 from __future__ import annotations
 import hashlib   # used by the SHADOW=1 frozen-basis audit inside _adapt_routed
+import json
 import os
 
 import numpy as np
@@ -105,6 +106,12 @@ class Appr(OfficialAppr):
         self.class_ca_states = torch.zeros(100, device=self.device)
         self._lebt = None
         self._official_history = []          # secondary readout, for dual reporting
+        # R1-FULL Stage A diagnostics: both readouts on the same model/loader.
+        # These hooks are inert unless the diagnostic environment variables are set.
+        self._diag_train_task = -1
+        self._dual_seq = 0
+        self._dual_path = os.environ.get("GLIA_DUAL_READOUT_PATH", "").strip()
+        self._ckpt_dir = os.environ.get("GLIA_CHECKPOINT_DIR", "").strip()
         if self.lebt_mode:
             self._lebt = LEBTController(
                 self, S=self.S,
@@ -137,6 +144,7 @@ class Appr(OfficialAppr):
     def pre_train_process(self, t, trn_loader):
         """Official hook, then rebuild the spectral operator for this task."""
         super().pre_train_process(t, trn_loader)
+        self._diag_train_task = int(t)
         self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
@@ -173,7 +181,8 @@ class Appr(OfficialAppr):
 
         For LEBT, the official readout is ALSO computed and appended to
         `_official_history`, so both can be reported without redefining what
-        `aia` / `last` have always meant.
+        `aia` / `last` have always meant.  The Stage-A diagnostic additionally
+        records the pair to JSONL; it does not change the returned value.
         """
         if not self.lebt_active:
             return super().eval(t, val_loader)
@@ -182,12 +191,68 @@ class Appr(OfficialAppr):
             out = self._evaluate_raw_gate(t, val_loader)
         finally:
             self._lebt.snapshot("eval_after")
+        acc_off = None
+        acc_off_taw = None
         try:
-            _, _, acc_off = super().eval(t, val_loader)
-            self._official_history.append({"task": int(t), "acc_official": float(acc_off)})
-        except Exception:                     # reporting must never break training
-            pass
+            _, acc_off_taw, acc_off = super().eval(t, val_loader)
+            self._official_history.append({
+                "train_task": int(self._diag_train_task),
+                "task": int(t),
+                "acc_official": float(acc_off),
+                "acc_official_taw": float(acc_off_taw),
+            })
+        except Exception as exc:                     # reporting must never break training
+            print("[dual-readout] official eval failed:", repr(exc), flush=True)
+        self._record_dual_readout(t, out, acc_off, acc_off_taw)
         return out
+
+    def _record_dual_readout(self, t, raw_out, acc_off, acc_off_taw):
+        """Append one same-state, same-loader diagnostic record (inert by default)."""
+        if not self._dual_path:
+            return
+        rec = {
+            "train_task": int(self._diag_train_task),
+            "eval_task": int(t),
+            "seq": int(self._dual_seq),
+            "acc_raw": float(raw_out[2]),
+            "acc_raw_taw": float(raw_out[1]),
+            "acc_official": None if acc_off is None else float(acc_off),
+            "acc_official_taw": None if acc_off_taw is None else float(acc_off_taw),
+        }
+        self._dual_seq += 1
+        os.makedirs(os.path.dirname(self._dual_path) or ".", exist_ok=True)
+        with open(self._dual_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+
+    def train_loop(self, t, trn_loader, val_loader, all_val_loader=None):
+        """Official train loop, then optional Stage-A boundary checkpoint."""
+        out = super().train_loop(
+            t, trn_loader, val_loader, all_val_loader=all_val_loader)
+        if self._ckpt_dir and int(t) in (4, 5, 9):
+            self._save_diag_checkpoint(int(t))
+        return out
+
+    def _save_diag_checkpoint(self, t):
+        """Save backbone, prototype state and class bookkeeping at task t."""
+        import torch as _torch
+        os.makedirs(self._ckpt_dir, exist_ok=True)
+        path = os.path.join(self._ckpt_dir, f"checkpoint_task{t}.pt")
+        payload = {
+            "task": int(t),
+            "model": self.model.state_dict(),
+            "means": self.means.detach().cpu(),
+            "covs": self.covs.detach().cpu(),
+            "covs_inverted": (self.covs_inverted.detach().cpu()
+                              if self.covs_inverted is not None else None),
+            "class_ca_states": self.class_ca_states.detach().cpu(),
+            "task_offset": list(self.task_offset),
+            "classes_in_tasks": list(self.classes_in_tasks),
+            "S": int(self.S),
+            "lebt_start_task": int(self.lebt_start_task),
+        }
+        _torch.save(payload, path)
+        print(f"[dual-readout] checkpoint saved: {path}", flush=True)
 
     # ---------------------------------------------------------------- hook 6
     @torch.no_grad()

@@ -55,7 +55,7 @@ def main() -> int:
     off = json.loads(pathlib.Path(args.official_metrics).read_text(encoding="utf-8"))
     if "official" in off:
         off = off["official"]
-    t05_dirs = [p for p in (root / "raw_logs").rglob(f"DIAG30_T05_s{args.t05_seed}")
+    t05_dirs = [p for p in (root / "raw_logs").rglob(f"*DIAG30_T05_s{args.t05_seed}")
                 if p.is_dir()]
     if len(t05_dirs) != 1:
         raise RuntimeError(f"t05 run dirs: {t05_dirs}")
@@ -94,3 +94,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -120,7 +120,7 @@ def main():
     out = {"official": {}, "t05": {}}
 
     off_name = f"DIAG30_OFFICIAL_s{args.official_seed}"
-    off_dirs = [p for p in (root / "raw_logs").rglob(off_name) if p.is_dir()]
+    off_dirs = [p for p in (root / "raw_logs").rglob(f"*{off_name}") if p.is_dir()]
     if len(off_dirs) != 1:
         raise RuntimeError(f"official run dirs: {off_dirs}")
     off_mat = read_raw_matrix(off_dirs[0])
@@ -128,7 +128,7 @@ def main():
     out["official"]["run_dir"] = str(off_dirs[0])
 
     t05_name = f"DIAG30_T05_s{args.t05_seed}"
-    t05_dirs = [p for p in (root / "raw_logs").rglob(t05_name) if p.is_dir()]
+    t05_dirs = [p for p in (root / "raw_logs").rglob(f"*{t05_name}") if p.is_dir()]
     if len(t05_dirs) != 1:
         raise RuntimeError(f"t05 run dirs: {t05_dirs}")
     t05_raw_mat = read_raw_matrix(t05_dirs[0])
@@ -172,3 +172,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

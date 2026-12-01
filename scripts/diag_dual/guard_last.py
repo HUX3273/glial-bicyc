@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--score", default="autoresearch-results/last_score.json")
+    ap.add_argument("--score", default=".stageB_state/last_score.json")
     ap.add_argument("--min-inc-gain", type=float, default=0.0)
     ap.add_argument("--min-last-gain", type=float, default=-0.5)
     ap.add_argument("--max-forget-worsen", type=float, default=1.5)

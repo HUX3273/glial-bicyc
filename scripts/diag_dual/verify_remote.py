@@ -45,11 +45,12 @@ def main() -> int:
 
     cfg_path = ROOT / args.config
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    state_dir = ROOT / ".stageB_state"
+    state_dir.mkdir(exist_ok=True)
     if cfg.get("baseline"):
         score_path = ROOT / args.local_baseline
         score = json.loads(score_path.read_text(encoding="utf-8"))
-        (ROOT / "autoresearch-results").mkdir(exist_ok=True)
-        (ROOT / "autoresearch-results" / "last_score.json").write_text(
+        (state_dir / "last_score.json").write_text(
             json.dumps(score, indent=2), encoding="utf-8")
         print(json.dumps(score, ensure_ascii=False), flush=True)
         return 0
@@ -92,11 +93,9 @@ export GLIA_TRIAL_CONFIG={rp}/{cfgq}
         raise RuntimeError(f"last remote line is not JSON: {lines[-1]!r}") from exc
     if "task0_gap" not in score:
         raise RuntimeError(f"score missing task0_gap: {score}")
-    (ROOT / "autoresearch-results").mkdir(exist_ok=True)
-    (ROOT / "autoresearch-results" / "last_score.json").write_text(
+    (state_dir / "last_score.json").write_text(
         json.dumps(score, indent=2), encoding="utf-8")
-    (ROOT / "autoresearch-results" / "last_remote_stdout.txt").write_text(
-        out, encoding="utf-8")
+    (state_dir / "last_remote_stdout.txt").write_text(out, encoding="utf-8")
     print(json.dumps(score, ensure_ascii=False), flush=True)
     return 0
 

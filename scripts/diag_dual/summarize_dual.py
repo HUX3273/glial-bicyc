@@ -50,7 +50,7 @@ def matrix_from_records(records, key, expected):
         rec = records.get(k)
         if rec is None or rec.get(key) is None:
             raise RuntimeError(f"missing {key} at {k}: dual readout")
-        matrix[k] = float(rec[key])
+        matrix[k] = float(rec[key]) * 100.0
     return matrix
 
 
@@ -79,10 +79,10 @@ def merge_dual_with_raw(raw_matrix, records):
     for k in expected:
         if k in records:
             rec = records[k]
-            raw[k] = float(rec["acc_raw"])
+            raw[k] = float(rec["acc_raw"]) * 100.0
             if rec.get("acc_official") is None:
                 raise RuntimeError(f"missing acc_official at {k}")
-            off[k] = float(rec["acc_official"])
+            off[k] = float(rec["acc_official"]) * 100.0
         else:
             # Pre-LEBT: same code path, therefore identity by construction.
             off[k] = float(raw_matrix[k])
@@ -172,4 +172,5 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

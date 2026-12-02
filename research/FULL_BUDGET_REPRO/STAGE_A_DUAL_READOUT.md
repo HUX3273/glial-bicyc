@@ -94,7 +94,10 @@ T05 的 task1 遗忘绝对值更大，但因为它起点高（48.9），最终�
 ## 5. checkpoint 与可复现性
 
 - T05：`checkpoints/DIAG30_T05_s0/checkpoint_task4.pt`、`task5.pt`、`task9.pt`，3/3 存在。
-- Official：为补齐任务书要求，已在 `bicyc.py` 增加 env-gated `GLIA_OFFICIAL_CHECKPOINT_DIR`，仅做边界保存、不参与训练；Official 30ep 重跑结果写入 `r1full_stageA_official_ckpt`，应与原 Official 指标逐位一致（见回执）。
+- Official：为补齐任务书要求，已在 `bicyc.py` 增加 env-gated `GLIA_OFFICIAL_CHECKPOINT_DIR`，仅做边界保存、不参与训练；Official 30ep 重跑结果写入 `r1full_stageA_official_ckpt`。
+- Official checkpoint：`checkpoints/DIAG30_OFFICIAL_s0/checkpoint_task4.pt`、`task5.pt`、`task9.pt`，3/3 存在；文件大小分别为 46,536,903 / 46,867,143 / 48,188,103 bytes。
+- 等价性：Official 重跑 55/55 点，`A_inc 45.8971 / A_last 33.12 / Forget 9.5333 / cur9 28.0 / task0 53.8`，与原 Official 逐位一致；`task0_curve` 与 `task1_curve` 也逐位一致。checkpoint 保存为纯 side effect。
+- 源码 hash：`bicyc.py` = `e4dc5f7139647b633d1a29907be6932d666fc8bc8d3533e800c789779c7d260b`；`run_dual_readout.py` = `ba4f9dfa06d39c58967e3fba1e0c49d42d3886b1f4a098ce84c0986aff21852f`。
 - 双读出记录：`dual_readout/DIAG30_T05_s0.jsonl` 共 80 条 eval，覆盖 55 个 `(train_task, eval_task)` 点；`metrics/dual_readout_metrics.json` 同时保存 `t05.raw_gate.matrix` 与 `t05.official_readout.matrix`。
 - 训练未改：Official 与 T05 的 batch、lr、epoch、数据、增强、seed 均一致；T05 仅使用既有 LEBT/APG 机制。
 

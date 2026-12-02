@@ -1,4 +1,6 @@
 import copy
+import json
+import os
 import random
 import torch
 import torch.nn.functional as F
@@ -208,6 +210,18 @@ class Appr(Inc_Learning_Appr):
         self.adapter_module = None
         self.old_model = None
 
+        # R1-FULL-F teacher-target adaptation: the frozen teacher's BatchNorm
+        # running statistics were estimated on the previous task's inputs.  When
+        # enabled, only the BN running statistics (never weights, never the BN
+        # affine parameters) follow the current task's unlabelled images, so the
+        # D target is computed against a teacher normalised for the new
+        # distribution.  Default off = historical behaviour, bit for bit.
+        self.teacher_bn_adapt = os.environ.get("GLIA_TEACHER_BN_ADAPT", "0") == "1"
+        self._teacher_bn_path = os.environ.get("GLIA_TEACHER_BN_PATH", "").strip()
+        self._teacher_bn_snapshot = None
+        self._teacher_probe_x = None
+        self._teacher_probe_z0 = None
+
         # linear head
         self.pseudo_head = None
 
@@ -334,6 +348,105 @@ class Appr(Inc_Learning_Appr):
 
         return base_loss + kd, kd
 
+    # -------------------- R1-FULL-F teacher-target adaptation --------------------
+
+    def _teacher_bn_modules(self):
+        if self.old_model is None:
+            return []
+        return [m for m in self.old_model.modules()
+                if isinstance(m, (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d))]
+
+    @torch.no_grad()
+    def _teacher_bn_begin(self, t, trn_loader):
+        """Optionally let the frozen teacher's BN statistics track this task.
+
+        Weights and BN affine parameters stay frozen: only ``running_mean`` /
+        ``running_var`` (and ``num_batches_tracked``) are updated, and only from
+        unlabelled current-task images.  No data-loader iterator is created here:
+        iterating a shuffled loader would advance the global RNG and silently
+        change the training data order, which would break comparability with the
+        BN-frozen arms.
+        """
+        self._teacher_bn_snapshot = None
+        self._teacher_probe_x = None
+        self._teacher_probe_z0 = None
+        if self.old_model is None or int(t) == 0:
+            return
+        bns = self._teacher_bn_modules()
+        if self.teacher_bn_adapt:
+            self.old_model.eval()
+            for m in bns:
+                m.train()
+                m.track_running_stats = True
+        self._teacher_bn_snapshot = [
+            (m.running_mean.detach().clone(), m.running_var.detach().clone(),
+             int(m.num_batches_tracked)) for m in bns]
+
+    @torch.no_grad()
+    def _teacher_capture_probe(self, images):
+        """Cache the first real training batch as the teacher-shift reference.
+
+        Taking the batch from the training stream costs no RNG draw, so the
+        diagnostic cannot perturb the data order of any arm.
+        """
+        if (self._teacher_probe_x is not None or self.old_model is None
+                or not self._teacher_bn_path):
+            return
+        x = images[:256].detach().clone()
+        bns = self._teacher_bn_modules()
+        self.old_model.eval()
+        z0 = self.old_model(x.to(self.device)).detach().clone()
+        self._teacher_probe_x = x
+        self._teacher_probe_z0 = z0
+        if self.teacher_bn_adapt:
+            for m in bns:
+                m.train()
+
+    @torch.no_grad()
+    def _teacher_bn_end(self, t):
+        """Log how far the teacher's normalisation and output moved in this task."""
+        if self._teacher_bn_snapshot is None:
+            return
+        bns = self._teacher_bn_modules()
+        d_mean, d_var, d_count = [], [], []
+        for m, (mu0, var0, c0) in zip(bns, self._teacher_bn_snapshot):
+            d_mean.append(float((m.running_mean - mu0).norm()
+                                / mu0.norm().clamp_min(1e-12)))
+            d_var.append(float((m.running_var - var0).norm()
+                               / var0.norm().clamp_min(1e-12)))
+            d_count.append(int(m.num_batches_tracked) - c0)
+        shift = None
+        if self._teacher_probe_x is not None and self._teacher_probe_z0 is not None:
+            self.old_model.eval()
+            z1 = self.old_model(self._teacher_probe_x.to(self.device))
+            shift = float((z1 - self._teacher_probe_z0).norm()
+                          / self._teacher_probe_z0.norm().clamp_min(1e-12))
+            if self.teacher_bn_adapt:
+                for m in bns:
+                    m.train()
+        rec = {
+            "task": int(t),
+            "adapt": bool(self.teacher_bn_adapt),
+            "n_bn": int(len(bns)),
+            "bn_mean_rel_change_mean": float(np.mean(d_mean)) if d_mean else 0.0,
+            "bn_var_rel_change_mean": float(np.mean(d_var)) if d_var else 0.0,
+            "bn_mean_rel_change_max": float(np.max(d_mean)) if d_mean else 0.0,
+            "bn_var_rel_change_max": float(np.max(d_var)) if d_var else 0.0,
+            "bn_batches_tracked_delta_mean": float(np.mean(d_count)) if d_count else 0.0,
+            "teacher_feat_rel_shift": shift,
+        }
+        if self._teacher_bn_path:
+            parent = os.path.dirname(os.path.abspath(self._teacher_bn_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(self._teacher_bn_path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fh.flush()
+        self.old_model.eval()
+        self._teacher_bn_snapshot = None
+        self._teacher_probe_x = None
+        self._teacher_probe_z0 = None
+
     # -------------------- main loop --------------------
 
     def train_loop(self, t, trn_loader, val_loader, all_val_loader=None):
@@ -344,6 +457,7 @@ class Appr(Inc_Learning_Appr):
         self.val_data_loaders.append(val_loader)
 
         self.old_model = copy.deepcopy(self.model).eval()
+        self._teacher_bn_begin(t, trn_loader)
         self.task_offset.append(num_classes_in_t + self.task_offset[-1])
 
         print("### Training backbone ###")
@@ -367,6 +481,9 @@ class Appr(Inc_Learning_Appr):
         # Optional linear classifier
         if self.classifier == "linear":
             self.train_linear_head()
+
+        # R1-FULL-F: record teacher normalisation drift for this task.
+        self._teacher_bn_end(t)
 
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         trn_loader = torch.utils.data.DataLoader(

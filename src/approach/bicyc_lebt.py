@@ -125,6 +125,11 @@ class Appr(OfficialAppr):
         self._class_acc_path = os.environ.get("GLIA_CLASS_ACC_PATH", "").strip()
         self._loss_probe_path = os.environ.get("GLIA_LOSS_PROBE_PATH", "").strip()
         self._grad_probe_path = os.environ.get("GLIA_GRAD_PROBE_PATH", "").strip()
+        # R1-FULL-F: per-term gradient decomposition.  The R1-E probe measured the
+        # gradient of the *whole* KD objective, which mixes D, A, cycle and pair.
+        # This path separates every term, so "D is the only channel that reaches
+        # the backbone" can be quantified instead of inferred.
+        self._grad_decomp_path = os.environ.get("GLIA_GRAD_DECOMP_PATH", "").strip()
         self._probe_every = int(os.environ.get("GLIA_PROBE_EVERY", "40") or 40)
         self._probe_batch_idx = 0
         # Boundary checkpoints: R1-FULL-E needs task1/4/5/9 to localise the loss.
@@ -212,7 +217,8 @@ class Appr(OfficialAppr):
             try:
                 if (abs(self.lambda_d_early - 1.0) < 1e-12
                         and abs(self.lambda_a_early - 1.0) < 1e-12
-                        and not (self._loss_probe_path or self._grad_probe_path)):
+                        and not (self._loss_probe_path or self._grad_probe_path
+                                 or self._grad_decomp_path)):
                     return super().distill_bidirectional(
                         t, base_loss, features, distiller, adapter, images)
                 return self._distill_official_weighted(
@@ -229,6 +235,7 @@ class Appr(OfficialAppr):
         """
         if t == 0:
             return base_loss, torch.zeros((), device=self.device)
+        self._teacher_capture_probe(images)
         with torch.no_grad():
             z_old = self.old_model(images)
         z_new = features
@@ -242,18 +249,26 @@ class Appr(OfficialAppr):
         if self.pair_preserve and self.lambda_pair > 0:
             L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
                    + self._pairwise_geom_loss(z_old.detach(), z_old_hat)
+        w_d = float(self.lambda_bi) * self.lambda_d_early
+        w_a = float(self.lambda_bi) * self.lambda_a_early
         kd = self.lambda_bi * (
             self.lambda_d_early * L_new2old + self.lambda_a_early * L_old2new
         ) + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
           + self.lambda_pair * L_pair
+        terms = {
+            "D": w_d * L_new2old,
+            "A": w_a * L_old2new,
+            "cycle_new": self.lambda_cycle * L_cycle_new,
+            "cycle_old": self.lambda_cycle * L_cycle_old,
+            "pair": self.lambda_pair * L_pair,
+        }
         self._direction_probe(
-            t, L_new2old, L_old2new,
-            float(self.lambda_bi) * self.lambda_d_early,
-            float(self.lambda_bi) * self.lambda_a_early,
+            t, L_new2old, L_old2new, w_d, w_a,
             kd, base_loss, "early",
             extra={"cycle_new": float(L_cycle_new.detach()),
                    "cycle_old": float(L_cycle_old.detach()),
-                   "lam_bi_eff": float(self.lambda_bi)})
+                   "lam_bi_eff": float(self.lambda_bi)},
+            terms=terms, modules=(distiller, adapter))
         return base_loss + kd, kd
 
     # ---------------------------------------------------------------- hook 4
@@ -398,7 +413,7 @@ class Appr(OfficialAppr):
         return params[:-1] if len(params) > 1 else params
 
     def _direction_probe(self, t, l_d, l_a, w_d, w_a, kd, base_loss, phase,
-                         extra=None):
+                         extra=None, terms=None, modules=None):
         """Record D/A loss terms and, on sampled batches, CE-vs-transport grads.
 
         Two extra backward passes over the backbone are run only on sampled
@@ -407,7 +422,8 @@ class Appr(OfficialAppr):
         instrumentation only: no parameter, gradient or RNG state is modified.
         """
         self._probe_batch_idx += 1
-        if not (self._loss_probe_path or self._grad_probe_path):
+        if not (self._loss_probe_path or self._grad_probe_path
+                or self._grad_decomp_path):
             return
         if self._probe_every > 1 and (self._probe_batch_idx % self._probe_every) != 0:
             return
@@ -432,6 +448,11 @@ class Appr(OfficialAppr):
             rec = dict(rec)
             rec.update(self._grad_probe(base_loss, kd))
             self._append_jsonl(self._grad_probe_path, rec)
+        if self._grad_decomp_path and terms:
+            rec2 = {"task": int(t), "batch_seq": int(self._probe_batch_idx),
+                    "phase": phase, "w_D": float(w_d), "w_A": float(w_a)}
+            rec2.update(self._grad_decomp(base_loss, terms, modules=modules))
+            self._append_jsonl(self._grad_decomp_path, rec2)
 
     def _grad_probe(self, base_loss, kd):
         """||g_ce||, ||g_transport||, ratio and cosine on the backbone params."""
@@ -463,6 +484,69 @@ class Appr(OfficialAppr):
             "g_cosine": cos,
             "g_n_backbone_params": int(len(params)),
         }
+
+    @staticmethod
+    def _flatten_grads(params, grads):
+        flat = []
+        for p, g in zip(params, grads):
+            zero = torch.zeros_like(p).reshape(-1)
+            flat.append((zero if g is None else g).reshape(-1))
+        return torch.cat(flat) if flat else torch.zeros(1, device="cpu")
+
+    def _grad_decomp(self, base_loss, terms, modules=None):
+        """Per-term gradients of the D/A/cycle/pair decomposition.
+
+        Every term is differentiated separately against the same graph the real
+        update uses (retain_graph=True).  Read-only: no ``.grad`` field is
+        written, no parameter is touched, no RNG is consumed.
+        """
+        params = self._backbone_params()
+        out = {}
+        try:
+            g_ce = torch.autograd.grad(base_loss, params, retain_graph=True,
+                                       allow_unused=True)
+            v_ce = self._flatten_grads(params, g_ce)
+            out["g_ce_backbone_norm"] = float(v_ce.norm())
+            vecs = {}
+            for name, term in terms.items():
+                if term is None or not torch.is_tensor(term) or not term.requires_grad:
+                    out[f"g_{name}_backbone_norm"] = 0.0
+                    continue
+                g = torch.autograd.grad(term, params, retain_graph=True,
+                                        allow_unused=True)
+                vecs[name] = self._flatten_grads(params, g)
+                out[f"g_{name}_backbone_norm"] = float(vecs[name].norm())
+            n_ce = out["g_ce_backbone_norm"]
+            if "D" in vecs:
+                n_d = out["g_D_backbone_norm"]
+                out["ce_D_cosine"] = float(torch.dot(v_ce, vecs["D"])) / max(n_ce * n_d, 1e-12)
+                out["d_over_ce"] = n_d / max(n_ce, 1e-12)
+            if "A" in vecs:
+                out["a_over_ce"] = out["g_A_backbone_norm"] / max(n_ce, 1e-12)
+            if "cycle_new" in vecs:
+                out["cycnew_over_ce"] = out["g_cycle_new_backbone_norm"] / max(n_ce, 1e-12)
+            if "cycle_old" in vecs:
+                out["cycold_over_ce"] = out["g_cycle_old_backbone_norm"] / max(n_ce, 1e-12)
+        except Exception as exc:                     # never break training
+            return {"grad_decomp_error": repr(exc)}
+        if modules is not None:
+            distiller, adapter = modules
+            for tag, mod, key in (("D", distiller, "distiller"),
+                                  ("A", adapter, "adapter")):
+                term = terms.get(tag)
+                field = f"g_{tag}_{key}_norm"
+                if term is None or not torch.is_tensor(term) or not term.requires_grad:
+                    out[field] = 0.0
+                    continue
+                mp = [q for q in mod.parameters() if q.requires_grad]
+                try:
+                    gm = torch.autograd.grad(term, mp, retain_graph=True,
+                                             allow_unused=True)
+                    out[field] = float(sum(float(x.pow(2).sum()) for x in gm
+                                           if x is not None) ** 0.5)
+                except Exception as exc:
+                    out[field + "_error"] = repr(exc)
+        return out
 
     def train_loop(self, t, trn_loader, val_loader, all_val_loader=None):
         """Official train loop, then optional Stage-A boundary checkpoint."""
@@ -591,6 +675,7 @@ class Appr(OfficialAppr):
         ctl = self._lebt
         if t == 0 or ctl.P_A is None:
             return super().distill_bidirectional(t, base_loss, features, distiller, adapter, images)
+        self._teacher_capture_probe(images)
         with torch.no_grad():
             z_old = self.old_model(images)
         ctl._laa_batch(t, base_loss, z_old)
@@ -708,7 +793,14 @@ class Appr(OfficialAppr):
             kd, base_loss, "late",
             extra={"cycle_new": float(L_cycle_new.detach()),
                    "cycle_old": float(L_cycle_old.detach()),
-                   "lam_bi_eff": float(lam_bi)})
+                   "lam_bi_eff": float(lam_bi)},
+            terms={
+                "D": lam_bi * self.lambda_d_late * L_new2old,
+                "A": lam_bi * self.lambda_a_late * L_old2new,
+                "cycle_new": self.lambda_cycle * L_cycle_new,
+                "cycle_old": self.lambda_cycle * L_cycle_old,
+                "pair": self.lambda_pair * L_pair,
+            }, modules=(distiller, adapter))
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 

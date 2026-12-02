@@ -1,4 +1,5 @@
 import copy
+import os
 import random
 import torch
 import torch.nn.functional as F
@@ -367,6 +368,28 @@ class Appr(Inc_Learning_Appr):
         # Optional linear classifier
         if self.classifier == "linear":
             self.train_linear_head()
+
+        # Stage-A diagnostic checkpoint (side effect only; no training change).
+        _ckpt_dir = os.environ.get("GLIA_OFFICIAL_CHECKPOINT_DIR", "").strip()
+        if _ckpt_dir and int(t) in (4, 5, 9):
+            self._save_diag_checkpoint(int(t), _ckpt_dir)
+
+    def _save_diag_checkpoint(self, t, ckpt_dir):
+        os.makedirs(ckpt_dir, exist_ok=True)
+        path = os.path.join(ckpt_dir, f"checkpoint_task{t}.pt")
+        payload = {
+            "task": int(t),
+            "model": self.model.state_dict(),
+            "means": self.means.detach().cpu(),
+            "covs": self.covs.detach().cpu(),
+            "covs_inverted": (self.covs_inverted.detach().cpu()
+                              if self.covs_inverted is not None else None),
+            "task_offset": list(self.task_offset),
+            "classes_in_tasks": list(self.classes_in_tasks),
+            "S": int(self.S),
+        }
+        torch.save(payload, path)
+        print(f"[stage-a] official checkpoint saved: {path}", flush=True)
 
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         trn_loader = torch.utils.data.DataLoader(

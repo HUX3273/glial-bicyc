@@ -573,6 +573,10 @@ class Appr(OfficialAppr):
             train_acc = train_hits / max(train_total, 1e-8)
             print(f"Epoch {epoch:03d} | loss {loss_sum / max(train_total,1):.4f} "
                   f"| kd {kd_sum / max(train_total,1):.4f} | acc {100 * train_acc:.2f}")
+            self._epoch_end_hook(t, epoch,
+                                 loss_sum / max(train_total, 1),
+                                 kd_sum / max(train_total, 1),
+                                 float(train_acc))
             self._apg_emit({
                 "event": "epoch_end",
                 "task": int(t),

@@ -148,6 +148,23 @@ class Appr(OfficialAppr):
                                                   self.lambda_d) or self.lambda_d)
         self.lambda_a_late = float(os.environ.get("GLIA_LAMBDA_A_LATE",
                                                   self.lambda_a) or self.lambda_a)
+        # ---- R1-FULL-G: acquisition-state-conditioned D consolidation ----
+        self._acq_mode = os.environ.get("GLIA_ACQ_MODE", "off").strip().lower()
+        self._acq_k = int(os.environ.get("GLIA_ACQ_K", "5"))
+        self._acq_alpha = float(os.environ.get("GLIA_ACQ_ALPHA", "0.3"))
+        self._acq_thr = float(os.environ.get("GLIA_ACQ_THR", "0.02"))
+        self._acq_pat = int(os.environ.get("GLIA_ACQ_PAT", "2"))
+        self._acq_d_low = float(os.environ.get("GLIA_ACQ_D_LOW", "1.0"))
+        self._acq_d_high = float(os.environ.get("GLIA_ACQ_D_HIGH", "5.0"))
+        self._acq_fixed_epoch = int(os.environ.get("GLIA_ACQ_FIXED_EPOCH", "15"))
+        self._acq_task_max = int(os.environ.get("GLIA_ACQ_TASK_MAX", "4"))
+        self._acq_trace_path = os.environ.get("GLIA_ACQ_TRACE_PATH", "").strip()
+        self._acq_task = -1
+        self._acq_state = "acquisition"
+        self._acq_ema = None
+        self._acq_hist = []
+        self._acq_streak = 0
+        self._acq_trigger_epoch = None
         if self.lebt_mode:
             self._lebt = LEBTController(
                 self, S=self.S,
@@ -181,6 +198,7 @@ class Appr(OfficialAppr):
         """Official hook, then rebuild the spectral operator for this task."""
         super().pre_train_process(t, trn_loader)
         self._diag_train_task = int(t)
+        self._acq_reset(t)
         self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if os.environ.get("GLIA_PRINT_DIRECTION", "0") == "1":
             # Authoritative effective weights of the running object, so the
@@ -202,7 +220,78 @@ class Appr(OfficialAppr):
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 
-    # ---------------------------------------------------------------- hook 3
+        # -------------------------------------------- acquisition-state controller
+    def _acq_reset(self, t):
+        """Per-task reset; D starts at the acquisition weight for tasks 1..4."""
+        self._acq_task = int(t)
+        self._acq_state = "acquisition"
+        self._acq_ema = None
+        self._acq_hist = []
+        self._acq_streak = 0
+        self._acq_trigger_epoch = None
+        if (self._acq_mode in ("state", "fixed")
+                and 1 <= int(t) <= int(self._acq_task_max)):
+            self.lambda_d_early = float(self._acq_d_low)
+
+    def _acq_trace(self, t, epoch, ce, kd, acc, p):
+        if not self._acq_trace_path:
+            return
+        self._append_jsonl(self._acq_trace_path, {
+            "task": int(t), "epoch": int(epoch),
+            "ce": float(ce), "kd": float(kd), "train_acc": float(acc),
+            "p_e": None if p is None else float(p),
+            "streak": int(self._acq_streak),
+            "state": self._acq_state,
+            "d_weight": float(self.lambda_d_early),
+            "trigger_epoch": self._acq_trigger_epoch,
+        })
+
+    def _epoch_end_hook(self, t, epoch, ce_mean, kd_mean, train_acc):
+        """Switch D from the acquisition weight to the consolidation weight.
+
+        mode=state : fire when the EMA-smoothed relative CE decline p_e has
+                     stayed below GLIA_ACQ_THR for GLIA_ACQ_PAT epochs.
+        mode=fixed : fire once epoch+1 >= GLIA_ACQ_FIXED_EPOCH (time control).
+        """
+        if os.environ.get("GLIA_ACQ_DEBUG", "0") == "1":
+            print(f"[ACQ-DBG] t={t} e={epoch} mode={self._acq_mode} "
+                  f"path={self._acq_trace_path!r} d={self.lambda_d_early}",
+                  flush=True)
+        if self._acq_mode not in ("state", "fixed"):
+            return
+        t = int(t)
+        if t == 0 or t > int(self._acq_task_max):
+            return
+        if getattr(self, "_acq_task", -1) != t:
+            self._acq_reset(t)
+        alpha = float(self._acq_alpha)
+        self._acq_ema = (ce_mean if self._acq_ema is None
+                         else alpha * ce_mean + (1.0 - alpha) * self._acq_ema)
+        self._acq_hist.append(float(self._acq_ema))
+        p = None
+        k = int(self._acq_k)
+        if len(self._acq_hist) > k:
+            prev = self._acq_hist[-1 - k]
+            p = (prev - self._acq_hist[-1]) / (prev + 1e-12)
+        fired = False
+        if self._acq_state == "acquisition":
+            if self._acq_mode == "fixed":
+                fired = (int(epoch) + 1) >= int(self._acq_fixed_epoch)
+            elif p is not None:
+                if p < float(self._acq_thr):
+                    self._acq_streak += 1
+                else:
+                    self._acq_streak = 0
+                fired = self._acq_streak >= int(self._acq_pat)
+        if fired:
+            self._acq_state = "consolidation"
+            self._acq_trigger_epoch = int(epoch)
+            self.lambda_d_early = float(self._acq_d_high)
+            print(f"[R1G-ACQ] task={t} switch at epoch {epoch} -> D={self._acq_d_high:.3f} "
+                  f"(mode={self._acq_mode} p_e={p if p is None else round(p, 4)})", flush=True)
+        self._acq_trace(t, epoch, ce_mean, kd_mean, train_acc, p)
+
+# ---------------------------------------------------------------- hook 3
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
         if not self.lebt_active:

@@ -485,6 +485,10 @@ class Appr(Inc_Learning_Appr):
         # R1-FULL-F: record teacher normalisation drift for this task.
         self._teacher_bn_end(t)
 
+    def _epoch_end_hook(self, t, epoch, ce_mean, kd_mean, train_acc):
+        """Extension point for epoch-level scheduling (no-op in the base class)."""
+        return
+
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         trn_loader = torch.utils.data.DataLoader(
             trn_loader.dataset,
@@ -609,6 +613,10 @@ class Appr(Inc_Learning_Appr):
             train_acc = train_hits / max(train_total, 1e-8)
             print(f"Epoch {epoch:03d} | loss {loss_sum / max(train_total,1):.4f} "
                   f"| kd {kd_sum / max(train_total,1):.4f} | acc {100 * train_acc:.2f}")
+            self._epoch_end_hook(t, epoch,
+                                 loss_sum / max(train_total, 1),
+                                 kd_sum / max(train_total, 1),
+                                 float(train_acc))
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()

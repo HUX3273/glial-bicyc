@@ -472,6 +472,9 @@ class Appr(OfficialAppr):
 
         for epoch in range(self.nepochs):
             self._apg_epoch = int(epoch)
+            _probe_begin = getattr(self, "_epoch_probe_begin", None)
+            if _probe_begin is not None:
+                _probe_begin(t, epoch)
             self.model.train()
             criterion.train()
             distiller.train()
@@ -544,7 +547,10 @@ class Appr(OfficialAppr):
                     for handle in handles:
                         handle.remove()
 
-                torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+                _pre_clip = torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+                _probe_clip = getattr(self, "_probe_note_clip", None)
+                if _probe_clip is not None:
+                    _probe_clip(_pre_clip)
                 self._apg_capture_postclip(param_groups)
                 optimizer.step()
                 self._apg_capture_updates(param_groups)
@@ -577,6 +583,10 @@ class Appr(OfficialAppr):
                                  loss_sum / max(train_total, 1),
                                  kd_sum / max(train_total, 1),
                                  float(train_acc))
+            _probe_end = getattr(self, "_epoch_probe_end", None)
+            if _probe_end is not None:
+                _probe_end(t, epoch, loss_sum / max(train_total, 1),
+                           kd_sum / max(train_total, 1), float(train_acc))
             self._apg_emit({
                 "event": "epoch_end",
                 "task": int(t),

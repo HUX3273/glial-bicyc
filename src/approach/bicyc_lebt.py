@@ -165,6 +165,16 @@ class Appr(OfficialAppr):
         self._acq_hist = []
         self._acq_streak = 0
         self._acq_trigger_epoch = None
+        # ---- R1-FULL-H: fixed dose x window pulses + per-epoch probes ----
+        self._acq_pulse_start = int(os.environ.get("GLIA_ACQ_PULSE_START", "5"))
+        self._acq_pulse_end = int(os.environ.get("GLIA_ACQ_PULSE_END", "19"))
+        self._epoch_probe_path = os.environ.get("GLIA_EPOCH_PROBE_PATH", "").strip()
+        self._drift_batch = int(os.environ.get("GLIA_DRIFT_BATCH", "256") or 256)
+        self._probe_images = None
+        self._probe_feat0 = None
+        self._probe_feat_prev = None
+        self._probe_param_snap = None
+        self._probe_clip_stats = []
         if self.lebt_mode:
             self._lebt = LEBTController(
                 self, S=self.S,
@@ -219,6 +229,7 @@ class Appr(OfficialAppr):
                   f"D_eff={d:.6f} A_eff={a:.6f}", flush=True)
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        self._capture_probe_batch(t, trn_loader)
 
     # ------------------------------------------------ acquisition-state controller
     def _acq_reset(self, t):
@@ -229,7 +240,7 @@ class Appr(OfficialAppr):
         self._acq_hist = []
         self._acq_streak = 0
         self._acq_trigger_epoch = None
-        if (self._acq_mode in ("state", "fixed")
+        if (self._acq_mode in ("state", "fixed", "pulse")
                 and 1 <= int(t) <= int(self._acq_task_max)):
             self.lambda_d_early = float(self._acq_d_low)
 
@@ -248,6 +259,11 @@ class Appr(OfficialAppr):
             "trigger_detected_epoch": self._acq_trigger_epoch,
             "first_epoch_with_D5": (None if self._acq_trigger_epoch is None
                                     else int(self._acq_trigger_epoch) + 1),
+            "d_high": float(self._acq_d_high),
+            "pulse_start": (int(self._acq_pulse_start)
+                            if self._acq_mode == "pulse" else None),
+            "pulse_end": (int(self._acq_pulse_end)
+                          if self._acq_mode == "pulse" else None),
         })
 
     def _epoch_end_hook(self, t, epoch, ce_mean, kd_mean, train_acc):
@@ -268,13 +284,35 @@ class Appr(OfficialAppr):
             print(f"[ACQ-DBG] t={t} e={epoch} mode={self._acq_mode} "
                   f"path={self._acq_trace_path!r} d={self.lambda_d_early}",
                   flush=True)
-        if self._acq_mode not in ("state", "fixed"):
+        if self._acq_mode not in ("state", "fixed", "pulse"):
             return
         t = int(t)
         if t == 0 or t > int(self._acq_task_max):
             return
         if getattr(self, "_acq_task", -1) != t:
             self._acq_reset(t)
+        if self._acq_mode == "pulse":
+            d_used = float(self.lambda_d_early)
+            state_used = ("consolidation"
+                          if d_used > float(self._acq_d_low)
+                          else "acquisition")
+            next_ep = int(epoch) + 1
+            in_window = (int(self._acq_pulse_start) <= next_ep
+                         <= int(self._acq_pulse_end))
+            target = (float(self._acq_d_high) if in_window
+                      else float(self._acq_d_low))
+            if abs(target - float(self.lambda_d_early)) > 1e-12:
+                print(f"[R1H-PULSE] task={t} epoch={int(epoch)} "
+                      f"next_epoch={next_ep} D={target:.3f} "
+                      f"(window {int(self._acq_pulse_start)}-"
+                      f"{int(self._acq_pulse_end)})", flush=True)
+            self.lambda_d_early = target
+            self._acq_state = ("consolidation" if in_window
+                               else "acquisition")
+            self._acq_trigger_epoch = int(self._acq_pulse_start) - 1
+            self._acq_trace(t, epoch, ce_mean, kd_mean, train_acc, None,
+                            state_used=state_used, d_used=d_used)
+            return
         alpha = float(self._acq_alpha)
         self._acq_ema = (ce_mean if self._acq_ema is None
                          else alpha * ce_mean + (1.0 - alpha) * self._acq_ema)
@@ -306,6 +344,104 @@ class Appr(OfficialAppr):
                   flush=True)
         self._acq_trace(t, epoch, ce_mean, kd_mean, train_acc, p,
                         state_used=state_used, d_used=d_used)
+
+    # ------------------------------------------------- R1-FULL-H epoch probes
+    @torch.no_grad()
+    def _probe_forward(self):
+        """Features of the fixed probe batch; eval mode, RNG/mode restored."""
+        if self._probe_images is None:
+            return None
+        was_training = bool(self.model.training)
+        rng = torch.get_rng_state()
+        try:
+            self.model.eval()
+            f = self.model(self._probe_images)
+            return f.detach().float().cpu()
+        except Exception as exc:
+            print("[R1H-PROBE] forward failed:", repr(exc), flush=True)
+            return None
+        finally:
+            self.model.train(was_training)
+            torch.set_rng_state(rng)
+
+    def _capture_probe_batch(self, t, trn_loader):
+        """One fixed batch per task; RNG is restored so training is unchanged."""
+        if not self._epoch_probe_path:
+            return
+        self._probe_images = None
+        self._probe_feat0 = None
+        self._probe_feat_prev = None
+        rng = torch.get_rng_state()
+        try:
+            it = iter(trn_loader)
+            images, _ = next(it)
+            del it
+            self._probe_images = images[: int(self._drift_batch)].to(
+                self.device).detach()
+            torch.set_rng_state(rng)
+        except Exception as exc:
+            torch.set_rng_state(rng)
+            print("[R1H-PROBE] capture failed:", repr(exc), flush=True)
+            return
+        f = self._probe_forward()
+        self._probe_feat0 = f
+        self._probe_feat_prev = f
+
+    def _epoch_probe_begin(self, t, epoch):
+        if not self._epoch_probe_path:
+            return
+        self._probe_param_snap = [p.detach().clone()
+                                  for p in self._backbone_params()]
+        self._probe_clip_stats = []
+        self._probe_d_used = float(self.lambda_d_early)
+
+    def _probe_note_clip(self, pre_norm):
+        if not self._epoch_probe_path:
+            return
+        pre = float(pre_norm)
+        post = pre * min(1.0, 1.0 / (pre + 1e-6))
+        self._probe_clip_stats.append((pre, post))
+
+    def _epoch_probe_end(self, t, epoch, ce, kd, acc):
+        if not self._epoch_probe_path or self._probe_param_snap is None:
+            return
+        params = self._backbone_params()
+        upd_sq, par_sq = 0.0, 0.0
+        for p, snap in zip(params, self._probe_param_snap):
+            d = (p.detach() - snap).float()
+            upd_sq += float(d.pow(2).sum())
+            par_sq += float(p.detach().float().pow(2).sum())
+        self._probe_param_snap = None
+        rec = {"task": int(t), "epoch": int(epoch),
+               "ce": float(ce), "kd": float(kd), "train_acc": float(acc),
+               "backbone_update_norm": upd_sq ** 0.5,
+               "backbone_param_norm": par_sq ** 0.5,
+               "d_weight_used": float(getattr(self, "_probe_d_used",
+                                               self.lambda_d_early))}
+        f = self._probe_forward()
+        if f is not None and self._probe_feat0 is not None:
+            f0 = self._probe_feat0
+            fp = self._probe_feat_prev
+            n0 = float(f0.norm())
+            rec["feat_norm"] = float(f.norm())
+            rec["feat_drift_from_start"] = float((f - f0).norm()) / max(n0, 1e-12)
+            if fp is not None:
+                rec["feat_drift_prev"] = (float((f - fp).norm())
+                                          / max(float(fp.norm()), 1e-12))
+                rec["feat_cos_prev"] = float(
+                    torch.sum(f * fp)
+                    / max(float(f.norm()) * float(fp.norm()), 1e-12))
+            rec["feat_cos_start"] = float(
+                torch.sum(f * f0) / max(float(f.norm()) * n0, 1e-12))
+            self._probe_feat_prev = f
+        if self._probe_clip_stats:
+            pre = [x[0] for x in self._probe_clip_stats]
+            post = [x[1] for x in self._probe_clip_stats]
+            rec["clip_pre_mean"] = sum(pre) / len(pre)
+            rec["clip_post_mean"] = sum(post) / len(post)
+            rec["clip_pre_max"] = max(pre)
+            rec["clip_frac"] = sum(1 for x in pre if x > 1.0) / len(pre)
+        self._append_jsonl(self._epoch_probe_path, rec)
 
     # ---------------------------------------------------------------- hook 3
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
@@ -543,6 +679,7 @@ class Appr(OfficialAppr):
             "task": int(t),
             "batch_seq": int(self._probe_batch_idx),
             "phase": phase,
+            "epoch": int(getattr(self, "_apg_epoch", -1)),
             "L_D": float(l_d.detach()),
             "L_A": float(l_a.detach()),
             "w_D": float(w_d),
@@ -562,7 +699,9 @@ class Appr(OfficialAppr):
             self._append_jsonl(self._grad_probe_path, rec)
         if self._grad_decomp_path and terms:
             rec2 = {"task": int(t), "batch_seq": int(self._probe_batch_idx),
-                    "phase": phase, "w_D": float(w_d), "w_A": float(w_a)}
+                    "phase": phase,
+                    "epoch": int(getattr(self, "_apg_epoch", -1)),
+                    "w_D": float(w_d), "w_A": float(w_a)}
             rec2.update(self._grad_decomp(base_loss, terms, modules=modules))
             self._append_jsonl(self._grad_decomp_path, rec2)
 

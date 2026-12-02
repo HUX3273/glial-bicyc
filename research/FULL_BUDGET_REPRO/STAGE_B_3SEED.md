@@ -47,6 +47,7 @@ candB 的 Forget 配对差为 −0.69 / −0.44 / −0.78，3/3 改善；A_inc �
 
 - candA：`GLIA_LAMBDA_D_LATE=0.5`，`GLIA_LAMBDA_A_LATE=1.5`；`stageB_w3/17d89c2`（seed0）+ `candA_s1`、`candA_s2`。
 - candB：`GLIA_LAMBDA_D_EARLY=1.25`，`GLIA_LAMBDA_A_EARLY=0.75`，`GLIA_LAMBDA_D_LATE=0.75`，`GLIA_LAMBDA_A_LATE=1.25`；`stageB_w4/94cffee`（seed0）+ `candB_s1`、`candB_s2`。
+- 预算控制：candA 的 late D+A = 0.5+1.5 = 2.0；candB 的 early D+A = 1.25+0.75 = 2.0，late D+A = 0.75+1.25 = 2.0。每个阶段的总双向传输预算均为 2.0，未扩大。
 - control09：只设置 `GLIA_LEBT_LAMBDA_TASK_SCALES=0.9,...`，D/A 全为默认 1.0；3 seeds 结果与 baseline 逐位一致。
 - 历史 44 个有 `trial_score` 的 seed0 run、51 个 args、7 个无 score；全部 seed0，不能替代 3-seed。历史中有多组 pre-scale-only 与 baseline 逐位相同，和 control09 的结论一致。
 - candA 的 `candA_s2` 首次在 GPU0 于 task4 触发 `CUDA error: an illegal instruction was encountered`；该目录已改名为 `candA_s2_gpu0_illegal_instr` 保留，最终 `candA_s2` 是在 GPU1 上重跑完成的。GPU0 未再用于长任务；GPU4 未触碰。

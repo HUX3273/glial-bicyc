@@ -220,7 +220,7 @@ class Appr(OfficialAppr):
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 
-        # -------------------------------------------- acquisition-state controller
+    # ------------------------------------------------ acquisition-state controller
     def _acq_reset(self, t):
         """Per-task reset; D starts at the acquisition weight for tasks 1..4."""
         self._acq_task = int(t)
@@ -233,7 +233,7 @@ class Appr(OfficialAppr):
                 and 1 <= int(t) <= int(self._acq_task_max)):
             self.lambda_d_early = float(self._acq_d_low)
 
-    def _acq_trace(self, t, epoch, ce, kd, acc, p):
+    def _acq_trace(self, t, epoch, ce, kd, acc, p, state_used, d_used):
         if not self._acq_trace_path:
             return
         self._append_jsonl(self._acq_trace_path, {
@@ -241,9 +241,13 @@ class Appr(OfficialAppr):
             "ce": float(ce), "kd": float(kd), "train_acc": float(acc),
             "p_e": None if p is None else float(p),
             "streak": int(self._acq_streak),
-            "state": self._acq_state,
-            "d_weight": float(self.lambda_d_early),
-            "trigger_epoch": self._acq_trigger_epoch,
+            "state_used": state_used,
+            "state_end": self._acq_state,
+            "d_weight_used": float(d_used),
+            "d_weight_next": float(self.lambda_d_early),
+            "trigger_detected_epoch": self._acq_trigger_epoch,
+            "first_epoch_with_D5": (None if self._acq_trigger_epoch is None
+                                    else int(self._acq_trigger_epoch) + 1),
         })
 
     def _epoch_end_hook(self, t, epoch, ce_mean, kd_mean, train_acc):
@@ -252,6 +256,13 @@ class Appr(OfficialAppr):
         mode=state : fire when the EMA-smoothed relative CE decline p_e has
                      stayed below GLIA_ACQ_THR for GLIA_ACQ_PAT epochs.
         mode=fixed : fire once epoch+1 >= GLIA_ACQ_FIXED_EPOCH (time control).
+
+        Epoch boundary: the decision is taken at the END of epoch e, after the
+        epoch has been trained with the old weight.  D therefore becomes 5 from
+        epoch e+1 onward.  Both modes use the same boundary:
+            state -> trigger_detected_epoch = e, first_epoch_with_D5 = e+1
+            fixed -> trigger_detected_epoch = GLIA_ACQ_FIXED_EPOCH-1,
+                     first_epoch_with_D5 = GLIA_ACQ_FIXED_EPOCH
         """
         if os.environ.get("GLIA_ACQ_DEBUG", "0") == "1":
             print(f"[ACQ-DBG] t={t} e={epoch} mode={self._acq_mode} "
@@ -274,6 +285,8 @@ class Appr(OfficialAppr):
             prev = self._acq_hist[-1 - k]
             p = (prev - self._acq_hist[-1]) / (prev + 1e-12)
         fired = False
+        d_used = float(self.lambda_d_early)
+        state_used = self._acq_state
         if self._acq_state == "acquisition":
             if self._acq_mode == "fixed":
                 fired = (int(epoch) + 1) >= int(self._acq_fixed_epoch)
@@ -287,11 +300,14 @@ class Appr(OfficialAppr):
             self._acq_state = "consolidation"
             self._acq_trigger_epoch = int(epoch)
             self.lambda_d_early = float(self._acq_d_high)
-            print(f"[R1G-ACQ] task={t} switch at epoch {epoch} -> D={self._acq_d_high:.3f} "
-                  f"(mode={self._acq_mode} p_e={p if p is None else round(p, 4)})", flush=True)
-        self._acq_trace(t, epoch, ce_mean, kd_mean, train_acc, p)
+            print(f"[R1G-ACQ] task={t} trigger_detected_epoch={int(epoch)} "
+                  f"first_epoch_with_D5={int(epoch) + 1} -> D={self._acq_d_high:.3f} "
+                  f"(mode={self._acq_mode} p_e={p if p is None else round(p, 4)})",
+                  flush=True)
+        self._acq_trace(t, epoch, ce_mean, kd_mean, train_acc, p,
+                        state_used=state_used, d_used=d_used)
 
-# ---------------------------------------------------------------- hook 3
+    # ---------------------------------------------------------------- hook 3
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
         if not self.lebt_active:

@@ -1,0 +1,6 @@
+{
+  "env": {
+    "GLIA_LAMBDA_D_EARLY": "0.75",
+    "GLIA_LAMBDA_A_EARLY": "1.25"
+  }
+}

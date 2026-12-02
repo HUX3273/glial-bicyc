@@ -270,6 +270,24 @@ def main():
                     if vals:
                         ep_tab[str(e)][key] = round(statistics.mean(vals), 5)
             entry["by_epoch"] = ep_tab
+        # common-epoch reference phases so T0 and pulse arms can be compared
+        # on identical epoch ranges (separates natural plateau from D effect)
+        refs = {"early": (("pre", 0, 4), ("window", 5, 19), ("post", 20, 29)),
+                "late": (("pre", 0, 14), ("window", 15, 29))}
+        entry["phase_ref"] = {}
+        for regime, spans in refs.items():
+            entry["phase_ref"][regime] = {}
+            for name, lo, hi in spans:
+                sel = [r for r in early if lo <= int(r.get("epoch", -1)) <= hi]
+                if not sel:
+                    continue
+                vals = {}
+                for key in ("feat_drift_prev", "backbone_update_norm",
+                            "clip_pre_mean", "feat_drift_from_start"):
+                    v = [r[key] for r in sel if r.get(key) is not None]
+                    if v:
+                        vals[key] = round(statistics.mean(v), 5)
+                entry["phase_ref"][regime][name] = vals
         probe[arm] = entry
 
     # ---------------- gradient decomposition by epoch ----------------
@@ -294,8 +312,9 @@ def main():
             entry[tag] = ep
         if arm != "T0":
             start, end, d_high = WINDOWS[arm]
-            hi = [r for r in recs if start <= int(r.get("epoch", -1)) <= end]
-            lo = [r for r in recs if int(r.get("epoch", -1)) < start
+            base14 = [r for r in recs if int(r.get("task", 0)) in (1, 2, 3, 4)]
+            hi = [r for r in base14 if start <= int(r.get("epoch", -1)) <= end]
+            lo = [r for r in base14 if int(r.get("epoch", -1)) < start
                   or int(r.get("epoch", -1)) > end]
             entry["window_vs_out"] = {}
             for name, sel in (("window", hi), ("outside", lo)):
@@ -352,12 +371,22 @@ def main():
                            for x, y in zip(av, bv)]
         task0_up = sum(1 for v in per_seed["task0"] if v is not None and v > 0)
         ainc_down = sum(1 for v in per_seed["A_inc"] if v is not None and v < -0.10)
+        alast_down = sum(1 for v in per_seed["A_last"] if v is not None and v < -0.10)
+        cur9_down = sum(1 for v in per_seed["cur9"] if v is not None and v < -0.20)
+        t1_down = sum(1 for v in per_seed["task1_final"]
+                      if v is not None and v < -0.30)
+        means = {k: d[k][0] for k in ("task0", "A_inc", "A_last", "cur9", "task1_final")}
         verdict[arm] = {
-            "task0_mean": d["task0"][0], "task0_seeds_positive": task0_up,
-            "A_inc_mean": d["A_inc"][0], "A_inc_seeds_below_-0.1": ainc_down,
-            "per_seed": per_seed,
-            "passes_screen": bool(task0_up >= 2 and ainc_down == 0
-                                  and (d["task0"][0] or 0) > 0),
+            "means": means, "per_seed": per_seed,
+            "task0_seeds_positive": task0_up,
+            "A_inc_seeds_below_-0.1": ainc_down,
+            "A_last_seeds_below_-0.1": alast_down,
+            "cur9_seeds_below_-0.2": cur9_down,
+            "task1_seeds_below_-0.3": t1_down,
+            "passes_screen": bool(
+                task0_up >= 2 and (means["task0"] or 0) > 0
+                and ainc_down == 0 and alast_down == 0
+                and cur9_down == 0 and t1_down == 0),
         }
 
     out = {"root": str(root), "seeds": seeds,
@@ -440,6 +469,16 @@ def main():
             L.append(f"| {arm} | {ph} | {g('feat_drift_prev')} | "
                      f"{g('backbone_update_norm')} | {g('clip_pre_mean')} | "
                      f"{g('clip_frac')} | {g('feat_drift_from_start')} |")
+    L.append("\n## Epoch probes, common-epoch reference (tasks 1-4)\n")
+    L.append("| arm | regime | phase | drift_prev | backbone upd | clip pre | drift_start |")
+    L.append("|" + "---|" * 7)
+    for arm, p in probe.items():
+        for regime, phases in p.get("phase_ref", {}).items():
+            for ph, vals in phases.items():
+                g = lambda k: f"{vals[k]:.5f}" if k in vals else "--"
+                L.append(f"| {arm} | {regime} | {ph} | {g('feat_drift_prev')} | "
+                         f"{g('backbone_update_norm')} | {g('clip_pre_mean')} | "
+                         f"{g('feat_drift_from_start')} |")
     L.append("\n## Epoch probes at selected epochs (tasks 1-4 mean)\n")
     L.append("| arm | epoch | drift_start | drift_prev | backbone upd | clip pre |")
     L.append("|" + "---|" * 6)
@@ -476,11 +515,13 @@ def main():
     else:
         L.append("- R1-G summary not found; reproduction check skipped")
     L.append("\n## Frozen screening verdict (vs T0, same seed)\n")
-    L.append("| arm | task0 Δ | seeds task0>0 | A_inc Δ | seeds A_inc<-0.1 | screen |")
-    L.append("|" + "---|" * 6)
+    L.append("| arm | task0 Δ | seeds task0>0 | A_inc Δ | A_last Δ | cur9 Δ | t1 Δ | screen |")
+    L.append("|" + "---|" * 8)
     for arm, v in verdict.items():
-        L.append(f"| {arm} | {v['task0_mean']:+.2f} | {v['task0_seeds_positive']}/3 | "
-                 f"{v['A_inc_mean']:+.2f} | {v['A_inc_seeds_below_-0.1']}/3 | "
+        m = v["means"]
+        f = lambda k: f"{m[k]:+.2f}" if m[k] is not None else "--"
+        L.append(f"| {arm} | {f('task0')} | {v['task0_seeds_positive']}/3 | "
+                 f"{f('A_inc')} | {f('A_last')} | {f('cur9')} | {f('task1_final')} | "
                  f"{'PASS' if v['passes_screen'] else 'no'} |")
     md = "\n".join(L) + "\n"
     (root / "summary_H.md").write_text(md)

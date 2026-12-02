@@ -112,6 +112,25 @@ class Appr(OfficialAppr):
         self._dual_seq = 0
         self._dual_path = os.environ.get("GLIA_DUAL_READOUT_PATH", "").strip()
         self._ckpt_dir = os.environ.get("GLIA_CHECKPOINT_DIR", "").strip()
+        # R1-FULL-E: one evaluation protocol for every task.
+        #   GLIA_EVAL_PRIMARY=official  -> the *returned* readout is the official
+        #   L2-normalised Mahalanobis readout at every task, including after LEBT
+        #   becomes active.  The raw-gate readout is still computed and written to
+        #   GLIA_DUAL_READOUT_PATH, but it can no longer reach `acc_tag`.
+        #   Default "raw" preserves the historical behaviour bit-for-bit.
+        self.eval_primary = os.environ.get("GLIA_EVAL_PRIMARY", "raw").strip().lower()
+        if self.eval_primary not in ("raw", "official"):
+            raise ValueError(
+                f"GLIA_EVAL_PRIMARY must be raw|official, got {self.eval_primary!r}")
+        self._class_acc_path = os.environ.get("GLIA_CLASS_ACC_PATH", "").strip()
+        self._loss_probe_path = os.environ.get("GLIA_LOSS_PROBE_PATH", "").strip()
+        self._grad_probe_path = os.environ.get("GLIA_GRAD_PROBE_PATH", "").strip()
+        self._probe_every = int(os.environ.get("GLIA_PROBE_EVERY", "40") or 40)
+        self._probe_batch_idx = 0
+        # Boundary checkpoints: R1-FULL-E needs task1/4/5/9 to localise the loss.
+        self._ckpt_tasks = {int(x) for x in
+                            os.environ.get("GLIA_CHECKPOINT_TASKS", "4,5,9").split(",")
+                            if x.strip()}
         # Directional transport allocation (Stage B).  Defaults are exactly the
         # historical symmetric objective: D(new->old) and A(old->new) both 1.0.
         self.lambda_d = float(os.environ.get("GLIA_LAMBDA_D", "1") or 1.0)
@@ -158,6 +177,23 @@ class Appr(OfficialAppr):
         super().pre_train_process(t, trn_loader)
         self._diag_train_task = int(t)
         self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
+        if os.environ.get("GLIA_PRINT_DIRECTION", "0") == "1":
+            # Authoritative effective weights of the running object, so the
+            # report never has to trust the launcher's arithmetic.
+            lam = float(self.lambda_bi)
+            if self.lebt_lambda_task_scales:
+                lam *= float(self.lebt_lambda_task_scales[int(t)])
+            if self.lebt_active:
+                d, a = lam * self.lambda_d_late, lam * self.lambda_a_late
+                ph = "late"
+            else:
+                d, a = lam * self.lambda_d_early, lam * self.lambda_a_early
+                ph = "early"
+            print(f"[R1E-DIRECTION] task={int(t)} phase={ph} "
+                  f"lebt_active={self.lebt_active} lam_bi_eff={lam:.6f} "
+                  f"lambda_D={self.lambda_d_late if self.lebt_active else self.lambda_d_early:.6f} "
+                  f"lambda_A={self.lambda_a_late if self.lebt_active else self.lambda_a_early:.6f} "
+                  f"D_eff={d:.6f} A_eff={a:.6f}", flush=True)
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 
@@ -175,7 +211,8 @@ class Appr(OfficialAppr):
                 self.lambda_bi = old_lam * float(self.lebt_lambda_task_scales[int(t)])
             try:
                 if (abs(self.lambda_d_early - 1.0) < 1e-12
-                        and abs(self.lambda_a_early - 1.0) < 1e-12):
+                        and abs(self.lambda_a_early - 1.0) < 1e-12
+                        and not (self._loss_probe_path or self._grad_probe_path)):
                     return super().distill_bidirectional(
                         t, base_loss, features, distiller, adapter, images)
                 return self._distill_official_weighted(
@@ -209,6 +246,14 @@ class Appr(OfficialAppr):
             self.lambda_d_early * L_new2old + self.lambda_a_early * L_old2new
         ) + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
           + self.lambda_pair * L_pair
+        self._direction_probe(
+            t, L_new2old, L_old2new,
+            float(self.lambda_bi) * self.lambda_d_early,
+            float(self.lambda_bi) * self.lambda_a_early,
+            kd, base_loss, "early",
+            extra={"cycle_new": float(L_cycle_new.detach()),
+                   "cycle_old": float(L_cycle_old.detach()),
+                   "lam_bi_eff": float(self.lambda_bi)})
         return base_loss + kd, kd
 
     # ---------------------------------------------------------------- hook 4
@@ -220,12 +265,15 @@ class Appr(OfficialAppr):
 
     # ---------------------------------------------------------------- hook 5
     def eval(self, t, val_loader):
-        """Primary readout for LEBT; official readout otherwise.
+        """Evaluate under an explicit, task-independent primary readout.
 
-        For LEBT, the official readout is ALSO computed and appended to
-        `_official_history`, so both can be reported without redefining what
-        `aia` / `last` have always meant.  The Stage-A diagnostic additionally
-        records the pair to JSONL; it does not change the returned value.
+        R1-FULL-E fixes the historical inconsistency: the returned value used to
+        switch from the official normalised Mahalanobis readout to the raw-gate
+        readout the moment LEBT became active, so the per-task matrix mixed two
+        evaluators (task0-4 official, task5-9 raw+Ca gate).  With
+        ``GLIA_EVAL_PRIMARY=official`` the returned value is the official readout
+        for every task; the raw-gate readout is still computed and persisted for
+        diagnosis, but never reaches ``acc_tag``.
         """
         if not self.lebt_active:
             out = super().eval(t, val_loader)
@@ -233,16 +281,22 @@ class Appr(OfficialAppr):
             # Record the identity pair anyway; Stage-A then has an explicit
             # 55-point dual matrix instead of relying on an implicit fallback.
             self._record_dual_readout(t, out, out[2], out[1])
+            self._record_class_acc(t, val_loader)
             return out
+
+        # Auxiliary readout: never returned when the primary readout is official.
         self._lebt.snapshot("eval_before")
         try:
-            out = self._evaluate_raw_gate(t, val_loader)
+            raw_out = self._evaluate_raw_gate(t, val_loader)
         finally:
             self._lebt.snapshot("eval_after")
+
         acc_off = None
         acc_off_taw = None
+        off_out = None
         try:
             _, acc_off_taw, acc_off = super().eval(t, val_loader)
+            off_out = (0.0, float(acc_off_taw), float(acc_off))
             self._official_history.append({
                 "train_task": int(self._diag_train_task),
                 "task": int(t),
@@ -251,8 +305,72 @@ class Appr(OfficialAppr):
             })
         except Exception as exc:                     # reporting must never break training
             print("[dual-readout] official eval failed:", repr(exc), flush=True)
-        self._record_dual_readout(t, out, acc_off, acc_off_taw)
-        return out
+        self._record_dual_readout(t, raw_out, acc_off, acc_off_taw)
+        self._record_class_acc(t, val_loader)
+
+        if self.eval_primary == "official":
+            if off_out is None:
+                # Do not silently fall back to a different evaluator: that is the
+                # exact defect this switch exists to remove.
+                raise RuntimeError(
+                    "GLIA_EVAL_PRIMARY=official but the official readout failed; "
+                    "refusing to substitute the raw-gate readout")
+            return off_out
+        return raw_out
+
+    @staticmethod
+    def _append_jsonl(path, rec):
+        parent = os.path.dirname(os.path.abspath(path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+
+    @torch.no_grad()
+    def _record_class_acc(self, t, val_loader):
+        """Per-class test accuracy for the first 20 classes (task0 + task1).
+
+        Uses the official readout, i.e. the same evaluator as the primary
+        matrix.  Only eval tasks 0 and 1 are dumped; together they cover
+        classes 0-19 and give the per-class drift curve Brain asked for.
+        """
+        if not self._class_acc_path or int(t) > 1:
+            return
+        if self.classifier != "bayes":
+            raise RuntimeError("per-class probe assumes the bayes readout")
+        self.model.eval()
+        offset = int(self.task_offset[t])
+        n_cls = int(self.classes_in_tasks[t])
+        correct = np.zeros(n_cls, dtype=np.int64)
+        total = np.zeros(n_cls, dtype=np.int64)
+        n_samples = 0
+        for images, target in val_loader:
+            images = images.to(self.device, non_blocking=True)
+            features = self.model(images)
+            if self.is_normalization:
+                diff = (F.normalize(features.unsqueeze(1), p=2, dim=-1)
+                        - F.normalize(self.means.unsqueeze(0), p=2, dim=-1))
+            else:
+                diff = features.unsqueeze(1) - self.means.unsqueeze(0)
+            res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)
+            dist = (res @ diff.unsqueeze(3)).squeeze(2).squeeze(2)
+            preds = torch.argmin(dist, dim=1).cpu().numpy()
+            targets = target.cpu().numpy()
+            for c in range(n_cls):
+                m = targets == (offset + c)
+                total[c] += int(m.sum())
+                correct[c] += int((preds[m] == (offset + c)).sum())
+            n_samples += int(len(targets))
+        self._append_jsonl(self._class_acc_path, {
+            "train_task": int(self._diag_train_task),
+            "eval_task": int(t),
+            "n_samples": int(n_samples),
+            "class_ids": [int(offset + c) for c in range(n_cls)],
+            "class_acc": [float(correct[c] / max(total[c], 1)) for c in range(n_cls)],
+            "class_total": [int(total[c]) for c in range(n_cls)],
+            "mean_acc": float(correct.sum() / max(total.sum(), 1)),
+        })
 
     def _record_dual_readout(self, t, raw_out, acc_off, acc_off_taw):
         """Append one same-state, same-loader diagnostic record (inert by default)."""
@@ -273,11 +391,84 @@ class Appr(OfficialAppr):
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
 
+    # ------------------------------------------------- R1-FULL-E loss probe
+    def _backbone_params(self):
+        """Backbone subset of the official parameter groups (head excluded)."""
+        params = [p for p in self.model.parameters() if p.requires_grad]
+        return params[:-1] if len(params) > 1 else params
+
+    def _direction_probe(self, t, l_d, l_a, w_d, w_a, kd, base_loss, phase,
+                         extra=None):
+        """Record D/A loss terms and, on sampled batches, CE-vs-transport grads.
+
+        Two extra backward passes over the backbone are run only on sampled
+        batches (GLIA_PROBE_EVERY, default every 40th batch); the graph is kept
+        alive with retain_graph=True so the real update is untouched.  This is
+        instrumentation only: no parameter, gradient or RNG state is modified.
+        """
+        self._probe_batch_idx += 1
+        if not (self._loss_probe_path or self._grad_probe_path):
+            return
+        if self._probe_every > 1 and (self._probe_batch_idx % self._probe_every) != 0:
+            return
+        rec = {
+            "task": int(t),
+            "batch_seq": int(self._probe_batch_idx),
+            "phase": phase,
+            "L_D": float(l_d.detach()),
+            "L_A": float(l_a.detach()),
+            "w_D": float(w_d),
+            "w_A": float(w_a),
+            "w_D_contrib": float(w_d) * float(l_d.detach()),
+            "w_A_contrib": float(w_a) * float(l_a.detach()),
+            "kd_total": float(kd.detach()),
+            "ce_loss": float(base_loss.detach()),
+        }
+        if extra:
+            rec.update(extra)
+        if self._loss_probe_path:
+            self._append_jsonl(self._loss_probe_path, rec)
+        if self._grad_probe_path:
+            rec = dict(rec)
+            rec.update(self._grad_probe(base_loss, kd))
+            self._append_jsonl(self._grad_probe_path, rec)
+
+    def _grad_probe(self, base_loss, kd):
+        """||g_ce||, ||g_transport||, ratio and cosine on the backbone params."""
+        params = self._backbone_params()
+        try:
+            g_ce = torch.autograd.grad(base_loss, params, retain_graph=True,
+                                       allow_unused=True)
+            g_kd = torch.autograd.grad(kd, params, retain_graph=True,
+                                       allow_unused=True)
+        except Exception as exc:                     # never break training
+            return {"grad_probe_error": repr(exc)}
+        flat_ce, flat_kd = [], []
+        for p, a, b in zip(params, g_ce, g_kd):
+            zero = torch.zeros_like(p).reshape(-1)
+            flat_ce.append((zero if a is None else a).reshape(-1))
+            flat_kd.append((zero if b is None else b).reshape(-1))
+        v_ce = torch.cat(flat_ce)
+        v_kd = torch.cat(flat_kd)
+        n_ce = float(v_ce.norm())
+        n_kd = float(v_kd.norm())
+        dot = float(torch.dot(v_ce, v_kd))
+        cos = dot / max(n_ce * n_kd, 1e-12)
+        return {
+            "g_ce_norm": n_ce,
+            "g_transport_norm": n_kd,
+            "g_ratio_transport_over_ce": n_kd / max(n_ce, 1e-12),
+            "g_ratio_ce_over_transport": n_ce / max(n_kd, 1e-12),
+            "g_dot": dot,
+            "g_cosine": cos,
+            "g_n_backbone_params": int(len(params)),
+        }
+
     def train_loop(self, t, trn_loader, val_loader, all_val_loader=None):
         """Official train loop, then optional Stage-A boundary checkpoint."""
         out = super().train_loop(
             t, trn_loader, val_loader, all_val_loader=all_val_loader)
-        if self._ckpt_dir and int(t) in (4, 5, 9):
+        if self._ckpt_dir and int(t) in self._ckpt_tasks:
             self._save_diag_checkpoint(int(t))
         return out
 
@@ -511,6 +702,13 @@ class Appr(OfficialAppr):
             kd = kd + self.tctc_geom * L_tctc_geom
         if L_engram is not None:
             kd = kd + ctl.ecaf_leng * L_engram
+        self._direction_probe(
+            t, L_new2old, L_old2new,
+            lam_bi * self.lambda_d_late, lam_bi * self.lambda_a_late,
+            kd, base_loss, "late",
+            extra={"cycle_new": float(L_cycle_new.detach()),
+                   "cycle_old": float(L_cycle_old.detach()),
+                   "lam_bi_eff": float(lam_bi)})
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 

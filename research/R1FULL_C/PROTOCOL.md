@@ -37,6 +37,8 @@
 
 通过后做 30ep/5-seed 确认；只有确认后才讨论 200ep/5-seed。本轮不启动 200ep。
 
+补充：按用户 2026-12-02 的 8 卡调度指令，额外并行 seeds 3/4 作为 5-seed 稳健性/确认数据；**不改变 3-seed 预注册晋级 gate**。3-seed 未通过的臂，5-seed 结果只作为方差与方向复核，不追溯晋级。
+
 ## 代码审计要点
 
 - `bicyc_lebt.py::distill_bidirectional` 在 `not self.lebt_active` 分支调用 `_distill_official_weighted`，使用 `lambda_d_early` / `lambda_a_early`；`t==0` 直接返回 base loss。

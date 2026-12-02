@@ -30,8 +30,8 @@
 相对 C0，候选需同时满足：
 
 1. task0 配对改善在 3/3 seeds 方向一致，均值 ≥ +1.0 pp；
-2. Forget 不恶化；
-3. A_inc、A_last 不出现有意义的下降；
+2. Forget 不恶化（候选 Forget Δ ≤ C0）；
+3. A_inc、A_last 不出现有意义的下降（相对 C0 的下降均不超过 0.3 pp）；
 4. cur9 损失不超过 0.5 pp；
 5. 改善在 Official readout 下成立，不能只在 raw-gate 下成立。
 

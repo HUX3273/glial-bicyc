@@ -355,6 +355,12 @@ class Appr(OfficialAppr):
         if self.classifier != "bayes":
             raise RuntimeError("per-class probe assumes the bayes readout")
         self.model.eval()
+        # Diagnostic-only: iterating val_loader creates a DataLoader iterator
+        # whose worker base_seed is drawn from the global CPU RNG.  Without
+        # isolation this shifts the shuffle order of every later task's train
+        # loader (measured: task1 epoch0 kd 73.85 -> 73.42).  Save/restore the
+        # RNG state so the probe is numerically inert.
+        _rng_state = torch.get_rng_state()
         offset = int(self.task_offset[t])
         n_cls = int(self.classes_in_tasks[t])
         correct = np.zeros(n_cls, dtype=np.int64)
@@ -377,6 +383,7 @@ class Appr(OfficialAppr):
                 total[c] += int(m.sum())
                 correct[c] += int((preds[m] == (offset + c)).sum())
             n_samples += int(len(targets))
+        torch.set_rng_state(_rng_state)
         self._append_jsonl(self._class_acc_path, {
             "train_task": int(self._diag_train_task),
             "eval_task": int(t),

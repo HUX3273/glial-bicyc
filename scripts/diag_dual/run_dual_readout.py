@@ -60,6 +60,9 @@ def build(method: str, seed: int, outroot: pathlib.Path):
     }
     if method == "official":
         argv += ["--lamb", "5.0", "--lambda-bi", "5.0"]
+        _ck = os.environ.get("GLIA_OFFICIAL_CHECKPOINT_DIR", "").strip()
+        if _ck:
+            env["GLIA_OFFICIAL_CHECKPOINT_DIR"] = _ck
     elif method == "t05":
         argv += [
             "--lamb", "1.0", "--lambda-bi", "2.95",

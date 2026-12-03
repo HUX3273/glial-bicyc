@@ -762,6 +762,25 @@ class Appr(OfficialAppr):
             beta = float(__import__('os').environ.get("GLIA_ASG_PROT", 0.08))
             gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)
             logits = -(dist * gate)
+            # Hybrid readout (eval-only): the official BiCyC normalized
+            # Mahalanobis is markedly better on the earliest classes, while
+            # raw+Ca is better on later classes.  Blend per class so the
+            # early-task decision boundary is the official one without giving
+            # up the raw readout's late-task gains.
+            _hyb_tasks = int(os.environ.get("GLIA_EVAL_HYBRID_EARLY_TASKS", "0") or 0)
+            if _hyb_tasks > 0:
+                _n_early = int(self.task_offset[min(_hyb_tasks, len(self.task_offset)) - 1])
+                _n_early = min(_n_early, n)
+                if _n_early > 0:
+                    _feat_n = F.normalize(features, p=2, dim=-1)
+                    _mean_n = F.normalize(self.means[:n], p=2, dim=-1)
+                    _diff_n = _feat_n.unsqueeze(1) - _mean_n.unsqueeze(0)
+                    _res_n = _diff_n.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)
+                    _res_n = _res_n @ _diff_n.unsqueeze(3)
+                    _dist_n = _res_n.squeeze(2).squeeze(2).clamp_min(0)
+                    _w = float(os.environ.get("GLIA_EVAL_HYBRID_WEIGHT", "1.0") or 1.0)
+                    _raw = (dist * gate)[:, :_n_early]
+                    logits[:, :_n_early] = -((1.0 - _w) * _raw + _w * _dist_n[:, :_n_early])
             tag_preds = torch.argmax(logits, dim=1)
             taw_preds = torch.argmax(logits[:, offset:offset + self.classes_in_tasks[t]], dim=1) + offset
             tag_acc.update(tag_preds.cpu(), target)

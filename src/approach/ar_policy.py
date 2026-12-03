@@ -34,6 +34,10 @@ POLICY = {
     "tctc_geom": 0.0,
     "tctc_geom_start": 5,
     "tctc_geom_end": 9,
+    # Eval-only hybrid: use the official L2-normalized readout for the
+    # first N tasks, raw+Ca readout for the rest.
+    "eval_hybrid_early_tasks": 0,
+    "eval_hybrid_weight": 1.0,
 }
 
 _override_path = pathlib.Path(__file__).with_name("ar_policy_overrides.json")
@@ -59,6 +63,8 @@ _ENV = {
     "tctc_geom": "GLIA_TCTC_GEOM",
     "tctc_geom_start": "GLIA_TCTC_GEOM_START",
     "tctc_geom_end": "GLIA_TCTC_GEOM_END",
+    "eval_hybrid_early_tasks": "GLIA_EVAL_HYBRID_EARLY_TASKS",
+    "eval_hybrid_weight": "GLIA_EVAL_HYBRID_WEIGHT",
 }
 
 

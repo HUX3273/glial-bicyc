@@ -7,7 +7,9 @@ is reproducible from the Git commit alone.  Defaults are byte-equivalent to
 """
 from __future__ import annotations
 
+import json
 import os
+import pathlib
 
 POLICY = {
     # tasks 0-4 / 5-9 multipliers on lambda_bi
@@ -33,6 +35,10 @@ POLICY = {
     "tctc_geom_start": 5,
     "tctc_geom_end": 9,
 }
+
+_override_path = pathlib.Path(__file__).with_name("ar_policy_overrides.json")
+if _override_path.exists():
+    POLICY.update(json.loads(_override_path.read_text(encoding="utf-8")))
 
 _ENV = {
     "lebt_lambda_task_scales": "GLIA_LEBT_LAMBDA_TASK_SCALES",

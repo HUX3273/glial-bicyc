@@ -39,6 +39,7 @@ import torch
 
 from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
+from approach.ar_policy import apply_policy
 
 
 _FUSION_TO_BASE = {
@@ -51,6 +52,7 @@ class Appr(LEBTAppr, APGAppr):
     """Official BiCyC + LEBT transport + APG plastic-channel routing."""
 
     def __init__(self, *args, apg_mode: str = "lebt_apg_transport_aware", **kwargs):
+        apply_policy()
         raw = str(apg_mode).lower()
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]

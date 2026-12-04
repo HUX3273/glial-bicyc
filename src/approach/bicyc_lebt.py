@@ -115,6 +115,12 @@ class HarmonicBalance:
         self.fri_init = float(os.environ.get("GLIA_BH_FRI_INIT", "1.0339"))
         self.fri_lo = float(os.environ.get("GLIA_BH_FRI_MIN", "0.25"))
         self.fri_hi = float(os.environ.get("GLIA_BH_FRI_MAX", "1.15"))
+        self.budget_epochs = float(os.environ.get("GLIA_BH_BUDGET_EPOCHS", "30"))
+        self.budget_alpha = float(os.environ.get("GLIA_BH_BUDGET_ALPHA", "0.0"))
+        _bt = os.environ.get("GLIA_BH_BUDGET_TASKS", "5,9").replace("-", ",")
+        _bt_parts = [int(x) for x in _bt.split(",") if x.strip()]
+        self.budget_tasks = (min(_bt_parts), max(_bt_parts)) if _bt_parts else (5, 9)
+        self._task_gain = 1.0
         self._fri_scale = self.fri_init
         self._fri_mult = 1.0
         self._fri_integral = 0.0
@@ -127,7 +133,24 @@ class HarmonicBalance:
         self._ratios = []
         self._scale = 1.0
 
+    def _budget_gain(self, t):
+        """Absolute plant-gain correction for long-budget training.
+
+        The drift ratio is dimensionless, but the amount of distillation needed
+        to hold an old prototype grows with the number of updates.  At 30ep
+        this gain is exactly 1.0; at 200ep it is applied only to the first
+        LEBT-active tasks, where early-task erosion is largest.
+        """
+        if self.budget_alpha <= 0.0:
+            return 1.0
+        lo, hi = self.budget_tasks
+        if int(t) < lo or int(t) > hi:
+            return 1.0
+        ratio = max(1.0, self.budget_epochs / 30.0)
+        return float(ratio ** self.budget_alpha)
+
     def begin_task(self, t):
+        self._task_gain = self._budget_gain(int(t))
         if self._ratios:
             self._prev_median = float(np.median(self._ratios))
             self._task_medians.append(self._prev_median)
@@ -135,9 +158,9 @@ class HarmonicBalance:
         self._ema = None
         self._scale = 1.0
         if self.law == "fri":
-            self._scale = self._fri_scale
+            self._scale = self._fri_scale * self._task_gain
         elif self.law == "h6fri":
-            self._scale = self._fri_mult
+            self._scale = self._fri_mult * self._task_gain
         if not self._task_medians:
             self._ref = None
         elif self.ref_mode == "global":
@@ -149,9 +172,9 @@ class HarmonicBalance:
 
     def _law(self, q):
         if self.law == "fri":
-            return self._fri_scale
+            return self._fri_scale * self._task_gain
         if self.law == "h6fri":
-            return self._fri_mult
+            return self._fri_mult * self._task_gain
         if self.law == "release_gate":
             if q >= self.gate:
                 return self.mid_boost

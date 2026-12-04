@@ -141,6 +141,24 @@ class HarmonicBalance:
         # batch-level noise while remaining inside one epoch.
         self._scale = 0.9 * self._scale + 0.1 * s
 
+    def observe_param(self, metrics):
+        """Use the classifier-vs-distillation parameter gradient norms.
+
+        The classifier head receives only the CE gradient; the distiller and
+        adapter receive only the KD gradient.  This is a cheap, architecture-
+        local proxy for the feature-space ratio and needs no extra backward.
+        """
+        if not self.enabled or not metrics:
+            return
+        try:
+            g_cls = float(metrics.get("classifier", {}).get("grad_norm_preclip", 0.0))
+            g_d = float(metrics.get("distiller", {}).get("grad_norm_preclip", 0.0))
+            g_a = float(metrics.get("adapter", {}).get("grad_norm_preclip", 0.0))
+            g_kd = float((g_d * g_d + g_a * g_a) ** 0.5)
+        except Exception:
+            return
+        self.observe(g_cls, g_kd)
+
     @property
     def scale(self):
         return float(self._scale) if self.enabled else 1.0

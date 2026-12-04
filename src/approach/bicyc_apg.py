@@ -242,30 +242,16 @@ class Appr(OfficialAppr):
         receive without APG; the view exists only so the diagnostic hook can
         measure that path separately from the routed CE/AC path.
         """
-        if not features.requires_grad:
+        if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
-        if (t == 0 or t < self.apg_start_task or t > self.apg_end_task
-                or self._apg_epoch < self.apg_epoch_start
-                or self._apg_epoch > self.apg_epoch_end):
-            # Probe-only path: two identity views make the CE and KD gradient
-            # paths separately observable without changing either gradient.
-            features_cls = features.view_as(features)
-            features_kd = features.view_as(features)
-            probe_cls: Dict[str, float] = {}
-            probe_kd: Dict[str, float] = {}
-            handles = []
-
-            def _cls_hook(grad):
-                probe_cls["before"] = float(grad.detach().norm())
-                probe_cls["after"] = probe_cls["before"]
-
-            def _kd_hook(grad):
-                probe_kd["before"] = float(grad.detach().norm())
-                probe_kd["after"] = probe_kd["before"]
-
-            handles.append(features_cls.register_hook(_cls_hook))
-            handles.append(features_kd.register_hook(_kd_hook))
-            return features_cls, features_kd, probe_cls, probe_kd, handles
+        if t < self.apg_start_task or t > self.apg_end_task:
+            # R1-S4: optional task window.  The APG state still accumulates,
+            # but the plastic-channel gradient is left un-routed outside it.
+            return features, features, {}, {}, []
+        if self._apg_epoch < self.apg_epoch_start or self._apg_epoch > self.apg_epoch_end:
+            # R1-S4: optional within-task epoch window (e.g. consolidate only
+            # in the last 10 epochs, after the new task has been acquired).
+            return features, features, {}, {}, []
 
         P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)
         probe_cls: Dict[str, float] = {}
@@ -341,6 +327,8 @@ class Appr(OfficialAppr):
         metrics["clip_scale"] = float(min(1.0, 1.0 / (total + 1e-6)))
         self._apg_group_metrics = metrics
         self._apg_group_snapshot = snapshot
+        if getattr(self, "_bh", None) is not None:
+            self._bh.observe_param(metrics)
 
     def _apg_capture_postclip(self, param_groups):
         if self._apg_group_metrics is None:
@@ -551,11 +539,6 @@ class Appr(OfficialAppr):
                         total_loss = total_loss + self.alpha * ac
 
                     total_loss.backward()
-                    if getattr(self, "_bh", None) is not None:
-                        self._bh.observe(
-                            probe_cls.get("before", 0.0),
-                            probe_kd.get("before", 0.0),
-                        )
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)
                     )

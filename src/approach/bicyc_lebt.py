@@ -232,7 +232,7 @@ class HarmonicBalance:
             return
         self.observe(g_cls, g_kd)
 
-    def observe_drift(self, old_mu, old_cov, new_mu, new_cov, task):
+    def observe_drift(self, old_mu, old_cov, new_mu, new_cov, task, apply=True):
         """Update the prototype-drift controller after task-end transport.
 
         No images, labels, task index or future-task information are used:
@@ -255,7 +255,8 @@ class HarmonicBalance:
         self._drift_hist.append(d)
         self._drift = d if self._drift is None else (
             (1.0 - self.fri_ema) * self._drift + self.fri_ema * d)
-        if self.law not in ("fri", "h6fri"):
+        if self.law not in ("fri", "h6fri") or not apply:
+            print("[fri] task=%d drift=%.4f (observed only)" % (int(task), d), flush=True)
             return
         err = d - self.fri_target
         if self.fri_mode == "prop":
@@ -412,7 +413,8 @@ class Appr(OfficialAppr):
             out = self._adapt_routed(t, trn_loader, val_loader)
         if old_mu is not None and old_mu.shape[0] > 0:
             self._bh.observe_drift(old_mu, old_cov,
-                                   self.means[:old_n], self.covs[:old_n], t)
+                                   self.means[:old_n], self.covs[:old_n], t,
+                                   apply=bool(self.lebt_active))
         return out
 
     # ---------------------------------------------------------------- hook 5

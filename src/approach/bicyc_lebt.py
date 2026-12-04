@@ -260,7 +260,7 @@ class HarmonicBalance:
             print("[fri] task=%d drift=%.4f (observed only)" % (int(task), d), flush=True)
             return
         err = d - self.fri_target
-        if self.fri_mode == "ratio":
+        if self.fri_mode in ("ratio", "ratio_cap"):
             # Budget-invariant coordinates: divide by the first observed
             # task's drift.  A 30ep and a 200ep run have very different absolute
             # prototype velocities, but nearly the same ratio trajectory.
@@ -283,6 +283,10 @@ class HarmonicBalance:
         else:
             factor = float(np.exp(-self.fri_eta * err))
         factor = float(np.clip(factor, self.fri_lo, self.fri_hi))
+        if self.fri_mode == "ratio_cap":
+            # One-sided guard: FRI may tighten the H6 budget when drift is
+            # above target, but never releases more distillation than H6.
+            factor = min(1.0, factor)
         # Pure FRI is a random-walk budget; H6FRI keeps the H6 schedule and
         # uses FRI only as a multiplicative correction on top of it.
         self._fri_scale = float(np.clip(self._fri_scale * factor, self.fri_lo, self.fri_hi))

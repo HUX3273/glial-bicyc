@@ -122,6 +122,8 @@ class HarmonicBalance:
             self._ref = self._prev_median
 
     def _law(self, q):
+        if self.law == "release":
+            return q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0
         if self.law == "linear":
             return min(q, 1.0 / q)
         if self.law == "quadratic":

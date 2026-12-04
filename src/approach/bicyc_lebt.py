@@ -99,6 +99,8 @@ class HarmonicBalance:
         self.ref_mode = os.environ.get("GLIA_BH_REF", "prev")
         self.gain = float(os.environ.get("GLIA_BH_GAIN", "1.0"))
         self.base = float(os.environ.get("GLIA_BH_BASE", "1.0"))
+        self.gate = float(os.environ.get("GLIA_BH_GATE", "0.95"))
+        self.mid_boost = float(os.environ.get("GLIA_BH_MID_BOOST", "1.0339"))
         self._ref = None
         self._prev_median = None
         self._task_medians = []
@@ -123,6 +125,10 @@ class HarmonicBalance:
             self._ref = self._prev_median
 
     def _law(self, q):
+        if self.law == "release_gate":
+            if q >= self.gate:
+                return self.mid_boost
+            return q * q * q / max(2.0 - q, 1e-8)
         if self.law == "release3d":
             return 1.0 if q >= 0.9 else q * q * q / max(2.0 - q, 1e-8)
         if self.law == "prop":

@@ -108,6 +108,7 @@ class HarmonicBalance:
         # learned.  It is computed after adapt_distributions, i.e. exactly at
         # the point where BiCyC re-anchors the old prototypes.
         self.fri_target = float(os.environ.get("GLIA_BH_FRI_TARGET", "0.80"))
+        self.fri_rho = float(os.environ.get("GLIA_BH_FRI_RHO", "0.50"))
         self.fri_eta = float(os.environ.get("GLIA_BH_FRI_ETA", "0.60"))
         self.fri_mode = os.environ.get("GLIA_BH_FRI_MODE", "exp")
         self.fri_ema = float(os.environ.get("GLIA_BH_FRI_EMA", "0.50"))
@@ -259,6 +260,12 @@ class HarmonicBalance:
             print("[fri] task=%d drift=%.4f (observed only)" % (int(task), d), flush=True)
             return
         err = d - self.fri_target
+        if self.fri_mode == "ratio":
+            # Budget-invariant coordinates: divide by the first observed
+            # task's drift.  A 30ep and a 200ep run have very different absolute
+            # prototype velocities, but nearly the same ratio trajectory.
+            d1 = max(float(self._drift_hist[0]), 1e-6)
+            err = (d / d1) - self.fri_rho
         if self.fri_mode == "prop":
             factor = 1.0 - self.fri_eta * err
         elif self.fri_mode == "bang":

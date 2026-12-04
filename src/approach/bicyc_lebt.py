@@ -129,6 +129,10 @@ class HarmonicBalance:
             if q >= self.gate:
                 return self.mid_boost
             return q * q * q / max(2.0 - q, 1e-8)
+        if self.law == "gate_release":
+            if q >= self.gate:
+                return self.mid_boost
+            return q / max(2.0 - q, 1e-8)
         if self.law == "release3d":
             return 1.0 if q >= 0.9 else q * q * q / max(2.0 - q, 1e-8)
         if self.law == "prop":

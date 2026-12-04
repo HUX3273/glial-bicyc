@@ -291,6 +291,14 @@ class HarmonicBalance:
             # prototype velocities, but nearly the same ratio trajectory.
             d1 = max(float(self._drift_hist[0]), 1e-6)
             err = (d / d1) - self.fri_rho
+        elif self.fri_mode == "protect":
+            # Forgetting alarm: a prototype that moves faster than its own
+            # task-1 reference is evidence of old-class overwrite, so spend
+            # more distillation instead of releasing it.  Monotone one-sided:
+            # below rho this is exactly H6.
+            d1 = max(float(self._drift_hist[0]), 1e-6)
+            err = max(0.0, (d / d1) - self.fri_rho)
+            factor = 1.0 + self.fri_eta * err
         elif self.fri_mode == "prop":
             factor = 1.0 - self.fri_eta * err
         elif self.fri_mode == "bang":

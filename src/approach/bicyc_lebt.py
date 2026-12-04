@@ -98,6 +98,7 @@ class HarmonicBalance:
         self.law = os.environ.get("GLIA_BH_LAW", "harmonic")
         self.ref_mode = os.environ.get("GLIA_BH_REF", "prev")
         self.gain = float(os.environ.get("GLIA_BH_GAIN", "1.0"))
+        self.base = float(os.environ.get("GLIA_BH_BASE", "1.0"))
         self._ref = None
         self._prev_median = None
         self._task_medians = []
@@ -122,6 +123,10 @@ class HarmonicBalance:
             self._ref = self._prev_median
 
     def _law(self, q):
+        if self.law == "release2":
+            return q * q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0
+        if self.law == "release3":
+            return q * q * q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0
         if self.law == "release":
             return q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0
         if self.law == "linear":
@@ -159,7 +164,7 @@ class HarmonicBalance:
             else:
                 return
         q = max(self._ema, 1e-8) / max(self._ref, 1e-8)
-        s = self._law(q)
+        s = self.base * self._law(q)
         if self.gain != 1.0:
             s = s ** self.gain
         s = min(self.clip_hi, max(self.clip_lo, s))

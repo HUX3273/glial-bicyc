@@ -71,6 +71,81 @@ def ca_protect_gate(dists, ca_states, beta=0.08):
     return (1.0 - beta * norm_ca).clamp(min=0.5, max=1.0).unsqueeze(0)
 
 
+class HarmonicBalance:
+    """Self-calibrated distillation/classification gradient balance.
+
+    The only online state is the ratio ``r = ||g_distill|| / ||g_cls||`` at
+    the shared feature tensor.  The reference is the median ratio of the
+    previous task, so the controller is scale-free across datasets, task
+    lengths and training budgets.  A ratio at the reference leaves the
+    distillation budget unchanged; a ratio below it means classification is
+    already dominant (plasticity surplus), and a ratio above it means the
+    distillation signal is taking over (stability risk).  Both directions
+    reduce the budget, using the parameter-free harmonic map
+
+        s(q) = q / (2 - q)   for q <= 1
+        s(q) = 1 / q          for q > 1
+
+    with q = r / r_ref.  s(0.5)=1/3, s(2)=0.5, s(1)=1.  No task index,
+    future task, test label or dataset-specific constant enters the map.
+    """
+
+    def __init__(self):
+        self.enabled = os.environ.get("GLIA_BH", "0") == "1"
+        self.clip_lo = float(os.environ.get("GLIA_BH_MIN", "0.20"))
+        self.clip_hi = float(os.environ.get("GLIA_BH_MAX", "1.10"))
+        self.alpha = float(os.environ.get("GLIA_BH_EMA", "0.05"))
+        self._ref = None
+        self._prev_median = None
+        self._ema = None
+        self._ratios = []
+        self._scale = 1.0
+
+    def begin_task(self, t):
+        if self._ratios:
+            self._prev_median = float(np.median(self._ratios))
+        self._ratios = []
+        self._ema = None
+        self._scale = 1.0
+        self._ref = self._prev_median
+
+    def observe(self, g_cls, g_kd):
+        if not self.enabled:
+            return
+        g_cls = float(g_cls)
+        g_kd = float(g_kd)
+        if not (np.isfinite(g_cls) and np.isfinite(g_kd)):
+            return
+        if g_cls <= 1e-12 or g_kd <= 1e-12:
+            return
+        r = g_kd / g_cls
+        if not np.isfinite(r) or r <= 0.0:
+            return
+        self._ratios.append(r)
+        if self._ema is None:
+            self._ema = r
+        else:
+            self._ema = (1.0 - self.alpha) * self._ema + self.alpha * r
+        if self._ref is None:
+            if len(self._ratios) >= 10:
+                self._ref = float(np.median(self._ratios))
+            else:
+                return
+        q = max(self._ema, 1e-8) / max(self._ref, 1e-8)
+        if q <= 1.0:
+            s = q / max(2.0 - q, 1e-8)
+        else:
+            s = 1.0 / q
+        s = min(self.clip_hi, max(self.clip_lo, s))
+        # A 10-batch smoothing keeps the control signal from following
+        # batch-level noise while remaining inside one epoch.
+        self._scale = 0.9 * self._scale + 0.1 * s
+
+    @property
+    def scale(self):
+        return float(self._scale) if self.enabled else 1.0
+
+
 class Appr(OfficialAppr):
     """Official BiCyC Appr + LEBT spectral routing (drop-in for --approach)."""
 
@@ -104,6 +179,7 @@ class Appr(OfficialAppr):
         self.tctc_geom_end = int(os.environ.get("GLIA_TCTC_GEOM_END", "999999") or 999999)
         self.class_ca_states = torch.zeros(100, device=self.device)
         self._lebt = None
+        self._bh = HarmonicBalance()
         self._official_history = []          # secondary readout, for dual reporting
         if self.lebt_mode:
             self._lebt = LEBTController(
@@ -136,6 +212,8 @@ class Appr(OfficialAppr):
     # ---------------------------------------------------------------- hook 2
     def pre_train_process(self, t, trn_loader):
         """Official hook, then rebuild the spectral operator for this task."""
+        if getattr(self, "_bh", None) is not None:
+            self._bh.begin_task(int(t))
         super().pre_train_process(t, trn_loader)
         self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
@@ -151,8 +229,12 @@ class Appr(OfficialAppr):
             # Apply the per-task multiplier here too, and restore the global
             # value immediately so the active path still uses its own scaling.
             old_lam = float(self.lambda_bi)
+            budget = 1.0
             if self.lebt_lambda_task_scales:
-                self.lambda_bi = old_lam * float(self.lebt_lambda_task_scales[int(t)])
+                budget *= float(self.lebt_lambda_task_scales[int(t)])
+            budget *= self._bh.scale
+            if budget != 1.0:
+                self.lambda_bi = old_lam * budget
             try:
                 return super().distill_bidirectional(
                     t, base_loss, features, distiller, adapter, images)
@@ -391,6 +473,7 @@ class Appr(OfficialAppr):
         lam_bi = float(self.lambda_bi)
         if self.lebt_lambda_task_scales:
             lam_bi *= float(self.lebt_lambda_task_scales[int(t)])
+        lam_bi *= self._bh.scale
         kd = lam_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair

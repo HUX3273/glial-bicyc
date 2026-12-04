@@ -297,7 +297,7 @@ class HarmonicBalance:
             # more distillation instead of releasing it.  Budget-gated: at the
             # 30ep protocol this is exactly H6; only the long-budget regime
             # activates the alarm.
-            if self.budget_epochs <= 30.0:
+            if self.budget_epochs <= 30.0 or len(self._drift_hist) < 2:
                 factor = 1.0
             else:
                 d1 = max(float(self._drift_hist[0]), 1e-6)

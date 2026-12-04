@@ -101,6 +101,24 @@ class HarmonicBalance:
         self.base = float(os.environ.get("GLIA_BH_BASE", "1.0"))
         self.gate = float(os.environ.get("GLIA_BH_GATE", "0.95"))
         self.mid_boost = float(os.environ.get("GLIA_BH_MID_BOOST", "1.0339"))
+        # ---- FRI: covariance-normalised old-prototype drift ---------------
+        # FRI_t = mean_k ||mu_k(t)-mu_k(t-1)|| / sqrt(mean diag Sigma_k(t-1)).
+        # This is a scale-free, label-free measurement of how far the *readout
+        # objects* (old class Gaussians) moved while the current task was
+        # learned.  It is computed after adapt_distributions, i.e. exactly at
+        # the point where BiCyC re-anchors the old prototypes.
+        self.fri_target = float(os.environ.get("GLIA_BH_FRI_TARGET", "0.80"))
+        self.fri_eta = float(os.environ.get("GLIA_BH_FRI_ETA", "0.60"))
+        self.fri_mode = os.environ.get("GLIA_BH_FRI_MODE", "exp")
+        self.fri_ema = float(os.environ.get("GLIA_BH_FRI_EMA", "0.50"))
+        self.fri_init = float(os.environ.get("GLIA_BH_FRI_INIT", "1.0339"))
+        self.fri_lo = float(os.environ.get("GLIA_BH_FRI_MIN", "0.25"))
+        self.fri_hi = float(os.environ.get("GLIA_BH_FRI_MAX", "1.15"))
+        self._fri_scale = self.fri_init
+        self._fri_mult = 1.0
+        self._fri_integral = 0.0
+        self._drift = None
+        self._drift_hist = []
         self._ref = None
         self._prev_median = None
         self._task_medians = []
@@ -115,6 +133,10 @@ class HarmonicBalance:
         self._ratios = []
         self._ema = None
         self._scale = 1.0
+        if self.law == "fri":
+            self._scale = self._fri_scale
+        elif self.law == "h6fri":
+            self._scale = self._fri_mult
         if not self._task_medians:
             self._ref = None
         elif self.ref_mode == "global":
@@ -125,6 +147,10 @@ class HarmonicBalance:
             self._ref = self._prev_median
 
     def _law(self, q):
+        if self.law == "fri":
+            return self._fri_scale
+        if self.law == "h6fri":
+            return self._fri_mult
         if self.law == "release_gate":
             if q >= self.gate:
                 return self.mid_boost
@@ -205,6 +231,68 @@ class HarmonicBalance:
         except Exception:
             return
         self.observe(g_cls, g_kd)
+
+    def observe_drift(self, old_mu, old_cov, new_mu, new_cov, task):
+        """Update the prototype-drift controller after task-end transport.
+
+        No images, labels, task index or future-task information are used:
+        only the old class Gaussians that BiCyC already stores and re-anchors.
+        """
+        if not self.enabled or old_mu is None or old_mu.numel() == 0:
+            return
+        try:
+            with torch.no_grad():
+                delta = (new_mu.float() - old_mu.float()).norm(dim=1)
+                scale = torch.diagonal(old_cov.float(), dim1=1, dim2=2).mean(dim=1)
+                scale = scale.clamp_min(1e-6).sqrt()
+                per_class = (delta / scale).clamp(max=20.0)
+                d = float(per_class.mean().item())
+        except Exception as exc:
+            print("[fri] drift computation failed:", repr(exc), flush=True)
+            return
+        if not np.isfinite(d):
+            return
+        self._drift_hist.append(d)
+        self._drift = d if self._drift is None else (
+            (1.0 - self.fri_ema) * self._drift + self.fri_ema * d)
+        if self.law not in ("fri", "h6fri"):
+            return
+        err = d - self.fri_target
+        if self.fri_mode == "prop":
+            factor = 1.0 - self.fri_eta * err
+        elif self.fri_mode == "bang":
+            factor = self.mid_boost if err > 0 else self.fri_lo
+        elif self.fri_mode == "rank":
+            # Release only when this task's drift is in the lower half of the
+            # drift history; otherwise keep the conservative mid-task budget.
+            med = float(np.median(self._drift_hist))
+            factor = self.fri_lo if d <= med else self.mid_boost
+        elif self.fri_mode == "integral":
+            # Integral action: a sustained drift bias accumulates, while a
+            # one-task fluctuation does not move the budget.
+            self._fri_integral = getattr(self, "_fri_integral", 0.0) * 0.8 + err
+            factor = float(np.exp(-self.fri_eta * self._fri_integral))
+        else:
+            factor = float(np.exp(-self.fri_eta * err))
+        factor = float(np.clip(factor, self.fri_lo, self.fri_hi))
+        # Pure FRI is a random-walk budget; H6FRI keeps the H6 schedule and
+        # uses FRI only as a multiplicative correction on top of it.
+        self._fri_scale = float(np.clip(self._fri_scale * factor, self.fri_lo, self.fri_hi))
+        self._fri_mult = factor
+        path = os.environ.get("GLIA_FRI_DIAG_PATH")
+        if path:
+            try:
+                import json as _json
+                with open(path, "a", encoding="utf-8") as fh:
+                    fh.write(_json.dumps({
+                        "task": int(task), "drift": d, "drift_ema": self._drift,
+                        "factor": factor, "fri_scale": self._fri_scale,
+                        "mode": self.fri_mode, "law": self.law,
+                    }) + "\n")
+            except Exception:
+                pass
+        print("[fri] task=%d drift=%.4f ema=%.4f factor=%.4f scale=%.4f"
+              % (int(task), d, self._drift, factor, self._fri_scale), flush=True)
 
     @property
     def scale(self):
@@ -309,10 +397,23 @@ class Appr(OfficialAppr):
 
     # ---------------------------------------------------------------- hook 4
     def adapt_distributions(self, t, trn_loader, val_loader):
-        """Official prototype transport; adapter routed through the mask."""
+        """Official prototype transport; adapter routed through the mask.
+
+        The pre/post old-prototype pair is the only extra state read by the
+        FRI controller.  It is captured here because this is where BiCyC moves
+        the old class Gaussians into the new feature space.
+        """
+        old_n = int(self.task_offset[int(t)])
+        old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
+        old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
         if not (self.lebt_active and self.adaptation_strategy != "none"):
-            return super().adapt_distributions(t, trn_loader, val_loader)
-        return self._adapt_routed(t, trn_loader, val_loader)
+            out = super().adapt_distributions(t, trn_loader, val_loader)
+        else:
+            out = self._adapt_routed(t, trn_loader, val_loader)
+        if old_mu is not None and old_mu.shape[0] > 0:
+            self._bh.observe_drift(old_mu, old_cov,
+                                   self.means[:old_n], self.covs[:old_n], t)
+        return out
 
     # ---------------------------------------------------------------- hook 5
     def eval(self, t, val_loader):

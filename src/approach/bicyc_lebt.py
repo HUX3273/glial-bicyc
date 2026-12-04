@@ -294,11 +294,15 @@ class HarmonicBalance:
         elif self.fri_mode == "protect":
             # Forgetting alarm: a prototype that moves faster than its own
             # task-1 reference is evidence of old-class overwrite, so spend
-            # more distillation instead of releasing it.  Monotone one-sided:
-            # below rho this is exactly H6.
-            d1 = max(float(self._drift_hist[0]), 1e-6)
-            err = max(0.0, (d / d1) - self.fri_rho)
-            factor = 1.0 + self.fri_eta * err
+            # more distillation instead of releasing it.  Budget-gated: at the
+            # 30ep protocol this is exactly H6; only the long-budget regime
+            # activates the alarm.
+            if self.budget_epochs <= 30.0:
+                factor = 1.0
+            else:
+                d1 = max(float(self._drift_hist[0]), 1e-6)
+                err = max(0.0, (d / d1) - self.fri_rho)
+                factor = 1.0 + self.fri_eta * err
         elif self.fri_mode == "prop":
             factor = 1.0 - self.fri_eta * err
         elif self.fri_mode == "bang":

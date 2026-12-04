@@ -95,8 +95,12 @@ class HarmonicBalance:
         self.clip_lo = float(os.environ.get("GLIA_BH_MIN", "0.20"))
         self.clip_hi = float(os.environ.get("GLIA_BH_MAX", "1.10"))
         self.alpha = float(os.environ.get("GLIA_BH_EMA", "0.05"))
+        self.law = os.environ.get("GLIA_BH_LAW", "harmonic")
+        self.ref_mode = os.environ.get("GLIA_BH_REF", "prev")
+        self.gain = float(os.environ.get("GLIA_BH_GAIN", "1.0"))
         self._ref = None
         self._prev_median = None
+        self._task_medians = []
         self._ema = None
         self._ratios = []
         self._scale = 1.0
@@ -104,10 +108,31 @@ class HarmonicBalance:
     def begin_task(self, t):
         if self._ratios:
             self._prev_median = float(np.median(self._ratios))
+            self._task_medians.append(self._prev_median)
         self._ratios = []
         self._ema = None
         self._scale = 1.0
-        self._ref = self._prev_median
+        if not self._task_medians:
+            self._ref = None
+        elif self.ref_mode == "global":
+            self._ref = float(np.median(self._task_medians))
+        elif self.ref_mode == "first":
+            self._ref = float(self._task_medians[0])
+        else:
+            self._ref = self._prev_median
+
+    def _law(self, q):
+        if self.law == "linear":
+            return min(q, 1.0 / q)
+        if self.law == "quadratic":
+            return q * q if q <= 1.0 else 1.0 / q
+        if self.law == "inverse":
+            return 1.0 / q
+        if self.law == "threshold":
+            return 1.0 if 0.8 <= q <= 1.25 else 0.5
+        if self.law == "none":
+            return 1.0
+        return q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0 / q
 
     def observe(self, g_cls, g_kd):
         if not self.enabled:
@@ -132,10 +157,9 @@ class HarmonicBalance:
             else:
                 return
         q = max(self._ema, 1e-8) / max(self._ref, 1e-8)
-        if q <= 1.0:
-            s = q / max(2.0 - q, 1e-8)
-        else:
-            s = 1.0 / q
+        s = self._law(q)
+        if self.gain != 1.0:
+            s = s ** self.gain
         s = min(self.clip_hi, max(self.clip_lo, s))
         # A 10-batch smoothing keeps the control signal from following
         # batch-level noise while remaining inside one epoch.

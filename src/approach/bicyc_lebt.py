@@ -283,13 +283,15 @@ class HarmonicBalance:
             print("[fri] task=%d drift=%.4f (observed only)" % (int(task), d), flush=True)
             return
         err = d - self.fri_target
-        if self.fri_mode in ("ratio", "ratio_cap"):
+        if self.fri_mode == "off":
+            factor = 1.0
+        elif self.fri_mode in ("ratio", "ratio_cap"):
             # Budget-invariant coordinates: divide by the first observed
             # task's drift.  A 30ep and a 200ep run have very different absolute
             # prototype velocities, but nearly the same ratio trajectory.
             d1 = max(float(self._drift_hist[0]), 1e-6)
             err = (d / d1) - self.fri_rho
-        if self.fri_mode == "prop":
+        elif self.fri_mode == "prop":
             factor = 1.0 - self.fri_eta * err
         elif self.fri_mode == "bang":
             factor = self.mid_boost if err > 0 else self.fri_lo

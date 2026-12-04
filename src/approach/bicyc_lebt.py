@@ -123,6 +123,12 @@ class HarmonicBalance:
             self._ref = self._prev_median
 
     def _law(self, q):
+        if self.law == "release3d":
+            return 1.0 if q >= 0.9 else q * q * q / max(2.0 - q, 1e-8)
+        if self.law == "prop":
+            if q >= 1.0:
+                return min(q, 1.06)
+            return 1.0 if q >= 0.9 else q * q * q / max(2.0 - q, 1e-8)
         if self.law == "release2":
             return q * q / max(2.0 - q, 1e-8) if q <= 1.0 else 1.0
         if self.law == "release3":

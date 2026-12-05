@@ -104,6 +104,8 @@ def main() -> int:
 
     run_dir = pathlib.Path(args.run_dir).resolve() if args.run_dir else None
     ckpt_dir = pathlib.Path(args.ckpt_dir).resolve()
+    data_root = pathlib.Path(args.data_root).resolve()
+    out_path = pathlib.Path(args.out).resolve()
     cfg = _find_args(run_dir, args.args_json)
     seed = int(args.seed if args.seed is not None else cfg.get("seed", 0))
     epochs = sorted({int(x) for x in args.epochs.split(",") if x.strip()})
@@ -121,7 +123,7 @@ def main() -> int:
     from datasets.dataset_config import dataset_config
     from datasets.data_loader import get_loaders
 
-    dataset_config["cifar100_icarl"]["path"] = str(pathlib.Path(args.data_root))
+    dataset_config["cifar100_icarl"]["path"] = str(data_root)
     num_tasks = int(cfg.get("num_tasks", 10))
     nc_first = int(cfg.get("nc_first_task", 10))
     batch_size = int(cfg.get("batch_size", 256))
@@ -196,7 +198,6 @@ def main() -> int:
         "records": records,
         "delta": delta,
     }
-    out_path = pathlib.Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"[offline] wrote {out_path} ({len(records)} records)", flush=True)

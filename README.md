@@ -1,3 +1,5 @@
+> **2026-12-05 status（最新）：** `release/global` 200ep 为 **4/10**；`protect035_200c/s0` 200ep 为 **7/10**；FSCCL Stage A 探针已通过惰性 control，200ep 诊断仍在运行。数字、失败归因与下一步 gate 见 **[STATUS_2026-12-05.md](STATUS_2026-12-05.md)**。
+>
 > **当前执行状态（2026-11-30）：R1-FULL 全预算可比性复现包已准备。**
 >
 > - **当前唯一执行分支：** full-budget-repro-v1

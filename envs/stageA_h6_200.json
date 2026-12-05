@@ -1,0 +1,7 @@
+{
+  "GLIA_LEBT_START_TASK": "5",
+  "GLIA_APG_START_TASK": "5",
+  "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339",
+  "GLIA_STAGE_A_PATH": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA_h6_200/s0/stage_a.jsonl",
+  "GLIA_STAGE_A_EVERY": "10"
+}

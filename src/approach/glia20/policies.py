@@ -275,6 +275,12 @@ POLICIES = {
 def build_policy(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.35) -> BasePolicy:
     key = str(arm).upper()
     if key not in POLICIES:
+        try:
+            from .policies_extra import EXTRA_POLICIES
+            POLICIES.update(EXTRA_POLICIES)
+        except Exception:
+            pass
+    if key not in POLICIES:
         raise KeyError(
             f"FSCCL arm {arm!r} is registered as a hypothesis but not implemented "
             f"yet; implemented: {sorted(POLICIES)}"

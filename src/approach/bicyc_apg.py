@@ -482,63 +482,69 @@ class Appr(OfficialAppr):
         covs = getattr(self, "covs_inverted", None)
         if not buf or means is None or covs is None or means.shape[0] == 0:
             return {}
-        was_training = self.model.training
-        self.model.eval()
-        try:
-            images = torch.stack([b[0] for b in buf]).to(self.device)
-            labels = torch.tensor([b[1] for b in buf], device=self.device)
-            src_tasks = torch.tensor([b[2] for b in buf], device=self.device)
-            feats = self.model(images).detach().float()
-            m = means.detach().float()
-            if getattr(self, "is_normalization", False):
-                feats = torch.nn.functional.normalize(feats, p=2, dim=-1)
-                m = torch.nn.functional.normalize(m, p=2, dim=-1)
-            diff = feats.unsqueeze(1) - m.unsqueeze(0)
-            res = diff.unsqueeze(2) @ covs.unsqueeze(0)
-            dist = (res @ diff.unsqueeze(3)).squeeze(2).squeeze(2)
-            tag_pred = dist.argmin(dim=1)
-            tag_acc = float((tag_pred == labels).float().mean())
+        # Run the oracle readout on a CPU copy.  A forward pass on the live GPU
+        # model changes cuDNN workspace/algorithm selection and perturbs the
+        # training trajectory even under no_grad/eval; the CPU copy is read-only
+        # with respect to the training model and keeps the probe inert.
+        if not hasattr(self, "_stage_a_cpu_model"):
+            self._stage_a_cpu_model = copy.deepcopy(self.model).cpu().eval()
+        cpu_model = self._stage_a_cpu_model
+        cpu_model.load_state_dict(
+            {k: v.detach().cpu() for k, v in self.model.state_dict().items()}
+        )
+        images = torch.stack([b[0] for b in buf]).cpu()
+        labels = torch.tensor([b[1] for b in buf])
+        src_tasks = torch.tensor([b[2] for b in buf])
+        with torch.no_grad():
+            feats = cpu_model(images).detach().float()
+        m = means.detach().cpu().float()
+        covs = covs.detach().cpu().float()
+        if getattr(self, "is_normalization", False):
+            feats = torch.nn.functional.normalize(feats, p=2, dim=-1)
+            m = torch.nn.functional.normalize(m, p=2, dim=-1)
+        diff = feats.unsqueeze(1) - m.unsqueeze(0)
+        res = diff.unsqueeze(2) @ covs.unsqueeze(0)
+        dist = (res @ diff.unsqueeze(3)).squeeze(2).squeeze(2)
+        tag_pred = dist.argmin(dim=1)
+        tag_acc = float((tag_pred == labels).float().mean())
 
-            taw_hits = []
-            margins = []
-            per_src = {}
-            for src in src_tasks.unique().tolist():
-                sel = src_tasks == int(src)
-                lo = int(self.task_offset[int(src)])
-                hi = int(self.task_offset[int(src) + 1])
-                local = dist[sel][:, lo:hi]
-                pred = local.argmin(dim=1) + lo
-                src_hits = (pred == labels[sel]).float()
-                taw_hits.append(src_hits)
-                true_d = dist[sel].gather(1, labels[sel, None]).squeeze(1)
-                masked = dist[sel].scatter(
-                    1, labels[sel, None], float("inf")
-                )
-                nearest_other = masked.min(dim=1).values
-                src_margin = nearest_other - true_d
-                margins.append(src_margin)
-                per_src[f"old_src{int(src)}_tag_acc"] = float(
-                    (tag_pred[sel] == labels[sel]).float().mean()
-                )
-                per_src[f"old_src{int(src)}_margin"] = float(
-                    src_margin.mean()
-                )
-                per_src[f"old_src{int(src)}_n"] = int(sel.sum())
-            taw_acc = float(torch.cat(taw_hits).mean()) if taw_hits else 0.0
-            margin_mean = (
-                float(torch.cat(margins).mean()) if margins else 0.0
+        taw_hits = []
+        margins = []
+        per_src = {}
+        for src in src_tasks.unique().tolist():
+            sel = src_tasks == int(src)
+            lo = int(self.task_offset[int(src)])
+            hi = int(self.task_offset[int(src) + 1])
+            local = dist[sel][:, lo:hi]
+            pred = local.argmin(dim=1) + lo
+            src_hits = (pred == labels[sel]).float()
+            taw_hits.append(src_hits)
+            true_d = dist[sel].gather(1, labels[sel, None]).squeeze(1)
+            masked = dist[sel].scatter(
+                1, labels[sel, None], float("inf")
             )
-            out = {
-                "old_val_tag_acc": tag_acc,
-                "old_val_taw_acc": taw_acc,
-                "old_val_margin": margin_mean,
-                "n_old_val": int(len(buf)),
-            }
-            out.update(per_src)
-            return out
-        finally:
-            if was_training:
-                self.model.train()
+            nearest_other = masked.min(dim=1).values
+            src_margin = nearest_other - true_d
+            margins.append(src_margin)
+            per_src[f"old_src{int(src)}_tag_acc"] = float(
+                (tag_pred[sel] == labels[sel]).float().mean()
+            )
+            per_src[f"old_src{int(src)}_margin"] = float(
+                src_margin.mean()
+            )
+            per_src[f"old_src{int(src)}_n"] = int(sel.sum())
+        taw_acc = float(torch.cat(taw_hits).mean()) if taw_hits else 0.0
+        margin_mean = (
+            float(torch.cat(margins).mean()) if margins else 0.0
+        )
+        out = {
+            "old_val_tag_acc": tag_acc,
+            "old_val_taw_acc": taw_acc,
+            "old_val_margin": margin_mean,
+            "n_old_val": int(len(buf)),
+        }
+        out.update(per_src)
+        return out
 
     def _stage_a_pre(self, cls_loss, kd_loss, flat_params, t, epoch, batch,
                      features):

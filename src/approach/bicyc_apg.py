@@ -135,6 +135,16 @@ class Appr(OfficialAppr):
         self._apg_group_snapshot: Optional[Dict[str, List[torch.Tensor]]] = None
         self._apg_group_names: List[str] = []
 
+        # FSCCL Stage A-2: write-only checkpoint snapshots.  This is not a
+        # probe: no forward pass, no loss/gradient/optimizer change.  Default
+        # off, so H6 without GLIA_FUNC_CKPT_DIR is bit-for-bit unchanged.
+        self._func_ckpt_dir = os.environ.get("GLIA_FUNC_CKPT_DIR", "").strip()
+        raw_epochs = os.environ.get("GLIA_FUNC_CKPT_EPOCHS", "0,1,2,5,10,20,50,100,200")
+        self._func_ckpt_epochs = sorted({
+            int(x) for x in raw_epochs.split(",") if x.strip()
+        })
+        self._func_ckpt_count = 0
+
     # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
         super().pre_train_process(t, trn_loader)
@@ -607,6 +617,43 @@ class Appr(OfficialAppr):
         return rec
 
     # --------------------------------------------------------- official loop
+    def _save_func_checkpoint(self, t, epoch):
+        """Save model + old-class readout state; no forward, no RNG use.
+
+        The checkpoint is written after the optimizer step.  ``state_dict``
+        tensors are copied to CPU only for serialization.  It is deliberately
+        *not* a training probe and never reads old validation images.
+        """
+        if not self._func_ckpt_dir:
+            return
+        import torch as _torch
+        os.makedirs(self._func_ckpt_dir, exist_ok=True)
+        path = os.path.join(
+            self._func_ckpt_dir, f"task{int(t):02d}_epoch{int(epoch):03d}.pt"
+        )
+        payload = {
+            "task": int(t),
+            "epoch": int(epoch),
+            "model": {k: v.detach().cpu()
+                      for k, v in self.model.state_dict().items()},
+            "means": self.means.detach().cpu(),
+            "covs": self.covs.detach().cpu(),
+            "covs_inverted": (self.covs_inverted.detach().cpu()
+                              if self.covs_inverted is not None else None),
+            "task_offset": list(self.task_offset),
+            "classes_in_tasks": list(self.classes_in_tasks),
+            "S": int(self.S),
+            "is_normalization": bool(self.is_normalization),
+            "is_rotation": bool(self.is_rotation),
+            "network": str(self.nnet),
+        }
+        tmp = path + ".tmp"
+        _torch.save(payload, tmp)
+        os.replace(tmp, path)
+        self._func_ckpt_count += 1
+        if self._func_ckpt_count <= 5 or int(epoch) in (0, 1, 2, 5):
+            print(f"[func-ckpt] saved {path}", flush=True)
+
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         # Off is a *direct* super() call: B0-equivalence is structural, not a
         # reimplementation.  The on-path below mirrors bicyc.py:371-497.
@@ -667,6 +714,11 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_optimizer(
             param_groups if self.pretrained else flat_params, t, self.wd
         )
+
+        # theta_{j,0}: state before the first update of this task.  For j>0
+        # this is the post-previous-task model with its old-class readout.
+        if 0 in self._func_ckpt_epochs:
+            self._save_func_checkpoint(t, 0)
 
         for epoch in range(self.nepochs):
             self._apg_epoch = int(epoch)
@@ -808,6 +860,8 @@ class Appr(OfficialAppr):
                 "K_trace": float(np.trace(self._apg.K)),
                 "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
             })
+            if int(epoch + 1) in self._func_ckpt_epochs:
+                self._save_func_checkpoint(t, int(epoch + 1))
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()

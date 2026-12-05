@@ -46,7 +46,6 @@ class LayerwiseGradientProbe:
             # Prototype construction runs under torch.no_grad(); activations
             # there do not require grad, so skip hook registration.
             if not hasattr(tensor, "register_hook") or not tensor.requires_grad:
-                self._layer_grads[name] = None
                 return
 
             def _grad_hook(grad):

@@ -298,6 +298,9 @@ class R12Layerwise:
     name = "R12"
 
     def __init__(self, seed: int = 0, lr: float = 0.02, eps: float = 0.35, **kw):
+        self.eps = float(eps)
+        self.rng = np.random.RandomState(int(seed))
+        self.lr = float(lr)
         self.actor = _Actor(seed, lr, eps)
         self.mask = np.zeros(STATE_DIM)
         self.mask[[3, 4, 5, 10, 11, 12]] = 1.0
@@ -327,6 +330,9 @@ class R13OptimizerMemory:
     name = "R13"
 
     def __init__(self, seed: int = 0, lr: float = 0.02, eps: float = 0.35, **kw):
+        self.eps = float(eps)
+        self.rng = np.random.RandomState(int(seed))
+        self.lr = float(lr)
         self.actor = _Actor(seed, lr, eps)
         self.mask = np.zeros(STATE_DIM)
         self.mask[[3, 4, 5, 12, 13, 17]] = 1.0

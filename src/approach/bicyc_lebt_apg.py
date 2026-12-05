@@ -125,6 +125,8 @@ class Appr(LEBTAppr, APGAppr):
         super().pre_train_process(t, trn_loader)
         if getattr(self, "_glia", None) is not None:
             self._glia.on_task_boundary()
+        if getattr(self, "_glia40", None) is not None:
+            self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
@@ -228,21 +230,6 @@ class Appr(LEBTAppr, APGAppr):
         k = max(1, min(int(self.apg_old_k), vt.shape[0], int(self.S)))
         return np.ascontiguousarray(vt[:k].T)
 
-    def _current_operator(self) -> np.ndarray:
-        P = super()._current_operator()
-        if self.fusion_arm != "lebt_apg_transport_aware":
-            return P
-        dim = P.shape[0]
-        blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
-                 if getattr(self, "_glia_action", None) else self.apg_blend)
-        if blend < 1.0:
-            P = (1.0 - blend) * np.eye(dim) + blend * P
-        if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
-            Q = self._apg_old_q
-            P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
-            P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
-        return P
-
     def _apg_emit(self, record: dict):
         rec = dict(record)
         rec["mode"] = self.fusion_arm
@@ -255,4 +242,12 @@ class Appr(LEBTAppr, APGAppr):
         # their adapter path remains the original LEBT path bit-for-bit.
         if self.fusion_arm == "lebt_apg_naive" and self.lebt_mode:
             self._lebt.apg_adapter_operator = self._current_operator()
-        return super().adapt_distributions(t, trn_loader, val_loader)
+        old_n = int(self.task_offset[int(t)])
+        old_mu = (self.means[:old_n].detach().clone() if old_n > 0 else None)
+        old_cov = (self.covs[:old_n].detach().clone() if old_n > 0 else None)
+        out = super().adapt_distributions(t, trn_loader, val_loader)
+        if getattr(self, "_glia40", None) is not None and old_mu is not None:
+            after_mu = self.means[:old_n].detach()
+            after_cov = self.covs[:old_n].detach()
+            self._glia40.on_adaptation(old_mu, old_cov, after_mu, after_cov)
+        return out

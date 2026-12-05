@@ -145,6 +145,25 @@ class Appr(OfficialAppr):
         })
         self._func_ckpt_count = 0
 
+        # FSCCL-40: the glia20 controller is kept intact; this is a separate
+        # state-consequent controller with a time-aligned observe/act path.
+        # Without GLIA_FSCCL40_ARM the H6 path is bit-for-bit unchanged.
+        self._glia_action = None
+        self._glia40 = None
+        self._glia40_action = None
+        _arm40 = os.environ.get("GLIA_FSCCL40_ARM", "").strip()
+        if _arm40:
+            from approach.glia40.controller import Glia40Controller
+            self._glia40 = Glia40Controller(
+                _arm40,
+                seed=int(os.environ.get("GLIA_FSCCL40_SEED", "0") or 0),
+                log_path=os.environ.get("GLIA_FSCCL40_LOG", ""),
+                lr=float(os.environ.get("GLIA_FSCCL40_LR", "0.02") or 0.02),
+                eps=float(os.environ.get("GLIA_FSCCL40_EPS", "0.35") or 0.35),
+                grad_every=int(os.environ.get("GLIA_FSCCL40_GRAD_EVERY", "4") or 4),
+            )
+            self._glia40.attach_layer_hooks(self.model)
+
     # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
         super().pre_train_process(t, trn_loader)
@@ -746,7 +765,10 @@ class Appr(OfficialAppr):
 
                 # FSCCL-20: choose a bounded action from the previous
                 # transition before building the current preconditioner.
-                if getattr(self, "_glia", None) is not None:
+                if getattr(self, "_glia40", None) is not None:
+                    self._glia40_action = self._glia40.act(self, self._current_operator())
+                    self._glia_action = self._glia40_action
+                elif getattr(self, "_glia", None) is not None:
                     self._glia_action = self._glia.act(self, self._current_operator())
                 # Read the operator formed by the PREVIOUS batch.  The current
                 # batch cannot influence its own preconditioner.
@@ -799,6 +821,13 @@ class Appr(OfficialAppr):
                                 cls_loss, kd_loss, flat_params, t, epoch,
                                 batch_idx, features_cls,
                             )
+                    if getattr(self, "_glia40", None) is not None:
+                        # Two retained-gradient probes (CE and KD) supply the
+                        # real g_new/g_old geometry and per-layer hooks.  This
+                        # runs before the normal backward and never changes the
+                        # H6 loss or optimizer.
+                        self._glia40.prepare_gradients(
+                            self, cls_loss, kd_loss, flat_params, batch_idx)
                     total_loss.backward()
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)
@@ -815,12 +844,21 @@ class Appr(OfficialAppr):
                 if _glia_lr != 1.0:
                     for g in optimizer.param_groups:
                         g["lr"] = float(g.get("lr", 0.0)) * _glia_lr
+                if getattr(self, "_glia40", None) is not None:
+                    self._glia40.apply_layer_scales(self, self._glia40_action or {})
                 optimizer.step()
                 if _glia_lr != 1.0:
                     for g, old_lr in zip(optimizer.param_groups, _old_lrs):
                         g["lr"] = old_lr
                 self._apg_capture_updates(param_groups)
-                if getattr(self, "_glia", None) is not None:
+                if getattr(self, "_glia40", None) is not None:
+                    self._glia40.observe(
+                        self, loss=float(cls_loss.detach()), kd=float(kd_loss.detach()),
+                        logits=logits, targets=targets, features=features,
+                        P_np=P_np, param_groups=param_groups,
+                        flat_params=flat_params,
+                    )
+                elif getattr(self, "_glia", None) is not None:
                     self._glia.observe(
                         self, loss=float(cls_loss.detach()), kd=float(kd_loss.detach()),
                         logits=logits, targets=targets, features=features,

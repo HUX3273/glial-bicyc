@@ -663,8 +663,20 @@ class Appr(OfficialAppr):
             ctl.probe("kl_add", float(_kl.detach()))
             ctl.probe("mse_add", float(F.mse_loss(z_old_hat, z_old).detach()))
         else:
-            L_new2old = F.mse_loss(z_old_hat, z_old)
+            _w = None
+            if getattr(self, "_glia40", None) is not None:
+                _w = self._glia40.sample_distill_weights(
+                    z_old, z_old_hat, z_new, z_new_hat)
+            if _w is None:
+                L_new2old = F.mse_loss(z_old_hat, z_old)
+            else:
+                L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        if getattr(self, "_glia40", None) is not None:
+            _w2 = self._glia40.sample_distill_weights(
+                z_new.detach(), z_new_hat, z_old, z_old_hat)
+            if _w2 is not None:
+                L_old2new = (((z_new_hat - z_new.detach()) ** 2).mean(1) * _w2).mean()
         # TCTC local transport constraint: preserve the old-class prototype
         # metric up to a global scale.  A global MSE can be small while two old
         # classes are transported on top of each other; this term makes that

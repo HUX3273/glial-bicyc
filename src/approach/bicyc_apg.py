@@ -441,6 +441,9 @@ class Appr(OfficialAppr):
 
     def _stage_a_pre(self, cls_loss, kd_loss, flat_params, t, epoch, batch,
                      features):
+        # Task 0 has no old teacher; the official KD term is a constant zero.
+        if int(t) == 0 or not kd_loss.requires_grad:
+            return None
         params = [p for p in flat_params if p.requires_grad]
         g_new = self._stage_a_flat_grad(cls_loss, params)
         g_old = self._stage_a_flat_grad(kd_loss, params)

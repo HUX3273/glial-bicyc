@@ -263,7 +263,22 @@ class R20Unified(BasePolicy):
         self.critic.observe(tr)
 
 
+class R00Fixed(BasePolicy):
+    """Causal control: same bounded action path as a dynamic arm, but fixed.
+
+    This is not one of the 20 hypotheses.  It is the `fixed-action` control
+    required to separate a mechanism effect from merely enabling the early
+    bounded control path.
+    """
+    name = "R00"
+
+    def act(self, state: np.ndarray) -> Dict[str, float]:
+        return _clip_action({"distill_mult": CENTER[0],
+                             "apg_blend": CENTER[1], "lr_mult": CENTER[2]})
+
+
 POLICIES = {
+    "R00": R00Fixed,
     "R02": R02ResidualH6,
     "R06": R06ConsequencePredictor,
     "R08": R08CounterfactualCritic,

@@ -644,9 +644,15 @@ class Appr(OfficialAppr):
                 self._apg_capture_updates(param_groups)
 
                 if stage_a_rec is not None:
-                    with torch.enable_grad():
+                    # The diagnostic forward must not update BatchNorm running
+                    # statistics: otherwise the probe itself changes the H6
+                    # trajectory it is supposed to measure.
+                    was_training = self.model.training
+                    self.model.eval()
+                    with torch.no_grad():
                         features_after = self.model(images)
                         cls_after, _ = criterion(features_after, targets)
+                    self.model.train(was_training)
                     self._stage_a_post(
                         stage_a_rec, features_cls, features_after, cls_after
                     )

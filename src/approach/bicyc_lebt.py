@@ -592,7 +592,19 @@ class Appr(OfficialAppr):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
         if t == 0 or ctl.P_A is None:
-            return super().distill_bidirectional(t, base_loss, features, distiller, adapter, images)
+            # FSCCL-20: apply the controller budget even on the task-0 /
+            # pre-router path, otherwise dynamic arms silently use lambda_bi
+            # without their action.  H6 (no action) is unchanged.
+            _old_lam = float(self.lambda_bi)
+            _mult = (float(self._glia_action.get("distill_mult", 1.0))
+                     if getattr(self, "_glia_action", None) else 1.0)
+            if _mult != 1.0:
+                self.lambda_bi = _old_lam * _mult
+            try:
+                return super().distill_bidirectional(
+                    t, base_loss, features, distiller, adapter, images)
+            finally:
+                self.lambda_bi = _old_lam
         with torch.no_grad():
             z_old = self.old_model(images)
         ctl._laa_batch(t, base_loss, z_old)
@@ -695,7 +707,11 @@ class Appr(OfficialAppr):
         # prototypes under the A router (adapter parameters only; no new parameters).
         L_engram = ctl.ecaf_engram_loss(A_g)
         lam_bi = float(self.lambda_bi)
-        if self.lebt_lambda_task_scales:
+        if getattr(self, "_glia_action", None):
+            # FSCCL-20: task-agnostic state-conditioned budget.  The H6
+            # task-indexed scale list is bypassed for dynamic arms.
+            lam_bi *= float(self._glia_action["distill_mult"])
+        elif self.lebt_lambda_task_scales:
             lam_bi *= float(self.lebt_lambda_task_scales[int(t)])
         lam_bi *= self._bh.scale
         kd = lam_bi * (L_new2old + L_old2new) \

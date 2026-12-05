@@ -105,10 +105,26 @@ class Appr(LEBTAppr, APGAppr):
         if not (0.0 <= self.apg_old_mix <= 1.0):
             raise ValueError(f"GLIA_APG_OLD_MIX must be in [0,1], got {self.apg_old_mix}")
         self._apg_old_q = None
+        # FSCCL-20: optional bounded state-conditioned controller.  When the
+        # env var is unset the H6 path is unchanged.
+        self._glia = None
+        self._glia_action = None
+        _arm = os.environ.get("GLIA_FSCCL_ARM", "").strip()
+        if _arm:
+            from approach.glia20.controller import GliaController
+            self._glia = GliaController(
+                _arm,
+                seed=int(os.environ.get("GLIA_FSCCL_SEED", "0") or 0),
+                log_path=os.environ.get("GLIA_FSCCL_LOG", ""),
+                lr=float(os.environ.get("GLIA_FSCCL_LR", "0.02") or 0.02),
+                eps=float(os.environ.get("GLIA_FSCCL_EPS", "0.35") or 0.35),
+            )
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
+        if getattr(self, "_glia", None) is not None:
+            self._glia.on_task_boundary()
         self._apg_old_q = self._build_old_class_basis()
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
@@ -188,8 +204,10 @@ class Appr(LEBTAppr, APGAppr):
         dim = P.shape[0]
         if self.task_proj > 0.0 and self._task_p is not None:
             P = (1.0 - self.task_mix) * P + self.task_mix * self._task_p
-        if self.apg_blend < 1.0:
-            P = (1.0 - self.apg_blend) * np.eye(dim) + self.apg_blend * P
+        blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
+                 if getattr(self, "_glia_action", None) else self.apg_blend)
+        if blend < 1.0:
+            P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
             Q = self._apg_old_q
             P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
@@ -215,8 +233,10 @@ class Appr(LEBTAppr, APGAppr):
         if self.fusion_arm != "lebt_apg_transport_aware":
             return P
         dim = P.shape[0]
-        if self.apg_blend < 1.0:
-            P = (1.0 - self.apg_blend) * np.eye(dim) + self.apg_blend * P
+        blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
+                 if getattr(self, "_glia_action", None) else self.apg_blend)
+        if blend < 1.0:
+            P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
             Q = self._apg_old_q
             P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)

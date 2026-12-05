@@ -744,6 +744,10 @@ class Appr(OfficialAppr):
 
                 optimizer.zero_grad()
 
+                # FSCCL-20: choose a bounded action from the previous
+                # transition before building the current preconditioner.
+                if getattr(self, "_glia", None) is not None:
+                    self._glia_action = self._glia.act(self, self._current_operator())
                 # Read the operator formed by the PREVIOUS batch.  The current
                 # batch cannot influence its own preconditioner.
                 P_np = self._current_operator()
@@ -805,8 +809,23 @@ class Appr(OfficialAppr):
 
                 torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
                 self._apg_capture_postclip(param_groups)
+                _glia_lr = (float(self._glia_action.get("lr_mult", 1.0))
+                            if getattr(self, "_glia_action", None) else 1.0)
+                _old_lrs = [float(g.get("lr", 0.0)) for g in optimizer.param_groups]
+                if _glia_lr != 1.0:
+                    for g in optimizer.param_groups:
+                        g["lr"] = float(g.get("lr", 0.0)) * _glia_lr
                 optimizer.step()
+                if _glia_lr != 1.0:
+                    for g, old_lr in zip(optimizer.param_groups, _old_lrs):
+                        g["lr"] = old_lr
                 self._apg_capture_updates(param_groups)
+                if getattr(self, "_glia", None) is not None:
+                    self._glia.observe(
+                        self, loss=float(cls_loss.detach()), kd=float(kd_loss.detach()),
+                        logits=logits, targets=targets, features=features,
+                        P_np=P_np, param_groups=param_groups,
+                    )
 
                 if stage_a_rec is not None:
                     # The diagnostic forward must not update BatchNorm running

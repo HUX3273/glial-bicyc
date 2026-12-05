@@ -645,14 +645,20 @@ class Appr(OfficialAppr):
 
                 if stage_a_rec is not None:
                     # The diagnostic forward must not update BatchNorm running
-                    # statistics: otherwise the probe itself changes the H6
-                    # trajectory it is supposed to measure.
+                    # statistics or consume RNG: otherwise the probe itself
+                    # changes the H6 trajectory it is supposed to measure.
                     was_training = self.model.training
+                    rng_cpu = torch.get_rng_state()
+                    rng_cuda = (torch.cuda.get_rng_state_all()
+                                if torch.cuda.is_available() else None)
                     self.model.eval()
                     with torch.no_grad():
                         features_after = self.model(images)
                         cls_after, _ = criterion(features_after, targets)
                     self.model.train(was_training)
+                    torch.set_rng_state(rng_cpu)
+                    if rng_cuda is not None:
+                        torch.cuda.set_rng_state_all(rng_cuda)
                     self._stage_a_post(
                         stage_a_rec, features_cls, features_after, cls_after
                     )

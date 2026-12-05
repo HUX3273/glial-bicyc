@@ -67,6 +67,10 @@ class R02ResidualH6(BasePolicy):
         self.last_state = np.asarray(state, dtype=np.float64).copy()
         raw = self.W @ state + self.b
         a = CENTER + self.eps * np.tanh(raw)
+        # Zero-initialized residual needs a small exploratory perturbation,
+        # otherwise (a - CENTER) is exactly zero and REINFORCE cannot move W.
+        if self.rng.rand() < 0.08:
+            a = a + 0.15 * self.eps * self.rng.randn(3)
         self.last_action = a.copy()
         return _clip_action({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
 

@@ -44,7 +44,12 @@ class _Actor:
         self.baseline = 0.0
 
     def action(self, s: np.ndarray) -> np.ndarray:
-        return _residual(self.W, self.b, s, self.eps)
+        a = _residual(self.W, self.b, s, self.eps)
+        # Break the zero-residual symmetry: without exploration the REINFORCE
+        # gradient (a - CENTER) is identically zero.
+        if self.rng.rand() < 0.08:
+            a = a + 0.15 * self.eps * self.rng.randn(3)
+        return a
 
     def reinforce(self, s: np.ndarray, a: np.ndarray, reward: float) -> None:
         self.baseline = 0.95 * self.baseline + 0.05 * float(reward)
@@ -123,6 +128,8 @@ class R03Recurrent:
         self.h = np.tanh(self.Wx @ self.last_s + self.Wh @ self.h)
         self.last_h = self.h.copy()
         a = CENTER + self.eps * np.tanh(self.Wa @ self.h + self.ba)
+        if self.rng.rand() < 0.08:
+            a = a + 0.15 * self.eps * self.rng.randn(3)
         self.last_a = a.copy()
         return _clip({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
 
@@ -187,7 +194,9 @@ class R05Retrieval:
     def act(self, s: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(s, dtype=np.float64).copy()
         if self.rng.rand() < 0.10 or not self.memory.slow:
-            a = CENTER.copy()
+            # Random bounded probe, not a fixed center action; otherwise the
+            # retrieval memory only ever stores the center.
+            a = CENTER + self.eps * self.rng.uniform(-0.6, 0.6, size=3)
         else:
             hits = self.memory.retrieve(self.last_s, k=5)
             weights = np.array([max(0.0, 1.0 + tr.reward) for tr in hits])
@@ -259,6 +268,8 @@ class R10OptimizerResidual:
         self.last_s = np.asarray(s, dtype=np.float64).copy()
         z = float(np.tanh(self.w @ self.last_s + self.b))
         lr = 1.0 + self.eps * z
+        if self.rng.rand() < 0.08:
+            lr += 0.15 * self.eps * self.rng.randn()
         a = np.array([CENTER[0], CENTER[1], lr])
         self.last_a = a.copy()
         return _clip({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
@@ -296,6 +307,8 @@ class R12Layerwise:
         self.last_s = np.asarray(s, dtype=np.float64) * self.mask
         a = CENTER.copy()
         a[2] = 1.0 + self.eps * float(np.tanh(self.actor.W[2] @ self.last_s + self.actor.b[2]))
+        if self.rng.rand() < 0.08:
+            a[2] += 0.15 * self.eps * self.rng.randn()
         self.last_a = a.copy()
         return _clip({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
 
@@ -323,6 +336,8 @@ class R13OptimizerMemory:
         self.last_s = np.asarray(s, dtype=np.float64) * self.mask
         a = CENTER.copy()
         a[2] = 1.0 + self.eps * float(np.tanh(self.actor.W[2] @ self.last_s + self.actor.b[2]))
+        if self.rng.rand() < 0.08:
+            a[2] += 0.15 * self.eps * self.rng.randn()
         self.last_a = a.copy()
         return _clip({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
 
@@ -359,6 +374,8 @@ class R15DriftPredictor:
         # If predicted drift is high, reduce the learning-rate residual.
         drift = max(0.0, float(self.wp @ self.last_s + self.bp))
         lr = 1.0 + self.eps * z / (1.0 + 4.0 * drift)
+        if self.rng.rand() < 0.08:
+            lr += 0.15 * self.eps * self.rng.randn()
         a = np.array([CENTER[0], CENTER[1], lr])
         self.last_a = a.copy()
         return _clip({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
@@ -396,7 +413,7 @@ class R18TransferMemory:
     def act(self, s: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(s, dtype=np.float64).copy()
         if self.rng.rand() < 0.12 or not self.memory.slow:
-            a = CENTER.copy()
+            a = CENTER + self.eps * self.rng.uniform(-0.6, 0.6, size=3)
         else:
             hits = self.memory.retrieve(self.last_s, k=6)
             gains = np.array([tr.reward for tr in hits])

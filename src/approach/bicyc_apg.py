@@ -439,8 +439,32 @@ class Appr(OfficialAppr):
             rec["old_mean_min_dist"] = float(d.mean())
         return rec
 
+    @torch.no_grad()
+    def _stage_a_old_readout(self, criterion):
+        """Readout risk on old-class prototypes, the actual functional readout.
+
+        Uses the old-class means stored by BiCyC as pseudo-features and asks the
+        current classifier to classify them.  This is deliberately not a
+        composite D(A(z)) proxy: it evaluates the same readout used at test time.
+        """
+        means = getattr(self, "means", None)
+        if means is None or means.shape[0] == 0:
+            return {}
+        means = means.detach().float()
+        labels = torch.arange(means.shape[0], device=means.device)
+        loss, logits = criterion(means, labels)
+        true = logits.gather(1, labels[:, None]).squeeze(1)
+        masked = logits.scatter(1, labels[:, None], float("-inf"))
+        margin = true - masked.max(dim=1).values
+        return {
+            "old_readout_loss": float(loss.detach()),
+            "old_readout_margin": float(margin.mean()),
+            "old_readout_acc": float((logits.argmax(dim=1) == labels).float().mean()),
+            "n_old_classes": int(means.shape[0]),
+        }
+
     def _stage_a_pre(self, cls_loss, kd_loss, flat_params, t, epoch, batch,
-                     features):
+                     features, criterion):
         # Task 0 has no old teacher; the official KD term is a constant zero.
         if int(t) == 0 or not kd_loss.requires_grad:
             return None
@@ -467,10 +491,12 @@ class Appr(OfficialAppr):
             "cls_loss_before": float(cls_loss.detach()),
             "kd_loss_before": float(kd_loss.detach()),
         }
+        rec.update(self._stage_a_old_readout(criterion))
         rec.update(self._stage_a_feature_stats(features))
         return rec
 
-    def _stage_a_post(self, rec, features_before, features_after, cls_loss_after):
+    def _stage_a_post(self, rec, features_before, features_after, cls_loss_after,
+                      criterion):
         rec["cls_loss_after"] = float(cls_loss_after.detach())
         rec["delta_cls_loss"] = rec["cls_loss_after"] - rec["cls_loss_before"]
         rec["feature_drift"] = float(
@@ -482,6 +508,17 @@ class Appr(OfficialAppr):
         if "old_mean_min_dist" in rec and rec["old_mean_min_dist_after"] is not None:
             rec["delta_old_mean_dist"] = (
                 rec["old_mean_min_dist_after"] - rec["old_mean_min_dist"]
+            )
+        readout_after = self._stage_a_old_readout(criterion)
+        for key, value in readout_after.items():
+            rec[key + "_after"] = value
+        if "old_readout_loss" in rec and "old_readout_loss_after" in rec:
+            rec["delta_old_readout_loss"] = (
+                rec["old_readout_loss_after"] - rec["old_readout_loss"]
+            )
+        if "old_readout_margin" in rec and "old_readout_margin_after" in rec:
+            rec["delta_old_readout_margin"] = (
+                rec["old_readout_margin_after"] - rec["old_readout_margin"]
             )
         path = os.environ.get("GLIA_STAGE_A_PATH", "")
         if path:
@@ -628,7 +665,7 @@ class Appr(OfficialAppr):
                         if batch_idx % every == 0:
                             stage_a_rec = self._stage_a_pre(
                                 cls_loss, kd_loss, flat_params, t, epoch,
-                                batch_idx, features_cls,
+                                batch_idx, features_cls, criterion,
                             )
                     total_loss.backward()
                     self._apg_capture_gradients(
@@ -660,7 +697,8 @@ class Appr(OfficialAppr):
                     if rng_cuda is not None:
                         torch.cuda.set_rng_state_all(rng_cuda)
                     self._stage_a_post(
-                        stage_a_rec, features_cls, features_after, cls_after
+                        stage_a_rec, features_cls, features_after, cls_after,
+                        criterion,
                     )
 
                 # APG observes the current batch only after the optimizer step;

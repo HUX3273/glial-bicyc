@@ -43,7 +43,10 @@ class LayerwiseGradientProbe:
     def _make_hook(self, name: str):
         def _hook(module, inputs, output):
             tensor = output[0] if isinstance(output, (tuple, list)) else output
-            if not hasattr(tensor, "register_hook"):
+            # Prototype construction runs under torch.no_grad(); activations
+            # there do not require grad, so skip hook registration.
+            if not hasattr(tensor, "register_hook") or not tensor.requires_grad:
+                self._layer_grads[name] = None
                 return
 
             def _grad_hook(grad):

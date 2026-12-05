@@ -439,32 +439,97 @@ class Appr(OfficialAppr):
             rec["old_mean_min_dist"] = float(d.mean())
         return rec
 
-    @torch.no_grad()
-    def _stage_a_old_readout(self, criterion):
-        """Readout risk on old-class prototypes, the actual functional readout.
+    def _stage_a_capture_old_val(self, t, val_loader):
+        """Keep a tiny oracle set of *validation* images for old-task readout.
 
-        Uses the old-class means stored by BiCyC as pseudo-features and asks the
-        current classifier to classify them.  This is deliberately not a
-        composite D(A(z)) proxy: it evaluates the same readout used at test time.
+        This buffer is diagnostic only: it never enters the loss, gradients or
+        optimizer, and it is populated after the task has finished training.
+        It exists because the final BiCyC readout is Mahalanobis distance on
+        A(z); stored class means alone cannot reveal how A(z) drifts on old
+        inputs.  The buffer therefore has to contain old inputs, not just means.
         """
+        if not os.environ.get("GLIA_STAGE_A_PATH", ""):
+            return
+        if not hasattr(self, "_stage_a_diag"):
+            self._stage_a_diag = []
+        per_class = int(os.environ.get("GLIA_STAGE_A_DIAG_PER_CLASS", "2"))
+        seen = {}
+        for images, targets in val_loader:
+            for img, y in zip(images, targets):
+                y = int(y)
+                if seen.get(y, 0) >= per_class:
+                    continue
+                self._stage_a_diag.append(
+                    (img.detach().clone().cpu(), y, int(t))
+                )
+                seen[y] = seen.get(y, 0) + 1
+            if len(seen) >= 1 and all(v >= per_class for v in seen.values()):
+                # Cannot know the full class set here; stop after a bounded
+                # number of batches instead of scanning the whole loader.
+                if len(self._stage_a_diag) >= per_class * 100:
+                    break
+
+    @torch.no_grad()
+    def _stage_a_old_val_risk(self):
+        """Direct R_old: final BiCyC readout on held-out old-task images.
+
+        Returns tag/taw accuracy and the true-vs-nearest-other Mahalanobis
+        margin.  The model is switched to eval and restored, so BN running
+        statistics are not touched.
+        """
+        buf = getattr(self, "_stage_a_diag", None)
         means = getattr(self, "means", None)
-        if means is None or means.shape[0] == 0:
+        covs = getattr(self, "covs_inverted", None)
+        if not buf or means is None or covs is None or means.shape[0] == 0:
             return {}
-        means = means.detach().float()
-        labels = torch.arange(means.shape[0], device=means.device)
-        loss, logits = criterion(means, labels)
-        true = logits.gather(1, labels[:, None]).squeeze(1)
-        masked = logits.scatter(1, labels[:, None], float("-inf"))
-        margin = true - masked.max(dim=1).values
-        return {
-            "old_readout_loss": float(loss.detach()),
-            "old_readout_margin": float(margin.mean()),
-            "old_readout_acc": float((logits.argmax(dim=1) == labels).float().mean()),
-            "n_old_classes": int(means.shape[0]),
-        }
+        was_training = self.model.training
+        self.model.eval()
+        try:
+            images = torch.stack([b[0] for b in buf]).to(self.device)
+            labels = torch.tensor([b[1] for b in buf], device=self.device)
+            src_tasks = torch.tensor([b[2] for b in buf], device=self.device)
+            feats = self.model(images).detach().float()
+            m = means.detach().float()
+            if getattr(self, "is_normalization", False):
+                feats = torch.nn.functional.normalize(feats, p=2, dim=-1)
+                m = torch.nn.functional.normalize(m, p=2, dim=-1)
+            diff = feats.unsqueeze(1) - m.unsqueeze(0)
+            res = diff.unsqueeze(2) @ covs.unsqueeze(0)
+            dist = (res @ diff.unsqueeze(3)).squeeze(2).squeeze(2)
+            tag_pred = dist.argmin(dim=1)
+            tag_acc = float((tag_pred == labels).float().mean())
+
+            taw_hits = []
+            margins = []
+            for src in src_tasks.unique().tolist():
+                sel = src_tasks == int(src)
+                lo = int(self.task_offset[int(src)])
+                hi = int(self.task_offset[int(src) + 1])
+                local = dist[sel][:, lo:hi]
+                pred = local.argmin(dim=1) + lo
+                taw_hits.append((pred == labels[sel]).float())
+                true_d = dist[sel].gather(1, labels[sel, None]).squeeze(1)
+                masked = dist[sel].scatter(
+                    1, labels[sel, None], float("inf")
+                )
+                nearest_other = masked.min(dim=1).values
+                margins.append(nearest_other - true_d)
+            taw_acc = float(torch.cat(taw_hits).mean()) if taw_hits else 0.0
+            margin_mean = (
+                float(torch.cat(margins).mean()) if margins else 0.0
+            )
+            return {
+                "old_val_tag_acc": tag_acc,
+                "old_val_taw_acc": taw_acc,
+                "old_val_margin": margin_mean,
+                "n_old_val": int(len(buf)),
+            }
+        finally:
+            if was_training:
+                self.model.train()
 
     def _stage_a_pre(self, cls_loss, kd_loss, flat_params, t, epoch, batch,
-                     features, criterion):
+                     features):
         # Task 0 has no old teacher; the official KD term is a constant zero.
         if int(t) == 0 or not kd_loss.requires_grad:
             return None
@@ -491,12 +556,11 @@ class Appr(OfficialAppr):
             "cls_loss_before": float(cls_loss.detach()),
             "kd_loss_before": float(kd_loss.detach()),
         }
-        rec.update(self._stage_a_old_readout(criterion))
+        rec.update(self._stage_a_old_val_risk())
         rec.update(self._stage_a_feature_stats(features))
         return rec
 
-    def _stage_a_post(self, rec, features_before, features_after, cls_loss_after,
-                      criterion):
+    def _stage_a_post(self, rec, features_before, features_after, cls_loss_after):
         rec["cls_loss_after"] = float(cls_loss_after.detach())
         rec["delta_cls_loss"] = rec["cls_loss_after"] - rec["cls_loss_before"]
         rec["feature_drift"] = float(
@@ -509,16 +573,20 @@ class Appr(OfficialAppr):
             rec["delta_old_mean_dist"] = (
                 rec["old_mean_min_dist_after"] - rec["old_mean_min_dist"]
             )
-        readout_after = self._stage_a_old_readout(criterion)
-        for key, value in readout_after.items():
+        risk_after = self._stage_a_old_val_risk()
+        for key, value in risk_after.items():
             rec[key + "_after"] = value
-        if "old_readout_loss" in rec and "old_readout_loss_after" in rec:
-            rec["delta_old_readout_loss"] = (
-                rec["old_readout_loss_after"] - rec["old_readout_loss"]
+        if "old_val_taw_acc" in rec and "old_val_taw_acc_after" in rec:
+            rec["delta_old_val_taw_acc"] = (
+                rec["old_val_taw_acc_after"] - rec["old_val_taw_acc"]
             )
-        if "old_readout_margin" in rec and "old_readout_margin_after" in rec:
-            rec["delta_old_readout_margin"] = (
-                rec["old_readout_margin_after"] - rec["old_readout_margin"]
+        if "old_val_tag_acc" in rec and "old_val_tag_acc_after" in rec:
+            rec["delta_old_val_tag_acc"] = (
+                rec["old_val_tag_acc_after"] - rec["old_val_tag_acc"]
+            )
+        if "old_val_margin" in rec and "old_val_margin_after" in rec:
+            rec["delta_old_val_margin"] = (
+                rec["old_val_margin_after"] - rec["old_val_margin"]
             )
         path = os.environ.get("GLIA_STAGE_A_PATH", "")
         if path:
@@ -665,7 +733,7 @@ class Appr(OfficialAppr):
                         if batch_idx % every == 0:
                             stage_a_rec = self._stage_a_pre(
                                 cls_loss, kd_loss, flat_params, t, epoch,
-                                batch_idx, features_cls, criterion,
+                                batch_idx, features_cls,
                             )
                     total_loss.backward()
                     self._apg_capture_gradients(
@@ -698,7 +766,6 @@ class Appr(OfficialAppr):
                         torch.cuda.set_rng_state_all(rng_cuda)
                     self._stage_a_post(
                         stage_a_rec, features_cls, features_after, cls_after,
-                        criterion,
                     )
 
                 # APG observes the current batch only after the optimizer step;
@@ -745,3 +812,7 @@ class Appr(OfficialAppr):
             "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
             "q_last_mean": float(self._apg_last_q.mean()) if self._apg_last_q is not None else 0.0,
         })
+        # Diagnostic oracle for the *next* tasks: after this task is fully
+        # trained, keep a few of its validation images so R_old can be measured
+        # on actual A(z), not on frozen class means.  Never used in training.
+        self._stage_a_capture_old_val(t, val_loader)

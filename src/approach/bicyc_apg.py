@@ -410,6 +410,86 @@ class Appr(OfficialAppr):
         self._apg_prev_P = P_np.copy()
         return rec
 
+    # --------------------------------------------------------- Stage A probe
+    # Diagnostic-only hook, enabled by GLIA_STAGE_A_PATH.  It measures the
+    # *real* H6 update on a sampled batch: the CE (new-task) gradient, the
+    # distillation/old-teacher gradient, their first-order conflict, and the
+    # realised change in CE loss / old-prototype distance after optimizer.step.
+    # It never changes the loss, gradients, or optimizer state.
+    @staticmethod
+    def _stage_a_flat_grad(loss, params):
+        grads = torch.autograd.grad(
+            loss, params, retain_graph=True, allow_unused=True
+        )
+        parts = []
+        for g, p in zip(grads, params):
+            parts.append((g if g is not None else torch.zeros_like(p)).reshape(-1))
+        return torch.cat(parts) if parts else torch.zeros(0, device=loss.device)
+
+    @torch.no_grad()
+    def _stage_a_feature_stats(self, features):
+        f = features.detach().float()
+        rec = {
+            "feature_norm": float(f.norm(dim=1).mean()),
+            "feature_batch_std": float(f.std(dim=0).mean()),
+        }
+        means = getattr(self, "means", None)
+        if means is not None and means.shape[0] > 0:
+            d = torch.cdist(f, means.detach().float()).min(dim=1).values
+            rec["old_mean_min_dist"] = float(d.mean())
+        return rec
+
+    def _stage_a_pre(self, cls_loss, kd_loss, flat_params, t, epoch, batch,
+                     features):
+        params = [p for p in flat_params if p.requires_grad]
+        g_new = self._stage_a_flat_grad(cls_loss, params)
+        g_old = self._stage_a_flat_grad(kd_loss, params)
+        gn = float(g_new.norm())
+        go = float(g_old.norm())
+        dot = float(torch.dot(g_new, g_old))
+        cos = dot / max(gn * go, 1e-12)
+        # first-order coefficient of the minimal conflicting projection
+        # g_safe = g_new - min(0, <g_new,g_old>/||g_old||^2) g_old
+        proj = min(0.0, dot / max(go * go, 1e-12))
+        rec = {
+            "event": "stage_a_update",
+            "task": int(t),
+            "epoch": int(epoch),
+            "batch": int(batch),
+            "g_new_norm": gn,
+            "g_old_norm": go,
+            "g_dot": dot,
+            "g_cos": cos,
+            "proj_coef": float(proj),
+            "cls_loss_before": float(cls_loss.detach()),
+            "kd_loss_before": float(kd_loss.detach()),
+        }
+        rec.update(self._stage_a_feature_stats(features))
+        return rec
+
+    def _stage_a_post(self, rec, features_before, features_after, cls_loss_after):
+        rec["cls_loss_after"] = float(cls_loss_after.detach())
+        rec["delta_cls_loss"] = rec["cls_loss_after"] - rec["cls_loss_before"]
+        rec["feature_drift"] = float(
+            (features_after.detach().float() - features_before.detach().float())
+            .norm(dim=1).mean()
+        )
+        after = self._stage_a_feature_stats(features_after)
+        rec["old_mean_min_dist_after"] = after.get("old_mean_min_dist")
+        if "old_mean_min_dist" in rec and rec["old_mean_min_dist_after"] is not None:
+            rec["delta_old_mean_dist"] = (
+                rec["old_mean_min_dist_after"] - rec["old_mean_min_dist"]
+            )
+        path = os.environ.get("GLIA_STAGE_A_PATH", "")
+        if path:
+            try:
+                os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+                with open(path, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            except Exception as exc:
+                print("[stage-a] dump failed:", repr(exc), flush=True)
+        return rec
+
     # --------------------------------------------------------- official loop
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         # Off is a *direct* super() call: B0-equivalence is structural, not a
@@ -538,6 +618,15 @@ class Appr(OfficialAppr):
                         ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
 
+                    stage_a_rec = None
+                    stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")
+                    if stage_a_path:
+                        every = max(1, int(os.environ.get("GLIA_STAGE_A_EVERY", "100")))
+                        if batch_idx % every == 0:
+                            stage_a_rec = self._stage_a_pre(
+                                cls_loss, kd_loss, flat_params, t, epoch,
+                                batch_idx, features_cls,
+                            )
                     total_loss.backward()
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)
@@ -550,6 +639,14 @@ class Appr(OfficialAppr):
                 self._apg_capture_postclip(param_groups)
                 optimizer.step()
                 self._apg_capture_updates(param_groups)
+
+                if stage_a_rec is not None:
+                    with torch.enable_grad():
+                        features_after = self.model(images)
+                        cls_after, _ = criterion(features_after, targets)
+                    self._stage_a_post(
+                        stage_a_rec, features_cls, features_after, cls_after
+                    )
 
                 # APG observes the current batch only after the optimizer step;
                 # it can affect only the next batch.

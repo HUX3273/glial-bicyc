@@ -1,7 +1,9 @@
 # FSCCL-20 code audit and control interface
 
-Status: pre-implementation audit. This document records what the current server
-tree actually runs; it does not assume old parameter names.
+Status: implementation audit (updated 2026-12-05). This document records what
+the current server tree actually runs; it does not assume old parameter names.
+All 20 arm entry points are now implemented; the first 10ep screen is running on
+the server from commit `66d0b65`.
 
 ## 1. Source of truth
 
@@ -157,13 +159,22 @@ model's existing exemplar-free memory, not old images.
   cheap per-batch loss/feature/gradient norms, and use the sampled ledger only
   when present.
 
-## 9. Immediate implementation order
+## 10. Implementation status (2026-12-05)
 
-1. Add `src/approach/glia20/` with state, memory, policy base, and arms.
-2. Implement `R02 Residual H6 Policy` first (zero residual, bounded).
-3. Implement `R06 Update-Consequence Predictor` and `R08 Counterfactual
-   Action Critic` on the same state/memory interface.
-4. Add `R20` only after R02/R06/R08 evidence; do not stack modules before
-   independent validation.
-5. Run H6-off smoke, then 10ep two-seed screening against the official BiCyC
-   and H6 controls.
+All 20 entries build through `glia20.policies.build_policy`; unknown arms raise
+instead of silently falling back. The first 10ep two-seed screen is running.
+
+- `policies.py`: R02, R06, R08, R09, R11, R14, R16, R17, R20.
+- `policies_extra.py`: R01, R03, R04, R05, R07, R10, R12, R13, R15, R18, R19.
+- The H6 hook is installed by `patch_h6.py` plus `patch_task0.py`; it injects a
+  bounded action, overrides `apg_blend` / `distill_mult` / `lr_mult`, and writes
+  a JSONL controller log.
+- `R01` is a self-imitation proxy, not a true H6-teacher distillation: no
+  privileged H6 pass was available. `R12` / `R13` are low-dimensional proxies
+  because the current H6 hook exposes one shared LR multiplier, not per-layer
+  multipliers. These limitations are recorded rather than hidden.
+- Dynamic arms use `GLIA_LEBT_START_TASK=0`, `GLIA_APG_START_TASK=0`, and an
+  empty `GLIA_LEBT_LAMBDA_TASK_SCALES`; the H6 task-indexed schedule is bypassed.
+- First screen: 20 arms x 2 seeds, 10ep/task, shared GPU slots 4-7, official
+  test readout. Baselines: B0 seed0/seed1 and H6 seed0/seed1.
+

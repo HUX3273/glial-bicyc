@@ -85,6 +85,8 @@ def _readout(model, means, covs_inv, loader, src_task, task_offset,
         "taw_acc": taw_acc,
         "margin_global": margin_global,
         "margin_local": margin_local,
+        "feature_centroid": [float(x) for x in feats.mean(dim=0)],
+        "feature_norm_mean": float(feats.norm(dim=1).mean()),
         "n": int(labels.numel()),
     }
 
@@ -186,6 +188,28 @@ def main() -> int:
                     d_j[str(i)] = d_i
             if d_j:
                 delta[metric][str(j)] = d_j
+
+    # Feature drift is an offline candidate state, not a training input.
+    for name in ("feature_drift_rel", "feature_drift_cos"):
+        delta[name] = {}
+    for j in range(1, num_tasks):
+        for i in range(j):
+            base = by_key.get((j, 0, i))
+            if base is None or "feature_centroid" not in base:
+                continue
+            b = np.asarray(base["feature_centroid"], dtype=float)
+            bn = np.linalg.norm(b) + 1e-12
+            d_i_rel, d_i_cos = {}, {}
+            for k in epochs:
+                cur = by_key.get((j, k, i))
+                if cur is None or "feature_centroid" not in cur:
+                    continue
+                c = np.asarray(cur["feature_centroid"], dtype=float)
+                d_i_rel[str(k)] = float(np.linalg.norm(c - b) / bn)
+                d_i_cos[str(k)] = float(1.0 - np.dot(c, b) / ((np.linalg.norm(c) + 1e-12) * bn))
+            if d_i_rel:
+                delta["feature_drift_rel"].setdefault(str(j), {})[str(i)] = d_i_rel
+                delta["feature_drift_cos"].setdefault(str(j), {})[str(i)] = d_i_cos
 
     out = {
         "checkpoint_dir": str(ckpt_dir),

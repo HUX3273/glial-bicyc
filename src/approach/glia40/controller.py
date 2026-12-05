@@ -107,6 +107,7 @@ class Glia40Controller:
         self.grad_every = max(1, int(grad_every))
         self.layer_probe = LayerwiseGradientProbe()
         self.last_state = np.zeros(STATE_DIM, dtype=np.float64)
+        self._prev_param_vec = None
         self.last_action = CENTER.copy()
         self.last_action_dict: Dict[str, float] = {
             "distill_mult": CENTER[0], "apg_blend": CENTER[1], "lr_mult": CENTER[2],
@@ -341,7 +342,22 @@ class Glia40Controller:
         p_fro = float(np.linalg.norm(p, ord="fro")) if p.ndim == 2 else 0.0
         p_trace = float(np.trace(p)) if p.ndim == 2 else 0.0
         grad_norm = self._grad_norm(appr, param_groups)
-        update_norm = self._update_norm(appr)
+        # Exact realised update norm for this batch.  The APG profile metric is
+        # only populated on profile batches, so it cannot serve as a dense
+        # state input for R32/R34.
+        cur_params = None
+        if flat_params:
+            cur_params = [p.detach().float().reshape(-1).cpu().numpy().copy()
+                          for p in flat_params if p.requires_grad]
+        update_norm = 0.0
+        if cur_params and self._prev_param_vec is not None and len(cur_params) == len(self._prev_param_vec):
+            sq = 0.0
+            for p, p0 in zip(cur_params, self._prev_param_vec):
+                if p.shape == p0.shape:
+                    sq += float(np.sum((p - p0) ** 2))
+            update_norm = float(np.sqrt(sq))
+        if cur_params:
+            self._prev_param_vec = cur_params
         param_norm = self._param_norm(appr)
         loss_ema_before = self.prev_loss if self.prev_loss is not None else float(loss)
         acc_ema_before = self.prev_acc if self.prev_acc is not None else acc

@@ -423,7 +423,6 @@ class R26ActionEffect(BasePolicy40):
             if score > best_score:
                 best_score, best = score, a
         self.last_a = best.copy()
-        self.last_x = x if best is not None else None
         return _bounded({"distill_mult": best[0], "apg_blend": best[1], "lr_mult": best[2]})
 
     def observe(self, tr: Transition40) -> None:
@@ -450,24 +449,34 @@ class R27SymmetricProbe(BasePolicy40):
 
     def act(self, state: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(state, dtype=np.float64).copy()
-        dim = self.cycle % 3
-        sign = 1.0 if (self.cycle // 3) % 2 == 0 else -1.0
-        a = CENTER.copy()
+        # Each dimension is probed as an adjacent +,- pair.  The pair mean is
+        # centred and the pair difference estimates the local causal effect.
+        dim = (self.cycle // 2) % 3
+        sign = 1.0 if self.cycle % 2 == 0 else -1.0
+        a = CENTER + 0.12 * np.tanh(self.effect)
         a[dim] += sign * self.probe * (0.5 if dim == 1 else 1.0)
-        self.pending = (dim, int(sign), float(a[dim]))
+        self.last_cycle = (dim, int(sign))
         self.cycle += 1
         self.last_a = a.copy()
         return _bounded({"distill_mult": a[0], "apg_blend": a[1], "lr_mult": a[2]})
 
     def observe(self, tr: Transition40) -> None:
         super().observe(tr)
-        if self.pending is None or self.last_a is None:
+        if self.last_a is None or not hasattr(self, "last_cycle"):
             return
-        dim, sign, val = self.pending
-        # Symmetric pair: a + and a - probe for the same dimension.  The
-        # difference in outcome is a finite-difference local effect.
-        self.effect[dim] = 0.9 * self.effect[dim] + 0.1 * sign * float(tr.outcome[4])
-        self.pending = None
+        dim, sign = self.last_cycle
+        val = float(tr.outcome[4])
+        if self.pending is None:
+            self.pending = (dim, sign, val)
+            return
+        p_dim, p_sign, p_val = self.pending
+        if p_dim == dim and p_sign != sign:
+            # +probe outcome minus -probe outcome, in the direction of +.
+            diff = (val - p_val) if sign > 0 else (p_val - val)
+            self.effect[dim] = 0.9 * self.effect[dim] + 0.1 * 0.5 * diff
+            self.pending = None
+        else:
+            self.pending = (dim, sign, val)
 
 
 class R28Eligibility(BasePolicy40):

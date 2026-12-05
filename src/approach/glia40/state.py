@@ -101,11 +101,24 @@ class DoseBalancer:
         self.records.append(out.copy())
         if len(self.records) > 512:
             self.records = self.records[-512:]
-        return {
+        result = {
             "distill_mult": float(out[0]),
             "apg_blend": float(out[1]),
             "lr_mult": float(out[2]),
         }
+        # Per-layer allocation is a separate, mean-one-normalised channel;
+        # it must not be silently dropped by the scalar dose balancer.
+        scales = action.get("layer_scales")
+        if scales is not None:
+            try:
+                sc = np.asarray(scales, dtype=np.float64).reshape(-1)
+                if sc.size == 4 and np.all(np.isfinite(sc)):
+                    sc = np.clip(sc, 0.50, 1.50)
+                    sc = sc / max(float(sc.mean()), 1e-8)
+                    result["layer_scales"] = [float(x) for x in sc]
+            except Exception:
+                pass
+        return result
 
     def stats(self) -> Dict[str, object]:
         n = max(self.n, 1)

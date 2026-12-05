@@ -58,10 +58,10 @@ class Transition40:
 class DoseBalancer:
     """Keep the long-run control dose equal to the fixed-center dose.
 
-    A dynamic policy may move control between states, but it may not acquire a
-    larger cumulative distillation/APG/LR budget merely by having a non-zero
-    mean residual.  The balancer subtracts the running mean residual before
-    clipping.  Layer scales are normalized to mean one separately.
+    The balancer subtracts a slow estimate of the policy's requested mean
+    deviation.  This preserves within-state variation while forcing the
+    long-run mean back to the fixed center; a hard cumulative clip would
+    collapse every direct-control arm to the same two actions.
     """
 
     def __init__(self, center: np.ndarray = CENTER, reservoir: float = 0.02):
@@ -72,6 +72,9 @@ class DoseBalancer:
         self.sum_sq = np.zeros(3, dtype=np.float64)
         self.records: List[np.ndarray] = []
         self.reservoir = float(reservoir)
+        self.mean_dev = np.zeros(3, dtype=np.float64)
+        self.alpha = 0.02
+        self.max_dev = 0.35
 
     def balance(self, action: Dict[str, float]) -> Dict[str, float]:
         a = np.array([
@@ -80,12 +83,11 @@ class DoseBalancer:
             _finite(action.get("lr_mult", self.center[2])),
         ], dtype=np.float64)
         dev = a - self.center
-        # A bounded deviation reservoir: dynamic actions may move freely inside
-        # a small cumulative band, but cannot accumulate an unbudgeted mean.
-        proposed = self.cum + dev
-        excess = np.where(proposed > self.reservoir, proposed - self.reservoir,
-                          np.where(proposed < -self.reservoir, proposed + self.reservoir, 0.0))
-        out = a - excess
+        # Slow mean subtraction: a state-dependent policy can move freely
+        # inside a window, but its long-run requested mean cannot add budget.
+        self.mean_dev = (1.0 - self.alpha) * self.mean_dev + self.alpha * dev
+        out_dev = np.clip(dev - self.mean_dev, -self.max_dev, self.max_dev)
+        out = self.center + out_dev
         out = np.array([
             float(np.clip(out[0], 0.10, 1.50)),
             float(np.clip(out[1], 0.00, 1.00)),
@@ -93,8 +95,6 @@ class DoseBalancer:
         ])
         actual_dev = out - self.center
         self.cum += actual_dev
-        # Numerical safety: keep the reservoir bounded after clipping.
-        self.cum = np.clip(self.cum, -self.reservoir, self.reservoir)
         self.n += 1
         self.sum_abs += np.abs(actual_dev)
         self.sum_sq += actual_dev ** 2
@@ -289,6 +289,8 @@ class FunctionalSignature:
 
     def capture(self, means, covs=None, labels=None) -> None:
         try:
+            if hasattr(means, "detach"):
+                means = means.detach().cpu().numpy()
             m = np.asarray(means, dtype=np.float64)
         except Exception:
             return
@@ -297,6 +299,8 @@ class FunctionalSignature:
             return
         self.means = m.copy()
         try:
+            if covs is not None and hasattr(covs, "detach"):
+                covs = covs.detach().cpu().numpy()
             self.covs = np.asarray(covs, dtype=np.float64).copy() if covs is not None else None
         except Exception:
             self.covs = None
@@ -332,6 +336,10 @@ class FunctionalSignature:
         """Low-rank/ridge transport of the stored signatures into the new frame."""
         if before is None or after is None:
             return
+        if hasattr(before, "detach"):
+            before = before.detach().cpu().numpy()
+        if hasattr(after, "detach"):
+            after = after.detach().cpu().numpy()
         a = np.asarray(before, dtype=np.float64)
         b = np.asarray(after, dtype=np.float64)
         if a.shape != b.shape or a.ndim != 2 or a.shape[0] < 3:
@@ -343,6 +351,26 @@ class FunctionalSignature:
         self.transport_b = W[-1]
         self.means = a @ self.transport_W + self.transport_b
         self.before = a.copy()
+
+
+    def transport_from(self, before, after) -> None:
+        """Map stored signatures using the H6 before->after prototype pairs."""
+        if self.means is None or before is None or after is None:
+            return
+        if hasattr(before, "detach"):
+            before = before.detach().cpu().numpy()
+        if hasattr(after, "detach"):
+            after = after.detach().cpu().numpy()
+        a = np.asarray(before, dtype=np.float64)
+        b = np.asarray(after, dtype=np.float64)
+        if a.shape != b.shape or a.ndim != 2 or a.shape[0] < 3:
+            return
+        X = np.concatenate([a, np.ones((a.shape[0], 1))], axis=1)
+        lam = 1e-2
+        W = np.linalg.solve(X.T @ X + lam * np.eye(X.shape[1]), X.T @ b)
+        self.means = self.means @ W[:-1] + W[-1]
+        self.before = self.means.copy()
+        self.transport_W, self.transport_b = W[:-1], W[-1]
 
 
 class Memory40:

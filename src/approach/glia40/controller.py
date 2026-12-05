@@ -14,6 +14,12 @@ from .state import (
 )
 
 
+def _to_numpy(x):
+    if hasattr(x, "detach"):
+        x = x.detach().cpu().numpy()
+    return np.asarray(x, dtype=np.float64)
+
+
 def _safe(x, default: float = 0.0) -> float:
     try:
         v = float(x)
@@ -329,7 +335,12 @@ class Glia40Controller:
         proto_cos, proto_dist = self._proto_stats(fmean, means)
         acc = self._batch_acc(logits, targets)
         batch_means = self._batch_means(features, targets)
-        old_margin = self.sentinel.margin(batch_means)
+        if fmean is not None and self.sentinel.means is not None:
+            dist = self.sentinel.margin(fmean.reshape(1, -1))
+            base = max(float(self.sentinel.margin_base), 1e-6)
+            old_margin = float(np.exp(-dist / base))
+        else:
+            old_margin = 0.0
         rel_cos, rel_dist = self.sentinel.relation(fmean)
         if fmean is None or self.prev_feat is None:
             feat_drift = 0.0
@@ -457,14 +468,14 @@ class Glia40Controller:
     def on_adaptation(self, before_means, before_covs, after_means, after_covs) -> None:
         """Called after H6 prototype transport; no old images are used."""
         try:
-            b = np.asarray(before_means, dtype=np.float64)
-            a = np.asarray(after_means, dtype=np.float64)
+            b = _to_numpy(before_means)
+            a = _to_numpy(after_means)
         except Exception:
             return
         if b.ndim != 2 or a.ndim != 2 or b.shape != a.shape or b.shape[0] == 0:
             return
         if self.arm == "R38":
-            self.sentinel.transport(b, a)
+            self.sentinel.transport_from(b, a)
         else:
             self.sentinel.capture(a, after_covs)
         self.logger.log({"event": "transport", "arm": self.arm,

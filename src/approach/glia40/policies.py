@@ -413,9 +413,15 @@ class R26ActionEffect(BasePolicy40):
 
     def act(self, state: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(state, dtype=np.float64).copy()
+        cands = self._candidates()
+        if self.rng.rand() < 0.12:
+            best = cands[self.rng.randint(len(cands))]
+            self.last_a = best.copy()
+            return _bounded({"distill_mult": best[0], "apg_blend": best[1],
+                             "lr_mult": best[2]})
         best = None
         best_score = -1e9
-        for a in self._candidates():
+        for a in cands:
             x = np.concatenate([self.last_s, a - CENTER])
             pred = self.model.predict(x)
             # predicted acquisition + retention - regularisation risk
@@ -535,8 +541,14 @@ class R29DistributionalCritic(BasePolicy40):
 
     def act(self, state: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(state, dtype=np.float64).copy()
+        cands = self._candidates()
+        if self.rng.rand() < 0.12:
+            best = cands[self.rng.randint(len(cands))]
+            self.last_a = best.copy()
+            return _bounded({"distill_mult": best[0], "apg_blend": best[1],
+                             "lr_mult": best[2]})
         best, best_score = None, -1e9
-        for a in self._candidates():
+        for a in cands:
             x = np.concatenate([self.last_s, a - CENTER])
             m = float(self.mean.predict(x)[0])
             risk = float(np.mean(self.var * (a - CENTER) ** 2))
@@ -582,8 +594,14 @@ class R30TwoObjective(BasePolicy40):
 
     def act(self, state: np.ndarray) -> Dict[str, float]:
         self.last_s = np.asarray(state, dtype=np.float64).copy()
+        cands = self._candidates()
+        if self.rng.rand() < 0.12:
+            best = cands[self.rng.randint(len(cands))]
+            self.last_a = best.copy()
+            return _bounded({"distill_mult": best[0], "apg_blend": best[1],
+                             "lr_mult": best[2]})
         preds = []
-        for a in self._candidates():
+        for a in cands:
             x = np.concatenate([self.last_s, a - CENTER])
             preds.append((float(self.acq.predict(x)[0]), float(self.ret.predict(x)[0]), a))
         # Pareto filter, then maximise the worst normalised objective.

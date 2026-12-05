@@ -501,29 +501,41 @@ class Appr(OfficialAppr):
 
             taw_hits = []
             margins = []
+            per_src = {}
             for src in src_tasks.unique().tolist():
                 sel = src_tasks == int(src)
                 lo = int(self.task_offset[int(src)])
                 hi = int(self.task_offset[int(src) + 1])
                 local = dist[sel][:, lo:hi]
                 pred = local.argmin(dim=1) + lo
-                taw_hits.append((pred == labels[sel]).float())
+                src_hits = (pred == labels[sel]).float()
+                taw_hits.append(src_hits)
                 true_d = dist[sel].gather(1, labels[sel, None]).squeeze(1)
                 masked = dist[sel].scatter(
                     1, labels[sel, None], float("inf")
                 )
                 nearest_other = masked.min(dim=1).values
-                margins.append(nearest_other - true_d)
+                src_margin = nearest_other - true_d
+                margins.append(src_margin)
+                per_src[f"old_src{int(src)}_tag_acc"] = float(
+                    (tag_pred[sel] == labels[sel]).float().mean()
+                )
+                per_src[f"old_src{int(src)}_margin"] = float(
+                    src_margin.mean()
+                )
+                per_src[f"old_src{int(src)}_n"] = int(sel.sum())
             taw_acc = float(torch.cat(taw_hits).mean()) if taw_hits else 0.0
             margin_mean = (
                 float(torch.cat(margins).mean()) if margins else 0.0
             )
-            return {
+            out = {
                 "old_val_tag_acc": tag_acc,
                 "old_val_taw_acc": taw_acc,
                 "old_val_margin": margin_mean,
                 "n_old_val": int(len(buf)),
             }
+            out.update(per_src)
+            return out
         finally:
             if was_training:
                 self.model.train()
@@ -576,18 +588,8 @@ class Appr(OfficialAppr):
         risk_after = self._stage_a_old_val_risk()
         for key, value in risk_after.items():
             rec[key + "_after"] = value
-        if "old_val_taw_acc" in rec and "old_val_taw_acc_after" in rec:
-            rec["delta_old_val_taw_acc"] = (
-                rec["old_val_taw_acc_after"] - rec["old_val_taw_acc"]
-            )
-        if "old_val_tag_acc" in rec and "old_val_tag_acc_after" in rec:
-            rec["delta_old_val_tag_acc"] = (
-                rec["old_val_tag_acc_after"] - rec["old_val_tag_acc"]
-            )
-        if "old_val_margin" in rec and "old_val_margin_after" in rec:
-            rec["delta_old_val_margin"] = (
-                rec["old_val_margin_after"] - rec["old_val_margin"]
-            )
+            if key in rec and isinstance(value, (int, float)):
+                rec["delta_" + key] = value - rec[key]
         path = os.environ.get("GLIA_STAGE_A_PATH", "")
         if path:
             try:

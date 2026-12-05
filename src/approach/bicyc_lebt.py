@@ -117,6 +117,11 @@ class HarmonicBalance:
         self.fri_hi = float(os.environ.get("GLIA_BH_FRI_MAX", "1.15"))
         self.budget_epochs = float(os.environ.get("GLIA_BH_BUDGET_EPOCHS", "30"))
         self.budget_alpha = float(os.environ.get("GLIA_BH_BUDGET_ALPHA", "0.0"))
+        # The forgetting alarm is a long-budget controller.  Under the 30ep
+        # protocol it must be *exactly* the H6 fallback, not an approximation:
+        # disable the BH path entirely so no multiplicative scale leaks in.
+        if self.enabled and self.fri_mode == "protect" and self.budget_epochs <= 30.0:
+            self.enabled = False
         _bt = os.environ.get("GLIA_BH_BUDGET_TASKS", "5,9").replace("-", ",")
         _bt_parts = [int(x) for x in _bt.split(",") if x.strip()]
         self.budget_tasks = (min(_bt_parts), max(_bt_parts)) if _bt_parts else (5, 9)

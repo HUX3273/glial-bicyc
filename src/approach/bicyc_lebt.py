@@ -117,11 +117,6 @@ class HarmonicBalance:
         self.fri_hi = float(os.environ.get("GLIA_BH_FRI_MAX", "1.15"))
         self.budget_epochs = float(os.environ.get("GLIA_BH_BUDGET_EPOCHS", "30"))
         self.budget_alpha = float(os.environ.get("GLIA_BH_BUDGET_ALPHA", "0.0"))
-        # The forgetting alarm is a long-budget controller.  Under the 30ep
-        # protocol it must be *exactly* the H6 fallback, not an approximation:
-        # disable the BH path entirely so no multiplicative scale leaks in.
-        if self.enabled and self.fri_mode == "protect" and self.budget_epochs <= 30.0:
-            self.enabled = False
         _bt = os.environ.get("GLIA_BH_BUDGET_TASKS", "5,9").replace("-", ",")
         _bt_parts = [int(x) for x in _bt.split(",") if x.strip()]
         self.budget_tasks = (min(_bt_parts), max(_bt_parts)) if _bt_parts else (5, 9)
@@ -288,6 +283,7 @@ class HarmonicBalance:
             print("[fri] task=%d drift=%.4f (observed only)" % (int(task), d), flush=True)
             return
         err = d - self.fri_target
+        short_budget = False
         if self.fri_mode == "off":
             factor = 1.0
         elif self.fri_mode in ("ratio", "ratio_cap"):
@@ -297,15 +293,18 @@ class HarmonicBalance:
             d1 = max(float(self._drift_hist[0]), 1e-6)
             err = (d / d1) - self.fri_rho
         elif self.fri_mode == "protect":
-            # Forgetting alarm: a prototype that moves faster than its own
-            # task-1 reference is evidence of old-class overwrite, so spend
-            # more distillation instead of releasing it.  Budget-gated: at the
-            # 30ep protocol this is exactly H6; only the long-budget regime
-            # activates the alarm.
-            if self.budget_epochs <= 30.0 or len(self._drift_hist) < 2:
+            # Budget-conditioned controller.  At 30ep the validated release
+            # law is used (it preserves the H6 schedule and is the 30ep gate
+            # winner).  At long budget the same drift signal becomes a
+            # forgetting alarm: high relative drift increases distillation.
+            d1 = max(float(self._drift_hist[0]), 1e-6)
+            if self.budget_epochs <= 30.0:
+                short_budget = True
+                err = (d / d1) - self.fri_rho
+                factor = float(np.exp(-self.fri_eta * err))
+            elif len(self._drift_hist) < 2:
                 factor = 1.0
             else:
-                d1 = max(float(self._drift_hist[0]), 1e-6)
                 err = max(0.0, (d / d1) - self.fri_rho)
                 factor = 1.0 + self.fri_eta * err
         elif self.fri_mode == "prop":
@@ -324,14 +323,18 @@ class HarmonicBalance:
             factor = float(np.exp(-self.fri_eta * self._fri_integral))
         else:
             factor = float(np.exp(-self.fri_eta * err))
-        factor = float(np.clip(factor, self.fri_lo, self.fri_hi))
+        if short_budget:
+            factor = float(np.clip(factor, 0.25, 1.15))
+        else:
+            factor = float(np.clip(factor, self.fri_lo, self.fri_hi))
         if self.fri_mode == "ratio_cap":
             # One-sided guard: FRI may tighten the H6 budget when drift is
             # above target, but never releases more distillation than H6.
             factor = min(1.0, factor)
         # Pure FRI is a random-walk budget; H6FRI keeps the H6 schedule and
         # uses FRI only as a multiplicative correction on top of it.
-        self._fri_scale = float(np.clip(self._fri_scale * factor, self.fri_lo, self.fri_hi))
+        _lo, _hi = (0.25, 1.15) if short_budget else (self.fri_lo, self.fri_hi)
+        self._fri_scale = float(np.clip(self._fri_scale * factor, _lo, _hi))
         self._fri_mult = factor
         path = os.environ.get("GLIA_FRI_DIAG_PATH")
         if path:

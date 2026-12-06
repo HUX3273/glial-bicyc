@@ -151,8 +151,20 @@ class Appr(OfficialAppr):
         self._glia_action = None
         self._glia40 = None
         self._glia40_action = None
+        _arm60 = os.environ.get("GLIA_FSCCL60_ARM", "").strip()
         _arm40 = os.environ.get("GLIA_FSCCL40_ARM", "").strip()
-        if _arm40:
+        if _arm60:
+            from approach.glia60.controller import Glia60Controller
+            self._glia40 = Glia60Controller(
+                _arm60,
+                seed=int(os.environ.get("GLIA_FSCCL60_SEED", "0") or 0),
+                log_path=os.environ.get("GLIA_FSCCL60_LOG", ""),
+                lr=float(os.environ.get("GLIA_FSCCL60_LR", "0.02") or 0.02),
+                eps=float(os.environ.get("GLIA_FSCCL60_EPS", "0.35") or 0.35),
+                grad_every=int(os.environ.get("GLIA_FSCCL60_GRAD_EVERY", "4") or 4),
+            )
+            self._glia40.attach_layer_hooks(self.model)
+        elif _arm40:
             from approach.glia40.controller import Glia40Controller
             self._glia40 = Glia40Controller(
                 _arm40,

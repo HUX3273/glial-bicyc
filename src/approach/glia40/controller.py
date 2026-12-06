@@ -103,9 +103,11 @@ class LayerwiseGradientProbe:
 
 class Glia40Controller:
     def __init__(self, arm: str, seed: int = 0, log_path: str = "",
-                 lr: float = 0.02, eps: float = 0.35, grad_every: int = 4):
+                 lr: float = 0.02, eps: float = 0.35, grad_every: int = 4,
+                 policy_builder=None):
         self.arm = str(arm).upper()
-        self.policy: BasePolicy40 = build_policy40(self.arm, seed=seed, lr=lr, eps=eps)
+        builder = policy_builder or build_policy40
+        self.policy: BasePolicy40 = builder(self.arm, seed=seed, lr=lr, eps=eps)
         self.observer = StateObserver()
         self.sentinel = FunctionalSignature()
         self.dose = DoseBalancer()

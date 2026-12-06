@@ -178,15 +178,18 @@ def main() -> int:
         "--num-workers", "4",
         "--log", "disk",
         "--seed", str(args.seed),
-        "--apg-mode", "lebt_apg_transport_aware",
-        "--apg-beta", "1.0",
-        "--apg-seed", str(args.seed),
-        "--apg-horizon-tasks", "1.0",
-        "--apg-stage", "AR10",
-        "--apg-diag-path", str(diag_root / f"apg_s{args.seed}.jsonl"),
         "--exp-name", run_name,
         "--results-path", str(results_root),
     ]
+    if "apg" in str(args.approach):
+        argv += [
+            "--apg-mode", "lebt_apg_transport_aware",
+            "--apg-beta", "1.0",
+            "--apg-seed", str(args.seed),
+            "--apg-horizon-tasks", "1.0",
+            "--apg-stage", "AR10",
+            "--apg-diag-path", str(diag_root / f"apg_s{args.seed}.jsonl"),
+        ]
     if args.stop_at_task > 0:
         argv += ["--stop-at-task", str(args.stop_at_task)]
     os.environ["GLIA_APG_DIAG_PATH"] = str(diag_root / f"apg_s{args.seed}.jsonl")

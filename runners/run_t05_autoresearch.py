@@ -102,6 +102,9 @@ def main() -> int:
     ap.add_argument("--tag", type=str, default="trial")
     ap.add_argument("--env-json", type=str, default="")
     ap.add_argument("--eval-mode", choices=["official", "hybrid", "raw"], default="official")
+    ap.add_argument("--approach", default="bicyc_lebt_apg")
+    ap.add_argument("--lamb", type=float, default=1.0)
+    ap.add_argument("--lambda-bi", type=float, default=2.95)
     args = ap.parse_args()
     repo_path = pathlib.Path(args.repo).resolve()
     src = repo_path / "src"
@@ -147,7 +150,7 @@ def main() -> int:
 
     argv = [
         "--gpu", "0",
-        "--approach", "bicyc_lebt_apg",
+        "--approach", str(args.approach),
         "--datasets", "cifar100_icarl",
         "--num-tasks", "10",
         "--nc-first-task", "10",
@@ -156,8 +159,8 @@ def main() -> int:
         "--criterion", "ce",
         "--classifier", "bayes",
         "--S", "64",
-        "--lamb", "1.0",
-        "--lambda-bi", "2.95",
+        "--lamb", str(args.lamb),
+        "--lambda-bi", str(args.lambda_bi),
         "--lambda-cycle", "2.0",
         "--pair-preserve",
         "--lambda-pair", "0.05",

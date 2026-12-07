@@ -30,15 +30,23 @@ _MANIFEST_FILES = (
     "src/approach/glia61/controller.py",
     "src/approach/glia61/identity.py",
     "src/approach/glia61/mechanisms.py",
+    "src/approach/glia61/mechanism_base.py",
+    "src/approach/glia61/mechanism_advanced.py",
     "src/approach/glia61/policies.py",
     "src/approach/glia61/trace.py",
     "src/approach/glia61/transition.py",
     "src/approach/glia61/signals.py",
     "src/approach/bicyc_apg.py",
+    "src/approach/bicyc_lebt.py",
     "src/approach/bicyc_lebt_apg.py",
     "src/approach/glia40/controller.py",
     "src/approach/glia40/state.py",
     "src/approach/ar_policy.py",
+    "fsccl61/pipeline/aggregate61.py",
+    "fsccl61/pipeline/transition_audit.py",
+    "fsccl61/pipeline/selector61.py",
+    "fsccl61/pipeline/behavior_audit.py",
+    "fsccl61/pipeline/run_manager.py",
 )
 
 

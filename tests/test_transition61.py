@@ -147,6 +147,8 @@ class TransitionContractTest(unittest.TestCase):
         controller._pending_layer_signals = {"layer1": {"observed": True}}
         controller._pending_class_signals = {"17": {"count": 2}}
         controller._pending_gradient_sketch = np.ones(128)
+        controller.policy = type("Policy", (), {"last_intervention_record": None})()
+        controller.hook_counts = {}
         controller._pending_margin_proxy_jacobian = np.ones(64)
         controller._pending_feature_gradient_sketch = -np.ones(64)
         tr = controller._make_transition(
@@ -191,6 +193,7 @@ class TransitionContractTest(unittest.TestCase):
         model = TinyBackbone()
         controller = object.__new__(Glia61Controller)
         controller._pre_step_layer_samples = {}
+        controller.hook_counts = {}
         controller.before_optimizer_step(type("A", (), {"model": model})(),
                                          samples_per_parameter=4)
         with torch.no_grad():

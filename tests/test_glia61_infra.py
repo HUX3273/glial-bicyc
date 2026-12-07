@@ -28,34 +28,51 @@ class BaseActionTest(unittest.TestCase):
 
 
 class ConfigTest(unittest.TestCase):
-    def test_rejects_h6_key(self):
+    VALID = {
+        "GLIA_FSCCL61_MECHANISM_ID": "M01",
+        "GLIA_FSCCL61_LR": "0.02",
+        "GLIA_FSCCL61_EPS": "0.35",
+        "GLIA_FSCCL61_GRAD_EVERY": "4",
+    }
+
+    def test_rejects_h6_and_legacy_mechanism_keys(self):
         with self.assertRaises(ValueError):
             parse_mechanism_config('{"GLIA_APG_BLEND": "0.2"}')
+        with self.assertRaises(ValueError):
+            parse_mechanism_config('{"GLIA_FSCCL61_SOURCE_RULE": "R41"}')
+        with self.assertRaises(ValueError):
+            parse_mechanism_config('{"GLIA_FSCCL61_FOO": "1"}')
 
-    def test_accepts_61_key(self):
-        cfg = parse_mechanism_config('{"GLIA_FSCCL61_FOO": "1"}')
-        self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+    def test_accepts_only_canonical_mechanism_config(self):
+        cfg = parse_mechanism_config(json.dumps(self.VALID))
+        self.assertEqual(cfg, self.VALID)
 
     def test_precedence_and_hash(self):
-        cfg = effective_config({"GLIA_FSCCL61_FOO": "1"})
+        cfg = effective_config(self.VALID)
         self.assertEqual(cfg["GLIA_APG_BLEND"], "0.10")
-        self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+        self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], "M01")
         self.assertEqual(config_hash(cfg), config_hash(dict(cfg)))
 
     def test_apply_writes_effective(self):
         with tempfile.TemporaryDirectory() as d:
+            old_arm = os.environ.get("GLIA_FSCCL61_ARM")
+            os.environ["GLIA_FSCCL61_ARM"] = "R61-M01"
             os.environ["GLIA_FSCCL61_RUN_DIR"] = d
-            os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = '{"GLIA_FSCCL61_FOO": "1"}'
+            os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = json.dumps(self.VALID)
             try:
                 cfg = apply_policy61()
                 self.assertEqual(os.environ["GLIA_APG_BLEND"], "0.10")
-                self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+                self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], "M01")
                 for name in ("requested_config.json", "effective_config.json",
                              "config_hash.json"):
                     self.assertTrue(os.path.isfile(os.path.join(d, name)))
             finally:
                 os.environ.pop("GLIA_FSCCL61_RUN_DIR", None)
                 os.environ.pop("GLIA_FSCCL61_MECHANISM_JSON", None)
+                if old_arm is None:
+                    os.environ.pop("GLIA_FSCCL61_ARM", None)
+                else:
+                    os.environ["GLIA_FSCCL61_ARM"] = old_arm
 
 
 class PolicyTest(unittest.TestCase):

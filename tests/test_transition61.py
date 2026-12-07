@@ -23,6 +23,7 @@ from approach.glia61.transition import (
 )
 from approach.glia61.signals import (
     signed_hash_sketch, layer_gradient_summaries, class_batch_summaries,
+    functional_margin_jacobian_sketch,
 )
 from approach.glia61.controller import Glia61Controller
 from transition_audit import audit_transition_log

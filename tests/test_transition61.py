@@ -38,7 +38,8 @@ def make_transition(**overrides):
         arm="R61-M01",
         info={"outcome_kind": "training_batch_proxy",
               "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
-              "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
+              "feature_gradient_semantics": "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+              "kd_feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
               "layer_action_regularizer": 0.0},
         layer_signals={name: {} for name in
                        ("layer1", "layer2", "layer3", "layer4")},
@@ -152,6 +153,7 @@ class TransitionContractTest(unittest.TestCase):
         controller.hook_counts = Counter()
         controller._pending_margin_proxy_jacobian = np.ones(64)
         controller._pending_feature_gradient_sketch = -np.ones(64)
+        controller._pending_kd_feature_gradient_sketch = np.ones(64)
         tr = controller._make_transition(
             state=np.zeros(32), action=np.zeros(3), reward=0.1,
             next_state=np.ones(32), outcome=np.zeros(5),
@@ -163,6 +165,7 @@ class TransitionContractTest(unittest.TestCase):
         self.assertEqual(tr.gradient_sketch.shape, (128,))
         self.assertEqual(tr.jacobian_sketch.shape, (64,))
         self.assertEqual(tr.feature_gradient_sketch.shape, (64,))
+        self.assertEqual(tr.kd_feature_gradient_sketch.shape, (64,))
         self.assertAlmostEqual(tr.outcome[3], 0.025, places=8)
         self.assertAlmostEqual(tr.reward, 0.0995, places=8)
         self.assertIn("current_margin_proxy_jacobian_sketch", tr.info)

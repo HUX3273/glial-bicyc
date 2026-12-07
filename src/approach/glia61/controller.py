@@ -12,6 +12,9 @@ from ..glia40.controller import Glia40Controller
 from .base import ACTION_KEYS, BASE_ACTION, BASE_ACTION_VEC, action_delta
 from .action_schema import (SCALAR_KEYS, LAYER_KEY, LAYER_BASE, is_neutral_full,
                             action_to_full_vec, schema_fingerprint)
+from .transition import Transition61
+from .signals import (class_batch_summaries, layer_gradient_summaries,
+                      functional_margin_jacobian_sketch)
 from .config import effective_config, config_hash
 from .identity import (IdentityError, build_identity, check_identity, git_head,
                        source_manifest, update_identity_counts,
@@ -27,6 +30,8 @@ _MANIFEST_FILES = (
     "src/approach/glia61/mechanisms.py",
     "src/approach/glia61/policies.py",
     "src/approach/glia61/trace.py",
+    "src/approach/glia61/transition.py",
+    "src/approach/glia61/signals.py",
     "src/approach/bicyc_apg.py",
     "src/approach/bicyc_lebt_apg.py",
     "src/approach/glia40/controller.py",
@@ -173,7 +178,49 @@ class Glia61Controller(Glia40Controller):
         self._task_idx = int(task_for_log_only)
         super().on_task_boundary(appr, task_for_log_only)
 
+    def _make_transition(self, *, state, action, reward, next_state,
+                         outcome, arm, info):
+        """Build the FSCCL-61 experience after the H6 optimizer step."""
+        full_action = action_to_full_vec(self.last_action_dict,
+                                         "Glia61Controller.transition")
+        transition_info = dict(info or {})
+        transition_info.update({
+            "outcome_kind": "training_batch_proxy",
+            "state_schema": "glia40_state_v1_32d",
+            "action_schema": schema_fingerprint(),
+            "class_signal_source": "current_training_batch_only",
+            "jacobian_semantics": "not_a_historical_functional_jacobian",
+        })
+        return Transition61(
+            state=state,
+            action=full_action,
+            reward=reward,
+            next_state=next_state,
+            outcome=outcome,
+            arm=arm,
+            info=transition_info,
+            layer_signals=getattr(self, "_pending_layer_signals", {}),
+            class_signals=getattr(self, "_pending_class_signals", {}),
+            gradient_sketch=getattr(self, "_pending_gradient_sketch", None),
+            jacobian_sketch=None,
+        )
+
     def observe(self, appr, **kwargs) -> None:
+        # Global dataset labels are supplied separately from task-local labels
+        # used by the current classifier loss.  They are transiently reduced
+        # to per-class statistics; no label sequence or sample is retained.
+        targets_global = kwargs.pop("targets_global", None)
+        self._pending_class_signals = class_batch_summaries(
+            kwargs.get("logits"), kwargs.get("targets"), targets_global,
+            kwargs.get("features"),
+        )
+        self._pending_layer_signals, self._pending_gradient_sketch = \
+            layer_gradient_summaries(self.layer_probe.store,
+                                     self.layer_probe._registered)
+        means = getattr(appr, "means", None)
+        self._pending_margin_proxy_jacobian = functional_margin_jacobian_sketch(
+            kwargs.get("features"), means,
+        )
         super().observe(appr, **kwargs)
         self.observe_count += 1
 

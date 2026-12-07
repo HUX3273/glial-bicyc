@@ -64,12 +64,16 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(z.act(np.zeros(32)), BASE_ACTION)
         self.assertEqual(z.last_hooks, ["zero_probe"])
 
-    def test_mxx_fails_closed_until_authoritative_definitions(self):
+    def test_mxx_builds_independent_authoritative_learners(self):
         for mid in ("R61-M01", "R61-M12", "R61-M20"):
-            with self.assertRaises(NotImplementedError):
-                build_policy61(mid)
+            policy = build_policy61(mid)
+            self.assertEqual(policy.mechanism_id, mid[4:])
+            self.assertNotEqual(policy.__class__.__module__,
+                                "approach.glia61.policies")
         with self.assertRaises(KeyError):
             build_policy61("R61-M99")
+        with self.assertRaises(KeyError):
+            build_policy61("R61-M99-SHUF")
 
 
 if __name__ == "__main__":

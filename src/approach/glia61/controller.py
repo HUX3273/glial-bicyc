@@ -24,6 +24,7 @@ _MANIFEST_FILES = (
     "src/approach/glia61/config.py",
     "src/approach/glia61/controller.py",
     "src/approach/glia61/identity.py",
+    "src/approach/glia61/mechanisms.py",
     "src/approach/glia61/policies.py",
     "src/approach/glia61/trace.py",
     "src/approach/bicyc_apg.py",

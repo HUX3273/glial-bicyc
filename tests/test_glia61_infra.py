@@ -64,9 +64,15 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(z.act(np.zeros(32)), BASE_ACTION)
         self.assertEqual(z.last_hooks, ["zero_probe"])
 
-    def test_mxx_fails(self):
-        with self.assertRaises(NotImplementedError):
-            build_policy61("R61-M01")
+    def test_m01_is_a_real_distinct_mechanism(self):
+        p1 = build_policy61("R61-M01")
+        p12 = build_policy61("R61-M12")
+        self.assertEqual(p1.mechanism_id, "M01")
+        self.assertEqual(p12.mechanism_id, "M12")
+        self.assertNotEqual(p1.__class__, p12.__class__)
+        self.assertEqual(p1.last_hooks, ["mechanism_m01"])
+        with self.assertRaises(KeyError):
+            build_policy61("R61-M99")
 
 
 if __name__ == "__main__":

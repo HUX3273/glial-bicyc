@@ -1,11 +1,12 @@
 """FSCCL-61 policy registry.
 
-Stage 1B deliberately implements only two audit policies:
+Audit policies:
   * R61-FIXED: always returns BASE_ACTION, no hooks.
   * R61-ZEROHOOK: runs a side-effect-free hook and returns BASE_ACTION.
 
-The 20 research mechanisms are NOT implemented here.  Requesting R61-M01..M20
-fails immediately rather than silently falling back to a fixed policy.
+Stage 2 implements R61-M01..M20 via ``mechanisms.py`` (unchanged R41-R60
+decision rules re-anchored on the frozen H6_eff action centre).  There is no
+fallback: an unknown arm still raises immediately.
 """
 from __future__ import annotations
 
@@ -203,8 +204,12 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
             return DoseMatchedShufflePolicy61(seed=seed, lr=lr, eps=eps,
                                               require_source=True)
         if key.startswith("R61-M"):
-            raise NotImplementedError(
-                f"{key} is a research mechanism and is NOT_IMPLEMENTED in "
-                "FSCCL-61 Stage 1B; refusing to substitute a fixed policy")
+            # Stage 2: all 20 research mechanisms are implemented as faithful
+            # adapters of the unchanged R41-R60 decision rules, re-anchored on
+            # the frozen H6_eff action centre.  Lazy import avoids a cycle with
+            # BasePolicy61, which lives in this module.
+            from .mechanisms import build_mechanism61
+            return build_mechanism61(key, seed=seed, lr=lr,
+                                     eps=eps if eps > 0 else 0.35)
         raise KeyError(f"unknown FSCCL-61 arm: {key}")
     return POLICIES61[key](seed=seed, lr=lr, eps=eps)

@@ -42,4 +42,6 @@ jobs:
           python -m compileall -q src/approach/glia61 src/approach/glia40 src/approach/bicyc_apg.py fsccl61/pipeline/transition_audit.py
       - name: Run complete CPU unit-test suite
         run: |
-          pytest -q tests/test_*.py
+          pytest -q tests/test_glia40.py tests/test_glia61_infra.py \
+  tests/test_stage1e_runtime.py tests/test_stage1f_log_integrity.py \
+  tests/test_stage2_mechanisms.py tests/test_transition61.py

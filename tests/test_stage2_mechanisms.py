@@ -24,7 +24,7 @@ class Stage2PauseGuardTest(unittest.TestCase):
         with open(PAUSE, encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("INVALID_STAGE2_MAPPING", text)
-        self.assertIn("promotion_to_30ep_allowed", text)
+        self.assertIn("不得据此筛选 30ep", text)
         with open(os.path.join(REPO, "fsccl61", "stage2",
                                "MECHANISM_REGISTRY.md"), encoding="utf-8") as fh:
             self.assertIn("已作废", fh.read())

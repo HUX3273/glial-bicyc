@@ -17,6 +17,10 @@
 
 R42、seed0、10ep，固定动作 `[1.0, 0.10, 1.0]`。控制的 `acc_tag` 与 `10ep/H6/s0` **逐字节相同**（md5 `0755e472bdec5700c3412e2d35efad86`），A_last 都是 **19.25**。正常 R42 10ep s0 为 **19.34**，仅高 +0.09；固定动作后差异完全消失。说明 R42 的 10ep 晋级信号完全来自动作中心偏移，不是机制信号。
 
+![FSCCL-60 stage summary](fsccl60_stage_summary.png)
+
+![FSCCL-60 fixed-base control](fsccl60_fixedbase_control.png)
+
 ## 关键审计
 
 1. **30ep 选择器单位 bug**：运行中的 pipeline 把 `base30` 的 fraction（0.345）当成 percent（34.9），worst_gap 被算成 +21～+22，导致候选全部 `pass=False`，随后 fallback 按 score 选了 R44/R42。源文件已修复并编译通过，但运行进程未热加载。因此 R44/R42 只能标记为“探索性 200ep 候选”，不是协议意义上的 30ep 通过。
@@ -31,6 +35,7 @@ R42、seed0、10ep，固定动作 `[1.0, 0.10, 1.0]`。控制的 `acc_tag` 与 `
 - `FSCCL60_30EP_AUDIT.md`：30ep 基线与选择器 bug 审计。
 - `FSCCL60_GATE0_AUDIT.md`、`FSCCL60_GATE0_OVERRIDE_AUDIT.md`：Gate 0 配置覆盖与数值审计。
 - `fsccl60_stage_summary.png`：四面板阶段图（10ep 筛选、30ep Keep、200ep 逐任务、seed 通过数）。
+- `fsccl60_fixedbase_control.png`：fixed-base-action 控制图（10ep 均值与逐任务；H6 与 fixed-base 曲线重合）。
 - `data/`：Gate0、10ep/30ep/200ep 摘要 JSON，以及 fixed-base 控制的 `acc_tag` 与摘要。
 - `code/`：FSCCL-60 的策略、控制器、runner 与 pipeline 代码快照（commit `cfe2593` 对应版本）。
 

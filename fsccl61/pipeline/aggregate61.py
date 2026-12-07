@@ -206,8 +206,9 @@ def validate_run(entry: dict, stage: str, arm: str,
     if ident["act_count"] != ident["observe_count"]:
         out["reason"] = "identity_act_observe_count_mismatch"
         return out
-    if require_intervention and ident["intervention_count"] <= 0:
-        out["reason"] = "identity_no_intervention"
+    if require_intervention and not any(
+            int(v) > 0 for v in (ident.get("hook_counts") or {}).values()):
+        out["reason"] = "identity_no_mechanism_hook"
         return out
     if ident["transition_count"] <= 0 or ident["transition_count"] != ident["observe_count"]:
         out["reason"] = "identity_transition_count_mismatch"

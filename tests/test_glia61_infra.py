@@ -11,6 +11,7 @@ from approach.glia61.config import (FROZEN_H6_EFF, apply_policy61,
                                     config_hash, effective_config,
                                     parse_mechanism_config)
 from approach.glia61.policies import build_policy61
+from approach.glia61.controller import Glia61Controller
 
 
 class BaseActionTest(unittest.TestCase):
@@ -63,6 +64,43 @@ class PolicyTest(unittest.TestCase):
         z = build_policy61("R61-ZEROHOOK")
         self.assertEqual(z.act(np.zeros(32)), BASE_ACTION)
         self.assertEqual(z.last_hooks, ["zero_probe"])
+
+    def test_all_twenty_pass_real_controller_identity_and_act_smoke(self):
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        original = {k: os.environ.get(k) for k in (
+            "GLIA_FSCCL61_ARM", "GLIA_FSCCL61_RUN_DIR",
+            "GLIA_FSCCL61_ACTION_LOG", "GLIA_FSCCL61_REPO",
+            "GLIA_FSCCL61_RUNTIME_COMMIT",
+        )}
+        try:
+            with tempfile.TemporaryDirectory() as root:
+                for i in range(1, 21):
+                    arm = "R61-M%02d" % i
+                    run_dir = os.path.join(root, arm)
+                    os.makedirs(run_dir, exist_ok=True)
+                    os.environ["GLIA_FSCCL61_ARM"] = arm
+                    os.environ["GLIA_FSCCL61_RUN_DIR"] = run_dir
+                    os.environ["GLIA_FSCCL61_ACTION_LOG"] = os.path.join(
+                        run_dir, "actions.jsonl")
+                    os.environ["GLIA_FSCCL61_REPO"] = repo_root
+                    os.environ["GLIA_FSCCL61_RUNTIME_COMMIT"] = "cpu-smoke"
+                    controller = Glia61Controller(arm=arm, seed=2, log_path="")
+                    action = controller.act(None, np.zeros((1, 1), dtype=np.float64))
+                    self.assertEqual(controller.policy.mechanism_id, "M%02d" % i)
+                    self.assertIn(controller.policy.__class__.__module__, (
+                        "approach.glia61.mechanisms",
+                        "approach.glia61.mechanism_advanced",
+                    ))
+                    self.assertTrue(os.path.isfile(os.environ["GLIA_FSCCL61_ACTION_LOG"]))
+                    self.assertTrue(np.isfinite([
+                        action["distill_mult"], action["apg_blend"],
+                        action["lr_mult"]]).all())
+        finally:
+            for key, value in original.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
     def test_mxx_builds_independent_authoritative_learners(self):
         for mid in ("R61-M01", "R61-M12", "R61-M20"):

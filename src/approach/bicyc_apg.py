@@ -782,6 +782,11 @@ class Appr(OfficialAppr):
                 if t == 0 and self.is_rotation:
                     images, targets = compute_rotations(images, targets, num_classes_in_t)
 
+                # Preserve the original dataset class IDs for FSCCL-61's
+                # current-batch class summaries.  The classifier still receives
+                # task-local targets exactly as before; no task ID is passed to
+                # the glial learner and no label sequence is retained.
+                targets_global = targets.detach().clone()
                 targets = targets - self.task_offset[t]
 
                 images = images.to(self.device, non_blocking=True)
@@ -886,6 +891,7 @@ class Appr(OfficialAppr):
                         logits=logits, targets=targets, features=features,
                         P_np=P_np, param_groups=param_groups,
                         flat_params=flat_params,
+                        targets_global=targets_global,
                     )
                 elif getattr(self, "_glia", None) is not None:
                     self._glia.observe(

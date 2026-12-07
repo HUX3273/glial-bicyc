@@ -164,6 +164,20 @@ class TransitionContractTest(unittest.TestCase):
                          "not_a_historical_functional_jacobian")
 
 
+
+    def test_unsampled_batch_clears_previous_gradient_probe_state(self):
+        controller = object.__new__(Glia61Controller)
+        controller.layer_probe = type("Probe", (), {
+            "store": {("layer1", "new"): np.ones(4)}
+        })()
+        controller.pending_conflict = {"grad_conflict_cos": 0.9}
+        controller.policy = type("Policy", (), {"needs_grad": False})()
+        controller.grad_every = 4
+        controller.prepare_gradients(None, None, None, [], batch_idx=1)
+        self.assertEqual(controller.layer_probe.store, {})
+        self.assertEqual(controller.pending_conflict["grad_conflict_cos"], 0.0)
+        self.assertEqual(controller.pending_conflict["layer_norm_ratio"], 1.0)
+
     def test_realised_per_layer_parameter_updates_are_sampled_without_rng(self):
         import torch
         class TinyBackbone(torch.nn.Module):

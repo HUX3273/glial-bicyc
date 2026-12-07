@@ -1,9 +1,9 @@
-"""FSCCL-61 formal pipeline: strict selection, no fallback.
+"""FSCCL-61 formal selection pipeline: strict gates, no fallback.
 
-This module is intentionally a thin orchestration layer.  It does not launch
-training; it consumes result summaries written by the runner and applies the
-Task Book gates.  The 20 mechanisms are not implemented yet, so the only valid
-arms in Stage 1B are the controls.
+This module is a thin orchestration layer. It consumes immutable run summaries
+produced by the Stage 2 runner and applies the frozen 10ep/30ep/200ep gates.
+M01-M20 now have independent implementations; this module does not implement
+or alter those mechanisms and does not launch training itself.
 """
 from __future__ import annotations
 

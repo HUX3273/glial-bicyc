@@ -186,3 +186,458 @@ class M09SparseFunctionalCollisionRepair(IndependentMechanism61):
             elif len(atoms) < self.max_atoms_per_layer:
                 atoms.append({"center": x.copy(), "risk": risk, "count": 1})
         super().observe(tr)
+
+
+class M13AcquisitionPlateauPredictor(IndependentMechanism61):
+    mechanism_id = "M13"
+    name = "R61-M13"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.w = np.zeros(32)
+        self.bias = 0.0
+        self.retention_ema = 0.0
+        self.last_plateau_probability = 0.5
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        p = 1.0 / (1.0 + np.exp(-np.clip(x @ self.w + self.bias, -20, 20)))
+        self.last_plateau_probability = float(p)
+        retention_guard = float(np.clip(max(0.0, -self.retention_ema), 0.0, 1.0))
+        gain = p * (1.0 - 0.8 * retention_guard)
+        self.last_hooks = ["acquisition_plateau_prediction"]
+        return self.action_from_signal([0.15 * gain, 0.05 * gain, 0.75 * gain])
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        delta = float(tr.next_state[31] - tr.state[31])
+        target = float(abs(delta) < 0.002)
+        p = 1.0 / (1.0 + np.exp(-np.clip(x @ self.w + self.bias, -20, 20)))
+        err = p - target
+        rate = min(0.02, max(1e-4, self.lr * 0.2))
+        self.w -= rate * err * x
+        self.bias -= rate * err
+        self.retention_ema = 0.9 * self.retention_ema + 0.1 * float(tr.outcome[1])
+        super().observe(tr)
+
+
+class M14ClassAcquisitionElasticity(IndependentMechanism61):
+    mechanism_id = "M14"
+    name = "R61-M14"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.class_models = {}
+        self.last_class = {}
+
+    def act(self, state):
+        weights = [v["w"] for v in self.class_models.values() if v["count"] >= 2]
+        if not weights:
+            self.last_hooks = ["class_elasticity_cold_start"]
+            return dict(BASE_ACTION)
+        elasticity = np.mean(weights, axis=0)
+        self.last_hooks = ["class_wise_acquisition_elasticity"]
+        return self.action_from_signal(0.4 * elasticity, use_layers=True)
+
+    def observe(self, tr):
+        dose = self.action_delta(tr)
+        for cid, rec in (tr.class_signals or {}).items():
+            current = {
+                "ce": float(rec.get("ce_mean", 0.0)),
+                "margin": float(rec.get("logit_margin_mean", 0.0)),
+            }
+            previous = self.last_class.get(str(cid))
+            self.last_class[str(cid)] = current
+            if previous is None or np.linalg.norm(dose) < 1e-5:
+                continue
+            gain = (previous["ce"] - current["ce"]) + 0.5 * (
+                current["margin"] - previous["margin"])
+            model = self.class_models.setdefault(str(cid), {
+                "w": np.zeros(7), "P": np.eye(7) * 10.0, "count": 0,
+            })
+            px = model["P"] @ dose
+            den = 1.0 + float(dose @ px)
+            k = px / max(1e-8, den)
+            err = gain - float(dose @ model["w"])
+            model["w"] += k * err
+            model["P"] -= np.outer(k, dose @ model["P"])
+            model["P"] = 0.5 * (model["P"] + model["P"].T)
+            model["count"] += 1
+        super().observe(tr)
+
+
+class M15FunctionalGradientNovelty(IndependentMechanism61):
+    mechanism_id = "M15"
+    name = "R61-M15"
+    needs_grad = True
+    required_hooks = ("layer_gradient_probe",)
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.clusters = []
+        self.latest_novelty = 0.0
+        self.latest_gradient = None
+        self.latest_retention = 0.0
+
+    def _cluster(self, x, create=False):
+        if not self.clusters:
+            if create:
+                self.clusters.append({
+                    "center": x.copy(), "mean": np.zeros(128),
+                    "count": 0, "m2": 0.0,
+                })
+            return None if not self.clusters else self.clusters[0]
+        ds = [np.linalg.norm(c["center"] - x) / np.sqrt(32.0)
+              for c in self.clusters]
+        i = int(np.argmin(ds))
+        if create and ds[i] > 1.5 and len(self.clusters) < 64:
+            c = {"center": x.copy(), "mean": np.zeros(128),
+                 "count": 0, "m2": 0.0}
+            self.clusters.append(c)
+            return c
+        return self.clusters[i]
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        cluster = self._cluster(x, create=False)
+        novelty = self.latest_novelty if cluster is not None else 0.0
+        retention_guard = float(np.clip(max(0.0, -self.latest_retention), 0.0, 1.0))
+        gain = novelty / (1.0 + novelty) * (1.0 - 0.8 * retention_guard)
+        signal = np.asarray([0.2 * gain, 0.15 * gain, 0.7 * gain,
+                             *([0.15 * gain] * 4)])
+        self.last_hooks = ["functional_gradient_novelty_retrieval"]
+        return self.action_from_signal(signal, use_layers=True)
+
+    def observe(self, tr):
+        sketch = tr.gradient_sketch
+        if sketch is not None:
+            x = self.normalize_state(tr.state)
+            g = np.asarray(sketch, dtype=np.float64).reshape(128)
+            cluster = self._cluster(x, create=True)
+            if cluster["count"] > 0:
+                residual = g - cluster["mean"]
+                self.latest_novelty = float(
+                    np.linalg.norm(residual) /
+                    max(1e-6, np.linalg.norm(cluster["mean"]) + 0.1))
+                cluster["m2"] += float(residual @ residual)
+                cluster["mean"] += residual / float(cluster["count"] + 1)
+            else:
+                cluster["mean"] = g.copy()
+                self.latest_novelty = 1.0
+            cluster["center"] += (x - cluster["center"]) / float(cluster["count"] + 1)
+            cluster["count"] += 1
+            self.latest_gradient = g.copy()
+        self.latest_retention = float(tr.outcome[1])
+        super().observe(tr)
+
+
+class M16RetentionAcquisitionPareto(IndependentMechanism61):
+    mechanism_id = "M16"
+    name = "R61-M16"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.experiences = deque(maxlen=512)
+
+    @staticmethod
+    def _nondominated(rows):
+        front = []
+        for row in rows:
+            a, r = row["acq"], row["ret"]
+            dominated = any(
+                other["acq"] >= a and other["ret"] >= r
+                and (other["acq"] > a or other["ret"] > r)
+                for other in rows if other is not row
+            )
+            if not dominated:
+                front.append(row)
+        return front
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        if not self.experiences:
+            self.last_hooks = ["pareto_memory_cold_start"]
+            return dict(BASE_ACTION)
+        rows = sorted(self.experiences,
+                      key=lambda r: np.linalg.norm(r["state"] - x))[:24]
+        front = self._nondominated(rows)
+        if not front:
+            self.last_hooks = ["pareto_front_empty"]
+            return dict(BASE_ACTION)
+        best = max(front, key=lambda r: (
+            min(r["acq"], r["ret"]) + 0.25 * (r["acq"] + r["ret"])
+            - 0.01 * np.linalg.norm(r["action"] - _BASE7)))
+        self.last_hooks = ["local_retention_acquisition_pareto_read"]
+        return self.action_from_full(best["action"])
+
+    def observe(self, tr):
+        self.experiences.append({
+            "state": self.normalize_state(tr.state),
+            "action": np.asarray(tr.action, dtype=np.float64).copy(),
+            "acq": float(tr.outcome[0]),
+            "ret": float(tr.outcome[1]),
+        })
+        super().observe(tr)
+
+
+class M17PredictiveFunctionalMPC(IndependentMechanism61):
+    mechanism_id = "M17"
+    name = "R61-M17"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.ensemble = []
+        for _ in range(3):
+            w = self.rng.normal(0.0, 0.12, (39, 24))
+            b = self.rng.uniform(-np.pi, np.pi, 24)
+            self.ensemble.append({
+                "W": w, "b": b, "theta": np.zeros((24, 37)),
+            })
+
+    def _phi(self, model, x, action):
+        inp = np.concatenate((x, np.asarray(action) - _BASE7))
+        return np.tanh(inp @ model["W"] + model["b"])
+
+    def _predict(self, model, x, action):
+        return self._phi(model, x, action) @ model["theta"]
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        candidates = [_BASE7.copy()]
+        for i, d in ((0, 0.10), (1, 0.05), (2, 0.08)):
+            for sign in (-1.0, 1.0):
+                v = _BASE7.copy()
+                v[i] += sign * d
+                candidates.append(v)
+        scored = []
+        for action in candidates:
+            preds1 = np.asarray([self._predict(m, x, action) for m in self.ensemble])
+            mean1 = preds1.mean(0)
+            x1 = np.clip(mean1[:32], -5.0, 5.0)
+            preds2 = np.asarray([self._predict(m, x1, action) for m in self.ensemble])
+            mean2 = preds2.mean(0)
+            uncertainty = float(np.mean(np.var(preds1[:, 32:], axis=0)) +
+                                0.5 * np.mean(np.var(preds2[:, 32:], axis=0)))
+            y1, y2 = mean1[32:], mean2[32:]
+            dose = float(np.linalg.norm(action - _BASE7))
+            score = (y1[0] + y1[1] + 0.5 * (y2[0] + y2[1])
+                     + 0.1 * y1[2] - 0.25 * uncertainty - 0.01 * dose * dose)
+            scored.append((score, action))
+        best = max(scored, key=lambda p: p[0])[1]
+        self.last_prediction = max(scored, key=lambda p: p[0])[0]
+        self.last_hooks = ["nonlinear_ensemble_rollout", "predictive_model_control"]
+        return self.action_from_full(best)
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        xn = self.normalize_state(tr.next_state)
+        target = np.concatenate((xn, self.outcome(tr)))
+        action = np.asarray(tr.action, dtype=np.float64)
+        rate = min(0.01, max(1e-4, self.lr * 0.1))
+        for model in self.ensemble:
+            if self.rng.rand() < 0.8:
+                phi = self._phi(model, x, action)
+                err = np.clip(phi @ model["theta"] - target, -4.0, 4.0)
+                model["theta"] -= rate * np.outer(phi, err)
+        super().observe(tr)
+
+
+class M18StateConditionedMetaplasticity(IndependentMechanism61):
+    mechanism_id = "M18"
+    name = "R61-M18"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.model = np.zeros((32, 5))
+        self.contexts = []
+        self.meta_lr = 0.05
+
+    def _context(self, x, create=False):
+        if not self.contexts:
+            if create:
+                self.contexts.append({
+                    "center": x.copy(), "eta": 0.02,
+                    "error": 1.0, "count": 0,
+                })
+            return None if not self.contexts else self.contexts[0]
+        ds = [np.linalg.norm(c["center"] - x) / np.sqrt(32.0)
+              for c in self.contexts]
+        i = int(np.argmin(ds))
+        if create and ds[i] > 1.4 and len(self.contexts) < 48:
+            c = {"center": x.copy(), "eta": 0.02, "error": 1.0, "count": 0}
+            self.contexts.append(c)
+            return c
+        return self.contexts[i]
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        c = self._context(x, create=False)
+        eta = 0.02 if c is None else c["eta"]
+        prediction = x @ self.model
+        risk = max(0.0, -float(prediction[1]))
+        gain = float(np.clip(eta / 0.02, 0.1, 2.0))
+        self.last_hooks = ["state_conditioned_glial_meta_rate_read"]
+        return self.action_from_signal([
+            gain * 0.25 * risk, gain * 0.15 * risk,
+            gain * 0.4 * max(0.0, 0.1 - prediction[0])
+        ])
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        y = self.outcome(tr)
+        c = self._context(x, create=True)
+        pred = x @ self.model
+        err = y - pred
+        e = float(np.mean(err ** 2))
+        c["error"] = 0.9 * c["error"] + 0.1 * e
+        target_eta = float(np.clip(0.03 / (1.0 + c["error"]), 0.002, 0.04))
+        c["eta"] += self.meta_lr * (target_eta - c["eta"])
+        c["center"] += (x - c["center"]) / float(c["count"] + 1)
+        c["count"] += 1
+        # The learned eta changes the update rate of the glial outcome model.
+        self.model += c["eta"] * np.outer(x, err) / (1.0 + float(x @ x))
+        super().observe(tr)
+
+
+class M19LEBTAPGChannelArbitration(IndependentMechanism61):
+    mechanism_id = "M19"
+    name = "R61-M19"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.contexts = []
+
+    def _context(self, x, create=False):
+        if not self.contexts:
+            if create:
+                self.contexts.append({
+                    "center": x.copy(), "count": 0,
+                    "le": {"dose2": 1e-4, "cross": np.zeros(2), "n": 0},
+                    "apg": {"dose2": 1e-4, "cross": np.zeros(2), "n": 0},
+                })
+            return None if not self.contexts else self.contexts[0]
+        ds = [np.linalg.norm(c["center"] - x) / np.sqrt(32.0)
+              for c in self.contexts]
+        i = int(np.argmin(ds))
+        if create and ds[i] > 1.5 and len(self.contexts) < 48:
+            c = {"center": x.copy(), "count": 0,
+                 "le": {"dose2": 1e-4, "cross": np.zeros(2), "n": 0},
+                 "apg": {"dose2": 1e-4, "cross": np.zeros(2), "n": 0}}
+            self.contexts.append(c)
+            return c
+        return self.contexts[i]
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        c = self._context(x, create=False)
+        if c is None:
+            self.last_hooks = ["channel_ledger_cold_start"]
+            return dict(BASE_ACTION)
+        le = c["le"]["cross"] / c["le"]["dose2"]
+        apg = c["apg"]["cross"] / c["apg"]["dose2"]
+        le_delta = float(np.clip(0.12 * (le[0] + le[1]), -0.25, 0.25))
+        apg_delta = float(np.clip(0.08 * (apg[0] + apg[1]), -0.15, 0.15))
+        self.last_hooks = ["lebt_channel_utility_read", "apg_channel_utility_read"]
+        return {
+            "distill_mult": float(np.clip(1.0 + le_delta, 0.1, 1.5)),
+            "apg_blend": float(np.clip(0.10 + apg_delta, 0.0, 1.0)),
+            "lr_mult": 1.0,
+        }
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        c = self._context(x, create=True)
+        a = np.asarray(tr.action, dtype=np.float64)
+        y = np.asarray([tr.outcome[0], tr.outcome[1]], dtype=np.float64)
+        for key, dose in (("le", a[0] - 1.0), ("apg", a[1] - 0.10)):
+            model = c[key]
+            model["dose2"] += dose * dose
+            model["cross"] += dose * y
+            model["n"] += 1
+        c["center"] += (x - c["center"]) / float(c["count"] + 1)
+        c["count"] += 1
+        super().observe(tr)
+
+
+class M20CrossStateFunctionalTransfer(IndependentMechanism61):
+    mechanism_id = "M20"
+    name = "R61-M20"
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        q, _ = np.linalg.qr(self.rng.normal(size=(32, 8)))
+        self.proj = q[:, :8]
+        self.nodes = []
+        self.maps = {}
+        self.max_nodes = 48
+
+    def _node(self, x, create=False):
+        z = x @ self.proj
+        if not self.nodes:
+            if create:
+                self.nodes.append({"center": z.copy(), "action": np.zeros(7),
+                                   "outcome": np.zeros(5), "count": 0})
+            return None if not self.nodes else 0
+        ds = [np.linalg.norm(n["center"] - z) for n in self.nodes]
+        i = int(np.argmin(ds))
+        if create and ds[i] > 1.5 and len(self.nodes) < self.max_nodes:
+            self.nodes.append({"center": z.copy(), "action": np.zeros(7),
+                               "outcome": np.zeros(5), "count": 0})
+            return len(self.nodes) - 1
+        return i
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        target = self._node(x, create=False)
+        if target is None:
+            self.last_hooks = ["cross_state_transfer_cold_start"]
+            return dict(BASE_ACTION)
+        choices = []
+        for (src, dst), transfer in self.maps.items():
+            if dst != target or self.nodes[src]["count"] < 2:
+                continue
+            source_delta = self.nodes[src]["action"]
+            candidate = _BASE7 + transfer["T"] @ source_delta
+            confidence = transfer["count"] / float(transfer["count"] + 4)
+            score = confidence * (self.nodes[src]["outcome"][0] +
+                                  self.nodes[src]["outcome"][1])
+            choices.append((score, candidate))
+        if not choices:
+            self.last_hooks = ["cross_state_transfer_no_supported_map"]
+            return dict(BASE_ACTION)
+        best = max(choices, key=lambda z: z[0])[1]
+        self.last_hooks = ["cross_state_relation_map_retrieval",
+                           "cross_state_action_transform"]
+        return self.action_from_full(best)
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        z = x @ self.proj
+        idx = self._node(x, create=True)
+        node = self.nodes[idx]
+        a_delta = self.action_delta(tr)
+        y = self.outcome(tr)
+        n = node["count"]
+        node["center"] += (z - node["center"]) / float(n + 1)
+        node["action"] += (a_delta - node["action"]) / float(n + 1)
+        node["outcome"] += (y - node["outcome"]) / float(n + 1)
+        node["count"] = n + 1
+        # Learn source->target transformations only when source and target
+        # contexts have similar observed functional outcomes. This is a
+        # relation map, not nearest-neighbour action copying.
+        for src, source in enumerate(self.nodes):
+            if src == idx or source["count"] < 2:
+                continue
+            if np.linalg.norm(source["outcome"][:2] - node["outcome"][:2]) > 0.75:
+                continue
+            transfer = self.maps.setdefault((src, idx), {
+                "T": np.eye(7), "count": 0,
+            })
+            xsrc = source["action"]
+            pred = transfer["T"] @ xsrc
+            err = a_delta - pred
+            rate = min(0.05, max(1e-4, self.lr * 0.2))
+            transfer["T"] += rate * np.outer(err, xsrc) / (
+                1.0 + float(xsrc @ xsrc))
+            transfer["count"] += 1
+        super().observe(tr)

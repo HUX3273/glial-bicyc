@@ -263,6 +263,14 @@ class Glia40Controller:
                     p.grad.mul_(float(s[i]))
                     break
 
+    def before_optimizer_step(self, appr) -> None:
+        """Optional read-only hook; legacy GLIA-40 controllers do nothing."""
+        return None
+
+    def after_optimizer_step(self, appr) -> None:
+        """Optional read-only hook; legacy GLIA-40 controllers do nothing."""
+        return None
+
     def _make_transition(self, *, state, action, reward, next_state,
                          outcome, arm, info):
         """Factory hook; legacy controllers retain the original Transition40."""

@@ -87,6 +87,11 @@ class PolicyTest(unittest.TestCase):
                     controller = Glia61Controller(arm=arm, seed=2, log_path="")
                     action = controller.act(None, np.zeros((1, 1), dtype=np.float64))
                     self.assertEqual(controller.policy.mechanism_id, "M%02d" % i)
+                    manifest = controller.identity["source_sha256"]
+                    self.assertIn("src/approach/glia61/mechanism_base.py", manifest)
+                    self.assertIn("src/approach/glia61/mechanism_advanced.py", manifest)
+                    self.assertIn("src/approach/bicyc_lebt.py", manifest)
+                    self.assertIn("fsccl61/pipeline/transition_audit.py", manifest)
                     self.assertIn(controller.policy.__class__.__module__, (
                         "approach.glia61.mechanisms",
                         "approach.glia61.mechanism_advanced",

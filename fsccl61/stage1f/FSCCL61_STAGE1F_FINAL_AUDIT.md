@@ -5,7 +5,7 @@
 - 提审基线（Stage 1C）：`39ddb51a35d032a71c26b6578fc83678ee68753c`
 - Stage 1F 代码提交：`7453738cbc8b96cd29d037b0d842b6fac2d329b0`
 - 证据生成脚本/证据提交：`be4a1b942e0e5cbe0bba2e8941de7ea866b4f1f3`
-- 最终 HEAD：包含本审计文档的提交（Stage 1C 基线之后 12 个提交；最终提交仅新增审计文档与 clean-worktree 证据，不改代码/schema/阈值）
+- 最终 HEAD：包含本审计文档的提交（Stage 1C 基线之后的提交链末段；最终提交仅新增审计文档与 clean-worktree 证据，不改代码/schema/阈值）
 - 机制训练：**0 个 R61-M01–M20 启动**；无 GPU 训练
 
 ## 0. 总裁决

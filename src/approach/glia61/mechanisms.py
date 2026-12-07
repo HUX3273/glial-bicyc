@@ -160,8 +160,10 @@ class M03KoopmanFunctionalMemory(IndependentMechanism61):
             pred = self._phi(x, v) @ self.theta
             y = pred[8:]
             dose = float(np.linalg.norm(v - base))
+            phi = self._phi(x, v)
+            uncertainty = float(np.sqrt(max(0.0, phi @ self.cov @ phi)))
             score = float(y[0] + y[1] + 0.1 * y[2] - 0.02 * abs(y[3])
-                          - 0.01 * dose * dose)
+                          - 0.01 * dose * dose + 0.005 * uncertainty)
             scored.append((score, v))
         best = max(scored, key=lambda p: p[0])[1]
         self.last_prediction = max(scored, key=lambda p: p[0])[0]

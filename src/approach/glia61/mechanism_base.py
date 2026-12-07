@@ -29,10 +29,10 @@ class IndependentMechanism61(BasePolicy61):
         x = np.asarray(state, dtype=np.float64).reshape(-1)
         if x.size != 32 or not np.all(np.isfinite(x)):
             raise ValueError("%s requires finite 32D state" % self.mechanism_id)
-        if self.state_count < 3:
-            return np.clip(x, -5.0, 5.0)
-        var = self.state_m2 / max(1, self.state_count - 1)
-        return np.clip((x - self.state_mean) / np.sqrt(var + 1e-5), -5.0, 5.0)
+        # StateObserver already emits a bounded, semantically scaled vector.
+        # Keep this coordinate fixed over the entire stream: online z-scoring
+        # would move old memory prototypes whenever the running variance changes.
+        return np.clip(x, -5.0, 5.0)
 
     def _update_state_stats(self, x):
         x = np.asarray(x, dtype=np.float64).reshape(32)

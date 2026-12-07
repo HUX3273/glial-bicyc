@@ -861,7 +861,8 @@ class Appr(OfficialAppr):
                         # runs before the normal backward and never changes the
                         # H6 loss or optimizer.
                         self._glia40.prepare_gradients(
-                            self, cls_loss, kd_loss, flat_params, batch_idx)
+                            self, cls_loss, kd_loss, flat_params, batch_idx,
+                            features=features)
                     total_loss.backward()
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)

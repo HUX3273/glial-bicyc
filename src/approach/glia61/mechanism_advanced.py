@@ -734,12 +734,15 @@ class M11FunctionalNullspaceProtection(IndependentMechanism61):
         super().__init__(seed, lr, eps)
         self.basis_memory = deque(maxlen=256)
         self.latest_gradient = None
+        self.latest_gradient_state = None
         self.latest_leakage = 0.0
 
     def act(self, state):
         x = self.normalize_state(state)
-        if self.latest_gradient is None or not self.basis_memory:
-            self.last_hooks = ["functional_nullspace_cold_start"]
+        if (self.latest_gradient is None or self.latest_gradient_state is None
+                or not self.basis_memory
+                or np.linalg.norm(self.latest_gradient_state - x) > 1.5):
+            self.last_hooks = ["functional_nullspace_cold_start_or_state_mismatch"]
             return self.action_from_signal(np.zeros(7), use_layers=True)
         rows = sorted(
             self.basis_memory,
@@ -774,6 +777,7 @@ class M11FunctionalNullspaceProtection(IndependentMechanism61):
         if tr.kd_feature_gradient_sketch is not None:
             self.latest_gradient = np.asarray(
                 tr.kd_feature_gradient_sketch, dtype=np.float64).copy()
+            self.latest_gradient_state = self.normalize_state(tr.state)
         super().observe(tr)
 
 

@@ -1,0 +1,116 @@
+"""Strict offline audit for persisted Transition61 JSONL records."""
+from __future__ import annotations
+
+import json
+import math
+from typing import Optional
+
+from approach.glia61.action_schema import (
+    BASE_FULL_VEC, FULL_N, LAYER_CLIP, SCALAR_KEYS, schema_fingerprint,
+)
+from approach.glia61.transition import (
+    OUTCOME_DIM, STATE_DIM, STATE_SCHEMA, STATE_SCHEMA_FINGERPRINT,
+    TRANSITION_SCHEMA,
+)
+
+
+FORBIDDEN_KEYS = {
+    "task", "task_id", "task_index", "epoch", "epoch_index",
+    "images", "image", "targets", "labels", "label_sequence",
+    "logits", "features", "samples", "old_samples", "future_state",
+    "raw_gradient", "gradient_tensor", "parameter_tensor",
+}
+LAYER_NAMES = ("layer1", "layer2", "layer3", "layer4")
+
+
+def _finite_tree(value, where: str) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = str(key).lower()
+            if normalized in FORBIDDEN_KEYS:
+                raise ValueError("%s contains forbidden field %s" % (where, key))
+            _finite_tree(child, "%s.%s" % (where, key))
+    elif isinstance(value, (list, tuple)):
+        for i, child in enumerate(value):
+            _finite_tree(child, "%s[%d]" % (where, i))
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not math.isfinite(float(value)):
+            raise ValueError("%s contains non-finite numeric value" % where)
+
+
+def _vector(record, key: str, size: int, where: str):
+    value = record.get(key)
+    if not isinstance(value, list) or len(value) != size:
+        raise ValueError("%s.%s must be a list of length %d" % (where, key, size))
+    if any(not isinstance(v, (int, float)) or not math.isfinite(float(v))
+           for v in value):
+        raise ValueError("%s.%s contains invalid numeric values" % (where, key))
+    return [float(v) for v in value]
+
+
+def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dict:
+    """Validate all rows and return a compact provenance summary."""
+    count = 0
+    action_min = [float("inf")] * FULL_N
+    action_max = [float("-inf")] * FULL_N
+    with open(path, encoding="utf-8") as handle:
+        for lineno, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            where = "%s:%d" % (path, lineno)
+            try:
+                rec = json.loads(line)
+            except Exception as exc:
+                raise ValueError("%s invalid JSON: %s" % (where, exc))
+            if not isinstance(rec, dict):
+                raise ValueError("%s must be a JSON object" % where)
+            _finite_tree(rec, where)
+            if rec.get("schema") != TRANSITION_SCHEMA:
+                raise ValueError("%s transition schema mismatch" % where)
+            if rec.get("state_schema") != STATE_SCHEMA:
+                raise ValueError("%s state schema mismatch" % where)
+            if rec.get("state_schema_fingerprint") != STATE_SCHEMA_FINGERPRINT:
+                raise ValueError("%s state schema fingerprint mismatch" % where)
+            if rec.get("action_schema_fingerprint") != schema_fingerprint():
+                raise ValueError("%s action schema fingerprint mismatch" % where)
+            _vector(rec, "state", STATE_DIM, where)
+            action = _vector(rec, "action", FULL_N, where)
+            _vector(rec, "next_state", STATE_DIM, where)
+            _vector(rec, "outcome_proxy", OUTCOME_DIM, where)
+            if not isinstance(rec.get("layer_signals"), dict):
+                raise ValueError("%s layer_signals must be an object" % where)
+            if set(rec["layer_signals"]) != set(LAYER_NAMES):
+                raise ValueError("%s must contain exactly four layer signal records" % where)
+            if not isinstance(rec.get("class_signals"), dict):
+                raise ValueError("%s class_signals must be an object" % where)
+            if rec.get("info", {}).get("outcome_kind") != "training_batch_proxy":
+                raise ValueError("%s outcome is not explicitly proxy-qualified" % where)
+            if rec.get("info", {}).get("jacobian_semantics") !=                     "not_a_historical_functional_jacobian":
+                raise ValueError("%s Jacobian semantics missing/incorrect" % where)
+            if not (0.10 <= action[0] <= 1.50 and 0.0 <= action[1] <= 1.0
+                    and 0.50 <= action[2] <= 1.50):
+                raise ValueError("%s scalar action outside H6_eff bounds" % where)
+            lo, hi = LAYER_CLIP
+            if any(v < lo - 1e-8 or v > hi + 1e-8 for v in action[3:]):
+                raise ValueError("%s layer action outside bounds" % where)
+            if abs(sum(action[3:]) / 4.0 - 1.0) > 1e-5:
+                raise ValueError("%s layer scales are not mean-one normalized" % where)
+            for i, v in enumerate(action):
+                action_min[i] = min(action_min[i], v)
+                action_max[i] = max(action_max[i], v)
+            count += 1
+    if count == 0:
+        raise ValueError("empty Transition61 log: %s" % path)
+    if expected_count is not None and count != int(expected_count):
+        raise ValueError("transition count mismatch: %d != %d" %
+                         (count, int(expected_count)))
+    return {
+        "schema": TRANSITION_SCHEMA,
+        "state_schema": STATE_SCHEMA,
+        "state_schema_fingerprint": STATE_SCHEMA_FINGERPRINT,
+        "action_schema_fingerprint": schema_fingerprint(),
+        "transition_count": count,
+        "action_min": action_min,
+        "action_max": action_max,
+        "all_rows_valid": True,
+    }

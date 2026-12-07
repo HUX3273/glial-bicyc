@@ -175,6 +175,11 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         self.assertGreater(p.last_transfer_audit["margin"], 0.0)
         self.assertIn("cross_state_target_outcome_validation", p.last_hooks)
 
+        # Functional relation and consequence memory survive task boundaries.
+        remembered = len(p.nodes[1]["samples"])
+        p.on_task_boundary()
+        self.assertEqual(len(p.nodes[1]["samples"]), remembered)
+
         # Reverse the target-local evidence: neutral must now win.
         p.nodes[1]["samples"] = [
             (delta.copy(), np.asarray([-0.10, -0.10]) if delta[0] > 0.05

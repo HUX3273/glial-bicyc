@@ -39,6 +39,10 @@ class Stage2PauseGuardTest(unittest.TestCase):
             build_policy61("R61-M99")
         with self.assertRaises(KeyError):
             build_policy61("R61-M99-SHUF")
+        with self.assertRaises(KeyError):
+            build_policy61("R61-M01-extra")
+        with self.assertRaises(KeyError):
+            build_policy61("R61-M01-extra-SHUF")
         # Counterfactual arms remain subject to the Stage 1E source guard:
         # without a real candidate action log they must still fail closed.
         os.environ.pop("GLIA_FSCCL61_SHUFFLE_SOURCE", None)

@@ -198,18 +198,37 @@ class Glia61Controller(Glia40Controller):
         super().on_task_boundary(appr, task_for_log_only)
 
     def prepare_gradients(self, appr, cls_loss, kd_loss, flat_params,
-                          batch_idx: int) -> None:
+                          batch_idx: int, features=None) -> None:
         """Prevent sampled activation gradients leaking into later batches."""
         self.layer_probe.store.clear()
+        self._pending_feature_gradient_sketch = None
         self.pending_conflict = {
             "grad_conflict_cos": 0.0, "grad_conflict_proj": 0.0,
             "g_new_norm": 0.0, "g_old_norm": 0.0,
             "layer_conflict_mean": 0.0, "layer_conflict_max": 0.0,
             "layer_conflict_var": 0.0, "layer_norm_ratio": 1.0,
         }
-        super().prepare_gradients(appr, cls_loss, kd_loss, flat_params, batch_idx)
+        super().prepare_gradients(appr, cls_loss, kd_loss, flat_params, batch_idx,
+                                  features=features)
         if any(v is not None and len(v) > 0 for v in self.layer_probe.store.values()):
             self.hook_counts["layer_gradient_probe"] += 1
+        if (features is not None and kd_loss is not None
+                and getattr(kd_loss, "requires_grad", False)):
+            import torch
+            try:
+                grad_feature = torch.autograd.grad(
+                    kd_loss, features, retain_graph=True, allow_unused=True
+                )[0]
+                if grad_feature is not None:
+                    pooled = grad_feature.detach().reshape(
+                        -1, int(grad_feature.shape[-1])).mean(dim=0)
+                    if int(pooled.numel()) == 64:
+                        self._pending_feature_gradient_sketch = (
+                            pooled.float().cpu().numpy().astype(np.float64)
+                        )
+                        self.hook_counts["functional_feature_gradient"] += 1
+            except Exception:
+                self._pending_feature_gradient_sketch = None
 
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
         """Snapshot deterministic parameter coordinates after action scaling.
@@ -297,7 +316,8 @@ class Glia61Controller(Glia40Controller):
             "state_schema_fingerprint": STATE_SCHEMA_FINGERPRINT,
             "action_schema": schema_fingerprint(),
             "class_signal_source": "current_training_batch_only",
-            "jacobian_semantics": "not_a_historical_functional_jacobian",
+            "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+            "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
             "current_margin_proxy_jacobian_sketch": (
                 None if getattr(self, "_pending_margin_proxy_jacobian", None) is None
                 else self._pending_margin_proxy_jacobian.tolist()
@@ -320,7 +340,9 @@ class Glia61Controller(Glia40Controller):
             },
             class_signals=getattr(self, "_pending_class_signals", {}),
             gradient_sketch=getattr(self, "_pending_gradient_sketch", None),
-            jacobian_sketch=None,
+            jacobian_sketch=getattr(self, "_pending_margin_proxy_jacobian", None),
+            feature_gradient_sketch=getattr(
+                self, "_pending_feature_gradient_sketch", None),
         )
         self._last_transition = tr
         return tr
@@ -341,6 +363,8 @@ class Glia61Controller(Glia40Controller):
         self._pending_margin_proxy_jacobian = functional_margin_jacobian_sketch(
             kwargs.get("features"), means,
         )
+        if self._pending_margin_proxy_jacobian is not None:
+            self.hook_counts["functional_margin_jacobian"] += 1
         super().observe(appr, **kwargs)
         self.observe_count += 1
         tr = self._last_transition

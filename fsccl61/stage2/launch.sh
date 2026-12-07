@@ -47,11 +47,21 @@ for gpu in 1 2 3 4 5 6 7; do
 done
 wait $PIDS
 
+AGGREGATION_FAILED=0
 for i in $(seq -w 1 20); do
   arm="R61-M$i"
-  "$PY" "$REPO/fsccl61/pipeline/aggregate61.py" \
-    --stage 10ep --arm "$arm" --runs-root "$ROOT" \
-    --baseline "$BASE" --out "$ROOT/aggregation/$arm.json" \
-    > "$ROOT/aggregation/$arm.stdout" 2>&1 || true
+  if "$PY" "$REPO/fsccl61/pipeline/aggregate61.py" \
+      --stage 10ep --arm "$arm" --runs-root "$ROOT" \
+      --baseline "$BASE" --out "$ROOT/aggregation/$arm.json" \
+      > "$ROOT/aggregation/$arm.stdout" 2>&1; then
+    echo "PASS $arm" >> "$ROOT/aggregation/status.txt"
+  else
+    echo "INCOMPLETE $arm" >> "$ROOT/aggregation/status.txt"
+    AGGREGATION_FAILED=1
+  fi
 done
+if [ "$AGGREGATION_FAILED" -ne 0 ]; then
+  echo "STAGE2_AGGREGATION_INCOMPLETE $(date -u +%FT%TZ) COMMIT=$ACTUAL" > "$ROOT/_queue/FAILED"
+  exit 80
+fi
 echo "STAGE2_DONE $(date -u +%FT%TZ) COMMIT=$ACTUAL" > "$ROOT/_queue/DONE"

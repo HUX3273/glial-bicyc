@@ -31,7 +31,8 @@ def transition(i, good=True):
         state=x, action=action, reward=float(y[0] + y[1] - 0.0005),
         next_state=xn, outcome=y, arm="R61-M-DRAFT",
         info={"outcome_kind": "training_batch_proxy",
-              "jacobian_semantics": "not_a_historical_functional_jacobian",
+              "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+              "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
               "layer_action_regularizer": 0.0},
         layer_signals={k: {} for k in
                        ("layer1", "layer2", "layer3", "layer4")},

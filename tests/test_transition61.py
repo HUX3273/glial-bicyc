@@ -86,7 +86,7 @@ class TransitionContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "transitions61.jsonl")
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(json.dumps(make_transition().to_record()) + "\\n")
+                handle.write(json.dumps(make_transition().to_record()) + "\n")
             report = audit_transition_log(path, expected_count=1)
             self.assertTrue(report["all_rows_valid"])
             self.assertEqual(report["transition_count"], 1)
@@ -97,7 +97,7 @@ class TransitionContractTest(unittest.TestCase):
             rec = make_transition().to_record()
             rec["class_signals"]["17"] = {"images": [1, 2, 3]}
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(json.dumps(rec) + "\\n")
+                handle.write(json.dumps(rec) + "\n")
             with self.assertRaises(ValueError):
                 audit_transition_log(path)
 

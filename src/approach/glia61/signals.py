@@ -34,6 +34,8 @@ def layer_gradient_summaries(store: Mapping, registered) -> tuple[dict, np.ndarr
     """Summarise activation-gradient hooks into four bounded layer records."""
     result = {}
     sketch_parts = []
+    any_gradient = False
+    registered = set(registered or ())
     for layer in ("layer1", "layer2", "layer3", "layer4"):
         new = store.get((layer, "new"))
         old = store.get((layer, "old"))
@@ -51,6 +53,7 @@ def layer_gradient_summaries(store: Mapping, registered) -> tuple[dict, np.ndarr
         neg_proj = max(0.0, -dot / max(no * no, 1e-12))
         new_sketch = signed_hash_sketch(new, 16)
         old_sketch = signed_hash_sketch(old, 16)
+        any_gradient = any_gradient or bool(new.size or old.size)
         result[layer] = {
             "new_norm": nn,
             "old_norm": no,
@@ -59,10 +62,14 @@ def layer_gradient_summaries(store: Mapping, registered) -> tuple[dict, np.ndarr
             "norm_ratio": nn / max(no, 1e-12),
             "new_sketch": new_sketch.tolist(),
             "old_sketch": old_sketch.tolist(),
-            "observed": bool(new.size and old.size),
+            "registered": bool(layer in registered),
+            "observed": bool(layer in registered and new.size and old.size
+                             and new.size == old.size),
         }
         sketch_parts.extend((new_sketch, old_sketch))
-    return result, np.concatenate(sketch_parts).astype(np.float64)
+    sketch = (np.concatenate(sketch_parts).astype(np.float64)
+              if any_gradient else None)
+    return result, sketch
 
 
 def class_batch_summaries(logits, targets_local, targets_global,

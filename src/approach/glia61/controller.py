@@ -244,7 +244,7 @@ class Glia61Controller(Glia40Controller):
         if tr is not None and self.transition_log_path:
             with open(self.transition_log_path, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(tr.to_record(), sort_keys=True,
-                                         separators=(",", ":")) + "\\n")
+                                         separators=(",", ":")) + "\n")
             self.transition_count += 1
 
     def flush_identity(self) -> dict:

@@ -385,6 +385,7 @@ def build_mechanism61(arm: str, seed: int = 0, lr: float = 0.02,
                       eps: float = 0.0):
     key = str(arm).strip().upper()
     mid = key[4:7] if key.startswith("R61-M") else ""
+    from . import mechanism_advanced as advanced
     classes = {
         "M01": M01PredictiveFunctionalState,
         "M02": M02OutcomeContrastiveStates,
@@ -392,9 +393,21 @@ def build_mechanism61(arm: str, seed: int = 0, lr: float = 0.02,
         "M04": M04HierarchicalFunctionalContext,
         "M05": M05FunctionalTransitionGraph,
         "M06": M06DelayedFunctionalCredit,
+        "M07": advanced.M07CausalMicroIntervention,
+        "M08": advanced.M08ClassFunctionalHazard,
+        "M09": advanced.M09SparseFunctionalCollisionRepair,
+        "M10": advanced.M10FunctionalJacobianDamagePredictor,
+        "M11": advanced.M11FunctionalNullspaceProtection,
+        "M12": advanced.M12LayerwiseFunctionalConsequence,
+        "M13": advanced.M13AcquisitionPlateauPredictor,
+        "M14": advanced.M14ClassAcquisitionElasticity,
+        "M15": advanced.M15FunctionalGradientNovelty,
+        "M16": advanced.M16RetentionAcquisitionPareto,
+        "M17": advanced.M17PredictiveFunctionalMPC,
+        "M18": advanced.M18StateConditionedMetaplasticity,
+        "M19": advanced.M19LEBTAPGChannelArbitration,
+        "M20": advanced.M20CrossStateFunctionalTransfer,
     }
     if mid in classes:
         return classes[mid](seed=seed, lr=lr, eps=eps)
-    raise NotImplementedError(
-        "%s is not implemented; only M01-M06 have independent draft learners" % key
-    )
+    raise KeyError("unknown FSCCL-61 mechanism %r" % mid)

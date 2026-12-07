@@ -97,6 +97,6 @@
   },
   "expected_result": "smoke arm is zero-intervention and 1 epoch; selector must reject it fail-closed with fallback_used=false (no M01-M20 was run).",
   "final_code_commit": "7d5ac1c9d12d2c4c0131c77cae1947ecbf78ee6c",
-  "stage1c_source_manifest_sha256": "1b599eaa861cace72a330d2e8a5729bd0da3d24f4ac00cc82dd54153795dd42a",
+  "stage1c_source_manifest_sha256": "cfe6de12fa2f568c92fa0152fb64605d48f6f506db00bf3de257a4108309ecc5",
   "smoke_source_manifest_sha256": "70efec018cd603a7b978e10e1f7c3585287e26676b9595c327fa1ebbcedcd69b"
 }

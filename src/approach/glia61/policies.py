@@ -4,11 +4,11 @@ Audit policies:
   * R61-FIXED: always returns BASE_ACTION, no hooks.
   * R61-ZEROHOOK: runs a side-effect-free hook and returns BASE_ACTION.
 
-Stage 2 M01-M20 are defined independently in the authoritative Stage 2A
-specifications.  No mechanism implementation is registered yet.  The former
-R41-R60 adapter mapping was invalidated and quarantined; M01-M20 therefore
-remain fail-closed until independent implementations and behavior tests pass.
-There is no fallback: an unknown arm still raises immediately.
+Stage 2 M01-M20 are implemented as independent learners in
+``mechanisms.py`` and ``mechanism_advanced.py``, with a shared interface but
+separate memory/learning/retrieval paths.  The former R41-R60 adapter mapping
+was invalidated and quarantined.  Formal promotion remains controlled by the
+Stage 2 selector and independent Brain review.  There is no fallback.
 """
 from __future__ import annotations
 

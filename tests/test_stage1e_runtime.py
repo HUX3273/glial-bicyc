@@ -136,8 +136,7 @@ class RuntimeSchemaTest(unittest.TestCase):
                 replay_audit["dose"]["mean_step_l1"],
                 source_audit["dose"]["mean_step_l1"], places=12)
             self.assertEqual(controller.dose.n, len(vectors))
-            np.testing.assert_array_equal(
-                controller.dose.mean_dev, np.zeros(3, dtype=np.float64))
+            self.assertEqual(controller.dose.mean_dev.tolist(), [0.0, 0.0, 0.0])
 
     def test_layer_scales_only_action_counts_as_intervention(self):
         """A layer-scales-only deviation is a real intervention in the log."""

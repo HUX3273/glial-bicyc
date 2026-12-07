@@ -33,6 +33,7 @@ completed() {
 }
 failed() {
   local d="$1"
+  [ -f "$d/worker_failure.flag" ] && return 0
   [ -f "$d/run_record.json" ] &&
     grep -Eq '"status"\s*:\s*"(FAILED|INVALID)"' "$d/run_record.json" 2>/dev/null
 }
@@ -71,6 +72,11 @@ while :; do
       --stage 10ep --baseline "$BASE" --tag "$tag" >> "$LOG" 2>&1
     rc=$?
     set -e
+    echo "$rc" > "$ROOT/_queue/candidate_${mid}_s${seed}.exit"
+    if [ "$rc" -ne 0 ]; then
+      cand_fail=$(find "$ROOT" -maxdepth 1 -type d -name "${arm}_s${seed}_*" 2>/dev/null | head -n 1)
+      [ -z "$cand_fail" ] || touch "$cand_fail/worker_failure.flag"
+    fi
     log "END candidate $mid s$seed rc=$rc"
   else
     arm="R61-$mid-SHUF"
@@ -78,6 +84,11 @@ while :; do
     n=$(find "$ROOT" -maxdepth 1 -type d -name "${arm}_s${seed}_*" 2>/dev/null | wc -l)
     if [ "$n" -gt 0 ]; then log "$mid s$seed shuffle already reserved; skip"; continue; fi
     cand=$(find "$ROOT" -maxdepth 1 -type d -name "R61-${mid}_s${seed}_*" 2>/dev/null | head -n 1)
+    exit_file="$ROOT/_queue/candidate_${mid}_s${seed}.exit"
+    if [ -f "$exit_file" ] && [ "$(cat "$exit_file")" != "0" ]; then
+      log "$mid s$seed candidate process failed; control cannot be dose-matched, skip"
+      continue
+    fi
     if [ -z "$cand" ]; then
       log "$mid s$seed candidate not reserved yet; requeue control"
       ( flock -x 9; echo "$line" >> "$QUEUE" ) 9>"$LOCK"

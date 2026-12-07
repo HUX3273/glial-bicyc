@@ -438,11 +438,16 @@ class Glia61Controller(Glia40Controller):
                 f"{self.act_count} acts vs {self.observe_count} observations"
             )
         if not zero_mode:
-            if self.intervention_count <= 0:
-                raise IdentityError("INVALID_NO_INTERVENTION: intervention_count == 0")
+            # A mechanism may correctly choose the neutral action when no
+            # historical hazard is retrieved.  That is a valid negative
+            # candidate, not a corrupt run.  Require real policy hooks here;
+            # the selector's fixed-base behavior audit decides whether the
+            # mechanism actually changed the applied update.
+            if not any(int(v) > 0 for v in self.hook_counts.values()):
+                raise IdentityError("INVALID_NO_MECHANISM_HOOK: no policy hook fired")
             for name in getattr(self.policy, "required_hooks", ()) or ():
                 if self.hook_counts.get(name, 0) <= 0:
-                    raise IdentityError(f"INVALID_NO_INTERVENTION: hook {name} never fired")
+                    raise IdentityError(f"INVALID_NO_MECHANISM_HOOK: required hook {name} never fired")
         self.logger.log({"event": "close_audit", **snapshot, "zero_mode": zero_mode,
                          "action_log": self.action_log_path,
                          "action_log_count": self.action_log_count})

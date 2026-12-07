@@ -5,6 +5,7 @@ import numpy as np
 
 from .mechanism_base import IndependentMechanism61
 from .base import BASE_ACTION
+from .action_schema import project_layer_scales
 
 
 _BASE7 = np.asarray([1.0, 0.10, 1.0, 1.0, 1.0, 1.0, 1.0])
@@ -233,8 +234,10 @@ class M14ClassAcquisitionElasticity(IndependentMechanism61):
     def act(self, state):
         weights = [v["w"] for v in self.class_models.values() if v["count"] >= 2]
         if not weights:
-            self.last_hooks = ["class_elasticity_cold_start"]
-            return dict(BASE_ACTION)
+            exploration = self.rng.normal(
+                0.0, max(self.eps, 0.01), 7)
+            self.last_hooks = ["class_elasticity_cold_start_exploration"]
+            return self.action_from_signal(exploration, use_layers=True)
         elasticity = np.mean(weights, axis=0)
         exploration = self.rng.normal(
             0.0, max(self.eps, 0.01), 7)

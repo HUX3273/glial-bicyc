@@ -12,6 +12,14 @@ import platform
 import subprocess
 import sys
 import unittest
+import importlib.util
+
+# This script lives in fsccl61/pipeline; ensure the repo root is first so
+# discover() resolves fsccl61.pipeline.* and tests.* consistently.
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if _REPO_ROOT in sys.path:
+    sys.path.remove(_REPO_ROOT)
+sys.path.insert(0, _REPO_ROOT)
 
 
 def collect_ids(suite):
@@ -39,23 +47,32 @@ def main():
         ["git", "status", "--porcelain"], text=True).strip()
     code_head_env = os.environ.get("FSCCL61_CODE_HEAD", head)
 
+    # Use discover with explicit top-level dir for ALL modules.  This avoids
+    # loadTestsFromName('fsccl61.pipeline.X') picking up the wrong namespace
+    # when this script itself lives in fsccl61/pipeline (sys.path[0]).
+    def load_module(path, name):
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
+    def suite_of(mod):
+        return unittest.defaultTestLoader.loadTestsFromModule(mod)
+
     loaders = [
-        ("fsccl61.pipeline.test_stage1d_server",
-         unittest.defaultTestLoader.loadTestsFromName(
-             "fsccl61.pipeline.test_stage1d_server")),
-        ("fsccl61.pipeline.test_pipeline61_server",
-         unittest.defaultTestLoader.loadTestsFromName(
-             "fsccl61.pipeline.test_pipeline61_server")),
-        ("fsccl61.pipeline.test_stage1d_promotion_paths",
-         unittest.defaultTestLoader.loadTestsFromName(
-             "fsccl61.pipeline.test_stage1d_promotion_paths")),
-        ("tests/test_glia61_infra.py (discover)",
-         unittest.defaultTestLoader.discover("tests", pattern="test_glia61_infra.py")),
-        ("tests/test_stage1e_runtime.py (discover)",
-         unittest.defaultTestLoader.discover("tests", pattern="test_stage1e_runtime.py")),
-        ("tests/test_stage1f_log_integrity.py (discover)",
-         unittest.defaultTestLoader.discover(
-             "tests", pattern="test_stage1f_log_integrity.py")),
+        ("test_stage1d_server.py",
+         suite_of(load_module("fsccl61/pipeline/test_stage1d_server.py", "test_stage1d_server"))),
+        ("test_pipeline61_server.py",
+         suite_of(load_module("fsccl61/pipeline/test_pipeline61_server.py", "test_pipeline61_server"))),
+        ("test_stage1d_promotion_paths.py",
+         suite_of(load_module("fsccl61/pipeline/test_stage1d_promotion_paths.py", "test_stage1d_promotion_paths"))),
+        ("tests/test_glia61_infra.py",
+         suite_of(load_module("tests/test_glia61_infra.py", "test_glia61_infra"))),
+        ("tests/test_stage1e_runtime.py",
+         suite_of(load_module("tests/test_stage1e_runtime.py", "test_stage1e_runtime"))),
+        ("tests/test_stage1f_log_integrity.py",
+         suite_of(load_module("tests/test_stage1f_log_integrity.py", "test_stage1f_log_integrity"))),
     ]
 
     records = []

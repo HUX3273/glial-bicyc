@@ -1,0 +1,435 @@
+{
+  "all_pass": true,
+  "artifact": "stage1f_test_evidence",
+  "branch": "fsccl61",
+  "code_commit_under_test": "7453738cbc8b96cd29d037b0d842b6fac2d329b0",
+  "collection_note": "Test ids collected BEFORE suite.run(); unittest consumes _tests during run, which caused the Stage 1E empty-tests-array defect.",
+  "commit": "7453738cbc8b96cd29d037b0d842b6fac2d329b0",
+  "commit_short": "7453738cbc8b",
+  "generated_utc": "2026-12-07T05:59:29.602575+00:00",
+  "modules": [
+    {
+      "collected_ids_count": 25,
+      "module": "test_stage1d_server.py",
+      "n_failures": 0,
+      "n_tests": 25,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_stage1d_server.AggregationTest.test_complete_two_seed_aggregates_but_control_required",
+          "name": "AggregationTest.test_complete_two_seed_aggregates_but_control_required",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_config_mismatch_rejected",
+          "name": "AggregationTest.test_config_mismatch_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_duplicate_seed_rejected",
+          "name": "AggregationTest.test_duplicate_seed_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_failed_run_rejected",
+          "name": "AggregationTest.test_failed_run_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_manifest_mismatch_rejected",
+          "name": "AggregationTest.test_manifest_mismatch_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_missing_seed_is_not_eligible",
+          "name": "AggregationTest.test_missing_seed_is_not_eligible",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_no_control_blocks_promotion",
+          "name": "AggregationTest.test_no_control_blocks_promotion",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_paired_control_enables_promotion",
+          "name": "AggregationTest.test_paired_control_enables_promotion",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.AggregationTest.test_unpaired_control_is_rejected",
+          "name": "AggregationTest.test_unpaired_control_is_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_bank_hash_is_order_independent",
+          "name": "BehaviorAuditTest.test_bank_hash_is_order_independent",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_deviation_is_not_variance",
+          "name": "BehaviorAuditTest.test_deviation_is_not_variance",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_layer_scales_change_bank_hash",
+          "name": "BehaviorAuditTest.test_layer_scales_change_bank_hash",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_layer_scales_only_is_real_behavior_change",
+          "name": "BehaviorAuditTest.test_layer_scales_only_is_real_behavior_change",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_neutral_log_has_zero_delta",
+          "name": "BehaviorAuditTest.test_neutral_log_has_zero_delta",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_non_neutral_reference_rejected",
+          "name": "BehaviorAuditTest.test_non_neutral_reference_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.BehaviorAuditTest.test_sequence_hash_detects_reordering",
+          "name": "BehaviorAuditTest.test_sequence_hash_detects_reordering",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_counterfactual_not_beaten",
+          "name": "PromotionGateTest.test_10ep_counterfactual_not_beaten",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_dose_invalid",
+          "name": "PromotionGateTest.test_10ep_dose_invalid",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_missing_authenticity_fields_rejected",
+          "name": "PromotionGateTest.test_10ep_missing_authenticity_fields_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_missing_counterfactual",
+          "name": "PromotionGateTest.test_10ep_missing_counterfactual",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_two_seed_positive",
+          "name": "PromotionGateTest.test_10ep_two_seed_positive",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_10ep_wrong_field_types_and_fingerprint_rejected",
+          "name": "PromotionGateTest.test_10ep_wrong_field_types_and_fingerprint_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_200ep_positive",
+          "name": "PromotionGateTest.test_200ep_positive",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_30ep_three_seed_positive",
+          "name": "PromotionGateTest.test_30ep_three_seed_positive",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_server.PromotionGateTest.test_fixed_base_zero_rejected",
+          "name": "PromotionGateTest.test_fixed_base_zero_rejected",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "collected_ids_count": 15,
+      "module": "test_pipeline61_server.py",
+      "n_failures": 0,
+      "n_tests": 15,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_pipeline61_server.PipelineTest.test_baseline_hash_mismatch",
+          "name": "PipelineTest.test_baseline_hash_mismatch",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.PipelineTest.test_missing_baseline",
+          "name": "PipelineTest.test_missing_baseline",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.PipelineTest.test_no_fallback",
+          "name": "PipelineTest.test_no_fallback",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.RunManagerTest.test_no_overwrite",
+          "name": "RunManagerTest.test_no_overwrite",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_10ep_inactive_and_no_fixedbase",
+          "name": "SelectorTest.test_10ep_inactive_and_no_fixedbase",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_10ep_metrics",
+          "name": "SelectorTest.test_10ep_metrics",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_10ep_pass",
+          "name": "SelectorTest.test_10ep_pass",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_10ep_seed_set",
+          "name": "SelectorTest.test_10ep_seed_set",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_10ep_task",
+          "name": "SelectorTest.test_10ep_task",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_200ep",
+          "name": "SelectorTest.test_200ep",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_30ep_pass",
+          "name": "SelectorTest.test_30ep_pass",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_30ep_short_task",
+          "name": "SelectorTest.test_30ep_short_task",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_30ep_single_seed",
+          "name": "SelectorTest.test_30ep_single_seed",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_empty_is_valid",
+          "name": "SelectorTest.test_empty_is_valid",
+          "status": "PASS"
+        },
+        {
+          "id": "test_pipeline61_server.SelectorTest.test_percent",
+          "name": "SelectorTest.test_percent",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "collected_ids_count": 12,
+      "module": "test_stage1d_promotion_paths.py",
+      "n_failures": 0,
+      "n_tests": 12,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_10ep_missing_seed_rejected",
+          "name": "PromotionPathTest.test_10ep_missing_seed_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_10ep_two_seed_full_positive_path",
+          "name": "PromotionPathTest.test_10ep_two_seed_full_positive_path",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_200ep_task_mean_and_paired_seed_positive_path",
+          "name": "PromotionPathTest.test_200ep_task_mean_and_paired_seed_positive_path",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_30ep_config_mismatch_rejected",
+          "name": "PromotionPathTest.test_30ep_config_mismatch_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_30ep_three_seed_full_positive_path",
+          "name": "PromotionPathTest.test_30ep_three_seed_full_positive_path",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_fixed_base_no_behavior_difference_rejected",
+          "name": "PromotionPathTest.test_fixed_base_no_behavior_difference_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.PromotionPathTest.test_state_shuffled_not_beaten_rejected",
+          "name": "PromotionPathTest.test_state_shuffled_not_beaten_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.ShuffleAuthenticityTest.test_bank_mismatch_rejected",
+          "name": "ShuffleAuthenticityTest.test_bank_mismatch_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.ShuffleAuthenticityTest.test_candidate_audit_missing_explicit_layers_rejected",
+          "name": "ShuffleAuthenticityTest.test_candidate_audit_missing_explicit_layers_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.ShuffleAuthenticityTest.test_identity_permutation_rejected",
+          "name": "ShuffleAuthenticityTest.test_identity_permutation_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.ShuffleAuthenticityTest.test_layer_scales_dropped_rejected",
+          "name": "ShuffleAuthenticityTest.test_layer_scales_dropped_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1d_promotion_paths.ShuffleAuthenticityTest.test_replay_changes_order_but_keeps_full_multiset",
+          "name": "ShuffleAuthenticityTest.test_replay_changes_order_but_keeps_full_multiset",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "collected_ids_count": 8,
+      "module": "tests/test_glia61_infra.py",
+      "n_failures": 0,
+      "n_tests": 8,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_glia61_infra.BaseActionTest.test_clip",
+          "name": "BaseActionTest.test_clip",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.BaseActionTest.test_neutral",
+          "name": "BaseActionTest.test_neutral",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.ConfigTest.test_accepts_61_key",
+          "name": "ConfigTest.test_accepts_61_key",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.ConfigTest.test_apply_writes_effective",
+          "name": "ConfigTest.test_apply_writes_effective",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.ConfigTest.test_precedence_and_hash",
+          "name": "ConfigTest.test_precedence_and_hash",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.ConfigTest.test_rejects_h6_key",
+          "name": "ConfigTest.test_rejects_h6_key",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.PolicyTest.test_fixed_and_zero_hook",
+          "name": "PolicyTest.test_fixed_and_zero_hook",
+          "status": "PASS"
+        },
+        {
+          "id": "test_glia61_infra.PolicyTest.test_mxx_fails",
+          "name": "PolicyTest.test_mxx_fails",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "collected_ids_count": 4,
+      "module": "tests/test_stage1e_runtime.py",
+      "n_failures": 0,
+      "n_tests": 4,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_stage1e_runtime.RuntimeSchemaTest.test_audit_log_full_schema_roundtrip",
+          "name": "RuntimeSchemaTest.test_audit_log_full_schema_roundtrip",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1e_runtime.RuntimeSchemaTest.test_candidate_shuffle_replays_full_seven_components",
+          "name": "RuntimeSchemaTest.test_candidate_shuffle_replays_full_seven_components",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1e_runtime.RuntimeSchemaTest.test_candidate_shuffle_requires_real_source",
+          "name": "RuntimeSchemaTest.test_candidate_shuffle_requires_real_source",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1e_runtime.RuntimeSchemaTest.test_layer_scales_only_action_counts_as_intervention",
+          "name": "RuntimeSchemaTest.test_layer_scales_only_action_counts_as_intervention",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "collected_ids_count": 8,
+      "module": "tests/test_stage1f_log_integrity.py",
+      "n_failures": 0,
+      "n_tests": 8,
+      "ok": true,
+      "tests": [
+        {
+          "id": "test_stage1f_log_integrity.StateActionPairingTest.test_shuffle_keeps_states_and_multiset_but_changes_pairing",
+          "name": "StateActionPairingTest.test_shuffle_keeps_states_and_multiset_but_changes_pairing",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_complete_log_has_all_explicit_records",
+          "name": "StrictLogIntegrityTest.test_complete_log_has_all_explicit_records",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_missing_layer_scales_rejected",
+          "name": "StrictLogIntegrityTest.test_missing_layer_scales_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_missing_schema_fingerprint_rejected",
+          "name": "StrictLogIntegrityTest.test_missing_schema_fingerprint_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_non_finite_layer_rejected",
+          "name": "StrictLogIntegrityTest.test_non_finite_layer_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_schema_helper_keeps_neutral_default_but_audit_does_not",
+          "name": "StrictLogIntegrityTest.test_schema_helper_keeps_neutral_default_but_audit_does_not",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_wrong_layer_count_rejected",
+          "name": "StrictLogIntegrityTest.test_wrong_layer_count_rejected",
+          "status": "PASS"
+        },
+        {
+          "id": "test_stage1f_log_integrity.StrictLogIntegrityTest.test_wrong_schema_fingerprint_rejected",
+          "name": "StrictLogIntegrityTest.test_wrong_schema_fingerprint_rejected",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "note": "Promotion tests use synthetic immutable run dirs; runtime/log tests exercise real production parsers and policies. No GPU, no network training, no M01-M20 started.",
+  "numpy": "1.26.4",
+  "per_test_names_recorded": true,
+  "python": "3.10.20",
+  "status_porcelain_at_test": "M fsccl61/pipeline/make_stage1f_evidence.py\n?? fsccl61/stage1f/",
+  "synthetic": true,
+  "total_failures": 0,
+  "total_tests": 72,
+  "worktree_clean_at_test": false
+}

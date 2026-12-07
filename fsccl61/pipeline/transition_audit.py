@@ -99,8 +99,14 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
             if gradient_sketch is not None and (
                     not isinstance(gradient_sketch, list) or len(gradient_sketch) != 128):
                 raise ValueError("%s gradient_sketch must be null or length 128" % where)
-            if rec.get("jacobian_sketch") is not None:
-                raise ValueError("%s historical jacobian_sketch is not implemented" % where)
+            jacobian = rec.get("jacobian_sketch")
+            if jacobian is not None and (
+                    not isinstance(jacobian, list) or len(jacobian) != 64):
+                raise ValueError("%s jacobian_sketch must be null or length 64" % where)
+            feature_gradient = rec.get("feature_gradient_sketch")
+            if feature_gradient is not None and (
+                    not isinstance(feature_gradient, list) or len(feature_gradient) != 64):
+                raise ValueError("%s feature_gradient_sketch must be null or length 64" % where)
             info = rec.get("info")
             if not isinstance(info, dict):
                 raise ValueError("%s info must be an object" % where)
@@ -111,8 +117,11 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
             if info.get("outcome_kind") != "training_batch_proxy":
                 raise ValueError("%s outcome is not explicitly proxy-qualified" % where)
             if info.get("jacobian_semantics") != \
-                    "not_a_historical_functional_jacobian":
-                raise ValueError("%s Jacobian semantics missing/incorrect" % where)
+                    "current_old_prototype_distance_proxy_wrt_feature_mean_v1":
+                raise ValueError("%s feature-space Jacobian semantics missing/incorrect" % where)
+            if info.get("feature_gradient_semantics") != \
+                    "current_batch_kd_gradient_wrt_feature_mean_v1":
+                raise ValueError("%s feature-gradient semantics missing/incorrect" % where)
             expected_layer_reg = sum((v - 1.0) ** 2 for v in action[3:]) / 4.0
             if abs(float(info.get("layer_action_regularizer", float("nan")))
                    - expected_layer_reg) > 1e-8:

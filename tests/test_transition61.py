@@ -121,6 +121,30 @@ class TransitionContractTest(unittest.TestCase):
         self.assertEqual(tr.info["jacobian_semantics"],
                          "not_a_historical_functional_jacobian")
 
+
+    def test_realised_per_layer_parameter_updates_are_sampled_without_rng(self):
+        import torch
+        class TinyBackbone(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                for name in ("layer1", "layer2", "layer3", "layer4"):
+                    setattr(self, name, torch.nn.Linear(4, 4, bias=True))
+        model = TinyBackbone()
+        controller = object.__new__(Glia61Controller)
+        controller._pre_step_layer_samples = {}
+        controller.before_optimizer_step(type("A", (), {"model": model})(),
+                                         samples_per_parameter=4)
+        with torch.no_grad():
+            for p in model.parameters():
+                p.add_(0.01)
+        controller.after_optimizer_step(type("A", (), {"model": model})())
+        signals = controller._pending_layer_update_signals
+        self.assertEqual(set(signals), {"layer1", "layer2", "layer3", "layer4"})
+        for layer in signals:
+            self.assertGreater(signals[layer]["sampled_parameter_update_count"], 0)
+            self.assertGreater(signals[layer]["sampled_parameter_update_norm"], 0.0)
+            self.assertEqual(len(signals[layer]["parameter_update_sketch"]), 16)
+
     def test_missing_layer_gradient_is_absent_not_fabricated(self):
         result, sketch = layer_gradient_summaries({}, [])
         self.assertIsNone(sketch)

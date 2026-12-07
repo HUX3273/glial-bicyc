@@ -4,6 +4,7 @@ import sys
 import json
 import tempfile
 import unittest
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
@@ -148,7 +149,7 @@ class TransitionContractTest(unittest.TestCase):
         controller._pending_class_signals = {"17": {"count": 2}}
         controller._pending_gradient_sketch = np.ones(128)
         controller.policy = type("Policy", (), {"last_intervention_record": None})()
-        controller.hook_counts = {}
+        controller.hook_counts = Counter()
         controller._pending_margin_proxy_jacobian = np.ones(64)
         controller._pending_feature_gradient_sketch = -np.ones(64)
         tr = controller._make_transition(

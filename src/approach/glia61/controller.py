@@ -341,6 +341,11 @@ class Glia61Controller(Glia40Controller):
     def close(self) -> None:
         zero_mode = os.environ.get("GLIA_FSCCL61_ZERO_INTERVENTION", "0") == "1"
         snapshot = self.flush_identity()
+        if self.transition_log_path and self.transition_count != self.observe_count:
+            raise IdentityError(
+                "INVALID_TRANSITION_LOG_COUNT: "
+                f"{self.transition_count} logged vs {self.observe_count} observed"
+            )
         if not zero_mode:
             if self.intervention_count <= 0:
                 raise IdentityError("INVALID_NO_INTERVENTION: intervention_count == 0")

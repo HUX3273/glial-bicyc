@@ -194,7 +194,7 @@ class TransitionContractTest(unittest.TestCase):
         model = TinyBackbone()
         controller = object.__new__(Glia61Controller)
         controller._pre_step_layer_samples = {}
-        controller.hook_counts = {}
+        controller.hook_counts = Counter()
         controller.before_optimizer_step(type("A", (), {"model": model})(),
                                          samples_per_parameter=4)
         with torch.no_grad():

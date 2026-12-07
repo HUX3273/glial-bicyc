@@ -37,10 +37,14 @@ class Stage2PauseGuardTest(unittest.TestCase):
             with open(os.path.join(root, mid + ".json"), encoding="utf-8") as fh:
                 cfg = json.load(fh)
             self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], mid)
-            self.assertEqual(set(cfg), {
+            expected = {
                 "GLIA_FSCCL61_MECHANISM_ID", "GLIA_FSCCL61_LR",
                 "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
-            })
+            }
+            if mid == "M20":
+                expected.add("GLIA_FSCCL61_STATE_CONDITIONED")
+                self.assertEqual(cfg["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
+            self.assertEqual(set(cfg), expected)
             self.assertNotIn("GLIA_FSCCL61_SOURCE_RULE", cfg)
 
     def test_mechanism_config_parser_rejects_legacy_mapping_fields(self):
@@ -64,6 +68,20 @@ class Stage2PauseGuardTest(unittest.TestCase):
             wrong["GLIA_FSCCL61_MECHANISM_ID"] = "M02"
             with self.assertRaises(ValueError):
                 parse_mechanism_config(json.dumps(wrong))
+
+            os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
+            m20 = dict(valid)
+            m20["GLIA_FSCCL61_MECHANISM_ID"] = "M20"
+            m20["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
+            self.assertEqual(parse_mechanism_config(json.dumps(m20)), m20)
+            missing_attestation = dict(m20)
+            missing_attestation.pop("GLIA_FSCCL61_STATE_CONDITIONED")
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(missing_attestation))
+            invalid_attestation = dict(m20)
+            invalid_attestation["GLIA_FSCCL61_STATE_CONDITIONED"] = "yes"
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(invalid_attestation))
         finally:
             if old is None:
                 os.environ.pop("GLIA_FSCCL61_ARM", None)

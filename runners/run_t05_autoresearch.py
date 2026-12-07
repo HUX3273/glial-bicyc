@@ -107,7 +107,8 @@ def patch_eval_official() -> None:
 def collect_matrix(acc_tag_path: pathlib.Path) -> dict:
     import numpy as np
 
-    a = np.loadtxt(acc_tag_path, delimiter=",") * 100.0
+    # acc_tag is tab/whitespace separated (the same format used by main_incremental)
+    a = np.loadtxt(acc_tag_path) * 100.0
     if a.ndim != 2 or a.shape[0] < 2 or a.shape[1] != 10:
         raise ValueError(f"acc_tag must be a 10-column task matrix, got {a.shape}")
     final = a[-1]

@@ -131,14 +131,14 @@ x_t ∈ R^32：StateObserver 的在线状态；a_t ∈ R^7：完整执行动作�
 
 ## M12 — Layer-wise Functional Consequence Map
 
-1. **状态输入**：x_t、四个 ResNet stage 的新旧梯度冲突、梯度范数和实际更新范数。
-2. **胶质记忆**：四个独立 online consequence models F_l(x,a)→y，保存每层状态—动作—结果系数和不确定性。
-3. **学习关系**：学习某层受到某更新剂量时对 acquisition/retention proxy 的条件后果；不能预设静态层比例。
-4. **在线检索**：分别查询四个层模型，获得各层预测损伤/收益。
-5. **更新影响**：直接输出四个 layer scales，按层净效用分配更新预算，均值归一为 1。
-6. **区别**：核心是学习到的四层后果函数；M09稀疏检索，M11从 Jacobian 几何推导保护。
+1. **状态输入**：x_t、四个 ResNet stage 的梯度冲突、实际 sampled parameter update RMS，以及四维 layer-scale dose。
+2. **胶质记忆**：四个独立 online consequence models F_l(x, a_layer1:4, update_rms_l)→(acquisition_proxy, retention_proxy)。
+3. **学习关系**：在四维 layer-scale 正交小扰动下，学习每层自身更新量与全局 acquisition/retention proxy 的条件边际关系，并显式控制其他层剂量。
+4. **在线检索**：分别查询四个层模型，对每层在低/高剂量下的预测效用求差，得到 layer-specific marginal utility。
+5. **更新影响**：输出四个 layer scales；使用有界 mean-one projection 保持 7D action contract。
+6. **区别**：学习四个独立层级 consequence functions；M09只检索稀疏冲突原子，M11从 Jacobian 几何估计敏感子空间。
 
-最小流程：每层更新 F_l；观测层后果后回归校准；当前状态得到四层 utility 后生成 layer scales。没有真实 per-layer outcome 不得用静态常数代替。
+最小流程：每层在线更新独立 RLS consequence model；观测实际 sampled update 与 proxy outcome 后校准；按各层预测边际效用分配更新预算。模型学习的是层剂量的条件后果，不将全局 outcome 简单复制成四个伪标签。
 
 ## M13 — Acquisition Plateau Predictor
 

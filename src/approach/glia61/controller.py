@@ -223,8 +223,8 @@ class Glia61Controller(Glia40Controller):
                     pooled = grad_feature.detach().reshape(
                         -1, int(grad_feature.shape[-1])).mean(dim=0)
                     if int(pooled.numel()) == 64:
-                        self._pending_feature_gradient_sketch = (
-                            pooled.float().cpu().numpy().astype(np.float64)
+                        self._pending_feature_gradient_sketch = signed_hash_sketch(
+                            pooled.float().cpu().numpy().astype(np.float64), 64
                         )
                         self.hook_counts["functional_feature_gradient"] += 1
             except Exception:

@@ -1,0 +1,192 @@
+{
+  "baseline_config_hash": "NOT_RECORDED_IN_H6_30EP_SUMMARY",
+  "fixedbase_10ep": {
+    "0": {
+      "A_inc_diag": 27.78,
+      "A_last": 19.25,
+      "H6_10ep_sha256": "b73d3f22358e65d7a0786b57a659e1971b382620f41572e417b837bd908fc985",
+      "H6_summary_A_last": 19.25,
+      "acc_tag_sha256": "b73d3f22358e65d7a0786b57a659e1971b382620f41572e417b837bd908fc985",
+      "byte_identical_to_H6": true,
+      "final": [
+        31.4,
+        10.6,
+        20.4,
+        10.4,
+        29.6,
+        17.1,
+        19.5,
+        20.2,
+        19.0,
+        14.3
+      ],
+      "forget_max_minus_final": 9.1,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1b/fixedbase/s0_retry2/cifar100_icarl_bicyc_lebt_apg_T05_AR_fsccl61_fixedbase_s0r2_s0/results/acc_tag-2026-12-07-10-50-25.txt"
+    },
+    "1": {
+      "A_inc_diag": 28.25,
+      "A_last": 19.54,
+      "H6_10ep_sha256": "07a68935d4488ce8df07acd76919e777ecaef54301deca5d7def5aa5d274538a",
+      "H6_summary_A_last": 19.540000000000003,
+      "acc_tag_sha256": "07a68935d4488ce8df07acd76919e777ecaef54301deca5d7def5aa5d274538a",
+      "byte_identical_to_H6": true,
+      "final": [
+        33.2,
+        11.0,
+        19.9,
+        9.9,
+        29.9,
+        15.0,
+        19.8,
+        20.6,
+        19.8,
+        16.3
+      ],
+      "forget_max_minus_final": 8.94,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1b/fixedbase/s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_fsccl61_fixedbase_s1_s1/results/acc_tag-2026-12-07-10-45-25.txt"
+    }
+  },
+  "h6_eff_10ep": {
+    "A_inc": 28.015,
+    "A_last": 19.395,
+    "Forget": 8.62,
+    "mean_final": [
+      32.3,
+      10.8,
+      20.15,
+      10.15,
+      29.75,
+      16.05,
+      19.65,
+      20.4,
+      19.4,
+      15.3
+    ],
+    "per_seed": {
+      "0": {
+        "A_inc": 27.78,
+        "A_last": 19.25,
+        "Forget": 8.53
+      },
+      "1": {
+        "A_inc": 28.25,
+        "A_last": 19.540000000000003,
+        "Forget": 8.709999999999999
+      }
+    },
+    "seeds": [
+      "0",
+      "1"
+    ]
+  },
+  "h6_eff_30ep": {
+    "A_inc": 43.2467,
+    "A_last": 34.5033,
+    "Forget": 8.7433,
+    "mean_final": [
+      54.7,
+      23.5667,
+      33.2667,
+      23.4667,
+      45.0,
+      25.4333,
+      39.6333,
+      33.3667,
+      37.7,
+      28.9
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "official5_200ep": {
+    "A_last": 52.066,
+    "mean_final": [
+      58.82,
+      38.16,
+      52.26,
+      41.64,
+      57.44,
+      45.4,
+      56.3,
+      53.14,
+      56.82,
+      60.68
+    ]
+  },
+  "state_shuffled_10ep": {
+    "bank": {
+      "max": [
+        1.0364,
+        0.6,
+        1.0
+      ],
+      "mean": [
+        0.683283,
+        0.242039,
+        1.0
+      ],
+      "min": [
+        0.3364,
+        0.0,
+        1.0
+      ],
+      "neutral": false,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1b/shuffle_bank_r44_s0.npy",
+      "shape": [
+        116,
+        3
+      ],
+      "std": [
+        0.174201,
+        0.134736,
+        0.0
+      ]
+    },
+    "caveat": "dose-matched to R44, not to an R61 mechanism; template control only",
+    "per_seed": {
+      "0": {
+        "A_inc_diag": 27.71,
+        "A_last": 19.23,
+        "acc_tag_sha256": "52625ebf0d0d0d0330baf3c814b1336c0249ef343418c56926d5501a9e491f31",
+        "final": [
+          31.0,
+          10.5,
+          20.0,
+          10.4,
+          29.9,
+          17.0,
+          19.8,
+          20.3,
+          19.3,
+          14.1
+        ],
+        "forget_max_minus_final": 9.06,
+        "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1b/shuffle/s0/cifar100_icarl_bicyc_lebt_apg_T05_AR_fsccl61_shuffle_s0_s0/results/acc_tag-2026-12-07-10-52-21.txt"
+      },
+      "1": {
+        "A_inc_diag": 28.2,
+        "A_last": 19.44,
+        "acc_tag_sha256": "961f7007e133912c5a541fdce3dcce854c84a9e92589c5ec9330d80396d771ca",
+        "final": [
+          33.3,
+          11.4,
+          19.2,
+          9.7,
+          29.8,
+          15.3,
+          19.0,
+          20.6,
+          20.0,
+          16.1
+        ],
+        "forget_max_minus_final": 9.01,
+        "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1b/shuffle/s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_fsccl61_shuffle_s1_s1/results/acc_tag-2026-12-07-10-52-21.txt"
+      }
+    },
+    "source_mechanism": "FSCCL-60 R44 seed0 10ep (historical real controller)",
+    "status": "COMPLETE"
+  }
+}

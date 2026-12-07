@@ -2,7 +2,7 @@ name: FSCCL-61 CPU contract tests
 
 on:
   push:
-    branches: [fsccl61]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"

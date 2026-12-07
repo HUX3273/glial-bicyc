@@ -15,7 +15,7 @@ if PIPELINE not in sys.path:
     sys.path.insert(0, PIPELINE)
 
 import numpy as np
-from approach.glia61.action_schema import BASE_FULL_VEC
+from approach.glia61.action_schema import BASE_FULL_VEC, project_layer_scales
 from approach.glia61.transition import (
     STATE_DIM, OUTCOME_DIM, TRANSITION_SCHEMA, Transition61,
 )
@@ -100,6 +100,13 @@ class TransitionContractTest(unittest.TestCase):
                 handle.write(json.dumps(rec) + "\n")
             with self.assertRaises(ValueError):
                 audit_transition_log(path)
+
+
+    def test_layer_projection_is_bounded_and_mean_one(self):
+        projected = project_layer_scales([0.5, 0.5, 0.5, 1.5])
+        self.assertTrue(all(0.5 <= x <= 1.5 for x in projected))
+        self.assertAlmostEqual(sum(projected) / 4.0, 1.0, places=10)
+        self.assertEqual(project_layer_scales([1.0] * 4), [1.0] * 4)
 
     def test_hash_sketch_is_deterministic_and_bounded(self):
         x = np.linspace(-1.0, 1.0, 4096)

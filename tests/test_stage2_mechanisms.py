@@ -6,6 +6,7 @@ import os
 import unittest
 
 from approach.glia61.policies import build_policy61
+from approach.glia61.config import parse_mechanism_config
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUTH = os.path.join(REPO, "fsccl61", "stage2", "AUTHORITATIVE_MECHANISMS.md")
@@ -41,6 +42,31 @@ class Stage2PauseGuardTest(unittest.TestCase):
                 "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
             })
             self.assertNotIn("GLIA_FSCCL61_SOURCE_RULE", cfg)
+
+    def test_mechanism_config_parser_rejects_legacy_mapping_fields(self):
+        old = os.environ.get("GLIA_FSCCL61_ARM")
+        os.environ["GLIA_FSCCL61_ARM"] = "R61-M01"
+        try:
+            valid = {
+                "GLIA_FSCCL61_MECHANISM_ID": "M01",
+                "GLIA_FSCCL61_LR": "0.02",
+                "GLIA_FSCCL61_EPS": "0.35",
+                "GLIA_FSCCL61_GRAD_EVERY": "4",
+            }
+            self.assertEqual(parse_mechanism_config(json.dumps(valid)), valid)
+            invalid = dict(valid)
+            invalid["GLIA_FSCCL61_SOURCE_RULE"] = "R41"
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(invalid))
+            wrong = dict(valid)
+            wrong["GLIA_FSCCL61_MECHANISM_ID"] = "M02"
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(wrong))
+        finally:
+            if old is None:
+                os.environ.pop("GLIA_FSCCL61_ARM", None)
+            else:
+                os.environ["GLIA_FSCCL61_ARM"] = old
 
     def test_stage2_launchers_are_fail_closed_on_authorization_and_commit(self):
         for name in ("launch.sh", "worker.sh"):

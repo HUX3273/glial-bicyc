@@ -224,7 +224,7 @@ Stage 1C 只修改 `runners/run_t05_autoresearch.py` 和 `fsccl61/pipeline/pipel
 - `fsccl61/stage1c/h6_eff_30ep_baseline_identity.json`
 - `fsccl61/stage1c/h6_eff_30ep_baseline.json`
 - `fsccl61/stage1c/zero_intervention_reconciliation.json`
-- `fsccl61/stage1c/source_manifest.json`（133 code files，`manifest_sha256=1b599eaa861cace72a330d2e8a5729bd0da3d24f4ac00cc82dd54153795dd42a`）
+- `fsccl61/stage1c/source_manifest.json`（133 code files，生成时 git status clean，head d18e0b5，`manifest_sha256=cfe6de12fa2f568c92fa0152fb64605d48f6f506db00bf3de257a4108309ecc5`）
 - `runs_fsccl61/stage1c/h6eff_30ep/per_seed_results.json`
 - Stage 1B 审计更正：`fsccl61/stage1b/FSCCL61_STAGE1B_FINAL_AUDIT.md`（189→172）
 

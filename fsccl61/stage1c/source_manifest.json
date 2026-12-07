@@ -1,10 +1,17 @@
 {
-  "stage": "1C",
   "branch": "fsccl61",
-  "head": "7d5ac1c9d12d2c4c0131c77cae1947ecbf78ee6c",
-  "status_clean": false,
+  "code_only": true,
+  "head": "d18e0b5fdf4a625e05baa990ad079b1b664969d1",
+  "historical_runtime_commit": "cfe2593d61e6907792d17bacb5aaf75cc6b36f3f",
+  "historical_runtime_is_ancestor": true,
+  "manifest_sha256": "cfe6de12fa2f568c92fa0152fb64605d48f6f506db00bf3de257a4108309ecc5",
   "n_files": 133,
-  "manifest_sha256": "1b599eaa861cace72a330d2e8a5729bd0da3d24f4ac00cc82dd54153795dd42a",
+  "repo": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl61_dev",
+  "runtime_commits": {
+    "fixedbase_10ep": "a385146876c00d7f2eb3291fe6243cb6e799e197",
+    "state_shuffled_10ep": "a385146876c00d7f2eb3291fe6243cb6e799e197",
+    "zero_equiv_v4": "b63661eaea28f9d9b27773eb9a211bb490337ac8"
+  },
   "source_sha256": {
     "fsccl61/pipeline/make_selector_artifact.py": "be7a2518a495299922a9cd8be79b142ac08cd1f533f585c949c59f2cdcd1f453",
     "fsccl61/pipeline/pipeline_fsccl61.py": "aebcfb73f9e118132a02934245ea8f98e6aeaec10bfe6adb7ae49bfae506d5d3",
@@ -140,6 +147,6 @@
     "tests/test_glia60.py": "012964506db5a0a0416a0433aa6e863a6a50b317f2aa921a7f16ae23feb2cf58",
     "tests/test_glia61_infra.py": "079797e0af13046b802321f98df3a34538d40128e04347293ab655c87763cb4a"
   },
-  "scope": "src + fsccl61/pipeline + runners + tests; code files only",
-  "stage1b_manifest_sha256": "6f93334c514038c4026dcbbc41a0b766879752db87b1c630960638a455865ef8"
+  "status_clean": true,
+  "total_bytes": 1081583
 }

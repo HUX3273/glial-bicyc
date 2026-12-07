@@ -21,8 +21,8 @@ import numpy as np
 
 from .base import BASE_ACTION, BASE_ACTION_VEC, clip_action
 from .action_schema import (
-    SCALAR_KEYS, LAYER_KEY, LAYER_COUNT, FULL_KEYS, FULL_N,
-    log_to_full_vec, action_to_full_vec, full_vec_to_action,
+    SCALAR_KEYS, LAYER_KEY, LAYER_COUNT, LAYER_CLIP, FULL_KEYS, FULL_N,
+    log_to_full_vec, log_to_full_vec_strict, action_to_full_vec, full_vec_to_action,
     neutral_full_vec, bank_sha256, sequence_sha256, normalize_layers,
     schema_fingerprint,
 )
@@ -45,7 +45,7 @@ def action_sequence_sha256(vectors) -> str:
     return sequence_sha256(vectors)
 
 
-def _read_action_log_bank(path: str) -> np.ndarray:
+def _read_action_log_bank(path: str, strict: bool = False) -> np.ndarray:
     """Load a per-act JSONL action log as an (N,7) FULL replay bank."""
     rows = []
     with open(path, encoding="utf-8") as f:
@@ -55,7 +55,8 @@ def _read_action_log_bank(path: str) -> np.ndarray:
                 continue
             rec = json.loads(line)
             try:
-                rows.append(log_to_full_vec(rec, f"{path}:{lineno}"))
+                parser = log_to_full_vec_strict if strict else log_to_full_vec
+                rows.append(parser(rec, f"{path}:{lineno}", **({"require_schema": True} if strict else {})))
             except Exception as exc:
                 raise ValueError(f"{path}:{lineno}: bad action record: {exc}")
     if not rows:
@@ -135,7 +136,7 @@ class DoseMatchedShufflePolicy61(BasePolicy61):
             if not os.path.isfile(source_path):
                 raise FileNotFoundError(
                     f"state-shuffled source action log not found: {source_path}")
-            bank = _read_action_log_bank(source_path)
+            bank = _read_action_log_bank(source_path, strict=strict)
             self.source = source_path
         elif bank_path and os.path.exists(bank_path) and not strict:
             if bank_path.endswith(".jsonl"):
@@ -162,14 +163,30 @@ class DoseMatchedShufflePolicy61(BasePolicy61):
         bank = np.asarray(bank, dtype=np.float64).reshape(-1, FULL_N)
         if bank.shape[1] != FULL_N:
             raise ValueError(f"shuffle bank must have {FULL_N} components")
-        # Scalar clips only; layer_scales replay values are preserved as-is so
-        # the bank hash matches the candidate's audited dose exactly.  The
-        # runtime GliaController re-normalises them (idempotent for an already
-        # normalised candidate) through the normal production path.
-        bank[:, 0] = np.clip(bank[:, 0], 0.10, 1.50)
-        bank[:, 1] = np.clip(bank[:, 1], 0.0, 1.0)
-        bank[:, 2] = np.clip(bank[:, 2], 0.50, 1.50)
+        if source_path and strict:
+            # Candidate logs contain actions AFTER all normalisation/projection.
+            # Preserve their floats verbatim; even tiny changes break exact
+            # multiset identity or the near-neutral intervention classification.
+            scalar_low = np.asarray([0.10, 0.00, 0.50], dtype=np.float64)
+            scalar_high = np.asarray([1.50, 1.00, 1.50], dtype=np.float64)
+            if (not np.all(np.isfinite(bank))
+                    or np.any(bank[:, :3] < scalar_low[None, :])
+                    or np.any(bank[:, :3] > scalar_high[None, :])):
+                raise ValueError("candidate replay bank contains invalid scalar actions")
+            layer_low, layer_high = LAYER_CLIP
+            if (np.any(bank[:, 3:] < layer_low)
+                    or np.any(bank[:, 3:] > layer_high)
+                    or np.any(np.abs(bank[:, 3:].mean(axis=1) - 1.0) > 1e-10)):
+                raise ValueError(
+                    "candidate replay bank layer_scales must be bounded and mean-one")
+        else:
+            # Preserve the legacy synthetic-bank clip path. It is not used by
+            # formal M*-SHUF candidate counterfactuals.
+            bank[:, 0] = np.clip(bank[:, 0], 0.10, 1.50)
+            bank[:, 1] = np.clip(bank[:, 1], 0.0, 1.0)
+            bank[:, 2] = np.clip(bank[:, 2], 0.50, 1.50)
         self.bank = bank
+        self.replay_applied_actions = bool(source_path and strict)
         self.bank_sha256 = action_bank_sha256(bank.tolist())
         self.sequence_sha256 = action_sequence_sha256(bank.tolist())
         self.schema_fingerprint = schema_fingerprint()

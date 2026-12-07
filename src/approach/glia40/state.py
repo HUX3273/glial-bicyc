@@ -120,6 +120,29 @@ class DoseBalancer:
                 pass
         return result
 
+    def record_applied_action(self, action: Dict[str, float]) -> None:
+        """Record already-applied scalar actions without rebalancing them.
+
+        Exact state-shuffled replay uses this for diagnostics. In particular,
+        it must not update ``mean_dev``: that EMA is an order-dependent action
+        transform and would change the replayed multiset on the next step.
+        """
+        a = np.array([
+            float(action.get("distill_mult", self.center[0])),
+            float(action.get("apg_blend", self.center[1])),
+            float(action.get("lr_mult", self.center[2])),
+        ], dtype=np.float64)
+        if not np.all(np.isfinite(a)):
+            raise ValueError("record_applied_action received non-finite values")
+        actual_dev = a - self.center
+        self.cum += actual_dev
+        self.n += 1
+        self.sum_abs += np.abs(actual_dev)
+        self.sum_sq += actual_dev ** 2
+        self.records.append(a.copy())
+        if len(self.records) > 512:
+            self.records = self.records[-512:]
+
     def stats(self) -> Dict[str, object]:
         n = max(self.n, 1)
         arr = np.asarray(self.records, dtype=np.float64) if self.records else np.zeros((1, 3))

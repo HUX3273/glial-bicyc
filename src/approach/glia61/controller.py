@@ -150,7 +150,9 @@ class Glia61Controller(Glia40Controller):
 
     def act(self, appr, P_np: np.ndarray) -> Dict[str, float]:
         action = super().act(appr, P_np)
-        if isinstance(action, dict) and action.get(LAYER_KEY) is not None:
+        replay_applied = bool(getattr(self.policy, "replay_applied_actions", False))
+        if (isinstance(action, dict) and action.get(LAYER_KEY) is not None
+                and not replay_applied):
             action = dict(action)
             action[LAYER_KEY] = project_layer_scales(action[LAYER_KEY])
             # Transition61 and action.jsonl must contain the action that the

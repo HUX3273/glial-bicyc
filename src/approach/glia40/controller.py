@@ -159,29 +159,41 @@ class Glia40Controller:
     # ------------------------------------------------------------- action
     def act(self, appr, P_np: np.ndarray) -> Dict[str, float]:
         state = self.observer.last_vector.copy()
+        replay_applied = bool(getattr(self.policy, "replay_applied_actions", False))
         action = self.policy.act(state)
-        action = self.dose.balance(action)
-        # FSCCL-60 audit control: fixed action in the current base coordinates.
-        # Unset by default; used only to verify that the neutral action equals
-        # the H6_eff base action before any mechanism comparison.
-        _fixed = os.environ.get("GLIA_FSCCL60_FIXED_ACTION", "").strip()
-        if _fixed:
-            _parts = [float(x) for x in _fixed.split(",") if x.strip()]
-            if len(_parts) == 3:
-                action = dict(action)
-                action["distill_mult"], action["apg_blend"], action["lr_mult"] = _parts
-        # Preserve optional per-layer allocation; normalise its mean to one so
-        # it cannot become an extra global learning-rate budget.
-        scales = action.get("layer_scales") if isinstance(action, dict) else None
-        if scales is not None:
-            try:
-                s = np.asarray(scales, dtype=np.float64).reshape(-1)
-                if s.size == 4 and np.all(np.isfinite(s)):
-                    s = np.clip(s, 0.50, 1.50)
-                    s = s / max(float(s.mean()), 1e-8)
-                    action["layer_scales"] = [float(x) for x in s]
-            except Exception:
-                action.pop("layer_scales", None)
+        if replay_applied:
+            # The source bank is the candidate's FINAL applied action log.
+            # Re-running DoseBalancer or layer normalisation would transform
+            # that bank (DoseBalancer is sequence/order dependent), violating
+            # the state-shuffled control's same-multiset contract.
+            action = dict(action)
+            if os.environ.get("GLIA_FSCCL60_FIXED_ACTION", "").strip():
+                raise RuntimeError(
+                    "fixed-action override is forbidden during exact action replay")
+            self.dose.record_applied_action(action)
+        else:
+            action = self.dose.balance(action)
+            # FSCCL-60 audit control: fixed action in the current base coordinates.
+            # Unset by default; used only to verify that the neutral action equals
+            # the H6_eff base action before any mechanism comparison.
+            _fixed = os.environ.get("GLIA_FSCCL60_FIXED_ACTION", "").strip()
+            if _fixed:
+                _parts = [float(x) for x in _fixed.split(",") if x.strip()]
+                if len(_parts) == 3:
+                    action = dict(action)
+                    action["distill_mult"], action["apg_blend"], action["lr_mult"] = _parts
+            # Preserve optional per-layer allocation; normalise its mean to one so
+            # it cannot become an extra global learning-rate budget.
+            scales = action.get("layer_scales") if isinstance(action, dict) else None
+            if scales is not None:
+                try:
+                    s = np.asarray(scales, dtype=np.float64).reshape(-1)
+                    if s.size == 4 and np.all(np.isfinite(s)):
+                        s = np.clip(s, 0.50, 1.50)
+                        s = s / max(float(s.mean()), 1e-8)
+                        action["layer_scales"] = [float(x) for x in s]
+                except Exception:
+                    action.pop("layer_scales", None)
         self.last_state = state.copy()
         self.last_action = np.array([
             action["distill_mult"], action["apg_blend"], action["lr_mult"],

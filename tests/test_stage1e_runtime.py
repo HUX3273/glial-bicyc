@@ -22,6 +22,7 @@ from approach.glia61.action_schema import (
     bank_sha256, sequence_sha256, schema_fingerprint,
 )
 from approach.glia61.policies import build_policy61
+from approach.glia61.controller import Glia61Controller
 from behavior_audit import behavior_audit, read_action_log
 
 KEYS3 = SCALAR_KEYS
@@ -83,6 +84,60 @@ class RuntimeSchemaTest(unittest.TestCase):
                 self.assertIn("layer_scales", a)
                 self.assertEqual(len(a["layer_scales"]), 4)
                 self.assertEqual(len(a), 3 + 1)  # 3 scalars + layer_scales key
+
+    def test_controller_replay_preserves_applied_multiset_exactly(self):
+        """A real SHUF action must bypass the second dose/normalisation pass."""
+        with tempfile.TemporaryDirectory() as d:
+            source = os.path.join(d, "candidate.jsonl")
+            run_dir = os.path.join(d, "shuffle_run")
+            os.makedirs(run_dir, exist_ok=True)
+            replay_log = os.path.join(run_dir, "actions.jsonl")
+            vectors = [
+                [1.00, 0.14, 1.00, 1.2, 1.1, 0.9, 0.8],
+                [1.02, 0.18, 0.98, 0.8, 1.2, 1.1, 0.9],
+                [0.99, 0.11, 1.01, 1.1, 0.8, 1.2, 0.9],
+                [1.00, 0.10, 1.00, 1.0, 1.0, 1.0, 1.0],
+                [1.00, 0.10, 1.00, 1.0 + 2e-13, 1.0 - 2e-13, 1.0, 1.0],
+                [0.98, 0.22, 1.02, 0.9, 1.1, 0.8, 1.2],
+            ]
+            _make_log(source, vectors)
+            mechanism = {
+                "GLIA_FSCCL61_MECHANISM_ID": "M12",
+                "GLIA_FSCCL61_LR": "0.02",
+                "GLIA_FSCCL61_EPS": "0.35",
+                "GLIA_FSCCL61_GRAD_EVERY": "4",
+            }
+            os.environ.update({
+                "GLIA_FSCCL61_ARM": "R61-M12-SHUF",
+                "GLIA_FSCCL61_MECHANISM_JSON": json.dumps(mechanism),
+                "GLIA_FSCCL61_REPO": REPO,
+                "GLIA_FSCCL61_RUNTIME_COMMIT": "cpu-shuffle-replay-test",
+                "GLIA_FSCCL61_RUN_DIR": run_dir,
+                "GLIA_FSCCL61_ACTION_LOG": replay_log,
+                "GLIA_FSCCL61_SHUFFLE_SOURCE": source,
+            })
+            controller = Glia61Controller(
+                arm="R61-M12-SHUF", seed=0, log_path="")
+            for _ in vectors:
+                controller.act(None, None)
+
+            source_audit = behavior_audit(source)
+            replay_audit = behavior_audit(replay_log)
+            self.assertEqual(
+                replay_audit["dose_bank_sha256"],
+                source_audit["dose_bank_sha256"])
+            self.assertNotEqual(
+                replay_audit["dose_sequence_sha256"],
+                source_audit["dose_sequence_sha256"])
+            self.assertEqual(
+                replay_audit["dose"]["intervention_fraction"],
+                source_audit["dose"]["intervention_fraction"])
+            self.assertEqual(
+                replay_audit["dose"]["mean_step_l1"],
+                source_audit["dose"]["mean_step_l1"])
+            self.assertEqual(controller.dose.n, len(vectors))
+            np.testing.assert_array_equal(
+                controller.dose.mean_dev, np.zeros(3, dtype=np.float64))
 
     def test_layer_scales_only_action_counts_as_intervention(self):
         """A layer-scales-only deviation is a real intervention in the log."""

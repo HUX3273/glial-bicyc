@@ -203,6 +203,9 @@ def validate_run(entry: dict, stage: str, arm: str,
     if ident["act_count"] <= 0 or ident["observe_count"] <= 0:
         out["reason"] = "identity_no_act_observe"
         return out
+    if ident["act_count"] != ident["observe_count"]:
+        out["reason"] = "identity_act_observe_count_mismatch"
+        return out
     if require_intervention and ident["intervention_count"] <= 0:
         out["reason"] = "identity_no_intervention"
         return out
@@ -284,6 +287,9 @@ def validate_run(entry: dict, stage: str, arm: str,
     if n_steps_audit <= 0 or n_layer_explicit != n_steps_audit:
         out["reason"] = ("incomplete_action_log:%d_of_%d_explicit"
                          % (n_layer_explicit, n_steps_audit))
+        return out
+    if n_steps_audit != ident["act_count"]:
+        out["reason"] = "action_log_act_count_mismatch"
         return out
     checks["behavior_audit"] = {
         "method": audit.get("method"),

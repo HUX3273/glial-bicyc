@@ -294,7 +294,9 @@ class Glia61Controller(Glia40Controller):
             }
         self._pending_layer_update_signals = out
         if any(v.get("parameter_update_observed", False) for v in out.values()):
-            self.hook_counts["sampled_parameter_update"] += 1
+            self.hook_counts["sampled_parameter_update"] = (
+                int(self.hook_counts.get("sampled_parameter_update", 0)) + 1
+            )
         self._pre_step_layer_samples = {}
 
     def _make_transition(self, *, state, action, reward, next_state,

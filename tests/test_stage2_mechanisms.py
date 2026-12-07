@@ -1,4 +1,4 @@
-"""Stage 2 pause guard: invalid mapping must fail closed (no GPU required)."""
+"""Stage 2 mechanism registry guard: independent M01-M20 builders, no GPU."""
 from __future__ import annotations
 
 import os
@@ -29,10 +29,14 @@ class Stage2PauseGuardTest(unittest.TestCase):
                                "MECHANISM_REGISTRY.md"), encoding="utf-8") as fh:
             self.assertIn("已作废", fh.read())
 
-    def test_every_mechanism_arm_fails_closed(self):
+    def test_all_twenty_mechanisms_build_independent_learners(self):
         for mid in AUTHORITATIVE_IDS:
-            with self.assertRaises(NotImplementedError):
-                build_policy61("R61-" + mid)
+            policy = build_policy61("R61-" + mid, seed=3)
+            self.assertEqual(policy.mechanism_id, mid)
+            self.assertNotEqual(policy.__class__.__module__,
+                                "approach.glia61.policies")
+        with self.assertRaises(KeyError):
+            build_policy61("R61-M99")
         # Counterfactual arms remain subject to the Stage 1E source guard:
         # without a real candidate action log they must still fail closed.
         os.environ.pop("GLIA_FSCCL61_SHUFFLE_SOURCE", None)

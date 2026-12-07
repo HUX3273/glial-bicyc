@@ -11,10 +11,17 @@ from typing import Dict, Mapping, Optional
 
 import numpy as np
 
-from .action_schema import FULL_N
+from .action_schema import FULL_N, schema_fingerprint as action_schema_fingerprint
+from ..glia40.state import STATE_NAMES
 
 
-STATE_DIM = 32
+STATE_KEYS = tuple(STATE_NAMES)
+STATE_DIM = len(STATE_KEYS)
+if STATE_DIM != 32:
+    raise RuntimeError("FSCCL-61 requires the frozen 32D StateObserver schema")
+STATE_SCHEMA = "glia40_state_v1_32d"
+STATE_SCHEMA_FINGERPRINT = __import__("hashlib").sha256(
+    ("\\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
 OUTCOME_DIM = 5
 TRANSITION_SCHEMA = "fsccl61_transition_v1"
 
@@ -102,6 +109,9 @@ class Transition61:
         """JSON-safe, bounded audit representation (no raw sample/gradient)."""
         return {
             "schema": self.schema,
+            "state_schema": STATE_SCHEMA,
+            "state_schema_fingerprint": STATE_SCHEMA_FINGERPRINT,
+            "action_schema_fingerprint": action_schema_fingerprint(),
             "state": self.state.tolist(),
             "action": self.action.tolist(),
             "reward_proxy": self.reward,

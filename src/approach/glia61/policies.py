@@ -9,11 +9,12 @@ fails immediately rather than silently falling back to a fixed policy.
 """
 from __future__ import annotations
 
+import os
 from typing import Dict, List, Optional
 
 import numpy as np
 
-from .base import BASE_ACTION, clip_action
+from .base import BASE_ACTION, BASE_ACTION_VEC, clip_action
 from ..glia40.state import Memory40
 
 
@@ -58,9 +59,47 @@ class ZeroHookPolicy61(BasePolicy61):
         return dict(BASE_ACTION)
 
 
+class DoseMatchedShufflePolicy61(BasePolicy61):
+    """State-independent action bank with a declared marginal dose.
+
+    This is the negative control for state-conditioned mechanisms.  The bank is
+    either an explicit .npy file (N,3) recorded from a real mechanism's action
+    log, or a seeded synthetic bank around BASE_ACTION with a declared eps.
+    The state argument is deliberately ignored.
+    """
+    name = "R61-SHUFFLE"
+    required_hooks = ()
+
+    def __init__(self, seed: int = 0, lr: float = 0.02, eps: float = 0.02):
+        super().__init__(seed=seed, lr=lr, eps=eps)
+        bank_path = os.environ.get("GLIA_FSCCL61_SHUFFLE_BANK", "").strip()
+        bank = None
+        if bank_path and os.path.exists(bank_path):
+            bank = np.load(bank_path)
+        if bank is None:
+            n = 512
+            d = np.array([0.02, 0.01, 0.02], dtype=np.float64) * max(float(eps), 1e-6) / 0.02
+            bank = BASE_ACTION_VEC[None, :] + self.rng.randn(n, 3) * d[None, :]
+        bank = np.asarray(bank, dtype=np.float64).reshape(-1, 3)
+        bank[:, 0] = np.clip(bank[:, 0], 0.10, 1.50)
+        bank[:, 1] = np.clip(bank[:, 1], 0.0, 1.0)
+        bank[:, 2] = np.clip(bank[:, 2], 0.50, 1.50)
+        self.bank = bank
+        self.order = self.rng.permutation(bank.shape[0])
+        self.pos = 0
+        self.last_hooks = ["shuffle_replay"]
+
+    def act(self, state: np.ndarray) -> Dict[str, float]:
+        a = self.bank[int(self.order[self.pos % self.order.shape[0]])]
+        self.pos += 1
+        self.last_hooks = ["shuffle_replay"]
+        return {k: float(v) for k, v in zip(("distill_mult", "apg_blend", "lr_mult"), a)}
+
+
 POLICIES61 = {
     "R61-FIXED": FixedBasePolicy61,
     "R61-ZEROHOOK": ZeroHookPolicy61,
+    "R61-SHUFFLE": DoseMatchedShufflePolicy61,
 }
 
 

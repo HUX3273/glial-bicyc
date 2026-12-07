@@ -11,6 +11,10 @@ GPU="$1"
 
 REPO="$FSCCL61_STAGE2_REPO"
 ROOT="$FSCCL61_STAGE2_RUN_ROOT"
+case "$(basename "$ROOT")" in
+  stage2_10ep_authoritative_*) ;;
+  *) echo "BLOCKED: run root must be a fresh stage2_10ep_authoritative_* directory"; exit 75 ;;
+esac
 PY="${FSCCL61_STAGE2_PYTHON:-/home/hxz/miniconda3/envs/jittor_env/bin/python}"
 BASE="${FSCCL61_STAGE2_BASELINE:-/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6_eff_10ep_baseline.json}"
 ACTUAL=$(git -C "$REPO" rev-parse HEAD)

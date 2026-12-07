@@ -263,6 +263,14 @@ class Glia40Controller:
                     p.grad.mul_(float(s[i]))
                     break
 
+    def _make_transition(self, *, state, action, reward, next_state,
+                         outcome, arm, info):
+        """Factory hook; legacy controllers retain the original Transition40."""
+        return Transition40(
+            state=state, action=action, reward=reward, next_state=next_state,
+            outcome=outcome, arm=arm, info=info,
+        )
+
     # --------------------------------------------------------- observation
     @staticmethod
     def _feature_mean(features) -> Optional[np.ndarray]:
@@ -418,7 +426,7 @@ class Glia40Controller:
             "apg_blend": float(self.last_action[1]),
             "lr_mult": float(self.last_action[2]),
         })
-        tr = Transition40(
+        tr = self._make_transition(
             state=self.last_state.copy(),
             action=self.last_action.copy(),
             reward=float(reward),

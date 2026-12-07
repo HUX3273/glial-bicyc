@@ -1,0 +1,276 @@
+{
+  "arm": "R61-M06",
+  "candidate": {
+    "A_inc": 27.55,
+    "A_last": 18.994999999999997,
+    "Forget": 8.555,
+    "arm": "R61-M06",
+    "behavior_audit": {
+      "method": "per_act_l1_vs_fixed_base_sequence",
+      "min_mean_abs_delta": 0.03177998455832268,
+      "per_seed": {
+        "0": {
+          "action_log_sha256": "4d1741d138fff6bce32368fc587de90f477f16f7038ba73db0a088628b966751",
+          "dose_bank_sha256": "3ec11f4d271ef4f2603f391b47bbc8d40191e2894f1a69c955495768a957a86a",
+          "mean_abs_delta": 0.033292627299788
+        },
+        "1": {
+          "action_log_sha256": "67834668d7ee3b6246f1a1131ca55c032bd93d83f713be325dc85a3d836859c1",
+          "dose_bank_sha256": "60de65a0d3a20809f12540f7394c1a4f8d336d584c7602c9cd6f2aaeb53e37ac",
+          "mean_abs_delta": 0.03177998455832268
+        }
+      }
+    },
+    "commit": "63ad6fb7d3f3949a496cf2ebf5a53fab52667e64",
+    "config_hash": "dad88d5a39cddd6daa5e5e46d2a9ce1d5268eb3f2d6c48ebd7ab80c35539fed2",
+    "fixed_base_behavior_delta": 0.03177998455832268,
+    "functional_prediction_valid": true,
+    "mean_final": [
+      34.599999999999994,
+      10.95,
+      18.1,
+      11.15,
+      27.85,
+      16.1,
+      19.15,
+      19.75,
+      18.3,
+      14.0
+    ],
+    "mechanism_active": true,
+    "mechanism_config_sha256": "07af42cc7dd13583a92469b32f06e809a4ec1d801e15292099dce4230e8fbd93",
+    "n_seeds": 2,
+    "runtime_identity_ok": true,
+    "seeds": {
+      "0": {
+        "A_inc": 27.3,
+        "A_last": 18.68,
+        "Forget": 8.620000000000001,
+        "acc_tag_sha256": "edc432eeb2e0edd820708a8aa1538ba34ece3098b9fcc948ed88ad95233e24f3",
+        "final": [
+          33.4,
+          11.1,
+          17.8,
+          10.7,
+          26.700000000000003,
+          15.5,
+          18.5,
+          20.4,
+          18.0,
+          14.7
+        ],
+        "run_id": "R61-M06_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative",
+        "task_end": [
+          66.10000000000001,
+          26.6,
+          27.1,
+          16.2,
+          35.4,
+          25.4,
+          21.099999999999998,
+          24.3,
+          16.1,
+          14.7
+        ]
+      },
+      "1": {
+        "A_inc": 27.8,
+        "A_last": 19.31,
+        "Forget": 8.489999999999998,
+        "acc_tag_sha256": "c6eea10c7078d59355bd5896f41f379e87e772e54e5a5d75f851838f58b72076",
+        "final": [
+          35.8,
+          10.8,
+          18.4,
+          11.600000000000001,
+          28.999999999999996,
+          16.7,
+          19.8,
+          19.1,
+          18.6,
+          13.3
+        ],
+        "run_id": "R61-M06_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative",
+        "task_end": [
+          66.5,
+          28.1,
+          31.3,
+          17.299999999999997,
+          36.199999999999996,
+          26.0,
+          20.8,
+          22.2,
+          16.3,
+          13.3
+        ]
+      }
+    },
+    "source_manifest_sha256": "955fa36648820831994b3d799197d37e6d9feca95653fd8e8f1e3a373c87c43a",
+    "stage": "10ep",
+    "state_conditioned": false,
+    "state_shuffled": {
+      "complete": true,
+      "control_arm": "R61-M06-SHUF",
+      "invalid_seeds": {},
+      "missing_seeds": [],
+      "note": "State-shuffled replay keeps the candidate action multiset, intervention frequency and total dose, and breaks only the state-to-memory pairing. R44 template banks are not used.",
+      "protocol": "dose_matched_state_replay_v1",
+      "required_seeds": [
+        "0",
+        "1"
+      ],
+      "seeds": {
+        "0": {
+          "candidate_metrics": {
+            "A_inc": 27.3,
+            "A_last": 18.68,
+            "Forget": 8.620000000000001
+          },
+          "control_behavior": {
+            "intervention_fraction": 1.0,
+            "mean_abs_delta": 0.03314835683245432,
+            "n_steps": 2230
+          },
+          "control_metrics": {
+            "A_inc": 27.340000000000003,
+            "A_last": 19.21,
+            "Forget": 8.13
+          },
+          "control_run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207/R61-M06-SHUF_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative_shuf",
+          "control_run_id": "R61-M06-SHUF_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative_shuf",
+          "control_run_record_sha256": "de24480db4f4f9dd3876fd4a4ea3ef20876e0509d3027de826dcf8832c94900e",
+          "dose": {
+            "dose_bank_sha256": "3ec11f4d271ef4f2603f391b47bbc8d40191e2894f1a69c955495768a957a86a",
+            "dose_sequence_sha256": "9aa02be82f884ef2b9e3d55395cc73139f60cec6dfe3b0f3c61a967de3b72f22",
+            "n_bank_steps": 2230,
+            "source_action_log_sha256": "4d1741d138fff6bce32368fc587de90f477f16f7038ba73db0a088628b966751",
+            "source_run_id": "R61-M06_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative"
+          },
+          "dose_check": {
+            "bank_multiset_match": false,
+            "candidate_sequence_sha256": "9aa02be82f884ef2b9e3d55395cc73139f60cec6dfe3b0f3c61a967de3b72f22",
+            "control_sequence_sha256": "512ca514741e1479656ab5486828b81939a5d957b92c46c59996fec121f48a3f",
+            "dose_valid": false,
+            "intervention_fraction_gap": 0.0,
+            "mean_step_l1_gap": 0.0001442704673336806,
+            "schema_fingerprint": "e55d4474a45fc03f115819fbe22c8029768794d070c98d05c2b643a9e2df17dd",
+            "sequence_changed": true
+          },
+          "identity_matches_candidate": true,
+          "paired_run_record_verified": true
+        },
+        "1": {
+          "candidate_metrics": {
+            "A_inc": 27.8,
+            "A_last": 19.31,
+            "Forget": 8.489999999999998
+          },
+          "control_behavior": {
+            "intervention_fraction": 1.0,
+            "mean_abs_delta": 0.03161552699383717,
+            "n_steps": 2230
+          },
+          "control_metrics": {
+            "A_inc": 27.679999999999996,
+            "A_last": 19.18,
+            "Forget": 8.500000000000002
+          },
+          "control_run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207/R61-M06-SHUF_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative_shuf",
+          "control_run_id": "R61-M06-SHUF_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative_shuf",
+          "control_run_record_sha256": "b825580005a62f9377c753060219959d41ae4bdefc1c4a942c8ad7552e00a2c4",
+          "dose": {
+            "dose_bank_sha256": "60de65a0d3a20809f12540f7394c1a4f8d336d584c7602c9cd6f2aaeb53e37ac",
+            "dose_sequence_sha256": "ec444f4170e33259c0ca444a2054527e66f2f7266191928341ec0f79120d07fe",
+            "n_bank_steps": 2230,
+            "source_action_log_sha256": "67834668d7ee3b6246f1a1131ca55c032bd93d83f713be325dc85a3d836859c1",
+            "source_run_id": "R61-M06_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative"
+          },
+          "dose_check": {
+            "bank_multiset_match": false,
+            "candidate_sequence_sha256": "ec444f4170e33259c0ca444a2054527e66f2f7266191928341ec0f79120d07fe",
+            "control_sequence_sha256": "c6f7b30fd199086290f98ebcb35f9c3956e77738b8de71ec5fc66cbdb793658d",
+            "dose_valid": false,
+            "intervention_fraction_gap": 0.0,
+            "mean_step_l1_gap": 0.00016445756448550675,
+            "schema_fingerprint": "e55d4474a45fc03f115819fbe22c8029768794d070c98d05c2b643a9e2df17dd",
+            "sequence_changed": true
+          },
+          "identity_matches_candidate": true,
+          "paired_run_record_verified": true
+        }
+      },
+      "tolerances": {
+        "intervention_fraction": 0.02,
+        "mean_step_l1": 0.02
+      }
+    }
+  },
+  "checks": {
+    "commit_consistent": true,
+    "config_hash_consistent": true,
+    "mechanism_config_sha256_consistent": true,
+    "source_manifest_sha256_consistent": true
+  },
+  "duplicate_seeds": {},
+  "eligible": true,
+  "failed_seeds": {},
+  "fallback_used": false,
+  "generated_utc": "2026-12-07T12:37:40.634047+00:00",
+  "missing_seeds": [],
+  "pending_seeds": {},
+  "present_seeds": [
+    "0",
+    "1"
+  ],
+  "reason": "ok",
+  "rejected_reasons": [],
+  "required_seeds": [
+    "0",
+    "1"
+  ],
+  "run_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207",
+  "runs": {
+    "0": {
+      "commit": "63ad6fb7d3f3949a496cf2ebf5a53fab52667e64",
+      "config_hash": "dad88d5a39cddd6daa5e5e46d2a9ce1d5268eb3f2d6c48ebd7ab80c35539fed2",
+      "failed": false,
+      "ok": true,
+      "reason": "",
+      "record_sha256": "9a022287e47829c6e92600468c6a7ac9b56efc01f3fbbb4b450fa03055b1844c",
+      "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207/R61-M06_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative",
+      "run_id": "R61-M06_s0_63ad6fb7d3f3_dad88d5a39cd_m06_s0_authoritative",
+      "source_manifest_sha256": "955fa36648820831994b3d799197d37e6d9feca95653fd8e8f1e3a373c87c43a",
+      "status": "COMPLETED"
+    },
+    "1": {
+      "commit": "63ad6fb7d3f3949a496cf2ebf5a53fab52667e64",
+      "config_hash": "dad88d5a39cddd6daa5e5e46d2a9ce1d5268eb3f2d6c48ebd7ab80c35539fed2",
+      "failed": false,
+      "ok": true,
+      "reason": "",
+      "record_sha256": "397e0607f09667902174d7bb20243339ef167b8b98353b584b69d3a79bba476a",
+      "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207/R61-M06_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative",
+      "run_id": "R61-M06_s1_63ad6fb7d3f3_dad88d5a39cd_m06_s1_authoritative",
+      "source_manifest_sha256": "955fa36648820831994b3d799197d37e6d9feca95653fd8e8f1e3a373c87c43a",
+      "status": "COMPLETED"
+    }
+  },
+  "selector": {
+    "fallback_used": false,
+    "invoked": true,
+    "keep": [],
+    "reasons": {
+      "R61-M06": {
+        "arm": "R61-M06",
+        "checks": {
+          "metrics": "A_last",
+          "seeds": "ok"
+        },
+        "pass": false
+      }
+    },
+    "stage": "10ep"
+  },
+  "stage": "10ep",
+  "status": "COMPLETE"
+}

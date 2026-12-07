@@ -1,0 +1,12 @@
+{
+  "aggregation": "rebuilt for all 20 arms with PYTHONPATH=src:fsccl61/pipeline",
+  "completed": 80,
+  "failures_in_root": 0,
+  "gpu0_failures_quarantined": 3,
+  "missing_controls_rerun": 2,
+  "n_runs": 80,
+  "note": "original launcher FAILED marker retained as history; this file records recovery",
+  "selector_keep": [],
+  "status": "ALL_80_RUNS_COMPLETE_AGGREGATION_REBUILT",
+  "utc": "2026-12-07T12:40:17.675145+00:00"
+}

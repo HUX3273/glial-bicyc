@@ -1,0 +1,25 @@
+{
+  "active_gpus": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "active_workers": 7,
+  "adjustment": "GPU2 worker stopped; its claimed job requeued to front for the remaining six GPUs",
+  "gpu0_added": true,
+  "gpu0_reason": "user updated rule 2026-12-07: GPU0 allowed for tasks under 2h; each 10ep run is about 1h",
+  "gpu0_used": false,
+  "note": "launcher waits only on its original worker PIDs; after all 80 runs complete, re-run aggregate61.py for all 20 arms to guarantee complete aggregation",
+  "pinned_checkout_unchanged": true,
+  "pinned_commit": "63ad6fb7d3f3949a496cf2ebf5a53fab52667e64",
+  "queue_after_gpu0": 73,
+  "queue_after_requeue": 74,
+  "reason": "external user lyl PID 7985 holds 9206/11019 MiB on GPU2; waiting was rejected by user",
+  "requeued_job": "M02 0 candidate",
+  "updated_utc": "2026-12-07T08:32:52.093403+00:00",
+  "utc": "2026-12-07T08:31:11.090392+00:00"
+}

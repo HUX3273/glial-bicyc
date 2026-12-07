@@ -75,6 +75,15 @@ class Glia61Controller(Glia40Controller):
             os.makedirs(os.path.dirname(os.path.abspath(self.action_log_path)),
                         exist_ok=True)
         self.run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
+        self.transition_log_path = os.environ.get(
+            "GLIA_FSCCL61_TRANSITION_LOG", "").strip()
+        if not self.transition_log_path and self.run_dir:
+            self.transition_log_path = os.path.join(self.run_dir, "transitions61.jsonl")
+        if self.transition_log_path:
+            os.makedirs(os.path.dirname(os.path.abspath(self.transition_log_path)),
+                        exist_ok=True)
+        self.transition_count = 0
+        self._last_transition = None
         self.identity_path = (
             os.path.join(self.run_dir, "runtime_identity.json") if self.run_dir else "")
         self.repo = os.environ.get("GLIA_FSCCL61_REPO", os.getcwd()).strip()
@@ -197,7 +206,7 @@ class Glia61Controller(Glia40Controller):
                 else self._pending_margin_proxy_jacobian.tolist()
             ),
         })
-        return Transition61(
+        tr = Transition61(
             state=state,
             action=full_action,
             reward=reward,
@@ -210,6 +219,8 @@ class Glia61Controller(Glia40Controller):
             gradient_sketch=getattr(self, "_pending_gradient_sketch", None),
             jacobian_sketch=None,
         )
+        self._last_transition = tr
+        return tr
 
     def observe(self, appr, **kwargs) -> None:
         # Global dataset labels are supplied separately from task-local labels
@@ -229,11 +240,18 @@ class Glia61Controller(Glia40Controller):
         )
         super().observe(appr, **kwargs)
         self.observe_count += 1
+        tr = self._last_transition
+        if tr is not None and self.transition_log_path:
+            with open(self.transition_log_path, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(tr.to_record(), sort_keys=True,
+                                         separators=(",", ":")) + "\\n")
+            self.transition_count += 1
 
     def flush_identity(self) -> dict:
         snapshot = {
             "act_count": self.act_count,
             "observe_count": self.observe_count,
+            "transition_count": self.transition_count,
             "intervention_count": self.intervention_count,
             "mechanism_hook_counts": dict(self.hook_counts),
         }
@@ -242,6 +260,7 @@ class Glia61Controller(Glia40Controller):
                 self.identity_path,
                 act_count=self.act_count,
                 observe_count=self.observe_count,
+                transition_count=self.transition_count,
                 intervention_count=self.intervention_count,
                 hook_counts=dict(self.hook_counts),
             )

@@ -340,7 +340,7 @@ class M06DelayedFunctionalCredit(IndependentMechanism61):
         self.lam = 0.90
         self.eligibility = np.zeros(39)
         self.value_w = np.zeros(39)
-        self.actor_w = np.zeros((39, 7))
+        self.actor_w = self.rng.normal(0.0, 0.004, (39, 7))
         self.pending_phi = None
 
     def _phi(self, state, action_delta=None):

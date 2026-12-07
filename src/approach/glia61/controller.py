@@ -90,13 +90,20 @@ class Glia61Controller(Glia40Controller):
             effective_config=cfg,
             config_hash=h,
         )
+        # Stage 2: research mechanisms live in glia61.mechanisms, while the
+        # audit controls stay in glia61.policies.  Both modules are explicit
+        # allow-listed identities; an unknown module is still a hard failure.
+        policy_module = self.policy.__class__.__module__
+        if policy_module not in ("approach.glia61.policies",
+                                 "approach.glia61.mechanisms"):
+            raise IdentityError(f"unexpected policy module: {policy_module!r}")
         check_identity(self.identity, {
             "requested_arm": self.requested_arm,
             "instantiated_arm": self.arm,
             "controller_class": "Glia61Controller",
             "policy_class": self.policy.__class__.__name__,
             "controller_module": "approach.glia61.controller",
-            "policy_module": "approach.glia61.policies",
+            "policy_module": policy_module,
             "runtime_commit": self.runtime_commit,
             "config_hash": h,
         })

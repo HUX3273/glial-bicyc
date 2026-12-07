@@ -1,6 +1,10 @@
-> **已作废 / INVALID_STAGE2_MAPPING**：本文件把 R41–R60 映射为 M01–M20，
-> 已被 Brain 正式裁决为错误的研究定义，不得用于任何正式 Stage 2 结果。
-> 权威定义见 `AUTHORITATIVE_MECHANISMS.md`；暂停审计见 `STAGE2_PAUSE_AUDIT.md`。
+> **永久作废 / INVALID_STAGE2_MAPPING — 仅历史取证，不得执行**
+> 本文件全文（包括下方旧“授权范围”、R41–R60映射、动作坐标与适配器说明）
+> 均属于已撤销的错误研究定义。它不代表当前授权，也不得用于配置、实现、
+> 选择或汇总任何 Stage 2 实验。旧80-run批次保持无效。
+> 当前唯一权威定义见 `AUTHORITATIVE_MECHANISMS.md`；当前实现规格见
+> `MECHANISM_COMPUTATIONAL_PATHS.md`；历史暂停与恢复审计见
+> `STAGE2_PAUSE_AUDIT.md`。
 
 # FSCCL-61 Stage 2 — 20 个竞争性机制假设（作废的旧映射，仅作工程记录）
 

@@ -202,7 +202,7 @@ class Glia40Controller:
         return np.concatenate(out) if out else np.zeros(0, dtype=np.float64)
 
     def prepare_gradients(self, appr, cls_loss, kd_loss, flat_params,
-                          batch_idx: int) -> None:
+                          batch_idx: int, features=None) -> None:
         if not self.needs_grad or int(batch_idx) % self.grad_every != 0:
             return
         params = [p for p in flat_params if p.requires_grad]

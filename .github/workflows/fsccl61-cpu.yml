@@ -24,6 +24,8 @@ on:
 jobs:
   cpu-contract:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/fsccl61/pipeline
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

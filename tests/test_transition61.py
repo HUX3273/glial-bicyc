@@ -148,6 +148,7 @@ class TransitionContractTest(unittest.TestCase):
         controller._pending_class_signals = {"17": {"count": 2}}
         controller._pending_gradient_sketch = np.ones(128)
         controller._pending_margin_proxy_jacobian = np.ones(64)
+        controller._pending_feature_gradient_sketch = -np.ones(64)
         tr = controller._make_transition(
             state=np.zeros(32), action=np.zeros(3), reward=0.1,
             next_state=np.ones(32), outcome=np.zeros(5),
@@ -157,7 +158,8 @@ class TransitionContractTest(unittest.TestCase):
         np.testing.assert_allclose(tr.action, [1.1, 0.2, 0.9, 1.2, 1.1, 0.9, 0.8])
         self.assertEqual(tr.class_signals["17"]["count"], 2.0)
         self.assertEqual(tr.gradient_sketch.shape, (128,))
-        self.assertIsNone(tr.jacobian_sketch)
+        self.assertEqual(tr.jacobian_sketch.shape, (64,))
+        self.assertEqual(tr.feature_gradient_sketch.shape, (64,))
         self.assertAlmostEqual(tr.outcome[3], 0.025, places=8)
         self.assertAlmostEqual(tr.reward, 0.0995, places=8)
         self.assertIn("current_margin_proxy_jacobian_sketch", tr.info)

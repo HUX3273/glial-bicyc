@@ -12,7 +12,8 @@ from ..glia40.controller import Glia40Controller
 from .base import ACTION_KEYS, BASE_ACTION, BASE_ACTION_VEC, action_delta
 from .action_schema import (SCALAR_KEYS, LAYER_KEY, LAYER_BASE, is_neutral_full,
                             action_to_full_vec, schema_fingerprint)
-from .transition import Transition61
+from .transition import (Transition61, STATE_SCHEMA,
+                         STATE_SCHEMA_FINGERPRINT)
 from .signals import (class_batch_summaries, layer_gradient_summaries,
                       functional_margin_jacobian_sketch)
 from .config import effective_config, config_hash
@@ -186,7 +187,8 @@ class Glia61Controller(Glia40Controller):
         transition_info = dict(info or {})
         transition_info.update({
             "outcome_kind": "training_batch_proxy",
-            "state_schema": "glia40_state_v1_32d",
+            "state_schema": STATE_SCHEMA,
+            "state_schema_fingerprint": STATE_SCHEMA_FINGERPRINT,
             "action_schema": schema_fingerprint(),
             "class_signal_source": "current_training_batch_only",
             "jacobian_semantics": "not_a_historical_functional_jacobian",

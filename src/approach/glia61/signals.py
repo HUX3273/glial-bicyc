@@ -128,10 +128,11 @@ def functional_margin_jacobian_sketch(features, prototype_means,
                                       width: int = 64) -> Optional[np.ndarray]:
     """Sketch d(min prototype distance)/d(feature-mean) for current features.
 
-    This is a local derivative of the existing prototype-distance proxy, not
-    a Jacobian of held-out old-task accuracy.  Consumers must preserve that
-    proxy qualification.  It is deliberately not advertised as M10/M11's
-    historical functional Jacobian memory.
+    This is the current-batch local derivative of the existing
+    prototype-distance proxy, not a Jacobian of held-out old-task accuracy or
+    a full parameter-space Jacobian. M10/M11 store successive observed
+    sketches as historical functional memory; consumers must preserve the
+    training-proxy qualification.
     """
     if features is None or prototype_means is None:
         return None

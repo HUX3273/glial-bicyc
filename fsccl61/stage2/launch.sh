@@ -1,46 +1,57 @@
 #!/bin/bash
-# FSCCL-61 Stage 2 launcher.  Runs 80 immutable runs (20 mechanisms x 2 seeds
-# x candidate/state-shuffled control) on 7 GPUs, never on GPU0.
-set -u
-ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep
-REPO=/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl61_dev
-PY=/home/hxz/miniconda3/envs/jittor_env/bin/python
-BASE=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6_eff_10ep_baseline.json
+# FSCCL-61 authoritative Stage 2 launcher.
+# Deliberately blocked unless Brain has explicitly authorized this exact commit.
+set -euo pipefail
+
+: "${FSCCL61_STAGE2_AUTHORIZED:?Stage 2 is not authorized; set only after Brain release}"
+[ "$FSCCL61_STAGE2_AUTHORIZED" = "1" ] || { echo "BLOCKED: FSCCL61_STAGE2_AUTHORIZED must equal 1"; exit 70; }
+: "${FSCCL61_STAGE2_COMMIT:?Expected reviewed commit SHA is required}"
+: "${FSCCL61_STAGE2_REPO:?Set path to the reviewed clean repository clone}"
+: "${FSCCL61_STAGE2_RUN_ROOT:?Set a NEW run root; never reuse invalid Stage2 path}"
+
+REPO="$FSCCL61_STAGE2_REPO"
+ROOT="$FSCCL61_STAGE2_RUN_ROOT"
+PY="${FSCCL61_STAGE2_PYTHON:-/home/hxz/miniconda3/envs/jittor_env/bin/python}"
+BASE="${FSCCL61_STAGE2_BASELINE:-/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6_eff_10ep_baseline.json}"
+
+ACTUAL=$(git -C "$REPO" rev-parse HEAD)
+[ "$ACTUAL" = "$FSCCL61_STAGE2_COMMIT" ] || {
+  echo "BLOCKED: checkout $ACTUAL != reviewed $FSCCL61_STAGE2_COMMIT"; exit 71;
+}
+[ -z "$(git -C "$REPO" status --porcelain)" ] || {
+  echo "BLOCKED: repository worktree is dirty"; exit 72;
+}
+[ -f "$BASE" ] || { echo "BLOCKED: H6_eff baseline missing: $BASE"; exit 73; }
+[ ! -e "$ROOT" ] || { echo "BLOCKED: run root already exists; refusing reuse: $ROOT"; exit 74; }
+
 mkdir -p "$ROOT/_queue" "$ROOT/aggregation"
+Q="$ROOT/_queue/queue.txt"
+: > "$Q"
+for i in $(seq -w 1 20); do
+  for seed in 0 1; do echo "M$i $seed candidate" >> "$Q"; done
+done
+for i in $(seq -w 1 20); do
+  for seed in 0 1; do echo "M$i $seed shuffle" >> "$Q"; done
+done
 
-# Build the queue deterministically.  Candidates first so controls can follow.
-Q=$ROOT/_queue/queue.txt
-if [ ! -f "$Q" ]; then
-    : > "$Q"
-    for i in $(seq -w 1 20); do
-        mid="M$i"
-        for seed in 0 1; do
-            echo "$mid $seed candidate" >> "$Q"
-        done
-    done
-    for i in $(seq -w 1 20); do
-        mid="M$i"
-        for seed in 0 1; do
-            echo "$mid $seed shuffle" >> "$Q"
-        done
-    done
-fi
-
-# Seven shared-machine GPUs; GPU0 is deliberately excluded.
 PIDS=""
 for gpu in 1 2 3 4 5 6 7; do
+  FSCCL61_STAGE2_AUTHORIZED=1 \
+  FSCCL61_STAGE2_COMMIT="$FSCCL61_STAGE2_COMMIT" \
+  FSCCL61_STAGE2_REPO="$REPO" \
+  FSCCL61_STAGE2_RUN_ROOT="$ROOT" \
+  FSCCL61_STAGE2_BASELINE="$BASE" \
+  FSCCL61_STAGE2_PYTHON="$PY" \
     bash "$REPO/fsccl61/stage2/worker.sh" "$gpu" &
-    PIDS="$PIDS $!"
+  PIDS="$PIDS $!"
 done
 wait $PIDS
 
-# Stage-level aggregation for all 20 mechanisms (fail-closed; empty Keep is OK).
 for i in $(seq -w 1 20); do
-    arm="R61-M$i"
-    "$PY" "$REPO/fsccl61/pipeline/aggregate61.py" \
-        --stage 10ep --arm "$arm" --runs-root "$ROOT" \
-        --baseline "$BASE" \
-        --out "$ROOT/aggregation/$arm.json" \
-        > "$ROOT/aggregation/$arm.stdout" 2>&1 || true
+  arm="R61-M$i"
+  "$PY" "$REPO/fsccl61/pipeline/aggregate61.py" \
+    --stage 10ep --arm "$arm" --runs-root "$ROOT" \
+    --baseline "$BASE" --out "$ROOT/aggregation/$arm.json" \
+    > "$ROOT/aggregation/$arm.stdout" 2>&1 || true
 done
-echo "STAGE2_DONE $(date -u +%FT%TZ)" > "$ROOT/_queue/DONE"
+echo "STAGE2_DONE $(date -u +%FT%TZ) COMMIT=$ACTUAL" > "$ROOT/_queue/DONE"

@@ -208,7 +208,7 @@ class Glia61Controller(Glia40Controller):
             "layer_conflict_var": 0.0, "layer_norm_ratio": 1.0,
         }
         super().prepare_gradients(appr, cls_loss, kd_loss, flat_params, batch_idx)
-        if any(self.layer_probe.store.values()):
+        if any(v is not None and len(v) > 0 for v in self.layer_probe.store.values()):
             self.hook_counts["layer_gradient_probe"] += 1
 
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:

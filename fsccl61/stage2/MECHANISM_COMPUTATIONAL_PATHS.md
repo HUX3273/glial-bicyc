@@ -109,25 +109,25 @@ x_t ∈ R^32：StateObserver 的在线状态；a_t ∈ R^7：完整执行动作�
 
 ## M10 — Functional Jacobian Damage Predictor
 
-1. **状态输入**：x_t、候选更新 Δθ 的压缩表示和历史功能输出 Jacobian sketches。
-2. **胶质记忆**：按功能锚点存储低秩/随机投影 Jacobian sketch；只保存导数摘要，不保存旧图像。
-3. **学习关系**：学习局部预测 Δf≈JΔθ 与后续可观测功能变化之间的校准关系。
-4. **在线检索**：检索当前状态相关的功能锚点，计算损伤预测均值与上置信界。
-5. **更新影响**：高预测损伤时降低 distill_mult 或 lr_mult、调整 apg_blend/layer scales；低风险且 acquisition 高时保留可塑性。
-6. **区别**：输出是下一更新可能造成的功能损伤预测；M11利用 Jacobian 行空间限制更新方向。
+1. **状态输入**：x_t、当前 KD 对 feature mean 的梯度 sketch，以及当前旧 prototype-distance proxy 的 feature-space Jacobian sketch。
+2. **胶质记忆**：按功能状态保存历史 (J_f, g_f, predicted_damage, observed_margin_change)；J_f/g_f 均为同一确定性 64D CountSketch 坐标，不保存旧图像或 feature rows。
+3. **学习关系**：用一阶近似 predicted_damage=max(0,-J_f·g_f) 预测梯度下降对旧 prototype-distance proxy 的损伤，并用后续 old-margin proxy 变化在线校准。
+4. **在线检索**：按当前功能状态检索相似历史锚点，读取校准后的损伤预测和置信度。
+5. **更新影响**：高预测损伤时提高 distill_mult/APG保护并降低 lr_mult；低风险时保留 H6_eff 可塑性。
+6. **区别**：预测功能输出的局部变化；M11构造历史 Jacobian 敏感子空间并计算梯度泄漏。
 
-最小流程：在当时训练批次计算功能导数并压缩成 J sketch；在候选更新可见且 optimizer.step 尚未发生时计算 Jsketch·Δθsketch；用后续真实 proxy 校准。不得把梯度范数冒充 Jacobian。
+最小流程：在当前训练 batch 计算 d(old-prototype-distance)/d(feature_mean) 与 d(KD)/d(feature_mean)，映射到相同64D sketch；结果出现后校准预测。该量是明确标记的旧 prototype-distance proxy，不是 held-out accuracy，也不是完整参数空间 Jacobian。
 
 ## M11 — Functional Nullspace Protection
 
-1. **状态输入**：x_t、四层梯度分解和历史功能 Jacobian sketches。
-2. **胶质记忆**：各层历史功能敏感子空间/近似 nullspace basis。
-3. **学习关系**：学习哪些更新方向对历史功能输出近似正交，以及当前梯度向敏感子空间泄漏多少。
-4. **在线检索**：按当前状态检索保护 basis，计算每层梯度的投影/泄漏比。
-5. **更新影响**：在冻结 7D action 下用四个 layer scales 作 blockwise leakage attenuation；不宣称是任意参数空间的精确全局投影。
-6. **区别**：基于 Jacobian 几何正交；M12基于经验 layer→outcome 回归。精确全局投影需要改动作 schema，当前不允许暗加第八维。
+1. **状态输入**：x_t、当前 KD feature-gradient sketch 和历史 feature-space functional Jacobian sketches。
+2. **胶质记忆**：按功能状态保存历史 Jacobian 行向量，在线 SVD 得到敏感子空间 basis。
+3. **学习关系**：学习哪些 feature-update 方向会改变历史旧 prototype-distance proxy，估计当前 KD feature gradient 向敏感子空间的泄漏。
+4. **在线检索**：按当前状态检索历史 Jacobian，构造低秩 basis，计算 feature-gradient projection ratio。
+5. **更新影响**：用 layer4 scale 做显式 blockwise attenuation；feature-space 保护对应最终 ResNet stage，不宣称是全参数精确投影。
+6. **区别**：基于 Jacobian 几何正交；M12基于四层独立经验 consequence models。
 
-最小流程：每层计算 leak_l=||B_l^T g_l||/(||g_l||+ε)；layer_scale_l=clip(1-κ leak_l)；均值归一。basis 必须来自历史功能 Jacobian，而非随机子空间。
+最小流程：B=svd(J_f历史集合)；leak=||BB^Tg_f||/(||g_f||+ε)；仅降低 layer4 scale 并保持四层 mean-one。basis 必须来自实际 proxy Jacobian，不得随机初始化。
 
 ## M12 — Layer-wise Functional Consequence Map
 

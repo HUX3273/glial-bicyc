@@ -199,6 +199,9 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
     key = str(arm).upper()
     if key not in POLICIES61:
         if key.startswith("R61-M") and key.endswith(SHUFFLE_SUFFIX):
+            mid = key[5:7]
+            if not (mid.isdigit() and 1 <= int(mid) <= 20):
+                raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
             # Stage 1E: per-candidate counterfactual.  require_source=True
             # removes the synthetic-bank fallback unconditionally, regardless
             # of environment variables.  The bank MUST be the candidate's own

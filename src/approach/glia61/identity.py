@@ -69,6 +69,7 @@ def build_identity(
         "config_hash": str(config_hash),
         "act_count": 0,
         "observe_count": 0,
+        "transition_count": 0,
         "intervention_count": 0,
         "mechanism_hook_counts": {},
     }
@@ -109,7 +110,8 @@ def write_json_atomic(path: str, payload: Mapping) -> None:
 
 def update_identity_counts(path: str, *, act_count: int, observe_count: int,
                            intervention_count: int,
-                           hook_counts: Mapping[str, int]) -> None:
+                           hook_counts: Mapping[str, int],
+                           transition_count: int = 0) -> None:
     if not path or not os.path.isfile(path):
         return
     with open(path, encoding="utf-8") as f:
@@ -117,6 +119,7 @@ def update_identity_counts(path: str, *, act_count: int, observe_count: int,
     rec.update({
         "act_count": int(act_count),
         "observe_count": int(observe_count),
+        "transition_count": int(transition_count),
         "intervention_count": int(intervention_count),
         "mechanism_hook_counts": dict(hook_counts),
     })

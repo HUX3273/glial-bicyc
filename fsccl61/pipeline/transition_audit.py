@@ -81,9 +81,34 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
                 raise ValueError("%s layer_signals must be an object" % where)
             if set(rec["layer_signals"]) != set(LAYER_NAMES):
                 raise ValueError("%s must contain exactly four layer signal records" % where)
+            for layer, signals in rec["layer_signals"].items():
+                if not isinstance(signals, dict):
+                    raise ValueError("%s.layer_signals.%s must be an object" %
+                                     (where, layer))
+                for key in ("new_sketch", "old_sketch", "parameter_update_sketch"):
+                    value = signals.get(key)
+                    if value is not None and (not isinstance(value, list)
+                                              or len(value) != 16):
+                        raise ValueError("%s.layer_signals.%s.%s must be length 16" %
+                                         (where, layer, key))
             if not isinstance(rec.get("class_signals"), dict):
                 raise ValueError("%s class_signals must be an object" % where)
-            if rec.get("info", {}).get("outcome_kind") != "training_batch_proxy":
+            if any(not str(key).isdigit() for key in rec["class_signals"]):
+                raise ValueError("%s class_signals keys must be global class IDs" % where)
+            gradient_sketch = rec.get("gradient_sketch")
+            if gradient_sketch is not None and (
+                    not isinstance(gradient_sketch, list) or len(gradient_sketch) != 128):
+                raise ValueError("%s gradient_sketch must be null or length 128" % where)
+            if rec.get("jacobian_sketch") is not None:
+                raise ValueError("%s historical jacobian_sketch is not implemented" % where)
+            info = rec.get("info")
+            if not isinstance(info, dict):
+                raise ValueError("%s info must be an object" % where)
+            proxy_jac = info.get("current_margin_proxy_jacobian_sketch")
+            if proxy_jac is not None and (
+                    not isinstance(proxy_jac, list) or len(proxy_jac) != 64):
+                raise ValueError("%s current margin proxy derivative must be length 64" % where)
+            if info.get("outcome_kind") != "training_batch_proxy":
                 raise ValueError("%s outcome is not explicitly proxy-qualified" % where)
             if rec.get("info", {}).get("jacobian_semantics") !=                     "not_a_historical_functional_jacobian":
                 raise ValueError("%s Jacobian semantics missing/incorrect" % where)

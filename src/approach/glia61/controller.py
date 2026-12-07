@@ -265,7 +265,15 @@ class Glia61Controller(Glia40Controller):
         """Build the FSCCL-61 experience after the H6 optimizer step."""
         full_action = action_to_full_vec(self.last_action_dict,
                                          "Glia61Controller.transition")
+        outcome_full = np.asarray(outcome, dtype=np.float64).reshape(5).copy()
+        layer_regularizer = float(np.mean((np.asarray(full_action[3:], dtype=np.float64)
+                                           - 1.0) ** 2))
+        outcome_full[3] += layer_regularizer
+        reward_full = float(np.clip(float(reward) - 0.02 * layer_regularizer,
+                                    -1.0, 1.0))
+        outcome_full[4] = reward_full
         transition_info = dict(info or {})
+        transition_info["layer_action_regularizer"] = layer_regularizer
         transition_info.update({
             "outcome_kind": "training_batch_proxy",
             "state_schema": STATE_SCHEMA,
@@ -281,9 +289,9 @@ class Glia61Controller(Glia40Controller):
         tr = Transition61(
             state=state,
             action=full_action,
-            reward=reward,
+            reward=reward_full,
             next_state=next_state,
-            outcome=outcome,
+            outcome=outcome_full,
             arm=arm,
             info=transition_info,
             layer_signals={

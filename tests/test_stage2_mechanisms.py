@@ -1,6 +1,7 @@
 """Stage 2 mechanism registry guard: independent M01-M20 builders, no GPU."""
 from __future__ import annotations
 
+import json
 import os
 import unittest
 
@@ -28,6 +29,27 @@ class Stage2PauseGuardTest(unittest.TestCase):
         with open(os.path.join(REPO, "fsccl61", "stage2",
                                "MECHANISM_REGISTRY.md"), encoding="utf-8") as fh:
             self.assertIn("已作废", fh.read())
+
+    def test_all_twenty_run_configs_are_free_of_legacy_source_mapping(self):
+        root = os.path.join(REPO, "fsccl61", "stage2", "mechanisms")
+        for mid in AUTHORITATIVE_IDS:
+            with open(os.path.join(root, mid + ".json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], mid)
+            self.assertEqual(set(cfg), {
+                "GLIA_FSCCL61_MECHANISM_ID", "GLIA_FSCCL61_LR",
+                "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
+            })
+            self.assertNotIn("GLIA_FSCCL61_SOURCE_RULE", cfg)
+
+    def test_stage2_launchers_are_fail_closed_on_authorization_and_commit(self):
+        for name in ("launch.sh", "worker.sh"):
+            with open(os.path.join(REPO, "fsccl61", "stage2", name),
+                      encoding="utf-8") as fh:
+                script = fh.read()
+            self.assertIn("FSCCL61_STAGE2_AUTHORIZED", script)
+            self.assertIn("FSCCL61_STAGE2_COMMIT", script)
+            self.assertIn("git status --porcelain", script)
 
     def test_all_twenty_mechanisms_build_independent_learners(self):
         for mid in AUTHORITATIVE_IDS:

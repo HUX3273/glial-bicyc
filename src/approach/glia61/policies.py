@@ -4,9 +4,11 @@ Audit policies:
   * R61-FIXED: always returns BASE_ACTION, no hooks.
   * R61-ZEROHOOK: runs a side-effect-free hook and returns BASE_ACTION.
 
-Stage 2 implements R61-M01..M20 via ``mechanisms.py`` (unchanged R41-R60
-decision rules re-anchored on the frozen H6_eff action centre).  There is no
-fallback: an unknown arm still raises immediately.
+Stage 2 M01-M20 are defined independently in the authoritative Stage 2A
+specifications.  No mechanism implementation is registered yet.  The former
+R41-R60 adapter mapping was invalidated and quarantined; M01-M20 therefore
+remain fail-closed until independent implementations and behavior tests pass.
+There is no fallback: an unknown arm still raises immediately.
 """
 from __future__ import annotations
 
@@ -207,10 +209,10 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
             mid = key[5:7]
             if not (mid.isdigit() and 1 <= int(mid) <= 20):
                 raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
-            # Stage 2 PAUSED: the R41-R60 adapter was formally ruled
-            # INVALID_STAGE2_MAPPING.  The authoritative M01-M20 definitions
-            # are in fsccl61/stage2/AUTHORITATIVE_MECHANISMS.md; no mechanism
-            # may run until each has an independent implementation and test.
+            # Stage 2A: authoritative M01-M20 specifications are frozen, but
+            # independent implementations and mechanism behavior tests are
+            # not yet complete.  The retired R41-R60 adapter is quarantined.
+            # Keep every M arm fail-closed until its own implementation passes.
             raise NotImplementedError(
                 f"{key}: Stage 2 paused; authoritative FSCCL-61 mechanism "
                 "definitions are not yet implemented. See "

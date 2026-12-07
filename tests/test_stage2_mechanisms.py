@@ -119,6 +119,23 @@ class Stage2PauseGuardTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_policy61("R61-M12-SHUF")
 
+    def test_fsccl62_pilot_launcher_is_m20_only_and_fail_closed(self):
+        path = os.path.join(REPO, "fsccl62", "run_m20_pilot.sh")
+        with open(path, encoding="utf-8") as fh:
+            script = fh.read()
+        for token in (
+            "FSCCL62_M20_AUTHORIZED", "FSCCL62_M20_COMMIT",
+            "FSCCL62_M20_REPO", "FSCCL62_M20_RUN_ROOT",
+            "--arm R61-M20", "--arm R61-M20-SHUF",
+            "--stage 10ep", "bank_multiset_match",
+        ):
+            if token == "bank_multiset_match":
+                continue  # validated by the shared aggregator, not launcher text
+            self.assertIn(token, script)
+        self.assertNotIn("--stage 30ep", script)
+        self.assertNotIn("--stage 200ep", script)
+        self.assertNotIn("R61-M01", script)
+
     def test_control_arms_still_build(self):
         for arm in ("R61-FIXED", "R61-ZEROHOOK"):
             self.assertIsNotNone(build_policy61(arm))

@@ -1,0 +1,131 @@
+"""Behavior tests for M07-M09 and M13-M20 independent learner drafts."""
+import os
+import sys
+import unittest
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+if SRC not in sys.path:
+    sys.path.insert(0, SRC)
+
+from approach.glia61.action_schema import action_to_full_vec, BASE_FULL_VEC
+from approach.glia61.transition import Transition61
+from approach.glia61.mechanism_advanced import (
+    M07CausalMicroIntervention, M08ClassFunctionalHazard,
+    M09SparseFunctionalCollisionRepair, M13AcquisitionPlateauPredictor,
+    M14ClassAcquisitionElasticity, M15FunctionalGradientNovelty,
+    M16RetentionAcquisitionPareto, M17PredictiveFunctionalMPC,
+    M18StateConditionedMetaplasticity, M19LEBTAPGChannelArbitration,
+    M20CrossStateFunctionalTransfer,
+)
+
+
+def make_tr(i, action=None, good=True, conflict=False, class_id="17",
+            gradient=True, offset=0.0):
+    x = np.sin(np.arange(32, dtype=np.float64) * 0.11 + i * 0.13) + offset
+    xn = x + 0.015 * np.cos(np.arange(32, dtype=np.float64) * 0.17 + i)
+    a = np.asarray(BASE_FULL_VEC if action is None else action, dtype=np.float64)
+    y = np.asarray([0.12 if good else -0.10,
+                    0.10 if good else -0.20, 0.2, 0.01, 0.0])
+    layers = {}
+    for name in ("layer1", "layer2", "layer3", "layer4"):
+        layers[name] = {
+            "cosine": -0.8 if conflict else 0.1,
+            "negative_projection": 0.5 if conflict else 0.0,
+            "new_norm": 1.0, "old_norm": 1.0,
+            "new_sketch": [0.1] * 16, "old_sketch": [0.2] * 16,
+            "observed": True, "registered": True,
+            "sampled_parameter_update_norm": 0.01,
+            "sampled_parameter_update_rms": 0.001,
+            "sampled_parameter_update_count": 32,
+            "parameter_update_sketch": [0.01] * 16,
+            "parameter_update_observed": True,
+        }
+    return Transition61(
+        state=x, action=a, reward=float(y[0] + y[1]),
+        next_state=xn, outcome=y, arm="R61-M-DRAFT",
+        info={"outcome_kind": "training_batch_proxy",
+              "jacobian_semantics": "not_a_historical_functional_jacobian",
+              "layer_action_regularizer": float(np.mean((a[3:] - 1.0) ** 2))},
+        layer_signals=layers,
+        class_signals={str(class_id): {
+            "count": 4, "ce_mean": 0.8 - 0.01 * i,
+            "accuracy": 0.8 if good else 0.5,
+            "logit_margin_mean": 0.5 - 0.01 * i,
+            "feature_mean_sketch": [0.1] * 16,
+            "feature_mean_norm": 1.0,
+        }},
+        gradient_sketch=(np.linspace(-1, 1, 128) if gradient else None),
+    )
+
+
+class AdvancedMechanismDraftTest(unittest.TestCase):
+    def test_m07_records_real_symmetric_probe_propensity(self):
+        p = M07CausalMicroIntervention(seed=7)
+        for i in range(48):
+            action = p.act(make_tr(i).state)
+            full = action_to_full_vec(action)
+            p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
+        self.assertEqual(len(p.ledger), 48)
+        self.assertTrue(all(abs(r["propensity"] - 0.5) < 1e-12 for r in p.ledger))
+        self.assertTrue(np.isfinite(p.effects).all())
+        self.assertEqual(p.last_intervention_record["policy"],
+                         "uncertainty_weighted_symmetric_probe")
+
+    def test_m08_learns_class_specific_hazard(self):
+        p = M08ClassFunctionalHazard(seed=1)
+        p.observe(make_tr(0, good=True))
+        p.observe(make_tr(1, good=False))
+        self.assertGreater(p.classes["17"]["hazard"], 0.0)
+        a = p.act(make_tr(2).state)
+        self.assertGreaterEqual(a["distill_mult"], 1.0)
+
+    def test_m09_sparse_dictionary_changes_only_retrieved_layers(self):
+        p = M09SparseFunctionalCollisionRepair(seed=2)
+        tr = make_tr(0, good=False, conflict=True)
+        p.observe(tr)
+        self.assertGreater(len(p.atoms["layer1"]), 0)
+        a = p.act(tr.state)
+        self.assertLess(a["layer_scales"][0], 1.0)
+        self.assertTrue(np.allclose(a["layer_scales"][1:],
+                                    [1.0, 1.0, 1.0], atol=0.3))
+
+    def test_m13_m14_m15_m16_m17_m18_m19_m20_learn_and_act(self):
+        classes = [
+            M13AcquisitionPlateauPredictor, M14ClassAcquisitionElasticity,
+            M15FunctionalGradientNovelty, M16RetentionAcquisitionPareto,
+            M17PredictiveFunctionalMPC, M18StateConditionedMetaplasticity,
+            M19LEBTAPGChannelArbitration, M20CrossStateFunctionalTransfer,
+        ]
+        for cls in classes:
+            with self.subTest(mechanism=cls.mechanism_id):
+                p = cls(seed=11, lr=0.02, eps=0.02)
+                for i in range(20):
+                    action = p.act(make_tr(i, offset=(i % 4) * 0.3).state)
+                    full = action_to_full_vec(action)
+                    self.assertTrue(np.isfinite(full).all())
+                    self.assertTrue(0.10 <= full[0] <= 1.50)
+                    self.assertTrue(0.0 <= full[1] <= 1.0)
+                    self.assertTrue(0.50 <= full[2] <= 1.50)
+                    p.observe(make_tr(i, action=full, good=(i % 2 == 0),
+                                      offset=(i % 4) * 0.3))
+                self.assertEqual(len(p.memory.slow), 20)
+                if cls is M14ClassAcquisitionElasticity:
+                    self.assertIn("17", p.class_models)
+                elif cls is M15FunctionalGradientNovelty:
+                    self.assertIsNotNone(p.latest_gradient)
+                elif cls is M16RetentionAcquisitionPareto:
+                    self.assertEqual(len(p.experiences), 20)
+                elif cls is M17PredictiveFunctionalMPC:
+                    self.assertGreater(np.linalg.norm(p.ensemble[0]["theta"]), 0.0)
+                elif cls is M18StateConditionedMetaplasticity:
+                    self.assertGreater(np.linalg.norm(p.model), 0.0)
+                elif cls is M19LEBTAPGChannelArbitration:
+                    self.assertGreater(len(p.contexts), 0)
+                elif cls is M20CrossStateFunctionalTransfer:
+                    self.assertGreater(len(p.nodes), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

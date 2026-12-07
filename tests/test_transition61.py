@@ -36,7 +36,8 @@ def make_transition(**overrides):
         outcome=np.zeros(OUTCOME_DIM),
         arm="R61-M01",
         info={"outcome_kind": "training_batch_proxy",
-              "jacobian_semantics": "not_a_historical_functional_jacobian",
+              "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+              "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
               "layer_action_regularizer": 0.0},
         layer_signals={name: {} for name in
                        ("layer1", "layer2", "layer3", "layer4")},
@@ -161,7 +162,7 @@ class TransitionContractTest(unittest.TestCase):
         self.assertAlmostEqual(tr.reward, 0.0995, places=8)
         self.assertIn("current_margin_proxy_jacobian_sketch", tr.info)
         self.assertEqual(tr.info["jacobian_semantics"],
-                         "not_a_historical_functional_jacobian")
+                         "current_old_prototype_distance_proxy_wrt_feature_mean_v1")
 
 
 

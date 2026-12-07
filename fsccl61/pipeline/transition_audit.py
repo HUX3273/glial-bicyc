@@ -107,6 +107,10 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
             if feature_gradient is not None and (
                     not isinstance(feature_gradient, list) or len(feature_gradient) != 64):
                 raise ValueError("%s feature_gradient_sketch must be null or length 64" % where)
+            kd_feature_gradient = rec.get("kd_feature_gradient_sketch")
+            if kd_feature_gradient is not None and (
+                    not isinstance(kd_feature_gradient, list) or len(kd_feature_gradient) != 64):
+                raise ValueError("%s kd_feature_gradient_sketch must be null or length 64" % where)
             info = rec.get("info")
             if not isinstance(info, dict):
                 raise ValueError("%s info must be an object" % where)
@@ -120,8 +124,11 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
                     "current_old_prototype_distance_proxy_wrt_feature_mean_v1":
                 raise ValueError("%s feature-space Jacobian semantics missing/incorrect" % where)
             if info.get("feature_gradient_semantics") != \
+                    "current_batch_total_loss_gradient_wrt_feature_mean_v1":
+                raise ValueError("%s total feature-gradient semantics missing/incorrect" % where)
+            if info.get("kd_feature_gradient_semantics") != \
                     "current_batch_kd_gradient_wrt_feature_mean_v1":
-                raise ValueError("%s feature-gradient semantics missing/incorrect" % where)
+                raise ValueError("%s KD feature-gradient semantics missing/incorrect" % where)
             intervention = info.get("mechanism_intervention")
             if intervention is not None:
                 if (not isinstance(intervention, dict)

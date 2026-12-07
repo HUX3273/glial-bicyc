@@ -719,7 +719,7 @@ class M11FunctionalNullspaceProtection(IndependentMechanism61):
     mechanism_id = "M11"
     name = "R61-M11"
     needs_grad = True
-    required_hooks = ("functional_feature_gradient", "functional_margin_jacobian")
+    required_hooks = ("functional_kd_feature_gradient", "functional_margin_jacobian")
 
     def __init__(self, seed=0, lr=0.02, eps=0.0):
         super().__init__(seed, lr, eps)
@@ -762,9 +762,9 @@ class M11FunctionalNullspaceProtection(IndependentMechanism61):
                 "state": self.normalize_state(tr.state),
                 "jacobian": np.asarray(tr.jacobian_sketch, dtype=np.float64).copy(),
             })
-        if tr.feature_gradient_sketch is not None:
+        if tr.kd_feature_gradient_sketch is not None:
             self.latest_gradient = np.asarray(
-                tr.feature_gradient_sketch, dtype=np.float64).copy()
+                tr.kd_feature_gradient_sketch, dtype=np.float64).copy()
         super().observe(tr)
 
 

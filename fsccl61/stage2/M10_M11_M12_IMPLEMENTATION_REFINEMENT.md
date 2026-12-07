@@ -9,12 +9,13 @@
 
 因此将 M10/M11 的可审计导数坐标细化为：
 - J_f：当前 batch feature mean 到已有 prototype-distance proxy 的 64D 确定性 sketch；
-- g_f：当前 batch KD loss 对同一 feature mean 的 64D 确定性 sketch；
+- g_total：当前 batch total loss 对同一 feature mean 的 64D 确定性 sketch；
+- g_KD：当前 batch KD loss 对同一 feature mean 的 64D 确定性 sketch；
 - 二者采用同一 CountSketch hash 坐标，保证内积近似有意义；
 - 不保留 feature rows、旧图像或旧样本。
 
-M10 使用 max(0, -J_f·g_f) 预测梯度下降引起的旧 prototype-distance 增量，并用后续 old-margin proxy 变化校准。
-M11 对历史 J_f 做低秩 SVD，计算当前 g_f 向敏感子空间的泄漏，并通过 layer4 scale 做显式 blockwise attenuation。
+M10 使用 max(0, -J_f·g_total) 预测 total-loss 梯度下降引起的旧 prototype-distance 增量，并用后续 old-margin proxy 变化校准。
+M11 对历史 J_f 做低秩 SVD，计算当前 g_KD 向敏感子空间的泄漏，并通过 layer4 scale 做显式 blockwise attenuation。
 
 边界：这是 feature-space functional Jacobian of a training-time prototype-distance proxy，不是完整 parameter-space Jacobian，也不是 held-out old-task accuracy。报告与论文中必须保留这一限定。若后续要升级为参数空间 Jacobian，必须另立接口和等价性审计。
 

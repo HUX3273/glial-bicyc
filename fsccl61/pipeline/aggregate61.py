@@ -24,6 +24,9 @@ import os
 import sys
 from datetime import datetime, timezone
 
+from approach.glia61.action_schema import (
+    FULL_KEYS, schema_fingerprint, bank_sha256, sequence_sha256,
+)
 from selector61 import check_200ep, select_10ep, select_30ep
 
 STAGE_SEEDS = {"10ep": ("0", "1"), "30ep": ("0", "1", "2"), "200ep": ("0", "1", "2")}
@@ -232,12 +235,29 @@ def validate_run(entry: dict, stage: str, arm: str,
     if not _finite(declared) or abs(float(declared) - float(audit["mean_abs_delta"])) > 1e-9:
         out["reason"] = "declared_behavior_delta_not_from_audit"
         return out
+    # Stage 1E: the audit must use the single full 7-component schema.  A run
+    # audited with the old 3-scalar schema cannot be promoted.
+    if audit.get("schema") != "fsccl61_full_action_v1":
+        out["reason"] = "behavior_audit_schema_not_full"
+        return out
+    if audit.get("schema_fingerprint") != schema_fingerprint():
+        out["reason"] = "behavior_audit_schema_fingerprint_mismatch"
+        return out
+    if set(audit.get("action_keys") or []) != set(FULL_KEYS):
+        out["reason"] = "behavior_audit_action_keys_incomplete"
+        return out
+    if not audit.get("dose_sequence_sha256"):
+        out["reason"] = "behavior_audit_missing_sequence_sha256"
+        return out
     checks["behavior_audit"] = {
         "method": audit.get("method"),
+        "schema": audit.get("schema"),
+        "schema_fingerprint": audit.get("schema_fingerprint"),
         "n_steps": audit.get("n_steps"),
         "mean_abs_delta": audit.get("mean_abs_delta"),
         "reference_provenance": audit.get("reference_provenance"),
         "dose_bank_sha256": audit.get("dose_bank_sha256"),
+        "dose_sequence_sha256": audit.get("dose_sequence_sha256"),
         "per_step_sha256": audit.get("per_step_sha256"),
     }
 
@@ -258,6 +278,8 @@ def validate_run(entry: dict, stage: str, arm: str,
         "acc_tag_sha256": str(block.get("acc_tag_sha256")),
         "action_log_sha256": str(audit.get("candidate_action_log_sha256")),
         "dose_bank_sha256": str(audit.get("dose_bank_sha256")),
+        "dose_sequence_sha256": str(audit.get("dose_sequence_sha256")),
+        "schema_fingerprint": str(audit.get("schema_fingerprint")),
         "n_bank_steps": int(audit.get("n_steps")),
         "intervention_fraction": float(audit.get("dose", {}).get("intervention_fraction")),
         "mean_step_l1": float(audit.get("dose", {}).get("mean_step_l1")),
@@ -326,14 +348,24 @@ def _counterfactual(stage: str, arm: str, infos: dict, entries: list,
             "source_run_id": shuffle.get("source_run_id"),
             "source_action_log_sha256": shuffle.get("source_action_log_sha256"),
             "dose_bank_sha256": shuffle.get("dose_bank_sha256"),
+            "dose_sequence_sha256": shuffle.get("dose_sequence_sha256", ""),
             "n_bank_steps": shuffle.get("n_bank_steps"),
         }
         bank_ok = (dose["source_action_log_sha256"] == cand["action_log_sha256"]
                    and dose["dose_bank_sha256"] == cand["dose_bank_sha256"]
-                   and int(dose["n_bank_steps"] or -1) == cand["n_bank_steps"])
+                   and int(dose["n_bank_steps"] or -1) == cand["n_bank_steps"]
+                   and data["dose_bank_sha256"] == cand["dose_bank_sha256"]
+                   and data["schema_fingerprint"] == cand["schema_fingerprint"]
+                   == schema_fingerprint())
+        # Stage 1E: prove the replay actually broke the state->action pairing.
+        # Same multiset (dose) but a DIFFERENT temporal order.  A constant
+        # action sequence or an identity permutation yields the same sequence
+        # hash and must be rejected as a non-shuffle.
+        seq_changed = bool(data["dose_sequence_sha256"] != cand["dose_sequence_sha256"])
         frac_gap = abs(data["intervention_fraction"] - cand["intervention_fraction"])
         l1_gap = abs(data["mean_step_l1"] - cand["mean_step_l1"])
-        dose_valid = bool(bank_ok and frac_gap <= DOSE_FRAC_TOL and l1_gap <= DOSE_L1_TOL)
+        dose_valid = bool(bank_ok and seq_changed
+                          and frac_gap <= DOSE_FRAC_TOL and l1_gap <= DOSE_L1_TOL)
         identity_ok = (
             data["config_hash"] == cand["config_hash"]
             and data["commit"] == cand["commit"]
@@ -348,6 +380,10 @@ def _counterfactual(stage: str, arm: str, infos: dict, entries: list,
             "dose": dose,
             "dose_check": {
                 "bank_multiset_match": bank_ok,
+                "sequence_changed": seq_changed,
+                "candidate_sequence_sha256": cand["dose_sequence_sha256"],
+                "control_sequence_sha256": data["dose_sequence_sha256"],
+                "schema_fingerprint": schema_fingerprint(),
                 "intervention_fraction_gap": frac_gap,
                 "mean_step_l1_gap": l1_gap,
                 "dose_valid": dose_valid,

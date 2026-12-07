@@ -1,11 +1,17 @@
-"""FSCCL-61 Stage 1D: full promotion-path tests at the stage aggregator level.
+"""FSCCL-61 Stage 1E: full promotion-path + shuffle-authenticity tests.
 
-Brain's Stage 1D task book requires seven positive/negative promotion cases.
-The selector-level cases already live in ``test_stage1d_server.py`` and
-``test_pipeline61_server.py``.  This module closes the remaining gap: it drives
-the *real* stage-level aggregator end to end (immutable synthetic run dirs ->
-cross-seed consistency -> dose-matched state-shuffled pairing -> strict
+Drives the real stage-level aggregator end to end (immutable synthetic run dirs
+-> cross-seed consistency -> dose-matched state-shuffled pairing -> strict
 selector) for 10ep / 30ep / 200ep, with no training and no GPU.
+
+Stage 1E fixes two Stage 1D test defects identified by Brain:
+
+  1. The action vectors now use the FULL 7-component schema (three scalars +
+     four layer_scales), so layer-wise gradient actions are audited/replayed.
+  2. Actions are NON-CONSTANT across steps and the shuffle uses a real
+     permutation, so the state->action pairing is genuinely broken.  Constant
+     sequences and identity permutations are covered as NEGATIVE tests and
+     must be rejected.
 
 Every record here is synthetic.  Nothing in this file is reported as a real
 experimental result.
@@ -21,94 +27,208 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from aggregate61 import aggregate_stage
-from behavior_audit import BASE_ACTION, behavior_audit
-from test_stage1d_server import (KEYS, PROTOCOL, base_files, make_run,
+from behavior_audit import behavior_audit
+from test_stage1d_server import (PROTOCOL, base_files, make_run,
                                  write_action_log)
+from approach.glia61.action_schema import (
+    SCALAR_KEYS, LAYER_BASE, FULL_N, bank_sha256, sequence_sha256,
+    schema_fingerprint,
+)
 
-MECH_ACTION = [1.0, 0.20, 1.0]          # non-neutral: real behaviour delta
-SHUF_MARGIN = 1.0                       # candidate A_last beats replay by 1.0pp
+SHUF_MARGIN = 1.0  # candidate A_last beats replay by 1.0pp
+
+
+def nonconstant_actions(n=20, variant=0):
+    """A state-varying, NON-CONSTANT 7-component action sequence.
+
+    All scalars stay non-neutral relative to Fixed-base, and layer_scales vary
+    per step but remain mean-normalised to 1 (matching the runtime controller).
+    The sequence is deterministic in ``variant`` for reproducible tests.
+    """
+    out = []
+    for i in range(n):
+        apg = 0.12 + 0.008 * ((i + variant) % 12)   # 0.12 .. 0.208, non-constant
+        distill = 1.0 + 0.01 * ((i + variant) % 5)   # 1.00 .. 1.04
+        lr = 1.0 - 0.005 * ((i + variant) % 4)       # 1.000 .. 0.985
+        phase = (i + variant) % 4
+        layers = [1.0] * 4
+        layers[phase] = 1.2
+        layers[(phase + 2) % 4] = 0.8
+        out.append([float(distill), float(apg), float(lr)] + layers)
+    return out
 
 
 def _paired_shuffle(root, arm, seed, stage, source_run_id, source_audit,
-                    a_last, final, mech_values, task_end=None):
-    """Build an immutable dose-matched state-shuffled control run."""
-    shuffled = list(reversed(mech_values))  # same multiset, broken ordering
+                    a_last, final, mech_values, task_end=None,
+                    force_values=None, bad_bank=False, drop_layers=False):
+    """Build an immutable dose-matched state-shuffled control run.
+
+    By default the replay uses a real permutation (reverse) of the candidate's
+    FULL action sequence, so the multiset is identical but the temporal order
+    changes.  Test hooks let us inject a non-shuffle / bad bank / dropped layer
+    dimension for negative cases.
+    """
+    replay = force_values if force_values is not None else list(reversed(mech_values))
+    if drop_layers:
+        replay = [v[:3] + list(LAYER_BASE) for v in replay]
+    shuffle = {
+        "source_run_id": source_run_id,
+        "source_action_log_sha256": source_audit["candidate_action_log_sha256"],
+        "dose_bank_sha256": source_audit["dose_bank_sha256"],
+        "dose_sequence_sha256": source_audit["dose_sequence_sha256"],
+        "n_bank_steps": source_audit["n_steps"],
+    }
+    if bad_bank:
+        shuffle["dose_bank_sha256"] = "f" * 64
     return make_run(
         root, arm + "-SHUF", seed, stage, a_last, 50.0, 5.0, final,
-        values=shuffled, task_end=task_end,
-        shuffle={"source_run_id": source_run_id,
-                 "source_action_log_sha256": source_audit["candidate_action_log_sha256"],
-                 "dose_bank_sha256": source_audit["dose_bank_sha256"],
-                 "n_bank_steps": source_audit["n_steps"]},
+        values=replay, task_end=task_end, shuffle=shuffle,
     )
 
 
 def _official_baseline(root, final_30=None):
-    """Official5-style baseline: 5-seed means + seeds 0/1/2 paired values."""
     base = base_files(root)
     final = final_30 or [30.0] * 10
     with open(base, "w", encoding="utf-8") as f:
         json.dump({
             "A_last": 34.5, "A_inc": 43.25, "Forget": 8.74,
-            "config_hash": "cfg1",
-            "mean_final": list(final),
+            "config_hash": "cfg1", "mean_final": list(final),
             "seeds": {s: {"final": list(final), "task_end": [50.0] * 10}
                       for s in ("0", "1", "2")},
         }, f, indent=2, sort_keys=True)
     return base
 
 
+class ShuffleAuthenticityTest(unittest.TestCase):
+    """Stage 1E: the replay must change order, keep the FULL dose, fail closed."""
+
+    def test_replay_changes_order_but_keeps_full_multiset(self):
+        actions = nonconstant_actions()
+        replay = list(reversed(actions))
+        self.assertNotEqual(actions, replay)
+        self.assertNotEqual(sequence_sha256(actions), sequence_sha256(replay))
+        self.assertEqual(bank_sha256(actions), bank_sha256(replay))
+        # all four layer components are present in both
+        self.assertTrue(all(len(v) == FULL_N for v in actions + replay))
+
+    def test_identity_permutation_rejected(self):
+        """A replay identical to the candidate is rejected as a non-shuffle."""
+        with tempfile.TemporaryDirectory() as d:
+            base = base_files(d)
+            actions = nonconstant_actions()
+            cand = {}
+            for seed in ("0", "1"):
+                cand[seed] = make_run(d, "R61-M01", seed, "10ep",
+                                      40.0, 50.0, 5.0, [40.0] * 10,
+                                      values=actions)
+            for seed in ("0", "1"):
+                _paired_shuffle(d, "R61-M01", seed, "10ep",
+                                cand[seed][1], cand[seed][2],
+                                39.0, [39.0] * 10, actions,
+                                force_values=actions)  # NO reordering
+            out = aggregate_stage("10ep", "R61-M01", d, base)
+            self.assertEqual(out["selector"]["keep"], [])
+            why = out["selector"]["reasons"]["R61-M01"]
+            self.assertEqual(
+                why["checks"]["state_shuffled"]["per_seed"]["0"], "dose_invalid")
+            dc = out["candidate"]["state_shuffled"]["seeds"]["0"]["dose_check"]
+            self.assertFalse(dc["sequence_changed"])
+
+    def test_layer_scales_dropped_rejected(self):
+        """A replay that dropped layer_scales changes the bank -> rejected."""
+        with tempfile.TemporaryDirectory() as d:
+            base = base_files(d)
+            actions = nonconstant_actions()
+            cand = {}
+            for seed in ("0", "1"):
+                cand[seed] = make_run(d, "R61-M01", seed, "10ep",
+                                      40.0, 50.0, 5.0, [40.0] * 10,
+                                      values=actions)
+            for seed in ("0", "1"):
+                _paired_shuffle(d, "R61-M01", seed, "10ep",
+                                cand[seed][1], cand[seed][2],
+                                39.0, [39.0] * 10, actions,
+                                drop_layers=True)
+            out = aggregate_stage("10ep", "R61-M01", d, base)
+            self.assertEqual(out["selector"]["keep"], [])
+            dc = out["candidate"]["state_shuffled"]["seeds"]["0"]["dose_check"]
+            self.assertFalse(dc["bank_multiset_match"])
+
+    def test_bank_mismatch_rejected(self):
+        """A declared bank hash that does not match the candidate -> rejected."""
+        with tempfile.TemporaryDirectory() as d:
+            base = base_files(d)
+            actions = nonconstant_actions()
+            cand = {}
+            for seed in ("0", "1"):
+                cand[seed] = make_run(d, "R61-M01", seed, "10ep",
+                                      40.0, 50.0, 5.0, [40.0] * 10,
+                                      values=actions)
+            for seed in ("0", "1"):
+                _paired_shuffle(d, "R61-M01", seed, "10ep",
+                                cand[seed][1], cand[seed][2],
+                                39.0, [39.0] * 10, actions,
+                                bad_bank=True)
+            out = aggregate_stage("10ep", "R61-M01", d, base)
+            self.assertEqual(out["selector"]["keep"], [])
+            dc = out["candidate"]["state_shuffled"]["seeds"]["0"]["dose_check"]
+            self.assertFalse(dc["bank_multiset_match"])
+
+
 class PromotionPathTest(unittest.TestCase):
     def test_10ep_two_seed_full_positive_path(self):
-        """10ep: seeds 0/1 + paired shuffle -> aggregator + selector Keep."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
             cand = {}
             for seed in ("0", "1"):
                 cand[seed] = make_run(
                     d, "R61-M01", seed, "10ep", 40.0, 50.0, 5.0, [40.0] * 10,
-                    values=[MECH_ACTION] * 20)
+                    values=nonconstant_actions(variant=int(seed)))
             for seed in ("0", "1"):
                 _paired_shuffle(d, "R61-M01", seed, "10ep",
                                 cand[seed][1], cand[seed][2],
                                 40.0 - SHUF_MARGIN, [39.0] * 10,
-                                [MECH_ACTION] * 20)
+                                nonconstant_actions(variant=int(seed)))
             out = aggregate_stage("10ep", "R61-M01", d, base)
             self.assertEqual(out["status"], "COMPLETE", out["reason"])
             self.assertEqual(out["candidate"]["n_seeds"], 2)
             self.assertTrue(out["candidate"]["state_shuffled"]["complete"])
             self.assertEqual(out["selector"]["keep"], ["R61-M01"], out["selector"])
+            for seed in ("0", "1"):
+                dc = out["candidate"]["state_shuffled"]["seeds"][seed]["dose_check"]
+                self.assertTrue(dc["sequence_changed"], dc)
+                self.assertTrue(dc["bank_multiset_match"], dc)
+                self.assertEqual(dc["schema_fingerprint"], schema_fingerprint())
 
     def test_10ep_missing_seed_rejected(self):
-        """10ep: only seed 0 present -> INCOMPLETE, no selector verdict."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
             make_run(d, "R61-M01", "0", "10ep", 40.0, 50.0, 5.0, [40.0] * 10,
-                     values=[MECH_ACTION] * 20)
+                     values=nonconstant_actions())
             out = aggregate_stage("10ep", "R61-M01", d, base)
             self.assertEqual(out["status"], "INCOMPLETE")
             self.assertEqual(out["missing_seeds"], ["1"])
             self.assertIsNone(out["selector"])
 
     def test_30ep_three_seed_full_positive_path(self):
-        """30ep: seeds 0/1/2 + paired shuffle -> aggregator + selector Keep."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
             final = [40.0] * 10
-            final[2] = 40.3  # short-task improvement at t2
-            # task_end must not regress vs baseline's 50.0 on any task.
+            final[2] = 40.3
             task_end = [60.0] * 10
             task_end[2] = 60.3
             cand = {}
             for seed in ("0", "1", "2"):
                 cand[seed] = make_run(
                     d, "R61-M02", seed, "30ep", 40.0, 50.0, 5.0, final,
-                    values=[MECH_ACTION] * 20, task_end=task_end)
+                    values=nonconstant_actions(variant=int(seed)),
+                    task_end=task_end)
             for seed in ("0", "1", "2"):
                 _paired_shuffle(d, "R61-M02", seed, "30ep",
                                 cand[seed][1], cand[seed][2],
                                 40.0 - SHUF_MARGIN, [39.0] * 10,
-                                [MECH_ACTION] * 20, task_end=task_end)
+                                nonconstant_actions(variant=int(seed)),
+                                task_end=task_end)
             out = aggregate_stage("30ep", "R61-M02", d, base)
             self.assertEqual(out["status"], "COMPLETE", out["reason"])
             self.assertEqual(out["candidate"]["n_seeds"], 3)
@@ -116,14 +236,13 @@ class PromotionPathTest(unittest.TestCase):
             self.assertEqual(out["selector"]["keep"], ["R61-M02"], out["selector"])
 
     def test_30ep_config_mismatch_rejected(self):
-        """30ep: three seeds, one with different config hash -> REJECTED."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
             for seed in ("0", "1"):
                 make_run(d, "R61-M02", seed, "30ep", 40.0, 50.0, 5.0,
-                         [40.0] * 10, values=[MECH_ACTION] * 20)
+                         [40.0] * 10, values=nonconstant_actions())
             make_run(d, "R61-M02", "2", "30ep", 40.0, 50.0, 5.0,
-                     [40.0] * 10, values=[MECH_ACTION] * 20,
+                     [40.0] * 10, values=nonconstant_actions(),
                      config_hash="cfg9")
             out = aggregate_stage("30ep", "R61-M02", d, base)
             self.assertEqual(out["status"], "REJECTED")
@@ -131,7 +250,6 @@ class PromotionPathTest(unittest.TestCase):
             self.assertIsNone(out["selector"])
 
     def test_200ep_task_mean_and_paired_seed_positive_path(self):
-        """200ep: all task means > Official5 and >=2/3 paired seeds win."""
         with tempfile.TemporaryDirectory() as d:
             base = _official_baseline(d)
             cand_final = [31.0] * 10
@@ -139,11 +257,11 @@ class PromotionPathTest(unittest.TestCase):
             for seed in ("0", "1", "2"):
                 cand[seed] = make_run(
                     d, "R61-M03", seed, "200ep", 40.0, 50.0, 5.0, cand_final,
-                    values=[MECH_ACTION] * 20)
+                    values=nonconstant_actions(variant=int(seed)))
                 _paired_shuffle(d, "R61-M03", seed, "200ep",
                                 cand[seed][1], cand[seed][2],
                                 40.0 - SHUF_MARGIN, [30.0] * 10,
-                                [MECH_ACTION] * 20)
+                                nonconstant_actions(variant=int(seed)))
             out = aggregate_stage("200ep", "R61-M03", d, base)
             self.assertEqual(out["status"], "COMPLETE", out["reason"])
             why = out["selector"]["reasons"]["R61-M03"]
@@ -152,20 +270,18 @@ class PromotionPathTest(unittest.TestCase):
             self.assertEqual(out["selector"]["keep"], ["R61-M03"], out["selector"])
 
     def test_state_shuffled_not_beaten_rejected(self):
-        """Replay wins on A_last for one seed -> candidate rejected."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
             cand = {}
             for seed in ("0", "1"):
                 cand[seed] = make_run(
                     d, "R61-M01", seed, "10ep", 40.0, 50.0, 5.0, [40.0] * 10,
-                    values=[MECH_ACTION] * 20)
+                    values=nonconstant_actions())
             for seed in ("0", "1"):
-                ctrl_a = 41.0 if seed == "0" else 39.0  # seed 0 replay wins
+                ctrl_a = 41.0 if seed == "0" else 39.0
                 _paired_shuffle(d, "R61-M01", seed, "10ep",
                                 cand[seed][1], cand[seed][2],
-                                ctrl_a, [39.0] * 10,
-                                [MECH_ACTION] * 20)
+                                ctrl_a, [39.0] * 10, nonconstant_actions())
             out = aggregate_stage("10ep", "R61-M01", d, base)
             self.assertEqual(out["selector"]["keep"], [])
             why = out["selector"]["reasons"]["R61-M01"]
@@ -174,10 +290,9 @@ class PromotionPathTest(unittest.TestCase):
                 "A_last_not_above_counterfactual")
 
     def test_fixed_base_no_behavior_difference_rejected(self):
-        """Candidate action log is neutral (no real deviation) -> rejected."""
         with tempfile.TemporaryDirectory() as d:
             base = base_files(d)
-            neutral = [[1.0, 0.10, 1.0]] * 20  # equals BASE_ACTION
+            neutral = [[1.0, 0.10, 1.0]] * 20
             cand = {}
             for seed in ("0", "1"):
                 cand[seed] = make_run(

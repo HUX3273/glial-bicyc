@@ -1,10 +1,16 @@
 import json
 import os
+import sys
 import tempfile
 import unittest
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_SRC = os.path.abspath(os.path.join(HERE, "..", "..", "src"))
+if REPO_SRC not in sys.path:
+    sys.path.insert(0, REPO_SRC)
+
 from selector61 import (as_percent, check_10ep, check_200ep, check_30ep,
-                        select_10ep, select_30ep)
+                        SCHEMA_FINGERPRINT, select_10ep, select_30ep)
 from run_manager import make_run_id, reserve_run_dir
 from pipeline_fsccl61 import run, verify_baseline
 
@@ -19,7 +25,8 @@ def counterfactual(seeds, cand, margin=1.0):
         block["seeds"][s] = {
             "paired_run_record_verified": True,
             "identity_matches_candidate": True,
-            "dose_check": {"dose_valid": True},
+            "dose_check": {"dose_valid": True, "sequence_changed": True,
+                           "schema_fingerprint": SCHEMA_FINGERPRINT},
             "candidate_metrics": {"A_last": cand["A_last"], "A_inc": cand["A_inc"],
                                   "Forget": cand["Forget"]},
             "control_metrics": {"A_last": cand["A_last"] - margin,

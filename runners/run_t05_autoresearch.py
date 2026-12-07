@@ -210,14 +210,20 @@ def main() -> int:
             raise FileNotFoundError(
                 f"shuffle source action log not found: {args.shuffle_source}")
         sys.path.insert(0, str(PIPELINE))
-        from behavior_audit import bank_sha256, read_action_log, sha256_file
+        sys.path.insert(0, str(repo_path / "src"))
+        from behavior_audit import (bank_sha256, sequence_sha256,
+                                    read_action_log, sha256_file)
+        from approach.glia61.action_schema import schema_fingerprint
 
         steps = read_action_log(args.shuffle_source)
+        vecs = [s["vec"] for s in steps]
         shuffle_block = {
             "source_run_id": args.shuffle_source_run_id,
             "source_action_log": os.path.abspath(args.shuffle_source),
             "source_action_log_sha256": sha256_file(args.shuffle_source),
-            "dose_bank_sha256": bank_sha256([s["vec"] for s in steps]),
+            "dose_bank_sha256": bank_sha256(vecs),
+            "dose_sequence_sha256": sequence_sha256(vecs),
+            "schema_fingerprint": schema_fingerprint(),
             "n_bank_steps": len(steps),
         }
 

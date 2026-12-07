@@ -15,15 +15,21 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = os.path.dirname(HERE)
-if API not in sys.path:
-    sys.path.insert(0, API)
+REPO_SRC = os.path.abspath(os.path.join(HERE, "..", "..", "src"))
+for _p in (API, REPO_SRC):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from behavior_audit import (BASE_ACTION, bank_sha256, behavior_audit,
                             read_action_log)
 from aggregate61 import DOSE_FRAC_TOL, DOSE_L1_TOL, aggregate_stage
-from selector61 import check_10ep, check_200ep, check_30ep
+from selector61 import check_10ep, check_200ep, check_30ep, SCHEMA_FINGERPRINT
+from approach.glia61.action_schema import (
+    SCALAR_KEYS, LAYER_BASE, FULL_N, schema_fingerprint,
+    action_to_full_vec, neutral_full_vec,
+)
 
-KEYS = ("distill_mult", "apg_blend", "lr_mult")
+KEYS = SCALAR_KEYS
 PROTOCOL = "dose_matched_state_replay_v1"
 
 
@@ -34,12 +40,29 @@ def write_json(path, obj):
 
 
 def write_action_log(path, vectors):
+    """Write a FULL-schema actions.jsonl.
+
+    ``vectors`` may be 3-tuples (scalars only -> explicit neutral layer_scales)
+    or 7-tuples (three scalars + four layer scales).  The layer dimension is
+    NEVER silently omitted.
+    """
     with open(path, "w", encoding="utf-8") as f:
         for i, vec in enumerate(vectors, 1):
-            action = {k: float(v) for k, v in zip(KEYS, vec)}
-            neutral = all(abs(action[k] - BASE_ACTION[k]) <= 1e-12 for k in KEYS)
-            f.write(json.dumps({"n": i, "task": 0, "action": action,
-                                "neutral": neutral}, sort_keys=True) + "\n")
+            if len(vec) == 3:
+                full = list(vec) + list(LAYER_BASE)
+            elif len(vec) == FULL_N:
+                full = [float(v) for v in vec]
+            else:
+                raise ValueError("vector must be 3 or 7 components")
+            action = {k: float(v) for k, v in zip(SCALAR_KEYS, full[:3])}
+            layers = [float(v) for v in full[3:]]
+            neutral = all(abs(full[k] - b) <= 1e-12
+                          for k, b in enumerate(neutral_full_vec()))
+            f.write(json.dumps({
+                "n": i, "task": 0, "action": action,
+                "layer_scales": layers, "neutral": neutral,
+                "schema": schema_fingerprint(),
+            }, sort_keys=True) + "\n")
 
 
 def make_run(root, arm, seed, stage, a_last, a_inc, forget, final,
@@ -77,15 +100,24 @@ def make_run(root, arm, seed, stage, a_last, a_inc, forget, final,
         "runtime_identity": os.path.join(run_dir, "runtime_identity.json"),
         "runtime_identity_ok": True, "identity_reason": "ok",
         "behavior_audit": {k: audit[k] for k in
-                           ("method", "n_steps", "mean_abs_delta",
+                           ("method", "schema", "schema_fingerprint",
+                            "action_keys", "n_steps", "mean_abs_delta",
                             "candidate_action_log", "candidate_action_log_sha256",
-                            "dose_bank_sha256", "reference_provenance",
-                            "per_step_sha256", "dose")},
+                            "dose_bank_sha256", "dose_sequence_sha256",
+                            "reference_provenance", "per_step_sha256", "dose")},
         "behavior_audit_sha256": audit_sha,
         "fixed_base_behavior_delta": audit["mean_abs_delta"],
         "state_conditioned": True,
     }
     write_json(os.path.join(run_dir, "summary.json"), summary)
+    # Stage 1E: a shuffle control must declare the source's full-schema dose
+    # bank AND sequence hash.  Fill them from this run's audit so every paired
+    # control test carries verifiable provenance.
+    shuffle_rec = dict(shuffle or {})
+    if shuffle_rec:
+        shuffle_rec.setdefault("dose_bank_sha256", audit["dose_bank_sha256"])
+        shuffle_rec.setdefault("dose_sequence_sha256", audit["dose_sequence_sha256"])
+        shuffle_rec.setdefault("schema_fingerprint", schema_fingerprint())
     record = {
         "status": status, "run_id": run_id, "arm": arm, "seed": int(seed),
         "commit": commit, "config_hash": config_hash, "stage": stage,
@@ -97,7 +129,9 @@ def make_run(root, arm, seed, stage, a_last, a_inc, forget, final,
         "behavior_audit_sha256": audit_sha,
         "action_log": log, "action_log_sha256": audit["candidate_action_log_sha256"],
         "dose_bank_sha256": audit["dose_bank_sha256"],
-        "shuffle": shuffle or {},
+        "dose_sequence_sha256": audit["dose_sequence_sha256"],
+        "schema_fingerprint": schema_fingerprint(),
+        "shuffle": shuffle_rec,
     }
     write_json(os.path.join(run_dir, "run_record.json"), record)
     if failed:
@@ -137,6 +171,23 @@ class BehaviorAuditTest(unittest.TestCase):
             self.assertAlmostEqual(audit["mean_abs_delta"], 0.05 + 0.10 + 0.05)
             self.assertEqual(audit["n_changed"], 10)
             self.assertEqual(audit["dose"]["intervention_count"], 10)
+            self.assertEqual(audit["schema"], "fsccl61_full_action_v1")
+            self.assertEqual(len(audit["action_keys"]), FULL_N)
+
+    def test_layer_scales_only_is_real_behavior_change(self):
+        """Stage 1E: changing only layer_scales must register as behaviour."""
+        with tempfile.TemporaryDirectory() as d:
+            log = os.path.join(d, "ls.jsonl")
+            # 3 scalars neutral; only the 4 layer scales deviate.
+            write_action_log(log, [[1.0, 0.10, 1.0, 1.3, 1.1, 0.9, 0.7]] * 8)
+            audit = behavior_audit(log)
+            # |1.3-1|+|1.1-1|+|0.9-1|+|0.7-1| = 0.3+0.1+0.1+0.3 = 0.8
+            self.assertAlmostEqual(audit["mean_abs_delta"], 0.8)
+            self.assertEqual(audit["dose"]["intervention_count"], 8)
+            self.assertAlmostEqual(
+                audit["mean_abs_component"]["layer_scale_0"], 0.3)
+            self.assertAlmostEqual(
+                audit["mean_abs_component"]["distill_mult"], 0.0)
 
     def test_non_neutral_reference_rejected(self):
         with tempfile.TemporaryDirectory() as d:
@@ -151,11 +202,29 @@ class BehaviorAuditTest(unittest.TestCase):
             self.assertEqual(audit["reference_provenance"], "FIXED_BASE_ACTION_LOG")
 
     def test_bank_hash_is_order_independent(self):
-        a = [[1.0, 0.2, 1.0], [1.0, 0.1, 1.0]]
-        b = [[1.0, 0.1, 1.0], [1.0, 0.2, 1.0]]
+        la = [1.0, 1.0, 1.0, 1.0]
+        a = [[1.0, 0.2, 1.0] + la, [1.0, 0.1, 1.0] + la]
+        b = [[1.0, 0.1, 1.0] + la, [1.0, 0.2, 1.0] + la]
         self.assertEqual(bank_sha256(a), bank_sha256(b))
         from approach.glia61.policies import action_bank_sha256
         self.assertEqual(bank_sha256(a), action_bank_sha256(a))
+
+    def test_layer_scales_change_bank_hash(self):
+        """Stage 1E: dropping layer_scales from the bank changes its hash."""
+        la = [1.0, 1.0, 1.0, 1.0]
+        ld = [1.3, 1.1, 0.9, 0.7]
+        a = [[1.0, 0.2, 1.0] + la]
+        b = [[1.0, 0.2, 1.0] + ld]
+        self.assertNotEqual(bank_sha256(a), bank_sha256(b))
+
+    def test_sequence_hash_detects_reordering(self):
+        """Stage 1E: same multiset, different order -> different sequence hash."""
+        from approach.glia61.action_schema import sequence_sha256
+        la = [1.0, 1.0, 1.0, 1.0]
+        a = [[1.0, 0.2, 1.0] + la, [1.0, 0.1, 1.0] + la]
+        b = [a[1], a[0]]
+        self.assertEqual(bank_sha256(a), bank_sha256(b))
+        self.assertNotEqual(sequence_sha256(a), sequence_sha256(b))
 
 
 def cand_row(stage="10ep", arm="R61-M01", a_last=40.0, a_inc=50.0,
@@ -174,7 +243,9 @@ def cand_row(stage="10ep", arm="R61-M01", a_last=40.0, a_inc=50.0,
             "protocol": PROTOCOL, "control_arm": arm + "-SHUF",
             "seeds": {s: {"paired_run_record_verified": True,
                           "identity_matches_candidate": True,
-                          "dose_check": {"dose_valid": True},
+                          "dose_check": {"dose_valid": True,
+                                         "sequence_changed": True,
+                                         "schema_fingerprint": SCHEMA_FINGERPRINT},
                           "candidate_metrics": {"A_last": a_last, "A_inc": a_inc,
                                                 "Forget": forget},
                           "control_metrics": {"A_last": a_last - 1.0,
@@ -332,8 +403,11 @@ class AggregationTest(unittest.TestCase):
             base = base_files(d)
             cand_dirs = {}
             cand_audits = {}
+            # Stage 1E: non-constant actions + real permutation.  A constant
+            # sequence reversed is an identity permutation and is NOT a valid
+            # state-shuffled counterfactual.
+            vals = [[1.0, 0.12 + 0.008 * (i % 12), 1.0] for i in range(20)]
             for seed in ("0", "1"):
-                vals = [[1.0, 0.20, 1.0]] * 20
                 run_dir, run_id, audit, _ = make_run(
                     d, "R61-M01", seed, "10ep", 40.0, 50.0, 5.0, [40.0] * 10,
                     values=vals)
@@ -348,6 +422,8 @@ class AggregationTest(unittest.TestCase):
                                   "source_action_log_sha256":
                                       src_audit["candidate_action_log_sha256"],
                                   "dose_bank_sha256": src_audit["dose_bank_sha256"],
+                                  "dose_sequence_sha256":
+                                      src_audit["dose_sequence_sha256"],
                                   "n_bank_steps": src_audit["n_steps"]})
             out = aggregate_stage("10ep", "R61-M01", d, base)
             self.assertEqual(out["status"], "COMPLETE", out["reason"])

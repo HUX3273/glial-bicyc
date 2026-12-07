@@ -18,6 +18,10 @@ from __future__ import annotations
 import math
 from typing import Dict, Iterable, List, Sequence, Tuple
 
+from approach.glia61.action_schema import schema_fingerprint
+
+SCHEMA_FINGERPRINT = schema_fingerprint()
+
 SEEDS_10 = ("0", "1")
 SEEDS_30 = ("0", "1", "2")
 CONTROL_ARMS = frozenset({
@@ -109,8 +113,20 @@ def _counterfactual_check(candidate: Dict, required: Sequence[str]) -> Tuple[boo
             per_seed[str(seed)] = "identity_mismatch"
             ok = False
             continue
-        if not (rec.get("dose_check") or {}).get("dose_valid"):
+        dose_check = rec.get("dose_check") or {}
+        if not dose_check.get("dose_valid"):
             per_seed[str(seed)] = "dose_invalid"
+            ok = False
+            continue
+        # Stage 1E: an identity permutation (no state->action pairing broken)
+        # is never a valid counterfactual, even if dose bookkeeping says valid.
+        if dose_check.get("sequence_changed") is False:
+            per_seed[str(seed)] = "sequence_unchanged"
+            ok = False
+            continue
+        if ("schema_fingerprint" in dose_check
+                and dose_check["schema_fingerprint"] != SCHEMA_FINGERPRINT):
+            per_seed[str(seed)] = "schema_mismatch"
             ok = False
             continue
         cand = rec.get("candidate_metrics") or {}

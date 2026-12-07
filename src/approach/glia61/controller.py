@@ -9,7 +9,9 @@ from typing import Dict
 import numpy as np
 
 from ..glia40.controller import Glia40Controller
-from .base import ACTION_KEYS, BASE_ACTION, BASE_ACTION_VEC, action_delta, is_neutral
+from .base import ACTION_KEYS, BASE_ACTION, BASE_ACTION_VEC, action_delta
+from .action_schema import (SCALAR_KEYS, LAYER_KEY, LAYER_BASE, is_neutral_full,
+                            action_to_full_vec, schema_fingerprint)
 from .config import effective_config, config_hash
 from .identity import (IdentityError, build_identity, check_identity, git_head,
                        source_manifest, update_identity_counts,
@@ -18,6 +20,7 @@ from .policies import build_policy61
 
 _MANIFEST_FILES = (
     "src/approach/glia61/base.py",
+    "src/approach/glia61/action_schema.py",
     "src/approach/glia61/config.py",
     "src/approach/glia61/controller.py",
     "src/approach/glia61/identity.py",
@@ -115,7 +118,12 @@ class Glia61Controller(Glia40Controller):
         self.act_count += 1
         for name in getattr(self.policy, "last_hooks", []) or []:
             self.hook_counts[str(name)] += 1
-        not_neutral = not is_neutral(action)
+        # Stage 1E: neutrality is decided over the FULL 7-component schema,
+        # not just the three scalars.  A layer_scales-only intervention must
+        # count as a real intervention, otherwise M12-style mechanisms that
+        # only reshape the per-layer gradient allocation would be invisible.
+        full_vec = action_to_full_vec(action, "controller.act")
+        not_neutral = not is_neutral_full(full_vec)
         if not_neutral:
             self.intervention_count += 1
             self.logger.log({
@@ -123,25 +131,33 @@ class Glia61Controller(Glia40Controller):
                 "n": self.act_count,
                 "action": action,
                 "delta": action_delta(action),
+                "layer_scales": action.get(LAYER_KEY, list(LAYER_BASE)),
+                "full_vec": full_vec,
+                "schema": schema_fingerprint(),
             })
         self._write_action_log(action, neutral=not not_neutral)
         return action
 
     def _write_action_log(self, action: Dict[str, float], neutral: bool) -> None:
-        """One line per act; the only source for the behaviour audit."""
+        """One line per act; the only source for the behaviour audit.
+
+        Stage 1E: the FULL 7-component action is always written.  If a
+        mechanism does not use layer_scales, the explicit neutral allocation
+        [1,1,1,1] is recorded -- the dimension is never silently omitted.
+        """
         if not self.action_log_path:
             return
         self.action_log_count += 1
+        full_vec = action_to_full_vec(action, "controller._write_action_log")
         record = {
             "n": self.action_log_count,
             "task": int(self._task_idx),
             "action": {key: float(action.get(key, BASE_ACTION[key]))
-                       for key in ACTION_KEYS},
+                       for key in SCALAR_KEYS},
+            "layer_scales": [float(x) for x in full_vec[3:]],
             "neutral": bool(neutral),
+            "schema": schema_fingerprint(),
         }
-        scales = action.get("layer_scales")
-        if isinstance(scales, (list, tuple)) and len(scales) == 4:
-            record["layer_scales"] = [float(x) for x in scales]
         with open(self.action_log_path, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, sort_keys=True) + "\n")
 

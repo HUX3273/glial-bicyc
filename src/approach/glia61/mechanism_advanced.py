@@ -235,12 +235,12 @@ class M14ClassAcquisitionElasticity(IndependentMechanism61):
         weights = [v["w"] for v in self.class_models.values() if v["count"] >= 2]
         if not weights:
             exploration = self.rng.normal(
-                0.0, max(self.eps, 0.01), 7)
+                0.0, self.exploration_scale, 7)
             self.last_hooks = ["class_elasticity_cold_start_exploration"]
             return self.action_from_signal(exploration, use_layers=True)
         elasticity = np.mean(weights, axis=0)
         exploration = self.rng.normal(
-            0.0, max(self.eps, 0.01), 7)
+            0.0, self.exploration_scale, 7)
         self.last_hooks = ["class_wise_acquisition_elasticity"]
         return self.action_from_signal(0.4 * elasticity + exploration,
                                        use_layers=True)
@@ -372,7 +372,7 @@ class M16RetentionAcquisitionPareto(IndependentMechanism61):
             return dict(BASE_ACTION)
         if len(self.experiences) < 8:
             exploratory = _BASE7.copy()
-            exploratory[:3] += self.rng.normal(0.0, max(self.eps, 0.015), 3)
+            exploratory[:3] += self.rng.normal(0.0, self.exploration_scale, 3)
             self.last_hooks = ["local_pareto_bootstrap_exploration"]
             return self.action_from_full(exploratory)
         best = max(front, key=lambda r: (
@@ -417,7 +417,7 @@ class M17PredictiveFunctionalMPC(IndependentMechanism61):
         candidates = [_BASE7.copy()]
         for _ in range(3):
             exploratory = _BASE7.copy()
-            exploratory[:3] += self.rng.normal(0.0, max(self.eps, 0.015), 3)
+            exploratory[:3] += self.rng.normal(0.0, self.exploration_scale, 3)
             candidates.append(exploratory)
         for i, d in ((0, 0.10), (1, 0.05), (2, 0.08)):
             for sign in (-1.0, 1.0):
@@ -552,8 +552,8 @@ class M19LEBTAPGChannelArbitration(IndependentMechanism61):
         apg = c["apg"]["cross"] / c["apg"]["dose2"]
         le_delta = float(np.clip(0.12 * (le[0] + le[1]), -0.25, 0.25))
         apg_delta = float(np.clip(0.08 * (apg[0] + apg[1]), -0.15, 0.15))
-        le_delta += float(self.rng.normal(0.0, max(self.eps, 0.012)))
-        apg_delta += float(self.rng.normal(0.0, max(self.eps, 0.008)))
+        le_delta += float(self.rng.normal(0.0, self.exploration_scale))
+        apg_delta += float(self.rng.normal(0.0, self.exploration_scale))
         self.last_hooks = ["lebt_channel_utility_read", "apg_channel_utility_read"]
         return {
             "distill_mult": float(np.clip(1.0 + le_delta, 0.1, 1.5)),
@@ -620,6 +620,15 @@ class M20CrossStateFunctionalTransfer(IndependentMechanism61):
                                   self.nodes[src]["outcome"][1])
             choices.append((score, candidate))
         if not choices:
+            has_source_policy = any(
+                np.linalg.norm(n["action"]) > 1e-4 for n in self.nodes
+            )
+            if not has_source_policy:
+                exploratory = _BASE7.copy()
+                exploratory[:3] += self.rng.normal(
+                    0.0, self.exploration_scale, 3)
+                self.last_hooks = ["cross_state_source_policy_exploration"]
+                return self.action_from_full(exploratory)
             self.last_hooks = ["cross_state_transfer_no_supported_map"]
             return dict(BASE_ACTION)
         best = max(choices, key=lambda z: z[0])[1]
@@ -790,7 +799,7 @@ class M12LayerwiseFunctionalConsequence(IndependentMechanism61):
         x = self.normalize_state(state)
         scales = np.ones(4)
         if sum(m["count"] for m in self.models) < 8:
-            noise = self.rng.normal(0.0, max(self.eps, 0.018), 4)
+            noise = self.rng.normal(0.0, self.exploration_scale, 4)
             noise -= noise.mean()
             scales = project_layer_scales(1.0 + noise)
             self.last_hooks = ["layer_consequence_orthogonal_exploration"]

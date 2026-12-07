@@ -7,6 +7,7 @@ The action is the canonical seven-dimensional action actually applied to H6.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import hashlib
 from typing import Dict, Mapping, Optional
 
 import numpy as np
@@ -20,7 +21,7 @@ STATE_DIM = len(STATE_KEYS)
 if STATE_DIM != 32:
     raise RuntimeError("FSCCL-61 requires the frozen 32D StateObserver schema")
 STATE_SCHEMA = "glia40_state_v1_32d"
-STATE_SCHEMA_FINGERPRINT = __import__("hashlib").sha256(
+STATE_SCHEMA_FINGERPRINT = hashlib.sha256(
     ("\\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
 OUTCOME_DIM = 5
 TRANSITION_SCHEMA = "fsccl61_transition_v1"

@@ -120,7 +120,7 @@ class TransitionContractTest(unittest.TestCase):
         self.assertTrue(np.isfinite(jac).all())
 
         controller = object.__new__(Glia61Controller)
-        controller.needs_grad = True
+        controller.policy = type("Policy", (), {"needs_grad": True})()
         controller.grad_every = 1
         controller.layer_probe = type("Probe", (), {"store": {}, "tag": ""})()
         controller.pending_conflict = {}

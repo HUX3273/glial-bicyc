@@ -109,5 +109,6 @@ StateObserver的acquisition/retention/outcome仍是训练期proxy，不是held-o
 - 旧错误映射批次保持 `INVALID_STAGE2_MAPPING`，不可聚合。
 - M01–M20 JSON运行配置已移除所有R41–R60 `SOURCE_RULE` 映射。
 - Stage2 launch/worker 必须显式授权、匹配审核commit、使用clean checkout与新run root；旧队列不能被复用。
-- 新机制代码仍需最终Brain独立终审：HEAD、CI、runtime identity/hook counters、Transition61 v3审计、selector路径及CPU no-training smoke。
-- 本文件和CPU测试不自动授权GPU训练。
+- Brain已完成独立终审；GitHub Actions Run #169通过（60 tests + 14 subtests）。
+- 仅M01–M20 × seed0/1 candidate + dose-matched SHUF的10ep正式筛选获批。
+- 30ep/200ep仍未授权；本文件和CPU测试不自动授权超出该范围的训练。

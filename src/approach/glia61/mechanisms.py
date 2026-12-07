@@ -354,7 +354,7 @@ class M06DelayedFunctionalCredit(IndependentMechanism61):
         phi = self._phi(state)
         signal = phi @ self.actor_w
         if self.eps > 0:
-            signal = signal + self.rng.normal(0.0, self.eps, 7)
+            signal = signal + self.rng.normal(0.0, self.exploration_scale, 7)
         self.pending_phi = phi.copy()
         self.last_hooks = ["eligibility_trace_read"]
         return self.action_from_signal(signal, use_layers=True)

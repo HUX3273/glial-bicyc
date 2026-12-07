@@ -16,6 +16,7 @@ if PIPELINE not in sys.path:
     sys.path.insert(0, PIPELINE)
 
 import numpy as np
+import torch
 from approach.glia61.action_schema import BASE_FULL_VEC, project_layer_scales
 from approach.glia61.transition import (
     STATE_DIM, OUTCOME_DIM, TRANSITION_SCHEMA, Transition61,
@@ -109,6 +110,30 @@ class TransitionContractTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit_transition_log(path)
 
+
+    def test_feature_jacobian_and_distinct_total_kd_gradients(self):
+        features = torch.randn(4, 64, requires_grad=True)
+        means = np.stack([np.zeros(64), np.ones(64)], axis=0)
+        jac = functional_margin_jacobian_sketch(features, means)
+        self.assertEqual(jac.shape, (64,))
+        self.assertTrue(np.isfinite(jac).all())
+
+        controller = object.__new__(Glia61Controller)
+        controller.needs_grad = True
+        controller.grad_every = 1
+        controller.layer_probe = type("Probe", (), {"store": {}, "tag": ""})()
+        controller.pending_conflict = {}
+        controller.hook_counts = Counter()
+        cls_loss = (features ** 2).mean()
+        kd_loss = ((features - 1.0) ** 2).mean()
+        controller.prepare_gradients(
+            None, cls_loss, kd_loss, [], batch_idx=0, features=features)
+        self.assertEqual(controller._pending_feature_gradient_sketch.shape, (64,))
+        self.assertEqual(controller._pending_kd_feature_gradient_sketch.shape, (64,))
+        self.assertFalse(np.allclose(controller._pending_feature_gradient_sketch,
+                                     controller._pending_kd_feature_gradient_sketch))
+        self.assertEqual(controller.hook_counts["functional_feature_gradient"], 1)
+        self.assertEqual(controller.hook_counts["functional_kd_feature_gradient"], 1)
 
     def test_layer_projection_is_bounded_and_mean_one(self):
         projected = project_layer_scales([0.5, 0.5, 0.5, 1.5])

@@ -1,14 +1,14 @@
 # FSCCL-61 Stage 2 — 权威 M01–M20 机制定义（冻结）
 
 - 冻结日期：2026-12-07
-- 来源：Brain 在 Stage 1F 独立复核裁决中给出的 20 项机制清单（用户原始定义）。
-- 状态：**生效**。任何实现必须以本文件为准。
-- 作废旧映射：R41–R60 → M01–M20 的映射已被正式裁决为
-  `INVALID_STAGE2_MAPPING`，见 `STAGE2_PAUSE_AUDIT.md`。
+- 目标：胶质系统在线学习神经元功能状态及其更新后果，并在历史功能状态重现时，条件化 H6_eff 的后续神经元更新。
+- 状态：**生效**。本清单是唯一权威命名与机制边界。
+- 作废：R41–R60 → M01–M20 已裁决为 INVALID_STAGE2_MAPPING；旧规则不是这些机制的实现。
+- 本轮仅冻结规格、代码映射和实现约束；不训练、不启动 GPU、不修改 H6_eff 或任何筛选阈值。
 
-## 20 项权威机制
+## 1. 权威机制清单
 
-| ID | 权威机制定义 |
+| ID | 权威定义 |
 |---|---|
 | M01 | Predictive Functional State Representation |
 | M02 | Outcome-Contrastive Functional States |
@@ -31,29 +31,41 @@
 | M19 | LEBT-APG Functional Channel Arbitration |
 | M20 | Cross-state Functional Transfer |
 
-## 每个机制必须写明的六项可审计规格
+## 2. 统一状态、结果与动作契约
 
-在允许任何实现进入 10ep 运行之前，每个机制须在本 registry 的独立条目中
-冻结以下字段；缺任一项则不得实现、不得运行：
+- x_t：现有 StateObserver 的 32D 在线状态；允许从当前/历史训练批次构造的无样本摘要。
+- a_t：完整 7D 动作，顺序为 [distill_mult, apg_blend, lr_mult, layer1, layer2, layer3, layer4]。
+- 中性动作：[1.0, 0.10, 1.0, 1.0, 1.0, 1.0, 1.0]。
+- y_(t+1)：动作后观测的 acquisition proxy、retention proxy、update efficiency、功能损伤/关系变化摘要。
+- 经验仅在结果出现后写入：(x_t, a_t, y_(t+1), x_(t+1))。当前决策不得读取当前尚未发生的梯度、更新后结果或未来状态。
 
-1. **神经元功能状态的输入表示**：从现有 state observer 的哪些分量构造
-   functional state；不允许把 task ID、task index、epoch index 作为输入。
-2. **胶质记忆的具体结构**：存储什么（状态、后果、转移、预测误差等），
-   以什么数据结构保存，容量与更新规则是什么。
-3. **学习的历史关系或更新后果**：记忆训练的是哪一种可验证关系
-   （如转移预测、结果对比、损伤预测、Pareto 权衡等），不得只是动作方差。
-4. **在线状态识别与记忆检索方式**：当前状态如何触发检索、相似度/核/
-   预测器如何定义；不得依赖旧样本或未来信息。
-5. **如何影响神经元更新**：通过 7 维动作的哪些分量、以什么规则作用于
-   优化器/梯度；必须说明与 H6_eff 冻结构的接口。
-6. **与已有机制的关键区别**：与其余 19 项、以及历史 R41–R60 的实质差异。
+动作语义：
+- distill_mult：缩放现有 LEBT 双向蒸馏系数；
+- apg_blend：混合 APG 功能梯度算子；
+- lr_mult：缩放当前优化器学习率；
+- layer1–layer4：对四个 ResNet stage 的梯度进行裁剪并均值归一的分层缩放。
 
-统一硬约束：不依赖任务 ID、任务索引、epoch、旧样本或未来信息；不修改
-H6_eff、20 项定义、10/30/200ep 阈值；不允许 fallback、Top-K 或人工挑选。
+所有动作以 H6_eff 中性点为中心，通过同一 7D schema 和审计路径；不得暗改 H6_eff 的损失权重、LEBT 参数、APG 参数或 task scales。
 
-## 实现前置门
+## 3. 六规格冻结文件
 
-- Stage 1F 晋级基础设施已通过，不再重建。
-- `build_policy61("R61-Mxx")` 在权威实现完成前必须 fail-closed。
-- 每个机制需要独立实现 + 独立机制行为测试，证明其计算路径真实存在；
-  普通动作控制器不得冒称“学习功能状态的胶质系统”。
+每个机制的六项可审计规格、核心变量、学习目标、在线检索和最小伪代码冻结于：
+- [MECHANISM_COMPUTATIONAL_PATHS.md](MECHANISM_COMPUTATIONAL_PATHS.md)
+- [MECHANISM_DIFFERENTIATION.md](MECHANISM_DIFFERENTIATION.md)
+- [MECHANISM_CODE_MAPPING.md](MECHANISM_CODE_MAPPING.md)
+- [MECHANISM_DEPENDENCY_GRAPH.md](MECHANISM_DEPENDENCY_GRAPH.md)
+
+本文件的机制名称与硬约束优先。若具体计算定义需变更，必须先修订权威文档并保留审计记录，不能由实现代码自行改义。
+
+## 4. 统一硬约束
+
+不依赖 task ID、task index、epoch、固定日程、未来信息、测试标签或旧样本；不存储/重放旧图像；不通过隐藏动作中心偏移制造增益；不允许 fallback、Top-K 或人工挑选；不提前组合机制。
+
+## 5. 实现与晋级前置门
+
+1. 六规格完整且机制间存在可检验的计算差异。
+2. 每项独立实现，不得复用 R41–R60 作为机制本体。
+3. 机制行为测试证明真实状态记忆、在线学习、检索和神经元更新影响均发生。
+4. 使用 fixed-base 与 dose-matched state-shuffled 对照；梯度/关系机制增加相应强度匹配控制。
+5. 完整 7D action log、状态—动作时序、hook counts、runtime identity 全部可审计。
+6. build_policy61 对未实现的 R61-Mxx 必须 fail-closed；本设计文档不构成训练许可。

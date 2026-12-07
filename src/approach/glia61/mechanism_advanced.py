@@ -581,9 +581,9 @@ class M19LEBTAPGChannelArbitration(IndependentMechanism61):
         super().observe(tr)
 
 
-class M20CrossStateFunctionalTransfer(IndependentMechanism61):
+class M20CrossStateFunctionalTransferV1(IndependentMechanism61):
     mechanism_id = "M20"
-    name = "R61-M20"
+    name = "R61-M20-V1"
 
     def __init__(self, seed=0, lr=0.02, eps=0.0):
         super().__init__(seed, lr, eps)
@@ -656,6 +656,185 @@ class M20CrossStateFunctionalTransfer(IndependentMechanism61):
         # Learn source->target transformations only when source and target
         # contexts have similar observed functional outcomes. This is a
         # relation map, not nearest-neighbour action copying.
+        for src, source in enumerate(self.nodes):
+            if src == idx or source["count"] < 2:
+                continue
+            if np.linalg.norm(source["outcome"][:2] - node["outcome"][:2]) > 0.75:
+                continue
+            transfer = self.maps.setdefault((src, idx), {
+                "T": np.eye(7), "count": 0,
+            })
+            xsrc = source["action"]
+            pred = transfer["T"] @ xsrc
+            err = a_delta - pred
+            rate = min(0.05, max(1e-4, self.lr * 0.2))
+            transfer["T"] += rate * np.outer(err, xsrc) / (
+                1.0 + float(xsrc @ xsrc))
+            transfer["count"] += 1
+        super().observe(tr)
+
+
+
+class M20CrossStateFunctionalTransfer(IndependentMechanism61):
+    """Target-validated cross-state functional transfer (FSCCL-62 revision)."""
+    mechanism_id = "M20"
+    name = "R61-M20"
+    ACTION_SCALE = np.asarray([0.40, 0.30, 0.50, 0.50, 0.50, 0.50, 0.50])
+    LOCAL_BANDWIDTH = 0.20
+    MIN_LOCAL_EFFECTIVE_N = 3.0
+    MIN_NODE_SAMPLES = 12
+    TRANSFER_MARGIN = 0.01
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        q, _ = np.linalg.qr(self.rng.normal(size=(32, 8)))
+        self.proj = q[:, :8]
+        self.nodes = []
+        self.maps = {}
+        self.max_nodes = 48
+        self.last_transfer_audit = None
+
+    def _node(self, x, create=False):
+        z = x @ self.proj
+        if not self.nodes:
+            if create:
+                self.nodes.append({
+                    "center": z.copy(), "action": np.zeros(7),
+                    "outcome": np.zeros(5), "count": 0, "samples": [],
+                })
+            return None if not self.nodes else 0
+        ds = [np.linalg.norm(n["center"] - z) for n in self.nodes]
+        i = int(np.argmin(ds))
+        if create and ds[i] > 1.5 and len(self.nodes) < self.max_nodes:
+            self.nodes.append({
+                "center": z.copy(), "action": np.zeros(7),
+                "outcome": np.zeros(5), "count": 0, "samples": [],
+            })
+            return len(self.nodes) - 1
+        return i
+
+    @classmethod
+    def _canonical_candidate(cls, vector):
+        v = np.asarray(vector, dtype=np.float64).reshape(7).copy()
+        if not np.all(np.isfinite(v)):
+            return None
+        v[0] = np.clip(v[0], 0.10, 1.50)
+        v[1] = np.clip(v[1], 0.00, 1.00)
+        v[2] = np.clip(v[2], 0.50, 1.50)
+        v[3:7] = project_layer_scales(v[3:7])
+        return v
+
+    @classmethod
+    def _predict_target_outcome(cls, node, action):
+        """Kernel estimate from this target node only; fail closed if unsupported."""
+        samples = node.get("samples", ())
+        if len(samples) < cls.MIN_NODE_SAMPLES:
+            return None
+        a = np.asarray(action, dtype=np.float64).reshape(7)
+        deltas = np.asarray([r[0] for r in samples], dtype=np.float64)
+        outcomes = np.asarray([r[1] for r in samples], dtype=np.float64)
+        distances = np.linalg.norm(
+            (deltas - (a - _BASE7)[None, :]) / cls.ACTION_SCALE[None, :],
+            axis=1,
+        )
+        keep = distances <= 1.25
+        if int(keep.sum()) < 3:
+            return None
+        d = distances[keep]
+        y = outcomes[keep]
+        weights = np.exp(-0.5 * (d / cls.LOCAL_BANDWIDTH) ** 2)
+        sw = float(weights.sum())
+        sw2 = float(np.dot(weights, weights))
+        n_eff = sw * sw / max(sw2, 1e-12)
+        if n_eff < cls.MIN_LOCAL_EFFECTIVE_N:
+            return None
+        mean = np.sum(y * weights[:, None], axis=0) / max(sw, 1e-12)
+        var = np.sum(weights[:, None] * (y - mean) ** 2, axis=0) / max(sw, 1e-12)
+        se = np.sqrt(np.maximum(var, 0.0).sum() / max(n_eff, 1.0))
+        mean_distance = float(np.dot(weights, d) / max(sw, 1e-12))
+        lcb = float(mean[0] + mean[1] - se - 0.02 * mean_distance)
+        return {
+            "lcb": lcb, "mean_acq": float(mean[0]), "mean_ret": float(mean[1]),
+            "se": float(se), "n_eff": float(n_eff),
+            "mean_distance": mean_distance,
+        }
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        target = self._node(x, create=False)
+        if target is None:
+            self.last_transfer_audit = {"status": "cold_start"}
+            self.last_hooks = ["cross_state_transfer_cold_start"]
+            return dict(BASE_ACTION)
+
+        target_node = self.nodes[target]
+        neutral = self._predict_target_outcome(target_node, _BASE7)
+        choices = []
+        for (src, dst), transfer in self.maps.items():
+            if dst != target or src == target or self.nodes[src]["count"] < 2:
+                continue
+            source_delta = self.nodes[src]["action"]
+            candidate = self._canonical_candidate(_BASE7 + transfer["T"] @ source_delta)
+            if candidate is None:
+                continue
+            pred = self._predict_target_outcome(target_node, candidate)
+            if pred is None or neutral is None:
+                continue
+            map_conf = float(transfer["count"] / (transfer["count"] + 4.0))
+            score = pred["lcb"] - neutral["lcb"] - self.TRANSFER_MARGIN
+            choices.append((score, candidate, pred, (src, dst), map_conf))
+
+        valid = [row for row in choices if row[0] > 0.0 and row[4] >= 0.25]
+        if valid:
+            score, best, pred, edge, map_conf = max(valid, key=lambda row: row[0])
+            self.last_transfer_audit = {
+                "status": "accepted", "edge": list(edge), "margin": float(score),
+                "target_lcb": pred["lcb"], "neutral_lcb": neutral["lcb"],
+                "target_n_eff": pred["n_eff"], "map_confidence": map_conf,
+            }
+            self.last_hooks = [
+                "cross_state_relation_map_retrieval",
+                "cross_state_target_outcome_validation",
+                "cross_state_action_transform",
+            ]
+            return self.action_from_full(best)
+
+        has_source_policy = any(
+            n["count"] >= 2 and np.linalg.norm(n["action"]) > 1e-4
+            for n in self.nodes
+        )
+        self.last_transfer_audit = {
+            "status": "rejected_or_unsupported",
+            "target_node": int(target),
+            "target_samples": len(target_node["samples"]),
+            "neutral_supported": neutral is not None,
+            "candidate_edges": len(choices),
+        }
+        if not has_source_policy:
+            exploratory = _BASE7.copy()
+            exploratory[:3] += self.rng.normal(0.0, self.exploration_scale, 3)
+            self.last_hooks = ["cross_state_source_policy_exploration"]
+            return self.action_from_full(exploratory)
+        self.last_hooks = ["cross_state_transfer_rejected_target_evidence"]
+        return dict(BASE_ACTION)
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        z = x @ self.proj
+        idx = self._node(x, create=True)
+        node = self.nodes[idx]
+        a_delta = self.action_delta(tr)
+        y = self.outcome(tr)
+        n = node["count"]
+        node["center"] += (z - node["center"]) / float(n + 1)
+        node["action"] += (a_delta - node["action"]) / float(n + 1)
+        node["outcome"] += (y - node["outcome"]) / float(n + 1)
+        node["count"] = n + 1
+        node["samples"].append((a_delta.copy(), y[:2].copy()))
+        if len(node["samples"]) > 256:
+            node["samples"] = node["samples"][-256:]
+
+        # The relation map proposes; target-local evidence alone validates.
         for src, source in enumerate(self.nodes):
             if src == idx or source["count"] < 2:
                 continue

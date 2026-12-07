@@ -362,7 +362,8 @@ class Glia40Controller:
         return float(sq ** 0.5)
 
     def observe(self, appr, *, loss, kd, logits, targets, features,
-                P_np: np.ndarray, param_groups, flat_params=None) -> None:
+                P_np: np.ndarray, param_groups, flat_params=None,
+                targets_global=None) -> None:
         fmean = self._feature_mean(features)
         means = getattr(appr, "means", None)
         proto_cos, proto_dist = self._proto_stats(fmean, means)

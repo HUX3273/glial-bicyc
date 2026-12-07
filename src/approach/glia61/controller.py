@@ -113,7 +113,8 @@ class Glia61Controller(Glia40Controller):
         # allow-listed identities; an unknown module is still a hard failure.
         policy_module = self.policy.__class__.__module__
         if policy_module not in ("approach.glia61.policies",
-                                 "approach.glia61.mechanisms"):
+                                 "approach.glia61.mechanisms",
+                                 "approach.glia61.mechanism_advanced"):
             raise IdentityError(f"unexpected policy module: {policy_module!r}")
         check_identity(self.identity, {
             "requested_arm": self.requested_arm,

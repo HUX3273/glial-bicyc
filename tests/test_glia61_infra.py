@@ -12,6 +12,7 @@ from approach.glia61.config import (FROZEN_H6_EFF, apply_policy61,
                                     parse_mechanism_config)
 from approach.glia61.policies import build_policy61
 from approach.glia61.controller import Glia61Controller
+from approach.glia61.identity import IdentityError, validate_activation
 
 
 class BaseActionTest(unittest.TestCase):
@@ -106,6 +107,16 @@ class PolicyTest(unittest.TestCase):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
+
+    def test_hook_active_neutral_candidate_is_valid_negative_result(self):
+        snapshot = {
+            "act_count": 10, "observe_count": 10, "intervention_count": 0,
+            "mechanism_hook_counts": {"functional_state_prediction": 10},
+        }
+        validate_activation(snapshot, require_intervention=True)
+        snapshot["mechanism_hook_counts"] = {}
+        with self.assertRaises(IdentityError):
+            validate_activation(snapshot, require_intervention=True)
 
     def test_mxx_builds_independent_authoritative_learners(self):
         for mid in ("R61-M01", "R61-M12", "R61-M20"):

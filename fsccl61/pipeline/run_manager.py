@@ -39,3 +39,15 @@ def write_run_record(path: str, record: Dict) -> str:
         f.write("\n")
     os.replace(tmp, p)
     return p
+
+
+def run_stage(root: str, arm: str, seed: int, commit: str, config_hash: str,
+              tag: str, record: Dict) -> str:
+    """Reserve an immutable run dir and persist its launch record."""
+    rid = make_run_id(arm, seed, commit, config_hash, tag)
+    path = reserve_run_dir(root, rid)
+    rec = dict(record)
+    rec.update({"run_id": rid, "arm": arm, "seed": int(seed),
+                "commit": commit, "config_hash": config_hash})
+    write_run_record(path, rec)
+    return path

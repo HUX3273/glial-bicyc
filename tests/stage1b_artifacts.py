@@ -126,7 +126,7 @@ def config_result():
 
 def immutable_result():
     sys.path.insert(0, "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/pipeline")
-    from run_manager import make_run_id, reserve_run_dir
+    from run_manager import make_run_id, reserve_run_dir, run_stage
     with tempfile.TemporaryDirectory() as d:
         rid = make_run_id("R61-M01", 0, "a" * 40, "b" * 64, "t")
         p = reserve_run_dir(d, rid)
@@ -135,10 +135,21 @@ def immutable_result():
             reserve_run_dir(d, rid)
         except FileExistsError as e:
             second = str(e)
+        staged = run_stage(d, "R61-M02", 1, "a" * 40, "b" * 64, "t2",
+                           {"env": {"seed": 1}, "status": "reserved"})
+        staged_second = None
+        try:
+            run_stage(d, "R61-M02", 1, "a" * 40, "b" * 64, "t2", {"status": "again"})
+        except FileExistsError as e:
+            staged_second = str(e)
         return {"run_id": rid, "created": os.path.isdir(p),
                 "second_reserve": "REJECTED" if second else "FAIL_NOT_REJECTED",
                 "detail": second,
-                "all_pass": bool(second) and os.path.isdir(p)}
+                "run_stage_created": os.path.isfile(os.path.join(staged, "run_record.json")),
+                "run_stage_second": "REJECTED" if staged_second else "FAIL_NOT_REJECTED",
+                "run_stage_detail": staged_second,
+                "all_pass": bool(second) and bool(staged_second)
+                and os.path.isdir(p) and os.path.isfile(os.path.join(staged, "run_record.json"))}
 
 
 if __name__ == "__main__":

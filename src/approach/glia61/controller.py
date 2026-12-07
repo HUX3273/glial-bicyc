@@ -193,54 +193,62 @@ class Glia61Controller(Glia40Controller):
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
         """Snapshot deterministic parameter coordinates after action scaling.
 
-        This is read-only: it does not touch gradients, optimizer state, or RNG.
-        The sample is deliberately labelled as a sampled update statistic, not
-        a full per-layer parameter update norm.
+        Four device-to-host transfers are used (one per ResNet stage), rather
+        than synchronising once per parameter tensor.  This hook is read-only:
+        it does not touch gradients, optimizer state, or RNG.
         """
         import torch
         self._pre_step_layer_samples = {}
-        prefixes = ("layer1.", "layer2.", "layer3.", "layer4.")
-        for name, param in appr.model.named_parameters():
-            if not param.requires_grad or not name.startswith(prefixes):
-                continue
-            n = int(param.numel())
-            if n <= 0:
-                continue
-            take = min(max(1, int(samples_per_parameter)), n)
-            idx = np.linspace(0, n - 1, num=take, dtype=np.int64)
-            tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
-            before = param.detach().reshape(-1).index_select(0, tidx)
-            self._pre_step_layer_samples[name] = (
-                idx, before.float().cpu().numpy().astype(np.float64)
-            )
+        prefixes = ("layer1", "layer2", "layer3", "layer4")
+        named = dict(appr.model.named_parameters())
+        for layer in prefixes:
+            entries, chunks = [], []
+            for name, param in named.items():
+                if not param.requires_grad or not name.startswith(layer + "."):
+                    continue
+                n = int(param.numel())
+                if n <= 0:
+                    continue
+                take = min(max(1, int(samples_per_parameter)), n)
+                idx = np.linspace(0, n - 1, num=take, dtype=np.int64)
+                tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
+                chunks.append(param.detach().reshape(-1).index_select(0, tidx))
+                entries.append((name, idx))
+            if chunks:
+                before = torch.cat(chunks).detach().float().cpu().numpy().astype(np.float64)
+                self._pre_step_layer_samples[layer] = (entries, before)
 
     def after_optimizer_step(self, appr) -> None:
         """Measure realised sampled parameter deltas after optimizer.step()."""
         import torch
-        by_layer = {name: [] for name in ("layer1", "layer2", "layer3", "layer4")}
         params = dict(appr.model.named_parameters())
-        for name, (idx, before) in self._pre_step_layer_samples.items():
-            param = params.get(name)
-            if param is None:
-                continue
-            tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
-            after = param.detach().reshape(-1).index_select(0, tidx)
-            delta = after.float().cpu().numpy().astype(np.float64) - before
-            layer = name.split(".", 1)[0]
-            by_layer[layer].append(delta)
         out = {}
-        for layer, parts in by_layer.items():
-            values = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float64)
+        for layer in ("layer1", "layer2", "layer3", "layer4"):
+            saved = self._pre_step_layer_samples.get(layer)
+            chunks = []
+            if saved is not None:
+                entries, before = saved
+                for name, idx in entries:
+                    param = params.get(name)
+                    if param is None:
+                        continue
+                    tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
+                    chunks.append(param.detach().reshape(-1).index_select(0, tidx))
+            if chunks:
+                after = torch.cat(chunks).detach().float().cpu().numpy().astype(np.float64)
+                delta = after - before
+            else:
+                delta = np.zeros(0, dtype=np.float64)
             out[layer] = {
-                "sampled_parameter_update_count": int(values.size),
-                "sampled_parameter_update_norm": float(np.linalg.norm(values)),
+                "sampled_parameter_update_count": int(delta.size),
+                "sampled_parameter_update_norm": float(np.linalg.norm(delta)),
                 "sampled_parameter_update_rms": (
-                    float(np.sqrt(np.mean(values ** 2))) if values.size else 0.0
+                    float(np.sqrt(np.mean(delta ** 2))) if delta.size else 0.0
                 ),
                 "parameter_update_sketch": (
-                    signed_hash_sketch(values, 16).tolist() if values.size else None
+                    signed_hash_sketch(delta, 16).tolist() if delta.size else None
                 ),
-                "parameter_update_observed": bool(values.size),
+                "parameter_update_observed": bool(delta.size),
             }
         self._pending_layer_update_signals = out
         self._pre_step_layer_samples = {}

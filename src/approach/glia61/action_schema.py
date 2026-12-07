@@ -202,6 +202,33 @@ def normalize_layers(layers: Sequence[float]) -> List[float]:
     return [v / mean for v in vals]
 
 
+def project_layer_scales(layers: Sequence[float]) -> List[float]:
+    """Project to [0.5,1.5]^4 with exact mean one by scalar water filling."""
+    vals = _layer_vec(layers, "project_layer_scales")
+    if any(v <= 0.0 for v in vals):
+        raise ValueError("project_layer_scales requires strictly positive values")
+    lo, hi = 0.0, 4.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        mean = sum(min(1.5, max(0.5, v * mid)) for v in vals) / LAYER_COUNT
+        if mean < 1.0:
+            lo = mid
+        else:
+            hi = mid
+    scale = 0.5 * (lo + hi)
+    out = [min(1.5, max(0.5, v * scale)) for v in vals]
+    # Correct the final floating-point residual without leaving the box.
+    residual = 4.0 - sum(out)
+    for i in range(LAYER_COUNT):
+        if abs(residual) <= 1e-12:
+            break
+        room = (1.5 - out[i]) if residual > 0 else (out[i] - 0.5)
+        delta = min(abs(residual), max(0.0, room))
+        out[i] += delta if residual > 0 else -delta
+        residual += -delta if residual > 0 else delta
+    return [float(v) for v in out]
+
+
 def bank_sha256(vectors: Sequence[Sequence[float]]) -> str:
     """Order-INDEPENDENT hash of the full 7-d action multiset (the dose bank).
 

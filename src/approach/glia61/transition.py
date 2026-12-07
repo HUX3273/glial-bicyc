@@ -24,7 +24,7 @@ STATE_SCHEMA = "glia40_state_v1_32d"
 STATE_SCHEMA_FINGERPRINT = hashlib.sha256(
     ("\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
 OUTCOME_DIM = 5
-TRANSITION_SCHEMA = "fsccl61_transition_v1"
+TRANSITION_SCHEMA = "fsccl61_transition_v2"
 
 
 def _vector(value, size: int, name: str) -> np.ndarray:
@@ -71,6 +71,7 @@ class Transition61:
     class_signals: dict = field(default_factory=dict)
     gradient_sketch: Optional[np.ndarray] = None
     jacobian_sketch: Optional[np.ndarray] = None
+    feature_gradient_sketch: Optional[np.ndarray] = None
     schema: str = TRANSITION_SCHEMA
 
     def __post_init__(self):
@@ -94,8 +95,14 @@ class Transition61:
         if self.jacobian_sketch is not None:
             self.jacobian_sketch = np.asarray(
                 self.jacobian_sketch, dtype=np.float64).reshape(-1).copy()
-            if not np.all(np.isfinite(self.jacobian_sketch)):
-                raise ValueError("jacobian_sketch contains non-finite values")
+            if self.jacobian_sketch.size != 64 or not np.all(np.isfinite(self.jacobian_sketch)):
+                raise ValueError("jacobian_sketch must be finite 64D feature-space Jacobian")
+        if self.feature_gradient_sketch is not None:
+            self.feature_gradient_sketch = np.asarray(
+                self.feature_gradient_sketch, dtype=np.float64).reshape(-1).copy()
+            if self.feature_gradient_sketch.size != 64 or not np.all(
+                    np.isfinite(self.feature_gradient_sketch)):
+                raise ValueError("feature_gradient_sketch must be finite 64D")
 
     @property
     def action_dict(self) -> dict:
@@ -124,5 +131,8 @@ class Transition61:
                                 else self.gradient_sketch.tolist()),
             "jacobian_sketch": (None if self.jacobian_sketch is None
                                 else self.jacobian_sketch.tolist()),
+            "feature_gradient_sketch": (
+                None if self.feature_gradient_sketch is None
+                else self.feature_gradient_sketch.tolist()),
             "info": self.info,
         }

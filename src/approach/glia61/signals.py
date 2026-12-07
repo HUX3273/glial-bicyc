@@ -86,8 +86,8 @@ def class_batch_summaries(logits, targets_local, targets_global,
         import torch.nn.functional as F
 
         z = logits.detach().float()
-        yl = targets_local.detach().reshape(-1).long()
-        yg = targets_global.detach().reshape(-1).long()
+        yl = targets_local.detach().reshape(-1).long().to(z.device)
+        yg = targets_global.detach().reshape(-1).long().to(z.device)
         if z.ndim != 2 or z.shape[0] != yl.numel() or yl.numel() != yg.numel():
             return {}
         if yl.numel() == 0 or int(yl.min()) < 0 or int(yl.max()) >= z.shape[1]:

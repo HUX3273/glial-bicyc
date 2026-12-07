@@ -55,6 +55,10 @@ class Appr(LEBTAppr, APGAppr):
         if os.environ.get("GLIA_FSCCL61_ARM", "").strip():
             from approach.glia61.config import apply_policy61
             apply_policy61()
+        elif os.environ.get("GLIA_FSCCL61_PURE_BASE", "0") == "1":
+            # Audit-only: pure H6_eff without instantiating a controller.
+            from approach.glia61.config import apply_policy61
+            apply_policy61()
         else:
             apply_policy()
         raw = str(apg_mode).lower()

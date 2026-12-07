@@ -127,10 +127,8 @@ class Stage2PauseGuardTest(unittest.TestCase):
             "FSCCL62_M20_AUTHORIZED", "FSCCL62_M20_COMMIT",
             "FSCCL62_M20_REPO", "FSCCL62_M20_RUN_ROOT",
             "--arm R61-M20", "--arm R61-M20-SHUF",
-            "--stage 10ep", "bank_multiset_match",
+            "--stage 10ep",
         ):
-            if token == "bank_multiset_match":
-                continue  # validated by the shared aggregator, not launcher text
             self.assertIn(token, script)
         self.assertNotIn("--stage 30ep", script)
         self.assertNotIn("--stage 200ep", script)

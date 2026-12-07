@@ -11,7 +11,8 @@ import numpy as np
 from ..glia40.controller import Glia40Controller
 from .base import ACTION_KEYS, BASE_ACTION, BASE_ACTION_VEC, action_delta
 from .action_schema import (SCALAR_KEYS, LAYER_KEY, LAYER_BASE, is_neutral_full,
-                            action_to_full_vec, schema_fingerprint)
+                            action_to_full_vec, schema_fingerprint,
+                            project_layer_scales)
 from .transition import (Transition61, STATE_SCHEMA,
                          STATE_SCHEMA_FINGERPRINT)
 from .signals import (class_batch_summaries, layer_gradient_summaries,
@@ -140,6 +141,12 @@ class Glia61Controller(Glia40Controller):
 
     def act(self, appr, P_np: np.ndarray) -> Dict[str, float]:
         action = super().act(appr, P_np)
+        if isinstance(action, dict) and action.get(LAYER_KEY) is not None:
+            action = dict(action)
+            action[LAYER_KEY] = project_layer_scales(action[LAYER_KEY])
+            # Transition61 and action.jsonl must contain the action that the
+            # optimizer will actually consume, not the pre-projection request.
+            self.last_action_dict = dict(action)
         self.act_count += 1
         for name in getattr(self.policy, "last_hooks", []) or []:
             self.hook_counts[str(name)] += 1

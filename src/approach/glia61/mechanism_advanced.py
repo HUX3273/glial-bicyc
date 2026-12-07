@@ -283,6 +283,7 @@ class M15FunctionalGradientNovelty(IndependentMechanism61):
         self.clusters = []
         self.latest_novelty = 0.0
         self.latest_gradient = None
+        self.latest_gradient_state = None
         self.latest_retention = 0.0
 
     def _cluster(self, x, create=False):
@@ -306,7 +307,10 @@ class M15FunctionalGradientNovelty(IndependentMechanism61):
     def act(self, state):
         x = self.normalize_state(state)
         cluster = self._cluster(x, create=False)
-        novelty = self.latest_novelty if cluster is not None else 0.0
+        novelty = (self.latest_novelty
+                   if cluster is not None and self.latest_gradient_state is not None
+                   and np.linalg.norm(self.latest_gradient_state - x) <= 1.5
+                   else 0.0)
         retention_guard = float(np.clip(max(0.0, -self.latest_retention), 0.0, 1.0))
         gain = novelty / (1.0 + novelty) * (1.0 - 0.8 * retention_guard)
         signal = np.asarray([0.2 * gain, 0.15 * gain, 0.7 * gain,
@@ -333,6 +337,7 @@ class M15FunctionalGradientNovelty(IndependentMechanism61):
             cluster["center"] += (x - cluster["center"]) / float(cluster["count"] + 1)
             cluster["count"] += 1
             self.latest_gradient = g.copy()
+            self.latest_gradient_state = x.copy()
         self.latest_retention = float(tr.outcome[1])
         super().observe(tr)
 

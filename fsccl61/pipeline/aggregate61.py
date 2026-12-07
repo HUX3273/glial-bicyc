@@ -28,6 +28,7 @@ from approach.glia61.action_schema import (
     FULL_KEYS, schema_fingerprint, bank_sha256, sequence_sha256,
 )
 from selector61 import check_200ep, select_10ep, select_30ep
+from transition_audit import audit_transition_log
 
 STAGE_SEEDS = {"10ep": ("0", "1"), "30ep": ("0", "1", "2"), "200ep": ("0", "1", "2")}
 SHUFFLE_SUFFIX = "-SHUF"
@@ -114,6 +115,7 @@ def _identity_checks(run_dir: str, record: dict, summary: dict, arm: str) -> dic
         "commit_match": ident.get("runtime_commit") == record.get("commit"),
         "act_count": int(ident.get("act_count", 0)),
         "observe_count": int(ident.get("observe_count", 0)),
+        "transition_count": int(ident.get("transition_count", 0)),
         "intervention_count": int(ident.get("intervention_count", 0)),
         "hook_counts": dict(ident.get("mechanism_hook_counts") or {}),
         "run_dir": ident.get("run_dir"),
@@ -204,6 +206,27 @@ def validate_run(entry: dict, stage: str, arm: str,
     if require_intervention and ident["intervention_count"] <= 0:
         out["reason"] = "identity_no_intervention"
         return out
+    if ident["transition_count"] <= 0 or ident["transition_count"] != ident["observe_count"]:
+        out["reason"] = "identity_transition_count_mismatch"
+        return out
+    transition_path = (record.get("transition_log")
+                       or summary.get("transition_log")
+                       or os.path.join(run_dir, "transitions61.jsonl"))
+    if not os.path.isfile(transition_path):
+        out["reason"] = "missing_transition_log"
+        return out
+    try:
+        transition_audit = audit_transition_log(
+            transition_path, expected_count=ident["observe_count"])
+    except Exception as exc:
+        out["reason"] = "transition_audit_failed:%s" % str(exc)
+        return out
+    transition_sha = _sha_file(transition_path)
+    checks["transition_audit"] = {
+        **transition_audit,
+        "path": transition_path,
+        "sha256": transition_sha,
+    }
     if summary.get("runtime_identity_ok") is not True:
         out["reason"] = f"summary_identity_not_ok:{summary.get('identity_reason')}"
         return out
@@ -290,6 +313,8 @@ def validate_run(entry: dict, stage: str, arm: str,
         "mechanism_config_sha256": str(record.get("mechanism_config_sha256")),
         "acc_tag_sha256": str(block.get("acc_tag_sha256")),
         "action_log_sha256": str(audit.get("candidate_action_log_sha256")),
+        "transition_log_sha256": transition_sha,
+        "transition_log_path": transition_path,
         "dose_bank_sha256": str(audit.get("dose_bank_sha256")),
         "dose_sequence_sha256": str(audit.get("dose_sequence_sha256")),
         "schema_fingerprint": str(audit.get("schema_fingerprint")),

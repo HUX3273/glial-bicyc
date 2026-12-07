@@ -29,7 +29,7 @@ completed() {
   local d="$1"
   [ -f "$d/run_record.json" ] || return 1
   grep -q '"status": "COMPLETED"' "$d/run_record.json" 2>/dev/null || return 1
-  [ -f "$d/summary.json" ] && [ -f "$d/actions.jsonl" ] && [ -f "$d/transitions.jsonl" ]
+  [ -f "$d/summary.json" ] && [ -f "$d/actions.jsonl" ] && [ -f "$d/transitions61.jsonl" ]
 }
 
 while :; do

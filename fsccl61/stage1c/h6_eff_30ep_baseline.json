@@ -1,0 +1,116 @@
+{
+  "A_last": 34.50333333333334,
+  "A_inc": 43.24666666666666,
+  "Forget": 8.74333333333333,
+  "mean_final": [
+    54.7,
+    23.5667,
+    33.2667,
+    23.4667,
+    45.0,
+    25.4333,
+    39.6333,
+    33.3667,
+    37.7,
+    28.9
+  ],
+  "seeds": {
+    "0": {
+      "final": [
+        55.2,
+        21.6,
+        33.0,
+        23.7,
+        44.0,
+        27.400000000000002,
+        38.4,
+        32.0,
+        37.9,
+        29.799999999999997
+      ],
+      "task_end": [
+        84.3,
+        36.8,
+        45.2,
+        35.3,
+        53.0,
+        34.0,
+        41.6,
+        33.0,
+        35.699999999999996,
+        29.799999999999997
+      ],
+      "A_last": 34.3,
+      "A_inc": 42.87,
+      "Forget": 8.569999999999999,
+      "acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6eff_30ep/s0/cifar100_icarl_bicyc_lebt_apg_T05_AR_h6eff30c_s0_s0/results/acc_tag-2026-12-07-11-30-06.txt",
+      "acc_tag_sha256": "55196ece010c2e33ad80e697a8c8489c1d1b93e13053177a709dcee62a972d05"
+    },
+    "1": {
+      "final": [
+        55.900000000000006,
+        26.3,
+        33.300000000000004,
+        23.599999999999998,
+        45.5,
+        24.0,
+        41.0,
+        35.3,
+        37.0,
+        28.499999999999996
+      ],
+      "task_end": [
+        84.5,
+        39.800000000000004,
+        49.3,
+        35.099999999999994,
+        52.800000000000004,
+        34.2,
+        43.6,
+        36.6,
+        36.8,
+        28.499999999999996
+      ],
+      "A_last": 35.040000000000006,
+      "A_inc": 44.12,
+      "Forget": 9.08,
+      "acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6eff_30ep/s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_h6eff30c_s1_s1/results/acc_tag-2026-12-07-11-30-06.txt",
+      "acc_tag_sha256": "e6a5743434703fb518054cc36b0e2c9d149633adcad644c646ec50d1c2667775"
+    },
+    "2": {
+      "final": [
+        53.0,
+        22.8,
+        33.5,
+        23.1,
+        45.5,
+        24.9,
+        39.5,
+        32.800000000000004,
+        38.2,
+        28.4
+      ],
+      "task_end": [
+        84.0,
+        39.4,
+        45.4,
+        33.4,
+        52.900000000000006,
+        32.4,
+        41.199999999999996,
+        34.4,
+        36.0,
+        28.4
+      ],
+      "A_last": 34.17,
+      "A_inc": 42.75,
+      "Forget": 8.579999999999997,
+      "acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6eff_30ep/s2/cifar100_icarl_bicyc_lebt_apg_T05_AR_h6eff30c_s2_s2/results/acc_tag-2026-12-07-11-30-06.txt",
+      "acc_tag_sha256": "30b970a94aa2196a2bbd53c52296a82ef0e8e23c31baf21b7a64e8025ba050da"
+    }
+  },
+  "config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+  "source_commit": "3f95d998f43681a26ed92dc0bd05f5a129ec4090",
+  "source_manifest_sha256": "6f93334c514038c4026dcbbc41a0b766879752db87b1c630960638a455865ef8",
+  "source": "h6_eff_30ep_baseline_identity.json"
+}

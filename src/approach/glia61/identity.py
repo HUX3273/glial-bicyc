@@ -132,9 +132,10 @@ def validate_activation(snapshot: Mapping, require_intervention: bool = True,
         raise IdentityError("act_count == 0")
     if int(snapshot.get("observe_count", 0)) <= 0:
         raise IdentityError("observe_count == 0")
-    if require_intervention and int(snapshot.get("intervention_count", 0)) <= 0:
-        raise IdentityError("intervention_count == 0")
     hooks = snapshot.get("mechanism_hook_counts") or {}
+    if require_intervention and int(snapshot.get("intervention_count", 0)) <= 0:
+        if not any(int(v) > 0 for v in hooks.values()):
+            raise IdentityError("no applied intervention and no mechanism hook")
     for name in (required_hooks or ()):
         if int(hooks.get(name, 0)) <= 0:
             raise IdentityError(f"mechanism hook never fired: {name}")

@@ -190,6 +190,10 @@ class Glia61Controller(Glia40Controller):
             "action_schema": schema_fingerprint(),
             "class_signal_source": "current_training_batch_only",
             "jacobian_semantics": "not_a_historical_functional_jacobian",
+            "current_margin_proxy_jacobian_sketch": (
+                None if getattr(self, "_pending_margin_proxy_jacobian", None) is None
+                else self._pending_margin_proxy_jacobian.tolist()
+            ),
         })
         return Transition61(
             state=state,

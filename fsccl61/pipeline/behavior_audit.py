@@ -39,7 +39,8 @@ try:
         SCHEMA_NAME, SCALAR_KEYS, LAYER_KEY, LAYER_COUNT, LAYER_KEYS,
         FULL_KEYS, FULL_N, BASE_FULL_VEC, LAYER_BASE, ATOL,
         neutral_full_vec, is_neutral_full, log_to_full_vec,
-        log_has_layer_scales, bank_sha256, sequence_sha256,
+        log_to_full_vec_strict, log_has_layer_scales,
+        bank_sha256, sequence_sha256,
         schema_fingerprint, sha256_obj,
     )
 except ImportError as exc:  # fail closed: audit must never fork the schema
@@ -63,8 +64,14 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def read_action_log(path: str) -> List[Dict]:
-    """Parse an action log; indices must be contiguous starting at 1."""
+def read_action_log(path: str, strict: bool = True) -> List[Dict]:
+    """Parse an action log; indices must be contiguous starting at 1.
+
+    Stage 1F: formal audits use ``strict=True`` -- every row must carry all
+    four explicit layer_scales and a matching schema fingerprint.  Missing,
+    malformed or non-finite dimensions are rejected, never defaulted to
+    neutral.  ``strict=False`` is only for legacy/inspection tooling.
+    """
     if not path or not os.path.isfile(path):
         raise FileNotFoundError(f"action log not found: {path}")
     steps: List[Dict] = []
@@ -78,7 +85,10 @@ def read_action_log(path: str) -> List[Dict]:
             index = int(rec.get("n", len(steps) + 1))
             if index != len(steps) + 1:
                 raise ValueError(f"{where}: non-contiguous act index {index}")
-            vec = log_to_full_vec(rec, where)
+            if strict:
+                vec = log_to_full_vec_strict(rec, where, require_schema=True)
+            else:
+                vec = log_to_full_vec(rec, where)
             steps.append({"n": index, "vec": vec,
                           "has_layer_scales": log_has_layer_scales(rec),
                           "schema": rec.get("schema", "")})
@@ -147,6 +157,12 @@ def behavior_audit(action_log_path: str, fixed_base_log: str = "") -> Dict:
         })
     mean_abs = float(sum(l1_values) / n_steps)
     vectors = [s["vec"] for s in steps]
+    # Stage 1F: in strict mode every row carried explicit 4 layer_scales, so
+    # the count must equal n_steps.  Enforce it as an invariant.
+    if n_layer_explicit != n_steps:
+        raise ValueError(
+            "incomplete action log: only %d/%d rows had explicit layer_scales"
+            % (n_layer_explicit, n_steps))
     return {
         "method": METHOD,
         "schema": SCHEMA_NAME,

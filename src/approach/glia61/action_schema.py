@@ -138,6 +138,49 @@ def log_has_layer_scales(record: Mapping) -> bool:
     return isinstance(layers, (list, tuple)) and len(layers) == LAYER_COUNT
 
 
+def log_to_full_vec_strict(record: Mapping, where: str = "record",
+                           require_schema: bool = True) -> List[float]:
+    """STRICT log parser for formal promotion audits (Stage 1F).
+
+    Unlike ``log_to_full_vec`` (a schema helper that may default missing
+    layers to neutral), this function NEVER invents action data:
+
+      * ``layer_scales`` must be explicitly present, a 4-list, all finite;
+      * when ``require_schema`` is true, ``record['schema']`` must equal the
+        current ``schema_fingerprint()`` exactly;
+      * any violation raises ValueError so the caller fails closed.
+
+    Formal candidate and paired-control log audits MUST use this function.
+    """
+    layers = record.get(LAYER_KEY, None)
+    if layers is None:
+        raise ValueError("%s: layer_scales missing (strict log audit requires "
+                         "all 4 components explicitly recorded)" % where)
+    if not isinstance(layers, (list, tuple)):
+        raise ValueError("%s: layer_scales must be a list, got %r"
+                         % (where, type(layers).__name__))
+    if len(layers) != LAYER_COUNT:
+        raise ValueError("%s: layer_scales must have %d components, got %d"
+                         % (where, LAYER_COUNT, len(layers)))
+    if require_schema:
+        rec_schema = record.get("schema")
+        expected = schema_fingerprint()
+        if rec_schema != expected:
+            raise ValueError("%s: schema fingerprint mismatch: got %r expected %r"
+                             % (where, rec_schema, expected))
+    action = record.get("action")
+    if not isinstance(action, dict):
+        raise ValueError("%s: missing action dict" % where)
+    scalars = []
+    for key in SCALAR_KEYS:
+        if key not in action:
+            raise ValueError("%s: missing action key %s" % (where, key))
+        scalars.append(float(action[key]))
+    out = _check_scalars(scalars, where)
+    out.extend(_layer_vec(layers, where))
+    return out
+
+
 def full_vec_to_action(vec: Sequence[float]) -> Dict[str, object]:
     """Inverse mapping for the shuffle policy: 7-d vector -> action dict."""
     if len(vec) != FULL_N:

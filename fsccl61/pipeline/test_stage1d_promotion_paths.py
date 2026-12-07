@@ -31,7 +31,7 @@ from behavior_audit import behavior_audit
 from test_stage1d_server import (PROTOCOL, base_files, make_run,
                                  write_action_log)
 from approach.glia61.action_schema import (
-    SCALAR_KEYS, LAYER_BASE, FULL_N, bank_sha256, sequence_sha256,
+    SCALAR_KEYS, LAYER_BASE, FULL_N, FULL_KEYS, bank_sha256, sequence_sha256,
     schema_fingerprint,
 )
 
@@ -153,6 +153,43 @@ class ShuffleAuthenticityTest(unittest.TestCase):
             self.assertEqual(out["selector"]["keep"], [])
             dc = out["candidate"]["state_shuffled"]["seeds"]["0"]["dose_check"]
             self.assertFalse(dc["bank_multiset_match"])
+
+    def test_candidate_audit_missing_explicit_layers_rejected(self):
+        """Stage 1F: an audit with n_layer_explicit < n_steps -> REJECTED.
+
+        Simulates a legacy audit that defaulted missing layer_scales to
+        neutral.  The authoritative audit file is tampered to n_layer_explicit
+        = 0 and its SHA references are refreshed; the aggregator must fail
+        closed instead of promoting a run whose action dimensions were invented.
+        """
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            base = base_files(d)
+            for seed in ("0", "1"):
+                make_run(d, "R61-M01", seed, "10ep", 40.0, 50.0, 5.0,
+                         [40.0] * 10, values=nonconstant_actions())
+            run_dir = os.path.join(d, "R61-M01_s0_cfg1")
+            audit_path = os.path.join(run_dir, "behavior_audit.json")
+            with open(audit_path, encoding="utf-8") as fh:
+                audit = json.load(fh)
+            audit["n_layer_explicit"] = 0  # dimensions were not explicitly logged
+            with open(audit_path, "w", encoding="utf-8") as fh:
+                json.dump(audit, fh, indent=2, sort_keys=True)
+            with open(audit_path, "rb") as fh:
+                new_sha = hashlib.sha256(fh.read()).hexdigest()
+            for fname in ("run_record.json", "summary.json"):
+                fp = os.path.join(run_dir, fname)
+                with open(fp, encoding="utf-8") as fh:
+                    obj = json.load(fh)
+                obj["behavior_audit_sha256"] = new_sha
+                with open(fp, "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh, indent=2, sort_keys=True)
+            out = aggregate_stage("10ep", "R61-M01", d, base)
+            self.assertEqual(out["status"], "REJECTED", out["reason"])
+            self.assertIsNone(out["selector"])
+            self.assertTrue(
+                any("incomplete_action_log" in r for r in out["rejected_reasons"]),
+                out["rejected_reasons"])
 
     def test_bank_mismatch_rejected(self):
         """A declared bank hash that does not match the candidate -> rejected."""

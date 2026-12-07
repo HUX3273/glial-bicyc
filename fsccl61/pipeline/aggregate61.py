@@ -249,6 +249,19 @@ def validate_run(entry: dict, stage: str, arm: str,
     if not audit.get("dose_sequence_sha256"):
         out["reason"] = "behavior_audit_missing_sequence_sha256"
         return out
+    # Stage 1F: every logged act must have explicitly recorded all four
+    # layer_scales.  A log that omitted dimensions and was defaulted to
+    # neutral cannot be promoted (applies to candidates AND controls).
+    # Read the authoritative full audit FILE (not the compact summary view,
+    # which may omit n_layer_explicit).  The SHA check above already proved
+    # this file is the one the run declared.
+    full_audit = _read(audit_path)
+    n_steps_audit = int(full_audit.get("n_steps") or 0)
+    n_layer_explicit = int(full_audit.get("n_layer_explicit") or 0)
+    if n_steps_audit <= 0 or n_layer_explicit != n_steps_audit:
+        out["reason"] = ("incomplete_action_log:%d_of_%d_explicit"
+                         % (n_layer_explicit, n_steps_audit))
+        return out
     checks["behavior_audit"] = {
         "method": audit.get("method"),
         "schema": audit.get("schema"),

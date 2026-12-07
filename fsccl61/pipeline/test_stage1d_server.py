@@ -290,6 +290,42 @@ class PromotionGateTest(unittest.TestCase):
         self.assertEqual(why["checks"]["state_shuffled"]["per_seed"]["1"],
                          "dose_invalid")
 
+    def test_10ep_missing_authenticity_fields_rejected(self):
+        """Stage 1F: selector rejects missing sequence_changed/schema fields."""
+        c = cand_row("10ep")
+        del c["state_shuffled"]["seeds"]["0"]["dose_check"]["sequence_changed"]
+        ok, why = check_10ep(c, BASE)
+        self.assertFalse(ok)
+        self.assertEqual(
+            why["checks"]["state_shuffled"]["per_seed"]["0"],
+            "sequence_unchanged")
+
+        c = cand_row("10ep")
+        del c["state_shuffled"]["seeds"]["0"]["dose_check"]["schema_fingerprint"]
+        ok, why = check_10ep(c, BASE)
+        self.assertFalse(ok)
+        self.assertEqual(
+            why["checks"]["state_shuffled"]["per_seed"]["0"],
+            "schema_mismatch")
+
+    def test_10ep_wrong_field_types_and_fingerprint_rejected(self):
+        """Stage 1F: wrong type / wrong fingerprint must be rejected."""
+        c = cand_row("10ep")
+        c["state_shuffled"]["seeds"]["0"]["dose_check"]["sequence_changed"] = 1
+        ok, why = check_10ep(c, BASE)
+        self.assertFalse(ok)
+        self.assertEqual(
+            why["checks"]["state_shuffled"]["per_seed"]["0"],
+            "sequence_unchanged")
+
+        c = cand_row("10ep")
+        c["state_shuffled"]["seeds"]["0"]["dose_check"]["schema_fingerprint"] = "0" * 64
+        ok, why = check_10ep(c, BASE)
+        self.assertFalse(ok)
+        self.assertEqual(
+            why["checks"]["state_shuffled"]["per_seed"]["0"],
+            "schema_mismatch")
+
     def test_30ep_three_seed_positive(self):
         c = cand_row("30ep")
         c["mean_final"][2] = 40.3

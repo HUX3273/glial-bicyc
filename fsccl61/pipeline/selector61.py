@@ -114,18 +114,20 @@ def _counterfactual_check(candidate: Dict, required: Sequence[str]) -> Tuple[boo
             ok = False
             continue
         dose_check = rec.get("dose_check") or {}
-        if not dose_check.get("dose_valid"):
+        if dose_check.get("dose_valid") is not True:
             per_seed[str(seed)] = "dose_invalid"
             ok = False
             continue
-        # Stage 1E: an identity permutation (no state->action pairing broken)
-        # is never a valid counterfactual, even if dose bookkeeping says valid.
-        if dose_check.get("sequence_changed") is False:
+        # Stage 1F: strict fail-closed on the two authenticity fields.  A
+        # missing key, wrong type (e.g. 1 instead of True) or wrong fingerprint
+        # is a rejection -- the selector must not rely on the aggregator to
+        # supply these fields correctly.
+        if dose_check.get("sequence_changed") is not True:
             per_seed[str(seed)] = "sequence_unchanged"
             ok = False
             continue
-        if ("schema_fingerprint" in dose_check
-                and dose_check["schema_fingerprint"] != SCHEMA_FINGERPRINT):
+        if ("schema_fingerprint" not in dose_check
+                or dose_check["schema_fingerprint"] != SCHEMA_FINGERPRINT):
             per_seed[str(seed)] = "schema_mismatch"
             ok = False
             continue

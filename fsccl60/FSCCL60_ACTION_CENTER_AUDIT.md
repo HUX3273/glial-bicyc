@@ -1,7 +1,7 @@
 # FSCCL-60 动作中心审计：为什么 20 个候选看起来都像同一个机制
 
 日期：2026-12-07（CST）
-代码：`autoresearch/fsccl60_dev`，commit `22ec155`。
+代码：`autoresearch/fsccl60_dev`，commit `cfe2593`（fixed-action 控制钩子）。
 触发问题：200ep 的 R44/R42 都退到 51.7–51.8，且各任务画像高度相似；10ep/30ep 也全部围绕同一水平聚集。需要判断这是“机制无效”，还是“动作空间没有真正切换”。
 
 ## 1. 结论先行
@@ -94,6 +94,23 @@ R42 的 functional-damage gate 实际上停在中性点：动作几乎不随任�
 3. 增加单元测试/启动断言：`neutral_action == base_action`；记录每个任务的 `effective_lambda_bi`、`effective_apg_blend`。
 4. 先跑一个 **fixed-base-action 控制**（动作恒为 `[1.0, 0.10, 1.0]`），确认 10ep/30ep 能复现 H6_eff；控制不通过，不启动新的 20 臂矩阵。
 5. 只有在控制通过后，才重新测试“t0–t3/t7 保护、t6/t8/t9 促进”的状态条件化机制。
+
+### 5.1 fixed-base-action 控制结果（2026-12-07）
+
+已按第 4 条完成第一个控制：R42、seed 0、10ep，固定动作 `[1.0, 0.10, 1.0]`，GPU6，commit `cfe2593`，环境变量 `GLIA_FSCCL60_FIXED_ACTION=1.0,0.10,1.0`。run 目录：
+
+```text
+runs_fsccl60/pipeline/fixedbase_control/R42/s0/
+```
+
+结果：
+
+- 控制 run 的 `acc_tag` 与 `10ep/H6/s0` 的 `acc_tag` **逐字节相同**，md5 均为 `0755e472bdec5700c3412e2d35efad86`。
+- 控制 run 的 A_last = **19.25**，与 H6 10ep s0 完全一致。
+- 正常 R42 10ep s0 的 A_last = **19.34**，只高 **+0.09**；这点差异在固定动作后完全消失。
+- 动作日志显示 effective action 恒为 `distill_mult=1.0, apg_blend=0.1, lr_mult=1.0`，不是旧的 `0.686/0.25`。
+
+这说明：R42 在 10ep 的“晋级”信号完全来自动作中心偏移；把动作固定回 H6_eff 后，R42 的机制没有产生任何可测差异（bit-identical）。因此 10ep 层面的 R42 机制增量为 0，不能把 R42 的 10ep 排名当作机制证据。30ep/200ep 也需要在重标定后的动作中心上重跑，才能判断其机制思想；现有 30ep/200ep 结果仍然只回答“旧动作中心下的实现结果”，不回答机制贡献。
 
 ## 6. 影响
 

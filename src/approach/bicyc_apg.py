@@ -880,7 +880,12 @@ class Appr(OfficialAppr):
                         g["lr"] = float(g.get("lr", 0.0)) * _glia_lr
                 if getattr(self, "_glia40", None) is not None:
                     self._glia40.apply_layer_scales(self, self._glia40_action or {})
+                    # Read-only sampled parameter snapshot after all gradient
+                    # scaling and immediately before the real optimizer step.
+                    self._glia40.before_optimizer_step(self)
                 optimizer.step()
+                if getattr(self, "_glia40", None) is not None:
+                    self._glia40.after_optimizer_step(self)
                 if _glia_lr != 1.0:
                     for g, old_lr in zip(optimizer.param_groups, _old_lrs):
                         g["lr"] = old_lr

@@ -51,3 +51,16 @@
 3. 20 个机制独立实现、独立机制行为测试，证明计算路径真实存在；
 4. 重新执行已授权的 10ep 筛选：20 机制 × seed 0/1 × 候选/配对 SHUF，
    H6_eff 与全部阈值不变，不提前晋级 30ep/200ep。
+
+
+## 5. Brain 后续推进记录（Stage 2A）
+
+更新日期：2026-12-07
+
+- R41–R60 → M01–M20 的错误映射仍永久作废；原 21 个 run 目录及 59 个队列任务继续保留为 INVALID_STAGE2_MAPPING，不参与任何筛选。
+- 权威 M01–M20 已按各自计算路径实现为独立 learner/memory/retrieval/action policy；M01–M20 由独立 builder 构造，不再复用旧 R41–R60 adapter。
+- Transition61 v2、feature-space proxy Jacobian/KD-gradient sketches、四层 sampled optimizer updates、per-class batch summaries、完整 7D action 和严格 transition audit 已接入真实训练路径。
+- M01–M20 的 CPU 行为测试和全量独立构造测试已加入 CI；本文件不代表 CI 已通过或正式实验已授权。
+- 旧暂停批次仍不可用于 Stage 2 正式结果。
+
+**当前状态：Stage 2A 实现完成，等待 Brain 对最终 HEAD、CI 结果、runtime hook/identity、selector 对接和无训练 smoke 进行独立终审。终审通过前不启动新的 GPU 10ep 批次。**

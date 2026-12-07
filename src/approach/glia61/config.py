@@ -51,6 +51,9 @@ FROZEN_H6_EFF: Dict[str, str] = {
 def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
     text = raw if raw is not None else os.environ.get("GLIA_FSCCL61_MECHANISM_JSON", "")
     if not text.strip():
+        arm = os.environ.get("GLIA_FSCCL61_ARM", "").strip().upper()
+        if arm.startswith("R61-M"):
+            raise ValueError(f"mechanism config is required for candidate arm {arm}")
         return {}
     obj = json.loads(text)
     if not isinstance(obj, dict):

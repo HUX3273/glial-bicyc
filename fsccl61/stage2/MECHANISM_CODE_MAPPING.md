@@ -46,7 +46,7 @@
 - 四层activation-gradient summary包含new/old norm、cosine、negative projection及确定性sketch。
 - optimizer.step前后对四个ResNet stage的参数张量作确定性坐标抽样，记录实际sampled update norm/RMS/sketch。每层合并GPU传输，限制额外同步开销。该量是抽样更新统计，不冒充全层精确范数。
 - Transition61每次observe后写入transitions61.jsonl；若run_dir存在默认启用。close时检查transition_count == observe_count。aggregate61对正式候选和SHUF均要求完整日志、schema fingerprints、7D动作边界/均值归一、proxy标记和transition_count一致。
-- 当前prototype-distance proxy局部导数可记录，但明确标记为非历史functional Jacobian；Transition61.jacobian_sketch仍为空。
+- Transition61 v2保存当前old-prototype-distance proxy对feature mean的64D functional Jacobian sketch，以及KD loss对同一feature mean的64D gradient sketch；二者使用相同确定性CountSketch坐标。明确限定为训练期proxy，不是parameter-space full Jacobian或held-out accuracy。
 - outcome proxy regularizer现在包含四层动作偏离中性点的代价；reward_proxy与outcome_proxy[4]严格对齐。
 - bicyc_apg训练、loss和optimizer数学路径未改变；新增采样钩子仅读参数，不修改梯度、优化器状态或训练RNG。
 

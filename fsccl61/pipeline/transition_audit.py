@@ -6,7 +6,7 @@ import math
 from typing import Optional
 
 from approach.glia61.action_schema import (
-    BASE_FULL_VEC, FULL_N, LAYER_CLIP, SCALAR_KEYS, schema_fingerprint,
+    FULL_N, LAYER_CLIP, schema_fingerprint,
 )
 from approach.glia61.transition import (
     OUTCOME_DIM, STATE_DIM, STATE_SCHEMA, STATE_SCHEMA_FINGERPRINT,

@@ -1,6 +1,8 @@
 """FSCCL-61 Stage 2A runtime data-contract tests; CPU only, no training."""
 import os
 import sys
+import json
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -8,6 +10,9 @@ REPO = os.path.abspath(os.path.join(HERE, ".."))
 SRC = os.path.join(REPO, "src")
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
+PIPELINE = os.path.join(REPO, "fsccl61", "pipeline")
+if PIPELINE not in sys.path:
+    sys.path.insert(0, PIPELINE)
 
 import numpy as np
 from approach.glia61.action_schema import BASE_FULL_VEC
@@ -18,6 +23,7 @@ from approach.glia61.signals import (
     signed_hash_sketch, layer_gradient_summaries, class_batch_summaries,
 )
 from approach.glia61.controller import Glia61Controller
+from transition_audit import audit_transition_log
 
 
 def make_transition(**overrides):
@@ -28,8 +34,10 @@ def make_transition(**overrides):
         next_state=np.ones(STATE_DIM),
         outcome=np.zeros(OUTCOME_DIM),
         arm="R61-M01",
-        info={"outcome_kind": "training_batch_proxy"},
-        layer_signals={},
+        info={"outcome_kind": "training_batch_proxy",
+              "jacobian_semantics": "not_a_historical_functional_jacobian"},
+        layer_signals={name: {} for name in
+                       ("layer1", "layer2", "layer3", "layer4")},
         class_signals={},
         gradient_sketch=np.zeros(128),
     )
@@ -72,6 +80,26 @@ class TransitionContractTest(unittest.TestCase):
         self.assertEqual(rec["class_signals"]["17"]["count"], 3.0)
         self.assertEqual(rec["info"]["outcome_kind"], "training_batch_proxy")
         self.assertNotIn("images", rec)
+
+
+    def test_transition_jsonl_audit_accepts_valid_complete_record(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "transitions61.jsonl")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(make_transition().to_record()) + "\\n")
+            report = audit_transition_log(path, expected_count=1)
+            self.assertTrue(report["all_rows_valid"])
+            self.assertEqual(report["transition_count"], 1)
+
+    def test_transition_jsonl_audit_rejects_forbidden_sample_fields(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "bad.jsonl")
+            rec = make_transition().to_record()
+            rec["class_signals"]["17"] = {"images": [1, 2, 3]}
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(rec) + "\\n")
+            with self.assertRaises(ValueError):
+                audit_transition_log(path)
 
     def test_hash_sketch_is_deterministic_and_bounded(self):
         x = np.linspace(-1.0, 1.0, 4096)

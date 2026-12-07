@@ -58,12 +58,14 @@ while :; do
     if [ "$n" -gt 0 ]; then log "$mid s$seed candidate already reserved; skip"; continue; fi
     log "START candidate $mid s$seed commit=$ACTUAL"
     cd "$REPO"
+    set +e
     "$PY" runners/run_t05_autoresearch.py \
       --seed "$seed" --gpu "$GPU" --nepochs 10 \
       --run-root "$ROOT" --arm "$arm" \
       --mechanism-json "$config" \
       --stage 10ep --baseline "$BASE" --tag "$tag" >> "$LOG" 2>&1
     rc=$?
+    set -e
     log "END candidate $mid s$seed rc=$rc"
   else
     arm="R61-$mid-SHUF"
@@ -79,6 +81,7 @@ while :; do
     fi
     log "START shuffle $mid s$seed source=$(basename "$cand")"
     cd "$REPO"
+    set +e
     "$PY" runners/run_t05_autoresearch.py \
       --seed "$seed" --gpu "$GPU" --nepochs 10 \
       --run-root "$ROOT" --arm "$arm" \
@@ -87,6 +90,7 @@ while :; do
       --shuffle-source-run-id "$(basename "$cand")" \
       --stage 10ep --baseline "$BASE" --tag "$tag" >> "$LOG" 2>&1
     rc=$?
+    set -e
     log "END shuffle $mid s$seed rc=$rc"
   fi
 done

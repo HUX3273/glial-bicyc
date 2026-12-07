@@ -26,9 +26,9 @@ F0是公共数据/审计基础，不是机制，不产生性能筛选结果。�
 | M07 | F0 + safe perturbation/propensity logger | 与 M19并行；不可借用 M19结果 |
 | M08 | F0 + per-class batch aggregates + prototype signature | G3完成后 |
 | M09 | F0 + per-layer sparse conflict sketches | G2完成后 |
-| M10 | F0 + functional Jacobian sketch + pre-step update sketch | G4与pre-step hook完成后 |
-| M11 | F0 + same Jacobian sketch + per-layer projection stats | 可与 M10并行，共享采集不共享 predictor |
-| M12 | F0 + per-layer post-update consequence | G2扩展为前后更新对齐信号后 |
+| M10 | F0 + 64D feature-functional Jacobian + total-loss feature gradient | 共享采集后独立预测损伤 |
+| M11 | F0 + 同坐标Jacobian + KD feature gradient | 与M10共享导数采集，不共享basis/决策 |
+| M12 | F0 + per-layer sampled update RMS + four independent dose models | G2更新采样接口完成后 |
 | M13 | F0 + acquisition proxy history | 与 M06并行 |
 | M14 | F0 + per-class training loss/margin deltas | G3完成后 |
 | M15 | F0 + bounded gradient sketches | 与 M09/M10/M11并行 |
@@ -85,7 +85,7 @@ flowchart TD
   F0 --> G3
   G3 --> Q[M08 Class hazard memory]
   G3 --> R[M14 Class acquisition elasticity]
-  G4[Functional Jacobian sketches + pre-step hook]
+  G4[Feature-functional Jacobian + total/KD feature gradients]
   F0 --> G4
   G4 --> S[M10 Jacobian damage predictor]
   G4 --> O

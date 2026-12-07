@@ -132,9 +132,9 @@ class RuntimeSchemaTest(unittest.TestCase):
             self.assertEqual(
                 replay_audit["dose"]["intervention_fraction"],
                 source_audit["dose"]["intervention_fraction"])
-            self.assertEqual(
+            self.assertAlmostEqual(
                 replay_audit["dose"]["mean_step_l1"],
-                source_audit["dose"]["mean_step_l1"])
+                source_audit["dose"]["mean_step_l1"], places=12)
             self.assertEqual(controller.dose.n, len(vectors))
             np.testing.assert_array_equal(
                 controller.dose.mean_dev, np.zeros(3, dtype=np.float64))

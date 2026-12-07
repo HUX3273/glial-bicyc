@@ -12,7 +12,7 @@
 
 **Gate 0：CONDITIONAL HOLD，暂不开启 M01–M20。**
 
-Task 1、2、3、4、6 通过。Task 5 的 Fixed-base 对照通过，State-shuffled 对照只完成了“历史 R44 剂量库”的模板控制，**不能声称已经证明 R61 机制的剂量匹配反事实**；官方 5-seed 结构也未在 30ep/200ep 基线中记录，200ep 验收门目前不可执行。这两项是 Gate 0 的实质缺口，不由 Executor 自行豁免。
+Task 1、2、3 通过；Task 6 的不可变 run 逻辑通过单测，但真实 runner 端到端未验收；Task 4 的 fail-closed 逻辑和 14 项测试通过，但尚未接入实际训练 runner；Task 5 的 Fixed-base 对照通过，State-shuffled 对照只完成了“历史 R44 剂量库”的模板控制，**不能声称已经证明 R61 机制的剂量匹配反事实**；官方 5-seed 结构也未在 30ep/200ep 基线中记录，200ep 验收门目前不可执行。这些是 Gate 0 的实质缺口，不由 Executor 自行豁免。
 
 因此本审计不把 Stage 1B 标记为完全通过，也不把 R42/R44 追认为 Keep。
 
@@ -123,7 +123,7 @@ Forget = 8.7433
 
 读取时 `as_percent()` 只转换一次；基线文件不存在直接 `FileNotFoundError`；基线 config hash 不匹配直接 `ValueError`。
 
-`selector61_server_test.json`：14/14 测试通过（fraction、percent、临界值、缺失值、NaN、负值、全候选失败、多候选通过、空候选、基线缺失、hash 不匹配、run manager 不覆盖）。测试使用 jittor Python 3.10，不使用系统 Python 3.6。
+`selector61_server_test.json`：14/14 测试通过（fraction、percent、临界值、缺失值、NaN、负值、全候选失败、多候选通过、空候选、基线缺失、hash 不匹配、run manager 不覆盖）。测试使用 jittor Python 3.10，不使用系统 Python 3.6。\n\n**集成缺口**：`pipeline_fsccl61.py` 是可执行 CLI，但 `run_t05_autoresearch.py` 尚未调用它；选择器尚未在真实训练队列中自动触发。单测通过不等于生产接线完成，因此 Task 4 只能记为“逻辑通过、生产集成未验收”。
 
 ## 5. 任务 5：基线与对照
 
@@ -180,7 +180,7 @@ Official5 200ep 总均值 `52.066`，逐任务 `[58.82, 38.16, 52.26, 41.64, 57.
 - `run_stage()` 在占位成功后写 `run_record.json`，重复 run_id 直接拒绝；
 - 不删除、不覆盖任何已有 run_dir。
 
-`immutable_run_test.json`：`all_pass=true`，覆盖 `reserve_run_dir` 重复拒绝与 `run_stage` 重复拒绝。旧 `pipeline_fsccl60.py` 第 170 行的 `shutil.rmtree(run_dir)` 仍存在，但 FSCCL-61 新路径没有引用它；该旧文件不在 Stage 1B 执行路径中。
+`immutable_run_test.json`：`all_pass=true`，覆盖 `reserve_run_dir` 重复拒绝与 `run_stage` 重复拒绝。旧 `pipeline_fsccl60.py` 第 170 行的 `shutil.rmtree(run_dir)` 仍存在，但 FSCCL-61 新路径没有引用它；该旧文件不在 Stage 1B 执行路径中。\n\n**集成缺口**：`run_stage()` 目前只通过独立单测，正式 runner 仍走旧入口；Stage 1B 未在真实队列上执行“不可变 run + selector + identity”的端到端集成测试。
 
 ## 7. 未启动机制训练的证据
 
@@ -188,7 +188,9 @@ Official5 200ep 总均值 `52.066`，逐任务 `[58.82, 38.16, 52.26, 41.64, 57.
 
 ## 8. Gate 0 建议
 
-- Task 1、2、3、4、6：通过。
+- Task 1、2、3：通过。
+- Task 4：fail-closed 逻辑与 14 项测试通过；生产 runner 尚未接入，记为“逻辑通过、集成未验收”。
+- Task 6：不可变 run 逻辑通过单测；正式 runner 端到端未验收。
 - Task 5 Fixed-base：通过（seed 0/1 均逐字节复现 H6_10ep）。
 - Task 5 State-shuffled：**仅模板控制，不满足 R61 剂量匹配的严格定义**。
 - 200ep 官方 5-seed 结构：**缺失，验收门不可执行**。
@@ -211,6 +213,11 @@ Executor 不自行选择第 2 条；在 Brain 明确裁决前，机制训练保�
 - `source_manifest.json`
 
 以上文件与审计原文一并归档到 GitHub `fsccl61/stage1b/`。
+
+
+
+
+
 
 
 

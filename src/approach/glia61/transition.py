@@ -22,7 +22,7 @@ if STATE_DIM != 32:
     raise RuntimeError("FSCCL-61 requires the frozen 32D StateObserver schema")
 STATE_SCHEMA = "glia40_state_v1_32d"
 STATE_SCHEMA_FINGERPRINT = hashlib.sha256(
-    ("\\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
+    ("\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
 OUTCOME_DIM = 5
 TRANSITION_SCHEMA = "fsccl61_transition_v1"
 

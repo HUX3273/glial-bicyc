@@ -931,6 +931,7 @@ class Appr(OfficialAppr):
                             cls_loss=float(cls_loss.detach()),
                             kd_loss=float(kd_loss.detach()),
                             params=flat_params,
+                            optimizer=optimizer,
                             lr=float(optimizer.param_groups[0].get("lr", 0.0)),
                             action=(dict(self._glia40_action)
                                     if getattr(self, "_glia40_action", None) else None),

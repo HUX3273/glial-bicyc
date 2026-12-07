@@ -1,75 +1,111 @@
-# FSCCL-61 Stage 2A — 真实代码映射与实现约束
-
-## 1. 检查基线
+# FSCCL-61 Stage 2A — 真实代码映射与实现审计
 
 - Repository: HUX3273/glial-bicyc
 - Branch: fsccl61
 - Stage 2A 起始 HEAD: 39551839304512364f7c60a84333333b8ea42dc5
-- 旧 R41–R60 adapter 已隔离；生产 M01–M20 registry 保持 fail-closed。
+- 本文记录 Stage 2A 实现，不授权正式 GPU 实验。
+- R41–R60 → M01–M20 的错误映射永久作废；旧批次不进入任何 selector。
 
-## 2. 真实训练时序
+## 1. 真实训练时序
 
-正式 approach 是 bicyc_lebt_apg.Appr。每个 batch 的真实顺序：
+正式 approach 是 `bicyc_lebt_apg.Appr`。当前 FSCCL-61 顺序：
 
-1. Glia61Controller.act：读取上一次已观测状态与记忆，产生完整动作。
-2. H6 forward/loss：当前 batch 的 features、logits、CE、bidirectional KD。
-3. prepare_gradients：按 grad_every 采样真实 CE/KD 梯度；LayerwiseGradientProbe 捕获 layer1–4 activation gradients。
-4. total_loss.backward()，梯度裁剪。
-5. lr_mult 缩放 optimizer LR；apply_layer_scales 对四层梯度缩放。
-6. before_optimizer_step：只读采样四层参数坐标。
-7. optimizer.step；after_optimizer_step：读取同一坐标的真实参数变化。
-8. observe：形成 Transition61，持久化 sample-free transition，再更新胶质记忆。
+1. `Glia61Controller.act`：只读取上一已观测状态与历史胶质记忆，生成完整 7D action。
+2. H6 forward/loss：当前训练 batch 的 features、logits、CE 与 bidirectional KD。
+3. `prepare_gradients`：需要梯度的机制按 `grad_every` 采样 CE/KD 参数梯度、四层 activation gradients；M10/M11额外采集 feature-space total/KD gradients。
+4. total loss backward、梯度裁剪。
+5. 应用当前 action 的 lr_mult 与四层 layer scales。
+6. `before_optimizer_step`：对四个 ResNet stage 的参数张量作确定性坐标快照。
+7. `optimizer.step`；`after_optimizer_step`：在相同坐标测量真实参数变化。
+8. `observe`：构造 Transition61 v3、写入 transition log，再更新策略自己的胶质记忆。
 
-当前 batch 的结果只能影响后续 batch，不能回头影响本次更新。
+本 batch 的结果只能影响后续 batch，不能回头改变当前已完成的决策。没有 task ID、task index、epoch 或 task-boundary 驱动的策略分支。
 
-## 3. 已有可复用接口
+## 2. 公共运行时契约
 
-| 文件/类 | 真实能力 | 可复用方向 |
+| 文件/类 | 职责 |
+|---|---|
+| `glia40/state.py:StateObserver` | 固定32D功能状态；包含趋势、梯度冲突、prototype关系、update efficiency |
+| `glia61/action_schema.py` | 7D action schema、投影、完整动作日志与dose审计 |
+| `glia61/transition.py:Transition61` | 32D state、7D applied action、5D proxy outcome、next state、可选梯度/导数摘要 |
+| `glia61/signals.py` | per-class训练batch聚合、layer gradient summary、feature Jacobian与确定性CountSketch |
+| `glia61/mechanism_base.py` | 公共policy接口、固定状态坐标、7D动作投影；不含共享学习算法 |
+| `glia61/mechanisms.py` | M01–M06独立learner |
+| `glia61/mechanism_advanced.py` | M07–M20独立learner |
+| `glia61/controller.py` | runtime identity、完整7D action log、Transition61 log、hook counts |
+| `fsccl61/pipeline/transition_audit.py` | 严格校验每条 Transition61 v3 |
+| `fsccl61/pipeline/aggregate61.py` | 正式候选与SHUF均需通过 action/transition/runtime identity 审计 |
+
+所有策略使用固定的 StateObserver 32D 坐标。禁止在线 z-score 改变历史原型所在坐标系。
+
+## 3. Transition61 v3 可审计字段
+
+- 32D `state` / `next_state`；
+- 实际应用的完整 7D `action`；
+- 5D `outcome_proxy`，并明确标注为训练期 proxy；
+- 四层 bounded activation-gradient 与 sampled parameter-update summaries；
+- 当前训练 batch 的 per-class CE、accuracy、logit margin、feature-mean sketch；只保存聚合值；
+- 可选 128D gradient sketch；
+- 可选 64D `jacobian_sketch`：当前 old-prototype-distance proxy 对 feature mean 的 Jacobian；
+- 可选 64D `feature_gradient_sketch`：total-loss 对 feature mean 的梯度；
+- 可选 64D `kd_feature_gradient_sketch`：KD loss 对 feature mean 的梯度；
+- 对应语义标签、action/state schema fingerprints、layer action regularizer。
+
+J_f、g_total、g_KD使用相同确定性CountSketch坐标。它们是当前训练 batch 上的 prototype-distance proxy/feature-gradient摘要，不是完整 parameter-space Jacobian，也不是 held-out old-task accuracy。Transition log 不保存图像、feature rows、旧样本或标签序列。
+
+## 4. M01–M20 的实际独立学习对象
+
+| ID | 独立实现的学习对象 | 核心更新/检索路径 |
 |---|---|---|
-| src/approach/glia40/state.py:StateObserver | 32D状态、趋势、梯度冲突、prototype关系、update efficiency | 统一初始状态，带版本指纹 |
-| src/approach/glia40/state.py:FunctionalSignature | 无旧图像的旧类 prototype/margin 摘要与 transport | M08/M10/M11/M12的功能摘要来源；margin仅为proxy |
-| src/approach/glia40/controller.py:prepare_gradients | autograd.grad采样CE/KD梯度和冲突指标 | M09/M15及后续几何采集基础 |
-| LayerwiseGradientProbe | 捕获layer1–4 new/old activation gradients | M09/M11/M12有界分层摘要基础 |
-| Glia61Controller.before/after_optimizer_step | 每层每个参数张量确定性抽样，测量真实optimizer step前后变化 | M12层级更新量观测；非完整参数更新范数 |
-| src/approach/bicyc_lebt.py | distill_mult作用于LEBT双向蒸馏 | LEBT动作通道 |
-| src/approach/bicyc_lebt_apg.py:_current_operator | apg_blend混合APG operator | APG动作通道 |
-| src/approach/glia61/action_schema.py | 7D schema、严格日志、dose/sequence hash | 唯一动作schema |
-| src/approach/glia61/transition.py:Transition61 | 32D state、7D applied action、5D proxy outcome、next state及bounded signals | 所有M机制统一经验契约 |
-| src/approach/glia61/signals.py | 确定性CountSketch、per-class batch summaries、layer summaries | M08/M09/M14/M15等在线输入 |
-| src/approach/glia61/controller.py | runtime identity、action log、transition log、hook counts | 身份与激活审计 |
+| M01 | 预测充分状态表示 | 在线encoder/decoder预测next state与outcome |
+| M02 | 结果条件状态相似性 | action-dose-matched contrastive embedding与结果原型 |
+| M03 | Koopman状态动力学 | action-conditioned RLS算子与候选动作rollout |
+| M04 | 层级功能上下文 | parent/leaf上下文树与层级action/outcome统计 |
+| M05 | 功能转移图 | 状态原型节点、有向转移边及边后果 |
+| M06 | 延迟功能信用 | eligibility trace、TD误差与actor-critic更新 |
+| M07 | 局部动作因果效应 | 不确定性分配的对称微干预、propensity ledger与状态匹配剂量差分 |
+| M08 | 类别功能hazard | 当前训练class ID的margin/accuracy恶化记忆 |
+| M09 | 稀疏功能冲突修复 | 分层稀疏collision atoms与top-k layer attenuation |
+| M10 | Jacobian损伤预测 | 历史J_f与g_total内积预测、old-margin proxy校准 |
+| M11 | Nullspace保护 | 历史J_f低秩basis与g_KD投影泄漏，blockwise layer4 attenuation |
+| M12 | 四层后果函数 | 四个独立RLS模型，输入状态、四层dose及本层sampled update RMS |
+| M13 | Acquisition平台预测 | 在线trajectory与acquisition plateau logistic predictor |
+| M14 | 类别获取弹性 | 每类action-dose到CE/margin增量的RLS斜率 |
+| M15 | 梯度新颖性 | 状态条件gradient-sketch原型、投影残差与novelty |
+| M16 | Retention–acquisition Pareto | 局部非支配action/outcome前沿 |
+| M17 | 预测控制 | 非线性RFF ensemble、短视野rollout与不确定性惩罚 |
+| M18 | 状态条件胶质可塑性 | 状态局部meta-rate控制胶质outcome model自身更新 |
+| M19 | LEBT/APG仲裁 | 两个独立通道ledger与状态条件边际效用 |
+| M20 | 跨状态迁移 | source→target关系矩阵学习与动作变换 |
 
-## 4. F0 已实现的数据能力
+共享的是数据接口，不是学习目标或记忆算法。M01–M20分别具有独立类、状态记忆、observe更新和act检索/动作路径。所有builder均映射权威ID；未知M99/M99-SHUF fail-closed；M*-SHUF仍要求真实source action log。
 
-- Transition61严格验证32D state、7D applied action、5D outcome proxy和next state，并保存state/action schema fingerprints。
-- Glia40Controller通过factory构造Transition40；默认旧路径不变。Glia61Controller覆写factory，正式FSCCL-61策略收到Transition61。
-- 当前batch per-class CE、accuracy、logit margin和feature-mean sketch，以原始dataset class ID为键；仅保存聚合值，不保存样本/标签序列。
-- 四层activation-gradient summary包含new/old norm、cosine、negative projection及确定性sketch。
-- optimizer.step前后对四个ResNet stage的参数张量作确定性坐标抽样，记录实际sampled update norm/RMS/sketch。每层合并GPU传输，限制额外同步开销。该量是抽样更新统计，不冒充全层精确范数。
-- Transition61每次observe后写入transitions61.jsonl；若run_dir存在默认启用。close时检查transition_count == observe_count。aggregate61对正式候选和SHUF均要求完整日志、schema fingerprints、7D动作边界/均值归一、proxy标记和transition_count一致。
-- Transition61 v2保存当前old-prototype-distance proxy对feature mean的64D functional Jacobian sketch，以及KD loss对同一feature mean的64D gradient sketch；二者使用相同确定性CountSketch坐标。明确限定为训练期proxy，不是parameter-space full Jacobian或held-out accuracy。
-- outcome proxy regularizer现在包含四层动作偏离中性点的代价；reward_proxy与outcome_proxy[4]严格对齐。
-- bicyc_apg训练、loss和optimizer数学路径未改变；新增采样钩子仅读参数，不修改梯度、优化器状态或训练RNG。
+## 5. 重要实现边界
 
-## 5. 仍未解决的前置缺口
+### M10 / M11
 
-### G1 — 历史功能Jacobian与pre-step损伤预测
-CE/KD参数梯度、activation-gradient和当前prototype-distance proxy导数都不等于历史功能输出Jacobian。M10/M11仍需独立功能导数采集、历史basis/sketch记忆及optimizer.step前候选更新影响估计；当前不开放。
+M10使用total-loss feature gradient预测当前更新方向对旧prototype-distance proxy的局部影响，并用后续old-margin proxy变化校准。M11使用KD-only feature gradient测量其在历史Jacobian敏感子空间中的泄漏。二者共享J_f采集，但预测量、学习目标和动作路径不同。它们不声称实现全参数空间精确投影。
 
-### G2 — 每层更新与功能后果的因果对齐
-已能测量每层sampled parameter update，但后续结果仍是全局training proxy。M12还需要可辨识的per-layer consequence学习目标/对照，不能将全局outcome复制四份冒充层级因果结果。
+### M12
 
-### G3 — 类别功能结果的长期语义
-当前batch聚合使用原始dataset IDs作class keys。它不是旧类held-out accuracy；机制必须明确区分当前类训练表现和历史类功能风险。
+四个模型各自读取本层 sampled update RMS 与四维 layer dose，预测全局acquisition/retention proxy。它通过有界零和layer-dose探索降低剂量共线性；这仍是layer-conditioned global proxy consequence，不是每层held-out accuracy或已证明的严格因果效应。
 
-### G4 — proxy的有效性边界
-StateObserver.outcome仍由训练batch loss/accuracy、old-prototype margin proxy和update efficiency构造，不是held-out old-task accuracy。在线字段必须保留proxy标记；最终真实性只由官方离线评估验证。
+### M08 / M14
 
-### G5 — task-boundary side effects
-Glia40Controller.on_task_boundary会调用policy.on_task_boundary，基类policy清空fast memory。M01–M20不得把task ID/index或边界事件作为状态标签/动作触发器；M06等时间信用记忆必须覆盖/绕过默认fast-memory清空行为。
+只使用当前训练batch真实class labels作键，保存类别聚合统计，不保存标签序列或样本。它们分别学习功能损伤hazard与acquisition elasticity。
 
-### G6 — pre-step决策时序
-act在forward/gradient前；observe在optimizer.step后。M10若使用当前候选更新Δθ预测损伤，决策只能发生在梯度可见且optimizer.step尚未执行的位置；需独立pre-step decision hook和neutral-action bit-equivalence。不得在act中读取未来梯度。
+### Neutral-action结果
 
-## 6. 当前边界
+如果机制确实运行了其计算/检索hooks，但在某些状态下合理选择中性动作，该run可以完成并进入selector；是否产生有效差异由fixed-base behavior audit判断。不能因没有非中性动作而伪造成功，也不应把一个真实no-op结果误判为工程损坏。
 
-F0建立了真实、可审计的数据契约，但不等于20个机制已实现。M10/M11/M12仍被各自缺失的功能导数/分层后果因果证据阻塞。所有M01–M20仍fail-closed；本轮没有训练，也没有恢复GPU任务。
+### Proxy限制
+
+StateObserver的acquisition/retention/outcome仍是训练期proxy，不是held-out old-task accuracy。所有在线字段保留proxy标记；最终性能真实性只由官方离线评估验证。
+
+## 6. 当前阶段
+
+- M01–M20独立builder与CPU行为测试已实现。
+- Stage 1F Gate 0仍通过；本轮未修改H6_eff、官方基线或10/30/200ep阈值。
+- 旧错误映射批次保持 `INVALID_STAGE2_MAPPING`，不可聚合。
+- 新机制代码仍需最终Brain独立终审：HEAD、CI、runtime identity/hook counters、Transition61 v3审计、selector路径及CPU no-training smoke。
+- 本文件和CPU测试不自动授权GPU训练。

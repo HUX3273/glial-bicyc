@@ -31,9 +31,10 @@ def make_tr(i, action=None, good=True, conflict=False, class_id="17",
                     0.10 if good else -0.20, 0.2, 0.01, 0.0])
     layers = {}
     for name in ("layer1", "layer2", "layer3", "layer4"):
+        layer_conflict = bool(conflict and name == "layer1")
         layers[name] = {
-            "cosine": -0.8 if conflict else 0.1,
-            "negative_projection": 0.5 if conflict else 0.0,
+            "cosine": -0.8 if layer_conflict else 0.1,
+            "negative_projection": 0.5 if layer_conflict else 0.0,
             "new_norm": 1.0, "old_norm": 1.0,
             "new_sketch": [0.1] * 16, "old_sketch": [0.2] * 16,
             "observed": True, "registered": True,

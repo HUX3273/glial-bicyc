@@ -403,7 +403,12 @@ def main() -> int:
             if zero:
                 identity_reason = "ok_zero" if identity_ok and int(ident.get("intervention_count", 0)) == 0 else "zero_identity_failed"
             else:
-                identity_reason = "ok" if identity_ok and int(ident.get("intervention_count", 0)) > 0 else "identity_failed"
+                active_hooks = any(
+                    int(v) > 0 for v in (ident.get("mechanism_hook_counts") or {}).values()
+                )
+                identity_reason = "ok" if identity_ok and (
+                    int(ident.get("intervention_count", 0)) > 0 or active_hooks
+                ) else "identity_failed"
             try:
                 validate_activation(ident, require_intervention=not zero)
             except Exception as exc:

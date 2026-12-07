@@ -32,7 +32,8 @@ def transition(i, good=True):
         next_state=xn, outcome=y, arm="R61-M-DRAFT",
         info={"outcome_kind": "training_batch_proxy",
               "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
-              "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
+              "feature_gradient_semantics": "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+              "kd_feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
               "layer_action_regularizer": 0.0},
         layer_signals={k: {} for k in
                        ("layer1", "layer2", "layer3", "layer4")},

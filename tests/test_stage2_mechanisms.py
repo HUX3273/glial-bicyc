@@ -1,103 +1,48 @@
-"""Stage 2 mechanism registry tests (no GPU, no training)."""
+"""Stage 2 pause guard: invalid mapping must fail closed (no GPU required)."""
 from __future__ import annotations
 
-import json
 import os
 import unittest
 
-import numpy as np
-
-from approach.glia61.base import BASE_ACTION_VEC
-from approach.glia61.mechanisms import (MECHANISM_IDS, POLICIES_M61,
-                                         R60_RULES, build_mechanism61)
 from approach.glia61.policies import build_policy61
-from approach.glia61.action_schema import (LAYER_BASE, LAYER_KEY, normalize_layers,
-                                            schema_fingerprint)
 
-CFG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                       "fsccl61", "stage2", "mechanisms")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUTH = os.path.join(REPO, "fsccl61", "stage2", "AUTHORITATIVE_MECHANISMS.md")
+PAUSE = os.path.join(REPO, "fsccl61", "stage2", "STAGE2_PAUSE_AUDIT.md")
 
-
-def _state():
-    s = np.zeros(32, dtype=np.float64)
-    vals = {7: 0.3, 8: 0.7, 9: 0.2, 12: 0.4, 13: -0.1, 14: 0.6,
-            16: 0.25, 17: 0.15, 18: 0.2, 19: 0.1, 20: 0.3,
-            21: 0.55, 22: -0.2, 23: 0.8, 24: 0.35, 27: 0.4}
-    for k, v in vals.items():
-        s[k] = v
-    return s
+AUTHORITATIVE_IDS = ["M%02d" % i for i in range(1, 21)]
 
 
-class Stage2RegistryTest(unittest.TestCase):
-    def test_twenty_distinct_mechanisms(self):
-        self.assertEqual(len(MECHANISM_IDS), 20)
-        classes = set()
-        for mid in MECHANISM_IDS:
-            p = build_policy61("R61-" + mid)
-            self.assertEqual(p.mechanism_id, mid)
-            self.assertEqual(p.last_hooks, ["mechanism_" + mid.lower()])
-            self.assertNotIsInstance(p, type(build_policy61("R61-FIXED")))
-            classes.add(p.__class__.__name__)
-            self.assertEqual(p.rule_class, R60_RULES[mid])
-        self.assertEqual(len(classes), 20)
+class Stage2PauseGuardTest(unittest.TestCase):
+    def test_all_twenty_authoritative_ids_are_frozen(self):
+        with open(AUTH, encoding="utf-8") as fh:
+            text = fh.read()
+        for mid in AUTHORITATIVE_IDS:
+            self.assertIn("| " + mid + " |", text)
 
-    def test_actions_are_finite_and_h6_anchored(self):
-        for mid in MECHANISM_IDS:
-            p = build_policy61("R61-" + mid, seed=7)
-            for _ in range(30):
-                a = p.act(_state())
-                v = np.array([a[k] for k in ("distill_mult", "apg_blend", "lr_mult")])
-                self.assertTrue(np.all(np.isfinite(v)), mid)
-                self.assertTrue(np.all(v >= np.array([0.10, 0.0, 0.50])), mid)
-                self.assertTrue(np.all(v <= np.array([1.50, 1.0, 1.50])), mid)
+    def test_invalid_mapping_is_documented(self):
+        with open(PAUSE, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("INVALID_STAGE2_MAPPING", text)
+        self.assertIn("promotion_to_30ep_allowed", text)
+        with open(os.path.join(REPO, "fsccl61", "stage2",
+                               "MECHANISM_REGISTRY.md"), encoding="utf-8") as fh:
+            self.assertIn("已作废", fh.read())
 
-    def test_full_schema_and_layer_channel(self):
-        for mid in MECHANISM_IDS:
-            p = build_policy61("R61-" + mid, seed=3)
-            a = p.act(_state())
-            self.assertEqual(len(a[LAYER_KEY]), 4, mid)
-            self.assertTrue(all(np.isfinite(x) for x in a[LAYER_KEY]), mid)
-            norm = normalize_layers(a[LAYER_KEY])
-            self.assertAlmostEqual(float(np.mean(norm)), 1.0, places=10, msg=mid)
-            if mid == "M12":
-                self.assertNotEqual(a[LAYER_KEY], list(LAYER_BASE))
-            else:
-                self.assertEqual(a[LAYER_KEY], list(LAYER_BASE), mid)
-
-    def test_rule_deviation_is_preserved(self):
-        mid = "M01"
-        p = build_policy61("R61-" + mid, seed=11)
-        s = _state()
-        a = p.act(s)
-        v = np.array([a[k] for k in ("distill_mult", "apg_blend", "lr_mult")])
-        old_center = np.array([0.6864, 0.25, 1.0])
-        # The adapter's deviation equals the (clipped) rule deviation up to
-        # the H6_eff coordinate offset; no absolute old-centre dose is kept.
-        self.assertTrue(np.all(np.isfinite(v - BASE_ACTION_VEC)))
-        self.assertTrue(np.all(np.isfinite(old_center)))
-
-    def test_unknown_mechanism_fails_closed(self):
-        with self.assertRaises(KeyError):
-            build_policy61("R61-M99")
-
-    def test_shuffle_still_requires_real_source(self):
+    def test_every_mechanism_arm_fails_closed(self):
+        for mid in AUTHORITATIVE_IDS:
+            with self.assertRaises(NotImplementedError):
+                build_policy61("R61-" + mid)
+        # Counterfactual arms remain subject to the Stage 1E source guard:
+        # without a real candidate action log they must still fail closed.
         os.environ.pop("GLIA_FSCCL61_SHUFFLE_SOURCE", None)
         os.environ.pop("GLIA_FSCCL61_SHUFFLE_BANK", None)
         with self.assertRaises(ValueError):
-            build_policy61("R61-M12-SHUF", seed=0)
+            build_policy61("R61-M12-SHUF")
 
-    def test_frozen_configs(self):
-        files = sorted(f for f in os.listdir(CFG_DIR) if f.endswith(".json"))
-        self.assertEqual(files, ["M%02d.json" % i for i in range(1, 21)])
-        hashes = set()
-        for f in files:
-            with open(os.path.join(CFG_DIR, f), encoding="utf-8") as fh:
-                cfg = json.load(fh)
-            self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], f[:3])
-            for k in cfg:
-                self.assertTrue(k.startswith("GLIA_FSCCL61_"))
-            hashes.add(json.dumps(cfg, sort_keys=True))
-        self.assertEqual(len(hashes), 20)
+    def test_control_arms_still_build(self):
+        for arm in ("R61-FIXED", "R61-ZEROHOOK"):
+            self.assertIsNotNone(build_policy61(arm))
 
 
 if __name__ == "__main__":

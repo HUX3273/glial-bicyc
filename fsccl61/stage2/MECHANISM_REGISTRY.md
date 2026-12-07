@@ -1,4 +1,8 @@
-# FSCCL-61 Stage 2 — 20 个竞争性机制假设（冻结清单）
+> **已作废 / INVALID_STAGE2_MAPPING**：本文件把 R41–R60 映射为 M01–M20，
+> 已被 Brain 正式裁决为错误的研究定义，不得用于任何正式 Stage 2 结果。
+> 权威定义见 `AUTHORITATIVE_MECHANISMS.md`；暂停审计见 `STAGE2_PAUSE_AUDIT.md`。
+
+# FSCCL-61 Stage 2 — 20 个竞争性机制假设（作废的旧映射，仅作工程记录）
 
 - 冻结代码提交：`8454051e160de5ebfc4f78e2caac1895fbcd2934`
 - 实现提交：`43ac811`（机制适配器）、`22047ac`（身份白名单）、`8454051`（并行调度）

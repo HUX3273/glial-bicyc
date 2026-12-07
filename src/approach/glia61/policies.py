@@ -204,12 +204,13 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
             return DoseMatchedShufflePolicy61(seed=seed, lr=lr, eps=eps,
                                               require_source=True)
         if key.startswith("R61-M"):
-            # Stage 2: all 20 research mechanisms are implemented as faithful
-            # adapters of the unchanged R41-R60 decision rules, re-anchored on
-            # the frozen H6_eff action centre.  Lazy import avoids a cycle with
-            # BasePolicy61, which lives in this module.
-            from .mechanisms import build_mechanism61
-            return build_mechanism61(key, seed=seed, lr=lr,
-                                     eps=eps if eps > 0 else 0.35)
+            # Stage 2 PAUSED: the R41-R60 adapter was formally ruled
+            # INVALID_STAGE2_MAPPING.  The authoritative M01-M20 definitions
+            # are in fsccl61/stage2/AUTHORITATIVE_MECHANISMS.md; no mechanism
+            # may run until each has an independent implementation and test.
+            raise NotImplementedError(
+                f"{key}: Stage 2 paused; authoritative FSCCL-61 mechanism "
+                "definitions are not yet implemented. See "
+                "fsccl61/stage2/AUTHORITATIVE_MECHANISMS.md")
         raise KeyError(f"unknown FSCCL-61 arm: {key}")
     return POLICIES61[key](seed=seed, lr=lr, eps=eps)

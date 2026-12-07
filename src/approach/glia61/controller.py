@@ -373,6 +373,16 @@ class Glia61Controller(Glia40Controller):
                 "INVALID_TRANSITION_LOG_COUNT: "
                 f"{self.transition_count} logged vs {self.observe_count} observed"
             )
+        if self.action_log_path and self.action_log_count != self.act_count:
+            raise IdentityError(
+                "INVALID_ACTION_LOG_COUNT: "
+                f"{self.action_log_count} logged vs {self.act_count} acts"
+            )
+        if self.act_count != self.observe_count:
+            raise IdentityError(
+                "INVALID_ACT_OBSERVE_COUNT: "
+                f"{self.act_count} acts vs {self.observe_count} observations"
+            )
         if not zero_mode:
             if self.intervention_count <= 0:
                 raise IdentityError("INVALID_NO_INTERVENTION: intervention_count == 0")

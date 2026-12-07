@@ -204,7 +204,7 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
             return DoseMatchedShufflePolicy61(seed=seed, lr=lr, eps=eps,
                                               require_source=True)
         if key.startswith("R61-M"):
-            mid = key[4:7]
+            mid = key[5:7]
             if not (mid.isdigit() and 1 <= int(mid) <= 20):
                 raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
             # Stage 2 PAUSED: the R41-R60 adapter was formally ruled

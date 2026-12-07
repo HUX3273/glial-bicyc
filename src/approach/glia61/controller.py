@@ -15,7 +15,7 @@ from .action_schema import (SCALAR_KEYS, LAYER_KEY, LAYER_BASE, is_neutral_full,
 from .transition import (Transition61, STATE_SCHEMA,
                          STATE_SCHEMA_FINGERPRINT)
 from .signals import (class_batch_summaries, layer_gradient_summaries,
-                      functional_margin_jacobian_sketch)
+                      functional_margin_jacobian_sketch, signed_hash_sketch)
 from .config import effective_config, config_hash
 from .identity import (IdentityError, build_identity, check_identity, git_head,
                        source_manifest, update_identity_counts,
@@ -84,6 +84,8 @@ class Glia61Controller(Glia40Controller):
                         exist_ok=True)
         self.transition_count = 0
         self._last_transition = None
+        self._pre_step_layer_samples = {}
+        self._pending_layer_update_signals = {}
         self.identity_path = (
             os.path.join(self.run_dir, "runtime_identity.json") if self.run_dir else "")
         self.repo = os.environ.get("GLIA_FSCCL61_REPO", os.getcwd()).strip()
@@ -188,6 +190,61 @@ class Glia61Controller(Glia40Controller):
         self._task_idx = int(task_for_log_only)
         super().on_task_boundary(appr, task_for_log_only)
 
+    def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
+        """Snapshot deterministic parameter coordinates after action scaling.
+
+        This is read-only: it does not touch gradients, optimizer state, or RNG.
+        The sample is deliberately labelled as a sampled update statistic, not
+        a full per-layer parameter update norm.
+        """
+        import torch
+        self._pre_step_layer_samples = {}
+        prefixes = ("layer1.", "layer2.", "layer3.", "layer4.")
+        for name, param in appr.model.named_parameters():
+            if not param.requires_grad or not name.startswith(prefixes):
+                continue
+            n = int(param.numel())
+            if n <= 0:
+                continue
+            take = min(max(1, int(samples_per_parameter)), n)
+            idx = np.linspace(0, n - 1, num=take, dtype=np.int64)
+            tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
+            before = param.detach().reshape(-1).index_select(0, tidx)
+            self._pre_step_layer_samples[name] = (
+                idx, before.float().cpu().numpy().astype(np.float64)
+            )
+
+    def after_optimizer_step(self, appr) -> None:
+        """Measure realised sampled parameter deltas after optimizer.step()."""
+        import torch
+        by_layer = {name: [] for name in ("layer1", "layer2", "layer3", "layer4")}
+        params = dict(appr.model.named_parameters())
+        for name, (idx, before) in self._pre_step_layer_samples.items():
+            param = params.get(name)
+            if param is None:
+                continue
+            tidx = torch.as_tensor(idx, dtype=torch.long, device=param.device)
+            after = param.detach().reshape(-1).index_select(0, tidx)
+            delta = after.float().cpu().numpy().astype(np.float64) - before
+            layer = name.split(".", 1)[0]
+            by_layer[layer].append(delta)
+        out = {}
+        for layer, parts in by_layer.items():
+            values = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float64)
+            out[layer] = {
+                "sampled_parameter_update_count": int(values.size),
+                "sampled_parameter_update_norm": float(np.linalg.norm(values)),
+                "sampled_parameter_update_rms": (
+                    float(np.sqrt(np.mean(values ** 2))) if values.size else 0.0
+                ),
+                "parameter_update_sketch": (
+                    signed_hash_sketch(values, 16).tolist() if values.size else None
+                ),
+                "parameter_update_observed": bool(values.size),
+            }
+        self._pending_layer_update_signals = out
+        self._pre_step_layer_samples = {}
+
     def _make_transition(self, *, state, action, reward, next_state,
                          outcome, arm, info):
         """Build the FSCCL-61 experience after the H6 optimizer step."""
@@ -214,7 +271,13 @@ class Glia61Controller(Glia40Controller):
             outcome=outcome,
             arm=arm,
             info=transition_info,
-            layer_signals=getattr(self, "_pending_layer_signals", {}),
+            layer_signals={
+                layer: {
+                    **getattr(self, "_pending_layer_signals", {}).get(layer, {}),
+                    **getattr(self, "_pending_layer_update_signals", {}).get(layer, {}),
+                }
+                for layer in ("layer1", "layer2", "layer3", "layer4")
+            },
             class_signals=getattr(self, "_pending_class_signals", {}),
             gradient_sketch=getattr(self, "_pending_gradient_sketch", None),
             jacobian_sketch=None,

@@ -253,6 +253,7 @@ class M04HierarchicalFunctionalContext(IndependentMechanism61):
         else:
             weight = leaf["count"] / float(leaf["count"] + 4)
             chosen = weight * leaf["action"] + (1.0 - weight) * pa
+        chosen = chosen + self.rng.normal(0.0, self.exploration_scale, 7)
         self.last_hooks = ["hierarchical_parent_retrieval", "hierarchical_leaf_retrieval"]
         return self.action_from_full(chosen)
 
@@ -301,8 +302,12 @@ class M05FunctionalTransitionGraph(IndependentMechanism61):
         src = self._node(x, create=False)
         choices = [(k, e) for k, e in self.edges.items() if k[0] == src]
         if not choices:
-            self.last_hooks = ["transition_graph_no_known_edge"]
-            return dict(BASE_ACTION)
+            exploratory = np.asarray(
+                [1.0, 0.10, 1.0, 1.0, 1.0, 1.0, 1.0], dtype=np.float64)
+            exploratory[:3] += self.rng.normal(
+                0.0, self.exploration_scale, 3)
+            self.last_hooks = ["functional_transition_graph_exploration"]
+            return self.action_from_full(exploratory)
         key, edge = max(choices, key=lambda kv: (
             kv[1]["outcome"][0] + kv[1]["outcome"][1]
             + 0.1 * kv[1]["outcome"][2] - 0.01 * kv[1]["dose"]))

@@ -58,9 +58,12 @@ BASE_ACTION = {
 
 | Run | steps | canonical trace SHA256 |
 |---|---:|---|
-| A | 189 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
-| B | 189 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
-| C | 189 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
+| A | 172 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
+| B | 172 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
+| C | 172 | `f805f777428a506212ad94cd1b7316a0d87cd2fde2cb8b062d02901ffd4c5526` |
+
+> 2026-12-07 Stage 1C correction: the earlier `189` entries in this table were a stale manual count. Raw `trace.jsonl` has 172 records in each of A/B/C, `canonical_steps=172`, and `optimizer_training_steps=172`; no artifact contains 189 records. See `fsccl61/stage1c/zero_intervention_reconciliation.json`.
+
 
 结果：`A/B、A/C 的 172 个 step 全部一致；A/B/C 的 `acc_tag` SHA256 均为 `a5c47dd654c0deae8e14e1168237576421f0e2cd0dacf1cc96854cde1bd70ed1`；C 的 `act_count=172`、`observe_count=172`、`intervention_count=0`、`zero_probe=172`，`config_hash=2d93...`。`
 

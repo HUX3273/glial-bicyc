@@ -77,6 +77,7 @@ class Stage2PauseGuardTest(unittest.TestCase):
                 script = fh.read()
             self.assertIn("FSCCL61_STAGE2_AUTHORIZED", script)
             self.assertIn("FSCCL61_STAGE2_COMMIT", script)
+            self.assertIn("stage2_10ep_authoritative_*", script)
             self.assertIn("status --porcelain", script)
 
     def test_all_twenty_mechanisms_build_independent_learners(self):

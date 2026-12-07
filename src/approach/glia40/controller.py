@@ -155,6 +155,15 @@ class Glia40Controller:
         state = self.observer.last_vector.copy()
         action = self.policy.act(state)
         action = self.dose.balance(action)
+        # FSCCL-60 audit control: fixed action in the current base coordinates.
+        # Unset by default; used only to verify that the neutral action equals
+        # the H6_eff base action before any mechanism comparison.
+        _fixed = os.environ.get("GLIA_FSCCL60_FIXED_ACTION", "").strip()
+        if _fixed:
+            _parts = [float(x) for x in _fixed.split(",") if x.strip()]
+            if len(_parts) == 3:
+                action = dict(action)
+                action["distill_mult"], action["apg_blend"], action["lr_mult"] = _parts
         # Preserve optional per-layer allocation; normalise its mean to one so
         # it cannot become an extra global learning-rate budget.
         scales = action.get("layer_scales") if isinstance(action, dict) else None

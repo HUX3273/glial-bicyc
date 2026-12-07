@@ -142,6 +142,13 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--stop-at-task", type=int, default=0)
     ap.add_argument("--run-root", required=True)
+    ap.add_argument("--aggregate-root", default="",
+                    help="stage root that holds all seeds; defaults to run-root parent")
+    ap.add_argument("--fixed-base-log", default="",
+                    help="real R61-FIXED action log used as the behaviour reference")
+    ap.add_argument("--shuffle-source", default="",
+                    help="candidate action log that supplies the replay dose bank")
+    ap.add_argument("--shuffle-source-run-id", default="")
     ap.add_argument("--data-root", type=str, default=str(DATA))
     ap.add_argument("--tag", type=str, default="trial")
     ap.add_argument("--arm", required=True)
@@ -189,6 +196,31 @@ def main() -> int:
             if not str(k).startswith("GLIA_FSCCL61_"):
                 raise ValueError(f"mechanism key must be GLIA_FSCCL61_*, got {k!r}")
 
+    mechanism_sha = hashlib.sha256(
+        json.dumps(mechanism, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    # Stage 1D: a state-shuffled control run must declare the candidate whose
+    # real action log supplies its dose bank.  No source -> fail closed.
+    shuffle_block = {}
+    if arm.endswith("-SHUF"):
+        if not args.shuffle_source or not args.shuffle_source_run_id:
+            raise ValueError(
+                "arm *-SHUF requires --shuffle-source and --shuffle-source-run-id")
+        if not os.path.isfile(args.shuffle_source):
+            raise FileNotFoundError(
+                f"shuffle source action log not found: {args.shuffle_source}")
+        sys.path.insert(0, str(PIPELINE))
+        from behavior_audit import bank_sha256, read_action_log, sha256_file
+
+        steps = read_action_log(args.shuffle_source)
+        shuffle_block = {
+            "source_run_id": args.shuffle_source_run_id,
+            "source_action_log": os.path.abspath(args.shuffle_source),
+            "source_action_log_sha256": sha256_file(args.shuffle_source),
+            "dose_bank_sha256": bank_sha256([s["vec"] for s in steps]),
+            "n_bank_steps": len(steps),
+        }
+
     base_cfg = dict(FROZEN_H6_EFF)
     effective = dict(base_cfg)
     effective.update({str(k): str(v) for k, v in mechanism.items()})
@@ -204,9 +236,11 @@ def main() -> int:
             "argv": sys.argv,
             "repo": repo,
             "requested_mechanism": mechanism,
+            "mechanism_config_sha256": mechanism_sha,
             "effective_config": effective,
             "config_hash": cfg_hash,
             "stage": args.stage,
+            "shuffle": shuffle_block,
         },
     )).resolve()
 
@@ -221,6 +255,17 @@ def main() -> int:
         os.environ["GLIA_FSCCL61_REPO"] = str(repo_path)
         os.environ["GLIA_FSCCL61_RUNTIME_COMMIT"] = repo["commit"]
         os.environ["GLIA_FSCCL61_SEED"] = str(args.seed)
+        os.environ["GLIA_FSCCL61_ACTION_LOG"] = str(run_dir / "actions.jsonl")
+        os.environ["GLIA_FSCCL61_LOG"] = str(run_dir / "signals.jsonl")
+        if args.fixed_base_log:
+            os.environ["GLIA_FSCCL61_FIXED_BASE_LOG"] = str(
+                pathlib.Path(args.fixed_base_log).resolve())
+        if arm.endswith("-SHUF"):
+            os.environ["GLIA_FSCCL61_SHUFFLE_SOURCE"] = shuffle_block[
+                "source_action_log"]
+            os.environ["GLIA_FSCCL61_SHUFFLE_BANK"] = shuffle_block[
+                "source_action_log"]
+            os.environ["GLIA_FSCCL61_SHUFFLE_REQUIRE_SOURCE"] = "1"
         if args.pure_base:
             os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
         else:
@@ -257,9 +302,11 @@ def main() -> int:
             "repo": repo,
             "argv": sys.argv,
             "requested_mechanism": mechanism,
+            "mechanism_config_sha256": mechanism_sha,
             "effective_config": effective,
             "source_manifest_sha256": manifest["manifest_sha256"],
             "source_manifest_n_files": manifest["n_files"],
+            "shuffle": shuffle_block,
         })
 
         os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
@@ -356,6 +403,16 @@ def main() -> int:
             except Exception as exc:
                 identity_ok = False
                 identity_reason = f"activation_failed:{exc}"
+
+        # ---- real behaviour audit (Stage 1D) --------------------------
+        from behavior_audit import behavior_audit, compact as compact_audit
+
+        action_log = run_dir / "actions.jsonl"
+        audit = behavior_audit(str(action_log), args.fixed_base_log)
+        _write_json(run_dir / "behavior_audit.json", audit)
+        audit_sha = hashlib.sha256(
+            (run_dir / "behavior_audit.json").read_bytes()).hexdigest()
+
         summary = {
             "arm": arm,
             "stage": args.stage,
@@ -363,6 +420,7 @@ def main() -> int:
             "seeds": {
                 str(args.seed): {
                     "final": metrics["mean_final"],
+                    "task_end": metrics["mean_diag"],
                     "diag": metrics["mean_diag"],
                     "forget_task": metrics["forget_task"],
                     "acc_tag": str(acc_tag),
@@ -380,30 +438,19 @@ def main() -> int:
             "runtime_identity": str(identity_path) if identity_path.is_file() else "",
             "runtime_identity_ok": bool(identity_ok),
             "identity_reason": identity_reason,
-            "fixed_base_behavior_delta": 0.0,
+            "behavior_audit": compact_audit(audit),
+            "behavior_audit_sha256": audit_sha,
+            # Stage 1D: comes from the real action log, never a constant.
+            "fixed_base_behavior_delta": float(audit["mean_abs_delta"]),
+            "state_conditioned": bool(int(mechanism.get(
+                "GLIA_FSCCL61_STATE_CONDITIONED", 0))),
         }
         _write_json(run_dir / "summary.json", summary)
 
-        # ---- selector (always invoked; no fallback) -------------------
-        selector_input = run_dir / "selector_input"
-        selector_input.mkdir(parents=True, exist_ok=True)
-        _write_json(selector_input / "summary.json", {"arms": {arm: summary}})
-        ident_dir = selector_input / "identity"
-        (ident_dir / arm).mkdir(parents=True, exist_ok=True)
-        if identity_path.is_file():
-            shutil.copy2(identity_path, ident_dir / arm / "runtime_identity.json")
-
-        from pipeline_fsccl61 import run as pipeline_run
-        selector_out = run_dir / "selector.json"
-        sel = pipeline_run(
-            args.stage,
-            str(selector_input / "summary.json"),
-            args.baseline,
-            str(selector_out),
-            identity_dir=str(ident_dir),
-            expected_baseline_hash=args.baseline_config_hash,
-        )
-        _write_json(run_dir / "run_record.json", {
+        # ---- stage-level aggregation; a single seed never self-promotes --
+        # The COMPLETED record must exist before aggregation so the aggregator
+        # sees this seed as a finished, valid immutable run.
+        completed_record = {
             "status": "COMPLETED",
             "completed_utc": _utc(),
             "run_id": run_dir.name,
@@ -411,6 +458,7 @@ def main() -> int:
             "seed": args.seed,
             "commit": repo["commit"],
             "config_hash": cfg_hash,
+            "mechanism_config_sha256": mechanism_sha,
             "stage": args.stage,
             "repo": repo,
             "summary": str(run_dir / "summary.json"),
@@ -418,19 +466,60 @@ def main() -> int:
             "source_manifest": str(run_dir / "source_manifest.json"),
             "source_manifest_sha256": manifest["manifest_sha256"],
             "source_manifest_n_files": manifest["n_files"],
-            "selector": str(selector_out),
-            "selector_keep": sel.get("keep", []),
-            "selector_reasons": sel.get("reasons", {}),
+            "behavior_audit": str(run_dir / "behavior_audit.json"),
+            "behavior_audit_sha256": audit_sha,
+            "action_log": str(action_log),
+            "action_log_sha256": audit["candidate_action_log_sha256"],
+            "dose_bank_sha256": audit["dose_bank_sha256"],
+            "runtime_identity": str(identity_path) if identity_path.is_file() else "",
             "runtime_identity_ok": bool(identity_ok),
             "identity_reason": identity_reason,
+            "shuffle": shuffle_block,
             "argv": sys.argv,
+        }
+        _write_json(run_dir / "run_record.json", completed_record)
+
+        from aggregate61 import aggregate_stage
+
+        aggregate_root = args.aggregate_root or str(run_root.parent)
+        if arm.endswith("-SHUF"):
+            # A counterfactual control never promotes itself; it only supplies
+            # paired evidence to its candidate's aggregation.
+            agg = {"stage": args.stage, "arm": arm, "status": "CONTROL_NO_PROMOTION",
+                   "eligible": False, "reason": "shuffled_control"}
+        else:
+            agg = aggregate_stage(
+                args.stage, arm, aggregate_root,
+                baseline=args.baseline,
+                baseline_config_hash=args.baseline_config_hash,
+            )
+        _write_json(run_dir / "aggregation.json", agg)
+        sel = None
+        selector_path = ""
+        if agg.get("status") == "COMPLETE" and agg.get("selector"):
+            sel = agg["selector"]
+            selector_path = str(run_dir / "selector.json")
+            _write_json(run_dir / "selector.json", sel)
+
+        completed_record.update({
+            "aggregate_root": aggregate_root,
+            "aggregation": str(run_dir / "aggregation.json"),
+            "aggregation_status": agg.get("status"),
+            "aggregation_reason": agg.get("reason"),
+            "selector": selector_path,
+            "selector_keep": (sel or {}).get("keep", []),
+            "selector_reasons": (sel or {}).get("reasons", {}),
         })
+        _write_json(run_dir / "run_record.json", completed_record)
         print("[FSCCL61_RUNNER]", json.dumps({
             "run_dir": str(run_dir), "arm": arm, "seed": args.seed,
             "config_hash": cfg_hash, "identity_ok": identity_ok,
             "identity_reason": identity_reason,
-            "selector_keep": sel.get("keep", []),
-            "selector_reasons": sel.get("reasons", {}),
+            "behavior_delta": summary["fixed_base_behavior_delta"],
+            "aggregation_status": agg.get("status"),
+            "aggregation_reason": agg.get("reason"),
+            "selector_keep": (sel or {}).get("keep", []),
+            "selector_reasons": (sel or {}).get("reasons", {}),
         }, ensure_ascii=False), flush=True)
         return 0
     except Exception as exc:

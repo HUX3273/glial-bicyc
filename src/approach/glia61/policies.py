@@ -9,6 +9,8 @@ fails immediately rather than silently falling back to a fixed policy.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from typing import Dict, List, Optional
 
@@ -16,6 +18,39 @@ import numpy as np
 
 from .base import BASE_ACTION, BASE_ACTION_VEC, clip_action
 from ..glia40.state import Memory40
+
+ACTION_KEYS_61 = ("distill_mult", "apg_blend", "lr_mult")
+
+
+def action_bank_sha256(vectors) -> str:
+    """Order-independent hash of an action multiset.
+
+    Must stay byte-identical to ``fsccl61/pipeline/behavior_audit.bank_sha256``
+    so a replay bank can be proven equal to the candidate's dose.
+    """
+    triples = sorted(tuple(float(x) for x in v) for v in vectors)
+    payload = json.dumps([[list(t)] for t in triples],
+                         sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _read_action_log_bank(path: str) -> np.ndarray:
+    """Load a per-act JSONL action log as an (N,3) replay bank."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for lineno, line in enumerate(f, 1):
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            action = rec.get("action") or {}
+            try:
+                rows.append([float(action[k]) for k in ACTION_KEYS_61])
+            except Exception as exc:
+                raise ValueError(f"{path}:{lineno}: bad action record: {exc}")
+    if not rows:
+        raise ValueError(f"empty action log: {path}")
+    return np.asarray(rows, dtype=np.float64)
 
 
 class BasePolicy61:
@@ -63,9 +98,10 @@ class DoseMatchedShufflePolicy61(BasePolicy61):
     """State-independent action bank with a declared marginal dose.
 
     This is the negative control for state-conditioned mechanisms.  The bank is
-    either an explicit .npy file (N,3) recorded from a real mechanism's action
-    log, or a seeded synthetic bank around BASE_ACTION with a declared eps.
-    The state argument is deliberately ignored.
+    either an explicit .npy file (N,3), a JSONL action log recorded from a real
+    mechanism (Stage 1D), or a seeded synthetic bank around BASE_ACTION with a
+    declared eps.  The state argument is deliberately ignored, so only the
+    action multiset (dose) carries over from the candidate.
     """
     name = "R61-SHUFFLE"
     required_hooks = ()
@@ -73,18 +109,36 @@ class DoseMatchedShufflePolicy61(BasePolicy61):
     def __init__(self, seed: int = 0, lr: float = 0.02, eps: float = 0.02):
         super().__init__(seed=seed, lr=lr, eps=eps)
         bank_path = os.environ.get("GLIA_FSCCL61_SHUFFLE_BANK", "").strip()
+        source_path = os.environ.get("GLIA_FSCCL61_SHUFFLE_SOURCE", "").strip()
+        require_source = os.environ.get("GLIA_FSCCL61_SHUFFLE_REQUIRE_SOURCE", "0") == "1"
         bank = None
-        if bank_path and os.path.exists(bank_path):
-            bank = np.load(bank_path)
+        if source_path:
+            if not os.path.isfile(source_path):
+                raise FileNotFoundError(
+                    f"state-shuffled source action log not found: {source_path}")
+            bank = _read_action_log_bank(source_path)
+        elif bank_path and os.path.exists(bank_path):
+            if bank_path.endswith(".jsonl"):
+                bank = _read_action_log_bank(bank_path)
+            else:
+                bank = np.load(bank_path)
         if bank is None:
+            if require_source:
+                raise ValueError(
+                    "dose-matched shuffle requires GLIA_FSCCL61_SHUFFLE_SOURCE "
+                    "pointing at the candidate action log")
             n = 512
             d = np.array([0.02, 0.01, 0.02], dtype=np.float64) * max(float(eps), 1e-6) / 0.02
             bank = BASE_ACTION_VEC[None, :] + self.rng.randn(n, 3) * d[None, :]
+            self.source = "SYNTHETIC_SEEDED_BANK"
+        else:
+            self.source = source_path or bank_path
         bank = np.asarray(bank, dtype=np.float64).reshape(-1, 3)
         bank[:, 0] = np.clip(bank[:, 0], 0.10, 1.50)
         bank[:, 1] = np.clip(bank[:, 1], 0.0, 1.0)
         bank[:, 2] = np.clip(bank[:, 2], 0.50, 1.50)
         self.bank = bank
+        self.bank_sha256 = action_bank_sha256(bank.tolist())
         self.order = self.rng.permutation(bank.shape[0])
         self.pos = 0
         self.last_hooks = ["shuffle_replay"]
@@ -102,10 +156,16 @@ POLICIES61 = {
     "R61-SHUFFLE": DoseMatchedShufflePolicy61,
 }
 
+SHUFFLE_SUFFIX = "-SHUF"
+
 
 def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
     key = str(arm).upper()
     if key not in POLICIES61:
+        if key.startswith("R61-M") and key.endswith(SHUFFLE_SUFFIX):
+            # Stage 1D: per-candidate state-shuffled replay.  The bank must be
+            # the candidate's own action log; a missing source is fail-closed.
+            return DoseMatchedShufflePolicy61(seed=seed, lr=lr, eps=eps)
         if key.startswith("R61-M"):
             raise NotImplementedError(
                 f"{key} is a research mechanism and is NOT_IMPLEMENTED in "

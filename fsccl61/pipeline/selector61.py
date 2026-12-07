@@ -6,6 +6,12 @@ exercise every boundary without a GPU.
 
 All thresholds are in percentage points (pp).  ``as_percent`` is the single
 conversion entry point; callers must not pre-scale values.
+
+Stage 1D adds the dose-matched State-shuffled gate.  A mechanism candidate is
+promoted only if, for every required seed, it strictly beats its own
+state-shuffled replay on the primary metric (A_last) without degrading
+Forgetting.  The replay is built from the candidate's real action multiset, so
+the gate tests state conditioning rather than raw dose.
 """
 from __future__ import annotations
 
@@ -14,6 +20,10 @@ from typing import Dict, Iterable, List, Sequence, Tuple
 
 SEEDS_10 = ("0", "1")
 SEEDS_30 = ("0", "1", "2")
+CONTROL_ARMS = frozenset({
+    "H6", "H6_EFF", "R61-FIXED", "R61-PURE", "R61-ZEROHOOK", "R61-SHUFFLE",
+})
+COUNTERFACTUAL_PROTOCOL = "dose_matched_state_replay_v1"
 
 
 def _finite(x) -> bool:
@@ -63,6 +73,70 @@ def _mean(xs: Sequence[float]) -> float:
     return float(sum(xs) / max(len(xs), 1))
 
 
+def _seed_set_ok(candidate: Dict, required: Sequence[str]) -> Tuple[bool, str]:
+    """Aggregated candidates must carry exactly the stage's seed set."""
+    seeds = candidate.get("seeds")
+    if not isinstance(seeds, dict):
+        return False, "no_seeds_block"
+    if set(seeds) != set(required):
+        return False, f"seed_set:{sorted(seeds)}"
+    return True, "ok"
+
+
+def _counterfactual_check(candidate: Dict, required: Sequence[str]) -> Tuple[bool, Dict]:
+    """Every seed must beat its own dose-matched state-shuffled replay."""
+    arm = str(candidate.get("arm", "")).upper()
+    if arm in CONTROL_ARMS:
+        return True, {"skipped": "control_arm"}
+    block = candidate.get("state_shuffled")
+    if not isinstance(block, dict):
+        return False, {"error": "missing_state_shuffled"}
+    if block.get("protocol") != COUNTERFACTUAL_PROTOCOL:
+        return False, {"error": f"protocol:{block.get('protocol')}"}
+    per_seed: Dict[str, str] = {}
+    ok = True
+    for seed in required:
+        rec = (block.get("seeds") or {}).get(str(seed))
+        if not isinstance(rec, dict):
+            per_seed[str(seed)] = "missing_seed"
+            ok = False
+            continue
+        if not rec.get("paired_run_record_verified"):
+            per_seed[str(seed)] = "unpaired"
+            ok = False
+            continue
+        if not rec.get("identity_matches_candidate"):
+            per_seed[str(seed)] = "identity_mismatch"
+            ok = False
+            continue
+        if not (rec.get("dose_check") or {}).get("dose_valid"):
+            per_seed[str(seed)] = "dose_invalid"
+            ok = False
+            continue
+        cand = rec.get("candidate_metrics") or {}
+        ctrl = rec.get("control_metrics") or {}
+        try:
+            c_last = as_percent(cand["A_last"])
+            k_last = as_percent(ctrl["A_last"])
+            c_forget = as_percent(cand["Forget"])
+            k_forget = as_percent(ctrl["Forget"])
+        except Exception as exc:
+            per_seed[str(seed)] = f"metrics:{type(exc).__name__}"
+            ok = False
+            continue
+        if not (c_last > k_last):
+            per_seed[str(seed)] = "A_last_not_above_counterfactual"
+            ok = False
+            continue
+        if c_forget > k_forget:
+            per_seed[str(seed)] = "forget_worse_than_counterfactual"
+            ok = False
+            continue
+        per_seed[str(seed)] = "ok"
+    return ok, {"per_seed": per_seed, "protocol": block.get("protocol"),
+                "control_arm": block.get("control_arm")}
+
+
 def _basic_metrics_ok(candidate: Dict, base: Dict,
                       a_last_tol: float, a_inc_tol: float,
                       forget_tol: float) -> Tuple[bool, str]:
@@ -82,6 +156,11 @@ def check_10ep(candidate: Dict, base: Dict) -> Tuple[bool, Dict]:
     """Task-book 10ep gate.  Returns (pass, reason_dict)."""
     reason: Dict = {"arm": candidate.get("arm"), "pass": False, "checks": {}}
     try:
+        ok, why = _seed_set_ok(candidate, SEEDS_10)
+        reason["checks"]["seeds"] = why
+        if not ok:
+            return False, reason
+
         ok, why = _basic_metrics_ok(candidate, base, 0.30, 0.30, 0.50)
         reason["checks"]["metrics"] = why
         if not ok:
@@ -97,7 +176,7 @@ def check_10ep(candidate: Dict, base: Dict) -> Tuple[bool, Dict]:
 
         # A real mechanism must differ from fixed-base in behaviour, not only
         # in action variance.  This is a behavioural distance supplied by the
-        # controller (e.g. mean absolute action deviation from BASE_ACTION).
+        # controller action log (mean per-act L1 distance from BASE_ACTION).
         beh = candidate.get("fixed_base_behavior_delta")
         if not _finite(beh) or float(beh) < 1e-6:
             reason["checks"]["fixed_base_behavior"] = "no_difference"
@@ -105,6 +184,11 @@ def check_10ep(candidate: Dict, base: Dict) -> Tuple[bool, Dict]:
 
         if candidate.get("functional_prediction_valid") is False:
             reason["checks"]["functional_prediction"] = "invalid"
+            return False, reason
+
+        ok, why = _counterfactual_check(candidate, SEEDS_10)
+        reason["checks"]["state_shuffled"] = why
+        if not ok:
             return False, reason
 
         cand_final = _task_vector(candidate, "mean_final")
@@ -154,6 +238,11 @@ def check_30ep(candidate: Dict, base: Dict) -> Tuple[bool, Dict]:
     """Task-book 30ep strict Keep gate.  All conditions must hold."""
     reason: Dict = {"arm": candidate.get("arm"), "pass": False, "checks": {}}
     try:
+        ok, why = _seed_set_ok(candidate, SEEDS_30)
+        reason["checks"]["seeds"] = why
+        if not ok:
+            return False, reason
+
         ok, why = _basic_metrics_ok(candidate, base, 0.15, 0.20, 0.20)
         reason["checks"]["metrics"] = why
         if not ok:
@@ -167,6 +256,16 @@ def check_30ep(candidate: Dict, base: Dict) -> Tuple[bool, Dict]:
             return False, reason
         if candidate.get("state_conditioned") is not True:
             reason["checks"]["state_conditioned"] = "not_proven"
+            return False, reason
+
+        beh = candidate.get("fixed_base_behavior_delta")
+        if not _finite(beh) or float(beh) < 1e-6:
+            reason["checks"]["fixed_base_behavior"] = "no_difference"
+            return False, reason
+
+        ok, why = _counterfactual_check(candidate, SEEDS_30)
+        reason["checks"]["state_shuffled"] = why
+        if not ok:
             return False, reason
 
         cand_final = _task_vector(candidate, "mean_final")
@@ -237,8 +336,24 @@ def select_30ep(candidates: Iterable[Dict], base: Dict) -> Tuple[List[str], Dict
 
 def check_200ep(candidate: Dict, official5: Dict) -> Tuple[bool, Dict]:
     """Formal acceptance: all 10 task means > Official5, and >=2/3 seeds win."""
-    reason: Dict = {"arm": candidate.get("arm"), "pass": False, "tasks": {}}
+    reason: Dict = {"arm": candidate.get("arm"), "pass": False, "checks": {},
+                    "tasks": {}}
     try:
+        ok, why = _seed_set_ok(candidate, SEEDS_30)
+        reason["checks"]["seeds"] = why
+        if not ok:
+            return False, reason
+
+        beh = candidate.get("fixed_base_behavior_delta")
+        if not _finite(beh) or float(beh) < 1e-6:
+            reason["checks"]["fixed_base_behavior"] = "no_difference"
+            return False, reason
+
+        ok, why = _counterfactual_check(candidate, SEEDS_30)
+        reason["checks"]["state_shuffled"] = why
+        if not ok:
+            return False, reason
+
         cand = _task_vector(candidate, "mean_final")
         off = _task_vector(official5, "mean_final")
         all_mean = True
@@ -268,5 +383,3 @@ def check_200ep(candidate: Dict, official5: Dict) -> Tuple[bool, Dict]:
     except Exception as exc:
         reason["exception"] = f"{type(exc).__name__}:{exc}"
         return False, reason
-
-

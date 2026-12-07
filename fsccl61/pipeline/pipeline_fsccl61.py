@@ -162,6 +162,8 @@ def candidate_from_summary(arm, rec, identity_path="", require_intervention=True
             for s, v in rec.get("seeds", {}).items()
         },
         "state_conditioned": bool(state_conditioned),
+        "state_shuffled": rec.get("state_shuffled"),
+        "functional_prediction_valid": rec.get("functional_prediction_valid", True),
     }
     ok, why = _identity_ok(identity_path, require_intervention)
     out["runtime_identity_ok"] = ok
@@ -169,10 +171,9 @@ def candidate_from_summary(arm, rec, identity_path="", require_intervention=True
     out["mechanism_active"] = bool(
         ok and _read(identity_path).get("mechanism_hook_counts"))
     if fixed_base_behavior_delta is None:
-        fixed_base_behavior_delta = rec.get("action", {}).get("mean_abs", [0.0])
-        if isinstance(fixed_base_behavior_delta, list):
-            fixed_base_behavior_delta = max(
-                [abs(float(x)) for x in fixed_base_behavior_delta] or [0.0])
+        # Stage 1D: the delta must come from the behaviour audit of the real
+        # action log.  There is no constant and no variance substitute.
+        fixed_base_behavior_delta = rec.get("fixed_base_behavior_delta", 0.0)
     out["fixed_base_behavior_delta"] = float(fixed_base_behavior_delta)
     return out
 

@@ -24,7 +24,7 @@ STATE_SCHEMA = "glia40_state_v1_32d"
 STATE_SCHEMA_FINGERPRINT = hashlib.sha256(
     ("\n".join(STATE_KEYS)).encode("utf-8")).hexdigest()
 OUTCOME_DIM = 5
-TRANSITION_SCHEMA = "fsccl61_transition_v2"
+TRANSITION_SCHEMA = "fsccl61_transition_v3"
 
 
 def _vector(value, size: int, name: str) -> np.ndarray:
@@ -72,6 +72,7 @@ class Transition61:
     gradient_sketch: Optional[np.ndarray] = None
     jacobian_sketch: Optional[np.ndarray] = None
     feature_gradient_sketch: Optional[np.ndarray] = None
+    kd_feature_gradient_sketch: Optional[np.ndarray] = None
     schema: str = TRANSITION_SCHEMA
 
     def __post_init__(self):
@@ -103,6 +104,12 @@ class Transition61:
             if self.feature_gradient_sketch.size != 64 or not np.all(
                     np.isfinite(self.feature_gradient_sketch)):
                 raise ValueError("feature_gradient_sketch must be finite 64D")
+        if self.kd_feature_gradient_sketch is not None:
+            self.kd_feature_gradient_sketch = np.asarray(
+                self.kd_feature_gradient_sketch, dtype=np.float64).reshape(-1).copy()
+            if self.kd_feature_gradient_sketch.size != 64 or not np.all(
+                    np.isfinite(self.kd_feature_gradient_sketch)):
+                raise ValueError("kd_feature_gradient_sketch must be finite 64D")
 
     @property
     def action_dict(self) -> dict:
@@ -134,5 +141,8 @@ class Transition61:
             "feature_gradient_sketch": (
                 None if self.feature_gradient_sketch is None
                 else self.feature_gradient_sketch.tolist()),
+            "kd_feature_gradient_sketch": (
+                None if self.kd_feature_gradient_sketch is None
+                else self.kd_feature_gradient_sketch.tolist()),
             "info": self.info,
         }

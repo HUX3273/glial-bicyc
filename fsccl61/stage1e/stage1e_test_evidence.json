@@ -1,0 +1,54 @@
+{
+  "all_pass": true,
+  "artifact": "stage1e_test_evidence",
+  "branch": "fsccl61",
+  "commit": "d8a50b03909b79d01dc5ed6c5da80715cbd7c89c",
+  "commit_short": "d8a50b03909b",
+  "generated_utc": "2026-12-07T05:48:07.589862+00:00",
+  "modules": [
+    {
+      "module": "fsccl61.pipeline.test_stage1d_server",
+      "n_failures": 0,
+      "n_tests": 23,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "fsccl61.pipeline.test_pipeline61_server",
+      "n_failures": 0,
+      "n_tests": 15,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "fsccl61.pipeline.test_stage1d_promotion_paths",
+      "n_failures": 0,
+      "n_tests": 11,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "tests/test_glia61_infra.py (discover)",
+      "n_failures": 0,
+      "n_tests": 8,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "tests/test_stage1e_runtime.py (discover)",
+      "n_failures": 0,
+      "n_tests": 4,
+      "ok": true,
+      "tests": []
+    }
+  ],
+  "note": "All promotion tests use synthetic immutable run dirs; runtime tests exercise real policy/audit code without training. No GPU, no network training, no M01-M20 started. Re-run at final code commit d8a50b0.",
+  "numpy": "1.26.4",
+  "python": "3.10.20",
+  "status_porcelain_at_test": "",
+  "synthetic": true,
+  "test_command": "PYTHONPATH=fsccl61/pipeline:src python -m unittest <3 modules> + discover tests/test_glia61_infra.py,test_stage1e_runtime.py",
+  "total_failures": 0,
+  "total_tests": 61,
+  "worktree_clean_at_test": true
+}

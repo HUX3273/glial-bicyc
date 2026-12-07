@@ -1,0 +1,42 @@
+{
+  "all_pass": true,
+  "artifact": "stage1d_test_evidence",
+  "commit_at_test": "521d3ed88df943ec730653a0b6d9991f67b6dbf1",
+  "generated_utc": "2026-12-07T05:22:08.877082+00:00",
+  "modules": [
+    {
+      "module": "fsccl61.pipeline.test_stage1d_server",
+      "n_failures": 0,
+      "n_tests": 20,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "fsccl61.pipeline.test_pipeline61_server",
+      "n_failures": 0,
+      "n_tests": 15,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "fsccl61.pipeline.test_stage1d_promotion_paths",
+      "n_failures": 0,
+      "n_tests": 7,
+      "ok": true,
+      "tests": []
+    },
+    {
+      "module": "tests/test_glia61_infra.py (discover)",
+      "n_failures": 0,
+      "n_tests": 8,
+      "ok": true,
+      "tests": []
+    }
+  ],
+  "note": "All cases use synthetic summaries/identity and immutable run dirs; no network training, no GPU, no M01-M20 started.",
+  "numpy": "1.26.4",
+  "python": "3.10.20",
+  "synthetic": true,
+  "total_failures": 0,
+  "total_tests": 50
+}

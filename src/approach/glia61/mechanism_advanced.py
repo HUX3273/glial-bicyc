@@ -699,7 +699,7 @@ class M10FunctionalJacobianDamagePredictor(IndependentMechanism61):
     def observe(self, tr):
         jac = tr.jacobian_sketch
         grad = tr.feature_gradient_sketch
-        margin = tr.info.get("old_margin")
+        margin = tr.info.get("old_margin", float(tr.next_state[21]))
         if jac is not None and grad is not None:
             jac = np.asarray(jac, dtype=np.float64)
             grad = np.asarray(grad, dtype=np.float64)

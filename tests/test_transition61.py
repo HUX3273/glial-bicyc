@@ -17,6 +17,7 @@ from approach.glia61.transition import (
 from approach.glia61.signals import (
     signed_hash_sketch, layer_gradient_summaries, class_batch_summaries,
 )
+from approach.glia61.controller import Glia61Controller
 
 
 def make_transition(**overrides):
@@ -92,6 +93,38 @@ class TransitionContractTest(unittest.TestCase):
         self.assertTrue(all("cosine" in result[k] for k in result))
         self.assertTrue(all(len(result[k]["new_sketch"]) == 16 for k in result))
         self.assertLess(result["layer1"]["cosine"], 0.0)
+
+
+    def test_real_controller_factory_emits_transition61_with_applied_7d_action(self):
+        # Bypass __init__: this isolates the real production factory without
+        # requiring a repository checkout identity or a training runtime.
+        controller = object.__new__(Glia61Controller)
+        controller.last_action_dict = {
+            "distill_mult": 1.1, "apg_blend": 0.2, "lr_mult": 0.9,
+            "layer_scales": [1.2, 1.1, 0.9, 0.8],
+        }
+        controller._pending_layer_signals = {"layer1": {"observed": True}}
+        controller._pending_class_signals = {"17": {"count": 2}}
+        controller._pending_gradient_sketch = np.ones(128)
+        controller._pending_margin_proxy_jacobian = np.ones(64)
+        tr = controller._make_transition(
+            state=np.zeros(32), action=np.zeros(3), reward=0.1,
+            next_state=np.ones(32), outcome=np.zeros(5),
+            arm="R61-M01", info={"stable": False},
+        )
+        self.assertIsInstance(tr, Transition61)
+        np.testing.assert_allclose(tr.action, [1.1, 0.2, 0.9, 1.2, 1.1, 0.9, 0.8])
+        self.assertEqual(tr.class_signals["17"]["count"], 2.0)
+        self.assertEqual(tr.gradient_sketch.shape, (128,))
+        self.assertIsNone(tr.jacobian_sketch)
+        self.assertIn("current_margin_proxy_jacobian_sketch", tr.info)
+        self.assertEqual(tr.info["jacobian_semantics"],
+                         "not_a_historical_functional_jacobian")
+
+    def test_missing_layer_gradient_is_absent_not_fabricated(self):
+        result, sketch = layer_gradient_summaries({}, [])
+        self.assertIsNone(sketch)
+        self.assertTrue(all(not result[k]["observed"] for k in result))
 
     def test_class_summaries_use_global_class_ids_and_current_batch_only(self):
         import torch

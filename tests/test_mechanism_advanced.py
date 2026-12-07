@@ -11,6 +11,7 @@ if SRC not in sys.path:
 
 from approach.glia61.action_schema import action_to_full_vec, BASE_FULL_VEC
 from approach.glia61.transition import Transition61
+from approach.glia61.mechanisms import build_mechanism61
 from approach.glia61.mechanism_advanced import (
     M07CausalMicroIntervention, M08ClassFunctionalHazard,
     M09SparseFunctionalCollisionRepair, M13AcquisitionPlateauPredictor,
@@ -67,6 +68,14 @@ def make_tr(i, action=None, good=True, conflict=False, class_id="17",
 
 
 class AdvancedMechanismDraftTest(unittest.TestCase):
+    def test_independent_builder_constructs_all_twenty_mechanisms(self):
+        for i in range(1, 21):
+            arm = "R61-M%02d" % i
+            policy = build_mechanism61(arm, seed=17)
+            self.assertEqual(policy.mechanism_id, "M%02d" % i)
+            self.assertNotEqual(policy.__class__.__module__,
+                                "approach.glia61.policies")
+
     def test_m07_records_real_symmetric_probe_propensity(self):
         p = M07CausalMicroIntervention(seed=7)
         for i in range(48):

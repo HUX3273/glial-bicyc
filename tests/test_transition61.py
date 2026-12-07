@@ -152,6 +152,8 @@ class TransitionContractTest(unittest.TestCase):
         self.assertEqual(tr.class_signals["17"]["count"], 2.0)
         self.assertEqual(tr.gradient_sketch.shape, (128,))
         self.assertIsNone(tr.jacobian_sketch)
+        self.assertAlmostEqual(tr.outcome[3], 0.025, places=8)
+        self.assertAlmostEqual(tr.reward, 0.0995, places=8)
         self.assertIn("current_margin_proxy_jacobian_sketch", tr.info)
         self.assertEqual(tr.info["jacobian_semantics"],
                          "not_a_historical_functional_jacobian")

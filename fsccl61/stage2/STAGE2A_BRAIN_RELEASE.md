@@ -51,7 +51,7 @@ Executor 在 clean checkout 中显式设置：
 
 ```bash
 export FSCCL61_STAGE2_AUTHORIZED=1
-export FSCCL61_STAGE2_COMMIT="$(git rev-parse HEAD)"
+export FSCCL61_STAGE2_COMMIT="<copy the exact SHA from Brain's release message; do not derive it dynamically>"
 export FSCCL61_STAGE2_REPO="/path/to/clean/glial-bicyc"
 export FSCCL61_STAGE2_RUN_ROOT="/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_20261207"
 export FSCCL61_STAGE2_BASELINE="/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6_eff_10ep_baseline.json"
@@ -59,7 +59,7 @@ export FSCCL61_STAGE2_PYTHON="/home/hxz/miniconda3/envs/jittor_env/bin/python"
 bash "$FSCCL61_STAGE2_REPO/fsccl61/stage2/launch.sh"
 ```
 
-Launcher 会自行核对 HEAD、clean worktree、baseline 和新 run root；任何不匹配都会退出。
+不要把 commit SHA 写成 `$(git rev-parse HEAD)`；必须逐字复制 Brain 在最终授权消息中给出的审核 SHA。Launcher 会自行核对 HEAD、clean worktree、baseline 和新 run root；任何不匹配都会退出。
 
 ## 6. 未授权事项
 

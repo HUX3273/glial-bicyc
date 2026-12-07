@@ -209,13 +209,9 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
             mid = key[5:7]
             if not (mid.isdigit() and 1 <= int(mid) <= 20):
                 raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
-            # Stage 2A: authoritative M01-M20 specifications are frozen, but
-            # independent implementations and mechanism behavior tests are
-            # not yet complete.  The retired R41-R60 adapter is quarantined.
-            # Keep every M arm fail-closed until its own implementation passes.
-            raise NotImplementedError(
-                f"{key}: Stage 2 paused; authoritative FSCCL-61 mechanism "
-                "definitions are not yet implemented. See "
-                "fsccl61/stage2/AUTHORITATIVE_MECHANISMS.md")
+            # Each authoritative mechanism has its own learner, memory and
+            # retrieval/action path.  No R41-R60 adapter fallback exists.
+            from .mechanisms import build_mechanism61
+            return build_mechanism61(key, seed=seed, lr=lr, eps=eps)
         raise KeyError(f"unknown FSCCL-61 arm: {key}")
     return POLICIES61[key](seed=seed, lr=lr, eps=eps)

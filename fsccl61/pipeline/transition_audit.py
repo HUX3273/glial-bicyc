@@ -122,6 +122,14 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
             if info.get("feature_gradient_semantics") != \
                     "current_batch_kd_gradient_wrt_feature_mean_v1":
                 raise ValueError("%s feature-gradient semantics missing/incorrect" % where)
+            intervention = info.get("mechanism_intervention")
+            if intervention is not None:
+                if (not isinstance(intervention, dict)
+                        or int(intervention.get("dimension", -1)) not in range(7)
+                        or int(intervention.get("sign", 0)) not in (-1, 1)
+                        or not 0.0 < float(intervention.get("propensity", 0.0)) <= 1.0
+                        or float(intervention.get("requested_dose", 0.0)) <= 0.0):
+                    raise ValueError("%s invalid causal intervention propensity record" % where)
             expected_layer_reg = sum((v - 1.0) ** 2 for v in action[3:]) / 4.0
             if abs(float(info.get("layer_action_regularizer", float("nan")))
                    - expected_layer_reg) > 1e-8:

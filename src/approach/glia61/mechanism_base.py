@@ -17,6 +17,7 @@ class IndependentMechanism61(BasePolicy61):
     def __init__(self, seed=0, lr=0.02, eps=0.0):
         super().__init__(seed=seed, lr=lr, eps=eps)
         self.step_count = 0
+        self.exploration_scale = float(np.clip(abs(float(eps)) * 0.05, 0.005, 0.03))
         self.state_count = 0
         self.state_mean = np.zeros(32, dtype=np.float64)
         self.state_m2 = np.zeros(32, dtype=np.float64)

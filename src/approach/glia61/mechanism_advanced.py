@@ -236,8 +236,11 @@ class M14ClassAcquisitionElasticity(IndependentMechanism61):
             self.last_hooks = ["class_elasticity_cold_start"]
             return dict(BASE_ACTION)
         elasticity = np.mean(weights, axis=0)
+        exploration = self.rng.normal(
+            0.0, max(self.eps, 0.01), 7)
         self.last_hooks = ["class_wise_acquisition_elasticity"]
-        return self.action_from_signal(0.4 * elasticity, use_layers=True)
+        return self.action_from_signal(0.4 * elasticity + exploration,
+                                       use_layers=True)
 
     def observe(self, tr):
         dose = self.action_delta(tr)
@@ -364,6 +367,11 @@ class M16RetentionAcquisitionPareto(IndependentMechanism61):
         if not front:
             self.last_hooks = ["pareto_front_empty"]
             return dict(BASE_ACTION)
+        if len(self.experiences) < 8:
+            exploratory = _BASE7.copy()
+            exploratory[:3] += self.rng.normal(0.0, max(self.eps, 0.015), 3)
+            self.last_hooks = ["local_pareto_bootstrap_exploration"]
+            return self.action_from_full(exploratory)
         best = max(front, key=lambda r: (
             min(r["acq"], r["ret"]) + 0.25 * (r["acq"] + r["ret"])
             - 0.01 * np.linalg.norm(r["action"] - _BASE7)))
@@ -404,6 +412,10 @@ class M17PredictiveFunctionalMPC(IndependentMechanism61):
     def act(self, state):
         x = self.normalize_state(state)
         candidates = [_BASE7.copy()]
+        for _ in range(3):
+            exploratory = _BASE7.copy()
+            exploratory[:3] += self.rng.normal(0.0, max(self.eps, 0.015), 3)
+            candidates.append(exploratory)
         for i, d in ((0, 0.10), (1, 0.05), (2, 0.08)):
             for sign in (-1.0, 1.0):
                 v = _BASE7.copy()
@@ -537,6 +549,8 @@ class M19LEBTAPGChannelArbitration(IndependentMechanism61):
         apg = c["apg"]["cross"] / c["apg"]["dose2"]
         le_delta = float(np.clip(0.12 * (le[0] + le[1]), -0.25, 0.25))
         apg_delta = float(np.clip(0.08 * (apg[0] + apg[1]), -0.15, 0.15))
+        le_delta += float(self.rng.normal(0.0, max(self.eps, 0.012)))
+        apg_delta += float(self.rng.normal(0.0, max(self.eps, 0.008)))
         self.last_hooks = ["lebt_channel_utility_read", "apg_channel_utility_read"]
         return {
             "distill_mult": float(np.clip(1.0 + le_delta, 0.1, 1.5)),

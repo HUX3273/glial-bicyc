@@ -65,6 +65,7 @@ def make_tr(i, action=None, good=True, conflict=False, class_id="17",
         gradient_sketch=(np.linspace(-1, 1, 128) if gradient else None),
         jacobian_sketch=(np.ones(64) / 8.0 if gradient else None),
         feature_gradient_sketch=(-np.ones(64) / 8.0 if gradient else None),
+        kd_feature_gradient_sketch=(-np.ones(64) / 8.0 if gradient else None),
     )
 
 

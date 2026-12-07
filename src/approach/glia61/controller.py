@@ -197,6 +197,18 @@ class Glia61Controller(Glia40Controller):
         self._task_idx = int(task_for_log_only)
         super().on_task_boundary(appr, task_for_log_only)
 
+    def prepare_gradients(self, appr, cls_loss, kd_loss, flat_params,
+                          batch_idx: int) -> None:
+        """Prevent sampled activation gradients leaking into later batches."""
+        self.layer_probe.store.clear()
+        self.pending_conflict = {
+            "grad_conflict_cos": 0.0, "grad_conflict_proj": 0.0,
+            "g_new_norm": 0.0, "g_old_norm": 0.0,
+            "layer_conflict_mean": 0.0, "layer_conflict_max": 0.0,
+            "layer_conflict_var": 0.0, "layer_norm_ratio": 1.0,
+        }
+        super().prepare_gradients(appr, cls_loss, kd_loss, flat_params, batch_idx)
+
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
         """Snapshot deterministic parameter coordinates after action scaling.
 

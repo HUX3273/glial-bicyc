@@ -54,6 +54,8 @@ class Stage2PauseGuardTest(unittest.TestCase):
                 "GLIA_FSCCL61_GRAD_EVERY": "4",
             }
             self.assertEqual(parse_mechanism_config(json.dumps(valid)), valid)
+            with self.assertRaises(ValueError):
+                parse_mechanism_config("")
             invalid = dict(valid)
             invalid["GLIA_FSCCL61_SOURCE_RULE"] = "R41"
             with self.assertRaises(ValueError):

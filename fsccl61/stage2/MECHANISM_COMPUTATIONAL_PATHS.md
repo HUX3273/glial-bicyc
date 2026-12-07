@@ -109,14 +109,14 @@ x_t ∈ R^32：StateObserver 的在线状态；a_t ∈ R^7：完整执行动作�
 
 ## M10 — Functional Jacobian Damage Predictor
 
-1. **状态输入**：x_t、当前 KD 对 feature mean 的梯度 sketch，以及当前旧 prototype-distance proxy 的 feature-space Jacobian sketch。
-2. **胶质记忆**：按功能状态保存历史 (J_f, g_f, predicted_damage, observed_margin_change)；J_f/g_f 均为同一确定性 64D CountSketch 坐标，不保存旧图像或 feature rows。
-3. **学习关系**：用一阶近似 predicted_damage=max(0,-J_f·g_f) 预测梯度下降对旧 prototype-distance proxy 的损伤，并用后续 old-margin proxy 变化在线校准。
+1. **状态输入**：x_t、当前 total loss 对 feature mean 的梯度 sketch，以及当前旧 prototype-distance proxy 的 feature-space Jacobian sketch。
+2. **胶质记忆**：按功能状态保存历史 (J_f, g_total, predicted_damage, observed_margin_change)；J_f/g_total 均为同一确定性 64D CountSketch 坐标，不保存旧图像或 feature rows。
+3. **学习关系**：用一阶近似 predicted_damage=max(0,-J_f·g_total) 预测 total-loss 梯度下降对旧 prototype-distance proxy 的损伤，并用后续 old-margin proxy 变化在线校准。
 4. **在线检索**：按当前功能状态检索相似历史锚点，读取校准后的损伤预测和置信度。
 5. **更新影响**：高预测损伤时提高 distill_mult/APG保护并降低 lr_mult；低风险时保留 H6_eff 可塑性。
 6. **区别**：预测功能输出的局部变化；M11构造历史 Jacobian 敏感子空间并计算梯度泄漏。
 
-最小流程：在当前训练 batch 计算 d(old-prototype-distance)/d(feature_mean) 与 d(KD)/d(feature_mean)，映射到相同64D sketch；结果出现后校准预测。该量是明确标记的旧 prototype-distance proxy，不是 held-out accuracy，也不是完整参数空间 Jacobian。
+最小流程：在当前训练 batch 计算 d(old-prototype-distance)/d(feature_mean) 与 d(total_loss)/d(feature_mean)，映射到相同64D sketch；结果出现后校准预测。该量是明确标记的旧 prototype-distance proxy，不是 held-out accuracy，也不是完整参数空间 Jacobian。
 
 ## M11 — Functional Nullspace Protection
 

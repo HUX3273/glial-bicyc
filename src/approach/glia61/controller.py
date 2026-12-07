@@ -203,6 +203,7 @@ class Glia61Controller(Glia40Controller):
         """Prevent sampled activation gradients leaking into later batches."""
         self.layer_probe.store.clear()
         self._pending_feature_gradient_sketch = None
+        self._pending_kd_feature_gradient_sketch = None
         self.pending_conflict = {
             "grad_conflict_cos": 0.0, "grad_conflict_proj": 0.0,
             "g_new_norm": 0.0, "g_old_norm": 0.0,
@@ -214,16 +215,16 @@ class Glia61Controller(Glia40Controller):
         if any(v is not None and len(v) > 0 for v in self.layer_probe.store.values()):
             self.hook_counts["layer_gradient_probe"] += 1
         if (self.needs_grad and int(batch_idx) % self.grad_every == 0
-                and features is not None and kd_loss is not None
-                and getattr(kd_loss, "requires_grad", False)):
+                and features is not None):
             import torch
             try:
-                grad_feature = torch.autograd.grad(
-                    kd_loss, features, retain_graph=True, allow_unused=True
+                total_feature_loss = cls_loss + kd_loss if kd_loss is not None else cls_loss
+                grad_total = torch.autograd.grad(
+                    total_feature_loss, features, retain_graph=True, allow_unused=True
                 )[0]
-                if grad_feature is not None:
-                    pooled = grad_feature.detach().reshape(
-                        -1, int(grad_feature.shape[-1])).mean(dim=0)
+                if grad_total is not None:
+                    pooled = grad_total.detach().reshape(
+                        -1, int(grad_total.shape[-1])).mean(dim=0)
                     if int(pooled.numel()) == 64:
                         self._pending_feature_gradient_sketch = signed_hash_sketch(
                             pooled.float().cpu().numpy().astype(np.float64), 64
@@ -231,6 +232,21 @@ class Glia61Controller(Glia40Controller):
                         self.hook_counts["functional_feature_gradient"] += 1
             except Exception:
                 self._pending_feature_gradient_sketch = None
+            if kd_loss is not None and getattr(kd_loss, "requires_grad", False):
+                try:
+                    grad_kd = torch.autograd.grad(
+                        kd_loss, features, retain_graph=True, allow_unused=True
+                    )[0]
+                    if grad_kd is not None:
+                        pooled_kd = grad_kd.detach().reshape(
+                            -1, int(grad_kd.shape[-1])).mean(dim=0)
+                        if int(pooled_kd.numel()) == 64:
+                            self._pending_kd_feature_gradient_sketch = signed_hash_sketch(
+                                pooled_kd.float().cpu().numpy().astype(np.float64), 64
+                            )
+                            self.hook_counts["functional_kd_feature_gradient"] += 1
+                except Exception:
+                    self._pending_kd_feature_gradient_sketch = None
 
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
         """Snapshot deterministic parameter coordinates after action scaling.
@@ -323,7 +339,8 @@ class Glia61Controller(Glia40Controller):
             "action_schema": schema_fingerprint(),
             "class_signal_source": "current_training_batch_only",
             "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
-            "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
+            "feature_gradient_semantics": "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+            "kd_feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
             "current_margin_proxy_jacobian_sketch": (
                 None if getattr(self, "_pending_margin_proxy_jacobian", None) is None
                 else self._pending_margin_proxy_jacobian.tolist()
@@ -349,6 +366,8 @@ class Glia61Controller(Glia40Controller):
             jacobian_sketch=getattr(self, "_pending_margin_proxy_jacobian", None),
             feature_gradient_sketch=getattr(
                 self, "_pending_feature_gradient_sketch", None),
+            kd_feature_gradient_sketch=getattr(
+                self, "_pending_kd_feature_gradient_sketch", None),
         )
         self._last_transition = tr
         return tr

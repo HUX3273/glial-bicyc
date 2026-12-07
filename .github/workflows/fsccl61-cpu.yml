@@ -1,0 +1,44 @@
+name: FSCCL-61 CPU contract tests
+
+on:
+  push:
+    branches: [fsccl61]
+    paths:
+      - "src/approach/glia61/**"
+      - "src/approach/glia40/**"
+      - "src/approach/bicyc_apg.py"
+      - "tests/test_transition61.py"
+      - "tests/test_stage1e_runtime.py"
+      - "fsccl61/stage2/**"
+      - ".github/workflows/fsccl61-cpu.yml"
+  pull_request:
+    branches: [fsccl61]
+    paths:
+      - "src/approach/glia61/**"
+      - "src/approach/glia40/**"
+      - "src/approach/bicyc_apg.py"
+      - "tests/test_transition61.py"
+      - "tests/test_stage1e_runtime.py"
+      - "fsccl61/stage2/**"
+
+jobs:
+  cpu-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pytest
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Compile FSCCL-61 runtime modules
+        run: |
+          python -m compileall -q src/approach/glia61 src/approach/glia40 src/approach/bicyc_apg.py
+      - name: Run Transition61 and Stage 1E contract tests
+        run: |
+          pytest -q tests/test_transition61.py tests/test_stage1e_runtime.py

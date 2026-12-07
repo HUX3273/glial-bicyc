@@ -24,6 +24,7 @@ from approach.glia61.signals import (
 )
 from approach.glia61.controller import Glia61Controller
 from transition_audit import audit_transition_log
+import aggregate61
 
 
 def make_transition(**overrides):
@@ -82,6 +83,9 @@ class TransitionContractTest(unittest.TestCase):
         self.assertEqual(rec["info"]["outcome_kind"], "training_batch_proxy")
         self.assertNotIn("images", rec)
 
+
+    def test_stage_aggregator_imports_transition_audit_gate(self):
+        self.assertTrue(callable(aggregate61.validate_run))
 
     def test_transition_jsonl_audit_accepts_valid_complete_record(self):
         with tempfile.TemporaryDirectory() as d:

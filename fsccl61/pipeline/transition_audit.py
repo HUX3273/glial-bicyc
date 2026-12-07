@@ -110,7 +110,8 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
                 raise ValueError("%s current margin proxy derivative must be length 64" % where)
             if info.get("outcome_kind") != "training_batch_proxy":
                 raise ValueError("%s outcome is not explicitly proxy-qualified" % where)
-            if rec.get("info", {}).get("jacobian_semantics") !=                     "not_a_historical_functional_jacobian":
+            if info.get("jacobian_semantics") != \
+                    "not_a_historical_functional_jacobian":
                 raise ValueError("%s Jacobian semantics missing/incorrect" % where)
             if not (0.10 <= action[0] <= 1.50 and 0.0 <= action[1] <= 1.0
                     and 0.50 <= action[2] <= 1.50):

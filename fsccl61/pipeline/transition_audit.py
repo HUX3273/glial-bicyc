@@ -113,6 +113,14 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
             if info.get("jacobian_semantics") != \
                     "not_a_historical_functional_jacobian":
                 raise ValueError("%s Jacobian semantics missing/incorrect" % where)
+            expected_layer_reg = sum((v - 1.0) ** 2 for v in action[3:]) / 4.0
+            if abs(float(info.get("layer_action_regularizer", float("nan")))
+                   - expected_layer_reg) > 1e-8:
+                raise ValueError("%s layer action regularizer mismatch" % where)
+            reward_proxy = rec.get("reward_proxy")
+            if not isinstance(reward_proxy, (int, float)) or abs(
+                    float(reward_proxy) - float(rec["outcome_proxy"][4])) > 1e-8:
+                raise ValueError("%s reward/outcome proxy mismatch" % where)
             if not (0.10 <= action[0] <= 1.50 and 0.0 <= action[1] <= 1.0
                     and 0.50 <= action[2] <= 1.50):
                 raise ValueError("%s scalar action outside H6_eff bounds" % where)

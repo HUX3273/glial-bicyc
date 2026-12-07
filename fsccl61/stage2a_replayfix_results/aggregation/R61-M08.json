@@ -1,0 +1,276 @@
+{
+  "arm": "R61-M08",
+  "candidate": {
+    "A_inc": 27.560000000000002,
+    "A_last": 18.870000000000005,
+    "Forget": 8.69,
+    "arm": "R61-M08",
+    "behavior_audit": {
+      "method": "per_act_l1_vs_fixed_base_sequence",
+      "min_mean_abs_delta": 0.006387760310330957,
+      "per_seed": {
+        "0": {
+          "action_log_sha256": "09c9aec82a52071b1eb357e7cbdfc369a00550f031f366727ddb01b5517152e6",
+          "dose_bank_sha256": "1b96b9632c6778d3799e6b5f7e7066d908510a5bd042b0bb949e28c9751a3260",
+          "mean_abs_delta": 0.006387760310330957
+        },
+        "1": {
+          "action_log_sha256": "be118a6311d5f7e8c0fff8714a89cf9b2ee91cf465828fdf8fe5f9022abae033",
+          "dose_bank_sha256": "d0f96de14a2f428c7e7e22c6f4bd5f4dedd56c998b12721b605cada05ba33201",
+          "mean_abs_delta": 0.0064193534925598116
+        }
+      }
+    },
+    "commit": "2eb2d71fb006dc0f85043fc6401d7b2ef7390719",
+    "config_hash": "ebdc5234aca0eb44a7da6c950164f440f6034677993ed82f178fe0e2a31d127c",
+    "fixed_base_behavior_delta": 0.006387760310330957,
+    "functional_prediction_valid": true,
+    "mean_final": [
+      33.35,
+      10.25,
+      17.8,
+      8.899999999999999,
+      29.150000000000002,
+      16.95,
+      21.200000000000003,
+      19.1,
+      17.700000000000003,
+      14.299999999999997
+    ],
+    "mechanism_active": true,
+    "mechanism_config_sha256": "9a240ba401ee875d28c2fb2986ce577815eecd1416ac3213a5fd8ba5f6a1ee86",
+    "n_seeds": 2,
+    "runtime_identity_ok": true,
+    "seeds": {
+      "0": {
+        "A_inc": 27.82,
+        "A_last": 18.720000000000002,
+        "Forget": 9.1,
+        "acc_tag_sha256": "5561633414f29f163a1851c83aaecba1de08e0c0c488e5f50a381b504972d4dc",
+        "final": [
+          31.7,
+          10.4,
+          17.0,
+          10.2,
+          28.000000000000004,
+          15.6,
+          22.1,
+          19.1,
+          18.6,
+          14.499999999999998
+        ],
+        "run_id": "R61-M08_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative",
+        "task_end": [
+          64.2,
+          27.0,
+          29.2,
+          19.3,
+          35.3,
+          24.099999999999998,
+          22.900000000000002,
+          23.400000000000002,
+          18.3,
+          14.499999999999998
+        ]
+      },
+      "1": {
+        "A_inc": 27.300000000000004,
+        "A_last": 19.020000000000003,
+        "Forget": 8.28,
+        "acc_tag_sha256": "1f3a821f56ae1d9d93ab0b5996fe0cd2097078eb7b9a0d50d61cadb828e3191d",
+        "final": [
+          35.0,
+          10.100000000000001,
+          18.6,
+          7.6,
+          30.3,
+          18.3,
+          20.3,
+          19.1,
+          16.8,
+          14.099999999999998
+        ],
+        "run_id": "R61-M08_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative",
+        "task_end": [
+          66.60000000000001,
+          26.900000000000002,
+          29.7,
+          16.1,
+          35.699999999999996,
+          24.6,
+          20.1,
+          22.900000000000002,
+          16.3,
+          14.099999999999998
+        ]
+      }
+    },
+    "source_manifest_sha256": "09be2b126234d8881efbdc3722e754f0d5c575fb65c9bec63e3b2bea4442d898",
+    "stage": "10ep",
+    "state_conditioned": false,
+    "state_shuffled": {
+      "complete": true,
+      "control_arm": "R61-M08-SHUF",
+      "invalid_seeds": {},
+      "missing_seeds": [],
+      "note": "State-shuffled replay keeps the candidate action multiset, intervention frequency and total dose, and breaks only the state-to-memory pairing. R44 template banks are not used.",
+      "protocol": "dose_matched_state_replay_v1",
+      "required_seeds": [
+        "0",
+        "1"
+      ],
+      "seeds": {
+        "0": {
+          "candidate_metrics": {
+            "A_inc": 27.82,
+            "A_last": 18.720000000000002,
+            "Forget": 9.1
+          },
+          "control_behavior": {
+            "intervention_fraction": 0.9991031390134529,
+            "mean_abs_delta": 0.006387760310330967,
+            "n_steps": 2230
+          },
+          "control_metrics": {
+            "A_inc": 27.65,
+            "A_last": 18.66,
+            "Forget": 8.989999999999998
+          },
+          "control_run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_replayfix_2eb2d71f/R61-M08-SHUF_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative_shuf",
+          "control_run_id": "R61-M08-SHUF_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative_shuf",
+          "control_run_record_sha256": "85d59a186051d149b8397531db46ac51a3a20d62c33d55a70ac37b954d8e77b9",
+          "dose": {
+            "dose_bank_sha256": "1b96b9632c6778d3799e6b5f7e7066d908510a5bd042b0bb949e28c9751a3260",
+            "dose_sequence_sha256": "a41e79d8eb806b94da580048fe96e97cded9ece86ec856ca19610491ab8673da",
+            "n_bank_steps": 2230,
+            "source_action_log_sha256": "09c9aec82a52071b1eb357e7cbdfc369a00550f031f366727ddb01b5517152e6",
+            "source_run_id": "R61-M08_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative"
+          },
+          "dose_check": {
+            "bank_multiset_match": true,
+            "candidate_sequence_sha256": "a41e79d8eb806b94da580048fe96e97cded9ece86ec856ca19610491ab8673da",
+            "control_sequence_sha256": "784da2a09b9cf9d4da0b00f8b84f958ba8e7349a6e7e3a0b7f4d47c4b8940f60",
+            "dose_valid": true,
+            "intervention_fraction_gap": 0.0,
+            "mean_step_l1_gap": 9.540979117872439e-18,
+            "schema_fingerprint": "e55d4474a45fc03f115819fbe22c8029768794d070c98d05c2b643a9e2df17dd",
+            "sequence_changed": true
+          },
+          "identity_matches_candidate": true,
+          "paired_run_record_verified": true
+        },
+        "1": {
+          "candidate_metrics": {
+            "A_inc": 27.300000000000004,
+            "A_last": 19.020000000000003,
+            "Forget": 8.28
+          },
+          "control_behavior": {
+            "intervention_fraction": 0.9991031390134529,
+            "mean_abs_delta": 0.006419353492559816,
+            "n_steps": 2230
+          },
+          "control_metrics": {
+            "A_inc": 28.04,
+            "A_last": 19.52,
+            "Forget": 8.52
+          },
+          "control_run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_replayfix_2eb2d71f/R61-M08-SHUF_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative_shuf",
+          "control_run_id": "R61-M08-SHUF_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative_shuf",
+          "control_run_record_sha256": "0e704ef4952055c4d1ffdc3470c94aaff1c0716f7ea67b823e01e7e134befea0",
+          "dose": {
+            "dose_bank_sha256": "d0f96de14a2f428c7e7e22c6f4bd5f4dedd56c998b12721b605cada05ba33201",
+            "dose_sequence_sha256": "2c979a673ff57b0502ca961cae8735260fe89fb00acf161043e2f2dab1ebe636",
+            "n_bank_steps": 2230,
+            "source_action_log_sha256": "be118a6311d5f7e8c0fff8714a89cf9b2ee91cf465828fdf8fe5f9022abae033",
+            "source_run_id": "R61-M08_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative"
+          },
+          "dose_check": {
+            "bank_multiset_match": true,
+            "candidate_sequence_sha256": "2c979a673ff57b0502ca961cae8735260fe89fb00acf161043e2f2dab1ebe636",
+            "control_sequence_sha256": "61007267a41c2d971140d9119f4a08f3a1e6998bdaaba6a9d04679932df93d82",
+            "dose_valid": true,
+            "intervention_fraction_gap": 0.0,
+            "mean_step_l1_gap": 4.336808689942018e-18,
+            "schema_fingerprint": "e55d4474a45fc03f115819fbe22c8029768794d070c98d05c2b643a9e2df17dd",
+            "sequence_changed": true
+          },
+          "identity_matches_candidate": true,
+          "paired_run_record_verified": true
+        }
+      },
+      "tolerances": {
+        "intervention_fraction": 0.02,
+        "mean_step_l1": 0.02
+      }
+    }
+  },
+  "checks": {
+    "commit_consistent": true,
+    "config_hash_consistent": true,
+    "mechanism_config_sha256_consistent": true,
+    "source_manifest_sha256_consistent": true
+  },
+  "duplicate_seeds": {},
+  "eligible": true,
+  "failed_seeds": {},
+  "fallback_used": false,
+  "generated_utc": "2026-12-07T17:25:53.891292+00:00",
+  "missing_seeds": [],
+  "pending_seeds": {},
+  "present_seeds": [
+    "0",
+    "1"
+  ],
+  "reason": "ok",
+  "rejected_reasons": [],
+  "required_seeds": [
+    "0",
+    "1"
+  ],
+  "run_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_replayfix_2eb2d71f",
+  "runs": {
+    "0": {
+      "commit": "2eb2d71fb006dc0f85043fc6401d7b2ef7390719",
+      "config_hash": "ebdc5234aca0eb44a7da6c950164f440f6034677993ed82f178fe0e2a31d127c",
+      "failed": false,
+      "ok": true,
+      "reason": "",
+      "record_sha256": "2d47e0733bf6500f46996d0d0790794900b6807976dfda2be304484014d064f4",
+      "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_replayfix_2eb2d71f/R61-M08_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative",
+      "run_id": "R61-M08_s0_2eb2d71fb006_ebdc5234aca0_m08_s0_authoritative",
+      "source_manifest_sha256": "09be2b126234d8881efbdc3722e754f0d5c575fb65c9bec63e3b2bea4442d898",
+      "status": "COMPLETED"
+    },
+    "1": {
+      "commit": "2eb2d71fb006dc0f85043fc6401d7b2ef7390719",
+      "config_hash": "ebdc5234aca0eb44a7da6c950164f440f6034677993ed82f178fe0e2a31d127c",
+      "failed": false,
+      "ok": true,
+      "reason": "",
+      "record_sha256": "ec97573123f6c79d04af9bfc9876b7666df77627aed3420a574c34eeeb9a0832",
+      "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_authoritative_replayfix_2eb2d71f/R61-M08_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative",
+      "run_id": "R61-M08_s1_2eb2d71fb006_ebdc5234aca0_m08_s1_authoritative",
+      "source_manifest_sha256": "09be2b126234d8881efbdc3722e754f0d5c575fb65c9bec63e3b2bea4442d898",
+      "status": "COMPLETED"
+    }
+  },
+  "selector": {
+    "fallback_used": false,
+    "invoked": true,
+    "keep": [],
+    "reasons": {
+      "R61-M08": {
+        "arm": "R61-M08",
+        "checks": {
+          "metrics": "A_last",
+          "seeds": "ok"
+        },
+        "pass": false
+      }
+    },
+    "stage": "10ep"
+  },
+  "stage": "10ep",
+  "status": "COMPLETE"
+}

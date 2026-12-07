@@ -73,3 +73,17 @@
 - 新 launcher 不复用旧 `stage2_10ep` 目录；Executor 必须指定隔离的新 run root。
 - worker 检查 canonical `transitions61.jsonl`；候选失败时对应 SHUF 不再无限重排队。
 - Stage 2 仍未获 GPU 启动授权；本节只是防止旧映射或旧队列被误启动。
+
+
+## 7. Brain 独立终审完成 — 10ep only
+
+更新日期：2026-12-07
+
+- Stage 2A 独立实现与运行时审计通过。
+- GitHub Actions Run #169：60 passed、14 subtests passed；compileall、launcher/worker `bash -n` 通过。
+- `FROZEN_H6_EFF`、`selector61.py`、H6_eff和筛选阈值未改变。
+- 20项机制builder、运行时identity/action smoke、Transition61 v3、严格配置与启动器门控均通过。
+- **已单独授权新的 M01–M20 × seed 0/1 candidate + dose-matched SHUF 的 10ep 筛选。**
+- 授权细则与Executor命令见 `STAGE2A_BRAIN_RELEASE.md`。
+- 原 INVALID_STAGE2_MAPPING 80-run批次仍永久无效。
+- 30ep与200ep均未授权，必须由Brain根据前一阶段结果另行审核。

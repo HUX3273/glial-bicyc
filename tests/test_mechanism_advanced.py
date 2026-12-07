@@ -16,8 +16,9 @@ from approach.glia61.mechanism_advanced import (
     M09SparseFunctionalCollisionRepair, M13AcquisitionPlateauPredictor,
     M14ClassAcquisitionElasticity, M15FunctionalGradientNovelty,
     M16RetentionAcquisitionPareto, M17PredictiveFunctionalMPC,
-    M18StateConditionedMetaplasticity, M19LEBTAPGChannelArbitration,
-    M20CrossStateFunctionalTransfer,
+    M10FunctionalJacobianDamagePredictor, M11FunctionalNullspaceProtection,
+    M12LayerwiseFunctionalConsequence, M18StateConditionedMetaplasticity,
+    M19LEBTAPGChannelArbitration, M20CrossStateFunctionalTransfer,
 )
 
 
@@ -48,7 +49,8 @@ def make_tr(i, action=None, good=True, conflict=False, class_id="17",
         info={"outcome_kind": "training_batch_proxy",
               "jacobian_semantics": "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
               "feature_gradient_semantics": "current_batch_kd_gradient_wrt_feature_mean_v1",
-              "layer_action_regularizer": float(np.mean((a[3:] - 1.0) ** 2))},
+              "layer_action_regularizer": float(np.mean((a[3:] - 1.0) ** 2)),
+              "old_margin": 0.5 - 0.01 * i},
         layer_signals=layers,
         class_signals={str(class_id): {
             "count": 4, "ce_mean": 0.8 - 0.01 * i,
@@ -58,6 +60,8 @@ def make_tr(i, action=None, good=True, conflict=False, class_id="17",
             "feature_mean_norm": 1.0,
         }},
         gradient_sketch=(np.linspace(-1, 1, 128) if gradient else None),
+        jacobian_sketch=(np.ones(64) / 8.0 if gradient else None),
+        feature_gradient_sketch=(-np.ones(64) / 8.0 if gradient else None),
     )
 
 
@@ -91,6 +95,35 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         self.assertLess(a["layer_scales"][0], 1.0)
         self.assertTrue(np.allclose(a["layer_scales"][1:],
                                     [1.0, 1.0, 1.0], atol=0.3))
+
+
+    def test_m10_predicts_proxy_damage_from_jacobian_gradient_pair(self):
+        p = M10FunctionalJacobianDamagePredictor(seed=3)
+        for i in range(8):
+            p.observe(make_tr(i, gradient=True))
+        self.assertEqual(len(p.history), 8)
+        self.assertGreater(p.predicted_damage, 0.0)
+        action = p.act(make_tr(9).state)
+        self.assertGreater(action["distill_mult"], 1.0)
+
+    def test_m11_builds_historical_jacobian_basis_and_attenuates_layer4(self):
+        p = M11FunctionalNullspaceProtection(seed=4)
+        p.observe(make_tr(0, gradient=True))
+        action = p.act(make_tr(1).state)
+        self.assertEqual(len(p.basis_memory), 1)
+        self.assertGreater(p.latest_leakage, 0.9)
+        self.assertLess(action["layer_scales"][3], 1.0)
+
+    def test_m12_learns_four_independent_layer_consequence_models(self):
+        p = M12LayerwiseFunctionalConsequence(seed=5, eps=0.02)
+        for i in range(16):
+            action = p.act(make_tr(i).state)
+            full = action_to_full_vec(action)
+            p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
+        self.assertEqual([m["count"] for m in p.models], [16] * 4)
+        action = p.act(make_tr(20).state)
+        self.assertEqual(len(action["layer_scales"]), 4)
+        self.assertAlmostEqual(float(np.mean(action["layer_scales"])), 1.0, places=8)
 
     def test_m13_m14_m15_m16_m17_m18_m19_m20_learn_and_act(self):
         classes = [

@@ -33,7 +33,7 @@
 
 ## 4. 唯一授权范围
 
-<badge>授权：10ep only</badge>
+**授权：10ep only**
 
 - Candidate：M01–M20 × seed 0/1。
 - Control：每个 candidate 对应 dose-matched state-shuffled × seed 0/1。

@@ -151,7 +151,7 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         target = make_tr(10, offset=2.5).state
         action = p.act(target)
         full = action_to_full_vec(action)
-        self.assertGreater(np.linalg.norm(full - BASE_FULL_VEC), 0.0)
+        self.assertGreater(np.linalg.norm(full - np.asarray(BASE_FULL_VEC)), 0.0)
 
     def test_m13_m14_m15_m16_m17_m18_m19_m20_learn_and_act(self):
         classes = [

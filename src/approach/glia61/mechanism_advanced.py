@@ -135,6 +135,8 @@ class M09SparseFunctionalCollisionRepair(IndependentMechanism61):
     mechanism_id = "M09"
     name = "R61-M09"
     layer_action = True
+    needs_grad = True
+    required_hooks = ("layer_gradient_probe",)
 
     def __init__(self, seed=0, lr=0.02, eps=0.0):
         super().__init__(seed, lr, eps)

@@ -212,7 +212,8 @@ class Glia61Controller(Glia40Controller):
                                   features=features)
         if any(v is not None and len(v) > 0 for v in self.layer_probe.store.values()):
             self.hook_counts["layer_gradient_probe"] += 1
-        if (features is not None and kd_loss is not None
+        if (self.needs_grad and int(batch_idx) % self.grad_every == 0
+                and features is not None and kd_loss is not None
                 and getattr(kd_loss, "requires_grad", False)):
             import torch
             try:

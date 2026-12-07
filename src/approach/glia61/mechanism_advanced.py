@@ -655,3 +655,174 @@ class M20CrossStateFunctionalTransfer(IndependentMechanism61):
                 1.0 + float(xsrc @ xsrc))
             transfer["count"] += 1
         super().observe(tr)
+
+
+
+class M10FunctionalJacobianDamagePredictor(IndependentMechanism61):
+    mechanism_id = "M10"
+    name = "R61-M10"
+    needs_grad = True
+    required_hooks = ("functional_feature_gradient", "functional_margin_jacobian")
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.history = deque(maxlen=512)
+        self.calibration = 1.0
+        self.predicted_damage = 0.0
+        self.previous_margin = None
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        if self.history:
+            d = [np.linalg.norm(r["state"] - x) for r in self.history]
+            nearest = self.history[int(np.argmin(d))]
+            risk = max(0.0, nearest["predicted_damage"] * self.calibration)
+        else:
+            risk = self.predicted_damage
+        self.last_hooks = ["functional_jacobian_damage_prediction"]
+        return self.action_from_signal([
+            0.8 * risk, 0.7 * risk, -0.6 * risk
+        ])
+
+    def observe(self, tr):
+        jac = tr.jacobian_sketch
+        grad = tr.feature_gradient_sketch
+        margin = tr.info.get("old_margin")
+        if jac is not None and grad is not None:
+            jac = np.asarray(jac, dtype=np.float64)
+            grad = np.asarray(grad, dtype=np.float64)
+            # Gradient descent follows -g; positive distance change is a
+            # predicted loss of the old-prototype functional proxy.
+            predicted = max(0.0, -float(jac @ grad))
+            actual = 0.0
+            if margin is not None and self.previous_margin is not None:
+                actual = max(0.0, float(self.previous_margin) - float(margin))
+            if predicted > 1e-8:
+                target_scale = actual / predicted
+                self.calibration = float(np.clip(
+                    0.95 * self.calibration + 0.05 * target_scale, 0.1, 5.0))
+            self.predicted_damage = predicted
+            self.history.append({
+                "state": self.normalize_state(tr.state),
+                "jacobian": jac.copy(), "gradient": grad.copy(),
+                "predicted_damage": predicted, "actual_damage_proxy": actual,
+            })
+        if margin is not None:
+            self.previous_margin = float(margin)
+        super().observe(tr)
+
+
+class M11FunctionalNullspaceProtection(IndependentMechanism61):
+    mechanism_id = "M11"
+    name = "R61-M11"
+    needs_grad = True
+    required_hooks = ("functional_feature_gradient", "functional_margin_jacobian")
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.basis_memory = deque(maxlen=256)
+        self.latest_gradient = None
+        self.latest_leakage = 0.0
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        if self.latest_gradient is None or not self.basis_memory:
+            self.last_hooks = ["functional_nullspace_cold_start"]
+            return self.action_from_signal(np.zeros(7), use_layers=True)
+        rows = sorted(
+            self.basis_memory,
+            key=lambda r: np.linalg.norm(r["state"] - x)
+        )[:32]
+        matrix = np.stack([r["jacobian"] for r in rows], axis=0)
+        _, singular, vh = np.linalg.svd(matrix, full_matrices=False)
+        rank = int(np.sum(singular > max(1e-6, singular.max() * 0.05))) if singular.size else 0
+        if rank <= 0:
+            leakage = 0.0
+        else:
+            basis = vh[:rank].T
+            g = self.latest_gradient
+            projection = basis @ (basis.T @ g)
+            leakage = float(np.linalg.norm(projection) /
+                            max(1e-8, np.linalg.norm(g)))
+        self.latest_leakage = float(np.clip(leakage, 0.0, 1.0))
+        signal = np.zeros(7)
+        # The feature Jacobian is the final-stage functional coordinate; only
+        # layer4 is attenuated. This is an explicit blockwise approximation.
+        signal[6] = -1.2 * self.latest_leakage
+        self.last_hooks = ["historical_jacobian_basis_retrieval",
+                           "feature_gradient_nullspace_projection"]
+        return self.action_from_signal(signal, use_layers=True)
+
+    def observe(self, tr):
+        if tr.jacobian_sketch is not None:
+            self.basis_memory.append({
+                "state": self.normalize_state(tr.state),
+                "jacobian": np.asarray(tr.jacobian_sketch, dtype=np.float64).copy(),
+            })
+        if tr.feature_gradient_sketch is not None:
+            self.latest_gradient = np.asarray(
+                tr.feature_gradient_sketch, dtype=np.float64).copy()
+        super().observe(tr)
+
+
+class M12LayerwiseFunctionalConsequence(IndependentMechanism61):
+    mechanism_id = "M12"
+    name = "R61-M12"
+    needs_grad = True
+    layer_action = True
+    required_hooks = ("layer_gradient_probe", "sampled_parameter_update")
+
+    def __init__(self, seed=0, lr=0.02, eps=0.0):
+        super().__init__(seed, lr, eps)
+        self.models = [
+            {"w": np.zeros((13, 2)), "P": np.eye(13) * 12.0, "count": 0,
+             "update_rms": 0.0}
+            for _ in range(4)
+        ]
+
+    def _phi(self, x, layer_doses, update_rms):
+        return np.concatenate((x[::4], layer_doses, [np.log1p(max(0.0, update_rms))]))
+
+    def act(self, state):
+        x = self.normalize_state(state)
+        scales = np.ones(4)
+        if sum(m["count"] for m in self.models) < 8:
+            noise = self.rng.normal(0.0, max(self.eps, 0.018), 4)
+            noise -= noise.mean()
+            scales = project_layer_scales(1.0 + noise)
+            self.last_hooks = ["layer_consequence_orthogonal_exploration"]
+            return self.action_from_full(np.concatenate((_BASE7[:3], scales)))
+        for i, model in enumerate(self.models):
+            utilities = []
+            for value in (0.90, 1.10):
+                doses = np.zeros(4)
+                doses[i] = value - 1.0
+                phi = self._phi(x, doses, model["update_rms"])
+                pred = phi @ model["w"]
+                utilities.append(float(pred[0] + pred[1]))
+            marginal = (utilities[1] - utilities[0]) / 0.20
+            scales[i] = 1.0 + 0.18 * np.tanh(marginal)
+        self.last_hooks = ["four_independent_layer_consequence_models"]
+        return self.action_from_full(np.concatenate((_BASE7[:3],
+                                                       project_layer_scales(scales))))
+
+    def observe(self, tr):
+        x = self.normalize_state(tr.state)
+        doses = np.asarray(tr.action[3:7], dtype=np.float64) - 1.0
+        y = np.asarray([tr.outcome[0], tr.outcome[1]], dtype=np.float64)
+        for i, layer in enumerate(("layer1", "layer2", "layer3", "layer4")):
+            rec = (tr.layer_signals or {}).get(layer, {})
+            update_rms = float(rec.get("sampled_parameter_update_rms", 0.0))
+            model = self.models[i]
+            phi = self._phi(x, doses, update_rms)
+            px = model["P"] @ phi
+            gain = px / max(1e-8, 1.0 + float(phi @ px))
+            err = y - phi @ model["w"]
+            model["w"] += np.outer(gain, err)
+            model["P"] -= np.outer(gain, phi @ model["P"])
+            model["P"] = 0.5 * (model["P"] + model["P"].T)
+            model["count"] += 1
+            model["update_rms"] = (
+                0.9 * model["update_rms"] + 0.1 * update_rms
+            )
+        super().observe(tr)

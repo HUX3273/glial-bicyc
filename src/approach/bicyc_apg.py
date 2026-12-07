@@ -151,9 +151,26 @@ class Appr(OfficialAppr):
         self._glia_action = None
         self._glia40 = None
         self._glia40_action = None
+        _arm61 = os.environ.get("GLIA_FSCCL61_ARM", "").strip()
         _arm60 = os.environ.get("GLIA_FSCCL60_ARM", "").strip()
         _arm40 = os.environ.get("GLIA_FSCCL40_ARM", "").strip()
-        if _arm60:
+        if _arm61 and (_arm60 or _arm40 or os.environ.get("GLIA_FSCCL_ARM", "").strip()):
+            raise ValueError(
+                "FSCCL-61 forbids multiple glia controller entries in one run: "
+                f"61={_arm61!r} 60={_arm60!r} 40={_arm40!r} "
+                f"20={os.environ.get('GLIA_FSCCL_ARM', '')!r}")
+        if _arm61:
+            from approach.glia61.controller import Glia61Controller
+            self._glia40 = Glia61Controller(
+                _arm61,
+                seed=int(os.environ.get("GLIA_FSCCL61_SEED", "0") or 0),
+                log_path=os.environ.get("GLIA_FSCCL61_LOG", ""),
+                lr=float(os.environ.get("GLIA_FSCCL61_LR", "0.02") or 0.02),
+                eps=float(os.environ.get("GLIA_FSCCL61_EPS", "0.0") or 0.0),
+                grad_every=int(os.environ.get("GLIA_FSCCL61_GRAD_EVERY", "4") or 4),
+            )
+            self._glia40.attach_layer_hooks(self.model)
+        elif _arm60:
             from approach.glia60.controller import Glia60Controller
             self._glia40 = Glia60Controller(
                 _arm60,
@@ -904,6 +921,22 @@ class Appr(OfficialAppr):
                 self._apg_last_q = q
                 self._apg.form(h_np, q)
                 refreshed_delta = self._apg.refresh_count - refresh_before
+
+                if os.environ.get("GLIA_FSCCL61_TRACE_PATH", "").strip():
+                    try:
+                        from approach.glia61.trace import write_step_trace
+                        write_step_trace(
+                            task=int(t), epoch=int(epoch), batch_idx=int(batch_idx),
+                            loss=float(total_loss.detach()),
+                            cls_loss=float(cls_loss.detach()),
+                            kd_loss=float(kd_loss.detach()),
+                            params=flat_params,
+                            lr=float(optimizer.param_groups[0].get("lr", 0.0)),
+                            action=(dict(self._glia40_action)
+                                    if getattr(self, "_glia40_action", None) else None),
+                        )
+                    except Exception as exc:
+                        print("[fsccl61-trace] failed:", repr(exc), flush=True)
 
                 if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
                     self._apg_emit(self._apg_batch_record(

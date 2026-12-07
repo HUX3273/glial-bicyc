@@ -104,21 +104,27 @@ class LayerwiseGradientProbe:
 class Glia40Controller:
     def __init__(self, arm: str, seed: int = 0, log_path: str = "",
                  lr: float = 0.02, eps: float = 0.35, grad_every: int = 4,
-                 policy_builder=None):
+                 policy_builder=None, action_center=None):
         self.arm = str(arm).upper()
         builder = policy_builder or build_policy40
         self.policy: BasePolicy40 = builder(self.arm, seed=seed, lr=lr, eps=eps)
         self.observer = StateObserver()
         self.sentinel = FunctionalSignature()
-        self.dose = DoseBalancer()
+        self.action_center = (
+            CENTER.copy() if action_center is None
+            else np.asarray(action_center, dtype=np.float64).reshape(3).copy()
+        )
+        self.dose = DoseBalancer(center=self.action_center)
         self.logger = SignalLogger(log_path)
         self.grad_every = max(1, int(grad_every))
         self.layer_probe = LayerwiseGradientProbe()
         self.last_state = np.zeros(STATE_DIM, dtype=np.float64)
         self._prev_param_vec = None
-        self.last_action = CENTER.copy()
+        self.last_action = self.action_center.copy()
         self.last_action_dict: Dict[str, float] = {
-            "distill_mult": CENTER[0], "apg_blend": CENTER[1], "lr_mult": CENTER[2],
+            "distill_mult": self.action_center[0],
+            "apg_blend": self.action_center[1],
+            "lr_mult": self.action_center[2],
         }
         self.prev_feat: Optional[np.ndarray] = None
         self.prev_loss: Optional[float] = None

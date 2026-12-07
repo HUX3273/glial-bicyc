@@ -52,7 +52,11 @@ class Appr(LEBTAppr, APGAppr):
     """Official BiCyC + LEBT transport + APG plastic-channel routing."""
 
     def __init__(self, *args, apg_mode: str = "lebt_apg_transport_aware", **kwargs):
-        apply_policy()
+        if os.environ.get("GLIA_FSCCL61_ARM", "").strip():
+            from approach.glia61.config import apply_policy61
+            apply_policy61()
+        else:
+            apply_policy()
         raw = str(apg_mode).lower()
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]
@@ -109,8 +113,13 @@ class Appr(LEBTAppr, APGAppr):
         # env var is unset the H6 path is unchanged.
         self._glia = None
         self._glia_action = None
+        _arm61 = os.environ.get("GLIA_FSCCL61_ARM", "").strip()
         _arm = os.environ.get("GLIA_FSCCL_ARM", "").strip()
-        if _arm:
+        if _arm61 and _arm:
+            raise ValueError(
+                "FSCCL-61 forbids GLIA_FSCCL_ARM/glia20 and "
+                f"GLIA_FSCCL61_ARM in the same run: {_arm!r} vs {_arm61!r}")
+        if _arm and not _arm61:
             from approach.glia20.controller import GliaController
             self._glia = GliaController(
                 _arm,
@@ -130,6 +139,13 @@ class Appr(LEBTAppr, APGAppr):
         self._apg_old_q = self._build_old_class_basis()
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+
+    def post_train_process(self, t, trn_loader):
+        super().post_train_process(t, trn_loader)
+        if getattr(self, "_glia40", None) is not None:
+            flush = getattr(self._glia40, "flush_identity", None)
+            if flush is not None:
+                flush()
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

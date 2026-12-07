@@ -1,0 +1,74 @@
+import json
+import os
+import tempfile
+import unittest
+
+import numpy as np
+
+from approach.glia61.base import (BASE_ACTION, BASE_ACTION_VEC, action_delta,
+                                  clip_action, is_neutral)
+from approach.glia61.config import (FROZEN_H6_EFF, apply_policy61,
+                                    config_hash, effective_config,
+                                    parse_mechanism_config)
+from approach.glia61.policies import build_policy61
+
+
+class BaseActionTest(unittest.TestCase):
+    def test_neutral(self):
+        self.assertTrue(is_neutral(BASE_ACTION))
+        self.assertAlmostEqual(float(np.linalg.norm(np.array(list(action_delta(BASE_ACTION).values())))), 0.0)
+
+    def test_clip(self):
+        a = clip_action({"distill_mult": 9.0, "apg_blend": -1.0, "lr_mult": 0.0})
+        self.assertEqual(a["distill_mult"], 1.50)
+        self.assertEqual(a["apg_blend"], 0.0)
+        self.assertEqual(a["lr_mult"], 0.50)
+
+
+class ConfigTest(unittest.TestCase):
+    def test_rejects_h6_key(self):
+        with self.assertRaises(ValueError):
+            parse_mechanism_config('{"GLIA_APG_BLEND": "0.2"}')
+
+    def test_accepts_61_key(self):
+        cfg = parse_mechanism_config('{"GLIA_FSCCL61_FOO": "1"}')
+        self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+
+    def test_precedence_and_hash(self):
+        cfg = effective_config({"GLIA_FSCCL61_FOO": "1"})
+        self.assertEqual(cfg["GLIA_APG_BLEND"], "0.10")
+        self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+        self.assertEqual(config_hash(cfg), config_hash(dict(cfg)))
+
+    def test_apply_writes_effective(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.environ["GLIA_FSCCL61_RUN_DIR"] = d
+            os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = '{"GLIA_FSCCL61_FOO": "1"}'
+            try:
+                cfg = apply_policy61()
+                self.assertEqual(os.environ["GLIA_APG_BLEND"], "0.10")
+                self.assertEqual(cfg["GLIA_FSCCL61_FOO"], "1")
+                for name in ("requested_config.json", "effective_config.json",
+                             "config_hash.json"):
+                    self.assertTrue(os.path.isfile(os.path.join(d, name)))
+            finally:
+                os.environ.pop("GLIA_FSCCL61_RUN_DIR", None)
+                os.environ.pop("GLIA_FSCCL61_MECHANISM_JSON", None)
+
+
+class PolicyTest(unittest.TestCase):
+    def test_fixed_and_zero_hook(self):
+        p = build_policy61("R61-FIXED")
+        self.assertEqual(p.act(np.zeros(32)), BASE_ACTION)
+        z = build_policy61("R61-ZEROHOOK")
+        self.assertEqual(z.act(np.zeros(32)), BASE_ACTION)
+        self.assertEqual(z.last_hooks, ["zero_probe"])
+
+    def test_mxx_fails(self):
+        with self.assertRaises(NotImplementedError):
+            build_policy61("R61-M01")
+
+
+if __name__ == "__main__":
+    unittest.main()
+

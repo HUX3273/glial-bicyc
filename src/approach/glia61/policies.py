@@ -200,8 +200,9 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
     if key not in POLICIES61:
         if key.startswith("R61-M") and key.endswith(SHUFFLE_SUFFIX):
             mid = key[5:7]
-            if not (mid.isdigit() and 1 <= int(mid) <= 20):
-                raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
+            if (not (mid.isdigit() and 1 <= int(mid) <= 20)
+                    or key != "R61-M" + mid + SHUFFLE_SUFFIX):
+                raise KeyError(f"unknown FSCCL-61 shuffle arm: {key!r}")
             # Stage 1E: per-candidate counterfactual.  require_source=True
             # removes the synthetic-bank fallback unconditionally, regardless
             # of environment variables.  The bank MUST be the candidate's own
@@ -210,8 +211,9 @@ def build_policy61(arm: str, seed: int = 0, lr: float = 0.02, eps: float = 0.0):
                                               require_source=True)
         if key.startswith("R61-M"):
             mid = key[5:7]
-            if not (mid.isdigit() and 1 <= int(mid) <= 20):
-                raise KeyError(f"unknown FSCCL-61 mechanism id: {mid!r}")
+            if (not (mid.isdigit() and 1 <= int(mid) <= 20)
+                    or key != "R61-M" + mid):
+                raise KeyError(f"unknown FSCCL-61 mechanism arm: {key!r}")
             # Each authoritative mechanism has its own learner, memory and
             # retrieval/action path.  No R41-R60 adapter fallback exists.
             from .mechanisms import build_mechanism61

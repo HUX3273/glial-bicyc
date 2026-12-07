@@ -7,8 +7,7 @@ on:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"
       - "src/approach/bicyc_apg.py"
-      - "tests/test_transition61.py"
-      - "tests/test_stage1e_runtime.py"
+      - "tests/test_*.py"
       - "fsccl61/stage2/**"
       - "fsccl61/pipeline/**"
       - ".github/workflows/fsccl61-cpu.yml"
@@ -42,4 +41,4 @@ jobs:
           python -m compileall -q src/approach/glia61 src/approach/glia40 src/approach/bicyc_apg.py fsccl61/pipeline/transition_audit.py
       - name: Run Transition61 and Stage 1E contract tests
         run: |
-          pytest -q tests/test_transition61.py tests/test_stage1e_runtime.py
+          pytest -q tests/test_*.py

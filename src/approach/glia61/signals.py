@@ -136,8 +136,12 @@ def functional_margin_jacobian_sketch(features, prototype_means,
     if features is None or prototype_means is None:
         return None
     try:
-        f = features.detach().float().mean(0).cpu().numpy().astype(np.float64)
-        p = prototype_means.detach().float().cpu().numpy().astype(np.float64)
+        f = (features.detach().float().mean(0).cpu().numpy().astype(np.float64)
+             if hasattr(features, "detach")
+             else np.asarray(features, dtype=np.float64).mean(0))
+        p = (prototype_means.detach().float().cpu().numpy().astype(np.float64)
+             if hasattr(prototype_means, "detach")
+             else np.asarray(prototype_means, dtype=np.float64))
         if f.ndim != 1 or p.ndim != 2 or p.shape[0] == 0 or p.shape[1] != f.size:
             return None
         delta = f[None, :] - p

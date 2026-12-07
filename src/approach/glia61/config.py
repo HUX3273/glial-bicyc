@@ -56,12 +56,36 @@ def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
     if not isinstance(obj, dict):
         raise ValueError("GLIA_FSCCL61_MECHANISM_JSON must be a JSON object")
     out: Dict[str, str] = {}
+    allowed = {
+        "GLIA_FSCCL61_MECHANISM_ID",
+        "GLIA_FSCCL61_LR",
+        "GLIA_FSCCL61_EPS",
+        "GLIA_FSCCL61_GRAD_EVERY",
+    }
     for k, v in obj.items():
         key = str(k)
-        if not key.startswith("GLIA_FSCCL61_"):
+        if key not in allowed:
             raise ValueError(
-                f"mechanism config may only use GLIA_FSCCL61_* keys, got {key!r}")
+                f"unsupported FSCCL-61 mechanism config key {key!r}; "
+                "legacy SOURCE_RULE/action-center fields are forbidden")
         out[key] = str(v)
+    if out:
+        required = allowed
+        missing = required - set(out)
+        if missing:
+            raise ValueError(f"incomplete mechanism config; missing {sorted(missing)}")
+        mid = out["GLIA_FSCCL61_MECHANISM_ID"].strip().upper()
+        if mid not in {"M%02d" % i for i in range(1, 21)}:
+            raise ValueError(f"unknown mechanism ID in config: {mid!r}")
+        lr = float(out["GLIA_FSCCL61_LR"])
+        eps = float(out["GLIA_FSCCL61_EPS"])
+        grad_every = int(out["GLIA_FSCCL61_GRAD_EVERY"])
+        if not (0.0 < lr <= 0.1 and 0.0 <= eps <= 1.0 and 1 <= grad_every <= 100):
+            raise ValueError("mechanism LR/EPS/GRAD_EVERY outside audited bounds")
+        arm = os.environ.get("GLIA_FSCCL61_ARM", "").strip().upper()
+        if arm.startswith("R61-M") and arm[4:7] != mid:
+            raise ValueError(
+                f"mechanism config ID {mid} does not match requested arm {arm}")
     return out
 
 

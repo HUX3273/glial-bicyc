@@ -1,0 +1,27 @@
+{
+  "artifact": "stage1f_clean_worktree_evidence",
+  "branch": "fsccl61",
+  "code_commit_under_test": "7453738cbc8b96cd29d037b0d842b6fac2d329b0",
+  "commits_since_baseline_at_generation": [
+    "be4a1b942e0e5cbe0bba2e8941de7ea866b4f1f3 FSCCL-61 Stage 1F: evidence generator with per-test names (72 tests, 0 failures)",
+    "7453738cbc8b96cd29d037b0d842b6fac2d329b0 FSCCL-61 Stage 1F: strict log integrity, selector fail-closed, pairing authenticity tests",
+    "73cc74bfdecc1a89de232236f63ca03a3776cab9 FSCCL-61 Stage 1E: final audit, action schema doc, clean-worktree evidence",
+    "8e64323585769a0a55235e9c6e6ba70f021ff8c3 FSCCL-61 Stage 1E: clean-tree source manifest (139 files, schema fingerprint e55d4474)",
+    "692077636c29ebcdc9add57c453545beb64a2994 FSCCL-61 Stage 1E: full test evidence at commit d8a50b0 (61 tests, 0 failures)",
+    "d8a50b03909b79d01dc5ed6c5da80715cbd7c89c FSCCL-61 Stage 1E: full 7-component action schema, shuffle authenticity, fail-closed fallback",
+    "f6257f2e4d9d953cd57e59c3e7463725abe4f16a FSCCL-61 Stage 1D: clean worktree evidence",
+    "4d2b952e516de923d7ac9bed499468591cc4e5d0 FSCCL-61 Stage 1D: final audit, paired-control protocol, behaviour-audit method",
+    "819161ccd0fce93d9fe2e0fbfef68156aa081491 FSCCL-61 Stage 1D: clean-tree source manifest (137 files, head 2f51a6f)",
+    "2f51a6f6c1236e2ae728c3eea3ead36704c38ce6 FSCCL-61 Stage 1D: add full promotion-path tests and 50-test evidence",
+    "521d3ed88df943ec730653a0b6d9991f67b6dbf1 FSCCL-61 Stage 1D: cross-seed aggregator, real behaviour audit, state-shuffled promotion gate"
+  ],
+  "generated_utc": "2026-12-07T06:00:01.253896+00:00",
+  "head_at_evidence_generation": "be4a1b942e0e5cbe0bba2e8941de7ea866b4f1f3",
+  "head_is_descendant_of_baseline": true,
+  "n_commits_since_baseline_at_generation": 11,
+  "note": "This evidence is committed in a final commit that only adds the final audit document and this evidence file. head_at_evidence_generation is the code+evidence HEAD; the final commit changes no code, schema or threshold.",
+  "repo": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl61_dev",
+  "stage1c_baseline": "39ddb51a35d032a71c26b6578fc83678ee68753c",
+  "status_porcelain_tracked_at_generation": "",
+  "tracked_worktree_clean_at_generation": true
+}

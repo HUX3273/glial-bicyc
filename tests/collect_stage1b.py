@@ -74,8 +74,9 @@ def main():
         },
         "fixedbase_10ep": fixed,
         "state_shuffled_10ep": {
-            "status": "COMPLETE" if all(v.get("acc_tag_sha256") for v in shuffle.values())
-            else "RUNNING_OR_PARTIAL",
+            "status": "COMPLETE" if all(
+                v.get("final") and sum(abs(x) for x in v["final"]) > 0
+                for v in shuffle.values()) else "RUNNING_OR_PARTIAL",
             "source_mechanism": "FSCCL-60 R44 seed0 10ep (historical real controller)",
             "bank": {
                 "path": f"{ROOT}/runs_fsccl61/stage1b/shuffle_bank_r44_s0.npy",

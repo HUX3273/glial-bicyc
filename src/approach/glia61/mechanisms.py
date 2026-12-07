@@ -390,6 +390,8 @@ def build_mechanism61(arm: str, seed: int = 0, lr: float = 0.02,
                       eps: float = 0.0):
     key = str(arm).strip().upper()
     mid = key[4:7] if key.startswith("R61-M") else ""
+    if key != "R61-" + mid:
+        raise KeyError("unknown FSCCL-61 mechanism arm %r" % key)
     from . import mechanism_advanced as advanced
     classes = {
         "M01": M01PredictiveFunctionalState,

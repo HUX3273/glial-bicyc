@@ -107,5 +107,7 @@ StateObserver的acquisition/retention/outcome仍是训练期proxy，不是held-o
 - M01–M20独立builder与CPU行为测试已实现。
 - Stage 1F Gate 0仍通过；本轮未修改H6_eff、官方基线或10/30/200ep阈值。
 - 旧错误映射批次保持 `INVALID_STAGE2_MAPPING`，不可聚合。
+- M01–M20 JSON运行配置已移除所有R41–R60 `SOURCE_RULE` 映射。
+- Stage2 launch/worker 必须显式授权、匹配审核commit、使用clean checkout与新run root；旧队列不能被复用。
 - 新机制代码仍需最终Brain独立终审：HEAD、CI、runtime identity/hook counters、Transition61 v3审计、selector路径及CPU no-training smoke。
 - 本文件和CPU测试不自动授权GPU训练。

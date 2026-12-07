@@ -208,6 +208,8 @@ class Glia61Controller(Glia40Controller):
             "layer_conflict_var": 0.0, "layer_norm_ratio": 1.0,
         }
         super().prepare_gradients(appr, cls_loss, kd_loss, flat_params, batch_idx)
+        if any(self.layer_probe.store.values()):
+            self.hook_counts["layer_gradient_probe"] += 1
 
     def before_optimizer_step(self, appr, samples_per_parameter: int = 32) -> None:
         """Snapshot deterministic parameter coordinates after action scaling.
@@ -286,6 +288,9 @@ class Glia61Controller(Glia40Controller):
         outcome_full[4] = reward_full
         transition_info = dict(info or {})
         transition_info["layer_action_regularizer"] = layer_regularizer
+        intervention = getattr(self.policy, "last_intervention_record", None)
+        if intervention is not None:
+            transition_info["mechanism_intervention"] = dict(intervention)
         transition_info.update({
             "outcome_kind": "training_batch_proxy",
             "state_schema": STATE_SCHEMA,

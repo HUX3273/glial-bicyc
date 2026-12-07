@@ -14,6 +14,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from .base import BASE_ACTION, clip_action
+from ..glia40.state import Memory40
 
 
 class BasePolicy61:
@@ -29,16 +30,17 @@ class BasePolicy61:
         self.lr = float(lr)
         self.eps = float(eps)
         self.last_hooks: List[str] = []
+        self.memory = Memory40()
 
     def act(self, state: np.ndarray) -> Dict[str, float]:
         self.last_hooks = []
         return dict(BASE_ACTION)
 
     def observe(self, tr) -> None:
-        return None
+        self.memory.add(tr)
 
     def on_task_boundary(self) -> None:
-        return None
+        self.memory.clear_fast()
 
 
 class FixedBasePolicy61(BasePolicy61):

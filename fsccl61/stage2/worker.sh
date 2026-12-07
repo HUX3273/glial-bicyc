@@ -31,6 +31,11 @@ completed() {
   grep -q '"status": "COMPLETED"' "$d/run_record.json" 2>/dev/null || return 1
   [ -f "$d/summary.json" ] && [ -f "$d/actions.jsonl" ] && [ -f "$d/transitions61.jsonl" ]
 }
+failed() {
+  local d="$1"
+  [ -f "$d/run_record.json" ] &&
+    grep -Eq '"status"\s*:\s*"(FAILED|INVALID)"' "$d/run_record.json" 2>/dev/null
+}
 
 while :; do
   line=""
@@ -73,8 +78,22 @@ while :; do
     n=$(find "$ROOT" -maxdepth 1 -type d -name "${arm}_s${seed}_*" 2>/dev/null | wc -l)
     if [ "$n" -gt 0 ]; then log "$mid s$seed shuffle already reserved; skip"; continue; fi
     cand=$(find "$ROOT" -maxdepth 1 -type d -name "R61-${mid}_s${seed}_*" 2>/dev/null | head -n 1)
-    if [ -z "$cand" ] || ! completed "$cand"; then
-      log "$mid s$seed candidate not ready; requeue control"
+    if [ -z "$cand" ]; then
+      log "$mid s$seed candidate not reserved yet; requeue control"
+      ( flock -x 9; echo "$line" >> "$QUEUE" ) 9>"$LOCK"
+      sleep 90
+      continue
+    fi
+    if failed "$cand"; then
+      log "$mid s$seed candidate failed/invalid; control cannot be dose-matched, skip"
+      continue
+    fi
+    if [ ! -f "$cand/run_record.json" ]; then
+      log "$mid s$seed candidate directory has no run record; mark control skipped"
+      continue
+    fi
+    if ! completed "$cand"; then
+      log "$mid s$seed candidate still running; requeue control"
       ( flock -x 9; echo "$line" >> "$QUEUE" ) 9>"$LOCK"
       sleep 90
       continue

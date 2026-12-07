@@ -137,6 +137,22 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         self.assertEqual(len(action["layer_scales"]), 4)
         self.assertAlmostEqual(float(np.mean(action["layer_scales"])), 1.0, places=8)
 
+    def test_m20_learns_and_uses_a_source_to_target_action_transform(self):
+        p = M20CrossStateFunctionalTransfer(seed=23)
+        seq = [
+            (-2.5, 1.10), (2.5, 0.95), (-2.5, 1.10), (2.5, 0.95),
+        ]
+        for i, (offset, distill) in enumerate(seq):
+            action = np.asarray(BASE_FULL_VEC, dtype=np.float64).copy()
+            action[0] = distill
+            p.observe(make_tr(i, action=action, offset=offset))
+        self.assertGreaterEqual(len(p.nodes), 2)
+        self.assertIn((0, 1), p.maps)
+        target = make_tr(10, offset=2.5).state
+        action = p.act(target)
+        full = action_to_full_vec(action)
+        self.assertGreater(np.linalg.norm(full - BASE_FULL_VEC), 0.0)
+
     def test_m13_m14_m15_m16_m17_m18_m19_m20_learn_and_act(self):
         classes = [
             M13AcquisitionPlateauPredictor, M14ClassAcquisitionElasticity,

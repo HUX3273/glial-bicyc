@@ -64,3 +64,12 @@
 - 旧暂停批次仍不可用于 Stage 2 正式结果。
 
 **当前状态：Stage 2A 实现完成，等待 Brain 对最终 HEAD、CI 结果、runtime hook/identity、selector 对接和无训练 smoke 进行独立终审。终审通过前不启动新的 GPU 10ep 批次。**
+
+
+## 6. Stage 2 执行入口隔离
+
+- 原 `M01.json`–`M20.json` 中的 `GLIA_FSCCL61_SOURCE_RULE=R41...R60`、旧 layer-action 标记已全部删除；现在只包含机制 ID、LR、EPS 和 grad_every。
+- `launch.sh` 与 `worker.sh` 现在必须同时获得 `FSCCL61_STAGE2_AUTHORIZED=1`、Brain 审核的精确 commit SHA、干净仓库路径和全新 run root 才能启动。
+- 新 launcher 不复用旧 `stage2_10ep` 目录；Executor 必须指定隔离的新 run root。
+- worker 检查 canonical `transitions61.jsonl`；候选失败时对应 SHUF 不再无限重排队。
+- Stage 2 仍未获 GPU 启动授权；本节只是防止旧映射或旧队列被误启动。

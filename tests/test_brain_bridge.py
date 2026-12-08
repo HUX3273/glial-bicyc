@@ -95,7 +95,7 @@ class SupervisorTests(unittest.TestCase):
         self.assertIsInstance(result["exit_code"], int)
 
     def test_single_active_job_policy(self):
-        jid = self.submit("sleep.py")
+        jid = self.submit("sleep.py", timeout=3)
         rc, rejected = call(self.repo, self.state, "submit", {
             "script": "runners/ok.py", "args": [], "python": sys.executable,
             "env": {}, "timeout_seconds": 10,

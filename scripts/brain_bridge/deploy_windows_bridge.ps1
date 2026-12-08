@@ -51,8 +51,10 @@ try {
     $dirty = & git -C $Repo status --porcelain
     if ($LASTEXITCODE -ne 0 -or $dirty) { throw "Local checkout must be clean." }
     Check $Gh @("auth","status")
-    $taskInfo = (& schtasks.exe /query /tn $TaskName /fo list /v 2>&1 | Out-String)
-    if ($LASTEXITCODE -ne 0 -or $taskInfo -notmatch "Interactive") { throw "Task missing or not InteractiveToken; refusing deployment." }
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction Stop
+    if ([string]$task.Principal.LogonType -ne "InteractiveToken") { throw "Task LogonType is not InteractiveToken; refusing deployment." }
+    if ([string]$task.Settings.MultipleInstances -ne "IgnoreNew") { throw "Task MultipleInstancesPolicy is not IgnoreNew; refusing deployment." }
+    if ([string]$task.State -ne "Running") { throw "The existing bridge task is not Running; refusing deployment." }
 
     # Fetch deployment branch without checkout; keep the live host_agent.py untouched.
     Check "git" @("-C",$Repo,"fetch","origin",("+refs/heads/"+$Branch+":refs/heads/"+$Branch))
@@ -71,6 +73,9 @@ try {
     $agentChanged = $true
     $remoteTemp = "$($RemoteAgent).new.$Stamp"
     Check "scp" @("-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",$CandidateServer,($Server+":"+ $remoteTemp))
+    $localAgentSha = (Get-FileHash $CandidateServer -Algorithm SHA256).Hash.ToLowerInvariant()
+    $remoteAgentSha = (Remote "sha256sum $(Q $remoteTemp)").Split()[0].ToLowerInvariant()
+    if ($localAgentSha -ne $remoteAgentSha) { throw "server_agent.py SHA-256 mismatch after SCP." }
     Remote "chmod 700 $(Q $remoteTemp) && mv -f $(Q $remoteTemp) $(Q $RemoteAgent) && echo INSTALL_OK" | Out-Null
 
     # Offline source synchronization: bundle -> SCP -> validated server fetch/reset; never git pull.
@@ -80,6 +85,9 @@ try {
     if (Test-Path $Bundle) { Copy-Item -Force $Bundle "$($Bundle).$Stamp.bak" }
     Move-Item -Force $bundleTemp $Bundle
     Check "scp" @("-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",$Bundle,($Server+":"+ $RemoteBundle))
+    $localBundleSha = (Get-FileHash $Bundle -Algorithm SHA256).Hash.ToLowerInvariant()
+    $remoteBundleSha = (Remote "sha256sum $(Q $RemoteBundle)").Split()[0].ToLowerInvariant()
+    if ($localBundleSha -ne $remoteBundleSha) { throw "Git bundle SHA-256 mismatch after SCP." }
     $synced = RemoteAgent "sync_code" @{bundle_path=$RemoteBundle;branch=("refs/heads/"+$Branch);commit=$commit}
     if (-not $synced.ok -or $synced.head -ne $commit) { throw "Remote bundle sync failed or HEAD mismatch." }
     $repoChanged = $true
@@ -93,12 +101,22 @@ try {
     $newTxt = $rx.Replace($txt,('"'+$CandidateHost+'"'),1)
     Check "schtasks.exe" @("/end","/tn",$TaskName)
     $taskStopped = $true
-    Start-Sleep -Seconds 2
+    $endWait = (Get-Date).AddSeconds(15)
+    do {
+        Start-Sleep -Milliseconds 500
+        $task = Get-ScheduledTask -TaskName $TaskName
+    } while ([string]$task.State -eq "Running" -and (Get-Date) -lt $endWait)
+    if ([string]$task.State -eq "Running") { throw "Task did not stop; host command file was not changed." }
     [IO.File]::WriteAllText($RunCmd,$newTxt,[Text.UTF8Encoding]::new($false))
     $cmdChanged = $true
     Check "schtasks.exe" @("/run","/tn",$TaskName)
+    $startWait = (Get-Date).AddSeconds(20)
+    do {
+        Start-Sleep -Milliseconds 500
+        $task = Get-ScheduledTask -TaskName $TaskName
+    } while ([string]$task.State -ne "Running" -and (Get-Date) -lt $startWait)
+    if ([string]$task.State -ne "Running") { throw "Task did not return to Running after deployment." }
     $taskStopped = $false
-    Start-Sleep -Seconds 5
 
     $post = RemoteAgent "health" @{}
     if (-not $post.ok -or $post.git -ne $commit) { throw "Post-deployment remote health/HEAD mismatch." }

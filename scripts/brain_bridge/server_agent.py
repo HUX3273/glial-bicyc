@@ -11,6 +11,11 @@ def alive(pid):
     try: os.kill(pid,0); return True
     except ProcessLookupError: return False
     except PermissionError: return True
+def job_active(meta):
+    # A lost supervisor does not prove its child stopped; fail closed if either PID lives.
+    return meta.get("status") in ("starting","running","supervisor_lost") and (
+        alive(meta.get("supervisor_pid")) or alive(meta.get("pid"))
+    )
 def safe(root,rel):
     if not isinstance(rel,str) or not rel or rel.startswith(("/","\\")) or "\\" in rel: fail("invalid relative path")
     p=(root/rel).resolve()
@@ -105,7 +110,7 @@ def main():
             mf=old/"job.json"
             if not old.is_dir() or not mf.is_file(): continue
             m=read_json(mf)
-            if m.get("status") in ("starting","running") and alive(m.get("supervisor_pid")): fail("another GPU job is active: "+str(m.get("job_id")))
+            if job_active(m): fail("another GPU job is active or has an unverified live child: "+str(m.get("job_id")))
         jid=uuid.uuid4().hex; jd=jd_for(state,jid); jd.mkdir(parents=True)
         cmd=(["bash",str(path)] if path.suffix==".sh" else [py,"-u",str(path)])+args
         env={k:v for k,v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","API_KEY","PRIVATE_KEY"))}
@@ -163,7 +168,7 @@ def main():
         if not isinstance(commit,str) or len(commit)!=40 or any(c not in "0123456789abcdef" for c in commit): fail("invalid commit SHA")
         for mf in (state/".brain_bridge"/"jobs").glob("*/job.json"):
             m=read_json(mf)
-            if m.get("status") in ("starting","running") and alive(m.get("supervisor_pid")): fail("refusing sync while a GPU job is active")
+            if job_active(m): fail("refusing sync while a GPU job is active or has an unverified live child")
         dirty=subprocess.run(["git","-C",str(repo),"status","--porcelain"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
         if dirty.returncode or dirty.stdout.strip(): fail("canonical checkout is not clean; refusing reset")
         fetched=subprocess.run(["git","-C",str(repo),"fetch",str(bundle),branch],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)

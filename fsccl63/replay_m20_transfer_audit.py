@@ -212,6 +212,17 @@ def run_replay(args) -> dict:
             raise RuntimeError("runtime_identity act_count does not match actions log")
         if int(identity_preflight.get("observe_count", -1)) != len(transition_rows):
             raise RuntimeError("runtime_identity observe_count does not match transitions log")
+        runtime_cfg = identity_preflight.get("effective_config") or {}
+        if str(runtime_cfg.get("GLIA_FSCCL61_MECHANISM_ID", "")).upper() != "M20":
+            raise RuntimeError("runtime_identity does not attest mechanism M20")
+        if str(runtime_cfg.get("GLIA_FSCCL61_STATE_CONDITIONED", "")) != "1":
+            raise RuntimeError("runtime_identity does not attest state-conditioned M20")
+        if not np.isclose(float(runtime_cfg.get("GLIA_FSCCL61_LR", float("nan"))),
+                          args.lr, rtol=0.0, atol=1e-12):
+            raise RuntimeError("CLI lr does not match runtime_identity")
+        if not np.isclose(float(runtime_cfg.get("GLIA_FSCCL61_EPS", float("nan"))),
+                          args.eps, rtol=0.0, atol=1e-12):
+            raise RuntimeError("CLI eps does not match runtime_identity")
     if len(transition_rows) != len(action_rows):
         raise ValueError(
             f"transition/action count mismatch: {len(transition_rows)} vs "
@@ -318,7 +329,11 @@ def run_replay(args) -> dict:
                 decision_reason = "candidate_" + Counter(failures).most_common(1)[0][0]
             elif accepted_candidates:
                 decision_reason = "transfer_accepted"
-                accepted_edges.extend(row["edge"] for row in accepted_candidates)
+                chosen = max(
+                    accepted_candidates,
+                    key=lambda row: row["margin_over_neutral"],
+                )
+                accepted_edges.append(chosen["edge"])
             else:
                 positive_but_low_confidence = any(
                     row.get("margin_over_neutral", -float("inf")) > 0.0

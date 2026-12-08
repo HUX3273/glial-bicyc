@@ -60,9 +60,115 @@ class M07CausalMicroIntervention(IndependentMechanism61):
             })
         self.pending_probe = None
         self.last_applied_probe = None
+        self.credit_queued = 0
         self.credit_updates = 0
         self.last_intervention_record = None
         self.last_effect_estimates = np.zeros(3, dtype=np.float64)
+        self._prequential = {
+            "all": self._empty_prequential_bucket(),
+            "by_dimension": {
+                str(i): self._empty_prequential_bucket() for i in range(3)
+            },
+        }
+
+    @staticmethod
+    def _empty_prequential_bucket():
+        return {
+            "n": 0,
+            "sum_target": [0.0, 0.0],
+            "sum_prediction": [0.0, 0.0],
+            "sum_error": [0.0, 0.0],
+            "sum_abs_error": [0.0, 0.0],
+            "sum_sq_error": [0.0, 0.0],
+            "sum_weight": [0.0, 0.0],
+            "sum_weighted_error": [0.0, 0.0],
+            "sum_weighted_abs_error": [0.0, 0.0],
+            "sum_weighted_sq_error": [0.0, 0.0],
+        }
+
+    def _record_prequential(self, dim, prediction, target, weight):
+        for bucket in (self._prequential["all"],
+                       self._prequential["by_dimension"][str(int(dim))]):
+            bucket["n"] += 1
+            for j in range(2):
+                error = float(target[j] - prediction[j])
+                bucket["sum_target"][j] += float(target[j])
+                bucket["sum_prediction"][j] += float(prediction[j])
+                bucket["sum_error"][j] += error
+                bucket["sum_abs_error"][j] += abs(error)
+                bucket["sum_sq_error"][j] += error * error
+                bucket["sum_weight"][j] += float(weight)
+                bucket["sum_weighted_error"][j] += float(weight) * error
+                bucket["sum_weighted_abs_error"][j] += float(weight) * abs(error)
+                bucket["sum_weighted_sq_error"][j] += float(weight) * error * error
+
+    @staticmethod
+    def _summarize_prequential_bucket(bucket):
+        n = int(bucket["n"])
+        channels = {}
+        names = ("acquisition_training_proxy", "old_prototype_retention_training_proxy")
+        for j, name in enumerate(names):
+            sw = float(bucket["sum_weight"][j])
+            channels[name] = {
+                "n": n,
+                "mean_target": (float(bucket["sum_target"][j]) / n) if n else None,
+                "mean_prediction": (float(bucket["sum_prediction"][j]) / n) if n else None,
+                "bias_prediction_minus_target": (
+                    -float(bucket["sum_error"][j]) / n) if n else None,
+                "mae": (float(bucket["sum_abs_error"][j]) / n) if n else None,
+                "rmse": (float(bucket["sum_sq_error"][j]) / n) ** 0.5 if n else None,
+                "ipw_weight_sum": sw,
+                "ipw_weighted_bias_prediction_minus_target": (
+                    -float(bucket["sum_weighted_error"][j]) / sw) if sw else None,
+                "ipw_weighted_mae": (
+                    float(bucket["sum_weighted_abs_error"][j]) / sw) if sw else None,
+                "ipw_weighted_rmse": (
+                    float(bucket["sum_weighted_sq_error"][j]) / sw) ** 0.5 if sw else None,
+            }
+        return channels
+
+    def diagnostics(self):
+        queued = int(self.credit_queued)
+        credited = int(self.credit_updates)
+        right_censored = int(self.last_applied_probe is not None)
+        unobserved = int(self.pending_probe is not None)
+        return {
+            "schema": "m07_runtime_diagnostics_v1",
+            "outcome_semantics": (
+                "training_batch_acquisition_and_old_prototype_retention_proxies"),
+            "credit_accounting": {
+                "queued_actions": queued,
+                "credited_actions": credited,
+                "right_censored_actions": right_censored,
+                "actions_not_yet_observed": unobserved,
+                "accounting_identity": "queued=credited+right_censored",
+                "accounting_valid": (
+                    queued == credited + right_censored and unobserved == 0),
+            },
+            "response_model": {
+                "estimator": "prequential_one_step_ahead_weighted_rls",
+                "reference_assignment": "uniform_three_contrasts_and_two_signs",
+                "forgetting_factor": float(self.FORGETTING),
+                "credited_samples_by_contrast": {
+                    str(i): int(self.counts[i]) for i in range(3)
+                },
+                "prequential_calibration": {
+                    "all_contrasts": self._summarize_prequential_bucket(
+                        self._prequential["all"]),
+                    "by_contrast": {
+                        str(i): self._summarize_prequential_bucket(
+                            self._prequential["by_dimension"][str(i)])
+                        for i in range(3)
+                    },
+                },
+                "last_predicted_effect_by_contrast": [
+                    float(x) for x in self.last_effect_estimates
+                ],
+                "model_parameter_norms": [
+                    float(np.linalg.norm(m["theta"])) for m in self.models
+                ],
+            },
+        }
 
     def _context(self, state):
         x = self.normalize_state(state)
@@ -156,7 +262,14 @@ class M07CausalMicroIntervention(IndependentMechanism61):
             pphi = P @ phi
             den = self.FORGETTING + weight * float(phi @ pphi)
             gain = weight * pphi / max(1e-10, den)
-            error = target - phi @ model["theta"]
+            # Record prequential (before-update) predictions. These are
+            # calibration diagnostics for training proxies only, not held-out
+            # task accuracy or a causal estimate of final continual-learning
+            # metrics.
+            prediction = phi @ model["theta"]
+            self._record_prequential(
+                int(previous["dim"]), prediction, target, weight)
+            error = target - prediction
             model["theta"] += np.outer(gain, error)
             model["P"] = (P - np.outer(gain, phi @ P)) / self.FORGETTING
             model["P"] = 0.5 * (model["P"] + model["P"].T)
@@ -181,6 +294,7 @@ class M07CausalMicroIntervention(IndependentMechanism61):
                 "joint_propensity": float(pending["joint_propensity"]),
                 "stabilized_ipw_weight": float(pending["stabilized_ipw_weight"]),
             }
+            self.credit_queued += 1
             self.pending_probe = None
         super().observe(tr)
 

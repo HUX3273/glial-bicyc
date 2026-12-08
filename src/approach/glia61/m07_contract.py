@@ -54,8 +54,14 @@ def validate_m07_intervention(record, action, *, atol: float = 1e-7) -> None:
     if not isinstance(record, dict):
         raise ValueError("M07 intervention must be an object")
     try:
-        dimension = int(record["dimension"])
-        sign = int(record["sign"])
+        raw_dimension = record["dimension"]
+        raw_sign = record["sign"]
+        if (isinstance(raw_dimension, bool) or isinstance(raw_sign, bool)
+                or float(raw_dimension) != int(raw_dimension)
+                or float(raw_sign) != int(raw_sign)):
+            raise ValueError("M07 dimension and sign must be exact integers")
+        dimension = int(raw_dimension)
+        sign = int(raw_sign)
         p_positive = float(record["propensity_positive"])
         p_dimension = float(record["dimension_propensity"])
         p_sign = float(record["sign_propensity"])
@@ -73,6 +79,10 @@ def validate_m07_intervention(record, action, *, atol: float = 1e-7) -> None:
         raise ValueError("M07 intervention contains non-finite values")
     if dimension not in range(M07_DIMENSION_COUNT) or sign not in (-1, 1):
         raise ValueError("M07 intervention has invalid contrast assignment")
+    if record.get("propensity_semantics") != M07_PROPENSITY_SEMANTICS:
+        raise ValueError("M07 propensity semantics declaration mismatch")
+    if record.get("weighting_target") != "uniform_three_contrasts_and_two_signs":
+        raise ValueError("M07 stabilized weighting target declaration mismatch")
     if not 0.25 <= p_positive <= 0.75:
         raise ValueError("M07 positive-sign propensity outside [0.25, 0.75]")
     expected_sign = p_positive if sign == 1 else 1.0 - p_positive

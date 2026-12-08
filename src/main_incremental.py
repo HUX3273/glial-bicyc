@@ -337,6 +337,11 @@ def main(argv=None):
             weights, biases = last_layer_analysis(net.heads, t, taskcla, y_lim=True, sort_weights=True)
             logger.log_figure(name='weights', iter=t, figure=weights)
             logger.log_figure(name='bias', iter=t, figure=biases)
+    # FSCCL-68: single lifecycle close after all tasks and final evaluation.
+    # This runs before main() returns and therefore before the runner's
+    # summary collector reads m07_diagnostics.json.
+    appr.close()
+
     # Print Summary
     print("Train:")
     utils.print_summary(train_acc_taw, train_acc_tag, train_forg_taw, train_forg_tag)

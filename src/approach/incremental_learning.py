@@ -33,6 +33,11 @@ class Inc_Learning_Appr:
         self.eval_on_train = eval_on_train
         self.optimizer = None
 
+    def close(self):
+        """Normal-training lifecycle hook; no-op unless an approach has
+        resources that must be released after the final evaluation."""
+        return None
+
     @staticmethod
     def extra_parser(args):
         """Returns a parser containing the approach specific parameters"""

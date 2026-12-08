@@ -308,6 +308,9 @@ def validate_run(entry: dict, stage: str, arm: str,
 
     m07_diagnostics = None
     if arm == "R61-M07":
+        if record.get("m07_diagnostics_applicable") is not True:
+            out["reason"] = "m07_diagnostics_not_applicable"
+            return out
         diagnostics_path = record.get("m07_diagnostics") or ""
         diagnostics_sha = record.get("m07_diagnostics_sha256") or ""
         if not diagnostics_path or not os.path.isfile(diagnostics_path):

@@ -109,7 +109,7 @@ class PolicyTest(unittest.TestCase):
                         "GLIA_FSCCL61_EPS": "0.35",
                         "GLIA_FSCCL61_GRAD_EVERY": "4",
                     }
-                    if i == 20:
+                    if i in (7, 20):
                         mechanism_cfg["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
                     os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = json.dumps(
                         mechanism_cfg, sort_keys=True)
@@ -122,8 +122,8 @@ class PolicyTest(unittest.TestCase):
                     self.assertEqual(effective["GLIA_FSCCL61_MECHANISM_ID"], "M%02d" % i)
                     self.assertEqual(controller.identity["config_hash"],
                                      config_hash(effective))
-                    self.assertEqual("GLIA_FSCCL61_STATE_CONDITIONED" in effective, i == 20)
-                    if i == 20:
+                    self.assertEqual("GLIA_FSCCL61_STATE_CONDITIONED" in effective, i in (7, 20))
+                    if i in (7, 20):
                         self.assertEqual(effective["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
                     manifest = controller.identity["source_sha256"]
                     self.assertIn("src/approach/glia61/mechanism_base.py", manifest)

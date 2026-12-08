@@ -22,73 +22,135 @@ def _basis7():
 
 
 class M07CausalMicroIntervention(IndependentMechanism61):
+    """Contextual randomized dose-response learner for functional consequences.
+
+    Only three zero-sum layer contrasts are perturbed. Scalar controls remain
+    exactly at H6_eff, avoiding the order-dependent scalar DoseBalancer path.
+    Sign assignment is randomized with a logged, bounded propensity; an
+    online contextual RLS model estimates acquisition and old-prototype
+    retention proxy responses to the *realised* post-projection dose.
+    """
     mechanism_id = "M07"
     name = "R61-M07"
+    layer_action = True
     required_hooks = ("causal_micro_intervention",)
+
+    CONTEXT_INDEX = (17, 18, 19, 20, 21, 22, 25, 26, 27, 31)
+    BASE = _BASE7.copy()
+    DOSE = 0.035
+    FORGETTING = 0.999
 
     def __init__(self, seed=0, lr=0.02, eps=0.0):
         super().__init__(seed, lr, eps)
-        self.basis = _basis7()
-        self.ledger = deque(maxlen=1024)
-        self.paired_counts = np.zeros(7, dtype=np.int64)
-        self.effects = np.zeros(7, dtype=np.float64)
+        # Orthonormal contrasts span the three-dimensional mean-one layer
+        # allocation space; no scalar hyperparameter is experimentally moved.
+        self.basis = np.asarray([
+            [1.0 / np.sqrt(2.0), 1.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
+            [-1.0 / np.sqrt(2.0), 1.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
+            [0.0, -2.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
+            [0.0, 0.0, -3.0 / np.sqrt(12.0)],
+        ], dtype=np.float64)
+        # Each model regresses [acquisition, old-prototype retention proxy]
+        # on context and realised dose x context.
+        self.models = []
+        self.counts = np.zeros(3, dtype=np.int64)
+        for _ in range(3):
+            self.models.append({
+                "theta": np.zeros((22, 2), dtype=np.float64),
+                "P": np.eye(22, dtype=np.float64) * 8.0,
+            })
         self.pending_probe = None
+        self.last_applied_probe = None
+        self.credit_updates = 0
         self.last_intervention_record = None
-        self.delta = np.asarray([0.025, 0.02, 0.025, 0.035, 0.035, 0.035, 0.035])
+        self.last_effect_estimates = np.zeros(3, dtype=np.float64)
 
-    def _paired_effect(self, dim, state):
-        rows = [r for r in self.ledger if r["dim"] == dim
-                and np.linalg.norm(r["state"] - state) < 1.5]
-        pos = [r for r in rows if r["dose"] > 0]
-        neg = [r for r in rows if r["dose"] < 0]
-        if len(pos) < 1 or len(neg) < 1:
-            return None
-        mp = float(np.mean([r["utility"] for r in pos]))
-        mn = float(np.mean([r["utility"] for r in neg]))
-        dp = float(np.mean([r["dose"] for r in pos]))
-        dn = float(np.mean([r["dose"] for r in neg]))
-        if abs(dp - dn) < 1e-5:
-            return None
-        return (mp - mn) / (dp - dn)
+    def _context(self, state):
+        x = self.normalize_state(state)
+        selected = np.clip(x[np.asarray(self.CONTEXT_INDEX, dtype=np.int64)],
+                           -2.0, 2.0)
+        return np.concatenate(([1.0], selected))
+
+    @staticmethod
+    def _features(context, dose):
+        c = np.asarray(context, dtype=np.float64).reshape(11)
+        return np.concatenate((c, float(dose) * c))
+
+    def _slope(self, context, dim):
+        theta = self.models[int(dim)]["theta"]
+        # Sum acquisition and retention proxy marginal effects per unit dose.
+        return float(np.asarray(context) @ (theta[11:, 0] + theta[11:, 1]))
 
     def act(self, state):
-        x = self.normalize_state(state)
-        uncertainty = 1.0 / np.sqrt(self.paired_counts.astype(np.float64) + 1.0)
-        # Thompson-style stochastic allocation: the next probe is selected by
-        # posterior uncertainty, not a task/epoch schedule or fixed dimension cycle.
-        logits = uncertainty - 0.05 * np.abs(self.effects)
-        probs = np.exp(logits - logits.max())
+        context = self._context(state)
+        uncertainty = 1.0 / np.sqrt(self.counts.astype(np.float64) + 1.0)
+        logits = uncertainty - uncertainty.max()
+        probs = np.exp(logits)
         probs /= probs.sum()
-        dim = int(self.rng.choice(7, p=probs))
-        sign = int(self.rng.choice([-1, 1]))
-        dose = float(self.delta[dim])
-        vec = _BASE7 + sign * dose * self.basis[dim]
+        dim = int(self.rng.choice(3, p=probs))
+
+        slope = self._slope(context, dim)
+        estimated_gain = float(np.clip(slope * self.DOSE / 0.02, -20.0, 20.0))
+        sigmoid = 1.0 / (1.0 + np.exp(-estimated_gain))
+        # Keep both signs identifiable forever; propensity is known and logged.
+        p_positive = float(0.25 + 0.50 * sigmoid)
+        sign = 1 if self.rng.random() < p_positive else -1
+        dose = self.DOSE
+        layer_delta = sign * dose * self.basis[:, dim]
+        vector = self.BASE.copy()
+        vector[3:7] += layer_delta
+        vector[3:7] = project_layer_scales(vector[3:7])
+
         self.pending_probe = {
-            "dim": dim, "sign": sign, "requested_dose": dose,
-            "propensity": 0.5, "state": x.copy(),
+            "dim": dim, "sign": sign, "context": context.copy(),
+            "propensity_positive": p_positive,
         }
         self.last_intervention_record = {
-            "dimension": dim, "sign": sign, "requested_dose": dose,
-            "propensity": 0.5, "policy": "uncertainty_weighted_symmetric_probe",
+            "dimension": dim, "sign": sign,
+            "propensity_positive": p_positive,
+            "requested_dose": dose,
+            "policy": "contextual_randomized_layer_consequence",
+            "outcome_semantics": "training_batch_acquisition_and_old_prototype_retention_proxies",
         }
-        self.last_hooks = ["causal_micro_intervention"]
-        return self.action_from_full(vec)
+        self.last_effect_estimates = np.asarray([
+            self._slope(context, j) * self.DOSE for j in range(3)
+        ], dtype=np.float64)
+        self.last_hooks = ["causal_micro_intervention",
+                           "contextual_functional_consequence_model"]
+        return self.action_from_full(vector)
 
     def observe(self, tr):
+        # The training loop selects action_t before the forward pass, but
+        # outcome_t is computed from that forward pass before optimizer.step().
+        # Therefore outcome_t is evidence about action_(t-1), not action_t.
+        # Credit the previous applied probe first, then queue this batch's
+        # realised action for the next observation.
+        if self.last_applied_probe is not None:
+            previous = self.last_applied_probe
+            target = np.asarray(tr.outcome, dtype=np.float64)[:2]
+            phi = self._features(previous["context"], previous["realised_dose"])
+            model = self.models[int(previous["dim"])]
+            P = model["P"]
+            pphi = P @ phi
+            den = self.FORGETTING + float(phi @ pphi)
+            gain = pphi / max(1e-10, den)
+            error = target - phi @ model["theta"]
+            model["theta"] += np.outer(gain, error)
+            model["P"] = (P - np.outer(gain, phi @ P)) / self.FORGETTING
+            model["P"] = 0.5 * (model["P"] + model["P"].T)
+            self.counts[int(previous["dim"])] += 1
+            self.credit_updates += 1
+
         if self.pending_probe is not None:
-            p = self.pending_probe
-            actual = np.asarray(tr.action, dtype=np.float64) - _BASE7
-            dose = float(actual @ self.basis[p["dim"]])
-            self.ledger.append({
-                "state": p["state"].copy(), "dim": p["dim"], "dose": dose,
-                "utility": float(tr.outcome[0] + tr.outcome[1]),
-                "propensity": float(p["propensity"]),
-            })
-            effect = self._paired_effect(p["dim"], p["state"])
-            if effect is not None and np.isfinite(effect):
-                n = self.paired_counts[p["dim"]]
-                self.effects[p["dim"]] += (effect - self.effects[p["dim"]]) / float(n + 1)
-                self.paired_counts[p["dim"]] = n + 1
+            pending = self.pending_probe
+            actual_layer_delta = np.asarray(tr.action, dtype=np.float64)[3:7] - 1.0
+            realised_dose = float(actual_layer_delta @ self.basis[:, int(pending["dim"])])
+            self.last_applied_probe = {
+                "dim": int(pending["dim"]),
+                "context": pending["context"].copy(),
+                "realised_dose": realised_dose,
+                "propensity_positive": float(pending["propensity_positive"]),
+            }
             self.pending_probe = None
         super().observe(tr)
 

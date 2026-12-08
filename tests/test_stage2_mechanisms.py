@@ -5,8 +5,11 @@ import json
 import os
 import unittest
 
+import numpy as np
+
 from approach.glia61.policies import build_policy61
 from approach.glia61.config import parse_mechanism_config
+from approach.glia61.transition import Transition61
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUTH = os.path.join(REPO, "fsccl61", "stage2", "AUTHORITATIVE_MECHANISMS.md")
@@ -41,7 +44,7 @@ class Stage2PauseGuardTest(unittest.TestCase):
                 "GLIA_FSCCL61_MECHANISM_ID", "GLIA_FSCCL61_LR",
                 "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
             }
-            if mid == "M20":
+            if mid in ("M07", "M20"):
                 expected.add("GLIA_FSCCL61_STATE_CONDITIONED")
                 self.assertEqual(cfg["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
             self.assertEqual(set(cfg), expected)
@@ -68,6 +71,16 @@ class Stage2PauseGuardTest(unittest.TestCase):
             wrong["GLIA_FSCCL61_MECHANISM_ID"] = "M02"
             with self.assertRaises(ValueError):
                 parse_mechanism_config(json.dumps(wrong))
+
+            os.environ["GLIA_FSCCL61_ARM"] = "R61-M07"
+            m07 = dict(valid)
+            m07["GLIA_FSCCL61_MECHANISM_ID"] = "M07"
+            m07["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
+            self.assertEqual(parse_mechanism_config(json.dumps(m07)), m07)
+            missing_m07_attestation = dict(m07)
+            missing_m07_attestation.pop("GLIA_FSCCL61_STATE_CONDITIONED")
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(missing_m07_attestation))
 
             os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
             m20 = dict(valid)
@@ -133,6 +146,79 @@ class Stage2PauseGuardTest(unittest.TestCase):
         self.assertNotIn("--stage 30ep", script)
         self.assertNotIn("--stage 200ep", script)
         self.assertNotIn("R61-M01", script)
+
+    def test_m07_randomized_contextual_layer_consequence_learning(self):
+        policy = build_policy61("R61-M07", seed=17)
+        plus = np.zeros(32, dtype=np.float64)
+        minus = np.zeros(32, dtype=np.float64)
+        plus[17] = 1.0
+        minus[17] = -1.0
+        previous = None
+
+        def response(record):
+            dim, context_sign, realised = record
+            slopes = np.asarray([0.55 * context_sign, -0.35, 0.25])
+            value = slopes[dim] * realised
+            return np.asarray([
+                0.08 + 0.02 * context_sign + value,
+                0.04 - 0.01 * context_sign + 0.5 * value,
+                0.0, 0.0, 0.0,
+            ], dtype=np.float64)
+
+        for step in range(3600):
+            state = plus if step % 2 == 0 else minus
+            action = policy.act(state)
+            self.assertAlmostEqual(action["distill_mult"], 1.0, places=12)
+            self.assertAlmostEqual(action["apg_blend"], 0.10, places=12)
+            self.assertAlmostEqual(action["lr_mult"], 1.0, places=12)
+            layers = np.asarray(action["layer_scales"], dtype=np.float64)
+            self.assertAlmostEqual(float(layers.mean()), 1.0, places=10)
+            self.assertEqual(policy.last_intervention_record["policy"],
+                             "contextual_randomized_layer_consequence")
+            propensity = policy.last_intervention_record["propensity_positive"]
+            self.assertGreaterEqual(propensity, 0.25)
+            self.assertLessEqual(propensity, 0.75)
+
+            full_action = np.asarray([
+                action["distill_mult"], action["apg_blend"], action["lr_mult"],
+                *layers,
+            ], dtype=np.float64)
+            dim = int(policy.last_intervention_record["dimension"])
+            realised = float((full_action[3:7] - 1.0) @ policy.basis[:, dim])
+            outcome = (np.zeros(5, dtype=np.float64) if previous is None
+                       else response(previous))
+            tr = Transition61(
+                state=state, action=full_action,
+                reward=float(outcome[0] + outcome[1]),
+                next_state=state, outcome=outcome, arm="synthetic_m07_lagged_contract",
+            )
+            policy.observe(tr)
+            previous = (dim, float(state[17]), realised)
+
+        # One further observation credits the final action in the stream.
+        state = plus
+        action = policy.act(state)
+        full_action = np.asarray([
+            action["distill_mult"], action["apg_blend"], action["lr_mult"],
+            *action["layer_scales"],
+        ], dtype=np.float64)
+        outcome = response(previous)
+        policy.observe(Transition61(
+            state=state, action=full_action,
+            reward=float(outcome[0] + outcome[1]), next_state=state,
+            outcome=outcome, arm="synthetic_m07_lagged_flush",
+        ))
+
+        self.assertEqual(policy.credit_updates, 3600)
+        self.assertTrue(np.all(policy.counts > 300))
+        estimated_plus = policy._slope(policy._context(plus), 0)
+        estimated_minus = policy._slope(policy._context(minus), 0)
+        estimated_dim1 = policy._slope(policy._context(plus), 1)
+        estimated_dim2 = policy._slope(policy._context(plus), 2)
+        self.assertGreater(estimated_plus, 0.0)
+        self.assertLess(estimated_minus, 0.0)
+        self.assertLess(estimated_dim1, 0.0)
+        self.assertGreater(estimated_dim2, 0.0)
 
     def test_control_arms_still_build(self):
         for arm in ("R61-FIXED", "R61-ZEROHOOK"):

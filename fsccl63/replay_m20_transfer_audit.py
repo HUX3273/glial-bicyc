@@ -190,9 +190,12 @@ def run_replay(args) -> dict:
     sys.path.insert(0, str(repo / "src"))
     from approach.glia61 import mechanism_advanced as advanced
     from approach.glia61.transition import Transition61, TRANSITION_SCHEMA
+    from approach.glia61.base import BASE_ACTION_VEC
+    from approach.glia40.state import DoseBalancer
 
     policy_class = advanced.M20CrossStateFunctionalTransfer
     base_action = np.asarray(advanced._BASE7, dtype=np.float64).reshape(7)
+    neutral_center = np.asarray(BASE_ACTION_VEC, dtype=np.float64).reshape(3)
     transition_rows = load_jsonl(transition_path)
     action_rows = load_jsonl(actions_path)
     if not transition_rows:
@@ -215,6 +218,11 @@ def run_replay(args) -> dict:
         )
 
     policy = policy_class(seed=args.seed, lr=args.lr, eps=args.eps)
+    # Match Glia40Controller exactly: the policy action is transformed by a
+    # stateful scalar-dose EMA balancer, then optional layer scales are clipped
+    # and re-normalized. Transition61 stores this applied action, not the raw
+    # policy proposal.
+    dose_balancer = DoseBalancer(center=neutral_center)
     decision_counts = Counter()
     neutral_support_counts = Counter()
     candidate_support_counts = Counter()
@@ -323,7 +331,23 @@ def run_replay(args) -> dict:
                 )
 
         # Run the actual policy decision after the read-only diagnostics.
-        action = policy.act(state)
+        policy_action = policy.act(state)
+        action = dose_balancer.balance(policy_action)
+        scales = action.get("layer_scales") if isinstance(action, dict) else None
+        if scales is not None:
+            try:
+                normalized_scales = np.asarray(scales, dtype=np.float64).reshape(-1)
+                if (normalized_scales.size == 4
+                        and np.all(np.isfinite(normalized_scales))):
+                    normalized_scales = np.clip(normalized_scales, 0.50, 1.50)
+                    normalized_scales = normalized_scales / max(
+                        float(normalized_scales.mean()), 1e-8
+                    )
+                    action["layer_scales"] = [
+                        float(value) for value in normalized_scales
+                    ]
+            except Exception:
+                action.pop("layer_scales", None)
         hooks = list(getattr(policy, "last_hooks", []) or [])
         audit = getattr(policy, "last_transfer_audit", None) or {}
         actual_mode = (
@@ -381,6 +405,10 @@ def run_replay(args) -> dict:
         "actions_log": str(actions_path),
         "actions_log_sha256": sha256_file(actions_path),
         "source_policy_files_match_authorized_commit": source_comparison,
+        "controller_action_transform": {
+            "dose_balancer": "Glia40Controller DoseBalancer.balance (center=H6_eff BASE_ACTION_VEC)",
+            "layer_scale_normalization": "Glia40Controller clip[0.50,1.50] then divide by mean",
+        },
         "action_replay": {
             "match_count": action_match_count,
             "mismatch_count": action_mismatch_count,

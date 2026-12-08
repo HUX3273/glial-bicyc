@@ -2,7 +2,7 @@ name: FSCCL-61 CPU contract tests
 
 on:
   push:
-    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract, fsccl67-m07-ipw-causal-audit]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"

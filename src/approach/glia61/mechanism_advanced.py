@@ -102,9 +102,8 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         vector[3:7] = project_layer_scales(vector[3:7])
 
         # Log the probability of the realised sign, not only P(sign=+1).
-        # The canonical propensity is conditional on the selected contrast;
-        # also preserve dimension and joint probabilities to reconstruct the
-        # full adaptive randomisation.
+        # The canonical propensity is the joint probability of selecting this
+        # contrast and this sign. Keep its factors separately for auditability.
         sign_propensity = p_positive if sign == 1 else (1.0 - p_positive)
         dimension_propensity = float(probs[dim])
         joint_propensity = dimension_propensity * sign_propensity

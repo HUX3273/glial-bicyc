@@ -116,7 +116,7 @@ class SupervisorTests(unittest.TestCase):
         git(target, "config", "user.email", "bridge-test@example.invalid")
         git(target, "config", "user.name", "Bridge Test")
         (target / "README.md").write_text("old\\n")
-        git(target, "add", "README.md")
+        git(target, "add", "-A")
         git(target, "commit", "-m", "target baseline")
 
         source = self.base / "source"

@@ -53,11 +53,11 @@ def main():
         log=open(jd/"combined.log","ab",buffering=0)
         cmd=(["bash",str(path)] if path.suffix==".sh" else [py,"-u",str(path)])+args
         env={k:v for k,v in os.environ.items() if not any(x in k.upper() for x in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","API_KEY","PRIVATE_KEY"))}
+        inherited_ld = env.get("LD_LIBRARY_PATH", "")
         env.update(env_add)
         if "LD_LIBRARY_PATH" in env_add:
             prefix = env_add["LD_LIBRARY_PATH"]
-            inherited = env.get("LD_LIBRARY_PATH", "")
-            env["LD_LIBRARY_PATH"] = prefix + (os.pathsep + inherited if inherited else "")
+            env["LD_LIBRARY_PATH"] = prefix + (os.pathsep + inherited_ld if inherited_ld else "")
         env.setdefault("PYTHONUNBUFFERED","1")
         p=subprocess.Popen(cmd,cwd=str(repo),env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,close_fds=True)
         meta={"job_id":jid,"pid":p.pid,"script":script,"args":args,"started_at":datetime.datetime.utcnow().isoformat()+"Z","timeout_seconds":timeout,"deadline_epoch":time.time()+timeout,"status":"running"}

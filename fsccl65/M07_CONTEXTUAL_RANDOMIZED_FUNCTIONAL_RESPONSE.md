@@ -30,13 +30,17 @@ The controller should then allocate layer plasticity according to the estimated 
 
 ## 3. Key design changes
 
-### A. Remove scalar action perturbations
+### A. Correct the one-batch credit delay
+
+The real training loop calls `act()` before the current forward pass, but `Transition61.outcome` is computed from current-batch logits/features before the current optimizer update. Therefore the current observation is evidence about the *previous* batch's applied update, not the action selected immediately before this forward pass. M07 now stores the current realised probe and credits it only when the next batch's outcome arrives. The first observation is a warm-up with no prior probe; the final action is naturally right-censored unless another observation arrives. The synthetic contract explicitly simulates this one-step delay.
+
+### B. Remove scalar action perturbations
 
 Only the three-dimensional zero-sum layer allocation subspace is probed. The four layer scales remain mean-one normalized. `distill_mult`, `apg_blend`, and `lr_mult` remain exactly at the frozen H6_eff center.
 
 This avoids the scalar DoseBalancer's order-dependent mean-subtraction path and keeps the experiment focused on where the observed gradient conflict is localized.
 
-### B. Randomized signed interventions
+### C. Randomized signed interventions
 
 At each decision:
 - select one of three orthogonal layer contrasts using uncertainty-weighted allocation;
@@ -46,13 +50,13 @@ At each decision:
 
 The sign remains randomized in both directions. The policy does not deterministically exploit its own current estimate and thereby destroy support.
 
-### C. Contextual online consequence model
+### D. Contextual online consequence model
 
 Each contrast owns a recursive least-squares model with forgetting factor 0.999. Its design vector contains a fixed functional context and the realised dose multiplied by that context. It predicts acquisition and retention proxies separately.
 
 The action effect is evaluated at the current context. This is materially different from averaging all positive-dose samples against all negative-dose samples inside a fixed Euclidean radius.
 
-### D. Explicit target limitation
+### E. Explicit target limitation
 
 The response target is `Transition61.outcome[:2]`: training-batch acquisition and old-prototype retention proxies. It is **not** held-out old-task accuracy, a causal test-set outcome, or a direct measure of final continual-learning performance.
 

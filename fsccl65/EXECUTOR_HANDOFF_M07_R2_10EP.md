@@ -41,17 +41,23 @@ ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage2_10ep_autho
 BASE=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6_eff_10ep_baseline.json
 PY=/home/hxz/miniconda3/envs/jittor_env/bin/python
 export LD_LIBRARY_PATH=/home/hxz/miniconda3/envs/jittor_env/lib:${LD_LIBRARY_PATH:-}
+[ ! -e "$ROOT" ] || { echo "Refusing to reuse existing run root: $ROOT"; exit 74; }
 mkdir -p "$ROOT"
 
 "$PY" runners/run_t05_autoresearch.py --seed 0 --gpu 1 --nepochs 10 \
   --run-root "$ROOT" --aggregate-root "$ROOT" --arm R61-M07 \
   --mechanism-json fsccl61/stage2/mechanisms/M07.json \
-  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_s0
-
+  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_s0 \
+  > "$ROOT/candidate_s0.log" 2>&1 &
+P0=$!
 "$PY" runners/run_t05_autoresearch.py --seed 1 --gpu 2 --nepochs 10 \
   --run-root "$ROOT" --aggregate-root "$ROOT" --arm R61-M07 \
   --mechanism-json fsccl61/stage2/mechanisms/M07.json \
-  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_s1
+  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_s1 \
+  > "$ROOT/candidate_s1.log" 2>&1 &
+P1=$!
+wait "$P0"
+wait "$P1"
 ```
 
 Wait for both candidates to reach `COMPLETED`. Record each exact run directory, run ID, `actions.jsonl`, `transitions61.jsonl`, `runtime_identity.json`, `summary.json`, and source manifest. Verify both candidate identities have identical commit, config hash, mechanism-config hash, and source manifest hash.
@@ -69,14 +75,19 @@ CAND1=/absolute/path/to/the/completed/R61-M07_seed1_run
   --mechanism-json fsccl61/stage2/mechanisms/M07.json \
   --shuffle-source "$CAND0/actions.jsonl" \
   --shuffle-source-run-id "$(basename "$CAND0")" \
-  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_shuf_s0
-
+  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_shuf_s0 \
+  > "$ROOT/shuf_s0.log" 2>&1 &
+P0=$!
 "$PY" runners/run_t05_autoresearch.py --seed 1 --gpu 2 --nepochs 10 \
   --run-root "$ROOT" --aggregate-root "$ROOT" --arm R61-M07-SHUF \
   --mechanism-json fsccl61/stage2/mechanisms/M07.json \
   --shuffle-source "$CAND1/actions.jsonl" \
   --shuffle-source-run-id "$(basename "$CAND1")" \
-  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_shuf_s1
+  --stage 10ep --baseline "$BASE" --tag fsccl65_m07_r2_shuf_s1 \
+  > "$ROOT/shuf_s1.log" 2>&1 &
+P1=$!
+wait "$P0"
+wait "$P1"
 ```
 
 ## 6. Final aggregation (after all four runs complete)

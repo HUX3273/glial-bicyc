@@ -459,6 +459,28 @@ class Glia61Controller(Glia40Controller):
     def close(self) -> None:
         zero_mode = os.environ.get("GLIA_FSCCL61_ZERO_INTERVENTION", "0") == "1"
         snapshot = self.flush_identity()
+        if getattr(self.policy, "mechanism_id", "") == "M07" and self.run_dir:
+            diagnostics = self.policy.diagnostics()
+            diagnostics.update({
+                "arm": self.arm,
+                "policy_class": self.policy.__class__.__name__,
+                "runtime_commit": self.runtime_commit,
+                "config_hash": self.identity.get("config_hash"),
+                "act_count": int(self.act_count),
+                "observe_count": int(self.observe_count),
+                "transition_count": int(self.transition_count),
+            })
+            write_json_atomic(
+                os.path.join(self.run_dir, "m07_diagnostics.json"), diagnostics)
+            accounting = diagnostics.get("credit_accounting", {})
+            if (not accounting.get("accounting_valid")
+                    or int(accounting.get("queued_actions", -1)) != self.act_count
+                    or int(accounting.get("credited_actions", -1))
+                       + int(accounting.get("right_censored_actions", -1))
+                       != self.act_count):
+                raise IdentityError(
+                    "INVALID_M07_CREDIT_ACCOUNTING: "
+                    + json.dumps(accounting, sort_keys=True))
         if self.transition_log_path and self.transition_count != self.observe_count:
             raise IdentityError(
                 "INVALID_TRANSITION_LOG_COUNT: "

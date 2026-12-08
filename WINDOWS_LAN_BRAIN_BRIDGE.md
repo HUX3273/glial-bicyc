@@ -59,7 +59,7 @@ In PowerShell from the Windows repository checkout:
 
     python scripts/brain_bridge/host_agent.py --server user@192.168.1.50 --remote-agent /home/user/brain_bridge/server_agent.py --remote-repo /data/hxz/glial-bicyc --remote-state /home/user/brain_bridge/state
 
-The process polls every 30 seconds. Keep the terminal alive for initial validation. Later, it can be launched by Windows Task Scheduler under the same account. Back up the local SQLite file.
+The process polls every 30 seconds. On the deployed Ubuntu 18.04 host, explicitly set --remote-python to the jittor_env Python 3.10 executable; the default python3 may be too old. Keep the terminal alive for initial validation. Later, it can be launched by Windows Task Scheduler under the same account. Back up the local SQLite file.
 
 ## 5. Health-only test
 

@@ -21,7 +21,7 @@ function Check($exe,[string[]]$args) {
     & $exe @args
     if ($LASTEXITCODE -ne 0) { throw "$exe failed: $($args -join ' ')" }
 }
-function Q([string]$s) { "'" + $s.Replace("'","'\'\''") + "'" }
+function Q([string]$s) { return "'" + $s + "'" }
 function Remote([string]$cmd) {
     $o = & ssh -o BatchMode=yes -o StrictHostKeyChecking=yes $Server $cmd
     if ($LASTEXITCODE -ne 0) { throw "SSH failed: $cmd" }
@@ -88,9 +88,9 @@ try {
     $localBundleSha = (Get-FileHash $Bundle -Algorithm SHA256).Hash.ToLowerInvariant()
     $remoteBundleSha = (Remote "sha256sum $(Q $RemoteBundle)").Split()[0].ToLowerInvariant()
     if ($localBundleSha -ne $remoteBundleSha) { throw "Git bundle SHA-256 mismatch after SCP." }
+    $repoChanged = $true
     $synced = RemoteAgent "sync_code" @{bundle_path=$RemoteBundle;branch=("refs/heads/"+$Branch);commit=$commit}
     if (-not $synced.ok -or $synced.head -ne $commit) { throw "Remote bundle sync failed or HEAD mismatch." }
-    $repoChanged = $true
 
     # Switch the cmd target only after ending the interactive scheduled task.
     Copy-Item -Force $RunCmd $cmdBackup

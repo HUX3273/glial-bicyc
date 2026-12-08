@@ -141,11 +141,14 @@ class TransitionContractTest(unittest.TestCase):
             path = os.path.join(d, "m07.jsonl")
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(json.dumps(tr.to_record()) + "\n")
-            report = audit_transition_log(path, expected_count=1)
+            report = audit_transition_log(
+                path, expected_count=1,
+                required_intervention_policy="contextual_randomized_layer_consequence")
             self.assertTrue(report["all_rows_valid"])
 
     def test_transition_jsonl_audit_rejects_missing_m07_propensity(self):
         intervention = {
+            "policy": "contextual_randomized_layer_consequence",
             "dimension": 1,
             "sign": -1,
             "propensity_positive": 0.40,
@@ -167,7 +170,9 @@ class TransitionContractTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(json.dumps(tr.to_record()) + "\n")
             with self.assertRaisesRegex(ValueError, "invalid M07 causal intervention"):
-                audit_transition_log(path)
+                audit_transition_log(
+                    path, required_intervention_policy=
+                    "contextual_randomized_layer_consequence")
 
     def test_transition_jsonl_audit_rejects_m07_action_or_probability_mismatch(self):
         dimension, sign, requested_dose = 1, -1, 0.035
@@ -203,7 +208,19 @@ class TransitionContractTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(json.dumps(tr.to_record()) + "\\n")
             with self.assertRaisesRegex(ValueError, "realised dose"):
-                audit_transition_log(path)
+                audit_transition_log(
+                    path, required_intervention_policy=
+                    "contextual_randomized_layer_consequence")
+
+    def test_transition_jsonl_audit_requires_m07_record_on_every_candidate_row(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m07_missing_record.jsonl")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(make_transition().to_record()) + "\\n")
+            with self.assertRaisesRegex(ValueError, "missing required intervention policy"):
+                audit_transition_log(
+                    path, required_intervention_policy=
+                    "contextual_randomized_layer_consequence")
 
     def test_transition_jsonl_audit_rejects_forbidden_sample_fields(self):
         with tempfile.TemporaryDirectory() as d:

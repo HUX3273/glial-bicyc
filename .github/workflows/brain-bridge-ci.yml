@@ -32,3 +32,22 @@ jobs:
           python scripts/brain_bridge/transfer.py --help
       - name: Exercise supervisor lifecycle and task schema
         run: python -m unittest discover -s tests -p "test_brain_bridge.py" -v
+
+  windows-deployment-script-parse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell deployment script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "scripts/brain_bridge/deploy_windows_bridge.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }

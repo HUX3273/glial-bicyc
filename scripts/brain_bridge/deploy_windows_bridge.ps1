@@ -17,9 +17,9 @@ $CandidateHost = "D:\brain-bridge\host_agent_v2.py"
 $CandidateServer = "D:\brain-bridge\server_agent.py.new"
 $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 
-function Check($exe,[string[]]$args) {
-    & $exe @args
-    if ($LASTEXITCODE -ne 0) { throw "$exe failed: $($args -join ' ')" }
+function Check($exe,[string[]]$ArgList) {
+    & $exe @ArgList
+    if ($LASTEXITCODE -ne 0) { throw "$exe failed: $($ArgList -join ' ')" }
 }
 function Q([string]$s) { return "'" + $s + "'" }
 function Remote([string]$cmd) {

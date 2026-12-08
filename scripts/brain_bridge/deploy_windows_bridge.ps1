@@ -68,6 +68,22 @@ try {
     $pre = RemoteAgent "health" @{}
     if (-not $pre.ok) { throw "Remote health preflight failed." }
 
+    # Prepare the command switch, then pause the poller before changing the remote checkout.
+    Copy-Item -Force $RunCmd $cmdBackup
+    $txt = [IO.File]::ReadAllText($RunCmd)
+    $pat = '(?i)(?:"[^"]*host_agent\.py"|[^\s"]*host_agent\.py)'
+    $rx = [regex]::new($pat,[Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if ($rx.Matches($txt).Count -ne 1) { throw "Expected exactly one host_agent.py reference in run_host_agent.cmd." }
+    $newTxt = $rx.Replace($txt,('"'+$CandidateHost+'"'),1)
+    Check "schtasks.exe" @("/end","/tn",$TaskName)
+    $taskStopped = $true
+    $endWait = (Get-Date).AddSeconds(15)
+    do {
+        Start-Sleep -Milliseconds 500
+        $task = Get-ScheduledTask -TaskName $TaskName
+    } while ([string]$task.State -eq "Running" -and (Get-Date) -lt $endWait)
+    if ([string]$task.State -eq "Running") { throw "Task did not stop; no remote code sync was attempted." }
+
     # server_agent.py is outside the repository and must be separately installed.
     Remote "cp -p $(Q $RemoteAgent) $(Q $remoteBackup) && echo BACKUP_OK" | Out-Null
     $agentChanged = $true
@@ -92,21 +108,7 @@ try {
     $synced = RemoteAgent "sync_code" @{bundle_path=$RemoteBundle;branch=("refs/heads/"+$Branch);commit=$commit}
     if (-not $synced.ok -or $synced.head -ne $commit) { throw "Remote bundle sync failed or HEAD mismatch." }
 
-    # Switch the cmd target only after ending the interactive scheduled task.
-    Copy-Item -Force $RunCmd $cmdBackup
-    $txt = [IO.File]::ReadAllText($RunCmd)
-    $pat = '(?i)(?:"[^"]*host_agent\.py"|[^\s"]*host_agent\.py)'
-    $rx = [regex]::new($pat,[Text.RegularExpressions.RegexOptions]::IgnoreCase)
-    if ($rx.Matches($txt).Count -ne 1) { throw "Expected exactly one host_agent.py reference in run_host_agent.cmd." }
-    $newTxt = $rx.Replace($txt,('"'+$CandidateHost+'"'),1)
-    Check "schtasks.exe" @("/end","/tn",$TaskName)
-    $taskStopped = $true
-    $endWait = (Get-Date).AddSeconds(15)
-    do {
-        Start-Sleep -Milliseconds 500
-        $task = Get-ScheduledTask -TaskName $TaskName
-    } while ([string]$task.State -eq "Running" -and (Get-Date) -lt $endWait)
-    if ([string]$task.State -eq "Running") { throw "Task did not stop; host command file was not changed." }
+    # Task is already stopped. Switch only the command target; keep task settings unchanged.
     [IO.File]::WriteAllText($RunCmd,$newTxt,[Text.UTF8Encoding]::new($false))
     $cmdChanged = $true
     Check "schtasks.exe" @("/run","/tn",$TaskName)
@@ -156,6 +158,16 @@ try {
 }
 catch {
     Write-Error $_
+    if ($cmdChanged) {
+        try {
+            $currentTask = Get-ScheduledTask -TaskName $TaskName
+            if ([string]$currentTask.State -eq "Running") {
+                Check "schtasks.exe" @("/end","/tn",$TaskName)
+                $taskStopped = $true
+                Start-Sleep -Seconds 2
+            }
+        } catch { Write-Warning "Could not stop the v2 host agent before rollback: $_" }
+    }
     if ($repoChanged -and $oldHead) { try { Remote "git -C $(Q $RemoteRepo) reset --hard $oldHead" | Out-Null } catch { Write-Warning "Remote HEAD rollback failed: $_" } }
     if ($agentChanged) { try { Remote "cp -p $(Q $remoteBackup) $(Q $RemoteAgent)" | Out-Null } catch { Write-Warning "Remote executor rollback failed: $_" } }
     if ($cmdChanged -and (Test-Path $cmdBackup)) { try { Copy-Item -Force $cmdBackup $RunCmd } catch { Write-Warning "Host command rollback failed: $_" } }

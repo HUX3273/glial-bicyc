@@ -95,6 +95,6 @@ The script must already exist in the offline checkout. This initial release does
 
 - First release runs one job at a time and monitors it to completion.
 - Job metadata and logs are stored in .brain_bridge/jobs/<job-id>/ under the state directory.
-- Server protocol supports health, submit, status, logs, stop, and collect. The first Windows issue poller exposes health and submit/status/log monitoring only.
+- Server protocol supports health, submit, status, logs, stop, and collect. `scripts/brain_bridge/aggregate61_entry.py` is a fixed-path allowlisted wrapper for the FSCCL stage aggregator; use it for the final post-SHUF aggregation. The first Windows issue poller exposes health and submit/status/log monitoring only.
 - The host agent and server agent must be installed manually once. ChatGPT cannot directly enter your LAN or run commands on your Windows/Linux machines from this chat.
 - Validate in order: static CI; SSH host-key pinning; server health-only probe; bidirectional small-file SHA-256 roundtrip; dry-run using --help; only then authorize a real FSCCL experiment.

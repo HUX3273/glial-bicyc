@@ -12,6 +12,7 @@ from approach.glia61.transition import (
     OUTCOME_DIM, STATE_DIM, STATE_SCHEMA, STATE_SCHEMA_FINGERPRINT,
     TRANSITION_SCHEMA,
 )
+from approach.glia61.m07_contract import M07_POLICY, validate_m07_intervention
 
 
 FORBIDDEN_KEYS = {
@@ -131,11 +132,18 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
                 raise ValueError("%s KD feature-gradient semantics missing/incorrect" % where)
             intervention = info.get("mechanism_intervention")
             if intervention is not None:
-                if (not isinstance(intervention, dict)
-                        or int(intervention.get("dimension", -1)) not in range(7)
-                        or int(intervention.get("sign", 0)) not in (-1, 1)
-                        or not 0.0 < float(intervention.get("propensity", 0.0)) <= 1.0
-                        or float(intervention.get("requested_dose", 0.0)) <= 0.0):
+                if not isinstance(intervention, dict):
+                    raise ValueError("%s invalid causal intervention record" % where)
+                if intervention.get("policy") == M07_POLICY:
+                    try:
+                        validate_m07_intervention(intervention, action)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError("%s invalid M07 causal intervention: %s" %
+                                         (where, exc))
+                elif (int(intervention.get("dimension", -1)) not in range(7)
+                      or int(intervention.get("sign", 0)) not in (-1, 1)
+                      or not 0.0 < float(intervention.get("propensity", 0.0)) <= 1.0
+                      or float(intervention.get("requested_dose", 0.0)) <= 0.0):
                     raise ValueError("%s invalid causal intervention propensity record" % where)
             expected_layer_reg = sum((v - 1.0) ** 2 for v in action[3:]) / 4.0
             if abs(float(info.get("layer_action_regularizer", float("nan")))

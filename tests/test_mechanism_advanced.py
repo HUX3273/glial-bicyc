@@ -93,6 +93,19 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
                              "contextual_randomized_layer_consequence")
             self.assertGreaterEqual(record["propensity_positive"], 0.25)
             self.assertLessEqual(record["propensity_positive"], 0.75)
+            expected_sign_propensity = (
+                record["propensity_positive"] if record["sign"] == 1
+                else 1.0 - record["propensity_positive"]
+            )
+            self.assertAlmostEqual(record["sign_propensity"],
+                                   expected_sign_propensity)
+            self.assertAlmostEqual(record["propensity"],
+                                   record["dimension_propensity"] *
+                                   record["sign_propensity"])
+            self.assertAlmostEqual(record["propensity"],
+                                   record["joint_propensity"])
+            self.assertGreater(record["propensity"], 0.0)
+            self.assertLessEqual(record["propensity"], 1.0)
             p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
         self.assertEqual(int(p.counts.sum()), 47)
         self.assertEqual(p.credit_updates, 47)

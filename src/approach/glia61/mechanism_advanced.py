@@ -101,13 +101,27 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         vector[3:7] += layer_delta
         vector[3:7] = project_layer_scales(vector[3:7])
 
+        # Log the probability of the realised sign, not only P(sign=+1).
+        # The canonical propensity is the joint probability of selecting this
+        # contrast and this sign. Keep its factors separately for auditability.
+        sign_propensity = p_positive if sign == 1 else (1.0 - p_positive)
+        dimension_propensity = float(probs[dim])
+        joint_propensity = dimension_propensity * sign_propensity
         self.pending_probe = {
             "dim": dim, "sign": sign, "context": context.copy(),
             "propensity_positive": p_positive,
+            "sign_propensity": sign_propensity,
+            "dimension_propensity": dimension_propensity,
+            "joint_propensity": joint_propensity,
         }
         self.last_intervention_record = {
             "dimension": dim, "sign": sign,
+            "propensity": joint_propensity,
             "propensity_positive": p_positive,
+            "dimension_propensity": dimension_propensity,
+            "joint_propensity": joint_propensity,
+            "sign_propensity": sign_propensity,
+            "propensity_semantics": "P(selected_dimension,observed_sign|pre_action_context)",
             "requested_dose": dose,
             "policy": "contextual_randomized_layer_consequence",
             "outcome_semantics": "training_batch_acquisition_and_old_prototype_retention_proxies",
@@ -150,6 +164,9 @@ class M07CausalMicroIntervention(IndependentMechanism61):
                 "context": pending["context"].copy(),
                 "realised_dose": realised_dose,
                 "propensity_positive": float(pending["propensity_positive"]),
+                "sign_propensity": float(pending["sign_propensity"]),
+                "dimension_propensity": float(pending["dimension_propensity"]),
+                "joint_propensity": float(pending["joint_propensity"]),
             }
             self.pending_probe = None
         super().observe(tr)

@@ -101,6 +101,62 @@ class TransitionContractTest(unittest.TestCase):
             self.assertTrue(report["all_rows_valid"])
             self.assertEqual(report["transition_count"], 1)
 
+    def test_transition_jsonl_audit_accepts_m07_joint_propensity_contract(self):
+        intervention = {
+            "dimension": 1,
+            "sign": -1,
+            "propensity": 0.15,
+            "propensity_positive": 0.40,
+            "dimension_propensity": 0.25,
+            "sign_propensity": 0.60,
+            "joint_propensity": 0.15,
+            "propensity_semantics":
+                "P(selected_dimension,observed_sign|pre_action_context)",
+            "requested_dose": 0.035,
+        }
+        tr = make_transition(info={
+            "outcome_kind": "training_batch_proxy",
+            "jacobian_semantics":
+                "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+            "feature_gradient_semantics":
+                "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+            "kd_feature_gradient_semantics":
+                "current_batch_kd_gradient_wrt_feature_mean_v1",
+            "layer_action_regularizer": 0.0,
+            "mechanism_intervention": intervention,
+        })
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m07.jsonl")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(tr.to_record()) + "\n")
+            report = audit_transition_log(path, expected_count=1)
+            self.assertTrue(report["all_rows_valid"])
+
+    def test_transition_jsonl_audit_rejects_missing_m07_propensity(self):
+        intervention = {
+            "dimension": 1,
+            "sign": -1,
+            "propensity_positive": 0.40,
+            "requested_dose": 0.035,
+        }
+        tr = make_transition(info={
+            "outcome_kind": "training_batch_proxy",
+            "jacobian_semantics":
+                "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+            "feature_gradient_semantics":
+                "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+            "kd_feature_gradient_semantics":
+                "current_batch_kd_gradient_wrt_feature_mean_v1",
+            "layer_action_regularizer": 0.0,
+            "mechanism_intervention": intervention,
+        })
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m07_missing_propensity.jsonl")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(tr.to_record()) + "\n")
+            with self.assertRaisesRegex(ValueError, "invalid causal intervention propensity"):
+                audit_transition_log(path)
+
     def test_transition_jsonl_audit_rejects_forbidden_sample_fields(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "bad.jsonl")

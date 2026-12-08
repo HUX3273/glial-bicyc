@@ -60,6 +60,8 @@ class M07CausalMicroIntervention(IndependentMechanism61):
                 "P": np.eye(22, dtype=np.float64) * 8.0,
             })
         self.pending_probe = None
+        self.last_applied_probe = None
+        self.credit_updates = 0
         self.last_intervention_record = None
         self.last_effect_estimates = np.zeros(3, dtype=np.float64)
 
@@ -118,16 +120,16 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         return self.action_from_full(vector)
 
     def observe(self, tr):
-        if self.pending_probe is not None:
-            pending = self.pending_probe
-            dim = int(pending["dim"])
-            actual_layer_delta = np.asarray(tr.action, dtype=np.float64)[3:7] - 1.0
-            realised_dose = float(actual_layer_delta @ self.basis[:, dim])
-            # The response is explicitly a pair of online training proxies,
-            # not held-out old-task accuracy or a causal test-set outcome.
+        # The training loop selects action_t before the forward pass, but
+        # outcome_t is computed from that forward pass before optimizer.step().
+        # Therefore outcome_t is evidence about action_(t-1), not action_t.
+        # Credit the previous applied probe first, then queue this batch's
+        # realised action for the next observation.
+        if self.last_applied_probe is not None:
+            previous = self.last_applied_probe
             target = np.asarray(tr.outcome, dtype=np.float64)[:2]
-            phi = self._features(pending["context"], realised_dose)
-            model = self.models[dim]
+            phi = self._features(previous["context"], previous["realised_dose"])
+            model = self.models[int(previous["dim"])]
             P = model["P"]
             pphi = P @ phi
             den = self.FORGETTING + float(phi @ pphi)
@@ -136,7 +138,19 @@ class M07CausalMicroIntervention(IndependentMechanism61):
             model["theta"] += np.outer(gain, error)
             model["P"] = (P - np.outer(gain, phi @ P)) / self.FORGETTING
             model["P"] = 0.5 * (model["P"] + model["P"].T)
-            self.counts[dim] += 1
+            self.counts[int(previous["dim"])] += 1
+            self.credit_updates += 1
+
+        if self.pending_probe is not None:
+            pending = self.pending_probe
+            actual_layer_delta = np.asarray(tr.action, dtype=np.float64)[3:7] - 1.0
+            realised_dose = float(actual_layer_delta @ self.basis[int(pending["dim"])])
+            self.last_applied_probe = {
+                "dim": int(pending["dim"]),
+                "context": pending["context"].copy(),
+                "realised_dose": realised_dose,
+                "propensity_positive": float(pending["propensity_positive"]),
+            }
             self.pending_probe = None
         super().observe(tr)
 

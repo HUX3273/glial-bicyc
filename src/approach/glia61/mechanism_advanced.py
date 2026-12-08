@@ -117,11 +117,12 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         }
         self.last_intervention_record = {
             "dimension": dim, "sign": sign,
-            "propensity": sign_propensity,
+            "propensity": joint_propensity,
             "propensity_positive": p_positive,
             "dimension_propensity": dimension_propensity,
             "joint_propensity": joint_propensity,
-            "propensity_semantics": "P(observed_sign|selected_dimension,pre_action_context)",
+            "sign_propensity": sign_propensity,
+            "propensity_semantics": "P(selected_dimension,observed_sign|pre_action_context)",
             "requested_dose": dose,
             "policy": "contextual_randomized_layer_consequence",
             "outcome_semantics": "training_batch_acquisition_and_old_prototype_retention_proxies",

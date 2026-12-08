@@ -97,9 +97,12 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
                 record["propensity_positive"] if record["sign"] == 1
                 else 1.0 - record["propensity_positive"]
             )
-            self.assertAlmostEqual(record["propensity"], expected_sign_propensity)
-            self.assertAlmostEqual(record["dimension_propensity"] *
-                                   record["propensity"],
+            self.assertAlmostEqual(record["sign_propensity"],
+                                   expected_sign_propensity)
+            self.assertAlmostEqual(record["propensity"],
+                                   record["dimension_propensity"] *
+                                   record["sign_propensity"])
+            self.assertAlmostEqual(record["propensity"],
                                    record["joint_propensity"])
             self.assertGreater(record["propensity"], 0.0)
             self.assertLessEqual(record["propensity"], 1.0)

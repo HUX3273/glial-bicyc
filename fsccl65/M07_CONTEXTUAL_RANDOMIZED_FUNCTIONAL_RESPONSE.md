@@ -77,10 +77,15 @@ Failure of these contracts blocks any GPU pilot.
 ## 5. Pilot design if CPU contracts pass
 
 Do not launch a 20-mechanism search. Authorize only a narrow 10ep causal identification pilot:
-- M07 revised, seeds 0/1/2;
+- M07 revised, seeds 0/1 (the frozen 10ep selector requires exactly seeds 0/1);
 - exact action-multiset SHUF for each candidate seed;
+- reuse the existing official H6_eff 10ep baseline file; do not rerun or retune H6_eff;
+- pass `--aggregate-root <new-run-root>` to every runner invocation so historical Stage 2 runs cannot contaminate aggregation;
+- after both SHUF runs complete, explicitly rerun `aggregate61.py --stage 10ep --arm R61-M07` against that isolated root to produce the final selector verdict (candidate-side automatic aggregation occurs before SHUF is necessarily complete);
 - fixed H6_eff control, seeds 0/1/2;
 - no 30ep/200ep until the 10ep pilot passes.
+
+The pilot is four runs total: M07 seeds 0/1, then their exact action-multiset SHUF controls seeds 0/1. Run the two candidate seeds in parallel; after both candidate action logs are complete, run the two paired SHUF controls in parallel.
 
 The pilot must report:
 - paired candidate-vs-SHUF and candidate-vs-H6_eff official metrics;

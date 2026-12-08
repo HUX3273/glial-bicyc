@@ -15,7 +15,7 @@ The audit separates the merged cross_state_transfer_rejected_target_evidence cou
 - relation-map confidence is below its existing gate;
 - successful transfer (expected count currently zero).
 
-It also verifies that replaying M20.act(state) reproduces each saved 7D action. This is the critical validity check: decision-reason counts should not be interpreted unless action replay is exact within the declared tolerance and replayed hook counts match runtime_identity.json.
+It also replays the complete action path: M20.act(state), the stateful Glia40 DoseBalancer.balance transform, the Glia40 layer clip/mean normalization, and the final Glia61 project_layer_scales projection. This matches the controller path that produces the 7D action recorded in Transition61. It then verifies that the replay reproduces each saved action. This is the critical validity check: decision-reason counts should not be interpreted unless action replay is exact within the declared tolerance and replayed hook counts match runtime_identity.json.
 
 ## Immutable run inputs
 

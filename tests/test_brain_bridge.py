@@ -131,6 +131,7 @@ class SupervisorTests(unittest.TestCase):
         expected = git(source, "rev-parse", "HEAD")
 
         bundle = self.state.parent / "incoming.bundle"
+        bundle.parent.mkdir(parents=True, exist_ok=True)
         git(source, "bundle", "create", str(bundle), "refs/heads/infra/test-sync")
         rc, result = call(self.repo, self.state, "sync_code", {
             "bundle_path": str(bundle),

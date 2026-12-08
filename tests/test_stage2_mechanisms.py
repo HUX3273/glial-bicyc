@@ -143,7 +143,17 @@ class Stage2PauseGuardTest(unittest.TestCase):
         minus = np.zeros(32, dtype=np.float64)
         plus[17] = 1.0
         minus[17] = -1.0
-        last_propensity = 0.5
+        previous = None
+
+        def response(record):
+            dim, context_sign, realised = record
+            slopes = np.asarray([0.55 * context_sign, -0.35, 0.25])
+            value = slopes[dim] * realised
+            return np.asarray([
+                0.08 + 0.02 * context_sign + value,
+                0.04 - 0.01 * context_sign + 0.5 * value,
+                0.0, 0.0, 0.0,
+            ], dtype=np.float64)
 
         for step in range(3600):
             state = plus if step % 2 == 0 else minus
@@ -155,9 +165,9 @@ class Stage2PauseGuardTest(unittest.TestCase):
             self.assertAlmostEqual(float(layers.mean()), 1.0, places=10)
             self.assertEqual(policy.last_intervention_record["policy"],
                              "contextual_randomized_layer_consequence")
-            last_propensity = policy.last_intervention_record["propensity_positive"]
-            self.assertGreaterEqual(last_propensity, 0.25)
-            self.assertLessEqual(last_propensity, 0.75)
+            propensity = policy.last_intervention_record["propensity_positive"]
+            self.assertGreaterEqual(propensity, 0.25)
+            self.assertLessEqual(propensity, 0.75)
 
             full_action = np.asarray([
                 action["distill_mult"], action["apg_blend"], action["lr_mult"],
@@ -165,24 +175,31 @@ class Stage2PauseGuardTest(unittest.TestCase):
             ], dtype=np.float64)
             dim = int(policy.last_intervention_record["dimension"])
             realised = float((full_action[3:7] - 1.0) @ policy.basis[:, dim])
-            context_sign = float(state[17])
-            slopes = np.asarray([
-                0.55 * context_sign,
-                -0.35,
-                0.25,
-            ])
-            response = slopes[dim] * realised
-            outcome = np.asarray([
-                0.08 + 0.02 * context_sign + response,
-                0.04 - 0.01 * context_sign + 0.5 * response,
-                0.0, 0.0, 0.0,
-            ], dtype=np.float64)
+            outcome = (np.zeros(5, dtype=np.float64) if previous is None
+                       else response(previous))
             tr = Transition61(
-                state=state, action=full_action, reward=float(outcome[0] + outcome[1]),
-                next_state=state, outcome=outcome, arm="synthetic_m07_contract",
+                state=state, action=full_action,
+                reward=float(outcome[0] + outcome[1]),
+                next_state=state, outcome=outcome, arm="synthetic_m07_lagged_contract",
             )
             policy.observe(tr)
+            previous = (dim, float(state[17]), realised)
 
+        # One further observation credits the final action in the stream.
+        state = plus
+        action = policy.act(state)
+        full_action = np.asarray([
+            action["distill_mult"], action["apg_blend"], action["lr_mult"],
+            *action["layer_scales"],
+        ], dtype=np.float64)
+        outcome = response(previous)
+        policy.observe(Transition61(
+            state=state, action=full_action,
+            reward=float(outcome[0] + outcome[1]), next_state=state,
+            outcome=outcome, arm="synthetic_m07_lagged_flush",
+        ))
+
+        self.assertEqual(policy.credit_updates, 3600)
         self.assertTrue(np.all(policy.counts > 300))
         estimated_plus = policy._slope(policy._context(plus), 0)
         estimated_minus = policy._slope(policy._context(minus), 0)

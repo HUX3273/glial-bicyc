@@ -88,7 +88,8 @@ class PolicyTest(unittest.TestCase):
         original = {k: os.environ.get(k) for k in (
             "GLIA_FSCCL61_ARM", "GLIA_FSCCL61_RUN_DIR",
             "GLIA_FSCCL61_ACTION_LOG", "GLIA_FSCCL61_REPO",
-            "GLIA_FSCCL61_RUNTIME_COMMIT",
+            "GLIA_FSCCL61_RUNTIME_COMMIT", "GLIA_FSCCL61_MECHANISM_JSON",
+            "GLIA_FSCCL61_CONFIG_HASH", "GLIA_FSCCL61_EFFECTIVE_CONFIG",
         )}
         try:
             with tempfile.TemporaryDirectory() as root:
@@ -102,9 +103,28 @@ class PolicyTest(unittest.TestCase):
                         run_dir, "actions.jsonl")
                     os.environ["GLIA_FSCCL61_REPO"] = repo_root
                     os.environ["GLIA_FSCCL61_RUNTIME_COMMIT"] = "cpu-smoke"
+                    mechanism_cfg = {
+                        "GLIA_FSCCL61_MECHANISM_ID": "M%02d" % i,
+                        "GLIA_FSCCL61_LR": "0.02",
+                        "GLIA_FSCCL61_EPS": "0.35",
+                        "GLIA_FSCCL61_GRAD_EVERY": "4",
+                    }
+                    if i == 20:
+                        mechanism_cfg["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
+                    os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = json.dumps(
+                        mechanism_cfg, sort_keys=True)
+                    os.environ.pop("GLIA_FSCCL61_CONFIG_HASH", None)
+                    os.environ.pop("GLIA_FSCCL61_EFFECTIVE_CONFIG", None)
                     controller = Glia61Controller(arm=arm, seed=2, log_path="")
                     action = controller.act(None, np.zeros((1, 1), dtype=np.float64))
                     self.assertEqual(controller.policy.mechanism_id, "M%02d" % i)
+                    effective = controller.identity["effective_config"]
+                    self.assertEqual(effective["GLIA_FSCCL61_MECHANISM_ID"], "M%02d" % i)
+                    self.assertEqual(controller.identity["config_hash"],
+                                     config_hash(effective))
+                    self.assertEqual("GLIA_FSCCL61_STATE_CONDITIONED" in effective, i == 20)
+                    if i == 20:
+                        self.assertEqual(effective["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
                     manifest = controller.identity["source_sha256"]
                     self.assertIn("src/approach/glia61/mechanism_base.py", manifest)
                     self.assertIn("src/approach/glia61/mechanism_advanced.py", manifest)
@@ -118,6 +138,51 @@ class PolicyTest(unittest.TestCase):
                     self.assertTrue(np.isfinite([
                         action["distill_mult"], action["apg_blend"],
                         action["lr_mult"]]).all())
+        finally:
+            for key, value in original.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+    def test_controller_identity_rejects_stale_config_attestations(self):
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        keys = (
+            "GLIA_FSCCL61_ARM", "GLIA_FSCCL61_RUN_DIR",
+            "GLIA_FSCCL61_ACTION_LOG", "GLIA_FSCCL61_REPO",
+            "GLIA_FSCCL61_RUNTIME_COMMIT", "GLIA_FSCCL61_MECHANISM_JSON",
+            "GLIA_FSCCL61_CONFIG_HASH", "GLIA_FSCCL61_EFFECTIVE_CONFIG",
+        )
+        original = {key: os.environ.get(key) for key in keys}
+        try:
+            with tempfile.TemporaryDirectory() as run_dir:
+                os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
+                os.environ["GLIA_FSCCL61_RUN_DIR"] = run_dir
+                os.environ["GLIA_FSCCL61_ACTION_LOG"] = os.path.join(
+                    run_dir, "actions.jsonl")
+                os.environ["GLIA_FSCCL61_REPO"] = repo_root
+                os.environ["GLIA_FSCCL61_RUNTIME_COMMIT"] = "cpu-smoke"
+                mechanism = {
+                    "GLIA_FSCCL61_MECHANISM_ID": "M20",
+                    "GLIA_FSCCL61_LR": "0.02",
+                    "GLIA_FSCCL61_EPS": "0.35",
+                    "GLIA_FSCCL61_GRAD_EVERY": "4",
+                    "GLIA_FSCCL61_STATE_CONDITIONED": "1",
+                }
+                os.environ["GLIA_FSCCL61_MECHANISM_JSON"] = json.dumps(
+                    mechanism, sort_keys=True)
+                complete = effective_config(mechanism)
+                os.environ["GLIA_FSCCL61_CONFIG_HASH"] = "stale-hash"
+                os.environ.pop("GLIA_FSCCL61_EFFECTIVE_CONFIG", None)
+                with self.assertRaisesRegex(IdentityError, "CONFIG_HASH"):
+                    Glia61Controller(arm="R61-M20", seed=0, log_path="")
+
+                os.environ["GLIA_FSCCL61_CONFIG_HASH"] = config_hash(complete)
+                os.environ["GLIA_FSCCL61_EFFECTIVE_CONFIG"] = json.dumps(
+                    dict(complete, GLIA_FSCCL61_STATE_CONDITIONED="0"),
+                    sort_keys=True)
+                with self.assertRaisesRegex(IdentityError, "EFFECTIVE_CONFIG"):
+                    Glia61Controller(arm="R61-M20", seed=0, log_path="")
         finally:
             for key, value in original.items():
                 if value is None:

@@ -174,8 +174,17 @@ def run_replay(args) -> dict:
     identity_path = (Path(args.runtime_identity).resolve()
                      if args.runtime_identity else None)
 
-    if not (repo / ".git").exists():
-        raise ValueError(f"not a Git checkout: {repo}")
+    try:
+        git_root = Path(git_output(repo, "rev-parse", "--show-toplevel")).resolve()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"not a Git checkout: {repo}") from exc
+    if git_root != repo:
+        raise ValueError(f"--repo must be the checkout root: got {repo}, root is {git_root}")
+    for required_path in (transition_path, actions_path):
+        if not required_path.is_file():
+            raise FileNotFoundError(f"required input log not found: {required_path}")
+    if identity_path is not None and not identity_path.is_file():
+        raise FileNotFoundError(f"runtime identity not found: {identity_path}")
     source_comparison = verify_policy_sources(repo)
 
     sys.path.insert(0, str(repo / "src"))
@@ -188,6 +197,17 @@ def run_replay(args) -> dict:
     action_rows = load_jsonl(actions_path)
     if not transition_rows:
         raise ValueError("transition log is empty")
+    if identity_path is not None:
+        identity_preflight = json.loads(identity_path.read_text(encoding="utf-8"))
+        if identity_preflight.get("runtime_commit") != AUTHORIZED_POLICY_COMMIT:
+            raise RuntimeError(
+                "runtime_identity commit does not match the authorized policy commit: "
+                f"{identity_preflight.get('runtime_commit')!r}"
+            )
+        if int(identity_preflight.get("act_count", -1)) != len(action_rows):
+            raise RuntimeError("runtime_identity act_count does not match actions log")
+        if int(identity_preflight.get("observe_count", -1)) != len(transition_rows):
+            raise RuntimeError("runtime_identity observe_count does not match transitions log")
     if len(transition_rows) != len(action_rows):
         raise ValueError(
             f"transition/action count mismatch: {len(transition_rows)} vs "
@@ -448,6 +468,10 @@ def main() -> int:
     args = parser.parse_args()
 
     output = Path(args.output).resolve()
+    if output.exists():
+        print(f"ERROR: refusing to overwrite existing audit output: {output}",
+              file=sys.stderr)
+        return 2
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         result = run_replay(args)

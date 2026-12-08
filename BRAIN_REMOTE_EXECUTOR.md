@@ -91,3 +91,7 @@ For parallel research, let the trusted project orchestrator schedule independent
 ## Tailscale's role
 
 Tailscale remains useful for your laptop-to-server administration and for access to other private services. A self-hosted GitHub Actions runner already polls GitHub over outbound HTTPS, so this design does not expose an SSH endpoint or a custom command server to the public internet.
+
+### Long-running task token note
+
+GitHub's self-hosted job execution ceiling is five days, but the GITHUB_TOKEN used by the optional issue-comment step expires after at most 24 hours. A task that runs longer than 24 hours may therefore finish and upload its Actions artifact/logs while the final issue-comment step cannot authenticate. For multi-day experiments, treat the Actions run and evidence artifact as the authoritative result channel; do not rely only on the issue comment.

@@ -356,6 +356,30 @@ def validate_run(entry: dict, stage: str, arm: str,
                     or not _finite(stats.get("ipw_weighted_rmse"))):
                 out["reason"] = "m07_prequential_calibration_incomplete:" + channel
                 return out
+        by_contrast_counts = response.get("credited_samples_by_contrast") or {}
+        by_contrast_calibration = (
+            (response.get("prequential_calibration") or {}).get("by_contrast") or {})
+        if set(by_contrast_counts) != {"0", "1", "2"} or set(
+                by_contrast_calibration) != {"0", "1", "2"}:
+            out["reason"] = "m07_per_contrast_calibration_missing"
+            return out
+        if sum(int(v) for v in by_contrast_counts.values()) != int(
+                accounting["credited_actions"]):
+            out["reason"] = "m07_per_contrast_credit_count_mismatch"
+            return out
+        for dim in ("0", "1", "2"):
+            expected_n = int(by_contrast_counts[dim])
+            for channel in expected_channels:
+                stats = (by_contrast_calibration[dim] or {}).get(channel) or {}
+                if (int(stats.get("n", -1)) != expected_n
+                        or not _finite(stats.get("mae"))
+                        or not _finite(stats.get("rmse"))
+                        or not _finite(stats.get("ipw_weighted_mae"))
+                        or not _finite(stats.get("ipw_weighted_rmse"))):
+                    out["reason"] = (
+                        "m07_per_contrast_calibration_incomplete:%s:%s"
+                        % (dim, channel))
+                    return out
         checks["m07_runtime_diagnostics"] = {
             "path": diagnostics_path,
             "sha256": diagnostics_sha,

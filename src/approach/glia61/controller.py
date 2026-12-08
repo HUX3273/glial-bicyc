@@ -17,6 +17,7 @@ from .transition import (Transition61, STATE_SCHEMA,
                          STATE_SCHEMA_FINGERPRINT)
 from .signals import (class_batch_summaries, layer_gradient_summaries,
                       functional_margin_jacobian_sketch, signed_hash_sketch)
+from .m07_contract import M07_POLICY, m07_realised_layer_dose
 from .config import effective_config, config_hash, parse_mechanism_config
 from .identity import (IdentityError, build_identity, check_identity, git_head,
                        source_manifest, update_identity_counts,
@@ -35,6 +36,7 @@ _MANIFEST_FILES = (
     "src/approach/glia61/policies.py",
     "src/approach/glia61/trace.py",
     "src/approach/glia61/transition.py",
+    "src/approach/glia61/m07_contract.py",
     "src/approach/glia61/signals.py",
     "src/approach/bicyc_apg.py",
     "src/approach/bicyc_lebt.py",
@@ -360,7 +362,13 @@ class Glia61Controller(Glia40Controller):
         transition_info["layer_action_regularizer"] = layer_regularizer
         intervention = getattr(self.policy, "last_intervention_record", None)
         if intervention is not None:
-            transition_info["mechanism_intervention"] = dict(intervention)
+            intervention_record = dict(intervention)
+            if intervention_record.get("policy") == M07_POLICY:
+                # Bind the intervention record to the canonical action that
+                # the optimizer actually consumed, not the pre-projection request.
+                intervention_record["realised_dose"] = m07_realised_layer_dose(
+                    full_action, int(intervention_record["dimension"]))
+            transition_info["mechanism_intervention"] = intervention_record
         transition_info.update({
             "outcome_kind": "training_batch_proxy",
             "state_schema": STATE_SCHEMA,

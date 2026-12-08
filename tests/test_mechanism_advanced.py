@@ -11,6 +11,9 @@ if SRC not in sys.path:
 
 from approach.glia61.action_schema import action_to_full_vec, BASE_FULL_VEC
 from approach.glia61.transition import Transition61
+from approach.glia61.m07_contract import (
+    M07_TARGET_JOINT_PROPENSITY, m07_stabilized_ipw_weight,
+)
 from approach.glia61.mechanisms import build_mechanism61
 from approach.glia61.mechanism_advanced import (
     M07CausalMicroIntervention, M08ClassFunctionalHazard,
@@ -106,13 +109,50 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
                                    record["joint_propensity"])
             self.assertGreater(record["propensity"], 0.0)
             self.assertLessEqual(record["propensity"], 1.0)
+            self.assertAlmostEqual(
+                record["stabilized_ipw_weight"],
+                m07_stabilized_ipw_weight(record["propensity"]))
+            self.assertAlmostEqual(
+                record["stabilized_ipw_weight"],
+                M07_TARGET_JOINT_PROPENSITY / record["propensity"])
             p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
+            self.assertAlmostEqual(
+                p.last_applied_probe["realised_dose"],
+                record["sign"] * p.DOSE, places=8)
+            self.assertAlmostEqual(
+                p.last_applied_probe["stabilized_ipw_weight"],
+                record["stabilized_ipw_weight"])
         self.assertEqual(int(p.counts.sum()), 47)
         self.assertEqual(p.credit_updates, 47)
         self.assertEqual(p.last_hooks, [
             "causal_micro_intervention",
             "contextual_functional_consequence_model",
         ])
+
+    def test_m07_rls_uses_stabilized_joint_propensity_weight(self):
+        p = M07CausalMicroIntervention(seed=31)
+        context = np.linspace(-0.2, 0.2, 11)
+        dose = -p.DOSE
+        phi = p._features(context, dose)
+        target = np.asarray([0.12, 0.10], dtype=np.float64)
+        weight = 2.75
+        p.last_applied_probe = {
+            "dim": 1,
+            "context": context.copy(),
+            "realised_dose": dose,
+            "stabilized_ipw_weight": weight,
+        }
+        tr = make_tr(1, good=True)
+        model = p.models[1]
+        prior_precision = np.eye(22, dtype=np.float64) * 8.0
+        prior_phi = prior_precision @ phi
+        expected_gain = weight * prior_phi / (
+            p.FORGETTING + weight * float(phi @ prior_phi))
+        expected_theta = np.outer(expected_gain, target)
+        p.observe(tr)
+        np.testing.assert_allclose(model["theta"], expected_theta, rtol=1e-10, atol=1e-12)
+        self.assertEqual(p.credit_updates, 1)
+        self.assertEqual(int(p.counts[1]), 1)
 
     def test_m08_learns_class_specific_hazard(self):
         p = M08ClassFunctionalHazard(seed=1)

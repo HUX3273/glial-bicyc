@@ -6,6 +6,10 @@ import numpy as np
 from .mechanism_base import IndependentMechanism61
 from .base import BASE_ACTION
 from .action_schema import project_layer_scales
+from .m07_contract import (
+    M07_LAYER_BASIS, M07_POLICY, M07_PROPENSITY_SEMANTICS,
+    m07_realised_layer_dose, m07_stabilized_ipw_weight,
+)
 
 
 _BASE7 = np.asarray([1.0, 0.10, 1.0, 1.0, 1.0, 1.0, 1.0])
@@ -44,12 +48,7 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         super().__init__(seed, lr, eps)
         # Orthonormal contrasts span the three-dimensional mean-one layer
         # allocation space; no scalar hyperparameter is experimentally moved.
-        self.basis = np.asarray([
-            [1.0 / np.sqrt(2.0), 1.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
-            [-1.0 / np.sqrt(2.0), 1.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
-            [0.0, -2.0 / np.sqrt(6.0), 1.0 / np.sqrt(12.0)],
-            [0.0, 0.0, -3.0 / np.sqrt(12.0)],
-        ], dtype=np.float64)
+        self.basis = np.asarray(M07_LAYER_BASIS, dtype=np.float64)
         # Each model regresses [acquisition, old-prototype retention proxy]
         # on context and realised dose x context.
         self.models = []
@@ -107,12 +106,14 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         sign_propensity = p_positive if sign == 1 else (1.0 - p_positive)
         dimension_propensity = float(probs[dim])
         joint_propensity = dimension_propensity * sign_propensity
+        ipw_weight = m07_stabilized_ipw_weight(joint_propensity)
         self.pending_probe = {
             "dim": dim, "sign": sign, "context": context.copy(),
             "propensity_positive": p_positive,
             "sign_propensity": sign_propensity,
             "dimension_propensity": dimension_propensity,
             "joint_propensity": joint_propensity,
+            "stabilized_ipw_weight": ipw_weight,
         }
         self.last_intervention_record = {
             "dimension": dim, "sign": sign,
@@ -121,9 +122,11 @@ class M07CausalMicroIntervention(IndependentMechanism61):
             "dimension_propensity": dimension_propensity,
             "joint_propensity": joint_propensity,
             "sign_propensity": sign_propensity,
-            "propensity_semantics": "P(selected_dimension,observed_sign|pre_action_context)",
+            "propensity_semantics": M07_PROPENSITY_SEMANTICS,
+            "stabilized_ipw_weight": ipw_weight,
+            "weighting_target": "uniform_three_contrasts_and_two_signs",
             "requested_dose": dose,
-            "policy": "contextual_randomized_layer_consequence",
+            "policy": M07_POLICY,
             "outcome_semantics": "training_batch_acquisition_and_old_prototype_retention_proxies",
         }
         self.last_effect_estimates = np.asarray([
@@ -145,9 +148,14 @@ class M07CausalMicroIntervention(IndependentMechanism61):
             phi = self._features(previous["context"], previous["realised_dose"])
             model = self.models[int(previous["dim"])]
             P = model["P"]
+            # The contrast and sign assignments are adaptive. Stabilized
+            # inverse-joint-propensity weighting targets a fixed uniform
+            # reference assignment over 3 contrasts x 2 signs, avoiding a
+            # self-confirming response fit driven by the policy's own sampling.
+            weight = float(previous["stabilized_ipw_weight"])
             pphi = P @ phi
-            den = self.FORGETTING + float(phi @ pphi)
-            gain = pphi / max(1e-10, den)
+            den = self.FORGETTING + weight * float(phi @ pphi)
+            gain = weight * pphi / max(1e-10, den)
             error = target - phi @ model["theta"]
             model["theta"] += np.outer(gain, error)
             model["P"] = (P - np.outer(gain, phi @ P)) / self.FORGETTING
@@ -157,8 +165,12 @@ class M07CausalMicroIntervention(IndependentMechanism61):
 
         if self.pending_probe is not None:
             pending = self.pending_probe
-            actual_layer_delta = np.asarray(tr.action, dtype=np.float64)[3:7] - 1.0
-            realised_dose = float(actual_layer_delta @ self.basis[:, int(pending["dim"])])
+            realised_dose = m07_realised_layer_dose(
+                np.asarray(tr.action, dtype=np.float64), int(pending["dim"]))
+            expected_dose = int(pending["sign"]) * self.DOSE
+            if abs(realised_dose - expected_dose) > 1e-7:
+                raise RuntimeError(
+                    "M07 assigned dose was not recovered from the canonical applied action")
             self.last_applied_probe = {
                 "dim": int(pending["dim"]),
                 "context": pending["context"].copy(),
@@ -167,6 +179,7 @@ class M07CausalMicroIntervention(IndependentMechanism61):
                 "sign_propensity": float(pending["sign_propensity"]),
                 "dimension_propensity": float(pending["dimension_propensity"]),
                 "joint_propensity": float(pending["joint_propensity"]),
+                "stabilized_ipw_weight": float(pending["stabilized_ipw_weight"]),
             }
             self.pending_probe = None
         super().observe(tr)

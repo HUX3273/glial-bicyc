@@ -29,4 +29,3 @@ jobs:
           python scripts/brain_bridge/host_agent.py --help
           python scripts/brain_bridge/server_agent.py --help
           python scripts/brain_bridge/transfer.py --help
-          python scripts/brain_bridge/aggregate61_entry.py --help

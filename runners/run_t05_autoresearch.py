@@ -387,6 +387,31 @@ def main() -> int:
 
         # ---- summary collector ----------------------------------------
         acc_tag = find_acc_tag(run_dir)
+        m07_diagnostics_path = run_dir / "m07_diagnostics.json"
+        m07_diagnostics = None
+        m07_diagnostics_sha = ""
+        if arm == "R61-M07":
+            if not m07_diagnostics_path.is_file():
+                raise RuntimeError("M07 run closed without m07_diagnostics.json")
+            m07_diagnostics = json.loads(m07_diagnostics_path.read_text())
+            accounting = m07_diagnostics.get("credit_accounting") or {}
+            if (m07_diagnostics.get("schema") != "m07_runtime_diagnostics_v1"
+                    or m07_diagnostics.get("runtime_commit") != repo["commit"]
+                    or m07_diagnostics.get("config_hash") != cfg_hash
+                    or int(m07_diagnostics.get("act_count", -1)) <= 0
+                    or int(m07_diagnostics.get("act_count", -1))
+                       != int(m07_diagnostics.get("observe_count", -2))
+                    or int(m07_diagnostics.get("observe_count", -1))
+                       != int(m07_diagnostics.get("transition_count", -2))
+                    or accounting.get("accounting_valid") is not True
+                    or int(accounting.get("queued_actions", -1))
+                       != int(m07_diagnostics.get("act_count", -2))
+                    or int(accounting.get("credited_actions", -1))
+                       + int(accounting.get("right_censored_actions", -1))
+                       != int(m07_diagnostics.get("act_count", -2))):
+                raise RuntimeError("M07 runtime diagnostics failed identity/accounting checks")
+            m07_diagnostics_sha = hashlib.sha256(
+                m07_diagnostics_path.read_bytes()).hexdigest()
         metrics = collect_matrix(acc_tag)
         identity_path = run_dir / "runtime_identity.json"
         identity_ok = False
@@ -455,6 +480,16 @@ def main() -> int:
             "fixed_base_behavior_delta": float(audit["mean_abs_delta"]),
             "state_conditioned": bool(int(mechanism.get(
                 "GLIA_FSCCL61_STATE_CONDITIONED", 0))),
+            "m07_diagnostics": (
+                str(m07_diagnostics_path) if m07_diagnostics is not None else ""),
+            "m07_diagnostics_sha256": m07_diagnostics_sha,
+            "m07_credit_accounting": (
+                m07_diagnostics.get("credit_accounting")
+                if m07_diagnostics is not None else None),
+            "m07_prequential_calibration": (
+                m07_diagnostics.get("response_model", {}).get(
+                    "prequential_calibration")
+                if m07_diagnostics is not None else None),
         }
         _write_json(run_dir / "summary.json", summary)
 
@@ -485,6 +520,9 @@ def main() -> int:
             "runtime_identity": str(identity_path) if identity_path.is_file() else "",
             "runtime_identity_ok": bool(identity_ok),
             "identity_reason": identity_reason,
+            "m07_diagnostics": (
+                str(m07_diagnostics_path) if m07_diagnostics is not None else ""),
+            "m07_diagnostics_sha256": m07_diagnostics_sha,
             "shuffle": shuffle_block,
             "argv": sys.argv,
         }

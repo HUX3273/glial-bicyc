@@ -306,6 +306,87 @@ def validate_run(entry: dict, stage: str, arm: str,
         "per_step_sha256": audit.get("per_step_sha256"),
     }
 
+    m07_diagnostics = None
+    if arm == "R61-M07":
+        diagnostics_path = record.get("m07_diagnostics") or ""
+        diagnostics_sha = record.get("m07_diagnostics_sha256") or ""
+        if not diagnostics_path or not os.path.isfile(diagnostics_path):
+            out["reason"] = "missing_m07_runtime_diagnostics"
+            return out
+        if not diagnostics_sha or _sha_file(diagnostics_path) != diagnostics_sha:
+            out["reason"] = "m07_runtime_diagnostics_sha_mismatch"
+            return out
+        m07_diagnostics = _read(diagnostics_path)
+        accounting = m07_diagnostics.get("credit_accounting") or {}
+        if m07_diagnostics.get("schema") != "m07_runtime_diagnostics_v1":
+            out["reason"] = "m07_runtime_diagnostics_schema_mismatch"
+            return out
+        if (m07_diagnostics.get("arm") != arm
+                or m07_diagnostics.get("runtime_commit") != record.get("commit")
+                or m07_diagnostics.get("config_hash") != record.get("config_hash")):
+            out["reason"] = "m07_runtime_diagnostics_identity_mismatch"
+            return out
+        if (int(m07_diagnostics.get("act_count", -1)) != ident["act_count"]
+                or int(m07_diagnostics.get("observe_count", -1)) != ident["observe_count"]
+                or int(m07_diagnostics.get("transition_count", -1))
+                   != ident["transition_count"]):
+            out["reason"] = "m07_runtime_diagnostics_count_mismatch"
+            return out
+        if (accounting.get("accounting_valid") is not True
+                or int(accounting.get("queued_actions", -1)) != ident["act_count"]
+                or int(accounting.get("credited_actions", -1))
+                   + int(accounting.get("right_censored_actions", -1))
+                   != ident["act_count"]
+                or int(accounting.get("actions_not_yet_observed", -1)) != 0):
+            out["reason"] = "m07_credit_accounting_invalid"
+            return out
+        response = m07_diagnostics.get("response_model") or {}
+        calibration = (response.get("prequential_calibration") or {}).get(
+            "all_contrasts") or {}
+        expected_channels = (
+            "acquisition_training_proxy",
+            "old_prototype_retention_training_proxy",
+        )
+        for channel in expected_channels:
+            stats = calibration.get(channel) or {}
+            if (int(stats.get("n", 0)) != int(accounting["credited_actions"])
+                    or not _finite(stats.get("mae"))
+                    or not _finite(stats.get("rmse"))
+                    or not _finite(stats.get("ipw_weighted_mae"))
+                    or not _finite(stats.get("ipw_weighted_rmse"))):
+                out["reason"] = "m07_prequential_calibration_incomplete:" + channel
+                return out
+        by_contrast_counts = response.get("credited_samples_by_contrast") or {}
+        by_contrast_calibration = (
+            (response.get("prequential_calibration") or {}).get("by_contrast") or {})
+        if set(by_contrast_counts) != {"0", "1", "2"} or set(
+                by_contrast_calibration) != {"0", "1", "2"}:
+            out["reason"] = "m07_per_contrast_calibration_missing"
+            return out
+        if sum(int(v) for v in by_contrast_counts.values()) != int(
+                accounting["credited_actions"]):
+            out["reason"] = "m07_per_contrast_credit_count_mismatch"
+            return out
+        for dim in ("0", "1", "2"):
+            expected_n = int(by_contrast_counts[dim])
+            for channel in expected_channels:
+                stats = (by_contrast_calibration[dim] or {}).get(channel) or {}
+                if (int(stats.get("n", -1)) != expected_n
+                        or not _finite(stats.get("mae"))
+                        or not _finite(stats.get("rmse"))
+                        or not _finite(stats.get("ipw_weighted_mae"))
+                        or not _finite(stats.get("ipw_weighted_rmse"))):
+                    out["reason"] = (
+                        "m07_per_contrast_calibration_incomplete:%s:%s"
+                        % (dim, channel))
+                    return out
+        checks["m07_runtime_diagnostics"] = {
+            "path": diagnostics_path,
+            "sha256": diagnostics_sha,
+            "credit_accounting": accounting,
+            "prequential_calibration": calibration,
+        }
+
     out["ok"] = True
     out["data"] = {
         "run_id": entry["run_id"],
@@ -332,6 +413,7 @@ def validate_run(entry: dict, stage: str, arm: str,
         "mean_step_l1": float(audit.get("dose", {}).get("mean_step_l1")),
         "state_conditioned": bool(summary.get("state_conditioned", False)),
         "functional_prediction_valid": summary.get("functional_prediction_valid", True) is not False,
+        "m07_diagnostics": m07_diagnostics,
         "record_sha256": entry["record_sha256"],
     }
     return out

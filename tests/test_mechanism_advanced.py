@@ -124,6 +124,21 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
                 record["stabilized_ipw_weight"])
         self.assertEqual(int(p.counts.sum()), 47)
         self.assertEqual(p.credit_updates, 47)
+        self.assertEqual(p.credit_queued, 48)
+        diagnostics = p.diagnostics()
+        accounting = diagnostics["credit_accounting"]
+        self.assertEqual(accounting["queued_actions"], 48)
+        self.assertEqual(accounting["credited_actions"], 47)
+        self.assertEqual(accounting["right_censored_actions"], 1)
+        self.assertTrue(accounting["accounting_valid"])
+        calibration = diagnostics["response_model"]["prequential_calibration"]
+        self.assertEqual(
+            calibration["all_contrasts"]["acquisition_training_proxy"]["n"], 47)
+        self.assertEqual(
+            calibration["all_contrasts"]["old_prototype_retention_training_proxy"]["n"], 47)
+        self.assertEqual(
+            sum(diagnostics["response_model"]["credited_samples_by_contrast"].values()),
+            47)
         self.assertEqual(p.last_hooks, [
             "causal_micro_intervention",
             "contextual_functional_consequence_model",
@@ -153,6 +168,12 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         np.testing.assert_allclose(model["theta"], expected_theta, rtol=1e-10, atol=1e-12)
         self.assertEqual(p.credit_updates, 1)
         self.assertEqual(int(p.counts[1]), 1)
+        calibration = p.diagnostics()["response_model"]["prequential_calibration"]
+        first = calibration["by_contrast"]["1"]["acquisition_training_proxy"]
+        self.assertEqual(first["n"], 1)
+        self.assertAlmostEqual(first["mean_prediction"], 0.0)
+        self.assertAlmostEqual(first["mean_target"], target[0])
+        self.assertAlmostEqual(first["mae"], abs(target[0]))
 
     def test_m08_learns_class_specific_hazard(self):
         p = M08ClassFunctionalHazard(seed=1)

@@ -53,18 +53,18 @@ def main():
                         task=parse(it.get("body") or "")
                         if task["task"]=="health":
                             r=ssh(c,"health")
+                            db.execute("insert into seen values(?,null,'completed')",(num,));db.commit()
                             gh(["issue","comment",str(num),"--repo",REPO,"--body","Read-only server health:\n"+json.dumps(r,indent=2)])
-                            db.execute("insert into seen values(?,null,'completed')",(num,))
                         else:
                             payload={k:task[k] for k in ("script","args","python","env","timeout_seconds")}
                             r=ssh(c,"submit",payload)
                             if not r.get("ok"):raise RuntimeError(r.get("error","remote submit failed"))
-                            db.execute("insert into seen values(?,?, 'running')",(num,r["job_id"]))
+                            db.execute("insert into seen values(?,?, 'running')",(num,r["job_id"]));db.commit()
                             gh(["issue","comment",str(num),"--repo",REPO,"--body","Accepted by bridge. Job ID: "+r["job_id"]])
-                        db.commit()
+                        break
                     except Exception as e:
-                        gh(["issue","comment",str(num),"--repo",REPO,"--body","Bridge rejected task:\n"+str(e)[:2000])
-                        db.execute("insert into seen values(?,null,'rejected')",(num,));db.commit()
+                        gh(["issue","comment",str(num),"--repo",REPO,"--body","Bridge rejected task:\n"+str(e)[:2000]])
+                        db.execute("insert or ignore into seen values(?,null,'rejected')",(num,));db.commit()
                     break
         except Exception as e:print("bridge error:",e,file=sys.stderr,flush=True)
         if c.once:break

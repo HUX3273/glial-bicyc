@@ -216,7 +216,7 @@ class TransitionContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "m07_missing_record.jsonl")
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(json.dumps(make_transition().to_record()) + "\\n")
+                handle.write(json.dumps(make_transition().to_record()) + "\n")
             with self.assertRaisesRegex(ValueError, "missing required intervention policy"):
                 audit_transition_log(
                     path, required_intervention_policy=

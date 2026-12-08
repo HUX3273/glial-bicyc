@@ -49,8 +49,13 @@ def _vector(record, key: str, size: int, where: str):
     return [float(v) for v in value]
 
 
-def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dict:
-    """Validate all rows and return a compact provenance summary."""
+def audit_transition_log(path: str, expected_count: Optional[int] = None,
+                         required_intervention_policy: Optional[str] = None) -> dict:
+    """Validate all rows and return a compact provenance summary.
+
+    required_intervention_policy makes a mechanism-specific record mandatory
+    on every row; it is used for the M07 candidate arm, never its SHUF replay.
+    """
     count = 0
     action_min = [float("inf")] * FULL_N
     action_max = [float("-inf")] * FULL_N
@@ -131,6 +136,11 @@ def audit_transition_log(path: str, expected_count: Optional[int] = None) -> dic
                     "current_batch_kd_gradient_wrt_feature_mean_v1":
                 raise ValueError("%s KD feature-gradient semantics missing/incorrect" % where)
             intervention = info.get("mechanism_intervention")
+            if required_intervention_policy is not None:
+                if (not isinstance(intervention, dict)
+                        or intervention.get("policy") != required_intervention_policy):
+                    raise ValueError("%s missing required intervention policy %s" %
+                                     (where, required_intervention_policy))
             if intervention is not None:
                 if not isinstance(intervention, dict):
                     raise ValueError("%s invalid causal intervention record" % where)

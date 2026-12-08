@@ -14,7 +14,7 @@ on:
       - "fsccl63/**"
       - ".github/workflows/fsccl61-cpu.yml"
   pull_request:
-    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"

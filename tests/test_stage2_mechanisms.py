@@ -5,6 +5,8 @@ import json
 import os
 import unittest
 
+import numpy as np
+
 from approach.glia61.policies import build_policy61
 from approach.glia61.config import parse_mechanism_config
 from approach.glia61.transition import Transition61

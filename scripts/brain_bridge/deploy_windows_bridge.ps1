@@ -71,7 +71,7 @@ try {
     # Prepare the command switch, then pause the poller before changing the remote checkout.
     Copy-Item -Force $RunCmd $cmdBackup
     $txt = [IO.File]::ReadAllText($RunCmd)
-    $pat = '(?i)(?:"[^"]*host_agent\.py"|[^\s"]*host_agent\.py)'
+    $pat = '(?i)(?:"[^"]*host_agent(?:_v2)?\.py"|[^\s"]*host_agent(?:_v2)?\.py)'
     $rx = [regex]::new($pat,[Text.RegularExpressions.RegexOptions]::IgnoreCase)
     if ($rx.Matches($txt).Count -ne 1) { throw "Expected exactly one host_agent.py reference in run_host_agent.cmd." }
     $newTxt = $rx.Replace($txt,('"'+$CandidateHost+'"'),1)

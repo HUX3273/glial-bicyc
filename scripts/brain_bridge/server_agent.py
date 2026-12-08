@@ -29,6 +29,7 @@ def main():
         script=d["script"]
         if not isinstance(script,str) or not script.startswith(ROOTS) or not script.endswith((".py",".sh")):fail("script path rejected")
         path=safe(repo,script)
+        if not any(path.is_relative_to((repo/root).resolve()) for root in ROOTS):fail("script resolves outside allowed script roots")
         if not path.is_file():fail("script not found")
         args=d["args"];env_add=d["env"];py=d["python"];timeout=d["timeout_seconds"]
         if not isinstance(args,list) or len(args)>100 or any(not isinstance(x,str) or chr(0) in x for x in args):fail("invalid argv")

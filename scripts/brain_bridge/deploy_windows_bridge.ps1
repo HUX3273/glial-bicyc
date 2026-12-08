@@ -43,7 +43,7 @@ function ExtractBlob([string]$commit,[string]$path,[string]$dest) {
 New-Item -ItemType Directory -Force $BackupDir | Out-Null
 $cmdBackup = Join-Path $BackupDir "run_host_agent.cmd.$Stamp.bak"
 $remoteBackup = "$($RemoteAgent).$Stamp.bak"
-$oldHead = $null; $taskStopped = $false; $cmdChanged = $false; $agentChanged = $false; $repoChanged = $false
+$oldHead = $null; $taskStopped = $false; $cmdChanged = $false; $agentChanged = $false; $agentBackupReady = $false; $agentBackupSha = $null; $repoChanged = $false
 try {
     foreach ($p in @($Repo,$RunCmd,$Gh)) { if (-not (Test-Path $p)) { throw "Missing required path: $p" } }
     $current = (& git -C $Repo branch --show-current).Trim()
@@ -52,7 +52,8 @@ try {
     if ($LASTEXITCODE -ne 0 -or $dirty) { throw "Local checkout must be clean." }
     Check $Gh @("auth","status")
     $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction Stop
-    if ([string]$task.Principal.LogonType -ne "InteractiveToken") { throw "Task LogonType is not InteractiveToken; refusing deployment." }
+    $logonType = [string]$task.Principal.LogonType
+    if ($logonType -notin @("InteractiveToken","Interactive")) { throw "Task LogonType '$logonType' is not an interactive logon; refusing deployment." }
     if ([string]$task.Settings.MultipleInstances -ne "IgnoreNew") { throw "Task MultipleInstancesPolicy is not IgnoreNew; refusing deployment." }
     if ([string]$task.State -ne "Running") { throw "The existing bridge task is not Running; refusing deployment." }
 
@@ -85,13 +86,17 @@ try {
     if ([string]$task.State -eq "Running") { throw "Task did not stop; no remote code sync was attempted." }
 
     # server_agent.py is outside the repository and must be separately installed.
-    Remote "cp -p $(Q $RemoteAgent) $(Q $remoteBackup) && echo BACKUP_OK" | Out-Null
-    $agentChanged = $true
+    Remote "cp -p $(Q $RemoteAgent) $(Q $remoteBackup) && sha256sum $(Q $remoteBackup)" | Out-Null
+    $agentBackupSha = (Remote "sha256sum $(Q $remoteBackup)").Split()[0].ToLowerInvariant()
+    $originalAgentSha = (Remote "sha256sum $(Q $RemoteAgent)").Split()[0].ToLowerInvariant()
+    if ($agentBackupSha -ne $originalAgentSha -or $agentBackupSha.Length -ne 64) { throw "Remote server_agent.py backup verification failed." }
+    $agentBackupReady = $true
     $remoteTemp = "$($RemoteAgent).new.$Stamp"
     Check "scp" @("-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",$CandidateServer,($Server+":"+ $remoteTemp))
     $localAgentSha = (Get-FileHash $CandidateServer -Algorithm SHA256).Hash.ToLowerInvariant()
     $remoteAgentSha = (Remote "sha256sum $(Q $remoteTemp)").Split()[0].ToLowerInvariant()
     if ($localAgentSha -ne $remoteAgentSha) { throw "server_agent.py SHA-256 mismatch after SCP." }
+    $agentChanged = $true
     Remote "chmod 700 $(Q $remoteTemp) && mv -f $(Q $remoteTemp) $(Q $RemoteAgent) && echo INSTALL_OK" | Out-Null
 
     # Offline source synchronization: bundle -> SCP -> validated server fetch/reset; never git pull.
@@ -169,7 +174,17 @@ catch {
         } catch { Write-Warning "Could not stop the v2 host agent before rollback: $_" }
     }
     if ($repoChanged -and $oldHead) { try { Remote "git -C $(Q $RemoteRepo) reset --hard $oldHead" | Out-Null } catch { Write-Warning "Remote HEAD rollback failed: $_" } }
-    if ($agentChanged) { try { Remote "cp -p $(Q $remoteBackup) $(Q $RemoteAgent)" | Out-Null } catch { Write-Warning "Remote executor rollback failed: $_" } }
+    if ($agentBackupReady) {
+        try {
+            $restored = Remote "cp -p $(Q $remoteBackup) $(Q $RemoteAgent) && sha256sum $(Q $RemoteAgent)"
+            $restoredSha = $restored.Split()[0].ToLowerInvariant()
+            if ($restoredSha -ne $agentBackupSha) { throw "restored server_agent.py SHA-256 mismatch: $restoredSha" }
+            Write-Warning "Remote server_agent.py restored and SHA-256 verified: $restoredSha"
+        } catch {
+            Write-Error "CRITICAL: remote server_agent.py rollback failed: $_"
+            throw
+        }
+    }
     if ($cmdChanged -and (Test-Path $cmdBackup)) { try { Copy-Item -Force $cmdBackup $RunCmd } catch { Write-Warning "Host command rollback failed: $_" } }
     throw
 }

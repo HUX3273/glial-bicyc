@@ -104,6 +104,45 @@ class SupervisorTests(unittest.TestCase):
         self.assertFalse(rejected.get("ok"))
         self.wait_terminal(jid)
 
+    def test_sync_code_dispatches_without_job_id_and_checks_exact_sha(self):
+        def git(cwd, *args):
+            return subprocess.run(
+                ["git", "-C", str(cwd), *args],
+                check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            ).stdout.strip()
+
+        target = self.repo
+        git(target, "init")
+        git(target, "config", "user.email", "bridge-test@example.invalid")
+        git(target, "config", "user.name", "Bridge Test")
+        (target / "README.md").write_text("old\\n")
+        git(target, "add", "README.md")
+        git(target, "commit", "-m", "target baseline")
+
+        source = self.base / "source"
+        source.mkdir()
+        git(source, "init")
+        git(source, "config", "user.email", "bridge-test@example.invalid")
+        git(source, "config", "user.name", "Bridge Test")
+        (source / "README.md").write_text("new bundle content\\n")
+        git(source, "add", "README.md")
+        git(source, "commit", "-m", "bundle target")
+        git(source, "branch", "-M", "infra/test-sync")
+        expected = git(source, "rev-parse", "HEAD")
+
+        bundle = self.state.parent / "incoming.bundle"
+        git(source, "bundle", "create", str(bundle), "refs/heads/infra/test-sync")
+        rc, result = call(self.repo, self.state, "sync_code", {
+            "bundle_path": str(bundle),
+            "branch": "refs/heads/infra/test-sync",
+            "commit": expected,
+        })
+        self.assertEqual(rc, 0, result)
+        self.assertTrue(result.get("ok"), result)
+        self.assertEqual(result.get("head"), expected)
+        self.assertEqual(git(target, "rev-parse", "HEAD"), expected)
+        self.assertEqual((target / "README.md").read_text(), "new bundle content\\n")
+
     def test_rejects_script_path_outside_allowlist(self):
         rc, result = call(self.repo, self.state, "submit", {
             "script": "../outside.py", "args": [], "python": sys.executable,

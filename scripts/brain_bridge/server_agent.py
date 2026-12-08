@@ -91,6 +91,28 @@ def main():
         import platform,shutil
         git=subprocess.run(["git","-C",str(repo),"rev-parse","HEAD"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True).stdout.strip() if repo.is_dir() else None
         emit({"ok":True,"host":platform.node(),"platform":platform.platform(),"python":os.sys.executable,"repo":str(repo),"repo_exists":repo.is_dir(),"git":git,"nvidia_smi":shutil.which("nvidia-smi"),"disk_free_bytes":shutil.disk_usage(str(repo if repo.exists() else state)).free}); return
+    if a.op=="sync_code":
+        if set(d)!={"bundle_path","branch","commit"}: fail("sync_code schema mismatch")
+        bundle=pathlib.Path(d["bundle_path"]).resolve(); branch=d["branch"]; commit=d["commit"]
+        if bundle.parent!=state.parent.resolve() or not bundle.is_file(): fail("bundle must be in the bridge incoming directory")
+        if not isinstance(branch,str) or not branch.startswith("refs/heads/") or any(x in branch for x in ("..","\\"," ")): fail("invalid branch ref")
+        if not isinstance(commit,str) or len(commit)!=40 or any(c not in "0123456789abcdef" for c in commit): fail("invalid commit SHA")
+        jobs=state/".brain_bridge"/"jobs"
+        if jobs.exists():
+            for mf in jobs.glob("*/job.json"):
+                m=read_json(mf)
+                if job_active(m): fail("refusing sync while a GPU job is active or has an unverified live child")
+        dirty=subprocess.run(["git","-C",str(repo),"status","--porcelain"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
+        if dirty.returncode or dirty.stdout.strip(): fail("canonical checkout is not clean; refusing reset")
+        fetched=subprocess.run(["git","-C",str(repo),"fetch",str(bundle),branch],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
+        if fetched.returncode: fail("bundle fetch failed: "+fetched.stderr[-1000:])
+        got=subprocess.run(["git","-C",str(repo),"rev-parse","FETCH_HEAD"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
+        if got.returncode or got.stdout.strip()!=commit: fail("bundle commit SHA mismatch")
+        reset=subprocess.run(["git","-C",str(repo),"reset","--hard",commit],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
+        if reset.returncode: fail("git reset failed: "+reset.stderr[-1000:])
+        actual=subprocess.run(["git","-C",str(repo),"rev-parse","HEAD"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True).stdout.strip()
+        if actual!=commit: fail("post-reset HEAD mismatch")
+        emit({"ok":True,"synced":True,"head":actual,"branch":branch}); return
     if a.op=="submit":
         if set(d)!={"script","args","python","env","timeout_seconds"}: fail("submit schema mismatch")
         script=d["script"]
@@ -160,24 +182,4 @@ def main():
                 if not p.is_file(): fail("file not found: "+rel)
                 tar.add(str(p),arcname=rel,recursive=False)
         emit({"ok":True,"job_id":jid,"archive":str(out)})
-    elif a.op=="sync_code":
-        if set(d)!={"bundle_path","branch","commit"}: fail("sync_code schema mismatch")
-        bundle=pathlib.Path(d["bundle_path"]).resolve(); branch=d["branch"]; commit=d["commit"]
-        if bundle.parent!=state.parent.resolve() or not bundle.is_file(): fail("bundle must be in the bridge incoming directory")
-        if not isinstance(branch,str) or not branch.startswith("refs/heads/") or any(x in branch for x in ("..","\\"," ")): fail("invalid branch ref")
-        if not isinstance(commit,str) or len(commit)!=40 or any(c not in "0123456789abcdef" for c in commit): fail("invalid commit SHA")
-        for mf in (state/".brain_bridge"/"jobs").glob("*/job.json"):
-            m=read_json(mf)
-            if job_active(m): fail("refusing sync while a GPU job is active or has an unverified live child")
-        dirty=subprocess.run(["git","-C",str(repo),"status","--porcelain"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
-        if dirty.returncode or dirty.stdout.strip(): fail("canonical checkout is not clean; refusing reset")
-        fetched=subprocess.run(["git","-C",str(repo),"fetch",str(bundle),branch],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
-        if fetched.returncode: fail("bundle fetch failed: "+fetched.stderr[-1000:])
-        got=subprocess.run(["git","-C",str(repo),"rev-parse","FETCH_HEAD"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
-        if got.returncode or got.stdout.strip()!=commit: fail("bundle commit SHA mismatch")
-        reset=subprocess.run(["git","-C",str(repo),"reset","--hard",commit],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True)
-        if reset.returncode: fail("git reset failed: "+reset.stderr[-1000:])
-        actual=subprocess.run(["git","-C",str(repo),"rev-parse","HEAD"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True).stdout.strip()
-        if actual!=commit: fail("post-reset HEAD mismatch")
-        emit({"ok":True,"synced":True,"head":actual,"branch":branch}); return
 if __name__=="__main__": main()

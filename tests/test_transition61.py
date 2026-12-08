@@ -18,6 +18,10 @@ if PIPELINE not in sys.path:
 import numpy as np
 import torch
 from approach.glia61.action_schema import BASE_FULL_VEC, project_layer_scales
+from approach.glia61.m07_contract import (
+    M07_LAYER_BASIS, M07_TARGET_JOINT_PROPENSITY,
+    m07_stabilized_ipw_weight,
+)
 from approach.glia61.transition import (
     STATE_DIM, OUTCOME_DIM, TRANSITION_SCHEMA, Transition61,
 )
@@ -102,19 +106,28 @@ class TransitionContractTest(unittest.TestCase):
             self.assertEqual(report["transition_count"], 1)
 
     def test_transition_jsonl_audit_accepts_m07_joint_propensity_contract(self):
+        dimension, sign, requested_dose = 1, -1, 0.035
+        action = np.asarray(BASE_FULL_VEC, dtype=np.float64)
+        for i in range(4):
+            action[3 + i] += sign * requested_dose * M07_LAYER_BASIS[i][dimension]
+        joint = 0.25 * 0.60
         intervention = {
-            "dimension": 1,
-            "sign": -1,
-            "propensity": 0.15,
+            "dimension": dimension,
+            "sign": sign,
+            "propensity": joint,
             "propensity_positive": 0.40,
             "dimension_propensity": 0.25,
             "sign_propensity": 0.60,
-            "joint_propensity": 0.15,
+            "joint_propensity": joint,
             "propensity_semantics":
                 "P(selected_dimension,observed_sign|pre_action_context)",
-            "requested_dose": 0.035,
+            "stabilized_ipw_weight": m07_stabilized_ipw_weight(joint),
+            "weighting_target": "uniform_three_contrasts_and_two_signs",
+            "requested_dose": requested_dose,
+            "realised_dose": sign * requested_dose,
+            "policy": "contextual_randomized_layer_consequence",
         }
-        tr = make_transition(info={
+        tr = make_transition(action=action, info={
             "outcome_kind": "training_batch_proxy",
             "jacobian_semantics":
                 "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
@@ -122,7 +135,7 @@ class TransitionContractTest(unittest.TestCase):
                 "current_batch_total_loss_gradient_wrt_feature_mean_v1",
             "kd_feature_gradient_semantics":
                 "current_batch_kd_gradient_wrt_feature_mean_v1",
-            "layer_action_regularizer": 0.0,
+            "layer_action_regularizer": float(np.mean((action[3:] - 1.0) ** 2)),
             "mechanism_intervention": intervention,
         })
         with tempfile.TemporaryDirectory() as d:
@@ -154,7 +167,43 @@ class TransitionContractTest(unittest.TestCase):
             path = os.path.join(d, "m07_missing_propensity.jsonl")
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(json.dumps(tr.to_record()) + "\n")
-            with self.assertRaisesRegex(ValueError, "invalid causal intervention propensity"):
+            with self.assertRaisesRegex(ValueError, "invalid M07 causal intervention"):
+                audit_transition_log(path)
+
+    def test_transition_jsonl_audit_rejects_m07_action_or_probability_mismatch(self):
+        dimension, sign, requested_dose = 1, -1, 0.035
+        action = np.asarray(BASE_FULL_VEC, dtype=np.float64)
+        for i in range(4):
+            action[3 + i] += sign * requested_dose * M07_LAYER_BASIS[i][dimension]
+        joint = 0.25 * 0.60
+        intervention = {
+            "dimension": dimension, "sign": sign, "propensity": joint,
+            "propensity_positive": 0.40, "dimension_propensity": 0.25,
+            "sign_propensity": 0.60, "joint_propensity": joint,
+            "propensity_semantics":
+                "P(selected_dimension,observed_sign|pre_action_context)",
+            "stabilized_ipw_weight": m07_stabilized_ipw_weight(joint),
+            "weighting_target": "uniform_three_contrasts_and_two_signs",
+            "requested_dose": requested_dose,
+            "realised_dose": +requested_dose,  # wrong sign: must fail
+            "policy": "contextual_randomized_layer_consequence",
+        }
+        tr = make_transition(action=action, info={
+            "outcome_kind": "training_batch_proxy",
+            "jacobian_semantics":
+                "current_old_prototype_distance_proxy_wrt_feature_mean_v1",
+            "feature_gradient_semantics":
+                "current_batch_total_loss_gradient_wrt_feature_mean_v1",
+            "kd_feature_gradient_semantics":
+                "current_batch_kd_gradient_wrt_feature_mean_v1",
+            "layer_action_regularizer": float(np.mean((action[3:] - 1.0) ** 2)),
+            "mechanism_intervention": intervention,
+        })
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m07_bad_action.jsonl")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(tr.to_record()) + "\\n")
+            with self.assertRaisesRegex(ValueError, "realised dose"):
                 audit_transition_log(path)
 
     def test_transition_jsonl_audit_rejects_forbidden_sample_fields(self):

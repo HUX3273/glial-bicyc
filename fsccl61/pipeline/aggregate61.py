@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from approach.glia61.action_schema import (
     FULL_KEYS, schema_fingerprint, bank_sha256, sequence_sha256,
 )
+from approach.glia61.m07_contract import M07_POLICY
 from selector61 import check_200ep, select_10ep, select_30ep
 from transition_audit import audit_transition_log
 
@@ -221,7 +222,8 @@ def validate_run(entry: dict, stage: str, arm: str,
         return out
     try:
         transition_audit = audit_transition_log(
-            transition_path, expected_count=ident["observe_count"])
+            transition_path, expected_count=ident["observe_count"],
+            required_intervention_policy=(M07_POLICY if arm == "R61-M07" else None))
     except Exception as exc:
         out["reason"] = "transition_audit_failed:%s" % str(exc)
         return out

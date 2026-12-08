@@ -16,7 +16,7 @@ jobs:
   execute:
     # Only the repository owner can enqueue a task. Normal Issues do not use the runner.
     if: github.actor == 'HUX3273' && startsWith(github.event.issue.title, '[BRAIN-EXEC]')
-    runs-on: [self-hosted, linux, x64, fsccl-gpu]
+    runs-on: [self-hosted, linux, fsccl-gpu]
     timeout-minutes: 7200
     defaults:
       run:

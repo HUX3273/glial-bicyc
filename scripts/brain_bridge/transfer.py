@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hash-verified single-file transfer over LAN SCP (push and pull)."""
-import argparse, hashlib, pathlib, subprocess, shlex, sys
+import argparse, hashlib, pathlib, subprocess, shlex
 def sha(path):
     h=hashlib.sha256()
     with open(path,"rb") as f:
@@ -20,8 +20,8 @@ def main():
     if a.direction=="push":
         src=pathlib.Path(a.local).resolve()
         if not src.is_file():ap.error("local source must be a file")
-        digest=sha(src)
-        run(["scp",*opts,str(src),a.server+":"+a.remote])
+        run(["ssh",*opts,a.server,"test ! -e "+shlex.quote(a.remote)])
+        digest=sha(src);run(["scp",*opts,str(src),a.server+":"+a.remote])
         remote_hash=run(["ssh",*opts,a.server,"sha256sum "+shlex.quote(a.remote)]).split()[0]
         if digest!=remote_hash:raise SystemExit("SHA-256 mismatch after push")
         print("PUSH VERIFIED",digest,a.remote)

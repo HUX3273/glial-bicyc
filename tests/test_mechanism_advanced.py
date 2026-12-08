@@ -137,7 +137,7 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         self.assertEqual(len(action["layer_scales"]), 4)
         self.assertAlmostEqual(float(np.mean(action["layer_scales"])), 1.0, places=8)
 
-    def test_m20_learns_and_uses_a_source_to_target_action_transform(self):
+    def test_m20_requires_target_evidence_before_cross_state_transfer(self):
         p = M20CrossStateFunctionalTransfer(seed=23)
         seq = [
             (-2.5, 1.10), (2.5, 0.95), (-2.5, 1.10), (2.5, 0.95),
@@ -148,10 +148,47 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
             p.observe(make_tr(i, action=action, offset=offset))
         self.assertGreaterEqual(len(p.nodes), 2)
         self.assertIn((0, 1), p.maps)
+
         target = make_tr(10, offset=2.5).state
-        action = p.act(target)
-        full = action_to_full_vec(action)
+        rejected = p.act(target)
+        self.assertTrue(np.allclose(action_to_full_vec(rejected), BASE_FULL_VEC))
+        self.assertEqual(p.last_transfer_audit["status"], "rejected_or_unsupported")
+
+        candidate_delta = np.asarray([0.10, 0, 0, 0, 0, 0, 0], dtype=np.float64)
+        samples = []
+        for i in range(16):
+            jitter = (i - 7.5) * 0.0002
+            good = candidate_delta.copy()
+            good[0] += jitter
+            neutral = np.zeros(7, dtype=np.float64)
+            neutral[0] += jitter
+            samples.append((good, np.asarray([0.20, 0.20])))
+            samples.append((neutral, np.asarray([-0.10, -0.10])))
+        p.nodes[1]["samples"] = samples
+        p.maps[(0, 1)]["T"] = np.eye(7)
+        p.maps[(0, 1)]["count"] = 8
+
+        accepted = p.act(target)
+        full = action_to_full_vec(accepted)
         self.assertGreater(np.linalg.norm(full - np.asarray(BASE_FULL_VEC)), 0.0)
+        self.assertEqual(p.last_transfer_audit["status"], "accepted")
+        self.assertGreater(p.last_transfer_audit["margin"], 0.0)
+        self.assertIn("cross_state_target_outcome_validation", p.last_hooks)
+
+        # Functional relation and consequence memory survive task boundaries.
+        remembered = len(p.nodes[1]["samples"])
+        p.on_task_boundary()
+        self.assertEqual(len(p.nodes[1]["samples"]), remembered)
+
+        # Reverse the target-local evidence: neutral must now win.
+        p.nodes[1]["samples"] = [
+            (delta.copy(), np.asarray([-0.10, -0.10]) if delta[0] > 0.05
+             else np.asarray([0.20, 0.20]))
+            for delta, _ in samples
+        ]
+        rejected_again = p.act(target)
+        self.assertTrue(np.allclose(action_to_full_vec(rejected_again), BASE_FULL_VEC))
+        self.assertEqual(p.last_transfer_audit["status"], "rejected_or_unsupported")
 
     def test_m13_m14_m15_m16_m17_m18_m19_m20_learn_and_act(self):
         classes = [

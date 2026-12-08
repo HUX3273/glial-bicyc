@@ -59,12 +59,13 @@ def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
     if not isinstance(obj, dict):
         raise ValueError("GLIA_FSCCL61_MECHANISM_JSON must be a JSON object")
     out: Dict[str, str] = {}
-    allowed = {
+    required = {
         "GLIA_FSCCL61_MECHANISM_ID",
         "GLIA_FSCCL61_LR",
         "GLIA_FSCCL61_EPS",
         "GLIA_FSCCL61_GRAD_EVERY",
     }
+    allowed = required | {"GLIA_FSCCL61_STATE_CONDITIONED"}
     for k, v in obj.items():
         key = str(k)
         if key not in allowed:
@@ -73,7 +74,6 @@ def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
                 "legacy SOURCE_RULE/action-center fields are forbidden")
         out[key] = str(v)
     if out:
-        required = allowed
         missing = required - set(out)
         if missing:
             raise ValueError(f"incomplete mechanism config; missing {sorted(missing)}")
@@ -83,6 +83,13 @@ def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
         lr = float(out["GLIA_FSCCL61_LR"])
         eps = float(out["GLIA_FSCCL61_EPS"])
         grad_every = int(out["GLIA_FSCCL61_GRAD_EVERY"])
+        state_conditioned = out.get("GLIA_FSCCL61_STATE_CONDITIONED", "0")
+        if state_conditioned not in {"0", "1"}:
+            raise ValueError("STATE_CONDITIONED must be '0' or '1'")
+        if state_conditioned == "1" and mid != "M20":
+            raise ValueError("STATE_CONDITIONED=1 is currently reserved for M20")
+        if mid == "M20" and state_conditioned != "1":
+            raise ValueError("M20 requires explicit STATE_CONDITIONED=1 attestation")
         if not (0.0 < lr <= 0.1 and 0.0 <= eps <= 1.0 and 1 <= grad_every <= 100):
             raise ValueError("mechanism LR/EPS/GRAD_EVERY outside audited bounds")
         arm = os.environ.get("GLIA_FSCCL61_ARM", "").strip().upper()

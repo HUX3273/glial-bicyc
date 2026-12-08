@@ -37,10 +37,14 @@ class Stage2PauseGuardTest(unittest.TestCase):
             with open(os.path.join(root, mid + ".json"), encoding="utf-8") as fh:
                 cfg = json.load(fh)
             self.assertEqual(cfg["GLIA_FSCCL61_MECHANISM_ID"], mid)
-            self.assertEqual(set(cfg), {
+            expected = {
                 "GLIA_FSCCL61_MECHANISM_ID", "GLIA_FSCCL61_LR",
                 "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
-            })
+            }
+            if mid == "M20":
+                expected.add("GLIA_FSCCL61_STATE_CONDITIONED")
+                self.assertEqual(cfg["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
+            self.assertEqual(set(cfg), expected)
             self.assertNotIn("GLIA_FSCCL61_SOURCE_RULE", cfg)
 
     def test_mechanism_config_parser_rejects_legacy_mapping_fields(self):
@@ -64,6 +68,20 @@ class Stage2PauseGuardTest(unittest.TestCase):
             wrong["GLIA_FSCCL61_MECHANISM_ID"] = "M02"
             with self.assertRaises(ValueError):
                 parse_mechanism_config(json.dumps(wrong))
+
+            os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
+            m20 = dict(valid)
+            m20["GLIA_FSCCL61_MECHANISM_ID"] = "M20"
+            m20["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
+            self.assertEqual(parse_mechanism_config(json.dumps(m20)), m20)
+            missing_attestation = dict(m20)
+            missing_attestation.pop("GLIA_FSCCL61_STATE_CONDITIONED")
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(missing_attestation))
+            invalid_attestation = dict(m20)
+            invalid_attestation["GLIA_FSCCL61_STATE_CONDITIONED"] = "yes"
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(invalid_attestation))
         finally:
             if old is None:
                 os.environ.pop("GLIA_FSCCL61_ARM", None)
@@ -100,6 +118,21 @@ class Stage2PauseGuardTest(unittest.TestCase):
         os.environ.pop("GLIA_FSCCL61_SHUFFLE_BANK", None)
         with self.assertRaises(ValueError):
             build_policy61("R61-M12-SHUF")
+
+    def test_fsccl62_pilot_launcher_is_m20_only_and_fail_closed(self):
+        path = os.path.join(REPO, "fsccl62", "run_m20_pilot.sh")
+        with open(path, encoding="utf-8") as fh:
+            script = fh.read()
+        for token in (
+            "FSCCL62_M20_AUTHORIZED", "FSCCL62_M20_COMMIT",
+            "FSCCL62_M20_REPO", "FSCCL62_M20_RUN_ROOT",
+            "--arm R61-M20", "--arm R61-M20-SHUF",
+            "--stage 10ep",
+        ):
+            self.assertIn(token, script)
+        self.assertNotIn("--stage 30ep", script)
+        self.assertNotIn("--stage 200ep", script)
+        self.assertNotIn("R61-M01", script)
 
     def test_control_arms_still_build(self):
         for arm in ("R61-FIXED", "R61-ZEROHOOK"):

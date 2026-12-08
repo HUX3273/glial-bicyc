@@ -2,7 +2,7 @@ name: FSCCL-61 CPU contract tests
 
 on:
   push:
-    branches: [fsccl61]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"
@@ -10,6 +10,7 @@ on:
       - "tests/test_*.py"
       - "fsccl61/stage2/**"
       - "fsccl61/pipeline/**"
+      - "fsccl62/**"
       - ".github/workflows/fsccl61-cpu.yml"
   pull_request:
     branches: [fsccl61]
@@ -40,7 +41,7 @@ jobs:
       - name: Compile FSCCL-61 runtime modules and launchers
         run: |
           python -m compileall -q src/approach/glia61 src/approach/glia40 src/approach/bicyc_apg.py fsccl61/pipeline/transition_audit.py
-          bash -n fsccl61/stage2/launch.sh fsccl61/stage2/worker.sh
+          bash -n fsccl61/stage2/launch.sh fsccl61/stage2/worker.sh fsccl62/run_m20_pilot.sh
       - name: Run complete CPU unit-test suite
         run: |
           pytest -q tests/test_glia40.py tests/test_glia61_infra.py tests/test_stage1e_runtime.py tests/test_stage1f_log_integrity.py tests/test_stage2_mechanisms.py tests/test_transition61.py tests/test_mechanism_drafts.py tests/test_mechanism_advanced.py

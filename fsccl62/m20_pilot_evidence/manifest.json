@@ -1,0 +1,19 @@
+{
+  "authorized_commit": "4fd15df1497327250916d070883f77e030790ae1",
+  "files": {
+    "ENVIRONMENT_NOTE.json": "9b66bbaaa3b40f55b1056e9a322791e7904069591c38c0e4d1a72f28b39c84df",
+    "aggregation\\R61-M20.json": "036fd05472ef735a6a2e27338c03cdf4f442513d3cb517782aff28e84628ee85",
+    "aggregation\\R61-M20.stdout": "add82c376fce5cf3b2f18f1c70188a38e88b2f28d3e39ac1ff9477e8a1078cdf",
+    "logs\\candidate_s0.log": "5e19397f9eb1496a57b209c08bc9f0615b65bbc095afb79889b80c172996ecd3",
+    "logs\\candidate_s1.log": "a47a3874cf58652d0df60e1aa57a1982c26b1c2413c3d19940c1b3d2daec9c86",
+    "logs\\shuf_s0.log": "80bc75e650afb0f7c9b7a6b0aa71fe267b04acf8b67e55c6028a17cb5db885dd",
+    "logs\\shuf_s1.log": "d75c2e928405f51e37ef6667746dcf75ab6c1fb21cd3da778a8bdf65f9539085",
+    "per_task_matrix.json": "f7c8fca2638f4bac503b8a8ab3bf8f9961d3c275daa228a3aad875c8b3477577",
+    "status.txt": "ccf8b666c51429c7f327777478e3fd3e46b5bc9e209d3db9d5b628ed9ba2e3a0"
+  },
+  "n_files": 9,
+  "n_runs": 4,
+  "note": "Evidence-only commit; no runtime code, mechanism, H6_eff or threshold changes.",
+  "selector_keep": [],
+  "stage": "10ep"
+}

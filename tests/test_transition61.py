@@ -19,8 +19,7 @@ import numpy as np
 import torch
 from approach.glia61.action_schema import BASE_FULL_VEC, project_layer_scales
 from approach.glia61.m07_contract import (
-    M07_LAYER_BASIS, M07_TARGET_JOINT_PROPENSITY,
-    m07_stabilized_ipw_weight,
+    M07_LAYER_BASIS, m07_stabilized_ipw_weight,
 )
 from approach.glia61.transition import (
     STATE_DIM, OUTCOME_DIM, TRANSITION_SCHEMA, Transition61,
@@ -304,6 +303,39 @@ class TransitionContractTest(unittest.TestCase):
                          "current_old_prototype_distance_proxy_wrt_feature_mean_v1")
 
 
+
+    def test_controller_binds_m07_realised_dose_to_transition_action(self):
+        dimension, sign, dose = 2, 1, 0.035
+        full = np.asarray(BASE_FULL_VEC, dtype=np.float64)
+        for i in range(4):
+            full[3 + i] += sign * dose * M07_LAYER_BASIS[i][dimension]
+        controller = object.__new__(Glia61Controller)
+        controller.last_action_dict = {
+            "distill_mult": float(full[0]),
+            "apg_blend": float(full[1]),
+            "lr_mult": float(full[2]),
+            "layer_scales": full[3:].tolist(),
+        }
+        controller._pending_layer_signals = {}
+        controller._pending_class_signals = {}
+        controller._pending_gradient_sketch = None
+        controller._pending_margin_proxy_jacobian = None
+        controller._pending_feature_gradient_sketch = None
+        controller._pending_kd_feature_gradient_sketch = None
+        controller.policy = type("Policy", (), {
+            "last_intervention_record": {
+                "policy": "contextual_randomized_layer_consequence",
+                "dimension": dimension,
+            }
+        })()
+        tr = controller._make_transition(
+            state=np.zeros(32), action=np.zeros(3), reward=0.0,
+            next_state=np.ones(32), outcome=np.zeros(5),
+            arm="R61-M07", info={},
+        )
+        self.assertAlmostEqual(
+            tr.info["mechanism_intervention"]["realised_dose"], sign * dose,
+            places=9)
 
     def test_unsampled_batch_clears_previous_gradient_probe_state(self):
         controller = object.__new__(Glia61Controller)

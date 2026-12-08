@@ -1,0 +1,10 @@
+{
+  "archive": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl62/stage2_10ep_authoritative_fsccl62_m20_20261208_GLIBCXX_FAILED",
+  "first_launch_failed": "GLIBCXX_3.4.29 missing for PIL/libLerc",
+  "fix": "wrapper /tmp/fsccl62_python.sh sets LD_LIBRARY_PATH and PYTHONPATH outside pinned checkout",
+  "gpus": [
+    1,
+    3
+  ],
+  "pinned_code_unchanged": true
+}

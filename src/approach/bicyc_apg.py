@@ -193,6 +193,22 @@ class Appr(OfficialAppr):
             )
             self._glia40.attach_layer_hooks(self.model)
 
+    # ------------------------------------------------------------ lifecycle
+    def close(self):
+        """Close the FSCCL controller exactly once after final evaluation.
+
+        The controller owns the runtime identity log, action/transition
+        counters and M07 diagnostics.  Detach the attribute before calling
+        close so a repeated call (or an exception in close) cannot close it
+        a second time.  Approaches without a controller keep the no-op base
+        behaviour.
+        """
+        super().close()
+        glia = getattr(self, "_glia40", None)
+        if glia is not None:
+            self._glia40 = None
+            glia.close()
+
     # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
         super().pre_train_process(t, trn_loader)

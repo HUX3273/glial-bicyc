@@ -161,5 +161,14 @@ class RuntimeSchemaTest(unittest.TestCase):
             self.assertIn("dose_sequence_sha256", audit)
 
 
+# FSCCL-68-FIX1 lifecycle coverage.  Imported into this already-CI-listed
+# module so the CPU workflow executes the new tests without a workflow edit.
+import sys as _sys
+if HERE not in _sys.path:
+    _sys.path.insert(0, HERE)
+from test_m07_lifecycle import (  # noqa: E402
+    TestM07ControllerLifecycle, TestM07MainLifecycle,
+)
+
 if __name__ == "__main__":
     unittest.main()

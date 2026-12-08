@@ -27,6 +27,54 @@ PIPELINE = ROOT / "fsccl61" / "pipeline"
 SRC = ROOT / "src"
 
 
+def collect_m07_diagnostics(arm: str, run_dir, runtime_commit: str,
+                              config_hash: str) -> dict:
+    """Bind an arm to its persisted M07 diagnostics artifact.
+
+    M07 candidates must carry a valid runtime diagnostics file.  Non-M07 arms
+    (including the dose-matched SHUF control) must NOT carry one: SHUF has no
+    M07 RLS response model, so fabricating these diagnostics is forbidden.
+    """
+    run_dir = pathlib.Path(run_dir)
+    diagnostics_path = run_dir / "m07_diagnostics.json"
+    applicable = str(arm) == "R61-M07"
+    if not applicable:
+        if diagnostics_path.is_file():
+            raise RuntimeError(
+                f"M07 diagnostics present for non-M07 arm: {arm}")
+        reason = ("not_applicable_shuffled_control"
+                  if str(arm).endswith("-SHUF")
+                  else "not_applicable_non_m07")
+        return {"applicable": False, "path": "", "sha256": "",
+                "reason": reason, "credit_accounting": None,
+                "prequential_calibration": None}
+    if not diagnostics_path.is_file():
+        raise RuntimeError("M07 run closed without m07_diagnostics.json")
+    diagnostics = json.loads(diagnostics_path.read_text())
+    accounting = diagnostics.get("credit_accounting") or {}
+    if (diagnostics.get("schema") != "m07_runtime_diagnostics_v1"
+            or diagnostics.get("runtime_commit") != runtime_commit
+            or diagnostics.get("config_hash") != config_hash
+            or int(diagnostics.get("act_count", -1)) <= 0
+            or int(diagnostics.get("act_count", -1))
+               != int(diagnostics.get("observe_count", -2))
+            or int(diagnostics.get("observe_count", -1))
+               != int(diagnostics.get("transition_count", -2))
+            or accounting.get("accounting_valid") is not True
+            or int(accounting.get("queued_actions", -1))
+               != int(diagnostics.get("act_count", -2))
+            or int(accounting.get("credited_actions", -1))
+               + int(accounting.get("right_censored_actions", -1))
+               != int(diagnostics.get("act_count", -2))):
+        raise RuntimeError(
+            "M07 runtime diagnostics failed identity/accounting checks")
+    sha = hashlib.sha256(diagnostics_path.read_bytes()).hexdigest()
+    response = diagnostics.get("response_model") or {}
+    return {"applicable": True, "path": str(diagnostics_path), "sha256": sha,
+            "reason": "applicable", "credit_accounting": accounting,
+            "prequential_calibration": response.get("prequential_calibration")}
+
+
 def _utc() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -387,31 +435,8 @@ def main() -> int:
 
         # ---- summary collector ----------------------------------------
         acc_tag = find_acc_tag(run_dir)
-        m07_diagnostics_path = run_dir / "m07_diagnostics.json"
-        m07_diagnostics = None
-        m07_diagnostics_sha = ""
-        if arm == "R61-M07":
-            if not m07_diagnostics_path.is_file():
-                raise RuntimeError("M07 run closed without m07_diagnostics.json")
-            m07_diagnostics = json.loads(m07_diagnostics_path.read_text())
-            accounting = m07_diagnostics.get("credit_accounting") or {}
-            if (m07_diagnostics.get("schema") != "m07_runtime_diagnostics_v1"
-                    or m07_diagnostics.get("runtime_commit") != repo["commit"]
-                    or m07_diagnostics.get("config_hash") != cfg_hash
-                    or int(m07_diagnostics.get("act_count", -1)) <= 0
-                    or int(m07_diagnostics.get("act_count", -1))
-                       != int(m07_diagnostics.get("observe_count", -2))
-                    or int(m07_diagnostics.get("observe_count", -1))
-                       != int(m07_diagnostics.get("transition_count", -2))
-                    or accounting.get("accounting_valid") is not True
-                    or int(accounting.get("queued_actions", -1))
-                       != int(m07_diagnostics.get("act_count", -2))
-                    or int(accounting.get("credited_actions", -1))
-                       + int(accounting.get("right_censored_actions", -1))
-                       != int(m07_diagnostics.get("act_count", -2))):
-                raise RuntimeError("M07 runtime diagnostics failed identity/accounting checks")
-            m07_diagnostics_sha = hashlib.sha256(
-                m07_diagnostics_path.read_bytes()).hexdigest()
+        m07 = collect_m07_diagnostics(
+            arm, run_dir, repo["commit"], cfg_hash)
         metrics = collect_matrix(acc_tag)
         identity_path = run_dir / "runtime_identity.json"
         identity_ok = False
@@ -480,16 +505,12 @@ def main() -> int:
             "fixed_base_behavior_delta": float(audit["mean_abs_delta"]),
             "state_conditioned": bool(int(mechanism.get(
                 "GLIA_FSCCL61_STATE_CONDITIONED", 0))),
-            "m07_diagnostics": (
-                str(m07_diagnostics_path) if m07_diagnostics is not None else ""),
-            "m07_diagnostics_sha256": m07_diagnostics_sha,
-            "m07_credit_accounting": (
-                m07_diagnostics.get("credit_accounting")
-                if m07_diagnostics is not None else None),
-            "m07_prequential_calibration": (
-                m07_diagnostics.get("response_model", {}).get(
-                    "prequential_calibration")
-                if m07_diagnostics is not None else None),
+            "m07_diagnostics_applicable": bool(m07["applicable"]),
+            "m07_diagnostics_reason": m07["reason"],
+            "m07_diagnostics": m07["path"],
+            "m07_diagnostics_sha256": m07["sha256"],
+            "m07_credit_accounting": m07["credit_accounting"],
+            "m07_prequential_calibration": m07["prequential_calibration"],
         }
         _write_json(run_dir / "summary.json", summary)
 
@@ -520,9 +541,10 @@ def main() -> int:
             "runtime_identity": str(identity_path) if identity_path.is_file() else "",
             "runtime_identity_ok": bool(identity_ok),
             "identity_reason": identity_reason,
-            "m07_diagnostics": (
-                str(m07_diagnostics_path) if m07_diagnostics is not None else ""),
-            "m07_diagnostics_sha256": m07_diagnostics_sha,
+            "m07_diagnostics_applicable": bool(m07["applicable"]),
+            "m07_diagnostics_reason": m07["reason"],
+            "m07_diagnostics": m07["path"],
+            "m07_diagnostics_sha256": m07["sha256"],
             "shuffle": shuffle_block,
             "argv": sys.argv,
         }

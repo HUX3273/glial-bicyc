@@ -2,9 +2,9 @@
 
 **Branch:** `fsccl68-m07-credit-calibration`  
 **PR:** https://github.com/HUX3273/glial-bicyc/pull/13  
-**Exact code head before this handoff document:** `10028c9b7ea4c8d1f9a01b17ca4fb74187697769`  
+**Exact tested code head:** `781bcedefeaf31d79b3284851166660c71165dc6`  
 **Base:** `fsccl67-m07-ipw-causal-audit`  
-**Validation status:** push CPU workflow #249 passed (70 tests + 14 subtests); no GPU experiment was run by Brain.
+**Validation status:** push CPU workflow #252 passed on the exact tested code head (70 tests + 14 subtests); no GPU experiment was run by Brain.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ This revision makes M07's one-step delayed credit and response-model prediction 
 
 ## Before any validation
 
-1. Inspect PR #13 and check out the exact code head above (or a later explicitly reviewed SHA).
+1. Inspect PR #13 and check out the exact code head above (or a later explicitly reviewed SHA). The PR head may be newer only by documentation commits.
 2. Confirm the source tree is clean and the runtime manifest includes the changed M07 policy/controller sources.
 3. Confirm the CPU contract workflow passed for the exact code.
 4. Do not reuse or retrofit FSCCL-67 run artifacts. They predate the runtime diagnostics and remain immutable.

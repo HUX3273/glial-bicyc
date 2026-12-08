@@ -94,7 +94,8 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
             self.assertGreaterEqual(record["propensity_positive"], 0.25)
             self.assertLessEqual(record["propensity_positive"], 0.75)
             p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
-        self.assertEqual(int(p.counts.sum()), 48)
+        self.assertEqual(int(p.counts.sum()), 47)
+        self.assertEqual(p.credit_updates, 47)
         self.assertEqual(p.last_hooks, [
             "causal_micro_intervention",
             "contextual_functional_consequence_model",

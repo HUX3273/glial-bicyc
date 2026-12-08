@@ -87,7 +87,7 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
             self.assertAlmostEqual(full[0], 1.0, places=12)
             self.assertAlmostEqual(full[1], 0.10, places=12)
             self.assertAlmostEqual(full[2], 1.0, places=12)
-            self.assertAlmostEqual(float(full[3:].mean()), 1.0, places=10)
+            self.assertAlmostEqual(float(np.asarray(full[3:], dtype=np.float64).mean()), 1.0, places=10)
             record = p.last_intervention_record
             self.assertEqual(record["policy"],
                              "contextual_randomized_layer_consequence")

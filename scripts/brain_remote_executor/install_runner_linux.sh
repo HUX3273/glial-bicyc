@@ -28,7 +28,7 @@ tar xzf "$ARCHIVE"
 rm -f "$ARCHIVE"
 sudo ./bin/installdependencies.sh
 
-./config.sh --url "$REPO_URL" --token "$RUNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work --unattended --replace
+./config.sh --url "$REPO_URL" --token "$RUNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work --unattended
 unset RUNNER_TOKEN
 sudo ./svc.sh install "$(id -un)"
 sudo ./svc.sh start

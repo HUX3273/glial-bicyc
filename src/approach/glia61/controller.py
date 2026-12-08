@@ -17,7 +17,7 @@ from .transition import (Transition61, STATE_SCHEMA,
                          STATE_SCHEMA_FINGERPRINT)
 from .signals import (class_batch_summaries, layer_gradient_summaries,
                       functional_margin_jacobian_sketch, signed_hash_sketch)
-from .config import effective_config, config_hash
+from .config import effective_config, config_hash, parse_mechanism_config
 from .identity import (IdentityError, build_identity, check_identity, git_head,
                        source_manifest, update_identity_counts,
                        write_json_atomic)
@@ -102,8 +102,27 @@ class Glia61Controller(Glia40Controller):
         if not self.runtime_commit:
             self.runtime_commit = git_head(self.repo)
         manifest = source_manifest(self.repo, _MANIFEST_FILES)
-        cfg = effective_config()
-        h = os.environ.get("GLIA_FSCCL61_CONFIG_HASH", "").strip() or config_hash(cfg)
+        # Identity must attest the complete applied configuration, not only
+        # the frozen H6_eff base. Reconstruct it from the same validated
+        # mechanism JSON consumed by apply_policy61(), then cross-check the
+        # serialized config/hash written by the runner.
+        mechanism_cfg = parse_mechanism_config()
+        cfg = effective_config(mechanism_cfg)
+        computed_hash = config_hash(cfg)
+        declared_hash = os.environ.get("GLIA_FSCCL61_CONFIG_HASH", "").strip()
+        if declared_hash and declared_hash != computed_hash:
+            raise IdentityError(
+                "GLIA_FSCCL61_CONFIG_HASH does not match the complete effective config")
+        declared_cfg = os.environ.get("GLIA_FSCCL61_EFFECTIVE_CONFIG", "").strip()
+        if declared_cfg:
+            try:
+                parsed_declared_cfg = json.loads(declared_cfg)
+            except json.JSONDecodeError as exc:
+                raise IdentityError("GLIA_FSCCL61_EFFECTIVE_CONFIG is invalid JSON") from exc
+            if parsed_declared_cfg != cfg:
+                raise IdentityError(
+                    "GLIA_FSCCL61_EFFECTIVE_CONFIG does not match validated runtime config")
+        h = declared_hash or computed_hash
         self.identity = build_identity(
             requested_arm=self.requested_arm,
             instantiated_arm=self.arm,

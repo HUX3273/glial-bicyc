@@ -144,7 +144,7 @@ class M07CausalMicroIntervention(IndependentMechanism61):
         if self.pending_probe is not None:
             pending = self.pending_probe
             actual_layer_delta = np.asarray(tr.action, dtype=np.float64)[3:7] - 1.0
-            realised_dose = float(actual_layer_delta @ self.basis[int(pending["dim"])])
+            realised_dose = float(actual_layer_delta @ self.basis[:, int(pending["dim"])])
             self.last_applied_probe = {
                 "dim": int(pending["dim"]),
                 "context": pending["context"].copy(),

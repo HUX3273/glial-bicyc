@@ -1,0 +1,31 @@
+name: Brain Bridge CPU checks
+
+on:
+  pull_request:
+    branches: [fsccl67-m07-ipw-causal-audit]
+    paths:
+      - "scripts/brain_bridge/**"
+      - "tests/test_brain_bridge.py"
+      - ".github/workflows/brain-bridge-ci.yml"
+  push:
+    branches: [infra/windows-lan-bridge]
+    paths:
+      - "scripts/brain_bridge/**"
+      - "tests/test_brain_bridge.py"
+      - ".github/workflows/brain-bridge-ci.yml"
+
+jobs:
+  bridge-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Compile bridge scripts
+        run: python -m py_compile scripts/brain_bridge/*.py
+      - name: Validate CLI help
+        run: |
+          python scripts/brain_bridge/host_agent.py --help
+          python scripts/brain_bridge/server_agent.py --help
+          python scripts/brain_bridge/transfer.py --help

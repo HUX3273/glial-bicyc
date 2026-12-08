@@ -11,7 +11,7 @@ def run(cmd,timeout=90):
 def gh(args):return run(["gh",*args])
 def ssh(c,op,payload=None,timeout=90):
     b64=base64.b64encode(json.dumps(payload or {}).encode()).decode()
-    remote="python3 "+shlex.quote(c.remote_agent)+" --repo "+shlex.quote(c.remote_repo)+" --state "+shlex.quote(c.remote_state)+" "+op+" --payload "+b64
+    remote=shlex.quote(c.remote_python)+" "+shlex.quote(c.remote_agent)+" --repo "+shlex.quote(c.remote_repo)+" --state "+shlex.quote(c.remote_state)+" "+op+" --payload "+b64
     out=run(["ssh","-o","BatchMode=yes","-o","StrictHostKeyChecking=yes",c.server,remote],timeout)
     try:return json.loads(out.splitlines()[-1])
     except Exception:raise RuntimeError("remote response was not JSON: "+out[-1500:])
@@ -31,6 +31,7 @@ def parse(body):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--server",required=True);ap.add_argument("--remote-agent",required=True)
     ap.add_argument("--remote-repo",required=True);ap.add_argument("--remote-state",required=True)
+    ap.add_argument("--remote-python",default="python3",help="Python executable on the Linux server")
     ap.add_argument("--state",default="brain_bridge.sqlite3");ap.add_argument("--poll-seconds",type=int,default=30);ap.add_argument("--once",action="store_true")
     c=ap.parse_args();db=sqlite3.connect(c.state)
     db.execute("create table if not exists seen(issue integer primary key,job_id text,state text not null)");db.commit()

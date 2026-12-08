@@ -1,0 +1,53 @@
+name: Brain Bridge CPU checks
+
+on:
+  pull_request:
+    branches: [fsccl67-m07-ipw-causal-audit]
+    paths:
+      - "scripts/brain_bridge/**"
+      - "tests/test_brain_bridge.py"
+      - ".github/workflows/brain-bridge-ci.yml"
+  push:
+    branches: [infra/brain-bridge-supervisor-v2]
+    paths:
+      - "scripts/brain_bridge/**"
+      - "tests/test_brain_bridge.py"
+      - ".github/workflows/brain-bridge-ci.yml"
+
+jobs:
+  bridge-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Compile bridge scripts
+        run: python -m py_compile scripts/brain_bridge/*.py
+      - name: Validate CLI entrypoints
+        run: |
+          python scripts/brain_bridge/host_agent.py --help
+          python scripts/brain_bridge/host_agent_v2.py --help
+          python scripts/brain_bridge/server_agent.py --help
+          python scripts/brain_bridge/transfer.py --help
+      - name: Exercise supervisor lifecycle and task schema
+        run: python -m unittest discover -s tests -p "test_brain_bridge.py" -v
+
+  windows-deployment-script-parse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell deployment script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "scripts/brain_bridge/deploy_windows_bridge.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }

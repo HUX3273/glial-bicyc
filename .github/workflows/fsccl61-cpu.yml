@@ -22,6 +22,8 @@ on:
       - "tests/test_*.py"
       - "fsccl61/stage2/**"
       - "fsccl61/pipeline/**"
+      - "fsccl62/**"
+      - "fsccl63/**"
 
 jobs:
   cpu-contract:

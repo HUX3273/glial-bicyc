@@ -78,17 +78,27 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
             self.assertNotEqual(policy.__class__.__module__,
                                 "approach.glia61.policies")
 
-    def test_m07_records_real_symmetric_probe_propensity(self):
+    def test_m07_records_contextual_randomized_layer_dose(self):
         p = M07CausalMicroIntervention(seed=7)
         for i in range(48):
-            action = p.act(make_tr(i).state)
+            state = make_tr(i).state
+            action = p.act(state)
             full = action_to_full_vec(action)
+            self.assertAlmostEqual(full[0], 1.0, places=12)
+            self.assertAlmostEqual(full[1], 0.10, places=12)
+            self.assertAlmostEqual(full[2], 1.0, places=12)
+            self.assertAlmostEqual(float(full[3:].mean()), 1.0, places=10)
+            record = p.last_intervention_record
+            self.assertEqual(record["policy"],
+                             "contextual_randomized_layer_consequence")
+            self.assertGreaterEqual(record["propensity_positive"], 0.25)
+            self.assertLessEqual(record["propensity_positive"], 0.75)
             p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
-        self.assertEqual(len(p.ledger), 48)
-        self.assertTrue(all(abs(r["propensity"] - 0.5) < 1e-12 for r in p.ledger))
-        self.assertTrue(np.isfinite(p.effects).all())
-        self.assertEqual(p.last_intervention_record["policy"],
-                         "uncertainty_weighted_symmetric_probe")
+        self.assertEqual(int(p.counts.sum()), 48)
+        self.assertEqual(p.last_hooks, [
+            "causal_micro_intervention",
+            "contextual_functional_consequence_model",
+        ])
 
     def test_m08_learns_class_specific_hazard(self):
         p = M08ClassFunctionalHazard(seed=1)

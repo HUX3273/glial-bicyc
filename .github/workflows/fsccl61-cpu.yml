@@ -2,7 +2,7 @@ name: FSCCL-61 CPU contract tests
 
 on:
   push:
-    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract, fsccl67-m07-ipw-causal-audit]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract, fsccl67-m07-ipw-causal-audit, fsccl68-m07-credit-calibration]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"
@@ -14,7 +14,7 @@ on:
       - "fsccl63/**"
       - ".github/workflows/fsccl61-cpu.yml"
   pull_request:
-    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract]
+    branches: [fsccl61, fsccl62-target-conditioned-transfer, fsccl63-m20-runtime-replay-audit, fsccl64-runtime-identity-schema, fsccl65-contextual-functional-response, fsccl66-m07-propensity-contract, fsccl67-m07-ipw-causal-audit, fsccl68-m07-credit-calibration]
     paths:
       - "src/approach/glia61/**"
       - "src/approach/glia40/**"
@@ -45,6 +45,7 @@ jobs:
         run: |
           python -m compileall -q src/approach/glia61 src/approach/glia40 src/approach/bicyc_apg.py fsccl61/pipeline/transition_audit.py fsccl63/replay_m20_transfer_audit.py
           python fsccl63/replay_m20_transfer_audit.py --help
+          python runners/run_t05_autoresearch.py --help
           bash -n fsccl61/stage2/launch.sh fsccl61/stage2/worker.sh fsccl62/run_m20_pilot.sh
       - name: Run complete CPU unit-test suite
         run: |

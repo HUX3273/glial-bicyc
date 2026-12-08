@@ -8,14 +8,14 @@ on:
       - "tests/test_brain_bridge.py"
       - ".github/workflows/brain-bridge-ci.yml"
   push:
-    branches: [infra/windows-lan-bridge]
+    branches: [infra/brain-bridge-supervisor-v2]
     paths:
       - "scripts/brain_bridge/**"
       - "tests/test_brain_bridge.py"
       - ".github/workflows/brain-bridge-ci.yml"
 
 jobs:
-  bridge-static:
+  bridge-contracts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,11 @@ jobs:
           python-version: "3.10"
       - name: Compile bridge scripts
         run: python -m py_compile scripts/brain_bridge/*.py
-      - name: Validate CLI help
+      - name: Validate CLI entrypoints
         run: |
           python scripts/brain_bridge/host_agent.py --help
+          python scripts/brain_bridge/host_agent_v2.py --help
           python scripts/brain_bridge/server_agent.py --help
           python scripts/brain_bridge/transfer.py --help
+      - name: Exercise supervisor lifecycle and task schema
+        run: python -m unittest discover -s tests -p "test_brain_bridge.py" -v

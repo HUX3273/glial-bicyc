@@ -191,6 +191,7 @@ def run_replay(args) -> dict:
     from approach.glia61 import mechanism_advanced as advanced
     from approach.glia61.transition import Transition61, TRANSITION_SCHEMA
     from approach.glia61.base import BASE_ACTION_VEC
+    from approach.glia61.action_schema import project_layer_scales
     from approach.glia40.state import DoseBalancer
 
     policy_class = advanced.M20CrossStateFunctionalTransfer
@@ -346,6 +347,11 @@ def run_replay(args) -> dict:
                     action["layer_scales"] = [
                         float(value) for value in normalized_scales
                     ]
+                    # Glia61Controller applies its final canonical projection
+                    # after the Glia40Controller normalise step above.
+                    action["layer_scales"] = project_layer_scales(
+                        action["layer_scales"]
+                    )
             except Exception:
                 action.pop("layer_scales", None)
         hooks = list(getattr(policy, "last_hooks", []) or [])

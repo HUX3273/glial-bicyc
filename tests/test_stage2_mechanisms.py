@@ -44,7 +44,7 @@ class Stage2PauseGuardTest(unittest.TestCase):
                 "GLIA_FSCCL61_MECHANISM_ID", "GLIA_FSCCL61_LR",
                 "GLIA_FSCCL61_EPS", "GLIA_FSCCL61_GRAD_EVERY",
             }
-            if mid == "M20":
+            if mid in ("M07", "M20"):
                 expected.add("GLIA_FSCCL61_STATE_CONDITIONED")
                 self.assertEqual(cfg["GLIA_FSCCL61_STATE_CONDITIONED"], "1")
             self.assertEqual(set(cfg), expected)
@@ -71,6 +71,12 @@ class Stage2PauseGuardTest(unittest.TestCase):
             wrong["GLIA_FSCCL61_MECHANISM_ID"] = "M02"
             with self.assertRaises(ValueError):
                 parse_mechanism_config(json.dumps(wrong))
+
+            os.environ["GLIA_FSCCL61_ARM"] = "R61-M07"
+            m07 = dict(valid)
+            m07["GLIA_FSCCL61_MECHANISM_ID"] = "M07"
+            m07["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
+            self.assertEqual(parse_mechanism_config(json.dumps(m07)), m07)
 
             os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
             m20 = dict(valid)

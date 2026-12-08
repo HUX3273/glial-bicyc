@@ -77,6 +77,10 @@ class Stage2PauseGuardTest(unittest.TestCase):
             m07["GLIA_FSCCL61_MECHANISM_ID"] = "M07"
             m07["GLIA_FSCCL61_STATE_CONDITIONED"] = "1"
             self.assertEqual(parse_mechanism_config(json.dumps(m07)), m07)
+            missing_m07_attestation = dict(m07)
+            missing_m07_attestation.pop("GLIA_FSCCL61_STATE_CONDITIONED")
+            with self.assertRaises(ValueError):
+                parse_mechanism_config(json.dumps(missing_m07_attestation))
 
             os.environ["GLIA_FSCCL61_ARM"] = "R61-M20"
             m20 = dict(valid)

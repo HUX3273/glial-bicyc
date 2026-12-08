@@ -112,6 +112,9 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
             self.assertAlmostEqual(
                 record["stabilized_ipw_weight"],
                 m07_stabilized_ipw_weight(record["propensity"]))
+            self.assertAlmostEqual(
+                record["stabilized_ipw_weight"],
+                M07_TARGET_JOINT_PROPENSITY / record["propensity"])
             p.observe(make_tr(i, action=full, good=(i % 2 == 0)))
             self.assertAlmostEqual(
                 p.last_applied_probe["realised_dose"],
@@ -141,8 +144,10 @@ class AdvancedMechanismDraftTest(unittest.TestCase):
         }
         tr = make_tr(1, good=True)
         model = p.models[1]
-        expected_gain = weight * phi / (
-            p.FORGETTING + weight * float(phi @ phi))
+        prior_precision = np.eye(22, dtype=np.float64) * 8.0
+        prior_phi = prior_precision @ phi
+        expected_gain = weight * prior_phi / (
+            p.FORGETTING + weight * float(phi @ prior_phi))
         expected_theta = np.outer(expected_gain, target)
         p.observe(tr)
         np.testing.assert_allclose(model["theta"], expected_theta, rtol=1e-10, atol=1e-12)

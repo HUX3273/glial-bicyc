@@ -86,10 +86,10 @@ def parse_mechanism_config(raw: str | None = None) -> Dict[str, str]:
         state_conditioned = out.get("GLIA_FSCCL61_STATE_CONDITIONED", "0")
         if state_conditioned not in {"0", "1"}:
             raise ValueError("STATE_CONDITIONED must be '0' or '1'")
-        if state_conditioned == "1" and mid != "M20":
-            raise ValueError("STATE_CONDITIONED=1 is currently reserved for M20")
-        if mid == "M20" and state_conditioned != "1":
-            raise ValueError("M20 requires explicit STATE_CONDITIONED=1 attestation")
+        if state_conditioned == "1" and mid not in {"M07", "M20"}:
+            raise ValueError("STATE_CONDITIONED=1 is only valid for explicitly contextual M07/M20")
+        if mid in {"M07", "M20"} and state_conditioned != "1":
+            raise ValueError(f"{mid} requires explicit STATE_CONDITIONED=1 attestation")
         if not (0.0 < lr <= 0.1 and 0.0 <= eps <= 1.0 and 1 <= grad_every <= 100):
             raise ValueError("mechanism LR/EPS/GRAD_EVERY outside audited bounds")
         arm = os.environ.get("GLIA_FSCCL61_ARM", "").strip().upper()

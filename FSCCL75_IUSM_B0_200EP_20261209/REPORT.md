@@ -82,6 +82,16 @@ B0_SMOKE_{nepochs}EP_s{seed}_{arm}
 
 本轮没有为了改名而修改 `a22c77b` 或重跑；如果 Brain 认为正式 `exp_name` 必须完全去掉 `SMOKE`，那需要一次代码修正和正式重跑，不能用后处理伪造 args。这里保留原始证据并明确标注。
 
+### 1.3 工程测试
+
+在正式 worktree `fsccl75_formal_a22c77b`（HEAD `a22c77b`）上，用与正式 run 相同的 runtime 环境重跑 B0 工程测试：
+
+- 命令：`LD_LIBRARY_PATH=/home/hxz/miniconda3/envs/jittor_env/lib PYTHONPATH=$PWD/src:$PWD/fsccl61/pipeline python -m unittest discover -s fsccl75/tests -p 'test_*.py' -v`
+- 结果：**14 tests, OK, 1.048s**
+- `test_b0_identity`（4 项）：官方 `bicyc.py` SHA256/blob/diff 完全匹配；新模块 AST 只有 `__init__`、`get_optimizer`、`train_backbone` 三个方法；只从 `approach.bicyc` 导入 `Appr`，不导入 H6；`eval` 与 `train_loop` 未被覆盖。
+- `test_iusm_b0`（10 项）：task0 不 restore 且记录 `restore_skipped`；capture/restore momentum 逐 tensor 相等；shape、dtype、参数名集合、篡改 state 四类错误全部按预期抛出；`get_optimizer` 先调用官方实现再 restore；`train_backbone` 先调用官方实现再 capture；真实 B0 Appr 的 backbone 参数映射与跨 task restore 通过。
+- 第一次直接调用 unittest 时未设置 `LD_LIBRARY_PATH`，在 import PIL 时遇到系统 `GLIBCXX_3.4.29` 缺失；这不是代码失败。设置正式 run 的 runtime 库路径后同一条测试命令全绿。测试日志见 `tests/FSCCl75_B0_TESTS.log`。
+
 ## 2. Gate 0：RESET 对官方 B0 的复现
 
 **PASS，且是字节级复现，不是阈值内近似。**
@@ -211,7 +221,7 @@ F10 补充：IUSM 14.866 vs 官方 14.788，差 +0.078；没有补偿性收益�
   - `REPORT.md`
   - `GATE0_REPRO.json`：五个 seed 的 official/reset acc_tag SHA256 与 byte-identical 判定
   - `RUN_SUMMARY.csv`：10 个 run 的 arm/seed/GPU/commit/tree/config hash/acc_tag SHA/指标
-  - `MANIFEST.sha256`：168 个文件，`sha256sum -c` 通过
+  - `MANIFEST.sha256`：169 个文件，`sha256sum -c` 通过
 - 代码/配置/环境：`.../analysis_fsccl75_formal200ep_20261209/code_audit`、`config`、`ENVIRONMENT.json`、`GPU_ASSIGNMENT.csv`、`LAUNCH_MANIFEST.txt`
 
 每个正式 run 目录保留：

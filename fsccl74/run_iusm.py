@@ -323,7 +323,7 @@ def main() -> int:
 
     summary = {
         "arm": args.arm,
-        "stage": "10ep",
+        "stage": f"{args.nepochs}ep",
         "seed": int(args.seed),
         "A_last": metrics["A_last"],
         "A_inc": metrics["A_inc"],

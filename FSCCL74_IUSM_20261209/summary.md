@@ -47,7 +47,7 @@ All pre-registered criteria pass:
 - No obvious local catastrophe: per-task final delta range **−0.07 to +0.87**; only task 0 is marginally negative (−0.07).
 - Same source commit for all six completed runs: **yes**.
 
-The improvement is real but **small**: +0.397 points in `A_last`. Against the historical two-seed H6 10ep mean (19.395), IUSM is only +0.015. The three-seed gate passes, but this is not evidence of a large effect. The 30ep paired stage remains necessary.
+The improvement is real but **small**: +0.397 points in `A_last`. Against the historical two-seed H6 10ep mean (A_last 19.395, A_inc 28.015, Forget 8.620), IUSM is +0.015 `A_last`, **−0.142 `A_inc`**, and −0.157 `Forget`. The three-seed gate passes because the new seed-2 baseline is lower; this is not a clean improvement over the old two-seed H6 on every metric. The 30ep paired stage remains necessary, and the result must not be presented as a strong gain.
 
 ## 3. Per-task behaviour
 

@@ -1,0 +1,138 @@
+{
+  "checks": [
+    {
+      "check": "200ep_dsd_rows_405",
+      "detail": "got 405",
+      "ok": true
+    },
+    {
+      "check": "30ep_dsd_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "200ep_target_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "200ep_control_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "200ep_task_summary_rows_81",
+      "detail": "got 81",
+      "ok": true
+    },
+    {
+      "check": "200ep_unique_cells_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "seed0_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "seed0_epoch10_rows_45",
+      "detail": "got 45",
+      "ok": true
+    },
+    {
+      "check": "seed1_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "seed1_epoch10_rows_45",
+      "detail": "got 45",
+      "ok": true
+    },
+    {
+      "check": "seed2_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "seed2_epoch10_rows_45",
+      "detail": "got 45",
+      "ok": true
+    },
+    {
+      "check": "all_200ep_values_finite_and_nonnegative",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "all_200ep_task_geometry",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "all_200ep_view_identity",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "all_200ep_normalization_true",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "old_margin_target_matches_target_file",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "update_norm_10_matches_control_file",
+      "detail": "see errors",
+      "ok": true
+    },
+    {
+      "check": "denominator_min_gt_0",
+      "detail": "min=120376",
+      "ok": true
+    },
+    {
+      "check": "dsd_all_finite",
+      "detail": "nan/inf present",
+      "ok": true
+    },
+    {
+      "check": "30ep_unique_cells_45",
+      "detail": "got 45",
+      "ok": true
+    },
+    {
+      "check": "30ep_seed0_rows_135",
+      "detail": "got 135",
+      "ok": true
+    },
+    {
+      "check": "30ep_epochs_3",
+      "detail": "[10, 20, 30]",
+      "ok": true
+    },
+    {
+      "check": "30ep_n_samples_18000",
+      "detail": "samples mismatch",
+      "ok": true
+    },
+    {
+      "check": "30ep_normalization_true",
+      "detail": "normalization mismatch",
+      "ok": true
+    }
+  ],
+  "denominator_median": 1215709.6807176715,
+  "denominator_min": 120375.51488712516,
+  "dsd_max": 0.9010502668527478,
+  "dsd_median": 0.2855525294274767,
+  "dsd_min": 0.05001864380488778,
+  "errors": [],
+  "n_200ep_rows": 405,
+  "n_30ep_rows": 135,
+  "status": "PROCEED"
+}

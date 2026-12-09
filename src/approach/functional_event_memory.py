@@ -92,15 +92,18 @@ class ParetoFunctionalEventMemory:
         ss = (mem.states @ state).clamp(-1, 1)
         aa = (mem.actions @ action).clamp(0, 1)
         dominated = (mem.old_sign < 0) & (mem.new_sign < 0)
-        eligible = dominated & (ss >= self.min_state_similarity) & (aa > 0)
+        state_conf = ((ss - self.min_state_similarity) / max(1.0 - self.min_state_similarity, self.eps)).clamp(0, 1)
+        match_conf = state_conf * aa.pow(self.action_power)
+        eligible = dominated & (match_conf > 0)
         if not bool(eligible.any()):
             d = {"n_dominated": int(dominated.sum()), "n_eligible": 0, "operator_trace": float(self.dim)}
             return (eye, d) if return_diagnostics else eye
         logits = ss / self.state_temperature + self.action_power * torch.log(aa.clamp_min(self.eps))
         logits = logits.masked_fill(~eligible, -torch.inf)
         weights = torch.softmax(logits, dim=0)[eligible]
+        confidence = match_conf[eligible].max()
         atoms = mem.actions[eligible]
-        k = torch.einsum("n,ni,nj->ij", weights, atoms, atoms)
+        k = confidence * torch.einsum("n,ni,nj->ij", weights, atoms, atoms)
         k = 0.5 * (k + k.T)
         vals, vecs = torch.linalg.eigh(k)
         vals = vals.clamp(0, 1)
@@ -109,7 +112,7 @@ class ParetoFunctionalEventMemory:
         eig = torch.linalg.eigvalsh(p)
         d = {"n_dominated": int(dominated.sum()), "n_eligible": int(eligible.sum()),
              "operator_trace": float(torch.trace(p)), "min_eigenvalue": float(eig.min()),
-             "max_eigenvalue": float(eig.max())}
+             "max_eigenvalue": float(eig.max()), "match_confidence": float(confidence)}
         return (p, d) if return_diagnostics else p
 
     def route(self, gradient: torch.Tensor, state: torch.Tensor, return_diagnostics: bool = False):

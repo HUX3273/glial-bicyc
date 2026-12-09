@@ -1,0 +1,7 @@
+arm,seed,gpu,pid,formal_tag,run_id,note
+H6-RESET,0,1,9864,fsccl74_200ep,H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep,
+H6-IUSM,0,3,9867,fsccl74_200ep,H6-IUSM_s0_e7b2946509ee_b5aa234e6b05_fsccl74_200ep,
+H6-RESET,1,4,9870,fsccl74_200ep,H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep,
+H6-IUSM,1,5,9873,fsccl74_200ep,H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep,
+H6-RESET,2,6,9876,fsccl74_200ep,H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep,
+H6-IUSM,2,7,26925,fsccl74_200ep_rerun2,H6-IUSM_s2_e7b2946509ee_b5aa234e6b05_fsccl74_200ep_rerun2,formal rerun2 identity after pre-training duplicate/import failures

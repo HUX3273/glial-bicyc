@@ -1,0 +1,92 @@
+{
+  "stage": "FSCCL-74 Stage 3",
+  "locked_utc_plus8": "2026-12-09T15:20:00+08:00",
+  "locked_before_any_completed_200ep_summary": true,
+  "scope": {
+    "dataset": "CIFAR-100 B0-Inc10",
+    "tasks": 10,
+    "epochs": 200,
+    "seeds": [0, 1, 2],
+    "arms": ["H6-RESET", "H6-IUSM"],
+    "n_formal_runs": 6,
+    "strict_exemplar_free": true,
+    "official_readout": "acc_tag"
+  },
+  "identity": {
+    "commit": "e7b2946509eefe699e0246096dbd840a49a40476",
+    "branch": "fsccl74-iusm-30ep",
+    "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "reset_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+    "iusm_config_hash": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db",
+    "iusm_s2_formal_tag_exception": "fsccl74_200ep_rerun2",
+    "exception_reason": "isolated duplicate-launch and missing-import-environment failures before training; same arm/seed/commit/config"
+  },
+  "official_b0_200ep": {
+    "source": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+    "n_seeds": 5,
+    "seeds": [0, 1, 2, 3, 4],
+    "A_last": 52.0659997463,
+    "A_inc": 66.8540002108,
+    "Forget": 16.4311114,
+    "cur9": 60.68,
+    "protocol": "official5_200ep_full_budget_cifar100_icarl",
+    "official_code_commit": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
+    "upstream_official_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "strict_same_hyperparameters": false,
+    "candidate_n_seeds": 3,
+    "note": "5-seed official benchmark; seeds 0/1/2 official subset also reported, not a strict 5-seed pairing"
+  },
+  "historical_h6_200ep": {
+    "source": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/gate_h6_200ep_s{0,1,2}/",
+    "n_seeds": 3,
+    "A_last": 53.3066667,
+    "A_inc": 67.9866667,
+    "Forget": 14.68,
+    "cur9": 63.8,
+    "task_book_rounding": {"A_last": 53.31, "A_inc": 67.99, "Forget": 14.69},
+    "raw_json_caveat": "results/autoresearch/gate_h6_200ep_s*.json A_inc/Forget differ from official acc_tag recomputation; Gate uses acc_tag matrix"
+  },
+  "gate_a": {
+    "object": "H6_eff/IUSM whole-configuration vs Official BiCyC B0",
+    "conditions": {
+      "A_last_mean_above_official": true,
+      "A_inc_mean_above_official": true,
+      "Forget_mean_within_official_plus": 0.1,
+      "cur9": "report only; not a hard condition"
+    },
+    "status_enum": ["BENCHMARK_ADVANTAGE", "BENCHMARK_NOT_ESTABLISHED", "BENCHMARK_REGRESSION"],
+    "strict_same_hyperparameters": false,
+    "attribution_rule": "Do not attribute the whole-config benchmark difference to IUSM"
+  },
+  "gate_b": {
+    "object": "IUSM vs same-seed H6-RESET",
+    "conditions": [
+      {"id": 1, "name": "A_last_mean_improved", "rule": "IUSM mean - RESET mean > 0"},
+      {"id": 2, "name": "A_inc_mean_improved", "rule": "IUSM mean - RESET mean > 0"},
+      {"id": 3, "name": "Forget_not_worse", "rule": "IUSM mean - RESET mean <= 0"},
+      {"id": 4, "name": "paired_A_last_seed_fraction", "rule": ">= 2 of 3 seeds positive"},
+      {"id": 5, "name": "task_sanity", "rule": "minimum per-task final delta >= -1.0 pt"},
+      {"id": 6, "name": "identity_and_state", "rule": "single commit, config hashes match, IUSM 10 saves/9 restores, checksum match, RESET no state restore"}
+    ],
+    "status_enum": ["PASS_200EP", "NO-GO_200EP", "INVALID_RUN"],
+    "report_only_not_hard": ["cur9", "per-seed task matrix", "seed SD", "historical H6 comparison"]
+  },
+  "prohibitions": [
+    "Do not turn Gate B NO-GO into PASS because Gate A is positive",
+    "Do not deny Gate A benchmark observation because Gate B fails",
+    "Do not attribute whole-config benchmark advantage to IUSM",
+    "Do not tune, add mechanisms, or expand state transfer scope",
+    "Do not overwrite 10ep/30ep evidence"
+  ],
+  "deliverables": [
+    "6-run results",
+    "official metric summary",
+    "per-seed paired deltas",
+    "per-task final accuracy matrix",
+    "optimizer state lifecycle audit",
+    "checksum and identity audit",
+    "separate Gate A/B verdicts",
+    "PASS/NO-GO conclusion",
+    "GitHub evidence PR without rewriting #25/#26/#27/#28"
+  ]
+}

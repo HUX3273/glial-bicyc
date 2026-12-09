@@ -33,8 +33,9 @@ def test_state_conditioning():
     a = torch.tensor([0., 1., 0.])
     m.add(s, a, -1, -1)
     p_match = m.operator(s, a)
-    p_mismatch = m.operator(torch.tensor([-1., 0., 0.]), a)
+    p_mismatch = m.operator(torch.tensor([0., 1., 0.]), a)
     assert p_match[1, 1] < p_mismatch[1, 1] + 1e-5
+    assert torch.equal(p_mismatch, torch.eye(3))
 
 
 def test_action_conditioning():

@@ -119,6 +119,7 @@ Server analysis root: `/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsc
 - `RUNS.csv` — six runs and their summary hashes.
 - `PAIRED.csv` — seed-paired deltas.
 - `PER_TASK.csv` — per-task final and diagonal differences.
+- `PER_SEED_TASK.csv` — 60-row long table: every arm/seed/task final and diagonal accuracy.
 - `OFFICIAL_S0.csv` — official B0 s0 context and H6/IUSM per-task comparison.
 - `GATE.json` — full criteria, lifecycle audit and verdict.
 - `summary.json` — machine-readable summary.

@@ -135,6 +135,15 @@ def main() -> int:
             fh.write("{task},{reset_final:.6f},{iusm_final:.6f},{delta_final:+.6f},"
                      "{reset_diag:.6f},{iusm_diag:.6f},{delta_diag:+.6f}\n".format(**r))
 
+    with open(out / "PER_SEED_TASK.csv", "w", encoding="utf-8") as fh:
+        fh.write("arm,seed,task,final,diag\n")
+        for arm in ARMS:
+            for seed in (0, 1, 2):
+                s = runs[arm][seed]
+                for t in TASKS:
+                    fh.write(f"{arm},{seed},{t},{float(s['mean_final'][t]):.6f},"
+                             f"{float(s['mean_diag'][t]):.6f}\n")
+
     reset = arm_summary["H6-RESET"]
     iusm = arm_summary["H6-IUSM"]
     gate = {

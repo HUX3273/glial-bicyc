@@ -63,11 +63,78 @@ def task_means(runs: Dict[int, dict], key: str) -> List[float]:
     return [mean([float(runs[s][key][t]) for s in (0, 1, 2)]) for t in TASKS]
 
 
+def collect_official_b0(root: pathlib.Path, nepochs: int = 30) -> dict:
+    """Load official BiCyC B0 30ep seeds 0/1/2 and validate their protocol identity."""
+    per_seed = []
+    for seed in (0, 1, 2):
+        run_dir = root / f"cifar100_icarl_bicyc_B0_OFFICIAL_{nepochs}ep_s{seed}"
+        if not run_dir.is_dir():
+            raise RuntimeError(f"official B0 run missing: {run_dir}")
+        acc_paths = sorted(run_dir.glob("results/acc_tag-*.txt"))
+        if len(acc_paths) != 1:
+            raise RuntimeError(f"{run_dir}: expected exactly one acc_tag, got {len(acc_paths)}")
+        a = np.loadtxt(acc_paths[0]) * 100.0
+        if a.ndim != 2 or a.shape[0] < 2 or a.shape[1] != 10:
+            raise RuntimeError(f"{acc_paths[0]}: expected 10-column task matrix, got {a.shape}")
+        final = a[-1]
+        diag = np.diag(a)
+        forget_task = [float(a[: t + 1, t].max() - a[-1, t]) for t in TASKS]
+        meta_path = root / "_meta" / f"seed{seed}.json"
+        meta = load_json(meta_path) if meta_path.is_file() else {}
+        if meta:
+            if int(meta.get("seed", -1)) != seed:
+                raise RuntimeError(f"{meta_path}: seed mismatch")
+            if int(meta.get("nepochs", -1)) != nepochs:
+                raise RuntimeError(f"{meta_path}: nepochs mismatch")
+            if meta.get("protocol") != "official_bicyc_cifar10x10_budget_adaptation":
+                raise RuntimeError(f"{meta_path}: unexpected protocol {meta.get('protocol')!r}")
+            if "train-val" not in str(meta.get("expected_validation", "")):
+                raise RuntimeError(f"{meta_path}: expected train-val validation")
+            if "official bicyc.eval" not in str(meta.get("expected_readout", "")):
+                raise RuntimeError(f"{meta_path}: expected official bicyc.eval readout")
+        per_seed.append({
+            "seed": seed,
+            "A_last": float(final.mean()),
+            "A_inc": float(diag.mean()),
+            "Forget": float(np.mean(forget_task)),
+            "mean_final": [float(x) for x in final],
+            "mean_diag": [float(x) for x in diag],
+            "acc_tag_path": str(acc_paths[0]),
+            "acc_tag_sha256": sha256(acc_paths[0]),
+            "meta_path": str(meta_path),
+            "meta_sha256": sha256(meta_path) if meta_path.is_file() else None,
+            "meta": meta,
+        })
+    out = {
+        "source_root": str(root),
+        "n_seeds": 3,
+        "nepochs": nepochs,
+        "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+        "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+        "expected_readout": "official bicyc.eval()",
+        "code_commit": per_seed[0]["meta"].get("repo", {}).get("commit") if per_seed[0]["meta"] else None,
+        "data_md5": per_seed[0]["meta"].get("data") if per_seed[0]["meta"] else None,
+        "per_seed": per_seed,
+    }
+    for k in ("A_last", "A_inc", "Forget"):
+        vals = [float(x[k]) for x in per_seed]
+        out[k] = {"mean": mean(vals), "sd": sd(vals), "values": vals}
+    out["final_task_mean"] = [
+        mean([float(x["mean_final"][t]) for x in per_seed]) for t in TASKS
+    ]
+    out["diag_task_mean"] = [
+        mean([float(x["mean_diag"][t]) for x in per_seed]) for t in TASKS
+    ]
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--historical-h6", required=True)
+    ap.add_argument("--official-b0-root", default=None,
+                    help="official BiCyC B0 run root containing cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{0,1,2}")
     ap.add_argument("--stage", default="30ep")
     args = ap.parse_args()
     run_root = pathlib.Path(args.run_root).resolve()
@@ -151,6 +218,72 @@ def main() -> int:
                 for t in TASKS:
                     fh.write(f"{arm},{seed},{t},{float(s['mean_final'][t]):.6f},"
                              f"{float(s['mean_diag'][t]):.6f}\n")
+
+    official = None
+    official_per_task = []
+    if args.official_b0_root:
+        official_root = pathlib.Path(args.official_b0_root).resolve()
+        official = collect_official_b0(official_root, nepochs=int(args.stage.replace("ep", "")))
+        with open(out / "OFFICIAL_B0_30EP.csv", "w", encoding="utf-8") as fh:
+            fh.write("seed,A_last,A_inc,Forget,acc_tag_path,acc_tag_sha256,meta_path,meta_sha256\n")
+            for r in official["per_seed"]:
+                fh.write(f"{r['seed']},{r['A_last']:.6f},{r['A_inc']:.6f},{r['Forget']:.6f},"
+                         f"{r['acc_tag_path']},{r['acc_tag_sha256']},{r['meta_path']},{r['meta_sha256']}\n")
+        for t in TASKS:
+            of = official["final_task_mean"][t]
+            rf = arm_summary["H6-RESET"]["final_task_mean"][t]
+            cf = arm_summary["H6-IUSM"]["final_task_mean"][t]
+            od = official["diag_task_mean"][t]
+            rd = arm_summary["H6-RESET"]["diag_task_mean"][t]
+            cd = arm_summary["H6-IUSM"]["diag_task_mean"][t]
+            official_per_task.append({
+                "task": t, "official_final": of, "reset_final": rf, "iusm_final": cf,
+                "delta_reset_official": rf - of, "delta_iusm_official": cf - of,
+                "official_diag": od, "reset_diag": rd, "iusm_diag": cd,
+            })
+        with open(out / "OFFICIAL_PER_TASK.csv", "w", encoding="utf-8") as fh:
+            fh.write("task,official_final,reset_final,iusm_final,delta_reset_official,"
+                     "delta_iusm_official,official_diag,reset_diag,iusm_diag\n")
+            for r in official_per_task:
+                fh.write("{task},{official_final:.6f},{reset_final:.6f},{iusm_final:.6f},"
+                         "{delta_reset_official:+.6f},{delta_iusm_official:+.6f},"
+                         "{official_diag:.6f},{reset_diag:.6f},{iusm_diag:.6f}\n".format(**r))
+        comparison = []
+        for arm in ARMS:
+            row = {"arm": arm}
+            for k in ("A_last", "A_inc", "Forget"):
+                row[f"official_{k}"] = official[k]["mean"]
+                row[f"arm_{k}"] = arm_summary[arm][k]["mean"]
+                row[f"delta_{k}"] = arm_summary[arm][k]["mean"] - official[k]["mean"]
+            comparison.append(row)
+        with open(out / "OFFICIAL_COMPARISON.csv", "w", encoding="utf-8") as fh:
+            fh.write("arm,official_A_last,arm_A_last,delta_A_last,official_A_inc,arm_A_inc,"
+                     "delta_A_inc,official_Forget,arm_Forget,delta_Forget\n")
+            for r in comparison:
+                fh.write("{arm},{official_A_last:.6f},{arm_A_last:.6f},{delta_A_last:+.6f},"
+                         "{official_A_inc:.6f},{arm_A_inc:.6f},{delta_A_inc:+.6f},"
+                         "{official_Forget:.6f},{arm_Forget:.6f},{delta_Forget:+.6f}\n".format(**r))
+        official["vs_arms"] = {
+            "H6-RESET": {
+                k: arm_summary["H6-RESET"][k]["mean"] - official[k]["mean"]
+                for k in ("A_last", "A_inc", "Forget")
+            },
+            "H6-IUSM": {
+                k: arm_summary["H6-IUSM"][k]["mean"] - official[k]["mean"]
+                for k in ("A_last", "A_inc", "Forget")
+            },
+        }
+        official["vs_arms"]["H6-RESET"]["final_task_delta"] = [
+            arm_summary["H6-RESET"]["final_task_mean"][t] - official["final_task_mean"][t]
+            for t in TASKS
+        ]
+        official["vs_arms"]["H6-IUSM"]["final_task_delta"] = [
+            arm_summary["H6-IUSM"]["final_task_mean"][t] - official["final_task_mean"][t]
+            for t in TASKS
+        ]
+        with open(out / "OFFICIAL_B0_30EP.json", "w", encoding="utf-8") as fh:
+            json.dump(official, fh, indent=2, sort_keys=True, ensure_ascii=False)
+            fh.write("\n")
 
     reset = arm_summary["H6-RESET"]
     iusm = arm_summary["H6-IUSM"]
@@ -285,6 +418,33 @@ def main() -> int:
         "optimizer_total_params": 72,
     }
     gate["historical_h6_30ep"] = historical
+    if official is not None:
+        gate["official_b0_30ep"] = official
+        gate["official_b0_protocol"] = {
+            "same_seeds": [0, 1, 2],
+            "same_nepochs": 30,
+            "same_dataset": "CIFAR-100 B0-Inc10",
+            "same_validation": "train-val (validation=0.1)",
+            "same_readout": "official bicyc.eval()",
+            "official_code_commit": official.get("code_commit"),
+            "official_hyperparameters": {
+                "approach": "bicyc",
+                "lambda_bi": 5.0,
+                "lambda_cycle": 2.0,
+                "lr": 0.1,
+                "lr_backbone": 0.01,
+                "batch_size": 256,
+                "S": 64,
+            },
+            "strict_same_hyperparameters": False,
+            "note": "official BiCyC B0 reference: same data/task/epoch/eval and seeds, but official code and official hyperparameters; not a same-hyperparameter ablation of H6.",
+            "reset_positive_vs_official": bool(
+                arm_summary["H6-RESET"]["A_last"]["mean"] > official["A_last"]["mean"]
+                and arm_summary["H6-RESET"]["A_inc"]["mean"] > official["A_inc"]["mean"]),
+            "iusm_positive_vs_official": bool(
+                arm_summary["H6-IUSM"]["A_last"]["mean"] > official["A_last"]["mean"]
+                and arm_summary["H6-IUSM"]["A_inc"]["mean"] > official["A_inc"]["mean"]),
+        }
     gate["all_commits"] = sorted({r["commit"] for r in rows})
     gate["source_identity_ok"] = len(gate["all_commits"]) == 1
     if not gate["source_identity_ok"]:
@@ -314,6 +474,8 @@ def main() -> int:
             "Forget": {"reset": reset["Forget"], "iusm": iusm["Forget"]},
             "criteria": gate["criteria"],
             "historical_h6_30ep": historical,
+            "official_b0_30ep": official,
+            "official_b0_protocol": gate.get("official_b0_protocol"),
             "iusm_lifecycle": gate["iusm_lifecycle"],
             "commits": gate["all_commits"],
         }, fh, indent=2, sort_keys=True, ensure_ascii=False)
@@ -334,6 +496,20 @@ def main() -> int:
         fig.tight_layout()
         fig.savefig(out / "fig_arms.png", dpi=180)
         plt.close(fig)
+
+        if official is not None:
+            fig, ax = plt.subplots(1, 3, figsize=(11, 3.6))
+            colors = ["#6b7280", "#9ca3af", "#2563eb"]
+            for i, key in enumerate(("A_last", "A_inc", "Forget")):
+                vals = [official[key]["mean"], reset[key]["mean"], iusm[key]["mean"]]
+                errs = [official[key]["sd"], reset[key]["sd"], iusm[key]["sd"]]
+                ax[i].bar(["Official B0", "H6-RESET", "H6-IUSM"], vals, yerr=errs,
+                          capsize=3, color=colors)
+                ax[i].set_title(key)
+                ax[i].grid(axis="y", alpha=0.25)
+            fig.tight_layout()
+            fig.savefig(out / "fig_official_compare.png", dpi=180)
+            plt.close(fig)
 
         fig, ax = plt.subplots(figsize=(10, 3.6))
         x = np.arange(10)
@@ -360,6 +536,12 @@ def main() -> int:
         "A_inc": [reset["A_inc"]["mean"], iusm["A_inc"]["mean"]],
         "Forget": [reset["Forget"]["mean"], iusm["Forget"]["mean"]],
         "hist_deltas": hist_deltas,
+        "official_deltas": official["vs_arms"] if official is not None else None,
+        "official_means": {
+            "A_last": official["A_last"]["mean"],
+            "A_inc": official["A_inc"]["mean"],
+            "Forget": official["Forget"]["mean"],
+        } if official is not None else None,
         "reset_matches_hist_exactly": historical["reset_matches_hist_exactly"],
         "lifecycle_ok": gate["iusm_lifecycle"]["saves_10_restores_9"],
     }, ensure_ascii=False))

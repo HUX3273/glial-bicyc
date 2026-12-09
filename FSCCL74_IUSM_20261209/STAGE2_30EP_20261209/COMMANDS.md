@@ -44,8 +44,14 @@ cd /data/hxz/official_repro/BiCyc_official30_v1
   --run-root runs_fsccl74/iusm_30ep \
   --out analysis_fsccl74_iusm_30ep_20261209 \
   --historical-h6 runs_fsccl61/stage1c/h6eff_30ep/per_seed_results.json \
+  --official-b0-root runs \
   --stage 30ep
 ```
+
+`--official-b0-root runs` resolves the archived official BiCyC B0 30ep seeds:
+`runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{0,1,2}`. The aggregator validates each
+`_meta/seed*.json` for `protocol=official_bicyc_cifar10x10_budget_adaptation`,
+`nepochs=30`, train-val validation and `official bicyc.eval()` readout.
 
 ## Verification
 

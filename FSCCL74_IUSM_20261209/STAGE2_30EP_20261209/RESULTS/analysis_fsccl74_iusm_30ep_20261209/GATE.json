@@ -352,6 +352,451 @@
   },
   "n_runs": 6,
   "next_action": "stop this implementation; no tuning",
+  "official_b0_30ep": {
+    "A_inc": {
+      "mean": 42.300000000000004,
+      "sd": 0.5061620293937521,
+      "values": [
+        41.64,
+        42.870000000000005,
+        42.39
+      ]
+    },
+    "A_last": {
+      "mean": 33.46,
+      "sd": 0.3550586805961334,
+      "values": [
+        33.120000000000005,
+        33.95,
+        33.309999999999995
+      ]
+    },
+    "Forget": {
+      "mean": 8.84,
+      "sd": 0.23551362310207674,
+      "values": [
+        8.52,
+        8.92,
+        9.080000000000002
+      ]
+    },
+    "code_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "data_md5": {
+      "cifar-100-python/test": {
+        "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+        "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test"
+      },
+      "cifar-100-python/train": {
+        "md5": "16019d7e3df5f24257cddd939b257f8d",
+        "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train"
+      }
+    },
+    "diag_task_mean": [
+      84.26666666666667,
+      34.96666666666666,
+      44.36666666666667,
+      32.800000000000004,
+      52.23333333333333,
+      33.26666666666667,
+      42.4,
+      34.96666666666667,
+      35.13333333333333,
+      28.600000000000005
+    ],
+    "expected_readout": "official bicyc.eval()",
+    "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+    "final_task_mean": [
+      52.300000000000004,
+      21.3,
+      32.166666666666664,
+      23.066666666666666,
+      45.20000000000001,
+      25.733333333333334,
+      38.63333333333333,
+      32.333333333333336,
+      35.26666666666666,
+      28.600000000000005
+    ],
+    "n_seeds": 3,
+    "nepochs": 30,
+    "per_seed": [
+      {
+        "A_inc": 41.64,
+        "A_last": 33.120000000000005,
+        "Forget": 8.52,
+        "acc_tag_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s0/results/acc_tag-2026-12-03-17-35-26.txt",
+        "acc_tag_sha256": "c36bb193ecc383949a7c2050e5b1d6ed4ce7a9c1a1f8bce9529693114e54b5d6",
+        "mean_diag": [
+          84.3,
+          33.4,
+          43.5,
+          34.300000000000004,
+          51.6,
+          33.1,
+          40.8,
+          33.6,
+          33.800000000000004,
+          28.000000000000004
+        ],
+        "mean_final": [
+          53.800000000000004,
+          19.900000000000002,
+          31.3,
+          24.8,
+          45.0,
+          26.200000000000003,
+          37.0,
+          31.1,
+          34.1,
+          28.000000000000004
+        ],
+        "meta": {
+          "argv": [
+            "--gpu",
+            "0",
+            "--approach",
+            "bicyc",
+            "--datasets",
+            "cifar100_icarl",
+            "--num-tasks",
+            "10",
+            "--nc-first-task",
+            "10",
+            "--nepochs",
+            "30",
+            "--batch-size",
+            "256",
+            "--criterion",
+            "ce",
+            "--classifier",
+            "bayes",
+            "--S",
+            "64",
+            "--lamb",
+            "5",
+            "--lr",
+            "0.1",
+            "--weight-decay",
+            "5e-4",
+            "--normalize",
+            "--rotation",
+            "--distillation",
+            "projected_bi",
+            "--lambda-bi",
+            "5",
+            "--lambda-cycle",
+            "2",
+            "--pair-preserve",
+            "--lambda-pair",
+            "0.05",
+            "--seed",
+            "0",
+            "--exp-name",
+            "B0_OFFICIAL_30ep_s0",
+            "--results-path",
+            "/data/hxz/official_repro/BiCyc_official30_v1/runs"
+          ],
+          "created_utc": "2026-12-03T09:35:24.706384+00:00",
+          "cwd": "/data/hxz/official_repro/BiCyc_official30_v1/code/official/src",
+          "data": {
+            "cifar-100-python/test": {
+              "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test"
+            },
+            "cifar-100-python/train": {
+              "md5": "16019d7e3df5f24257cddd939b257f8d",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train"
+            }
+          },
+          "data_root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+          "expected_readout": "official bicyc.eval()",
+          "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+          "nepochs": 30,
+          "physical_gpu": 4,
+          "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+          "repo": {
+            "commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+            "dirty": false
+          },
+          "seed": 0
+        },
+        "meta_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/_meta/seed0.json",
+        "meta_sha256": "a50add1dcb2ba42cc791b1a8604aee1d601063f0414a9023be743bf2cef91c84",
+        "seed": 0
+      },
+      {
+        "A_inc": 42.870000000000005,
+        "A_last": 33.95,
+        "Forget": 8.92,
+        "acc_tag_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s1/results/acc_tag-2026-12-03-17-37-23.txt",
+        "acc_tag_sha256": "63a5fd1d21527af3c3f5267d0d1dad99eb1604a1a4067bd11853b8cfc689d598",
+        "mean_diag": [
+          84.5,
+          36.8,
+          45.7,
+          31.8,
+          52.1,
+          33.300000000000004,
+          43.5,
+          36.9,
+          36.3,
+          27.800000000000004
+        ],
+        "mean_final": [
+          51.9,
+          22.6,
+          34.5,
+          23.200000000000003,
+          44.9,
+          24.2,
+          39.4,
+          34.5,
+          36.5,
+          27.800000000000004
+        ],
+        "meta": {
+          "argv": [
+            "--gpu",
+            "0",
+            "--approach",
+            "bicyc",
+            "--datasets",
+            "cifar100_icarl",
+            "--num-tasks",
+            "10",
+            "--nc-first-task",
+            "10",
+            "--nepochs",
+            "30",
+            "--batch-size",
+            "256",
+            "--criterion",
+            "ce",
+            "--classifier",
+            "bayes",
+            "--S",
+            "64",
+            "--lamb",
+            "5",
+            "--lr",
+            "0.1",
+            "--weight-decay",
+            "5e-4",
+            "--normalize",
+            "--rotation",
+            "--distillation",
+            "projected_bi",
+            "--lambda-bi",
+            "5",
+            "--lambda-cycle",
+            "2",
+            "--pair-preserve",
+            "--lambda-pair",
+            "0.05",
+            "--seed",
+            "1",
+            "--exp-name",
+            "B0_OFFICIAL_30ep_s1",
+            "--results-path",
+            "/data/hxz/official_repro/BiCyc_official30_v1/runs"
+          ],
+          "created_utc": "2026-12-03T09:37:21.325540+00:00",
+          "cwd": "/data/hxz/official_repro/BiCyc_official30_v1/code/official/src",
+          "data": {
+            "cifar-100-python/test": {
+              "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test"
+            },
+            "cifar-100-python/train": {
+              "md5": "16019d7e3df5f24257cddd939b257f8d",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train"
+            }
+          },
+          "data_root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+          "expected_readout": "official bicyc.eval()",
+          "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+          "nepochs": 30,
+          "physical_gpu": 7,
+          "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+          "repo": {
+            "commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+            "dirty": false
+          },
+          "seed": 1
+        },
+        "meta_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/_meta/seed1.json",
+        "meta_sha256": "7a12df9e7b80783b87a2d3fe1eb3e9f4e7fbe53a85999ed30dcdcf525ef86b5a",
+        "seed": 1
+      },
+      {
+        "A_inc": 42.39,
+        "A_last": 33.309999999999995,
+        "Forget": 9.080000000000002,
+        "acc_tag_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s2/results/acc_tag-2026-12-03-17-37-23.txt",
+        "acc_tag_sha256": "29d40852456f43b4b076385a65214cf8a4d25a173e7e301102ba9493900a0b2c",
+        "mean_diag": [
+          84.0,
+          34.699999999999996,
+          43.9,
+          32.300000000000004,
+          53.0,
+          33.4,
+          42.9,
+          34.4,
+          35.3,
+          30.0
+        ],
+        "mean_final": [
+          51.2,
+          21.4,
+          30.7,
+          21.2,
+          45.7,
+          26.8,
+          39.5,
+          31.4,
+          35.199999999999996,
+          30.0
+        ],
+        "meta": {
+          "argv": [
+            "--gpu",
+            "0",
+            "--approach",
+            "bicyc",
+            "--datasets",
+            "cifar100_icarl",
+            "--num-tasks",
+            "10",
+            "--nc-first-task",
+            "10",
+            "--nepochs",
+            "30",
+            "--batch-size",
+            "256",
+            "--criterion",
+            "ce",
+            "--classifier",
+            "bayes",
+            "--S",
+            "64",
+            "--lamb",
+            "5",
+            "--lr",
+            "0.1",
+            "--weight-decay",
+            "5e-4",
+            "--normalize",
+            "--rotation",
+            "--distillation",
+            "projected_bi",
+            "--lambda-bi",
+            "5",
+            "--lambda-cycle",
+            "2",
+            "--pair-preserve",
+            "--lambda-pair",
+            "0.05",
+            "--seed",
+            "2",
+            "--exp-name",
+            "B0_OFFICIAL_30ep_s2",
+            "--results-path",
+            "/data/hxz/official_repro/BiCyc_official30_v1/runs"
+          ],
+          "created_utc": "2026-12-03T09:37:21.373961+00:00",
+          "cwd": "/data/hxz/official_repro/BiCyc_official30_v1/code/official/src",
+          "data": {
+            "cifar-100-python/test": {
+              "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test"
+            },
+            "cifar-100-python/train": {
+              "md5": "16019d7e3df5f24257cddd939b257f8d",
+              "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train"
+            }
+          },
+          "data_root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+          "expected_readout": "official bicyc.eval()",
+          "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+          "nepochs": 30,
+          "physical_gpu": 3,
+          "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+          "repo": {
+            "commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+            "dirty": false
+          },
+          "seed": 2
+        },
+        "meta_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs/_meta/seed2.json",
+        "meta_sha256": "2e1d2d5c72fc82fcffbde2576abc2bcab93a1ab13b6a19684caeaf00845cdfca",
+        "seed": 2
+      }
+    ],
+    "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+    "source_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs",
+    "vs_arms": {
+      "H6-IUSM": {
+        "A_inc": 1.04999999999999,
+        "A_last": 1.0433333333333294,
+        "Forget": 0.006666666666667709,
+        "final_task_delta": [
+          2.133333333333333,
+          1.8999999999999986,
+          0.7666666666666728,
+          0.1999999999999993,
+          0.19999999999999574,
+          -0.03333333333333499,
+          1.0,
+          1.0333333333333314,
+          2.700000000000003,
+          0.5333333333333243
+        ]
+      },
+      "H6-RESET": {
+        "A_inc": 0.9466666666666654,
+        "A_last": 1.0433333333333366,
+        "Forget": -0.09666666666666757,
+        "final_task_delta": [
+          2.4000000000000057,
+          2.2666666666666657,
+          1.1000000000000085,
+          0.40000000000000213,
+          -0.20000000000000995,
+          -0.29999999999999716,
+          1.0,
+          1.0333333333333314,
+          2.4333333333333442,
+          0.29999999999999005
+        ]
+      }
+    }
+  },
+  "official_b0_protocol": {
+    "iusm_positive_vs_official": true,
+    "note": "official BiCyC B0 reference: same data/task/epoch/eval and seeds, but official code and official hyperparameters; not a same-hyperparameter ablation of H6.",
+    "official_code_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_hyperparameters": {
+      "S": 64,
+      "approach": "bicyc",
+      "batch_size": 256,
+      "lambda_bi": 5.0,
+      "lambda_cycle": 2.0,
+      "lr": 0.1,
+      "lr_backbone": 0.01
+    },
+    "reset_positive_vs_official": true,
+    "same_dataset": "CIFAR-100 B0-Inc10",
+    "same_nepochs": 30,
+    "same_readout": "official bicyc.eval()",
+    "same_seeds": [
+      0,
+      1,
+      2
+    ],
+    "same_validation": "train-val (validation=0.1)",
+    "strict_same_hyperparameters": false
+  },
   "source_identity_ok": true,
   "verdict": "NO-GO"
 }

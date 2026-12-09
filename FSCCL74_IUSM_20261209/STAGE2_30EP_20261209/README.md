@@ -6,15 +6,16 @@
 
 ## Contents
 
-- `summary.md` — main report, pre-registered gate, six-run table, per-task matrix, historical H6 30ep comparison, lifecycle audit, and final verdict.
+- `summary.md` — main report, pre-registered gate, six-run table, per-task matrix, official BiCyc B0 30ep same-seed reference, historical H6 30ep comparison, lifecycle audit, and final verdict.
 - `RUN_PROVENANCE.md` — commit/config identity, PIDs/GPUs, pre-start failures, GPU0→GPU1 restart provenance.
 - `COMMANDS.md` — exact server commands used for the six runs, restart, aggregation, and checks.
 - `code/CODE_DIFF_76a4f5e_to_e7b2946.patch` — only change from the 10ep implementation: `summary["stage"]` derives from `--nepochs`.
 - `code/run_iusm_30ep.py` — exact 30ep runner at `e7b2946`; `bicyc_iusm.py` is unchanged from PR #26.
-- `code/aggregate_iusm_30ep.py` — 30ep aggregator with historical H6 comparison.
+- `code/aggregate_iusm_30ep.py` — 30ep aggregator with official B0 and historical H6 comparison.
 - `code/launch_iusm_30ep.sh` — launcher (note: formal s2 was moved to GPU1; see provenance).
 - `controls/h6eff_30ep_per_seed_results.json` — archived H6 30ep per-seed source.
-- `RESULTS/analysis_fsccl74_iusm_30ep_20261209/` — `RUNS.csv`, `PAIRED.csv`, `PER_TASK.csv`, `PER_SEED_TASK.csv`, `HISTORICAL_H6.csv`, `HISTORICAL_PER_TASK.csv`, `GATE.json`, `summary.json`, figures and `SHA256SUMS`.
+- `controls/official_b0_30ep/` — archived official BiCyC B0 30ep `acc_tag` and `_meta` files for seeds 0/1/2.
+- `RESULTS/analysis_fsccl74_iusm_30ep_20261209/` — `RUNS.csv`, `PAIRED.csv`, `PER_TASK.csv`, `PER_SEED_TASK.csv`, `HISTORICAL_H6.csv`, `HISTORICAL_PER_TASK.csv`, `OFFICIAL_B0_30EP.csv`, `OFFICIAL_PER_TASK.csv`, `OFFICIAL_COMPARISON.csv`, `OFFICIAL_B0_30EP.json`, `GATE.json`, `summary.json`, figures and `SHA256SUMS`.
 - `RESULTS/RUN_20261209/fsccl74_iusm_30ep_artifacts.tgz` — 212-entry mirror of formal run directories' non-state files and pre-start failure evidence; `iusm_states/*.pt` and model checkpoints are excluded and remain on the server.
 - `RESULTS/RUN_20261209/fsccl74_iusm_30ep_analysis.tgz` — packaged analysis directory.
 
@@ -25,8 +26,12 @@
 | H6-RESET | 34.5033 | 43.2467 | 8.7433 |
 | H6-IUSM | 34.5033 | 43.3500 | 8.8467 |
 | Δ (IUSM − RESET) | **+0.0000** | **+0.1033** | **+0.1033（worse）** |
+| Official BiCyc B0 30ep | 33.4600 | 42.3000 | 8.8400 |
+| IUSM − Official B0 | **+1.0433** | **+1.0500** | **+0.0067** |
 
-A_last mean is exactly tied; only 1/3 paired seeds improves A_last (s0 −0.18, s1 −0.14, s2 +0.32); Forget worsens. Three of five pre-registered criteria fail, so the verdict is **NO-GO**, not mixed. No 200ep run was started.
+A_last mean is exactly tied with H6-RESET; only 1/3 paired seeds improves A_last (s0 −0.18, s1 −0.14, s2 +0.32); Forget worsens. Three of five pre-registered criteria fail, so the verdict is **NO-GO**, not mixed. No 200ep run was started.
+
+Against the official BiCyc B0 30ep reference (same data/task/epoch/eval/seeds, but official code and official hyperparameters), both H6-RESET and H6-IUSM are higher on A_last and A_inc; IUSM's Forget is essentially tied (+0.0067). This is an observed difference between the whole H6_eff configuration and the official B0 configuration, not an IUSM gain over H6; because hyperparameters differ, it is not a clean mechanism ablation.
 
 ## Source identity
 

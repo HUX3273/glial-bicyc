@@ -42,3 +42,11 @@
 - 历史 commit `3f95d998f43681a26ed92dc0bd05f5a129ec4090`，runtime commit `451b81165afbc469db7dcee750a2ecc75f3c91ad`。
 - 历史 H6 核心 `src/approach/bicyc.py`、`bicyc_apg.py`、`bicyc_lebt_apg.py` 与当前 30ep 代码无 diff；仅 glia61 policy 模块与新增 IUSM 文件不同。
 - 该对照用于“相对历史 H6 30ep”的独立报告，不替代本轮同 seed H6-RESET 配对门。
+
+## 官方 BiCyC B0 30ep 参考
+
+- 路径：`/data/hxz/official_repro/BiCyc_official30_v1/runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{0,1,2}`
+- `_meta/seed{0,1,2}.json`：`protocol=official_bicyc_cifar10x10_budget_adaptation`，`nepochs=30`，train-val validation，`official bicyc.eval()`，代码 commit `73c9717621cfdb9d47d2a07b74809b1c2156a046`。
+- 三个 seed 的 `acc_tag` 与 `_meta` 已归档在 `controls/official_b0_30ep/s{0,1,2}/`。
+- 这是同数据、同任务/epoch、同 official `acc_tag`、同 seeds 的官方参考对照；但官方 B0 使用官方代码与官方超参（`lambda-bi=5.0` 等），H6/IUSM 使用 H6_eff（`lambda-bi=2.95`）与 glia/LEBT 结构，因此**不是同超参数消融**。
+- 官方 B0 30ep 三 seed 均值：A_last 33.4600、A_inc 42.3000、Forget 8.8400；对照差值见 `summary.md` 与 `OFFICIAL_COMPARISON.csv`。

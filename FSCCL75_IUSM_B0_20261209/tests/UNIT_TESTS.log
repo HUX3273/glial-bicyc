@@ -1,0 +1,19 @@
+test_b0_eval_and_train_loop_are_not_overridden (test_b0_identity.B0IdentityTest) ... ok
+test_new_module_has_only_two_lifecycle_hooks (test_b0_identity.B0IdentityTest) ... ok
+test_new_module_imports_b0_not_h6 (test_b0_identity.B0IdentityTest) ... ok
+test_official_bicyc_is_byte_identical (test_b0_identity.B0IdentityTest) ... ok
+test_capture_and_restore_stable_momentum (test_iusm_b0.IUSMTest) ... ok
+test_direct_b0_inheritance_and_no_eval_override (test_iusm_b0.IUSMTest) ... ok
+test_dtype_mismatch_fails (test_iusm_b0.IUSMTest) ... ok
+test_get_optimizer_calls_super_and_restores (test_iusm_b0.IUSMTest) ... ok
+test_parameter_name_set_mismatch_fails (test_iusm_b0.IUSMTest) ... ok
+test_real_b0_appr_mapping_and_cross_task_restore (test_iusm_b0.IUSMTest) ... ok
+test_shape_mismatch_fails (test_iusm_b0.IUSMTest) ... ok
+test_tampered_state_file_fails (test_iusm_b0.IUSMTest) ... ok
+test_task0_does_not_restore (test_iusm_b0.IUSMTest) ... ok
+test_train_backbone_calls_super_then_captures (test_iusm_b0.IUSMTest) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.104s
+
+OK

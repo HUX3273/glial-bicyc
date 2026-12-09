@@ -1,0 +1,11 @@
+* a22c77b (HEAD -> fsccl75-iusm-b0-20261209) FSCCL-75: add B0-native IUSM sibling and engineering tests
+*   13ca740 FSCCL-75: integrate IUSM code with FSCCL-74 200ep evidence
+|\  
+| * cd9ae13 (fsccl75_evidence_import) FSCCL-74 Stage 3: add 200ep dual-gate evidence and official reference
+| * cd52581 FSCCL-74 Stage 2: split IUSM NO-GO from benchmark-reference advantage
+| * 2a4e5c5 FSCCL-74 Stage 2: add official BiCyC B0 30ep same-seed reference
+| * 14a5043 FSCCL-74 Stage 2: 30ep IUSM NO-GO evidence
+| * cfdf157 FSCCL-74 IUSM: add per-seed per-task accuracy matrix
+| * f28fd82 FSCCL-74 IUSM: record old two-seed H6 caveat
+| * a481b23 FSCCL-74 IUSM: record 10ep PASS evidence and verdict
+| * ebd46d3 research: record H-TSI NO-GO and close support audit hypothesis

@@ -1,0 +1,1881 @@
+diff --git a/fsccl75/aggregate_iusm_b0.py b/fsccl75/aggregate_iusm_b0.py
+new file mode 100644
+index 0000000..7b00ee6
+--- /dev/null
++++ b/fsccl75/aggregate_iusm_b0.py
+@@ -0,0 +1,149 @@
++#!/usr/bin/env python3
++"""Aggregate FSCCL-75 B0-IUSM runs (smoke or formal)."""
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++from datetime import datetime, timezone
++from pathlib import Path
++
++
++def utc() -> str:
++    return datetime.now(timezone.utc).isoformat()
++
++
++def write_json(path: Path, obj) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(obj, indent=2, sort_keys=True,
++                              ensure_ascii=False) + "\n", encoding="utf-8")
++
++
++def read_runs(root: Path) -> list[dict]:
++    runs = []
++    for p in sorted(root.rglob("summary.json")):
++        d = json.loads(p.read_text(encoding="utf-8"))
++        d["summary_path"] = str(p)
++        d["run_dir"] = str(p.parent)
++        runs.append(d)
++    if not runs:
++        raise RuntimeError(f"no summary.json under {root}")
++    return runs
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--run-root", required=True)
++    ap.add_argument("--out", required=True)
++    args = ap.parse_args()
++    root = Path(args.run_root)
++    runs = read_runs(root)
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    per_seed = {}
++    for r in runs:
++        per_seed.setdefault(int(r["seed"]), {})[r["arm"]] = r
++    paired = []
++    for seed in sorted(per_seed):
++        arms = per_seed[seed]
++        if set(arms) != {"B0-RESET", "B0-IUSM"}:
++            continue
++        reset = arms["B0-RESET"]
++        iusm = arms["B0-IUSM"]
++        row = {
++            "seed": seed,
++            "reset_A_last": reset["A_last"],
++            "iusm_A_last": iusm["A_last"],
++            "delta_A_last": iusm["A_last"] - reset["A_last"],
++            "reset_A_inc": reset["A_inc"],
++            "iusm_A_inc": iusm["A_inc"],
++            "delta_A_inc": iusm["A_inc"] - reset["A_inc"],
++            "reset_ForgetF9": reset["ForgetF9"],
++            "iusm_ForgetF9": iusm["ForgetF9"],
++            "delta_ForgetF9": iusm["ForgetF9"] - reset["ForgetF9"],
++            "reset_ForgetF10": reset["ForgetF10"],
++            "iusm_ForgetF10": iusm["ForgetF10"],
++            "delta_ForgetF10": iusm["ForgetF10"] - reset["ForgetF10"],
++            "reset_commit": reset.get("runtime_identity", ""),
++            "iusm_commit": iusm.get("runtime_identity", ""),
++        }
++        paired.append(row)
++
++    rows = []
++    for r in runs:
++        rows.append({
++            "run": Path(r["run_dir"]).name,
++            "arm": r["arm"],
++            "seed": r["seed"],
++            "nepochs": int(r["stage"].replace("ep", "")),
++            "A_last": r["A_last"],
++            "A_inc": r["A_inc"],
++            "ForgetF9": r["ForgetF9"],
++            "ForgetF10": r["ForgetF10"],
++            "acc_tag_sha256": r["acc_tag_sha256"],
++            "summary_path": r["summary_path"],
++            "iusm_saves": r.get("iusm_audit", {}).get("saves", 0),
++            "iusm_restores": r.get("iusm_audit", {}).get("restores", 0),
++        })
++    with open(out / "PER_SEED.csv", "w", newline="", encoding="utf-8") as fh:
++        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
++        w.writeheader()
++        w.writerows(rows)
++    with open(out / "PAIRED_DELTA.csv", "w", newline="", encoding="utf-8") as fh:
++        if paired:
++            w = csv.DictWriter(fh, fieldnames=list(paired[0]))
++            w.writeheader()
++            w.writerows(paired)
++        else:
++            fh.write("seed,note\n")
++            fh.write("none,no complete pair\n")
++
++    summary = {
++        "generated_utc": utc(),
++        "run_root": str(root),
++        "n_runs": len(runs),
++        "arms": sorted({r["arm"] for r in runs}),
++        "seeds": sorted(per_seed),
++        "paired": paired,
++        "runs": rows,
++        "note": "SMOKE_ONLY: not a formal Gate 1/Gate 2 verdict",
++    }
++    write_json(out / "SUMMARY.json", summary)
++
++    md = [
++        "# FSCCL-75 B0-IUSM Smoke Aggregate",
++        "",
++        f"- generated: `{summary['generated_utc']}`",
++        f"- runs: **{len(runs)}**",
++        f"- seeds: `{summary['seeds']}`",
++        "",
++        "| arm | seed | A_last | A_inc | ForgetF9 | ForgetF10 | saves | restores |",
++        "|---|---:|---:|---:|---:|---:|---:|---:|",
++    ]
++    for r in rows:
++        md.append(
++            f"| {r['arm']} | {r['seed']} | {r['A_last']:.4f} | "
++            f"{r['A_inc']:.4f} | {r['ForgetF9']:.4f} | "
++            f"{r['ForgetF10']:.4f} | {r['iusm_saves']} | {r['iusm_restores']} |")
++    md += ["", "## Same-seed paired delta", "",
++           "| seed | ΔA_last | ΔA_inc | ΔForgetF9 | ΔForgetF10 |",
++           "|---:|---:|---:|---:|---:|"]
++    for r in paired:
++        md.append(
++            f"| {r['seed']} | {r['delta_A_last']:+.4f} | "
++            f"{r['delta_A_inc']:+.4f} | {r['delta_ForgetF9']:+.4f} | "
++            f"{r['delta_ForgetF10']:+.4f} |")
++    if not paired:
++        md.append("| none | — | — | — | — |")
++    md += ["", "Smoke result only; do not interpret as a formal performance Gate.", ""]
++    (out / "README.md").write_text("\n".join(md), encoding="utf-8")
++    print(json.dumps({
++        "n_runs": len(runs), "paired": len(paired),
++        "out": str(out),
++    }, indent=2))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fsccl75/audit_b0_code.py b/fsccl75/audit_b0_code.py
+new file mode 100644
+index 0000000..fd9f514
+--- /dev/null
++++ b/fsccl75/audit_b0_code.py
+@@ -0,0 +1,219 @@
++#!/usr/bin/env python3
++"""Read-only identity audit for the FSCCL-75 integration branch."""
++from __future__ import annotations
++
++import argparse
++import ast
++import hashlib
++import json
++import subprocess
++from datetime import datetime, timezone
++from pathlib import Path
++
++BICYC_SHA256 = "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2"
++BICYC_BLOB = "b6b82e4308066d209fd40670d145b8052a4cec49"
++OFFICIAL_COMMIT = "989ebd3a969c9f5d9394de8e67151cc3b4d04f82"
++
++
++def utc() -> str:
++    return datetime.now(timezone.utc).isoformat()
++
++
++def sha256_file(path: Path) -> str:
++    h = hashlib.sha256()
++    with open(path, "rb") as fh:
++        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def git(repo: Path, *args: str) -> str:
++    return subprocess.check_output(
++        ["git", *args], cwd=repo, text=True).strip()
++
++
++def ast_summary(path: Path) -> dict:
++    tree = ast.parse(path.read_text(encoding="utf-8"))
++    cls = next(n for n in tree.body
++               if isinstance(n, ast.ClassDef) and n.name == "Appr")
++    methods = sorted({
++        n.name for n in cls.body
++        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
++    })
++    imports = []
++    for node in ast.walk(tree):
++        if isinstance(node, ast.ImportFrom):
++            imports.append({"module": node.module,
++                            "names": [a.name for a in node.names]})
++        elif isinstance(node, ast.Import):
++            imports.extend({"module": a.name, "names": []} for a in node.names)
++    return {"methods": methods, "imports": imports}
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--repo", required=True)
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--diff-base", default="e7b2946509eefe699e0246096dbd840a49a40476")
++    ap.add_argument(
++        "--integration-commit",
++        default="13ca74081f96d4ad5dff4dabd67396591bff3471")
++    args = ap.parse_args()
++    repo = Path(args.repo).resolve()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    head = git(repo, "rev-parse", "HEAD")
++    tree = git(repo, "rev-parse", "HEAD^{tree}")
++    parents = git(repo, "show", "-s", "--format=%P", "HEAD").split()
++    integration = args.integration_commit
++    integration_parents = git(
++        repo, "show", "-s", "--format=%P", integration).split()
++    branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
++    dirty = git(repo, "status", "--porcelain")
++    bicyc = repo / "src" / "approach" / "bicyc.py"
++    new = repo / "src" / "approach" / "bicyc_iusm_b0.py"
++    runner = repo / "fsccl75" / "run_iusm_b0.py"
++    tests = repo / "fsccl75" / "tests" / "test_iusm_b0.py"
++    identity = repo / "fsccl75" / "tests" / "test_b0_identity.py"
++
++    expected_parents = [
++        "e7b2946509eefe699e0246096dbd840a49a40476",
++        "cd9ae132942bc62c8ae91e668299edc3c234e5b1",
++    ]
++    files = {
++        "src/approach/bicyc.py": {
++            "exists": bicyc.is_file(),
++            "sha256": sha256_file(bicyc) if bicyc.is_file() else None,
++            "git_blob_sha": git(repo, "hash-object", "src/approach/bicyc.py"),
++            "expected_sha256": BICYC_SHA256,
++            "expected_git_blob_sha": BICYC_BLOB,
++            "match": (bicyc.is_file()
++                      and sha256_file(bicyc) == BICYC_SHA256
++                      and git(repo, "hash-object", "src/approach/bicyc.py") == BICYC_BLOB),
++        },
++        "src/approach/bicyc_iusm_b0.py": {
++            "exists": new.is_file(),
++            "sha256": sha256_file(new) if new.is_file() else None,
++        },
++        "fsccl75/run_iusm_b0.py": {
++            "exists": runner.is_file(),
++            "sha256": sha256_file(runner) if runner.is_file() else None,
++        },
++        "fsccl75/tests/test_iusm_b0.py": {
++            "exists": tests.is_file(),
++            "sha256": sha256_file(tests) if tests.is_file() else None,
++        },
++        "fsccl75/tests/test_b0_identity.py": {
++            "exists": identity.is_file(),
++            "sha256": sha256_file(identity) if identity.is_file() else None,
++        },
++    }
++
++    official_diff = subprocess.run(
++        ["git", "diff", "--quiet", OFFICIAL_COMMIT, "--", "src/approach/bicyc.py"],
++        cwd=repo)
++    new_ast = ast_summary(new) if new.is_file() else {}
++    evidence = {}
++    for rel in (
++        "FSCCL74_IUSM_20261209/STAGE3_200EP_20261209/RESULTS/"
++        "analysis_fsccl74_iusm_200ep_20261209/GATE.json",
++        "FSCCL74_IUSM_20261209/STAGE2_30EP_20261209/RESULTS/"
++        "analysis_fsccl74_iusm_30ep_20261209/GATE.json",
++        "FSCCL74_IUSM_20261209/RESULTS/analysis_fsccl74_iusm_10ep_20261209/GATE.json",
++    ):
++        p = repo / rel
++        evidence[rel] = {"exists": p.is_file(),
++                         "sha256": sha256_file(p) if p.is_file() else None}
++
++    diff_stat = git(repo, "diff", "--stat", f"{args.diff_base}..HEAD")
++    patch = subprocess.check_output(
++        ["git", "diff", f"{args.diff_base}..HEAD", "--",
++         "src/approach/bicyc_iusm_b0.py", "fsccl75"],
++        cwd=repo, text=True)
++    (out / "CODE_DIFF.patch").write_text(patch, encoding="utf-8")
++    audit = {
++        "generated_utc": utc(),
++        "repo": str(repo),
++        "head": head,
++        "tree": tree,
++        "parents": parents,
++        "integration_commit": integration,
++        "integration_parents": integration_parents,
++        "expected_parents": expected_parents,
++        "parents_match": integration_parents == expected_parents,
++        "head_parent_match": parents[:1] == [integration],
++        "branch": branch,
++        "worktree_clean": not bool(dirty),
++        "dirty_entries": dirty.splitlines(),
++        "files": files,
++        "official_bicyc_diff_empty": official_diff.returncode == 0,
++        "new_module_ast": new_ast,
++        "evidence": evidence,
++        "diff_stat": diff_stat,
++        "code_diff_patch": str(out / "CODE_DIFF.patch"),
++    }
++    audit["identity_ok"] = bool(
++        audit["parents_match"]
++        and audit["head_parent_match"]
++        and audit["worktree_clean"]
++        and files["src/approach/bicyc.py"]["match"]
++        and files["src/approach/bicyc_iusm_b0.py"]["exists"]
++        and files["fsccl75/run_iusm_b0.py"]["exists"]
++        and new_ast.get("methods") == ["__init__", "get_optimizer", "train_backbone"]
++        and all(e["exists"] for e in evidence.values())
++    )
++    (out / "CODE_AUDIT.json").write_text(
++        json.dumps(audit, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
++        encoding="utf-8")
++    md = [
++        "# FSCCL-75 Code Identity Audit",
++        "",
++        f"- head: `{head}`",
++        f"- tree: `{tree}`",
++        f"- branch: `{branch}`",
++        f"- integration commit: `{integration}`",
++        f"- integration parents: `{integration_parents}`",
++        f"- HEAD parents: `{parents}`",
++        f"- expected integration parents match: **{audit['parents_match']}**",
++        f"- HEAD parent match: **{audit['head_parent_match']}**",
++        f"- worktree clean: **{audit['worktree_clean']}**",
++        f"- official bicyc diff empty: **{audit['official_bicyc_diff_empty']}**",
++        f"- identity_ok: **{audit['identity_ok']}**",
++        "",
++        "## Files",
++        "",
++        "| file | exists | sha256 | match |",
++        "|---|---|---|---|",
++    ]
++    for rel, v in files.items():
++        md.append(f"| `{rel}` | `{v['exists']}` | `{v.get('sha256')}` | "
++                  f"`{v.get('match', 'n/a')}` |")
++    md += [
++        "",
++        "## New module lifecycle hooks",
++        "",
++        f"`{new_ast.get('methods')}`",
++        "",
++        "## Merge evidence present",
++        "",
++        "| evidence | exists | sha256 |",
++        "|---|---|---|",
++    ]
++    for rel, v in evidence.items():
++        md.append(f"| `{rel}` | `{v['exists']}` | `{v['sha256']}` |")
++    md += ["", "## Diff stat", "", "```text", diff_stat, "```", ""]
++    (out / "CODE_AUDIT.md").write_text("\n".join(md), encoding="utf-8")
++    print(json.dumps({
++        "head": head, "tree": tree, "integration": integration,
++        "parents_match": audit["parents_match"],
++        "head_parent_match": audit["head_parent_match"],
++        "worktree_clean": audit["worktree_clean"],
++        "official_bicyc_diff_empty": audit["official_bicyc_diff_empty"],
++        "identity_ok": audit["identity_ok"],
++    }, indent=2))
++    return 0 if audit["identity_ok"] else 2
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fsccl75/audit_official_config.py b/fsccl75/audit_official_config.py
+new file mode 100644
+index 0000000..f70f200
+--- /dev/null
++++ b/fsccl75/audit_official_config.py
+@@ -0,0 +1,278 @@
++#!/usr/bin/env python3
++"""Audit the five official BiCyC B0 200ep run metadata for FSCCL-75."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import subprocess
++from datetime import datetime, timezone
++from pathlib import Path
++
++DYNAMIC_KEYS = {"seed", "exp_name", "results_path", "gpu"}
++
++CORE_BLOBS = {
++    "src/approach/bicyc.py": "b6b82e4308066d209fd40670d145b8052a4cec49",
++    "src/main_incremental.py": "7dba51c4202b5d90d29db81bbf2a7efbe9bde9d2",
++    "src/datasets/data_loader.py": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
++    "src/datasets/dataset_config.py": "93982ecf518d202f07b480012c4626b53b213ba7",
++    "src/approach/models/resnet18.py": "0be05d150fca538f79a13246f970e67c6971af6c",
++}
++
++DATA_MD5 = {
++    "cifar-100-python/train": "16019d7e3df5f24257cddd939b257f8d",
++    "cifar-100-python/test": "f0ef6b0ae62326f3e7ffdfab6717acfc",
++}
++
++
++def utc() -> str:
++    return datetime.now(timezone.utc).isoformat()
++
++
++def sha256_file(path: Path) -> str:
++    h = hashlib.sha256()
++    with open(path, "rb") as fh:
++        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def md5_file(path: Path) -> str:
++    h = hashlib.md5()
++    with open(path, "rb") as fh:
++        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def git_blob(repo: Path, rel: str) -> str:
++    return subprocess.check_output(
++        ["git", "hash-object", str(repo / rel)], cwd=repo, text=True).strip()
++
++
++def find_args(official_root: Path, seed: int) -> Path:
++    run_dir = official_root / f"cifar100_icarl_bicyc_FULL200_OFFICIAL_s{seed}"
++    hits = sorted(run_dir.glob("args-*.txt"))
++    if len(hits) != 1:
++        raise RuntimeError(
++            f"seed {seed}: expected one args file under {run_dir}, got {hits}")
++    return hits[0]
++
++
++def build_audit(official_root: Path, baseline_json: Path,
++                repo: Path, data_root: Path) -> dict:
++    baseline = json.loads(baseline_json.read_text(encoding="utf-8"))
++    seeds = [int(x) for x in sorted(baseline.get("seeds", {}).keys())]
++    if seeds != [0, 1, 2, 3, 4]:
++        raise RuntimeError(f"official baseline seeds are not 0..4: {seeds}")
++
++    per_seed = {}
++    raw_configs = {}
++    paths = {}
++    for seed in seeds:
++        p = find_args(official_root, seed)
++        cfg = json.loads(p.read_text(encoding="utf-8"))
++        if int(cfg.get("seed", -1)) != seed:
++            raise RuntimeError(f"seed mismatch in {p}: {cfg.get('seed')}")
++        raw_configs[seed] = cfg
++        paths[seed] = {"path": str(p), "sha256": sha256_file(p)}
++        per_seed[seed] = {k: cfg.get(k) for k in sorted(cfg)}
++
++    keys = sorted(set().union(*(set(v) for v in raw_configs.values())))
++    differences = {}
++    for key in keys:
++        vals = {seed: raw_configs[seed].get(key) for seed in seeds}
++        if len({json.dumps(v, sort_keys=True) for v in vals.values()}) > 1:
++            differences[key] = vals
++
++    dynamic_diffs = {k: v for k, v in differences.items() if k in DYNAMIC_KEYS}
++    protocol_diffs = {k: v for k, v in differences.items() if k not in DYNAMIC_KEYS}
++    common_config = {
++        k: raw_configs[0][k] for k in keys if k not in DYNAMIC_KEYS
++    }
++
++    expected = {
++        "approach": "bicyc",
++        "nepochs": 200,
++        "num_tasks": 10,
++        "batch_size": 256,
++        "use_test_as_val": False,
++        "lambda_bi": 5.0,
++        "lamb": 5.0,
++        "lambda_cycle": 2.0,
++        "pair_preserve": True,
++        "lambda_pair": 0.05,
++        "lr": 0.1,
++        "weight_decay": 0.0005,
++        "lr_backbone": 0.01,
++        "lr_adapter": 0.01,
++        "momentum": 0.9,
++        "clipping": 1.0,
++        "normalize": True,
++        "rotation": True,
++        "criterion": "ce",
++        "classifier": "bayes",
++        "distillation": "projected_bi",
++        "S": 64,
++    }
++    config_checks = {
++        key: common_config.get(key) == exp for key, exp in expected.items()
++    }
++
++    core = {}
++    for rel, expected_blob in CORE_BLOBS.items():
++        p = repo / rel
++        core[rel] = {
++            "path": str(p),
++            "exists": p.is_file(),
++            "sha256": sha256_file(p) if p.is_file() else None,
++            "git_blob_sha": git_blob(repo, rel) if p.is_file() else None,
++            "expected_git_blob_sha": expected_blob,
++            "match": p.is_file() and git_blob(repo, rel) == expected_blob,
++        }
++
++    data = {}
++    for rel, expected_md5 in DATA_MD5.items():
++        p = data_root / rel
++        data[rel] = {
++            "path": str(p),
++            "exists": p.is_file(),
++            "md5": md5_file(p) if p.is_file() else None,
++            "expected_md5": expected_md5,
++            "match": p.is_file() and md5_file(p) == expected_md5,
++        }
++
++    baseline_sha = sha256_file(baseline_json)
++    protocol_checks = baseline.get("protocol_checks", {})
++    protocol_checks_all_true = bool(protocol_checks) and all(
++        all(bool(v) for v in checks.values()) for checks in protocol_checks.values()
++    )
++    consistent = (
++        not protocol_diffs
++        and all(config_checks.values())
++        and all(x["match"] for x in core.values())
++        and all(x["match"] for x in data.values())
++        and protocol_checks_all_true
++    )
++    return {
++        "generated_utc": utc(),
++        "official_root": str(official_root),
++        "baseline_json": str(baseline_json),
++        "baseline_sha256": baseline_sha,
++        "seeds": seeds,
++        "arg_files": paths,
++        "per_seed": per_seed,
++        "common_config": common_config,
++        "dynamic_fields": sorted(DYNAMIC_KEYS),
++        "dynamic_differences": dynamic_diffs,
++        "protocol_differences": protocol_diffs,
++        "expected_protocol": expected,
++        "config_checks": config_checks,
++        "protocol_checks_all_true": protocol_checks_all_true,
++        "core_files": core,
++        "data_root": str(data_root),
++        "data_files": data,
++        "consistent": bool(consistent),
++    }
++
++
++def render_markdown(a: dict) -> str:
++    lines = [
++        "# FSCCL-75 Official B0 200ep Configuration Audit",
++        "",
++        f"- generated_utc: `{a['generated_utc']}`",
++        f"- official_root: `{a['official_root']}`",
++        f"- baseline_json: `{a['baseline_json']}`",
++        f"- baseline_sha256: `{a['baseline_sha256']}`",
++        f"- seeds: `{a['seeds']}`",
++        f"- overall_consistent: **{a['consistent']}**",
++        "",
++        "## Protocol checks",
++        "",
++        "| check | value |",
++        "|---|---|",
++    ]
++    for k, v in a["config_checks"].items():
++        lines.append(f"| `{k}` | `{v}` |")
++    lines += [
++        "",
++        f"- protocol_differences: `{json.dumps(a['protocol_differences'], sort_keys=True)}`",
++        f"- dynamic_differences: `{json.dumps(a['dynamic_differences'], sort_keys=True)}`",
++        f"- protocol_checks_all_true: `{a['protocol_checks_all_true']}`",
++        "",
++        "## Core file identity",
++        "",
++        "| file | sha256 | git_blob | expected | match |",
++        "|---|---|---|---|---|",
++    ]
++    for rel, v in a["core_files"].items():
++        lines.append(
++            f"| `{rel}` | `{v['sha256']}` | `{v['git_blob_sha']}` | "
++            f"`{v['expected_git_blob_sha']}` | `{v['match']}` |")
++    lines += [
++        "",
++        "## Data identity",
++        "",
++        "| file | md5 | expected | match |",
++        "|---|---|---|---|",
++    ]
++    for rel, v in a["data_files"].items():
++        lines.append(
++            f"| `{rel}` | `{v['md5']}` | `{v['expected_md5']}` | `{v['match']}` |")
++    lines += [
++        "",
++        "## Canonical official protocol config",
++        "",
++        "```json",
++        json.dumps(a["common_config"], indent=2, sort_keys=True,
++                   ensure_ascii=False),
++        "```",
++        "",
++        "The five per-seed `args-*.txt` differ only in execution fields "
++        "(seed, exp_name, results_path, gpu); all training-protocol fields "
++        "are identical.",
++        "",
++    ]
++    return "\n".join(lines)
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument(
++        "--official-root",
++        default="/data/hxz/official_repro/full_budget_repro_v1/official")
++    ap.add_argument(
++        "--baseline",
++        default=("/data/hxz/official_repro/BiCyc_official30_v1/"
++                 "runs_fsccl61/stage1c/official5_paired_baseline.json"))
++    ap.add_argument(
++        "--repo",
++        default="/data/hxz/official_repro/BiCyc_official30_v1/"
++                "autoresearch/fsccl74_dev")
++    ap.add_argument(
++        "--data-root",
++        default="/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100")
++    ap.add_argument("--out", required=True)
++    args = ap.parse_args()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++    audit = build_audit(
++        Path(args.official_root), Path(args.baseline),
++        Path(args.repo), Path(args.data_root))
++    (out / "OFFICIAL_CONFIG_AUDIT.json").write_text(
++        json.dumps(audit, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
++        encoding="utf-8")
++    (out / "OFFICIAL_CONFIG_AUDIT.md").write_text(
++        render_markdown(audit), encoding="utf-8")
++    print(json.dumps({
++        "consistent": audit["consistent"],
++        "protocol_differences": audit["protocol_differences"],
++        "core_match": {k: v["match"] for k, v in audit["core_files"].items()},
++        "data_match": {k: v["match"] for k, v in audit["data_files"].items()},
++        "out": str(out),
++    }, indent=2))
++    return 0 if audit["consistent"] else 2
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fsccl75/launch_iusm_b0.sh b/fsccl75/launch_iusm_b0.sh
+new file mode 100755
+index 0000000..3113f87
+--- /dev/null
++++ b/fsccl75/launch_iusm_b0.sh
+@@ -0,0 +1,56 @@
++#!/usr/bin/env bash
++set -euo pipefail
++if [[ $# -lt 4 ]]; then
++  echo "usage: $0 ARM SEED GPU NEPOCHS [TAG] [OFFICIAL_CONFIG]" >&2
++  exit 2
++fi
++ARM="$1"
++SEED="$2"
++GPU="$3"
++NEPOCHS="$4"
++TAG="${5:-fsccl75_smoke10ep}"
++OFFICIAL_CONFIG="${6:-FSCCL75_IUSM_B0_20261209/config/OFFICIAL_CONFIG_AUDIT.json}"
++if [[ "$OFFICIAL_CONFIG" = /* ]]; then
++  OFFICIAL_CONFIG_PATH="$OFFICIAL_CONFIG"
++else
++  OFFICIAL_CONFIG_PATH="$(cd "$(dirname "$0")/.." && pwd)/$OFFICIAL_CONFIG"
++fi
++EXPECTED_COMMIT="${EXPECTED_COMMIT:-}"
++OFFICIAL_REF_ACC_TAG="${OFFICIAL_REF_ACC_TAG:-}"
++REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
++RUN_ROOT="${RUN_ROOT:-/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0}"
++DATA_ROOT="${DATA_ROOT:-/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100}"
++LOG_DIR="${LOG_DIR:-$RUN_ROOT/logs}"
++mkdir -p "$LOG_DIR"
++
++for v in $(env | awk -F= '/^GLIA_/{print $1}'); do unset "$v"; done
++export PYTHONPATH="$REPO/src:$REPO/fsccl61/pipeline"
++export LD_LIBRARY_PATH="/home/hxz/miniconda3/envs/jittor_env/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
++export PYTHONUNBUFFERED=1
++export CUDA_VISIBLE_DEVICES="$GPU"
++
++STAMP="$(date +%Y%m%d_%H%M%S)"
++LOG="$LOG_DIR/${ARM}_s${SEED}_${TAG}_${STAMP}.log"
++PIDFILE="$LOG_DIR/${ARM}_s${SEED}_${TAG}_${STAMP}.pid"
++EXTRA=()
++if [[ -n "$EXPECTED_COMMIT" ]]; then
++  EXTRA+=(--expected-commit "$EXPECTED_COMMIT")
++fi
++if [[ -n "$OFFICIAL_REF_ACC_TAG" ]]; then
++  EXTRA+=(--official-ref-acc-tag "$OFFICIAL_REF_ACC_TAG")
++fi
++nohup /home/hxz/miniconda3/envs/jittor_env/bin/python \
++  "$REPO/fsccl75/run_iusm_b0.py" \
++  --arm "$ARM" \
++  --seed "$SEED" \
++  --gpu "$GPU" \
++  --nepochs "$NEPOCHS" \
++  --run-root "$RUN_ROOT" \
++  --tag "$TAG" \
++  --official-config "$OFFICIAL_CONFIG_PATH" \
++  --data-root "$DATA_ROOT" \
++  --repo "$REPO" \
++  "${EXTRA[@]}" \
++  >"$LOG" 2>&1 &
++echo $! >"$PIDFILE"
++echo "pid=$(cat "$PIDFILE") log=$LOG"
+diff --git a/fsccl75/run_iusm_b0.py b/fsccl75/run_iusm_b0.py
+new file mode 100644
+index 0000000..460008d
+--- /dev/null
++++ b/fsccl75/run_iusm_b0.py
+@@ -0,0 +1,472 @@
++#!/usr/bin/env python3
++"""FSCCL-75 B0-native IUSM runner.
++
++Runs the official BiCyC B0 protocol with two arms:
++
++    B0-RESET   official ``bicyc``; optimizer state dies at task boundaries
++    B0-IUSM    ``bicyc_iusm_b0``; only backbone SGD momentum buffers persist
++
++The runner starts from the five-seed official metadata audit
++(``OFFICIAL_CONFIG_AUDIT.json``), writes an immutable run directory, and
++records the official ``acc_tag`` matrix, config identity, source manifest,
++runtime identity and IUSM lifecycle audit.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib
++import json
++import os
++import pathlib
++import subprocess
++import sys
++import traceback
++from datetime import datetime, timezone
++
++ROOT = pathlib.Path(__file__).resolve().parents[1]
++SRC = ROOT / "src"
++ENV_LIB = "/home/hxz/miniconda3/envs/jittor_env/lib"
++DEFAULT_DATA = "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100"
++
++
++def utc() -> str:
++    return datetime.now(timezone.utc).isoformat()
++
++
++def write_json(path: pathlib.Path, obj) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    tmp = path.with_suffix(path.suffix + ".tmp")
++    with open(tmp, "w", encoding="utf-8") as fh:
++        json.dump(obj, fh, indent=2, sort_keys=True, ensure_ascii=False)
++        fh.write("\n")
++    os.replace(tmp, path)
++
++
++def sha256_bytes(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def sha256_file(path: pathlib.Path) -> str:
++    h = hashlib.sha256()
++    with open(path, "rb") as fh:
++        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def canonical_hash(obj) -> str:
++    return sha256_bytes(json.dumps(
++        obj, sort_keys=True, separators=(",", ":"),
++        ensure_ascii=False).encode("utf-8"))
++
++
++def git_text(repo: pathlib.Path, *args: str) -> str:
++    return subprocess.check_output(
++        ["git", *args], cwd=repo, text=True).strip()
++
++
++def check_repo(repo: pathlib.Path) -> dict:
++    commit = git_text(repo, "rev-parse", "HEAD")
++    parents = git_text(repo, "show", "-s", "--format=%P", "HEAD").split()
++    branch = git_text(repo, "rev-parse", "--abbrev-ref", "HEAD")
++    tree = git_text(repo, "rev-parse", "HEAD^{tree}")
++    dirty = bool(git_text(repo, "status", "--porcelain"))
++    return {
++        "commit": commit,
++        "parents": parents,
++        "branch": branch,
++        "tree": tree,
++        "dirty": dirty,
++        "source_tree": str(repo / "src"),
++    }
++
++
++def source_manifest(repo: pathlib.Path) -> dict:
++    raw = git_text(repo, "ls-files", "src", "fsccl75", "fsccl61/pipeline")
++    files = [line for line in raw.splitlines() if line]
++    out = {}
++    for rel in files:
++        p = repo / rel
++        if p.is_file():
++            out[rel] = sha256_file(p)
++    payload = json.dumps(out, sort_keys=True, separators=(",", ":")).encode()
++    return {
++        "files": out,
++        "n_files": len(out),
++        "manifest_sha256": sha256_bytes(payload),
++        "generated_utc": utc(),
++        "commit": check_repo(repo)["commit"],
++    }
++
++
++def reserve_run_dir(root: pathlib.Path, run_id: str) -> pathlib.Path:
++    root.mkdir(parents=True, exist_ok=True)
++    path = root / run_id
++    path.mkdir(parents=False, exist_ok=False)
++    return path
++
++
++def find_acc_tag(run_dir: pathlib.Path) -> pathlib.Path:
++    hits = sorted(run_dir.rglob("acc_tag-*.txt"), key=lambda p: p.stat().st_mtime)
++    if not hits:
++        raise FileNotFoundError(f"no acc_tag-*.txt under {run_dir}")
++    return hits[-1]
++
++
++def compute_metrics(acc_tag: pathlib.Path) -> dict:
++    import numpy as np
++    a = np.loadtxt(acc_tag) * 100.0
++    if a.ndim != 2 or a.shape != (10, 10):
++        raise ValueError(f"acc_tag must be a 10x10 task matrix, got {a.shape}")
++    final = a[-1]
++    diag = np.diag(a)
++    forget_task = [
++        float(np.max(a[: t + 1, t]) - a[-1, t]) for t in range(10)
++    ]
++    return {
++        "A_last": float(np.mean(final)),
++        "A_inc": float(np.mean(diag)),
++        "ForgetF9": float(np.mean(forget_task[:9])),
++        "ForgetF10": float(np.mean(forget_task)),
++        "mean_final": [float(x) for x in final],
++        "mean_diag": [float(x) for x in diag],
++        "forget_task": forget_task,
++        "matrix": [[float(x) for x in row] for row in a],
++    }
++
++
++def parse_audit(path: pathlib.Path) -> dict:
++    recs = []
++    if path.is_file():
++        with open(path, encoding="utf-8") as fh:
++            recs = [json.loads(line) for line in fh if line.strip()]
++    saves = [r for r in recs if r.get("event") == "save"]
++    restores = [r for r in recs if r.get("event") == "restore"]
++    skipped = [r for r in recs if r.get("event") == "restore_skipped"]
++    return {
++        "events": len(recs),
++        "saves": len(saves),
++        "restores": len(restores),
++        "restore_skipped": len(skipped),
++        "save_tasks": [int(r["task"]) for r in saves],
++        "restore_tasks": [int(r["task"]) for r in restores],
++        "restore_from_tasks": [int(r["from_task"]) for r in restores],
++        "save_state_tensors": [int(r["n_state_tensors"]) for r in saves],
++        "save_state_params": [int(r["n_state_params"]) for r in saves],
++        "save_checksums": [r["state_checksum"] for r in saves],
++        "restore_checksums": [r["restored_checksum"] for r in restores],
++        "all_state_params_positive": all(
++            int(r.get("n_state_params", 0)) > 0 for r in saves),
++    }
++
++
++def build_argv(cfg: dict, approach: str, seed: int, nepochs: int,
++               run_dir: pathlib.Path, exp_name: str) -> list[str]:
++    if cfg.get("approach") != "bicyc":
++        raise RuntimeError(
++            f"official config approach is not bicyc: {cfg.get('approach')}")
++    if cfg.get("use_test_as_val") is not False:
++        raise RuntimeError("official config must have use_test_as_val=False")
++    argv = [
++        "--gpu", "0",
++        "--approach", approach,
++        "--datasets", str(cfg["datasets"][0]),
++        "--num-tasks", str(cfg["num_tasks"]),
++        "--nc-first-task", str(cfg["nc_first_task"]),
++        "--nepochs", str(nepochs),
++        "--batch-size", str(cfg["batch_size"]),
++        "--criterion", str(cfg["criterion"]),
++        "--classifier", str(cfg["classifier"]),
++        "--S", str(cfg["S"]),
++        "--lamb", str(cfg["lamb"]),
++        "--lambda-bi", str(cfg["lambda_bi"]),
++        "--lambda-cycle", str(cfg["lambda_cycle"]),
++        "--lambda-pair", str(cfg["lambda_pair"]),
++        "--lr", str(cfg["lr"]),
++        "--weight-decay", str(cfg["weight_decay"]),
++        "--lr-backbone", str(cfg["lr_backbone"]),
++        "--lr-adapter", str(cfg["lr_adapter"]),
++        "--momentum", str(cfg["momentum"]),
++        "--clipping", str(cfg["clipping"]),
++        "--alpha", str(cfg["alpha"]),
++        "--beta", str(cfg["beta"]),
++        "--distillation", str(cfg["distillation"]),
++        "--num-workers", str(cfg["num_workers"]),
++        "--log", str(cfg["log"][0] if isinstance(cfg["log"], list)
++                   else cfg["log"]),
++        "--seed", str(seed),
++        "--exp-name", exp_name,
++        "--results-path", str(run_dir),
++        "--network", str(cfg.get("network", "resnet18")),
++    ]
++    if cfg.get("pair_preserve") is True:
++        argv.append("--pair-preserve")
++    if cfg.get("normalize") is True:
++        argv.append("--normalize")
++    if cfg.get("rotation") is True:
++        argv.append("--rotation")
++    return argv
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--arm", required=True, choices=["B0-RESET", "B0-IUSM"])
++    ap.add_argument("--seed", type=int, required=True)
++    ap.add_argument("--gpu", type=int, required=True)
++    ap.add_argument("--nepochs", type=int, default=200)
++    ap.add_argument("--run-root", required=True)
++    ap.add_argument("--tag", default="fsccl75")
++    ap.add_argument("--official-config", required=True,
++                    help="OFFICIAL_CONFIG_AUDIT.json")
++    ap.add_argument("--data-root", default=DEFAULT_DATA)
++    ap.add_argument("--repo", default=str(ROOT))
++    ap.add_argument("--expected-commit", default="")
++    ap.add_argument("--official-ref-acc-tag", default="")
++    args = ap.parse_args()
++
++    repo_path = pathlib.Path(args.repo).resolve()
++    repo = check_repo(repo_path)
++    if repo["dirty"]:
++        raise RuntimeError(f"FSCCL-75 source tree is dirty: {repo}")
++    if args.expected_commit and repo["commit"] != args.expected_commit:
++        raise RuntimeError(
++            f"commit mismatch: {repo['commit']} != {args.expected_commit}")
++
++    audit = json.loads(pathlib.Path(args.official_config).read_text(
++        encoding="utf-8"))
++    if audit.get("consistent") is not True:
++        raise RuntimeError("official config audit is not consistent")
++    cfg = audit["common_config"]
++    official_config_sha = sha256_file(pathlib.Path(args.official_config))
++
++    iusm = args.arm == "B0-IUSM"
++    approach = "bicyc_iusm_b0" if iusm else "bicyc"
++    protocol = dict(cfg)
++    protocol.update({
++        "approach": approach,
++        "seed": int(args.seed),
++        "nepochs": int(args.nepochs),
++        "arm": args.arm,
++        "iusm_enabled": bool(iusm),
++    })
++    base_protocol_hash = canonical_hash(cfg)
++    protocol_hash = canonical_hash(protocol)
++    run_id = (
++        f"{args.arm}_s{args.seed}_{repo['commit'][:12]}_"
++        f"{protocol_hash[:12]}_{args.tag}")
++    run_dir = reserve_run_dir(pathlib.Path(args.run_root), run_id)
++    exp_name = f"B0_SMOKE_{args.nepochs}EP_s{args.seed}_{args.arm}"
++    argv = build_argv(cfg, approach, args.seed, args.nepochs, run_dir, exp_name)
++
++    requested = {
++        "arm": args.arm,
++        "approach": approach,
++        "seed": int(args.seed),
++        "nepochs": int(args.nepochs),
++        "iusm_enabled": bool(iusm),
++        "official_config": cfg,
++        "official_config_path": str(args.official_config),
++        "official_config_sha256": official_config_sha,
++        "argv": argv,
++        "repo": repo,
++        "data_root": args.data_root,
++        "tag": args.tag,
++    }
++    write_json(run_dir / "requested_config.json", requested)
++    effective = dict(requested)
++    effective["resolved"] = {
++        "CUDA_VISIBLE_DEVICES": str(args.gpu),
++        "PYTHONPATH": str(SRC) + ":" + str(repo_path / "fsccl61" / "pipeline"),
++        "LD_LIBRARY_PATH": ENV_LIB,
++    }
++    write_json(run_dir / "effective_config.json", effective)
++    config_hashes = {
++        "official_config_sha256": official_config_sha,
++        "base_protocol_hash": base_protocol_hash,
++        "run_protocol_hash": protocol_hash,
++    }
++    write_json(run_dir / "config_hash.json", config_hashes)
++    manifest = source_manifest(repo_path)
++    write_json(run_dir / "source_manifest.json", manifest)
++    write_json(run_dir / "env.json", {
++        k: v for k, v in os.environ.items()
++        if k.startswith("GLIA_") or k in
++        ("CUDA_VISIBLE_DEVICES", "PYTHONPATH", "LD_LIBRARY_PATH")
++    })
++
++    started = {
++        "status": "STARTED",
++        "created_utc": utc(),
++        "run_id": run_dir.name,
++        "arm": args.arm,
++        "approach": approach,
++        "seed": int(args.seed),
++        "nepochs": int(args.nepochs),
++        "commit": repo["commit"],
++        "parents": repo["parents"],
++        "branch": repo["branch"],
++        "tree": repo["tree"],
++        "argv": argv,
++        "base_protocol_hash": base_protocol_hash,
++        "run_protocol_hash": protocol_hash,
++        "official_config_sha256": official_config_sha,
++        "source_manifest_sha256": manifest["manifest_sha256"],
++        "source_manifest_n_files": manifest["n_files"],
++    }
++    write_json(run_dir / "run_record.json", started)
++
++    # B0 only: remove all H6/LEBT variables before importing the official path.
++    for key in list(os.environ):
++        if key.startswith("GLIA_"):
++            del os.environ[key]
++    if iusm:
++        os.environ["GLIA_IUSM_B0"] = "1"
++        os.environ["GLIA_IUSM_B0_AUDIT_PATH"] = str(run_dir / "iusm_audit.jsonl")
++        os.environ["GLIA_IUSM_B0_STATE_DIR"] = str(run_dir / "iusm_states")
++    os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
++    os.environ["PYTHONHASHSEED"] = str(args.seed)
++    os.environ["OMP_NUM_THREADS"] = "4"
++    os.environ["MKL_NUM_THREADS"] = "4"
++    os.environ["PYTHONUNBUFFERED"] = "1"
++    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
++    old_ld = os.environ.get("LD_LIBRARY_PATH", "")
++    os.environ["LD_LIBRARY_PATH"] = ENV_LIB + ((":" + old_ld) if old_ld else "")
++    os.environ["PYTHONPATH"] = str(SRC) + ":" + str(repo_path / "fsccl61" / "pipeline")
++    sys.path.insert(0, str(repo_path / "fsccl61" / "pipeline"))
++    sys.path.insert(0, str(SRC))
++
++    os.chdir(repo_path / "src")
++    from datasets.dataset_config import dataset_config
++    dataset_config["cifar100_icarl"]["path"] = args.data_root
++
++    try:
++        import main_incremental
++        main_incremental.main(argv)
++    except Exception as exc:
++        failed = dict(started)
++        failed.update({
++            "status": "FAILED",
++            "failed_utc": utc(),
++            "error_type": type(exc).__name__,
++            "error": str(exc),
++            "traceback": traceback.format_exc(),
++        })
++        write_json(run_dir / "run_record.json", failed)
++        raise
++
++    acc_tag = find_acc_tag(run_dir)
++    metrics = compute_metrics(acc_tag)
++    audit_path = run_dir / "iusm_audit.jsonl"
++    lifecycle = parse_audit(audit_path)
++    if iusm:
++        if lifecycle["saves"] != 10 or lifecycle["restores"] != 9:
++            raise RuntimeError(
++                f"IUSM lifecycle incomplete: {lifecycle['saves']} saves, "
++                f"{lifecycle['restores']} restores")
++        if lifecycle["save_tasks"] != list(range(10)):
++            raise RuntimeError(f"invalid save tasks: {lifecycle['save_tasks']}")
++        if lifecycle["restore_tasks"] != list(range(1, 10)):
++            raise RuntimeError(f"invalid restore tasks: {lifecycle['restore_tasks']}")
++        if not lifecycle["all_state_params_positive"]:
++            raise RuntimeError("IUSM captured empty state")
++
++    mod = importlib.import_module(f"approach.{approach}")
++    cls = mod.Appr
++    mro = [f"{x.__module__}.{x.__name__}" for x in cls.__mro__[:4]]
++    identity = {
++        "requested_arm": args.arm,
++        "instantiated_approach": f"approach.{approach}.Appr",
++        "mro_head": mro,
++        "iusm_enabled": bool(iusm),
++        "seed": int(args.seed),
++        "nepochs": int(args.nepochs),
++        "runtime_commit": repo["commit"],
++        "runtime_branch": repo["branch"],
++        "runtime_tree": repo["tree"],
++        "bicyc": {
++            "path": str(repo_path / "src" / "approach" / "bicyc.py"),
++            "sha256": sha256_file(repo_path / "src" / "approach" / "bicyc.py"),
++            "git_blob_sha": git_text(
++                repo_path, "hash-object", "src/approach/bicyc.py"),
++        },
++        "base_protocol_hash": base_protocol_hash,
++        "run_protocol_hash": protocol_hash,
++        "official_config_sha256": official_config_sha,
++        "source_manifest_sha256": manifest["manifest_sha256"],
++        "iusm_audit_path": str(audit_path) if iusm else "",
++        "iusm_state_dir": str(run_dir / "iusm_states") if iusm else "",
++        "iusm_audit": lifecycle,
++    }
++    write_json(run_dir / "runtime_identity.json", identity)
++
++    summary = {
++        "arm": args.arm,
++        "approach": approach,
++        "stage": f"{args.nepochs}ep",
++        "seed": int(args.seed),
++        "gpu": int(args.gpu),
++        "A_last": metrics["A_last"],
++        "A_inc": metrics["A_inc"],
++        "ForgetF9": metrics["ForgetF9"],
++        "ForgetF10": metrics["ForgetF10"],
++        "mean_final": metrics["mean_final"],
++        "mean_diag": metrics["mean_diag"],
++        "forget_task": metrics["forget_task"],
++        "matrix": metrics["matrix"],
++        "acc_tag": str(acc_tag),
++        "acc_tag_sha256": sha256_file(acc_tag),
++        "runtime_identity": str(run_dir / "runtime_identity.json"),
++        "config_hash": protocol_hash,
++        "base_protocol_hash": base_protocol_hash,
++        "official_config_sha256": official_config_sha,
++        "source_manifest_sha256": manifest["manifest_sha256"],
++        "iusm_enabled": bool(iusm),
++        "iusm_audit": lifecycle,
++    }
++    if args.official_ref_acc_tag:
++        ref = pathlib.Path(args.official_ref_acc_tag)
++        if not ref.is_file():
++            raise RuntimeError(f"official reference acc_tag missing: {ref}")
++        ref_metrics = compute_metrics(ref)
++        summary["official_ref"] = {
++            "acc_tag": str(ref),
++            "acc_tag_sha256": sha256_file(ref),
++            "A_last": ref_metrics["A_last"],
++            "A_inc": ref_metrics["A_inc"],
++            "ForgetF9": ref_metrics["ForgetF9"],
++            "ForgetF10": ref_metrics["ForgetF10"],
++            "delta_A_last": metrics["A_last"] - ref_metrics["A_last"],
++            "delta_A_inc": metrics["A_inc"] - ref_metrics["A_inc"],
++            "delta_ForgetF9": metrics["ForgetF9"] - ref_metrics["ForgetF9"],
++            "delta_ForgetF10": metrics["ForgetF10"] - ref_metrics["ForgetF10"],
++            "per_task_final_delta": [
++                a - b for a, b in zip(metrics["mean_final"],
++                                     ref_metrics["mean_final"])
++            ],
++        }
++    write_json(run_dir / "summary.json", summary)
++
++    completed = dict(started)
++    completed.update({
++        "status": "COMPLETED",
++        "completed_utc": utc(),
++        "summary": str(run_dir / "summary.json"),
++        "acc_tag": str(acc_tag),
++        "runtime_identity": str(run_dir / "runtime_identity.json"),
++        "source_manifest": str(run_dir / "source_manifest.json"),
++        "summary_sha256": sha256_file(run_dir / "summary.json"),
++    })
++    write_json(run_dir / "run_record.json", completed)
++    print("[FSCCL75_RUNNER]", json.dumps({
++        "arm": args.arm, "seed": args.seed, "run_id": run_dir.name,
++        "A_last": metrics["A_last"], "A_inc": metrics["A_inc"],
++        "ForgetF9": metrics["ForgetF9"], "ForgetF10": metrics["ForgetF10"],
++        "iusm_saves": lifecycle["saves"],
++        "iusm_restores": lifecycle["restores"],
++    }, ensure_ascii=False), flush=True)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fsccl75/tests/test_b0_identity.py b/fsccl75/tests/test_b0_identity.py
+new file mode 100644
+index 0000000..4743b60
+--- /dev/null
++++ b/fsccl75/tests/test_b0_identity.py
+@@ -0,0 +1,63 @@
++from __future__ import annotations
++
++import ast
++import hashlib
++import subprocess
++import unittest
++from pathlib import Path
++
++from approach.bicyc import Appr as B0Appr
++from approach.bicyc_iusm_b0 import Appr as B0IUSMAppr
++
++ROOT = Path(__file__).resolve().parents[2]
++BICYC = ROOT / "src" / "approach" / "bicyc.py"
++NEW = ROOT / "src" / "approach" / "bicyc_iusm_b0.py"
++
++
++class B0IdentityTest(unittest.TestCase):
++    def test_official_bicyc_is_byte_identical(self):
++        self.assertEqual(
++            hashlib.sha256(BICYC.read_bytes()).hexdigest(),
++            "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2")
++        self.assertEqual(
++            subprocess.check_output(
++                ["git", "hash-object", str(BICYC)], cwd=ROOT, text=True).strip(),
++            "b6b82e4308066d209fd40670d145b8052a4cec49")
++        self.assertEqual(
++            subprocess.check_output(
++                ["git", "diff", "--quiet",
++                 "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
++                 "--", "src/approach/bicyc.py"],
++                cwd=ROOT, text=True, stderr=subprocess.STDOUT),
++            "")
++
++    def test_new_module_has_only_two_lifecycle_hooks(self):
++        tree = ast.parse(NEW.read_text(encoding="utf-8"))
++        cls = next(n for n in tree.body
++                   if isinstance(n, ast.ClassDef) and n.name == "Appr")
++        methods = {n.name for n in cls.body
++                   if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
++        self.assertEqual(methods, {"__init__", "get_optimizer", "train_backbone"})
++
++    def test_new_module_imports_b0_not_h6(self):
++        tree = ast.parse(NEW.read_text(encoding="utf-8"))
++        imports = []
++        for node in ast.walk(tree):
++            if isinstance(node, ast.ImportFrom):
++                imports.append((node.module, [a.name for a in node.names]))
++            elif isinstance(node, ast.Import):
++                imports.extend((a.name, []) for a in node.names)
++        self.assertTrue(any(module == "approach.bicyc" and names == ["Appr"]
++                            for module, names in imports))
++        self.assertFalse(any(module and "bicyc_lebt" in module
++                             for module, _ in imports))
++
++    def test_b0_eval_and_train_loop_are_not_overridden(self):
++        self.assertIs(B0IUSMAppr.eval, B0Appr.eval)
++        self.assertIs(B0IUSMAppr.train_loop, B0Appr.train_loop)
++        self.assertIsNot(B0IUSMAppr.get_optimizer, B0Appr.get_optimizer)
++        self.assertIsNot(B0IUSMAppr.train_backbone, B0Appr.train_backbone)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/fsccl75/tests/test_iusm_b0.py b/fsccl75/tests/test_iusm_b0.py
+new file mode 100644
+index 0000000..8245472
+--- /dev/null
++++ b/fsccl75/tests/test_iusm_b0.py
+@@ -0,0 +1,249 @@
++from __future__ import annotations
++
++import hashlib
++import json
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++import torch
++from torch import nn
++
++from approach.bicyc import Appr as B0Appr
++from approach.bicyc_iusm_b0 import Appr as B0IUSMAppr
++from approach.bicyc_iusm_b0 import BackboneOptimizerMemory, resolve_b0_backbone
++
++
++class ToyBackbone(nn.Module):
++    def __init__(self, width: int = 4, dtype=torch.float32):
++        super().__init__()
++        self.fc1 = nn.Linear(8, width, bias=False).to(dtype)
++        self.fc2 = nn.Linear(width, 3, bias=False).to(dtype)
++
++
++class ToyNet(nn.Module):
++    def __init__(self, width: int = 4, dtype=torch.float32):
++        super().__init__()
++        self.model = ToyBackbone(width, dtype)
++        self.head = nn.Linear(3, 2, bias=False).to(dtype)
++
++
++class MissingBackbone(nn.Module):
++    def __init__(self):
++        super().__init__()
++        self.fc1 = nn.Linear(8, 4, bias=False)
++
++
++def _fresh_net(seed: int = 0, width: int = 4, dtype=torch.float32):
++    torch.manual_seed(seed)
++    net = ToyNet(width=width, dtype=dtype)
++    opt = torch.optim.SGD(
++        list(net.model.parameters()) + list(net.head.parameters()),
++        lr=0.1, momentum=0.9)
++    return net, opt
++
++
++def _stepped_net(seed: int = 0, width: int = 4, dtype=torch.float32):
++    net, opt = _fresh_net(seed=seed, width=width, dtype=dtype)
++    for p in net.parameters():
++        p.grad = torch.ones_like(p)
++    opt.step()
++    return net, opt
++
++
++class IUSMTest(unittest.TestCase):
++    def setUp(self):
++        self.tmpdir = tempfile.TemporaryDirectory()
++        self.tmp = Path(self.tmpdir.name)
++
++    def tearDown(self):
++        self.tmpdir.cleanup()
++
++    def memory(self, model, name):
++        return BackboneOptimizerMemory(
++            resolve_b0_backbone(model),
++            audit_path=str(self.tmp / f"{name}.jsonl"),
++            state_dir=str(self.tmp / f"{name}_states"),
++        )
++
++    def attach(self, memory, source):
++        memory.last_state_file = source.last_state_file
++        memory.last_file_sha256 = source.last_file_sha256
++        memory.last_checksum = source.last_checksum
++        return memory
++
++    def test_task0_does_not_restore(self):
++        net, opt = _stepped_net()
++        mem = self.memory(net, "task0")
++        self.assertFalse(mem.restore(opt, 0))
++        recs = [json.loads(x) for x in
++                (self.tmp / "task0.jsonl").read_text().splitlines()]
++        self.assertTrue(any(r.get("event") == "restore_skipped" for r in recs))
++        self.assertFalse(any(r.get("event") == "restore" for r in recs))
++
++    def test_capture_and_restore_stable_momentum(self):
++        net, opt = _stepped_net(seed=0)
++        mem = self.memory(net, "save")
++        payload = mem.capture(opt, 0)
++        self.assertEqual(payload["n_state_tensors"],
++                         len(list(net.model.parameters())))
++        self.assertTrue(payload["checksum"])
++
++        net2, opt2 = _fresh_net(seed=1)
++        mem2 = self.attach(self.memory(net2, "load"), mem)
++        self.assertTrue(mem2.restore(opt2, 1))
++        for name, p in net.model.named_parameters():
++            q = dict(net2.model.named_parameters())[name]
++            a = opt.state[p]["momentum_buffer"]
++            b = opt2.state[q]["momentum_buffer"]
++            self.assertTrue(torch.equal(a.cpu(), b.cpu()))
++        self.assertFalse(any(opt2.state.get(p) for p in net2.head.parameters()))
++
++    def test_shape_mismatch_fails(self):
++        net, opt = _stepped_net(width=4)
++        mem = self.memory(net, "shape_save")
++        mem.capture(opt, 0)
++        net2, opt2 = _fresh_net(width=6)
++        mem2 = self.attach(self.memory(net2, "shape_load"), mem)
++        with self.assertRaisesRegex(RuntimeError, "shape mismatch"):
++            mem2.restore(opt2, 1)
++
++    def test_dtype_mismatch_fails(self):
++        net, opt = _stepped_net(dtype=torch.float32)
++        mem = self.memory(net, "dtype_save")
++        mem.capture(opt, 0)
++        net2, opt2 = _fresh_net(dtype=torch.float64)
++        mem2 = self.attach(self.memory(net2, "dtype_load"), mem)
++        with self.assertRaisesRegex(RuntimeError, "dtype mismatch"):
++            mem2.restore(opt2, 1)
++
++    def test_parameter_name_set_mismatch_fails(self):
++        net, opt = _stepped_net()
++        mem = self.memory(net, "name_save")
++        mem.capture(opt, 0)
++        model2 = MissingBackbone()
++        for p in model2.parameters():
++            p.grad = torch.ones_like(p)
++        opt2 = torch.optim.SGD(model2.parameters(), lr=0.1, momentum=0.9)
++        opt2.step()
++        mem2 = BackboneOptimizerMemory(
++            model2, audit_path=str(self.tmp / "name_load.jsonl"),
++            state_dir=str(self.tmp / "name_load_states"))
++        self.attach(mem2, mem)
++        with self.assertRaisesRegex(RuntimeError,
++                                    "parameter-name set mismatch"):
++            mem2.restore(opt2, 1)
++
++    def test_tampered_state_file_fails(self):
++        net, opt = _stepped_net()
++        mem = self.memory(net, "tamper")
++        mem.capture(opt, 0)
++        payload = torch.load(mem.last_state_file, map_location="cpu")
++        first = sorted(payload["state"])[0]
++        payload["state"][first] = payload["state"][first] + 1.0
++        torch.save(payload, mem.last_state_file)
++        mem.last_file_sha256 = hashlib.sha256(
++            Path(mem.last_state_file).read_bytes()).hexdigest()
++        net2, opt2 = _fresh_net(seed=2)
++        mem2 = self.attach(self.memory(net2, "tamper_load"), mem)
++        with self.assertRaisesRegex(RuntimeError, "checksum does not match"):
++            mem2.restore(opt2, 1)
++
++    def test_get_optimizer_calls_super_and_restores(self):
++        net, opt = _stepped_net()
++        called = {}
++
++        def fake_super_get_optimizer(self, parameters, t, wd):
++            called.update(t=int(t), wd=float(wd))
++            return opt, object()
++
++        class FakeMemory:
++            def restore(self, optimizer, task):
++                called["restore_task"] = int(task)
++                return int(task) > 0
++
++        with patch.object(B0Appr, "get_optimizer", fake_super_get_optimizer):
++            obj = object.__new__(B0IUSMAppr)
++            obj._b0_iusm = FakeMemory()
++            obj._b0_optimizer = None
++            obj._b0_optimizer_task = -1
++            out_opt, _ = B0IUSMAppr.get_optimizer(obj, [], 2, 5e-4)
++        self.assertIs(out_opt, opt)
++        self.assertEqual(called, {"t": 2, "wd": 5e-4, "restore_task": 2})
++        self.assertIs(obj._b0_optimizer, opt)
++        self.assertEqual(obj._b0_optimizer_task, 2)
++
++    def test_train_backbone_calls_super_then_captures(self):
++        calls = {}
++
++        def fake_super_train(self, t, trn_loader, val_loader, num_classes):
++            calls["super_task"] = int(t)
++            return {"ok": True}
++
++        class FakeMemory:
++            def capture(self, optimizer, task):
++                calls["capture_task"] = int(task)
++                return {}
++
++        with patch.object(B0Appr, "train_backbone", fake_super_train):
++            obj = object.__new__(B0IUSMAppr)
++            obj._b0_iusm = FakeMemory()
++            obj._b0_optimizer = object()
++            obj._b0_optimizer_task = 3
++            obj._b0_iusm_task = -1
++            result = B0IUSMAppr.train_backbone(obj, 3, None, None, 10)
++        self.assertEqual(result, {"ok": True})
++        self.assertEqual(calls, {"super_task": 3, "capture_task": 3})
++        self.assertEqual(obj._b0_iusm_task, 3)
++
++    def test_real_b0_appr_mapping_and_cross_task_restore(self):
++        import os
++
++        with patch.dict(os.environ, {
++            "GLIA_IUSM_B0": "1",
++            "GLIA_IUSM_B0_AUDIT_PATH": str(self.tmp / "real_b0.jsonl"),
++            "GLIA_IUSM_B0_STATE_DIR": str(self.tmp / "real_b0_states"),
++        }, clear=False):
++            appr = B0IUSMAppr(
++                model=nn.Identity(), device="cpu", nepochs=1,
++                lr=0.1, lr_min=1e-4, lr_factor=3, lr_patience=5,
++                clipgrad=1, momentum=0.9, wd=5e-4, multi_softmax=False,
++                wu_nepochs=0, wu_lr_factor=1, fix_bn=False,
++                eval_on_train=False, num_tasks=10, nc_first_task=10,
++                datasets="cifar100_icarl", logger=None,
++                N=10000, alpha=1.0, lr_backbone=0.01, lr_adapter=0.01,
++                beta=1.0, distillation="projected_bi", use_224=False,
++                S=64, rotation=True, criterion="ce", lamb=5.0,
++                adaptation_strategy="full", pretrained_net=False,
++                normalize=True, shrink=0.0, multiplier=32,
++                classifier="bayes", nnet="resnet18",
++                lambda_bi=5.0, lambda_cycle=2.0, pair_preserve=True,
++                lambda_pair=0.05,
++            )
++        self.assertIs(appr._b0_backbone, appr.model)
++        named = dict(appr.model.named_parameters())
++        self.assertGreater(len(named), 0)
++
++        opt0, _ = appr.get_optimizer(list(appr.model.parameters()), 0, 5e-4)
++        for p in appr.model.parameters():
++            p.grad = torch.ones_like(p)
++        opt0.step()
++        payload = appr._b0_iusm.capture(opt0, 0)
++        self.assertEqual(payload["n_state_tensors"], len(named))
++
++        opt1, _ = appr.get_optimizer(list(appr.model.parameters()), 1, 5e-4)
++        self.assertEqual(len(opt1.state), len(named))
++        for name, p in appr.model.named_parameters():
++            self.assertIn("momentum_buffer", opt1.state[p], name)
++        self.assertEqual(
++            appr._b0_iusm.last_task, 0)
++
++    def test_direct_b0_inheritance_and_no_eval_override(self):
++        self.assertIs(B0IUSMAppr.__mro__[1], B0Appr)
++        self.assertNotIn("eval", B0IUSMAppr.__dict__)
++        self.assertNotIn("train_loop", B0IUSMAppr.__dict__)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/src/approach/bicyc_iusm_b0.py b/src/approach/bicyc_iusm_b0.py
+new file mode 100644
+index 0000000..5b6c78f
+--- /dev/null
++++ b/src/approach/bicyc_iusm_b0.py
+@@ -0,0 +1,347 @@
++"""FSCCL-75 B0-native Implicit Update-State Memory (IUSM).
++
++This module is a sibling of the official ``bicyc.Appr``.  It changes exactly
++two lifecycle points:
++
++    get_optimizer()   create the official B0 optimizer unchanged, then restore
++                      the previous task's backbone SGD momentum buffers.
++    train_backbone()  run the official B0 training loop unchanged, then save
++                      the backbone SGD momentum buffers.
++
++Only ``self.model.model`` (the ResNet backbone inside ``LLL_Net``) is carried.
++Classifier heads, criterion, distiller, adapter, scheduler and all other
++optimizer state are excluded.  The module does not modify ``bicyc.py`` and
++does not import any H6/LEBT code.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from typing import Any, Dict, Tuple
++
++import torch
++
++from approach.bicyc import Appr as B0Appr
++
++
++STATE_KEY = "momentum_buffer"
++
++
++def _canonical_json_bytes(obj: Any) -> bytes:
++    return json.dumps(obj, sort_keys=True, separators=(",", ":"),
++                      default=str).encode("utf-8")
++
++
++def _tensor_sha256(tensor: torch.Tensor) -> str:
++    t = tensor.detach().cpu().contiguous()
++    try:
++        raw = t.numpy().tobytes()
++    except TypeError:
++        raw = t.view(torch.uint8).numpy().tobytes()
++    return hashlib.sha256(raw).hexdigest()
++
++
++def state_checksum(state: Dict[str, torch.Tensor]) -> str:
++    """Stable checksum over named momentum buffers."""
++    h = hashlib.sha256()
++    for name in sorted(state):
++        value = state[name]
++        h.update(b"PARAM\0")
++        h.update(name.encode("utf-8"))
++        h.update(b"\0")
++        h.update(str(value.dtype).encode("utf-8"))
++        h.update(b"\0")
++        h.update(str(tuple(value.shape)).encode("utf-8"))
++        h.update(b"\0")
++        h.update(_tensor_sha256(value).encode("ascii"))
++        h.update(b"\0")
++    return h.hexdigest()
++
++
++def tensor_specs(state: Dict[str, torch.Tensor]) -> list[dict]:
++    return [
++        {
++            "name": name,
++            "dtype": str(state[name].dtype),
++            "shape": [int(x) for x in state[name].shape],
++            "sha256": _tensor_sha256(state[name]),
++        }
++        for name in sorted(state)
++    ]
++
++
++def resolve_b0_backbone(model: torch.nn.Module) -> torch.nn.Module:
++    """Return the ResNet backbone held by the official B0 ``Appr``.
++
++    In this repository ``Appr.model`` is the ResNet itself.  Older wrapper
++    layouts with an inner ``model.model`` are also accepted so the same helper
++    works in CPU tests.
++    """
++    inner = getattr(model, "model", None)
++    if isinstance(inner, torch.nn.Module) and inner is not model:
++        return inner
++    return model
++
++
++class BackboneOptimizerMemory:
++    """Save/restore only backbone SGD ``momentum_buffer`` state."""
++
++    def __init__(self, backbone: torch.nn.Module, audit_path: str = "",
++                 state_dir: str = "") -> None:
++        if not state_dir:
++            raise ValueError("B0-IUSM requires a persistent state directory")
++        self.backbone = backbone
++        self.audit_path = str(audit_path or "")
++        self.state_dir = str(state_dir)
++        self.last_state_file = ""
++        self.last_task = -1
++        self.last_checksum = ""
++        self.last_file_sha256 = ""
++        self.last_param_names: list[str] = []
++        self.last_state_tensors = 0
++        os.makedirs(self.state_dir, exist_ok=True)
++        if self.audit_path:
++            parent = os.path.dirname(os.path.abspath(self.audit_path))
++            if parent:
++                os.makedirs(parent, exist_ok=True)
++            self._audit("start", enabled=True)
++
++    def _named_backbone(self) -> Dict[str, torch.nn.Parameter]:
++        return {name: p for name, p in self.backbone.named_parameters()}
++
++    def _entries(
++        self, optimizer: torch.optim.Optimizer
++    ) -> Tuple[list[Tuple[str, torch.nn.Parameter]], int]:
++        id_to_name = {id(p): n for n, p in self._named_backbone().items()}
++        entries: list[Tuple[str, torch.nn.Parameter]] = []
++        total = 0
++        for group in optimizer.param_groups:
++            for p in group["params"]:
++                total += 1
++                name = id_to_name.get(id(p))
++                if name is not None:
++                    entries.append((name, p))
++        if len({name for name, _ in entries}) != len(entries):
++            raise RuntimeError("duplicate backbone parameter name in optimizer")
++        return entries, total
++
++    def _state_from_optimizer(
++        self, optimizer: torch.optim.Optimizer
++    ) -> Tuple[Dict[str, torch.Tensor], list[Tuple[str, torch.nn.Parameter]]]:
++        entries, _ = self._entries(optimizer)
++        state: Dict[str, torch.Tensor] = {}
++        missing: list[str] = []
++        for name, p in entries:
++            raw = optimizer.state.get(p)
++            if not raw:
++                missing.append(name)
++                continue
++            extra = set(raw.keys()) - {STATE_KEY}
++            if extra:
++                raise RuntimeError(
++                    f"B0-IUSM unexpected optimizer state keys for {name}: "
++                    f"{sorted(str(k) for k in extra)}")
++            value = raw.get(STATE_KEY)
++            if not torch.is_tensor(value):
++                raise RuntimeError(
++                    f"B0-IUSM missing tensor {STATE_KEY} for {name}")
++            state[name] = value.detach().cpu().clone()
++        if missing:
++            raise RuntimeError(
++                "B0-IUSM backbone parameters have no momentum state: "
++                f"{missing[:8]} (n_missing={len(missing)})")
++        return state, entries
++
++    def _optimizer_meta(self, optimizer: torch.optim.Optimizer) -> dict:
++        entries, total = self._entries(optimizer)
++        groups = []
++        for i, group in enumerate(optimizer.param_groups):
++            groups.append({
++                "index": int(i),
++                "n_params": int(len(group.get("params", []))),
++                "lr": float(group.get("lr", 0.0)),
++                "momentum": float(group.get("momentum", 0.0) or 0.0),
++                "weight_decay": float(group.get("weight_decay", 0.0) or 0.0),
++            })
++        return {
++            "optimizer_class": type(optimizer).__name__,
++            "optimizer_total_params": int(total),
++            "optimizer_backbone_params": int(len(entries)),
++            "optimizer_param_groups": groups,
++        }
++
++    def _audit(self, event: str, **fields: Any) -> None:
++        if not self.audit_path:
++            return
++        rec = {"event": event}
++        rec.update(fields)
++        with open(self.audit_path, "a", encoding="utf-8") as fh:
++            fh.write(json.dumps(rec, sort_keys=True, ensure_ascii=False) + "\n")
++
++    def capture(self, optimizer: torch.optim.Optimizer, task: int) -> dict:
++        state, entries = self._state_from_optimizer(optimizer)
++        if not state:
++            raise RuntimeError(f"B0-IUSM task {task}: empty backbone state")
++        if len(state) != len(entries):
++            raise RuntimeError(
++                f"B0-IUSM task {task}: state count {len(state)} != "
++                f"backbone optimizer params {len(entries)}")
++        checksum = state_checksum(state)
++        specs = tensor_specs(state)
++        names = sorted(state)
++        path = os.path.join(
++            self.state_dir, f"task{int(task):02d}_backbone_optimizer.pt")
++        payload = {
++            "task": int(task),
++            "checksum": checksum,
++            "param_names": names,
++            "state": state,
++            "n_state_tensors": len(specs),
++            "optimizer_meta": self._optimizer_meta(optimizer),
++        }
++        tmp = path + ".tmp"
++        torch.save(payload, tmp)
++        os.replace(tmp, path)
++        with open(path, "rb") as fh:
++            file_sha = hashlib.sha256(fh.read()).hexdigest()
++        self.last_state_file = path
++        self.last_task = int(task)
++        self.last_checksum = checksum
++        self.last_file_sha256 = file_sha
++        self.last_param_names = names
++        self.last_state_tensors = len(specs)
++        self._audit(
++            "save",
++            task=int(task),
++            n_named_backbone_params=len(self._named_backbone()),
++            n_state_params=len(state),
++            n_state_tensors=len(specs),
++            state_checksum=checksum,
++            state_file=path,
++            state_file_sha256=file_sha,
++            param_names=names,
++            tensor_specs=specs,
++            **self._optimizer_meta(optimizer),
++        )
++        return payload
++
++    def restore(self, optimizer: torch.optim.Optimizer, task: int) -> bool:
++        if not self.last_state_file:
++            self._audit(
++                "restore_skipped",
++                task=int(task),
++                reason="no_previous_state",
++                n_named_backbone_params=len(self._named_backbone()),
++                **self._optimizer_meta(optimizer),
++            )
++            return False
++        if not os.path.isfile(self.last_state_file):
++            raise RuntimeError(
++                f"B0-IUSM previous state file missing: {self.last_state_file}")
++        payload = torch.load(self.last_state_file, map_location="cpu")
++        state = payload.get("state", {})
++        if payload.get("checksum") != state_checksum(state):
++            raise RuntimeError("B0-IUSM state file checksum does not match content")
++        with open(self.last_state_file, "rb") as fh:
++            file_sha = hashlib.sha256(fh.read()).hexdigest()
++        if file_sha != self.last_file_sha256:
++            raise RuntimeError("B0-IUSM state file changed since it was written")
++
++        entries, _ = self._entries(optimizer)
++        current = {name: p for name, p in entries}
++        saved_names = set(payload.get("param_names", []))
++        if set(current) != saved_names:
++            missing = sorted(saved_names - set(current))
++            extra = sorted(set(current) - saved_names)
++            raise RuntimeError(
++                "B0-IUSM parameter-name set mismatch: "
++                f"missing={missing[:8]} extra={extra[:8]}")
++
++        backbone_params = set(current.values())
++        for p, raw in optimizer.state.items():
++            if p not in backbone_params and raw:
++                raise RuntimeError(
++                    "B0-IUSM refuses to touch non-backbone optimizer state")
++
++        restored = 0
++        for name in sorted(saved_names):
++            p = current[name]
++            value = state[name]
++            if tuple(value.shape) != tuple(p.shape):
++                raise RuntimeError(
++                    f"B0-IUSM shape mismatch for {name}: "
++                    f"{tuple(value.shape)} vs {tuple(p.shape)}")
++            if value.dtype != p.dtype:
++                raise RuntimeError(
++                    f"B0-IUSM dtype mismatch for {name}: "
++                    f"{value.dtype} vs {p.dtype}")
++            value = value.to(device=p.device, dtype=p.dtype)
++            optimizer.state.setdefault(p, {})[STATE_KEY] = value
++            restored += 1
++
++        after, _ = self._state_from_optimizer(optimizer)
++        after_checksum = state_checksum(after)
++        if after_checksum != payload["checksum"]:
++            raise RuntimeError(
++                "B0-IUSM restored state checksum mismatch: "
++                f"{after_checksum} != {payload['checksum']}")
++        self._audit(
++            "restore",
++            task=int(task),
++            from_task=int(payload["task"]),
++            n_named_backbone_params=len(self._named_backbone()),
++            n_state_params=int(restored),
++            n_state_tensors=int(payload.get("n_state_tensors", 0)),
++            state_checksum=payload["checksum"],
++            restored_checksum=after_checksum,
++            state_file=self.last_state_file,
++            state_file_sha256=file_sha,
++            param_names=sorted(payload.get("param_names", [])),
++            tensor_specs=tensor_specs(after),
++            **self._optimizer_meta(optimizer),
++        )
++        return True
++
++
++class Appr(B0Appr):
++    """Official BiCyC B0 plus cross-task backbone momentum carry-over."""
++
++    def __init__(self, *args, **kwargs):
++        if os.environ.get("GLIA_IUSM_B0", "0") != "1":
++            raise RuntimeError("bicyc_iusm_b0 requires GLIA_IUSM_B0=1")
++        super().__init__(*args, **kwargs)
++        self._b0_optimizer: torch.optim.Optimizer | None = None
++        self._b0_optimizer_task = -1
++        self._b0_iusm_task = -1
++        self._b0_backbone = resolve_b0_backbone(self.model)
++        self._b0_iusm = BackboneOptimizerMemory(
++            self._b0_backbone,
++            audit_path=os.environ.get("GLIA_IUSM_B0_AUDIT_PATH", ""),
++            state_dir=os.environ.get("GLIA_IUSM_B0_STATE_DIR", ""),
++        )
++
++    def get_optimizer(self, parameters, t, wd):
++        optimizer, scheduler = super().get_optimizer(parameters, t, wd)
++        if not isinstance(optimizer, torch.optim.SGD):
++            raise RuntimeError(
++                f"B0-IUSM expected SGD, got {type(optimizer).__name__}")
++        self._b0_optimizer = optimizer
++        self._b0_optimizer_task = int(t)
++        restored = self._b0_iusm.restore(optimizer, int(t))
++        if int(t) > 0 and not restored:
++            raise RuntimeError(f"B0-IUSM task {t}: missing previous state")
++        return optimizer, scheduler
++
++    def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
++        self._b0_iusm_task = int(t)
++        result = super().train_backbone(
++            t, trn_loader, val_loader, num_classes_in_t)
++        if self._b0_optimizer is None:
++            raise RuntimeError("B0-IUSM task ended without optimizer")
++        if self._b0_optimizer_task != int(t):
++            raise RuntimeError(
++                f"B0-IUSM optimizer task mismatch: "
++                f"{self._b0_optimizer_task} vs {t}")
++        self._b0_iusm.capture(self._b0_optimizer, int(t))
++        return result

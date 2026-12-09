@@ -1,0 +1,459 @@
+Files already downloaded and verified
+Files already downloaded and verified
+[(0, 10), (1, 10), (2, 10), (3, 10), (4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10)]
+************************************************************************************************************
+Task  0
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.5967 | kd 0.0000 | acc 10.28
+Epoch 001 | loss 3.0188 | kd 0.0000 | acc 20.45
+Epoch 002 | loss 2.8237 | kd 0.0000 | acc 25.30
+Epoch 003 | loss 2.5799 | kd 0.0000 | acc 29.98
+Epoch 004 | loss 2.4395 | kd 0.0000 | acc 33.70
+Epoch 005 | loss 2.4264 | kd 0.0000 | acc 33.47
+Epoch 006 | loss 2.3306 | kd 0.0000 | acc 35.65
+Epoch 007 | loss 2.3053 | kd 0.0000 | acc 36.86
+Epoch 008 | loss 2.2987 | kd 0.0000 | acc 36.16
+Epoch 009 | loss 2.2825 | kd 0.0000 | acc 36.91
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 69.6%, forg=  0.0%| TAg acc= 69.6%, forg=  0.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 66.3%, forg=  0.0%| TAg acc= 66.3%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  1
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.8905 | kd 48.8508 | acc 9.49
+Epoch 001 | loss 2.4695 | kd 29.5170 | acc 15.26
+Epoch 002 | loss 2.1876 | kd 18.7235 | acc 22.91
+Epoch 003 | loss 2.1052 | kd 15.3480 | acc 26.17
+Epoch 004 | loss 2.0717 | kd 14.5072 | acc 27.67
+Epoch 005 | loss 2.0742 | kd 13.8940 | acc 26.91
+Epoch 006 | loss 2.0509 | kd 13.4592 | acc 28.15
+Epoch 007 | loss 2.0551 | kd 13.4331 | acc 27.57
+Epoch 008 | loss 2.0286 | kd 13.4584 | acc 28.26
+Epoch 009 | loss 2.0585 | kd 13.3248 | acc 28.49
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 68.1%, forg=  1.5%| TAg acc= 61.2%, forg=  8.4% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 64.1%, forg=  2.2%| TAg acc= 58.1%, forg=  8.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 45.5%, forg=  0.0%| TAg acc= 27.8%, forg=  0.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 42.9%, forg=  0.0%| TAg acc= 26.2%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  2
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.8890 | kd 62.2144 | acc 9.44
+Epoch 001 | loss 2.4547 | kd 35.6399 | acc 18.36
+Epoch 002 | loss 2.1083 | kd 21.0478 | acc 27.64
+Epoch 003 | loss 1.9774 | kd 16.1601 | acc 31.14
+Epoch 004 | loss 1.9579 | kd 15.2775 | acc 32.31
+Epoch 005 | loss 1.9512 | kd 14.5156 | acc 32.42
+Epoch 006 | loss 1.9188 | kd 14.1228 | acc 33.30
+Epoch 007 | loss 1.9404 | kd 13.9911 | acc 32.51
+Epoch 008 | loss 1.9419 | kd 13.8477 | acc 32.51
+Epoch 009 | loss 1.9451 | kd 13.9490 | acc 32.33
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 68.3%, forg=  1.3%| TAg acc= 54.3%, forg= 15.3% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 64.2%, forg=  2.1%| TAg acc= 51.5%, forg= 14.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 44.8%, forg=  0.6%| TAg acc= 21.8%, forg=  6.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 43.4%, forg= -0.5%| TAg acc= 20.7%, forg=  5.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 52.9%, forg=  0.0%| TAg acc= 31.6%, forg=  0.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 52.2%, forg=  0.0%| TAg acc= 30.2%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  3
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.9648 | kd 82.1901 | acc 10.98
+Epoch 001 | loss 2.5761 | kd 44.3181 | acc 15.21
+Epoch 002 | loss 2.2736 | kd 22.9700 | acc 23.12
+Epoch 003 | loss 2.1339 | kd 16.4953 | acc 26.01
+Epoch 004 | loss 2.0955 | kd 15.5811 | acc 26.52
+Epoch 005 | loss 2.0816 | kd 14.6763 | acc 27.83
+Epoch 006 | loss 2.0850 | kd 14.4180 | acc 27.25
+Epoch 007 | loss 2.0603 | kd 14.2132 | acc 27.73
+Epoch 008 | loss 2.0454 | kd 14.3172 | acc 27.62
+Epoch 009 | loss 2.0659 | kd 14.1202 | acc 27.34
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 67.1%, forg=  2.4%| TAg acc= 49.9%, forg= 19.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 63.7%, forg=  2.6%| TAg acc= 47.4%, forg= 18.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 44.5%, forg=  1.0%| TAg acc= 19.2%, forg=  8.6% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 43.2%, forg=  0.2%| TAg acc= 18.8%, forg=  7.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 52.0%, forg=  1.0%| TAg acc= 29.2%, forg=  2.5% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 51.7%, forg=  0.5%| TAg acc= 27.8%, forg=  2.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 46.0%, forg=  0.0%| TAg acc= 18.1%, forg=  0.0% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 44.9%, forg=  0.0%| TAg acc= 17.0%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  4
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.1463 | kd 106.1051 | acc 13.76
+Epoch 001 | loss 2.6618 | kd 53.9282 | acc 19.26
+Epoch 002 | loss 2.2380 | kd 26.6656 | acc 27.39
+Epoch 003 | loss 2.0474 | kd 18.4834 | acc 31.11
+Epoch 004 | loss 1.9980 | kd 17.2318 | acc 33.11
+Epoch 005 | loss 1.9664 | kd 16.2265 | acc 32.84
+Epoch 006 | loss 1.9616 | kd 15.8842 | acc 33.96
+Epoch 007 | loss 1.9565 | kd 15.6293 | acc 33.78
+Epoch 008 | loss 1.9644 | kd 15.6759 | acc 33.43
+Epoch 009 | loss 1.9518 | kd 15.5412 | acc 33.50
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 67.1%, forg=  2.5%| TAg acc= 42.6%, forg= 27.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 63.9%, forg=  2.4%| TAg acc= 41.8%, forg= 24.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 44.1%, forg=  1.4%| TAg acc= 17.0%, forg= 10.8% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 43.3%, forg=  0.1%| TAg acc= 16.4%, forg=  9.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 51.7%, forg=  1.2%| TAg acc= 25.6%, forg=  6.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 51.5%, forg=  0.7%| TAg acc= 24.9%, forg=  5.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 46.6%, forg= -0.6%| TAg acc= 14.6%, forg=  3.5% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 44.2%, forg=  0.7%| TAg acc= 12.9%, forg=  4.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 58.5%, forg=  0.0%| TAg acc= 37.2%, forg=  0.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 56.5%, forg=  0.0%| TAg acc= 35.8%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  5
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.4331 | kd 122.0715 | acc 9.19
+Epoch 001 | loss 2.7714 | kd 58.9919 | acc 17.07
+Epoch 002 | loss 2.2913 | kd 25.9100 | acc 26.22
+Epoch 003 | loss 2.0602 | kd 18.0466 | acc 31.14
+Epoch 004 | loss 2.0466 | kd 16.7651 | acc 30.45
+Epoch 005 | loss 2.0034 | kd 15.7728 | acc 32.79
+Epoch 006 | loss 1.9538 | kd 15.3101 | acc 32.65
+Epoch 007 | loss 1.9659 | kd 15.1937 | acc 32.40
+Epoch 008 | loss 1.9839 | kd 15.1329 | acc 31.85
+Epoch 009 | loss 1.9821 | kd 15.1203 | acc 32.38
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 66.5%, forg=  3.0%| TAg acc= 38.8%, forg= 30.8% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 63.7%, forg=  2.6%| TAg acc= 38.0%, forg= 28.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 44.3%, forg=  1.2%| TAg acc= 14.3%, forg= 13.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 43.2%, forg=  0.2%| TAg acc= 14.1%, forg= 12.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 50.8%, forg=  2.2%| TAg acc= 24.1%, forg=  7.6% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 50.5%, forg=  1.7%| TAg acc= 23.8%, forg=  6.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 45.6%, forg=  0.9%| TAg acc= 12.5%, forg=  5.6% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 43.1%, forg=  1.8%| TAg acc= 10.6%, forg=  6.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 57.9%, forg=  0.6%| TAg acc= 33.9%, forg=  3.4% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 56.7%, forg= -0.2%| TAg acc= 33.0%, forg=  2.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  5 : loss=0.000 | TAw acc= 56.6%, forg=  0.0%| TAg acc= 23.6%, forg=  0.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 54.5%, forg=  0.0%| TAg acc= 23.3%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  6
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.7203 | kd 139.2760 | acc 9.38
+Epoch 001 | loss 3.2312 | kd 67.5030 | acc 12.20
+Epoch 002 | loss 2.7587 | kd 26.3445 | acc 17.21
+Epoch 003 | loss 2.4976 | kd 18.6742 | acc 19.92
+Epoch 004 | loss 2.4281 | kd 17.4665 | acc 21.71
+Epoch 005 | loss 2.3729 | kd 16.4306 | acc 21.81
+Epoch 006 | loss 2.3568 | kd 15.9155 | acc 22.29
+Epoch 007 | loss 2.3467 | kd 15.8175 | acc 22.15
+Epoch 008 | loss 2.3581 | kd 15.7219 | acc 22.40
+Epoch 009 | loss 2.3401 | kd 15.6408 | acc 23.00
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 65.4%, forg=  4.1%| TAg acc= 38.3%, forg= 31.3% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 62.2%, forg=  4.1%| TAg acc= 36.6%, forg= 29.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 43.2%, forg=  2.3%| TAg acc= 13.3%, forg= 14.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 42.8%, forg=  0.6%| TAg acc= 13.1%, forg= 13.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 50.5%, forg=  2.5%| TAg acc= 23.3%, forg=  8.4% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 49.8%, forg=  2.4%| TAg acc= 23.3%, forg=  6.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 44.8%, forg=  1.8%| TAg acc= 10.7%, forg=  7.4% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 44.0%, forg=  0.9%| TAg acc=  9.1%, forg=  7.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 58.0%, forg=  0.5%| TAg acc= 30.2%, forg=  7.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 55.7%, forg=  1.0%| TAg acc= 29.8%, forg=  6.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  5 : loss=0.000 | TAw acc= 56.4%, forg=  0.2%| TAg acc= 22.6%, forg=  1.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 53.4%, forg=  1.1%| TAg acc= 23.0%, forg=  0.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  6 : loss=0.000 | TAw acc= 46.1%, forg=  0.0%| TAg acc= 16.8%, forg=  0.0% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 46.2%, forg=  0.0%| TAg acc= 18.4%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  7
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.5659 | kd 167.2958 | acc 11.60
+Epoch 001 | loss 3.0886 | kd 76.6396 | acc 15.05
+Epoch 002 | loss 2.5207 | kd 29.7700 | acc 23.00
+Epoch 003 | loss 2.2692 | kd 20.5002 | acc 28.63
+Epoch 004 | loss 2.2018 | kd 18.8880 | acc 30.49
+Epoch 005 | loss 2.1231 | kd 17.5095 | acc 31.27
+Epoch 006 | loss 2.1452 | kd 17.1491 | acc 32.08
+Epoch 007 | loss 2.1194 | kd 16.9700 | acc 31.89
+Epoch 008 | loss 2.1122 | kd 16.8242 | acc 31.76
+Epoch 009 | loss 2.1069 | kd 16.9674 | acc 32.54
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 65.2%, forg=  4.4%| TAg acc= 35.2%, forg= 34.4% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 62.3%, forg=  4.0%| TAg acc= 34.5%, forg= 31.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 43.2%, forg=  2.3%| TAg acc= 11.5%, forg= 16.3% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 43.0%, forg=  0.4%| TAg acc= 11.0%, forg= 15.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 49.9%, forg=  3.0%| TAg acc= 22.0%, forg=  9.6% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 49.1%, forg=  3.1%| TAg acc= 21.3%, forg=  8.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 44.9%, forg=  1.7%| TAg acc= 10.3%, forg=  7.8% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 43.2%, forg=  1.7%| TAg acc=  8.7%, forg=  8.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 57.6%, forg=  0.9%| TAg acc= 28.3%, forg=  9.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 55.9%, forg=  0.8%| TAg acc= 28.2%, forg=  7.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  5 : loss=0.000 | TAw acc= 56.2%, forg=  0.4%| TAg acc= 17.8%, forg=  5.7% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 54.9%, forg= -0.4%| TAg acc= 16.8%, forg=  6.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  6 : loss=0.000 | TAw acc= 45.2%, forg=  0.9%| TAg acc= 16.0%, forg=  0.8% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 46.2%, forg=  0.0%| TAg acc= 17.8%, forg=  0.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  7 : loss=0.000 | TAw acc= 56.4%, forg=  0.0%| TAg acc= 22.0%, forg=  0.0% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 56.7%, forg=  0.0%| TAg acc= 21.9%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  8
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.8483 | kd 177.4608 | acc 10.39
+Epoch 001 | loss 3.3282 | kd 80.3919 | acc 12.39
+Epoch 002 | loss 2.7464 | kd 27.9857 | acc 19.03
+Epoch 003 | loss 2.4367 | kd 19.5444 | acc 24.08
+Epoch 004 | loss 2.3710 | kd 17.8432 | acc 24.54
+Epoch 005 | loss 2.3303 | kd 16.9573 | acc 25.94
+Epoch 006 | loss 2.2759 | kd 16.2601 | acc 26.98
+Epoch 007 | loss 2.3075 | kd 16.3325 | acc 25.97
+Epoch 008 | loss 2.2877 | kd 15.9576 | acc 26.63
+Epoch 009 | loss 2.2854 | kd 16.0178 | acc 26.82
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 64.9%, forg=  4.7%| TAg acc= 34.0%, forg= 35.6% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 61.9%, forg=  4.4%| TAg acc= 33.0%, forg= 33.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 42.7%, forg=  2.8%| TAg acc= 11.2%, forg= 16.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 42.6%, forg=  0.8%| TAg acc=  9.2%, forg= 17.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 49.6%, forg=  3.3%| TAg acc= 19.7%, forg= 11.9% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 49.6%, forg=  2.6%| TAg acc= 18.9%, forg= 11.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 44.6%, forg=  2.0%| TAg acc=  9.4%, forg=  8.7% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 43.1%, forg=  1.8%| TAg acc=  8.1%, forg=  8.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 57.1%, forg=  1.4%| TAg acc= 26.3%, forg= 10.9% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 54.9%, forg=  1.8%| TAg acc= 25.7%, forg= 10.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  5 : loss=0.000 | TAw acc= 55.7%, forg=  0.9%| TAg acc= 17.0%, forg=  6.6% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 52.8%, forg=  2.1%| TAg acc= 16.5%, forg=  6.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  6 : loss=0.000 | TAw acc= 44.8%, forg=  1.3%| TAg acc= 15.2%, forg=  1.6% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 45.3%, forg=  0.9%| TAg acc= 16.2%, forg=  2.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  7 : loss=0.000 | TAw acc= 54.9%, forg=  1.4%| TAg acc= 21.9%, forg=  0.1% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 55.5%, forg=  1.2%| TAg acc= 21.7%, forg=  0.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  8 : loss=0.000 | TAw acc= 48.0%, forg=  0.0%| TAg acc= 14.8%, forg=  0.0% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 48.4%, forg=  0.0%| TAg acc= 14.2%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+************************************************************************************************************
+Task  9
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 4.1296 | kd 230.4847 | acc 12.09
+Epoch 001 | loss 3.5982 | kd 104.8930 | acc 14.48
+Epoch 002 | loss 3.0550 | kd 38.0391 | acc 17.56
+Epoch 003 | loss 2.6982 | kd 23.5356 | acc 20.80
+Epoch 004 | loss 2.6012 | kd 21.4795 | acc 23.07
+Epoch 005 | loss 2.5579 | kd 19.8965 | acc 23.58
+Epoch 006 | loss 2.5183 | kd 19.2938 | acc 24.10
+Epoch 007 | loss 2.4526 | kd 19.5170 | acc 25.11
+Epoch 008 | loss 2.4808 | kd 19.4101 | acc 23.87
+Epoch 009 | loss 2.4423 | kd 18.9588 | acc 24.52
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 64.6%, forg=  4.9%| TAg acc= 31.9%, forg= 37.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 61.8%, forg=  4.5%| TAg acc= 31.4%, forg= 34.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  1 : loss=0.000 | TAw acc= 43.1%, forg=  2.4%| TAg acc=  9.6%, forg= 18.1% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 42.1%, forg=  1.3%| TAg acc=  8.6%, forg= 17.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  2 : loss=0.000 | TAw acc= 50.4%, forg=  2.5%| TAg acc= 19.4%, forg= 12.2% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 49.2%, forg=  3.0%| TAg acc= 19.3%, forg= 10.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  3 : loss=0.000 | TAw acc= 45.1%, forg=  1.5%| TAg acc=  9.5%, forg=  8.6% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 42.7%, forg=  2.2%| TAg acc=  8.3%, forg=  8.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  4 : loss=0.000 | TAw acc= 58.0%, forg=  0.5%| TAg acc= 26.8%, forg= 10.5% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 56.1%, forg=  0.6%| TAg acc= 28.0%, forg=  7.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  5 : loss=0.000 | TAw acc= 55.6%, forg=  1.0%| TAg acc= 14.9%, forg=  8.7% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 54.3%, forg=  0.6%| TAg acc= 14.3%, forg=  9.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  6 : loss=0.000 | TAw acc= 45.0%, forg=  1.1%| TAg acc= 14.8%, forg=  2.0% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 46.3%, forg= -0.1%| TAg acc= 15.2%, forg=  3.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  7 : loss=0.000 | TAw acc= 56.7%, forg= -0.3%| TAg acc= 17.9%, forg=  4.1% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 56.4%, forg=  0.3%| TAg acc= 18.1%, forg=  3.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  8 : loss=0.000 | TAw acc= 47.4%, forg=  0.6%| TAg acc= 14.3%, forg=  0.5% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 46.9%, forg=  1.5%| TAg acc= 13.3%, forg=  0.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+>>> Train on task  9 : loss=0.000 | TAw acc= 52.4%, forg=  0.0%| TAg acc= 17.7%, forg=  0.0% <<<
+>>> Test on task  9 : loss=0.000 | TAw acc= 50.8%, forg=  0.0%| TAg acc= 15.7%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/cifar100_icarl_bicyc_B0_SMOKE_10EP_s0_B0-RESET
+Train:
+************************************************************************************************************
+TAw Acc
+	 69.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 69.6% 
+	 68.1%  45.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 56.8% 
+	 68.3%  44.8%  52.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 55.4% 
+	 67.1%  44.5%  52.0%  46.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 52.4% 
+	 67.1%  44.1%  51.7%  46.6%  58.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.6% 
+	 66.5%  44.3%  50.8%  45.6%  57.9%  56.6%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.6% 
+	 65.4%  43.2%  50.5%  44.8%  58.0%  56.4%  46.1%   0.0%   0.0%   0.0% 	Avg.: 52.0% 
+	 65.2%  43.2%  49.9%  44.9%  57.6%  56.2%  45.2%  56.4%   0.0%   0.0% 	Avg.: 52.3% 
+	 64.9%  42.7%  49.6%  44.6%  57.1%  55.7%  44.8%  54.9%  48.0%   0.0% 	Avg.: 51.4% 
+	 64.6%  43.1%  50.4%  45.1%  58.0%  55.6%  45.0%  56.7%  47.4%  52.4% 	Avg.: 51.8% 
+Average incremental: 54.9% 
+************************************************************************************************************
+TAg Acc
+	 69.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 69.6% 
+	 61.2%  27.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 44.5% 
+	 54.3%  21.8%  31.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 35.9% 
+	 49.9%  19.2%  29.2%  18.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 29.1% 
+	 42.6%  17.0%  25.6%  14.6%  37.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 27.4% 
+	 38.8%  14.3%  24.1%  12.5%  33.9%  23.6%   0.0%   0.0%   0.0%   0.0% 	Avg.: 24.5% 
+	 38.3%  13.3%  23.3%  10.7%  30.2%  22.6%  16.8%   0.0%   0.0%   0.0% 	Avg.: 22.2% 
+	 35.2%  11.5%  22.0%  10.3%  28.3%  17.8%  16.0%  22.0%   0.0%   0.0% 	Avg.: 20.4% 
+	 34.0%  11.2%  19.7%   9.4%  26.3%  17.0%  15.2%  21.9%  14.8%   0.0% 	Avg.: 18.8% 
+	 31.9%   9.6%  19.4%   9.5%  26.8%  14.9%  14.8%  17.9%  14.3%  17.7% 	Avg.: 17.7% 
+Average incremental: 31.0% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 17.7% 
+	  1.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.5% 
+	  1.3%   0.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  2.4%   1.0%   1.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.5% 
+	  2.5%   1.4%   1.2%  -0.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.1% 
+	  3.0%   1.2%   2.2%   0.9%   0.6%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.6% 
+	  4.1%   2.3%   2.5%   1.8%   0.5%   0.2%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.9% 
+	  4.4%   2.3%   3.0%   1.7%   0.9%   0.4%   0.9%   0.0%   0.0%   0.0% 	Avg.:  2.0% 
+	  4.7%   2.8%   3.3%   2.0%   1.4%   0.9%   1.3%   1.4%   0.0%   0.0% 	Avg.:  2.2% 
+	  4.9%   2.4%   2.5%   1.5%   0.5%   1.0%   1.1%  -0.3%   0.6%   0.0% 	Avg.:  1.6% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.6% 
+	  8.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.4% 
+	 15.3%   6.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.6% 
+	 19.7%   8.6%   2.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.3% 
+	 27.0%  10.8%   6.0%   3.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 11.8% 
+	 30.8%  13.5%   7.6%   5.6%   3.4%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 12.2% 
+	 31.3%  14.5%   8.4%   7.4%   7.0%   1.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 11.6% 
+	 34.4%  16.3%   9.6%   7.8%   9.0%   5.7%   0.8%   0.0%   0.0%   0.0% 	Avg.: 11.9% 
+	 35.6%  16.5%  11.9%   8.7%  10.9%   6.6%   1.6%   0.1%   0.0%   0.0% 	Avg.: 11.5% 
+	 37.7%  18.1%  12.2%   8.6%  10.5%   8.7%   2.0%   4.1%   0.5%   0.0% 	Avg.: 11.4% 
+************************************************************************************************************
+TAw plasticity: 51.37%
+TAg plasticity: 23.28%
+************************************************************************************************************
+Test:
+************************************************************************************************************
+TAw Acc
+	 66.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 66.3% 
+	 64.1%  42.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.5% 
+	 64.2%  43.4%  52.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.3% 
+	 63.7%  43.2%  51.7%  44.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 50.9% 
+	 63.9%  43.3%  51.5%  44.2%  56.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 51.9% 
+	 63.7%  43.2%  50.5%  43.1%  56.7%  54.5%   0.0%   0.0%   0.0%   0.0% 	Avg.: 52.0% 
+	 62.2%  42.8%  49.8%  44.0%  55.7%  53.4%  46.2%   0.0%   0.0%   0.0% 	Avg.: 50.6% 
+	 62.3%  43.0%  49.1%  43.2%  55.9%  54.9%  46.2%  56.7%   0.0%   0.0% 	Avg.: 51.4% 
+	 61.9%  42.6%  49.6%  43.1%  54.9%  52.8%  45.3%  55.5%  48.4%   0.0% 	Avg.: 50.5% 
+	 61.8%  42.1%  49.2%  42.7%  56.1%  54.3%  46.3%  56.4%  46.9%  50.8% 	Avg.: 50.7% 
+Average incremental: 53.1% 
+************************************************************************************************************
+TAg Acc
+	 66.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 66.3% 
+	 58.1%  26.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 42.1% 
+	 51.5%  20.7%  30.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 34.1% 
+	 47.4%  18.8%  27.8%  17.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 27.7% 
+	 41.8%  16.4%  24.9%  12.9%  35.8%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 26.4% 
+	 38.0%  14.1%  23.8%  10.6%  33.0%  23.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 23.8% 
+	 36.6%  13.1%  23.3%   9.1%  29.8%  23.0%  18.4%   0.0%   0.0%   0.0% 	Avg.: 21.9% 
+	 34.5%  11.0%  21.3%   8.7%  28.2%  16.8%  17.8%  21.9%   0.0%   0.0% 	Avg.: 20.0% 
+	 33.0%   9.2%  18.9%   8.1%  25.7%  16.5%  16.2%  21.7%  14.2%   0.0% 	Avg.: 18.2% 
+	 31.4%   8.6%  19.3%   8.3%  28.0%  14.3%  15.2%  18.1%  13.3%  15.7% 	Avg.: 17.2% 
+Average incremental: 29.8% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 17.2% 
+	  2.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  2.2% 
+	  2.1%  -0.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.8% 
+	  2.6%   0.2%   0.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.1% 
+	  2.4%   0.1%   0.7%   0.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  2.6%   0.2%   1.7%   1.8%  -0.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.2% 
+	  4.1%   0.6%   2.4%   0.9%   1.0%   1.1%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.7% 
+	  4.0%   0.4%   3.1%   1.7%   0.8%  -0.4%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.4% 
+	  4.4%   0.8%   2.6%   1.8%   1.8%   2.1%   0.9%   1.2%   0.0%   0.0% 	Avg.:  1.9% 
+	  4.5%   1.3%   3.0%   2.2%   0.6%   0.6%  -0.1%   0.3%   1.5%   0.0% 	Avg.:  1.5% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.5% 
+	  8.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.2% 
+	 14.8%   5.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.1% 
+	 18.9%   7.4%   2.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  9.6% 
+	 24.5%   9.8%   5.3%   4.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.9% 
+	 28.3%  12.1%   6.4%   6.4%   2.8%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 11.2% 
+	 29.7%  13.1%   6.9%   7.9%   6.0%   0.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.6% 
+	 31.8%  15.2%   8.9%   8.3%   7.6%   6.5%   0.6%   0.0%   0.0%   0.0% 	Avg.: 11.3% 
+	 33.3%  17.0%  11.3%   8.9%  10.1%   6.8%   2.2%   0.2%   0.0%   0.0% 	Avg.: 11.2% 
+	 34.9%  17.6%  10.9%   8.7%   7.8%   9.0%   3.2%   3.8%   0.9%   0.0% 	Avg.: 10.8% 
+************************************************************************************************************
+TAw plasticity: 50.34%
+TAg plasticity: 22.52%
+************************************************************************************************************
+[Elapsed time = 0.2 h]
+Done!
+[FSCCL75_RUNNER] {"arm": "B0-RESET", "seed": 0, "run_id": "B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep", "A_last": 17.22, "A_inc": 26.899999999999995, "ForgetF9": 10.755555555555553, "ForgetF10": 9.679999999999998, "iusm_saves": 0, "iusm_restores": 0}

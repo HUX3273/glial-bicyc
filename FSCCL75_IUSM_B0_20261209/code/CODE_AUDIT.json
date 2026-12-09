@@ -1,0 +1,112 @@
+{
+  "branch": "fsccl75-iusm-b0-20261209",
+  "code_diff_patch": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl75_preflight_20261209/code_audit/CODE_DIFF.patch",
+  "diff_stat": "FSCCL74_IUSM_20261209/CODE_DIFF.patch              |  858 +++\n FSCCL74_IUSM_20261209/COMMANDS.md                  |   64 +\n FSCCL74_IUSM_20261209/README.md                    |   45 +\n .../RESULTS/RUN_20261209/README.md                 |   31 +\n .../RESULTS/RUN_20261209/fsccl74_artifacts.tgz     |  Bin 0 -> 557920 bytes\n .../analysis_fsccl74_iusm_10ep_20261209/GATE.json  |  389 ++\n .../OFFICIAL_S0.csv                                |   11 +\n .../analysis_fsccl74_iusm_10ep_20261209/PAIRED.csv |    4 +\n .../PER_SEED_TASK.csv                              |   61 +\n .../PER_TASK.csv                                   |   11 +\n .../analysis_fsccl74_iusm_10ep_20261209/RUNS.csv   |    7 +\n .../analysis_fsccl74_iusm_10ep_20261209/SHA256SUMS |   11 +\n .../fig_arms.png                                   |  Bin 0 -> 33954 bytes\n .../fig_per_task_delta.png                         |  Bin 0 -> 37999 bytes\n .../summary.json                                   |  334 ++\n FSCCL74_IUSM_20261209/SHA256SUMS                   |   25 +\n .../STAGE2_30EP_20261209/COMMANDS.md               |   76 +\n .../STAGE2_30EP_20261209/README.md                 |   59 +\n .../RUN_20261209/fsccl74_iusm_30ep_analysis.tgz    |  Bin 0 -> 105809 bytes\n .../RUN_20261209/fsccl74_iusm_30ep_artifacts.tgz   |  Bin 0 -> 1331148 bytes\n .../analysis_fsccl74_iusm_30ep_20261209/GATE.json  |  826 +++\n .../HISTORICAL_H6.csv                              |    4 +\n .../HISTORICAL_H6.json                             |  465 ++\n .../HISTORICAL_PER_TASK.csv                        |   11 +\n .../OFFICIAL_B0_30EP.csv                           |    4 +\n .../OFFICIAL_B0_30EP.json                          |  420 ++\n .../OFFICIAL_COMPARISON.csv                        |    3 +\n .../OFFICIAL_PER_TASK.csv                          |   11 +\n .../analysis_fsccl74_iusm_30ep_20261209/PAIRED.csv |    4 +\n .../PER_SEED_TASK.csv                              |   61 +\n .../PER_TASK.csv                                   |   11 +\n .../analysis_fsccl74_iusm_30ep_20261209/RUNS.csv   |    7 +\n .../analysis_fsccl74_iusm_30ep_20261209/SHA256SUMS |   19 +\n .../aggregate_iusm.py                              |  333 +\n .../aggregate_iusm_30ep.py                         |  590 ++\n .../fig_arms.png                                   |  Bin 0 -> 32991 bytes\n .../fig_official_compare.png                       |  Bin 0 -> 34120 bytes\n .../fig_per_task_delta.png                         |  Bin 0 -> 45795 bytes\n .../launch_iusm_30ep.sh                            |   29 +\n .../summary.json                                   |  775 +++\n .../STAGE2_30EP_20261209/RUN_PROVENANCE.md         |   52 +\n .../STAGE2_30EP_20261209/SHA256SUMS                |   36 +\n .../code/CODE_DIFF_76a4f5e_to_e7b2946.patch        |   13 +\n .../code/aggregate_iusm_30ep.py                    |  590 ++\n .../STAGE2_30EP_20261209/code/launch_iusm_30ep.sh  |   29 +\n .../STAGE2_30EP_20261209/code/run_iusm_30ep.py     |  367 ++\n .../controls/h6eff_30ep_per_seed_results.json      |  461 ++\n .../s0/acc_tag-2026-12-03-17-35-26.txt             |   10 +\n .../controls/official_b0_30ep/s0/meta.json         |   70 +\n .../s1/acc_tag-2026-12-03-17-37-23.txt             |   10 +\n .../controls/official_b0_30ep/s1/meta.json         |   70 +\n .../s2/acc_tag-2026-12-03-17-37-23.txt             |   10 +\n .../controls/official_b0_30ep/s2/meta.json         |   70 +\n .../STAGE2_30EP_20261209/summary.md                |  156 +\n .../STAGE3_200EP_20261209/COMMANDS.md              |   88 +\n .../STAGE3_200EP_20261209/FORGET_METRIC_AUDIT.md   |   30 +\n .../GATE_PREREGISTRATION.SHA256                    |    2 +\n .../GATE_PREREGISTRATION.json                      |   92 +\n .../STAGE3_200EP_20261209/GATE_PREREGISTRATION.md  |   99 +\n .../STAGE3_200EP_20261209/README.md                |  102 +\n .../RUN_20261209/fsccl74_iusm_200ep_analysis.tgz   |  Bin 0 -> 182054 bytes\n .../RUN_20261209/fsccl74_iusm_200ep_artifacts.tgz  |  Bin 0 -> 7236664 bytes\n .../STAGE3_200EP_20261209/RESULTS/SHA256SUMS       |   69 +\n .../ACC_TAG_MANIFEST.csv                           |   15 +\n .../COMMANDS.md                                    |   88 +\n .../CONFIG_AUDIT.csv                               |    7 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   36 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   36 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   36 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   34 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   34 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../args.full.txt                                  |   70 +\n .../config_hash.json                               |   32 +\n .../effective_config.env.json                      |   29 +\n .../env.json                                       |   34 +\n .../requested_config.original.json                 |    1 +\n .../run_record.json                                |   38 +\n .../FORGET_METRIC_AUDIT.md                         |   30 +\n .../analysis_fsccl74_iusm_200ep_20261209/GATE.json | 1080 ++++\n .../GATE_PREREGISTRATION.SHA256                    |    2 +\n .../GATE_PREREGISTRATION.json                      |   92 +\n .../GATE_PREREGISTRATION.md                        |   99 +\n .../HISTORICAL_H6_COMPARISON.csv                   |    3 +\n .../IUSM_SAVE_RESTORE.csv                          |   58 +\n .../OFFICIAL_COMPARISON.csv                        |    3 +\n .../PAIRED_DELTA.csv                               |    4 +\n .../PER_SEED.csv                                   |    7 +\n .../PER_SEED_TASK.csv                              |   61 +\n .../PER_TASK.csv                                   |   11 +\n .../PIDS_FORMAL.csv                                |    7 +\n .../analysis_fsccl74_iusm_200ep_20261209/README.md |   27 +\n .../RESET_STATE_AUDIT.csv                          |    4 +\n .../RUN_MANIFEST.csv                               |    7 +\n .../RUN_PROVENANCE.md                              |   70 +\n .../SHA256SUMS                                     |   69 +\n .../STATE_CHECKSUMS.csv                            |   31 +\n .../aggregate_iusm_200ep.py                        |  661 ++\n .../audit_200ep_metadata.py                        |  108 +\n .../fig_metrics.png                                |  Bin 0 -> 59054 bytes\n .../fig_paired_delta.png                           |  Bin 0 -> 33718 bytes\n .../fig_per_task.png                               |  Bin 0 -> 41634 bytes\n .../fig_stability_plasticity.png                   |  Bin 0 -> 30048 bytes\n .../render_200ep_report.py                         |  172 +\n .../summary.json                                   |  497 ++\n .../summary.md                                     |  110 +\n .../watch_aggregate_200ep.sh                       |   35 +\n .../STAGE3_200EP_20261209/RUN_PROVENANCE.md        |   70 +\n .../STAGE3_200EP_20261209/SHA256SUMS               |   87 +\n .../code/aggregate_iusm_200ep.py                   |  661 ++\n .../code/audit_200ep_metadata.py                   |  108 +\n .../STAGE3_200EP_20261209/code/check_200ep.py      |   10 +\n .../code/launch_iusm_200ep.sh                      |   32 +\n .../STAGE3_200EP_20261209/code/preflight_200ep.py  |  218 +\n .../code/render_200ep_report.py                    |  172 +\n .../code/watch_aggregate_200ep.sh                  |   35 +\n .../controls/historical_h6_200ep/s0_acc_tag.txt    |   10 +\n .../controls/historical_h6_200ep/s1_acc_tag.txt    |   10 +\n .../controls/historical_h6_200ep/s2_acc_tag.txt    |   10 +\n .../official5_paired_baseline.json                 |  505 ++\n .../code/fsccl74/aggregate_iusm.py                 |  333 +\n FSCCL74_IUSM_20261209/code/fsccl74/run_iusm.py     |  367 ++\n .../code/fsccl74/tests/test_iusm_state.py          |  114 +\n FSCCL74_IUSM_20261209/code/launch_iusm.sh          |   20 +\n .../code/src/approach/bicyc_iusm.py                |  333 +\n .../controls/B0_official_10ep_s0_acc_tag.txt       |   10 +\n FSCCL74_IUSM_20261209/controls/config_stage1c.py   |  109 +\n .../controls/old_10ep_summary.json                 | 3327 ++++++++++\n .../controls/stage1c_h6_10ep.json                  |   74 +\n FSCCL74_IUSM_20261209/summary.md                   |  127 +\n fsccl60/FSCCL60_30EP_AUDIT.md                      |   57 +\n fsccl60/FSCCL60_ACTION_CENTER_AUDIT.md             |  117 +\n fsccl60/FSCCL60_FINAL_REPORT.md                    |  141 +\n fsccl60/FSCCL60_FIXEDBASE_CONTROL.md               |   33 +\n fsccl60/FSCCL60_GATE0_AUDIT.md                     |  135 +\n fsccl60/FSCCL60_GATE0_OVERRIDE_AUDIT.md            |  142 +\n fsccl60/README.md                                  |   46 +\n fsccl60/code/make_fsccl60_final.py                 |  277 +\n fsccl60/code/pipeline_fsccl60.py                   |  478 ++\n fsccl60/code/runners/run_t05_autoresearch.py       |  228 +\n fsccl60/code/src/approach/ar_policy_overrides.json |    1 +\n fsccl60/code/src/approach/bicyc_lebt.py            | 1123 ++++\n fsccl60/code/src/approach/bicyc_lebt_apg.py        |  253 +\n fsccl60/code/src/approach/glia40/__init__.py       |    5 +\n fsccl60/code/src/approach/glia40/controller.py     |  529 ++\n fsccl60/code/src/approach/glia40/policies.py       | 1011 ++++\n fsccl60/code/src/approach/glia40/state.py          |  431 ++\n fsccl60/data/200ep_summary.json                    |  409 ++\n fsccl60/data/fixedbase_R42_s0_acc_tag.txt          |   10 +\n fsccl60/data/fixedbase_R42_s0_summary.json         |   24 +\n fsccl60/data/h6_eff_summary.json                   |   22 +\n fsccl60/data/pipeline_summary.json                 | 6336 ++++++++++++++++++++\n fsccl60/data/summary_gate0.json                    | 1086 ++++\n fsccl60/fsccl60_fixedbase_control.png              |  Bin 0 -> 185398 bytes\n fsccl60/fsccl60_stage_summary.png                  |  Bin 0 -> 326390 bytes\n fsccl61/FSCCL61_BASELINE_LOCK.md                   |  134 +\n fsccl61/FSCCL61_MECHANISM_REGISTRY.md              |   26 +\n fsccl61/FSCCL61_PIPELINE_AUDIT.md                  |   83 +\n fsccl61/FSCCL61_RUNTIME_AUDIT.md                   |   58 +\n fsccl61/FSCCL61_STAGE1_AUDIT.md                    |  188 +\n fsccl75/aggregate_iusm_b0.py                       |  149 +\n fsccl75/audit_b0_code.py                           |  219 +\n fsccl75/audit_official_config.py                   |  278 +\n fsccl75/launch_iusm_b0.sh                          |   56 +\n fsccl75/run_iusm_b0.py                             |  472 ++\n fsccl75/tests/test_b0_identity.py                  |   63 +\n fsccl75/tests/test_iusm_b0.py                      |  249 +\n research/FSCCL_RESEARCH_MEMORY_2026-12-09.md       |  165 +\n ...L_TRANSPORT_SUPPORT_IDENTIFIABILITY_TASKBOOK.md |  129 +\n src/approach/bicyc_iusm_b0.py                      |  347 ++\n 194 files changed, 34825 insertions(+)",
+  "dirty_entries": [],
+  "evidence": {
+    "FSCCL74_IUSM_20261209/RESULTS/analysis_fsccl74_iusm_10ep_20261209/GATE.json": {
+      "exists": true,
+      "sha256": "3e3c5153760c77fd25ab08e9ba849077a76a8f61d124320367978e9563e4fc77"
+    },
+    "FSCCL74_IUSM_20261209/STAGE2_30EP_20261209/RESULTS/analysis_fsccl74_iusm_30ep_20261209/GATE.json": {
+      "exists": true,
+      "sha256": "3298b86b9874b73b62a3b504cee810c48c9d80d99f7506f753c3a5e5c17d2d55"
+    },
+    "FSCCL74_IUSM_20261209/STAGE3_200EP_20261209/RESULTS/analysis_fsccl74_iusm_200ep_20261209/GATE.json": {
+      "exists": true,
+      "sha256": "c395118849e96ee312e02317995e98818112b9732fb5a3286f9f7614b86b786e"
+    }
+  },
+  "expected_parents": [
+    "e7b2946509eefe699e0246096dbd840a49a40476",
+    "cd9ae132942bc62c8ae91e668299edc3c234e5b1"
+  ],
+  "files": {
+    "fsccl75/run_iusm_b0.py": {
+      "exists": true,
+      "sha256": "2649edd09f5a059fe02b74bf1c9b6fb6074ef51f64c27ea436543152495afae8"
+    },
+    "fsccl75/tests/test_b0_identity.py": {
+      "exists": true,
+      "sha256": "cba3ab8aba4bc45af17276b7289d9d54041a52c3edbde53d77c9ced0a5a3ad9c"
+    },
+    "fsccl75/tests/test_iusm_b0.py": {
+      "exists": true,
+      "sha256": "2c25c1c08fa48edb3a63538fd9f92fac93d3e06018e6709c4b8856331e3bf1bf"
+    },
+    "src/approach/bicyc.py": {
+      "exists": true,
+      "expected_git_blob_sha": "b6b82e4308066d209fd40670d145b8052a4cec49",
+      "expected_sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2",
+      "git_blob_sha": "b6b82e4308066d209fd40670d145b8052a4cec49",
+      "match": true,
+      "sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2"
+    },
+    "src/approach/bicyc_iusm_b0.py": {
+      "exists": true,
+      "sha256": "82f41cabd4acdbef57c89466a53243d28a51b8665fba65b349d2e19c46694230"
+    }
+  },
+  "generated_utc": "2026-12-09T12:30:07.556928+00:00",
+  "head": "a22c77b2c7915e0619f66820247ee5028043d55d",
+  "head_parent_match": true,
+  "identity_ok": true,
+  "integration_commit": "13ca74081f96d4ad5dff4dabd67396591bff3471",
+  "integration_parents": [
+    "e7b2946509eefe699e0246096dbd840a49a40476",
+    "cd9ae132942bc62c8ae91e668299edc3c234e5b1"
+  ],
+  "new_module_ast": {
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ]
+      },
+      {
+        "module": "hashlib",
+        "names": []
+      },
+      {
+        "module": "json",
+        "names": []
+      },
+      {
+        "module": "os",
+        "names": []
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Dict",
+          "Tuple"
+        ]
+      },
+      {
+        "module": "torch",
+        "names": []
+      },
+      {
+        "module": "approach.bicyc",
+        "names": [
+          "Appr"
+        ]
+      }
+    ],
+    "methods": [
+      "__init__",
+      "get_optimizer",
+      "train_backbone"
+    ]
+  },
+  "official_bicyc_diff_empty": true,
+  "parents": [
+    "13ca74081f96d4ad5dff4dabd67396591bff3471"
+  ],
+  "parents_match": true,
+  "repo": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl74_dev",
+  "tree": "d4309919e056a3589766b4170dc0fa1785beb854",
+  "worktree_clean": true
+}

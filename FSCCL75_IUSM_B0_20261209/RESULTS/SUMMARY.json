@@ -1,0 +1,62 @@
+{
+  "arms": [
+    "B0-IUSM",
+    "B0-RESET"
+  ],
+  "generated_utc": "2026-12-09T12:48:08.347757+00:00",
+  "n_runs": 2,
+  "note": "SMOKE_ONLY: not a formal Gate 1/Gate 2 verdict",
+  "paired": [
+    {
+      "delta_A_inc": 0.6600000000000001,
+      "delta_A_last": 0.7800000000000047,
+      "delta_ForgetF10": -0.11999999999999922,
+      "delta_ForgetF9": -0.13333333333333108,
+      "iusm_A_inc": 27.559999999999995,
+      "iusm_A_last": 18.000000000000004,
+      "iusm_ForgetF10": 9.559999999999999,
+      "iusm_ForgetF9": 10.622222222222222,
+      "iusm_commit": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-IUSM_s0_a22c77b2c791_fafdac88a620_fsccl75_smoke10ep/runtime_identity.json",
+      "reset_A_inc": 26.899999999999995,
+      "reset_A_last": 17.22,
+      "reset_ForgetF10": 9.679999999999998,
+      "reset_ForgetF9": 10.755555555555553,
+      "reset_commit": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/runtime_identity.json",
+      "seed": 0
+    }
+  ],
+  "run_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0",
+  "runs": [
+    {
+      "A_inc": 27.559999999999995,
+      "A_last": 18.000000000000004,
+      "ForgetF10": 9.559999999999999,
+      "ForgetF9": 10.622222222222222,
+      "acc_tag_sha256": "6738f77b10a658c962bd2d9f975a20d4cf2ec5535d4c6ae4c68d52cc41fd553b",
+      "arm": "B0-IUSM",
+      "iusm_restores": 9,
+      "iusm_saves": 10,
+      "nepochs": 10,
+      "run": "B0-IUSM_s0_a22c77b2c791_fafdac88a620_fsccl75_smoke10ep",
+      "seed": 0,
+      "summary_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-IUSM_s0_a22c77b2c791_fafdac88a620_fsccl75_smoke10ep/summary.json"
+    },
+    {
+      "A_inc": 26.899999999999995,
+      "A_last": 17.22,
+      "ForgetF10": 9.679999999999998,
+      "ForgetF9": 10.755555555555553,
+      "acc_tag_sha256": "d00666ff2d05d4ef97271b0eddd58dbd914a76c5e08a0fbad85872d5fba3fdcd",
+      "arm": "B0-RESET",
+      "iusm_restores": 0,
+      "iusm_saves": 0,
+      "nepochs": 10,
+      "run": "B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep",
+      "seed": 0,
+      "summary_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0/B0-RESET_s0_a22c77b2c791_888b3e18c507_fsccl75_smoke10ep/summary.json"
+    }
+  ],
+  "seeds": [
+    0
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "A_inc": {
+    "iusm": {
+      "mean": 27.873333333333335,
+      "sd": 0.5200213670823725,
+      "values": [
+        28.119999999999997,
+        28.35,
+        27.150000000000006
+      ]
+    },
+    "reset": {
+      "mean": 27.663333333333338,
+      "sd": 0.533062431198781,
+      "values": [
+        27.78,
+        28.25,
+        26.96
+      ]
+    }
+  },
+  "A_last": {
+    "iusm": {
+      "mean": 19.41,
+      "sd": 0.3650570731634547,
+      "values": [
+        19.46,
+        19.830000000000002,
+        18.939999999999998
+      ]
+    },
+    "reset": {
+      "mean": 19.013333333333335,
+      "sd": 0.5525898619731966,
+      "values": [
+        19.25,
+        19.540000000000003,
+        18.25
+      ]
+    }
+  },
+  "Forget": {
+    "iusm": {
+      "mean": 8.463333333333333,
+      "sd": 0.188030730348939,
+      "values": [
+        8.66,
+        8.52,
+        8.21
+      ]
+    },
+    "reset": {
+      "mean": 8.65,
+      "sd": 0.08485281374238599,
+      "values": [
+        8.53,
+        8.709999999999999,
+        8.71
+      ]
+    }
+  },
+  "commits": [
+    "76a4f5eed7e73c8bbc16b001fcd32f20dfa2b4af"
+  ],
+  "criteria": {
+    "A_inc_mean_improved": true,
+    "A_last_mean_improved": true,
+    "Forget_not_worse": true,
+    "max_task_delta_final": 0.8666666666666671,
+    "min_task_delta_final": -0.06666666666666288,
+    "paired_A_last_seed_count": 3,
+    "paired_A_last_seed_fraction": 1.0,
+    "task_sanity_bound_-1pt": true
+  },
+  "iusm_lifecycle": {
+    "all_checksums_match": true,
+    "all_state_files_exist": true,
+    "backbone_params": 62,
+    "optimizer_total_params": 72,
+    "saves_10_restores_9": true,
+    "seeds": [
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_10ep/H6-IUSM_s0_76a4f5eed7e7_b5aa234e6b05_fsccl74_10ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 0
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_10ep/H6-IUSM_s1_76a4f5eed7e7_b5aa234e6b05_fsccl74_10ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 1
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_10ep/H6-IUSM_s2_76a4f5eed7e7_b5aa234e6b05_fsccl74_10ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 2
+      }
+    ]
+  },
+  "official_s0_context": {
+    "h6_s0_A_last": 19.25,
+    "iusm_s0_A_last": 19.46,
+    "n_h6_advantage_preserved": 8,
+    "n_h6_advantaged_tasks": 8,
+    "official_A_inc": 26.9,
+    "official_A_last": 17.22,
+    "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/B0_10ep_s0/cifar100_icarl_bicyc_B0_OFFICIAL_10ep_s0/results/acc_tag-2026-12-03-19-13-29.txt",
+    "per_task": [
+      {
+        "h6_advantage": 0.0,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 31.4,
+        "iusm_advantage": 0.3000000000000007,
+        "iusm_s0_final": 31.7,
+        "official_s0_final": 31.4,
+        "task": 0
+      },
+      {
+        "h6_advantage": 2.0,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 10.6,
+        "iusm_advantage": 1.8000000000000007,
+        "iusm_s0_final": 10.4,
+        "official_s0_final": 8.6,
+        "task": 1
+      },
+      {
+        "h6_advantage": 1.0999999999999979,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 20.4,
+        "iusm_advantage": 2.0,
+        "iusm_s0_final": 21.3,
+        "official_s0_final": 19.3,
+        "task": 2
+      },
+      {
+        "h6_advantage": 2.0999999999999996,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 10.4,
+        "iusm_advantage": 1.6999999999999993,
+        "iusm_s0_final": 10.0,
+        "official_s0_final": 8.3,
+        "task": 3
+      },
+      {
+        "h6_advantage": 1.5999999999999943,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 29.599999999999998,
+        "iusm_advantage": 1.899999999999995,
+        "iusm_s0_final": 29.9,
+        "official_s0_final": 28.000000000000004,
+        "task": 4
+      },
+      {
+        "h6_advantage": 2.8000000000000025,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 17.1,
+        "iusm_advantage": 3.200000000000001,
+        "iusm_s0_final": 17.5,
+        "official_s0_final": 14.299999999999999,
+        "task": 5
+      },
+      {
+        "h6_advantage": 4.300000000000001,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 19.5,
+        "iusm_advantage": 3.8000000000000007,
+        "iusm_s0_final": 19.0,
+        "official_s0_final": 15.2,
+        "task": 6
+      },
+      {
+        "h6_advantage": 2.100000000000005,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 20.200000000000003,
+        "iusm_advantage": 2.700000000000003,
+        "iusm_s0_final": 20.8,
+        "official_s0_final": 18.099999999999998,
+        "task": 7
+      },
+      {
+        "h6_advantage": 5.699999999999999,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 19.0,
+        "iusm_advantage": 6.5,
+        "iusm_s0_final": 19.8,
+        "official_s0_final": 13.3,
+        "task": 8
+      },
+      {
+        "h6_advantage": -1.4000000000000004,
+        "h6_advantage_preserved": true,
+        "h6_s0_final": 14.299999999999999,
+        "iusm_advantage": -1.5,
+        "iusm_s0_final": 14.2,
+        "official_s0_final": 15.7,
+        "task": 9
+      }
+    ],
+    "scope": "single seed 0 only; no 3-seed official B0 comparator exists"
+  },
+  "verdict": "PASS_10EP"
+}

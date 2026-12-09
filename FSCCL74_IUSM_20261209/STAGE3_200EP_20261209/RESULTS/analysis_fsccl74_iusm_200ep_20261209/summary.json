@@ -1,0 +1,497 @@
+{
+  "arms": {
+    "H6-IUSM": {
+      "A_inc": {
+        "mean": 67.59333333333332,
+        "sd": 0.4289781139198368,
+        "values": [
+          68.19,
+          67.2,
+          67.39
+        ]
+      },
+      "A_last": {
+        "mean": 53.42333333333334,
+        "sd": 0.18803073034893972,
+        "values": [
+          53.2,
+          53.660000000000004,
+          53.410000000000004
+        ]
+      },
+      "Forget": {
+        "mean": 15.744444444444445,
+        "sd": 0.6744606136325262,
+        "values": [
+          16.655555555555555,
+          15.044444444444444,
+          15.533333333333331
+        ]
+      },
+      "Forget10": {
+        "mean": 14.17,
+        "sd": 0.6070145522692735,
+        "values": [
+          14.99,
+          13.540000000000001,
+          13.979999999999999
+        ]
+      },
+      "cur9": {
+        "mean": 59.26666666666666,
+        "sd": 1.0274023338281657,
+        "values": [
+          60.6,
+          59.099999999999994,
+          58.099999999999994
+        ]
+      },
+      "diag_task_mean": [
+        95.13333333333333,
+        69.6,
+        75.06666666666666,
+        61.86666666666667,
+        73.46666666666665,
+        60.199999999999996,
+        65.23333333333333,
+        57.76666666666666,
+        58.333333333333336,
+        59.26666666666666
+      ],
+      "final_task_mean": [
+        62.4,
+        41.233333333333334,
+        54.03333333333334,
+        43.73333333333333,
+        60.03333333333333,
+        46.70000000000001,
+        57.19999999999999,
+        51.800000000000004,
+        57.83333333333332,
+        59.26666666666666
+      ]
+    },
+    "H6-RESET": {
+      "A_inc": {
+        "mean": 67.59333333333333,
+        "sd": 0.4428945196720773,
+        "values": [
+          68.21000000000001,
+          67.19,
+          67.38
+        ]
+      },
+      "A_last": {
+        "mean": 53.31666666666666,
+        "sd": 0.20677416559028255,
+        "values": [
+          53.029999999999994,
+          53.410000000000004,
+          53.510000000000005
+        ]
+      },
+      "Forget": {
+        "mean": 15.862962962962962,
+        "sd": 0.7108988880853128,
+        "values": [
+          16.866666666666667,
+          15.31111111111111,
+          15.41111111111111
+        ]
+      },
+      "Forget10": {
+        "mean": 14.276666666666666,
+        "sd": 0.6398089992767821,
+        "values": [
+          15.180000000000001,
+          13.779999999999998,
+          13.87
+        ]
+      },
+      "cur9": {
+        "mean": 59.06666666666666,
+        "sd": 1.3572848714334904,
+        "values": [
+          60.6,
+          59.3,
+          57.3
+        ]
+      },
+      "diag_task_mean": [
+        95.13333333333333,
+        69.73333333333333,
+        74.96666666666667,
+        61.86666666666667,
+        73.53333333333335,
+        60.23333333333333,
+        65.43333333333334,
+        57.5,
+        58.46666666666666,
+        59.06666666666666
+      ],
+      "final_task_mean": [
+        62.70000000000001,
+        41.43333333333333,
+        54.1,
+        43.43333333333334,
+        60.033333333333324,
+        46.300000000000004,
+        57.099999999999994,
+        51.46666666666667,
+        57.533333333333324,
+        59.06666666666666
+      ]
+    }
+  },
+  "gate_a": "BENCHMARK_ADVANTAGE",
+  "gate_b": "NO-GO_200EP",
+  "historical_h6_200ep": {
+    "A_inc": {
+      "mean": 67.98666666666666,
+      "sd": 0.48002314759001385,
+      "values": [
+        68.65,
+        67.53,
+        67.78
+      ]
+    },
+    "A_last": {
+      "mean": 53.306666666666665,
+      "sd": 0.22691163233490427,
+      "values": [
+        53.209999999999994,
+        53.089999999999996,
+        53.620000000000005
+      ]
+    },
+    "Forget": {
+      "mean": 16.311111111111106,
+      "sd": 0.610471045275156,
+      "values": [
+        17.15555555555555,
+        16.04444444444444,
+        15.733333333333329
+      ]
+    },
+    "cur9": {
+      "mean": 63.800000000000004,
+      "sd": 1.2569805089976536,
+      "values": [
+        65.5,
+        63.4,
+        62.5
+      ]
+    }
+  },
+  "identity": {
+    "all_commits": [
+      "e7b2946509eefe699e0246096dbd840a49a40476"
+    ],
+    "config_hashes_match": true,
+    "expected_hashes": {
+      "base": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+      "iusm": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db",
+      "reset": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6"
+    },
+    "run_commits": {
+      "H6-IUSM": {
+        "0": "e7b2946509eefe699e0246096dbd840a49a40476",
+        "1": "e7b2946509eefe699e0246096dbd840a49a40476",
+        "2": "e7b2946509eefe699e0246096dbd840a49a40476"
+      },
+      "H6-RESET": {
+        "0": "e7b2946509eefe699e0246096dbd840a49a40476",
+        "1": "e7b2946509eefe699e0246096dbd840a49a40476",
+        "2": "e7b2946509eefe699e0246096dbd840a49a40476"
+      }
+    },
+    "run_config_hashes": {
+      "H6-IUSM": {
+        "0": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db",
+        "1": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db",
+        "2": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db"
+      },
+      "H6-RESET": {
+        "0": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+        "1": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+        "2": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6"
+      }
+    },
+    "run_ids": {
+      "H6-IUSM": {
+        "0": "H6-IUSM_s0_e7b2946509ee_b5aa234e6b05_fsccl74_200ep",
+        "1": "H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep",
+        "2": "H6-IUSM_s2_e7b2946509ee_b5aa234e6b05_fsccl74_200ep_rerun2"
+      },
+      "H6-RESET": {
+        "0": "H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+        "1": "H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+        "2": "H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep"
+      }
+    },
+    "single_commit": true,
+    "single_source_manifest": true,
+    "source_manifest_134_files": true,
+    "source_manifest_n_files": {
+      "H6-IUSM": {
+        "0": 134,
+        "1": 134,
+        "2": 134
+      },
+      "H6-RESET": {
+        "0": 134,
+        "1": 134,
+        "2": 134
+      }
+    },
+    "source_manifest_sha256": {
+      "H6-IUSM": {
+        "0": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5",
+        "1": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5",
+        "2": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5"
+      },
+      "H6-RESET": {
+        "0": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5",
+        "1": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5",
+        "2": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5"
+      }
+    }
+  },
+  "official_b0_200ep": {
+    "A_inc": {
+      "mean": 66.854,
+      "sd": 0.27405109012737267,
+      "values": [
+        67.09,
+        66.42999999999999,
+        66.86999999999999,
+        67.19,
+        66.69
+      ]
+    },
+    "A_last": {
+      "mean": 52.065999999999995,
+      "sd": 0.3703295829393067,
+      "values": [
+        52.1,
+        52.02,
+        51.529999999999994,
+        51.989999999999995,
+        52.69
+      ]
+    },
+    "Forget": {
+      "mean": 16.43111111111111,
+      "sd": 0.5619806244188691,
+      "values": [
+        16.65555555555555,
+        16.011111111111113,
+        17.04444444444444,
+        16.88888888888889,
+        15.555555555555552
+      ]
+    },
+    "cur9": {
+      "mean": 60.67999999999999,
+      "sd": 0.6493073232299191,
+      "values": [
+        61.0,
+        59.8,
+        60.099999999999994,
+        60.9,
+        61.6
+      ]
+    }
+  },
+  "stage": "200ep",
+  "state_audit": {
+    "backbone_params": 62,
+    "iusm_lifecycle": [
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s0_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 0
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 1
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s2_e7b2946509ee_b5aa234e6b05_fsccl74_200ep_rerun2/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 2
+      }
+    ],
+    "lifecycle_ok": true,
+    "optimizer_total_params": 72,
+    "reset_negative_control": [
+      {
+        "iusm_audit_exists": false,
+        "iusm_enabled": false,
+        "iusm_state_dir_exists": false,
+        "note": "RESET arm must not restore backbone momentum state.",
+        "run_id": "H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+        "seed": 0
+      },
+      {
+        "iusm_audit_exists": false,
+        "iusm_enabled": false,
+        "iusm_state_dir_exists": false,
+        "note": "RESET arm must not restore backbone momentum state.",
+        "run_id": "H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+        "seed": 1
+      },
+      {
+        "iusm_audit_exists": false,
+        "iusm_enabled": false,
+        "iusm_state_dir_exists": false,
+        "note": "RESET arm must not restore backbone momentum state.",
+        "run_id": "H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+        "seed": 2
+      }
+    ],
+    "reset_ok": true,
+    "state_ok": true
+  },
+  "verdicts": {
+    "gate_a_benchmark": "BENCHMARK_ADVANTAGE",
+    "gate_b_iusm_incremental": "NO-GO_200EP",
+    "h6_eff_configuration_long_term": "PENDING_BRAIN_DECISION"
+  }
+}

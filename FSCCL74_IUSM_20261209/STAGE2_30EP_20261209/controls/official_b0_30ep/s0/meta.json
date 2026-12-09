@@ -1,0 +1,70 @@
+{
+  "protocol": "official_bicyc_cifar10x10_budget_adaptation",
+  "created_utc": "2026-12-03T09:35:24.706384+00:00",
+  "seed": 0,
+  "physical_gpu": 4,
+  "nepochs": 30,
+  "argv": [
+    "--gpu",
+    "0",
+    "--approach",
+    "bicyc",
+    "--datasets",
+    "cifar100_icarl",
+    "--num-tasks",
+    "10",
+    "--nc-first-task",
+    "10",
+    "--nepochs",
+    "30",
+    "--batch-size",
+    "256",
+    "--criterion",
+    "ce",
+    "--classifier",
+    "bayes",
+    "--S",
+    "64",
+    "--lamb",
+    "5",
+    "--lr",
+    "0.1",
+    "--weight-decay",
+    "5e-4",
+    "--normalize",
+    "--rotation",
+    "--distillation",
+    "projected_bi",
+    "--lambda-bi",
+    "5",
+    "--lambda-cycle",
+    "2",
+    "--pair-preserve",
+    "--lambda-pair",
+    "0.05",
+    "--seed",
+    "0",
+    "--exp-name",
+    "B0_OFFICIAL_30ep_s0",
+    "--results-path",
+    "/data/hxz/official_repro/BiCyc_official30_v1/runs"
+  ],
+  "cwd": "/data/hxz/official_repro/BiCyc_official30_v1/code/official/src",
+  "data_root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+  "repo": {
+    "commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "dirty": false
+  },
+  "data": {
+    "cifar-100-python/train": {
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train",
+      "md5": "16019d7e3df5f24257cddd939b257f8d"
+    },
+    "cifar-100-python/test": {
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test",
+      "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc"
+    }
+  },
+  "expected_validation": "train-val (validation=0.1, no --use-test-as-val)",
+  "expected_readout": "official bicyc.eval()"
+}

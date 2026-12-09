@@ -1,0 +1,505 @@
+{
+  "protocol": "official5_200ep_full_budget_cifar100_icarl",
+  "source": {
+    "phase_summary": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+    "phase_summary_sha256": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+    "root": "/data/hxz/official_repro/full_budget_repro_v1/official",
+    "n_runs": 5
+  },
+  "seeds": {
+    "0": {
+      "final": [
+        58.89999866485596,
+        37.20000088214874,
+        50.09999871253967,
+        40.99999964237213,
+        60.69999933242798,
+        45.39999961853027,
+        56.69999718666077,
+        53.700000047683716,
+        56.300002336502075,
+        61.000001430511475
+      ],
+      "task_end": [
+        95.09999752044678,
+        65.10000228881836,
+        73.4000027179718,
+        58.89999866485596,
+        71.8999981880188,
+        59.60000157356262,
+        66.00000262260437,
+        58.99999737739563,
+        60.9000027179718,
+        61.000001430511475
+      ],
+      "A_last": 52.09999978542328,
+      "A_inc": 67.09000051021576,
+      "Forget": 16.655556,
+      "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s0/results/acc_tag-2026-11-30-18-43-35.txt",
+      "acc_tag_sha256": "6105af8e6577788c15546054f7eb42c659843e1a1469f84b9038e7509d4ffec3"
+    },
+    "1": {
+      "final": [
+        61.19999885559082,
+        39.70000147819519,
+        52.49999761581421,
+        40.700000524520874,
+        54.79999780654907,
+        45.500001311302185,
+        56.49999976158142,
+        53.200000524520874,
+        56.300002336502075,
+        59.79999899864197
+      ],
+      "task_end": [
+        95.59999704360962,
+        66.90000295639038,
+        71.70000076293945,
+        57.499998807907104,
+        69.30000185966492,
+        58.399999141693115,
+        65.6000018119812,
+        59.3999981880188,
+        60.100001096725464,
+        59.79999899864197
+      ],
+      "A_last": 52.01999992132187,
+      "A_inc": 66.4300000667572,
+      "Forget": 16.011111,
+      "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s1/results/acc_tag-2026-11-30-18-43-35.txt",
+      "acc_tag_sha256": "a12b8f8aff7644db5e2e08300ec5634241bc151378331679cfb07feb6d850a74"
+    },
+    "2": {
+      "final": [
+        55.19999861717224,
+        38.2999986410141,
+        53.700000047683716,
+        41.69999957084656,
+        57.70000219345093,
+        43.700000643730164,
+        56.00000023841858,
+        51.99999809265137,
+        56.90000057220459,
+        60.100001096725464
+      ],
+      "task_end": [
+        94.70000267028809,
+        67.1999990940094,
+        72.89999723434448,
+        58.60000252723694,
+        71.39999866485596,
+        58.20000171661377,
+        64.80000019073486,
+        59.79999899864197,
+        61.000001430511475,
+        60.100001096725464
+      ],
+      "A_last": 51.52999997138977,
+      "A_inc": 66.87000036239624,
+      "Forget": 17.044445,
+      "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s2/results/acc_tag-2026-11-30-18-43-34.txt",
+      "acc_tag_sha256": "d7df4fb33fdf0085bbd7a7dbb2daba25c4a9dbf73b4538589b6e02d342cb870b"
+    },
+    "3": {
+      "final": [
+        58.99999737739563,
+        36.800000071525574,
+        52.70000100135803,
+        42.30000078678131,
+        56.599998474121094,
+        46.39999866485596,
+        55.59999942779541,
+        52.99999713897705,
+        56.599998474121094,
+        60.9000027179718
+      ],
+      "task_end": [
+        95.39999961853027,
+        64.49999809265137,
+        73.1000006198883,
+        57.499998807907104,
+        71.20000123977661,
+        62.5,
+        66.10000133514404,
+        60.79999804496765,
+        59.89999771118164,
+        60.9000027179718
+      ],
+      "A_last": 51.989999413490295,
+      "A_inc": 67.18999981880188,
+      "Forget": 16.888889,
+      "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s3/results/acc_tag-2026-11-30-18-43-35.txt",
+      "acc_tag_sha256": "7977ce482d843792b4cd70d10f8a472144f6240323150dafea92f6a974ef51bb"
+    },
+    "4": {
+      "final": [
+        59.79999899864197,
+        38.80000114440918,
+        52.30000019073486,
+        42.500001192092896,
+        57.40000009536743,
+        46.00000083446503,
+        56.69999718666077,
+        53.79999876022339,
+        57.999998331069946,
+        61.59999966621399
+      ],
+      "task_end": [
+        94.70000267028809,
+        64.30000066757202,
+        70.80000042915344,
+        60.600000619888306,
+        72.50000238418579,
+        57.59999752044678,
+        64.99999761581421,
+        59.700000286102295,
+        60.100001096725464,
+        61.59999966621399
+      ],
+      "A_last": 52.689999639987946,
+      "A_inc": 66.69000029563904,
+      "Forget": 15.555556,
+      "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s4/results/acc_tag-2026-11-30-22-22-31.txt",
+      "acc_tag_sha256": "57fd03b13d8095333e6f677f9cc3e0ee32cdfeb320b145873c102889b1caa62a"
+    }
+  },
+  "mean_final": [
+    58.81999850273132,
+    38.16000044345856,
+    52.2599995136261,
+    41.640000343322754,
+    57.4399995803833,
+    45.40000021457672,
+    56.29999876022339,
+    53.13999891281128,
+    56.820000410079956,
+    60.68000078201294
+  ],
+  "A_last": 52.06599974632263,
+  "A_inc": 66.85400021076202,
+  "Forget": 16.4311114,
+  "paired_mapping": {
+    "0": "0",
+    "1": "1",
+    "2": "2"
+  },
+  "paired_seed_basis": "same-seed pairing: candidate seed 0/1/2 -> official seed 0/1/2",
+  "protocol_checks": {
+    "0": {
+      "approach": true,
+      "seed": true,
+      "nepochs": true,
+      "num_tasks": true,
+      "batch_size": true,
+      "lambda_cycle": true,
+      "pair_preserve": true,
+      "lambda_pair": true,
+      "use_test_as_val": true,
+      "criterion": true,
+      "classifier": true,
+      "S": true,
+      "distillation": true,
+      "lr": true,
+      "weight_decay": true,
+      "lr_backbone": true,
+      "lr_adapter": true,
+      "momentum": true,
+      "clipping": true,
+      "alpha": true,
+      "beta": true,
+      "normalize": true,
+      "rotation": true,
+      "lamb": true,
+      "lambda_bi": true
+    },
+    "1": {
+      "approach": true,
+      "seed": true,
+      "nepochs": true,
+      "num_tasks": true,
+      "batch_size": true,
+      "lambda_cycle": true,
+      "pair_preserve": true,
+      "lambda_pair": true,
+      "use_test_as_val": true,
+      "criterion": true,
+      "classifier": true,
+      "S": true,
+      "distillation": true,
+      "lr": true,
+      "weight_decay": true,
+      "lr_backbone": true,
+      "lr_adapter": true,
+      "momentum": true,
+      "clipping": true,
+      "alpha": true,
+      "beta": true,
+      "normalize": true,
+      "rotation": true,
+      "lamb": true,
+      "lambda_bi": true
+    },
+    "2": {
+      "approach": true,
+      "seed": true,
+      "nepochs": true,
+      "num_tasks": true,
+      "batch_size": true,
+      "lambda_cycle": true,
+      "pair_preserve": true,
+      "lambda_pair": true,
+      "use_test_as_val": true,
+      "criterion": true,
+      "classifier": true,
+      "S": true,
+      "distillation": true,
+      "lr": true,
+      "weight_decay": true,
+      "lr_backbone": true,
+      "lr_adapter": true,
+      "momentum": true,
+      "clipping": true,
+      "alpha": true,
+      "beta": true,
+      "normalize": true,
+      "rotation": true,
+      "lamb": true,
+      "lambda_bi": true
+    },
+    "3": {
+      "approach": true,
+      "seed": true,
+      "nepochs": true,
+      "num_tasks": true,
+      "batch_size": true,
+      "lambda_cycle": true,
+      "pair_preserve": true,
+      "lambda_pair": true,
+      "use_test_as_val": true,
+      "criterion": true,
+      "classifier": true,
+      "S": true,
+      "distillation": true,
+      "lr": true,
+      "weight_decay": true,
+      "lr_backbone": true,
+      "lr_adapter": true,
+      "momentum": true,
+      "clipping": true,
+      "alpha": true,
+      "beta": true,
+      "normalize": true,
+      "rotation": true,
+      "lamb": true,
+      "lambda_bi": true
+    },
+    "4": {
+      "approach": true,
+      "seed": true,
+      "nepochs": true,
+      "num_tasks": true,
+      "batch_size": true,
+      "lambda_cycle": true,
+      "pair_preserve": true,
+      "lambda_pair": true,
+      "use_test_as_val": true,
+      "criterion": true,
+      "classifier": true,
+      "S": true,
+      "distillation": true,
+      "lr": true,
+      "weight_decay": true,
+      "lr_backbone": true,
+      "lr_adapter": true,
+      "momentum": true,
+      "clipping": true,
+      "alpha": true,
+      "beta": true,
+      "normalize": true,
+      "rotation": true,
+      "lamb": true,
+      "lambda_bi": true
+    }
+  },
+  "created_utc": "2026-12-07T00:00:00Z",
+  "per_task_official_mean": [
+    58.81999850273132,
+    38.16000044345856,
+    52.2599995136261,
+    41.640000343322754,
+    57.4399995803833,
+    45.40000021457672,
+    56.29999876022339,
+    53.13999891281128,
+    56.820000410079956,
+    60.68000078201294
+  ],
+  "paired_seed_pairs": {
+    "0": "0",
+    "1": "1",
+    "2": "2"
+  },
+  "paired_comparison_contract": "candidate seed s vs official seed s; a task passes only if candidate mean > official five-seed mean and candidate wins at least 2/3 paired seeds",
+  "per_task": [
+    {
+      "task": 0,
+      "official_mean": 58.81999850273132,
+      "seed_final": {
+        "0": 58.89999866485596,
+        "1": 61.19999885559082,
+        "2": 55.19999861717224,
+        "3": 58.99999737739563,
+        "4": 59.79999899864197
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 1,
+      "official_mean": 38.16000044345856,
+      "seed_final": {
+        "0": 37.20000088214874,
+        "1": 39.70000147819519,
+        "2": 38.2999986410141,
+        "3": 36.800000071525574,
+        "4": 38.80000114440918
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 2,
+      "official_mean": 52.2599995136261,
+      "seed_final": {
+        "0": 50.09999871253967,
+        "1": 52.49999761581421,
+        "2": 53.700000047683716,
+        "3": 52.70000100135803,
+        "4": 52.30000019073486
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 3,
+      "official_mean": 41.640000343322754,
+      "seed_final": {
+        "0": 40.99999964237213,
+        "1": 40.700000524520874,
+        "2": 41.69999957084656,
+        "3": 42.30000078678131,
+        "4": 42.500001192092896
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 4,
+      "official_mean": 57.4399995803833,
+      "seed_final": {
+        "0": 60.69999933242798,
+        "1": 54.79999780654907,
+        "2": 57.70000219345093,
+        "3": 56.599998474121094,
+        "4": 57.40000009536743
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 5,
+      "official_mean": 45.40000021457672,
+      "seed_final": {
+        "0": 45.39999961853027,
+        "1": 45.500001311302185,
+        "2": 43.700000643730164,
+        "3": 46.39999866485596,
+        "4": 46.00000083446503
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 6,
+      "official_mean": 56.29999876022339,
+      "seed_final": {
+        "0": 56.69999718666077,
+        "1": 56.49999976158142,
+        "2": 56.00000023841858,
+        "3": 55.59999942779541,
+        "4": 56.69999718666077
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 7,
+      "official_mean": 53.13999891281128,
+      "seed_final": {
+        "0": 53.700000047683716,
+        "1": 53.200000524520874,
+        "2": 51.99999809265137,
+        "3": 52.99999713897705,
+        "4": 53.79999876022339
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 8,
+      "official_mean": 56.820000410079956,
+      "seed_final": {
+        "0": 56.300002336502075,
+        "1": 56.300002336502075,
+        "2": 56.90000057220459,
+        "3": 56.599998474121094,
+        "4": 57.999998331069946
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "task": 9,
+      "official_mean": 60.68000078201294,
+      "seed_final": {
+        "0": 61.000001430511475,
+        "1": 59.79999899864197,
+        "2": 60.100001096725464,
+        "3": 60.9000027179718,
+        "4": 61.59999966621399
+      },
+      "paired_official_seeds": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  ]
+}

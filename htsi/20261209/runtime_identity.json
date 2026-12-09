@@ -1,0 +1,21 @@
+{
+  "adaptive_root": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50",
+  "adaptive_src": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src",
+  "analysis_root": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl_transport_support_identifiability_20261209",
+  "argv": [
+    "code/htsi_analysis.py",
+    "--out",
+    "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl_transport_support_identifiability_20261209"
+  ],
+  "ckpt200_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200",
+  "ckpt30_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt30",
+  "cuda_available": true,
+  "cuda_device_count": 1,
+  "cuda_device_name": "GeForce RTX 2080 Ti",
+  "cwd": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl_transport_support_identifiability_20261209",
+  "data_root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+  "generated_utc": "2026-12-09T03:22:54.427183+00:00",
+  "python": "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "torch_version": "1.12.1+cu102"
+}

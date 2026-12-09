@@ -1,0 +1,5 @@
+budget,seed,path,bytes,sha256,epochs,delta_definition,n_records
+200ep,0,/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200/s0/offline_readout.json,994174,d858087cc681c77a9b769ca632399585199e851c9cfa51d730d00affc720d09d,"[0, 1, 2, 5, 10, 20, 50, 100, 200]",M_i(theta_jk) - M_i(theta_j0),405
+200ep,1,/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200/s1/offline_readout.json,997426,9b5da846ce3c9dd586f9bc967e55f119fd717b749a3f144c6201c2c5294a3503,"[0, 1, 2, 5, 10, 20, 50, 100, 200]",M_i(theta_jk) - M_i(theta_j0),405
+200ep,2,/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200/s2/offline_readout.json,995396,f97380660b5cf7ad358d40a273f947faa2c7a21ec90fc4efe64224175e8211f8,"[0, 1, 2, 5, 10, 20, 50, 100, 200]",M_i(theta_jk) - M_i(theta_j0),405
+30ep,0,/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt30/s0/offline_readout_v2.json,776523,9e17cd1498d65600f63adb75c5320d5988171b604b18a46a6608eb3f9ac22565,"[0, 1, 2, 5, 10, 20, 30]",M_i(theta_jk) - M_i(theta_j0),315

@@ -1,0 +1,4 @@
+metric,coef_mean,coef_ci_lo,coef_ci_hi,delta_rmse_mean,delta_rmse_ci_lo,delta_rmse_ci_hi,delta_r2_mean,delta_r2_ci_lo,delta_r2_ci_hi,n_boot
+support_mean_coefficient_cluster_bootstrap,0.02985482527988271,-0.007468782669682452,0.07869861081578373,,,,,,,3000
+support_clean_coefficient_cluster_bootstrap,0.029874603875605824,-0.00210518518820137,0.08146824576153323,,,,,,,3000
+support_mean_lonto_delta,,,,-0.00027523812543320177,-0.0013627236221910796,0.0009016786864475978,0.014912685976660452,-0.0419612835543571,0.07525109111858103,3000

@@ -1,0 +1,36 @@
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+Files already downloaded and verified
+[support] seed=0 j=1 support_mean=2.2014 damage200=-0.0772
+[support] seed=0 j=2 support_mean=1.6841 damage200=-0.0690
+[support] seed=0 j=3 support_mean=1.4753 damage200=-0.0521
+[support] seed=0 j=4 support_mean=1.4781 damage200=-0.0171
+[support] seed=0 j=5 support_mean=1.5000 damage200=-0.0091
+[support] seed=0 j=6 support_mean=1.6754 damage200=-0.0038
+[support] seed=0 j=7 support_mean=1.3429 damage200=0.0285
+[support] seed=0 j=8 support_mean=1.3819 damage200=-0.1004
+[support] seed=0 j=9 support_mean=1.2386 damage200=-0.0030
+[support] seed=1 j=1 support_mean=2.1544 damage200=-0.0785
+[support] seed=1 j=2 support_mean=1.6548 damage200=-0.0536
+[support] seed=1 j=3 support_mean=1.4840 damage200=-0.0562
+[support] seed=1 j=4 support_mean=1.4762 damage200=-0.0317
+[support] seed=1 j=5 support_mean=1.4752 damage200=-0.0016
+[support] seed=1 j=6 support_mean=1.5793 damage200=-0.0268
+[support] seed=1 j=7 support_mean=1.3050 damage200=0.0214
+[support] seed=1 j=8 support_mean=1.3413 damage200=-0.0612
+[support] seed=1 j=9 support_mean=1.2272 damage200=-0.0289
+[support] seed=2 j=1 support_mean=2.2040 damage200=-0.0776
+[support] seed=2 j=2 support_mean=1.6841 damage200=-0.0666
+[support] seed=2 j=3 support_mean=1.4883 damage200=-0.0625
+[support] seed=2 j=4 support_mean=1.4773 damage200=-0.0251
+[support] seed=2 j=5 support_mean=1.4679 damage200=0.0069
+[support] seed=2 j=6 support_mean=1.6230 damage200=0.0005
+[support] seed=2 j=7 support_mean=1.3271 damage200=0.0246
+[support] seed=2 j=8 support_mean=1.3665 damage200=-0.0524
+[support] seed=2 j=9 support_mean=1.2007 damage200=-0.0012
+[write] support_geometry.csv rows=1350
+[write] damage_alignment.csv rows=135
+[done] build runtime_sec=200.2

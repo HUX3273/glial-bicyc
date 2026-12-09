@@ -128,3 +128,38 @@ Brain 负责：研究假设、预注册分析、统计独立性审查、解释�
 - *A Closer Look at Rehearsal-Free Continual Learning*, CVPR CLVision Workshop 2023: distinguishes output/feature distillation and highlights the plasticity cost of restrictive feature matching. [CVPR paper](https://openaccess.thecvf.com/content/CVPR2023W/CLVision/papers/Smith_A_Closer_Look_at_Rehearsal-Free_Continual_Learning_CVPRW_2023_paper.pdf).
 
 Literature is context only; it does not validate H-TSI or any FSCCL mechanism.
+
+
+## 8. H-TSI final result — 2026-12-09 (supersedes Sections 4–6 as an active proposal)
+
+GitHub evidence: Draft PR #23, branch `htsi-transport-support-20261209`, artifacts `htsi/20261209/`.
+
+**H-TSI is closed NO-GO. Do not open FSCCL-74 from this result.**
+
+### Identity and scope
+- 189/189 200ep checkpoint rows matched the FSCCL-72 reference manifest on SHA256 and bytes.
+- 54 task-start/task-end pairs were used; Stage A-2 readout reproduced for all 3 seeds within (10^{-6}), maximum start difference (7.26\times10^{-8}), maximum delta difference (6.92\times10^{-8}).
+- 135 seed×new-task×old-task cells were analyzed at 200ep.
+- Actual `adapter_module` weights were absent from all 54 used checkpoints. No adapter was rebuilt. Therefore the measured quantity is **support-separation geometry**, not actual adapter error or adapter transport fidelity.
+- The taskbook's declared checkpoint root had an extra `autoresearch/adaptive50/` prefix and did not exist. Executor resolved the sibling `runs_autoresearch/stageA2_ckpt200` root; all artifacts matched the reference manifest. This path correction is documented and does not invalidate identity.
+
+### Result
+- Per-seed Pearson support-distance vs signed old-margin damage: (+0.277,+0.325,+0.357); Spearman (+0.401,+0.489,+0.475). The sign is opposite the preregistered hypothesis in all seeds.
+- Adding support to controls (new-task index, old-task index, start old margin, update norm) worsened LONTO RMSE by (+0.001727), with mean fold ΔR² (-192.257); LOSO improved only slightly (ΔRMSE (-0.000597), ΔR² (+0.023633)), insufficient under the joint criterion.
+- LONTO improved in 5/9 folds; 6/21 per-new-task and 2/9 per-old-task correlations were negative.
+- Cluster bootstrap support coefficient CI ([-0.007469,+0.078699]); LONTO ΔRMSE CI ([-0.001363,+0.000901]), both include zero.
+- 30ep is seed-0-only and separate: Pearson (-0.257), Spearman (-0.009); it cannot rescue the 200ep result.
+- The clean eval-transform sensitivity preserves the positive 200ep association; it does not change the decision.
+
+### Interpretation boundary
+1. H-TSI's support-separation proxy does not predict the true old-task margin damage with the hypothesized direction or reliable held-out incremental value.
+2. This does **not** prove that the actual H6 adapter extrapolates correctly or incorrectly; its weights were not saved, so actual map error was not measured.
+3. This does **not** prove that H6's Gaussian memory is useless. It only closes this particular support-distance proxy as a damage predictor.
+4. Do not implement support loss, W2 transport regularizer, adapter controller, or another renamed H-TSI variant. ECAF-R/ECAF-R2 are already closed too.
+5. H6 and official BiCyC remain unchanged; PDFEM remains Gate-0 FAIL and PR #21 unmerged.
+
+### Statistical caution
+LONTO fold R² is extremely unstable because each held-out new-task fold contains only 3–27 cells and some held-out targets have very small within-fold variance. Treat the LONTO RMSE and the pre-registered joint criterion as primary; do not over-interpret the very large negative mean fold ΔR² as a calibrated effect size. The negative decision does not depend on that single number: direction, RMSE, fold stability, and clustered intervals also fail.
+
+### Research-state update
+Sections 4–6 above described H-TSI as a pending analysis; that status is superseded. **There is currently no validated next controller hypothesis and no authorized Executor experiment.** The next Brain task is a cross-experiment synthesis of what information is and is not identifiable under the existing exemplar-free constraints, not another support metric or controller. Executor intervention is paused until that synthesis yields a distinct, falsifiable hypothesis and a reason the required signal can be observed without perturbing H6.

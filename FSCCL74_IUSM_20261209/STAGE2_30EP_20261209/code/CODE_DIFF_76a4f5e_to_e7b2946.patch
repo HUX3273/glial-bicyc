@@ -1,0 +1,13 @@
+diff --git a/fsccl74/run_iusm.py b/fsccl74/run_iusm.py
+index 6681ec4..11eb209 100644
+--- a/fsccl74/run_iusm.py
++++ b/fsccl74/run_iusm.py
+@@ -323,7 +323,7 @@ def main() -> int:
+ 
+     summary = {
+         "arm": args.arm,
+-        "stage": "10ep",
++        "stage": f"{args.nepochs}ep",
+         "seed": int(args.seed),
+         "A_last": metrics["A_last"],
+         "A_inc": metrics["A_inc"],

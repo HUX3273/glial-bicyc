@@ -1,0 +1,306 @@
+{
+  "A_inc": {
+    "iusm": {
+      "mean": 43.349999999999994,
+      "sd": 0.5248491846870549,
+      "values": [
+        43.029999999999994,
+        44.089999999999996,
+        42.93
+      ]
+    },
+    "reset": {
+      "mean": 43.24666666666667,
+      "sd": 0.6194800687314763,
+      "values": [
+        42.87,
+        44.12,
+        42.75
+      ]
+    }
+  },
+  "A_last": {
+    "iusm": {
+      "mean": 34.50333333333333,
+      "sd": 0.31857320805254935,
+      "values": [
+        34.11999999999999,
+        34.900000000000006,
+        34.489999999999995
+      ]
+    },
+    "reset": {
+      "mean": 34.50333333333334,
+      "sd": 0.383173879879911,
+      "values": [
+        34.3,
+        35.040000000000006,
+        34.17
+      ]
+    }
+  },
+  "Forget": {
+    "iusm": {
+      "mean": 8.846666666666668,
+      "sd": 0.3094439457406713,
+      "values": [
+        8.91,
+        9.190000000000001,
+        8.440000000000001
+      ]
+    },
+    "reset": {
+      "mean": 8.743333333333332,
+      "sd": 0.23809428571238214,
+      "values": [
+        8.569999999999999,
+        9.08,
+        8.579999999999997
+      ]
+    }
+  },
+  "commits": [
+    "e7b2946509eefe699e0246096dbd840a49a40476"
+  ],
+  "core_gate_pass": false,
+  "criteria": {
+    "A_inc_mean_improved": true,
+    "A_last_mean_improved": false,
+    "Forget_not_worse": false,
+    "max_task_delta_final": 0.4000000000000057,
+    "min_task_delta_final": -0.36666666666666714,
+    "paired_A_last_seed_count": 1,
+    "paired_A_last_seed_fraction": 0.3333333333333333,
+    "task_sanity_bound_-1pt": true
+  },
+  "historical_h6_30ep": {
+    "H6_30ep": {
+      "A_inc": {
+        "mean": 43.24666666666667,
+        "sd": 0.6194800687314763,
+        "values": [
+          42.87,
+          44.12,
+          42.75
+        ]
+      },
+      "A_last": {
+        "mean": 34.50333333333334,
+        "sd": 0.383173879879911,
+        "values": [
+          34.3,
+          35.040000000000006,
+          34.17
+        ]
+      },
+      "Forget": {
+        "mean": 8.743333333333332,
+        "sd": 0.23809428571238214,
+        "values": [
+          8.569999999999999,
+          9.08,
+          8.579999999999997
+        ]
+      },
+      "diag_task_mean": [
+        84.26666666666667,
+        38.666666666666664,
+        46.63333333333333,
+        34.599999999999994,
+        52.900000000000006,
+        33.53333333333333,
+        42.13333333333333,
+        34.666666666666664,
+        36.166666666666664,
+        28.899999999999995
+      ],
+      "final_task_mean": [
+        54.70000000000001,
+        23.566666666666666,
+        33.26666666666667,
+        23.46666666666667,
+        45.0,
+        25.433333333333337,
+        39.63333333333333,
+        33.36666666666667,
+        37.7,
+        28.899999999999995
+      ]
+    },
+    "IUSM_minus_H6_30ep": {
+      "A_inc": 0.10333333333332462,
+      "A_last": 0.0,
+      "Forget": 0.10333333333333528
+    },
+    "historical_positive": false,
+    "paired_A_inc_seed_count_vs_hist": 2,
+    "paired_A_last_seed_count_vs_hist": 1,
+    "path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/h6eff_30ep/per_seed_results.json",
+    "reset_matches_hist_exactly": true,
+    "reset_matches_hist_max_abs_final": 0.0,
+    "reset_matches_hist_max_abs_metrics": 0.0,
+    "scope": "Stage-1C H6_eff 30ep, seeds 0/1/2; config hash 2d93f81d692d...",
+    "sha256": "b42a7f8ee045e8d937edd63de246dc559c081f6c22ba9d1509c9885187f54a94"
+  },
+  "iusm_lifecycle": {
+    "all_checksums_match": true,
+    "all_state_files_exist": true,
+    "backbone_params": 62,
+    "optimizer_total_params": 72,
+    "saves_10_restores_9": true,
+    "seeds": [
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_30ep/H6-IUSM_s0_e7b2946509ee_b5aa234e6b05_fsccl74_30ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 0
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_30ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_30ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 1
+      },
+      {
+        "all_state_files_exist": true,
+        "audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_30ep/H6-IUSM_s2_e7b2946509ee_b5aa234e6b05_fsccl74_30ep/iusm_audit.jsonl",
+        "checksums_match": true,
+        "n_events": 21,
+        "n_state_params": [
+          62
+        ],
+        "n_state_tensors": [
+          62
+        ],
+        "restore_from_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "restore_skipped": 1,
+        "restore_tasks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "restores": 9,
+        "save_tasks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "saves": 10,
+        "seed": 2
+      }
+    ]
+  },
+  "stage": "30ep",
+  "verdict": "NO-GO"
+}

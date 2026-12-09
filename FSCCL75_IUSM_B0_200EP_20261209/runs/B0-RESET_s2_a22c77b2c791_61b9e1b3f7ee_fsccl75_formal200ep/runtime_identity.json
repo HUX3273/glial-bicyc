@@ -1,0 +1,40 @@
+{
+  "base_protocol_hash": "91587566e4ecf91e8a2126d22a4cb37bf926eee2906bb6d6edc5fa9c148da63b",
+  "bicyc": {
+    "git_blob_sha": "b6b82e4308066d209fd40670d145b8052a4cec49",
+    "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl75_formal_a22c77b/src/approach/bicyc.py",
+    "sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2"
+  },
+  "instantiated_approach": "approach.bicyc.Appr",
+  "iusm_audit": {
+    "all_state_params_positive": true,
+    "events": 0,
+    "restore_checksums": [],
+    "restore_from_tasks": [],
+    "restore_skipped": 0,
+    "restore_tasks": [],
+    "restores": 0,
+    "save_checksums": [],
+    "save_state_params": [],
+    "save_state_tensors": [],
+    "save_tasks": [],
+    "saves": 0
+  },
+  "iusm_audit_path": "",
+  "iusm_enabled": false,
+  "iusm_state_dir": "",
+  "mro_head": [
+    "approach.bicyc.Appr",
+    "approach.incremental_learning.Inc_Learning_Appr",
+    "builtins.object"
+  ],
+  "nepochs": 200,
+  "official_config_sha256": "5e9512e6d769d4651b0791f7fa3feea8792f3ec19956bd6592056a79bbbcff32",
+  "requested_arm": "B0-RESET",
+  "run_protocol_hash": "61b9e1b3f7eebda51ddf2dadf68f253f38034568059897456a72b95747e53a94",
+  "runtime_branch": "HEAD",
+  "runtime_commit": "a22c77b2c7915e0619f66820247ee5028043d55d",
+  "runtime_tree": "d4309919e056a3589766b4170dc0fa1785beb854",
+  "seed": 2,
+  "source_manifest_sha256": "9fe1dc46b112a00c5a1cc4de15cd30c790bba64f3c4835afb6a2be80893910cd"
+}

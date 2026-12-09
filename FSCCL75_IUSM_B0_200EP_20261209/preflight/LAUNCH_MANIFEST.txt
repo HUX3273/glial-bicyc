@@ -1,0 +1,20 @@
+=== B0-RESET seed=0 gpu=1
+pid=65415 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-RESET_s0_fsccl75_formal200ep_20261209_210053.log
+=== B0-IUSM seed=1 gpu=1
+pid=65423 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-IUSM_s1_fsccl75_formal200ep_20261209_210053.log
+=== B0-IUSM seed=0 gpu=3
+pid=65431 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-IUSM_s0_fsccl75_formal200ep_20261209_210053.log
+=== B0-RESET seed=1 gpu=3
+pid=65439 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-RESET_s1_fsccl75_formal200ep_20261209_210053.log
+=== B0-RESET seed=2 gpu=4
+pid=65447 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-RESET_s2_fsccl75_formal200ep_20261209_210053.log
+=== B0-IUSM seed=3 gpu=4
+pid=65457 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-IUSM_s3_fsccl75_formal200ep_20261209_210053.log
+=== B0-IUSM seed=2 gpu=5
+pid=65472 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-IUSM_s2_fsccl75_formal200ep_20261209_210053.log
+=== B0-RESET seed=3 gpu=5
+pid=65489 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-RESET_s3_fsccl75_formal200ep_20261209_210053.log
+=== B0-RESET seed=4 gpu=6
+pid=65504 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-RESET_s4_fsccl75_formal200ep_20261209_210053.log
+=== B0-IUSM seed=4 gpu=7
+pid=65525 log=/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/logs/B0-IUSM_s4_fsccl75_formal200ep_20261209_210053.log

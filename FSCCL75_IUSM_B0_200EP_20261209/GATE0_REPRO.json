@@ -1,0 +1,196 @@
+{
+  "five_seed_byte_identical": true,
+  "gate0_pass": true,
+  "seeds": [
+    {
+      "byte_identical": true,
+      "official_acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s0/results/acc_tag-2026-11-30-18-43-35.txt",
+      "official_ref": {
+        "A_inc": 67.09,
+        "A_last": 52.1,
+        "ForgetF10": 14.989999999999998,
+        "ForgetF9": 16.65555555555555,
+        "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s0/results/acc_tag-2026-11-30-18-43-35.txt",
+        "acc_tag_sha256": "6105af8e6577788c15546054f7eb42c659843e1a1469f84b9038e7509d4ffec3",
+        "delta_A_inc": 0.0,
+        "delta_A_last": 0.0,
+        "delta_ForgetF10": 0.0,
+        "delta_ForgetF9": 0.0,
+        "per_task_final_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "official_sha256": "6105af8e6577788c15546054f7eb42c659843e1a1469f84b9038e7509d4ffec3",
+      "reset_acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-RESET_s0_a22c77b2c791_a000ef92817d_fsccl75_formal200ep/cifar100_icarl_bicyc_B0_SMOKE_200EP_s0_B0-RESET/results/acc_tag-2026-12-09-21-00-56.txt",
+      "reset_metrics": {
+        "A_inc": 67.09,
+        "A_last": 52.1,
+        "ForgetF10": 14.989999999999998,
+        "ForgetF9": 16.65555555555555
+      },
+      "reset_sha256": "6105af8e6577788c15546054f7eb42c659843e1a1469f84b9038e7509d4ffec3",
+      "seed": 0
+    },
+    {
+      "byte_identical": true,
+      "official_acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s1/results/acc_tag-2026-11-30-18-43-35.txt",
+      "official_ref": {
+        "A_inc": 66.42999999999999,
+        "A_last": 52.02,
+        "ForgetF10": 14.410000000000002,
+        "ForgetF9": 16.011111111111113,
+        "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s1/results/acc_tag-2026-11-30-18-43-35.txt",
+        "acc_tag_sha256": "a12b8f8aff7644db5e2e08300ec5634241bc151378331679cfb07feb6d850a74",
+        "delta_A_inc": 0.0,
+        "delta_A_last": 0.0,
+        "delta_ForgetF10": 0.0,
+        "delta_ForgetF9": 0.0,
+        "per_task_final_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "official_sha256": "a12b8f8aff7644db5e2e08300ec5634241bc151378331679cfb07feb6d850a74",
+      "reset_acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-RESET_s1_a22c77b2c791_c90a7cb071eb_fsccl75_formal200ep/cifar100_icarl_bicyc_B0_SMOKE_200EP_s1_B0-RESET/results/acc_tag-2026-12-09-21-00-55.txt",
+      "reset_metrics": {
+        "A_inc": 66.42999999999999,
+        "A_last": 52.02,
+        "ForgetF10": 14.410000000000002,
+        "ForgetF9": 16.011111111111113
+      },
+      "reset_sha256": "a12b8f8aff7644db5e2e08300ec5634241bc151378331679cfb07feb6d850a74",
+      "seed": 1
+    },
+    {
+      "byte_identical": true,
+      "official_acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s2/results/acc_tag-2026-11-30-18-43-34.txt",
+      "official_ref": {
+        "A_inc": 66.86999999999999,
+        "A_last": 51.529999999999994,
+        "ForgetF10": 15.339999999999998,
+        "ForgetF9": 17.04444444444444,
+        "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s2/results/acc_tag-2026-11-30-18-43-34.txt",
+        "acc_tag_sha256": "d7df4fb33fdf0085bbd7a7dbb2daba25c4a9dbf73b4538589b6e02d342cb870b",
+        "delta_A_inc": 0.0,
+        "delta_A_last": 0.0,
+        "delta_ForgetF10": 0.0,
+        "delta_ForgetF9": 0.0,
+        "per_task_final_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "official_sha256": "d7df4fb33fdf0085bbd7a7dbb2daba25c4a9dbf73b4538589b6e02d342cb870b",
+      "reset_acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-RESET_s2_a22c77b2c791_61b9e1b3f7ee_fsccl75_formal200ep/cifar100_icarl_bicyc_B0_SMOKE_200EP_s2_B0-RESET/results/acc_tag-2026-12-09-21-00-56.txt",
+      "reset_metrics": {
+        "A_inc": 66.86999999999999,
+        "A_last": 51.529999999999994,
+        "ForgetF10": 15.339999999999998,
+        "ForgetF9": 17.04444444444444
+      },
+      "reset_sha256": "d7df4fb33fdf0085bbd7a7dbb2daba25c4a9dbf73b4538589b6e02d342cb870b",
+      "seed": 2
+    },
+    {
+      "byte_identical": true,
+      "official_acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s3/results/acc_tag-2026-11-30-18-43-35.txt",
+      "official_ref": {
+        "A_inc": 67.19,
+        "A_last": 51.989999999999995,
+        "ForgetF10": 15.2,
+        "ForgetF9": 16.88888888888889,
+        "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s3/results/acc_tag-2026-11-30-18-43-35.txt",
+        "acc_tag_sha256": "7977ce482d843792b4cd70d10f8a472144f6240323150dafea92f6a974ef51bb",
+        "delta_A_inc": 0.0,
+        "delta_A_last": 0.0,
+        "delta_ForgetF10": 0.0,
+        "delta_ForgetF9": 0.0,
+        "per_task_final_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "official_sha256": "7977ce482d843792b4cd70d10f8a472144f6240323150dafea92f6a974ef51bb",
+      "reset_acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-RESET_s3_a22c77b2c791_6ee1eb365c20_fsccl75_formal200ep/cifar100_icarl_bicyc_B0_SMOKE_200EP_s3_B0-RESET/results/acc_tag-2026-12-09-21-00-56.txt",
+      "reset_metrics": {
+        "A_inc": 67.19,
+        "A_last": 51.989999999999995,
+        "ForgetF10": 15.2,
+        "ForgetF9": 16.88888888888889
+      },
+      "reset_sha256": "7977ce482d843792b4cd70d10f8a472144f6240323150dafea92f6a974ef51bb",
+      "seed": 3
+    },
+    {
+      "byte_identical": true,
+      "official_acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s4/results/acc_tag-2026-11-30-22-22-31.txt",
+      "official_ref": {
+        "A_inc": 66.69,
+        "A_last": 52.69,
+        "ForgetF10": 13.999999999999996,
+        "ForgetF9": 15.555555555555552,
+        "acc_tag": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s4/results/acc_tag-2026-11-30-22-22-31.txt",
+        "acc_tag_sha256": "57fd03b13d8095333e6f677f9cc3e0ee32cdfeb320b145873c102889b1caa62a",
+        "delta_A_inc": 0.0,
+        "delta_A_last": 0.0,
+        "delta_ForgetF10": 0.0,
+        "delta_ForgetF9": 0.0,
+        "per_task_final_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "official_sha256": "57fd03b13d8095333e6f677f9cc3e0ee32cdfeb320b145873c102889b1caa62a",
+      "reset_acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-RESET_s4_a22c77b2c791_c1f897aefe72_fsccl75_formal200ep/cifar100_icarl_bicyc_B0_SMOKE_200EP_s4_B0-RESET/results/acc_tag-2026-12-09-21-00-56.txt",
+      "reset_metrics": {
+        "A_inc": 66.69,
+        "A_last": 52.69,
+        "ForgetF10": 13.999999999999996,
+        "ForgetF9": 15.555555555555552
+      },
+      "reset_sha256": "57fd03b13d8095333e6f677f9cc3e0ee32cdfeb320b145873c102889b1caa62a",
+      "seed": 4
+    }
+  ]
+}

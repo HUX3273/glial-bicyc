@@ -1,0 +1,11 @@
+arm,seed,gpu,phase
+B0-RESET,0,1,wave1
+B0-IUSM,1,1,wave1
+B0-IUSM,0,3,wave1
+B0-RESET,1,3,wave1
+B0-RESET,2,4,wave1
+B0-IUSM,3,4,wave1
+B0-IUSM,2,5,wave1
+B0-RESET,3,5,wave1
+B0-RESET,4,6,wave1
+B0-IUSM,4,7,wave1

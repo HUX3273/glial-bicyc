@@ -1,0 +1,2449 @@
+Files already downloaded and verified
+Files already downloaded and verified
+[(0, 10), (1, 10), (2, 10), (3, 10), (4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10)]
+************************************************************************************************************
+Task  0
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 4.0856 | kd 0.0000 | acc 3.35
+Epoch 001 | loss 3.7943 | kd 0.0000 | acc 4.97
+Epoch 002 | loss 3.3822 | kd 0.0000 | acc 12.81
+Epoch 003 | loss 3.0422 | kd 0.0000 | acc 19.88
+Epoch 004 | loss 2.8367 | kd 0.0000 | acc 24.16
+Epoch 005 | loss 2.6955 | kd 0.0000 | acc 27.23
+Epoch 006 | loss 2.5588 | kd 0.0000 | acc 30.80
+Epoch 007 | loss 2.4451 | kd 0.0000 | acc 33.08
+Epoch 008 | loss 2.3373 | kd 0.0000 | acc 35.59
+Epoch 009 | loss 2.2262 | kd 0.0000 | acc 38.34
+Epoch 010 | loss 2.1130 | kd 0.0000 | acc 40.96
+Epoch 011 | loss 1.9932 | kd 0.0000 | acc 43.91
+Epoch 012 | loss 1.8942 | kd 0.0000 | acc 46.55
+Epoch 013 | loss 1.8659 | kd 0.0000 | acc 47.33
+Epoch 014 | loss 1.7947 | kd 0.0000 | acc 49.63
+Epoch 015 | loss 1.7051 | kd 0.0000 | acc 51.19
+Epoch 016 | loss 1.6721 | kd 0.0000 | acc 52.58
+Epoch 017 | loss 1.5642 | kd 0.0000 | acc 54.41
+Epoch 018 | loss 1.5567 | kd 0.0000 | acc 55.20
+Epoch 019 | loss 1.5002 | kd 0.0000 | acc 56.65
+Epoch 020 | loss 1.4991 | kd 0.0000 | acc 56.98
+Epoch 021 | loss 1.4415 | kd 0.0000 | acc 58.45
+Epoch 022 | loss 1.4212 | kd 0.0000 | acc 58.64
+Epoch 023 | loss 1.3984 | kd 0.0000 | acc 59.73
+Epoch 024 | loss 1.3654 | kd 0.0000 | acc 60.27
+Epoch 025 | loss 1.3423 | kd 0.0000 | acc 60.93
+Epoch 026 | loss 1.3018 | kd 0.0000 | acc 61.49
+Epoch 027 | loss 1.2442 | kd 0.0000 | acc 63.18
+Epoch 028 | loss 1.2601 | kd 0.0000 | acc 62.77
+Epoch 029 | loss 1.2282 | kd 0.0000 | acc 63.57
+Epoch 030 | loss 1.2072 | kd 0.0000 | acc 63.92
+Epoch 031 | loss 1.1877 | kd 0.0000 | acc 64.80
+Epoch 032 | loss 1.1540 | kd 0.0000 | acc 65.62
+Epoch 033 | loss 1.1836 | kd 0.0000 | acc 65.19
+Epoch 034 | loss 1.1176 | kd 0.0000 | acc 67.30
+Epoch 035 | loss 1.1686 | kd 0.0000 | acc 65.16
+Epoch 036 | loss 1.1246 | kd 0.0000 | acc 66.62
+Epoch 037 | loss 1.1363 | kd 0.0000 | acc 66.00
+Epoch 038 | loss 1.1262 | kd 0.0000 | acc 65.86
+Epoch 039 | loss 1.1060 | kd 0.0000 | acc 66.91
+Epoch 040 | loss 1.0910 | kd 0.0000 | acc 66.98
+Epoch 041 | loss 1.0569 | kd 0.0000 | acc 68.03
+Epoch 042 | loss 1.0299 | kd 0.0000 | acc 68.89
+Epoch 043 | loss 1.0503 | kd 0.0000 | acc 68.11
+Epoch 044 | loss 1.0064 | kd 0.0000 | acc 69.21
+Epoch 045 | loss 1.0351 | kd 0.0000 | acc 68.58
+Epoch 046 | loss 1.0601 | kd 0.0000 | acc 67.86
+Epoch 047 | loss 1.0171 | kd 0.0000 | acc 69.29
+Epoch 048 | loss 1.0053 | kd 0.0000 | acc 70.04
+Epoch 049 | loss 0.9739 | kd 0.0000 | acc 70.74
+Epoch 050 | loss 0.9724 | kd 0.0000 | acc 70.41
+Epoch 051 | loss 0.9942 | kd 0.0000 | acc 70.18
+Epoch 052 | loss 0.9501 | kd 0.0000 | acc 71.64
+Epoch 053 | loss 1.0048 | kd 0.0000 | acc 69.43
+Epoch 054 | loss 1.0009 | kd 0.0000 | acc 70.11
+Epoch 055 | loss 1.0040 | kd 0.0000 | acc 69.92
+Epoch 056 | loss 0.9652 | kd 0.0000 | acc 70.61
+Epoch 057 | loss 0.9826 | kd 0.0000 | acc 70.51
+Epoch 058 | loss 0.9668 | kd 0.0000 | acc 70.28
+Epoch 059 | loss 0.9862 | kd 0.0000 | acc 70.70
+Epoch 060 | loss 0.7845 | kd 0.0000 | acc 75.91
+Epoch 061 | loss 0.6953 | kd 0.0000 | acc 78.62
+Epoch 062 | loss 0.6751 | kd 0.0000 | acc 79.32
+Epoch 063 | loss 0.6472 | kd 0.0000 | acc 79.23
+Epoch 064 | loss 0.6506 | kd 0.0000 | acc 79.79
+Epoch 065 | loss 0.6416 | kd 0.0000 | acc 79.92
+Epoch 066 | loss 0.5867 | kd 0.0000 | acc 81.50
+Epoch 067 | loss 0.6020 | kd 0.0000 | acc 81.60
+Epoch 068 | loss 0.6025 | kd 0.0000 | acc 81.23
+Epoch 069 | loss 0.5536 | kd 0.0000 | acc 82.45
+Epoch 070 | loss 0.5941 | kd 0.0000 | acc 81.36
+Epoch 071 | loss 0.5560 | kd 0.0000 | acc 82.66
+Epoch 072 | loss 0.5728 | kd 0.0000 | acc 82.12
+Epoch 073 | loss 0.5480 | kd 0.0000 | acc 82.70
+Epoch 074 | loss 0.5635 | kd 0.0000 | acc 82.00
+Epoch 075 | loss 0.5631 | kd 0.0000 | acc 82.04
+Epoch 076 | loss 0.5754 | kd 0.0000 | acc 82.23
+Epoch 077 | loss 0.5518 | kd 0.0000 | acc 82.86
+Epoch 078 | loss 0.5487 | kd 0.0000 | acc 82.41
+Epoch 079 | loss 0.5138 | kd 0.0000 | acc 83.95
+Epoch 080 | loss 0.5335 | kd 0.0000 | acc 83.04
+Epoch 081 | loss 0.5136 | kd 0.0000 | acc 83.86
+Epoch 082 | loss 0.5064 | kd 0.0000 | acc 83.72
+Epoch 083 | loss 0.5500 | kd 0.0000 | acc 82.98
+Epoch 084 | loss 0.5587 | kd 0.0000 | acc 82.87
+Epoch 085 | loss 0.5022 | kd 0.0000 | acc 84.45
+Epoch 086 | loss 0.4977 | kd 0.0000 | acc 84.38
+Epoch 087 | loss 0.5063 | kd 0.0000 | acc 84.15
+Epoch 088 | loss 0.5065 | kd 0.0000 | acc 83.76
+Epoch 089 | loss 0.4834 | kd 0.0000 | acc 84.89
+Epoch 090 | loss 0.5118 | kd 0.0000 | acc 83.90
+Epoch 091 | loss 0.5210 | kd 0.0000 | acc 83.36
+Epoch 092 | loss 0.5305 | kd 0.0000 | acc 83.83
+Epoch 093 | loss 0.4824 | kd 0.0000 | acc 85.32
+Epoch 094 | loss 0.5348 | kd 0.0000 | acc 83.54
+Epoch 095 | loss 0.4974 | kd 0.0000 | acc 84.49
+Epoch 096 | loss 0.4866 | kd 0.0000 | acc 84.90
+Epoch 097 | loss 0.4865 | kd 0.0000 | acc 84.65
+Epoch 098 | loss 0.4986 | kd 0.0000 | acc 84.49
+Epoch 099 | loss 0.5067 | kd 0.0000 | acc 84.43
+Epoch 100 | loss 0.4733 | kd 0.0000 | acc 84.92
+Epoch 101 | loss 0.4700 | kd 0.0000 | acc 85.16
+Epoch 102 | loss 0.4911 | kd 0.0000 | acc 84.40
+Epoch 103 | loss 0.4791 | kd 0.0000 | acc 85.00
+Epoch 104 | loss 0.4630 | kd 0.0000 | acc 85.24
+Epoch 105 | loss 0.4775 | kd 0.0000 | acc 84.84
+Epoch 106 | loss 0.4705 | kd 0.0000 | acc 85.45
+Epoch 107 | loss 0.4946 | kd 0.0000 | acc 84.83
+Epoch 108 | loss 0.4679 | kd 0.0000 | acc 85.28
+Epoch 109 | loss 0.4659 | kd 0.0000 | acc 85.61
+Epoch 110 | loss 0.4851 | kd 0.0000 | acc 84.67
+Epoch 111 | loss 0.4743 | kd 0.0000 | acc 85.01
+Epoch 112 | loss 0.4612 | kd 0.0000 | acc 85.51
+Epoch 113 | loss 0.4766 | kd 0.0000 | acc 84.97
+Epoch 114 | loss 0.4467 | kd 0.0000 | acc 85.98
+Epoch 115 | loss 0.4761 | kd 0.0000 | acc 85.28
+Epoch 116 | loss 0.4533 | kd 0.0000 | acc 86.02
+Epoch 117 | loss 0.4749 | kd 0.0000 | acc 84.56
+Epoch 118 | loss 0.4525 | kd 0.0000 | acc 85.74
+Epoch 119 | loss 0.4875 | kd 0.0000 | acc 84.94
+Epoch 120 | loss 0.4713 | kd 0.0000 | acc 85.47
+Epoch 121 | loss 0.4329 | kd 0.0000 | acc 86.07
+Epoch 122 | loss 0.4273 | kd 0.0000 | acc 86.47
+Epoch 123 | loss 0.4313 | kd 0.0000 | acc 86.19
+Epoch 124 | loss 0.4368 | kd 0.0000 | acc 86.57
+Epoch 125 | loss 0.4142 | kd 0.0000 | acc 86.61
+Epoch 126 | loss 0.3977 | kd 0.0000 | acc 87.37
+Epoch 127 | loss 0.4494 | kd 0.0000 | acc 85.78
+Epoch 128 | loss 0.4375 | kd 0.0000 | acc 86.29
+Epoch 129 | loss 0.4408 | kd 0.0000 | acc 86.21
+Epoch 130 | loss 0.4103 | kd 0.0000 | acc 86.72
+Epoch 131 | loss 0.4076 | kd 0.0000 | acc 86.95
+Epoch 132 | loss 0.4264 | kd 0.0000 | acc 86.52
+Epoch 133 | loss 0.4088 | kd 0.0000 | acc 86.70
+Epoch 134 | loss 0.4122 | kd 0.0000 | acc 86.89
+Epoch 135 | loss 0.4266 | kd 0.0000 | acc 86.62
+Epoch 136 | loss 0.4206 | kd 0.0000 | acc 87.24
+Epoch 137 | loss 0.4117 | kd 0.0000 | acc 86.94
+Epoch 138 | loss 0.4210 | kd 0.0000 | acc 86.53
+Epoch 139 | loss 0.4071 | kd 0.0000 | acc 87.28
+Epoch 140 | loss 0.4190 | kd 0.0000 | acc 86.88
+Epoch 141 | loss 0.4048 | kd 0.0000 | acc 87.38
+Epoch 142 | loss 0.3994 | kd 0.0000 | acc 87.33
+Epoch 143 | loss 0.4334 | kd 0.0000 | acc 86.55
+Epoch 144 | loss 0.4227 | kd 0.0000 | acc 86.72
+Epoch 145 | loss 0.4148 | kd 0.0000 | acc 87.27
+Epoch 146 | loss 0.4066 | kd 0.0000 | acc 86.95
+Epoch 147 | loss 0.4270 | kd 0.0000 | acc 86.17
+Epoch 148 | loss 0.4237 | kd 0.0000 | acc 86.23
+Epoch 149 | loss 0.4045 | kd 0.0000 | acc 86.98
+Epoch 150 | loss 0.4317 | kd 0.0000 | acc 86.23
+Epoch 151 | loss 0.4137 | kd 0.0000 | acc 86.69
+Epoch 152 | loss 0.4259 | kd 0.0000 | acc 86.75
+Epoch 153 | loss 0.4081 | kd 0.0000 | acc 86.90
+Epoch 154 | loss 0.4161 | kd 0.0000 | acc 86.50
+Epoch 155 | loss 0.4150 | kd 0.0000 | acc 86.71
+Epoch 156 | loss 0.4232 | kd 0.0000 | acc 86.76
+Epoch 157 | loss 0.4085 | kd 0.0000 | acc 87.04
+Epoch 158 | loss 0.4008 | kd 0.0000 | acc 86.92
+Epoch 159 | loss 0.4092 | kd 0.0000 | acc 87.09
+Epoch 160 | loss 0.4250 | kd 0.0000 | acc 86.50
+Epoch 161 | loss 0.4178 | kd 0.0000 | acc 86.69
+Epoch 162 | loss 0.3927 | kd 0.0000 | acc 87.15
+Epoch 163 | loss 0.3999 | kd 0.0000 | acc 87.38
+Epoch 164 | loss 0.4232 | kd 0.0000 | acc 86.60
+Epoch 165 | loss 0.4072 | kd 0.0000 | acc 86.81
+Epoch 166 | loss 0.3973 | kd 0.0000 | acc 87.27
+Epoch 167 | loss 0.3954 | kd 0.0000 | acc 87.19
+Epoch 168 | loss 0.4217 | kd 0.0000 | acc 86.70
+Epoch 169 | loss 0.4284 | kd 0.0000 | acc 86.68
+Epoch 170 | loss 0.4216 | kd 0.0000 | acc 86.69
+Epoch 171 | loss 0.4097 | kd 0.0000 | acc 87.15
+Epoch 172 | loss 0.4044 | kd 0.0000 | acc 87.05
+Epoch 173 | loss 0.3968 | kd 0.0000 | acc 87.16
+Epoch 174 | loss 0.4077 | kd 0.0000 | acc 86.97
+Epoch 175 | loss 0.4146 | kd 0.0000 | acc 86.85
+Epoch 176 | loss 0.4259 | kd 0.0000 | acc 86.18
+Epoch 177 | loss 0.4335 | kd 0.0000 | acc 86.52
+Epoch 178 | loss 0.3963 | kd 0.0000 | acc 87.38
+Epoch 179 | loss 0.4211 | kd 0.0000 | acc 86.31
+Epoch 180 | loss 0.4015 | kd 0.0000 | acc 87.09
+Epoch 181 | loss 0.3948 | kd 0.0000 | acc 87.81
+Epoch 182 | loss 0.4054 | kd 0.0000 | acc 87.09
+Epoch 183 | loss 0.4146 | kd 0.0000 | acc 86.93
+Epoch 184 | loss 0.3986 | kd 0.0000 | acc 87.31
+Epoch 185 | loss 0.4026 | kd 0.0000 | acc 87.00
+Epoch 186 | loss 0.4140 | kd 0.0000 | acc 86.56
+Epoch 187 | loss 0.4018 | kd 0.0000 | acc 87.17
+Epoch 188 | loss 0.4060 | kd 0.0000 | acc 86.72
+Epoch 189 | loss 0.4299 | kd 0.0000 | acc 86.47
+Epoch 190 | loss 0.4153 | kd 0.0000 | acc 86.61
+Epoch 191 | loss 0.4097 | kd 0.0000 | acc 87.04
+Epoch 192 | loss 0.3713 | kd 0.0000 | acc 88.20
+Epoch 193 | loss 0.4147 | kd 0.0000 | acc 86.74
+Epoch 194 | loss 0.3962 | kd 0.0000 | acc 87.50
+Epoch 195 | loss 0.3915 | kd 0.0000 | acc 87.60
+Epoch 196 | loss 0.4118 | kd 0.0000 | acc 87.15
+Epoch 197 | loss 0.4196 | kd 0.0000 | acc 86.51
+Epoch 198 | loss 0.4192 | kd 0.0000 | acc 86.56
+Epoch 199 | loss 0.4079 | kd 0.0000 | acc 87.02
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc=100.0%, forg=  0.0%| TAg acc=100.0%, forg=  0.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.7%, forg=  0.0%| TAg acc= 94.7%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  1
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.6135 | kd 25.1592 | acc 10.85
+Epoch 001 | loss 2.4430 | kd 15.9465 | acc 12.66
+Epoch 002 | loss 2.1462 | kd 9.4651 | acc 23.00
+Epoch 003 | loss 1.7771 | kd 6.4754 | acc 39.91
+Epoch 004 | loss 1.5702 | kd 4.8845 | acc 47.91
+Epoch 005 | loss 1.4718 | kd 3.8432 | acc 51.38
+Epoch 006 | loss 1.3758 | kd 3.1398 | acc 54.78
+Epoch 007 | loss 1.3174 | kd 2.6777 | acc 55.68
+Epoch 008 | loss 1.2652 | kd 2.3541 | acc 57.86
+Epoch 009 | loss 1.2293 | kd 2.1112 | acc 57.95
+Epoch 010 | loss 1.1911 | kd 1.9509 | acc 59.51
+Epoch 011 | loss 1.1530 | kd 1.8289 | acc 61.14
+Epoch 012 | loss 1.1345 | kd 1.6976 | acc 62.04
+Epoch 013 | loss 1.1047 | kd 1.6185 | acc 63.19
+Epoch 014 | loss 1.0669 | kd 1.5571 | acc 64.48
+Epoch 015 | loss 1.0538 | kd 1.4718 | acc 65.00
+Epoch 016 | loss 1.0443 | kd 1.4226 | acc 65.46
+Epoch 017 | loss 1.0181 | kd 1.3860 | acc 65.53
+Epoch 018 | loss 1.0162 | kd 1.3598 | acc 66.48
+Epoch 019 | loss 0.9994 | kd 1.3171 | acc 67.19
+Epoch 020 | loss 0.9726 | kd 1.2998 | acc 67.23
+Epoch 021 | loss 0.9523 | kd 1.2687 | acc 68.89
+Epoch 022 | loss 0.9376 | kd 1.2792 | acc 68.80
+Epoch 023 | loss 0.9384 | kd 1.2303 | acc 68.54
+Epoch 024 | loss 0.9414 | kd 1.2266 | acc 68.29
+Epoch 025 | loss 0.8769 | kd 1.2457 | acc 70.31
+Epoch 026 | loss 0.8921 | kd 1.2257 | acc 69.51
+Epoch 027 | loss 0.8605 | kd 1.2415 | acc 71.65
+Epoch 028 | loss 0.8879 | kd 1.2247 | acc 70.52
+Epoch 029 | loss 0.8620 | kd 1.2291 | acc 71.16
+Epoch 030 | loss 0.8567 | kd 1.2186 | acc 71.90
+Epoch 031 | loss 0.8522 | kd 1.2376 | acc 71.00
+Epoch 032 | loss 0.8260 | kd 1.2115 | acc 72.43
+Epoch 033 | loss 0.8153 | kd 1.2221 | acc 71.99
+Epoch 034 | loss 0.8227 | kd 1.2059 | acc 73.28
+Epoch 035 | loss 0.7884 | kd 1.2065 | acc 73.28
+Epoch 036 | loss 0.8165 | kd 1.2232 | acc 73.35
+Epoch 037 | loss 0.7670 | kd 1.2295 | acc 75.09
+Epoch 038 | loss 0.7452 | kd 1.2133 | acc 75.51
+Epoch 039 | loss 0.7524 | kd 1.2196 | acc 75.64
+Epoch 040 | loss 0.7500 | kd 1.2512 | acc 75.76
+Epoch 041 | loss 0.7175 | kd 1.2395 | acc 76.10
+Epoch 042 | loss 0.7533 | kd 1.2474 | acc 75.39
+Epoch 043 | loss 0.7577 | kd 1.2722 | acc 74.95
+Epoch 044 | loss 0.7222 | kd 1.2761 | acc 76.49
+Epoch 045 | loss 0.6989 | kd 1.2315 | acc 76.93
+Epoch 046 | loss 0.7129 | kd 1.2721 | acc 75.83
+Epoch 047 | loss 0.6932 | kd 1.2491 | acc 76.95
+Epoch 048 | loss 0.6911 | kd 1.2607 | acc 77.30
+Epoch 049 | loss 0.6943 | kd 1.2576 | acc 77.21
+Epoch 050 | loss 0.6799 | kd 1.2793 | acc 77.85
+Epoch 051 | loss 0.6769 | kd 1.3181 | acc 77.55
+Epoch 052 | loss 0.6724 | kd 1.3117 | acc 78.68
+Epoch 053 | loss 0.6562 | kd 1.2915 | acc 78.70
+Epoch 054 | loss 0.6494 | kd 1.3496 | acc 78.70
+Epoch 055 | loss 0.6474 | kd 1.3176 | acc 78.68
+Epoch 056 | loss 0.6434 | kd 1.3247 | acc 79.04
+Epoch 057 | loss 0.6168 | kd 1.2965 | acc 79.96
+Epoch 058 | loss 0.6175 | kd 1.3483 | acc 79.71
+Epoch 059 | loss 0.6206 | kd 1.3553 | acc 79.89
+Epoch 060 | loss 0.6266 | kd 1.3239 | acc 79.55
+Epoch 061 | loss 0.6246 | kd 1.2777 | acc 80.17
+Epoch 062 | loss 0.6084 | kd 1.2627 | acc 80.19
+Epoch 063 | loss 0.6192 | kd 1.2720 | acc 79.99
+Epoch 064 | loss 0.6294 | kd 1.2471 | acc 80.12
+Epoch 065 | loss 0.5980 | kd 1.2683 | acc 81.11
+Epoch 066 | loss 0.5934 | kd 1.2467 | acc 80.91
+Epoch 067 | loss 0.6043 | kd 1.2621 | acc 80.01
+Epoch 068 | loss 0.5951 | kd 1.2436 | acc 80.81
+Epoch 069 | loss 0.6153 | kd 1.2573 | acc 80.28
+Epoch 070 | loss 0.5785 | kd 1.2502 | acc 81.53
+Epoch 071 | loss 0.6126 | kd 1.2520 | acc 80.33
+Epoch 072 | loss 0.6247 | kd 1.2273 | acc 80.08
+Epoch 073 | loss 0.5766 | kd 1.2570 | acc 81.71
+Epoch 074 | loss 0.5951 | kd 1.2524 | acc 81.18
+Epoch 075 | loss 0.6063 | kd 1.2443 | acc 80.19
+Epoch 076 | loss 0.5949 | kd 1.2742 | acc 80.40
+Epoch 077 | loss 0.6090 | kd 1.2391 | acc 80.54
+Epoch 078 | loss 0.5854 | kd 1.2574 | acc 81.32
+Epoch 079 | loss 0.6087 | kd 1.2634 | acc 80.08
+Epoch 080 | loss 0.5917 | kd 1.2475 | acc 80.93
+Epoch 081 | loss 0.5827 | kd 1.2531 | acc 81.36
+Epoch 082 | loss 0.5829 | kd 1.2478 | acc 81.76
+Epoch 083 | loss 0.5936 | kd 1.2782 | acc 81.30
+Epoch 084 | loss 0.5950 | kd 1.2597 | acc 80.40
+Epoch 085 | loss 0.5823 | kd 1.2584 | acc 81.64
+Epoch 086 | loss 0.5987 | kd 1.2570 | acc 80.79
+Epoch 087 | loss 0.5905 | kd 1.2502 | acc 81.09
+Epoch 088 | loss 0.6070 | kd 1.2367 | acc 80.28
+Epoch 089 | loss 0.5915 | kd 1.2487 | acc 80.86
+Epoch 090 | loss 0.5752 | kd 1.2684 | acc 81.71
+Epoch 091 | loss 0.5795 | kd 1.2639 | acc 81.43
+Epoch 092 | loss 0.5883 | kd 1.2844 | acc 81.30
+Epoch 093 | loss 0.5843 | kd 1.2521 | acc 81.39
+Epoch 094 | loss 0.5815 | kd 1.2678 | acc 81.55
+Epoch 095 | loss 0.5713 | kd 1.2724 | acc 81.62
+Epoch 096 | loss 0.5976 | kd 1.2565 | acc 80.49
+Epoch 097 | loss 0.5720 | kd 1.2579 | acc 82.10
+Epoch 098 | loss 0.5679 | kd 1.2627 | acc 82.31
+Epoch 099 | loss 0.5807 | kd 1.2660 | acc 81.41
+Epoch 100 | loss 0.5856 | kd 1.2567 | acc 81.25
+Epoch 101 | loss 0.5667 | kd 1.2507 | acc 81.89
+Epoch 102 | loss 0.5636 | kd 1.2616 | acc 82.79
+Epoch 103 | loss 0.5822 | kd 1.2663 | acc 81.25
+Epoch 104 | loss 0.5603 | kd 1.2777 | acc 82.31
+Epoch 105 | loss 0.5692 | kd 1.2613 | acc 81.46
+Epoch 106 | loss 0.5738 | kd 1.2557 | acc 81.66
+Epoch 107 | loss 0.5744 | kd 1.2620 | acc 81.76
+Epoch 108 | loss 0.5748 | kd 1.2471 | acc 81.50
+Epoch 109 | loss 0.5848 | kd 1.2759 | acc 81.04
+Epoch 110 | loss 0.5667 | kd 1.2676 | acc 82.51
+Epoch 111 | loss 0.5649 | kd 1.2879 | acc 82.31
+Epoch 112 | loss 0.5757 | kd 1.2862 | acc 81.09
+Epoch 113 | loss 0.5691 | kd 1.2752 | acc 81.25
+Epoch 114 | loss 0.5730 | kd 1.2662 | acc 81.04
+Epoch 115 | loss 0.5788 | kd 1.2592 | acc 81.34
+Epoch 116 | loss 0.5692 | kd 1.2716 | acc 81.87
+Epoch 117 | loss 0.5717 | kd 1.2688 | acc 81.73
+Epoch 118 | loss 0.5528 | kd 1.2646 | acc 82.65
+Epoch 119 | loss 0.5701 | kd 1.2587 | acc 82.17
+Epoch 120 | loss 0.5706 | kd 1.2635 | acc 81.62
+Epoch 121 | loss 0.5516 | kd 1.2679 | acc 82.93
+Epoch 122 | loss 0.5704 | kd 1.2595 | acc 81.48
+Epoch 123 | loss 0.5678 | kd 1.2775 | acc 82.26
+Epoch 124 | loss 0.5663 | kd 1.2803 | acc 82.22
+Epoch 125 | loss 0.5740 | kd 1.2618 | acc 81.82
+Epoch 126 | loss 0.5738 | kd 1.2574 | acc 81.20
+Epoch 127 | loss 0.5644 | kd 1.2749 | acc 81.92
+Epoch 128 | loss 0.5662 | kd 1.2723 | acc 82.38
+Epoch 129 | loss 0.5789 | kd 1.2668 | acc 81.50
+Epoch 130 | loss 0.5806 | kd 1.2754 | acc 81.89
+Epoch 131 | loss 0.5644 | kd 1.2746 | acc 82.35
+Epoch 132 | loss 0.5819 | kd 1.2508 | acc 81.78
+Epoch 133 | loss 0.5713 | kd 1.2778 | acc 81.78
+Epoch 134 | loss 0.5575 | kd 1.2631 | acc 82.10
+Epoch 135 | loss 0.5596 | kd 1.2559 | acc 82.35
+Epoch 136 | loss 0.5848 | kd 1.2661 | acc 80.61
+Epoch 137 | loss 0.5566 | kd 1.2469 | acc 82.61
+Epoch 138 | loss 0.5719 | kd 1.2714 | acc 81.82
+Epoch 139 | loss 0.5899 | kd 1.2722 | acc 81.62
+Epoch 140 | loss 0.5560 | kd 1.2700 | acc 82.19
+Epoch 141 | loss 0.5610 | kd 1.2873 | acc 81.71
+Epoch 142 | loss 0.5707 | kd 1.2800 | acc 81.55
+Epoch 143 | loss 0.5751 | kd 1.2649 | acc 82.03
+Epoch 144 | loss 0.5759 | kd 1.2573 | acc 81.25
+Epoch 145 | loss 0.5695 | kd 1.2801 | acc 81.96
+Epoch 146 | loss 0.5598 | kd 1.2614 | acc 82.56
+Epoch 147 | loss 0.5790 | kd 1.2607 | acc 81.30
+Epoch 148 | loss 0.5599 | kd 1.2655 | acc 82.86
+Epoch 149 | loss 0.5743 | kd 1.2682 | acc 81.96
+Epoch 150 | loss 0.5744 | kd 1.2646 | acc 81.78
+Epoch 151 | loss 0.5621 | kd 1.2663 | acc 81.36
+Epoch 152 | loss 0.5789 | kd 1.2569 | acc 81.73
+Epoch 153 | loss 0.5708 | kd 1.2679 | acc 81.50
+Epoch 154 | loss 0.5630 | kd 1.2541 | acc 82.10
+Epoch 155 | loss 0.5821 | kd 1.2591 | acc 81.02
+Epoch 156 | loss 0.5703 | kd 1.2638 | acc 82.12
+Epoch 157 | loss 0.5715 | kd 1.2624 | acc 82.01
+Epoch 158 | loss 0.5565 | kd 1.2660 | acc 82.10
+Epoch 159 | loss 0.5796 | kd 1.2849 | acc 81.59
+Epoch 160 | loss 0.5741 | kd 1.2808 | acc 81.71
+Epoch 161 | loss 0.5826 | kd 1.2597 | acc 81.64
+Epoch 162 | loss 0.5492 | kd 1.2702 | acc 82.24
+Epoch 163 | loss 0.5622 | kd 1.2706 | acc 81.85
+Epoch 164 | loss 0.5547 | kd 1.2879 | acc 82.61
+Epoch 165 | loss 0.5564 | kd 1.2754 | acc 81.73
+Epoch 166 | loss 0.5553 | kd 1.2741 | acc 82.31
+Epoch 167 | loss 0.5680 | kd 1.2706 | acc 81.62
+Epoch 168 | loss 0.5610 | kd 1.2668 | acc 82.22
+Epoch 169 | loss 0.5687 | kd 1.2765 | acc 81.82
+Epoch 170 | loss 0.5609 | kd 1.2649 | acc 82.33
+Epoch 171 | loss 0.5566 | kd 1.2513 | acc 82.26
+Epoch 172 | loss 0.5865 | kd 1.2815 | acc 81.02
+Epoch 173 | loss 0.5610 | kd 1.2770 | acc 82.28
+Epoch 174 | loss 0.5605 | kd 1.2694 | acc 82.42
+Epoch 175 | loss 0.5630 | kd 1.2599 | acc 82.42
+Epoch 176 | loss 0.5541 | kd 1.2613 | acc 82.86
+Epoch 177 | loss 0.5827 | kd 1.2724 | acc 81.18
+Epoch 178 | loss 0.5773 | kd 1.2589 | acc 80.70
+Epoch 179 | loss 0.5614 | kd 1.2683 | acc 82.58
+Epoch 180 | loss 0.5669 | kd 1.2604 | acc 81.53
+Epoch 181 | loss 0.5570 | kd 1.2647 | acc 82.24
+Epoch 182 | loss 0.5603 | kd 1.2706 | acc 81.41
+Epoch 183 | loss 0.5619 | kd 1.2772 | acc 81.48
+Epoch 184 | loss 0.5646 | kd 1.2611 | acc 81.46
+Epoch 185 | loss 0.5536 | kd 1.2635 | acc 82.70
+Epoch 186 | loss 0.5545 | kd 1.2937 | acc 82.28
+Epoch 187 | loss 0.5522 | kd 1.2747 | acc 82.42
+Epoch 188 | loss 0.5706 | kd 1.2515 | acc 81.48
+Epoch 189 | loss 0.5641 | kd 1.2770 | acc 81.59
+Epoch 190 | loss 0.5834 | kd 1.2769 | acc 81.39
+Epoch 191 | loss 0.5582 | kd 1.2766 | acc 82.47
+Epoch 192 | loss 0.5688 | kd 1.2563 | acc 82.03
+Epoch 193 | loss 0.5539 | kd 1.2851 | acc 82.24
+Epoch 194 | loss 0.5763 | kd 1.2740 | acc 81.32
+Epoch 195 | loss 0.5774 | kd 1.2587 | acc 80.91
+Epoch 196 | loss 0.5643 | kd 1.2622 | acc 81.14
+Epoch 197 | loss 0.5520 | kd 1.2549 | acc 82.42
+Epoch 198 | loss 0.5757 | kd 1.2568 | acc 80.93
+Epoch 199 | loss 0.5502 | kd 1.2759 | acc 82.65
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.9%, forg=  0.1%| TAg acc= 99.0%, forg=  1.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.5%, forg=  0.2%| TAg acc= 86.7%, forg=  8.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 93.9%, forg=  0.0%| TAg acc= 82.7%, forg=  0.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 75.8%, forg=  0.0%| TAg acc= 64.5%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  2
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.5775 | kd 30.0387 | acc 10.50
+Epoch 001 | loss 2.3591 | kd 18.8719 | acc 15.14
+Epoch 002 | loss 1.8995 | kd 12.3597 | acc 32.28
+Epoch 003 | loss 1.4121 | kd 8.4241 | acc 55.15
+Epoch 004 | loss 1.2058 | kd 5.9444 | acc 62.57
+Epoch 005 | loss 1.1030 | kd 4.4862 | acc 65.69
+Epoch 006 | loss 1.0226 | kd 3.4892 | acc 68.08
+Epoch 007 | loss 0.9486 | kd 2.8432 | acc 71.02
+Epoch 008 | loss 0.9168 | kd 2.3939 | acc 71.32
+Epoch 009 | loss 0.8558 | kd 2.0909 | acc 73.53
+Epoch 010 | loss 0.8190 | kd 1.8471 | acc 74.70
+Epoch 011 | loss 0.8069 | kd 1.7136 | acc 75.14
+Epoch 012 | loss 0.7805 | kd 1.5297 | acc 75.46
+Epoch 013 | loss 0.7667 | kd 1.4636 | acc 76.06
+Epoch 014 | loss 0.7356 | kd 1.3379 | acc 77.11
+Epoch 015 | loss 0.7146 | kd 1.2710 | acc 76.88
+Epoch 016 | loss 0.7020 | kd 1.2267 | acc 77.16
+Epoch 017 | loss 0.6995 | kd 1.1393 | acc 77.87
+Epoch 018 | loss 0.6933 | kd 1.1208 | acc 78.10
+Epoch 019 | loss 0.6627 | kd 1.0833 | acc 79.27
+Epoch 020 | loss 0.6549 | kd 1.0480 | acc 79.11
+Epoch 021 | loss 0.6458 | kd 1.0308 | acc 79.76
+Epoch 022 | loss 0.6295 | kd 1.0107 | acc 79.55
+Epoch 023 | loss 0.6118 | kd 0.9718 | acc 80.01
+Epoch 024 | loss 0.6144 | kd 1.0198 | acc 80.47
+Epoch 025 | loss 0.5981 | kd 0.9459 | acc 80.95
+Epoch 026 | loss 0.6019 | kd 0.9355 | acc 80.65
+Epoch 027 | loss 0.5836 | kd 0.9314 | acc 81.34
+Epoch 028 | loss 0.5910 | kd 0.9466 | acc 81.09
+Epoch 029 | loss 0.5882 | kd 0.9549 | acc 80.65
+Epoch 030 | loss 0.5701 | kd 0.9255 | acc 81.78
+Epoch 031 | loss 0.5641 | kd 0.9271 | acc 82.33
+Epoch 032 | loss 0.5491 | kd 0.9438 | acc 82.24
+Epoch 033 | loss 0.5425 | kd 0.9243 | acc 82.67
+Epoch 034 | loss 0.5301 | kd 0.9327 | acc 83.07
+Epoch 035 | loss 0.5382 | kd 0.9349 | acc 82.19
+Epoch 036 | loss 0.5184 | kd 0.9039 | acc 83.20
+Epoch 037 | loss 0.5089 | kd 0.9243 | acc 83.69
+Epoch 038 | loss 0.5255 | kd 0.9038 | acc 82.95
+Epoch 039 | loss 0.5084 | kd 0.9329 | acc 84.12
+Epoch 040 | loss 0.5335 | kd 0.9054 | acc 82.97
+Epoch 041 | loss 0.5145 | kd 0.9320 | acc 82.70
+Epoch 042 | loss 0.5143 | kd 0.9098 | acc 83.09
+Epoch 043 | loss 0.4753 | kd 0.9100 | acc 84.74
+Epoch 044 | loss 0.4794 | kd 0.9160 | acc 84.70
+Epoch 045 | loss 0.4803 | kd 0.9315 | acc 84.97
+Epoch 046 | loss 0.4998 | kd 0.8815 | acc 84.35
+Epoch 047 | loss 0.4771 | kd 0.9012 | acc 85.41
+Epoch 048 | loss 0.4757 | kd 0.9250 | acc 84.35
+Epoch 049 | loss 0.4774 | kd 0.9022 | acc 84.47
+Epoch 050 | loss 0.4806 | kd 0.9028 | acc 84.72
+Epoch 051 | loss 0.4729 | kd 0.8988 | acc 84.70
+Epoch 052 | loss 0.4636 | kd 0.9048 | acc 85.20
+Epoch 053 | loss 0.4797 | kd 0.9008 | acc 84.40
+Epoch 054 | loss 0.4564 | kd 0.9121 | acc 85.59
+Epoch 055 | loss 0.4571 | kd 0.8993 | acc 85.48
+Epoch 056 | loss 0.4518 | kd 0.9065 | acc 85.62
+Epoch 057 | loss 0.4549 | kd 0.8950 | acc 85.32
+Epoch 058 | loss 0.4416 | kd 0.9229 | acc 85.80
+Epoch 059 | loss 0.4428 | kd 0.9173 | acc 86.17
+Epoch 060 | loss 0.4257 | kd 0.8541 | acc 86.63
+Epoch 061 | loss 0.4320 | kd 0.8291 | acc 86.93
+Epoch 062 | loss 0.4318 | kd 0.8086 | acc 86.24
+Epoch 063 | loss 0.4503 | kd 0.7980 | acc 85.82
+Epoch 064 | loss 0.4361 | kd 0.8036 | acc 85.78
+Epoch 065 | loss 0.4380 | kd 0.8057 | acc 85.78
+Epoch 066 | loss 0.4252 | kd 0.7911 | acc 86.47
+Epoch 067 | loss 0.4326 | kd 0.7815 | acc 86.90
+Epoch 068 | loss 0.4336 | kd 0.7927 | acc 86.42
+Epoch 069 | loss 0.4271 | kd 0.7749 | acc 86.33
+Epoch 070 | loss 0.4480 | kd 0.7980 | acc 85.82
+Epoch 071 | loss 0.4275 | kd 0.7942 | acc 86.14
+Epoch 072 | loss 0.4385 | kd 0.7975 | acc 86.21
+Epoch 073 | loss 0.4250 | kd 0.8000 | acc 86.90
+Epoch 074 | loss 0.4475 | kd 0.7850 | acc 85.36
+Epoch 075 | loss 0.4387 | kd 0.7972 | acc 86.03
+Epoch 076 | loss 0.4498 | kd 0.7774 | acc 85.89
+Epoch 077 | loss 0.4191 | kd 0.7846 | acc 86.93
+Epoch 078 | loss 0.4447 | kd 0.7777 | acc 85.82
+Epoch 079 | loss 0.4375 | kd 0.7759 | acc 86.37
+Epoch 080 | loss 0.4479 | kd 0.7690 | acc 85.36
+Epoch 081 | loss 0.4224 | kd 0.7845 | acc 87.09
+Epoch 082 | loss 0.4411 | kd 0.7836 | acc 86.33
+Epoch 083 | loss 0.4328 | kd 0.7809 | acc 87.09
+Epoch 084 | loss 0.4313 | kd 0.8039 | acc 86.14
+Epoch 085 | loss 0.4379 | kd 0.7911 | acc 86.51
+Epoch 086 | loss 0.4318 | kd 0.7712 | acc 86.90
+Epoch 087 | loss 0.4241 | kd 0.7792 | acc 87.02
+Epoch 088 | loss 0.4342 | kd 0.7684 | acc 86.14
+Epoch 089 | loss 0.4174 | kd 0.7795 | acc 86.97
+Epoch 090 | loss 0.4122 | kd 0.7729 | acc 87.41
+Epoch 091 | loss 0.4048 | kd 0.7729 | acc 87.73
+Epoch 092 | loss 0.4173 | kd 0.7874 | acc 86.53
+Epoch 093 | loss 0.4121 | kd 0.7580 | acc 87.52
+Epoch 094 | loss 0.4200 | kd 0.7781 | acc 86.56
+Epoch 095 | loss 0.4352 | kd 0.7675 | acc 86.37
+Epoch 096 | loss 0.4287 | kd 0.7825 | acc 86.21
+Epoch 097 | loss 0.4362 | kd 0.7730 | acc 86.51
+Epoch 098 | loss 0.4296 | kd 0.7716 | acc 86.42
+Epoch 099 | loss 0.4275 | kd 0.7708 | acc 86.67
+Epoch 100 | loss 0.4273 | kd 0.7763 | acc 86.83
+Epoch 101 | loss 0.4173 | kd 0.7845 | acc 86.74
+Epoch 102 | loss 0.4238 | kd 0.7571 | acc 86.37
+Epoch 103 | loss 0.4195 | kd 0.7764 | acc 86.72
+Epoch 104 | loss 0.4358 | kd 0.7702 | acc 86.44
+Epoch 105 | loss 0.4286 | kd 0.7814 | acc 86.81
+Epoch 106 | loss 0.4341 | kd 0.7491 | acc 86.26
+Epoch 107 | loss 0.4070 | kd 0.7721 | acc 86.79
+Epoch 108 | loss 0.4190 | kd 0.7617 | acc 86.56
+Epoch 109 | loss 0.4087 | kd 0.7847 | acc 87.16
+Epoch 110 | loss 0.4232 | kd 0.7665 | acc 86.44
+Epoch 111 | loss 0.4052 | kd 0.7841 | acc 88.10
+Epoch 112 | loss 0.4187 | kd 0.7797 | acc 86.90
+Epoch 113 | loss 0.4104 | kd 0.7848 | acc 86.79
+Epoch 114 | loss 0.4143 | kd 0.7571 | acc 86.83
+Epoch 115 | loss 0.4092 | kd 0.7796 | acc 87.45
+Epoch 116 | loss 0.4018 | kd 0.7716 | acc 87.91
+Epoch 117 | loss 0.4140 | kd 0.7743 | acc 86.63
+Epoch 118 | loss 0.4209 | kd 0.7607 | acc 86.86
+Epoch 119 | loss 0.4235 | kd 0.7813 | acc 86.51
+Epoch 120 | loss 0.4245 | kd 0.7786 | acc 86.17
+Epoch 121 | loss 0.4212 | kd 0.7763 | acc 86.21
+Epoch 122 | loss 0.3981 | kd 0.7621 | acc 88.07
+Epoch 123 | loss 0.4158 | kd 0.7675 | acc 86.81
+Epoch 124 | loss 0.4118 | kd 0.7525 | acc 87.43
+Epoch 125 | loss 0.4046 | kd 0.7701 | acc 87.34
+Epoch 126 | loss 0.4060 | kd 0.7474 | acc 87.18
+Epoch 127 | loss 0.4129 | kd 0.7660 | acc 87.11
+Epoch 128 | loss 0.4107 | kd 0.7523 | acc 87.59
+Epoch 129 | loss 0.4260 | kd 0.7807 | acc 86.56
+Epoch 130 | loss 0.4185 | kd 0.7670 | acc 86.90
+Epoch 131 | loss 0.4204 | kd 0.7573 | acc 86.35
+Epoch 132 | loss 0.4350 | kd 0.7750 | acc 85.68
+Epoch 133 | loss 0.4060 | kd 0.7726 | acc 87.04
+Epoch 134 | loss 0.4183 | kd 0.7651 | acc 87.36
+Epoch 135 | loss 0.4138 | kd 0.7603 | acc 87.59
+Epoch 136 | loss 0.4202 | kd 0.7705 | acc 85.85
+Epoch 137 | loss 0.4239 | kd 0.7746 | acc 86.01
+Epoch 138 | loss 0.4189 | kd 0.7560 | acc 87.36
+Epoch 139 | loss 0.4235 | kd 0.7552 | acc 86.47
+Epoch 140 | loss 0.4202 | kd 0.7510 | acc 86.70
+Epoch 141 | loss 0.4305 | kd 0.7445 | acc 86.17
+Epoch 142 | loss 0.4162 | kd 0.7568 | acc 87.11
+Epoch 143 | loss 0.4197 | kd 0.7519 | acc 86.40
+Epoch 144 | loss 0.4212 | kd 0.7617 | acc 87.04
+Epoch 145 | loss 0.4193 | kd 0.7657 | acc 86.81
+Epoch 146 | loss 0.4249 | kd 0.7684 | acc 86.81
+Epoch 147 | loss 0.4040 | kd 0.7713 | acc 87.50
+Epoch 148 | loss 0.4045 | kd 0.7631 | acc 86.95
+Epoch 149 | loss 0.4244 | kd 0.7646 | acc 86.47
+Epoch 150 | loss 0.4254 | kd 0.7464 | acc 86.51
+Epoch 151 | loss 0.4104 | kd 0.7538 | acc 86.99
+Epoch 152 | loss 0.4182 | kd 0.7640 | acc 87.09
+Epoch 153 | loss 0.4078 | kd 0.7572 | acc 87.29
+Epoch 154 | loss 0.4279 | kd 0.7694 | acc 86.28
+Epoch 155 | loss 0.4231 | kd 0.7464 | acc 86.51
+Epoch 156 | loss 0.4096 | kd 0.7725 | acc 87.75
+Epoch 157 | loss 0.4165 | kd 0.7504 | acc 87.20
+Epoch 158 | loss 0.4179 | kd 0.7517 | acc 87.09
+Epoch 159 | loss 0.4212 | kd 0.7594 | acc 86.88
+Epoch 160 | loss 0.4077 | kd 0.7497 | acc 87.11
+Epoch 161 | loss 0.4299 | kd 0.7651 | acc 86.42
+Epoch 162 | loss 0.4152 | kd 0.7692 | acc 86.65
+Epoch 163 | loss 0.4094 | kd 0.7761 | acc 86.99
+Epoch 164 | loss 0.4089 | kd 0.7505 | acc 87.20
+Epoch 165 | loss 0.4168 | kd 0.7732 | acc 86.74
+Epoch 166 | loss 0.4177 | kd 0.7626 | acc 86.63
+Epoch 167 | loss 0.4133 | kd 0.7590 | acc 86.60
+Epoch 168 | loss 0.4065 | kd 0.7643 | acc 87.50
+Epoch 169 | loss 0.4135 | kd 0.7555 | acc 87.04
+Epoch 170 | loss 0.4074 | kd 0.7497 | acc 87.16
+Epoch 171 | loss 0.4104 | kd 0.7630 | acc 86.95
+Epoch 172 | loss 0.4121 | kd 0.7786 | acc 86.99
+Epoch 173 | loss 0.4247 | kd 0.7757 | acc 86.24
+Epoch 174 | loss 0.4174 | kd 0.7686 | acc 86.99
+Epoch 175 | loss 0.4155 | kd 0.7516 | acc 86.65
+Epoch 176 | loss 0.4306 | kd 0.7509 | acc 86.28
+Epoch 177 | loss 0.4078 | kd 0.7529 | acc 87.16
+Epoch 178 | loss 0.4061 | kd 0.7663 | acc 87.25
+Epoch 179 | loss 0.4096 | kd 0.7600 | acc 86.67
+Epoch 180 | loss 0.4289 | kd 0.7321 | acc 86.42
+Epoch 181 | loss 0.4222 | kd 0.7441 | acc 86.63
+Epoch 182 | loss 0.4183 | kd 0.7716 | acc 86.56
+Epoch 183 | loss 0.4104 | kd 0.7553 | acc 87.29
+Epoch 184 | loss 0.4138 | kd 0.7613 | acc 86.83
+Epoch 185 | loss 0.4242 | kd 0.7439 | acc 85.89
+Epoch 186 | loss 0.4127 | kd 0.7444 | acc 86.76
+Epoch 187 | loss 0.4194 | kd 0.7837 | acc 86.40
+Epoch 188 | loss 0.4159 | kd 0.7697 | acc 86.76
+Epoch 189 | loss 0.4219 | kd 0.7693 | acc 87.16
+Epoch 190 | loss 0.4083 | kd 0.7624 | acc 87.11
+Epoch 191 | loss 0.4193 | kd 0.7579 | acc 86.86
+Epoch 192 | loss 0.4120 | kd 0.7541 | acc 86.76
+Epoch 193 | loss 0.3995 | kd 0.7574 | acc 87.41
+Epoch 194 | loss 0.4065 | kd 0.7674 | acc 87.45
+Epoch 195 | loss 0.4039 | kd 0.7346 | acc 87.13
+Epoch 196 | loss 0.4259 | kd 0.7604 | acc 86.58
+Epoch 197 | loss 0.4114 | kd 0.7590 | acc 86.70
+Epoch 198 | loss 0.4018 | kd 0.7434 | acc 87.22
+Epoch 199 | loss 0.4106 | kd 0.7495 | acc 87.16
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.8%, forg=  0.2%| TAg acc= 96.9%, forg=  3.1% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.7%, forg=  0.0%| TAg acc= 82.3%, forg= 12.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 93.4%, forg=  0.5%| TAg acc= 74.9%, forg=  7.8% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.2%, forg= -1.4%| TAg acc= 59.0%, forg=  5.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 97.1%, forg=  0.0%| TAg acc= 83.0%, forg=  0.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 87.5%, forg=  0.0%| TAg acc= 71.3%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  3
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.7915 | kd 34.6098 | acc 7.44
+Epoch 001 | loss 2.5873 | kd 21.3755 | acc 10.11
+Epoch 002 | loss 2.0690 | kd 14.2651 | acc 26.61
+Epoch 003 | loss 1.5391 | kd 10.1080 | acc 47.68
+Epoch 004 | loss 1.3388 | kd 7.2445 | acc 56.32
+Epoch 005 | loss 1.2344 | kd 5.3635 | acc 59.72
+Epoch 006 | loss 1.1530 | kd 4.1133 | acc 63.07
+Epoch 007 | loss 1.0761 | kd 3.2352 | acc 66.04
+Epoch 008 | loss 1.0256 | kd 2.6144 | acc 66.36
+Epoch 009 | loss 1.0045 | kd 2.2003 | acc 67.33
+Epoch 010 | loss 0.9704 | kd 1.8753 | acc 67.88
+Epoch 011 | loss 0.9258 | kd 1.6567 | acc 69.76
+Epoch 012 | loss 0.9058 | kd 1.4793 | acc 69.62
+Epoch 013 | loss 0.8903 | kd 1.3373 | acc 70.82
+Epoch 014 | loss 0.8505 | kd 1.2463 | acc 71.74
+Epoch 015 | loss 0.8474 | kd 1.1572 | acc 72.40
+Epoch 016 | loss 0.8170 | kd 1.0962 | acc 73.14
+Epoch 017 | loss 0.8026 | kd 1.0339 | acc 74.03
+Epoch 018 | loss 0.7952 | kd 1.0260 | acc 73.67
+Epoch 019 | loss 0.7871 | kd 0.9808 | acc 73.30
+Epoch 020 | loss 0.7623 | kd 0.9632 | acc 74.77
+Epoch 021 | loss 0.7593 | kd 0.9317 | acc 73.99
+Epoch 022 | loss 0.7491 | kd 0.9253 | acc 74.47
+Epoch 023 | loss 0.7365 | kd 0.9385 | acc 75.46
+Epoch 024 | loss 0.7268 | kd 0.8981 | acc 75.57
+Epoch 025 | loss 0.7132 | kd 0.8970 | acc 76.24
+Epoch 026 | loss 0.7076 | kd 0.8659 | acc 76.63
+Epoch 027 | loss 0.6939 | kd 0.9103 | acc 76.95
+Epoch 028 | loss 0.6919 | kd 0.8734 | acc 77.09
+Epoch 029 | loss 0.6855 | kd 0.8967 | acc 77.23
+Epoch 030 | loss 0.6877 | kd 0.8761 | acc 76.91
+Epoch 031 | loss 0.6966 | kd 0.8900 | acc 76.54
+Epoch 032 | loss 0.6638 | kd 0.8756 | acc 78.26
+Epoch 033 | loss 0.6616 | kd 0.9275 | acc 78.22
+Epoch 034 | loss 0.6411 | kd 0.8883 | acc 78.08
+Epoch 035 | loss 0.6533 | kd 0.8918 | acc 78.03
+Epoch 036 | loss 0.6455 | kd 0.8678 | acc 78.45
+Epoch 037 | loss 0.6376 | kd 0.8624 | acc 78.56
+Epoch 038 | loss 0.6418 | kd 0.8873 | acc 79.37
+Epoch 039 | loss 0.6333 | kd 0.8543 | acc 78.84
+Epoch 040 | loss 0.6217 | kd 0.8883 | acc 79.85
+Epoch 041 | loss 0.6230 | kd 0.8466 | acc 79.32
+Epoch 042 | loss 0.6215 | kd 0.8585 | acc 79.71
+Epoch 043 | loss 0.6167 | kd 0.8514 | acc 79.69
+Epoch 044 | loss 0.5930 | kd 0.8634 | acc 79.99
+Epoch 045 | loss 0.5938 | kd 0.8616 | acc 80.24
+Epoch 046 | loss 0.5971 | kd 0.8618 | acc 80.88
+Epoch 047 | loss 0.6058 | kd 0.8773 | acc 79.60
+Epoch 048 | loss 0.5970 | kd 0.8546 | acc 80.45
+Epoch 049 | loss 0.5698 | kd 0.8570 | acc 81.39
+Epoch 050 | loss 0.5601 | kd 0.8407 | acc 81.94
+Epoch 051 | loss 0.5678 | kd 0.8581 | acc 81.20
+Epoch 052 | loss 0.5776 | kd 0.9065 | acc 80.84
+Epoch 053 | loss 0.5618 | kd 0.8462 | acc 82.05
+Epoch 054 | loss 0.5675 | kd 0.8663 | acc 80.97
+Epoch 055 | loss 0.5562 | kd 0.8732 | acc 81.89
+Epoch 056 | loss 0.5461 | kd 0.8704 | acc 82.01
+Epoch 057 | loss 0.5587 | kd 0.8903 | acc 81.27
+Epoch 058 | loss 0.5605 | kd 0.8376 | acc 81.11
+Epoch 059 | loss 0.5425 | kd 0.8833 | acc 82.26
+Epoch 060 | loss 0.5433 | kd 0.8283 | acc 82.56
+Epoch 061 | loss 0.5340 | kd 0.7680 | acc 82.67
+Epoch 062 | loss 0.5308 | kd 0.7661 | acc 82.49
+Epoch 063 | loss 0.5375 | kd 0.7710 | acc 82.33
+Epoch 064 | loss 0.5222 | kd 0.7651 | acc 82.95
+Epoch 065 | loss 0.5050 | kd 0.7584 | acc 83.66
+Epoch 066 | loss 0.5367 | kd 0.7463 | acc 82.22
+Epoch 067 | loss 0.5248 | kd 0.7648 | acc 83.00
+Epoch 068 | loss 0.5274 | kd 0.7786 | acc 82.58
+Epoch 069 | loss 0.5332 | kd 0.7287 | acc 82.38
+Epoch 070 | loss 0.5168 | kd 0.7538 | acc 83.75
+Epoch 071 | loss 0.5204 | kd 0.7307 | acc 83.32
+Epoch 072 | loss 0.5240 | kd 0.7241 | acc 82.63
+Epoch 073 | loss 0.5108 | kd 0.7246 | acc 83.34
+Epoch 074 | loss 0.5099 | kd 0.7494 | acc 82.97
+Epoch 075 | loss 0.5306 | kd 0.7575 | acc 82.61
+Epoch 076 | loss 0.5302 | kd 0.7331 | acc 83.16
+Epoch 077 | loss 0.5198 | kd 0.7450 | acc 83.64
+Epoch 078 | loss 0.5192 | kd 0.7362 | acc 83.23
+Epoch 079 | loss 0.5263 | kd 0.7261 | acc 82.84
+Epoch 080 | loss 0.5085 | kd 0.7330 | acc 83.32
+Epoch 081 | loss 0.5368 | kd 0.7288 | acc 82.47
+Epoch 082 | loss 0.5089 | kd 0.7573 | acc 83.04
+Epoch 083 | loss 0.5315 | kd 0.7465 | acc 82.61
+Epoch 084 | loss 0.5259 | kd 0.7437 | acc 82.63
+Epoch 085 | loss 0.5265 | kd 0.7357 | acc 82.81
+Epoch 086 | loss 0.5250 | kd 0.7390 | acc 82.97
+Epoch 087 | loss 0.5100 | kd 0.7399 | acc 83.46
+Epoch 088 | loss 0.5161 | kd 0.7305 | acc 83.20
+Epoch 089 | loss 0.5223 | kd 0.7133 | acc 82.56
+Epoch 090 | loss 0.5276 | kd 0.7262 | acc 82.97
+Epoch 091 | loss 0.5094 | kd 0.7579 | acc 83.27
+Epoch 092 | loss 0.5259 | kd 0.7221 | acc 82.81
+Epoch 093 | loss 0.5144 | kd 0.7296 | acc 83.46
+Epoch 094 | loss 0.5023 | kd 0.7330 | acc 83.75
+Epoch 095 | loss 0.5320 | kd 0.7356 | acc 82.84
+Epoch 096 | loss 0.5214 | kd 0.7478 | acc 82.79
+Epoch 097 | loss 0.5081 | kd 0.7251 | acc 83.64
+Epoch 098 | loss 0.5118 | kd 0.7393 | acc 83.57
+Epoch 099 | loss 0.5001 | kd 0.7398 | acc 83.78
+Epoch 100 | loss 0.5100 | kd 0.7408 | acc 83.36
+Epoch 101 | loss 0.5141 | kd 0.7244 | acc 83.66
+Epoch 102 | loss 0.5157 | kd 0.7443 | acc 83.27
+Epoch 103 | loss 0.5214 | kd 0.7549 | acc 83.62
+Epoch 104 | loss 0.5108 | kd 0.7338 | acc 83.04
+Epoch 105 | loss 0.5073 | kd 0.7342 | acc 83.57
+Epoch 106 | loss 0.5044 | kd 0.7289 | acc 83.64
+Epoch 107 | loss 0.5262 | kd 0.7314 | acc 83.11
+Epoch 108 | loss 0.5011 | kd 0.7301 | acc 84.12
+Epoch 109 | loss 0.5053 | kd 0.7207 | acc 84.35
+Epoch 110 | loss 0.5063 | kd 0.7516 | acc 83.25
+Epoch 111 | loss 0.5101 | kd 0.7253 | acc 83.92
+Epoch 112 | loss 0.5216 | kd 0.7443 | acc 82.81
+Epoch 113 | loss 0.5100 | kd 0.7110 | acc 83.73
+Epoch 114 | loss 0.4981 | kd 0.7173 | acc 84.10
+Epoch 115 | loss 0.5193 | kd 0.7265 | acc 82.54
+Epoch 116 | loss 0.5175 | kd 0.7257 | acc 83.32
+Epoch 117 | loss 0.5094 | kd 0.7224 | acc 83.78
+Epoch 118 | loss 0.5135 | kd 0.7353 | acc 83.80
+Epoch 119 | loss 0.5213 | kd 0.7185 | acc 83.62
+Epoch 120 | loss 0.5033 | kd 0.7148 | acc 83.32
+Epoch 121 | loss 0.5303 | kd 0.7146 | acc 82.51
+Epoch 122 | loss 0.4999 | kd 0.7223 | acc 83.89
+Epoch 123 | loss 0.5210 | kd 0.7152 | acc 83.02
+Epoch 124 | loss 0.5126 | kd 0.7302 | acc 83.04
+Epoch 125 | loss 0.5082 | kd 0.7437 | acc 83.59
+Epoch 126 | loss 0.5032 | kd 0.7242 | acc 83.52
+Epoch 127 | loss 0.5125 | kd 0.7118 | acc 83.43
+Epoch 128 | loss 0.4868 | kd 0.7219 | acc 85.13
+Epoch 129 | loss 0.5144 | kd 0.7219 | acc 82.81
+Epoch 130 | loss 0.5152 | kd 0.7147 | acc 83.48
+Epoch 131 | loss 0.5010 | kd 0.7048 | acc 84.01
+Epoch 132 | loss 0.5039 | kd 0.7278 | acc 83.71
+Epoch 133 | loss 0.5027 | kd 0.7263 | acc 84.10
+Epoch 134 | loss 0.5071 | kd 0.7103 | acc 83.78
+Epoch 135 | loss 0.4961 | kd 0.7189 | acc 84.17
+Epoch 136 | loss 0.5041 | kd 0.7195 | acc 83.69
+Epoch 137 | loss 0.4977 | kd 0.7122 | acc 83.92
+Epoch 138 | loss 0.5043 | kd 0.7151 | acc 83.62
+Epoch 139 | loss 0.5181 | kd 0.7262 | acc 83.30
+Epoch 140 | loss 0.4996 | kd 0.7240 | acc 83.66
+Epoch 141 | loss 0.4969 | kd 0.7143 | acc 83.34
+Epoch 142 | loss 0.5114 | kd 0.6960 | acc 83.69
+Epoch 143 | loss 0.5003 | kd 0.7174 | acc 83.94
+Epoch 144 | loss 0.4893 | kd 0.7111 | acc 84.12
+Epoch 145 | loss 0.5004 | kd 0.7371 | acc 83.78
+Epoch 146 | loss 0.5069 | kd 0.7252 | acc 83.46
+Epoch 147 | loss 0.5171 | kd 0.7054 | acc 82.86
+Epoch 148 | loss 0.5132 | kd 0.7357 | acc 83.13
+Epoch 149 | loss 0.5008 | kd 0.7321 | acc 83.11
+Epoch 150 | loss 0.5059 | kd 0.7310 | acc 83.55
+Epoch 151 | loss 0.5096 | kd 0.7394 | acc 83.64
+Epoch 152 | loss 0.5040 | kd 0.7247 | acc 83.62
+Epoch 153 | loss 0.5093 | kd 0.7084 | acc 83.00
+Epoch 154 | loss 0.5046 | kd 0.7131 | acc 83.64
+Epoch 155 | loss 0.5039 | kd 0.7084 | acc 83.89
+Epoch 156 | loss 0.5000 | kd 0.7128 | acc 83.73
+Epoch 157 | loss 0.4996 | kd 0.7226 | acc 84.01
+Epoch 158 | loss 0.4849 | kd 0.7249 | acc 84.21
+Epoch 159 | loss 0.5067 | kd 0.7222 | acc 83.71
+Epoch 160 | loss 0.4926 | kd 0.7174 | acc 84.74
+Epoch 161 | loss 0.4974 | kd 0.7205 | acc 83.87
+Epoch 162 | loss 0.5264 | kd 0.7252 | acc 83.18
+Epoch 163 | loss 0.5035 | kd 0.7283 | acc 83.39
+Epoch 164 | loss 0.5044 | kd 0.7168 | acc 83.82
+Epoch 165 | loss 0.4995 | kd 0.7230 | acc 83.92
+Epoch 166 | loss 0.5172 | kd 0.7125 | acc 82.95
+Epoch 167 | loss 0.5047 | kd 0.7158 | acc 83.57
+Epoch 168 | loss 0.5111 | kd 0.7303 | acc 83.50
+Epoch 169 | loss 0.4839 | kd 0.7051 | acc 84.65
+Epoch 170 | loss 0.5004 | kd 0.7081 | acc 83.39
+Epoch 171 | loss 0.5222 | kd 0.7249 | acc 82.54
+Epoch 172 | loss 0.5154 | kd 0.7541 | acc 83.62
+Epoch 173 | loss 0.5114 | kd 0.7287 | acc 83.78
+Epoch 174 | loss 0.5060 | kd 0.7303 | acc 84.01
+Epoch 175 | loss 0.5032 | kd 0.7253 | acc 84.01
+Epoch 176 | loss 0.5087 | kd 0.7189 | acc 83.16
+Epoch 177 | loss 0.5014 | kd 0.7157 | acc 83.66
+Epoch 178 | loss 0.4877 | kd 0.7230 | acc 84.44
+Epoch 179 | loss 0.5146 | kd 0.7022 | acc 83.27
+Epoch 180 | loss 0.5157 | kd 0.7137 | acc 83.34
+Epoch 181 | loss 0.5003 | kd 0.7147 | acc 83.96
+Epoch 182 | loss 0.5164 | kd 0.7041 | acc 83.11
+Epoch 183 | loss 0.5053 | kd 0.7302 | acc 83.48
+Epoch 184 | loss 0.5128 | kd 0.7155 | acc 83.02
+Epoch 185 | loss 0.4914 | kd 0.7347 | acc 84.05
+Epoch 186 | loss 0.5065 | kd 0.7242 | acc 84.05
+Epoch 187 | loss 0.5061 | kd 0.7314 | acc 83.64
+Epoch 188 | loss 0.5054 | kd 0.7056 | acc 83.41
+Epoch 189 | loss 0.4986 | kd 0.7076 | acc 83.89
+Epoch 190 | loss 0.5081 | kd 0.6999 | acc 83.71
+Epoch 191 | loss 0.5062 | kd 0.7110 | acc 83.41
+Epoch 192 | loss 0.4990 | kd 0.7216 | acc 83.50
+Epoch 193 | loss 0.4983 | kd 0.7287 | acc 84.21
+Epoch 194 | loss 0.4943 | kd 0.7252 | acc 83.80
+Epoch 195 | loss 0.5068 | kd 0.7111 | acc 84.08
+Epoch 196 | loss 0.5095 | kd 0.7216 | acc 83.36
+Epoch 197 | loss 0.4964 | kd 0.7291 | acc 84.38
+Epoch 198 | loss 0.5022 | kd 0.7229 | acc 84.58
+Epoch 199 | loss 0.5110 | kd 0.7119 | acc 83.20
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.9%, forg=  0.1%| TAg acc= 93.8%, forg=  6.2% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.7%, forg=  0.0%| TAg acc= 77.2%, forg= 17.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 92.7%, forg=  1.2%| TAg acc= 69.5%, forg= 13.2% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.9%, forg= -0.7%| TAg acc= 55.4%, forg=  9.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 96.1%, forg=  1.0%| TAg acc= 76.1%, forg=  6.9% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 87.8%, forg= -0.3%| TAg acc= 65.4%, forg=  5.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 94.1%, forg=  0.0%| TAg acc= 71.8%, forg=  0.0% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 81.3%, forg=  0.0%| TAg acc= 60.4%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  4
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.8790 | kd 38.8816 | acc 8.57
+Epoch 001 | loss 2.5982 | kd 23.6992 | acc 13.10
+Epoch 002 | loss 1.9384 | kd 15.3102 | acc 36.12
+Epoch 003 | loss 1.2783 | kd 10.9261 | acc 61.53
+Epoch 004 | loss 1.0421 | kd 7.9561 | acc 71.76
+Epoch 005 | loss 0.9093 | kd 6.0080 | acc 75.18
+Epoch 006 | loss 0.8367 | kd 4.6078 | acc 77.80
+Epoch 007 | loss 0.7840 | kd 3.6725 | acc 78.75
+Epoch 008 | loss 0.7382 | kd 2.9889 | acc 80.01
+Epoch 009 | loss 0.7130 | kd 2.5073 | acc 80.31
+Epoch 010 | loss 0.6705 | kd 2.1191 | acc 81.64
+Epoch 011 | loss 0.6566 | kd 1.8454 | acc 81.11
+Epoch 012 | loss 0.6384 | kd 1.6435 | acc 81.89
+Epoch 013 | loss 0.6311 | kd 1.4484 | acc 81.80
+Epoch 014 | loss 0.6036 | kd 1.3061 | acc 82.35
+Epoch 015 | loss 0.5904 | kd 1.1800 | acc 81.82
+Epoch 016 | loss 0.5640 | kd 1.1337 | acc 83.48
+Epoch 017 | loss 0.5586 | kd 1.0471 | acc 83.55
+Epoch 018 | loss 0.5407 | kd 1.0596 | acc 83.30
+Epoch 019 | loss 0.5278 | kd 0.9493 | acc 84.42
+Epoch 020 | loss 0.5181 | kd 0.9170 | acc 84.35
+Epoch 021 | loss 0.5122 | kd 0.8871 | acc 84.33
+Epoch 022 | loss 0.5118 | kd 0.8626 | acc 84.17
+Epoch 023 | loss 0.5092 | kd 0.8970 | acc 84.81
+Epoch 024 | loss 0.4757 | kd 0.8411 | acc 85.18
+Epoch 025 | loss 0.4786 | kd 0.8279 | acc 86.12
+Epoch 026 | loss 0.4796 | kd 0.8520 | acc 85.20
+Epoch 027 | loss 0.4661 | kd 0.8026 | acc 85.62
+Epoch 028 | loss 0.4668 | kd 0.7931 | acc 85.45
+Epoch 029 | loss 0.4636 | kd 0.7930 | acc 85.59
+Epoch 030 | loss 0.4617 | kd 0.8323 | acc 85.87
+Epoch 031 | loss 0.4427 | kd 0.7894 | acc 86.65
+Epoch 032 | loss 0.4364 | kd 0.7925 | acc 86.93
+Epoch 033 | loss 0.4455 | kd 0.7649 | acc 86.81
+Epoch 034 | loss 0.4227 | kd 0.7936 | acc 87.06
+Epoch 035 | loss 0.4302 | kd 0.7672 | acc 86.83
+Epoch 036 | loss 0.4213 | kd 0.7567 | acc 87.45
+Epoch 037 | loss 0.4171 | kd 0.7493 | acc 87.32
+Epoch 038 | loss 0.4139 | kd 0.7365 | acc 87.61
+Epoch 039 | loss 0.4117 | kd 0.7059 | acc 87.68
+Epoch 040 | loss 0.4150 | kd 0.7377 | acc 87.39
+Epoch 041 | loss 0.4132 | kd 0.7799 | acc 87.29
+Epoch 042 | loss 0.4188 | kd 0.7607 | acc 87.18
+Epoch 043 | loss 0.4138 | kd 0.7468 | acc 87.36
+Epoch 044 | loss 0.3993 | kd 0.7419 | acc 87.98
+Epoch 045 | loss 0.4084 | kd 0.7335 | acc 87.64
+Epoch 046 | loss 0.3885 | kd 0.7267 | acc 87.94
+Epoch 047 | loss 0.3738 | kd 0.7417 | acc 88.51
+Epoch 048 | loss 0.3954 | kd 0.7265 | acc 87.84
+Epoch 049 | loss 0.3817 | kd 0.7553 | acc 88.42
+Epoch 050 | loss 0.3806 | kd 0.7454 | acc 87.87
+Epoch 051 | loss 0.3868 | kd 0.7413 | acc 88.17
+Epoch 052 | loss 0.3823 | kd 0.7464 | acc 88.65
+Epoch 053 | loss 0.3632 | kd 0.7034 | acc 88.90
+Epoch 054 | loss 0.3741 | kd 0.7131 | acc 88.30
+Epoch 055 | loss 0.3721 | kd 0.7807 | acc 88.44
+Epoch 056 | loss 0.3710 | kd 0.7653 | acc 88.30
+Epoch 057 | loss 0.3687 | kd 0.7367 | acc 88.58
+Epoch 058 | loss 0.3680 | kd 0.7169 | acc 88.86
+Epoch 059 | loss 0.3602 | kd 0.7019 | acc 89.27
+Epoch 060 | loss 0.3574 | kd 0.6611 | acc 89.11
+Epoch 061 | loss 0.3662 | kd 0.6173 | acc 88.81
+Epoch 062 | loss 0.3559 | kd 0.6067 | acc 89.55
+Epoch 063 | loss 0.3475 | kd 0.5974 | acc 90.07
+Epoch 064 | loss 0.3547 | kd 0.6030 | acc 89.68
+Epoch 065 | loss 0.3558 | kd 0.5947 | acc 88.79
+Epoch 066 | loss 0.3629 | kd 0.5958 | acc 89.06
+Epoch 067 | loss 0.3422 | kd 0.6073 | acc 89.73
+Epoch 068 | loss 0.3554 | kd 0.5902 | acc 88.92
+Epoch 069 | loss 0.3625 | kd 0.6032 | acc 88.88
+Epoch 070 | loss 0.3543 | kd 0.5898 | acc 89.43
+Epoch 071 | loss 0.3431 | kd 0.5990 | acc 89.68
+Epoch 072 | loss 0.3519 | kd 0.5969 | acc 89.15
+Epoch 073 | loss 0.3419 | kd 0.5871 | acc 89.38
+Epoch 074 | loss 0.3585 | kd 0.5732 | acc 89.18
+Epoch 075 | loss 0.3394 | kd 0.5824 | acc 89.55
+Epoch 076 | loss 0.3571 | kd 0.5882 | acc 89.11
+Epoch 077 | loss 0.3548 | kd 0.5721 | acc 89.32
+Epoch 078 | loss 0.3481 | kd 0.5816 | acc 89.48
+Epoch 079 | loss 0.3672 | kd 0.5713 | acc 88.51
+Epoch 080 | loss 0.3556 | kd 0.5756 | acc 89.02
+Epoch 081 | loss 0.3284 | kd 0.5822 | acc 90.42
+Epoch 082 | loss 0.3470 | kd 0.5517 | acc 89.50
+Epoch 083 | loss 0.3500 | kd 0.5840 | acc 89.57
+Epoch 084 | loss 0.3505 | kd 0.5941 | acc 89.11
+Epoch 085 | loss 0.3632 | kd 0.5902 | acc 88.58
+Epoch 086 | loss 0.3505 | kd 0.5731 | acc 89.27
+Epoch 087 | loss 0.3766 | kd 0.5952 | acc 88.33
+Epoch 088 | loss 0.3602 | kd 0.5943 | acc 89.59
+Epoch 089 | loss 0.3375 | kd 0.5791 | acc 89.98
+Epoch 090 | loss 0.3627 | kd 0.5732 | acc 88.72
+Epoch 091 | loss 0.3521 | kd 0.5665 | acc 89.32
+Epoch 092 | loss 0.3457 | kd 0.5863 | acc 89.64
+Epoch 093 | loss 0.3394 | kd 0.5783 | acc 89.77
+Epoch 094 | loss 0.3478 | kd 0.5669 | acc 89.29
+Epoch 095 | loss 0.3404 | kd 0.5814 | acc 89.66
+Epoch 096 | loss 0.3391 | kd 0.5694 | acc 89.50
+Epoch 097 | loss 0.3446 | kd 0.5630 | acc 89.98
+Epoch 098 | loss 0.3438 | kd 0.5934 | acc 89.57
+Epoch 099 | loss 0.3480 | kd 0.5878 | acc 89.82
+Epoch 100 | loss 0.3349 | kd 0.5877 | acc 89.98
+Epoch 101 | loss 0.3339 | kd 0.5796 | acc 89.61
+Epoch 102 | loss 0.3480 | kd 0.5651 | acc 89.43
+Epoch 103 | loss 0.3440 | kd 0.5687 | acc 89.66
+Epoch 104 | loss 0.3455 | kd 0.5862 | acc 89.38
+Epoch 105 | loss 0.3468 | kd 0.5691 | acc 89.66
+Epoch 106 | loss 0.3480 | kd 0.5737 | acc 89.29
+Epoch 107 | loss 0.3455 | kd 0.5597 | acc 89.71
+Epoch 108 | loss 0.3417 | kd 0.5840 | acc 89.02
+Epoch 109 | loss 0.3375 | kd 0.5827 | acc 89.89
+Epoch 110 | loss 0.3323 | kd 0.5617 | acc 89.55
+Epoch 111 | loss 0.3415 | kd 0.5710 | acc 89.73
+Epoch 112 | loss 0.3433 | kd 0.5554 | acc 89.43
+Epoch 113 | loss 0.3384 | kd 0.5801 | acc 90.05
+Epoch 114 | loss 0.3396 | kd 0.5624 | acc 89.73
+Epoch 115 | loss 0.3424 | kd 0.5863 | acc 89.71
+Epoch 116 | loss 0.3415 | kd 0.5505 | acc 89.48
+Epoch 117 | loss 0.3430 | kd 0.5911 | acc 89.55
+Epoch 118 | loss 0.3309 | kd 0.5768 | acc 89.91
+Epoch 119 | loss 0.3611 | kd 0.5725 | acc 88.65
+Epoch 120 | loss 0.3331 | kd 0.5663 | acc 89.73
+Epoch 121 | loss 0.3602 | kd 0.5780 | acc 88.65
+Epoch 122 | loss 0.3248 | kd 0.5541 | acc 90.28
+Epoch 123 | loss 0.3383 | kd 0.5543 | acc 89.82
+Epoch 124 | loss 0.3617 | kd 0.5628 | acc 89.04
+Epoch 125 | loss 0.3318 | kd 0.5582 | acc 90.21
+Epoch 126 | loss 0.3159 | kd 0.5745 | acc 90.28
+Epoch 127 | loss 0.3289 | kd 0.5603 | acc 90.40
+Epoch 128 | loss 0.3387 | kd 0.5689 | acc 90.07
+Epoch 129 | loss 0.3284 | kd 0.5445 | acc 89.73
+Epoch 130 | loss 0.3269 | kd 0.5757 | acc 90.19
+Epoch 131 | loss 0.3206 | kd 0.5596 | acc 90.53
+Epoch 132 | loss 0.3415 | kd 0.5459 | acc 90.23
+Epoch 133 | loss 0.3187 | kd 0.5511 | acc 90.69
+Epoch 134 | loss 0.3283 | kd 0.5677 | acc 90.35
+Epoch 135 | loss 0.3540 | kd 0.5427 | acc 89.22
+Epoch 136 | loss 0.3284 | kd 0.5597 | acc 90.37
+Epoch 137 | loss 0.3469 | kd 0.5489 | acc 89.52
+Epoch 138 | loss 0.3302 | kd 0.5616 | acc 89.89
+Epoch 139 | loss 0.3437 | kd 0.5472 | acc 89.41
+Epoch 140 | loss 0.3580 | kd 0.5633 | acc 88.95
+Epoch 141 | loss 0.3374 | kd 0.5521 | acc 89.91
+Epoch 142 | loss 0.3317 | kd 0.5632 | acc 90.23
+Epoch 143 | loss 0.3345 | kd 0.5451 | acc 89.55
+Epoch 144 | loss 0.3329 | kd 0.5449 | acc 90.07
+Epoch 145 | loss 0.3348 | kd 0.5665 | acc 89.98
+Epoch 146 | loss 0.3442 | kd 0.5551 | acc 89.34
+Epoch 147 | loss 0.3374 | kd 0.5465 | acc 90.12
+Epoch 148 | loss 0.3356 | kd 0.5610 | acc 89.64
+Epoch 149 | loss 0.3344 | kd 0.5561 | acc 89.50
+Epoch 150 | loss 0.3327 | kd 0.5459 | acc 90.07
+Epoch 151 | loss 0.3417 | kd 0.5460 | acc 89.32
+Epoch 152 | loss 0.3331 | kd 0.5519 | acc 90.19
+Epoch 153 | loss 0.3414 | kd 0.5511 | acc 89.75
+Epoch 154 | loss 0.3264 | kd 0.5658 | acc 90.14
+Epoch 155 | loss 0.3423 | kd 0.5461 | acc 90.10
+Epoch 156 | loss 0.3354 | kd 0.5587 | acc 89.82
+Epoch 157 | loss 0.3427 | kd 0.5656 | acc 89.59
+Epoch 158 | loss 0.3452 | kd 0.5577 | acc 89.22
+Epoch 159 | loss 0.3344 | kd 0.5568 | acc 89.36
+Epoch 160 | loss 0.3500 | kd 0.5519 | acc 89.50
+Epoch 161 | loss 0.3372 | kd 0.5519 | acc 89.66
+Epoch 162 | loss 0.3391 | kd 0.5518 | acc 89.68
+Epoch 163 | loss 0.3446 | kd 0.5575 | acc 89.36
+Epoch 164 | loss 0.3388 | kd 0.5452 | acc 90.14
+Epoch 165 | loss 0.3427 | kd 0.5456 | acc 89.38
+Epoch 166 | loss 0.3297 | kd 0.5369 | acc 90.03
+Epoch 167 | loss 0.3489 | kd 0.5379 | acc 89.09
+Epoch 168 | loss 0.3538 | kd 0.5462 | acc 88.95
+Epoch 169 | loss 0.3303 | kd 0.5638 | acc 89.94
+Epoch 170 | loss 0.3408 | kd 0.5625 | acc 89.98
+Epoch 171 | loss 0.3377 | kd 0.5183 | acc 89.87
+Epoch 172 | loss 0.3413 | kd 0.5524 | acc 88.99
+Epoch 173 | loss 0.3449 | kd 0.5559 | acc 89.48
+Epoch 174 | loss 0.3320 | kd 0.5557 | acc 90.40
+Epoch 175 | loss 0.3457 | kd 0.5558 | acc 89.27
+Epoch 176 | loss 0.3522 | kd 0.5533 | acc 89.02
+Epoch 177 | loss 0.3448 | kd 0.5664 | acc 89.64
+Epoch 178 | loss 0.3340 | kd 0.5615 | acc 90.07
+Epoch 179 | loss 0.3348 | kd 0.5424 | acc 90.05
+Epoch 180 | loss 0.3429 | kd 0.5529 | acc 89.82
+Epoch 181 | loss 0.3401 | kd 0.5510 | acc 89.96
+Epoch 182 | loss 0.3505 | kd 0.5526 | acc 88.76
+Epoch 183 | loss 0.3504 | kd 0.5628 | acc 89.04
+Epoch 184 | loss 0.3406 | kd 0.5569 | acc 89.57
+Epoch 185 | loss 0.3403 | kd 0.5565 | acc 89.80
+Epoch 186 | loss 0.3436 | kd 0.5503 | acc 89.48
+Epoch 187 | loss 0.3568 | kd 0.5519 | acc 88.49
+Epoch 188 | loss 0.3396 | kd 0.5440 | acc 89.36
+Epoch 189 | loss 0.3362 | kd 0.5494 | acc 89.66
+Epoch 190 | loss 0.3523 | kd 0.5544 | acc 89.09
+Epoch 191 | loss 0.3486 | kd 0.5530 | acc 88.95
+Epoch 192 | loss 0.3462 | kd 0.5623 | acc 89.64
+Epoch 193 | loss 0.3388 | kd 0.5698 | acc 90.03
+Epoch 194 | loss 0.3449 | kd 0.5579 | acc 89.34
+Epoch 195 | loss 0.3372 | kd 0.5570 | acc 89.87
+Epoch 196 | loss 0.3502 | kd 0.5460 | acc 89.52
+Epoch 197 | loss 0.3382 | kd 0.5505 | acc 89.82
+Epoch 198 | loss 0.3349 | kd 0.5498 | acc 89.94
+Epoch 199 | loss 0.3541 | kd 0.5487 | acc 89.22
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.8%, forg=  0.2%| TAg acc= 90.0%, forg= 10.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.9%, forg= -0.2%| TAg acc= 73.8%, forg= 20.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 91.8%, forg=  2.2%| TAg acc= 64.2%, forg= 18.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 79.1%, forg= -1.2%| TAg acc= 50.6%, forg= 13.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 96.1%, forg=  1.0%| TAg acc= 71.1%, forg= 12.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 87.7%, forg=  0.1%| TAg acc= 61.4%, forg=  9.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 93.4%, forg=  0.6%| TAg acc= 65.8%, forg=  6.0% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 82.1%, forg= -0.8%| TAg acc= 54.1%, forg=  6.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 97.6%, forg=  0.0%| TAg acc= 79.5%, forg=  0.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 92.2%, forg=  0.0%| TAg acc= 72.5%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  5
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.8593 | kd 41.3807 | acc 8.25
+Epoch 001 | loss 2.5644 | kd 24.3794 | acc 10.52
+Epoch 002 | loss 1.9669 | kd 16.2673 | acc 29.85
+Epoch 003 | loss 1.3827 | kd 11.6627 | acc 55.31
+Epoch 004 | loss 1.2185 | kd 8.6929 | acc 61.72
+Epoch 005 | loss 1.1259 | kd 6.3503 | acc 64.84
+Epoch 006 | loss 1.0569 | kd 4.8314 | acc 66.68
+Epoch 007 | loss 1.0227 | kd 3.8127 | acc 67.60
+Epoch 008 | loss 0.9648 | kd 3.0317 | acc 69.94
+Epoch 009 | loss 0.9476 | kd 2.5035 | acc 68.61
+Epoch 010 | loss 0.9041 | kd 2.0392 | acc 71.00
+Epoch 011 | loss 0.8841 | kd 1.7521 | acc 70.86
+Epoch 012 | loss 0.8550 | kd 1.5421 | acc 71.74
+Epoch 013 | loss 0.8460 | kd 1.3851 | acc 72.04
+Epoch 014 | loss 0.8056 | kd 1.2691 | acc 74.15
+Epoch 015 | loss 0.7930 | kd 1.1265 | acc 73.53
+Epoch 016 | loss 0.7971 | kd 1.1108 | acc 74.20
+Epoch 017 | loss 0.7748 | kd 1.0125 | acc 74.36
+Epoch 018 | loss 0.7641 | kd 0.9900 | acc 74.59
+Epoch 019 | loss 0.7586 | kd 0.9445 | acc 74.79
+Epoch 020 | loss 0.7334 | kd 0.9048 | acc 75.69
+Epoch 021 | loss 0.7153 | kd 0.9322 | acc 76.75
+Epoch 022 | loss 0.6978 | kd 0.8826 | acc 77.41
+Epoch 023 | loss 0.6976 | kd 0.8965 | acc 77.11
+Epoch 024 | loss 0.6753 | kd 0.8793 | acc 77.05
+Epoch 025 | loss 0.6753 | kd 0.8847 | acc 77.67
+Epoch 026 | loss 0.6658 | kd 0.8600 | acc 77.83
+Epoch 027 | loss 0.6463 | kd 0.8254 | acc 78.19
+Epoch 028 | loss 0.6625 | kd 0.8795 | acc 78.01
+Epoch 029 | loss 0.6523 | kd 0.8296 | acc 77.69
+Epoch 030 | loss 0.6517 | kd 0.8385 | acc 78.58
+Epoch 031 | loss 0.6450 | kd 0.7987 | acc 77.96
+Epoch 032 | loss 0.6386 | kd 0.7983 | acc 78.54
+Epoch 033 | loss 0.6109 | kd 0.8452 | acc 79.76
+Epoch 034 | loss 0.6095 | kd 0.8305 | acc 80.40
+Epoch 035 | loss 0.6089 | kd 0.8314 | acc 79.83
+Epoch 036 | loss 0.5992 | kd 0.8132 | acc 80.38
+Epoch 037 | loss 0.5955 | kd 0.8709 | acc 80.42
+Epoch 038 | loss 0.6006 | kd 0.8679 | acc 80.70
+Epoch 039 | loss 0.5818 | kd 0.8483 | acc 80.68
+Epoch 040 | loss 0.5896 | kd 0.8225 | acc 80.51
+Epoch 041 | loss 0.5840 | kd 0.8643 | acc 80.51
+Epoch 042 | loss 0.5693 | kd 0.8101 | acc 81.11
+Epoch 043 | loss 0.5797 | kd 0.8302 | acc 81.11
+Epoch 044 | loss 0.5605 | kd 0.8448 | acc 81.39
+Epoch 045 | loss 0.5570 | kd 0.8668 | acc 81.64
+Epoch 046 | loss 0.5643 | kd 0.8476 | acc 81.39
+Epoch 047 | loss 0.5580 | kd 0.8491 | acc 81.00
+Epoch 048 | loss 0.5630 | kd 0.8109 | acc 81.46
+Epoch 049 | loss 0.5488 | kd 0.8358 | acc 81.85
+Epoch 050 | loss 0.5274 | kd 0.8620 | acc 83.16
+Epoch 051 | loss 0.5299 | kd 0.8290 | acc 82.42
+Epoch 052 | loss 0.5444 | kd 0.8494 | acc 82.65
+Epoch 053 | loss 0.5187 | kd 0.8337 | acc 83.64
+Epoch 054 | loss 0.5157 | kd 0.8424 | acc 83.34
+Epoch 055 | loss 0.5323 | kd 0.8800 | acc 82.93
+Epoch 056 | loss 0.5195 | kd 0.8688 | acc 83.09
+Epoch 057 | loss 0.5161 | kd 0.8615 | acc 83.98
+Epoch 058 | loss 0.5223 | kd 0.8476 | acc 82.42
+Epoch 059 | loss 0.5208 | kd 0.8354 | acc 83.18
+Epoch 060 | loss 0.5109 | kd 0.7872 | acc 83.18
+Epoch 061 | loss 0.4936 | kd 0.7449 | acc 84.21
+Epoch 062 | loss 0.4969 | kd 0.7266 | acc 84.31
+Epoch 063 | loss 0.5100 | kd 0.7295 | acc 83.43
+Epoch 064 | loss 0.5017 | kd 0.7072 | acc 83.69
+Epoch 065 | loss 0.4914 | kd 0.7268 | acc 84.15
+Epoch 066 | loss 0.5176 | kd 0.6982 | acc 83.13
+Epoch 067 | loss 0.4950 | kd 0.7314 | acc 83.82
+Epoch 068 | loss 0.4842 | kd 0.7116 | acc 84.28
+Epoch 069 | loss 0.4920 | kd 0.7236 | acc 84.88
+Epoch 070 | loss 0.4913 | kd 0.7251 | acc 84.24
+Epoch 071 | loss 0.5138 | kd 0.7114 | acc 83.32
+Epoch 072 | loss 0.4943 | kd 0.7191 | acc 83.96
+Epoch 073 | loss 0.4923 | kd 0.7201 | acc 84.24
+Epoch 074 | loss 0.4969 | kd 0.7247 | acc 84.33
+Epoch 075 | loss 0.4853 | kd 0.7051 | acc 83.46
+Epoch 076 | loss 0.4971 | kd 0.7165 | acc 84.01
+Epoch 077 | loss 0.5205 | kd 0.7149 | acc 83.00
+Epoch 078 | loss 0.4793 | kd 0.7309 | acc 84.28
+Epoch 079 | loss 0.4886 | kd 0.7140 | acc 84.40
+Epoch 080 | loss 0.4784 | kd 0.7138 | acc 84.79
+Epoch 081 | loss 0.4939 | kd 0.7101 | acc 84.21
+Epoch 082 | loss 0.4808 | kd 0.7148 | acc 84.49
+Epoch 083 | loss 0.4912 | kd 0.7128 | acc 83.87
+Epoch 084 | loss 0.5001 | kd 0.7208 | acc 84.33
+Epoch 085 | loss 0.4912 | kd 0.7226 | acc 84.88
+Epoch 086 | loss 0.4811 | kd 0.7137 | acc 83.96
+Epoch 087 | loss 0.4939 | kd 0.7041 | acc 84.31
+Epoch 088 | loss 0.4931 | kd 0.7165 | acc 84.38
+Epoch 089 | loss 0.4994 | kd 0.7319 | acc 83.82
+Epoch 090 | loss 0.4826 | kd 0.6886 | acc 84.77
+Epoch 091 | loss 0.4867 | kd 0.7081 | acc 84.83
+Epoch 092 | loss 0.4666 | kd 0.6979 | acc 85.20
+Epoch 093 | loss 0.4830 | kd 0.7120 | acc 84.67
+Epoch 094 | loss 0.4781 | kd 0.7067 | acc 84.88
+Epoch 095 | loss 0.4983 | kd 0.7158 | acc 83.62
+Epoch 096 | loss 0.5051 | kd 0.7225 | acc 83.85
+Epoch 097 | loss 0.4827 | kd 0.7377 | acc 84.49
+Epoch 098 | loss 0.4845 | kd 0.7005 | acc 84.24
+Epoch 099 | loss 0.4632 | kd 0.7040 | acc 85.96
+Epoch 100 | loss 0.4981 | kd 0.7187 | acc 83.59
+Epoch 101 | loss 0.4765 | kd 0.7280 | acc 85.23
+Epoch 102 | loss 0.4909 | kd 0.7027 | acc 84.24
+Epoch 103 | loss 0.4897 | kd 0.7019 | acc 84.19
+Epoch 104 | loss 0.4833 | kd 0.7146 | acc 84.40
+Epoch 105 | loss 0.4717 | kd 0.7203 | acc 85.13
+Epoch 106 | loss 0.4714 | kd 0.7065 | acc 85.09
+Epoch 107 | loss 0.4811 | kd 0.7191 | acc 84.58
+Epoch 108 | loss 0.4753 | kd 0.7182 | acc 84.60
+Epoch 109 | loss 0.4871 | kd 0.7197 | acc 84.03
+Epoch 110 | loss 0.4846 | kd 0.7192 | acc 84.54
+Epoch 111 | loss 0.4711 | kd 0.7337 | acc 85.04
+Epoch 112 | loss 0.4772 | kd 0.6986 | acc 84.74
+Epoch 113 | loss 0.4783 | kd 0.7038 | acc 84.74
+Epoch 114 | loss 0.4683 | kd 0.6960 | acc 85.04
+Epoch 115 | loss 0.4666 | kd 0.7051 | acc 85.04
+Epoch 116 | loss 0.4779 | kd 0.7095 | acc 85.09
+Epoch 117 | loss 0.4669 | kd 0.7171 | acc 85.00
+Epoch 118 | loss 0.4716 | kd 0.7022 | acc 84.47
+Epoch 119 | loss 0.4949 | kd 0.7247 | acc 83.96
+Epoch 120 | loss 0.4942 | kd 0.7131 | acc 84.24
+Epoch 121 | loss 0.4954 | kd 0.7038 | acc 84.12
+Epoch 122 | loss 0.4746 | kd 0.7052 | acc 84.38
+Epoch 123 | loss 0.4825 | kd 0.6997 | acc 84.70
+Epoch 124 | loss 0.4837 | kd 0.6887 | acc 84.05
+Epoch 125 | loss 0.4691 | kd 0.6939 | acc 85.29
+Epoch 126 | loss 0.4829 | kd 0.6903 | acc 84.42
+Epoch 127 | loss 0.4781 | kd 0.6973 | acc 84.79
+Epoch 128 | loss 0.4784 | kd 0.7080 | acc 84.56
+Epoch 129 | loss 0.4831 | kd 0.7034 | acc 84.83
+Epoch 130 | loss 0.4578 | kd 0.6994 | acc 85.04
+Epoch 131 | loss 0.4770 | kd 0.6950 | acc 85.04
+Epoch 132 | loss 0.4905 | kd 0.6982 | acc 83.62
+Epoch 133 | loss 0.4707 | kd 0.6941 | acc 84.95
+Epoch 134 | loss 0.4750 | kd 0.6867 | acc 84.67
+Epoch 135 | loss 0.4660 | kd 0.6879 | acc 85.36
+Epoch 136 | loss 0.4716 | kd 0.6816 | acc 84.65
+Epoch 137 | loss 0.4718 | kd 0.6884 | acc 85.41
+Epoch 138 | loss 0.4787 | kd 0.7110 | acc 83.87
+Epoch 139 | loss 0.4676 | kd 0.6901 | acc 85.27
+Epoch 140 | loss 0.4646 | kd 0.7042 | acc 84.70
+Epoch 141 | loss 0.4740 | kd 0.6982 | acc 84.83
+Epoch 142 | loss 0.4630 | kd 0.7138 | acc 85.66
+Epoch 143 | loss 0.4673 | kd 0.7110 | acc 85.00
+Epoch 144 | loss 0.4759 | kd 0.6804 | acc 84.86
+Epoch 145 | loss 0.4749 | kd 0.6908 | acc 84.60
+Epoch 146 | loss 0.4795 | kd 0.7003 | acc 84.81
+Epoch 147 | loss 0.4764 | kd 0.7045 | acc 84.67
+Epoch 148 | loss 0.4561 | kd 0.6830 | acc 85.29
+Epoch 149 | loss 0.4546 | kd 0.6984 | acc 85.71
+Epoch 150 | loss 0.4537 | kd 0.7051 | acc 85.87
+Epoch 151 | loss 0.4658 | kd 0.6848 | acc 84.86
+Epoch 152 | loss 0.4853 | kd 0.6814 | acc 84.33
+Epoch 153 | loss 0.4869 | kd 0.6875 | acc 84.81
+Epoch 154 | loss 0.4836 | kd 0.6939 | acc 84.05
+Epoch 155 | loss 0.4858 | kd 0.6906 | acc 85.06
+Epoch 156 | loss 0.4565 | kd 0.6908 | acc 86.08
+Epoch 157 | loss 0.4815 | kd 0.7036 | acc 84.51
+Epoch 158 | loss 0.4683 | kd 0.6875 | acc 85.32
+Epoch 159 | loss 0.4647 | kd 0.7074 | acc 85.48
+Epoch 160 | loss 0.4662 | kd 0.7074 | acc 85.09
+Epoch 161 | loss 0.4813 | kd 0.6979 | acc 84.74
+Epoch 162 | loss 0.4639 | kd 0.6934 | acc 84.93
+Epoch 163 | loss 0.4806 | kd 0.6897 | acc 84.15
+Epoch 164 | loss 0.4789 | kd 0.7002 | acc 84.90
+Epoch 165 | loss 0.4648 | kd 0.7068 | acc 85.27
+Epoch 166 | loss 0.4702 | kd 0.6967 | acc 85.23
+Epoch 167 | loss 0.4485 | kd 0.6980 | acc 86.01
+Epoch 168 | loss 0.4685 | kd 0.7123 | acc 84.95
+Epoch 169 | loss 0.4567 | kd 0.7052 | acc 85.43
+Epoch 170 | loss 0.4660 | kd 0.7124 | acc 84.81
+Epoch 171 | loss 0.4840 | kd 0.6760 | acc 84.12
+Epoch 172 | loss 0.4628 | kd 0.7093 | acc 85.48
+Epoch 173 | loss 0.4681 | kd 0.7061 | acc 85.36
+Epoch 174 | loss 0.4804 | kd 0.7028 | acc 84.10
+Epoch 175 | loss 0.4752 | kd 0.6807 | acc 84.63
+Epoch 176 | loss 0.4726 | kd 0.6942 | acc 84.56
+Epoch 177 | loss 0.4761 | kd 0.6963 | acc 85.04
+Epoch 178 | loss 0.4758 | kd 0.6870 | acc 84.83
+Epoch 179 | loss 0.4565 | kd 0.6832 | acc 85.39
+Epoch 180 | loss 0.4648 | kd 0.6960 | acc 84.90
+Epoch 181 | loss 0.4991 | kd 0.7018 | acc 83.78
+Epoch 182 | loss 0.4773 | kd 0.7179 | acc 85.02
+Epoch 183 | loss 0.4694 | kd 0.6899 | acc 84.86
+Epoch 184 | loss 0.4791 | kd 0.7134 | acc 84.93
+Epoch 185 | loss 0.4608 | kd 0.6929 | acc 84.65
+Epoch 186 | loss 0.4739 | kd 0.6875 | acc 84.97
+Epoch 187 | loss 0.4810 | kd 0.7023 | acc 84.40
+Epoch 188 | loss 0.4437 | kd 0.6948 | acc 86.24
+Epoch 189 | loss 0.4797 | kd 0.6885 | acc 84.77
+Epoch 190 | loss 0.4641 | kd 0.7012 | acc 84.72
+Epoch 191 | loss 0.4873 | kd 0.6761 | acc 84.05
+Epoch 192 | loss 0.4794 | kd 0.7011 | acc 84.93
+Epoch 193 | loss 0.4748 | kd 0.7029 | acc 84.54
+Epoch 194 | loss 0.4740 | kd 0.6776 | acc 84.83
+Epoch 195 | loss 0.4761 | kd 0.6938 | acc 85.04
+Epoch 196 | loss 0.4707 | kd 0.6879 | acc 84.86
+Epoch 197 | loss 0.4694 | kd 0.7117 | acc 84.93
+Epoch 198 | loss 0.4708 | kd 0.6990 | acc 84.79
+Epoch 199 | loss 0.4599 | kd 0.6772 | acc 85.41
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.7%, forg=  0.3%| TAg acc= 86.2%, forg= 13.8% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.4%, forg=  0.5%| TAg acc= 69.7%, forg= 25.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 91.3%, forg=  2.6%| TAg acc= 59.5%, forg= 23.2% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.3%, forg=  1.8%| TAg acc= 46.4%, forg= 18.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 95.2%, forg=  1.9%| TAg acc= 68.0%, forg= 15.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 88.5%, forg= -0.7%| TAg acc= 59.8%, forg= 11.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 92.0%, forg=  2.1%| TAg acc= 60.9%, forg= 10.9% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 81.3%, forg=  0.8%| TAg acc= 50.9%, forg=  9.5% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 96.7%, forg=  0.9%| TAg acc= 73.6%, forg=  5.9% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 91.8%, forg=  0.4%| TAg acc= 66.7%, forg=  5.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  5 : loss=0.000 | TAw acc= 95.3%, forg=  0.0%| TAg acc= 72.8%, forg=  0.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 82.0%, forg=  0.0%| TAg acc= 57.7%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  6
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.6858 | kd 43.2356 | acc 12.80
+Epoch 001 | loss 2.4084 | kd 24.7760 | acc 16.11
+Epoch 002 | loss 1.9124 | kd 16.2245 | acc 33.64
+Epoch 003 | loss 1.3288 | kd 11.6888 | acc 59.63
+Epoch 004 | loss 1.1594 | kd 8.7739 | acc 66.13
+Epoch 005 | loss 1.0626 | kd 6.7337 | acc 69.00
+Epoch 006 | loss 0.9845 | kd 5.2760 | acc 71.94
+Epoch 007 | loss 0.9361 | kd 4.2513 | acc 73.00
+Epoch 008 | loss 0.9129 | kd 3.4748 | acc 73.41
+Epoch 009 | loss 0.8683 | kd 2.8850 | acc 74.49
+Epoch 010 | loss 0.8156 | kd 2.4419 | acc 75.94
+Epoch 011 | loss 0.8137 | kd 2.1290 | acc 75.55
+Epoch 012 | loss 0.7856 | kd 1.8858 | acc 76.15
+Epoch 013 | loss 0.7652 | kd 1.6342 | acc 77.07
+Epoch 014 | loss 0.7271 | kd 1.4744 | acc 78.19
+Epoch 015 | loss 0.7126 | kd 1.3270 | acc 78.26
+Epoch 016 | loss 0.7070 | kd 1.2362 | acc 78.29
+Epoch 017 | loss 0.6935 | kd 1.1691 | acc 78.70
+Epoch 018 | loss 0.6961 | kd 1.1000 | acc 79.02
+Epoch 019 | loss 0.6647 | kd 1.0350 | acc 80.01
+Epoch 020 | loss 0.6504 | kd 0.9998 | acc 79.80
+Epoch 021 | loss 0.6429 | kd 0.9597 | acc 80.10
+Epoch 022 | loss 0.6310 | kd 0.9394 | acc 80.56
+Epoch 023 | loss 0.6476 | kd 0.9701 | acc 80.63
+Epoch 024 | loss 0.6132 | kd 0.9087 | acc 80.61
+Epoch 025 | loss 0.5920 | kd 0.8922 | acc 82.19
+Epoch 026 | loss 0.6077 | kd 0.8767 | acc 80.77
+Epoch 027 | loss 0.5984 | kd 0.9117 | acc 82.42
+Epoch 028 | loss 0.5786 | kd 0.8787 | acc 82.19
+Epoch 029 | loss 0.5785 | kd 0.8748 | acc 81.76
+Epoch 030 | loss 0.5633 | kd 0.8633 | acc 82.03
+Epoch 031 | loss 0.5703 | kd 0.8700 | acc 82.17
+Epoch 032 | loss 0.5606 | kd 0.8493 | acc 82.33
+Epoch 033 | loss 0.5398 | kd 0.8764 | acc 82.90
+Epoch 034 | loss 0.5446 | kd 0.8794 | acc 83.04
+Epoch 035 | loss 0.5431 | kd 0.8401 | acc 83.20
+Epoch 036 | loss 0.5521 | kd 0.8498 | acc 82.31
+Epoch 037 | loss 0.5395 | kd 0.8393 | acc 83.36
+Epoch 038 | loss 0.5209 | kd 0.8336 | acc 83.64
+Epoch 039 | loss 0.5222 | kd 0.8503 | acc 83.52
+Epoch 040 | loss 0.5316 | kd 0.8223 | acc 83.50
+Epoch 041 | loss 0.5147 | kd 0.8103 | acc 83.87
+Epoch 042 | loss 0.4980 | kd 0.8431 | acc 84.33
+Epoch 043 | loss 0.5165 | kd 0.8234 | acc 83.50
+Epoch 044 | loss 0.4867 | kd 0.8611 | acc 84.67
+Epoch 045 | loss 0.5056 | kd 0.8358 | acc 83.73
+Epoch 046 | loss 0.4827 | kd 0.8154 | acc 85.25
+Epoch 047 | loss 0.4915 | kd 0.8531 | acc 85.04
+Epoch 048 | loss 0.4780 | kd 0.8206 | acc 85.13
+Epoch 049 | loss 0.4679 | kd 0.8625 | acc 85.82
+Epoch 050 | loss 0.5074 | kd 0.8449 | acc 83.98
+Epoch 051 | loss 0.4693 | kd 0.8298 | acc 85.52
+Epoch 052 | loss 0.4788 | kd 0.8652 | acc 85.02
+Epoch 053 | loss 0.4706 | kd 0.8058 | acc 85.32
+Epoch 054 | loss 0.4598 | kd 0.8515 | acc 85.82
+Epoch 055 | loss 0.4595 | kd 0.8206 | acc 85.91
+Epoch 056 | loss 0.4524 | kd 0.8334 | acc 86.42
+Epoch 057 | loss 0.4483 | kd 0.8294 | acc 85.91
+Epoch 058 | loss 0.4392 | kd 0.8284 | acc 86.21
+Epoch 059 | loss 0.4436 | kd 0.8474 | acc 86.28
+Epoch 060 | loss 0.4380 | kd 0.7618 | acc 86.47
+Epoch 061 | loss 0.4250 | kd 0.7313 | acc 87.32
+Epoch 062 | loss 0.4472 | kd 0.7199 | acc 85.59
+Epoch 063 | loss 0.4442 | kd 0.7113 | acc 85.94
+Epoch 064 | loss 0.4201 | kd 0.7009 | acc 87.59
+Epoch 065 | loss 0.4554 | kd 0.7021 | acc 85.52
+Epoch 066 | loss 0.4390 | kd 0.7168 | acc 86.90
+Epoch 067 | loss 0.4327 | kd 0.7253 | acc 86.53
+Epoch 068 | loss 0.4319 | kd 0.7019 | acc 86.97
+Epoch 069 | loss 0.4261 | kd 0.6917 | acc 87.25
+Epoch 070 | loss 0.4341 | kd 0.7002 | acc 86.44
+Epoch 071 | loss 0.4289 | kd 0.6905 | acc 86.88
+Epoch 072 | loss 0.4264 | kd 0.6905 | acc 87.13
+Epoch 073 | loss 0.4337 | kd 0.6884 | acc 86.79
+Epoch 074 | loss 0.4384 | kd 0.6912 | acc 86.60
+Epoch 075 | loss 0.4233 | kd 0.6908 | acc 86.81
+Epoch 076 | loss 0.4286 | kd 0.6980 | acc 87.41
+Epoch 077 | loss 0.4434 | kd 0.6837 | acc 86.24
+Epoch 078 | loss 0.4192 | kd 0.6892 | acc 87.50
+Epoch 079 | loss 0.4172 | kd 0.6861 | acc 86.93
+Epoch 080 | loss 0.4607 | kd 0.6843 | acc 85.71
+Epoch 081 | loss 0.4214 | kd 0.6778 | acc 86.49
+Epoch 082 | loss 0.4384 | kd 0.6991 | acc 86.42
+Epoch 083 | loss 0.4363 | kd 0.6925 | acc 86.35
+Epoch 084 | loss 0.4337 | kd 0.6797 | acc 87.43
+Epoch 085 | loss 0.4206 | kd 0.6920 | acc 87.13
+Epoch 086 | loss 0.4300 | kd 0.6768 | acc 86.93
+Epoch 087 | loss 0.4207 | kd 0.6842 | acc 87.50
+Epoch 088 | loss 0.4214 | kd 0.6984 | acc 87.43
+Epoch 089 | loss 0.4363 | kd 0.6859 | acc 86.58
+Epoch 090 | loss 0.4415 | kd 0.6933 | acc 86.21
+Epoch 091 | loss 0.4351 | kd 0.6837 | acc 87.20
+Epoch 092 | loss 0.4386 | kd 0.6666 | acc 86.81
+Epoch 093 | loss 0.4203 | kd 0.7064 | acc 87.20
+Epoch 094 | loss 0.4240 | kd 0.6971 | acc 86.83
+Epoch 095 | loss 0.4317 | kd 0.6858 | acc 86.93
+Epoch 096 | loss 0.4130 | kd 0.6771 | acc 87.16
+Epoch 097 | loss 0.4171 | kd 0.6763 | acc 87.27
+Epoch 098 | loss 0.4272 | kd 0.6944 | acc 86.81
+Epoch 099 | loss 0.4267 | kd 0.6914 | acc 87.04
+Epoch 100 | loss 0.4355 | kd 0.7171 | acc 86.42
+Epoch 101 | loss 0.4136 | kd 0.6654 | acc 87.22
+Epoch 102 | loss 0.4196 | kd 0.6769 | acc 87.27
+Epoch 103 | loss 0.4262 | kd 0.6757 | acc 86.58
+Epoch 104 | loss 0.4329 | kd 0.7032 | acc 86.76
+Epoch 105 | loss 0.4205 | kd 0.6916 | acc 86.72
+Epoch 106 | loss 0.4180 | kd 0.6783 | acc 87.09
+Epoch 107 | loss 0.4294 | kd 0.6872 | acc 86.76
+Epoch 108 | loss 0.4261 | kd 0.6975 | acc 86.90
+Epoch 109 | loss 0.4200 | kd 0.6663 | acc 87.06
+Epoch 110 | loss 0.4242 | kd 0.6767 | acc 86.93
+Epoch 111 | loss 0.4198 | kd 0.6754 | acc 87.27
+Epoch 112 | loss 0.4322 | kd 0.6952 | acc 86.40
+Epoch 113 | loss 0.4229 | kd 0.6739 | acc 86.70
+Epoch 114 | loss 0.4225 | kd 0.6909 | acc 87.11
+Epoch 115 | loss 0.4299 | kd 0.6778 | acc 86.76
+Epoch 116 | loss 0.4295 | kd 0.6680 | acc 86.70
+Epoch 117 | loss 0.4214 | kd 0.6646 | acc 87.20
+Epoch 118 | loss 0.3953 | kd 0.7095 | acc 87.71
+Epoch 119 | loss 0.3998 | kd 0.6890 | acc 87.59
+Epoch 120 | loss 0.4030 | kd 0.6655 | acc 87.50
+Epoch 121 | loss 0.4117 | kd 0.6793 | acc 87.59
+Epoch 122 | loss 0.4185 | kd 0.6818 | acc 87.78
+Epoch 123 | loss 0.4284 | kd 0.6843 | acc 86.72
+Epoch 124 | loss 0.4135 | kd 0.6856 | acc 87.87
+Epoch 125 | loss 0.4297 | kd 0.6655 | acc 86.93
+Epoch 126 | loss 0.4147 | kd 0.6646 | acc 86.97
+Epoch 127 | loss 0.4137 | kd 0.6830 | acc 87.20
+Epoch 128 | loss 0.4037 | kd 0.6787 | acc 87.91
+Epoch 129 | loss 0.4149 | kd 0.6626 | acc 87.48
+Epoch 130 | loss 0.4172 | kd 0.6694 | acc 87.02
+Epoch 131 | loss 0.4030 | kd 0.6748 | acc 87.75
+Epoch 132 | loss 0.4025 | kd 0.6615 | acc 87.82
+Epoch 133 | loss 0.4206 | kd 0.6717 | acc 87.20
+Epoch 134 | loss 0.4105 | kd 0.6559 | acc 87.71
+Epoch 135 | loss 0.4197 | kd 0.6722 | acc 87.66
+Epoch 136 | loss 0.4242 | kd 0.6618 | acc 87.09
+Epoch 137 | loss 0.4239 | kd 0.6677 | acc 87.39
+Epoch 138 | loss 0.4203 | kd 0.6754 | acc 86.60
+Epoch 139 | loss 0.4023 | kd 0.6682 | acc 88.03
+Epoch 140 | loss 0.4219 | kd 0.6744 | acc 87.27
+Epoch 141 | loss 0.4271 | kd 0.6572 | acc 86.93
+Epoch 142 | loss 0.4102 | kd 0.6776 | acc 87.61
+Epoch 143 | loss 0.4093 | kd 0.6614 | acc 87.57
+Epoch 144 | loss 0.4069 | kd 0.6605 | acc 87.71
+Epoch 145 | loss 0.4207 | kd 0.6711 | acc 86.99
+Epoch 146 | loss 0.4255 | kd 0.6612 | acc 86.58
+Epoch 147 | loss 0.4255 | kd 0.6657 | acc 86.79
+Epoch 148 | loss 0.4150 | kd 0.6975 | acc 86.83
+Epoch 149 | loss 0.4159 | kd 0.6700 | acc 86.97
+Epoch 150 | loss 0.4079 | kd 0.6796 | acc 87.59
+Epoch 151 | loss 0.4026 | kd 0.6719 | acc 87.71
+Epoch 152 | loss 0.4174 | kd 0.6703 | acc 87.04
+Epoch 153 | loss 0.4180 | kd 0.6644 | acc 86.81
+Epoch 154 | loss 0.4097 | kd 0.6517 | acc 87.13
+Epoch 155 | loss 0.4009 | kd 0.6766 | acc 87.52
+Epoch 156 | loss 0.4260 | kd 0.6883 | acc 86.58
+Epoch 157 | loss 0.4109 | kd 0.6708 | acc 87.45
+Epoch 158 | loss 0.4066 | kd 0.6875 | acc 87.34
+Epoch 159 | loss 0.4238 | kd 0.6599 | acc 87.25
+Epoch 160 | loss 0.4135 | kd 0.6717 | acc 87.87
+Epoch 161 | loss 0.4410 | kd 0.6594 | acc 86.76
+Epoch 162 | loss 0.4244 | kd 0.6590 | acc 86.24
+Epoch 163 | loss 0.4174 | kd 0.6977 | acc 87.32
+Epoch 164 | loss 0.4116 | kd 0.6710 | acc 87.43
+Epoch 165 | loss 0.4244 | kd 0.6737 | acc 87.29
+Epoch 166 | loss 0.4237 | kd 0.6570 | acc 87.04
+Epoch 167 | loss 0.4067 | kd 0.6688 | acc 87.64
+Epoch 168 | loss 0.4121 | kd 0.6622 | acc 87.22
+Epoch 169 | loss 0.4195 | kd 0.6481 | acc 86.81
+Epoch 170 | loss 0.4302 | kd 0.6598 | acc 86.88
+Epoch 171 | loss 0.4192 | kd 0.6882 | acc 87.16
+Epoch 172 | loss 0.4150 | kd 0.6761 | acc 87.55
+Epoch 173 | loss 0.4136 | kd 0.6791 | acc 87.75
+Epoch 174 | loss 0.4207 | kd 0.6677 | acc 86.88
+Epoch 175 | loss 0.4214 | kd 0.6737 | acc 87.06
+Epoch 176 | loss 0.4122 | kd 0.6800 | acc 87.29
+Epoch 177 | loss 0.4216 | kd 0.6608 | acc 87.57
+Epoch 178 | loss 0.4164 | kd 0.6690 | acc 87.09
+Epoch 179 | loss 0.3955 | kd 0.6640 | acc 88.03
+Epoch 180 | loss 0.4080 | kd 0.6649 | acc 87.43
+Epoch 181 | loss 0.4044 | kd 0.6562 | acc 87.73
+Epoch 182 | loss 0.4133 | kd 0.6535 | acc 87.06
+Epoch 183 | loss 0.4160 | kd 0.6604 | acc 87.29
+Epoch 184 | loss 0.4020 | kd 0.6644 | acc 88.05
+Epoch 185 | loss 0.4110 | kd 0.6747 | acc 87.20
+Epoch 186 | loss 0.3923 | kd 0.6650 | acc 87.73
+Epoch 187 | loss 0.4061 | kd 0.6622 | acc 87.89
+Epoch 188 | loss 0.4059 | kd 0.6766 | acc 87.59
+Epoch 189 | loss 0.3990 | kd 0.6536 | acc 87.11
+Epoch 190 | loss 0.4137 | kd 0.6537 | acc 87.36
+Epoch 191 | loss 0.4024 | kd 0.6670 | acc 87.75
+Epoch 192 | loss 0.4191 | kd 0.6758 | acc 87.39
+Epoch 193 | loss 0.4058 | kd 0.6619 | acc 88.10
+Epoch 194 | loss 0.4145 | kd 0.6503 | acc 87.87
+Epoch 195 | loss 0.4213 | kd 0.6649 | acc 86.88
+Epoch 196 | loss 0.4058 | kd 0.6561 | acc 87.50
+Epoch 197 | loss 0.4238 | kd 0.6823 | acc 87.18
+Epoch 198 | loss 0.3915 | kd 0.6648 | acc 88.21
+Epoch 199 | loss 0.4244 | kd 0.6788 | acc 87.29
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.6%, forg=  0.4%| TAg acc= 83.4%, forg= 16.6% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.1%, forg=  0.8%| TAg acc= 67.7%, forg= 27.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 90.4%, forg=  3.5%| TAg acc= 56.1%, forg= 26.6% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.2%, forg=  1.9%| TAg acc= 44.4%, forg= 20.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 94.9%, forg=  2.2%| TAg acc= 64.6%, forg= 18.4% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 88.4%, forg=  0.1%| TAg acc= 56.3%, forg= 15.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 91.8%, forg=  2.2%| TAg acc= 57.4%, forg= 14.4% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 81.1%, forg=  1.0%| TAg acc= 49.1%, forg= 11.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 96.0%, forg=  1.6%| TAg acc= 68.0%, forg= 11.5% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 91.5%, forg=  0.7%| TAg acc= 62.7%, forg=  9.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  5 : loss=0.000 | TAw acc= 94.3%, forg=  1.0%| TAg acc= 65.4%, forg=  7.5% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 80.6%, forg=  1.4%| TAg acc= 52.0%, forg=  5.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  6 : loss=0.000 | TAw acc= 95.7%, forg=  0.0%| TAg acc= 75.1%, forg=  0.0% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 87.2%, forg=  0.0%| TAg acc= 65.0%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  7
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.6139 | kd 44.5504 | acc 12.09
+Epoch 001 | loss 2.4141 | kd 26.1117 | acc 16.02
+Epoch 002 | loss 1.8454 | kd 17.0840 | acc 36.76
+Epoch 003 | loss 1.2456 | kd 12.6128 | acc 60.66
+Epoch 004 | loss 1.0844 | kd 9.4243 | acc 66.77
+Epoch 005 | loss 0.9899 | kd 7.2955 | acc 69.94
+Epoch 006 | loss 0.9211 | kd 5.6623 | acc 72.33
+Epoch 007 | loss 0.9064 | kd 4.4903 | acc 71.44
+Epoch 008 | loss 0.8610 | kd 3.5877 | acc 73.32
+Epoch 009 | loss 0.8111 | kd 2.9590 | acc 75.34
+Epoch 010 | loss 0.7888 | kd 2.4472 | acc 75.48
+Epoch 011 | loss 0.7701 | kd 2.0969 | acc 76.47
+Epoch 012 | loss 0.7381 | kd 1.7896 | acc 76.29
+Epoch 013 | loss 0.7168 | kd 1.5749 | acc 77.71
+Epoch 014 | loss 0.7192 | kd 1.4019 | acc 76.82
+Epoch 015 | loss 0.6920 | kd 1.2475 | acc 78.61
+Epoch 016 | loss 0.6727 | kd 1.1942 | acc 78.77
+Epoch 017 | loss 0.6551 | kd 1.0705 | acc 79.16
+Epoch 018 | loss 0.6616 | kd 1.0568 | acc 78.88
+Epoch 019 | loss 0.6352 | kd 0.9981 | acc 79.62
+Epoch 020 | loss 0.6323 | kd 0.9280 | acc 79.53
+Epoch 021 | loss 0.6102 | kd 0.9143 | acc 80.42
+Epoch 022 | loss 0.6202 | kd 0.8473 | acc 79.14
+Epoch 023 | loss 0.5911 | kd 0.8474 | acc 81.09
+Epoch 024 | loss 0.5833 | kd 0.8439 | acc 81.27
+Epoch 025 | loss 0.5973 | kd 0.8382 | acc 80.31
+Epoch 026 | loss 0.5820 | kd 0.8145 | acc 81.04
+Epoch 027 | loss 0.5737 | kd 0.8189 | acc 82.17
+Epoch 028 | loss 0.5650 | kd 0.8036 | acc 81.27
+Epoch 029 | loss 0.5552 | kd 0.7556 | acc 81.64
+Epoch 030 | loss 0.5523 | kd 0.7676 | acc 81.32
+Epoch 031 | loss 0.5420 | kd 0.7770 | acc 82.40
+Epoch 032 | loss 0.5438 | kd 0.7797 | acc 82.51
+Epoch 033 | loss 0.5422 | kd 0.7553 | acc 82.01
+Epoch 034 | loss 0.5439 | kd 0.7341 | acc 82.10
+Epoch 035 | loss 0.5214 | kd 0.7692 | acc 83.39
+Epoch 036 | loss 0.5303 | kd 0.7728 | acc 82.03
+Epoch 037 | loss 0.5097 | kd 0.7602 | acc 83.73
+Epoch 038 | loss 0.5094 | kd 0.7361 | acc 83.13
+Epoch 039 | loss 0.5226 | kd 0.7667 | acc 82.84
+Epoch 040 | loss 0.4991 | kd 0.7713 | acc 84.01
+Epoch 041 | loss 0.5122 | kd 0.8051 | acc 83.25
+Epoch 042 | loss 0.5097 | kd 0.7498 | acc 82.90
+Epoch 043 | loss 0.5085 | kd 0.7280 | acc 83.89
+Epoch 044 | loss 0.4919 | kd 0.7560 | acc 83.75
+Epoch 045 | loss 0.4777 | kd 0.7270 | acc 84.70
+Epoch 046 | loss 0.4854 | kd 0.7474 | acc 83.80
+Epoch 047 | loss 0.4843 | kd 0.7479 | acc 84.35
+Epoch 048 | loss 0.4775 | kd 0.7111 | acc 84.33
+Epoch 049 | loss 0.4797 | kd 0.7486 | acc 84.24
+Epoch 050 | loss 0.4739 | kd 0.7461 | acc 84.19
+Epoch 051 | loss 0.4670 | kd 0.7120 | acc 84.60
+Epoch 052 | loss 0.4658 | kd 0.7284 | acc 84.12
+Epoch 053 | loss 0.4582 | kd 0.7578 | acc 85.23
+Epoch 054 | loss 0.4549 | kd 0.7249 | acc 84.83
+Epoch 055 | loss 0.4625 | kd 0.7565 | acc 84.72
+Epoch 056 | loss 0.4437 | kd 0.7174 | acc 85.89
+Epoch 057 | loss 0.4567 | kd 0.7620 | acc 85.34
+Epoch 058 | loss 0.4590 | kd 0.7782 | acc 85.11
+Epoch 059 | loss 0.4433 | kd 0.7434 | acc 85.59
+Epoch 060 | loss 0.4487 | kd 0.6697 | acc 85.09
+Epoch 061 | loss 0.4520 | kd 0.6230 | acc 85.57
+Epoch 062 | loss 0.4427 | kd 0.6185 | acc 85.64
+Epoch 063 | loss 0.4305 | kd 0.6014 | acc 86.37
+Epoch 064 | loss 0.4323 | kd 0.6050 | acc 86.35
+Epoch 065 | loss 0.4466 | kd 0.5926 | acc 85.68
+Epoch 066 | loss 0.4330 | kd 0.5991 | acc 86.33
+Epoch 067 | loss 0.4508 | kd 0.6122 | acc 86.14
+Epoch 068 | loss 0.4458 | kd 0.5867 | acc 85.68
+Epoch 069 | loss 0.4390 | kd 0.5861 | acc 86.21
+Epoch 070 | loss 0.4280 | kd 0.5869 | acc 86.72
+Epoch 071 | loss 0.4254 | kd 0.5863 | acc 86.47
+Epoch 072 | loss 0.4506 | kd 0.5701 | acc 85.13
+Epoch 073 | loss 0.4383 | kd 0.5858 | acc 85.82
+Epoch 074 | loss 0.4239 | kd 0.5785 | acc 86.51
+Epoch 075 | loss 0.4377 | kd 0.5897 | acc 86.42
+Epoch 076 | loss 0.4281 | kd 0.5671 | acc 86.40
+Epoch 077 | loss 0.4334 | kd 0.5768 | acc 85.82
+Epoch 078 | loss 0.4372 | kd 0.5940 | acc 85.71
+Epoch 079 | loss 0.4231 | kd 0.5689 | acc 87.36
+Epoch 080 | loss 0.4445 | kd 0.5637 | acc 85.34
+Epoch 081 | loss 0.4159 | kd 0.6017 | acc 87.06
+Epoch 082 | loss 0.4348 | kd 0.5899 | acc 85.34
+Epoch 083 | loss 0.4237 | kd 0.5784 | acc 86.49
+Epoch 084 | loss 0.4410 | kd 0.5957 | acc 85.94
+Epoch 085 | loss 0.4261 | kd 0.5786 | acc 86.10
+Epoch 086 | loss 0.4354 | kd 0.5774 | acc 86.49
+Epoch 087 | loss 0.4323 | kd 0.5957 | acc 86.26
+Epoch 088 | loss 0.4242 | kd 0.5648 | acc 86.53
+Epoch 089 | loss 0.4415 | kd 0.5584 | acc 86.05
+Epoch 090 | loss 0.4353 | kd 0.5810 | acc 85.52
+Epoch 091 | loss 0.4342 | kd 0.5767 | acc 85.68
+Epoch 092 | loss 0.4265 | kd 0.5760 | acc 86.56
+Epoch 093 | loss 0.4280 | kd 0.5700 | acc 86.37
+Epoch 094 | loss 0.4141 | kd 0.5681 | acc 86.76
+Epoch 095 | loss 0.4260 | kd 0.5805 | acc 86.40
+Epoch 096 | loss 0.4273 | kd 0.5679 | acc 85.91
+Epoch 097 | loss 0.4408 | kd 0.5806 | acc 85.96
+Epoch 098 | loss 0.4193 | kd 0.5760 | acc 85.96
+Epoch 099 | loss 0.4256 | kd 0.5721 | acc 86.28
+Epoch 100 | loss 0.4145 | kd 0.5725 | acc 86.70
+Epoch 101 | loss 0.4312 | kd 0.5682 | acc 86.42
+Epoch 102 | loss 0.4469 | kd 0.5822 | acc 85.55
+Epoch 103 | loss 0.4161 | kd 0.5596 | acc 86.97
+Epoch 104 | loss 0.4308 | kd 0.5746 | acc 86.19
+Epoch 105 | loss 0.4286 | kd 0.5682 | acc 86.63
+Epoch 106 | loss 0.4461 | kd 0.5775 | acc 85.89
+Epoch 107 | loss 0.4309 | kd 0.5639 | acc 86.40
+Epoch 108 | loss 0.4412 | kd 0.5838 | acc 85.80
+Epoch 109 | loss 0.4378 | kd 0.5910 | acc 85.11
+Epoch 110 | loss 0.4251 | kd 0.5771 | acc 86.40
+Epoch 111 | loss 0.4270 | kd 0.5828 | acc 86.40
+Epoch 112 | loss 0.4350 | kd 0.5755 | acc 86.26
+Epoch 113 | loss 0.4148 | kd 0.5785 | acc 86.60
+Epoch 114 | loss 0.4149 | kd 0.5795 | acc 87.39
+Epoch 115 | loss 0.4065 | kd 0.5768 | acc 87.18
+Epoch 116 | loss 0.4311 | kd 0.5719 | acc 85.85
+Epoch 117 | loss 0.4269 | kd 0.5584 | acc 85.94
+Epoch 118 | loss 0.4212 | kd 0.5486 | acc 86.31
+Epoch 119 | loss 0.4154 | kd 0.5724 | acc 86.67
+Epoch 120 | loss 0.4235 | kd 0.5645 | acc 86.03
+Epoch 121 | loss 0.4017 | kd 0.5683 | acc 87.36
+Epoch 122 | loss 0.4166 | kd 0.5702 | acc 86.79
+Epoch 123 | loss 0.4144 | kd 0.5587 | acc 86.83
+Epoch 124 | loss 0.4263 | kd 0.5402 | acc 86.81
+Epoch 125 | loss 0.4117 | kd 0.5578 | acc 86.35
+Epoch 126 | loss 0.4161 | kd 0.5538 | acc 86.67
+Epoch 127 | loss 0.4308 | kd 0.5715 | acc 86.33
+Epoch 128 | loss 0.4189 | kd 0.5602 | acc 86.83
+Epoch 129 | loss 0.4174 | kd 0.5452 | acc 86.81
+Epoch 130 | loss 0.4177 | kd 0.5566 | acc 87.02
+Epoch 131 | loss 0.4244 | kd 0.5537 | acc 86.65
+Epoch 132 | loss 0.4179 | kd 0.5409 | acc 86.44
+Epoch 133 | loss 0.4226 | kd 0.5498 | acc 86.72
+Epoch 134 | loss 0.4298 | kd 0.5790 | acc 85.80
+Epoch 135 | loss 0.4177 | kd 0.5620 | acc 86.37
+Epoch 136 | loss 0.4183 | kd 0.5497 | acc 86.42
+Epoch 137 | loss 0.4223 | kd 0.5586 | acc 86.72
+Epoch 138 | loss 0.4164 | kd 0.5431 | acc 86.79
+Epoch 139 | loss 0.4048 | kd 0.5329 | acc 87.06
+Epoch 140 | loss 0.4291 | kd 0.5598 | acc 86.10
+Epoch 141 | loss 0.4244 | kd 0.5674 | acc 86.12
+Epoch 142 | loss 0.4089 | kd 0.5478 | acc 87.02
+Epoch 143 | loss 0.4137 | kd 0.5719 | acc 87.02
+Epoch 144 | loss 0.4173 | kd 0.5514 | acc 86.56
+Epoch 145 | loss 0.4252 | kd 0.5441 | acc 86.17
+Epoch 146 | loss 0.4158 | kd 0.5531 | acc 87.04
+Epoch 147 | loss 0.4088 | kd 0.5575 | acc 87.52
+Epoch 148 | loss 0.4202 | kd 0.5419 | acc 86.79
+Epoch 149 | loss 0.4129 | kd 0.5577 | acc 86.56
+Epoch 150 | loss 0.4197 | kd 0.5436 | acc 87.02
+Epoch 151 | loss 0.4085 | kd 0.5611 | acc 86.79
+Epoch 152 | loss 0.4242 | kd 0.5451 | acc 86.21
+Epoch 153 | loss 0.4360 | kd 0.5684 | acc 85.96
+Epoch 154 | loss 0.4160 | kd 0.5501 | acc 86.95
+Epoch 155 | loss 0.4284 | kd 0.5527 | acc 86.74
+Epoch 156 | loss 0.4067 | kd 0.5533 | acc 86.76
+Epoch 157 | loss 0.4389 | kd 0.5265 | acc 86.17
+Epoch 158 | loss 0.4207 | kd 0.5458 | acc 86.90
+Epoch 159 | loss 0.4112 | kd 0.5602 | acc 86.99
+Epoch 160 | loss 0.4330 | kd 0.5583 | acc 86.26
+Epoch 161 | loss 0.4219 | kd 0.5426 | acc 86.42
+Epoch 162 | loss 0.4150 | kd 0.5603 | acc 86.70
+Epoch 163 | loss 0.4100 | kd 0.5637 | acc 87.16
+Epoch 164 | loss 0.4294 | kd 0.5611 | acc 86.42
+Epoch 165 | loss 0.4115 | kd 0.5492 | acc 87.61
+Epoch 166 | loss 0.4121 | kd 0.5537 | acc 86.93
+Epoch 167 | loss 0.4279 | kd 0.5575 | acc 86.42
+Epoch 168 | loss 0.4171 | kd 0.5594 | acc 86.97
+Epoch 169 | loss 0.4218 | kd 0.5502 | acc 86.28
+Epoch 170 | loss 0.4186 | kd 0.5477 | acc 86.86
+Epoch 171 | loss 0.4160 | kd 0.5452 | acc 86.86
+Epoch 172 | loss 0.3952 | kd 0.5496 | acc 87.09
+Epoch 173 | loss 0.4188 | kd 0.5630 | acc 86.60
+Epoch 174 | loss 0.4209 | kd 0.5579 | acc 86.74
+Epoch 175 | loss 0.4242 | kd 0.5505 | acc 86.17
+Epoch 176 | loss 0.4092 | kd 0.5597 | acc 87.09
+Epoch 177 | loss 0.4222 | kd 0.5687 | acc 86.58
+Epoch 178 | loss 0.4231 | kd 0.5356 | acc 86.33
+Epoch 179 | loss 0.4232 | kd 0.5583 | acc 86.79
+Epoch 180 | loss 0.4241 | kd 0.5369 | acc 86.12
+Epoch 181 | loss 0.4227 | kd 0.5476 | acc 86.63
+Epoch 182 | loss 0.4247 | kd 0.5524 | acc 87.02
+Epoch 183 | loss 0.4175 | kd 0.5656 | acc 86.44
+Epoch 184 | loss 0.4124 | kd 0.5530 | acc 87.27
+Epoch 185 | loss 0.4263 | kd 0.5625 | acc 86.49
+Epoch 186 | loss 0.4097 | kd 0.5472 | acc 86.56
+Epoch 187 | loss 0.4181 | kd 0.5660 | acc 87.02
+Epoch 188 | loss 0.4114 | kd 0.5321 | acc 86.86
+Epoch 189 | loss 0.4244 | kd 0.5451 | acc 86.49
+Epoch 190 | loss 0.4059 | kd 0.5504 | acc 86.97
+Epoch 191 | loss 0.4289 | kd 0.5400 | acc 86.17
+Epoch 192 | loss 0.4133 | kd 0.5319 | acc 86.60
+Epoch 193 | loss 0.4215 | kd 0.5592 | acc 86.83
+Epoch 194 | loss 0.4213 | kd 0.5566 | acc 86.86
+Epoch 195 | loss 0.4218 | kd 0.5741 | acc 86.33
+Epoch 196 | loss 0.4038 | kd 0.5537 | acc 87.39
+Epoch 197 | loss 0.4188 | kd 0.5574 | acc 86.88
+Epoch 198 | loss 0.4291 | kd 0.5477 | acc 86.47
+Epoch 199 | loss 0.4066 | kd 0.5644 | acc 87.16
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.6%, forg=  0.4%| TAg acc= 81.2%, forg= 18.8% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.3%, forg=  0.6%| TAg acc= 64.9%, forg= 29.8% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 89.9%, forg=  4.1%| TAg acc= 51.6%, forg= 31.1% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.6%, forg=  1.5%| TAg acc= 40.5%, forg= 24.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 94.2%, forg=  2.9%| TAg acc= 62.0%, forg= 21.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 88.0%, forg=  0.5%| TAg acc= 55.1%, forg= 16.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 91.3%, forg=  2.8%| TAg acc= 53.7%, forg= 18.1% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 81.5%, forg=  0.6%| TAg acc= 45.3%, forg= 15.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 95.9%, forg=  1.7%| TAg acc= 66.4%, forg= 13.1% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 91.7%, forg=  0.5%| TAg acc= 61.1%, forg= 11.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  5 : loss=0.000 | TAw acc= 94.0%, forg=  1.3%| TAg acc= 59.8%, forg= 13.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 82.0%, forg=  0.0%| TAg acc= 47.0%, forg= 10.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  6 : loss=0.000 | TAw acc= 94.8%, forg=  0.9%| TAg acc= 69.5%, forg=  5.6% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 87.4%, forg= -0.2%| TAg acc= 61.7%, forg=  3.3% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  7 : loss=0.000 | TAw acc= 95.6%, forg=  0.0%| TAg acc= 68.6%, forg=  0.0% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 85.0%, forg=  0.0%| TAg acc= 59.4%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  8
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.5796 | kd 43.6440 | acc 14.04
+Epoch 001 | loss 2.3949 | kd 25.2296 | acc 16.06
+Epoch 002 | loss 1.8622 | kd 16.3620 | acc 36.56
+Epoch 003 | loss 1.3182 | kd 11.6313 | acc 58.46
+Epoch 004 | loss 1.1244 | kd 8.9607 | acc 66.84
+Epoch 005 | loss 1.0342 | kd 7.0231 | acc 69.55
+Epoch 006 | loss 0.9650 | kd 5.5339 | acc 72.47
+Epoch 007 | loss 0.9095 | kd 4.4201 | acc 73.87
+Epoch 008 | loss 0.8800 | kd 3.6244 | acc 73.71
+Epoch 009 | loss 0.8296 | kd 2.9861 | acc 76.15
+Epoch 010 | loss 0.7898 | kd 2.5411 | acc 77.30
+Epoch 011 | loss 0.7711 | kd 2.2082 | acc 77.64
+Epoch 012 | loss 0.7561 | kd 1.9150 | acc 76.84
+Epoch 013 | loss 0.7356 | kd 1.6809 | acc 78.54
+Epoch 014 | loss 0.7034 | kd 1.5331 | acc 78.95
+Epoch 015 | loss 0.6779 | kd 1.3920 | acc 80.42
+Epoch 016 | loss 0.6758 | kd 1.3206 | acc 79.78
+Epoch 017 | loss 0.6530 | kd 1.2264 | acc 80.15
+Epoch 018 | loss 0.6473 | kd 1.1467 | acc 81.14
+Epoch 019 | loss 0.6217 | kd 1.1056 | acc 81.43
+Epoch 020 | loss 0.6018 | kd 1.0496 | acc 82.01
+Epoch 021 | loss 0.6108 | kd 1.0374 | acc 81.96
+Epoch 022 | loss 0.5969 | kd 0.9994 | acc 82.03
+Epoch 023 | loss 0.5876 | kd 1.0080 | acc 82.03
+Epoch 024 | loss 0.5752 | kd 0.9356 | acc 82.44
+Epoch 025 | loss 0.5743 | kd 0.9169 | acc 82.33
+Epoch 026 | loss 0.5701 | kd 0.9357 | acc 82.17
+Epoch 027 | loss 0.5551 | kd 0.9066 | acc 83.11
+Epoch 028 | loss 0.5473 | kd 0.9295 | acc 83.52
+Epoch 029 | loss 0.5479 | kd 0.9228 | acc 82.90
+Epoch 030 | loss 0.5296 | kd 0.9580 | acc 84.47
+Epoch 031 | loss 0.5143 | kd 0.8925 | acc 84.74
+Epoch 032 | loss 0.5277 | kd 0.9089 | acc 84.33
+Epoch 033 | loss 0.5142 | kd 0.8710 | acc 84.60
+Epoch 034 | loss 0.5115 | kd 0.8913 | acc 84.26
+Epoch 035 | loss 0.5044 | kd 0.9267 | acc 85.02
+Epoch 036 | loss 0.5002 | kd 0.9178 | acc 84.33
+Epoch 037 | loss 0.4899 | kd 0.8859 | acc 85.50
+Epoch 038 | loss 0.4755 | kd 0.9173 | acc 85.57
+Epoch 039 | loss 0.4706 | kd 0.8821 | acc 85.78
+Epoch 040 | loss 0.4817 | kd 0.9148 | acc 85.82
+Epoch 041 | loss 0.4911 | kd 0.8994 | acc 84.63
+Epoch 042 | loss 0.4741 | kd 0.9079 | acc 86.03
+Epoch 043 | loss 0.4650 | kd 0.9238 | acc 85.39
+Epoch 044 | loss 0.4439 | kd 0.9015 | acc 86.47
+Epoch 045 | loss 0.4480 | kd 0.8891 | acc 86.88
+Epoch 046 | loss 0.4324 | kd 0.8918 | acc 87.43
+Epoch 047 | loss 0.4378 | kd 0.8967 | acc 86.86
+Epoch 048 | loss 0.4270 | kd 0.8900 | acc 87.73
+Epoch 049 | loss 0.4476 | kd 0.8942 | acc 86.88
+Epoch 050 | loss 0.4414 | kd 0.9139 | acc 86.76
+Epoch 051 | loss 0.4451 | kd 0.9093 | acc 86.58
+Epoch 052 | loss 0.4221 | kd 0.8846 | acc 87.11
+Epoch 053 | loss 0.4462 | kd 0.8816 | acc 86.88
+Epoch 054 | loss 0.4202 | kd 0.8960 | acc 86.83
+Epoch 055 | loss 0.4266 | kd 0.8965 | acc 87.27
+Epoch 056 | loss 0.4091 | kd 0.9201 | acc 88.01
+Epoch 057 | loss 0.4167 | kd 0.8990 | acc 87.71
+Epoch 058 | loss 0.4192 | kd 0.8928 | acc 87.75
+Epoch 059 | loss 0.4065 | kd 0.8843 | acc 87.61
+Epoch 060 | loss 0.3993 | kd 0.8285 | acc 87.78
+Epoch 061 | loss 0.4032 | kd 0.7780 | acc 87.82
+Epoch 062 | loss 0.4000 | kd 0.7781 | acc 87.78
+Epoch 063 | loss 0.4099 | kd 0.7632 | acc 88.35
+Epoch 064 | loss 0.3881 | kd 0.7773 | acc 88.56
+Epoch 065 | loss 0.4091 | kd 0.7640 | acc 87.27
+Epoch 066 | loss 0.3872 | kd 0.7449 | acc 88.33
+Epoch 067 | loss 0.3887 | kd 0.7495 | acc 88.05
+Epoch 068 | loss 0.3906 | kd 0.7669 | acc 88.63
+Epoch 069 | loss 0.4000 | kd 0.7557 | acc 87.98
+Epoch 070 | loss 0.3998 | kd 0.7427 | acc 87.91
+Epoch 071 | loss 0.3980 | kd 0.7556 | acc 87.98
+Epoch 072 | loss 0.4010 | kd 0.7489 | acc 88.44
+Epoch 073 | loss 0.4002 | kd 0.7553 | acc 87.96
+Epoch 074 | loss 0.4032 | kd 0.7414 | acc 87.82
+Epoch 075 | loss 0.3915 | kd 0.7490 | acc 88.56
+Epoch 076 | loss 0.4125 | kd 0.7564 | acc 87.75
+Epoch 077 | loss 0.4003 | kd 0.7675 | acc 87.59
+Epoch 078 | loss 0.3805 | kd 0.7537 | acc 89.25
+Epoch 079 | loss 0.4181 | kd 0.7521 | acc 87.48
+Epoch 080 | loss 0.3911 | kd 0.7472 | acc 88.30
+Epoch 081 | loss 0.4135 | kd 0.7366 | acc 87.39
+Epoch 082 | loss 0.4091 | kd 0.7488 | acc 87.36
+Epoch 083 | loss 0.3893 | kd 0.7503 | acc 88.60
+Epoch 084 | loss 0.3932 | kd 0.7548 | acc 88.24
+Epoch 085 | loss 0.3959 | kd 0.7212 | acc 88.10
+Epoch 086 | loss 0.3965 | kd 0.7338 | acc 88.30
+Epoch 087 | loss 0.4000 | kd 0.7426 | acc 88.26
+Epoch 088 | loss 0.4003 | kd 0.7383 | acc 88.10
+Epoch 089 | loss 0.3763 | kd 0.7300 | acc 88.69
+Epoch 090 | loss 0.3860 | kd 0.7379 | acc 88.74
+Epoch 091 | loss 0.3810 | kd 0.7439 | acc 88.58
+Epoch 092 | loss 0.3763 | kd 0.7471 | acc 89.15
+Epoch 093 | loss 0.3914 | kd 0.7480 | acc 88.01
+Epoch 094 | loss 0.3812 | kd 0.7382 | acc 88.83
+Epoch 095 | loss 0.4046 | kd 0.7247 | acc 87.71
+Epoch 096 | loss 0.3817 | kd 0.7361 | acc 88.07
+Epoch 097 | loss 0.3864 | kd 0.7385 | acc 88.10
+Epoch 098 | loss 0.3998 | kd 0.7449 | acc 88.01
+Epoch 099 | loss 0.3822 | kd 0.7368 | acc 88.28
+Epoch 100 | loss 0.4077 | kd 0.7376 | acc 87.68
+Epoch 101 | loss 0.3747 | kd 0.7319 | acc 88.81
+Epoch 102 | loss 0.3866 | kd 0.7275 | acc 88.35
+Epoch 103 | loss 0.3931 | kd 0.7340 | acc 88.79
+Epoch 104 | loss 0.4002 | kd 0.7435 | acc 87.68
+Epoch 105 | loss 0.3796 | kd 0.7288 | acc 88.65
+Epoch 106 | loss 0.3839 | kd 0.7428 | acc 88.37
+Epoch 107 | loss 0.3951 | kd 0.7352 | acc 88.49
+Epoch 108 | loss 0.3941 | kd 0.7349 | acc 88.26
+Epoch 109 | loss 0.3715 | kd 0.7415 | acc 88.86
+Epoch 110 | loss 0.3759 | kd 0.7366 | acc 88.72
+Epoch 111 | loss 0.3693 | kd 0.7362 | acc 89.38
+Epoch 112 | loss 0.3996 | kd 0.7416 | acc 88.30
+Epoch 113 | loss 0.3797 | kd 0.7420 | acc 88.72
+Epoch 114 | loss 0.3650 | kd 0.7454 | acc 88.88
+Epoch 115 | loss 0.3914 | kd 0.7321 | acc 88.67
+Epoch 116 | loss 0.3851 | kd 0.7266 | acc 88.76
+Epoch 117 | loss 0.3668 | kd 0.7373 | acc 89.15
+Epoch 118 | loss 0.3954 | kd 0.7222 | acc 88.05
+Epoch 119 | loss 0.3813 | kd 0.7420 | acc 88.58
+Epoch 120 | loss 0.3906 | kd 0.7186 | acc 88.35
+Epoch 121 | loss 0.3924 | kd 0.7268 | acc 87.91
+Epoch 122 | loss 0.3861 | kd 0.7070 | acc 88.19
+Epoch 123 | loss 0.3736 | kd 0.7360 | acc 89.02
+Epoch 124 | loss 0.3819 | kd 0.7277 | acc 88.95
+Epoch 125 | loss 0.3829 | kd 0.7205 | acc 88.40
+Epoch 126 | loss 0.3823 | kd 0.7234 | acc 88.33
+Epoch 127 | loss 0.3991 | kd 0.7292 | acc 88.03
+Epoch 128 | loss 0.3689 | kd 0.7073 | acc 89.15
+Epoch 129 | loss 0.3745 | kd 0.7181 | acc 88.81
+Epoch 130 | loss 0.3898 | kd 0.7088 | acc 88.56
+Epoch 131 | loss 0.3931 | kd 0.7112 | acc 87.84
+Epoch 132 | loss 0.3796 | kd 0.7112 | acc 88.95
+Epoch 133 | loss 0.3674 | kd 0.7035 | acc 89.27
+Epoch 134 | loss 0.3712 | kd 0.7130 | acc 89.20
+Epoch 135 | loss 0.3891 | kd 0.7036 | acc 88.44
+Epoch 136 | loss 0.3702 | kd 0.7341 | acc 88.65
+Epoch 137 | loss 0.3591 | kd 0.7263 | acc 89.82
+Epoch 138 | loss 0.3862 | kd 0.7356 | acc 88.30
+Epoch 139 | loss 0.3822 | kd 0.7074 | acc 88.47
+Epoch 140 | loss 0.3776 | kd 0.7243 | acc 88.69
+Epoch 141 | loss 0.3689 | kd 0.7073 | acc 89.43
+Epoch 142 | loss 0.3774 | kd 0.7249 | acc 88.74
+Epoch 143 | loss 0.3658 | kd 0.7316 | acc 89.11
+Epoch 144 | loss 0.3783 | kd 0.7385 | acc 89.15
+Epoch 145 | loss 0.3702 | kd 0.7012 | acc 89.11
+Epoch 146 | loss 0.3719 | kd 0.7028 | acc 88.97
+Epoch 147 | loss 0.3852 | kd 0.7328 | acc 88.67
+Epoch 148 | loss 0.3976 | kd 0.7178 | acc 87.82
+Epoch 149 | loss 0.3713 | kd 0.7148 | acc 89.27
+Epoch 150 | loss 0.3699 | kd 0.7195 | acc 89.43
+Epoch 151 | loss 0.3703 | kd 0.7142 | acc 89.04
+Epoch 152 | loss 0.3809 | kd 0.7352 | acc 88.74
+Epoch 153 | loss 0.3715 | kd 0.7249 | acc 89.25
+Epoch 154 | loss 0.3802 | kd 0.7086 | acc 88.79
+Epoch 155 | loss 0.3754 | kd 0.7292 | acc 88.86
+Epoch 156 | loss 0.3597 | kd 0.7356 | acc 89.43
+Epoch 157 | loss 0.3674 | kd 0.7286 | acc 89.02
+Epoch 158 | loss 0.3611 | kd 0.7147 | acc 89.68
+Epoch 159 | loss 0.3874 | kd 0.7092 | acc 88.33
+Epoch 160 | loss 0.3611 | kd 0.7098 | acc 89.32
+Epoch 161 | loss 0.3690 | kd 0.7061 | acc 88.74
+Epoch 162 | loss 0.3824 | kd 0.7372 | acc 88.67
+Epoch 163 | loss 0.3806 | kd 0.7336 | acc 88.42
+Epoch 164 | loss 0.3785 | kd 0.7051 | acc 88.81
+Epoch 165 | loss 0.3832 | kd 0.7191 | acc 88.40
+Epoch 166 | loss 0.3644 | kd 0.7260 | acc 89.61
+Epoch 167 | loss 0.3886 | kd 0.7255 | acc 88.37
+Epoch 168 | loss 0.3667 | kd 0.7171 | acc 88.99
+Epoch 169 | loss 0.3957 | kd 0.7230 | acc 88.19
+Epoch 170 | loss 0.3521 | kd 0.7220 | acc 90.14
+Epoch 171 | loss 0.3747 | kd 0.7247 | acc 88.97
+Epoch 172 | loss 0.3802 | kd 0.7083 | acc 88.40
+Epoch 173 | loss 0.3902 | kd 0.7094 | acc 87.84
+Epoch 174 | loss 0.3761 | kd 0.7314 | acc 89.18
+Epoch 175 | loss 0.3671 | kd 0.7122 | acc 89.32
+Epoch 176 | loss 0.3856 | kd 0.7028 | acc 88.24
+Epoch 177 | loss 0.3781 | kd 0.7276 | acc 88.74
+Epoch 178 | loss 0.3682 | kd 0.7182 | acc 89.09
+Epoch 179 | loss 0.3778 | kd 0.7079 | acc 88.67
+Epoch 180 | loss 0.3814 | kd 0.7117 | acc 88.83
+Epoch 181 | loss 0.3695 | kd 0.7061 | acc 88.83
+Epoch 182 | loss 0.3701 | kd 0.7101 | acc 89.41
+Epoch 183 | loss 0.3636 | kd 0.7255 | acc 89.32
+Epoch 184 | loss 0.3709 | kd 0.7197 | acc 88.86
+Epoch 185 | loss 0.3697 | kd 0.7088 | acc 89.45
+Epoch 186 | loss 0.3842 | kd 0.7080 | acc 88.58
+Epoch 187 | loss 0.3572 | kd 0.7339 | acc 89.94
+Epoch 188 | loss 0.3684 | kd 0.7128 | acc 89.20
+Epoch 189 | loss 0.3815 | kd 0.7274 | acc 89.09
+Epoch 190 | loss 0.3848 | kd 0.7230 | acc 88.76
+Epoch 191 | loss 0.3768 | kd 0.7133 | acc 88.44
+Epoch 192 | loss 0.3591 | kd 0.7247 | acc 89.84
+Epoch 193 | loss 0.3805 | kd 0.7218 | acc 88.63
+Epoch 194 | loss 0.3785 | kd 0.7324 | acc 88.88
+Epoch 195 | loss 0.3774 | kd 0.7058 | acc 88.81
+Epoch 196 | loss 0.3837 | kd 0.7106 | acc 88.76
+Epoch 197 | loss 0.3665 | kd 0.7171 | acc 88.58
+Epoch 198 | loss 0.3656 | kd 0.7173 | acc 89.43
+Epoch 199 | loss 0.3586 | kd 0.7329 | acc 89.59
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.4%, forg=  0.6%| TAg acc= 77.4%, forg= 22.6% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 93.9%, forg=  1.0%| TAg acc= 62.3%, forg= 32.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 89.6%, forg=  4.3%| TAg acc= 50.3%, forg= 32.4% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 76.9%, forg=  2.2%| TAg acc= 40.9%, forg= 23.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 94.0%, forg=  3.0%| TAg acc= 59.5%, forg= 23.5% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 88.6%, forg= -0.1%| TAg acc= 53.6%, forg= 17.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 90.9%, forg=  3.2%| TAg acc= 52.1%, forg= 19.7% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 80.7%, forg=  1.4%| TAg acc= 44.8%, forg= 15.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 95.9%, forg=  1.7%| TAg acc= 63.4%, forg= 16.1% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 92.0%, forg=  0.2%| TAg acc= 59.8%, forg= 12.7% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  5 : loss=0.000 | TAw acc= 93.1%, forg=  2.2%| TAg acc= 57.3%, forg= 15.6% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 82.2%, forg= -0.2%| TAg acc= 46.5%, forg= 11.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  6 : loss=0.000 | TAw acc= 94.5%, forg=  1.2%| TAg acc= 65.4%, forg=  9.7% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 86.9%, forg=  0.5%| TAg acc= 57.4%, forg=  7.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  7 : loss=0.000 | TAw acc= 94.6%, forg=  0.9%| TAg acc= 63.7%, forg=  4.9% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 85.3%, forg= -0.3%| TAg acc= 54.3%, forg=  5.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  8 : loss=0.000 | TAw acc= 97.9%, forg=  0.0%| TAg acc= 71.6%, forg=  0.0% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 88.5%, forg=  0.0%| TAg acc= 60.3%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+************************************************************************************************************
+Task  9
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.6581 | kd 45.9379 | acc 9.95
+Epoch 001 | loss 2.4968 | kd 26.7434 | acc 13.10
+Epoch 002 | loss 2.0252 | kd 17.7432 | acc 29.14
+Epoch 003 | loss 1.3983 | kd 12.6928 | acc 57.65
+Epoch 004 | loss 1.2185 | kd 9.5943 | acc 63.76
+Epoch 005 | loss 1.1281 | kd 7.4510 | acc 67.10
+Epoch 006 | loss 1.0592 | kd 5.8398 | acc 69.05
+Epoch 007 | loss 0.9922 | kd 4.6708 | acc 71.21
+Epoch 008 | loss 0.9494 | kd 3.8005 | acc 71.97
+Epoch 009 | loss 0.9030 | kd 3.1690 | acc 73.81
+Epoch 010 | loss 0.8872 | kd 2.6618 | acc 73.71
+Epoch 011 | loss 0.8483 | kd 2.2933 | acc 75.25
+Epoch 012 | loss 0.8347 | kd 1.9762 | acc 74.98
+Epoch 013 | loss 0.7899 | kd 1.7372 | acc 76.19
+Epoch 014 | loss 0.7913 | kd 1.5579 | acc 75.76
+Epoch 015 | loss 0.7676 | kd 1.4240 | acc 76.31
+Epoch 016 | loss 0.7562 | kd 1.2794 | acc 76.84
+Epoch 017 | loss 0.7180 | kd 1.2152 | acc 78.49
+Epoch 018 | loss 0.7055 | kd 1.1289 | acc 78.42
+Epoch 019 | loss 0.7014 | kd 1.0678 | acc 78.52
+Epoch 020 | loss 0.6891 | kd 1.0243 | acc 78.31
+Epoch 021 | loss 0.6739 | kd 0.9977 | acc 79.23
+Epoch 022 | loss 0.6753 | kd 0.9503 | acc 78.81
+Epoch 023 | loss 0.6583 | kd 0.9716 | acc 79.80
+Epoch 024 | loss 0.6364 | kd 0.9170 | acc 80.22
+Epoch 025 | loss 0.6316 | kd 0.8885 | acc 80.19
+Epoch 026 | loss 0.6214 | kd 0.9125 | acc 80.91
+Epoch 027 | loss 0.6120 | kd 0.9130 | acc 80.31
+Epoch 028 | loss 0.6229 | kd 0.9191 | acc 80.24
+Epoch 029 | loss 0.6033 | kd 0.8700 | acc 81.09
+Epoch 030 | loss 0.6040 | kd 0.8953 | acc 80.56
+Epoch 031 | loss 0.5839 | kd 0.8743 | acc 81.36
+Epoch 032 | loss 0.5866 | kd 0.8876 | acc 81.94
+Epoch 033 | loss 0.5769 | kd 0.8593 | acc 82.05
+Epoch 034 | loss 0.5651 | kd 0.8464 | acc 82.10
+Epoch 035 | loss 0.5719 | kd 0.8576 | acc 82.10
+Epoch 036 | loss 0.5562 | kd 0.8491 | acc 82.24
+Epoch 037 | loss 0.5652 | kd 0.8716 | acc 82.10
+Epoch 038 | loss 0.5511 | kd 0.8351 | acc 82.67
+Epoch 039 | loss 0.5430 | kd 0.8584 | acc 82.65
+Epoch 040 | loss 0.5354 | kd 0.8426 | acc 83.57
+Epoch 041 | loss 0.5339 | kd 0.8777 | acc 83.39
+Epoch 042 | loss 0.5253 | kd 0.8435 | acc 84.01
+Epoch 043 | loss 0.5272 | kd 0.8371 | acc 84.05
+Epoch 044 | loss 0.5244 | kd 0.8466 | acc 83.69
+Epoch 045 | loss 0.5285 | kd 0.8884 | acc 83.96
+Epoch 046 | loss 0.5115 | kd 0.8777 | acc 83.78
+Epoch 047 | loss 0.5091 | kd 0.8858 | acc 83.89
+Epoch 048 | loss 0.5141 | kd 0.8661 | acc 83.80
+Epoch 049 | loss 0.5181 | kd 0.8591 | acc 83.00
+Epoch 050 | loss 0.4914 | kd 0.8866 | acc 85.25
+Epoch 051 | loss 0.5033 | kd 0.8481 | acc 83.98
+Epoch 052 | loss 0.4891 | kd 0.8597 | acc 85.50
+Epoch 053 | loss 0.4896 | kd 0.8363 | acc 85.11
+Epoch 054 | loss 0.4833 | kd 0.8550 | acc 84.70
+Epoch 055 | loss 0.4759 | kd 0.8511 | acc 85.43
+Epoch 056 | loss 0.4855 | kd 0.8600 | acc 84.93
+Epoch 057 | loss 0.4755 | kd 0.8339 | acc 85.06
+Epoch 058 | loss 0.4715 | kd 0.8328 | acc 85.43
+Epoch 059 | loss 0.4591 | kd 0.8713 | acc 85.82
+Epoch 060 | loss 0.4553 | kd 0.7824 | acc 86.05
+Epoch 061 | loss 0.4739 | kd 0.7144 | acc 85.32
+Epoch 062 | loss 0.4720 | kd 0.7288 | acc 85.71
+Epoch 063 | loss 0.4463 | kd 0.7188 | acc 86.14
+Epoch 064 | loss 0.4626 | kd 0.7083 | acc 86.03
+Epoch 065 | loss 0.4656 | kd 0.7189 | acc 85.52
+Epoch 066 | loss 0.4638 | kd 0.7088 | acc 85.39
+Epoch 067 | loss 0.4589 | kd 0.6928 | acc 86.19
+Epoch 068 | loss 0.4580 | kd 0.7032 | acc 86.65
+Epoch 069 | loss 0.4627 | kd 0.7129 | acc 85.48
+Epoch 070 | loss 0.4637 | kd 0.7059 | acc 85.68
+Epoch 071 | loss 0.4468 | kd 0.6906 | acc 86.53
+Epoch 072 | loss 0.4538 | kd 0.7082 | acc 86.37
+Epoch 073 | loss 0.4734 | kd 0.6876 | acc 85.39
+Epoch 074 | loss 0.4443 | kd 0.6995 | acc 85.96
+Epoch 075 | loss 0.4565 | kd 0.6931 | acc 85.52
+Epoch 076 | loss 0.4593 | kd 0.7012 | acc 85.64
+Epoch 077 | loss 0.4484 | kd 0.6821 | acc 86.58
+Epoch 078 | loss 0.4442 | kd 0.6816 | acc 86.95
+Epoch 079 | loss 0.4449 | kd 0.6907 | acc 86.44
+Epoch 080 | loss 0.4542 | kd 0.7012 | acc 85.68
+Epoch 081 | loss 0.4533 | kd 0.6896 | acc 86.21
+Epoch 082 | loss 0.4452 | kd 0.7094 | acc 86.19
+Epoch 083 | loss 0.4583 | kd 0.6942 | acc 85.96
+Epoch 084 | loss 0.4592 | kd 0.7017 | acc 85.96
+Epoch 085 | loss 0.4405 | kd 0.6746 | acc 87.02
+Epoch 086 | loss 0.4387 | kd 0.6910 | acc 86.76
+Epoch 087 | loss 0.4383 | kd 0.7024 | acc 86.33
+Epoch 088 | loss 0.4309 | kd 0.7088 | acc 87.20
+Epoch 089 | loss 0.4527 | kd 0.6984 | acc 85.29
+Epoch 090 | loss 0.4362 | kd 0.6937 | acc 86.56
+Epoch 091 | loss 0.4433 | kd 0.6990 | acc 86.47
+Epoch 092 | loss 0.4471 | kd 0.6785 | acc 86.24
+Epoch 093 | loss 0.4578 | kd 0.6950 | acc 86.31
+Epoch 094 | loss 0.4385 | kd 0.6888 | acc 86.53
+Epoch 095 | loss 0.4578 | kd 0.6854 | acc 85.82
+Epoch 096 | loss 0.4551 | kd 0.7018 | acc 85.50
+Epoch 097 | loss 0.4294 | kd 0.6915 | acc 87.11
+Epoch 098 | loss 0.4320 | kd 0.7015 | acc 86.90
+Epoch 099 | loss 0.4432 | kd 0.6827 | acc 86.05
+Epoch 100 | loss 0.4568 | kd 0.6935 | acc 86.17
+Epoch 101 | loss 0.4458 | kd 0.6843 | acc 86.24
+Epoch 102 | loss 0.4414 | kd 0.6882 | acc 86.56
+Epoch 103 | loss 0.4593 | kd 0.6821 | acc 85.59
+Epoch 104 | loss 0.4363 | kd 0.6890 | acc 85.89
+Epoch 105 | loss 0.4218 | kd 0.6854 | acc 87.20
+Epoch 106 | loss 0.4541 | kd 0.6981 | acc 85.91
+Epoch 107 | loss 0.4368 | kd 0.6787 | acc 86.65
+Epoch 108 | loss 0.4363 | kd 0.6832 | acc 86.51
+Epoch 109 | loss 0.4414 | kd 0.6825 | acc 86.70
+Epoch 110 | loss 0.4426 | kd 0.6937 | acc 85.75
+Epoch 111 | loss 0.4504 | kd 0.6970 | acc 85.55
+Epoch 112 | loss 0.4246 | kd 0.6998 | acc 87.45
+Epoch 113 | loss 0.4351 | kd 0.6829 | acc 87.06
+Epoch 114 | loss 0.4298 | kd 0.6896 | acc 86.97
+Epoch 115 | loss 0.4365 | kd 0.6734 | acc 86.60
+Epoch 116 | loss 0.4235 | kd 0.6844 | acc 87.27
+Epoch 117 | loss 0.4451 | kd 0.6839 | acc 86.24
+Epoch 118 | loss 0.4456 | kd 0.6975 | acc 86.10
+Epoch 119 | loss 0.4450 | kd 0.6838 | acc 86.67
+Epoch 120 | loss 0.4428 | kd 0.6886 | acc 86.44
+Epoch 121 | loss 0.4420 | kd 0.6868 | acc 86.81
+Epoch 122 | loss 0.4247 | kd 0.6850 | acc 87.02
+Epoch 123 | loss 0.4346 | kd 0.6692 | acc 86.90
+Epoch 124 | loss 0.4320 | kd 0.6696 | acc 86.44
+Epoch 125 | loss 0.4350 | kd 0.6687 | acc 86.47
+Epoch 126 | loss 0.4442 | kd 0.6661 | acc 86.40
+Epoch 127 | loss 0.4229 | kd 0.6625 | acc 86.86
+Epoch 128 | loss 0.4245 | kd 0.6710 | acc 86.99
+Epoch 129 | loss 0.4454 | kd 0.6741 | acc 86.58
+Epoch 130 | loss 0.4322 | kd 0.6787 | acc 86.79
+Epoch 131 | loss 0.4286 | kd 0.6690 | acc 86.83
+Epoch 132 | loss 0.4431 | kd 0.6644 | acc 86.33
+Epoch 133 | loss 0.4378 | kd 0.6718 | acc 86.95
+Epoch 134 | loss 0.4435 | kd 0.6645 | acc 86.35
+Epoch 135 | loss 0.4426 | kd 0.6758 | acc 86.40
+Epoch 136 | loss 0.4446 | kd 0.6591 | acc 86.67
+Epoch 137 | loss 0.4462 | kd 0.6486 | acc 86.83
+Epoch 138 | loss 0.4220 | kd 0.6626 | acc 87.29
+Epoch 139 | loss 0.4312 | kd 0.6748 | acc 86.60
+Epoch 140 | loss 0.4426 | kd 0.6748 | acc 86.95
+Epoch 141 | loss 0.4494 | kd 0.6725 | acc 86.51
+Epoch 142 | loss 0.4260 | kd 0.6886 | acc 87.50
+Epoch 143 | loss 0.4269 | kd 0.6716 | acc 87.11
+Epoch 144 | loss 0.4285 | kd 0.6595 | acc 86.95
+Epoch 145 | loss 0.4352 | kd 0.6803 | acc 86.72
+Epoch 146 | loss 0.4281 | kd 0.6725 | acc 87.34
+Epoch 147 | loss 0.4331 | kd 0.6708 | acc 87.25
+Epoch 148 | loss 0.4354 | kd 0.6576 | acc 86.95
+Epoch 149 | loss 0.4422 | kd 0.6784 | acc 86.42
+Epoch 150 | loss 0.4237 | kd 0.6579 | acc 86.99
+Epoch 151 | loss 0.4323 | kd 0.6494 | acc 87.43
+Epoch 152 | loss 0.4089 | kd 0.6649 | acc 87.78
+Epoch 153 | loss 0.4311 | kd 0.6635 | acc 86.86
+Epoch 154 | loss 0.4384 | kd 0.6759 | acc 87.34
+Epoch 155 | loss 0.4330 | kd 0.6631 | acc 87.04
+Epoch 156 | loss 0.4447 | kd 0.6580 | acc 86.63
+Epoch 157 | loss 0.4395 | kd 0.6667 | acc 86.42
+Epoch 158 | loss 0.4311 | kd 0.6704 | acc 86.24
+Epoch 159 | loss 0.4220 | kd 0.6719 | acc 86.93
+Epoch 160 | loss 0.4414 | kd 0.6632 | acc 86.53
+Epoch 161 | loss 0.4492 | kd 0.6677 | acc 85.68
+Epoch 162 | loss 0.4297 | kd 0.6386 | acc 87.11
+Epoch 163 | loss 0.4422 | kd 0.6657 | acc 86.19
+Epoch 164 | loss 0.4347 | kd 0.6630 | acc 86.86
+Epoch 165 | loss 0.4303 | kd 0.6738 | acc 87.18
+Epoch 166 | loss 0.4291 | kd 0.6450 | acc 86.70
+Epoch 167 | loss 0.4245 | kd 0.6603 | acc 87.25
+Epoch 168 | loss 0.4309 | kd 0.6620 | acc 86.67
+Epoch 169 | loss 0.4335 | kd 0.6617 | acc 86.21
+Epoch 170 | loss 0.4286 | kd 0.6641 | acc 87.16
+Epoch 171 | loss 0.4282 | kd 0.6690 | acc 87.11
+Epoch 172 | loss 0.4210 | kd 0.6752 | acc 87.20
+Epoch 173 | loss 0.4309 | kd 0.6687 | acc 86.70
+Epoch 174 | loss 0.4337 | kd 0.6743 | acc 86.37
+Epoch 175 | loss 0.4551 | kd 0.6560 | acc 86.10
+Epoch 176 | loss 0.4464 | kd 0.6800 | acc 86.24
+Epoch 177 | loss 0.4250 | kd 0.6685 | acc 87.18
+Epoch 178 | loss 0.4179 | kd 0.6726 | acc 87.64
+Epoch 179 | loss 0.4339 | kd 0.6681 | acc 86.74
+Epoch 180 | loss 0.4414 | kd 0.6663 | acc 86.40
+Epoch 181 | loss 0.4260 | kd 0.6705 | acc 86.79
+Epoch 182 | loss 0.4392 | kd 0.6712 | acc 86.65
+Epoch 183 | loss 0.4478 | kd 0.6492 | acc 86.26
+Epoch 184 | loss 0.4256 | kd 0.6644 | acc 86.97
+Epoch 185 | loss 0.4240 | kd 0.6700 | acc 87.43
+Epoch 186 | loss 0.4250 | kd 0.6704 | acc 87.52
+Epoch 187 | loss 0.4275 | kd 0.6558 | acc 86.49
+Epoch 188 | loss 0.4375 | kd 0.6730 | acc 86.93
+Epoch 189 | loss 0.4381 | kd 0.6540 | acc 87.11
+Epoch 190 | loss 0.4198 | kd 0.6669 | acc 87.41
+Epoch 191 | loss 0.4615 | kd 0.6626 | acc 86.03
+Epoch 192 | loss 0.4397 | kd 0.6692 | acc 86.58
+Epoch 193 | loss 0.4458 | kd 0.6702 | acc 86.35
+Epoch 194 | loss 0.4254 | kd 0.6538 | acc 87.22
+Epoch 195 | loss 0.4281 | kd 0.6743 | acc 87.25
+Epoch 196 | loss 0.4342 | kd 0.6727 | acc 86.88
+Epoch 197 | loss 0.4377 | kd 0.6680 | acc 85.98
+Epoch 198 | loss 0.4435 | kd 0.6513 | acc 86.65
+Epoch 199 | loss 0.4460 | kd 0.6587 | acc 86.14
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+[adapt_distributions] epoch 019
+[adapt_distributions] epoch 029
+[adapt_distributions] epoch 039
+[adapt_distributions] epoch 049
+[adapt_distributions] epoch 059
+[adapt_distributions] epoch 069
+[adapt_distributions] epoch 079
+[adapt_distributions] epoch 089
+[adapt_distributions] epoch 099
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 99.3%, forg=  0.7%| TAg acc= 72.8%, forg= 27.2% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 94.6%, forg=  0.3%| TAg acc= 59.8%, forg= 34.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  1 : loss=0.000 | TAw acc= 88.9%, forg=  5.0%| TAg acc= 46.8%, forg= 35.9% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 77.0%, forg=  2.1%| TAg acc= 38.6%, forg= 25.9% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  2 : loss=0.000 | TAw acc= 93.6%, forg=  3.4%| TAg acc= 57.4%, forg= 25.6% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 89.2%, forg= -0.6%| TAg acc= 52.1%, forg= 19.2% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  3 : loss=0.000 | TAw acc= 90.2%, forg=  3.8%| TAg acc= 50.0%, forg= 21.8% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 80.6%, forg=  1.5%| TAg acc= 42.4%, forg= 18.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  4 : loss=0.000 | TAw acc= 95.4%, forg=  2.2%| TAg acc= 62.0%, forg= 17.6% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 91.4%, forg=  0.8%| TAg acc= 57.5%, forg= 15.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  5 : loss=0.000 | TAw acc= 92.9%, forg=  2.5%| TAg acc= 55.2%, forg= 17.6% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 82.5%, forg= -0.3%| TAg acc= 45.6%, forg= 12.1% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  6 : loss=0.000 | TAw acc= 93.3%, forg=  2.3%| TAg acc= 63.1%, forg= 12.0% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 86.6%, forg=  0.8%| TAg acc= 56.6%, forg=  8.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  7 : loss=0.000 | TAw acc= 94.0%, forg=  1.6%| TAg acc= 61.1%, forg=  7.5% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 84.2%, forg=  1.1%| TAg acc= 54.0%, forg=  5.4% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  8 : loss=0.000 | TAw acc= 97.0%, forg=  0.9%| TAg acc= 67.0%, forg=  4.5% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 88.0%, forg=  0.5%| TAg acc= 57.7%, forg=  2.6% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+>>> Train on task  9 : loss=0.000 | TAw acc= 96.2%, forg=  0.0%| TAg acc= 72.7%, forg=  0.0% <<<
+>>> Test on task  9 : loss=0.000 | TAw acc= 82.6%, forg=  0.0%| TAg acc= 61.1%, forg=  0.0% <<<
+Save at /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep/cifar100_icarl_bicyc_iusm_b0_B0_SMOKE_200EP_s4_B0-IUSM
+Train:
+************************************************************************************************************
+TAw Acc
+	100.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:100.0% 
+	 99.9%  93.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 96.9% 
+	 99.8%  93.4%  97.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 96.8% 
+	 99.9%  92.7%  96.1%  94.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 95.7% 
+	 99.8%  91.8%  96.1%  93.4%  97.6%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 95.7% 
+	 99.7%  91.3%  95.2%  92.0%  96.7%  95.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 95.1% 
+	 99.6%  90.4%  94.9%  91.8%  96.0%  94.3%  95.7%   0.0%   0.0%   0.0% 	Avg.: 94.7% 
+	 99.6%  89.9%  94.2%  91.3%  95.9%  94.0%  94.8%  95.6%   0.0%   0.0% 	Avg.: 94.4% 
+	 99.4%  89.6%  94.0%  90.9%  95.9%  93.1%  94.5%  94.6%  97.9%   0.0% 	Avg.: 94.4% 
+	 99.3%  88.9%  93.6%  90.2%  95.4%  92.9%  93.3%  94.0%  97.0%  96.2% 	Avg.: 94.1% 
+Average incremental: 95.8% 
+************************************************************************************************************
+TAg Acc
+	100.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:100.0% 
+	 99.0%  82.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 90.9% 
+	 96.9%  74.9%  83.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 85.0% 
+	 93.8%  69.5%  76.1%  71.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 77.8% 
+	 90.0%  64.2%  71.1%  65.8%  79.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 74.1% 
+	 86.2%  59.5%  68.0%  60.9%  73.6%  72.8%   0.0%   0.0%   0.0%   0.0% 	Avg.: 70.2% 
+	 83.4%  56.1%  64.6%  57.4%  68.0%  65.4%  75.1%   0.0%   0.0%   0.0% 	Avg.: 67.2% 
+	 81.2%  51.6%  62.0%  53.7%  66.4%  59.8%  69.5%  68.6%   0.0%   0.0% 	Avg.: 64.1% 
+	 77.4%  50.3%  59.5%  52.1%  63.4%  57.3%  65.4%  63.7%  71.6%   0.0% 	Avg.: 62.3% 
+	 72.8%  46.8%  57.4%  50.0%  62.0%  55.2%  63.1%  61.1%  67.0%  72.7% 	Avg.: 60.8% 
+Average incremental: 75.2% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 60.8% 
+	  0.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.1% 
+	  0.2%   0.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.3% 
+	  0.1%   1.2%   1.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.8% 
+	  0.2%   2.2%   1.0%   0.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  0.3%   2.6%   1.9%   2.1%   0.9%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.5% 
+	  0.4%   3.5%   2.2%   2.2%   1.6%   1.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.8% 
+	  0.4%   4.1%   2.9%   2.8%   1.7%   1.3%   0.9%   0.0%   0.0%   0.0% 	Avg.:  2.0% 
+	  0.6%   4.3%   3.0%   3.2%   1.7%   2.2%   1.2%   0.9%   0.0%   0.0% 	Avg.:  2.1% 
+	  0.7%   5.0%   3.4%   3.8%   2.2%   2.5%   2.3%   1.6%   0.9%   0.0% 	Avg.:  2.5% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  2.5% 
+	  1.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  3.1%   7.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  5.4% 
+	  6.2%  13.2%   6.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.8% 
+	 10.0%  18.5%  12.0%   6.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 11.6% 
+	 13.8%  23.2%  15.0%  10.9%   5.9%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 13.8% 
+	 16.6%  26.6%  18.4%  14.4%  11.5%   7.5%   0.0%   0.0%   0.0%   0.0% 	Avg.: 15.8% 
+	 18.8%  31.1%  21.0%  18.1%  13.1%  13.0%   5.6%   0.0%   0.0%   0.0% 	Avg.: 17.2% 
+	 22.6%  32.4%  23.5%  19.7%  16.1%  15.6%   9.7%   4.9%   0.0%   0.0% 	Avg.: 18.1% 
+	 27.2%  35.9%  25.6%  21.8%  17.6%  17.6%  12.0%   7.5%   4.5%   0.0% 	Avg.: 18.9% 
+************************************************************************************************************
+TAw plasticity: 95.93%
+TAg plasticity: 75.32%
+************************************************************************************************************
+Test:
+************************************************************************************************************
+TAw Acc
+	 94.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 94.7% 
+	 94.5%  75.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 85.2% 
+	 94.7%  77.2%  87.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 86.5% 
+	 94.7%  77.9%  87.8%  81.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 85.4% 
+	 94.9%  79.1%  87.7%  82.1%  92.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 87.2% 
+	 94.4%  77.3%  88.5%  81.3%  91.8%  82.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 85.9% 
+	 94.1%  77.2%  88.4%  81.1%  91.5%  80.6%  87.2%   0.0%   0.0%   0.0% 	Avg.: 85.7% 
+	 94.3%  77.6%  88.0%  81.5%  91.7%  82.0%  87.4%  85.0%   0.0%   0.0% 	Avg.: 85.9% 
+	 93.9%  76.9%  88.6%  80.7%  92.0%  82.2%  86.9%  85.3%  88.5%   0.0% 	Avg.: 86.1% 
+	 94.6%  77.0%  89.2%  80.6%  91.4%  82.5%  86.6%  84.2%  88.0%  82.6% 	Avg.: 85.7% 
+Average incremental: 86.8% 
+************************************************************************************************************
+TAg Acc
+	 94.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 94.7% 
+	 86.7%  64.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 75.6% 
+	 82.3%  59.0%  71.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 70.9% 
+	 77.2%  55.4%  65.4%  60.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 64.6% 
+	 73.8%  50.6%  61.4%  54.1%  72.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 62.5% 
+	 69.7%  46.4%  59.8%  50.9%  66.7%  57.7%   0.0%   0.0%   0.0%   0.0% 	Avg.: 58.5% 
+	 67.7%  44.4%  56.3%  49.1%  62.7%  52.0%  65.0%   0.0%   0.0%   0.0% 	Avg.: 56.7% 
+	 64.9%  40.5%  55.1%  45.3%  61.1%  47.0%  61.7%  59.4%   0.0%   0.0% 	Avg.: 54.4% 
+	 62.3%  40.9%  53.6%  44.8%  59.8%  46.5%  57.4%  54.3%  60.3%   0.0% 	Avg.: 53.3% 
+	 59.8%  38.6%  52.1%  42.4%  57.5%  45.6%  56.6%  54.0%  57.7%  61.1% 	Avg.: 52.5% 
+Average incremental: 64.4% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 52.5% 
+	  0.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.2% 
+	  0.0%  -1.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.7% 
+	  0.0%  -0.7%  -0.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.3% 
+	 -0.2%  -1.2%   0.1%  -0.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.5% 
+	  0.5%   1.8%  -0.7%   0.8%   0.4%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.6% 
+	  0.8%   1.9%   0.1%   1.0%   0.7%   1.4%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  0.6%   1.5%   0.5%   0.6%   0.5%   0.0%  -0.2%   0.0%   0.0%   0.0% 	Avg.:  0.5% 
+	  1.0%   2.2%  -0.1%   1.4%   0.2%  -0.2%   0.5%  -0.3%   0.0%   0.0% 	Avg.:  0.6% 
+	  0.3%   2.1%  -0.6%   1.5%   0.8%  -0.3%   0.8%   1.1%   0.5%   0.0% 	Avg.:  0.7% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.7% 
+	  8.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.0% 
+	 12.4%   5.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  9.0% 
+	 17.5%   9.1%   5.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.8% 
+	 20.9%  13.9%   9.9%   6.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 12.7% 
+	 25.0%  18.1%  11.5%   9.5%   5.8%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 14.0% 
+	 27.0%  20.1%  15.0%  11.3%   9.8%   5.7%   0.0%   0.0%   0.0%   0.0% 	Avg.: 14.8% 
+	 29.8%  24.0%  16.2%  15.1%  11.4%  10.7%   3.3%   0.0%   0.0%   0.0% 	Avg.: 15.8% 
+	 32.4%  23.6%  17.7%  15.6%  12.7%  11.2%   7.6%   5.1%   0.0%   0.0% 	Avg.: 15.7% 
+	 34.9%  25.9%  19.2%  18.0%  15.0%  12.1%   8.4%   5.4%   2.6%   0.0% 	Avg.: 15.7% 
+************************************************************************************************************
+TAw plasticity: 84.68%
+TAg plasticity: 63.58%
+************************************************************************************************************
+[Elapsed time = 2.8 h]
+Done!
+[FSCCL75_RUNNER] {"arm": "B0-IUSM", "seed": 4, "run_id": "B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep", "A_last": 52.54, "A_inc": 66.69, "ForgetF9": 15.72222222222222, "ForgetF10": 14.149999999999997, "iusm_saves": 10, "iusm_restores": 9}

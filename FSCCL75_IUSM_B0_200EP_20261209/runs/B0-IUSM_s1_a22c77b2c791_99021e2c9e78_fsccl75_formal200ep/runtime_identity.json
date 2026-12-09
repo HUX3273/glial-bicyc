@@ -1,0 +1,115 @@
+{
+  "base_protocol_hash": "91587566e4ecf91e8a2126d22a4cb37bf926eee2906bb6d6edc5fa9c148da63b",
+  "bicyc": {
+    "git_blob_sha": "b6b82e4308066d209fd40670d145b8052a4cec49",
+    "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl75_formal_a22c77b/src/approach/bicyc.py",
+    "sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2"
+  },
+  "instantiated_approach": "approach.bicyc_iusm_b0.Appr",
+  "iusm_audit": {
+    "all_state_params_positive": true,
+    "events": 21,
+    "restore_checksums": [
+      "8b6ee6a17363fde0589e2af101c64b1dfe9d76fd598a982ff6655df46ff9342a",
+      "4722ec7d19af8c57c2af54460d6a28d714a96239310f1f64567b5fde47c86976",
+      "9c3e2c4cda1f5bf3baf98196bffdbca272dff3c58a279170bc4e3f2fa9b9081e",
+      "61769f33adca2f276ce2f02858c4d912aa5b36376d1df29d1ff4671ede3b5a57",
+      "d3c46ef19f5433b102160cf9fcfc1698434ac4d805f81836ba63d108e9c3b7ce",
+      "d0e472141a06aa48d8c1068dc7868f3bdbe73259a20abca460f9ad3f205f6d1f",
+      "a37e5f966f60978bbd3f9d8d9923ccfc4513cc3d6e6617e69c16bc9fe6e77667",
+      "57e769ad304457b48092fe235c86e9144a759abd27e970879e5f684f1b1682e8",
+      "c3df242131b50fb2229804d2b4909581f68a04fcc239cae239a2d32f56e9be01"
+    ],
+    "restore_from_tasks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "restore_skipped": 1,
+    "restore_tasks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "restores": 9,
+    "save_checksums": [
+      "8b6ee6a17363fde0589e2af101c64b1dfe9d76fd598a982ff6655df46ff9342a",
+      "4722ec7d19af8c57c2af54460d6a28d714a96239310f1f64567b5fde47c86976",
+      "9c3e2c4cda1f5bf3baf98196bffdbca272dff3c58a279170bc4e3f2fa9b9081e",
+      "61769f33adca2f276ce2f02858c4d912aa5b36376d1df29d1ff4671ede3b5a57",
+      "d3c46ef19f5433b102160cf9fcfc1698434ac4d805f81836ba63d108e9c3b7ce",
+      "d0e472141a06aa48d8c1068dc7868f3bdbe73259a20abca460f9ad3f205f6d1f",
+      "a37e5f966f60978bbd3f9d8d9923ccfc4513cc3d6e6617e69c16bc9fe6e77667",
+      "57e769ad304457b48092fe235c86e9144a759abd27e970879e5f684f1b1682e8",
+      "c3df242131b50fb2229804d2b4909581f68a04fcc239cae239a2d32f56e9be01",
+      "a51ec3a3666892c613f66ae69cf01391e432f67c86e08f436d892183f2104e25"
+    ],
+    "save_state_params": [
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62
+    ],
+    "save_state_tensors": [
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62,
+      62
+    ],
+    "save_tasks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "saves": 10
+  },
+  "iusm_audit_path": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s1_a22c77b2c791_99021e2c9e78_fsccl75_formal200ep/iusm_audit.jsonl",
+  "iusm_enabled": true,
+  "iusm_state_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep/B0-IUSM_s1_a22c77b2c791_99021e2c9e78_fsccl75_formal200ep/iusm_states",
+  "mro_head": [
+    "approach.bicyc_iusm_b0.Appr",
+    "approach.bicyc.Appr",
+    "approach.incremental_learning.Inc_Learning_Appr",
+    "builtins.object"
+  ],
+  "nepochs": 200,
+  "official_config_sha256": "5e9512e6d769d4651b0791f7fa3feea8792f3ec19956bd6592056a79bbbcff32",
+  "requested_arm": "B0-IUSM",
+  "run_protocol_hash": "99021e2c9e78315039d18b13d1ab1dbc9c1e2114948daf19d10f373b2b7b8bd5",
+  "runtime_branch": "HEAD",
+  "runtime_commit": "a22c77b2c7915e0619f66820247ee5028043d55d",
+  "runtime_tree": "d4309919e056a3589766b4170dc0fa1785beb854",
+  "seed": 1,
+  "source_manifest_sha256": "9fe1dc46b112a00c5a1cc4de15cd30c790bba64f3c4835afb6a2be80893910cd"
+}

@@ -1,0 +1,31 @@
+{
+  "all_arms_seeds_present": true,
+  "identities": [
+    "B0-RESET/s0",
+    "B0-RESET/s1",
+    "B0-RESET/s2",
+    "B0-RESET/s3",
+    "B0-RESET/s4",
+    "B0-IUSM/s0",
+    "B0-IUSM/s1",
+    "B0-IUSM/s2",
+    "B0-IUSM/s3",
+    "B0-IUSM/s4"
+  ],
+  "n_completed": 10,
+  "n_runs": 10,
+  "problems": [],
+  "run_ids": [
+    "B0-IUSM_s0_a22c77b2c791_6fb67b2bf9b7_fsccl75_formal200ep",
+    "B0-IUSM_s1_a22c77b2c791_99021e2c9e78_fsccl75_formal200ep",
+    "B0-IUSM_s2_a22c77b2c791_2c12bdacbe7a_fsccl75_formal200ep",
+    "B0-IUSM_s3_a22c77b2c791_3ba43acd088c_fsccl75_formal200ep",
+    "B0-IUSM_s4_a22c77b2c791_15c23d0112af_fsccl75_formal200ep",
+    "B0-RESET_s0_a22c77b2c791_a000ef92817d_fsccl75_formal200ep",
+    "B0-RESET_s1_a22c77b2c791_c90a7cb071eb_fsccl75_formal200ep",
+    "B0-RESET_s2_a22c77b2c791_61b9e1b3f7ee_fsccl75_formal200ep",
+    "B0-RESET_s3_a22c77b2c791_6ee1eb365c20_fsccl75_formal200ep",
+    "B0-RESET_s4_a22c77b2c791_c1f897aefe72_fsccl75_formal200ep"
+  ],
+  "run_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl75/iusm_b0_200ep"
+}

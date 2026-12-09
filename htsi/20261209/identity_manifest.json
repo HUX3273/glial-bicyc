@@ -1,0 +1,146 @@
+{
+  "actual_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200",
+  "adapter": {
+    "actual_h6_adapter_weights_found": false,
+    "adapter_files_under_ckpt_root": [],
+    "adapter_key_in_used_checkpoints": false,
+    "statement": "No task-end adapter_module state was persisted in Stage A-2 checkpoints. Support geometry is a support-separation proxy, not actual adapter error.",
+    "used_checkpoints_inventoried": 54
+  },
+  "analysis_status": "PROCEED_SUPPORT_GEOMETRY_ONLY",
+  "checkpoint_identity": {
+    "n_200ep_bytes_match": 189,
+    "n_200ep_ref_present": 189,
+    "n_200ep_rows": 189,
+    "n_200ep_sha_match": 189,
+    "n_30ep_rows": 18,
+    "n_used_200ep": 54,
+    "reference_manifest": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl72_fspb_counterfactual_20261209/checkpoint_integrity.csv"
+  },
+  "class_order_sha256": "e90204efdce7db6c81fe327d587eb2aab3c34d1088c288eb749cc38d08272d47",
+  "data_files": {
+    "test": {
+      "bytes": 31049707,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test",
+      "sha256": "4b67687d9933c4db8f0831104447f15b93774f4f464bd0516f0f0f2ac83b7864"
+    },
+    "train": {
+      "bytes": 155249918,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train",
+      "sha256": "735e79b04f092ca3d2e6d07f368c0a7d70d48c48d28865950cc24454cf45129b"
+    }
+  },
+  "gaussian_inventory_ok": true,
+  "generated_utc": "2026-12-09T03:26:14.622318+00:00",
+  "path_resolution": "Declared root has an extra 'autoresearch/adaptive50/' prefix and does not exist; STAGE_A2_2026-12-05.md names the actual sibling root runs_autoresearch/stageA2_ckpt200. All seed dirs/checkpoints/readouts were resolved there and matched the FSCCL-72 checkpoint manifest.",
+  "readout_reproduced": true,
+  "readout_reproduction_rows": [
+    {
+      "delta_abs_diff": 4.034978151601365e-08,
+      "epoch": 200,
+      "expected_delta": -0.07721954584121704,
+      "expected_start": 0.5894852876663208,
+      "match": true,
+      "new_task": 1,
+      "old_task": 0,
+      "recomputed_delta": -0.07721958619099856,
+      "recomputed_end": 0.512265774088796,
+      "recomputed_start": 0.5894853602797946,
+      "seed": 0,
+      "start_abs_diff": 7.261347378939575e-08
+    },
+    {
+      "delta_abs_diff": 3.591739761166224e-08,
+      "epoch": 200,
+      "expected_delta": -0.07851362228393555,
+      "expected_start": 0.5869085788726807,
+      "match": true,
+      "new_task": 1,
+      "old_task": 0,
+      "recomputed_delta": -0.07851365820133316,
+      "recomputed_end": 0.5083949821288052,
+      "recomputed_start": 0.5869086403301383,
+      "seed": 1,
+      "start_abs_diff": 6.14574576784932e-08
+    },
+    {
+      "delta_abs_diff": 6.919444639486017e-08,
+      "epoch": 200,
+      "expected_delta": -0.0776435136795044,
+      "expected_start": 0.5856166481971741,
+      "match": true,
+      "new_task": 1,
+      "old_task": 0,
+      "recomputed_delta": -0.07764358287395079,
+      "recomputed_end": 0.5079730999321052,
+      "recomputed_start": 0.5856166828060559,
+      "seed": 2,
+      "start_abs_diff": 3.4608881871456276e-08
+    }
+  ],
+  "source_commits": {
+    "0": "620f194c16dcb39d34e8e411511f9731ed914d9a",
+    "1": "8ebcf5707897bd293ba7bb782b4b1e0b250749ec",
+    "2": "8ebcf5707897bd293ba7bb782b4b1e0b250749ec"
+  },
+  "source_hashes": {
+    "src/approach/bicyc.py": {
+      "bytes": 30209,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/approach/bicyc.py",
+      "sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2"
+    },
+    "src/approach/bicyc_apg.py": {
+      "bytes": 39900,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/approach/bicyc_apg.py",
+      "sha256": "4682c5d1392a3b0d1dadc0ed82a69fdad74f7a99ef9fe6c3a1421d9d28692689"
+    },
+    "src/approach/models/resnet18.py": {
+      "bytes": 3509,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/approach/models/resnet18.py",
+      "sha256": "798de50fa6c0dbd023d2ce0e80378bd238c195c15568c79ff8eef0c4cebfaa33"
+    },
+    "src/datasets/data_loader.py": {
+      "bytes": 30793,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/datasets/data_loader.py",
+      "sha256": "60263fd8d43bddf509fce90e71be1c8f2b3a3de141e4b91ab03d4c22175be550"
+    },
+    "src/datasets/dataset_config.py": {
+      "bytes": 9217,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/datasets/dataset_config.py",
+      "sha256": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501"
+    },
+    "src/datasets/memory_dataset.py": {
+      "bytes": 4930,
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/src/datasets/memory_dataset.py",
+      "sha256": "47254279dc9769ce12785652941ff356966dde4a3a96cf14f993ccea71c068c3"
+    }
+  },
+  "source_root": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50",
+  "stop_conditions": {
+    "actual_adapter_required_for_claimed_result": false,
+    "checkpoint_identity_verified": true,
+    "gaussians_complete": true,
+    "readout_definitions_reproduced": true
+  },
+  "taskbook_declared_root": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/adaptive50/runs_autoresearch/stageA2_ckpt200",
+  "taskbook_declared_root_exists": false,
+  "transform": {
+    "data_loader_sha256": "60263fd8d43bddf509fce90e71be1c8f2b3a3de141e4b91ab03d4c22175be550",
+    "dataset_config_sha256": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501",
+    "eval_transform_repr": "ToTensor|Normalize(mean,std)",
+    "mean": [
+      0.5071,
+      0.4867,
+      0.4408
+    ],
+    "readout": "official eval transform",
+    "std": [
+      0.2675,
+      0.2565,
+      0.2761
+    ],
+    "support_primary": "official train transform (one deterministic augmented pass per seed/task; seed recorded)",
+    "support_secondary": "official eval transform applied to the same current-task train split",
+    "train_transform_repr": "RandomCrop(32,padding=4)|RandomHorizontalFlip|TrivialAugmentWide(BILINEAR)|ToTensor|Normalize(mean,std)"
+  }
+}

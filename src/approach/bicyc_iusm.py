@@ -80,6 +80,18 @@ def state_checksum(state: Dict[str, Dict[str, Any]]) -> str:
     return h.hexdigest()
 
 
+def resolve_backbone_module(model: torch.nn.Module) -> torch.nn.Module:
+    """H6 stores the ResNet directly in ``self.model``.
+
+    Some older wrappers nest it under ``self.model.model``; support both without
+    assuming a class name or an attribute that H6 does not actually have.
+    """
+    inner = getattr(model, "model", None)
+    if isinstance(inner, torch.nn.Module) and inner is not model:
+        return inner
+    return model
+
+
 class BackboneOptimizerMemory:
     """Save/restore only backbone optimizer state, keyed by parameter name."""
 
@@ -294,8 +306,9 @@ class Appr(H6Appr):
         self._iusm_optimizer: torch.optim.Optimizer | None = None
         self._iusm_optimizer_task = -1
         self._iusm_task = -1
+        self._iusm_backbone = resolve_backbone_module(self.model)
         self._iusm = BackboneOptimizerMemory(
-            self.model.model,
+            self._iusm_backbone,
             audit_path=os.environ.get("GLIA_IUSM_AUDIT_PATH", ""),
             state_dir=os.environ.get("GLIA_IUSM_STATE_DIR", ""),
         )

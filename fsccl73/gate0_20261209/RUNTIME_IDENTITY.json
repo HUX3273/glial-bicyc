@@ -1,0 +1,110 @@
+{
+  "experiment": "FSCCL-73 Gate 0 \u2014 PDFEM historical functional event information",
+  "date": "2026-12-09",
+  "repo": "HUX3273/glial-bicyc",
+  "worktree": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73",
+  "git_head": "1aa49989b5936f7d07f7fe199a303dc19ef9903c",
+  "git_short": "1aa4998",
+  "git_branch_label": "fsccl73-functional-consequence-memory",
+  "git_detached": true,
+  "git_status_porcelain": [],
+  "requested_base_main": "c239e6868ad814153c47a521d37e4a43dce6d167",
+  "actual_main": "53690863bd75840426ae0506affe2eb88fc5f991",
+  "merge_base_main": "53690863bd75840426ae0506affe2eb88fc5f991",
+  "c239_is_ancestor_of_head": true,
+  "draft_pr": "https://github.com/HUX3273/glial-bicyc/pull/21",
+  "pr_merged": false,
+  "training_launched": false,
+  "h6_modified": false,
+  "algorithm_files_modified": false,
+  "source_hashes": {
+    "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/functional_event_memory.py": "ca3a89178e467a3d0d331243b63e783536d4a05c4f8216d5a96b06210a918129",
+    "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/tests/test_functional_event_memory.py": "4a28178578bdc39b79e0afc4cc20ce21360e3ac111c8fe76f7072278d9587b8f",
+    "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/fsccl73/FSCCL73_DESIGN.md": "a4db05c3dab1f054d5659e71bc05ffff1bd2d148e3776f7a9d43da15aec8940b",
+    "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/pdfem_gate0.py": "0fada30aa90ae0e238473b2fb2c13ed8c01cc675616ea889f68c74925f3ce486",
+    "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/gate0_aggregate.py": "da7e95d1fb349922e4e0d3a6d362de5fe76a12f1bec5db87f8d54f95997921f5",
+    "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/run_unit_tests.py": "f90a224dde943d51a65be711d801b78af9ef32a575cded75e30a76b7e5c9c3f2",
+    "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/DESIGN.md": "0f1f1afa423b61d99267eb69885e634bd0af396a057b47a9a369542f8c65df11"
+  },
+  "required_h6_identity": {
+    "bicyc_apg.py": "4819ec59d8a04d8b1ce1cec3cf266a39cee2e1a7b0d800f2293a77763c6db7df",
+    "bicyc.py": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2",
+    "resnet18.py": "798de50fa6c0dbd023d2ce0e80378bd238c195c15568c79ff8eef0c4cebfaa33",
+    "data_loader.py": "60263fd8d43bddf509fce90e71be1c8f2b3a3de141e4b91ab03d4c22175be550",
+    "dataset_config.py": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501"
+  },
+  "actual_h6_hashes": {
+    "bicyc_apg.py": "4682c5d1392a3b0d1dadc0ed82a69fdad74f7a99ef9fe6c3a1421d9d28692689",
+    "bicyc.py": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2",
+    "resnet18.py": "798de50fa6c0dbd023d2ce0e80378bd238c195c15568c79ff8eef0c4cebfaa33",
+    "data_loader.py": "60263fd8d43bddf509fce90e71be1c8f2b3a3de141e4b91ab03d4c22175be550",
+    "dataset_config.py": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501"
+  },
+  "h6_identity_match": {
+    "bicyc_apg.py": false,
+    "bicyc.py": true,
+    "resnet18.py": true,
+    "data_loader.py": true,
+    "dataset_config.py": true
+  },
+  "h6_source_identity_exception": "bicyc_apg.py differs by 131 Stage-A probe lines present in bc34 but absent from the c239-based FSCCL-73 branch; not used by offline feature evaluation.",
+  "evaluator_model_source": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl68-rerun/src/approach/models/resnet18.py",
+  "evaluator_model_sha256": "798de50fa6c0dbd023d2ce0e80378bd238c195c15568c79ff8eef0c4cebfaa33",
+  "stage_a2_checkpoint_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_autoresearch/stageA2_ckpt200",
+  "checkpoint_count_used": 162,
+  "checkpoint_identity": {
+    "sha256_and_bytes_match_fsccl72_manifest": true,
+    "manifest": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl72_fspb_counterfactual_20261209/checkpoint_integrity.csv",
+    "rows_compared": 162,
+    "mismatch": 0
+  },
+  "data": {
+    "root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+    "transform_mean": [
+      0.5071,
+      0.4867,
+      0.4408
+    ],
+    "transform_std": [
+      0.2675,
+      0.2565,
+      0.2761
+    ]
+  },
+  "readout": {
+    "old_tasks": "checkpoint-native means/covs_inverted, per-task class slice",
+    "current_task": "reconstructed from current task TRAIN split by official create_distributions recipe; validation only evaluates",
+    "current_shrink": 3.0,
+    "current_norm": true,
+    "current_task_readout_is_checkpoint_native": false
+  },
+  "tests": {
+    "pdfem_unit": {
+      "runner": "custom pytest-free harness (pytest absent)",
+      "summary_line": "UNIT_TEST_SUMMARY {\"module\": \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/tests/test_functional_event_memory.py\", \"n_tests\": 7, \"n_failed\": 0, \"results\": [{\"test\": \"test_action_conditioning\", \"status\": \"PASS\"}, {\"test\": \"test_capacity_and_memory_bytes\", \"status\": \"PASS\"}, {\"test\": \"test_empty_memory_is_exact_identity\", \"status\": \"PASS\"}, {\"test\": \"test_labels_must_be_signed\", \"status\": \"PASS\"}, {\"test\": \"test_only_jointly_harmful_events_are_admitted\", \"status\": \"PASS\"}, {\"test\": \"test_operator_is_symmetric_psd_contraction\", \"status\": \"PASS\"}, {\"test\": \"test_state_conditioning\", \"status\": \"PASS\"}]}",
+      "passed": true
+    },
+    "apg_geometry": {
+      "summary_line": "UNIT_TEST_SUMMARY {\"module\": \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py\", \"n_tests\": 9, \"n_failed\": 1, \"results\": [{\"test\": \"test_apg_invariants\", \"status\": \"PASS\"}, {\"test\": \"test_b0_dispatch_is_super\", \"status\": \"PASS\"}, {\"test\": \"test_controls\", \"status\": \"PASS\"}, {\"test\": \"test_event_capture\", \"status\": \"PASS\"}, {\"test\": \"test_gradient_equations\", \"status\": \"PASS\"}, {\"test\": \"test_parameter_grads_untouched\", \"status\": \"PASS\"}, {\"test\": \"test_plugin_route_method\", \"status\": \"FAIL\", \"traceback\": \"Traceback (most recent call last):\\n  File \\\"/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/run_unit_tests.py\\\", line 38, in main\\n    fn()\\n  File \\\"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py\\\", line 238, in test_plugin_route_method\\n    grad_all, pc_all, pk_all = run(\\\"all\\\")\\n  File \\\"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py\\\", line 231, in run\\n    fc, fk, pc, pk, handles = obj._route_features(xx, 1, P_np)\\n  File \\\"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/bicyc_apg.py\\\", line 257, in _route_features\\n    if t < self.apg_start_task or t > self.apg_end_task:\\nAttributeError: 'Appr' object has no attribute 'apg_start_task'\\n\"}, {\"test\": \"test_task_boundary_and_stats\", \"status\": \"PASS\"}, {\"test\": \"test_top_k_and_time_scale\", \"status\": \"PASS\"}]}",
+      "passed": false,
+      "note": "8/9 existing APG tests pass; test_plugin_route_method fails with missing apg_start_task, a pre-existing API mismatch not introduced by PDFEM."
+    },
+    "glial_mask": {
+      "passed": true
+    },
+    "controller_routing": {
+      "passed": false,
+      "note": "existing test fails at LEBTController.glial_step: SimpleNamespace has no ecaf; unrelated to PDFEM."
+    },
+    "pytest_available": false,
+    "pytest_error": "No module named pytest"
+  },
+  "python": "3.10.20",
+  "torch": "1.12.1+cu102",
+  "numpy": "1.26.4",
+  "cuda": {
+    "available": true,
+    "device_count": 8,
+    "name": "GeForce RTX 2080 Ti"
+  }
+}

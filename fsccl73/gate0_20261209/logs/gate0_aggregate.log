@@ -1,0 +1,125 @@
+{
+  "strongest_shuffle": "state_shuffled",
+  "strongest_shuffle_mean_dom_bal": {
+    "state_shuffled": 0.5,
+    "action_shuffled": 0.4942528735632184,
+    "random_event": 0.5
+  },
+  "pdfem_dom_bal": {
+    "0": 0.5,
+    "1": 0.5,
+    "2": 0.5
+  },
+  "shuffle_max_dom_bal": {
+    "0": 0.5,
+    "1": 0.5,
+    "2": 0.5
+  },
+  "pdfem_vs_shuffle_delta": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+  },
+  "pdfem_vs_state_delta": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+  },
+  "pdfem_vs_action_delta": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+  },
+  "pdfem_precision": {
+    "0": NaN,
+    "1": NaN,
+    "2": NaN
+  },
+  "dom_base_rate": {
+    "0": 0.17142857142857143,
+    "1": 0.1875,
+    "2": 0.19444444444444445
+  },
+  "coverage_dom": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.0
+  },
+  "paired": [
+    {
+      "delta_mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "seed": 0,
+      "control": "state_shuffled"
+    },
+    {
+      "delta_mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "seed": 1,
+      "control": "state_shuffled"
+    },
+    {
+      "delta_mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "seed": 2,
+      "control": "state_shuffled"
+    }
+  ],
+  "task_support": [
+    {
+      "task": 4,
+      "pdfem_dom_bal": 0.5,
+      "shuffle_max_dom_bal": 0.5,
+      "delta": 0.0,
+      "positive": 0
+    },
+    {
+      "task": 6,
+      "pdfem_dom_bal": 0.5,
+      "shuffle_max_dom_bal": 0.5,
+      "delta": 0.0,
+      "positive": 0
+    },
+    {
+      "task": 7,
+      "pdfem_dom_bal": 0.5,
+      "shuffle_max_dom_bal": 0.5,
+      "delta": 0.0,
+      "positive": 0
+    },
+    {
+      "task": 8,
+      "pdfem_dom_bal": 0.5,
+      "shuffle_max_dom_bal": 0.5,
+      "delta": 0.0,
+      "positive": 0
+    },
+    {
+      "task": 9,
+      "pdfem_dom_bal": 0.5,
+      "shuffle_max_dom_bal": 0.5,
+      "delta": 0.0,
+      "positive": 0
+    }
+  ],
+  "task_support_n_evaluable": 5,
+  "task_support_n_positive": 0,
+  "conditions": {
+    "c1_pdfem_beats_each_shuffle_all_seeds": false,
+    "c2_delta_at_least_10pp_all_seeds": false,
+    "c3_paired_ci_lower_positive_all_seeds": false,
+    "c4_precision_above_base_all_seeds": false,
+    "c5_coverage_at_least_20pct_all_seeds": false,
+    "c6_pdfem_beats_state_and_action_all_seeds": false,
+    "c7_task_support_at_least_6_of_9": false
+  },
+  "n_valid": 103,
+  "n_dominated": 19,
+  "n_uncertain": 32,
+  "effective_enough": true,
+  "gate_pass": false,
+  "gate_status": "FAIL"
+}

@@ -1,0 +1,4 @@
+seed,control,delta_mean,ci_low,ci_high
+0,state_shuffled,0.0,0.0,0.0
+1,state_shuffled,0.0,0.0,0.0
+2,state_shuffled,0.0,0.0,0.0

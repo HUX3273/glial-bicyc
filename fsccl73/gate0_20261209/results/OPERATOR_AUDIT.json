@@ -1,0 +1,134 @@
+{
+  "seed0": {
+    "n_queries": 35,
+    "trace_mean": 64.0,
+    "trace_min": 64.0,
+    "trace_max": 64.0,
+    "min_eigenvalue": 1.0,
+    "max_eigenvalue": 1.0,
+    "n_eligible_mean": 0.0,
+    "match_confidence_mean": 0.0,
+    "identity_fraction": 1.0
+  },
+  "seed1": {
+    "n_queries": 32,
+    "trace_mean": 64.0,
+    "trace_min": 64.0,
+    "trace_max": 64.0,
+    "min_eigenvalue": 1.0,
+    "max_eigenvalue": 1.0,
+    "n_eligible_mean": 0.0,
+    "match_confidence_mean": 0.0,
+    "identity_fraction": 1.0
+  },
+  "seed2": {
+    "n_queries": 36,
+    "trace_mean": 64.0,
+    "trace_min": 64.0,
+    "trace_max": 64.0,
+    "min_eigenvalue": 1.0,
+    "max_eigenvalue": 1.0,
+    "n_eligible_mean": 0.0,
+    "match_confidence_mean": 0.0,
+    "identity_fraction": 1.0
+  },
+  "task1": {
+    "n_queries": 9,
+    "trace_mean": 63.899695502387154,
+    "trace_min": 63.76819610595703,
+    "trace_max": 63.982696533203125,
+    "min_eigenvalue": 0.8249342441558838,
+    "max_eigenvalue": 1.0000011920928955,
+    "n_eligible_mean": 4.0,
+    "match_confidence_mean": 0.10030401891304387,
+    "identity_fraction": 0.0
+  },
+  "task2": {
+    "n_queries": 11,
+    "trace_mean": 63.918643951416016,
+    "trace_min": 63.71178436279297,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.8106901049613953,
+    "max_eigenvalue": 1.0000016689300537,
+    "n_eligible_mean": 3.1818181818181817,
+    "match_confidence_mean": 0.08135612473415677,
+    "identity_fraction": 0.09090909090909091
+  },
+  "task3": {
+    "n_queries": 9,
+    "trace_mean": 63.862455156114365,
+    "trace_min": 63.6557502746582,
+    "trace_max": 63.999542236328125,
+    "min_eigenvalue": 0.720143735408783,
+    "max_eigenvalue": 1.0000016689300537,
+    "n_eligible_mean": 3.2222222222222223,
+    "match_confidence_mean": 0.13754552598564057,
+    "identity_fraction": 0.0
+  },
+  "task4": {
+    "n_queries": 12,
+    "trace_mean": 63.9864813486735,
+    "trace_min": 63.947418212890625,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.9474204182624817,
+    "max_eigenvalue": 1.000001072883606,
+    "n_eligible_mean": 1.6666666666666667,
+    "match_confidence_mean": 0.013518453280539688,
+    "identity_fraction": 0.25
+  },
+  "task5": {
+    "n_queries": 12,
+    "trace_mean": 63.982076009114586,
+    "trace_min": 63.94325637817383,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.9627168774604797,
+    "max_eigenvalue": 1.000001311302185,
+    "n_eligible_mean": 2.3333333333333335,
+    "match_confidence_mean": 0.017923718919822324,
+    "identity_fraction": 0.08333333333333333
+  },
+  "task6": {
+    "n_queries": 13,
+    "trace_mean": 63.98329191941481,
+    "trace_min": 63.927467346191406,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.9293264746665955,
+    "max_eigenvalue": 1.000001311302185,
+    "n_eligible_mean": 1.6153846153846154,
+    "match_confidence_mean": 0.016708270462773865,
+    "identity_fraction": 0.07692307692307693
+  },
+  "task7": {
+    "n_queries": 14,
+    "trace_mean": 63.962881088256836,
+    "trace_min": 63.82421112060547,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.8500980734825134,
+    "max_eigenvalue": 1.0000014305114746,
+    "n_eligible_mean": 2.857142857142857,
+    "match_confidence_mean": 0.03711891467849325,
+    "identity_fraction": 0.07142857142857142
+  },
+  "task8": {
+    "n_queries": 11,
+    "trace_mean": 63.98900604248047,
+    "trace_min": 63.957855224609375,
+    "trace_max": 64.0,
+    "min_eigenvalue": 0.9753897786140442,
+    "max_eigenvalue": 1.000001311302185,
+    "n_eligible_mean": 1.5454545454545454,
+    "match_confidence_mean": 0.010993479190140286,
+    "identity_fraction": 0.2727272727272727
+  },
+  "task9": {
+    "n_queries": 12,
+    "trace_mean": 63.97611904144287,
+    "trace_min": 63.91925811767578,
+    "trace_max": 63.99658203125,
+    "min_eigenvalue": 0.9212719798088074,
+    "max_eigenvalue": 1.0000016689300537,
+    "n_eligible_mean": 1.9166666666666667,
+    "match_confidence_mean": 0.02388077087622757,
+    "identity_fraction": 0.0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "seed": 1,
+  "n_events": 45,
+  "n_valid": 32,
+  "n_dominated": 6,
+  "n_uncertain": 13,
+  "seconds": 115.7558319568634,
+  "torch": "1.12.1+cu102",
+  "cuda_available": true,
+  "device": "cuda",
+  "python": "3.10.20"
+}

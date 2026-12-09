@@ -1,6 +1,6 @@
 # FSCCL-74 Stage 2 · IUSM 30ep 配对验证
 
-**裁决：NO-GO_30EP。** 30ep 未复现 10ep 的弱阳性；按预注册规则停止 IUSM 当前实现，不启动 200ep，不做参数扫描。
+**裁决：`IUSM_INCREMENTAL_GATE = NO-GO_30EP`；独立结论 `BENCHMARK_REFERENCE_ADVANTAGE`（H6_eff/IUSM 整体相对官方 B0，观测性对照）。** 30ep 未复现 10ep 的弱阳性；按预注册规则停止 IUSM 当前实现，不做参数扫描。200ep 已由 Brain 单独授权，保留 H6-RESET 配对臂；授权 200ep 不等于把本条 IUSM Gate 改判为 PASS。
 
 ## 1. 核心结论
 
@@ -17,6 +17,16 @@
 **这不是“混合结果”，而是明确 NO-GO。** 10ep 的 A_last +0.397、A_inc +0.210、Forget −0.187 没有在 30ep 延续；30ep 的 A_last 均值与 H6-RESET 完全相同，Forget 反而高 0.1033。最保守的解释是：10ep 的收益更可能来自短期优化惯性或筛选噪声，而不是可持续的跨任务功能记忆；仅凭 3 seeds 不能确定唯一原因。
 
 作为官方参考，IUSM 仍高于官方 BiCyc B0 30ep：A_last +1.0433、A_inc +1.05，Forget 仅 +0.0067（基本持平）。这表示 H6_eff/IUSM 这一整套配置在本轮对照中表现高于官方 B0，但 IUSM 没有超过 H6-RESET，因此不能改变本轮相对于 H6 的 NO-GO；也不能把对官方 B0 的差值归因于 IUSM 的机制增益。
+
+### 1.1 裁决对象拆分
+
+| 裁决对象 | FSCCL-74 30ep 结果 | 解释 |
+|---|---|---|
+| IUSM 相对 H6-RESET 的独立增量 | `IUSM_INCREMENTAL_GATE = NO-GO_30EP` | A_last 均值持平、Forget 恶化、仅 1/3 seed 的 A_last 提高；机制 Gate 失败 |
+| H6_eff/IUSM 整体相对官方 BiCyc B0 的 benchmark 表现 | `BENCHMARK_REFERENCE = BENCHMARK_REFERENCE_ADVANTAGE` | A_last +1.0433、A_inc +1.0500、Forget +0.0067；观测性优势成立，但 `strict_same_hyperparameters=false` |
+| H6_eff 整体配置的长期表现 | `H6_EFF_LONG_TERM = PENDING_200EP` | 200ep 已授权；200ep 必须保留 RESET 配对臂，不能预判 GO |
+
+这三项结论不矛盾。**不能把 H6_eff 整体高于官方 B0 的差值记在 IUSM 机制头上，也不能因为 IUSM Gate 失败就否定整套配置的 benchmark 进展。** 正式的机器可读拆分写入 `RESULTS/analysis_fsccl74_iusm_30ep_20261209/GATE.json` 的 `verdicts` 和 `benchmark_reference` 字段。
 
 ## 2. 六 run 正式结果
 

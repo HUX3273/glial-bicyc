@@ -445,6 +445,35 @@ def main() -> int:
                 arm_summary["H6-IUSM"]["A_last"]["mean"] > official["A_last"]["mean"]
                 and arm_summary["H6-IUSM"]["A_inc"]["mean"] > official["A_inc"]["mean"]),
         }
+        bench_advantage = bool(
+            iusm["A_last"]["mean"] > official["A_last"]["mean"]
+            and iusm["A_inc"]["mean"] > official["A_inc"]["mean"]
+            and iusm["Forget"]["mean"] <= official["Forget"]["mean"] + 0.1
+        )
+        gate["benchmark_reference"] = {
+            "status": "BENCHMARK_REFERENCE_ADVANTAGE" if bench_advantage
+            else "BENCHMARK_NOT_ESTABLISHED",
+            "scope": "H6_eff/IUSM whole-configuration observation vs Official BiCyC B0 30ep",
+            "strict_same_hyperparameters": False,
+            "metrics": {
+                "IUSM_minus_official": {
+                    k: arm_summary["H6-IUSM"][k]["mean"] - official[k]["mean"]
+                    for k in ("A_last", "A_inc", "Forget")
+                },
+                "RESET_minus_official": {
+                    k: arm_summary["H6-RESET"][k]["mean"] - official[k]["mean"]
+                    for k in ("A_last", "A_inc", "Forget")
+                },
+            },
+            "forget_tie_tolerance": 0.1,
+            "note": "This status is about the whole H6_eff configuration, not an IUSM mechanism gain; it does not override the paired IUSM gate.",
+        }
+    else:
+        gate["benchmark_reference"] = {
+            "status": "BENCHMARK_NOT_ESTABLISHED",
+            "reason": "official B0 reference not supplied",
+            "strict_same_hyperparameters": False,
+        }
     gate["all_commits"] = sorted({r["commit"] for r in rows})
     gate["source_identity_ok"] = len(gate["all_commits"]) == 1
     if not gate["source_identity_ok"]:
@@ -461,6 +490,12 @@ def main() -> int:
         gate["verdict"] = "NO-GO"
         gate["next_action"] = "stop this implementation; no tuning"
 
+    gate["verdicts"] = {
+        "iusm_incremental_gate": gate["verdict"],
+        "benchmark_reference": gate["benchmark_reference"]["status"],
+        "h6_eff_configuration_long_term": "PENDING_200EP",
+    }
+
     with open(out / "GATE.json", "w", encoding="utf-8") as fh:
         json.dump(gate, fh, indent=2, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
@@ -476,6 +511,8 @@ def main() -> int:
             "historical_h6_30ep": historical,
             "official_b0_30ep": official,
             "official_b0_protocol": gate.get("official_b0_protocol"),
+            "benchmark_reference": gate.get("benchmark_reference"),
+            "verdicts": gate.get("verdicts"),
             "iusm_lifecycle": gate["iusm_lifecycle"],
             "commits": gate["all_commits"],
         }, fh, indent=2, sort_keys=True, ensure_ascii=False)
@@ -532,6 +569,7 @@ def main() -> int:
 
     print("[aggregate30]", json.dumps({
         "verdict": gate["verdict"],
+        "verdicts": gate.get("verdicts"),
         "A_last": [reset["A_last"]["mean"], iusm["A_last"]["mean"]],
         "A_inc": [reset["A_inc"]["mean"], iusm["A_inc"]["mean"]],
         "Forget": [reset["Forget"]["mean"], iusm["Forget"]["mean"]],

@@ -1,6 +1,6 @@
 # FSCCL-74 Stage 2 — IUSM 30ep Paired Validation
 
-**Verdict:** `NO-GO_30EP`  
+**Verdict:** `IUSM_INCREMENTAL_GATE = NO-GO_30EP`; `BENCHMARK_REFERENCE = BENCHMARK_REFERENCE_ADVANTAGE` (H6_eff/IUSM whole-config vs official B0, observational). 200ep is separately authorized by Brain with the RESET arm retained.  
 **Scope:** CIFAR-100 B0-Inc10, strict exemplar-free, 10 tasks × 30 epochs, seeds 0/1/2, official `acc_tag`.  
 **Mechanism:** transfer only the 62 H6 ResNet backbone SGD momentum buffers across task boundaries; no loss, hyperparameter, data, probe, or H6 architecture change.
 
@@ -29,9 +29,15 @@
 | Official BiCyc B0 30ep | 33.4600 | 42.3000 | 8.8400 |
 | IUSM − Official B0 | **+1.0433** | **+1.0500** | **+0.0067** |
 
-A_last mean is exactly tied with H6-RESET; only 1/3 paired seeds improves A_last (s0 −0.18, s1 −0.14, s2 +0.32); Forget worsens. Three of five pre-registered criteria fail, so the verdict is **NO-GO**, not mixed. No 200ep run was started.
+A_last mean is exactly tied with H6-RESET; only 1/3 paired seeds improves A_last (s0 −0.18, s1 −0.14, s2 +0.32); Forget worsens. Three of five pre-registered criteria fail, so the IUSM incremental verdict is **NO-GO_30EP**, not mixed. This does not change the separate benchmark observation below.
 
-Against the official BiCyc B0 30ep reference (same data/task/epoch/eval/seeds, but official code and official hyperparameters), both H6-RESET and H6-IUSM are higher on A_last and A_inc; IUSM's Forget is essentially tied (+0.0067). This is an observed difference between the whole H6_eff configuration and the official B0 configuration, not an IUSM gain over H6; because hyperparameters differ, it is not a clean mechanism ablation.
+| Verdict object | Result |
+|---|---|
+| IUSM vs H6-RESET | `NO-GO_30EP` |
+| H6_eff/IUSM whole-config vs official B0 | `BENCHMARK_REFERENCE_ADVANTAGE` |
+| H6_eff long-term | `PENDING_200EP` |
+
+Against the official BiCyc B0 30ep reference (same data/task/epoch/eval/seeds, but official code and official hyperparameters), both H6-RESET and H6-IUSM are higher on A_last and A_inc; IUSM's Forget is essentially tied (+0.0067). This is an observed difference between the whole H6_eff configuration and the official B0 configuration, not an IUSM gain over H6; because hyperparameters differ, it is not a clean mechanism ablation. The 200ep authorization is separate and keeps the RESET arm; it does not pre-judge GO.
 
 ## Source identity
 

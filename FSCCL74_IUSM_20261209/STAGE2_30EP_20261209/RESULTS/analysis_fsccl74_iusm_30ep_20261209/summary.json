@@ -59,6 +59,25 @@
       ]
     }
   },
+  "benchmark_reference": {
+    "forget_tie_tolerance": 0.1,
+    "metrics": {
+      "IUSM_minus_official": {
+        "A_inc": 1.04999999999999,
+        "A_last": 1.0433333333333294,
+        "Forget": 0.006666666666667709
+      },
+      "RESET_minus_official": {
+        "A_inc": 0.9466666666666654,
+        "A_last": 1.0433333333333366,
+        "Forget": -0.09666666666666757
+      }
+    },
+    "note": "This status is about the whole H6_eff configuration, not an IUSM mechanism gain; it does not override the paired IUSM gate.",
+    "scope": "H6_eff/IUSM whole-configuration observation vs Official BiCyC B0 30ep",
+    "status": "BENCHMARK_REFERENCE_ADVANTAGE",
+    "strict_same_hyperparameters": false
+  },
   "commits": [
     "e7b2946509eefe699e0246096dbd840a49a40476"
   ],
@@ -747,5 +766,10 @@
     "strict_same_hyperparameters": false
   },
   "stage": "30ep",
-  "verdict": "NO-GO"
+  "verdict": "NO-GO",
+  "verdicts": {
+    "benchmark_reference": "BENCHMARK_REFERENCE_ADVANTAGE",
+    "h6_eff_configuration_long_term": "PENDING_200EP",
+    "iusm_incremental_gate": "NO-GO"
+  }
 }

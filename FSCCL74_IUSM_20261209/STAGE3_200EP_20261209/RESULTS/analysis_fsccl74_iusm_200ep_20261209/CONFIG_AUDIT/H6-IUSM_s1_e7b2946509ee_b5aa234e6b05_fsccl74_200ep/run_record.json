@@ -1,0 +1,38 @@
+{
+  "acc_tag": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/cifar100_icarl_bicyc_iusm_T05_AR_FSCCL74_H6-IUSM_s1/results/acc_tag-2026-12-09-15-04-14.txt",
+  "argv": [
+    "fsccl74/run_iusm.py",
+    "--arm",
+    "H6-IUSM",
+    "--seed",
+    "1",
+    "--gpu",
+    "5",
+    "--nepochs",
+    "200",
+    "--run-root",
+    "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep",
+    "--tag",
+    "fsccl74_200ep"
+  ],
+  "arm": "H6-IUSM",
+  "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+  "commit": "e7b2946509eefe699e0246096dbd840a49a40476",
+  "completed_utc": "2026-12-09T10:25:31.203203+00:00",
+  "created_utc": "2026-12-09T07:04:12.520160+00:00",
+  "repo": {
+    "commit": "e7b2946509eefe699e0246096dbd840a49a40476",
+    "dirty": false,
+    "source_tree": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl74_dev/src"
+  },
+  "run_config_hash": "b5aa234e6b051474e2efc50797964a34142aad946645e7934e979e13556675db",
+  "run_id": "H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep",
+  "runtime_identity": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/runtime_identity.json",
+  "seed": 1,
+  "source_manifest": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/source_manifest.json",
+  "source_manifest_n_files": 134,
+  "source_manifest_sha256": "ae5bb09585d86bb17f338f9320c492110e66277225a5f40c9a46362ae9fe18e5",
+  "status": "COMPLETED",
+  "summary": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-IUSM_s1_e7b2946509ee_b5aa234e6b05_fsccl74_200ep/summary.json",
+  "summary_sha256": "f2607b64bf9b9431a1373c6ab24eb7adc24c6ebbf3954ba440444fd6ad019673"
+}

@@ -1,0 +1,4 @@
+seed,run_id,iusm_enabled,iusm_audit_exists,iusm_state_dir_exists,note
+0,H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep,False,False,False,RESET arm must not restore backbone momentum state.
+1,H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep,False,False,False,RESET arm must not restore backbone momentum state.
+2,H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep,False,False,False,RESET arm must not restore backbone momentum state.

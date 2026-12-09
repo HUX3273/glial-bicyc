@@ -1,0 +1,10 @@
+import json, pathlib
+root = pathlib.Path(r'D:\Desktop\TWIBO-Astro\FSCCL74_IUSM_20261209\STAGE3_200EP_20261209\RESULTS\analysis_fsccl74_iusm_200ep_20261209')
+j = json.load(open(root / 'summary.json', encoding='utf-8'))
+print('summary keys', list(j)[:30])
+print('gate', j.get('verdicts'))
+print('arms', {k: (v.get('A_last'), v.get('A_inc'), v.get('Forget'), v.get('cur9')) for k, v in j.get('arms', {}).items()})
+print('paired', j.get('paired'))
+print('official', j.get('official_b0_200ep'))
+print('historical', j.get('historical_h6_200ep'))
+print('identity', j.get('identity'))

@@ -1,8 +1,15 @@
-# FSCCL-74 — IUSM 10ep Pilot Evidence
+# FSCCL-74 — IUSM Evidence Index
 
-**Verdict:** `PASS_10EP`  
-**Scope:** CIFAR-100 B0-Inc10, strict exemplar-free, 10 tasks × 10 epochs, seeds 0/1/2, official `acc_tag`.  
-**Not claimed:** 30ep or 200ep success. No 30ep/200ep run was started.
+**10ep verdict:** `PASS_10EP`  
+**30ep verdict:** `IUSM_INCREMENTAL_GATE = NO-GO_30EP`；`BENCHMARK_REFERENCE = BENCHMARK_REFERENCE_ADVANTAGE`  
+**200ep verdict:** `Gate A = BENCHMARK_ADVANTAGE`；`Gate B = NO-GO_200EP`；`H6_eff 长期配置 = PENDING_BRAIN_DECISION`
+
+**Scope of this README:** the original 10ep pilot evidence. 30ep and 200ep are separate subdirectories and are not retroactively merged into the 10ep verdict.
+
+## Stage index
+
+- `STAGE2_30EP_20261209/` — 30ep six-run paired validation and official B0 reference; IUSM mechanism NO-GO, whole-config benchmark advantage separated.
+- `STAGE3_200EP_20261209/` — 200ep six-run paired validation; Gate A benchmark advantage, Gate B NO-GO, full evidence and provenance.
 
 ## Contents
 

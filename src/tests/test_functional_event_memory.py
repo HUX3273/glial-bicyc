@@ -46,7 +46,7 @@ def test_action_conditioning():
     p_match = m.operator(s, a)
     p_orthogonal = m.operator(s, torch.tensor([0., 0., 1.]))
     assert p_match[1, 1] < p_orthogonal[1, 1]
-    weak = m.operator(s, torch.tensor([.2, .98, 0.]))
+    weak = m.operator(s, torch.tensor([.98, .2, 0.]))
     assert weak[1, 1] > p_match[1, 1]
 
 

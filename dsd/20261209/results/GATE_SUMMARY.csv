@@ -1,0 +1,16 @@
+section,item,value,pass
+gate_a,seed0_pearson,0.64278,True
+gate_a,seed1_pearson,0.528366,True
+gate_a,seed2_pearson,0.53407,True
+gate_a,seed0_spearman,0.69025,True
+gate_a,seed1_spearman,0.454414,True
+gate_a,seed2_spearman,0.443347,True
+gate_b,lonto_delta_rmse,0.00115707,False
+gate_b,loso_delta_rmse,-0.00016007,True
+gate_b,dsd_full_coef,0.109746,True
+gate_c,seed0_lonto_folds_improved,4,False
+gate_c,seed1_lonto_folds_improved,4,False
+gate_c,seed2_lonto_folds_improved,4,False
+gate_c,dsd_coef_ci,"[-0.0983523,0.298911]",False
+gate_c,lonto_delta_ci,"[-0.000250181,0.00298763]",False
+verdict,final,NO-GO,False

@@ -1,0 +1,18 @@
+{
+  "verdict": "NO-GO",
+  "gate_a": true,
+  "gate_b": false,
+  "gate_c": false,
+  "gate_d": true,
+  "lonto_delta_rmse": 0.0011570738041651735,
+  "loso_delta_rmse": -0.0001600698128137283,
+  "dsd_coef": 0.10974641722603042,
+  "dsd_coef_ci": [
+    -0.09835227758307791,
+    0.29891142191359776
+  ],
+  "lonto_delta_ci": [
+    -0.00025018146429481346,
+    0.0029876311497680163
+  ]
+}

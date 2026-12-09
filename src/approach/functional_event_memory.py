@@ -19,7 +19,7 @@ class EventBatch:
 class ParetoFunctionalEventMemory:
     """Bounded associative memory of state-conditioned update consequences."""
     def __init__(self, dim: int, capacity: int = 256, state_temperature: float = 0.15,
-                 action_power: float = 2.0, min_state_similarity: float = 0.0,
+                 action_power: float = 2.0, min_state_similarity: float = 0.5,
                  eps: float = 1e-8):
         if dim <= 0 or capacity <= 0 or state_temperature <= 0 or action_power <= 0:
             raise ValueError("dim/capacity/temperature/action_power must be positive")

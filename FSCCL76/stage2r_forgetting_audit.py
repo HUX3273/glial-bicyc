@@ -947,10 +947,10 @@ def audit_p0_h6(
              train_args.get("batch_size"), 256)
         item("batch_size_cross_check", _agrees(argv_batch, train_args.get("batch_size")),
              {"run_record_argv": argv_batch, "args_file": train_args.get("batch_size")},
-             "equal, or run_record argv silent")
+             "both sources present and equal to 256")
         item("nepochs_cross_check", _agrees(argv_nep, train_args.get("nepochs")),
              {"run_record_argv": argv_nep, "args_file": train_args.get("nepochs")},
-             "equal, or run_record argv silent")
+             "both sources present and equal to 200")
 
     # data identity: traced from this run's own metadata, never inherited from B0
     repo_root = pathlib.Path(repo_src).parent

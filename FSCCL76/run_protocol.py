@@ -275,7 +275,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR"])
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
     ap.add_argument("--nepochs", required=True, type=int)
@@ -286,6 +286,8 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    is_h6 = args.method in ("H6", "H6-TCR")
+    is_tcr = args.method == "H6-TCR"
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -319,7 +321,7 @@ def main() -> int:
     # Build the H6 identity/profile before any training.
     h6_profile = None
     h6_base_hash = ""
-    if args.method == "H6":
+    if is_h6:
         if args.protocol == "P3":
             from approach.bicyc_h6_phase20 import PHASE20_HASH, PHASE20_PROFILE
             h6_profile = dict(PHASE20_PROFILE)
@@ -347,9 +349,18 @@ def main() -> int:
     # Run config identity.  For H6, run_config_hash mirrors the Stage-3
     # RESET convention (base + PURE_BASE); the profile name is recorded outside
     # the hash so P0/P1/P2 retain the reusable c973... identity.
-    if args.method == "H6":
+    if is_h6:
         run_cfg = dict(h6_profile)
         run_cfg["GLIA_FSCCL61_PURE_BASE"] = "1"
+        if is_tcr:
+            run_cfg.update({
+                "GLIA_H6_TCR": "1",
+                "GLIA_APG_TASK_PROJ": "1",
+                "GLIA_APG_TASK_K": "8",
+                "GLIA_APG_TASK_TEMP": "0.1",
+                "GLIA_APG_TASK_MIX": "0.5",
+                "GLIA_APG_TASK_BASE": "0.75",
+            })
         run_config_hash = A.config_hash(run_cfg)
         base_config_hash = h6_base_hash
     else:
@@ -402,7 +413,8 @@ def main() -> int:
         "repo": identity,
         "base_config_hash": base_config_hash,
         "run_config_hash": run_config_hash,
-        "h6_profile": h6_name if args.method == "H6" else "",
+        "h6_profile": h6_name if is_h6 else "",
+        "candidate_profile": "H6-TCR-v1" if is_tcr else "",
         "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
         "num_tasks": num_tasks,
         "classes_per_task": classes_per_task,
@@ -446,13 +458,25 @@ def main() -> int:
     os.environ["GLIA_APG_DIAG_PATH"] = str(diag_dir / f"apg_s{args.seed}.jsonl")
     os.environ["GLIA_DIAG_PATH"] = str(diag_dir / f"lebt_s{args.seed}.jsonl")
 
-    if args.method == "H6":
+    if is_h6:
         for k, v in h6_profile.items():
             os.environ[k] = str(v)
         os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
         os.environ["GLIA_FSCCL76_H6_PROFILE"] = h6_name
-        os.environ.pop("GLIA_APG_TASK_PROJ", None)
-        A.assert_task_proj_disabled("runner_preflight")
+        if is_tcr:
+            for k, v in {
+                "GLIA_H6_TCR": "1",
+                "GLIA_APG_TASK_PROJ": "1",
+                "GLIA_APG_TASK_K": "8",
+                "GLIA_APG_TASK_TEMP": "0.1",
+                "GLIA_APG_TASK_MIX": "0.5",
+                "GLIA_APG_TASK_BASE": "0.75",
+            }.items():
+                os.environ[k] = v
+        else:
+            os.environ.pop("GLIA_APG_TASK_PROJ", None)
+            os.environ.pop("GLIA_H6_TCR", None)
+            A.assert_task_proj_disabled("runner_preflight")
     else:
         for k in ("GLIA_APG_TASK_PROJ", "GLIA_FSCCL76_H6_PROFILE",
                   "GLIA_FSCCL61_PURE_BASE", "GLIA_FSCCL61_ARM",
@@ -460,26 +484,26 @@ def main() -> int:
             os.environ.pop(k, None)
 
     expected_cfg = {k: str(v) for k, v in (h6_profile or {}).items()}
-    pre_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+    pre_cfg = A.filter_h6(A.env_snapshot()) if is_h6 else dict(run_cfg)
     A.write_json(audit_dir / "01_env_passed.json", {
         "stage": "passed_env",
-        "scope": "H6" if args.method == "H6" else "B0",
+        "scope": "H6" if is_h6 else "B0",
         "config": pre_cfg,
         "raw_glia_env": A.env_snapshot(),
     })
     A.write_json(audit_dir / "02_pre_policy.json", {
         "stage": "pre_policy",
-        "scope": "H6" if args.method == "H6" else "B0",
+        "scope": "H6" if is_h6 else "B0",
         "config": pre_cfg,
     })
-    if args.method == "H6":
+    if is_h6:
         errs = A.compare_configs(expected_cfg, pre_cfg)
         if errs:
             raise RuntimeError(f"passed environment differs from frozen profile: {errs}")
 
     # Explicitly apply the profile once before main_incremental.  The Appr
     # constructor applies it again; the constructor audit verifies both.
-    if args.method == "H6":
+    if is_h6:
         if args.protocol == "P3":
             from approach.glia61 import config as glia61_config
             from approach.bicyc_h6_phase20 import PHASE20_PROFILE
@@ -499,7 +523,8 @@ def main() -> int:
             raise RuntimeError(f"apply_policy61 changed frozen fields: {errs}")
         if A.config_hash(post_apply) != h6_base_hash:
             raise RuntimeError("post-policy hash != profile base hash")
-        A.assert_task_proj_disabled("post_policy")
+        if not is_tcr:
+            A.assert_task_proj_disabled("post_policy")
     else:
         A.write_json(audit_dir / "03_post_policy.json", {
             "stage": "post_policy",
@@ -510,7 +535,7 @@ def main() -> int:
         })
 
     # Choose and import the approach implementation.
-    if args.method == "H6":
+    if is_h6:
         if args.protocol == "P3":
             import approach.bicyc_h6_phase20 as appr_mod
         else:
@@ -550,7 +575,7 @@ def main() -> int:
         orig_init(self, *a, **kw)
         runtime["appr"] = self
         runtime["post_policy_env"] = A.filter_h6(A.env_snapshot())
-        if args.method == "H6":
+        if is_h6:
             post = runtime["post_policy_env"]
             errs = A.compare_configs(expected_cfg, post)
             if errs:
@@ -563,7 +588,7 @@ def main() -> int:
                 "apg_start_task": int(expected_cfg["GLIA_APG_START_TASK"]),
                 "apg_blend": float(expected_cfg["GLIA_APG_BLEND"]),
                 "apg_old_proj": float(expected_cfg["GLIA_APG_OLD_PROJ"]),
-                "task_proj": 0.0,
+                "task_proj": 1.0 if is_tcr else 0.0,
                 "lambda_bi": float(expected_cfg["GLIA_LAMBDA_BI"]),
                 "lamb": 1.0,
                 "S": 64,
@@ -600,7 +625,7 @@ def main() -> int:
 
     Appr.__init__ = audited_init
 
-    if args.method == "H6" and hasattr(Appr, "pre_train_process"):
+    if is_h6 and hasattr(Appr, "pre_train_process"):
         orig_pre = Appr.pre_train_process
 
         def audited_pre(self, t, trn_loader, *a, **kw):
@@ -608,30 +633,51 @@ def main() -> int:
             tp = float(getattr(self, "task_proj", -1))
             if tp > 0.0:
                 runtime["task_proj_branch_true"] = True
-                raise RuntimeError(f"task-risk projection branch active: task_proj={tp}")
+            if is_tcr and abs(tp - 1.0) > 1e-9:
+                raise RuntimeError(f"H6-TCR task_proj={tp} != 1.0")
+            if not is_tcr and tp > 0.0:
+                raise RuntimeError(f"baseline H6 task-risk projection unexpectedly active: {tp}")
             return orig_pre(self, t, trn_loader, *a, **kw)
 
         Appr.pre_train_process = audited_pre
 
-    if args.method == "H6" and hasattr(Appr, "_build_task_conditioned_basis"):
+    if is_h6 and hasattr(Appr, "_build_task_conditioned_basis"):
         orig_basis = Appr._build_task_conditioned_basis
 
         def guarded_basis(self, *a, **kw):
             runtime["task_proj_calls"] += 1
-            raise RuntimeError("task-risk projection builder was invoked; STOP")
+            if not is_tcr:
+                raise RuntimeError("baseline H6 task-risk projection builder was invoked; STOP")
+            result = orig_basis(self, *a, **kw)
+            task = int(a[0]) if a else int(kw.get("t", -1))
+            A.append_jsonl(audit_dir / "task_projection_diagnostics.jsonl", {
+                "task": task,
+                "task_proj": float(getattr(self, "task_proj", -1)),
+                "records": list(getattr(self, "_task_records", [])),
+                "lambdas": list(getattr(self, "_task_lambda", [])),
+                "risks": list(getattr(self, "_task_risk", [])),
+            })
+            return result
 
         Appr._build_task_conditioned_basis = guarded_basis
 
-    if args.method == "H6" and hasattr(Appr, "_current_operator"):
+    if is_h6 and hasattr(Appr, "_current_operator"):
         orig_operator = Appr._current_operator
 
         def guarded_operator(self, *a, **kw):
             runtime["operator_calls"] += 1
-            if float(getattr(self, "task_proj", 0.0)) != 0.0:
-                raise RuntimeError("task_proj changed at runtime")
-            if getattr(self, "_task_p", None) is not None:
-                runtime["operator_task_p_uses"] += 1
-                raise RuntimeError("task projection operator present despite task_proj=0")
+            tp = float(getattr(self, "task_proj", 0.0))
+            if is_tcr:
+                if abs(tp - 1.0) > 1e-9:
+                    raise RuntimeError(f"H6-TCR task_proj changed at runtime: {tp}")
+                if getattr(self, "_task_p", None) is not None:
+                    runtime["operator_task_p_uses"] += 1
+            else:
+                if tp != 0.0:
+                    raise RuntimeError("task_proj changed at runtime")
+                if getattr(self, "_task_p", None) is not None:
+                    runtime["operator_task_p_uses"] += 1
+                    raise RuntimeError("task projection operator present despite task_proj=0")
             return orig_operator(self, *a, **kw)
 
         Appr._current_operator = guarded_operator
@@ -644,27 +690,27 @@ def main() -> int:
             expected_classes=task_order[t],
             num_tasks=num_tasks,
             classes_per_task=classes_per_task,
-            expect_class_ca=(args.method == "H6"),
+            expect_class_ca=(is_h6),
         )
         if pre["errors"]:
             A.append_jsonl(audit_dir / "task_index_audit.jsonl", pre)
             raise RuntimeError(f"task {t} pre audit failed: {pre['errors']}")
         if not runtime["training_read_written"]:
             runtime["training_read_written"] = True
-            actual = _h6_attrs(self) if args.method == "H6" else {
+            actual = _h6_attrs(self) if is_h6 else {
                 "lamb": float(getattr(self, "lamb", -1)),
                 "lambda_bi": float(getattr(self, "lambda_bi", -1)),
                 "S": int(getattr(self, "S", -1)),
             }
-            train_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+            train_cfg = A.filter_h6(A.env_snapshot()) if is_h6 else dict(run_cfg)
             A.write_json(audit_dir / "04_training_read.json", {
                 "stage": "training_read",
-                "scope": "H6" if args.method == "H6" else "B0",
+                "scope": "H6" if is_h6 else "B0",
                 "config": train_cfg,
                 "actual_attrs": actual,
                 "task": int(t),
             })
-            if args.method == "H6":
+            if is_h6:
                 errs = A.compare_configs(expected_cfg, train_cfg)
                 if errs:
                     raise RuntimeError(f"training-read env differs from profile: {errs}")
@@ -726,37 +772,40 @@ def main() -> int:
             if {r["event"] for r in got} != {"task_pre", "task_post"}:
                 raise RuntimeError(f"task {t} missing pre/post audit")
 
+        task_proj_value = float(getattr(runtime["appr"], "task_proj", -1))
         runtime["task_proj_runtime"] = {
-            "task_proj": float(getattr(runtime["appr"], "task_proj", -1)),
+            "task_proj": task_proj_value,
             "pre_train_process_calls": runtime["pre_train_process_calls"],
             "task_proj_branch_true": runtime["task_proj_branch_true"],
             "task_proj_calls": runtime["task_proj_calls"],
             "operator_calls": runtime["operator_calls"],
             "operator_task_p_uses": runtime["operator_task_p_uses"],
+            "candidate_profile": "H6-TCR-v1" if is_tcr else "",
             "passed": bool(
-                float(getattr(runtime["appr"], "task_proj", -1)) == 0.0
-                and not runtime["task_proj_branch_true"]
-                and runtime["task_proj_calls"] == 0
-                and runtime["operator_task_p_uses"] == 0
+                abs(task_proj_value - (1.0 if is_tcr else 0.0)) <= 1e-9
+                and (runtime["task_proj_branch_true"] if is_tcr else not runtime["task_proj_branch_true"])
+                and (runtime["task_proj_calls"] == num_tasks if is_tcr else runtime["task_proj_calls"] == 0)
+                and (runtime["operator_task_p_uses"] > 0 if is_tcr else runtime["operator_task_p_uses"] == 0)
             ),
         }
         A.write_json(audit_dir / "task_proj_runtime.json", runtime["task_proj_runtime"])
-        if args.method == "H6" and not runtime["task_proj_runtime"]["passed"]:
+        if is_h6 and not runtime["task_proj_runtime"]["passed"]:
             raise RuntimeError(f"task_proj runtime audit failed: {runtime['task_proj_runtime']}")
 
         # Final five-stage consistency.
-        post_policy = A.load_json(audit_dir / "03_post_policy.json")["config"] if args.method == "H6" else dict(run_cfg)
-        final_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+        post_policy = A.load_json(audit_dir / "03_post_policy.json")["config"] if is_h6 else dict(run_cfg)
+        final_cfg = A.filter_h6(A.env_snapshot()) if is_h6 else dict(run_cfg)
         final_hash = A.config_hash(final_cfg)
         final_checks = {
-            "scope": "H6" if args.method == "H6" else "B0",
+            "scope": "H6" if is_h6 else "B0",
             "base_config_hash": base_config_hash,
             "run_config_hash": run_config_hash,
             "final_config_hash": final_hash,
-            "expected_final_hash": h6_base_hash if args.method == "H6" else run_config_hash,
+            "expected_final_hash": h6_base_hash if is_h6 else run_config_hash,
             "passed": True,
+            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_tcr else {},
         }
-        if args.method == "H6":
+        if is_h6:
             errs = A.compare_configs(expected_cfg, final_cfg)
             if errs:
                 final_checks["passed"] = False
@@ -777,7 +826,8 @@ def main() -> int:
         summary = {
             "protocol": args.protocol,
             "method": args.method,
-            "h6_profile": h6_name if args.method == "H6" else "",
+            "h6_profile": h6_name if is_h6 else "",
+            "candidate_profile": "H6-TCR-v1" if is_tcr else "",
             "seed": int(args.seed),
             "nepochs": int(args.nepochs),
             "stage": args.stage,
@@ -803,6 +853,7 @@ def main() -> int:
             "final_config_hash": final_hash,
             "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
+            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_tcr else {},
             "actual_attrs": runtime.get("attrs", {}),
             "runtime_identity": str(run_dir / "run_identity.json"),
         }

@@ -489,7 +489,7 @@ class Appr(LEBTAppr, APGAppr):
             if run_dir:
                 import json
                 os.makedirs(run_dir, exist_ok=True)
-                n_tasks = len(self.classes_in_tasks) if self.classes_in_tasks else int(t) + 1
+                n_tasks = len(self.lebt_lambda_task_scales) if self.lebt_lambda_task_scales else int(t) + 1
                 with open(os.path.join(run_dir, "h6_projection_budget_schedule.json"),
                           "w", encoding="utf-8") as fh:
                     json.dump({

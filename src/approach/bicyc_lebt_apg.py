@@ -49,6 +49,25 @@ _FUSION_TO_BASE = {
     "lebt_apg_naive": "all",
 }
 
+def build_observed_task_offsets(task_offset_prefix, incoming_classes):
+    """Complete the live ``task_offset`` prefix with the current task boundary.
+
+    BiCyc appends a task's end boundary inside ``train_loop``, after
+    ``pre_train_process`` has run.  At task ``t`` the live prefix therefore has
+    ``t + 1`` entries, not ``t + 2``.  H6-RAS needs the current incoming class
+    count to close the last interval; it must not assume future tasks.
+    """
+    prefix = [int(x) for x in task_offset_prefix]
+    if not prefix or prefix[0] != 0:
+        raise ValueError("task_offset prefix must start at zero")
+    if any(b <= a for a, b in zip(prefix[:-1], prefix[1:])):
+        raise ValueError("task_offset prefix must be strictly increasing")
+    incoming = int(incoming_classes)
+    if incoming <= 0:
+        raise ValueError("incoming_classes must be positive")
+    return prefix + [prefix[-1] + incoming]
+
+
 def build_h6_retention_scales(
     task_offsets, base_scales=None, reference_ratio=5.0, alpha=0.35,
     max_scale=1.5,
@@ -279,11 +298,13 @@ class Appr(LEBTAppr, APGAppr):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
         if self.h6_retention_schedule == "old_new_log_v1":
-            offsets = [int(x) for x in list(self.task_offset)]
-            if len(offsets) != int(t) + 2:
+            prefix = [int(x) for x in list(self.task_offset)]
+            if len(prefix) != int(t) + 1:
                 raise RuntimeError(
-                    f"H6-RAS expected task_offset prefix through task {t}; got {offsets}"
+                    f"H6-RAS expected task_offset prefix of length {int(t) + 1}; got {prefix}"
                 )
+            incoming = len(np.unique(trn_loader.dataset.labels))
+            offsets = build_observed_task_offsets(prefix, incoming)
             base_scales = list(self._h6_retention_base_scales)
             if not base_scales:
                 base_scales = [1.0] * (len(self.classes_in_tasks) if self.classes_in_tasks else int(t) + 1)

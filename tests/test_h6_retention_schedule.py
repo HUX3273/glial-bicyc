@@ -1,7 +1,10 @@
 import math
 import unittest
 
-from approach.bicyc_lebt_apg import build_h6_retention_scales
+from approach.bicyc_lebt_apg import (
+    build_h6_retention_scales,
+    build_observed_task_offsets,
+)
 
 
 class H6RetentionScheduleTests(unittest.TestCase):
@@ -56,6 +59,21 @@ class H6RetentionScheduleTests(unittest.TestCase):
         self.assertEqual(max(scales), 1.5)
         scales0, _ = build_h6_retention_scales(offsets, alpha=0.0)
         self.assertEqual(scales0, [1.0] * 100)
+
+    def test_live_task_offset_prefix_is_completed_with_incoming_task(self):
+        self.assertEqual(build_observed_task_offsets([0], 10), [0, 10])
+        self.assertEqual(build_observed_task_offsets([0, 10], 10), [0, 10, 20])
+        self.assertEqual(build_observed_task_offsets([0, 5, 10], 5), [0, 5, 10, 15])
+        for prefix, incoming in (([], 10), ([1], 10), ([0, 10], 0), ([0, 10, 10], 10)):
+            with self.subTest(prefix=prefix, incoming=incoming):
+                with self.assertRaises(ValueError):
+                    build_observed_task_offsets(prefix, incoming)
+
+    def test_live_prefix_schedule_matches_full_schedule(self):
+        offsets = build_observed_task_offsets([0], 10)
+        scales, records = build_h6_retention_scales(offsets)
+        self.assertEqual(scales, [1.0])
+        self.assertEqual(records[0]["old_new_ratio"], 0.0)
 
     def test_invalid_inputs_fail_closed(self):
         for offsets in ([1, 10], [0], [0, 10, 10], [0, 20, 10]):

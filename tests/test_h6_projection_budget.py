@@ -49,7 +49,7 @@ class H6ProjectionBudgetTests(unittest.TestCase):
         self.assertAlmostEqual(strength, 8.0 / 9.0)
         self.assertAlmostEqual(strength * rank, 8.0)
 
-    def test_rank_never_falls_below_frozen_h6_rank(self):
+    def test_requested_rank_never_falls_below_frozen_h6_rank(self):
         rank, strength, record = build_h6_projection_budget(
             10, 10, reference_ratio=6.0, base_rank=16,
             base_strength=0.5, feature_dim=64,

@@ -1,6 +1,6 @@
 {
   "audit": "FSCCL-76 Stage 2R forgetting completeness and P0 identity audit",
-  "generated_utc": "2026-12-10T08:15:09.658378+00:00",
+  "generated_utc": "2026-12-10T08:44:57.419419+00:00",
   "tolerance_pp": 1e-06,
   "run_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210",
   "smoke_root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210",
@@ -7499,6 +7499,36 @@
           "run_dir": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s0",
           "items": [
             {
+              "item": "metadata_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed0.json",
+              "want": "file"
+            },
+            {
+              "item": "preflight_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/preflight.json",
+              "want": "file"
+            },
+            {
+              "item": "baseline_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_sha256",
+              "ok": true,
+              "got": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+              "want": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
@@ -7587,6 +7617,12 @@
               "ok": true,
               "got": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
               "want": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+            },
+            {
+              "item": "data_root_declared",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100",
+              "want": "non-empty data_root"
             },
             {
               "item": "data_md5:train",
@@ -7745,6 +7781,36 @@
           "run_dir": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s1",
           "items": [
             {
+              "item": "metadata_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed1.json",
+              "want": "file"
+            },
+            {
+              "item": "preflight_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/preflight.json",
+              "want": "file"
+            },
+            {
+              "item": "baseline_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_sha256",
+              "ok": true,
+              "got": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+              "want": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
@@ -7833,6 +7899,12 @@
               "ok": true,
               "got": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
               "want": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+            },
+            {
+              "item": "data_root_declared",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100",
+              "want": "non-empty data_root"
             },
             {
               "item": "data_md5:train",
@@ -7991,6 +8063,36 @@
           "run_dir": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s2",
           "items": [
             {
+              "item": "metadata_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed2.json",
+              "want": "file"
+            },
+            {
+              "item": "preflight_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/preflight.json",
+              "want": "file"
+            },
+            {
+              "item": "baseline_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_sha256",
+              "ok": true,
+              "got": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+              "want": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
@@ -8079,6 +8181,12 @@
               "ok": true,
               "got": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
               "want": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+            },
+            {
+              "item": "data_root_declared",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100",
+              "want": "non-empty data_root"
             },
             {
               "item": "data_md5:train",
@@ -8237,6 +8345,36 @@
           "run_dir": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s3",
           "items": [
             {
+              "item": "metadata_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed3.json",
+              "want": "file"
+            },
+            {
+              "item": "preflight_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/preflight.json",
+              "want": "file"
+            },
+            {
+              "item": "baseline_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_sha256",
+              "ok": true,
+              "got": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+              "want": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
@@ -8325,6 +8463,12 @@
               "ok": true,
               "got": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
               "want": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+            },
+            {
+              "item": "data_root_declared",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100",
+              "want": "non-empty data_root"
             },
             {
               "item": "data_md5:train",
@@ -8483,6 +8627,36 @@
           "run_dir": "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s4",
           "items": [
             {
+              "item": "metadata_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed4.json",
+              "want": "file"
+            },
+            {
+              "item": "preflight_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/preflight.json",
+              "want": "file"
+            },
+            {
+              "item": "baseline_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+              "want": "file"
+            },
+            {
+              "item": "phase_summary_sha256",
+              "ok": true,
+              "got": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86",
+              "want": "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "989ebd3a969c9f5d9394de8e67151cc3b4d04f82",
@@ -8571,6 +8745,12 @@
               "ok": true,
               "got": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
               "want": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+            },
+            {
+              "item": "data_root_declared",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100",
+              "want": "non-empty data_root"
             },
             {
               "item": "data_md5:train",
@@ -8734,6 +8914,48 @@
           "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep",
           "items": [
             {
+              "item": "run_record_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+              "want": "file"
+            },
+            {
+              "item": "summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+              "want": "file"
+            },
+            {
+              "item": "effective_config_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+              "want": "file"
+            },
+            {
+              "item": "config_hash_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+              "want": "file"
+            },
+            {
+              "item": "env_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+              "want": "file"
+            },
+            {
+              "item": "source_manifest_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+              "want": "file"
+            },
+            {
+              "item": "profile_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/FSCCL76/protocol/H6_EFF_PROFILE.json",
+              "want": "file"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "e7b2946509eefe699e0246096dbd840a49a40476",
@@ -8842,6 +9064,14 @@
               "want": 200
             },
             {
+              "item": "args_file_present",
+              "ok": true,
+              "got": [
+                "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s0/args-2026-12-09-15-04-14.txt"
+              ],
+              "want": "exactly one args-*.txt"
+            },
+            {
               "item": "train_nepochs",
               "ok": true,
               "got": 200,
@@ -8852,6 +9082,42 @@
               "ok": true,
               "got": 256,
               "want": 256
+            },
+            {
+              "item": "batch_size_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": null,
+                "args_file": 256
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "nepochs_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": "200",
+                "args_file": 200
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "data_root_traced",
+              "ok": true,
+              "got": "pinned fsccl74/run_iusm.py DATA default (sha256 eed37f333355…)",
+              "want": "traceable H6 data root"
+            },
+            {
+              "item": "data_md5:train",
+              "ok": true,
+              "got": "16019d7e3df5f24257cddd939b257f8d",
+              "want": "16019d7e3df5f24257cddd939b257f8d"
+            },
+            {
+              "item": "data_md5:test",
+              "ok": true,
+              "got": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "want": "f0ef6b0ae62326f3e7ffdfab6717acfc"
             },
             {
               "item": "acc_tag_sha256",
@@ -8960,6 +9226,48 @@
           "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep",
           "items": [
             {
+              "item": "run_record_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+              "want": "file"
+            },
+            {
+              "item": "summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+              "want": "file"
+            },
+            {
+              "item": "effective_config_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+              "want": "file"
+            },
+            {
+              "item": "config_hash_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+              "want": "file"
+            },
+            {
+              "item": "env_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+              "want": "file"
+            },
+            {
+              "item": "source_manifest_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+              "want": "file"
+            },
+            {
+              "item": "profile_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/FSCCL76/protocol/H6_EFF_PROFILE.json",
+              "want": "file"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "e7b2946509eefe699e0246096dbd840a49a40476",
@@ -9068,6 +9376,14 @@
               "want": 200
             },
             {
+              "item": "args_file_present",
+              "ok": true,
+              "got": [
+                "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s1/args-2026-12-09-15-04-14.txt"
+              ],
+              "want": "exactly one args-*.txt"
+            },
+            {
               "item": "train_nepochs",
               "ok": true,
               "got": 200,
@@ -9078,6 +9394,42 @@
               "ok": true,
               "got": 256,
               "want": 256
+            },
+            {
+              "item": "batch_size_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": null,
+                "args_file": 256
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "nepochs_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": "200",
+                "args_file": 200
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "data_root_traced",
+              "ok": true,
+              "got": "pinned fsccl74/run_iusm.py DATA default (sha256 eed37f333355…)",
+              "want": "traceable H6 data root"
+            },
+            {
+              "item": "data_md5:train",
+              "ok": true,
+              "got": "16019d7e3df5f24257cddd939b257f8d",
+              "want": "16019d7e3df5f24257cddd939b257f8d"
+            },
+            {
+              "item": "data_md5:test",
+              "ok": true,
+              "got": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "want": "f0ef6b0ae62326f3e7ffdfab6717acfc"
             },
             {
               "item": "acc_tag_sha256",
@@ -9186,6 +9538,48 @@
           "run_dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep",
           "items": [
             {
+              "item": "run_record_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+              "want": "file"
+            },
+            {
+              "item": "summary_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+              "want": "file"
+            },
+            {
+              "item": "effective_config_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+              "want": "file"
+            },
+            {
+              "item": "config_hash_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+              "want": "file"
+            },
+            {
+              "item": "env_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+              "want": "file"
+            },
+            {
+              "item": "source_manifest_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+              "want": "file"
+            },
+            {
+              "item": "profile_present",
+              "ok": true,
+              "got": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/FSCCL76/protocol/H6_EFF_PROFILE.json",
+              "want": "file"
+            },
+            {
               "item": "commit",
               "ok": true,
               "got": "e7b2946509eefe699e0246096dbd840a49a40476",
@@ -9294,6 +9688,14 @@
               "want": 200
             },
             {
+              "item": "args_file_present",
+              "ok": true,
+              "got": [
+                "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s2/args-2026-12-09-15-04-14.txt"
+              ],
+              "want": "exactly one args-*.txt"
+            },
+            {
               "item": "train_nepochs",
               "ok": true,
               "got": 200,
@@ -9304,6 +9706,42 @@
               "ok": true,
               "got": 256,
               "want": 256
+            },
+            {
+              "item": "batch_size_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": null,
+                "args_file": 256
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "nepochs_cross_check",
+              "ok": true,
+              "got": {
+                "run_record_argv": "200",
+                "args_file": 200
+              },
+              "want": "equal, or run_record argv silent"
+            },
+            {
+              "item": "data_root_traced",
+              "ok": true,
+              "got": "pinned fsccl74/run_iusm.py DATA default (sha256 eed37f333355…)",
+              "want": "traceable H6 data root"
+            },
+            {
+              "item": "data_md5:train",
+              "ok": true,
+              "got": "16019d7e3df5f24257cddd939b257f8d",
+              "want": "16019d7e3df5f24257cddd939b257f8d"
+            },
+            {
+              "item": "data_md5:test",
+              "ok": true,
+              "got": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+              "want": "f0ef6b0ae62326f3e7ffdfab6717acfc"
             },
             {
               "item": "acc_tag_sha256",
@@ -9425,9 +9863,137 @@
     ]
   },
   "input_readonly": {
-    "n_files_hashed": 118,
+    "n_files_hashed": 125,
     "n_missing_at_read": 0,
+    "missing_at_read": [],
     "changed": [],
-    "unchanged": true
+    "unchanged": true,
+    "files": [
+      "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100/cifar-100-python/test",
+      "/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100/cifar-100-python/train",
+      "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/FSCCL76/protocol/H6_EFF_PROFILE.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/fsccl74/run_iusm.py",
+      "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/src/datasets/data_loader.py",
+      "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/fsccl76_h6_audit/src/datasets/dataset_config.py",
+      "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test",
+      "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s0/args-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s0/results/acc_tag-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s1/args-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s1/results/acc_tag-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s2/args-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s2/results/acc_tag-2026-12-09-15-04-14.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/config_hash.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/effective_config.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/env.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/run_record.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/source_manifest.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_B0_T20_s0_ee9a32b2f103_035fcdd9d401_fsccl76_smoke10_r3/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_B0_T20_s0_ee9a32b2f103_035fcdd9d401_fsccl76_smoke10_r3/cifar100_icarl_bicyc_FSCCL76_P3_B0_T20_s0/results/acc_tag-2026-12-10-13-44-16.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_B0_T20_s0_ee9a32b2f103_035fcdd9d401_fsccl76_smoke10_r3/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_B0_T20_s0_ee9a32b2f103_035fcdd9d401_fsccl76_smoke10_r3/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_smoke10_r3/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_smoke10_r3/cifar100_icarl_bicyc_h6_phase20_FSCCL76_P3_H6_T20_s0/results/acc_tag-2026-12-10-13-44-18.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_smoke10_r3/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_smoke10_r3/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s0_ee9a32b2f103_d8e06a293c08_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s0_ee9a32b2f103_d8e06a293c08_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P1_B0_T10_s0/results/acc_tag-2026-12-10-14-00-28.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s0_ee9a32b2f103_d8e06a293c08_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s0_ee9a32b2f103_d8e06a293c08_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s1_ee9a32b2f103_fde15c0de439_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s1_ee9a32b2f103_fde15c0de439_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P1_B0_T10_s1/results/acc_tag-2026-12-10-14-27-08.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s1_ee9a32b2f103_fde15c0de439_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s1_ee9a32b2f103_fde15c0de439_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s2_ee9a32b2f103_868117a6d773_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s2_ee9a32b2f103_868117a6d773_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P1_B0_T10_s2/results/acc_tag-2026-12-10-14-53-57.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s2_ee9a32b2f103_868117a6d773_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_B0_T10_s2_ee9a32b2f103_868117a6d773_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P1_H6_T10_s0/results/acc_tag-2026-12-10-14-00-31.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P1_H6_T10_s1/results/acc_tag-2026-12-10-14-28-20.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P1_H6_T10_s2/results/acc_tag-2026-12-10-14-56-44.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P1_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s0_ee9a32b2f103_9fb1e8b8f6e9_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s0_ee9a32b2f103_9fb1e8b8f6e9_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P2_B0_T10_s0/results/acc_tag-2026-12-10-14-00-33.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s0_ee9a32b2f103_9fb1e8b8f6e9_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s0_ee9a32b2f103_9fb1e8b8f6e9_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s1_ee9a32b2f103_b40dd230eccc_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s1_ee9a32b2f103_b40dd230eccc_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P2_B0_T10_s1/results/acc_tag-2026-12-10-14-28-57.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s1_ee9a32b2f103_b40dd230eccc_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s1_ee9a32b2f103_b40dd230eccc_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s2_ee9a32b2f103_45b28cb31bc8_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s2_ee9a32b2f103_45b28cb31bc8_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P2_B0_T10_s2/results/acc_tag-2026-12-10-14-58-11.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s2_ee9a32b2f103_45b28cb31bc8_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_B0_T10_s2_ee9a32b2f103_45b28cb31bc8_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P2_H6_T10_s0/results/acc_tag-2026-12-10-14-00-35.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s0_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P2_H6_T10_s1/results/acc_tag-2026-12-10-14-30-54.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s1_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/cifar100_icarl_bicyc_lebt_apg_FSCCL76_P2_H6_T10_s2/results/acc_tag-2026-12-10-15-00-23.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P2_H6_T10_s2_ee9a32b2f103_c97379ecb865_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s0_ee9a32b2f103_af5ccbbb205a_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s0_ee9a32b2f103_af5ccbbb205a_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P3_B0_T20_s0/results/acc_tag-2026-12-10-14-00-37.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s0_ee9a32b2f103_af5ccbbb205a_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s0_ee9a32b2f103_af5ccbbb205a_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s1_ee9a32b2f103_3ca6827c2e1c_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s1_ee9a32b2f103_3ca6827c2e1c_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P3_B0_T20_s1/results/acc_tag-2026-12-10-14-35-11.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s1_ee9a32b2f103_3ca6827c2e1c_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s1_ee9a32b2f103_3ca6827c2e1c_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s2_ee9a32b2f103_d9584854df73_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s2_ee9a32b2f103_d9584854df73_fsccl76_validation30/cifar100_icarl_bicyc_FSCCL76_P3_B0_T20_s2/results/acc_tag-2026-12-10-15-07-26.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s2_ee9a32b2f103_d9584854df73_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_B0_T20_s2_ee9a32b2f103_d9584854df73_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_validation30/cifar100_icarl_bicyc_h6_phase20_FSCCL76_P3_H6_T20_s0/results/acc_tag-2026-12-10-14-00-39.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s0_ee9a32b2f103_db0016e23f46_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s1_ee9a32b2f103_db0016e23f46_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s1_ee9a32b2f103_db0016e23f46_fsccl76_validation30/cifar100_icarl_bicyc_h6_phase20_FSCCL76_P3_H6_T20_s1/results/acc_tag-2026-12-10-14-35-23.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s1_ee9a32b2f103_db0016e23f46_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s1_ee9a32b2f103_db0016e23f46_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s2_ee9a32b2f103_db0016e23f46_fsccl76_validation30/audit/task_index_audit.jsonl",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s2_ee9a32b2f103_db0016e23f46_fsccl76_validation30/cifar100_icarl_bicyc_h6_phase20_FSCCL76_P3_H6_T20_s2/results/acc_tag-2026-12-10-15-14-53.txt",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s2_ee9a32b2f103_db0016e23f46_fsccl76_validation30/run_identity.json",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210/P3_H6_T20_s2_ee9a32b2f103_db0016e23f46_fsccl76_validation30/summary.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed0.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed1.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed2.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed3.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed4.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s0/results/acc_tag-2026-11-30-18-43-35.txt",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s1/results/acc_tag-2026-11-30-18-43-35.txt",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s2/results/acc_tag-2026-11-30-18-43-34.txt",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s3/results/acc_tag-2026-11-30-18-43-35.txt",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/cifar100_icarl_bicyc_FULL200_OFFICIAL_s4/results/acc_tag-2026-11-30-22-22-31.txt",
+      "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+      "/data/hxz/official_repro/full_budget_repro_v1/preflight.json"
+    ]
   }
 }

@@ -1,6 +1,6 @@
 # FSCCL-76 Stage 2R · Forgetting 完整性与 P0 身份补充审计
 
-**状态：** `STAGE2R_PASS`（离线审计，30ep 证据完整重算通过，P0 复用身份全部通过；200ep 未启动）  
+**状态：** `STAGE2R-R1_PASS`（离线审计，30ep 证据完整重算通过，P0 复用身份 8/8 通过，只读性覆盖全部 125 个被读输入；200ep 未启动）  
 **日期：** 2026-12-10（UTC+8）  
 **执行分支：** `fsccl76-h6-generalization-audit`  
 **基线 HEAD：** `a91662cb4bafdfeeff7ca744056c52918a383d59`  
@@ -17,6 +17,7 @@
 4. **P0 历史结果身份全部通过**：Official B0 seeds 0–4、H6-RESET seeds 0–2 共 8 个 seed 均为 `REUSE_VERIFIED`；H6 seed 3/4 仍为未运行。
 5. **发现一处历史口径不一致**：Official B0 的 `Forget` 字段是 **F9（仅旧任务）**，H6-RESET 的 `Forget` 字段是 **F10（含最后任务，除以 T）**。两者相差 T/(T−1)=1.111 倍，跨臂直接比较会被系统性放大 11.1%。本报告不再使用未归一化的 `Forget`。
 6. 200ep 仍未授权、未启动；本轮不构成 Gate 裁决。
+7. **Stage 2R-R1（审计完整性加固）已完成**：只读性快照从 118 个文件扩到 125 个（覆盖此前漏登记的 Official phase_summary、两处 CIFAR 数据文件、H6 冻结 profile、H6 runner），H6 数据身份改为按该 run 自身元数据追溯而非沿用 B0 路径；重跑后 **所有科学指标逐位不变**（数值 diff = 0），8/8 P0 仍为 `REUSE_VERIFIED`。详见 §11。
 
 ---
 
@@ -272,7 +273,8 @@
 | loader / dataset_config 文件 SHA256（来自 `source_manifest.json`） | `60263fd8…5be550` / `bbde4200…f37501`，与当前源码逐位一致 |
 | `official_loader_v1` 增强 | 同上，与 B0 完全相同 |
 | canonical class order SHA | `997a048a…` |
-| 训练预算 / batch | 200 ep/task（`run_record.argv` 与 `args-*.txt` 双证）/ 256 |
+| 训练预算 / batch | 200 ep/task（`run_record.argv` 与 `args-*.txt` 双证，且交叉核验一致）/ 256（`args-*.txt` 明确给出，`run_record.argv` 未给该参数、不构成冲突） |
+| 数据身份（R1 新增，按本 run 追溯） | root `/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100`（由 `source_manifest` pin 住的 `fsccl74/run_iusm.py` DATA 默认值解析）；train MD5 `16019d7e…`、test MD5 `f0ef6b0a…` 均实测匹配 |
 | 指标重算差 | `A_last`、`A_inc`、`Forget` 均为 **0.0** |
 
 ### 6.3 一处必须记录的历史口径差异
@@ -371,18 +373,21 @@
 
 ## 8. 测试与只读性
 
-`FSCCL76/test_stage2r_forgetting_audit.py` 共 17 个 CPU 单测，覆盖任务书 §9 的 10 类要求，在服务器 `jittor_env` 上全绿：
+`FSCCL76/test_stage2r_forgetting_audit.py` 共 **28 个 CPU 单测**（R0 的 17 个 + R1 的 11 个），覆盖任务书 §9 与 R1 §7 的全部要求，在服务器 `jittor_env` 上全绿：
 
 | 类别 | 覆盖内容 |
 |---|---|
 | 指标定义 | F9/F10/F19/F20 定义；手工构造 T=10 与 T=20 矩阵逐值核对；最后任务零遗忘；best 取 k≤i 的上三角最大值；`forget` 与 `A_last/A_inc` 的一致性 |
 | 拒绝行为 | acc_tag 缺失 → 拒绝；维度错误 → 拒绝；SHA 与 summary 不符 → 拒绝；base_config_hash 不符 → 拒绝；class order 不符 → 拒绝；task audit 行数/errors 异常 → 拒绝 |
 | 完整性 | 18 run 齐全时全部 VALID；缺 run 时计入 `failed` 且不静默跳过 |
-| P0 | 证据缺失 → `MISSING_SOURCE_EVIDENCE`；单 seed 失败不影响其他 seed 的独立判定；只读性（读前读后 SHA 一致）；`Forget` 定义分类器（F9 vs F10） |
+| P0（R0） | 证据缺失 → `MISSING_SOURCE_EVIDENCE`；单 seed 失败不影响其他 seed 的独立判定；只读性（读前读后 SHA 一致）；`Forget` 定义分类器（F9 vs F10） |
+| P0 正向（R1） | 合成证据完整时 Official/H6 均 `REUSE_VERIFIED`（证明加固没有把合法证据误判） |
+| P0 fail-closed（R1） | H6 数据 MD5 不符 → `REUSE_REJECTED`；H6 数据路径缺失 → `MISSING_SOURCE_EVIDENCE`；args 文件缺失 → 不再 `REUSE_VERIFIED`；run_record 与 args 的 batch 冲突 → `REUSE_REJECTED`；Official phase_summary 缺失 → 不再 `REUSE_VERIFIED` |
+| 快照覆盖（R1） | H6 profile / 两处 CIFAR 数据 / runner 必须登记在 `EvidenceSnapshot`；30ep run 的 summary、identity、acc_tag、task_index_audit 全部登记；数据文件在审计中途被改动 → 只读性检查必须失败 |
 
-只读性证明：审计对 118 个证据文件在读取前后各做一次 SHA256 快照，`changed=[]`、`inputs_unchanged=true`。原始 run 目录（18 个 30ep run、smoke、official、H6-RESET）在本轮前后文件 SHA256 完全一致。
+只读性证明（R1 口径）：审计对 **125 个**被读取的证据文件在读取前后各做一次 SHA256 快照，`changed=[]`、`inputs_unchanged=true`、`n_missing_at_read=0`。完整清单见 `stage2r_forgetting_audit.json` → `input_readonly.files`。原始 run 目录（18 个 30ep run、smoke、official、H6-RESET）在本轮前后文件 SHA256 完全一致。
 
-审计过程中触发的三次真实修正（均只改审计侧，未触碰任何原始证据）：
+审计过程中触发的三次判据修正（均只改审计侧，未触碰任何原始证据）：
 
 1. 官方 baseline 的 `Forget` 是 F9 而非 F10 → 改为比对 `F_old`，并新增 `_forget_definition()` 逐 seed 分类；
 2. `config_hash.json` 实际结构为 `{"config_hash":…, "effective_config":…}`，原先按 `base_config_hash` 取值恒为 None → 改为双键回退；
@@ -428,14 +433,97 @@ cp /tmp/fs76_stage2r_audit.json FSCCL76/stage2r_forgetting_audit.json
 
 | 文件 | SHA256 |
 |---|---|
-| `FSCCL76/stage2r_forgetting_audit.py` | `0b997650e4b84ceb331eba1b891a6adfcf6e82fd29cf73c04f18d85ca02f624e` |
-| `FSCCL76/test_stage2r_forgetting_audit.py` | `25fca0b5c6cd5a6e7152afec88d0705b93ea5c43c5f55b70f4ff86dea01fe26e` |
-| `FSCCL76/stage2r_forgetting_audit.json` | `d8f0ede9e3879ed4c5c1d70344c4550088462cba3ba30b88da790fb5739fd485` |
+| `FSCCL76/stage2r_forgetting_audit.py` | `69c0a6bc5c2421b1041812728c347ca444ca41f49607c03924fea7186558ebde` |
+| `FSCCL76/test_stage2r_forgetting_audit.py` | `9944db628e3261429910004ddeb1b7324f8b23cfc531219c3262e1e3a971ac56` |
+| `FSCCL76/stage2r_forgetting_audit.json` | `d544f03aca11253c35dd3c5903ff22bd9c210961b4ba19a202d2b0ba83957b56` |
+| `FSCCL76/stage2r_r1_vs_r0_diff.json` | `dc4805fb208111319a887d304176fce16200c32bcc635655abae7c840f0fb983`（R0→R1 数值差异记录：`n_diffs=0`） |
 | `FSCCL76/STAGE2R_FORGETTING_AND_P0_AUDIT.md` | 见 `SHA256SUMS`（自引用不入表） |
 
 审计 JSON 顶层结构：`audit / generated_utc / tolerance_pp / run_root / smoke_root / completeness / validation_runs / aggregate / per_task / smoke_runs / budget_gap / p0 / input_readonly`。
 
-**当前状态：Stage 2R 完成，等待 Brain 复核；Stage 3（200ep）未授权、未启动。**
+---
+
+## 11. Stage 2R-R1：审计完整性加固
+
+Brain 复核指出「`inputs_unchanged=true` 只覆盖已登记文件」，本轮按此修订。**只改审计代码，不改任何科学定义、不改历史证据、不训练。**
+
+### 11.1 只读性覆盖：118 → 125
+
+| 新增登记项 | 此前状态 | 现在 |
+|---|---|---|
+| Official B0 的 CIFAR `train` / `test` | 只算 MD5，未登记 | 读前登记 + 前后 SHA 对比 |
+| Official B0 的 `phase_summary.json` | 只算 SHA，未登记，且缺失也可通过 | 必需证据 + SHA256 比对固定值 |
+| H6 的 `protocol/H6_EFF_PROFILE.json` | 读取但未登记 | 必需证据 + 登记 |
+| H6 的 `src/datasets/{data_loader,dataset_config}.py` | 读取但未登记 | 登记（与 Official 同路径，去重后仍计一次） |
+| H6 的 `fsccl74/run_iusm.py`（runner） | 未读取 | 登记 + 与 source_manifest 的 SHA 比对 |
+| H6 的 CIFAR `train` / `test` | 完全未检查 | 登记 + MD5 实算 |
+
+登记总数 **125**，`n_missing_at_read = 0`，`changed = []`。完整文件清单见 JSON `input_readonly.files`，按来源分为：30ep run 证据 72、H6-RESET 证据 24、Official B0 证据 13、10ep smoke 证据 8、本地 pinned 源码 2、冻结 profile 1、H6 runner 1、数据文件 4。
+
+### 11.2 FAIL-CLOSED 规则
+
+此前「缺文件就跳过该项检查」的路径全部改为「缺文件即该项为 `null` → 状态 `MISSING_SOURCE_EVIDENCE`」：
+
+- Official B0：`metadata / preflight / baseline / phase_summary` 四个必需文件任一缺失 → 直接 `MISSING_SOURCE_EVIDENCE`，不再进入后续比对；
+- H6：`run_record / summary / effective_config / config_hash / env / source_manifest / profile` 任一缺失 → 直接 `MISSING_SOURCE_EVIDENCE`；
+- H6 `args-*.txt` 必须恰好一份；缺失时 `args_file_present=false`，不再静默跳过 batch size 检查；
+- 数据文件缺失 → `data_md5:* = null` → `MISSING_SOURCE_EVIDENCE`；存在但 MD5 不符 → `false` → `REUSE_REJECTED`。
+
+### 11.3 H6 数据身份：按本 run 追溯，不沿用 B0
+
+解析顺序（每一层都写进 `data_root_traced` 的 provenance）：
+
+1. `run_record.argv` 的 `--data-root`；
+2. `args-*.txt` 中的 `data_root` / `data_path`；
+3. 该 run `source_manifest.json` 所 pin 的 `fsccl74/run_iusm.py` 里的 `DATA` 默认常量（先校验 runner 文件 SHA256 与 manifest 一致，再解析）。
+
+三个 seed 的实际结论一致：
+
+```
+data_root_traced = pinned fsccl74/run_iusm.py DATA default (sha256 eed37f333355…)
+data_root        = /data/hxz/official_repro/BiCyc_official30_v1/data/cifar100
+data_md5:train   = 16019d7e3df5f24257cddd939b257f8d  ✓
+data_md5:test    = f0ef6b0ae62326f3e7ffdfab6717acfc  ✓
+```
+
+注意这与 Official B0 的数据根 **不是同一个目录**（B0 为 `/data/hxz/official_repro/BiCyc_btapg_r1s/data/cifar100`）。本轮是分别实算两处 MD5 后得到相同值，而不是假定同源。
+
+### 11.4 训练参数交叉核验
+
+| 检查 | 结果 |
+|---|---|
+| `args_file_present`（恰好一份） | 3/3 通过 |
+| `train_batch_size = 256` | 3/3 通过 |
+| `train_nepochs = 200` | 3/3 通过 |
+| `batch_size_cross_check`（run_record argv 未给出 → 不构成冲突） | 3/3 通过，`{"run_record_argv": null, "args_file": 256}` |
+| `nepochs_cross_check` | 3/3 通过，`{"run_record_argv": "200", "args_file": 200}` |
+| `nepochs_record`（run_record argv 独立证据） | 3/3 通过 |
+
+即 200ep/task 仍由「run_record argv + args dump」双证据支持；batch 256 由 args dump 明确给出，且与 run_record 不冲突。
+
+### 11.5 重跑结果：科学指标零变化
+
+| 项目 | R0 | R1 |
+|---|---|---|
+| 18 run 完整性 | 18/18 VALID | 18/18 VALID |
+| 指标 `max_abs_diff_pp` | 0.0 | 0.0 |
+| 聚合 / 逐任务 / 预算差距 / P0 重算数值 | — | **逐字段 diff = 0**（`stage2r_r1_vs_r0_diff.json`：`n_diffs=0`） |
+| P0 Official B0 seeds 0–4 | 5×`REUSE_VERIFIED` | 5×`REUSE_VERIFIED` |
+| P0 H6 seeds 0–2 | 3×`REUSE_VERIFIED` | 3×`REUSE_VERIFIED` |
+| P0 审计条目数 | B0 27 / H6 24 | B0 32 / H6 35 |
+| 单测 | 17/17 | 28/28 |
+
+新增条目全部为证据类（`*_present`、`phase_summary_sha256`、`data_md5:*`、`args_file_present`、`*_cross_check`、`data_root_traced`），不含任何指标改动。P0 的 8 个 seed 均重新计算、重新判定，未预设为通过。
+
+### 11.6 本轮仍然存在的边界
+
+- 只读性证明覆盖的是「审计读取的 125 个文件」，不覆盖审计从未读取的目录内容（例如 run 目录下的 checkpoint）；后者不在 P0 复用判据内。
+- `data_root_traced` 的第 3 层依赖仓库内的 `fsccl74/run_iusm.py` 与 run 的 `source_manifest.json` 一致；若未来仓库该文件被改动，审计会因 SHA 不符而拒绝追溯，而不是继续解析。
+- 这些改动不改变 §3–§7 的任何科学结论，也不改变 200ep 的授权状态。
+
+**当前状态：Stage 2R-R1 完成，等待 Brain 复核；Stage 3（200ep）未授权、未启动。**
+
+---
 
 ### 附录 A：逐 seed 逐任务明细
 

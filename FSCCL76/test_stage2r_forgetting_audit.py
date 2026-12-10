@@ -7,6 +7,7 @@ the read-only guarantee.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import pathlib
 import sys
@@ -279,6 +280,263 @@ class TestP0AndReadOnly(unittest.TestCase):
             after = s2r.EvidenceSnapshot()
             after.add(p)
             self.assertEqual(before.diff(after), [])
+
+
+# --------------------------------------------------------------------------
+# Stage 2R-R1: evidence-snapshot coverage and fail-closed P0 identity
+# --------------------------------------------------------------------------
+
+PROFILE_PATH = ROOT / "FSCCL76" / "protocol" / "H6_EFF_PROFILE.json"
+SRC = ROOT / "src"
+RUNNER = ROOT / s2r.H6_RUNNER_REL
+
+
+def _write_json(path: pathlib.Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
+
+
+def _md5(data: bytes) -> str:
+    import hashlib
+    return hashlib.md5(data).hexdigest()
+
+
+@contextlib.contextmanager
+def patched_md5(values: dict[str, str]):
+    old = dict(s2r.DATA_MD5)
+    s2r.DATA_MD5.update(values)
+    try:
+        yield
+    finally:
+        s2r.DATA_MD5.clear()
+        s2r.DATA_MD5.update(old)
+
+
+@contextlib.contextmanager
+def patched_attr(name: str, value):
+    old = getattr(s2r, name)
+    setattr(s2r, name, value)
+    try:
+        yield
+    finally:
+        setattr(s2r, name, old)
+
+
+def make_data_root(root: pathlib.Path, train: bytes = b"train-bytes", test: bytes = b"test-bytes"):
+    d = root / "data" / "cifar100" / "cifar-100-python"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "train").write_bytes(train)
+    (d / "test").write_bytes(test)
+    return root / "data" / "cifar100", {"train": _md5(train), "test": _md5(test)}
+
+
+def write_acc(run_dir: pathlib.Path, t: int = 10):
+    acc = run_dir / "results" / "acc_tag-2026-12-10-00-00-00.txt"
+    acc.parent.mkdir(parents=True, exist_ok=True)
+    m = causal_matrix(t)
+    return acc, write_acc_tag(acc, m), m
+
+
+def make_h6_run(
+    root: pathlib.Path,
+    *,
+    seed: int = 0,
+    args_file: bool = True,
+    argv_batch: int | None = None,
+    args_batch: int = 256,
+    data_root: pathlib.Path | None = None,
+) -> pathlib.Path:
+    run_dir = root / f"H6-RESET_s{seed}_e7b2946509ee_c97379ecb865_fsccl74_200ep"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    acc, acc_sha, m = write_acc(run_dir)
+    metrics = s2r.recompute_metrics(m)
+
+    profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    effective = profile["effective_config"]
+    _write_json(run_dir / "effective_config.json", effective)
+    _write_json(run_dir / "config_hash.json",
+                {"config_hash": s2r.H6_EFF_HASH, "effective_config": effective})
+    _write_json(run_dir / "env.json", {})
+
+    argv = ["fsccl74/run_iusm.py", "--nepochs", "200", "--seed", str(seed)]
+    if argv_batch is not None:
+        argv += ["--batch-size", str(argv_batch)]
+    if data_root is not None:
+        argv += ["--data-root", str(data_root)]
+    _write_json(run_dir / "run_record.json", {
+        "commit": s2r.H6_COMMIT, "repo": {"dirty": False}, "argv": argv,
+        "run_config_hash": "a" * 64, "seed": seed,
+    })
+    _write_json(run_dir / "summary.json", {
+        "base_config_hash": s2r.H6_EFF_HASH, "config_hash": "a" * 64,
+        "arm": "H6-RESET", "iusm_enabled": False, "iusm_audit": {"events": 0},
+        "acc_tag": str(acc), "acc_tag_sha256": acc_sha,
+        "A_last": metrics["A_last"], "A_inc": metrics["A_inc"],
+        "Forget": metrics["F_last"],
+    })
+    manifest = {"files": {
+        s2r.H6_RUNNER_REL: s2r.sha256_file(RUNNER),
+        "src/datasets/data_loader.py": s2r.sha256_file(SRC / "datasets" / "data_loader.py"),
+        "src/datasets/dataset_config.py": s2r.sha256_file(SRC / "datasets" / "dataset_config.py"),
+    }}
+    _write_json(run_dir / "source_manifest.json", manifest)
+
+    if args_file:
+        d = run_dir / f"cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_s{seed}"
+        d.mkdir(exist_ok=True)
+        (d / "args-2026-12-10-00-00-00.txt").write_text(
+            json.dumps({"nepochs": 200, "batch_size": args_batch}), encoding="utf-8")
+    return run_dir
+
+
+def make_official(root: pathlib.Path, *, phase_summary: bool = True):
+    official = root / "official"
+    run_dir = official / "cifar100_icarl_bicyc_FULL200_OFFICIAL_s0"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    data_root, _ = make_data_root(root / "b0data", b"b0-train", b"b0-test")
+
+    code = {"_src_tree": {"git_tree_sha": s2r.OFFICIAL_SRC_TREE}}
+    for rel, sha in s2r.OFFICIAL_BLOBS.items():
+        code[rel] = {"git_blob_sha": sha}
+    _write_json(official / "_metadata" / "seed0.json", {
+        "data_root": str(data_root), "code": code,
+        "argv": ["--nepochs", "200", "--batch-size", "256", "--seed", "0",
+                 "--approach", "bicyc", "--datasets", "cifar100_icarl",
+                 "--classifier", "bayes", "--S", "64"],
+    })
+    _write_json(root / "preflight.json", {
+        "repository": {"commit": s2r.OFFICIAL_COMMIT, "dirty": False},
+        "upstream_commit": s2r.OFFICIAL_UPSTREAM_COMMIT,
+    })
+    acc, acc_sha, m = write_acc(run_dir)
+    metrics = s2r.recompute_metrics(m)
+    _write_json(root / "baseline.json", {"seeds": {"0": {
+        "acc_tag": str(acc), "acc_tag_sha256": acc_sha,
+        "A_last": metrics["A_last"], "A_inc": metrics["A_inc"], "Forget": metrics["F9"],
+    }}})
+    if phase_summary:
+        _write_json(official / "phase_summary.json", {"stage": "full200", "seeds": 5})
+    return official, data_root
+
+
+@unittest.skipUnless(PROFILE_PATH.is_file() and RUNNER.is_file(), "frozen profile/runner unavailable")
+class TestR1EvidenceHardening(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _audit_h6(self, run_root, **kw):
+        return s2r.audit_p0_h6(0, h6_root=run_root, profile_path=PROFILE_PATH,
+                               repo_src=SRC, **kw)
+
+    def test_h6_complete_evidence_reuse_verified(self):
+        data_root, md5s = make_data_root(self.root)
+        run = make_h6_run(self.root / "runs", data_root=data_root)
+        with patched_md5(md5s):
+            rec = self._audit_h6(self.root / "runs")
+        self.assertEqual(rec["status"], s2r.REUSE_VERIFIED, rec["errors"])
+
+    def test_h6_data_md5_mismatch_rejected(self):
+        data_root, _ = make_data_root(self.root)
+        make_h6_run(self.root / "runs", data_root=data_root)
+        with patched_md5({"train": "0" * 32, "test": "1" * 32}):
+            rec = self._audit_h6(self.root / "runs")
+        self.assertEqual(rec["status"], s2r.REUSE_REJECTED)
+        self.assertTrue(any(i["item"].startswith("data_md5") and i["ok"] is False
+                            for i in rec["items"]))
+
+    def test_h6_data_path_missing_is_missing_source(self):
+        make_h6_run(self.root / "runs", data_root=self.root / "no-such-root")
+        rec = self._audit_h6(self.root / "runs")
+        self.assertEqual(rec["status"], s2r.MISSING_SOURCE, rec["errors"])
+        self.assertTrue(any(i["item"].startswith("data_md5") and i["ok"] is None
+                            for i in rec["items"]))
+
+    def test_h6_args_file_missing_blocks_verification(self):
+        data_root, md5s = make_data_root(self.root)
+        make_h6_run(self.root / "runs", args_file=False, data_root=data_root)
+        with patched_md5(md5s):
+            rec = self._audit_h6(self.root / "runs")
+        self.assertNotEqual(rec["status"], s2r.REUSE_VERIFIED)
+        self.assertTrue(any(i["item"] == "args_file_present" and i["ok"] is False
+                            for i in rec["items"]))
+
+    def test_h6_batch_size_conflict_rejected(self):
+        data_root, md5s = make_data_root(self.root)
+        make_h6_run(self.root / "runs", argv_batch=128, args_batch=256, data_root=data_root)
+        with patched_md5(md5s):
+            rec = self._audit_h6(self.root / "runs")
+        self.assertEqual(rec["status"], s2r.REUSE_REJECTED)
+        self.assertTrue(any(i["item"] == "batch_size_cross_check" and i["ok"] is False
+                            for i in rec["items"]))
+
+    def test_h6_profile_and_data_registered_in_snapshot(self):
+        data_root, md5s = make_data_root(self.root)
+        make_h6_run(self.root / "runs", data_root=data_root)
+        snap = s2r.EvidenceSnapshot()
+        with patched_md5(md5s):
+            self._audit_h6(self.root / "runs", snapshot=snap)
+        for expected in (PROFILE_PATH, data_root / "cifar-100-python" / "train",
+                         data_root / "cifar-100-python" / "test", RUNNER):
+            self.assertIn(str(expected), snap.files)
+
+    def test_official_complete_evidence_reuse_verified(self):
+        official, _ = make_official(self.root)
+        md5s = {"train": _md5(b"b0-train"), "test": _md5(b"b0-test")}
+        phase_sha = s2r.sha256_file(official / "phase_summary.json")
+        with patched_md5(md5s), patched_attr("OFFICIAL_PHASE_SUMMARY_SHA", phase_sha):
+            rec = s2r.audit_p0_official(
+                0, official_root=official, preflight_path=self.root / "preflight.json",
+                baseline_path=self.root / "baseline.json", repo_src=SRC)
+        self.assertEqual(rec["status"], s2r.REUSE_VERIFIED, rec["errors"])
+
+    def test_official_missing_phase_summary_blocks_verification(self):
+        official, _ = make_official(self.root, phase_summary=False)
+        rec = s2r.audit_p0_official(
+            0, official_root=official, preflight_path=self.root / "preflight.json",
+            baseline_path=self.root / "baseline.json", repo_src=SRC)
+        self.assertNotEqual(rec["status"], s2r.REUSE_VERIFIED)
+        self.assertTrue(any(i["item"] == "phase_summary_present" and i["ok"] is None
+                            for i in rec["items"]))
+
+    def test_official_data_files_registered_in_snapshot(self):
+        official, data_root = make_official(self.root)
+        md5s = {"train": _md5(b"b0-train"), "test": _md5(b"b0-test")}
+        phase_sha = s2r.sha256_file(official / "phase_summary.json")
+        snap = s2r.EvidenceSnapshot()
+        with patched_md5(md5s), patched_attr("OFFICIAL_PHASE_SUMMARY_SHA", phase_sha):
+            s2r.audit_p0_official(
+                0, official_root=official, preflight_path=self.root / "preflight.json",
+                baseline_path=self.root / "baseline.json", repo_src=SRC, snapshot=snap)
+        for expected in (data_root / "cifar-100-python" / "train",
+                         data_root / "cifar-100-python" / "test",
+                         official / "phase_summary.json"):
+            self.assertIn(str(expected), snap.files)
+
+    def test_data_change_after_registration_breaks_readonly(self):
+        _, data_root = make_official(self.root)
+        train = data_root / "cifar-100-python" / "train"
+        before = s2r.EvidenceSnapshot()
+        before.add(train)
+        train.write_bytes(b"tampered-during-audit")
+        after = s2r.EvidenceSnapshot()
+        after.add(train)
+        self.assertEqual(len(before.diff(after)), 1)
+
+    def test_thirty_ep_run_registers_every_input(self):
+        d = make_run(self.root / "v", "P1", "B0", 0, t=10,
+                     base_hash=s2r.EXPECTED_BASE[("P1", "B0")],
+                     order_sha=s2r.EXPECTED_ORDER["P1"])
+        snap = s2r.EvidenceSnapshot()
+        rec = s2r.audit_run("P1", "B0", 0, d, expected_epochs=30, snapshot=snap)
+        self.assertEqual(rec["status"], s2r.VALID, rec["errors"])
+        registered = set(snap.files)
+        for name in ("summary.json", "run_identity.json", "task_index_audit.jsonl"):
+            self.assertTrue(any(p.endswith(name) for p in registered), name)
+        self.assertIn(rec["acc_tag_path"], registered)
 
 
 if __name__ == "__main__":

@@ -74,6 +74,8 @@ OFFICIAL_BLOBS = {
     "src/utils.py": "a1ce737a39d7417bf76be05928c1fb529f38ddad",
 }
 LOADER_BLOB = "9e189e571028d0711ded9e7fc6a48e5f109273b1"
+OFFICIAL_PHASE_SUMMARY_SHA = "bc1b7fff94c893cef4f9831935541cc42959821e28614f93ae901e2370177d86"
+H6_RUNNER_REL = "fsccl74/run_iusm.py"
 DATA_MD5 = {
     "train": "16019d7e3df5f24257cddd939b257f8d",
     "test": "f0ef6b0ae62326f3e7ffdfab6717acfc",
@@ -231,7 +233,12 @@ def compare_with_summary(recomputed: Mapping[str, Any], summary: Mapping[str, An
 
 
 class EvidenceSnapshot:
-    """SHA256 registry for every evidence file the audit reads."""
+    """SHA256 registry for every evidence file the audit reads.
+
+    Every read path in this module registers the file *before* it is opened
+    (even when the file is absent), so ``files`` is the authoritative list of
+    inputs and ``missing`` records evidence that was expected but absent.
+    """
 
     def __init__(self) -> None:
         self.files: dict[str, str] = {}
@@ -240,11 +247,16 @@ class EvidenceSnapshot:
     def add(self, path: str | pathlib.Path) -> str | None:
         p = pathlib.Path(path)
         if not p.is_file():
-            self.missing.append(str(p))
+            if str(p) not in self.missing:
+                self.missing.append(str(p))
             return None
         h = sha256_file(p)
         self.files[str(p)] = h
         return h
+
+    def add_many(self, paths: Iterable[str | pathlib.Path]) -> None:
+        for p in paths:
+            self.add(p)
 
     def diff(self, other: "EvidenceSnapshot") -> list[str]:
         problems = []
@@ -568,6 +580,62 @@ def _forget_definition(metrics: Mapping[str, Any], recorded: float, tol: float =
     return "UNKNOWN"
 
 
+def _argv_value(argv: Iterable[str], flag: str) -> Any:
+    argv = list(argv)
+    return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
+
+
+def _agrees(recorded: Any, dumped: Any) -> bool:
+    """Cross-check two sources of the same argument (silence is not conflict)."""
+    if recorded is None:
+        return True
+    return str(recorded) == str(dumped)
+
+
+def _h6_data_root(
+    run_dir: pathlib.Path,
+    record: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+    repo_root: pathlib.Path,
+    snapshot: EvidenceSnapshot | None = None,
+) -> tuple[pathlib.Path | None, str]:
+    """Trace the data root an H6 run actually used.
+
+    Never inherits the official B0 ``data_root``: the value must come from this
+    run's own metadata (CLI override or args dump) or, when the runner used its
+    default, from the runner source that the run's ``source_manifest`` pins.
+    """
+    # the pinned runner is part of the provenance either way, so always register it
+    rel = H6_RUNNER_REL
+    runner = repo_root / rel
+    if snapshot is not None:
+        snapshot.add(runner)
+    runner_sha = sha256_file(runner) if runner.is_file() else None
+    pinned_sha = (manifest.get("files") or {}).get(rel)
+
+    explicit = _argv_value(record.get("argv") or [], "--data-root")
+    if explicit:
+        return pathlib.Path(str(explicit)), "run_record.argv --data-root"
+    for p in sorted(run_dir.glob("*/args-*.txt")):
+        try:
+            args = _parse_args_txt(p)
+        except Exception:  # noqa: BLE001 - unreadable dump falls through to the next source
+            continue
+        for key in ("data_root", "data_path"):
+            if args.get(key):
+                return pathlib.Path(str(args[key])), f"{p.name}:{key}"
+
+    if runner_sha is None:
+        return None, f"{rel} missing; data root cannot be traced"
+    if pinned_sha and runner_sha != pinned_sha:
+        return None, f"{rel} sha256 {runner_sha} != pinned {pinned_sha}"
+    match = re.search(r'^DATA\s*=\s*pathlib\.Path\("([^"]+)"\)', runner.read_text(encoding="utf-8"),
+                      re.MULTILINE)
+    if not match:
+        return None, f"no DATA constant in {rel}"
+    return pathlib.Path(match.group(1)), f"pinned {rel} DATA default (sha256 {runner_sha[:12]}…)"
+
+
 def audit_p0_official(
     seed: int,
     *,
@@ -591,18 +659,36 @@ def audit_p0_official(
 
     meta_path = official_root / "_metadata" / f"seed{seed}.json"
     run_dir = official_root / f"cifar100_icarl_bicyc_FULL200_OFFICIAL_s{seed}"
+    phase_summary_path = official_root / "phase_summary.json"
     rec: dict[str, Any] = {"seed": seed, "run_dir": str(run_dir), "items": items}
 
-    for p in (meta_path, preflight_path, baseline_path):
-        if snapshot is not None and p.is_file():
+    required = {
+        "metadata": meta_path,
+        "preflight": preflight_path,
+        "baseline": baseline_path,
+        "phase_summary": phase_summary_path,
+    }
+    for p in required.values():
+        if snapshot is not None:
             snapshot.add(p)
 
-    if not meta_path.is_file():
-        rec.update({"status": MISSING_SOURCE, "errors": [f"missing metadata {meta_path}"]})
+    absent = [name for name, p in required.items() if not p.is_file()]
+    if absent:
+        for name in absent:
+            item(f"{name}_present", None, str(required[name]), "file")
+        rec.update({"status": MISSING_SOURCE, "missing": missing,
+                    "errors": [f"missing required evidence {n}: {required[n]}" for n in absent]})
         return rec
+    for name, p in required.items():
+        item(f"{name}_present", True, str(p), "file")
+
+    phase_sha = sha256_file(phase_summary_path)
+    item("phase_summary_sha256", phase_sha == OFFICIAL_PHASE_SUMMARY_SHA,
+         phase_sha, OFFICIAL_PHASE_SUMMARY_SHA)
+
     meta = load_json(meta_path)
-    preflight = load_json(preflight_path) if preflight_path.is_file() else {}
-    baseline = load_json(baseline_path) if baseline_path.is_file() else {}
+    preflight = load_json(preflight_path)
+    baseline = load_json(baseline_path)
 
     # code identity
     repo = preflight.get("repository") or {}
@@ -620,9 +706,9 @@ def audit_p0_official(
     # loader / augmentation (read from the pinned source file, blob-checked above)
     loader_path = repo_src / "datasets" / "data_loader.py"
     dsconf_path = repo_src / "datasets" / "dataset_config.py"
+    if snapshot is not None:
+        snapshot.add_many((loader_path, dsconf_path))
     if loader_path.is_file():
-        if snapshot is not None:
-            snapshot.add(loader_path)
         transforms = _loader_transforms(loader_path)
         item("official_loader_v1_transforms", transforms == EXPECTED_TRAIN_TRANSFORMS,
              transforms, EXPECTED_TRAIN_TRANSFORMS)
@@ -638,9 +724,14 @@ def audit_p0_official(
         item("canonical_class_order_sha", None, None, CANONICAL_ORDER_SHA)
 
     # data identity
-    data_root = pathlib.Path(meta.get("data_root", ""))
+    declared_root = meta.get("data_root") or ""
+    item("data_root_declared", True if declared_root else None, declared_root,
+         "non-empty data_root")
+    data_root = pathlib.Path(declared_root) if declared_root else None
     for split in ("train", "test"):
-        p = data_root / "cifar-100-python" / split
+        p = (data_root / "cifar-100-python" / split) if data_root else pathlib.Path(f"<no data_root>/{split}")
+        if snapshot is not None:
+            snapshot.add(p)
         if p.is_file():
             got = md5_file(p)
             item(f"data_md5:{split}", got == DATA_MD5[split], got, DATA_MD5[split])
@@ -694,9 +785,8 @@ def audit_p0_official(
         item("acc_tag_sha256", None, None, "baseline seed entry")
 
     rec["baseline_json"] = str(baseline_path)
-    rec["baseline_sha256"] = sha256_file(baseline_path) if baseline_path.is_file() else None
-    rec["phase_summary_sha256"] = sha256_file(official_root / "phase_summary.json") \
-        if (official_root / "phase_summary.json").is_file() else None
+    rec["baseline_sha256"] = sha256_file(baseline_path)
+    rec["phase_summary_sha256"] = phase_sha
     rec["errors"] = errors
     if errors:
         rec["status"] = REUSE_REJECTED
@@ -737,19 +827,36 @@ def audit_p0_h6(
     rec["run_dir"] = str(run_dir)
     rec["items"] = items
 
-    for name in ("run_record.json", "summary.json", "effective_config.json",
-                 "config_hash.json", "env.json", "source_manifest.json"):
-        p = run_dir / name
+    required = {
+        "run_record": run_dir / "run_record.json",
+        "summary": run_dir / "summary.json",
+        "effective_config": run_dir / "effective_config.json",
+        "config_hash": run_dir / "config_hash.json",
+        "env": run_dir / "env.json",
+        "source_manifest": run_dir / "source_manifest.json",
+        "profile": profile_path,
+    }
+    for p in required.values():
         if snapshot is not None:
             snapshot.add(p)
 
-    record = load_json(run_dir / "run_record.json")
-    summary = load_json(run_dir / "summary.json")
-    effective = load_json(run_dir / "effective_config.json")
-    cfg_hash = load_json(run_dir / "config_hash.json")
-    env = load_json(run_dir / "env.json")
-    manifest = load_json(run_dir / "source_manifest.json")
-    profile = load_json(profile_path)
+    absent = [name for name, p in required.items() if not p.is_file()]
+    if absent:
+        for name in absent:
+            item(f"{name}_present", None, str(required[name]), "file")
+        rec.update({"status": MISSING_SOURCE, "missing": missing,
+                    "errors": [f"missing required evidence {n}: {required[n]}" for n in absent]})
+        return rec
+    for name, p in required.items():
+        item(f"{name}_present", True, str(p), "file")
+
+    record = load_json(required["run_record"])
+    summary = load_json(required["summary"])
+    effective = load_json(required["effective_config"])
+    cfg_hash = load_json(required["config_hash"])
+    env = load_json(required["env"])
+    manifest = load_json(required["source_manifest"])
+    profile = load_json(required["profile"])
 
     item("commit", record.get("commit") == H6_COMMIT, record.get("commit"), H6_COMMIT)
     item("repo_dirty", (record.get("repo") or {}).get("dirty") is False,
@@ -779,36 +886,66 @@ def audit_p0_h6(
     src_files = (manifest.get("files") or {})
     loader_rel = "src/datasets/data_loader.py"
     dsconf_rel = "src/datasets/dataset_config.py"
-    for rel in (loader_rel, dsconf_rel):
+    loader_path = repo_src / "datasets" / "data_loader.py"
+    dsconf_path = repo_src / "datasets" / "dataset_config.py"
+    if snapshot is not None:
+        snapshot.add_many((loader_path, dsconf_path))
+    for rel, local in ((loader_rel, loader_path), (dsconf_rel, dsconf_path)):
         got = src_files.get(rel)
-        local = repo_src / rel.split("src/", 1)[1]
         want = sha256_file(local) if local.is_file() else None
         item(f"source_sha:{rel}", got == want if want else None, got, want)
 
-    loader_path = repo_src / "datasets" / "data_loader.py"
     if loader_path.is_file():
         transforms = _loader_transforms(loader_path)
         item("official_loader_v1_transforms", transforms == EXPECTED_TRAIN_TRANSFORMS,
              transforms, EXPECTED_TRAIN_TRANSFORMS)
-    dsconf_path = repo_src / "datasets" / "dataset_config.py"
+    else:
+        item("official_loader_v1_transforms", None, str(loader_path), EXPECTED_TRAIN_TRANSFORMS)
     if dsconf_path.is_file():
-        item("canonical_class_order_sha", _class_order_sha(dsconf_path) == CANONICAL_ORDER_SHA,
-             _class_order_sha(dsconf_path), CANONICAL_ORDER_SHA)
+        order_sha = _class_order_sha(dsconf_path)
+        item("canonical_class_order_sha", order_sha == CANONICAL_ORDER_SHA,
+             order_sha, CANONICAL_ORDER_SHA)
+    else:
+        item("canonical_class_order_sha", None, str(dsconf_path), CANONICAL_ORDER_SHA)
 
-    # budget
+    # budget: run_record argv and the args dump are cross-checked, never skipped
     argv = record.get("argv") or []
-    item("nepochs_record", str(argv[argv.index("--nepochs") + 1]) == "200"
-         if "--nepochs" in argv else None,
-         argv[argv.index("--nepochs") + 1] if "--nepochs" in argv else None, 200)
-    args_files = sorted((run_dir).glob("*/args-*.txt"))
-    if args_files:
+    argv_nep = _argv_value(argv, "--nepochs")
+    argv_batch = _argv_value(argv, "--batch-size")
+    item("nepochs_record", str(argv_nep) == "200" if argv_nep is not None else None,
+         argv_nep, 200)
+    args_files = sorted(run_dir.glob("*/args-*.txt"))
+    if snapshot is not None:
+        snapshot.add_many(args_files)
+    item("args_file_present", len(args_files) == 1,
+         [str(p) for p in args_files], "exactly one args-*.txt")
+    if len(args_files) == 1:
         train_args = _parse_args_txt(args_files[0])
-        if snapshot is not None:
-            snapshot.add(args_files[0])
         item("train_nepochs", str(train_args.get("nepochs")) == "200",
              train_args.get("nepochs"), 200)
         item("train_batch_size", str(train_args.get("batch_size")) == "256",
              train_args.get("batch_size"), 256)
+        item("batch_size_cross_check", _agrees(argv_batch, train_args.get("batch_size")),
+             {"run_record_argv": argv_batch, "args_file": train_args.get("batch_size")},
+             "equal, or run_record argv silent")
+        item("nepochs_cross_check", _agrees(argv_nep, train_args.get("nepochs")),
+             {"run_record_argv": argv_nep, "args_file": train_args.get("nepochs")},
+             "equal, or run_record argv silent")
+
+    # data identity: traced from this run's own metadata, never inherited from B0
+    repo_root = pathlib.Path(repo_src).parent
+    data_root, provenance = _h6_data_root(run_dir, record, manifest, repo_root, snapshot)
+    item("data_root_traced", data_root is not None, provenance, "traceable H6 data root")
+    if data_root is not None:
+        for split in ("train", "test"):
+            p = data_root / "cifar-100-python" / split
+            if snapshot is not None:
+                snapshot.add(p)
+            if p.is_file():
+                got = md5_file(p)
+                item(f"data_md5:{split}", got == DATA_MD5[split], got, DATA_MD5[split])
+            else:
+                item(f"data_md5:{split}", None, str(p), DATA_MD5[split])
 
     # metrics from raw acc_tag
     acc = pathlib.Path(summary.get("acc_tag", ""))
@@ -988,11 +1125,14 @@ def build_report(
     after = EvidenceSnapshot()
     for p in before.files:
         after.add(p)
+    changed = before.diff(after)
     readonly = {
         "n_files_hashed": len(before.files),
         "n_missing_at_read": len(before.missing),
-        "changed": before.diff(after),
-        "unchanged": not before.diff(after),
+        "missing_at_read": list(before.missing),
+        "changed": changed,
+        "unchanged": not changed,
+        "files": sorted(before.files),
     }
 
     return {

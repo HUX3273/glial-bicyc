@@ -1,6 +1,6 @@
 # FSCCL-76 · H6 Generalization Audit
 
-**状态：** `STAGE2R_PASS`（30ep 证据完整重算 18/18 通过、P0 历史身份 8/8 通过；200ep 未启动）  
+**状态：** `STAGE2R-R1_PASS`（30ep 证据完整重算 18/18 通过、P0 历史身份 8/8 通过、只读性覆盖 125 个被读文件；200ep 未启动）  
 **日期：** 2026-12-10  
 **分支：** `fsccl76-h6-generalization-audit`  
 **Stage 2 验证执行 HEAD：** `ee9a32b`（运行代码，30ep 结果未改）  
@@ -13,8 +13,9 @@
 - `STAGE0R_AUDIT.md` — H6 身份再审计、P3 phase20 映射、P0 loader 确认。
 - `STAGE2_VALIDATION_30EP.md` — P1/P2/P3 30ep 配对验证结果与运行期审计（本轮零改动）。
 - `STAGE2R_FORGETTING_AND_P0_AUDIT.md` — **本轮**：F9/F10/F19/F20 全量重算、逐任务配对遗忘、P3 预算差距、P0 复用身份审计。
-- `stage2r_forgetting_audit.py`、`test_stage2r_forgetting_audit.py` — 离线审计脚本与 17 个 CPU 单测（不参与训练）。
-- `stage2r_forgetting_audit.json` — 完整审计结果（逐 run、逐任务、逐 seed 证据与 SHA）。
+- `stage2r_forgetting_audit.py`、`test_stage2r_forgetting_audit.py` — 离线审计脚本与 28 个 CPU 单测（不参与训练）。
+- `stage2r_forgetting_audit.json` — 完整审计结果（逐 run、逐任务、逐 seed 证据与 SHA、125 个只读输入清单）。
+- `stage2r_r1_vs_r0_diff.json` — Stage 2R-R1 相对 R0 的数值差异记录（`n_diffs=0`）。
 - `FSCCL76_STAGE0_AUDIT.md` — 历史 Stage 0 阻断审计（保留原貌，供追溯）。
 - `PREREGISTRATION.md` — v1.1 预注册协议矩阵、指标与 Gate。
 - `protocol/PROTOCOL_MANIFEST.json` — 机器可读协议清单与身份。
@@ -43,6 +44,13 @@ Stage 2R（离线审计）：
 - P3 10ep→30ep 的遗忘差距只缩小约 0.2 pp，不构成收敛。
 - P0 历史结果：Official B0 seeds 0–4、H6-RESET seeds 0–2 共 8 个 seed 全部 `REUSE_VERIFIED`；H6 seed 3/4 未运行。
 - 发现历史 `Forget` 口径差异：Official B0 用 F9，H6-RESET 用 F10；本报告起统一按 F9 对照。
+
+Stage 2R-R1（审计完整性加固，Brain 复核后修订）：
+
+- 只读性快照从 118 个文件扩到 125 个，补齐 Official `phase_summary.json`、两处 CIFAR 数据文件、H6 冻结 profile 与 `fsccl74/run_iusm.py`。
+- P0 改为 fail-closed：必需证据缺失一律 `MISSING_SOURCE_EVIDENCE`，不再静默跳过；H6 的 `args-*.txt` 缺失不再视为通过。
+- H6 数据身份按本 run 元数据追溯（runner 默认常量 → `/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100`），与 B0 数据根不同目录，两处分别实算 MD5 均匹配。
+- 重跑后科学指标逐字段 diff = 0，8/8 P0 仍 `REUSE_VERIFIED`；单测 28/28。
 
 结论口径：30ep 上 H6 为“塑性显著为正、稳定性为负、代价集中于首任务”，**不构成泛化 Gate 通过**，也不构成修改 H6 的依据。200ep 未启动、未授权。
 

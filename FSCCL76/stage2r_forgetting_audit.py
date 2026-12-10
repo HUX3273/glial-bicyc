@@ -551,6 +551,23 @@ def _class_order_sha(dataset_config_path: pathlib.Path) -> str:
     return hashlib.sha256(",".join(str(x) for x in order).encode()).hexdigest()
 
 
+def _forget_definition(metrics: Mapping[str, Any], recorded: float, tol: float = TOL_PP) -> str:
+    """Which historical ``Forget`` definition does a recorded value follow?
+
+    The official 200ep baseline averaged forgetting over the T-1 old tasks,
+    while the FSCCL-74 runner averaged over all T tasks (last task contributes
+    zero).  The two differ by a factor T/(T-1) and must never be compared
+    naively, so each historical source is classified explicitly.
+    """
+    if not np.isfinite(recorded):
+        return "UNKNOWN"
+    if abs(metrics["F_old"] - recorded) <= tol:
+        return "old_tasks_F9"
+    if abs(metrics["F_last"] - recorded) <= tol:
+        return "all_tasks_F10"
+    return "UNKNOWN"
+
+
 def audit_p0_official(
     seed: int,
     *,
@@ -664,6 +681,9 @@ def audit_p0_official(
                 # official "Forget" is the mean over the T-1 old tasks (= F9 here)
                 "Forget_vs_F9": m["F_old"] - float(seed_entry.get("Forget", "nan")),
             }
+            definition = _forget_definition(m, float(seed_entry.get("Forget", "nan")))
+            rec["forget_definition"] = definition
+            item("forget_definition", definition == "old_tasks_F9", definition, "old_tasks_F9")
             item("metrics_match_baseline",
                  all(abs(v) <= TOL_PP for v in rec["diffs"].values() if np.isfinite(v)),
                  rec["diffs"], f"|diff| <= {TOL_PP}")
@@ -806,11 +826,17 @@ def audit_p0_h6(
         rec["diffs"] = {
             "A_last": m["A_last"] - float(summary.get("A_last", "nan")),
             "A_inc": m["A_inc"] - float(summary.get("A_inc", "nan")),
-            "F10_vs_Forget": m["F10"] - float(summary.get("Forget", "nan")),
+            "Forget_vs_F9": m["F_old"] - float(summary.get("Forget", "nan")),
+            "Forget_vs_F10": m["F_last"] - float(summary.get("Forget", "nan")),
         }
+        definition = _forget_definition(m, float(summary.get("Forget", "nan")))
+        rec["forget_definition"] = definition
+        item("forget_definition", definition != "UNKNOWN", definition,
+             "old_tasks_F9 or all_tasks_F10")
         item("metrics_match_summary",
-             all(abs(v) <= TOL_PP for v in rec["diffs"].values() if np.isfinite(v)),
-             rec["diffs"], f"|diff| <= {TOL_PP}")
+             all(abs(rec["diffs"][k]) <= TOL_PP for k in ("A_last", "A_inc"))
+             and definition != "UNKNOWN",
+             rec["diffs"], f"|A_last/A_inc diff| <= {TOL_PP} and known Forget definition")
         rec["per_task"] = {"best": m["best"], "final": m["final"], "forget": m["forget"]}
     else:
         item("acc_tag_sha256", None, str(acc), summary.get("acc_tag_sha256"))

@@ -66,3 +66,36 @@ The paper itself does not state a random class-order seed in the protocol text. 
 - Official repo: https://github.com/HXuSz11/BiCyc_ICLR2026
 - Official launch scripts: `scripts/cifar-10x10.sh`, `scripts/cifar-20x5.sh`, `scripts/tiny-10x20.sh`, `scripts/tiny-20x10.sh`
 - Dataset config: `src/datasets/dataset_config.py`
+
+
+## 7. Paper experiment inventory (beyond the main benchmark table)
+
+The paper's experimental scope is broader than the eight main dataset/split cells:
+
+| Paper section/table | Protocol scope | What is varied/reported |
+|---|---|---|
+| Tables 1–3 | All 4 datasets × T10/T20 | Main accuracy and forgetting comparisons |
+| Table 4 | CIFAR-100 T10/T20 | Factorial ablation of bidirectional loss and cycle loss |
+| Table 5a | CIFAR-100 T10/T20 | Direct projection vs. post-training adapter fine-tuning |
+| Table 5b | CIFAR-100 T10/T20 | Linear / MLP / cross-attention / MoE adapter-distiller families |
+| Table 6 | CIFAR-100 T10/T20 | Sensitivity of λ_bi, λ_cyc, and anti-collapse scale α |
+| Table 7 | CIFAR-100 T10/T20 | Bayesian/Mahalanobis classifier vs. Gaussian-sampling linear classifier |
+| Fig. 7–8 | CIFAR-100 T10 | Task-0 prototype drift and task-0 t-SNE snapshots after tasks 0, 3, 6, 9 |
+| Appendix A.3.3–A.3.4 | Main benchmark feature diagnostics | Prototype mean drift, covariance Frobenius drift, symmetric KL, and AD-% in [0.9,1.1] |
+
+### Sensitivity values explicitly shown in Table 6
+
+The table varies λ_bi ∈ {0, 0.5, 1, 5, 10}, λ_cyc ∈ {0, 0.5, 1, 2}, and α ∈ {0, 0.5, 1, 2}. Examples include:
+- Default (5,1,1): CIFAR T10 50.6/63.2; T20 41.5/56.5.
+- (5,2,1): T10 51.9/63.5; T20 42.9/57.0.
+- (1,1,1): T10 51.3/63.7; T20 40.0/56.4.
+- (0.5,1,1): T10 47.4/61.3; T20 39.8/55.3.
+
+This is direct evidence that loss-scale sensitivity differs across T10/T20. It motivates protocol-conditioned mappings, but these are BiCyc paper ablations, not H6 results and must not be copied as H6 parameter values.
+
+## 8. Paper-vs-code details that need explicit resolution
+
+1. The paper's main-text default is λ_bi=5, λ_cyc=1; public CIFAR/Tiny launch scripts use `--lambda-cycle 2`.
+2. Public scripts enable `--pair-preserve --lambda-pair 0.05`; the paper's brief main-text default sentence does not mention this term.
+3. CIFAR/Tiny scripts specify `--rotation` and `--normalize`; these are code-level flags whose precise relationship to the paper's “follow AdaGauss” statement needs to be read from the implementation.
+4. Paper Table 6 default λ_cyc=1 does not match the launch-script value 2. Do not silently choose one when reconstructing an exact paper run.

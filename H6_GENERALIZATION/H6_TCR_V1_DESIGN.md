@@ -61,7 +61,7 @@ At task t:
 6. Form P_task = clip_spectrum(I - sum_u lambda_u * Q_u Q_u^T, [0,1]).
 7. Blend P_task into H6's existing global old-class projector. H6's LEBT path, APG activity operator, losses, optimizer and training schedule are otherwise unchanged.
 
-For equal task ranks, lambda_u reduces to base * number_of_old_tasks * weight_u, exactly matching the previous mean-one allocation. For unequal task sizes, multiplying by total_rank/rank_u preserves the total projected-rank budget before clipping.
+For equal task ranks, lambda_u reduces to base * number_of_old_tasks * weight_u, exactly matching the previous mean-one allocation. For unequal task sizes, multiplying by total_rank/rank_u preserves the total projected-rank budget before clipping. **Known v1 limitation:** risk_u currently uses a max over old-task class means. That max can have a class-count effect when task sizes are unequal; the first validation matrix uses balanced tasks, and the eight BiCyc paper cells are balanced. Do not claim unbalanced-task generality until a normalized log-mean-exp or fixed-top-k risk aggregator is tested as a later H6-internal refinement.
 
 This is an allocation change inside H6's APG operator, not a new controller or loss. It introduces no exemplar replay, additional trainable network, or test-time information.
 

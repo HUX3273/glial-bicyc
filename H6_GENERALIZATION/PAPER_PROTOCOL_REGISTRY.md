@@ -124,6 +124,17 @@ This shows that BiCyc's loss-scale sensitivity differs across T10/T20. It motiva
 
 These gaps do not block the already audited CIFAR P0–P3 H6-TCR validation. They must be closed before claiming full BiCyc-paper protocol coverage or starting broad cross-dataset autoresearch.
 
+
+### Official BiCyc source fingerprints
+
+- `src/datasets/dataset_config.py`: blob `93982ecf518d202f07b480012c4626b53b213ba7`
+- `src/datasets/data_loader.py`: blob `9e189e571028d0711ded9e7fc6a48e5f109273b1`
+- `src/datasets/base_dataset.py`: blob `762c93a5d46971e28a17c5d1c72a5e48ed1458d3`
+- `scripts/cifar-10x10.sh`: blob `38ca5c0e47ee4070c88962e3debf3827ef46485f`
+- `scripts/cifar-20x5.sh`: blob `bcfb07c1a4f6d3cddc84e00cd7ebb8476d37f121`
+- `scripts/tiny-10x20.sh`: blob `d94e40219b56d50636854874fab2200da841286f`
+- `scripts/tiny-20x10.sh`: blob `7c297e23773f21ffdac3c83dabd5bff2abd80b5e`
+
 ## 9. Sources
 
 - BiCyc paper: https://openreview.net/pdf/ff31cda0c5e43e38e707e87a33068aa8446ed550.pdf

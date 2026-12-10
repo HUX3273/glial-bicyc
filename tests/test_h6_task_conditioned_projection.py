@@ -1,5 +1,6 @@
 import random
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -90,8 +91,7 @@ class H6TaskConditionedProjectionTests(unittest.TestCase):
             def forward(self, x):
                 return x
 
-        obj = Appr.__new__(Appr)
-        torch.nn.Module.__init__(obj)
+        obj = SimpleNamespace()
         obj.model = IdentityModel()
         obj.model.train()
         obj.device = "cpu"
@@ -118,7 +118,7 @@ class H6TaskConditionedProjectionTests(unittest.TestCase):
         cuda_before = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
         mode_before = obj.model.training
 
-        obj._build_task_conditioned_basis(2, loader)
+        Appr._build_task_conditioned_basis(obj, 2, loader)
 
         py_after = random.getstate()
         np_after = np.random.get_state()

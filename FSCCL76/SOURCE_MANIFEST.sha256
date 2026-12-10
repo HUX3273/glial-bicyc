@@ -26,3 +26,11 @@ b0ef9ed7d2d37cf843a6d071b01920bfdb24fdf92ce1e69a0b74ac6d01b27ba3  /data/hxz/offi
 # Data
 16019d7e3df5f24257cddd939b257f8d  /data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train
 f0ef6b0ae62326f3e7ffdfab6717acfc  /data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test
+
+# Stage 0R / Stage 2 runner additions
+57c91996cee5890e931260d211e639be28e5296fdec7cf412d7c26e29da30dee  src/approach/bicyc_h6_phase20.py
+438ef4db4f59cb730c4a98fb9ddbf2f2a6d9d0fd8560030462c730f580faedc4  FSCCL76/audit.py
+e23102a58376112ea788601a9652e5e565cee159370cfaf39900e21e33f0b704  FSCCL76/run_protocol.py
+6fe9552dff965bb6e55807cecadd50558ae164aca95062b7abaea9f4939e271b  FSCCL76/schedule_validation.py
+a4cf150ccd6a1ee6089af20c49391b2422e97b7acf18dac21c2e333637c401c2  FSCCL76/test_audit.py
+689264aac8a7e06b1041e35ccf648d15d385b4fda19b369b2780415bf4273d73  FSCCL76/aggregate_validation.py

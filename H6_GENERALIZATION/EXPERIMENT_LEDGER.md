@@ -22,7 +22,9 @@
 | P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014; H6 values in Stage2R report | Verified |
 | Stage2R-R1 | Offline audit hardening | — | — | 125 input files tracked; 28/28 tests; metrics unchanged; P0 8/8 reuse verified | Complete |
 
-P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.\n\n## Stage2R aggregate H6 results
+P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.
+
+## Stage2R aggregate H6 results
 
 | Protocol | H6 (A_{last}) | H6 (A_{inc}) | H6 Forget | B0 Forget | ΔForget |
 |---|---:|---:|---:|---:|---:|

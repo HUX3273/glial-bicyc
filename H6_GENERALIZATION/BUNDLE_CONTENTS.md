@@ -19,7 +19,7 @@ The curated archive is produced by `tools/build_h6_executor_bundle.py` and publi
 
 ## Reproducible identity
 
-The ZIP contains `BUNDLE_MANIFEST.json`, recording the exact source commit, included paths, byte counts, and SHA256 for every file. The builder refuses to package a dirty worktree.
+The ZIP is self-contained: it includes a minimal clean Git repository, so `git rev-parse`, `git ls-files`, and `git hash-object` work from the extracted root. `BUNDLE_MANIFEST.json` and `UPSTREAM_COMMIT.txt` record the exact upstream source commit, included paths, byte counts, and SHA256 for every source file. The local snapshot commit differs from the upstream commit but preserves every included file byte-for-byte. The builder refuses to package a dirty upstream worktree.
 
 ## Executor entrypoint
 

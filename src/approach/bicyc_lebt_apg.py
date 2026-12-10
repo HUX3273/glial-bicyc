@@ -232,6 +232,7 @@ class Appr(LEBTAppr, APGAppr):
         """Replace fixed 10-class grouping with BiCyc's actual task partition."""
         import torch
         self._task_q, self._task_lambda, self._task_risk = [], [], []
+        self._task_records = []
         self._task_p = None
         means = getattr(self, "means", None)
         if means is None or means.shape[0] < 4:

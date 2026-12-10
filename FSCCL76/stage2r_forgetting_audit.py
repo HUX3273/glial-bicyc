@@ -531,11 +531,6 @@ def budget_gap(smoke: dict[str, Any], validation: dict[str, Any]) -> dict[str, A
 # --------------------------------------------------------------------------
 
 
-def _augmentation_fingerprint(dataset_config_path: pathlib.Path) -> dict[str, Any]:
-    """Extract the cifar branch transform order from data_loader.py (text-level)."""
-    return {"path": str(dataset_config_path)}
-
-
 def _loader_transforms(data_loader_path: pathlib.Path) -> list[str]:
     text = data_loader_path.read_text(encoding="utf-8")
     start = text.index('if "cifar" in ds_name.lower():')
@@ -666,7 +661,8 @@ def audit_p0_official(
             rec["diffs"] = {
                 "A_last": m["A_last"] - float(seed_entry.get("A_last", "nan")),
                 "A_inc": m["A_inc"] - float(seed_entry.get("A_inc", "nan")),
-                "Forget_vs_F10": m["F10"] - float(seed_entry.get("Forget", "nan")),
+                # official "Forget" is the mean over the T-1 old tasks (= F9 here)
+                "Forget_vs_F9": m["F_old"] - float(seed_entry.get("Forget", "nan")),
             }
             item("metrics_match_baseline",
                  all(abs(v) <= TOL_PP for v in rec["diffs"].values() if np.isfinite(v)),
@@ -740,8 +736,9 @@ def audit_p0_h6(
          (record.get("repo") or {}).get("dirty"), False)
     item("base_config_hash", summary.get("base_config_hash") == H6_EFF_HASH,
          summary.get("base_config_hash"), H6_EFF_HASH)
-    item("config_hash_json", cfg_hash.get("base_config_hash") == H6_EFF_HASH,
-         cfg_hash.get("base_config_hash"), H6_EFF_HASH)
+    item("config_hash_json",
+         (cfg_hash.get("config_hash") or cfg_hash.get("base_config_hash")) == H6_EFF_HASH,
+         cfg_hash.get("config_hash") or cfg_hash.get("base_config_hash"), H6_EFF_HASH)
     item("run_config_hash", summary.get("config_hash") == record.get("run_config_hash"),
          summary.get("config_hash"), record.get("run_config_hash"))
     item("arm", summary.get("arm") == "H6-RESET", summary.get("arm"), "H6-RESET")

@@ -294,7 +294,9 @@ class Appr(LEBTAppr, APGAppr):
         if blend < 1.0:
             P = (1.0 - blend) * np.eye(dim) + blend * P
 
-        if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
+        has_global = self.apg_old_proj > 0.0 and self._apg_old_q is not None
+        has_task = self.task_proj > 0.0 and self._task_p is not None
+        if has_global:
             Q = self._apg_old_q
             P_global = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
         else:
@@ -302,12 +304,12 @@ class Appr(LEBTAppr, APGAppr):
 
         # H6-TCR: task-conditioned projection replaces part of the global
         # old-class projector; it does not add a new loss/controller.
-        if self.task_proj > 0.0 and self._task_p is not None:
-            P_old = (1.0 - self.task_mix) * P_global + self.task_mix * self._task_p
-        else:
-            P_old = P_global
-        if self.apg_old_mix > 0.0:
+        if has_task:
+            P_old = ((1.0 - self.task_mix) * P_global + self.task_mix * self._task_p
+                     if has_global else self._task_p)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+        elif has_global:
+            P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_global
         return P
 
     def _build_old_class_basis(self):

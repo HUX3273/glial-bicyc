@@ -45,13 +45,12 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 
 - [x] Inspect H6 source and effective profile.
 - [x] Review the Stage2R base report and identify the remaining input-snapshot/fail-closed audit gaps; Stage2R-R1 hardening remains pending.
-- [x] Reconstruct all eight BiCyc main benchmark cells and the paper's CIFAR ablation inventory from the paper, official BiCyc code, and AdaGauss references.
-- [x] Reconstruct all eight main paper benchmark cells and all reported CIFAR ablation/diagnostic families; explicitly record unresolved ImageNet-100/CUB launch/seed details and paper/code hyperparameter discrepancies.
-- [ ] Pre-register our own deterministic five-seed manifests for ImageNet-100 and CUB before those runs.
+- [x] Reconstruct all eight BiCyc main benchmark cells and all reported CIFAR ablation/diagnostic families from the paper, official BiCyc code, and AdaGauss references.
+- [x] Pre-register ImageNet-100 and CUB seed IDs 0–4 as our own five-seed protocol (not misrepresented as official BiCyc seed IDs); record the remaining per-dataset asset-manifest requirement.
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
 - [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
 - [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.
-- [x] Add focused unit tests and verify the projection math locally.
+- [x] Add focused unit tests and verify the projection math locally (5 H6-TCR tests + 8 policy tests passed in the available CPU environment).
 - [x] Add a curated, SHA256-manifested executor ZIP builder and GitHub Actions artifact workflow.
 - [ ] Execute unit tests in the pinned server environment.
 - [ ] Run the paired 30ep candidate matrix.

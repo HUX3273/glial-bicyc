@@ -277,10 +277,6 @@ def audit_task_state(
     global_classes = [int(x) for x in global_classes]
     if len(global_classes) != 100:
         errors.append(f"dataset.class_indices length {len(global_classes)} != 100")
-    local_labels = sorted(set(int(x) for x in _as_list(getattr(ds, "labels", []))))
-    expected_local = list(range(classes_per_task))
-    if local_labels != expected_local:
-        errors.append(f"dataset local labels mismatch: {local_labels} != {expected_local}")
 
     appr_offsets = _as_list(getattr(appr, "task_offset", []))
     classes_in_tasks = _as_list(getattr(appr, "classes_in_tasks", []))
@@ -292,6 +288,14 @@ def audit_task_state(
     if [int(x) for x in classes_in_tasks] != expected_task_cls:
         errors.append(f"appr.classes_in_tasks mismatch: {classes_in_tasks} != {expected_task_cls}")
     offset = int(appr_offsets[t]) if len(appr_offsets) > t else int(t) * classes_per_task
+
+    # Official BiCyC's MemoryDataset keeps labels in *global order index*
+    # space (0..99); ``Appr.train_loop`` subtracts ``task_offset[t]``.
+    local_labels = sorted(set(int(x) for x in _as_list(getattr(ds, "labels", []))))
+    expected_local = list(range(offset, offset + classes_per_task))
+    if local_labels != expected_local:
+        errors.append(f"dataset global-order labels mismatch: {local_labels} != {expected_local}")
+
     actual_classes = global_classes[offset:offset + classes_per_task]
     if actual_classes != [int(x) for x in expected_classes]:
         errors.append(

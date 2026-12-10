@@ -18,7 +18,7 @@ The candidate is an opt-in modification to H6's existing APG old-class projectio
 In the pinned `jittor_env` / project environment, run:
 
 ```bash
-PYTHONPATH=shims:src python -m unittest tests.test_h6_task_conditioned_projection -v
+PYTHONPATH=shims:src python -m unittest discover -s tests -p 'test_h6_task_conditioned_projection.py' -v
 ```
 
 Also run the existing H6/LEBT/APG unit tests relevant to the edited path. Verify:

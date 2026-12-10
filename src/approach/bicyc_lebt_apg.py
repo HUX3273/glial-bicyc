@@ -68,12 +68,14 @@ def build_task_conditioned_projection(
     offsets = [int(x) for x in task_offsets]
     if old.ndim != 2 or new.ndim != 2 or old.shape[1] != int(feature_dim) or new.shape[1] != int(feature_dim):
         raise ValueError("old_means/new_means must be [classes, feature_dim]")
-    if len(offsets) < 3 or offsets[0] != 0 or offsets[-1] != int(old.shape[0]):
-        raise ValueError("task_offsets must cover at least two old tasks and end at len(old_means)")
+    if len(offsets) < 2 or offsets[0] != 0 or offsets[-1] != int(old.shape[0]):
+        raise ValueError("task_offsets must cover old_means and end at len(old_means)")
     if any(b <= a for a, b in zip(offsets[:-1], offsets[1:])):
         raise ValueError("task_offsets must be strictly increasing")
     if int(task_k) <= 0 or float(temperature) <= 0 or float(total_rank_strength) < 0:
         raise ValueError("task_k and temperature must be positive; strength must be nonnegative")
+    if len(offsets) < 3:
+        return None, [], [], []
 
     old_n = torch.nn.functional.normalize(old, p=2, dim=1)
     new_n = torch.nn.functional.normalize(new, p=2, dim=1)

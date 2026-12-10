@@ -127,8 +127,8 @@ These gaps do not block the already audited CIFAR P0–P3 H6-TCR validation. The
 ## 9. Sources
 
 - BiCyc paper: https://openreview.net/pdf/ff31cda0c5e43e38e707e87a33068aa8446ed550.pdf
-- Official BiCyc repository: https://github.com/HXuSz11/BiCyc_ICLR2026
+- Official BiCyc repository: https://github.com/HXuSz11/BiCyc_ICLR2026 (main commit `73c9717621cfdb9d47d2a07b74809b1c2156a046`)
 - Official BiCyc scripts: scripts/cifar-10x10.sh, scripts/cifar-20x5.sh, scripts/tiny-10x20.sh, scripts/tiny-20x10.sh
 - Official BiCyc dataset config/loader: src/datasets/dataset_config.py, src/datasets/data_loader.py, src/datasets/base_dataset.py
-- AdaGauss reference repository: https://github.com/grypesc/AdaGauss
+- AdaGauss reference repository: https://github.com/grypesc/AdaGauss (master commit `2487d070e3a6159a0f21109e05d86f64514f4e7e`)
 - AdaGauss reference scripts: scripts/imagenet-10x10.sh, scripts/imagenet-20x5.sh, scripts/cub-10x20.sh, scripts/cub-20x10.sh

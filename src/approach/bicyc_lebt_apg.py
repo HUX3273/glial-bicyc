@@ -47,6 +47,81 @@ _FUSION_TO_BASE = {
     "lebt_apg_naive": "all",
 }
 
+def build_task_conditioned_projection(
+    old_means, new_means, task_offsets, feature_dim,
+    task_k=8, temperature=0.1, total_rank_strength=0.75,
+):
+    """Build a task-conditioned old-class projector using actual task offsets.
+
+    The old implementation assumed exactly 10 classes per task.  This version
+    follows the task partition recorded by BiCyc itself.  The projection budget
+    is rank-normalized: for equal-sized tasks it is algebraically identical to
+    the legacy mean-one allocation; for unequal task sizes it preserves the
+    total projected-rank budget instead of rewarding tasks merely for having
+    more classes.
+    """
+    import torch
+
+    old = torch.as_tensor(old_means).detach().float().cpu()
+    new = torch.as_tensor(new_means).detach().float().cpu()
+    offsets = [int(x) for x in task_offsets]
+    if old.ndim != 2 or new.ndim != 2 or old.shape[1] != int(feature_dim) or new.shape[1] != int(feature_dim):
+        raise ValueError("old_means/new_means must be [classes, feature_dim]")
+    if len(offsets) < 3 or offsets[0] != 0 or offsets[-1] != int(old.shape[0]):
+        raise ValueError("task_offsets must cover at least two old tasks and end at len(old_means)")
+    if any(b <= a for a, b in zip(offsets[:-1], offsets[1:])):
+        raise ValueError("task_offsets must be strictly increasing")
+    if int(task_k) <= 0 or float(temperature) <= 0 or float(total_rank_strength) < 0:
+        raise ValueError("task_k and temperature must be positive; strength must be nonnegative")
+
+    old_n = torch.nn.functional.normalize(old, p=2, dim=1)
+    new_n = torch.nn.functional.normalize(new, p=2, dim=1)
+    similarity = new_n @ old_n.t()
+
+    records = []
+    for task_id, (start, end) in enumerate(zip(offsets[:-1], offsets[1:])):
+        n_cls = end - start
+        if n_cls < 2:
+            continue
+        centered = old[start:end] - old[start:end].mean(0, keepdim=True)
+        try:
+            _, _, vh = torch.linalg.svd(centered, full_matrices=False)
+        except Exception:
+            continue
+        # Centering removes one degree of freedom; do not include a null
+        # singular direction when a task has only a few classes (e.g. T=20).
+        rank = min(int(task_k), n_cls - 1, int(vh.shape[0]), int(feature_dim))
+        if rank < 1:
+            continue
+        q = vh[:rank].t().contiguous()
+        risk = float(similarity[:, start:end].max().item())
+        records.append({
+            "task": int(task_id), "start": int(start), "end": int(end),
+            "rank": int(rank), "risk": risk, "basis": q,
+        })
+
+    if len(records) < 2:
+        return None, [], [], []
+
+    risks = torch.tensor([r["risk"] for r in records], dtype=torch.float32)
+    weights = torch.softmax(risks / float(temperature), dim=0)
+    total_rank = sum(r["rank"] for r in records)
+    lambdas = []
+    P = torch.eye(int(feature_dim), dtype=torch.float32)
+    for rec, weight in zip(records, weights):
+        # Equal-rank tasks reduce exactly to base * n_tasks * softmax(risk).
+        lam = float(total_rank_strength) * float(weight) * float(total_rank) / float(rec["rank"])
+        lam = min(1.0, max(0.0, lam))
+        rec["lambda"] = lam
+        lambdas.append(lam)
+        q = rec["basis"]
+        P = P - lam * (q @ q.t())
+
+    P = 0.5 * (P + P.t())
+    eig, vec = torch.linalg.eigh(P)
+    P = (vec * eig.clamp(0.0, 1.0)) @ vec.t()
+    return P.contiguous(), [r["basis"] for r in records], lambdas, records
+
 
 class Appr(LEBTAppr, APGAppr):
     """Official BiCyC + LEBT transport + APG plastic-channel routing."""
@@ -153,86 +228,85 @@ class Appr(LEBTAppr, APGAppr):
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):
-        """Old-task bases + training-only closeness risk -> one PSD operator.
-
-        At the start of task ``t`` the backbone is still the old model and
-        ``self.means`` is expressed in that same old frame.  New-task features
-        collected here are therefore directly comparable to the old means.
-        """
+        """Replace fixed 10-class grouping with BiCyc's actual task partition."""
         import torch
         self._task_q, self._task_lambda, self._task_risk = [], [], []
         self._task_p = None
         means = getattr(self, "means", None)
-        if means is None or means.shape[0] < 20:
+        if means is None or means.shape[0] < 4:
             return
-        n_old = int(means.shape[0])
-        n_tasks = n_old // 10
-        old = means[: n_tasks * 10].detach().float()
-        n_tasks = old.shape[0] // 10
-        if n_tasks < 2:
+
+        old_n = int(means.shape[0])
+        offsets = [int(x) for x in list(self.task_offset)[: int(t) + 1]]
+        if len(offsets) < 3 or offsets[-1] != old_n:
             return
-        # Collect a small, deterministic probe of incoming-task features.
-        self.model.eval()
+
+        # Collect the same deterministic 512-example training-only probe used
+        # by the original path. Preserve the caller's train/eval state.
+        was_training = bool(self.model.training)
         zs, ys = [], []
-        for images, target in trn_loader:
-            z = self.model(images.to(self.device))
-            zs.append(z.detach().float().cpu())
-            ys.append(target.detach().cpu())
-            if sum(x.shape[0] for x in zs) >= 512:
-                break
+        self.model.eval()
+        try:
+            for images, target in trn_loader:
+                z = self.model(images.to(self.device))
+                zs.append(z.detach().float().cpu())
+                ys.append(target.detach().cpu())
+                if sum(x.shape[0] for x in zs) >= 512:
+                    break
+        finally:
+            self.model.train(was_training)
         if not zs:
             return
+
         z = torch.cat(zs, 0)[:512]
         y = torch.cat(ys, 0)[:512]
-        uniq = torch.unique(y)
         new_means = []
-        for c in uniq.tolist():
-            sel = (y == int(c))
-            if int(sel.sum()) >= 2:
-                new_means.append(z[sel].mean(0))
+        for cls in torch.unique(y).tolist():
+            selected = (y == int(cls))
+            if int(selected.sum()) >= 2:
+                new_means.append(z[selected].mean(0))
         if len(new_means) < 2:
             return
-        Mnew = torch.stack(new_means, 0)
-        Mn = torch.nn.functional.normalize(Mnew, p=2, dim=1)
-        On = torch.nn.functional.normalize(old.cpu(), p=2, dim=1)
-        sim = Mn @ On.t()                                    # (C_new, C_old)
-        risk = sim.max(0).values.reshape(n_tasks, 10).max(1).values
-        # Mean-one reallocation: total projection budget stays fixed.
-        w = torch.softmax(risk / max(self.task_temp, 1e-6), 0) * float(n_tasks)
-        lam = (float(self.task_proj_base) * w).clamp(0.0, 1.0)
-        P = torch.eye(int(self.S), dtype=torch.float32)
-        for u in range(n_tasks):
-            Mu = old[u * 10:(u + 1) * 10]
-            Mu = Mu - Mu.mean(0, keepdim=True)
-            try:
-                _, _, Vh = torch.linalg.svd(Mu, full_matrices=False)
-            except Exception:
-                continue
-            k = max(1, min(int(self.task_k), Vh.shape[0]))
-            Q = Vh[:k].t()                       # (S, k) feature-space directions
-            self._task_q.append(Q)
-            self._task_lambda.append(float(lam[u]))
-            self._task_risk.append(float(risk[u]))
-            P = P - float(lam[u]) * (Q @ Q.t())
-        P = 0.5 * (P + P.t())
-        ev, U = torch.linalg.eigh(P)
-        P = (U * ev.clamp(0.0, 1.0)) @ U.t()
+
+        P, bases, lambdas, records = build_task_conditioned_projection(
+            means[:old_n], torch.stack(new_means, 0), offsets,
+            feature_dim=int(self.S), task_k=int(self.task_k),
+            temperature=float(self.task_temp),
+            total_rank_strength=float(self.task_proj_base),
+        )
+        if P is None:
+            return
         self._task_p = P.numpy()
+        self._task_q = [q.numpy() for q in bases]
+        self._task_lambda = list(lambdas)
+        self._task_risk = [float(r["risk"]) for r in records]
+        self._task_records = [
+            {k: v for k, v in r.items() if k != "basis"} for r in records
+        ]
 
     def _current_operator(self) -> np.ndarray:
         P = super()._current_operator()
         if self.fusion_arm != "lebt_apg_transport_aware":
             return P
         dim = P.shape[0]
-        if self.task_proj > 0.0 and self._task_p is not None:
-            P = (1.0 - self.task_mix) * P + self.task_mix * self._task_p
         blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
                  if getattr(self, "_glia_action", None) else self.apg_blend)
         if blend < 1.0:
             P = (1.0 - blend) * np.eye(dim) + blend * P
+
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
             Q = self._apg_old_q
-            P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
+            P_global = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
+        else:
+            P_global = np.eye(dim)
+
+        # H6-TCR: task-conditioned projection replaces part of the global
+        # old-class projector; it does not add a new loss/controller.
+        if self.task_proj > 0.0 and self._task_p is not None:
+            P_old = (1.0 - self.task_mix) * P_global + self.task_mix * self._task_p
+        else:
+            P_old = P_global
+        if self.apg_old_mix > 0.0:
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
         return P
 

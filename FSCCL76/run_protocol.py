@@ -638,7 +638,10 @@ def main() -> int:
                 raise RuntimeError(f"H6-TCR task_proj={tp} != 1.0")
             if not is_tcr and tp > 0.0:
                 raise RuntimeError(f"baseline H6 task-risk projection unexpectedly active: {tp}")
-            return orig_pre(self, t, trn_loader, *a, **kw)
+            result = orig_pre(self, t, trn_loader, *a, **kw)
+            if is_tcr and int(t) >= 2 and getattr(self, "_task_p", None) is None:
+                raise RuntimeError(f"H6-TCR failed to build task projector at task {t}")
+            return result
 
         Appr.pre_train_process = audited_pre
 

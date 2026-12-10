@@ -10,6 +10,7 @@
 - Unit tests: `tests/test_h6_task_conditioned_projection.py`
 - Candidate profile: `H6_GENERALIZATION/profiles/h6_tcr_v1.json`
 - Frozen H6 code/profile identities are recorded in `EXPERIMENT_LEDGER.md`.
+- Full BiCyc paper protocol inventory and metric definitions: `PAPER_PROTOCOL_LOCK.md`.
 
 The candidate is an opt-in modification to H6's existing APG old-class projection. Do not add any other mechanism, loss, controller, or hyperparameter change.
 
@@ -32,6 +33,18 @@ Keep this preflight focused; do not run the unrelated historical mechanism suite
 - candidate probe restores Python/NumPy/Torch/CUDA/DataLoader RNG states and model mode.
 
 If tests fail, do not train; send the failure and traceback to Brain.
+
+Then run a non-training identity preflight for P0–P3 using a separate preflight root and tag. This checks the candidate profile, source tree, data hashes and protocol manifests without consuming a training run ID:
+
+```bash
+PREFLIGHT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_preflight
+for P in P0 P1 P2 P3; do
+  GPU=1; [ "$P" = P1 ] && GPU=3; [ "$P" = P2 ] && GPU=4; [ "$P" = P3 ] && GPU=5
+  python FSCCL76/run_protocol.py --protocol "$P" --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu "$GPU" --nepochs 30 --stage validation --run-root "$PREFLIGHT" --tag H6-TCR-v1-preflight --dry-run || exit 1
+done
+```
+
+If any preflight fails, do not launch training.
 
 ## 3. Candidate environment
 
@@ -86,10 +99,7 @@ For every run, preserve:
 - task-projection diagnostics (per-task class bounds, basis rank, similarity risk, allocated lambda);
 - runtime and return code.
 
-Aggregate candidate vs H6 and B0 for all three metrics. Use the same metric definitions as Stage2R-R1:
-- P0: compare F9 (old tasks), not F10;
-- P1/P2: compare F9 and F10 separately;
-- P3: compare F19 and F20 separately.
+Aggregate candidate vs H6 and B0 for all three metrics. Primary forgetting comparison must match the BiCyc paper's class-weighted F_last: use F10 for all T10 protocols and F20 for T20. Also report F9/F19 old-task-only values for continuity with Stage2R-R1. Do not rank candidates using F_old while comparing against paper F_last.
 
 Also report task0, task1, and per-task deltas. Task-level metrics are diagnostic, not an additional gate.
 

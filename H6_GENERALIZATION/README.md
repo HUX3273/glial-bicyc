@@ -37,6 +37,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [Paper protocol registry](PAPER_PROTOCOL_REGISTRY.md)
 - [Complete paper protocol lock for all eight benchmark cells and all ablations](PAPER_PROTOCOL_LOCK.md)
 - [Executor taskbook](EXECUTOR_TASKBOOK.md)
+- [Executor ZIP contents](BUNDLE_CONTENTS.md)
 - [Experiment ledger](EXPERIMENT_LEDGER.md)
 - [Candidate profile](profiles/h6_tcr_v1.json)
 
@@ -51,6 +52,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
 - [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.
 - [x] Add focused unit tests and verify the projection math locally.
+- [x] Add a curated, SHA256-manifested executor ZIP builder and GitHub Actions artifact workflow.
 - [ ] Execute unit tests in the pinned server environment.
 - [ ] Run the paired 30ep candidate matrix.
 - [ ] Review metrics and choose the next H6-internal adjustment.

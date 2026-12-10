@@ -950,7 +950,7 @@ def main() -> int:
             "final_config_hash": final_hash,
             "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
-            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_tcr else {},
+            "candidate_env": dict(candidate_env) if is_h6_candidate else {},
             "actual_attrs": runtime.get("attrs", {}),
             "runtime_identity": str(run_dir / "run_identity.json"),
         }

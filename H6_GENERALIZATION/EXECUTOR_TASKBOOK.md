@@ -61,7 +61,18 @@ Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 
 Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. Their raw `acc_tag`, source identities, and audit reports are already archived.
 
-Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210`. Invoke `python FSCCL76/run_protocol.py --protocol P0|P1|P2|P3 --method H6-TCR --seed N --gpu G --nepochs 30 --stage validation --run-root <new-root> --tag H6-TCR-v1`. Use GPUs 1,3,4,5,6,7 only; GPU 0 and 2 remain excluded by FSCCL-76. Use the runner's protocol JSONs and exact class-order hashes; do not manually recreate class orders.
+Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210`. Run from the repository root. First launch the four seed-0 runs in parallel:
+
+```bash
+ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210
+python FSCCL76/run_protocol.py --protocol P0 --method H6-TCR --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P1 --method H6-TCR --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P2 --method H6-TCR --seed 0 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P3 --method H6-TCR --seed 0 --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+wait
+```
+
+After all four seed-0 runs pass runtime integrity (not based on accuracy), run seeds 1 and 2 with the same protocol/GPU mapping, changing only `--seed`. Use GPUs 1,3,4,5,6,7 only; GPU 0 and 2 remain excluded by FSCCL-76. Use the runner's protocol JSONs and exact class-order hashes; do not manually recreate class orders.
 
 ## 5. Required outputs
 

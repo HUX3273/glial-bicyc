@@ -24,6 +24,7 @@ ROOT_DOCS = {
 EXACT = {
     ".gitignore",
     "tests/test_h6_task_conditioned_projection.py",
+    "fsccl74/run_iusm.py",
     "tests/test_glia61_infra.py",
     "tests/make_source_manifest.py",
     "tools/build_h6_executor_bundle.py",

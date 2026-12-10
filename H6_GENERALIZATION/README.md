@@ -43,6 +43,8 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 
 - [x] Inspect H6 source and effective profile.
 - [x] Recheck Stage 2R-R1 evidence and current audit status.
+- [x] Reconstruct all eight BiCyc main benchmark cells and the paper's CIFAR ablation inventory from the paper, official BiCyc code, and AdaGauss references.
+- [ ] Close missing ImageNet-100/CUB launch and seed details plus paper/code hyperparameter discrepancies before broad autoresearch.
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
 - [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
 - [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.

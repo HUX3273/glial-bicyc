@@ -215,7 +215,7 @@ For ImageNet-100 and CUB, the BiCyc public repository has no launch script. The 
 
 ### Data asset manifests required at runtime
 
-The protocol is fixed, but data assets live outside Git. Before the first run of ImageNet-100 or CUB, the executor must create a read-only manifest containing:
+The protocol is fixed, but data assets live outside Git. Before the first run on every dataset, the executor must create or reuse a read-only manifest whose hashes match the mounted data. Existing CIFAR-100 data hashes/class-order identities may be reused only after exact hash verification; TinyImageNet requires the realized class order for each seed. ImageNet-100 and CUB require new dataset manifests. Each manifest contains:
 - resolved data root;
 - relative train/validation/test file list and per-file hashes;
 - dataset-config key and active loader branch;

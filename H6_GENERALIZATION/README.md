@@ -33,6 +33,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 ## Documents
 
 - [Design and evidence](H6_TCR_V1_DESIGN.md)
+- [Prepared 20-round autoresearch plan (not yet authorized)](AUTORESEARCH_20_ROUNDS.md)
 - [Paper protocol registry](PAPER_PROTOCOL_REGISTRY.md)
 - [Executor taskbook](EXECUTOR_TASKBOOK.md)
 - [Experiment ledger](EXPERIMENT_LEDGER.md)

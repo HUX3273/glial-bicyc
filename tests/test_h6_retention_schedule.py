@@ -34,6 +34,16 @@ class H6RetentionScheduleTests(unittest.TestCase):
         self.assertAlmostEqual(records[3]["old_new_ratio"], 35.0 / 15.0)
         self.assertAlmostEqual(scales[3], base[3])
 
+    def test_incremental_prefix_matches_full_schedule_for_observed_tasks(self):
+        full_offsets = list(range(0, 101, 5))
+        full_scales, _ = build_h6_retention_scales(full_offsets)
+        prefix_offsets = full_offsets[:6]
+        prefix_scales, prefix_records = build_h6_retention_scales(
+            prefix_offsets, base_scales=[1.0] * (len(prefix_offsets) - 1)
+        )
+        self.assertEqual(len(prefix_records), 5)
+        self.assertEqual(prefix_scales, full_scales[:5])
+
     def test_base_scales_are_preserved_below_reference_ratio(self):
         offsets = [0, 10, 20, 30, 40]
         base = [0.8, 0.9, 1.0, 1.1]

@@ -1,0 +1,97 @@
+# Executor taskbook — H6-Generalization / H6-TCR v1
+
+**Authorization:** run the first paired 30ep validation matrix only, after the focused unit tests pass. Do not launch any 200ep runs.
+
+## 1. Source and branch
+
+- Repository: `HUX3273/glial-bicyc`
+- Branch: `h6-generalization-v1`
+- Current implementation file: `src/approach/bicyc_lebt_apg.py`
+- Unit tests: `tests/test_h6_task_conditioned_projection.py`
+- Candidate profile: `H6_GENERALIZATION/profiles/h6_tcr_v1.json`
+- Frozen H6 code/profile identities are recorded in `EXPERIMENT_LEDGER.md`.
+
+The candidate is an opt-in modification to H6's existing APG old-class projection. Do not add any other mechanism, loss, controller, or hyperparameter change.
+
+## 2. First run: unit tests and identity check
+
+In the pinned `jittor_env` / project environment, run:
+
+```bash
+PYTHONPATH=shims:src python -m unittest tests.test_h6_task_conditioned_projection -v
+```
+
+Also run the existing H6/LEBT/APG unit tests relevant to the edited path. Verify:
+- T10 equal-size projection matches the legacy formula within tolerance;
+- T20 five-class grouping produces one basis per true task and rank ≤4;
+- unequal task sizes preserve rank-weighted projection budget;
+- malformed task offsets fail closed;
+- H6 default profile (`GLIA_APG_TASK_PROJ=0`) is unchanged;
+- candidate probe restores Python/NumPy/Torch/CUDA/DataLoader RNG states and model mode.
+
+If tests fail, do not train; send the failure and traceback to Brain.
+
+## 3. Candidate environment
+
+Start from the exact H6 effective profile. Add only:
+
+```bash
+GLIA_APG_TASK_PROJ=1
+GLIA_APG_TASK_K=8
+GLIA_APG_TASK_TEMP=0.1
+GLIA_APG_TASK_MIX=0.5
+GLIA_APG_TASK_BASE=0.75
+```
+
+For P3, first apply the frozen `H6-EFF-PHASE20` profile (LEBT start 10, APG start 12), then add the five candidate values. Do not use P3 T10 profile or recalculate any other setting.
+
+## 4. Paired validation matrix (12 candidate runs)
+
+Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
+
+| Protocol | Task stream | Budget | Reuse controls |
+|---|---|---:|---|
+| P0 | CIFAR-100 canonical T10 | 30ep/task | Reuse existing P0 B0/H6 Stage2 controls |
+| P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+| P2 | CIFAR-100 permutation B, T10 | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+| P3 | CIFAR-100 canonical T20 (20×5) | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+
+Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. Their raw `acc_tag`, source identities, and audit reports are already archived.
+
+Run root must be new and unique. Use the repository's existing runner/manifest conventions; do not write into prior run roots.
+
+## 5. Required outputs
+
+For every run, preserve:
+- exact command and full effective environment;
+- commit SHA and clean/dirty state;
+- protocol ID, class-order SHA, T, classes/task, epochs/task, batch size, seed;
+- `summary.json`, `acc_tag`, per-task best/final/forget matrix;
+- task-projection diagnostics (per-task class bounds, basis rank, similarity risk, allocated lambda);
+- runtime and return code.
+
+Aggregate candidate vs H6 and B0 for all three metrics. Use the same metric definitions as Stage2R-R1:
+- P0: compare F9 (old tasks), not F10;
+- P1/P2: compare F9 and F10 separately;
+- P3: compare F19 and F20 separately.
+
+Also report task0, task1, and per-task deltas. Task-level metrics are diagnostic, not an additional gate.
+
+## 6. Decision rule (one useful readout, not a gate maze)
+
+- If H6-TCR improves Forget in P1/P2/P3 while retaining H6's A_last/A_inc advantage and does not damage P0, keep it as the next H6 candidate.
+- If Forget improves but accuracy drops, do not discard the direction immediately: report the exact trade-off and let Brain make one targeted adjustment to the existing H6 projection strength/mix.
+- If no useful effect appears, report it as one negative iteration. Do not expand into a new mechanism family or add more gates.
+- Do not interpret a 30ep result as a 200ep result.
+
+## 7. Hard boundaries
+
+- No 200ep training.
+- No new datasets/protocols in this run.
+- No H6 baseline changes.
+- No official BiCyc source changes.
+- No ECAF/ECAFR/IUSM/FSCCL controller additions.
+- No repeated runs to replace unfavorable seeds.
+- No post-hoc parameter tuning in this matrix.
+
+Send Brain the complete result bundle and the candidate commit identity for the next decision.

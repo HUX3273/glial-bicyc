@@ -30,7 +30,7 @@ DATA = pathlib.Path("/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100"
 ENV_LIB = "/home/hxz/miniconda3/envs/jittor_env/lib"
 
 sys.path.insert(0, str(ROOT))
-from fsccl76 import audit as A  # noqa: E402
+from FSCCL76 import audit as A  # noqa: E402
 
 PROTOCOL_FILES = {
     "P0": "P0_CANONICAL_T10.json",
@@ -63,7 +63,7 @@ def repo_identity(repo: pathlib.Path) -> dict[str, Any]:
 
 
 def source_manifest(repo: pathlib.Path) -> dict[str, Any]:
-    raw = git(repo, "ls-files", "src", "fsccl76", "fsccl61/pipeline", "FSCCL76/protocol")
+    raw = git(repo, "ls-files", "src", "FSCCL76", "fsccl61/pipeline")
     files = [x.strip() for x in raw.splitlines() if x.strip()]
     out: dict[str, str] = {}
     for rel in files:

@@ -149,9 +149,9 @@ T=20 还必须检查 `class_ca_states`（100 类维度）、prototype storage（
 - `protocol/H6_PHASE20_PROFILE.json`
 - `protocol/H6_CONFIG_SEED_AUDIT.json`
 - `build_stage0r.py`
-- `fsccl76/audit.py`
-- `fsccl76/run_protocol.py`
-- `fsccl76/test_audit.py`
+- `FSCCL76/audit.py`
+- `FSCCL76/run_protocol.py`
+- `FSCCL76/test_audit.py`
 - `src/approach/bicyc_h6_phase20.py`
 
 ---

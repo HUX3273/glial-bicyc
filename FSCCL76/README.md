@@ -18,7 +18,7 @@
 - `protocol/H6_CONFIG_SEED_AUDIT.json` — Stage 3 三 seed 配置逐字段比较。
 - `protocol/P0_CANONICAL_T10.json`、`P1_PERMUTATION_A_T10.json`、`P2_PERMUTATION_B_T10.json`、`P3_CANONICAL_T20.json` — 逐协议类别顺序。
 - `build_stage0.py`、`build_stage0r.py` — 生成协议/身份 JSON 的可复现脚本（不参与训练）。
-- `fsccl76/audit.py`、`fsccl76/run_protocol.py`、`fsccl76/test_audit.py` — FSCCL-76 runner 与审计。
+- `FSCCL76/audit.py`、`FSCCL76/run_protocol.py`、`FSCCL76/test_audit.py` — FSCCL-76 runner 与审计。
 
 ## 当前结论
 

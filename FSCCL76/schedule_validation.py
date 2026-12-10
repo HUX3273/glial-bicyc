@@ -16,7 +16,7 @@ import time
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-RUNNER = ROOT / "fsccl76" / "run_protocol.py"
+RUNNER = ROOT / "FSCCL76" / "run_protocol.py"
 USABLE_GPUS = [1, 3, 4, 5, 6, 7]
 MIN_FREE_MIB = 9000
 

@@ -45,7 +45,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 ## Current status
 
 - [x] Inspect H6 source and effective profile.
-- [x] Review the Stage2R base report and identify the remaining input-snapshot/fail-closed audit gaps; Stage2R-R1 hardening remains pending.
+- [x] Complete Stage2R-R1 offline audit hardening in the script: snapshot all read inputs, verify H6 data MD5/source blobs, require args/argv batch and epoch agreement, require official phase_summary, and fail unless all 18 validation runs plus 8 P0 reuses are verified. 33 CPU unit tests pass; the full server-evidence re-audit remains for Executor.
 - [x] Reconstruct all eight BiCyc main benchmark cells and all reported CIFAR ablation/diagnostic families from the paper, official BiCyc code, and AdaGauss references.
 - [x] Pre-register ImageNet-100 and CUB seed IDs 0–4 as our own five-seed protocol (not misrepresented as official BiCyc seed IDs); record the remaining per-dataset asset-manifest requirement.
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.

@@ -1,5 +1,8 @@
 # H6-Generalization autoresearch plan — prepared for executor, not yet authorized
 
+> **Status (2026-12-10): SUPERSEDED / NOT AUTHORIZED.** This 20-round plan belongs to the earlier H6-TCR search framing. H6-TCR-v1 produced a same-path performance-neutral result on P1/P2/P3. Do not execute this plan or extend TCR tuning. The active research objective and next experiment are defined by H6_GENERALIZATION/H6_RAS_RESEARCH_DIRECTION.md and H6_GENERALIZATION/EXECUTOR_TASKBOOK_RAS_V1.md. H6 remains the base method; the next candidate only adapts H6's existing per-task L_bi multiplier.
+
+
 ## Research target
 
 Modify H6 itself—only its existing LEBT/APG operators and their existing parameters—so one method is robust across the task protocols in the BiCyc paper. The final target is to beat frozen H6 and official BiCyc on A_last, A_inc and paper-matched F_last in every one of the eight benchmark cells.

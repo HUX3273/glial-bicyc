@@ -704,13 +704,22 @@ def main() -> int:
             result = orig_pre(self, t, trn_loader, *a, **kw)
             if is_tcr and int(t) >= 2 and getattr(self, "_task_p", None) is None:
                 raise RuntimeError(f"H6-TCR failed to build task projector at task {t}")
-            if is_ras and int(t) == 0:
+            if is_ras:
                 if not bool(getattr(self, "_h6_retention_schedule_applied", False)):
                     raise RuntimeError("H6-RAS did not apply its task-ratio retention schedule")
                 records = list(getattr(self, "_h6_retention_schedule_records", []))
                 scales = list(getattr(self, "lebt_lambda_task_scales", []))
-                if len(records) != num_tasks or len(scales) != num_tasks:
-                    raise RuntimeError("H6-RAS schedule length does not match protocol task count")
+                base_scales = [float(x) for x in h6_profile["GLIA_LEBT_LAMBDA_TASK_SCALES"].split(",")]
+                if len(records) != int(t) + 1 or len(scales) != num_tasks:
+                    raise RuntimeError(
+                        f"H6-RAS schedule prefix mismatch at task {t}: records={len(records)}, scales={len(scales)}"
+                    )
+                for j, rec in enumerate(records):
+                    if int(rec["task"]) != j or abs(float(scales[j]) - float(rec["final_scale"])) > 1e-9:
+                        raise RuntimeError(f"H6-RAS scale record mismatch at task {j}")
+                for j in range(int(t) + 1, num_tasks):
+                    if abs(float(scales[j]) - base_scales[j]) > 1e-9:
+                        raise RuntimeError(f"H6-RAS modified future task scale {j} before its task boundary")
                 runtime["retention_schedule"] = {
                     "records": records,
                     "scales": [float(x) for x in scales],
@@ -882,7 +891,7 @@ def main() -> int:
             "final_config_hash": final_hash,
             "expected_final_hash": h6_base_hash if is_h6 else run_config_hash,
             "passed": True,
-            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_tcr else {},
+            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_h6_candidate else {},
         }
         if is_h6:
             errs = A.compare_configs(expected_cfg, final_cfg)

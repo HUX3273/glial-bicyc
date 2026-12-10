@@ -1,0 +1,47 @@
+# H6-Generalization experiment ledger
+
+## Frozen reference identities
+
+| Item | Identity |
+|---|---|
+| H6 code | `e7b2946509eefe699e0246096dbd840a49a40476` |
+| H6 base config hash | `2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287` |
+| H6 profile | `FSCCL76/protocol/H6_EFF_PROFILE.json` |
+| P3 phase-20 profile hash | `a6b4d217b6b0ed85f9038054e6f449041b2d71bf5e62680b119a4c8009b577f4` |
+| Official BiCyc source | upstream `73c9717621cfdb9d47d2a07b74809b1c2156a046`, source tree `1cd31939d51b4733f4c7b15c71537ae6e3eabd86` |
+
+## Completed evidence (reuse; do not rerun)
+
+| ID | Protocol | Budget | Seeds | Result | Reuse |
+|---|---|---:|---:|---|---|
+| P0-B0 | CIFAR-100 canonical T10 | 200ep | 0–4 | (A_{last}=52.066, A_{inc}=66.854, F9=16.431) | Verified |
+| P0-H6 | CIFAR-100 canonical T10 | 200ep | 0–2 | (A_{last}=53.317, A_{inc}=67.593, F9=15.863) | Verified |
+| P0-H6-30 | CIFAR-100 canonical T10 | 30ep | 0–2 | (A_{last}=34.503, A_{inc}=43.247, F10=8.743) | Verified |
+| P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 31.810/41.490/F9 10.756; H6 values in Stage2R report | Verified |
+| P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300; H6 values in Stage2R report | Verified |
+| P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014; H6 values in Stage2R report | Verified |
+| Stage2R-R1 | Offline audit hardening | — | — | 125 input files tracked; 28/28 tests; metrics unchanged; P0 8/8 reuse verified | Complete |
+
+## Stage2R aggregate H6 results
+
+| Protocol | H6 (A_{last}) | H6 (A_{inc}) | H6 Forget | B0 Forget | ΔForget |
+|---|---:|---:|---:|---:|---:|
+| P1 T10 permutation | 35.790 | 45.650 | F9 10.956 | F9 10.389 | +0.567 |
+| P2 T10 permutation | 33.890 | 44.777 | F9 12.096 | F9 11.300 | +0.796 |
+| P3 T20 canonical | 22.157 | 34.713 | F19 13.218 | F19 11.014 | +2.204 |
+
+P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0. This is the target trade-off for H6-Generalization.
+
+## Task0 evidence
+
+- P0 canonical T10/200ep, paired seeds 0–2: H6 final (62.70) vs B0 (58.43), Δ=+4.27pp; H6 forgetting is 4.27pp lower.
+- P1 permutation T10/30ep: Δtask0 final = -9.13pp; Δtask0 forgetting = +9.13pp.
+- P2 permutation T10/30ep: Δtask0 final = -6.57pp; Δtask0 forgetting = +6.57pp.
+- P3 canonical T20/30ep: Δtask0 final = -14.07pp; Δtask0 forgetting = +14.07pp.
+
+## Not run / not authorized
+
+- No H6-TCR training has been launched.
+- No H6-Generalization 200ep candidate run has been authorized.
+- No new ImageNet-100 or CUB-200 run has been launched.
+- Historical negative mechanisms (ECAF/ECAFR families, LCCFM/FSCCL controller branches, IUSM independent increment) are not candidate starting points for this line. H6 is the base.

@@ -21,6 +21,7 @@
 | P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300/F10 10.170; H6 33.890/44.777/F9 12.096/F10 10.887 | 18-run metric audit; R0 snapshot follow-up |
 | P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014/F20 10.463; H6 22.157/34.713/F19 13.218/F20 12.557 | 18-run metric audit; R0 snapshot follow-up |
 | Stage2R base report (R0) | Offline metric/provenance audit | — | — | 18/18 raw metric recomputations and 8/8 P0 reuse checks were reported; Brain later identified incomplete input snapshot coverage and missing fail-closed checks | Metrics accepted; R1 code hardening complete (33/33 CPU tests); full server-evidence re-audit pending |
+| H6-TCR-v1 | P0–P3, seeds 0–2 | 30ep | 0–2 | 12/12 runs completed; P1–P3 same-code comparison is null (ΔA_last −0.01/−0.13/−0.01; ΔF_last −0.10/−0.06/−0.05); P0 control is cross-build and diverges at task 5, so not attributable | `RESULTS_H6_TCR_V1_20261210/`; descriptive only, not a Gate |
 
 P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.
 
@@ -56,9 +57,21 @@ P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0.
 - Loader: `official_loader_v1` (RandomCrop + RandomHorizontalFlip + TrivialAugmentWide + ToTensor + Normalize).
 - The Stage2R base report and JSON contain the per-run raw identities and paired matrices; reuse those artifacts rather than regenerating controls. Important provenance caveat: the subsequent Brain source review found that the original snapshot did not include every file read (including CIFAR files, phase_summary, H6 profile and loader/config sources), and H6 batch-size validation could skip missing args files. The Stage2R-R1 code hardening is now implemented and 33/33 CPU tests pass. The full read-only re-audit against server evidence is still pending. Therefore the metrics are usable as archived historical controls, but do not describe the original R0 input snapshot as fully closed until the executor produces the R1 report.
 
+## H6-TCR v1 30ep candidate matrix (2026-12-10)
+
+12/12 candidate runs completed (`P0–P3 × seeds 0/1/2`, 30ep/task, batch 256), all with `task_proj_runtime.passed=true`, clean repo at `31ea698`, candidate profile SHA `4e3a5cea…`, and the frozen class-order/data hashes. Full report and machine-readable aggregate are in `RESULTS_H6_TCR_V1_20261210/`.
+
+Same-code comparison is available only for P1/P2/P3 (Stage2 `ee9a32b` controls). There H6-TCR v1 is effectively neutral: ΔA_last = −0.01 / −0.13 / −0.01 pp, ΔA_inc = −0.11 / −0.18 / −0.06 pp, ΔF_last = −0.10 / −0.06 / −0.05 pp. All three seeds move in the same direction on Forget, but the magnitude is below 0.2 pp and no accuracy gain appears.
+
+P0 uses the FSCCL-61 `h6eff_30ep` control. Its diag matches the candidate bit-for-bit through task 4, then diverges at task 5 (task0 row5 60.53 vs 53.17), before the APG router can act (start task 6). The P0 control is therefore a cross-build reference, not a same-code comparator; P0 deltas are descriptive and must not be attributed to H6-TCR.
+
+## Stage2R-R1 server re-audit (2026-12-10)
+
+`runs_fsccl76/stage2r_r1_audit_20261210.json`: 18/18 30ep runs VALID; 125 registered inputs read with `unchanged=true`, no missing files; Official B0 5/5 `REUSE_VERIFIED`. H6 P0 is 0/3 `REUSE_REJECTED`, with the sole failing item `batch_size_cross_check` (`run_record.argv` omits `--batch-size`; the args dump records 256). Metrics are unaffected; the H6 reuse label needs a Brain ruling on strict dual-source vs "argv silence is not conflict".
+
 ## Not run / not authorized
 
-- No H6-TCR training has been launched.
+- H6-TCR v1 30ep candidate matrix has been executed (12 runs); no H6-TCR 200ep run has been launched.
 - No H6-Generalization 200ep candidate run has been authorized.
 - No new ImageNet-100 or CUB-200 run has been launched.
 - Historical negative mechanisms (ECAF/ECAFR families, LCCFM/FSCCL controller branches, IUSM independent increment) are not candidate starting points for this line. H6 is the base.

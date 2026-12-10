@@ -822,6 +822,7 @@ def main() -> int:
             "operator_calls": runtime["operator_calls"],
             "operator_task_p_uses": runtime["operator_task_p_uses"],
             "candidate_profile": candidate_profile_name,
+            "candidate_profile_sha256": candidate_profile_sha256,
             "passed": bool(
                 abs(task_proj_value - (1.0 if is_tcr else 0.0)) <= 1e-9
                 and (runtime["task_proj_branch_true"] if is_tcr else not runtime["task_proj_branch_true"])
@@ -875,7 +876,9 @@ def main() -> int:
             "protocol": args.protocol,
             "method": args.method,
             "h6_profile": h6_name if is_h6 else "",
-            "candidate_profile": "H6-TCR-v1" if is_tcr else "",
+            "candidate_profile": candidate_profile_name,
+            "candidate_profile_path": candidate_profile_path,
+            "candidate_profile_sha256": candidate_profile_sha256,
             "seed": int(args.seed),
             "nepochs": int(args.nepochs),
             "stage": args.stage,

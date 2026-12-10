@@ -13,6 +13,7 @@ The curated ZIP is a self-contained executor root and includes a minimal clean G
 - Candidate profile: `H6_GENERALIZATION/profiles/h6_tcr_v1.json`
 - Frozen H6 code/profile identities are recorded in `EXPERIMENT_LEDGER.md`.
 - Full BiCyc paper protocol inventory and metric definitions: `PAPER_PROTOCOL_LOCK.md`.
+- Machine-readable eight-cell protocol manifest: `bi_cyc_paper_protocols_v1.json`.
 
 The candidate is an opt-in modification to H6's existing APG old-class projection. Do not add any other mechanism, loss, controller, or hyperparameter change.
 

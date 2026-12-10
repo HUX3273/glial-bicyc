@@ -7,7 +7,8 @@
     "GLIA_APG_TASK_K": "8",
     "GLIA_APG_TASK_TEMP": "0.1",
     "GLIA_APG_TASK_MIX": "0.5",
-    "GLIA_APG_TASK_BASE": "0.75"
+    "GLIA_APG_TASK_BASE": "0.75",
+    "GLIA_H6_TCR": "1"
   },
   "all_other_h6_fields": "unchanged",
   "for_p3_t20": "Use the existing H6-EFF-PHASE20 profile before applying added_environment."

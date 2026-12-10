@@ -18,10 +18,12 @@ The candidate is an opt-in modification to H6's existing APG old-class projectio
 In the pinned `jittor_env` / project environment, run:
 
 ```bash
+python -m py_compile src/approach/bicyc_lebt_apg.py src/approach/bicyc_h6_phase20.py FSCCL76/run_protocol.py
 PYTHONPATH=shims:src python -m unittest discover -s tests -p 'test_h6_task_conditioned_projection.py' -v
+PYTHONPATH=shims:src python -m unittest discover -s tests -p 'test_glia61_infra.py' -v
 ```
 
-Also run the existing H6/LEBT/APG unit tests relevant to the edited path. Verify:
+Keep this preflight focused; do not run the unrelated historical mechanism suites. Verify:
 - T10 equal-size projection matches the legacy formula within tolerance;
 - T20 five-class grouping produces one basis per true task and rank ≤4;
 - unequal task sizes preserve rank-weighted projection budget;

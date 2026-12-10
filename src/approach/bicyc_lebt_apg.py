@@ -33,6 +33,7 @@ the same class for C4 diagnostics.
 from __future__ import annotations
 
 import os
+import random
 
 import numpy as np
 import torch
@@ -245,6 +246,20 @@ class Appr(LEBTAppr, APGAppr):
         # by the original path. Preserve the caller's train/eval state.
         was_training = bool(self.model.training)
         zs, ys = [], []
+        # The probe must not perturb the paired training trajectory. Restore
+        # every RNG stream and explicit DataLoader generator after sampling.
+        py_rng = random.getstate()
+        np_rng = np.random.get_state()
+        torch_rng = torch.get_rng_state()
+        cuda_rng = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+        loader_generators = []
+        sampler = getattr(trn_loader, "sampler", None)
+        batch_sampler = getattr(trn_loader, "batch_sampler", None)
+        nested_sampler = getattr(batch_sampler, "sampler", None)
+        for obj in (trn_loader, sampler, batch_sampler, nested_sampler):
+            generator = getattr(obj, "generator", None) if obj is not None else None
+            if generator is not None and all(generator is not g for g, _ in loader_generators):
+                loader_generators.append((generator, generator.get_state()))
         self.model.eval()
         try:
             for images, target in trn_loader:
@@ -255,6 +270,13 @@ class Appr(LEBTAppr, APGAppr):
                     break
         finally:
             self.model.train(was_training)
+            random.setstate(py_rng)
+            np.random.set_state(np_rng)
+            torch.set_rng_state(torch_rng)
+            if cuda_rng is not None:
+                torch.cuda.set_rng_state_all(cuda_rng)
+            for generator, state in loader_generators:
+                generator.set_state(state)
         if not zs:
             return
 

@@ -5,7 +5,8 @@ Key invariants
 --------------
 * H6 is the frozen Stage-3 H6_eff unless protocol=P3, where the only change is
   the pre-registered H6-EFF-PHASE20 stage-boundary profile.
-* P3 keeps GLIA_APG_TASK_PROJ unset/0 and aborts on any runtime projection.
+* Baseline H6 keeps GLIA_APG_TASK_PROJ unset/0; H6-TCR is an explicit,
+  separately hashed opt-in candidate profile with runtime projection audits.
 * Class orders come from the Stage-0 protocol JSON; they are never generated
   from a seed.
 * Runtime config, task indices and prototype/adapter dimensions are audited.
@@ -276,6 +277,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
     ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR"])
+    ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
     ap.add_argument("--nepochs", required=True, type=int)
@@ -295,6 +297,43 @@ def main() -> int:
     identity = repo_identity(repo)
     if identity["dirty"]:
         raise RuntimeError(f"source tree is dirty, refusing to train:\n{identity}")
+
+    candidate_profile_name = ""
+    candidate_profile_path = ""
+    candidate_profile_sha256 = ""
+    candidate_env = {}
+    if is_tcr:
+        profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
+            repo / "H6_GENERALIZATION" / "profiles" / "h6_tcr_v1.json"
+        )
+        if not profile_path.is_absolute():
+            profile_path = repo / profile_path
+        profile_path = profile_path.resolve()
+        if not profile_path.is_file() or not profile_path.is_relative_to(repo):
+            raise RuntimeError(f"invalid H6-TCR candidate profile path: {profile_path}")
+        profile_data = json.loads(profile_path.read_text(encoding="utf-8"))
+        candidate_profile_name = str(profile_data.get("name", "")).strip()
+        candidate_env = {
+            str(k): str(v) for k, v in profile_data.get("added_environment", {}).items()
+        }
+        allowed_tcr_keys = {
+            "GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K",
+            "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE",
+        }
+        if not candidate_profile_name or set(candidate_env) != allowed_tcr_keys:
+            raise RuntimeError("H6-TCR profile must name exactly the six approved environment keys")
+        if candidate_env["GLIA_H6_TCR"] != "1" or candidate_env["GLIA_APG_TASK_PROJ"] != "1":
+            raise RuntimeError("H6-TCR profile must explicitly enable GLIA_H6_TCR=1 and TASK_PROJ=1")
+        task_k = int(candidate_env["GLIA_APG_TASK_K"])
+        task_temp = float(candidate_env["GLIA_APG_TASK_TEMP"])
+        task_mix = float(candidate_env["GLIA_APG_TASK_MIX"])
+        task_base = float(candidate_env["GLIA_APG_TASK_BASE"])
+        if not (1 <= task_k <= 64 and task_temp > 0 and 0 <= task_mix <= 1 and 0 <= task_base <= 1):
+            raise RuntimeError(f"invalid H6-TCR hyperparameters: {candidate_env}")
+        candidate_profile_path = str(profile_path.relative_to(repo))
+        candidate_profile_sha256 = A.sha256_file(profile_path)
+    elif args.candidate_profile:
+        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR")
 
     protocol, pinfo = load_protocol(args.protocol)
     num_tasks = int(pinfo["num_tasks"])
@@ -353,14 +392,7 @@ def main() -> int:
         run_cfg = dict(h6_profile)
         run_cfg["GLIA_FSCCL61_PURE_BASE"] = "1"
         if is_tcr:
-            run_cfg.update({
-                "GLIA_H6_TCR": "1",
-                "GLIA_APG_TASK_PROJ": "1",
-                "GLIA_APG_TASK_K": "8",
-                "GLIA_APG_TASK_TEMP": "0.1",
-                "GLIA_APG_TASK_MIX": "0.5",
-                "GLIA_APG_TASK_BASE": "0.75",
-            })
+            run_cfg.update(candidate_env)
         run_config_hash = A.config_hash(run_cfg)
         base_config_hash = h6_base_hash
     else:
@@ -414,8 +446,10 @@ def main() -> int:
         "base_config_hash": base_config_hash,
         "run_config_hash": run_config_hash,
         "h6_profile": h6_name if is_h6 else "",
-        "candidate_profile": "H6-TCR-v1" if is_tcr else "",
-        "candidate_env": {k: v for k, v in run_cfg.items() if k.startswith("GLIA_APG_TASK_") or k == "GLIA_H6_TCR"} if is_tcr else {},
+        "candidate_profile": candidate_profile_name,
+        "candidate_profile_path": candidate_profile_path,
+        "candidate_profile_sha256": candidate_profile_sha256,
+        "candidate_env": dict(candidate_env),
         "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
         "num_tasks": num_tasks,
         "classes_per_task": classes_per_task,
@@ -465,15 +499,7 @@ def main() -> int:
         os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
         os.environ["GLIA_FSCCL76_H6_PROFILE"] = h6_name
         if is_tcr:
-            for k, v in {
-                "GLIA_H6_TCR": "1",
-                "GLIA_APG_TASK_PROJ": "1",
-                "GLIA_APG_TASK_K": "8",
-                "GLIA_APG_TASK_TEMP": "0.1",
-                "GLIA_APG_TASK_MIX": "0.5",
-                "GLIA_APG_TASK_BASE": "0.75",
-            }.items():
-                os.environ[k] = v
+            os.environ.update(candidate_env)
         else:
             os.environ.pop("GLIA_APG_TASK_PROJ", None)
             os.environ.pop("GLIA_H6_TCR", None)
@@ -600,10 +626,10 @@ def main() -> int:
             }
             if is_tcr:
                 expected_attrs.update({
-                    "task_k": 8,
-                    "task_temp": 0.1,
-                    "task_mix": 0.5,
-                    "task_proj_base": 0.75,
+                    "task_k": int(candidate_env["GLIA_APG_TASK_K"]),
+                    "task_temp": float(candidate_env["GLIA_APG_TASK_TEMP"]),
+                    "task_mix": float(candidate_env["GLIA_APG_TASK_MIX"]),
+                    "task_proj_base": float(candidate_env["GLIA_APG_TASK_BASE"]),
                 })
             for key, want in expected_attrs.items():
                 got = attrs[key]
@@ -795,7 +821,7 @@ def main() -> int:
             "task_proj_calls": runtime["task_proj_calls"],
             "operator_calls": runtime["operator_calls"],
             "operator_task_p_uses": runtime["operator_task_p_uses"],
-            "candidate_profile": "H6-TCR-v1" if is_tcr else "",
+            "candidate_profile": candidate_profile_name,
             "passed": bool(
                 abs(task_proj_value - (1.0 if is_tcr else 0.0)) <= 1e-9
                 and (runtime["task_proj_branch_true"] if is_tcr else not runtime["task_proj_branch_true"])
@@ -830,14 +856,7 @@ def main() -> int:
                 final_checks.setdefault("errors", []).append(
                     f"final hash {final_hash} != {h6_base_hash}")
         if is_tcr:
-            expected_tcr_env = {
-                "GLIA_H6_TCR": "1",
-                "GLIA_APG_TASK_PROJ": "1",
-                "GLIA_APG_TASK_K": "8",
-                "GLIA_APG_TASK_TEMP": "0.1",
-                "GLIA_APG_TASK_MIX": "0.5",
-                "GLIA_APG_TASK_BASE": "0.75",
-            }
+            expected_tcr_env = dict(candidate_env)
             actual_tcr_env = {k: os.environ.get(k, "") for k in expected_tcr_env}
             if actual_tcr_env != expected_tcr_env:
                 final_checks["passed"] = False

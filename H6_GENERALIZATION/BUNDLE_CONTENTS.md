@@ -8,7 +8,7 @@ The curated archive is produced by `tools/build_h6_executor_bundle.py` and publi
 - `FSCCL76/`: protocol JSONs, runner, metric/audit code, Stage2R-R1 report and machine-readable audit.
 - `fsccl61/pipeline/`: run reservation, identity, and selector utilities used by the runner.
 - `H6_GENERALIZATION/`: research design, full BiCyc protocol lock, H6 ledger, candidate profile, executor taskbook, and autoresearch plan.
-- Focused H6 and policy tests, server shims, and environment profiles.
+- Focused H6 and policy tests, server shims, environment profiles, and the ZIP builder itself.
 - The essential prior LEBT/APG and BTAPG research protocols/results plus root-level decision and experiment records.
 
 ## Deliberately omitted

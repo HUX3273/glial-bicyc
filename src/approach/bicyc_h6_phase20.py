@@ -45,9 +45,14 @@ class Appr(H6Appr):
             raise RuntimeError("H6-EFF-PHASE20 forbids GLIA_FSCCL61_ARM")
         if os.environ.get("GLIA_FSCCL61_MECHANISM_JSON", "").strip():
             raise RuntimeError("H6-EFF-PHASE20 forbids mechanism JSON overrides")
-        if os.environ.get("GLIA_APG_TASK_PROJ", "0").strip() not in ("", "0", "0.0"):
+        is_tcr = os.environ.get("GLIA_H6_TCR", "0").strip() == "1"
+        task_proj_env = os.environ.get("GLIA_APG_TASK_PROJ", "0").strip()
+        if is_tcr:
+            if task_proj_env not in ("1", "1.0"):
+                raise RuntimeError("H6-TCR requires GLIA_APG_TASK_PROJ=1")
+        elif task_proj_env not in ("", "0", "0.0"):
             raise RuntimeError(
-                "GLIA_APG_TASK_PROJ must be unset or 0 before phase20 construction")
+                "baseline H6-EFF-PHASE20 requires GLIA_APG_TASK_PROJ unset or 0")
 
         # Make apply_policy61() write this profile.  This changes no H6 math;
         # it only selects the pre-registered P3 stage-boundary dictionary.
@@ -66,8 +71,10 @@ class Appr(H6Appr):
         scales = list(getattr(self, "lebt_lambda_task_scales", []))
         if len(scales) != 20 or any(float(x) != 1.0 for x in scales):
             raise RuntimeError("phase20 Appr did not read 20×1.0 scales")
-        if float(getattr(self, "task_proj", -1)) != 0.0:
+        actual_task_proj = float(getattr(self, "task_proj", -1))
+        expected_task_proj = 1.0 if is_tcr else 0.0
+        if actual_task_proj != expected_task_proj:
             raise RuntimeError(
-                f"phase20 Appr task_proj={getattr(self, 'task_proj', None)} != 0")
+                f"phase20 Appr task_proj={actual_task_proj} != {expected_task_proj}")
         self.fsccl76_profile = PROFILE_NAME
         self.fsccl76_profile_hash = PHASE20_HASH

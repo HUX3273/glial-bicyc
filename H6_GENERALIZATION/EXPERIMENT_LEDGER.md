@@ -41,6 +41,21 @@ P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0.
 - P2 permutation T10/30ep: Δtask0 final = -6.57pp; Δtask0 forgetting = +6.57pp.
 - P3 canonical T20/30ep: Δtask0 final = -14.07pp; Δtask0 forgetting = +14.07pp.
 
+
+## Protocol and data fingerprints
+
+| Protocol | Task structure | Flat class-order SHA256 |
+|---|---|---|
+| P0 canonical | T10, 10×10 | `997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e` |
+| P1 permutation A | T10, 10×10 | `f6d9351e79d81d152bc787be2d81e584b87afe4f40539051f1981759dae7d3d4` |
+| P2 permutation B | T10, 10×10 | `3fa848d6b7d4fa05ae03031b5cc3e64f69734af92f5c5090f8b5940c582d7297` |
+| P3 canonical | T20, 20×5 | `997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e` |
+
+- Data train MD5: `16019d7e3df5f24257cddd939b257f8d`
+- Data test MD5: `f0ef6b0ae62326f3e7ffdfab6717acfc`
+- Loader: `official_loader_v1` (RandomCrop + RandomHorizontalFlip + TrivialAugmentWide + ToTensor + Normalize).
+- The Stage2R-R1 report and JSON contain the per-run raw identities and paired matrices; reuse those artifacts rather than regenerating controls.
+
 ## Not run / not authorized
 
 - No H6-TCR training has been launched.

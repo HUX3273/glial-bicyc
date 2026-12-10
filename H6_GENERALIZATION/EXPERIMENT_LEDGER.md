@@ -17,9 +17,9 @@
 | P0-B0 | CIFAR-100 canonical T10 | 200ep | 0–4 | (A_{last}=52.066, A_{inc}=66.854, F9=16.431) | Verified |
 | P0-H6 | CIFAR-100 canonical T10 | 200ep | 0–2 | (A_{last}=53.317, A_{inc}=67.593, F9=15.863) | Verified |
 | P0-H6-30 | CIFAR-100 canonical T10 | 30ep | 0–2 | (A_{last}=34.503, A_{inc}=43.247, F10=8.743) | Verified |
-| P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389; H6 35.790/45.650/F9 10.956 | Verified |
-| P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300; H6 values in Stage2R report | Verified |
-| P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014; H6 values in Stage2R report | Verified |
+| P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389; H6 35.790/45.650/F9 10.956/F10 9.860 | Verified |
+| P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300; H6 33.890/44.777/F9 12.096/F10 10.887 | Verified |
+| P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014; H6 22.157/34.713/F19 13.218/F20 12.557 | Verified |
 | Stage2R-R1 | Offline audit hardening | — | — | 125 input files tracked; 28/28 tests; metrics unchanged; P0 8/8 reuse verified | Complete |
 
 P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.
@@ -28,9 +28,9 @@ P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitut
 
 | Protocol | H6 (A_{last}) | H6 (A_{inc}) | H6 Forget | B0 Forget | ΔForget |
 |---|---:|---:|---:|---:|---:|
-| P1 T10 permutation | 35.790 | 45.650 | F9 10.956 | F9 10.389 | +0.567 |
-| P2 T10 permutation | 33.890 | 44.777 | F9 12.096 | F9 11.300 | +0.796 |
-| P3 T20 canonical | 22.157 | 34.713 | F19 13.218 | F19 11.014 | +2.204 |
+| P1 T10 permutation | 35.790 | 45.650 | F9 10.956 / F10 9.860 | F9 10.389 / F10 9.350 | +0.567 F9 |
+| P2 T10 permutation | 33.890 | 44.777 | F9 12.096 / F10 10.887 | F9 11.300 / F10 10.170 | +0.796 F9 |
+| P3 T20 canonical | 22.157 | 34.713 | F19 13.218 / F20 12.557 | F19 11.014 / F20 10.463 | +2.204 F19 |
 
 P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0. This is the target trade-off for H6-Generalization.
 

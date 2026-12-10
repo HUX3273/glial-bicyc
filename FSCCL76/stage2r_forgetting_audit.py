@@ -115,6 +115,13 @@ def md5_file(path: str | pathlib.Path) -> str:
     return h.hexdigest()
 
 
+def git_blob_sha(path: str | pathlib.Path) -> str:
+    """Return the Git blob object ID for the exact file bytes."""
+    data = pathlib.Path(path).read_bytes()
+    header = f"blob {len(data)}\\0".encode("ascii")
+    return hashlib.sha1(header + data).hexdigest()
+
+
 def load_json(path: str | pathlib.Path) -> Any:
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
@@ -263,6 +270,9 @@ class EvidenceSnapshot:
         for path, digest in self.files.items():
             if other.files.get(path) != digest:
                 problems.append(f"{path}: {digest} -> {other.files.get(path)}")
+        for path in self.missing:
+            if path not in other.missing:
+                problems.append(f"{path}: missing -> {other.files.get(path, 'not registered')}")
         return problems
 
 
@@ -586,10 +596,8 @@ def _argv_value(argv: Iterable[str], flag: str) -> Any:
 
 
 def _agrees(recorded: Any, dumped: Any) -> bool:
-    """Cross-check two sources of the same argument (silence is not conflict)."""
-    if recorded is None:
-        return True
-    return str(recorded) == str(dumped)
+    """Fail closed: both provenance sources must contain the same value."""
+    return recorded is not None and dumped is not None and str(recorded) == str(dumped)
 
 
 def _h6_data_root(
@@ -722,6 +730,16 @@ def audit_p0_official(
              order_sha, CANONICAL_ORDER_SHA)
     else:
         item("canonical_class_order_sha", None, None, CANONICAL_ORDER_SHA)
+
+    # The local files used to interpret transforms and class order must be the
+    # exact upstream files recorded by the official run metadata.
+    for rel, local in (
+        ("src/datasets/data_loader.py", loader_path),
+        ("src/datasets/dataset_config.py", dsconf_path),
+    ):
+        got = git_blob_sha(local) if local.is_file() else None
+        item(f"local_official_blob:{rel}", got == OFFICIAL_BLOBS[rel] if got else None,
+             got, OFFICIAL_BLOBS[rel])
 
     # data identity
     declared_root = meta.get("data_root") or ""
@@ -914,6 +932,8 @@ def audit_p0_h6(
     argv_batch = _argv_value(argv, "--batch-size")
     item("nepochs_record", str(argv_nep) == "200" if argv_nep is not None else None,
          argv_nep, 200)
+    item("batch_size_record", str(argv_batch) == "256" if argv_batch is not None else None,
+         argv_batch, 256)
     args_files = sorted(run_dir.glob("*/args-*.txt"))
     if snapshot is not None:
         snapshot.add_many(args_files)
@@ -1125,13 +1145,15 @@ def build_report(
     after = EvidenceSnapshot()
     for p in before.files:
         after.add(p)
+    for p in before.missing:
+        after.add(p)
     changed = before.diff(after)
     readonly = {
         "n_files_hashed": len(before.files),
         "n_missing_at_read": len(before.missing),
         "missing_at_read": list(before.missing),
         "changed": changed,
-        "unchanged": not changed,
+        "unchanged": not changed and not before.missing,
         "files": sorted(before.files),
     }
 
@@ -1150,6 +1172,26 @@ def build_report(
         "p0": p0,
         "input_readonly": readonly,
     }
+
+
+def report_is_valid(report: Mapping[str, Any]) -> bool:
+    """Require the complete 18-run matrix, all eight P0 reuses and a closed input snapshot."""
+    completeness = report.get("completeness") or {}
+    readonly = report.get("input_readonly") or {}
+    p0 = report.get("p0") or {}
+    official = (p0.get("official_b0") or {}).get("seeds") or []
+    h6 = (p0.get("h6_reset") or {}).get("seeds") or []
+    p0_ok = (
+        len(official) == 5 and all(x.get("status") == REUSE_VERIFIED for x in official)
+        and len(h6) == 3 and all(x.get("status") == REUSE_VERIFIED for x in h6)
+    )
+    return (
+        completeness.get("expected") == 18
+        and completeness.get("valid") == 18
+        and p0_ok
+        and readonly.get("unchanged") is True
+        and int(readonly.get("n_missing_at_read", 0)) == 0
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1178,12 +1220,17 @@ def main(argv: list[str] | None = None) -> int:
     text = json.dumps(report, indent=2, ensure_ascii=False)
     if args.out:
         pathlib.Path(args.out).write_text(text + "\n", encoding="utf-8")
-    ok = (report["completeness"]["valid"] == report["completeness"]["expected"]
-          and report["input_readonly"]["unchanged"])
+    ok = report_is_valid(report)
+    p0 = report.get("p0") or {}
+    official = (p0.get("official_b0") or {}).get("seeds") or []
+    h6 = (p0.get("h6_reset") or {}).get("seeds") or []
     print(json.dumps({
         "completeness": report["completeness"]["valid"],
         "expected": report["completeness"]["expected"],
+        "official_b0_reuse_verified": sum(x.get("status") == REUSE_VERIFIED for x in official),
+        "h6_reuse_verified": sum(x.get("status") == REUSE_VERIFIED for x in h6),
         "inputs_unchanged": report["input_readonly"]["unchanged"],
+        "missing_inputs": report["input_readonly"]["n_missing_at_read"],
         "out": args.out,
     }, indent=2))
     return 0 if ok else 1

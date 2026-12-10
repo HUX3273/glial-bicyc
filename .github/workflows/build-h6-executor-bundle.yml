@@ -9,6 +9,7 @@ on:
       - "H6_GENERALIZATION/**"
       - "FSCCL76/**"
       - "src/**"
+      - "tests/**"
       - "fsccl61/pipeline/**"
       - ".github/workflows/build-h6-executor-bundle.yml"
   workflow_dispatch:

@@ -22,6 +22,7 @@ ROOT_DOCS = {
     "STAGE_A_2026-12-05.md",
 }
 EXACT = {
+    ".gitignore",
     "tests/test_h6_task_conditioned_projection.py",
     "tests/test_glia61_infra.py",
     "tests/make_source_manifest.py",

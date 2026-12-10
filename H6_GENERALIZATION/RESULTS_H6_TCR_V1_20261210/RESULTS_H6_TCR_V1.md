@@ -8,7 +8,7 @@
 ## 0. 结论摘要
 
 1. **12/12 候选 run 全部完成**，`run_record.status=COMPLETED`，`task_proj_runtime.passed=true`，commit/profile/类别顺序/数据 MD5 全部一致，repo clean。
-2. **同代码对照（P1/P2/P3，Stage2 `ee9a32b`）上，H6-TCR v1 基本是 null result。**
+2. **同基线路径对照（P1/P2/P3，Stage2 `ee9a32b`，TCR 关闭）上，H6-TCR v1 基本是 null result。** 静态 diff 显示训练路径的改动全部位于 `GLIA_H6_TCR` 分支之后；TCR 关闭时 `_current_operator` 的 `has_global` 分支与旧实现代数等价。
    - `A_last`：P1 −0.01、P2 −0.13、P3 −0.01 pp；P1/P2 三个 seed 全部为负，P3 1/3 为正。
    - `A_inc`：−0.11 / −0.18 / −0.06 pp。
    - `F_last`：−0.10 / −0.06 / −0.05 pp（负值表示遗忘略降，3/3 seeds 方向一致，但幅度均小于 0.2pp）。
@@ -49,7 +49,7 @@
 | P3 | H6 | 22.16 ± 0.57 | 34.71 ± 0.92 | 12.56 ± 0.36 | 13.22 ± 0.38 |
 | P3 | B0 | 19.19 ± 0.35 | 29.65 ± 0.82 | 10.46 ± 0.59 | 11.01 ± 0.62 |
 
-\* P0 的 H6/B0 是 30ep 历史控制：H6 来自 FSCCL-61 stage1c `h6eff_30ep`，B0 来自官方 30ep 控制（commit `73c9717…`）。P1–P3 控制来自 Stage2 `ee9a32b` 同代码 30ep 矩阵。
+\* P0 的 H6/B0 是 30ep 历史控制：H6 来自 FSCCL-61 stage1c `h6eff_30ep`，B0 来自官方 30ep 控制（commit `73c9717…`）。P1–P3 控制来自 Stage2 `ee9a32b` 的 30ep 矩阵，TCR 关闭；`ee9a32b..31ea698` 的训练路径 diff 全部在 `is_tcr` 守卫内，基线分支逐项保持等价。
 
 **口径**：`A_inc = mean(diag)`；`F_last = mean(diag − final)`（含末任务，T10 即 F10、T20 即 F20）；`F_old` 去掉末任务（F9/F19）。不把“后续重新评估的旧任务最大值”当作 best。
 
@@ -85,7 +85,7 @@ P0 的 task0 轨迹在 row 0–4 与 H6 控制逐位一致（`84.27, 77.17, 72.8
 
 1. **干预窗口很窄**：APG 从 task 6（T10）/ task 12（T20）才接入 CE 特征路由。T10 只有最后 4 个任务边界、T20 只有最后 8 个边界能受到 TCR 影响；前 6/12 个任务的学习轨迹与 H6 完全相同。这决定了任何端点效应都只能是“后段重分配”的间接结果。
 2. **随机置换下风险近似平坦**：P1/P2 的类相似度分布没有 canonical 超类结构，softmax 权重差别小，算子接近 H6 的全局投影；因此 null 是机制可预期的，不是运行失败。
-3. **P0 的 cross-build 控制不干净**：前 5 个任务 diag 一致说明数据、初始化和前段训练相同；task 5 分叉说明控制与候选在该边界已经不是同一行为。P0 的 +1.9 A_last / −10.7 task0 只能作为“值得用同代码控制复核的结构信号”，不能写成 TCR 结论。
+3. **P0 的 cross-build 控制不干净**：前 5 个任务 diag 一致说明数据、初始化和前段训练相同；task 5 分叉说明控制与候选在该边界已经不是同一行为。候选侧 task 5 只有 `_task_p` 的构建（probe 在 task 2–4 已运行且未改变轨迹），APG 路由要到 task 6 才生效，adapter 路径也只在 naive 臂使用 `_current_operator`；因此这个分叉只能来自控制与候选的非 TCR 差异。P0 的 +1.9 A_last / −10.7 task0 只能作为“值得用同基线控制复核的结构信号”，不能写成 TCR 结论。
 4. **P0 200ep 锚点不可比**：H6 200ep `A_last 53.32 / F_last 14.28`，B0 `52.07 / 14.79`；30ep 候选 `36.38 / 10.00`。预算和协议不同，不做差值解释。
 5. **30ep 不是 Gate**：本轮不判定 Gate A/B/C，也不能外推到 200ep。
 
@@ -93,7 +93,7 @@ P0 的 task0 轨迹在 row 0–4 与 H6 控制逐位一致（`84.27, 77.17, 72.8
 
 1. **不进入 200ep，不启动 autoresearch。**
 2. **只做一次 H6 内部参数调整**，不要换机制家族：建议 `GLIA_APG_TASK_MIX` 0.5 → 0.75（提高 task-conditioned 投影占比，保持 `TASK_BASE=0.75`、`K=8`、`TEMP=0.1` 不变），然后重跑同一 12-run 矩阵。理由：当前 0.5 的混合把一半算子留在 H6 全局投影上，实测效应只有 0.1pp；这是最小可归因的强度调整。
-3. **P0 若要解释，需一个同代码 P0 H6 30ep 控制**（3 runs）。这与“不重跑旧控制”冲突，必须由 Brain 明确授权；否则 P0 永远只能标 `descriptive`。
+3. **P0 若要解释，需一个同基线 P0 H6 30ep 控制**（3 runs，TCR 关闭、同一 commit）。这与“不重跑旧控制”冲突，必须由 Brain 明确授权；否则 P0 永远只能标 `descriptive`。
 4. **R1 H6 复用状态需要裁决**：是恢复“argv 沉默不算冲突”的 R1 语义（args dump 已记录 256），还是保留严格双源规则并把 3 个 H6 P0 标为 `MISSING_SOURCE_EVIDENCE`。两种都不影响已重算的 30ep 指标，但影响 P0 身份表述。
 
 ## 8. 产物

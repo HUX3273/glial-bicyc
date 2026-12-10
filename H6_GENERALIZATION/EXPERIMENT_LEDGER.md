@@ -61,7 +61,7 @@ P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0.
 
 12/12 candidate runs completed (`P0–P3 × seeds 0/1/2`, 30ep/task, batch 256), all with `task_proj_runtime.passed=true`, clean repo at `31ea698`, candidate profile SHA `4e3a5cea…`, and the frozen class-order/data hashes. Full report and machine-readable aggregate are in `RESULTS_H6_TCR_V1_20261210/`.
 
-Same-code comparison is available only for P1/P2/P3 (Stage2 `ee9a32b` controls). There H6-TCR v1 is effectively neutral: ΔA_last = −0.01 / −0.13 / −0.01 pp, ΔA_inc = −0.11 / −0.18 / −0.06 pp, ΔF_last = −0.10 / −0.06 / −0.05 pp. All three seeds move in the same direction on Forget, but the magnitude is below 0.2 pp and no accuracy gain appears.
+A same-baseline-path comparison is available only for P1/P2/P3 (Stage2 `ee9a32b` controls with TCR off). The `ee9a32b..31ea698` training-path diff sits behind `is_tcr` guards, and the `has_global` operator branch is algebraically equivalent, so the archived controls remain valid. There H6-TCR v1 is effectively neutral: ΔA_last = −0.01 / −0.13 / −0.01 pp, ΔA_inc = −0.11 / −0.18 / −0.06 pp, ΔF_last = −0.10 / −0.06 / −0.05 pp. All three seeds move in the same direction on Forget, but the magnitude is below 0.2 pp and no accuracy gain appears.
 
 P0 uses the FSCCL-61 `h6eff_30ep` control. Its diag matches the candidate bit-for-bit through task 4, then diverges at task 5 (task0 row5 60.53 vs 53.17), before the APG router can act (start task 6). The P0 control is therefore a cross-build reference, not a same-code comparator; P0 deltas are descriptive and must not be attributed to H6-TCR.
 

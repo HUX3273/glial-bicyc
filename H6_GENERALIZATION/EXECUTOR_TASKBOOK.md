@@ -67,10 +67,10 @@ Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/r
 
 ```bash
 ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210
-python FSCCL76/run_protocol.py --protocol P0 --method H6-TCR --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P1 --method H6-TCR --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P2 --method H6-TCR --seed 0 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P3 --method H6-TCR --seed 0 --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P0 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P1 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P2 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
+python FSCCL76/run_protocol.py --protocol P3 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
 wait
 ```
 

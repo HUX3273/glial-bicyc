@@ -93,9 +93,11 @@ Also report task0, task1, and per-task deltas. Task-level metrics are diagnostic
 
 ## 6. Decision rule (one useful readout, not a gate maze)
 
-- If H6-TCR improves Forget in P1/P2/P3 while retaining H6's A_last/A_inc advantage and does not damage P0, keep it as the next H6 candidate.
-- If Forget improves but accuracy drops, do not discard the direction immediately: report the exact trade-off and let Brain make one targeted adjustment to the existing H6 projection strength/mix.
-- If no useful effect appears, report it as one negative iteration. Do not expand into a new mechanism family or add more gates.
+- Report paired-seed means and per-seed directions for (A_{last}), (A_{inc}), and Forget. Do not use seed 0 as a performance gate.
+- If H6-TCR improves Forget in P1/P2/P3 and keeps (A_{last})/(A_{inc}) at least competitive with H6, continue with one targeted adjustment of the existing APG projection strength/mix; do not discard the direction for a trade-off.
+- If it improves all three metrics over H6 on the CIFAR protocol matrix, advance the same H6-internal mapping to the remaining BiCyc paper protocols.
+- If the result is mixed or neutral, use the per-task risk/basis diagnostics to make one targeted H6 adjustment and run the next paired iteration. Do not switch mechanism families or add a gate maze.
+- **Final research target:** on every supported protocol, H6-Generalized must improve (A_{last}) and (A_{inc}), reduce Forget versus H6, and also remain better than official BiCyc. This first 30ep matrix cannot establish that final claim.
 - Do not interpret a 30ep result as a 200ep result.
 
 ## 7. Hard boundaries

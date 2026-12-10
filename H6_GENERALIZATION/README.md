@@ -35,6 +35,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [Design and evidence](H6_TCR_V1_DESIGN.md)
 - [Prepared 20-round autoresearch plan (not yet authorized)](AUTORESEARCH_20_ROUNDS.md)
 - [Paper protocol registry](PAPER_PROTOCOL_REGISTRY.md)
+- [Complete paper protocol lock for all eight benchmark cells and all ablations](PAPER_PROTOCOL_LOCK.md)
 - [Executor taskbook](EXECUTOR_TASKBOOK.md)
 - [Experiment ledger](EXPERIMENT_LEDGER.md)
 - [Candidate profile](profiles/h6_tcr_v1.json)
@@ -44,7 +45,8 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [x] Inspect H6 source and effective profile.
 - [x] Recheck Stage 2R-R1 evidence and current audit status.
 - [x] Reconstruct all eight BiCyc main benchmark cells and the paper's CIFAR ablation inventory from the paper, official BiCyc code, and AdaGauss references.
-- [ ] Close missing ImageNet-100/CUB launch and seed details plus paper/code hyperparameter discrepancies before broad autoresearch.
+- [x] Reconstruct all eight main paper benchmark cells and all reported CIFAR ablation/diagnostic families; explicitly record unresolved ImageNet-100/CUB launch/seed details and paper/code hyperparameter discrepancies.
+- [ ] Pre-register our own deterministic five-seed manifests for ImageNet-100 and CUB before those runs.
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
 - [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
 - [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.

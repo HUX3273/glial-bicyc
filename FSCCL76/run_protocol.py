@@ -684,6 +684,8 @@ def main() -> int:
                     "h6_projection_budget_base_rank": int(expected_cfg["GLIA_APG_OLD_K"]),
                     "h6_projection_budget_base_strength": float(expected_cfg["GLIA_APG_OLD_PROJ"]),
                     "apg_old_k": int(expected_cfg["GLIA_APG_OLD_K"]),
+                    "h6_retention_schedule": "off",
+                    "h6_retention_applied": False,
                 })
             for key, want in expected_attrs.items():
                 got = attrs[key]

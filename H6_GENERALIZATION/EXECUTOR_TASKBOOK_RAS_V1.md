@@ -109,6 +109,43 @@ The runtime audit must verify:
 
 No seed-performance early stopping. Complete all 15 runs unless a run has an actual engineering failure; preserve all partial evidence if interrupted.
 
+### Exact launch commands
+
+Run the three P0 H6 controls first, on the same commit:
+
+    ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_ras_v1_20261211
+    pids=()
+    python FSCCL76/run_protocol.py --protocol P0 --method H6 --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1-P0-H6-control &
+    pids+=("$!")
+    python FSCCL76/run_protocol.py --protocol P0 --method H6 --seed 1 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1-P0-H6-control &
+    pids+=("$!")
+    python FSCCL76/run_protocol.py --protocol P0 --method H6 --seed 2 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1-P0-H6-control &
+    pids+=("$!")
+    status=0
+    for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+    [ "$status" -eq 0 ] || exit "$status"
+
+Then run the 12 candidate runs. Each seed wave runs four protocols concurrently; wait for the full wave before starting the next seed:
+
+    ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_ras_v1_20261211
+    PROFILE=H6_GENERALIZATION/profiles/h6_ras_v1.json
+    for SEED in 0 1 2; do
+      pids=()
+      python FSCCL76/run_protocol.py --protocol P0 --method H6-RAS --candidate-profile "$PROFILE" --seed "$SEED" --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1 &
+      pids+=("$!")
+      python FSCCL76/run_protocol.py --protocol P1 --method H6-RAS --candidate-profile "$PROFILE" --seed "$SEED" --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1 &
+      pids+=("$!")
+      python FSCCL76/run_protocol.py --protocol P2 --method H6-RAS --candidate-profile "$PROFILE" --seed "$SEED" --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1 &
+      pids+=("$!")
+      python FSCCL76/run_protocol.py --protocol P3 --method H6-RAS --candidate-profile "$PROFILE" --seed "$SEED" --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-RAS-v1 &
+      pids+=("$!")
+      status=0
+      for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+      [ "$status" -eq 0 ] || exit "$status"
+    done
+
+Do not run H6 controls and candidate waves simultaneously on the same GPUs. Preserve stdout/stderr per run or through the executor's standard run wrapper.
+
 ## 7. Required aggregation
 
 For every protocol compare H6-RAS, H6 and official B0:

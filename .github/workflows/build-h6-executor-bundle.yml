@@ -1,4 +1,5 @@
 name: Build H6-Generalization executor bundle
+# Rebuild the curated ZIP whenever the handoff source changes.
 
 on:
   push:

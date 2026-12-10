@@ -644,6 +644,7 @@ def main() -> int:
             expected_classes=task_order[t],
             num_tasks=num_tasks,
             classes_per_task=classes_per_task,
+            expect_class_ca=(args.method == "H6"),
         )
         if pre["errors"]:
             A.append_jsonl(audit_dir / "task_index_audit.jsonl", pre)

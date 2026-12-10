@@ -259,55 +259,52 @@ def audit_task_state(
     num_tasks: int,
     classes_per_task: int,
     feature_dim: int = 64,
+    expect_class_ca: bool = False,
 ) -> dict[str, Any]:
     """Audit task boundary, class indices, prototypes and adapter dimension.
+
+    The official BiCyC ``Appr`` owns its own ResNet and *not* the framework
+    ``LLL_Net``; therefore ``model.heads``/``model.task_cls`` are not valid
+    task-boundary evidence here.  The authoritative task boundary is
+    ``appr.task_offset`` + ``appr.classes_in_tasks`` plus the dataset's
+    global ``class_indices`` slice and local labels.
 
     Returns a record.  Non-empty ``errors`` must abort the run.
     """
     errors: list[str] = []
     ds = getattr(trn_loader, "dataset", None)
-    actual_classes = _as_list(getattr(ds, "class_indices", []))
-    actual_classes = [int(x) for x in actual_classes]
-    if actual_classes != [int(x) for x in expected_classes]:
-        errors.append(f"class_indices mismatch: {actual_classes} != {expected_classes}")
-    if len(actual_classes) != classes_per_task:
-        errors.append(f"class count {len(actual_classes)} != {classes_per_task}")
+    global_classes = _as_list(getattr(ds, "class_indices", []))
+    global_classes = [int(x) for x in global_classes]
+    if len(global_classes) != 100:
+        errors.append(f"dataset.class_indices length {len(global_classes)} != 100")
+    local_labels = sorted(set(int(x) for x in _as_list(getattr(ds, "labels", []))))
+    expected_local = list(range(classes_per_task))
+    if local_labels != expected_local:
+        errors.append(f"dataset local labels mismatch: {local_labels} != {expected_local}")
 
-    model = getattr(appr, "model", None)
-    task_cls = _as_list(getattr(model, "task_cls", []))
-    task_offset_model = _as_list(getattr(model, "task_offset", []))
-    heads = getattr(model, "heads", None)
-    try:
-        heads_len = len(heads)
-        head_out = int(heads[t].out_features)
-    except Exception:
-        heads_len, head_out = -1, -1
     appr_offsets = _as_list(getattr(appr, "task_offset", []))
     classes_in_tasks = _as_list(getattr(appr, "classes_in_tasks", []))
     n_existing = int(t)
     expected_offsets = [i * classes_per_task for i in range(n_existing + 1)]
-    expected_task_cls = [classes_per_task] * (n_existing + 1)
-
-    if [int(x) for x in task_cls] != expected_task_cls:
-        errors.append(f"model.task_cls mismatch: {task_cls} != {expected_task_cls}")
-    if [int(x) for x in task_offset_model] != expected_offsets:
-        errors.append(f"model.task_offset mismatch: {task_offset_model} != {expected_offsets}")
-    if heads_len != n_existing + 1:
-        errors.append(f"model.heads length {heads_len} != {n_existing + 1}")
-    if head_out != classes_per_task:
-        errors.append(f"current head out_features {head_out} != {classes_per_task}")
+    expected_task_cls = [classes_per_task] * n_existing
     if [int(x) for x in appr_offsets] != expected_offsets:
         errors.append(f"appr.task_offset mismatch: {appr_offsets} != {expected_offsets}")
-    if [int(x) for x in classes_in_tasks] != expected_task_cls[:n_existing]:
-        errors.append(f"appr.classes_in_tasks mismatch: {classes_in_tasks} != {expected_task_cls[:n_existing]}")
+    if [int(x) for x in classes_in_tasks] != expected_task_cls:
+        errors.append(f"appr.classes_in_tasks mismatch: {classes_in_tasks} != {expected_task_cls}")
+    offset = int(appr_offsets[t]) if len(appr_offsets) > t else int(t) * classes_per_task
+    actual_classes = global_classes[offset:offset + classes_per_task]
+    if actual_classes != [int(x) for x in expected_classes]:
+        errors.append(
+            f"global class slice mismatch at offset {offset}: {actual_classes} != {expected_classes}")
 
     s = int(getattr(appr, "S", -1))
     if s != feature_dim:
         errors.append(f"appr.S {s} != {feature_dim}")
     ca = getattr(appr, "class_ca_states", None)
     ca_shape = _shape(ca)
-    if ca_shape != [100]:
-        errors.append(f"class_ca_states shape {ca_shape} != [100]")
+    if expect_class_ca:
+        if ca_shape != [100]:
+            errors.append(f"class_ca_states shape {ca_shape} != [100]")
     means_shape = _shape(getattr(appr, "means", None))
     covs_shape = _shape(getattr(appr, "covs", None))
     expected_old = n_existing * classes_per_task
@@ -321,12 +318,10 @@ def audit_task_state(
     return {
         "event": "task_pre",
         "task": int(t),
-        "expected_classes": [int(x) for x in expected_classes],
-        "actual_classes": actual_classes,
-        "model_task_cls": [int(x) for x in task_cls],
-        "model_task_offset": [int(x) for x in task_offset_model],
-        "heads_len": heads_len,
-        "head_out_features": head_out,
+        "expected_classes_global": [int(x) for x in expected_classes],
+        "actual_classes_global": actual_classes,
+        "dataset_global_order_head": global_classes[:10],
+        "dataset_local_labels": local_labels,
         "appr_task_offset": [int(x) for x in appr_offsets],
         "classes_in_tasks": [int(x) for x in classes_in_tasks],
         "S": s,

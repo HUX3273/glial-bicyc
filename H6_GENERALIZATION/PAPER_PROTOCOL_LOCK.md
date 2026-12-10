@@ -170,7 +170,7 @@ The protocol reconstruction above was checked against these exact upstream revis
 
 For a reproduction, hash the exact local files again. These blob IDs pin the upstream source evidence used to write this lock; they do not imply that missing BiCyc ImageNet/CUB launch scripts exist.
 
-## 9. Source identities
+## 8. Source identities
 
 - BiCyc paper: ICLR 2026, “Two-Way Is Better Than One: Bidirectional Alignment with Cycle Consistency for Exemplar-Free Class-Incremental Learning”.
 - Paper PDF: https://proceedings.iclr.cc/paper_files/paper/2026/file/c1e16692b361782abafe936bd7ac2d75-Paper-Conference.pdf

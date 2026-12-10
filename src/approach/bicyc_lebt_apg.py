@@ -425,6 +425,12 @@ class Appr(LEBTAppr, APGAppr):
             incoming = len(np.unique(trn_loader.dataset.labels))
             offsets = build_observed_task_offsets(prefix, incoming)
             old_n = int(prefix[-1])
+            old_means = getattr(self, "means", None)
+            if old_means is None or int(old_means.shape[0]) != old_n:
+                raise RuntimeError(
+                    f"H6-RPB old means count {None if old_means is None else int(old_means.shape[0])} "
+                    f"does not match task_offset old-class count {old_n}"
+                )
             active = int(t) >= int(self.apg_start_task)
             if active:
                 rank, strength, projection_record = build_h6_projection_budget(

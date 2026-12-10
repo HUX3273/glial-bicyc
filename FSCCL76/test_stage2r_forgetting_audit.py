@@ -210,7 +210,9 @@ class TestCompleteness(unittest.TestCase):
             for protocol, t in (("P1", 10), ("P2", 10), ("P3", 20)):
                 for method in ("B0", "H6"):
                     for seed in (0, 1, 2):
-                        make_run(root, protocol, method, seed, t=t)
+                        make_run(root, protocol, method, seed, t=t,
+                                 base_hash=s2r.EXPECTED_BASE[(protocol, method)],
+                                 order_sha=s2r.EXPECTED_ORDER[protocol])
             report = s2r.build_report(
                 run_root=root, smoke_root=None, official_root=None,
                 official_preflight=None, official_baseline=None, h6_root=None,

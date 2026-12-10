@@ -415,6 +415,7 @@ def main() -> int:
         "run_config_hash": run_config_hash,
         "h6_profile": h6_name if is_h6 else "",
         "candidate_profile": "H6-TCR-v1" if is_tcr else "",
+        "candidate_env": {k: v for k, v in run_cfg.items() if k.startswith("GLIA_APG_TASK_") or k == "GLIA_H6_TCR"} if is_tcr else {},
         "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
         "num_tasks": num_tasks,
         "classes_per_task": classes_per_task,
@@ -814,6 +815,20 @@ def main() -> int:
                 final_checks["passed"] = False
                 final_checks.setdefault("errors", []).append(
                     f"final hash {final_hash} != {h6_base_hash}")
+        if is_tcr:
+            expected_tcr_env = {
+                "GLIA_H6_TCR": "1",
+                "GLIA_APG_TASK_PROJ": "1",
+                "GLIA_APG_TASK_K": "8",
+                "GLIA_APG_TASK_TEMP": "0.1",
+                "GLIA_APG_TASK_MIX": "0.5",
+                "GLIA_APG_TASK_BASE": "0.75",
+            }
+            actual_tcr_env = {k: os.environ.get(k, "") for k in expected_tcr_env}
+            if actual_tcr_env != expected_tcr_env:
+                final_checks["passed"] = False
+                final_checks.setdefault("errors", []).append(
+                    f"H6-TCR environment changed: {actual_tcr_env}")
         A.write_json(audit_dir / "05_final_config.json", {
             "stage": "final_config",
             "config": final_cfg,

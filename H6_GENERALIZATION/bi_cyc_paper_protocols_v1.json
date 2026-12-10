@@ -85,7 +85,9 @@
         "train": 50000,
         "test": 10000
       },
-      "official_script": "scripts/cifar-10x10.sh"
+      "official_script": "scripts/cifar-10x10.sh",
+      "data_manifest_required": true,
+      "data_root": "/data/cifar100 (official dataset_config)"
     },
     {
       "id": "C20",
@@ -123,7 +125,9 @@
         "train": 50000,
         "test": 10000
       },
-      "official_script": "scripts/cifar-20x5.sh"
+      "official_script": "scripts/cifar-20x5.sh",
+      "data_manifest_required": true,
+      "data_root": "/data/cifar100 (official dataset_config)"
     },
     {
       "id": "T10",
@@ -161,7 +165,9 @@
         "train": 100000,
         "validation": 10000
       },
-      "official_script": "scripts/tiny-10x20.sh"
+      "official_script": "scripts/tiny-10x20.sh",
+      "data_manifest_required": true,
+      "data_root": "/data/hx5239 (hard-coded in official data_loader)"
     },
     {
       "id": "T20",
@@ -199,7 +205,9 @@
         "train": 100000,
         "validation": 10000
       },
-      "official_script": "scripts/tiny-20x10.sh"
+      "official_script": "scripts/tiny-20x10.sh",
+      "data_manifest_required": true,
+      "data_root": "/data/hx5239 (hard-coded in official data_loader)"
     },
     {
       "id": "I10",
@@ -239,7 +247,8 @@
         "validation": 5000
       },
       "data_manifest_required": true,
-      "official_script": null
+      "official_script": null,
+      "data_root": "/data/imagenet1k (official dataset_config)"
     },
     {
       "id": "I20",
@@ -279,7 +288,8 @@
         "validation": 5000
       },
       "data_manifest_required": true,
-      "official_script": null
+      "official_script": null,
+      "data_root": "/data/imagenet1k (official dataset_config)"
     },
     {
       "id": "B10",
@@ -323,7 +333,8 @@
       "epochs_per_task": 200,
       "epochs_origin": "our_inherited_AdaGauss_code_preregistration_not_paper_stated",
       "data_manifest_required": true,
-      "official_script": null
+      "official_script": null,
+      "data_root": "/data/CUB_200_2011 (official dataset_config)"
     },
     {
       "id": "B20",
@@ -367,7 +378,8 @@
       "epochs_per_task": 200,
       "epochs_origin": "our_inherited_AdaGauss_code_preregistration_not_paper_stated",
       "data_manifest_required": true,
-      "official_script": null
+      "official_script": null,
+      "data_root": "/data/CUB_200_2011 (official dataset_config)"
     }
   ],
   "ablations": {

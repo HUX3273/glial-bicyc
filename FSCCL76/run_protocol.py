@@ -277,7 +277,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB"])
     ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
@@ -289,10 +289,11 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS")
+    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB")
     is_tcr = args.method == "H6-TCR"
     is_ras = args.method == "H6-RAS"
-    is_h6_candidate = is_tcr or is_ras
+    is_rpb = args.method == "H6-RPB"
+    is_h6_candidate = is_tcr or is_ras or is_rpb
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -306,7 +307,8 @@ def main() -> int:
     candidate_profile_sha256 = ""
     candidate_env = {}
     if is_h6_candidate:
-        default_profile = "h6_tcr_v1.json" if is_tcr else "h6_ras_v1.json"
+        default_profile = ("h6_tcr_v1.json" if is_tcr else
+                           "h6_ras_v1.json" if is_ras else "h6_rpb_v1.json")
         profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
             repo / "H6_GENERALIZATION" / "profiles" / default_profile
         )
@@ -335,7 +337,7 @@ def main() -> int:
             task_base = float(candidate_env["GLIA_APG_TASK_BASE"])
             if not (1 <= task_k <= 64 and task_temp > 0 and 0 <= task_mix <= 1 and 0 <= task_base <= 1):
                 raise RuntimeError(f"invalid H6-TCR hyperparameters: {candidate_env}")
-        else:
+        elif is_ras:
             allowed_keys = {
                 "GLIA_H6_RETENTION_SCHEDULE", "GLIA_H6_RETENTION_REFERENCE_RATIO",
                 "GLIA_H6_RETENTION_ALPHA", "GLIA_H6_RETENTION_MAX_SCALE",
@@ -349,10 +351,22 @@ def main() -> int:
             max_scale = float(candidate_env["GLIA_H6_RETENTION_MAX_SCALE"])
             if not (math.isfinite(ref_ratio) and ref_ratio > 0 and math.isfinite(alpha) and alpha >= 0 and math.isfinite(max_scale) and max_scale >= 1):
                 raise RuntimeError(f"invalid H6-RAS hyperparameters: {candidate_env}")
+        else:
+            allowed_keys = {
+                "GLIA_APG_OLD_BUDGET_SCHEDULE",
+                "GLIA_APG_OLD_BUDGET_REFERENCE_RATIO",
+            }
+            if not candidate_profile_name or set(candidate_env) != allowed_keys:
+                raise RuntimeError("H6-RPB profile must name exactly the two approved environment keys")
+            if candidate_env["GLIA_APG_OLD_BUDGET_SCHEDULE"] != "ratio_trace_v1":
+                raise RuntimeError("H6-RPB must enable ratio_trace_v1")
+            ref_ratio = float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"])
+            if not math.isfinite(ref_ratio) or abs(ref_ratio - 6.0) > 1e-12:
+                raise RuntimeError("H6-RPB reference ratio is frozen at 6.0")
         candidate_profile_path = str(profile_path.relative_to(repo))
         candidate_profile_sha256 = A.sha256_file(profile_path)
     elif args.candidate_profile:
-        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR or H6-RAS")
+        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR, H6-RAS or H6-RPB")
 
     protocol, pinfo = load_protocol(args.protocol)
     num_tasks = int(pinfo["num_tasks"])
@@ -615,6 +629,12 @@ def main() -> int:
             "h6_retention_schedule": str(getattr(obj, "h6_retention_schedule", "off")),
             "h6_retention_applied": bool(getattr(obj, "_h6_retention_schedule_applied", False)),
             "h6_retention_records": list(getattr(obj, "_h6_retention_schedule_records", [])),
+            "h6_projection_budget_schedule": str(getattr(obj, "h6_projection_budget_schedule", "off")),
+            "h6_projection_budget_reference_ratio": float(getattr(obj, "h6_projection_budget_reference_ratio", -1)),
+            "h6_projection_budget_base_rank": int(getattr(obj, "_h6_projection_budget_base_rank", -1)),
+            "h6_projection_budget_base_strength": float(getattr(obj, "_h6_projection_budget_base_strength", -1)),
+            "h6_projection_budget_records": list(getattr(obj, "_h6_projection_budget_records", [])),
+            "apg_old_k": int(getattr(obj, "apg_old_k", -1)),
             "lambda_bi": float(getattr(obj, "lambda_bi", -1)),
             "lamb": float(getattr(obj, "lamb", -1)),
             "lebt_mode": bool(getattr(obj, "lebt_mode", False)),
@@ -656,6 +676,14 @@ def main() -> int:
             if is_ras:
                 expected_attrs.update({
                     "h6_retention_schedule": candidate_env["GLIA_H6_RETENTION_SCHEDULE"],
+                })
+            if is_rpb:
+                expected_attrs.update({
+                    "h6_projection_budget_schedule": candidate_env["GLIA_APG_OLD_BUDGET_SCHEDULE"],
+                    "h6_projection_budget_reference_ratio": float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"]),
+                    "h6_projection_budget_base_rank": int(expected_cfg["GLIA_APG_OLD_K"]),
+                    "h6_projection_budget_base_strength": float(expected_cfg["GLIA_APG_OLD_PROJ"]),
+                    "apg_old_k": int(expected_cfg["GLIA_APG_OLD_K"]),
                 })
             for key, want in expected_attrs.items():
                 got = attrs[key]
@@ -724,6 +752,41 @@ def main() -> int:
                     "records": records,
                     "scales": [float(x) for x in scales],
                 }
+            if is_rpb:
+                records = list(getattr(self, "_h6_projection_budget_records", []))
+                if len(records) != int(t) + 1:
+                    raise RuntimeError(
+                        f"H6-RPB schedule prefix mismatch at task {t}: records={len(records)}"
+                    )
+                rec = records[-1]
+                if int(rec.get("task", -1)) != int(t):
+                    raise RuntimeError("H6-RPB schedule task index mismatch")
+                incoming = len(set(int(x) for x in trn_loader.dataset.labels))
+                expected_rank, expected_strength, expected = appr_mod.build_h6_projection_budget(
+                    int(rec["old_classes"]), incoming,
+                    reference_ratio=float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"]),
+                    base_rank=int(expected_cfg["GLIA_APG_OLD_K"]),
+                    base_strength=float(expected_cfg["GLIA_APG_OLD_PROJ"]),
+                    feature_dim=int(getattr(self, "S", 64)),
+                )
+                active = int(t) >= int(self.apg_start_task)
+                rank_want = expected_rank if active else int(expected_cfg["GLIA_APG_OLD_K"])
+                strength_want = expected_strength if active else float(expected_cfg["GLIA_APG_OLD_PROJ"])
+                if bool(rec.get("apg_active")) != active:
+                    raise RuntimeError(f"H6-RPB active flag mismatch at task {t}")
+                if int(getattr(self, "apg_old_k", -1)) != rank_want:
+                    raise RuntimeError(f"H6-RPB runtime rank mismatch at task {t}")
+                if abs(float(getattr(self, "apg_old_proj", -1)) - strength_want) > 1e-9:
+                    raise RuntimeError(f"H6-RPB runtime strength mismatch at task {t}")
+                if active:
+                    if abs(float(rec["scheduled_trace_budget"]) - 8.0) > 1e-8:
+                        raise RuntimeError(f"H6-RPB trace budget changed at task {t}")
+                    if abs(float(rec["effective_trace_budget"]) - 8.0) > 1e-8:
+                        raise RuntimeError(f"H6-RPB realized trace budget changed at task {t}")
+                    if int(rec["basis_rank"]) != rank_want:
+                        raise RuntimeError(f"H6-RPB actual basis rank mismatch at task {t}")
+                runtime["projection_budget_schedule"] = list(records)
+                runtime["projection_budget_last"] = dict(rec)
             return result
 
         Appr.pre_train_process = audited_pre
@@ -891,7 +954,7 @@ def main() -> int:
             "final_config_hash": final_hash,
             "expected_final_hash": h6_base_hash if is_h6 else run_config_hash,
             "passed": True,
-            "candidate_env": {k: os.environ.get(k, "") for k in ("GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K", "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE")} if is_h6_candidate else {},
+            "candidate_env": {k: os.environ.get(k, "") for k in candidate_env} if is_h6_candidate else {},
         }
         if is_h6:
             errs = A.compare_configs(expected_cfg, final_cfg)
@@ -952,6 +1015,8 @@ def main() -> int:
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
             "retention_schedule": runtime.get("retention_schedule", {}),
             "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
+            "projection_budget_schedule": runtime.get("projection_budget_schedule", []),
+            "projection_budget_schedule_path": str(appr_policy_dir / "h6_projection_budget_schedule.json") if is_rpb else "",
             "candidate_env": dict(candidate_env) if is_h6_candidate else {},
             "actual_attrs": runtime.get("attrs", {}),
             "runtime_identity": str(run_dir / "run_identity.json"),

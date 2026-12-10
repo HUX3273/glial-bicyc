@@ -2,7 +2,8 @@
 
 **状态：** `PASS`（18/18 runs，0 failed）  
 **日期：** 2026-12-10（UTC+8）  
-**代码 HEAD：** `ee9a32b`（`FSCCL-76 accept official global-order dataset labels`）  
+**代码 HEAD（运行）：** `ee9a32b`（`FSCCL-76 accept official global-order dataset labels`）  
+**文档提交：** `f1b2ba9`  
 **运行根：** `/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210`
 
 ## 1. 执行范围

@@ -1,244 +1,157 @@
 {
-  "status": "BLOCKED_IDENTITY_MISMATCH",
+  "status": "APPROVED_STAGE0R",
   "series": "FSCCL-76",
   "title": "H6 Generalization Audit",
-  "generated_utc": "2026-12-10T05:06:16.786845+00:00",
+  "generated_utc": "2026-12-10T05:40:00+00:00",
+  "supersedes": "protocol/PROTOCOL_MANIFEST.json Stage-0 blocked state",
   "branch": "fsccl76-h6-generalization-audit",
-  "head": "e7b2946509eefe699e0246096dbd840a49a40476",
-  "tree": "485c50d6e9c25be7906631c6c16b06561d120ff9",
-  "working_tree": "clean",
+  "head_at_stage0": "e7b2946509eefe699e0246096dbd840a49a40476",
   "source_identity": {
     "official_bicyc_blob": "b6b82e4308066d209fd40670d145b8052a4cec49",
     "official_bicyc_sha256": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2",
-    "h6_effective_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+    "h6_effective_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "h6_phase20_config_hash": "a6b4d217b6b0ed85f9038054e6f449041b2d71bf5e62680b119a4c8009b577f4",
+    "data_loader_blob": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
+    "p0_loader_name": "official_loader_v1"
   },
-  "blocking_issues": [
-    "H6 identity conflict: taskbook env values are the historical H6 schedule, but e7b2946 Stage-3 H6-RESET uses FROZEN_H6_EFF scales=1.0x10 and APG_START_TASK=6. The taskbook values are overwritten at runtime.",
-    "P3 T=20 hardcoded 10-class path exists in bicyc_lebt_apg.py task-projection code. It is inactive under H6 defaults but violates the taskbook's no-hidden-10-task-assumption rule until explicitly resolved.",
-    "The taskbook calls P0 crop+flip, but the actual official loader blob used by both official B0 and H6 is crop+flip+TrivialAugmentWide. P0 reuse is valid only under the actual loader label.",
-    "No FSCCL76 runner exists yet; fsccl74/run_iusm.py hardcodes 10 tasks and a 10-column acc_tag matrix and is unsuitable for P3 T=20."
+  "resolved_brain_decisions": [
+    "H6 identity A: freeze FSCCL-74 Stage 3 H6_eff, commit e7b2946, base hash 2d93f81d...",
+    "P3 B1: hard-off GLIA_APG_TASK_PROJ; no H6 math change; preflight/post-policy/runtime checks.",
+    "P3 mapping: H6-EFF-PHASE20 with LEBT_START=10, APG_START=12, scales=1.0x20, blend=0.10, old_proj=0.5.",
+    "P0 loader: official_loader_v1 = RandomCrop + RandomHorizontalFlip + TrivialAugmentWide + Normalize."
   ],
-  "pending_brain_decisions": [
-    "Freeze H6_eff (recommended) or H6-legacy for P0/P1/P2/P3.",
-    "Resolve P3's inactive 10-class task-projection code path before any T=20 run.",
-    "Confirm P0 is the actual shared official loader (crop+flip+TAW), not a pure crop+flip protocol."
-  ],
+  "revoked_identity": {
+    "name": "H6-legacy",
+    "commit": "545b3d128c841e581299439bea207e5a06b96f91",
+    "reason": "different implementation/config; must not be mixed with H6_eff"
+  },
   "protocols": {
     "P0": {
-      "status": "REUSE_AND_EXTEND_BLOCKED",
+      "status": "REUSE_AUTHORIZED_FOR_200EP_AFTER_BRAIN_REVIEW",
       "dataset": "cifar100_icarl",
       "num_tasks": 10,
       "nc_first_task": 10,
       "epochs_per_task": 200,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        4
-      ],
-      "methods": [
-        "Official-B0",
-        "H6-RESET"
-      ],
+      "seeds": [0, 1, 2, 3, 4],
+      "methods": ["Official-B0", "H6_eff"],
       "reuse": {
         "official_b0": {
-          "seeds": [
-            0,
-            1,
-            2,
-            3,
-            4
-          ],
+          "seeds": [0, 1, 2, 3, 4],
           "source": "official5_paired_baseline.json"
         },
-        "h6_reset": {
-          "seeds": [
-            0,
-            1,
-            2
-          ],
+        "h6_eff": {
+          "seeds": [0, 1, 2],
           "source": "FSCCL74 Stage3 H6-RESET"
         },
         "new_runs": {
-          "h6_reset": [
-            3,
-            4
-          ]
-        }
+          "h6_eff": [3, 4]
+        },
+        "identity_verification_required": true
       },
-      "class_order": "P0_CANONICAL_T10"
+      "class_order": "P0_CANONICAL_T10",
+      "loader": "official_loader_v1"
     },
     "P1": {
-      "status": "BLOCKED_BEFORE_STAGE1",
-      "dataset": "cifar100_icarl_p1",
+      "status": "AUTHORIZED_FOR_30EP_VALIDATION",
+      "dataset": "cifar100_icarl",
       "num_tasks": 10,
       "nc_first_task": 10,
       "epochs_per_task": 200,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        4
-      ],
-      "methods": [
-        "Official-B0",
-        "H6-RESET"
-      ],
+      "seeds": [0, 1, 2, 3, 4],
+      "methods": ["Official-B0", "H6_eff"],
       "stage2_validation": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "epochs": 30
+        "seeds": [0, 1, 2],
+        "epochs": 30,
+        "n_runs": 6
       },
       "stage3_formal": {
-        "seeds": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
+        "seeds": [0, 1, 2, 3, 4],
         "epochs": 200,
-        "n_runs": 10
+        "n_runs": 10,
+        "authorized": false
       },
       "class_order": "P1_PERMUTATION_A_T10"
     },
     "P2": {
-      "status": "BLOCKED_BEFORE_STAGE1",
-      "dataset": "cifar100_icarl_p2",
+      "status": "AUTHORIZED_FOR_30EP_VALIDATION",
+      "dataset": "cifar100_icarl",
       "num_tasks": 10,
       "nc_first_task": 10,
       "epochs_per_task": 200,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        4
-      ],
-      "methods": [
-        "Official-B0",
-        "H6-RESET"
-      ],
+      "seeds": [0, 1, 2, 3, 4],
+      "methods": ["Official-B0", "H6_eff"],
       "stage2_validation": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "epochs": 30
+        "seeds": [0, 1, 2],
+        "epochs": 30,
+        "n_runs": 6
       },
       "stage3_formal": {
-        "seeds": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
+        "seeds": [0, 1, 2, 3, 4],
         "epochs": 200,
-        "n_runs": 10
+        "n_runs": 10,
+        "authorized": false
       },
       "class_order": "P2_PERMUTATION_B_T10"
     },
     "P3": {
-      "status": "BLOCKED_BEFORE_SMOKE",
-      "dataset": "cifar100_icarl_p3",
+      "status": "AUTHORIZED_FOR_SMOKE_AND_30EP_VALIDATION",
+      "dataset": "cifar100_icarl",
       "num_tasks": 20,
       "nc_first_task": 5,
+      "classes_per_task": 5,
       "epochs_per_task": 200,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        4
-      ],
-      "methods": [
-        "Official-B0",
-        "H6-PHASE20"
-      ],
+      "seeds": [0, 1, 2, 3, 4],
+      "methods": ["Official-B0", "H6-EFF-PHASE20"],
       "stage1_smoke": {
-        "seeds": [
-          0
-        ],
+        "seeds": [0],
         "epochs": 10,
-        "arms": [
-          "B0",
-          "H6-PHASE20"
-        ]
+        "arms": ["B0", "H6-EFF-PHASE20"],
+        "task_proj_required": "unset or 0"
       },
       "stage2_validation": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "epochs": 30
+        "seeds": [0, 1, 2],
+        "epochs": 30,
+        "n_runs": 6
       },
       "stage3_formal": {
-        "seeds": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
+        "seeds": [0, 1, 2, 3, 4],
         "epochs": 200,
-        "n_runs": 10
+        "n_runs": 10,
+        "authorized": false
       },
       "class_order": "P3_CANONICAL_T20",
       "h6_phase20": {
+        "name": "H6-EFF-PHASE20",
         "GLIA_LEBT_START_TASK": "10",
-        "GLIA_APG_START_TASK": "10",
-        "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339,1.0339,1.0339,1.0339,1.0339,1.0339",
+        "GLIA_APG_START_TASK": "12",
+        "GLIA_LEBT_LAMBDA_TASK_SCALES": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
         "n_scales": 20,
+        "GLIA_APG_BLEND": "0.10",
+        "GLIA_APG_OLD_PROJ": "0.5",
+        "base_config_hash": "a6b4d217b6b0ed85f9038054e6f449041b2d71bf5e62680b119a4c8009b577f4",
         "not_original_h6": true
       }
     }
   },
   "metrics": {
     "primary_readout": "official acc_tag",
-    "required": [
-      "A_last",
-      "A_inc",
-      "Forget_F9",
-      "Forget_F10"
-    ],
-    "T20_required": [
-      "A_last",
-      "A_inc",
-      "Forget_F19",
-      "Forget_F20"
-    ],
-    "F_definition": "F_last = mean over tasks of max_{k<=i} a[k,i] - a[last,i]; F_old excludes the final task's zero-forgetting entry",
-    "A_inc_definition": "mean(diag(acc_tag)) in percent, matching the Stage-3 aggregator and official baseline validation"
+    "required": ["A_last", "A_inc", "F_last", "F_old"],
+    "T10_required": ["F9", "F10"],
+    "T20_required": ["F19", "F20"],
+    "F_definition": "f_i = max_{k<=i} a[k,i] - a[last,i]; F_last includes the final zero; F_old excludes it",
+    "A_inc_definition": "mean(diag(acc_tag)) in percent, matching the Stage-3 aggregator"
   },
-  "gates": {
-    "Gate_A": {
-      "mean_delta_A_last_gt_0": true,
-      "mean_delta_A_inc_gt_0": true,
-      "mean_delta_F9_le_0_10pp": true,
-      "mean_delta_F10_le_0_10pp": true
-    },
-    "Gate_B": {
-      "paired_A_last_positive_min": "4/5",
-      "paired_A_inc_positive_min": "4/5",
-      "paired_F9_not_worse_min": "4/5"
-    },
-    "Gate_C": {
-      "task_level_mean_delta_floor_pp": -1.0,
-      "report_worst_single_seed_single_task_delta": true
-    },
-    "protocol_statuses": [
-      "PASS_GENERALIZATION",
-      "MIXED_GENERALIZATION",
-      "FAIL_GENERALIZATION",
-      "INVALID_EXPERIMENT"
-    ]
+  "mandatory_audits": {
+    "runtime_config_five_stage": true,
+    "t20_class_index": true,
+    "reuse_identity": true,
+    "gpu_schedule": true
+  },
+  "authorization": {
+    "stage0r": true,
+    "p3_10ep_smoke": true,
+    "p1_p2_p3_30ep_validation": true,
+    "200ep_formal": false,
+    "brain_review_before_200ep": true
   }
 }

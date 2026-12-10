@@ -1,27 +1,33 @@
-# FSCCL-76 · H6 Generalization Audit · Stage 0
+# FSCCL-76 · H6 Generalization Audit · Stage 0R
 
-**状态：** `BLOCKED_BEFORE_TRAINING`  
+**状态：** `PASS_FOR_STAGE1_SMOKE`  
 **日期：** 2026-12-10  
 **分支：** `fsccl76-h6-generalization-audit`  
-**HEAD：** `e7b2946509eefe699e0246096dbd840a49a40476`
+**Stage 0 基线 HEAD：** `e7b2946509eefe699e0246096dbd840a49a40476`
 
 ## 文件
 
-- `FSCCL76_STAGE0_AUDIT.md` — 完整静态审计、阻断项与裁决请求。
-- `PREREGISTRATION.md` — 预注册协议矩阵、指标与 Gate。
+- `FSCCL76_TASK_BOOK_V1.1.md` — Brain 裁决后的正式任务书。
+- `STAGE0R_AUDIT.md` — H6 身份再审计、P3 phase20 映射、P0 loader 确认。
+- `FSCCL76_STAGE0_AUDIT.md` — 历史 Stage 0 阻断审计（保留原貌，供追溯）。
+- `PREREGISTRATION.md` — v1.1 预注册协议矩阵、指标与 Gate。
 - `protocol/PROTOCOL_MANIFEST.json` — 机器可读协议清单与身份。
 - `protocol/CLASS_ORDER_MANIFEST.json` — P0/P1/P2/P3 类别顺序与 SHA256。
-- `protocol/CONFIG_IDENTITY.json` — H6_eff 与 taskbook/H6-legacy 的差异证据。
+- `protocol/CONFIG_IDENTITY_V1.1.json` — 正式 H6_eff 与 H6-EFF-PHASE20 配置身份。
+- `protocol/H6_EFF_PROFILE.json`、`H6_PHASE20_PROFILE.json` — 两个完整 profile。
+- `protocol/H6_CONFIG_SEED_AUDIT.json` — Stage 3 三 seed 配置逐字段比较。
 - `protocol/P0_CANONICAL_T10.json`、`P1_PERMUTATION_A_T10.json`、`P2_PERMUTATION_B_T10.json`、`P3_CANONICAL_T20.json` — 逐协议类别顺序。
-- `SOURCE_MANIFEST.sha256` — 关键源码与证据文件哈希。
-- `build_stage0.py` — 生成上述协议 JSON 的可复现脚本（不参与训练）。
+- `build_stage0.py`、`build_stage0r.py` — 生成协议/身份 JSON 的可复现脚本（不参与训练）。
+- `fsccl76/audit.py`、`fsccl76/run_protocol.py`、`fsccl76/test_audit.py` — FSCCL-76 runner 与审计。
 
 ## 当前结论
 
-Stage 0 不能 PASS。必须先由 Brain 裁决：
+Brain 三项裁决已落实：
 
-1. H6 身份：`H6_eff`（建议）或 `H6-legacy`；
-2. P3 T=20 的 10 类隐藏路径：`task_proj=0` 硬断言（建议）、授权改代码、或放弃 P3；
-3. P0 协议名：实际 `official_loader_v1`（crop/flip+TAW，建议）或纯 crop+flip（需全部重跑）。
+1. H6 身份冻结为 FSCCL-74 Stage 3 `H6_eff`，commit `e7b2946`，base hash `2d93f81d...`。
+2. P3 使用 `H6-EFF-PHASE20`（LEBT 10 / APG 12 / scales 1.0×20），`GLIA_APG_TASK_PROJ` 必须为 0，启动前/ policy 后/运行期三重检查。
+3. P0 正式命名 `official_loader_v1`，B0/H6 共用实际 loader，不改纯 crop+flip。
 
-未启动任何 smoke、30ep 或 200ep；未修改 H6 数学定义；未覆盖 FSCCL-74/75 历史证据。
+授权范围：Stage 0R、P3 10ep smoke、P1/P2/P3 30ep validation。完成并交 Brain 复核前，不得启动 200ep。
+
+未修改 H6 数学定义；未覆盖 FSCCL-74/75 历史证据；未重新生成 P1/P2 类别排列。

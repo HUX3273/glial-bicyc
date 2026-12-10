@@ -1,0 +1,173 @@
+{
+  "authorization": {
+    "200ep_formal": false,
+    "brain_review_required_before_200ep": true,
+    "p1_p2_p3_30ep_validation": true,
+    "p3_10ep_smoke": true,
+    "stage0r": true
+  },
+  "decisions": {
+    "h6": "A: freeze FSCCL-74 Stage 3 H6_eff; H6-legacy revoked",
+    "p0": "official_loader_v1: RandomCrop + RandomHorizontalFlip + TrivialAugmentWide + Normalize",
+    "p3": "B1: task-risk projection hard-off; H6 math unchanged",
+    "p3_mapping": "H6-EFF-PHASE20: LEBT 10 / APG 12 / scales 1.0x20"
+  },
+  "generated_utc": "2026-12-10T05:25:46.582118+00:00",
+  "gpu_policy": {
+    "batch_size_must_not_change": true,
+    "epochs_must_not_change": true,
+    "excluded": [
+      0,
+      2
+    ],
+    "failed_runs_must_not_be_skipped": true,
+    "max_parallel": 6,
+    "one_run_per_gpu": true,
+    "usable": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "h6_eff": {
+    "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "commit": "e7b2946509eefe699e0246096dbd840a49a40476",
+    "effective_config": {
+      "GLIA_APG_BLEND": "0.10",
+      "GLIA_APG_FREE_GAIN": "0.5",
+      "GLIA_APG_OLD_K": "16",
+      "GLIA_APG_OLD_MIX": "0.75",
+      "GLIA_APG_OLD_PROJ": "0.5",
+      "GLIA_APG_REFRESH": "10",
+      "GLIA_APG_START_TASK": "6",
+      "GLIA_APG_TOPK": "0",
+      "GLIA_EVAL_PRIMARY": "official",
+      "GLIA_GLIAL": "off",
+      "GLIA_LAMBDA_BI": "2.95",
+      "GLIA_LEBT_BRIDGE_D": "0.55",
+      "GLIA_LEBT_CA_WIDTH": "0.7",
+      "GLIA_LEBT_FLOOR_A": "0.15",
+      "GLIA_LEBT_FLOOR_D": "0.15",
+      "GLIA_LEBT_K": "8",
+      "GLIA_LEBT_LAA": "off",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "GLIA_LEBT_N": "512",
+      "GLIA_LEBT_OV_WIDTH": "1.0",
+      "GLIA_LEBT_SEED": "1993",
+      "GLIA_LEBT_SHARED": "0",
+      "GLIA_LEBT_SHUFFLE": "0",
+      "GLIA_LEBT_START_TASK": "5",
+      "GLIA_LEBT_TAU": "0.5",
+      "GLIA_TCTC_GEOM": "0.0",
+      "GLIA_VAR": "lebt"
+    },
+    "n_fields": 27,
+    "profile": "H6_eff"
+  },
+  "h6_legacy": {
+    "commit": "545b3d128c841e581299439bea207e5a06b96f91",
+    "status": "REVOKED_FOR_FSCCL76",
+    "values": {
+      "GLIA_APG_BLEND": "0.25",
+      "GLIA_APG_OLD_PROJ": "0.75",
+      "GLIA_APG_START_TASK": "5",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339",
+      "GLIA_LEBT_START_TASK": "5"
+    }
+  },
+  "h6_phase20": {
+    "base_config_hash": "a6b4d217b6b0ed85f9038054e6f449041b2d71bf5e62680b119a4c8009b577f4",
+    "changed_fields": [
+      "GLIA_LEBT_START_TASK",
+      "GLIA_APG_START_TASK",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES"
+    ],
+    "effective_config": {
+      "GLIA_APG_BLEND": "0.10",
+      "GLIA_APG_FREE_GAIN": "0.5",
+      "GLIA_APG_OLD_K": "16",
+      "GLIA_APG_OLD_MIX": "0.75",
+      "GLIA_APG_OLD_PROJ": "0.5",
+      "GLIA_APG_REFRESH": "10",
+      "GLIA_APG_START_TASK": "12",
+      "GLIA_APG_TOPK": "0",
+      "GLIA_EVAL_PRIMARY": "official",
+      "GLIA_GLIAL": "off",
+      "GLIA_LAMBDA_BI": "2.95",
+      "GLIA_LEBT_BRIDGE_D": "0.55",
+      "GLIA_LEBT_CA_WIDTH": "0.7",
+      "GLIA_LEBT_FLOOR_A": "0.15",
+      "GLIA_LEBT_FLOOR_D": "0.15",
+      "GLIA_LEBT_K": "8",
+      "GLIA_LEBT_LAA": "off",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "GLIA_LEBT_N": "512",
+      "GLIA_LEBT_OV_WIDTH": "1.0",
+      "GLIA_LEBT_SEED": "1993",
+      "GLIA_LEBT_SHARED": "0",
+      "GLIA_LEBT_SHUFFLE": "0",
+      "GLIA_LEBT_START_TASK": "10",
+      "GLIA_LEBT_TAU": "0.5",
+      "GLIA_TCTC_GEOM": "0.0",
+      "GLIA_VAR": "lebt"
+    },
+    "n_fields": 27,
+    "profile": "H6-EFF-PHASE20",
+    "purpose": "P3 T=20 stage-index proportional migration; not a parameter search",
+    "source_profile": "H6_eff"
+  },
+  "p0_loader": {
+    "data_loader_blob": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
+    "name": "official_loader_v1",
+    "pure_crop_flip_is_different_protocol": true,
+    "shared_by_b0_and_h6": true,
+    "test_transform": "ToTensor+Normalize((0.5071,0.4867,0.4408),(0.2675,0.2565,0.2761))",
+    "train_transform": "RandomCrop(32,padding=4)+RandomHorizontalFlip+TrivialAugmentWide(BILINEAR)+ToTensor+Normalize((0.5071,0.4867,0.4408),(0.2675,0.2565,0.2761))"
+  },
+  "p3_task_proj_guard": {
+    "active_when": "GLIA_APG_TASK_PROJ > 0",
+    "checks": [
+      "runner_preflight",
+      "after_policy_application",
+      "runtime_branch_observation"
+    ],
+    "env": "GLIA_APG_TASK_PROJ",
+    "hardcoded_path": "src/approach/bicyc_lebt_apg.py:169-205",
+    "required": "unset or 0",
+    "stop_on": [
+      "nonzero",
+      "unexpected_trigger",
+      "unverifiable"
+    ]
+  },
+  "reuse_audit": {
+    "required": [
+      "official_code_blob",
+      "data_md5",
+      "loader_blob",
+      "augmentation",
+      "class_order",
+      "training_budget",
+      "h6_effective_config",
+      "original_acc_tag_sha256"
+    ],
+    "summary_only_reuse_forbidden": true
+  },
+  "series": "FSCCL-76",
+  "status": "APPROVED_STAGE0R",
+  "supersedes": "protocol/CONFIG_IDENTITY.json (Stage 0 blocked state)",
+  "t20_index_audit": {
+    "not_inferred_from_task_proj_zero": true,
+    "required": [
+      "class_ca_states",
+      "prototype_storage",
+      "old_new_class_indices",
+      "adapter_input_dim",
+      "task_boundary",
+      "classes_per_task"
+    ]
+  }
+}

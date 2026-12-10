@@ -1,0 +1,839 @@
+#!/usr/bin/env python3
+"""FSCCL-76 protocol runner: P0/P1/P2/P3 × B0/H6 × T10/T20.
+
+Key invariants
+--------------
+* H6 is the frozen Stage-3 H6_eff unless protocol=P3, where the only change is
+  the pre-registered H6-EFF-PHASE20 stage-boundary profile.
+* P3 keeps GLIA_APG_TASK_PROJ unset/0 and aborts on any runtime projection.
+* Class orders come from the Stage-0 protocol JSON; they are never generated
+  from a seed.
+* Runtime config, task indices and prototype/adapter dimensions are audited.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import traceback
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+PIPELINE = ROOT / "fsccl61" / "pipeline"
+PROTOCOL_DIR = ROOT / "FSCCL76" / "protocol"
+DATA = pathlib.Path("/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100")
+ENV_LIB = "/home/hxz/miniconda3/envs/jittor_env/lib"
+
+sys.path.insert(0, str(ROOT))
+from fsccl76 import audit as A  # noqa: E402
+
+PROTOCOL_FILES = {
+    "P0": "P0_CANONICAL_T10.json",
+    "P1": "P1_PERMUTATION_A_T10.json",
+    "P2": "P2_PERMUTATION_B_T10.json",
+    "P3": "P3_CANONICAL_T20.json",
+}
+
+OFFICIAL_BLOBS = {
+    "src/approach/bicyc.py": "b6b82e4308066d209fd40670d145b8052a4cec49",
+    "src/main_incremental.py": "7dba51c4202b5d90d29db81bbf2a7efbe9bde9d2",
+    "src/datasets/data_loader.py": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
+    "src/datasets/dataset_config.py": "93982ecf518d202f07b480012c4626b53b213ba7",
+    "src/approach/models/resnet18.py": "0be05d150fca538f79a13246f970e67c6971af6c",
+    "src/utils.py": "a1ce737a39d7417bf76be05928c1fb529f38ddad",
+    "src/approach/__init__.py": "bfc334c7f2c34407c4a70b208ac0f483a1786619",
+}
+OFFICIAL_BASELINE_SHA = "72a78fab7d289ded6c8cc439b7f3cee188155eed3a1478949549c7d0d25944c2"
+OFFICIAL_METADATA_SHA = "3e9deda33eba9ca70d1915ef4108d3e20a984dcb8cf3be7557798cac5841a05e"
+
+
+def git(repo: pathlib.Path, *args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+
+def repo_identity(repo: pathlib.Path) -> dict[str, Any]:
+    commit = git(repo, "rev-parse", "HEAD")
+    dirty = bool(git(repo, "status", "--porcelain"))
+    return {"commit": commit, "dirty": dirty, "source_tree": str(repo / "src")}
+
+
+def source_manifest(repo: pathlib.Path) -> dict[str, Any]:
+    raw = git(repo, "ls-files", "src", "fsccl76", "fsccl61/pipeline", "FSCCL76/protocol")
+    files = [x.strip() for x in raw.splitlines() if x.strip()]
+    out: dict[str, str] = {}
+    for rel in files:
+        p = repo / rel
+        if p.is_file():
+            out[rel] = A.sha256_file(p)
+    payload = json.dumps(out, sort_keys=True, separators=(",", ":")).encode()
+    return {
+        "files": out,
+        "n_files": len(out),
+        "manifest_sha256": A.sha256_bytes(payload),
+        "commit": git(repo, "rev-parse", "HEAD"),
+    }
+
+
+def git_blob(repo: pathlib.Path, rel: str) -> str:
+    return git(repo, "hash-object", rel)
+
+
+def verify_official_source(repo: pathlib.Path, method: str) -> dict[str, Any]:
+    checks = {}
+    if method == "B0":
+        for rel, expected in OFFICIAL_BLOBS.items():
+            got = git_blob(repo, rel)
+            if got != expected:
+                raise RuntimeError(f"official blob mismatch {rel}: {got} != {expected}")
+            checks[rel] = {"blob": got, "expected": expected, "ok": True}
+    else:
+        # H6 is not the official B0 source tree, but it must still use the same
+        # data loader / main loop / dataset config / model definitions.
+        for rel in (
+            "src/main_incremental.py",
+            "src/datasets/data_loader.py",
+            "src/datasets/dataset_config.py",
+            "src/approach/models/resnet18.py",
+            "src/utils.py",
+            "src/approach/__init__.py",
+        ):
+            got = git_blob(repo, rel)
+            expected = OFFICIAL_BLOBS[rel]
+            if got != expected:
+                raise RuntimeError(f"shared official blob mismatch {rel}: {got} != {expected}")
+            checks[rel] = {"blob": got, "expected": expected, "ok": True}
+        for rel in (
+            "src/approach/bicyc_lebt.py",
+            "src/approach/bicyc_lebt_apg.py",
+            "src/approach/bicyc_apg.py",
+            "src/approach/glia61/config.py",
+        ):
+            checks[rel] = {"blob": git_blob(repo, rel)}
+        return checks
+    return checks
+
+
+def check_data(data_root: pathlib.Path) -> dict[str, Any]:
+    train = data_root / "cifar-100-python" / "train"
+    test = data_root / "cifar-100-python" / "test"
+    if not train.is_file() or not test.is_file():
+        raise FileNotFoundError(f"CIFAR-100 train/test not found under {data_root}")
+    train_md5 = A.md5_file(train)
+    test_md5 = A.md5_file(test)
+    if train_md5 != "16019d7e3df5f24257cddd939b257f8d":
+        raise RuntimeError(f"train MD5 mismatch: {train_md5}")
+    if test_md5 != "f0ef6b0ae62326f3e7ffdfab6717acfc":
+        raise RuntimeError(f"test MD5 mismatch: {test_md5}")
+    return {
+        "data_root": str(data_root),
+        "train": str(train),
+        "test": str(test),
+        "train_md5": train_md5,
+        "test_md5": test_md5,
+    }
+
+
+def load_protocol(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    path = PROTOCOL_DIR / PROTOCOL_FILES[name]
+    protocol = A.load_json(path)
+    info = A.validate_protocol(protocol)
+    return protocol, info
+
+
+def b0_argv(
+    *,
+    n_epochs: int,
+    seed: int,
+    run_name: str,
+    run_dir: pathlib.Path,
+    num_tasks: int,
+    classes_per_task: int,
+) -> list[str]:
+    return [
+        "--gpu", "0",
+        "--approach", "bicyc",
+        "--datasets", "cifar100_icarl",
+        "--num-tasks", str(num_tasks),
+        "--nc-first-task", str(classes_per_task),
+        "--nepochs", str(n_epochs),
+        "--batch-size", "256",
+        "--criterion", "ce",
+        "--classifier", "bayes",
+        "--S", "64",
+        "--lamb", "5.0",
+        "--lambda-bi", "5.0",
+        "--lambda-cycle", "2.0",
+        "--pair-preserve",
+        "--lambda-pair", "0.05",
+        "--lr", "0.1",
+        "--weight-decay", "0.0005",
+        "--lr-backbone", "0.01",
+        "--lr-adapter", "0.01",
+        "--momentum", "0.9",
+        "--clipping", "1",
+        "--alpha", "1.0",
+        "--beta", "1.0",
+        "--normalize",
+        "--rotation",
+        "--distillation", "projected_bi",
+        "--num-workers", "4",
+        "--log", "disk",
+        "--seed", str(seed),
+        "--exp-name", run_name,
+        "--results-path", str(run_dir),
+    ]
+
+
+def h6_argv(
+    *,
+    n_epochs: int,
+    seed: int,
+    run_name: str,
+    run_dir: pathlib.Path,
+    protocol: str,
+    diag_dir: pathlib.Path,
+) -> list[str]:
+    t = 20 if protocol == "P3" else 10
+    argv = [
+        "--gpu", "0",
+        "--approach", "bicyc_h6_phase20" if protocol == "P3" else "bicyc_lebt_apg",
+        "--datasets", "cifar100_icarl",
+        "--num-tasks", str(t),
+        "--nc-first-task", "5" if t == 20 else "10",
+        "--nepochs", str(n_epochs),
+        "--batch-size", "256",
+        "--criterion", "ce",
+        "--classifier", "bayes",
+        "--S", "64",
+        "--lamb", "1.0",
+        "--lambda-bi", "2.95",
+        "--lambda-cycle", "2.0",
+        "--pair-preserve",
+        "--lambda-pair", "0.05",
+        "--lr", "0.1",
+        "--weight-decay", "5e-4",
+        "--lr-backbone", "0.01",
+        "--lr-adapter", "0.01",
+        "--momentum", "0.9",
+        "--clipping", "1.0",
+        "--alpha", "1.0",
+        "--beta", "1.0",
+        "--normalize",
+        "--rotation",
+        "--distillation", "projected_bi",
+        "--num-workers", "4",
+        "--log", "disk",
+        "--seed", str(seed),
+        "--exp-name", run_name,
+        "--results-path", str(run_dir),
+        "--apg-mode", "lebt_apg_transport_aware",
+        "--apg-beta", "1.0",
+        "--apg-seed", str(seed),
+        "--apg-horizon-tasks", "1.0",
+        "--apg-stage", "AR20" if t == 20 else "AR10",
+        "--apg-diag-path", str(diag_dir / f"apg_s{seed}.jsonl"),
+    ]
+    return argv
+
+
+def find_acc_tag(run_dir: pathlib.Path) -> pathlib.Path:
+    hits = sorted(run_dir.rglob("acc_tag-*.txt"), key=lambda p: p.stat().st_mtime)
+    if not hits:
+        raise FileNotFoundError(f"no acc_tag-*.txt under {run_dir}")
+    return hits[-1]
+
+
+def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str, Any]) -> None:
+    path = run_dir / "failure.json"
+    A.write_json(path, {
+        "status": "FAILED",
+        "type": type(exc).__name__,
+        "message": str(exc),
+        "traceback": traceback.format_exc(),
+        "started": started,
+        "failed_utc": A.utc_now(),
+    })
+    try:
+        from run_manager import write_run_record
+        rec = dict(started)
+        rec.update({
+            "status": "FAILED",
+            "failed_utc": A.utc_now(),
+            "failure": str(path),
+            "error": f"{type(exc).__name__}: {exc}",
+        })
+        write_run_record(str(run_dir), rec)
+    except Exception:
+        pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
+    ap.add_argument("--method", required=True, choices=["B0", "H6"])
+    ap.add_argument("--seed", required=True, type=int)
+    ap.add_argument("--gpu", required=True, type=int)
+    ap.add_argument("--nepochs", required=True, type=int)
+    ap.add_argument("--stage", default="validation", choices=["smoke", "validation", "formal"])
+    ap.add_argument("--run-root", required=True)
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--data-root", default=str(DATA))
+    ap.add_argument("--repo", default=str(ROOT))
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    if args.gpu in (0, 2):
+        raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
+    repo = pathlib.Path(args.repo).resolve()
+    identity = repo_identity(repo)
+    if identity["dirty"]:
+        raise RuntimeError(f"source tree is dirty, refusing to train:\n{identity}")
+
+    protocol, pinfo = load_protocol(args.protocol)
+    num_tasks = int(pinfo["num_tasks"])
+    classes_per_task = int(pinfo["classes_per_task"])
+    if args.protocol == "P3":
+        if num_tasks != 20 or classes_per_task != 5:
+            raise RuntimeError("P3 must be 20 tasks × 5 classes")
+    else:
+        if num_tasks != 10 or classes_per_task != 10:
+            raise RuntimeError(f"{args.protocol} must be 10 tasks × 10 classes")
+    flat_order = [int(x) for x in pinfo["flat_order"]]
+    task_order = [[int(y) for y in x] for x in pinfo["task_order"]]
+
+    # Set data root and class order before importing main_incremental.
+    sys.path.insert(0, str(SRC))
+    sys.path.insert(0, str(PIPELINE))
+    from datasets.dataset_config import dataset_config
+    dataset_config["cifar100_icarl"]["path"] = str(args.data_root)
+    dataset_config["cifar100_icarl"]["class_order"] = list(flat_order)
+
+    data_identity = check_data(pathlib.Path(args.data_root))
+    official_checks = verify_official_source(repo, args.method)
+
+    # Build the H6 identity/profile before any training.
+    h6_profile = None
+    h6_base_hash = ""
+    if args.method == "H6":
+        if args.protocol == "P3":
+            from approach.bicyc_h6_phase20 import PHASE20_HASH, PHASE20_PROFILE
+            h6_profile = dict(PHASE20_PROFILE)
+            h6_base_hash = PHASE20_HASH
+            h6_name = "H6-EFF-PHASE20"
+        else:
+            from approach.glia61.config import FROZEN_H6_EFF, config_hash
+            h6_profile = {str(k): str(v) for k, v in FROZEN_H6_EFF.items()}
+            h6_base_hash = config_hash(h6_profile)
+            h6_name = "H6_eff"
+        A.assert_h6_profile(h6_profile, h6_base_hash, h6_name)
+        if h6_base_hash == A.EXPECTED_H6_HASH:
+            if int(h6_profile["GLIA_LEBT_START_TASK"]) != 5:
+                raise RuntimeError("H6_eff LEBT start != 5")
+            if int(h6_profile["GLIA_APG_START_TASK"]) != 6:
+                raise RuntimeError("H6_eff APG start != 6")
+        elif h6_base_hash == A.EXPECTED_PHASE20_HASH:
+            A.assert_phase20(h6_profile)
+        else:
+            raise RuntimeError(f"unrecognized H6 profile hash: {h6_base_hash}")
+        if len(str(h6_profile["GLIA_LEBT_LAMBDA_TASK_SCALES"]).split(",")) != num_tasks:
+            raise RuntimeError(
+                f"scale count {len(str(h6_profile['GLIA_LEBT_LAMBDA_TASK_SCALES']).split(','))} != {num_tasks}")
+
+    # Run config identity.  For H6, run_config_hash mirrors the Stage-3
+    # RESET convention (base + PURE_BASE); the profile name is recorded outside
+    # the hash so P0/P1/P2 retain the reusable c973... identity.
+    if args.method == "H6":
+        run_cfg = dict(h6_profile)
+        run_cfg["GLIA_FSCCL61_PURE_BASE"] = "1"
+        run_config_hash = A.config_hash(run_cfg)
+        base_config_hash = h6_base_hash
+    else:
+        run_cfg = {
+            "protocol": args.protocol,
+            "method": "B0",
+            "seed": str(args.seed),
+            "num_tasks": str(num_tasks),
+            "nc_first_task": str(classes_per_task),
+            "nepochs": str(args.nepochs),
+            "batch_size": "256",
+            "lamb": "5.0",
+            "lambda_bi": "5.0",
+            "lambda_cycle": "2.0",
+            "lambda_pair": "0.05",
+            "lr": "0.1",
+            "weight_decay": "0.0005",
+            "class_order_sha256": pinfo["flat_order_csv_sha256"],
+            "loader": "official_loader_v1",
+        }
+        run_config_hash = A.config_hash(run_cfg)
+        base_config_hash = OFFICIAL_BASELINE_SHA
+
+    run_root = pathlib.Path(args.run_root).resolve()
+    run_root.mkdir(parents=True, exist_ok=True)
+    from run_manager import make_run_id, reserve_run_dir, write_run_record
+    arm = f"{args.protocol}_{args.method}_T{num_tasks}"
+    run_id = make_run_id(arm, args.seed, identity["commit"], run_config_hash,
+                         args.tag or f"fsccl76_{args.stage}")
+    run_dir = pathlib.Path(reserve_run_dir(str(run_root), run_id))
+    diag_dir = run_dir / "diag"
+    diag_dir.mkdir(parents=True, exist_ok=True)
+    audit_dir = run_dir / "audit"
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    appr_policy_dir = audit_dir / "appr_policy"
+    appr_policy_dir.mkdir(parents=True, exist_ok=True)
+
+    started = {
+        "status": "STARTED",
+        "created_utc": A.utc_now(),
+        "run_id": run_dir.name,
+        "protocol": args.protocol,
+        "method": args.method,
+        "seed": int(args.seed),
+        "gpu": int(args.gpu),
+        "nepochs": int(args.nepochs),
+        "stage": args.stage,
+        "tag": args.tag,
+        "commit": identity["commit"],
+        "repo": identity,
+        "base_config_hash": base_config_hash,
+        "run_config_hash": run_config_hash,
+        "h6_profile": h6_name if args.method == "H6" else "",
+        "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
+        "num_tasks": num_tasks,
+        "classes_per_task": classes_per_task,
+        "argv": sys.argv,
+    }
+    A.write_json(run_dir / "run_identity.json", started)
+    A.write_json(run_dir / "protocol.json", protocol)
+    A.write_json(run_dir / "class_order.json", {
+        "flat_order": flat_order,
+        "task_order": task_order,
+        "flat_order_csv_sha256": pinfo["flat_order_csv_sha256"],
+        "num_tasks": num_tasks,
+        "classes_per_task": classes_per_task,
+    })
+    A.write_json(run_dir / "official_source.json", official_checks)
+    A.write_json(run_dir / "data_identity.json", data_identity)
+    A.write_json(run_dir / "source_manifest.json", source_manifest(repo))
+    write_run_record(str(run_dir), started)
+    print("[FSCCL76] reserved", run_dir, flush=True)
+
+    if args.dry_run:
+        print("[FSCCL76] dry-run preflight OK", flush=True)
+        return 0
+
+    # Clean slate for all GLIA_* knobs.  Historical parent-shell exports must
+    # never silently change a formal run.
+    for key in list(os.environ.keys()):
+        if key.startswith("GLIA_"):
+            del os.environ[key]
+
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
+    os.environ["PYTHONHASHSEED"] = str(args.seed)
+    os.environ["OMP_NUM_THREADS"] = "4"
+    os.environ["MKL_NUM_THREADS"] = "4"
+    os.environ["PYTHONUNBUFFERED"] = "1"
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+    old_ld = os.environ.get("LD_LIBRARY_PATH", "")
+    os.environ["LD_LIBRARY_PATH"] = ENV_LIB + ((":" + old_ld) if old_ld else "")
+    os.environ["GLIA_FSCCL61_RUN_DIR"] = str(appr_policy_dir)
+    os.environ["GLIA_IUSM"] = "0"
+    os.environ["GLIA_APG_DIAG_PATH"] = str(diag_dir / f"apg_s{args.seed}.jsonl")
+    os.environ["GLIA_DIAG_PATH"] = str(diag_dir / f"lebt_s{args.seed}.jsonl")
+
+    if args.method == "H6":
+        for k, v in h6_profile.items():
+            os.environ[k] = str(v)
+        os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
+        os.environ["GLIA_FSCCL76_H6_PROFILE"] = h6_name
+        os.environ.pop("GLIA_APG_TASK_PROJ", None)
+        A.assert_task_proj_disabled("runner_preflight")
+    else:
+        for k in ("GLIA_APG_TASK_PROJ", "GLIA_FSCCL76_H6_PROFILE",
+                  "GLIA_FSCCL61_PURE_BASE", "GLIA_FSCCL61_ARM",
+                  "GLIA_FSCCL61_MECHANISM_JSON", "GLIA_FSCCL_ARM"):
+            os.environ.pop(k, None)
+
+    expected_cfg = {k: str(v) for k, v in (h6_profile or {}).items()}
+    pre_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+    A.write_json(audit_dir / "01_env_passed.json", {
+        "stage": "passed_env",
+        "scope": "H6" if args.method == "H6" else "B0",
+        "config": pre_cfg,
+        "raw_glia_env": A.env_snapshot(),
+    })
+    A.write_json(audit_dir / "02_pre_policy.json", {
+        "stage": "pre_policy",
+        "scope": "H6" if args.method == "H6" else "B0",
+        "config": pre_cfg,
+    })
+    if args.method == "H6":
+        errs = A.compare_configs(expected_cfg, pre_cfg)
+        if errs:
+            raise RuntimeError(f"passed environment differs from frozen profile: {errs}")
+
+    # Explicitly apply the profile once before main_incremental.  The Appr
+    # constructor applies it again; the constructor audit verifies both.
+    if args.method == "H6":
+        if args.protocol == "P3":
+            from approach.glia61 import config as glia61_config
+            from approach.bicyc_h6_phase20 import PHASE20_PROFILE
+            glia61_config.FROZEN_H6_EFF = dict(PHASE20_PROFILE)
+        from approach.glia61.config import apply_policy61
+        apply_policy61()
+        post_apply = A.filter_h6(A.env_snapshot())
+        A.write_json(audit_dir / "03_post_policy.json", {
+            "stage": "post_policy",
+            "scope": "H6",
+            "config": post_apply,
+            "config_hash": A.config_hash(post_apply),
+            "env_hash": os.environ.get("GLIA_FSCCL61_CONFIG_HASH", ""),
+        })
+        errs = A.compare_configs(expected_cfg, post_apply)
+        if errs:
+            raise RuntimeError(f"apply_policy61 changed frozen fields: {errs}")
+        if A.config_hash(post_apply) != h6_base_hash:
+            raise RuntimeError("post-policy hash != profile base hash")
+        A.assert_task_proj_disabled("post_policy")
+    else:
+        A.write_json(audit_dir / "03_post_policy.json", {
+            "stage": "post_policy",
+            "scope": "B0",
+            "policy": "not_applicable",
+            "config": dict(run_cfg),
+            "config_hash": run_config_hash,
+        })
+
+    # Choose and import the approach implementation.
+    if args.method == "H6":
+        if args.protocol == "P3":
+            import approach.bicyc_h6_phase20 as appr_mod
+        else:
+            import approach.bicyc_lebt_apg as appr_mod
+    else:
+        import approach.bicyc as appr_mod
+    Appr = appr_mod.Appr
+    runtime: dict[str, Any] = {
+        "appr": None,
+        "pre_train_process_calls": 0,
+        "task_proj_branch_true": False,
+        "task_proj_calls": 0,
+        "operator_calls": 0,
+        "operator_task_p_uses": 0,
+        "training_read_written": False,
+    }
+
+    def _h6_attrs(obj: Any) -> dict[str, Any]:
+        scales = list(getattr(obj, "lebt_lambda_task_scales", []))
+        return {
+            "lebt_start_task": int(getattr(obj, "lebt_start_task", -1)),
+            "apg_start_task": int(getattr(obj, "apg_start_task", -1)),
+            "apg_blend": float(getattr(obj, "apg_blend", -1)),
+            "apg_old_proj": float(getattr(obj, "apg_old_proj", -1)),
+            "lebt_lambda_task_scales": [float(x) for x in scales],
+            "task_proj": float(getattr(obj, "task_proj", -1)),
+            "lambda_bi": float(getattr(obj, "lambda_bi", -1)),
+            "lamb": float(getattr(obj, "lamb", -1)),
+            "lebt_mode": bool(getattr(obj, "lebt_mode", False)),
+            "S": int(getattr(obj, "S", -1)),
+        }
+
+    orig_init = Appr.__init__
+
+    def audited_init(self, *a, **kw):
+        runtime["pre_policy_env"] = A.filter_h6(A.env_snapshot())
+        orig_init(self, *a, **kw)
+        runtime["appr"] = self
+        runtime["post_policy_env"] = A.filter_h6(A.env_snapshot())
+        if args.method == "H6":
+            post = runtime["post_policy_env"]
+            errs = A.compare_configs(expected_cfg, post)
+            if errs:
+                raise RuntimeError(f"Appr constructor policy changed frozen fields: {errs}")
+            if os.environ.get("GLIA_FSCCL61_CONFIG_HASH", "") != h6_base_hash:
+                raise RuntimeError("Appr constructor config hash != profile base hash")
+            attrs = _h6_attrs(self)
+            expected_attrs = {
+                "lebt_start_task": int(expected_cfg["GLIA_LEBT_START_TASK"]),
+                "apg_start_task": int(expected_cfg["GLIA_APG_START_TASK"]),
+                "apg_blend": float(expected_cfg["GLIA_APG_BLEND"]),
+                "apg_old_proj": float(expected_cfg["GLIA_APG_OLD_PROJ"]),
+                "task_proj": 0.0,
+                "lambda_bi": float(expected_cfg["GLIA_LAMBDA_BI"]),
+                "lamb": 1.0,
+                "S": 64,
+            }
+            for key, want in expected_attrs.items():
+                got = attrs[key]
+                if isinstance(want, float):
+                    if abs(float(got) - want) > 1e-9:
+                        raise RuntimeError(f"actual {key}={got} != {want}")
+                elif got != want:
+                    raise RuntimeError(f"actual {key}={got} != {want}")
+            if len(attrs["lebt_lambda_task_scales"]) != num_tasks:
+                raise RuntimeError("actual scale count != num_tasks")
+            runtime["attrs"] = attrs
+            A.write_json(audit_dir / "03_post_policy.json", {
+                "stage": "post_policy_after_appr_init",
+                "scope": "H6",
+                "config": post,
+                "config_hash": A.config_hash(post),
+                "env_hash": os.environ.get("GLIA_FSCCL61_CONFIG_HASH", ""),
+                "actual_attrs": attrs,
+                "profile": h6_name,
+                "base_config_hash": h6_base_hash,
+            })
+        else:
+            attrs = {
+                "lamb": float(getattr(self, "lamb", -1)),
+                "lambda_bi": float(getattr(self, "lambda_bi", -1)),
+                "S": int(getattr(self, "S", -1)),
+            }
+            runtime["attrs"] = attrs
+            if abs(attrs["lamb"] - 5.0) > 1e-9 or abs(attrs["lambda_bi"] - 5.0) > 1e-9:
+                raise RuntimeError(f"B0 attrs mismatch: {attrs}")
+
+    Appr.__init__ = audited_init
+
+    if args.method == "H6" and hasattr(Appr, "pre_train_process"):
+        orig_pre = Appr.pre_train_process
+
+        def audited_pre(self, t, trn_loader, *a, **kw):
+            runtime["pre_train_process_calls"] += 1
+            tp = float(getattr(self, "task_proj", -1))
+            if tp > 0.0:
+                runtime["task_proj_branch_true"] = True
+                raise RuntimeError(f"task-risk projection branch active: task_proj={tp}")
+            return orig_pre(self, t, trn_loader, *a, **kw)
+
+        Appr.pre_train_process = audited_pre
+
+    if args.method == "H6" and hasattr(Appr, "_build_task_conditioned_basis"):
+        orig_basis = Appr._build_task_conditioned_basis
+
+        def guarded_basis(self, *a, **kw):
+            runtime["task_proj_calls"] += 1
+            raise RuntimeError("task-risk projection builder was invoked; STOP")
+
+        Appr._build_task_conditioned_basis = guarded_basis
+
+    if args.method == "H6" and hasattr(Appr, "_current_operator"):
+        orig_operator = Appr._current_operator
+
+        def guarded_operator(self, *a, **kw):
+            runtime["operator_calls"] += 1
+            if float(getattr(self, "task_proj", 0.0)) != 0.0:
+                raise RuntimeError("task_proj changed at runtime")
+            if getattr(self, "_task_p", None) is not None:
+                runtime["operator_task_p_uses"] += 1
+                raise RuntimeError("task projection operator present despite task_proj=0")
+            return orig_operator(self, *a, **kw)
+
+        Appr._current_operator = guarded_operator
+
+    orig_train = Appr.train
+
+    def audited_train(self, t, trn_loader, val_loader, *a, **kw):
+        pre = A.audit_task_state(
+            self, t, trn_loader,
+            expected_classes=task_order[t],
+            num_tasks=num_tasks,
+            classes_per_task=classes_per_task,
+        )
+        if pre["errors"]:
+            A.append_jsonl(audit_dir / "task_index_audit.jsonl", pre)
+            raise RuntimeError(f"task {t} pre audit failed: {pre['errors']}")
+        if not runtime["training_read_written"]:
+            runtime["training_read_written"] = True
+            actual = _h6_attrs(self) if args.method == "H6" else {
+                "lamb": float(getattr(self, "lamb", -1)),
+                "lambda_bi": float(getattr(self, "lambda_bi", -1)),
+                "S": int(getattr(self, "S", -1)),
+            }
+            train_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+            A.write_json(audit_dir / "04_training_read.json", {
+                "stage": "training_read",
+                "scope": "H6" if args.method == "H6" else "B0",
+                "config": train_cfg,
+                "actual_attrs": actual,
+                "task": int(t),
+            })
+            if args.method == "H6":
+                errs = A.compare_configs(expected_cfg, train_cfg)
+                if errs:
+                    raise RuntimeError(f"training-read env differs from profile: {errs}")
+            # Loader identity from the actual dataset object.
+            transform = repr(getattr(trn_loader.dataset, "transform", None))
+            loader_audit = {
+                "transform_repr": transform,
+                "has_random_crop": "RandomCrop" in transform,
+                "has_random_horizontal_flip": "RandomHorizontalFlip" in transform,
+                "has_trivial_augment_wide": "TrivialAugmentWide" in transform,
+                "has_normalize": "Normalize" in transform,
+                "identity": "official_loader_v1",
+            }
+            A.write_json(audit_dir / "loader_audit.json", loader_audit)
+            if not all((loader_audit["has_random_crop"], loader_audit["has_random_horizontal_flip"],
+                        loader_audit["has_trivial_augment_wide"], loader_audit["has_normalize"])):
+                raise RuntimeError(f"loader identity mismatch: {loader_audit}")
+
+        result = orig_train(self, t, trn_loader, val_loader, *a, **kw)
+        post = A.audit_task_post(
+            self, t, num_tasks=num_tasks, classes_per_task=classes_per_task)
+        A.append_jsonl(audit_dir / "task_index_audit.jsonl", pre)
+        A.append_jsonl(audit_dir / "task_index_audit.jsonl", post)
+        if post["errors"]:
+            raise RuntimeError(f"task {t} post audit failed: {post['errors']}")
+        return result
+
+    Appr.train = audited_train
+
+    # Run the official loop.
+    run_name = f"FSCCL76_{args.protocol}_{args.method}_T{num_tasks}_s{args.seed}"
+    if args.method == "B0":
+        argv = b0_argv(
+            n_epochs=args.nepochs, seed=args.seed, run_name=run_name, run_dir=run_dir,
+            num_tasks=num_tasks, classes_per_task=classes_per_task,
+        )
+    else:
+        argv = h6_argv(n_epochs=args.nepochs, seed=args.seed, run_name=run_name,
+                       run_dir=run_dir, protocol=args.protocol, diag_dir=diag_dir)
+    A.write_json(run_dir / "train_argv.json", {"argv": argv, "cwd": str(SRC)})
+    print("[FSCCL76] training", " ".join(argv), flush=True)
+
+    try:
+        os.chdir(SRC)
+        import main_incremental
+        main_incremental.main(argv)
+
+        acc_tag = find_acc_tag(run_dir)
+        metrics = A.matrix_metrics(__import__("numpy").loadtxt(acc_tag), scale=100.0)
+        if metrics["T"] != num_tasks:
+            raise RuntimeError(f"acc_tag T={metrics['T']} != num_tasks={num_tasks}")
+        # Ensure every task was audited exactly twice (pre/post).
+        task_jsonl = audit_dir / "task_index_audit.jsonl"
+        records = [json.loads(x) for x in task_jsonl.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if len(records) != 2 * num_tasks:
+            raise RuntimeError(f"task audit count {len(records)} != {2 * num_tasks}")
+        for t in range(num_tasks):
+            got = [r for r in records if r["task"] == t]
+            if {r["event"] for r in got} != {"task_pre", "task_post"}:
+                raise RuntimeError(f"task {t} missing pre/post audit")
+
+        runtime["task_proj_runtime"] = {
+            "task_proj": float(getattr(runtime["appr"], "task_proj", -1)),
+            "pre_train_process_calls": runtime["pre_train_process_calls"],
+            "task_proj_branch_true": runtime["task_proj_branch_true"],
+            "task_proj_calls": runtime["task_proj_calls"],
+            "operator_calls": runtime["operator_calls"],
+            "operator_task_p_uses": runtime["operator_task_p_uses"],
+            "passed": bool(
+                float(getattr(runtime["appr"], "task_proj", -1)) == 0.0
+                and not runtime["task_proj_branch_true"]
+                and runtime["task_proj_calls"] == 0
+                and runtime["operator_task_p_uses"] == 0
+            ),
+        }
+        A.write_json(audit_dir / "task_proj_runtime.json", runtime["task_proj_runtime"])
+        if args.method == "H6" and not runtime["task_proj_runtime"]["passed"]:
+            raise RuntimeError(f"task_proj runtime audit failed: {runtime['task_proj_runtime']}")
+
+        # Final five-stage consistency.
+        post_policy = A.load_json(audit_dir / "03_post_policy.json")["config"] if args.method == "H6" else dict(run_cfg)
+        final_cfg = A.filter_h6(A.env_snapshot()) if args.method == "H6" else dict(run_cfg)
+        final_hash = A.config_hash(final_cfg)
+        final_checks = {
+            "scope": "H6" if args.method == "H6" else "B0",
+            "base_config_hash": base_config_hash,
+            "run_config_hash": run_config_hash,
+            "final_config_hash": final_hash,
+            "expected_final_hash": h6_base_hash if args.method == "H6" else run_config_hash,
+            "passed": True,
+        }
+        if args.method == "H6":
+            errs = A.compare_configs(expected_cfg, final_cfg)
+            if errs:
+                final_checks["passed"] = False
+                final_checks["errors"] = errs
+            if final_hash != h6_base_hash:
+                final_checks["passed"] = False
+                final_checks.setdefault("errors", []).append(
+                    f"final hash {final_hash} != {h6_base_hash}")
+        A.write_json(audit_dir / "05_final_config.json", {
+            "stage": "final_config",
+            "config": final_cfg,
+            "final_config_hash": final_hash,
+            "checks": final_checks,
+        })
+        if not final_checks["passed"]:
+            raise RuntimeError(f"five-stage config audit failed: {final_checks}")
+
+        summary = {
+            "protocol": args.protocol,
+            "method": args.method,
+            "h6_profile": h6_name if args.method == "H6" else "",
+            "seed": int(args.seed),
+            "nepochs": int(args.nepochs),
+            "stage": args.stage,
+            "T": metrics["T"],
+            "num_tasks": num_tasks,
+            "classes_per_task": classes_per_task,
+            "A_last": metrics["A_last"],
+            "A_inc": metrics["A_inc"],
+            "F_last": metrics["F_last"],
+            "F_old": metrics["F_old"],
+            "F9": metrics.get("F9"),
+            "F10": metrics.get("F10"),
+            "F19": metrics.get("F19"),
+            "F20": metrics.get("F20"),
+            "forget_task": metrics["forget_task"],
+            "mean_final": metrics["mean_final"],
+            "mean_diag": metrics["mean_diag"],
+            "matrix": metrics["matrix"],
+            "acc_tag": str(acc_tag),
+            "acc_tag_sha256": A.sha256_file(acc_tag),
+            "base_config_hash": base_config_hash,
+            "run_config_hash": run_config_hash,
+            "final_config_hash": final_hash,
+            "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
+            "task_proj_runtime": runtime.get("task_proj_runtime", {}),
+            "actual_attrs": runtime.get("attrs", {}),
+            "runtime_identity": str(run_dir / "run_identity.json"),
+        }
+        A.write_json(run_dir / "summary.json", summary)
+
+        completed = dict(started)
+        completed.update({
+            "status": "COMPLETED",
+            "completed_utc": A.utc_now(),
+            "summary": str(run_dir / "summary.json"),
+            "summary_sha256": A.sha256_file(run_dir / "summary.json"),
+            "acc_tag": str(acc_tag),
+            "acc_tag_sha256": summary["acc_tag_sha256"],
+            "final_config_hash": final_hash,
+        })
+        write_run_record(str(run_dir), completed)
+        print("[FSCCL76_RUNNER]", json.dumps({
+            "run_id": run_dir.name,
+            "protocol": args.protocol,
+            "method": args.method,
+            "seed": args.seed,
+            "A_last": metrics["A_last"],
+            "A_inc": metrics["A_inc"],
+            "F_last": metrics["F_last"],
+            "F_old": metrics["F_old"],
+            "task_proj": runtime.get("task_proj_runtime", {}).get("passed"),
+        }, ensure_ascii=False), flush=True)
+        return 0
+    except BaseException as exc:
+        _write_failure(run_dir, exc, started)
+        raise
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

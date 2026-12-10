@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "generated_utc": "2026-12-10T05:40:00+00:00",
+  "profile": "H6_eff",
+  "source": "FSCCL-74 Stage 3 H6-RESET 200ep CONFIG_AUDIT + run env.json",
+  "expected_base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+  "n_fields": 27,
+  "seeds": [
+    {
+      "seed": 0,
+      "config_audit_dir": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl74_iusm_200ep_20261209/CONFIG_AUDIT/H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+      "effective_config_sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed",
+      "canonical_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "pure_base": "1",
+      "lebt_start_task": "5",
+      "apg_start_task": "6",
+      "lambda_scales": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "apg_blend": "0.10",
+      "apg_old_proj": "0.5",
+      "iusm": "0"
+    },
+    {
+      "seed": 1,
+      "config_audit_dir": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl74_iusm_200ep_20261209/CONFIG_AUDIT/H6-RESET_s1_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+      "effective_config_sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed",
+      "canonical_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "pure_base": "1",
+      "lebt_start_task": "5",
+      "apg_start_task": "6",
+      "lambda_scales": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "apg_blend": "0.10",
+      "apg_old_proj": "0.5",
+      "iusm": "0"
+    },
+    {
+      "seed": 2,
+      "config_audit_dir": "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl74_iusm_200ep_20261209/CONFIG_AUDIT/H6-RESET_s2_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+      "effective_config_sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed",
+      "canonical_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "pure_base": "1",
+      "lebt_start_task": "5",
+      "apg_start_task": "6",
+      "lambda_scales": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "apg_blend": "0.10",
+      "apg_old_proj": "0.5",
+      "iusm": "0"
+    }
+  ],
+  "all_seeds_equal": true,
+  "apply_policy_path": {
+    "code": "src/approach/bicyc_lebt_apg.py Appr.__init__: GLIA_FSCCL61_PURE_BASE=1 -> apply_policy61(); otherwise apply_policy()",
+    "observed_pure_base": "1 for all three H6-RESET runs",
+    "apply_policy61_used": true,
+    "legacy_apply_policy_used": false,
+    "frozen_fields_overwritten": false,
+    "proof": "The final env.json contains the Stage-3 frozen 27-field values and hash 2d93f81d...; the legacy apply_policy() would write 0.339/1.0339, APG_START=5, blend=0.25, old_proj=0.75."
+  },
+  "stage3_metrics": {
+    "A_last_mean": 53.31666666666667,
+    "A_inc_mean": 67.59333333333333,
+    "F9_mean": 15.863333333333333,
+    "note": "computed from the three original H6-RESET summaries; not a new run"
+  }
+}

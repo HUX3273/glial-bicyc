@@ -1,6 +1,6 @@
 {
   "name": "H6-TCR-v1",
-  "base_profile": "FSCCL76/protocol/H6_EFF_PROFILE.json",
+  "base_profile": "H6_EFF_PROFILE for P0/P1/P2; H6_PHASE20_PROFILE for P3",
   "purpose": "Task-conditioned reallocation inside H6's existing APG old-class projection",
   "added_environment": {
     "GLIA_APG_TASK_PROJ": "1",

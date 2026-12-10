@@ -91,7 +91,7 @@ Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 | P0 | CIFAR-100 canonical T10 | 30ep/task | Reuse existing P0 B0/H6 Stage2 controls |
 | P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse the archived Stage2 base B0/H6 controls (R0 metrics; R1 code hardening complete, server re-audit pending) |
 | P2 | CIFAR-100 permutation B, T10 | 30ep/task | Reuse archived Stage2 base B0/H6 controls (R1 server re-audit pending) |
-| P3 | CIFAR-100 canonical T20 (20×5) | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+| P3 | CIFAR-100 canonical T20 (20×5) | 30ep/task | Reuse archived Stage2 base B0/H6 controls (R1 server re-audit pending) |
 
 Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. The raw `acc_tag`, per-task matrices, source identities, and base audit report are archived. Reuse them; do not rerun controls. Brain's review found that the original Stage2R audit snapshot omitted some files read by the script and had fail-open branches for missing H6 args. The R1 code hardening is now implemented and its 33 CPU tests pass; the full server-evidence re-audit above is still pending. Treat these metrics as archived historical controls until that re-audit is complete. The candidate runner independently rechecks its own source/data/protocol identity.
 

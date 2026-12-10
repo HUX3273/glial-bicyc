@@ -782,6 +782,10 @@ def main() -> int:
                 strength_want = expected_strength if active else float(expected_cfg["GLIA_APG_OLD_PROJ"])
                 if bool(rec.get("apg_active")) != active:
                     raise RuntimeError(f"H6-RPB active flag mismatch at task {t}")
+                if int(rec.get("scheduled_rank", -1)) != rank_want:
+                    raise RuntimeError(f"H6-RPB recorded rank mismatch at task {t}")
+                if abs(float(rec.get("scheduled_strength", -1)) - strength_want) > 1e-9:
+                    raise RuntimeError(f"H6-RPB recorded strength mismatch at task {t}")
                 if int(getattr(self, "apg_old_k", -1)) != rank_want:
                     raise RuntimeError(f"H6-RPB runtime rank mismatch at task {t}")
                 if abs(float(getattr(self, "apg_old_proj", -1)) - strength_want) > 1e-9:

@@ -20,7 +20,7 @@
 | P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389/F10 9.350; H6 35.790/45.650/F9 10.956/F10 9.860 | Verified |
 | P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300/F10 10.170; H6 33.890/44.777/F9 12.096/F10 10.887 | Verified |
 | P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014/F20 10.463; H6 22.157/34.713/F19 13.218/F20 12.557 | Verified |
-| Stage2R base report (R0) | Offline metric/provenance audit | — | — | 18/18 raw metric recomputations and 8/8 P0 reuse checks were reported; Brain later identified incomplete input snapshot coverage and missing fail-closed checks | Metrics accepted; audit R1 hardening pending |
+| Stage2R base report (R0) | Offline metric/provenance audit | — | — | 18/18 raw metric recomputations and 8/8 P0 reuse checks were reported; Brain later identified incomplete input snapshot coverage and missing fail-closed checks | Metrics accepted; R1 code hardening complete (33/33 CPU tests); full server-evidence re-audit pending |
 
 P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.
 

@@ -170,7 +170,7 @@ The following are the paper's five-run mean±std values. They are comparison anc
 | Bayesian/Mahalanobis | 50.6 | 63.2 | 41.5 | 56.5 |
 | Linear (Gaussian sampling) | 51.1 | 63.7 | 40.8 | 55.7 |
 
-The ablations do not define new task-incremental class orders. They reuse CIFAR-100 T10/T20, with the same data pipeline and training schedule except for the named ablation dimension.
+The main comparison baselines are EWC, LwF, SDC, PASS, FeTrIL, FeCAM, EFC, ADC, LDC, AdaGauss, and DPCR. The paper states these use their authors' public codebases and reported defaults; they are comparison methods, not additional BiCyc task-protocol cells. The ablations do not define new task-incremental class orders. They reuse CIFAR-100 T10/T20, with the same data pipeline and training schedule except for the named ablation dimension.
 
 ## 6. Operational pre-registration for the four cells without BiCyc launch scripts
 

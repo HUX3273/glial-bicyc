@@ -1,0 +1,51 @@
+# H6-Generalization
+
+**Purpose:** turn the already successful H6 into a protocol-adaptive version by modifying H6's existing LEBT/APG mechanisms—not by adding a separate controller or a new mechanism family.
+
+## Current development identity
+
+- Development branch: `h6-generalization-v1`
+- H6 source identity: `e7b2946509eefe699e0246096dbd840a49a40476`
+- H6 config hash: `2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287`
+- Frozen H6 profile: `FSCCL76/protocol/H6_EFF_PROFILE.json`
+- H6 code path: `src/approach/bicyc_lebt_apg.py`, `src/approach/bicyc_lebt.py`, `src/approach/bicyc_apg.py`, `src/approach/lebt_controller.py`
+- Official `src/approach/bicyc.py` is not modified.
+
+## Research objective
+
+Find a minimal mapping from protocol properties (task count, classes per task, task order, training budget, data regime) to the existing H6 knobs and operators. The generalized method must retain H6's strengths while reducing protocol-specific failure. The long-term target is to exceed official BiCyc on every supported protocol and, where possible, exceed H6 itself on each protocol.
+
+This is a research target, not a claim that universal generalization has already been achieved.
+
+## First modification: H6-TCR
+
+H6-TCR means **Task-Conditioned Retention reallocation**. It modifies the existing optional task-conditioned old-class projection inside H6's APG operator:
+
+1. Use BiCyc's actual `task_offset` boundaries. Never assume ten classes per task.
+2. Build one between-class basis per old task from H6's already stored class means.
+3. Estimate the current-task/old-task similarity using only current-task training examples and stored old means.
+4. Reallocate the existing projection budget to old tasks most similar to the incoming task.
+5. Normalize allocation by each task basis rank. For equal-sized T10 tasks this reduces to the previous mean-one formula; for T20 and unequal partitions it respects the actual task granularity.
+6. Blend this task-conditioned projector into H6's existing global old-class projector. No new loss, network, replay buffer, test-label access, or independent optimizer is introduced.
+
+The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the task-conditioned path is not called and the global H6 path remains unchanged.
+
+## Documents
+
+- [Design and evidence](H6_TCR_V1_DESIGN.md)
+- [Paper protocol registry](PAPER_PROTOCOL_REGISTRY.md)
+- [Executor taskbook](EXECUTOR_TASKBOOK.md)
+- [Experiment ledger](EXPERIMENT_LEDGER.md)
+- [Candidate profile](profiles/h6_tcr_v1.json)
+
+## Current status
+
+- [x] Inspect H6 source and effective profile.
+- [x] Recheck Stage 2R-R1 evidence and current audit status.
+- [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
+- [x] Add focused unit tests.
+- [ ] Execute unit tests in the pinned server environment.
+- [ ] Run the paired 30ep candidate matrix.
+- [ ] Review metrics and choose the next H6-internal adjustment.
+
+No training has been launched from this branch.

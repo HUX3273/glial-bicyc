@@ -1,0 +1,110 @@
+{
+  "status": "BLOCKED_IDENTITY_MISMATCH",
+  "series": "FSCCL-76",
+  "generated_utc": "2026-12-10T05:06:16.786845+00:00",
+  "stage3_h6_reset": {
+    "run_id": "H6-RESET_s0_e7b2946509ee_c97379ecb865_fsccl74_200ep",
+    "commit": "e7b2946509eefe699e0246096dbd840a49a40476",
+    "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+    "effective_config": {
+      "GLIA_APG_BLEND": "0.10",
+      "GLIA_APG_FREE_GAIN": "0.5",
+      "GLIA_APG_OLD_K": "16",
+      "GLIA_APG_OLD_MIX": "0.75",
+      "GLIA_APG_OLD_PROJ": "0.5",
+      "GLIA_APG_REFRESH": "10",
+      "GLIA_APG_START_TASK": "6",
+      "GLIA_APG_TOPK": "0",
+      "GLIA_EVAL_PRIMARY": "official",
+      "GLIA_GLIAL": "off",
+      "GLIA_LAMBDA_BI": "2.95",
+      "GLIA_LEBT_BRIDGE_D": "0.55",
+      "GLIA_LEBT_CA_WIDTH": "0.7",
+      "GLIA_LEBT_FLOOR_A": "0.15",
+      "GLIA_LEBT_FLOOR_D": "0.15",
+      "GLIA_LEBT_K": "8",
+      "GLIA_LEBT_LAA": "off",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "GLIA_LEBT_N": "512",
+      "GLIA_LEBT_OV_WIDTH": "1.0",
+      "GLIA_LEBT_SEED": "1993",
+      "GLIA_LEBT_SHARED": "0",
+      "GLIA_LEBT_SHUFFLE": "0",
+      "GLIA_LEBT_START_TASK": "5",
+      "GLIA_LEBT_TAU": "0.5",
+      "GLIA_TCTC_GEOM": "0.0",
+      "GLIA_VAR": "lebt"
+    },
+    "effective_config_sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed"
+  },
+  "taskbook_declared_h6": {
+    "values": {
+      "GLIA_LEBT_START_TASK": "5",
+      "GLIA_APG_START_TASK": "5",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339"
+    },
+    "candidate_base_config_hash_if_only_these_values_change": "e650bd5bba226e10d9d94bbef2f2b3e058bb91881e18cfae5820975e3cba5e73",
+    "matches_stage3_base_config_hash": false,
+    "can_be_applied_by_e7b2946_without_code_or_config_change": false,
+    "reason": "bicyc_lebt_apg.Appr.__init__ calls apply_policy61()/apply_policy(), which writes FROZEN_H6_EFF / ar_policy_overrides.json values into os.environ and overwrites caller-supplied GLIA_* values."
+  },
+  "historical_h6_200ep": {
+    "values": {
+      "code_commit": "545b3d128c841e581299439bea207e5a06b96f91",
+      "source_root": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/gate_h6/src",
+      "GLIA_GLIAL": "off",
+      "GLIA_LAMBDA_BI": "1",
+      "GLIA_LEBT_START_TASK": "5",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "0.339,0.339,0.339,0.339,0.339,1.0339,1.0339,1.0339,1.0339,1.0339",
+      "GLIA_APG_START_TASK": "5",
+      "GLIA_APG_BLEND": "0.25",
+      "GLIA_APG_OLD_PROJ": "0.75",
+      "GLIA_APG_OLD_MIX": "0.75"
+    },
+    "observed_metrics": {
+      "A_last": 53.3067,
+      "A_inc": 67.9867,
+      "Forget_F9": 16.311
+    },
+    "identity_note": "This is a different code/config identity from Stage-3 H6_eff; it cannot be merged into P0 H6-RESET without redefining P0."
+  },
+  "official_b0": {
+    "protocol": "official5_200ep_full_budget_cifar100_icarl",
+    "n_seeds": 5,
+    "baseline_json": "/data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json",
+    "baseline_sha256": "72a78fab7d289ded6c8cc439b7f3cee188155eed3a1478949549c7d0d25944c2",
+    "seed0_metadata": "/data/hxz/official_repro/full_budget_repro_v1/official/_metadata/seed0.json",
+    "seed0_metadata_sha256": "3e9deda33eba9ca70d1915ef4108d3e20a984dcb8cf3be7557798cac5841a05e",
+    "source_blobs": {
+      "src/approach/bicyc.py": "b6b82e4308066d209fd40670d145b8052a4cec49",
+      "src/main_incremental.py": "7dba51c4202b5d90d29db81bbf2a7efbe9bde9d2",
+      "src/datasets/data_loader.py": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
+      "src/datasets/dataset_config.py": "93982ecf518d202f07b480012c4626b53b213ba7",
+      "src/approach/models/resnet18.py": "0be05d150fca538f79a13246f970e67c6971af6c",
+      "src/utils.py": "a1ce737a39d7417bf76be05928c1fb529f38ddad",
+      "src/approach/__init__.py": "bfc334c7f2c34407c4a70b208ac0f483a1786619"
+    }
+  },
+  "data": {
+    "root": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100",
+    "train_md5": "16019d7e3df5f24257cddd939b257f8d",
+    "test_md5": "f0ef6b0ae62326f3e7ffdfab6717acfc"
+  },
+  "augmentation_audit": {
+    "data_loader_blob": "9e189e571028d0711ded9e7fc6a48e5f109273b1",
+    "actual_cifar100_train_transform": "RandomCrop(32, padding=4) + RandomHorizontalFlip + TrivialAugmentWide(BILINEAR) + ToTensor + Normalize((0.5071,0.4867,0.4408),(0.2675,0.2565,0.2761))",
+    "actual_cifar100_test_transform": "ToTensor + Normalize((0.5071,0.4867,0.4408),(0.2675,0.2565,0.2761))",
+    "official_b0_uses_same_blob": true,
+    "taskbook_cropflip_label_matches_actual_loader": false,
+    "note": "P0 reuse is valid only under the actual shared loader identity; a pure crop+flip protocol is a different experiment (FSCCL-77)."
+  },
+  "t20_hardcoded_10_class_risk": {
+    "file": "src/approach/bicyc_lebt_apg.py",
+    "lines": "169-205",
+    "code": "n_tasks = n_old // 10; old = means[:n_tasks*10]; reshape(n_tasks,10); Mu = old[u*10:(u+1)*10]",
+    "active_when": "GLIA_APG_TASK_PROJ > 0",
+    "h6_default": "GLIA_APG_TASK_PROJ=0 (absent), so the path is not active under FROZEN_H6_EFF",
+    "action": "P3 blocked pending Brain decision or an explicit runtime assertion/proof that this path cannot run; do not silently patch H6."
+  }
+}

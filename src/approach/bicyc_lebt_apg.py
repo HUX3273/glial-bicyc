@@ -214,6 +214,7 @@ class Appr(LEBTAppr, APGAppr):
         self.h6_retention_alpha = float(os.environ.get("GLIA_H6_RETENTION_ALPHA", "0.35"))
         self.h6_retention_max_scale = float(os.environ.get("GLIA_H6_RETENTION_MAX_SCALE", "1.5"))
         self._h6_retention_schedule_applied = False
+        self._h6_retention_base_scales = list(self.lebt_lambda_task_scales)
         self._h6_retention_schedule_records = []
         if self.h6_retention_schedule not in ("off", "old_new_log_v1"):
             raise ValueError(f"unknown GLIA_H6_RETENTION_SCHEDULE={self.h6_retention_schedule!r}")
@@ -277,20 +278,26 @@ class Appr(LEBTAppr, APGAppr):
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
-        if self.h6_retention_schedule == "old_new_log_v1" and not self._h6_retention_schedule_applied:
+        if self.h6_retention_schedule == "old_new_log_v1":
             offsets = [int(x) for x in list(self.task_offset)]
-            base_scales = list(self.lebt_lambda_task_scales)
+            if len(offsets) != int(t) + 2:
+                raise RuntimeError(
+                    f"H6-RAS expected task_offset prefix through task {t}; got {offsets}"
+                )
+            base_scales = list(self._h6_retention_base_scales)
             if not base_scales:
-                base_scales = [1.0] * (len(offsets) - 1)
-            scales, records = build_h6_retention_scales(
+                base_scales = [1.0] * (len(self.classes_in_tasks) if self.classes_in_tasks else int(t) + 1)
+            if len(base_scales) < int(t) + 1:
+                raise RuntimeError("H6-RAS base task-scale list is shorter than the observed task prefix")
+            prefix_scales, prefix_records = build_h6_retention_scales(
                 offsets,
-                base_scales=base_scales,
+                base_scales=base_scales[: int(t) + 1],
                 reference_ratio=self.h6_retention_reference_ratio,
                 alpha=self.h6_retention_alpha,
                 max_scale=self.h6_retention_max_scale,
             )
-            self.lebt_lambda_task_scales = scales
-            self._h6_retention_schedule_records = records
+            self.lebt_lambda_task_scales[int(t)] = float(prefix_scales[-1])
+            self._h6_retention_schedule_records.append(prefix_records[-1])
             self._h6_retention_schedule_applied = True
             run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
             if run_dir:
@@ -302,8 +309,9 @@ class Appr(LEBTAppr, APGAppr):
                         "reference_ratio": self.h6_retention_reference_ratio,
                         "alpha": self.h6_retention_alpha,
                         "max_scale": self.h6_retention_max_scale,
-                        "task_offsets": offsets,
-                        "records": records,
+                        "task_offsets_observed": offsets,
+                        "complete": int(t) == len(base_scales) - 1,
+                        "records": self._h6_retention_schedule_records,
                     }, fh, indent=2, sort_keys=True)
                     fh.write("\n")
         if getattr(self, "_glia", None) is not None:

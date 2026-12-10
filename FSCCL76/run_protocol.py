@@ -563,6 +563,10 @@ def main() -> int:
             "apg_old_proj": float(getattr(obj, "apg_old_proj", -1)),
             "lebt_lambda_task_scales": [float(x) for x in scales],
             "task_proj": float(getattr(obj, "task_proj", -1)),
+            "task_k": int(getattr(obj, "task_k", -1)),
+            "task_temp": float(getattr(obj, "task_temp", -1)),
+            "task_mix": float(getattr(obj, "task_mix", -1)),
+            "task_proj_base": float(getattr(obj, "task_proj_base", -1)),
             "lambda_bi": float(getattr(obj, "lambda_bi", -1)),
             "lamb": float(getattr(obj, "lamb", -1)),
             "lebt_mode": bool(getattr(obj, "lebt_mode", False)),
@@ -594,6 +598,13 @@ def main() -> int:
                 "lamb": 1.0,
                 "S": 64,
             }
+            if is_tcr:
+                expected_attrs.update({
+                    "task_k": 8,
+                    "task_temp": 0.1,
+                    "task_mix": 0.5,
+                    "task_proj_base": 0.75,
+                })
             for key, want in expected_attrs.items():
                 got = attrs[key]
                 if isinstance(want, float):

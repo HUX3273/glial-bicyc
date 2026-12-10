@@ -4,7 +4,7 @@
 **日期：** 2026-12-10  
 **分支：** `fsccl76-h6-generalization-audit`  
 **Stage 2 验证执行 HEAD：** `ee9a32b`（运行代码）  
-**当前文档提交：** `f1b2ba9`
+**当前文档提交：** 仓库 HEAD（本 README 所在提交）
 **Stage 0 基线 HEAD：** `e7b2946509eefe699e0246096dbd840a49a40476`
 
 ## 文件

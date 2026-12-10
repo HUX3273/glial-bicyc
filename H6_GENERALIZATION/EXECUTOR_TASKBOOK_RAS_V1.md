@@ -52,7 +52,7 @@ Run in the established jittor_env with its matching LD_LIBRARY_PATH:
     PYTHONPATH=src python -m unittest discover -s tests -p 'test_h6_task_conditioned_projection.py' -v
     python -m unittest FSCCL76.test_stage2r_forgetting_audit -v
 
-Expected new schedule tests: 6/6. Also verify the H6-TCR projection tests still pass; do not run TCR. Confirm the official BiCyc source blob is unchanged and H6 default (GLIA_H6_RETENTION_SCHEDULE=off) keeps its original scale list unchanged.
+Expected new schedule tests: 7/7. Also verify the H6-TCR projection tests still pass; do not run TCR. Confirm the official BiCyc source blob is unchanged and H6 default (GLIA_H6_RETENTION_SCHEDULE=off) keeps its original scale list unchanged.
 
 Run non-training dry-run preflight for all four protocols:
 

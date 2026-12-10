@@ -86,6 +86,11 @@ When all task ranks are equal, (sum_v k_v/k_u) is exactly the number of old task
 
 The task-conditioned operator is blended with H6's existing global old-class projector using `GLIA_APG_TASK_MIX`, then combined through the existing `GLIA_APG_OLD_MIX`. All other H6 pathways remain intact.
 
+
+### Historical duplicate-run check
+
+The optional task-conditioned branch is present in the H6 source with an R1-S6 code comment, but the archived R1-S4 `grid20.json` contains no `GLIA_APG_TASK_PROJ` setting and no task-conditioned projector arm. The inspected R1-S4 report/metrics therefore do not constitute a prior run of H6-TCR. The prior grid tested global old-class projection strength/mix, APG blend, APG end-task, top-k, and free-gain settings. H6-TCR is not a rerun of those arms: it changes the old-class projection from one global basis to true task-partitioned, similarity-weighted bases.
+
 ## 5. Leakage and trajectory controls
 
 - Similarity uses only stored old-class means and up to 512 current-task training examples.

@@ -122,6 +122,63 @@ def build_h6_retention_scales(
     return scales, records
 
 
+def build_h6_projection_budget(
+    old_class_count, incoming_class_count, reference_ratio=6.0,
+    base_rank=16, base_strength=0.5, feature_dim=64,
+):
+    """Widen the existing old-class projector while preserving its trace budget.
+
+    H6's reference operating point is the canonical T10 APG onset:
+    60 old classes / 10 incoming classes = 6.  The old projector is
+    P_old = I - lambda * Q Q^T.  Its total suppression budget is
+    trace(I - P_old) = lambda * rank(Q).  The schedule increases rank
+    linearly with the observed old/new ratio and lowers lambda inversely,
+    keeping that total budget fixed instead of globally increasing protection.
+    """
+    old_n = int(old_class_count)
+    new_n = int(incoming_class_count)
+    rank0 = int(base_rank)
+    dim = int(feature_dim)
+    strength0 = float(base_strength)
+    ref = float(reference_ratio)
+    if old_n < 0 or new_n <= 0:
+        raise ValueError("old_class_count must be >=0 and incoming_class_count >0")
+    if rank0 <= 0 or dim <= 0 or rank0 > dim:
+        raise ValueError("base_rank must be in [1, feature_dim]")
+    if not (math.isfinite(strength0) and 0.0 < strength0 <= 1.0):
+        raise ValueError("base_strength must be finite and in (0,1]")
+    if not (math.isfinite(ref) and ref > 0.0):
+        raise ValueError("reference_ratio must be finite and positive")
+
+    ratio = float(old_n) / float(new_n)
+    relative_ratio = ratio / ref
+    raw_rank = int(math.floor(float(rank0) * relative_ratio + 0.5))
+    requested_rank = max(rank0, raw_rank)
+    available_rank = min(dim, max(1, old_n - 1))
+    scheduled_rank = min(requested_rank, available_rank)
+    base_budget = strength0 * float(rank0)
+    scheduled_strength = min(1.0, base_budget / float(scheduled_rank))
+    effective_budget = scheduled_strength * float(scheduled_rank)
+    record = {
+        "old_classes": old_n,
+        "incoming_classes": new_n,
+        "old_new_ratio": ratio,
+        "reference_ratio": ref,
+        "relative_ratio": relative_ratio,
+        "base_rank": rank0,
+        "requested_rank": requested_rank,
+        "scheduled_rank": scheduled_rank,
+        "available_rank": available_rank,
+        "base_strength": strength0,
+        "scheduled_strength": scheduled_strength,
+        "base_trace_budget": base_budget,
+        "scheduled_trace_budget": effective_budget,
+        "trace_budget_error": effective_budget - base_budget,
+        "feature_dim": dim,
+    }
+    return scheduled_rank, scheduled_strength, record
+
+
 def build_task_conditioned_projection(
     old_means, new_means, task_offsets, feature_dim,
     task_k=8, temperature=0.1, total_rank_strength=0.75,
@@ -252,6 +309,25 @@ class Appr(LEBTAppr, APGAppr):
         self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
         self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
         self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))
+        self.h6_projection_budget_schedule = os.environ.get(
+            "GLIA_APG_OLD_BUDGET_SCHEDULE", "off"
+        ).strip().lower()
+        self.h6_projection_budget_reference_ratio = float(os.environ.get(
+            "GLIA_APG_OLD_BUDGET_REFERENCE_RATIO", "6.0"
+        ))
+        self._h6_projection_budget_base_rank = int(self.apg_old_k)
+        self._h6_projection_budget_base_strength = float(self.apg_old_proj)
+        self._h6_projection_budget_records = []
+        if self.h6_projection_budget_schedule not in ("off", "ratio_trace_v1"):
+            raise ValueError(
+                f"unknown GLIA_APG_OLD_BUDGET_SCHEDULE={self.h6_projection_budget_schedule!r}"
+            )
+        if self.h6_projection_budget_schedule == "ratio_trace_v1":
+            if self._h6_projection_budget_base_strength <= 0.0:
+                raise ValueError("H6-RPB requires GLIA_APG_OLD_PROJ > 0")
+            if not (math.isfinite(self.h6_projection_budget_reference_ratio)
+                    and self.h6_projection_budget_reference_ratio > 0.0):
+                raise ValueError("H6-RPB reference ratio must be finite and positive")
         # TCTC (R1-S6): task-conditioned old-class projection.  Instead of one
         # global Q built from all 100 old means, keep a small between-class basis
         # per old task and reallocate the projection budget to the tasks whose
@@ -339,7 +415,98 @@ class Appr(LEBTAppr, APGAppr):
             self._glia.on_task_boundary()
         if getattr(self, "_glia40", None) is not None:
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
+        projection_record = None
+        if self.h6_projection_budget_schedule == "ratio_trace_v1":
+            prefix = [int(x) for x in list(self.task_offset)]
+            if len(prefix) != int(t) + 1:
+                raise RuntimeError(
+                    f"H6-RPB expected task_offset prefix of length {int(t) + 1}; got {prefix}"
+                )
+            incoming = len(np.unique(trn_loader.dataset.labels))
+            offsets = build_observed_task_offsets(prefix, incoming)
+            old_n = int(prefix[-1])
+            active = int(t) >= int(self.apg_start_task)
+            if active:
+                rank, strength, projection_record = build_h6_projection_budget(
+                    old_n,
+                    incoming,
+                    reference_ratio=self.h6_projection_budget_reference_ratio,
+                    base_rank=self._h6_projection_budget_base_rank,
+                    base_strength=self._h6_projection_budget_base_strength,
+                    feature_dim=int(self.S),
+                )
+                self.apg_old_k = int(rank)
+                self.apg_old_proj = float(strength)
+            else:
+                self.apg_old_k = int(self._h6_projection_budget_base_rank)
+                self.apg_old_proj = float(self._h6_projection_budget_base_strength)
+                projection_record = {
+                    "old_classes": old_n,
+                    "incoming_classes": int(incoming),
+                    "old_new_ratio": float(old_n) / float(incoming),
+                    "reference_ratio": float(self.h6_projection_budget_reference_ratio),
+                    "relative_ratio": None,
+                    "base_rank": int(self._h6_projection_budget_base_rank),
+                    "requested_rank": int(self._h6_projection_budget_base_rank),
+                    "scheduled_rank": int(self._h6_projection_budget_base_rank),
+                    "available_rank": min(int(self.S), max(1, old_n - 1)),
+                    "base_strength": float(self._h6_projection_budget_base_strength),
+                    "scheduled_strength": float(self._h6_projection_budget_base_strength),
+                    "base_trace_budget": float(
+                        self._h6_projection_budget_base_rank
+                        * self._h6_projection_budget_base_strength
+                    ),
+                    "scheduled_trace_budget": float(
+                        self._h6_projection_budget_base_rank
+                        * self._h6_projection_budget_base_strength
+                    ),
+                    "trace_budget_error": 0.0,
+                    "feature_dim": int(self.S),
+                }
+            projection_record.update({
+                "task": int(t),
+                "apg_start_task": int(self.apg_start_task),
+                "apg_active": bool(active),
+            })
+            self._h6_projection_budget_records.append(projection_record)
+
         self._apg_old_q = self._build_old_class_basis()
+        if projection_record is not None:
+            basis_rank = (
+                int(self._apg_old_q.shape[1])
+                if self._apg_old_q is not None else 0
+            )
+            projection_record["basis_rank"] = basis_rank
+            projection_record["effective_trace_budget"] = (
+                float(self.apg_old_proj) * float(basis_rank)
+            )
+            projection_record["trace_budget_realized_error"] = (
+                float(projection_record["effective_trace_budget"])
+                - float(projection_record["base_trace_budget"])
+                if projection_record["apg_active"] else 0.0
+            )
+            run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
+            if run_dir:
+                import json
+                os.makedirs(run_dir, exist_ok=True)
+                n_tasks = len(self.classes_in_tasks) if self.classes_in_tasks else int(t) + 1
+                with open(os.path.join(run_dir, "h6_projection_budget_schedule.json"),
+                          "w", encoding="utf-8") as fh:
+                    json.dump({
+                        "schedule": self.h6_projection_budget_schedule,
+                        "reference_ratio": self.h6_projection_budget_reference_ratio,
+                        "base_rank": self._h6_projection_budget_base_rank,
+                        "base_strength": self._h6_projection_budget_base_strength,
+                        "base_trace_budget": (
+                            self._h6_projection_budget_base_rank
+                            * self._h6_projection_budget_base_strength
+                        ),
+                        "apg_start_task": int(self.apg_start_task),
+                        "feature_dim": int(self.S),
+                        "complete": len(self._h6_projection_budget_records) == n_tasks,
+                        "records": self._h6_projection_budget_records,
+                    }, fh, indent=2, sort_keys=True)
+                    fh.write("\\n")
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
 

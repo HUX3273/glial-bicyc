@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import pathlib
 import shutil
@@ -313,7 +314,7 @@ def main() -> int:
             profile_path = repo / profile_path
         profile_path = profile_path.resolve()
         if not profile_path.is_file() or not profile_path.is_relative_to(repo):
-            raise RuntimeError(f"invalid H6-TCR candidate profile path: {profile_path}")
+            raise RuntimeError(f"invalid H6 candidate profile path: {profile_path}")
         profile_data = json.loads(profile_path.read_text(encoding="utf-8"))
         candidate_profile_name = str(profile_data.get("name", "")).strip()
         candidate_env = {
@@ -346,7 +347,7 @@ def main() -> int:
             ref_ratio = float(candidate_env["GLIA_H6_RETENTION_REFERENCE_RATIO"])
             alpha = float(candidate_env["GLIA_H6_RETENTION_ALPHA"])
             max_scale = float(candidate_env["GLIA_H6_RETENTION_MAX_SCALE"])
-            if not (ref_ratio > 0 and alpha >= 0 and max_scale >= 1):
+            if not (math.isfinite(ref_ratio) and ref_ratio > 0 and math.isfinite(alpha) and alpha >= 0 and math.isfinite(max_scale) and max_scale >= 1):
                 raise RuntimeError(f"invalid H6-RAS hyperparameters: {candidate_env}")
         candidate_profile_path = str(profile_path.relative_to(repo))
         candidate_profile_sha256 = A.sha256_file(profile_path)

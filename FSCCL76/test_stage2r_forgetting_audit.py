@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -342,7 +343,7 @@ def make_h6_run(
     *,
     seed: int = 0,
     args_file: bool = True,
-    argv_batch: int | None = None,
+    argv_batch: int | None = 256,
     args_batch: int = 256,
     data_root: pathlib.Path | None = None,
 ) -> pathlib.Path:
@@ -473,6 +474,15 @@ class TestR1EvidenceHardening(unittest.TestCase):
         self.assertTrue(any(i["item"] == "batch_size_cross_check" and i["ok"] is False
                             for i in rec["items"]))
 
+    def test_h6_run_record_batch_size_missing_rejected(self):
+        data_root, md5s = make_data_root(self.root)
+        make_h6_run(self.root / "runs", argv_batch=None, args_batch=256, data_root=data_root)
+        with patched_md5(md5s):
+            rec = self._audit_h6(self.root / "runs")
+        self.assertNotEqual(rec["status"], s2r.REUSE_VERIFIED)
+        self.assertTrue(any(i["item"] in {"batch_size_record", "batch_size_cross_check"}
+                            and i["ok"] is not True for i in rec["items"]))
+
     def test_h6_profile_and_data_registered_in_snapshot(self):
         data_root, md5s = make_data_root(self.root)
         make_h6_run(self.root / "runs", data_root=data_root)
@@ -516,6 +526,22 @@ class TestR1EvidenceHardening(unittest.TestCase):
                          official / "phase_summary.json"):
             self.assertIn(str(expected), snap.files)
 
+    def test_official_local_loader_blob_mismatch_rejected(self):
+        official, _ = make_official(self.root)
+        repo_src = self.root / "mutated_repo" / "src"
+        shutil.copytree(SRC, repo_src)
+        with (repo_src / "datasets" / "data_loader.py").open("a", encoding="utf-8") as f:
+            f.write("\n# injected mutation for audit test\n")
+        md5s = {"train": _md5(b"b0-train"), "test": _md5(b"b0-test")}
+        phase_sha = s2r.sha256_file(official / "phase_summary.json")
+        with patched_md5(md5s), patched_attr("OFFICIAL_PHASE_SUMMARY_SHA", phase_sha):
+            rec = s2r.audit_p0_official(
+                0, official_root=official, preflight_path=self.root / "preflight.json",
+                baseline_path=self.root / "baseline.json", repo_src=repo_src)
+        self.assertNotEqual(rec["status"], s2r.REUSE_VERIFIED)
+        self.assertTrue(any(i["item"] == "local_official_blob:src/datasets/data_loader.py"
+                            and i["ok"] is False for i in rec["items"]))
+
     def test_data_change_after_registration_breaks_readonly(self):
         _, data_root = make_official(self.root)
         train = data_root / "cifar-100-python" / "train"
@@ -537,6 +563,36 @@ class TestR1EvidenceHardening(unittest.TestCase):
         for name in ("summary.json", "run_identity.json", "task_index_audit.jsonl"):
             self.assertTrue(any(p.endswith(name) for p in registered), name)
         self.assertIn(rec["acc_tag_path"], registered)
+
+    def test_report_requires_all_p0_reuse_and_zero_missing_inputs(self):
+        good = {
+            "completeness": {"valid": 18, "expected": 18},
+            "input_readonly": {"unchanged": True, "n_missing_at_read": 0},
+            "p0": {
+                "official_b0": {"seeds": [{"status": s2r.REUSE_VERIFIED} for _ in range(5)]},
+                "h6_reset": {"seeds": [{"status": s2r.REUSE_VERIFIED} for _ in range(3)]},
+            },
+        }
+        self.assertTrue(s2r.report_is_valid(good))
+        missing_p0 = {
+            **good,
+            "p0": {"official_b0": {"seeds": []}, "h6_reset": {"seeds": []}},
+        }
+        self.assertFalse(s2r.report_is_valid(missing_p0))
+        missing_inputs = {
+            **good,
+            "input_readonly": {"unchanged": False, "n_missing_at_read": 1},
+        }
+        self.assertFalse(s2r.report_is_valid(missing_inputs))
+
+    def test_snapshot_detects_missing_input_becoming_present(self):
+        path = self.root / "initially_missing.json"
+        before = s2r.EvidenceSnapshot()
+        before.add(path)
+        path.write_text("{}", encoding="utf-8")
+        after = s2r.EvidenceSnapshot()
+        after.add(path)
+        self.assertTrue(before.diff(after))
 
 
 if __name__ == "__main__":

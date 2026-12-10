@@ -144,3 +144,20 @@ Implementation branch: h6-generalization-rpb-v1. The helper/schedule lives in sr
 
 Status at ledger update: implementation, candidate profile, research note, tests and taskbook are committed on the feature branch. Tests have **not** been run in the pinned server environment; no dry-run or training has been started. The next authorized work is the taskbook's preflight followed, only if preflight passes, by 12 same-commit H6 controls and 12 H6-RPB candidates (P0-P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 controls. No 200ep, autoresearch or other datasets.
 
+
+## H6-RPB v1 validation result (2026-12-11)
+
+Executed at `h6-generalization-rpb-v1` @ `03ec442496e31d315d1c0a63b3f239254c3bbb16`, 30ep/task, CIFAR-100 P0-P3, seeds 0/1/2. All 24 runs are `COMPLETED`; the fail-closed audit is `ok=true` with 12 candidates + 12 controls and 0 error. Report: `H6_GENERALIZATION/RESULTS_H6_RPB_V1_20261211/RESULTS_H6_RPB_V1.md`.
+
+Mean over 3 seeds (A_last / A_inc / F_last):
+
+| protocol | H6-RPB | H6 control | official B0 |
+|---|---|---|---|
+| P0 | 36.54 / 46.53 / 9.99 | 36.48 / 46.52 / 10.04 | 33.46 / 42.30 / 8.84 |
+| P1 | 35.84 / 45.66 / 9.82 | 35.79 / 45.65 / 9.86 | 32.41 / 41.76 / 9.35 |
+| P2 | 33.97 / 44.82 / 10.85 | 33.89 / 44.78 / 10.89 | 30.85 / 41.02 / 10.17 |
+| P3 | 22.13 / 34.76 / 12.64 | 22.16 / 34.71 / 12.56 | 19.19 / 29.65 / 10.46 |
+
+Against official B0, A_last/A_inc are higher in all four protocols, but F_last is worse in all four (+1.15/+0.47/+0.68/+2.17 pp); the three-metric target is not met. Against same-commit H6, P0/P1/P2 show only +0.05~+0.08 pp A_last and -0.04~-0.05 pp F_last, with inconsistent seed directions; P3 is -0.03 pp A_last and +0.08 pp F_last. The effect is below seed noise and does not establish a protocol-general improvement. H6-RPB v1 is therefore mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, or parameter search. The next H6 modification must explain the P3 reversal rather than assume that wider projection rank at fixed trace is sufficient.
+
+Engineering note: the 12 candidates' schedules match the frozen ranks/strengths exactly (P0/P1/P2: 16/19/21/24 at 0.5000/0.4211/0.3810/0.3333; P3: 32/35/37/40/43/45/48/51 at 0.2500/0.2286/0.2162/0.2000/0.1860/0.1778/0.1667/0.1569), every active basis rank equals the scheduled rank, and every effective trace is 8.0. The 9 P1/P2/P3 H6 controls reproduce the historical Stage2 H6 metrics exactly (0.0 difference at 10 decimals); the 3 P0 H6 controls reproduce the RAS `0f12790` controls exactly. No 200ep, autoresearch, other datasets, parameter search, or official BiCyc modification was performed.

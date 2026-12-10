@@ -276,7 +276,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS"])
     ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
@@ -288,8 +288,10 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    is_h6 = args.method in ("H6", "H6-TCR")
+    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS")
     is_tcr = args.method == "H6-TCR"
+    is_ras = args.method == "H6-RAS"
+    is_h6_candidate = is_tcr or is_ras
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -302,9 +304,10 @@ def main() -> int:
     candidate_profile_path = ""
     candidate_profile_sha256 = ""
     candidate_env = {}
-    if is_tcr:
+    if is_h6_candidate:
+        default_profile = "h6_tcr_v1.json" if is_tcr else "h6_ras_v1.json"
         profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
-            repo / "H6_GENERALIZATION" / "profiles" / "h6_tcr_v1.json"
+            repo / "H6_GENERALIZATION" / "profiles" / default_profile
         )
         if not profile_path.is_absolute():
             profile_path = repo / profile_path
@@ -316,24 +319,39 @@ def main() -> int:
         candidate_env = {
             str(k): str(v) for k, v in profile_data.get("added_environment", {}).items()
         }
-        allowed_tcr_keys = {
-            "GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K",
-            "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE",
-        }
-        if not candidate_profile_name or set(candidate_env) != allowed_tcr_keys:
-            raise RuntimeError("H6-TCR profile must name exactly the six approved environment keys")
-        if candidate_env["GLIA_H6_TCR"] != "1" or candidate_env["GLIA_APG_TASK_PROJ"] != "1":
-            raise RuntimeError("H6-TCR profile must explicitly enable GLIA_H6_TCR=1 and TASK_PROJ=1")
-        task_k = int(candidate_env["GLIA_APG_TASK_K"])
-        task_temp = float(candidate_env["GLIA_APG_TASK_TEMP"])
-        task_mix = float(candidate_env["GLIA_APG_TASK_MIX"])
-        task_base = float(candidate_env["GLIA_APG_TASK_BASE"])
-        if not (1 <= task_k <= 64 and task_temp > 0 and 0 <= task_mix <= 1 and 0 <= task_base <= 1):
-            raise RuntimeError(f"invalid H6-TCR hyperparameters: {candidate_env}")
+        if is_tcr:
+            allowed_keys = {
+                "GLIA_H6_TCR", "GLIA_APG_TASK_PROJ", "GLIA_APG_TASK_K",
+                "GLIA_APG_TASK_TEMP", "GLIA_APG_TASK_MIX", "GLIA_APG_TASK_BASE",
+            }
+            if not candidate_profile_name or set(candidate_env) != allowed_keys:
+                raise RuntimeError("H6-TCR profile must name exactly the six approved environment keys")
+            if candidate_env["GLIA_H6_TCR"] != "1" or candidate_env["GLIA_APG_TASK_PROJ"] != "1":
+                raise RuntimeError("H6-TCR profile must explicitly enable GLIA_H6_TCR=1 and TASK_PROJ=1")
+            task_k = int(candidate_env["GLIA_APG_TASK_K"])
+            task_temp = float(candidate_env["GLIA_APG_TASK_TEMP"])
+            task_mix = float(candidate_env["GLIA_APG_TASK_MIX"])
+            task_base = float(candidate_env["GLIA_APG_TASK_BASE"])
+            if not (1 <= task_k <= 64 and task_temp > 0 and 0 <= task_mix <= 1 and 0 <= task_base <= 1):
+                raise RuntimeError(f"invalid H6-TCR hyperparameters: {candidate_env}")
+        else:
+            allowed_keys = {
+                "GLIA_H6_RETENTION_SCHEDULE", "GLIA_H6_RETENTION_REFERENCE_RATIO",
+                "GLIA_H6_RETENTION_ALPHA", "GLIA_H6_RETENTION_MAX_SCALE",
+            }
+            if not candidate_profile_name or set(candidate_env) != allowed_keys:
+                raise RuntimeError("H6-RAS profile must name exactly the four approved environment keys")
+            if candidate_env["GLIA_H6_RETENTION_SCHEDULE"] != "old_new_log_v1":
+                raise RuntimeError("H6-RAS must enable old_new_log_v1")
+            ref_ratio = float(candidate_env["GLIA_H6_RETENTION_REFERENCE_RATIO"])
+            alpha = float(candidate_env["GLIA_H6_RETENTION_ALPHA"])
+            max_scale = float(candidate_env["GLIA_H6_RETENTION_MAX_SCALE"])
+            if not (ref_ratio > 0 and alpha >= 0 and max_scale >= 1):
+                raise RuntimeError(f"invalid H6-RAS hyperparameters: {candidate_env}")
         candidate_profile_path = str(profile_path.relative_to(repo))
         candidate_profile_sha256 = A.sha256_file(profile_path)
     elif args.candidate_profile:
-        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR")
+        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR or H6-RAS")
 
     protocol, pinfo = load_protocol(args.protocol)
     num_tasks = int(pinfo["num_tasks"])
@@ -391,7 +409,7 @@ def main() -> int:
     if is_h6:
         run_cfg = dict(h6_profile)
         run_cfg["GLIA_FSCCL61_PURE_BASE"] = "1"
-        if is_tcr:
+        if is_h6_candidate:
             run_cfg.update(candidate_env)
         run_config_hash = A.config_hash(run_cfg)
         base_config_hash = h6_base_hash
@@ -498,7 +516,7 @@ def main() -> int:
             os.environ[k] = str(v)
         os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
         os.environ["GLIA_FSCCL76_H6_PROFILE"] = h6_name
-        if is_tcr:
+        if is_h6_candidate:
             os.environ.update(candidate_env)
         else:
             os.environ.pop("GLIA_APG_TASK_PROJ", None)
@@ -593,6 +611,9 @@ def main() -> int:
             "task_temp": float(getattr(obj, "task_temp", -1)),
             "task_mix": float(getattr(obj, "task_mix", -1)),
             "task_proj_base": float(getattr(obj, "task_proj_base", -1)),
+            "h6_retention_schedule": str(getattr(obj, "h6_retention_schedule", "off")),
+            "h6_retention_applied": bool(getattr(obj, "_h6_retention_schedule_applied", False)),
+            "h6_retention_records": list(getattr(obj, "_h6_retention_schedule_records", [])),
             "lambda_bi": float(getattr(obj, "lambda_bi", -1)),
             "lamb": float(getattr(obj, "lamb", -1)),
             "lebt_mode": bool(getattr(obj, "lebt_mode", False)),
@@ -630,6 +651,10 @@ def main() -> int:
                     "task_temp": float(candidate_env["GLIA_APG_TASK_TEMP"]),
                     "task_mix": float(candidate_env["GLIA_APG_TASK_MIX"]),
                     "task_proj_base": float(candidate_env["GLIA_APG_TASK_BASE"]),
+                })
+            if is_ras:
+                expected_attrs.update({
+                    "h6_retention_schedule": candidate_env["GLIA_H6_RETENTION_SCHEDULE"],
                 })
             for key, want in expected_attrs.items():
                 got = attrs[key]
@@ -678,6 +703,17 @@ def main() -> int:
             result = orig_pre(self, t, trn_loader, *a, **kw)
             if is_tcr and int(t) >= 2 and getattr(self, "_task_p", None) is None:
                 raise RuntimeError(f"H6-TCR failed to build task projector at task {t}")
+            if is_ras and int(t) == 0:
+                if not bool(getattr(self, "_h6_retention_schedule_applied", False)):
+                    raise RuntimeError("H6-RAS did not apply its task-ratio retention schedule")
+                records = list(getattr(self, "_h6_retention_schedule_records", []))
+                scales = list(getattr(self, "lebt_lambda_task_scales", []))
+                if len(records) != num_tasks or len(scales) != num_tasks:
+                    raise RuntimeError("H6-RAS schedule length does not match protocol task count")
+                runtime["retention_schedule"] = {
+                    "records": records,
+                    "scales": [float(x) for x in scales],
+                }
             return result
 
         Appr.pre_train_process = audited_pre

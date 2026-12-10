@@ -493,6 +493,12 @@ class TestR1EvidenceHardening(unittest.TestCase):
                          data_root / "cifar-100-python" / "test", RUNNER):
             self.assertIn(str(expected), snap.files)
 
+    def test_git_blob_sha_matches_pinned_loader(self):
+        self.assertEqual(
+            s2r.git_blob_sha(SRC / "datasets" / "data_loader.py"),
+            s2r.OFFICIAL_BLOBS["src/datasets/data_loader.py"],
+        )
+
     def test_official_complete_evidence_reuse_verified(self):
         official, _ = make_official(self.root)
         md5s = {"train": _md5(b"b0-train"), "test": _md5(b"b0-test")}

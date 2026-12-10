@@ -765,6 +765,9 @@ def main() -> int:
                 incoming = len(set(int(x) for x in trn_loader.dataset.labels))
                 if len(prefix) != int(t) + 1 or int(rec["old_classes"]) != int(prefix[-1]):
                     raise RuntimeError(f"H6-RPB schedule old-class boundary mismatch at task {t}")
+                old_means = getattr(self, "means", None)
+                if old_means is None or int(old_means.shape[0]) != int(prefix[-1]):
+                    raise RuntimeError(f"H6-RPB stored old means do not match task_offset at task {t}")
                 if int(rec["incoming_classes"]) != incoming:
                     raise RuntimeError(f"H6-RPB incoming class count mismatch at task {t}")
                 budget_builder = getattr(appr_mod, "build_h6_projection_budget", None)

@@ -25,7 +25,7 @@ H6-TCR means **Task-Conditioned Retention reallocation**. It modifies the existi
 2. Build one between-class basis per old task from H6's already stored class means.
 3. Estimate the current-task/old-task similarity using only current-task training examples and stored old means.
 4. Reallocate the existing projection budget to old tasks most similar to the incoming task.
-5. Normalize allocation by each task basis rank. For equal-sized T10 tasks this reduces to the previous mean-one formula; for T20 and unequal partitions it respects the actual task granularity.
+5. Normalize allocation by each task basis rank. For equal-sized T10 tasks this reduces to the previous mean-one formula; it uses true T20 boundaries and rank-normalizes unequal tasks. The current max-similarity risk score is only validated for balanced task partitions; unbalanced-task risk normalization remains a later H6-internal refinement.
 6. Blend this task-conditioned projector into H6's existing global old-class projector. No new loss, network, replay buffer, test-label access, or independent optimizer is introduced.
 
 The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the task-conditioned path is not called and the global H6 path remains unchanged.

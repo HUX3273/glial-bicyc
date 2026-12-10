@@ -118,7 +118,7 @@ def md5_file(path: str | pathlib.Path) -> str:
 def git_blob_sha(path: str | pathlib.Path) -> str:
     """Return the Git blob object ID for the exact file bytes."""
     data = pathlib.Path(path).read_bytes()
-    header = f"blob {len(data)}\\0".encode("ascii")
+    header = b"blob " + str(len(data)).encode("ascii") + b"\x00"
     return hashlib.sha1(header + data).hexdigest()
 
 

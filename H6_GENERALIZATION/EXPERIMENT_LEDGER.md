@@ -75,3 +75,31 @@ P0 uses the FSCCL-61 `h6eff_30ep` control. Its diag matches the candidate bit-fo
 - No H6-Generalization 200ep candidate run has been authorized.
 - No new ImageNet-100 or CUB-200 run has been launched.
 - Historical negative mechanisms (ECAF/ECAFR families, LCCFM/FSCCL controller branches, IUSM independent increment) are not candidate starting points for this line. H6 is the base.
+
+
+## Brain direction update — H6-Generalization objective clarified (2026-12-10)
+
+The actual target is one generalized modification of H6 that exceeds official BiCyc on all three paper metrics in every tested task protocol: A_last higher, A_inc higher, F_last lower. The research is not a search for a new mechanism family. H6 remains the method being generalized. A candidate that beats H6 but not official BiCyc on all three metrics is not a final success; a candidate that improves accuracy but worsens paper F_last is incomplete.
+
+H6-TCR-v1 is classified as mechanism-active but performance-neutral on same-path P1/P2/P3. Stop TCR parameter tuning; do not carry its task-similarity projector into the next candidate.
+
+## H6-RAS v1 (next validation candidate; not yet trained)
+
+H6-RAS modifies only the existing H6 per-task multiplier on L_bi, using actual old/new class counts from task_offset:
+
+- reference old/new ratio = 5.0 (H6 original T10 LEBT onset);
+- gain = min(1.5, 1 + 0.35 * log(max(1, ratio / 5.0)));
+- final task scale = frozen H6 scale × gain.
+
+This preserves H6's loss, model, LEBT/APG routes, optimizer, loader and official BiCyc source. It is an internal protocol-normalization of H6's existing bidirectional-distillation budget, not a new module.
+
+Implementation and profile:
+- branch: h6-generalization-v2
+- implementation: src/approach/bicyc_lebt_apg.py
+- runner method: H6-RAS in FSCCL76/run_protocol.py
+- profile: H6_GENERALIZATION/profiles/h6_ras_v1.json
+- research rationale: H6_GENERALIZATION/H6_RAS_RESEARCH_DIRECTION.md
+- executor taskbook: H6_GENERALIZATION/EXECUTOR_TASKBOOK_RAS_V1.md
+- unit tests: tests/test_h6_retention_schedule.py
+
+No H6-RAS training has been authorized or launched yet. The next authorized validation is 12 candidate runs P0-P3 × seeds 0-2 at 30ep/task plus 3 same-commit P0 H6 controls. Reuse audited B0 and same-path P1/P2/P3 H6 controls. No 200ep or cross-dataset runs until Brain reviews the complete matrix.

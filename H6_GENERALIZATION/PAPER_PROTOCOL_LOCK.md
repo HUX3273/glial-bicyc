@@ -103,6 +103,72 @@ These are diagnostics, not extra benchmark task protocols.
 | Appendix A.3.4 | Main benchmark cells / new-task validation split | AD-% in [0.9,1.1] from least-squares surrogate maps |
 | Appendix A.5.2 | Fixed subset of classes | Gaussianity visualization using t-SNE and Gaussian ellipses |
 
+### Published numerical anchors — reuse, do not rerun the paper tables
+
+The following are the paper's five-run mean±std values. They are comparison anchors, not new H6 runs.
+
+**Main benchmark results (Tables 1–3):**
+
+| Dataset | Split | A_last | A_inc | F_last |
+|---|---|---:|---:|---:|
+| CIFAR-100 | T10 | 50.6±0.9 | 63.2±1.3 | 13.5±1.3 |
+| CIFAR-100 | T20 | 41.5±1.1 | 56.5±1.3 | 16.6±0.9 |
+| TinyImageNet | T10 | 35.4±0.8 | 49.1±1.4 | 12.0±0.9 |
+| TinyImageNet | T20 | 30.2±1.1 | 44.2±1.3 | 18.9±1.1 |
+| ImageNet-100 | T10 | 52.7±0.9 | 66.8±1.4 | 18.2±1.6 |
+| ImageNet-100 | T20 | 43.8±1.4 | 58.2±1.8 | 20.8±1.4 |
+| CUB-200 | T10 | 53.7±0.7 | 64.0±0.8 | 11.3±0.9 |
+| CUB-200 | T20 | 43.7±1.4 | 55.9±1.2 | 17.5±1.3 |
+
+**Table 4 — BiCyc loss contribution on CIFAR-100:**
+
+| L_bi | L_cyc | T10 A_last | T10 A_inc | T20 A_last | T20 A_inc |
+|---|---|---:|---:|---:|---:|
+| off | off | 46.8±1.2 | 60.9±1.0 | 37.9±1.0 | 54.4±0.8 |
+| on | off | 49.4±1.0 | 62.1±1.1 | 40.2±1.1 | 55.8±1.0 |
+| off | on | 47.8±1.1 | 61.8±1.0 | 39.0±1.1 | 54.9±0.9 |
+| on | on | 50.6±0.9 | 63.2±1.3 | 41.5±1.1 | 56.5±1.3 |
+
+**Table 5a — adapter fine-tuning:**
+
+| Variant | T10 A_last | T10 F_last | T20 A_last | T20 F_last |
+|---|---:|---:|---:|---:|
+| Direct projection | 49.9 | 15.2 | 38.9 | 17.6 |
+| Fine-tuning delta vs direct | +0.7 | -1.7 | +2.6 | -1.0 |
+
+**Table 5b — adapter/distiller architecture (MLP is absolute; other rows are deltas vs MLP):**
+
+| Variant | T10 ΔA_last | T10 ΔF_last | T20 ΔA_last | T20 ΔF_last |
+|---|---:|---:|---:|---:|
+| MLP (absolute) | 50.6 | 13.5 | 41.5 | 16.6 |
+| Linear | -3.5 | +1.2 | -4.2 | +1.3 |
+| CrossAttention | -2.7 | -0.7 | -6.0 | -1.0 |
+| MoE | -3.7 | -3.6 | -2.8 | -4.9 |
+
+**Table 6 — reported selected sensitivity rows (not a full Cartesian grid):**
+
+| lambda_bi | lambda_cyc | alpha | T10 A_last | T10 A_inc | T20 A_last | T20 A_inc |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 1 | 1 | 50.6 | 63.2 | 41.5 | 56.5 |
+| 0 | 1 | 1 | 47.8 | 61.8 | 39.0 | 54.9 |
+| 5 | 0 | 1 | 49.4 | 62.1 | 40.2 | 55.8 |
+| 0 | 0 | 1 | 46.8 | 60.9 | 37.9 | 54.4 |
+| 5 | 1 | 0 | 49.7 | 62.3 | 39.2 | 55.2 |
+| 5 | 1 | 0.5 | 51.0 | 63.4 | 42.4 | 56.1 |
+| 5 | 1 | 2 | 48.7 | 61.9 | 42.6 | 56.5 |
+| 0.5 | 1 | 1 | 47.4 | 61.3 | 39.8 | 55.3 |
+| 1 | 1 | 1 | 51.3 | 63.7 | 40.0 | 56.4 |
+| 10 | 1 | 1 | 47.2 | 59.9 | 38.8 | 53.8 |
+| 5 | 0.5 | 1 | 50.4 | 63.1 | 40.8 | 55.7 |
+| 5 | 2 | 1 | 51.9 | 63.5 | 42.9 | 57.0 |
+
+**Table 7 — classifier choice:**
+
+| Classifier | T10 A_last | T10 A_inc | T20 A_last | T20 A_inc |
+|---|---:|---:|---:|---:|
+| Bayesian/Mahalanobis | 50.6 | 63.2 | 41.5 | 56.5 |
+| Linear (Gaussian sampling) | 51.1 | 63.7 | 40.8 | 55.7 |
+
 The ablations do not define new task-incremental class orders. They reuse CIFAR-100 T10/T20, with the same data pipeline and training schedule except for the named ablation dimension.
 
 ## 6. Operational pre-registration for the four cells without BiCyc launch scripts

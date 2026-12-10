@@ -1,8 +1,11 @@
+import random
 import unittest
 
+import numpy as np
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 
-from approach.bicyc_lebt_apg import build_task_conditioned_projection
+from approach.bicyc_lebt_apg import Appr, build_task_conditioned_projection
 
 
 def _legacy_t10(old, new, task_k=8, temperature=0.1, base=0.75):
@@ -80,6 +83,61 @@ class H6TaskConditionedProjectionTests(unittest.TestCase):
             build_task_conditioned_projection(
                 self.old, self.new, [0, 10, 29], 64,
             )
+
+
+    def test_probe_restores_rng_generators_and_model_mode(self):
+        class IdentityModel(torch.nn.Module):
+            def forward(self, x):
+                return x
+
+        obj = Appr.__new__(Appr)
+        torch.nn.Module.__init__(obj)
+        obj.model = IdentityModel()
+        obj.model.train()
+        obj.device = "cpu"
+        obj.means = torch.randn(20, 64)
+        obj.task_offset = [0, 10, 20]
+        obj.S = 64
+        obj.task_k = 8
+        obj.task_temp = 0.1
+        obj.task_proj_base = 0.75
+
+        data_gen = torch.Generator().manual_seed(1234)
+        images = torch.randn(64, 64, generator=data_gen)
+        labels = torch.tensor([20, 21, 22, 23] * 16)
+        loader_gen = torch.Generator().manual_seed(5678)
+        loader = DataLoader(
+            TensorDataset(images, labels), batch_size=16, shuffle=True,
+            generator=loader_gen, num_workers=0,
+        )
+
+        py_before = random.getstate()
+        np_before = np.random.get_state()
+        torch_before = torch.get_rng_state().clone()
+        loader_before = loader_gen.get_state().clone()
+        cuda_before = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+        mode_before = obj.model.training
+
+        obj._build_task_conditioned_basis(2, loader)
+
+        py_after = random.getstate()
+        np_after = np.random.get_state()
+        torch_after = torch.get_rng_state()
+        loader_after = loader_gen.get_state()
+        cuda_after = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+
+        self.assertEqual(py_before, py_after)
+        self.assertEqual(np_before[0], np_after[0])
+        self.assertTrue(np.array_equal(np_before[1], np_after[1]))
+        self.assertEqual(np_before[2:], np_after[2:])
+        self.assertTrue(torch.equal(torch_before, torch_after))
+        self.assertTrue(torch.equal(loader_before, loader_after))
+        self.assertEqual(mode_before, obj.model.training)
+        if cuda_before is not None:
+            self.assertEqual(len(cuda_before), len(cuda_after))
+            self.assertTrue(all(torch.equal(a, b) for a, b in zip(cuda_before, cuda_after)))
+        self.assertIsNotNone(obj._task_p)
+        self.assertEqual(len(obj._task_records), 2)
 
     def test_single_old_task_has_no_task_competition(self):
         P, bases, lambdas, records = build_task_conditioned_projection(

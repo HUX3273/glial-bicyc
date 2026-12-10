@@ -301,7 +301,7 @@ class Appr(LEBTAppr, APGAppr):
         if P is None:
             return
         self._task_p = P.numpy()
-        self._task_q = [q.numpy() for q in bases]
+        self._task_q = list(bases)
         self._task_lambda = list(lambdas)
         self._task_risk = [float(r["risk"]) for r in records]
         self._task_records = [

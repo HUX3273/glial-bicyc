@@ -36,6 +36,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [Prepared 20-round autoresearch plan (not yet authorized)](AUTORESEARCH_20_ROUNDS.md)
 - [Paper protocol registry](PAPER_PROTOCOL_REGISTRY.md)
 - [Complete paper protocol lock for all eight benchmark cells and all ablations](PAPER_PROTOCOL_LOCK.md)
+- [Machine-readable eight-cell protocol registry](bi_cyc_paper_protocols_v1.json)
 - [Executor taskbook](EXECUTOR_TASKBOOK.md)
 - [Executor ZIP contents](BUNDLE_CONTENTS.md)
 - [Experiment ledger](EXPERIMENT_LEDGER.md)

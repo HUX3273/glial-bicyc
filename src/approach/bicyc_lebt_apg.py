@@ -244,7 +244,7 @@ class Appr(LEBTAppr, APGAppr):
 
         # Collect the same deterministic 512-example training-only probe used
         # by the original path. Preserve the caller's train/eval state.
-        was_training = bool(self.model.training)
+        module_modes = [(module, bool(module.training)) for module in self.model.modules()]
         zs, ys = [], []
         # The probe must not perturb the paired training trajectory. Restore
         # every RNG stream and explicit DataLoader generator after sampling.
@@ -269,7 +269,8 @@ class Appr(LEBTAppr, APGAppr):
                 if sum(x.shape[0] for x in zs) >= 512:
                     break
         finally:
-            self.model.train(was_training)
+            for module, mode in module_modes:
+                module.training = mode
             random.setstate(py_rng)
             np.random.set_state(np_rng)
             torch.set_rng_state(torch_rng)

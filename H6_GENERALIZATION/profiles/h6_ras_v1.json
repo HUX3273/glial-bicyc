@@ -1,0 +1,21 @@
+{
+  "name": "H6-RAS-v1",
+  "base_profile": "H6_EFF_PROFILE for P0/P1/P2; H6_PHASE20_PROFILE for P3",
+  "purpose": "Protocol-normalized scaling of H6's existing bidirectional distillation budget",
+  "parent": "H6 baseline; H6-TCR is not enabled",
+  "added_environment": {
+    "GLIA_H6_RETENTION_SCHEDULE": "old_new_log_v1",
+    "GLIA_H6_RETENTION_REFERENCE_RATIO": "5.0",
+    "GLIA_H6_RETENTION_ALPHA": "0.35",
+    "GLIA_H6_RETENTION_MAX_SCALE": "1.5"
+  },
+  "mapping": "For task t, r_t = old_class_count / incoming_class_count; g_t = min(1.5, 1 + 0.35 * log(max(1, r_t / 5.0))). Multiply the existing H6 GLIA_LEBT_LAMBDA_TASK_SCALES[t] by g_t.",
+  "unchanged": [
+    "H6 LAMBDA_BI=2.95",
+    "H6 LEBT/APG task start boundaries",
+    "H6 APG operator and all APG parameters",
+    "H6 LEBT spectral routing, adapter, distiller and cycle loss",
+    "optimizer, data loader, augmentation, batch size, epoch budget, classifier and evaluation"
+  ],
+  "for_p3_t20": "Apply the frozen H6-EFF-PHASE20 profile first, then this schedule."
+}

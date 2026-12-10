@@ -44,12 +44,12 @@ All four scripts set ResNet-18-compatible defaults, `--criterion ce`, `--classif
 
 The official `src/datasets/dataset_config.py` shows:
 
-- CIFAR-100: pad 4, random crop 32, horizontal flip, CIFAR mean/std. The `cifar100_icarl` entry pins the iCaRL class order (seed-1993 ordering).
-- TinyImageNet: crop 64, horizontal flip, ImageNet mean/std. The `tiny` entry does not explicitly pin a `class_order` list; exact effective ordering should be read from the loader/runtime.
-- ImageNet-Subset: ImageNet-style 224 crop/normalization and a class-order list is present in `imagenet_subset`; the official launch scripts do not cover this dataset.
-- CUB-200: resize 256, crop 224, horizontal flip, ImageNet mean/std, with sequential class order 0–199 in the dataset config. The official launch scripts do not cover this dataset.
+- CIFAR-100: pad 4, random crop 32, horizontal flip, CIFAR mean/std. The `cifar100_icarl` entry pins the iCaRL class order; official scripts use seeds 0–4, but the class order itself is fixed.
+- TinyImageNet: crop 64, horizontal flip, ImageNet mean/std. The actual loader passes `class_order=None` with `shuffle_classes=True`; `base_dataset.get_data` shuffles the 200 class IDs using the run's NumPy seed. Thus the effective task order is seed-dependent. Official scripts use seeds 0–4.
+- ImageNet-100: the active loader branch is `imagenet_subset_kaggle`, not the separate `imagenet_subset` config entry. It uses a fixed 100-synset `lbl_order` list and `class_order=list(range(100))`, so the subset/order is code-pinned. The loader uses ImageNet-style 224 crop/normalization. No official BiCyc launch script is published.
+- CUB-200: resize 256, crop 224, horizontal flip, ImageNet mean/std, with sequential class order 0–199. The loader sets `shuffle_classes=False`. No official BiCyc launch script is published.
 
-The paper itself does not state a random class-order seed in the protocol text. Treat class-order details as code-derived, not paper-stated.
+The paper itself does not state class-order seeds. Effective ordering above is code-derived. For TinyImageNet the seed affects class order; for CIFAR-100, ImageNet-100, and CUB-200 the class order is fixed by code.
 
 ## 6. Additional protocol clarifications from the paper
 

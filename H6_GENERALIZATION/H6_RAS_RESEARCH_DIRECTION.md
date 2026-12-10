@@ -66,3 +66,14 @@ The research target is that the same H6-Generalized method has a better mean on 
 - If a candidate improves two metrics but not the third, inspect the task-wise trajectory and make one H6-internal adjustment to the same coefficient mapping.
 - Do not switch mechanism families after one mixed result.
 - First validate the H6-RAS mapping on CIFAR-100 P0-P3 at 30ep/task. If it moves the three metrics in the intended direction, extend to the official 200ep budget and then the remaining six paper cells. If it does not, revise the H6 schedule using the per-task evidence; do not introduce a separate module.
+
+## Result of the first validation (2026-12-11)
+
+The 15-run matrix (12 H6-RAS + 3 same-commit P0 H6 controls) completed at commit `0f12790`. Full report: `H6_GENERALIZATION/RESULTS_H6_RAS_V1_20261211/RESULTS_H6_RAS_V1.md`.
+
+The schedule executed as designed (T10 final gain 1.2057, T20 final gain 1.4673; 12/12 complete schedules), but the performance result is null-to-slightly-negative:
+
+- vs H6: `A_last` −0.02/−0.02/−0.11/−0.26 pp and `A_inc` −0.05/−0.09/−0.12/−0.33 pp for P0/P1/P2/P3; `F_last` only −0.03/−0.07/−0.00/−0.07 pp, improving in only 2/3 seeds.
+- vs official B0: `A_last` and `A_inc` are higher in all four protocols, but `F_last` is worse in all four by +1.17/+0.44/+0.71/+2.02 pp.
+
+This falsifies the practical version of the “just increase the existing L_bi budget” hypothesis at this gain scale. The next H6-internal iteration should operate on the APG old-class projection budget, where the old/new ratio changes the rank/capacity allocation directly, rather than only on the scalar L_bi multiplier. No 200ep or autoresearch run is authorized by this result.

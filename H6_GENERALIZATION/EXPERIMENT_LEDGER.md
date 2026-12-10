@@ -103,3 +103,20 @@ Implementation and profile:
 - unit tests: tests/test_h6_retention_schedule.py
 
 No H6-RAS training has been authorized or launched yet. The next authorized validation is 12 candidate runs P0-P3 × seeds 0-2 at 30ep/task plus 3 same-commit P0 H6 controls. Reuse audited B0 and same-path P1/P2/P3 H6 controls. No 200ep or cross-dataset runs until Brain reviews the complete matrix.
+
+## H6-RAS v1 validation result (2026-12-11)
+
+Executed at `h6-generalization-v2` @ `0f12790b61cbe3d7915821dc69afac4500d07773`, 30ep/task, CIFAR-100 P0–P3, seeds 0/1/2. The 12 candidates and 3 same-commit P0 H6 controls are `COMPLETED`; the fail-closed audit is `ok=true` with 0 error. Report: `H6_GENERALIZATION/RESULTS_H6_RAS_V1_20261211/RESULTS_H6_RAS_V1.md`.
+
+Mean over 3 seeds (A_last / A_inc / F_last):
+
+| protocol | H6-RAS | H6 | official B0 |
+|---|---|---|---|
+| P0 | 36.46 / 46.47 / 10.01 | 36.48 / 46.52 / 10.04 | 33.46 / 42.30 / 8.84 |
+| P1 | 35.77 / 45.56 / 9.79 | 35.79 / 45.65 / 9.86 | 32.41 / 41.76 / 9.35 |
+| P2 | 33.78 / 44.66 / 10.88 | 33.89 / 44.78 / 10.89 | 30.85 / 41.02 / 10.17 |
+| P3 | 21.90 / 34.38 / 12.49 | 22.16 / 34.71 / 12.56 | 19.19 / 29.65 / 10.46 |
+
+Against official B0, A_last/A_inc are higher in all four protocols, but F_last is worse in all four (+1.17/+0.44/+0.71/+2.02 pp); the three-metric target is not met. Against H6, RAS is slightly lower on A_last/A_inc and only marginally lower on F_last, with F_last improving in 2/3 seeds. H6-RAS v1 is therefore mechanism-active but performance-insufficient. Do not promote to 200ep or autoresearch. Next iteration should modify H6's existing APG old-class projection budget using the real old/new class ratio (or a joint L_bi+APG allocation), not increase L_bi alone.
+
+Engineering note: the first launch at `7d8e683` failed at task 0 because the live `task_offset` prefix has length `t+1`, not `t+2`. Commit `0f12790` adds `build_observed_task_offsets()` to close the current interval with the actual incoming class count; the formula is unchanged. Tests after the fix: 48/48. The 3 P0 H6 controls were rerun at `0f12790` and reproduce the `7d8e683` control metrics exactly.

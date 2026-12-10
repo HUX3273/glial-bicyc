@@ -1,0 +1,402 @@
+{
+  "schema_version": "1.0",
+  "title": "BiCyc ICLR 2026 paper protocol pre-registration for H6-Generalization",
+  "upstream": {
+    "bicyc_repository": "HXuSz11/BiCyc_ICLR2026",
+    "bicyc_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "adagauss_repository": "grypesc/AdaGauss",
+    "adagauss_commit": "2487d070e3a6159a0f21109e05d86f64514f4e7e"
+  },
+  "metrics": {
+    "primary": [
+      "A_last",
+      "A_inc",
+      "F_last"
+    ],
+    "A_last": "class-count-weighted final accuracy across all seen classes",
+    "A_inc": "arithmetic mean of class-count-weighted A_last after each task",
+    "F_last": "class-count-weighted per-class/task forgetting across all tasks, including final task zero-forgetting term",
+    "diagnostics": [
+      "F_old",
+      "per_task_final_accuracy",
+      "per_task_forgetting"
+    ]
+  },
+  "common": {
+    "architecture": "ResNet-18",
+    "feature_dim": 64,
+    "criterion": "ce",
+    "classifier": "bayes_mahalanobis_gaussian_prototype",
+    "optimizer": "SGD",
+    "epochs_per_task": 200,
+    "batch_size": 256,
+    "test_batch_size": 512,
+    "test_time_augmentation": false,
+    "lambda_bi": 5,
+    "lambda_cycle": 2,
+    "pair_preserve": true,
+    "lambda_pair": 0.05,
+    "normalize": true,
+    "rotation": true,
+    "adapter_finetune": {
+      "enabled": true,
+      "epochs": 30,
+      "optimizer": "SGD",
+      "lr": 0.01,
+      "weight_decay": 0.0005
+    },
+    "lambda_cycle_note": "Official CIFAR/Tiny scripts use 2; paper main text states 1. Primary lock is script-faithful; lambda_cycle=1 is a separate paper-text sensitivity track.",
+    "missing_script_extrapolation_note": "For ImageNet-100 and CUB-200, no BiCyc launch scripts are public. Common lambda_bi/lambda_cycle/pair-preserve settings are our preregistered extrapolation from the official CIFAR/Tiny scripts, not official command lines."
+  },
+  "protocols": [
+    {
+      "id": "C10",
+      "dataset": "CIFAR-100",
+      "dataset_key": "cifar100_icarl",
+      "classes": 100,
+      "tasks": 10,
+      "classes_per_task": 10,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "official_script",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 5,
+      "train_transform": [
+        "RandomCrop(32,padding=4)",
+        "RandomHorizontalFlip",
+        "TrivialAugmentWide(BILINEAR)",
+        "ToTensor",
+        "Normalize(CIFAR100 mean/std)"
+      ],
+      "test_transform": [
+        "ToTensor",
+        "Normalize(CIFAR100 mean/std)"
+      ],
+      "class_order": "fixed_iCaRL_order",
+      "class_order_seeded": false,
+      "split": {
+        "train": 50000,
+        "test": 10000
+      },
+      "official_script": "scripts/cifar-10x10.sh"
+    },
+    {
+      "id": "C20",
+      "dataset": "CIFAR-100",
+      "dataset_key": "cifar100_icarl",
+      "classes": 100,
+      "tasks": 20,
+      "classes_per_task": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "official_script",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 5,
+      "train_transform": [
+        "RandomCrop(32,padding=4)",
+        "RandomHorizontalFlip",
+        "TrivialAugmentWide(BILINEAR)",
+        "ToTensor",
+        "Normalize(CIFAR100 mean/std)"
+      ],
+      "test_transform": [
+        "ToTensor",
+        "Normalize(CIFAR100 mean/std)"
+      ],
+      "class_order": "fixed_iCaRL_order",
+      "class_order_seeded": false,
+      "split": {
+        "train": 50000,
+        "test": 10000
+      },
+      "official_script": "scripts/cifar-20x5.sh"
+    },
+    {
+      "id": "T10",
+      "dataset": "TinyImageNet",
+      "dataset_key": "tiny",
+      "classes": 200,
+      "tasks": 10,
+      "classes_per_task": 20,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "official_script",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 5,
+      "train_transform": [
+        "RandomCrop(64,padding=8)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "numpy_seeded_shuffle_200_classes",
+      "class_order_seeded": true,
+      "class_order_generation": "memory_dataset.get_data(shuffle_classes=True) after utils.seed_everything(seed)",
+      "split": {
+        "train": 100000,
+        "validation": 10000
+      },
+      "official_script": "scripts/tiny-10x20.sh"
+    },
+    {
+      "id": "T20",
+      "dataset": "TinyImageNet",
+      "dataset_key": "tiny",
+      "classes": 200,
+      "tasks": 20,
+      "classes_per_task": 10,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "official_script",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 5,
+      "train_transform": [
+        "RandomCrop(64,padding=8)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "numpy_seeded_shuffle_200_classes",
+      "class_order_seeded": true,
+      "class_order_generation": "memory_dataset.get_data(shuffle_classes=True) after utils.seed_everything(seed)",
+      "split": {
+        "train": 100000,
+        "validation": 10000
+      },
+      "official_script": "scripts/tiny-20x10.sh"
+    },
+    {
+      "id": "I10",
+      "dataset": "ImageNet-100",
+      "dataset_key": "imagenet_subset_kaggle",
+      "classes": 100,
+      "tasks": 10,
+      "classes_per_task": 10,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "our_preregistered_five_seeds_paper_reports_five_runs",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 10,
+      "train_transform": [
+        "RandomResizedCrop(224)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "Resize(256)",
+        "CenterCrop(224)",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "fixed_100_synset_lbl_order_then_range_100",
+      "class_order_seeded": false,
+      "split": {
+        "train": 130000,
+        "validation": 5000
+      },
+      "data_manifest_required": true,
+      "official_script": null
+    },
+    {
+      "id": "I20",
+      "dataset": "ImageNet-100",
+      "dataset_key": "imagenet_subset_kaggle",
+      "classes": 100,
+      "tasks": 20,
+      "classes_per_task": 5,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "our_preregistered_five_seeds_paper_reports_five_runs",
+      "backbone_init": "from_scratch",
+      "lr": 0.1,
+      "weight_decay": 0.0005,
+      "lamb": 10,
+      "train_transform": [
+        "RandomResizedCrop(224)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "Resize(256)",
+        "CenterCrop(224)",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "fixed_100_synset_lbl_order_then_range_100",
+      "class_order_seeded": false,
+      "split": {
+        "train": 130000,
+        "validation": 5000
+      },
+      "data_manifest_required": true,
+      "official_script": null
+    },
+    {
+      "id": "B10",
+      "dataset": "CUB-200",
+      "dataset_key": "cub200",
+      "classes": 200,
+      "tasks": 10,
+      "classes_per_task": 20,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "our_preregistered_five_seeds_paper_reports_five_runs",
+      "backbone_init": "ImageNet_pretrained_ResNet18",
+      "backbone_lr": 0.01,
+      "head_lr": 0.1,
+      "adapter_distiller_lr": 0.05,
+      "weight_decay": 0.0001,
+      "lamb": 0.3,
+      "train_transform": [
+        "RandomResizedCrop(224)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "Resize(256)",
+        "CenterCrop(224)",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "sequential_0_to_199",
+      "class_order_seeded": false,
+      "split": {
+        "train": 5994,
+        "test": 5794
+      },
+      "epochs_per_task": 200,
+      "epochs_origin": "our_inherited_AdaGauss_code_preregistration_not_paper_stated",
+      "data_manifest_required": true,
+      "official_script": null
+    },
+    {
+      "id": "B20",
+      "dataset": "CUB-200",
+      "dataset_key": "cub200",
+      "classes": 200,
+      "tasks": 20,
+      "classes_per_task": 10,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seed_status": "our_preregistered_five_seeds_paper_reports_five_runs",
+      "backbone_init": "ImageNet_pretrained_ResNet18",
+      "backbone_lr": 0.01,
+      "head_lr": 0.1,
+      "adapter_distiller_lr": 0.05,
+      "weight_decay": 0.0001,
+      "lamb": 1,
+      "train_transform": [
+        "RandomResizedCrop(224)",
+        "RandomHorizontalFlip",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "test_transform": [
+        "Resize(256)",
+        "CenterCrop(224)",
+        "ToTensor",
+        "Normalize(ImageNet mean/std)"
+      ],
+      "class_order": "sequential_0_to_199",
+      "class_order_seeded": false,
+      "split": {
+        "train": 5994,
+        "test": 5794
+      },
+      "epochs_per_task": 200,
+      "epochs_origin": "our_inherited_AdaGauss_code_preregistration_not_paper_stated",
+      "data_manifest_required": true,
+      "official_script": null
+    }
+  ],
+  "ablations": {
+    "table4": "CIFAR-100 T10/T20 L_bi and L_cyc on/off factorial",
+    "table5a": "CIFAR-100 T10/T20 direct projection vs 30-epoch adapter fine-tuning",
+    "table5b": "CIFAR-100 T10/T20 Linear/MLP/CrossAttention/MoE adapter-distiller architecture",
+    "table6": {
+      "scope": "CIFAR-100 T10/T20",
+      "lambda_bi": [
+        0,
+        0.5,
+        1,
+        5,
+        10
+      ],
+      "lambda_cycle": [
+        0,
+        0.5,
+        1,
+        2
+      ],
+      "alpha": [
+        0,
+        0.5,
+        1,
+        2
+      ],
+      "grid_note": "reported rows are a selected subset, not full Cartesian product"
+    },
+    "table7": "CIFAR-100 T10/T20 Bayesian/Mahalanobis vs Gaussian-sampling linear classifier"
+  }
+}

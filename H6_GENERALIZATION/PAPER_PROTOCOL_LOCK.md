@@ -56,7 +56,7 @@ All four use seeds 0–4, 200 epochs/task, batch 256, ResNet-18, CE, Bayesian cl
 | Dataset | Official split / exact transforms | Task order |
 |---|---|---|
 | CIFAR-100 | 50,000 train / 10,000 test; train: `RandomCrop(32,padding=4)`, `RandomHorizontalFlip`, `TrivialAugmentWide(BILINEAR)`, tensor, CIFAR mean/std; test: tensor + same normalization | `cifar100_icarl` has a fixed iCaRL order in dataset_config; not shuffled by run seed |
-| TinyImageNet | 100,000 train / 10,000 validation; train: `RandomCrop(64,padding=8)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: tensor + same normalization | `class_order=None`, `shuffle_classes=True`; active `memory_dataset.get_data` shuffles 200 class IDs with the run's NumPy RNG; order differs by seed |
+| TinyImageNet | 100,000 train / 10,000 validation; train: `RandomCrop(64,padding=8)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: tensor + same normalization | `class_order=None`, `shuffle_classes=True`; active `memory_dataset.get_data` shuffles 200 class IDs with the run's NumPy RNG; order differs by seed; the official loader hard-codes data root `/data/hx5239` |
 | ImageNet-100 | 130,000 train / 5,000 validation; train: `RandomResizedCrop(224)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: `Resize(256)`, `CenterCrop(224)`, tensor, same normalization | Active loader is `imagenet_subset_kaggle`; fixed 100-synset `lbl_order` and `class_order=range(100)`; no official BiCyc launch script |
 | CUB-200 | 5,994 train / 5,794 test; train: `RandomResizedCrop(224)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: `Resize(256)`, `CenterCrop(224)`, tensor, same normalization | sequential 0–199; `shuffle_classes=False`; no official BiCyc launch script |
 

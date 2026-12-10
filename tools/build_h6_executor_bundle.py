@@ -87,7 +87,7 @@ def main() -> None:
     manifest = {
         "bundle": "H6-Generalization-Executor-v1",
         "repository": "HUX3273/glial-bicyc",
-        "branch": git("branch", "--show-current"),
+        "branch": __import__("os").environ.get("GITHUB_REF_NAME") or git("branch", "--show-current"),
         "commit": commit,
         "clean_worktree": True,
         "included_file_count": len(files),

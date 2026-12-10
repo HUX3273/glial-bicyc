@@ -16,7 +16,7 @@
 |---|---|---:|---:|---|---|
 | P0-B0 | CIFAR-100 canonical T10 | 200ep | 0–4 | (A_{last}=52.066, A_{inc}=66.854, F9=16.431) | Verified |
 | P0-H6 | CIFAR-100 canonical T10 | 200ep | 0–2 | (A_{last}=53.317, A_{inc}=67.593, F9=15.863) | Verified |
-| P0-H6-30 | CIFAR-100 canonical T10 | 30ep | 0–2 | (A_{last}=34.503, A_{inc}=43.247, F10=8.743) | Verified |
+| P0-B0/H6-30 | CIFAR-100 canonical T10 | 30ep | 0–2 | B0 33.460/42.300/F10 8.840; H6 34.503/43.247/F10 8.743 | Verified |
 | P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389; H6 35.790/45.650/F9 10.956/F10 9.860 | Verified |
 | P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300; H6 33.890/44.777/F9 12.096/F10 10.887 | Verified |
 | P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014; H6 22.157/34.713/F19 13.218/F20 12.557 | Verified |

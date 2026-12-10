@@ -767,7 +767,10 @@ def main() -> int:
                     raise RuntimeError(f"H6-RPB schedule old-class boundary mismatch at task {t}")
                 if int(rec["incoming_classes"]) != incoming:
                     raise RuntimeError(f"H6-RPB incoming class count mismatch at task {t}")
-                expected_rank, expected_strength, expected = appr_mod.build_h6_projection_budget(
+                budget_builder = getattr(appr_mod, "build_h6_projection_budget", None)
+                if budget_builder is None:
+                    from approach.bicyc_lebt_apg import build_h6_projection_budget as budget_builder
+                expected_rank, expected_strength, expected = budget_builder(
                     int(prefix[-1]), incoming,
                     reference_ratio=float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"]),
                     base_rank=int(expected_cfg["GLIA_APG_OLD_K"]),

@@ -51,16 +51,23 @@ The official `src/datasets/dataset_config.py` shows:
 
 The paper itself does not state a random class-order seed in the protocol text. Treat class-order details as code-derived, not paper-stated.
 
-## 5. Missing/ambiguous protocol evidence
+## 6. Additional protocol clarifications from the paper
+
+- **TinyImageNet:** the authors explicitly note that public AdaGauss results used splits formed from the first 100 classes of the 200-class dataset, which is misaligned with balanced partitions. The BiCyc tables report corrected balanced-partition numbers. Reproduction must use balanced 200-class partitions, not the first-100-class split.
+- **ImageNet-100:** the paper uses a 100-class ImageNet subset and reports T10/T20. The main text specifies from-scratch training for 200 epochs/task. The public BiCyc repository has a dataset-config entry but no launch script or exact subset/seed manifest.
+- **CUB-200:** the paper uses ImageNet-pretrained ResNet-18 and a low backbone learning rate. It reports T10/T20; at T20 BiCyc is 2.4pp/3.4pp below EFC in A_last/A_inc. The authors attribute the smaller incremental gain to low feature drift under pretrained fine-tuning. This is a distinct low-drift regime that H6-Generalization must cover.
+- **ImageNet-1K:** not part of the reported benchmark matrix; the paper explicitly excludes it because a full run would require several weeks of continuous GPU time.
+
+## 7. Missing/ambiguous protocol evidence
 
 - Official launch scripts for ImageNet-100 and CUB-200 are absent from the public repository's `scripts/` directory.
-- Exact ImageNet-100 and CUB-200 epoch counts, split launch commands, and five-seed mapping are not pinned by a public launch script.
+- ImageNet-100's 200-epoch budget is stated in the paper, but its public launch command, exact subset manifest, and five-seed mapping are absent. CUB-200's total backbone epoch budget and launch commands are not pinned by the paper text or public launch scripts.
 - The paper does not spell out the exact class-order seed in the appendix text; code-derived ordering is the best available public evidence.
 - CUB adapter fine-tuning and total backbone epoch budget need confirmation from an exact run config.
 - The paper says “other hyperparameters follow AdaGauss”; exact values require comparing the AdaGauss implementation/config, not copying generic BiCyc defaults.
 - The official scripts' (lambda_{cyc}=2) vs paper text's (lambda_{cyc}=1) conflict must remain explicit.
 
-## 6. Sources
+## 8. Sources
 
 - Paper: https://openreview.net/pdf/ff31cda0c5e43e38e707e87a33068aa8446ed550.pdf
 - Official repo: https://github.com/HXuSz11/BiCyc_ICLR2026
@@ -68,7 +75,7 @@ The paper itself does not state a random class-order seed in the protocol text. 
 - Dataset config: `src/datasets/dataset_config.py`
 
 
-## 7. Paper experiment inventory (beyond the main benchmark table)
+## 9. Paper experiment inventory (beyond the main benchmark table)
 
 The paper's experimental scope is broader than the eight main dataset/split cells:
 
@@ -93,7 +100,7 @@ The table varies λ_bi ∈ {0, 0.5, 1, 5, 10}, λ_cyc ∈ {0, 0.5, 1, 2}, and α
 
 This is direct evidence that loss-scale sensitivity differs across T10/T20. It motivates protocol-conditioned mappings, but these are BiCyc paper ablations, not H6 results and must not be copied as H6 parameter values.
 
-## 8. Paper-vs-code details that need explicit resolution
+## 10. Paper-vs-code details that need explicit resolution
 
 1. The paper's main-text default is λ_bi=5, λ_cyc=1; public CIFAR/Tiny launch scripts use `--lambda-cycle 2`.
 2. Public scripts enable `--pair-preserve --lambda-pair 0.05`; the paper's brief main-text default sentence does not mention this term.

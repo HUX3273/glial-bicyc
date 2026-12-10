@@ -50,7 +50,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
 - [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
 - [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.
-- [x] Add focused unit tests and verify the projection math locally (5 H6-TCR tests + 8 policy tests passed in the available CPU environment).
+- [x] Add focused unit tests and verify the projection math locally (6 H6-TCR tests + 8 policy tests passed in the available CPU environment).
 - [x] Add a curated, SHA256-manifested executor ZIP builder and GitHub Actions artifact workflow.
 - [ ] Execute unit tests in the pinned server environment.
 - [ ] Run the paired 30ep candidate matrix.

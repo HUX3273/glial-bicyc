@@ -428,11 +428,12 @@ def find_run(root: pathlib.Path, protocol: str, method: str, seed: int) -> pathl
 
 def task_groups(t: int) -> dict[str, list[int]]:
     """Fixed task-index groups (declared before looking at any result)."""
-    third = t // 3
+    early_end = t // 3
+    mid_end = (2 * t) // 3
     return {
-        "early": list(range(0, third)),
-        "mid": list(range(third, 2 * third)),
-        "late_old": list(range(2 * third, t - 1)),
+        "early": list(range(0, early_end)),
+        "mid": list(range(early_end, mid_end)),
+        "late_old": list(range(mid_end, t - 1)),
         "last": [t - 1],
     }
 
@@ -477,16 +478,18 @@ def paired_task_analysis(runs: Iterable[dict[str, Any]], protocol: str) -> dict[
 
     groups = {}
     for name, idx in task_groups(t).items():
-        vals = [summary[i]["mean_delta_forget"] for i in idx]
+        vals = [summary[i]["mean_delta_forget"] for i in idx
+                if summary[i]["mean_delta_forget"] is not None]
         groups[name] = {
             "tasks": idx,
             "mean_delta_forget": statistics.mean(vals) if vals else None,
             "sum_delta_forget": sum(vals) if vals else None,
         }
+    old_vals = [summary[i]["mean_delta_forget"] for i in range(t - 1)
+                if summary[i]["mean_delta_forget"] is not None]
     groups["all_old"] = {
         "tasks": list(range(t - 1)),
-        "mean_delta_forget": statistics.mean(
-            summary[i]["mean_delta_forget"] for i in range(t - 1)),
+        "mean_delta_forget": statistics.mean(old_vals) if old_vals else None,
     }
     return {"protocol": protocol, "T": t, "per_seed": per_seed,
             "per_task_summary": summary, "groups": groups}

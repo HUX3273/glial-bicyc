@@ -510,7 +510,7 @@ data_md5:test    = f0ef6b0ae62326f3e7ffdfab6717acfc  ✓
 | 聚合 / 逐任务 / 预算差距 / P0 重算数值 | — | **逐字段 diff = 0**（`stage2r_r1_vs_r0_diff.json`：`n_diffs=0`） |
 | P0 Official B0 seeds 0–4 | 5×`REUSE_VERIFIED` | 5×`REUSE_VERIFIED` |
 | P0 H6 seeds 0–2 | 3×`REUSE_VERIFIED` | 3×`REUSE_VERIFIED` |
-| P0 审计条目数 | B0 27 / H6 24 | B0 32 / H6 35 |
+| P0 审计条目数 | B0 26 / H6 22 | B0 32 / H6 35 |
 | 单测 | 17/17 | 28/28 |
 
 新增条目全部为证据类（`*_present`、`phase_summary_sha256`、`data_md5:*`、`args_file_present`、`*_cross_check`、`data_root_traced`），不含任何指标改动。P0 的 8 个 seed 均重新计算、重新判定，未预设为通过。

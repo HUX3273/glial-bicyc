@@ -761,9 +761,14 @@ def main() -> int:
                 rec = records[-1]
                 if int(rec.get("task", -1)) != int(t):
                     raise RuntimeError("H6-RPB schedule task index mismatch")
+                prefix = [int(x) for x in list(self.task_offset)]
                 incoming = len(set(int(x) for x in trn_loader.dataset.labels))
+                if len(prefix) != int(t) + 1 or int(rec["old_classes"]) != int(prefix[-1]):
+                    raise RuntimeError(f"H6-RPB schedule old-class boundary mismatch at task {t}")
+                if int(rec["incoming_classes"]) != incoming:
+                    raise RuntimeError(f"H6-RPB incoming class count mismatch at task {t}")
                 expected_rank, expected_strength, expected = appr_mod.build_h6_projection_budget(
-                    int(rec["old_classes"]), incoming,
+                    int(prefix[-1]), incoming,
                     reference_ratio=float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"]),
                     base_rank=int(expected_cfg["GLIA_APG_OLD_K"]),
                     base_strength=float(expected_cfg["GLIA_APG_OLD_PROJ"]),
@@ -922,6 +927,43 @@ def main() -> int:
             if {r["event"] for r in got} != {"task_pre", "task_post"}:
                 raise RuntimeError(f"task {t} missing pre/post audit")
 
+        if is_rpb:
+            obj = runtime["appr"]
+            schedule_path = appr_policy_dir / "h6_projection_budget_schedule.json"
+            if not schedule_path.is_file():
+                raise RuntimeError("H6-RPB final projection budget schedule file is missing")
+            file_schedule = A.load_json(schedule_path)
+            records = list(getattr(obj, "_h6_projection_budget_records", []))
+            if len(records) != num_tasks or len(runtime.get("projection_budget_schedule", [])) != num_tasks:
+                raise RuntimeError("H6-RPB did not record exactly one projection schedule per task")
+            if not bool(file_schedule.get("complete")):
+                raise RuntimeError("H6-RPB schedule file is not marked complete")
+            if file_schedule.get("records") != records:
+                raise RuntimeError("H6-RPB schedule file differs from live runtime records")
+            active_records = [r for r in records if bool(r.get("apg_active"))]
+            if not active_records:
+                raise RuntimeError("H6-RPB has no active APG projection records")
+            for rec in active_records:
+                if abs(float(rec["scheduled_trace_budget"]) - 8.0) > 1e-8:
+                    raise RuntimeError("H6-RPB scheduled trace budget is not conserved")
+                if abs(float(rec["effective_trace_budget"]) - 8.0) > 1e-8:
+                    raise RuntimeError("H6-RPB realized trace budget is not conserved")
+                if abs(float(rec["trace_budget_realized_error"])) > 1e-8:
+                    raise RuntimeError("H6-RPB realized trace budget error is nonzero")
+            if len({int(r["task"]) for r in records}) != num_tasks:
+                raise RuntimeError("H6-RPB task schedule contains duplicate task indices")
+            runtime["projection_budget_runtime"] = {
+                "path": str(schedule_path),
+                "complete": True,
+                "num_records": len(records),
+                "records": records,
+                "active_tasks": [int(r["task"]) for r in active_records],
+                "trace_budget": 8.0,
+                "passed": True,
+            }
+            A.write_json(audit_dir / "projection_budget_runtime.json",
+                         runtime["projection_budget_runtime"])
+
         task_proj_value = float(getattr(runtime["appr"], "task_proj", -1))
         runtime["task_proj_runtime"] = {
             "task_proj": task_proj_value,
@@ -1016,6 +1058,7 @@ def main() -> int:
             "retention_schedule": runtime.get("retention_schedule", {}),
             "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
             "projection_budget_schedule": runtime.get("projection_budget_schedule", []),
+            "projection_budget_runtime": runtime.get("projection_budget_runtime", {}),
             "projection_budget_schedule_path": str(appr_policy_dir / "h6_projection_budget_schedule.json") if is_rpb else "",
             "candidate_env": dict(candidate_env) if is_h6_candidate else {},
             "actual_attrs": runtime.get("attrs", {}),

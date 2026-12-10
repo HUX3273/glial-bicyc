@@ -53,12 +53,12 @@ All four use seeds 0–4, 200 epochs/task, batch 256, ResNet-18, CE, Bayesian cl
 
 ## 3. Dataset identity, transforms and task order from official code
 
-| Dataset | Official loader facts | Task order |
+| Dataset | Official split / exact transforms | Task order |
 |---|---|---|
-| CIFAR-100 | 32×32; pad 4, random crop 32, horizontal flip; CIFAR mean/std | `cifar100_icarl` has a fixed iCaRL order in dataset_config; not shuffled by run seed |
-| TinyImageNet | 64×64; random crop/flip; ImageNet mean/std; official loader uses the TinyImageNet train/validation split | `class_order=None`, `shuffle_classes=True`; `base_dataset.get_data` shuffles 200 class IDs with run NumPy seed; order differs by seed |
-| ImageNet-100 | 130k train / 5k validation; 224×224 ImageNet preprocessing | Active loader is `imagenet_subset_kaggle`; fixed 100-synset `lbl_order` and `class_order=range(100)`; no official BiCyc launch script |
-| CUB-200 | 5,994 train / 5,794 test; resize 256 and crop 224; ImageNet mean/std | sequential 0–199; `shuffle_classes=False`; no official BiCyc launch script |
+| CIFAR-100 | 50,000 train / 10,000 test; train: `RandomCrop(32,padding=4)`, `RandomHorizontalFlip`, `TrivialAugmentWide(BILINEAR)`, tensor, CIFAR mean/std; test: tensor + same normalization | `cifar100_icarl` has a fixed iCaRL order in dataset_config; not shuffled by run seed |
+| TinyImageNet | 100,000 train / 10,000 validation; train: `RandomCrop(64,padding=8)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: tensor + same normalization | `class_order=None`, `shuffle_classes=True`; active `memory_dataset.get_data` shuffles 200 class IDs with the run's NumPy RNG; order differs by seed |
+| ImageNet-100 | 130,000 train / 5,000 validation; train: `RandomResizedCrop(224)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: `Resize(256)`, `CenterCrop(224)`, tensor, same normalization | Active loader is `imagenet_subset_kaggle`; fixed 100-synset `lbl_order` and `class_order=range(100)`; no official BiCyc launch script |
+| CUB-200 | 5,994 train / 5,794 test; train: `RandomResizedCrop(224)`, `RandomHorizontalFlip`, tensor, ImageNet mean/std; test: `Resize(256)`, `CenterCrop(224)`, tensor, same normalization | sequential 0–199; `shuffle_classes=False`; no official BiCyc launch script |
 
 TinyImageNet's public AdaGauss comparison numbers used the first 100 classes of the 200-class dataset. The BiCyc paper explicitly reports corrected results using balanced partitions over all 200 classes. Any reproduction must use all 200 classes.
 

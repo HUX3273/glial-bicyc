@@ -47,7 +47,7 @@ For P3, first apply the frozen `H6-EFF-PHASE20` profile (LEBT start 10, APG star
 
 ## 4. Paired validation matrix (12 candidate runs)
 
-Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
+Use the extended `FSCCL76/run_protocol.py --method H6-TCR` runner. It preserves the existing B0/H6 branches and adds a separately hashed candidate profile with runtime task-projection diagnostics. Run seed 0 on all four protocols first; if each run reaches task 2 with a valid projector and the final runtime audit passes, immediately run seeds 1 and 2. This is a runtime-integrity check only: do not stop or continue based on seed-0 performance.\n\nRun H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 
 | Protocol | Task stream | Budget | Reuse controls |
 |---|---|---:|---|
@@ -58,7 +58,7 @@ Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 
 Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. Their raw `acc_tag`, source identities, and audit reports are already archived.
 
-Run root must be new and unique. Use the repository's existing runner/manifest conventions; do not write into prior run roots.
+Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210`. Invoke `python FSCCL76/run_protocol.py --protocol P0|P1|P2|P3 --method H6-TCR --seed N --gpu G --nepochs 30 --stage validation --run-root <new-root> --tag H6-TCR-v1`. Use GPUs 1,3,4,5,6,7 only; GPU 0 and 2 remain excluded by FSCCL-76. Use the runner's protocol JSONs and exact class-order hashes; do not manually recreate class orders.
 
 ## 5. Required outputs
 

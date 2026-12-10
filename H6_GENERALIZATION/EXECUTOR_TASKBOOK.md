@@ -1,6 +1,6 @@
 # Executor taskbook — H6-Generalization / H6-TCR v1
 
-**Authorization:** run one targeted paired 30ep validation matrix for H6-TCR only, after the focused unit tests pass. This is not the autoresearch loop and does not close the full paper-protocol audit. Do not launch any 200ep runs or broad cross-dataset autoresearch.
+**Authorization:** run the offline Stage2R-R1 evidence re-audit and one targeted paired 30ep validation matrix for H6-TCR only. This is not the autoresearch loop. Do not launch any 200ep runs or broad cross-dataset autoresearch.
 
 ## 1. Source and branch
 
@@ -36,6 +36,22 @@ Keep this preflight focused; do not run the unrelated historical mechanism suite
 - candidate probe restores Python/NumPy/Torch/CUDA/DataLoader RNG states and model mode.
 
 If tests fail, do not train; send the failure and traceback to Brain.
+
+Also run the hardened Stage2R-R1 CPU audit tests and the full read-only audit against the archived server evidence. This does not launch or rerun training:
+
+```bash
+python -m unittest FSCCL76.test_stage2r_forgetting_audit -v
+python FSCCL76/stage2r_forgetting_audit.py \
+  --run-root /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2_validation30_20261210 \
+  --smoke-root /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage1_smoke_r3_20261210 \
+  --official-root /data/hxz/official_repro/full_budget_repro_v1/official \
+  --official-preflight /data/hxz/official_repro/full_budget_repro_v1/preflight.json \
+  --official-baseline /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl61/stage1c/official5_paired_baseline.json \
+  --h6-root /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl74/iusm_200ep \
+  --out /data/hxz/official_repro/BiCyc_official30_v1/runs_fsccl76/stage2r_r1_audit_20261210.json
+```
+
+Expected readout is 18/18 valid 30ep runs, 5/5 official B0 and 3/3 H6-RESET P0 reuse verified, zero missing inputs, and unchanged snapshots. If any item fails, preserve the JSON and report the exact failed evidence; **do not rerun old controls**. This audit qualifies the historical comparisons but is not a performance gate. The H6-TCR candidate may proceed if its own P0–P3 identity preflight below passes.
 
 Then run a non-training identity preflight for P0–P3 using a separate preflight root and tag. This checks the candidate profile, source tree, data hashes and protocol manifests without consuming a training run ID:
 
@@ -73,11 +89,11 @@ Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 | Protocol | Task stream | Budget | Reuse controls |
 |---|---|---:|---|
 | P0 | CIFAR-100 canonical T10 | 30ep/task | Reuse existing P0 B0/H6 Stage2 controls |
-| P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse the archived Stage2 base B0/H6 controls (R0 audit; R1 hardening pending) |
-| P2 | CIFAR-100 permutation B, T10 | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+| P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse the archived Stage2 base B0/H6 controls (R0 metrics; R1 code hardening complete, server re-audit pending) |
+| P2 | CIFAR-100 permutation B, T10 | 30ep/task | Reuse archived Stage2 base B0/H6 controls (R1 server re-audit pending) |
 | P3 | CIFAR-100 canonical T20 (20×5) | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
 
-Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. The raw `acc_tag`, per-task matrices, source identities, and base audit report are archived. Reuse them; do not rerun controls. Brain's review found that the original Stage2R audit snapshot omitted some files read by the script and had fail-open branches for missing H6 args. Stage2R-R1 offline hardening remains pending. Treat these metrics as archived historical controls, not as proof that the R0 snapshot audit was complete. The candidate runner independently rechecks its own source/data/protocol identity.
+Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. The raw `acc_tag`, per-task matrices, source identities, and base audit report are archived. Reuse them; do not rerun controls. Brain's review found that the original Stage2R audit snapshot omitted some files read by the script and had fail-open branches for missing H6 args. The R1 code hardening is now implemented and its 33 CPU tests pass; the full server-evidence re-audit above is still pending. Treat these metrics as archived historical controls until that re-audit is complete. The candidate runner independently rechecks its own source/data/protocol identity.
 
 Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210`. Run from the repository root. First launch the four seed-0 runs in parallel:
 

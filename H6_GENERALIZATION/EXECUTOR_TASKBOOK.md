@@ -1,6 +1,6 @@
 # Executor taskbook — H6-Generalization / H6-TCR v1
 
-**Authorization:** run the first paired 30ep validation matrix only, after the focused unit tests pass. Do not launch any 200ep runs.
+**Authorization:** run one targeted paired 30ep validation matrix for H6-TCR only, after the focused unit tests pass. This is not the autoresearch loop and does not close the full paper-protocol audit. Do not launch any 200ep runs or broad cross-dataset autoresearch.
 
 ## 1. Source and branch
 

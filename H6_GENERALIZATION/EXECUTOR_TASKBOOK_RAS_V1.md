@@ -100,12 +100,12 @@ Data identity must remain:
 
 The runtime audit must verify:
 - task offsets are the actual protocol offsets;
-- schedule is applied exactly once at task 0;
-- number of generated scales equals the protocol task count;
+- schedule is updated exactly once at each task boundary using the observed task_offset prefix;
+- scale list length equals the protocol task count, with only the observed prefix updated at each boundary;
 - every per-task scale equals the formula above;
 - TCR remains disabled (task_proj=0, no task projector calls);
 - H6 base config hash remains the frozen T10 or PHASE20 hash;
-- a h6_retention_schedule.json file exists and matches the runtime scale list.
+- the final h6_retention_schedule.json exists, has complete=true, and matches the full runtime scale list;
 
 No seed-performance early stopping. Complete all 15 runs unless a run has an actual engineering failure; preserve all partial evidence if interrupted.
 

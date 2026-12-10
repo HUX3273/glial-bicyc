@@ -1,6 +1,6 @@
 # BiCyc ICLR 2026 — paper protocol registry
 
-**Status: reconstructed, with explicit unresolved source conflicts.** This registry separates paper-stated facts, official BiCyc code, and AdaGauss inherited defaults. Do not silently resolve conflicts by guessing.
+**Status: reconstructed, with explicit unresolved source conflicts.** See [PAPER_PROTOCOL_LOCK.md](PAPER_PROTOCOL_LOCK.md) for the executor-facing consolidated protocol lock, metric definitions, full ablation inventory, and pre-registration requirements. This registry separates paper-stated facts, official BiCyc code, and AdaGauss inherited defaults. Do not silently resolve conflicts by guessing.
 
 ## 1. Paper-level benchmark matrix
 

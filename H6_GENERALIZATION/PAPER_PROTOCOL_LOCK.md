@@ -97,11 +97,12 @@ These are diagnostics, not extra benchmark task protocols.
 | Table 5b | CIFAR-100 T10/T20 | Linear, default MLP, cross-attention, sparse MoE adapter/distiller |
 | Table 6 | CIFAR-100 T10/T20 | Sensitivity: lambda_bi in {0,0.5,1,5,10}; lambda_cyc in {0,0.5,1,2}; alpha in {0,0.5,1,2}; reported rows are a selected grid, not the full Cartesian product |
 | Table 7 | CIFAR-100 T10/T20 | Bayesian/Mahalanobis prototype classifier vs. Gaussian-sampling linear classifier |
-| Figures 3–6 | CIFAR-100 T10 | Per-step/per-task accuracy differences; SymKL; AD-%; oracle prototype drift |
+| Figures 3–6 | CIFAR-100 T10 | Fig.3 per-step/per-task accuracy heatmaps vs AdaGauss/EFC/LDC; Fig.4 SymKL of transported vs test-distribution Gaussians; Fig.5 AD-% near-isometry; Fig.6 oracle prototype drift after task 9 (offline diagnostic only; never an algorithm input) |
 | Figures 7–8 | CIFAR-100 T10 | Task-0 prototype/covariance drift; t-SNE after tasks 0,3,6,9 |
 | Appendix A.3.3 | Main benchmark cells / class-wise diagnostics | mu-L2, covariance Frobenius, SymKL; mean and population std over class set |
 | Appendix A.3.4 | Main benchmark cells / new-task validation split | AD-% in [0.9,1.1] from least-squares surrogate maps |
-| Appendix A.5.2 | Fixed subset of classes | Gaussianity visualization using t-SNE and Gaussian ellipses |
+| Appendix A.5.2 | Fixed subset of CIFAR-100 T10 classes | Gaussianity visualization using t-SNE and Gaussian ellipses |
+| Section 4.7 | Shared S=64 configuration | Parameter overhead: 512→64 reduction, two-layer MLP maps with width 32S; second MLP adds 264,256 parameters, about 2.4% over an ~11M ResNet-18 |
 
 ### Published numerical anchors — reuse, do not rerun the paper tables
 

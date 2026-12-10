@@ -83,11 +83,14 @@ Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/r
 
 ```bash
 ROOT=/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210
-python FSCCL76/run_protocol.py --protocol P0 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P1 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P2 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-python FSCCL76/run_protocol.py --protocol P3 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 &
-wait
+pids=()
+python FSCCL76/run_protocol.py --protocol P0 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 & pids+=("$!")
+python FSCCL76/run_protocol.py --protocol P1 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 & pids+=("$!")
+python FSCCL76/run_protocol.py --protocol P2 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 4 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 & pids+=("$!")
+python FSCCL76/run_protocol.py --protocol P3 --method H6-TCR --candidate-profile H6_GENERALIZATION/profiles/h6_tcr_v1.json --seed 0 --gpu 5 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TCR-v1 & pids+=("$!")
+status=0
+for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+exit "$status"
 ```
 
 After all four seed-0 runs pass runtime integrity (not based on accuracy), run seeds 1 and 2 with the same protocol/GPU mapping, changing only `--seed`. Use GPUs 1,3,4,5,6,7 only; GPU 0 and 2 remain excluded by FSCCL-76. Use the runner's protocol JSONs and exact class-order hashes; do not manually recreate class orders.

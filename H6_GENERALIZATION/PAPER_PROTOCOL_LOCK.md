@@ -118,7 +118,7 @@ The ablations do not define new task-incremental class orders. They reuse CIFAR-
 | Pair-preserve | Official CIFAR/Tiny scripts enable lambda_pair=0.05; short paper setting omits it | Use script-faithful track for official-code comparison; record this extra term |
 | CUB transforms / batch / split details | Paper and public AdaGauss code partly disagree | Paper's batch=256 and paper's CUB LR take precedence; use official data split and code transform; record exact resize/crop implementation |
 
-## 7. Source identities
+## 9. Source identities
 
 - BiCyc paper: ICLR 2026, “Two-Way Is Better Than One: Bidirectional Alignment with Cycle Consistency for Exemplar-Free Class-Incremental Learning”.
 - Paper PDF: https://proceedings.iclr.cc/paper_files/paper/2026/file/c1e16692b361782abafe936bd7ac2d75-Paper-Conference.pdf

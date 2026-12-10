@@ -483,7 +483,6 @@ class Appr(LEBTAppr, APGAppr):
             projection_record["trace_budget_realized_error"] = (
                 float(projection_record["effective_trace_budget"])
                 - float(projection_record["base_trace_budget"])
-                if projection_record["apg_active"] else 0.0
             )
             run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
             if run_dir:

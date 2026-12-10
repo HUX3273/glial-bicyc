@@ -44,7 +44,7 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 ## Current status
 
 - [x] Inspect H6 source and effective profile.
-- [x] Recheck Stage 2R-R1 evidence and current audit status.
+- [x] Review the Stage2R base report and identify the remaining input-snapshot/fail-closed audit gaps; Stage2R-R1 hardening remains pending.
 - [x] Reconstruct all eight BiCyc main benchmark cells and the paper's CIFAR ablation inventory from the paper, official BiCyc code, and AdaGauss references.
 - [x] Reconstruct all eight main paper benchmark cells and all reported CIFAR ablation/diagnostic families; explicitly record unresolved ImageNet-100/CUB launch/seed details and paper/code hyperparameter discrepancies.
 - [ ] Pre-register our own deterministic five-seed manifests for ImageNet-100 and CUB before those runs.

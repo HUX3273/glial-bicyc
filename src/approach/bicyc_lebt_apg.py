@@ -506,7 +506,7 @@ class Appr(LEBTAppr, APGAppr):
                         "complete": len(self._h6_projection_budget_records) == n_tasks,
                         "records": self._h6_projection_budget_records,
                     }, fh, indent=2, sort_keys=True)
-                    fh.write("\\n")
+                    fh.write("\n")
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
 

@@ -36,6 +36,7 @@ If tests fail, do not train; send the failure and traceback to Brain.
 Start from the exact H6 effective profile. Add only:
 
 ```bash
+GLIA_H6_TCR=1
 GLIA_APG_TASK_PROJ=1
 GLIA_APG_TASK_K=8
 GLIA_APG_TASK_TEMP=0.1
@@ -43,7 +44,7 @@ GLIA_APG_TASK_MIX=0.5
 GLIA_APG_TASK_BASE=0.75
 ```
 
-For P3, first apply the frozen `H6-EFF-PHASE20` profile (LEBT start 10, APG start 12), then add the five candidate values. Do not use P3 T10 profile or recalculate any other setting.
+For P3, first apply the frozen `H6-EFF-PHASE20` profile (LEBT start 10, APG start 12), then add the six candidate values. Do not use P3 T10 profile or recalculate any other setting.
 
 ## 4. Paired validation matrix (12 candidate runs)
 

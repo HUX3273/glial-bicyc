@@ -14,12 +14,12 @@
 
 | ID | Protocol | Budget | Seeds | Result | Reuse |
 |---|---|---:|---:|---|---|
-| P0-B0 | CIFAR-100 canonical T10 | 200ep | 0–4 | (A_{last}=52.066, A_{inc}=66.854, F9=16.431 / F10=14.788) | Verified |
-| P0-H6 | CIFAR-100 canonical T10 | 200ep | 0–2 | (A_{last}=53.317, A_{inc}=67.593, F9=15.863 / F10=14.277) | Verified |
+| P0-B0 | CIFAR-100 canonical T10 | 200ep | 0–4 | A_last=52.066, A_inc=66.854, F9=16.431 / F10=14.788 | R0 reuse; R1 re-audit pending |
+| P0-H6 | CIFAR-100 canonical T10 | 200ep | 0–2 | A_last=53.317, A_inc=67.593, F9=15.863 / F10=14.277 | R0 reuse; R1 re-audit pending |
 | P0-B0/H6-30 | CIFAR-100 canonical T10 | 30ep | 0–2 | B0 33.460/42.300/F10 8.840; H6 34.503/43.247/F10 8.743 | Verified |
-| P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389/F10 9.350; H6 35.790/45.650/F9 10.956/F10 9.860 | Verified |
-| P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300/F10 10.170; H6 33.890/44.777/F9 12.096/F10 10.887 | Verified |
-| P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014/F20 10.463; H6 22.157/34.713/F19 13.218/F20 12.557 | Verified |
+| P1-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 32.410/41.760/F9 10.389/F10 9.350; H6 35.790/45.650/F9 10.956/F10 9.860 | 18-run metric audit; R0 snapshot follow-up |
+| P2-B0/H6 | CIFAR-100 permutation T10 | 30ep | 0–2 | B0 30.850/41.020/F9 11.300/F10 10.170; H6 33.890/44.777/F9 12.096/F10 10.887 | 18-run metric audit; R0 snapshot follow-up |
+| P3-B0/H6 | CIFAR-100 canonical T20 | 30ep | 0–2 | B0 19.190/29.653/F19 11.014/F20 10.463; H6 22.157/34.713/F19 13.218/F20 12.557 | 18-run metric audit; R0 snapshot follow-up |
 | Stage2R base report (R0) | Offline metric/provenance audit | — | — | 18/18 raw metric recomputations and 8/8 P0 reuse checks were reported; Brain later identified incomplete input snapshot coverage and missing fail-closed checks | Metrics accepted; R1 code hardening complete (33/33 CPU tests); full server-evidence re-audit pending |
 
 P0 30ep and 200ep references are H6-RESET/H6_eff with IUSM off. Do not substitute H6-IUSM results. P0 30ep Forget was originally reported as F10; recompute F9 from the archived matrix for apples-to-apples old-task comparisons.
@@ -54,7 +54,7 @@ P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0.
 - Data train MD5: `16019d7e3df5f24257cddd939b257f8d`
 - Data test MD5: `f0ef6b0ae62326f3e7ffdfab6717acfc`
 - Loader: `official_loader_v1` (RandomCrop + RandomHorizontalFlip + TrivialAugmentWide + ToTensor + Normalize).
-- The Stage2R base report and JSON contain the per-run raw identities and paired matrices; reuse those artifacts rather than regenerating controls. Important provenance caveat: the subsequent Brain source review found that the original snapshot did not include every file read (including CIFAR files, phase_summary, H6 profile and loader/config sources), and H6 batch-size validation could skip missing args files. The offline Stage2R-R1 hardening taskbook has not yet been reported complete. Therefore the metrics are usable as archived historical controls, but do not describe the original R0 input snapshot as fully closed.
+- The Stage2R base report and JSON contain the per-run raw identities and paired matrices; reuse those artifacts rather than regenerating controls. Important provenance caveat: the subsequent Brain source review found that the original snapshot did not include every file read (including CIFAR files, phase_summary, H6 profile and loader/config sources), and H6 batch-size validation could skip missing args files. The Stage2R-R1 code hardening is now implemented and 33/33 CPU tests pass. The full read-only re-audit against server evidence is still pending. Therefore the metrics are usable as archived historical controls, but do not describe the original R0 input snapshot as fully closed until the executor produces the R1 report.
 
 ## Not run / not authorized
 

@@ -32,6 +32,7 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
+import math
 import os
 import random
 
@@ -47,6 +48,60 @@ _FUSION_TO_BASE = {
     "lebt_apg_transport_aware": "plastic",
     "lebt_apg_naive": "all",
 }
+
+def build_h6_retention_scales(
+    task_offsets, base_scales=None, reference_ratio=5.0, alpha=0.35,
+    max_scale=1.5,
+):
+    """Scale H6's existing per-task L_bi budget with the old/new class ratio.
+
+    The reference ratio 5.0 is the structural ratio at H6's original T10
+    LEBT onset (50 old classes / 10 incoming classes). Tasks at or below
+    that ratio retain the exact H6 multiplier. Above it, the existing
+    bidirectional-distillation budget is smoothly increased as
+    1 + alpha * log((old_classes/new_classes) / reference_ratio).
+
+    This changes only the multiplier on H6's existing L_bi term. It adds
+    no loss, parameters, replay, controller, or task-specific learned state.
+    """
+    offsets = [int(x) for x in task_offsets]
+    if len(offsets) < 2 or offsets[0] != 0:
+        raise ValueError("task_offsets must start at zero and contain at least one task")
+    if any(b <= a for a, b in zip(offsets[:-1], offsets[1:])):
+        raise ValueError("task_offsets must be strictly increasing")
+    if not (math.isfinite(reference_ratio) and reference_ratio > 0):
+        raise ValueError("reference_ratio must be finite and positive")
+    if not (math.isfinite(alpha) and alpha >= 0):
+        raise ValueError("alpha must be finite and nonnegative")
+    if not (math.isfinite(max_scale) and max_scale >= 1):
+        raise ValueError("max_scale must be finite and >= 1")
+    n_tasks = len(offsets) - 1
+    base = [1.0] * n_tasks if base_scales is None else [float(x) for x in base_scales]
+    if len(base) != n_tasks:
+        raise ValueError(f"base_scales length {len(base)} != number of tasks {n_tasks}")
+    if any(not math.isfinite(x) or x < 0 for x in base):
+        raise ValueError("base_scales must be finite and nonnegative")
+
+    scales, records = [], []
+    for task, (start, end, base_value) in enumerate(zip(offsets[:-1], offsets[1:], base)):
+        old_classes = int(start)
+        new_classes = int(end - start)
+        ratio = float(old_classes) / float(new_classes)
+        relative = max(1.0, ratio / float(reference_ratio))
+        structural_gain = min(float(max_scale), 1.0 + float(alpha) * math.log(relative))
+        final_scale = float(base_value) * structural_gain
+        scales.append(final_scale)
+        records.append({
+            "task": int(task),
+            "old_classes": old_classes,
+            "new_classes": new_classes,
+            "old_new_ratio": ratio,
+            "base_scale": float(base_value),
+            "structural_gain": structural_gain,
+            "final_scale": final_scale,
+        })
+    return scales, records
+
 
 def build_task_conditioned_projection(
     old_means, new_means, task_offsets, feature_dim,
@@ -154,6 +209,14 @@ class Appr(LEBTAppr, APGAppr):
             }.get(raw, raw)
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
+        self.h6_retention_schedule = os.environ.get("GLIA_H6_RETENTION_SCHEDULE", "off").strip().lower()
+        self.h6_retention_reference_ratio = float(os.environ.get("GLIA_H6_RETENTION_REFERENCE_RATIO", "5.0"))
+        self.h6_retention_alpha = float(os.environ.get("GLIA_H6_RETENTION_ALPHA", "0.35"))
+        self.h6_retention_max_scale = float(os.environ.get("GLIA_H6_RETENTION_MAX_SCALE", "1.5"))
+        self._h6_retention_schedule_applied = False
+        self._h6_retention_schedule_records = []
+        if self.h6_retention_schedule not in ("off", "old_new_log_v1"):
+            raise ValueError(f"unknown GLIA_H6_RETENTION_SCHEDULE={self.h6_retention_schedule!r}")
 
         if raw in _FUSION_TO_BASE and not self.lebt_mode:
             raise RuntimeError(
@@ -214,6 +277,35 @@ class Appr(LEBTAppr, APGAppr):
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
+        if self.h6_retention_schedule == "old_new_log_v1" and not self._h6_retention_schedule_applied:
+            offsets = [int(x) for x in list(self.task_offset)]
+            base_scales = list(self.lebt_lambda_task_scales)
+            if not base_scales:
+                base_scales = [1.0] * (len(offsets) - 1)
+            scales, records = build_h6_retention_scales(
+                offsets,
+                base_scales=base_scales,
+                reference_ratio=self.h6_retention_reference_ratio,
+                alpha=self.h6_retention_alpha,
+                max_scale=self.h6_retention_max_scale,
+            )
+            self.lebt_lambda_task_scales = scales
+            self._h6_retention_schedule_records = records
+            self._h6_retention_schedule_applied = True
+            run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
+            if run_dir:
+                import json
+                os.makedirs(run_dir, exist_ok=True)
+                with open(os.path.join(run_dir, "h6_retention_schedule.json"), "w", encoding="utf-8") as fh:
+                    json.dump({
+                        "schedule": self.h6_retention_schedule,
+                        "reference_ratio": self.h6_retention_reference_ratio,
+                        "alpha": self.h6_retention_alpha,
+                        "max_scale": self.h6_retention_max_scale,
+                        "task_offsets": offsets,
+                        "records": records,
+                    }, fh, indent=2, sort_keys=True)
+                    fh.write("\n")
         if getattr(self, "_glia", None) is not None:
             self._glia.on_task_boundary()
         if getattr(self, "_glia40", None) is not None:

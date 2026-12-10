@@ -72,11 +72,11 @@ Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 | Protocol | Task stream | Budget | Reuse controls |
 |---|---|---:|---|
 | P0 | CIFAR-100 canonical T10 | 30ep/task | Reuse existing P0 B0/H6 Stage2 controls |
-| P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
+| P1 | CIFAR-100 permutation A, T10 | 30ep/task | Reuse the archived Stage2 base B0/H6 controls (R0 audit; R1 hardening pending) |
 | P2 | CIFAR-100 permutation B, T10 | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
 | P3 | CIFAR-100 canonical T20 (20×5) | 30ep/task | Reuse Stage2R-R1 B0/H6 controls |
 
-Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. Their raw `acc_tag`, per-task matrices, source identities, and base audit report are archived. Reuse them; do not rerun controls. However, Brain's review found that the original Stage2R audit snapshot omitted some files read by the script and had fail-open branches for missing H6 args. Stage2R-R1 offline hardening remains pending. Treat the metrics as archived historical controls, not as proof that the R0 snapshot audit was complete. The candidate runner independently rechecks its own source/data/protocol identity.
+Total: 4 protocols × 3 seeds = 12 candidate runs. Do not rerun B0 or H6 controls. The raw `acc_tag`, per-task matrices, source identities, and base audit report are archived. Reuse them; do not rerun controls. Brain's review found that the original Stage2R audit snapshot omitted some files read by the script and had fail-open branches for missing H6 args. Stage2R-R1 offline hardening remains pending. Treat these metrics as archived historical controls, not as proof that the R0 snapshot audit was complete. The candidate runner independently rechecks its own source/data/protocol identity.
 
 Run root must be new and unique: `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tcr_v1_20261210`. Run from the repository root. First launch the four seed-0 runs in parallel:
 

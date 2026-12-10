@@ -4,6 +4,8 @@
 
 ## 1. Source and branch
 
+The curated ZIP is a self-contained executor root and includes a minimal clean Git repository. Unzip it and run all commands from the extracted `H6-Generalization-Executor-v1/` directory. Its local snapshot commit differs from the upstream commit; `BUNDLE_MANIFEST.json` and `UPSTREAM_COMMIT.txt` record the exact upstream source revision and per-file hashes.
+
 - Repository: `HUX3273/glial-bicyc`
 - Branch: `h6-generalization-v1`
 - Current implementation file: `src/approach/bicyc_lebt_apg.py`
@@ -20,8 +22,8 @@ In the pinned `jittor_env` / project environment, run:
 
 ```bash
 python -m py_compile src/approach/bicyc_lebt_apg.py src/approach/bicyc_h6_phase20.py FSCCL76/run_protocol.py
-PYTHONPATH=shims:src python -m unittest discover -s tests -p 'test_h6_task_conditioned_projection.py' -v
-PYTHONPATH=shims:src python -m unittest discover -s tests -p 'test_glia61_infra.py' -v
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_h6_task_conditioned_projection.py' -v
+PYTHONPATH=src python -m unittest discover -s tests -p 'test_glia61_infra.py' -v
 ```
 
 Keep this preflight focused; do not run the unrelated historical mechanism suites. Verify:

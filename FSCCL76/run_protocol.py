@@ -902,13 +902,13 @@ def main() -> int:
                 final_checks["passed"] = False
                 final_checks.setdefault("errors", []).append(
                     f"final hash {final_hash} != {h6_base_hash}")
-        if is_tcr:
-            expected_tcr_env = dict(candidate_env)
-            actual_tcr_env = {k: os.environ.get(k, "") for k in expected_tcr_env}
-            if actual_tcr_env != expected_tcr_env:
+        if is_h6_candidate:
+            expected_candidate_env = dict(candidate_env)
+            actual_candidate_env = {k: os.environ.get(k, "") for k in expected_candidate_env}
+            if actual_candidate_env != expected_candidate_env:
                 final_checks["passed"] = False
                 final_checks.setdefault("errors", []).append(
-                    f"H6-TCR environment changed: {actual_tcr_env}")
+                    f"H6 candidate environment changed: {actual_candidate_env}")
         A.write_json(audit_dir / "05_final_config.json", {
             "stage": "final_config",
             "config": final_cfg,
@@ -950,6 +950,8 @@ def main() -> int:
             "final_config_hash": final_hash,
             "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
+            "retention_schedule": runtime.get("retention_schedule", {}),
+            "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
             "candidate_env": dict(candidate_env) if is_h6_candidate else {},
             "actual_attrs": runtime.get("attrs", {}),
             "runtime_identity": str(run_dir / "run_identity.json"),

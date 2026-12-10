@@ -48,7 +48,9 @@ For P3, first apply the frozen `H6-EFF-PHASE20` profile (LEBT start 10, APG star
 
 ## 4. Paired validation matrix (12 candidate runs)
 
-Use the extended `FSCCL76/run_protocol.py --method H6-TCR` runner. It preserves the existing B0/H6 branches and adds a separately hashed candidate profile with runtime task-projection diagnostics. Run seed 0 on all four protocols first; if each run reaches task 2 with a valid projector and the final runtime audit passes, immediately run seeds 1 and 2. This is a runtime-integrity check only: do not stop or continue based on seed-0 performance.\n\nRun H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
+Use the extended `FSCCL76/run_protocol.py --method H6-TCR` runner. It preserves the existing B0/H6 branches and adds a separately hashed candidate profile with runtime task-projection diagnostics. Run seed 0 on all four protocols first; if each run reaches task 2 with a valid projector and the final runtime audit passes, immediately run seeds 1 and 2. This is a runtime-integrity check only: do not stop or continue based on seed-0 performance.
+
+Run H6-TCR-v1 for seeds 0, 1, 2 on each existing 30ep protocol:
 
 | Protocol | Task stream | Budget | Reuse controls |
 |---|---|---:|---|

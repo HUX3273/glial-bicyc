@@ -1,0 +1,54 @@
+{
+  "name": "H6-RPB-v1",
+  "base_profile": "H6_EFF_PROFILE for P0/P1/P2; H6_PHASE20_PROFILE for P3",
+  "purpose": "Protocol-normalized rank allocation for H6's existing APG old-class projection at a conserved trace budget",
+  "parent": "Frozen H6; H6-TCR and H6-RAS are disabled",
+  "added_environment": {
+    "GLIA_APG_OLD_BUDGET_SCHEDULE": "ratio_trace_v1",
+    "GLIA_APG_OLD_BUDGET_REFERENCE_RATIO": "6.0"
+  },
+  "mapping": {
+    "ratio": "r_t = N_old,t / N_new,t, using the observed task_offset prefix and actual incoming class count",
+    "requested_rank": "max(k0, floor(k0 * r_t / 6.0 + 0.5))",
+    "scheduled_rank": "min(feature_dim, N_old,t - 1, requested_rank)",
+    "scheduled_strength": "min(1.0, k0 * lambda0 / scheduled_rank)",
+    "trace_budget": "lambda0 * k0 = scheduled_strength * scheduled_rank = 8.0 whenever the scheduled rank is feasible"
+  },
+  "frozen_reference": {
+    "reference_ratio": 6.0,
+    "base_rank": 16,
+    "base_strength": 0.5,
+    "base_trace_budget": 8.0,
+    "apg_old_mix": 0.75,
+    "apg_blend": 0.10,
+    "feature_dim": 64
+  },
+  "expected_schedule": {
+    "P0_P1_P2_T10": {
+      "apg_start_task": 6,
+      "active_task_rank": [16, 19, 21, 24],
+      "active_task_strength": [0.5, 0.4210526316, 0.3809523810, 0.3333333333]
+    },
+    "P3_T20": {
+      "apg_start_task": 12,
+      "active_task_rank": [32, 35, 37, 40, 43, 45, 48, 51],
+      "active_task_strength": [0.25, 0.2285714286, 0.2162162162, 0.2, 0.1860465116, 0.1777777778, 0.1666666667, 0.1568627451]
+    }
+  },
+  "unchanged": [
+    "H6 base config hash and stage profile",
+    "H6 LAMBDA_BI=2.95 and all LEBT task scales",
+    "GLIA_APG_BLEND=0.10",
+    "GLIA_APG_OLD_MIX=0.75",
+    "APG start tasks 6 (T10) and 12 (T20)",
+    "APG online operator K, beta, refresh, top_k and routing path",
+    "LEBT spectral routing, adapter, distiller and cycle loss",
+    "optimizer, data loader, augmentation, batch size, epoch budget, classifier and evaluation",
+    "official BiCyc source"
+  ],
+  "disabled": [
+    "H6-TCR task-conditioned risk projector",
+    "H6-RAS bidirectional-distillation scaling",
+    "replay, exemplars, new losses, new parameters, new controllers and test-label access"
+  ]
+}

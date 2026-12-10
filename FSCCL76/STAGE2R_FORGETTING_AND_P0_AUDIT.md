@@ -691,3 +691,20 @@ data_md5:test    = f0ef6b0ae62326f3e7ffdfab6717acfc  ✓
 | 17 | 15.00 | 14.00 | 1.000 | 23.00 | 24.00 | -1.000 | -2.000 |
 | 18 | 17.80 | 18.80 | -1.000 | 27.20 | 26.80 | 0.400 | +1.400 |
 | 19 | 14.80 | 14.80 | 0.000 | 28.60 | 28.60 | 0.000 | +0.000 |
+
+---
+
+## Stage2R-R1 hardening addendum (offline code review)
+
+After the original R0 report, Brain found incomplete input-snapshot coverage and fail-open P0/H6 identity checks. The audit implementation has now been hardened without changing or rerunning any training:
+
+- Every file read for the audit is registered before reading, including CIFAR train/test data, official metadata/preflight/baseline/phase_summary, H6 profile, H6 run_record/summary/effective/config/env/source_manifest/args/acc_tag, the pinned H6 runner, official loader/dataset_config, and every 10ep/30ep run's summary/identity/acc_tag/task audit.
+- H6 data root is traced from that H6 run's own metadata/argv/args or the source-pinned runner default; it is never borrowed from official B0. H6 train/test MD5 must match the canonical CIFAR files.
+- H6 requires exactly one args dump. Both run_record.argv and args dump must independently specify epochs=200 and batch_size=256, and both sources must agree. Missing argv values are not treated as agreement.
+- Official B0 requires phase_summary.json and its pinned SHA256.
+- The local official loader and dataset_config blobs used to interpret transforms/class order must match the upstream official BiCyc blobs.
+- A missing input makes the read-only snapshot incomplete. A changed or newly appearing input is reported.
+- The command exits success only when all 18 validation runs are valid, all 5 official B0 and 3 H6-RESET P0 reuses are REUSE_VERIFIED, and the input snapshot has zero missing/changed files.
+
+**R1 CPU unit tests: 33/33 passed** in the available local CPU environment, including synthetic missing-input, changed-data, wrong-data-MD5, missing-args, argv/args conflict, local-source-drift, phase_summary-missing, and P0-completeness cases. This is not the full server-evidence audit: Executor must run the R1 command in the H6-Generalization taskbook against the archived server roots and preserve its JSON output. No training was launched by R1.
+

@@ -43,7 +43,9 @@ The feature is opt-in. With `GLIA_APG_TASK_PROJ=0` (the frozen H6 default), the 
 - [x] Inspect H6 source and effective profile.
 - [x] Recheck Stage 2R-R1 evidence and current audit status.
 - [x] Implement the first H6-internal, opt-in task-conditioned projection revision.
-- [x] Add focused unit tests.
+- [x] Extend the FSCCL76 runner with a separately hashed `H6-TCR` arm and runtime diagnostics.
+- [x] Preserve the P3 phase-20 wrapper's baseline behavior while allowing explicit H6-TCR opt-in.
+- [x] Add focused unit tests and verify the projection math locally.
 - [ ] Execute unit tests in the pinned server environment.
 - [ ] Run the paired 30ep candidate matrix.
 - [ ] Review metrics and choose the next H6-internal adjustment.

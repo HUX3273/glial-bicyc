@@ -1,0 +1,39 @@
+name: Build H6-Generalization executor bundle
+
+on:
+  push:
+    branches: [h6-generalization-v1]
+    paths:
+      - "tools/build_h6_executor_bundle.py"
+      - "H6_GENERALIZATION/**"
+      - "FSCCL76/**"
+      - "src/**"
+      - "fsccl61/pipeline/**"
+      - ".github/workflows/build-h6-executor-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build curated bundle
+        run: python tools/build_h6_executor_bundle.py
+      - name: Upload executor ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: H6-Generalization-Executor-v1
+          path: dist/H6-Generalization-Executor-v1.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -120,3 +120,27 @@ Mean over 3 seeds (A_last / A_inc / F_last):
 Against official B0, A_last/A_inc are higher in all four protocols, but F_last is worse in all four (+1.17/+0.44/+0.71/+2.02 pp); the three-metric target is not met. Against H6, RAS is slightly lower on A_last/A_inc and only marginally lower on F_last, with F_last improving in 2/3 seeds. H6-RAS v1 is therefore mechanism-active but performance-insufficient. Do not promote to 200ep or autoresearch. Next iteration should modify H6's existing APG old-class projection budget using the real old/new class ratio (or a joint L_bi+APG allocation), not increase L_bi alone.
 
 Engineering note: the first launch at `7d8e683` failed at task 0 because the live `task_offset` prefix has length `t+1`, not `t+2`. Commit `0f12790` adds `build_observed_task_offsets()` to close the current interval with the actual incoming class count; the formula is unchanged. Tests after the fix: 48/48. The 3 P0 H6 controls were rerun at `0f12790` and reproduce the `7d8e683` control metrics exactly.
+
+
+## H6-RPB v1 — ratio-preserving APG old-projection budget (design/implementation; no training)
+
+H6-RAS v1 established that increasing only the global \(L_{bi}\) budget is not enough: accuracy rises over B0 while paper \(F_{last}\) worsens across all P0-P3. The next candidate therefore isolates H6's existing APG old-class projection rather than jointly changing LEBT and APG.
+
+The existing H6 old-class projector uses the top 16 SVD directions of stored old-class means and \(\lambda=0.5\), yielding a fixed trace budget \(\lambda k=8\). H6-RPB widens the projected subspace as the observed old/new class ratio grows, while lowering per-direction strength to preserve the same trace budget:
+
+- \(r_t=N_{old,t}/N_{new,t}\), reference \(r_{ref}=6.0\) (60 old / 10 new at canonical T10 APG onset);
+- \(k_{req,t}=\max(16,\lfloor16r_t/6+0.5\rfloor)\);
+- \(k_t=\min(64,N_{old,t}-1,k_{req,t})\);
+- \(\lambda_t=\min(1,8/k_t)\).
+
+The old projector's existing mix 0.75, APG blend 0.10, APG start boundaries, online APG operator, LEBT loss/routing, all H6 base profile fields and official BiCyc source remain unchanged. No TCR, RAS, replay, new module or new loss is added.
+
+Frozen expected active-task schedule:
+- P0/P1/P2 T10 tasks 6-9: rank 16/19/21/24; strength 0.5000/0.4211/0.3810/0.3333.
+- P3 T20 tasks 12-19: rank 32/35/37/40/43/45/48/51; strength 0.2500/0.2286/0.2162/0.2000/0.1860/0.1778/0.1667/0.1569.
+- Every active task should realize \(\lambda_t \operatorname{rank}(Q_t)=8\); with the unchanged 0.75 old-projector mix, the nominal mixed contribution is 6.
+
+Implementation branch: h6-generalization-rpb-v1. The helper/schedule lives in src/approach/bicyc_lebt_apg.py; FSCCL76/run_protocol.py recognizes H6-RPB and audits its per-task rank/strength, SVD rank, trace budget and final schedule JSON. Candidate profile: H6_GENERALIZATION/profiles/h6_rpb_v1.json. Research note: H6_GENERALIZATION/H6_RPB_RESEARCH_DIRECTION.md. Executor taskbook: H6_GENERALIZATION/EXECUTOR_TASKBOOK_RPB_V1.md. Unit tests: tests/test_h6_projection_budget.py.
+
+Status at ledger update: implementation, candidate profile, research note, tests and taskbook are committed on the feature branch. Tests have **not** been run in the pinned server environment; no dry-run or training has been started. The next authorized work is the taskbook's preflight followed, only if preflight passes, by 12 same-commit H6 controls and 12 H6-RPB candidates (P0-P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 controls. No 200ep, autoresearch or other datasets.
+

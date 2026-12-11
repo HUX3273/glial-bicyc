@@ -63,7 +63,7 @@ The Procrustes map is fitted on current-task unlabeled images. It enforces a sha
 
 1. Pinned server compile and 8 focused unit tests.
 2. Eight non-training dry-runs: H6 and H6-TEMA1B for P0–P3.
-3. Four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0.
+3. Up to four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0.
 4. Stop and return to Brain after smoke. No full 24-run matrix is authorized by this taskbook. If old tasks no longer collapse and all runtime invariants hold, Brain will decide whether to authorize a full 3-seed matrix.
 
 No 200ep, autoresearch, hyperparameter search, or other datasets are authorized.

@@ -1,0 +1,46 @@
+{
+  "name": "H6-EWK-v1",
+  "base_profile": "H6_EFF_PROFILE for P0/P1/P2; H6_PHASE20_PROFILE for P3",
+  "purpose": "Protect the earliest old-task transitions by anchoring pre-LEBT bidirectional distillation to the official BiCyc lambda_bi coefficient, then return to frozen H6",
+  "added_environment": {
+    "GLIA_H6_EARLY_KD_SCHEDULE": "pre_lebt_b0_anchor_v1",
+    "GLIA_H6_EARLY_KD_TARGET": "5.0"
+  },
+  "mapping": {
+    "task_0": "unchanged; there is no old teacher",
+    "tasks_1_to_lebt_start_minus_1": "effective lambda_bi = 5.0, implemented as frozen H6 task scale × (5.0 / frozen H6 lambda_bi)",
+    "lebt_start_and_later": "exact frozen H6 task scales and lambda_bi",
+    "application": "install only the current task scale at its pre_train_process boundary; future task scales remain untouched until their own boundary"
+  },
+  "frozen_reference": {
+    "official_b0_lambda_bi": 5.0,
+    "h6_lambda_bi": 2.95,
+    "scale_multiplier_for_unit_base_scale": 1.6949152542372883,
+    "T10_lebt_start_task": 5,
+    "T20_lebt_start_task": 10
+  },
+  "expected_schedule": {
+    "P0_P1_P2_T10": {
+      "task_scale": [1.0, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.0, 1.0, 1.0, 1.0, 1.0],
+      "effective_lambda_bi": [2.95, 5.0, 5.0, 5.0, 5.0, 2.95, 2.95, 2.95, 2.95, 2.95]
+    },
+    "P3_T20": {
+      "task_scale": [1.0, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.6949152542, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+      "effective_lambda_bi": [2.95, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95]
+    }
+  },
+  "unchanged": [
+    "H6 base config hashes and stage profiles",
+    "H6 APG old projector, APG online operator, blend, mix, rank and strength",
+    "LEBT routing, adapter, distiller, cycle and pair losses",
+    "all task scales from LEBT_START_TASK onward",
+    "optimizer, data loader, augmentation, batch size, epoch budget, classifier and evaluation",
+    "official BiCyc source"
+  ],
+  "disabled": [
+    "H6-RAS",
+    "H6-RPB",
+    "H6-TCR",
+    "replay, exemplars, new losses, new parameters, new controllers and test-label access"
+  ]
+}

@@ -203,3 +203,16 @@ Against official B0, A_last/A_inc remain higher in all four protocols, but paper
 
 Engineering note: 12/12 candidate runs record task 0 scale 1.0 / effective lambda_bi 2.95, task 1–LEBT_START−1 scale 1.6949152542 / effective lambda_bi 5.0, and LEBT_START onward scale 1.0 / effective lambda_bi 2.95. `h6_early_kd_runtime.passed=true`, schedule files are complete and match live records; RAS/RPB/TCR remain off. H6-EWK v1 is mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, coefficient search, or other datasets.
 
+
+
+## H6-EAPG v1 (next bounded validation; not yet trained)
+
+H6-EWK v1 showed that raising early (L_{bi}) reduces forgetting relative to H6 but sacrifices (A_{last})/(A_{inc}), while leaving task-0 final accuracy essentially unchanged. The next isolated hypothesis is that the frozen H6 APG route starts too late to constrain the first plastic/CE updates after task 0.
+
+H6-EAPG changes only the effective APG activation boundary from task 6 (T10) / task 12 (T20) to task 1. It uses the existing H6 transport-aware route: plastic/CE feature gradients pass through the unchanged APG operator; KD/transport gradients remain identity-routed. APG operator, old-class projector rank/strength/mix/blend, LEBT, optimizer, loader and official source are unchanged. The frozen H6/PHASE20 profile hashes remain unchanged; the candidate uses exactly one added key, `GLIA_H6_EARLY_APG_START_TASK=1`, applied to the approach instance after frozen policy application.
+
+Implementation branch: `h6-generalization-eapg-v1`. Candidate profile: `H6_GENERALIZATION/profiles/h6_eapg_v1.json`. Research note: `H6_GENERALIZATION/H6_EAPG_RESEARCH_DIRECTION.md`. Executor taskbook: `H6_GENERALIZATION/EXECUTOR_TASKBOOK_EAPG_V1.md`. Runner method: `H6-EAPG`. Unit tests: `tests/test_h6_early_apg_start.py` (4 tests).
+
+Runtime audit is designed to verify that the frozen base APG start remains 6/12 while the instance start is 1, and that every task 1..T−1 actually receives active plastic-channel routing. It records per-task route call counts; no training path is authorized if this audit cannot be established in dry-run/preflight.
+
+**Status at ledger update:** implementation, candidate profile, research note, taskbook and unit tests are committed on the feature branch. Pinned server tests and dry-runs have **not** been executed; no training has started. Executor authorization is limited to the taskbook: 63 pinned tests, 8 non-training dry-runs, then only if all checks pass 12 same-commit H6 controls + 12 H6-EAPG candidates (P0–P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 references. No 200ep, autoresearch, parameter sweep or other datasets.

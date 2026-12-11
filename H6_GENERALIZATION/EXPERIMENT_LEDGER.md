@@ -215,7 +215,25 @@ Implementation branch: `h6-generalization-eapg-v1`. Candidate profile: `H6_GENER
 
 Runtime audit is designed to verify that the frozen base APG start remains 6/12 while the instance start is 1, and that every task 1..T−1 actually receives active plastic-channel routing. It records per-task route call counts; no training path is authorized if this audit cannot be established in dry-run/preflight.
 
-**Status at ledger update:** implementation, candidate profile, research note, taskbook and unit tests are committed on the feature branch. Pinned server tests and dry-runs have **not** been executed; no training has started. Executor authorization is limited to the taskbook: 63 pinned tests, 8 non-training dry-runs, then only if all checks pass 12 same-commit H6 controls + 12 H6-EAPG candidates (P0–P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 references. No 200ep, autoresearch, parameter sweep or other datasets.
+**Status at implementation time (superseded by the validation result below):** implementation, candidate profile, research note, taskbook and unit tests are committed on the feature branch. Pinned server tests and dry-runs had not been executed; no training had started. Executor authorization is limited to the taskbook: 63 pinned tests, 8 non-training dry-runs, then only if all checks pass 12 same-commit H6 controls + 12 H6-EAPG candidates (P0–P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 references. No 200ep, autoresearch, parameter sweep or other datasets.
 
 
 Implementation review update (2026-12-11): runner registration and fail-closed runtime audit are complete at HEAD `4d7be95cf54db0f50ce771eb967f56daff5337a4`. H6-EAPG is included in the H6 execution path; P3's PHASE20 wrapper accepts only the single early-start override while retaining the PHASE20 profile hash. The runner verifies active plastic-channel route calls on every task 1..T−1, zero active routing on task 0, the frozen APG/LEBT settings, and disabled competing schedules. GitHub reports no push-triggered workflow runs for this commit. Pinned `jittor_env` tests and dry-runs remain Executor work; no training has started.
+
+## H6-EAPG v1 validation result (2026-12-11)
+
+Executed at `h6-generalization-eapg-v1` @ `f20bdb34ef834051bf74d0a482c91803f1c705f9`, 30ep/task, CIFAR-100 P0–P3, seeds 0/1/2. All 24 runs are `COMPLETED`; pinned preflight passed 63/63 tests and 8/8 dry-runs; the fail-closed audit is `ok=true` with 12 candidates + 12 same-commit controls and 0 error. Report: `H6_GENERALIZATION/RESULTS_H6_EAPG_V1_20261211/RESULTS_H6_EAPG_V1.md`.
+
+Mean over 3 seeds (A_last / A_inc / F_last):
+
+| protocol | H6-EAPG | H6 control | official B0 |
+|---|---|---|---|
+| P0 | 36.320 / 46.020 / 9.700 | 36.477 / 46.520 / 10.043 | 33.460 / 42.300 / 8.840 |
+| P1 | 35.703 / 45.110 / 9.407 | 35.790 / 45.650 / 9.860 | 32.410 / 41.760 / 9.350 |
+| P2 | 33.753 / 44.193 / 10.440 | 33.890 / 44.777 / 10.887 | 30.850 / 41.020 / 10.170 |
+| P3 | 22.067 / 34.230 / 12.163 | 22.157 / 34.713 / 12.557 | 19.190 / 29.653 / 10.463 |
+
+Against official B0, A_last/A_inc remain higher in all four protocols, but paper F_last is still worse in all four (+0.860/+0.057/+0.270/+1.700 pp). Relative to same-commit H6, EAPG reduces F_last by 0.343/0.453/0.447/0.393 pp (3/3 seeds in every protocol) but also reduces A_last by 0.157/0.087/0.137/0.090 pp and A_inc by 0.500/0.540/0.583/0.483 pp. Task 0 final accuracy relative to H6 is −0.03/+0.47/+0.30/+1.27 pp, while the EAPG−B0 task 0 gap remains −8.30/−8.67/−6.27/−12.80 pp. Early APG routing therefore produces a small, consistent accuracy-for-forgetting trade against H6, but it does not close the B0 task-0 gap or meet the three-metric target.
+
+Engineering note: 12/12 candidates record `effective_apg_start_task=1` with base APG start 6 (T10) / 12 (T20); task 0 has zero active route calls, and every task 1..T−1 has positive active plastic-channel routing (510 calls/task for P0–P2; 240 calls/task for P3, seed 0). `early_apg_runtime.passed=true`; APG/LEBT settings, task scales, profile hashes, data and class-order digests pass. RAS/RPB/EWK/TCR remain off. H6-EAPG v1 is mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, parameter search, or other datasets.
+

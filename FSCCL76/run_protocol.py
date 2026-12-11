@@ -770,12 +770,18 @@ def main() -> int:
                     active = 1 <= j < start
                     multiplier = target / base_lambda if active else 1.0
                     want = base_scales[j] * multiplier
+                    actual_want = want if j <= int(t) else base_scales[j]
                     if int(rec.get("task", -1)) != j or bool(rec.get("active")) != active:
                         raise RuntimeError(f"H6-EWK record identity mismatch at task {j}")
-                    if abs(float(rec.get("final_scale", -1)) - want) > 1e-9 or abs(scales[j] - want) > 1e-9:
-                        raise RuntimeError(f"H6-EWK scale mismatch at task {j}")
+                    if abs(float(rec.get("final_scale", -1)) - want) > 1e-9:
+                        raise RuntimeError(f"H6-EWK frozen schedule mismatch at task {j}")
+                    if abs(scales[j] - actual_want) > 1e-9:
+                        raise RuntimeError(f"H6-EWK applied/future scale mismatch at task {j}")
                     if abs(float(rec.get("effective_lambda_bi", -1)) - base_lambda * want) > 1e-8:
                         raise RuntimeError(f"H6-EWK effective lambda_bi mismatch at task {j}")
+                current = dict(records[int(t)])
+                if abs(float(current.get("runtime_scale", -1)) - scales[int(t)]) > 1e-9:
+                    raise RuntimeError(f"H6-EWK current task scale was not installed at task {t}")
                 runtime["early_kd_schedule"] = records[: int(t) + 1]
             if is_ras:
                 if not bool(getattr(self, "_h6_retention_schedule_applied", False)): 

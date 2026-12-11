@@ -61,10 +61,10 @@ H6-TEMA validation therefore includes fresh official B0 runs for P1/P2/P3 with t
 
 CIFAR-100, 30ep/task, P0/P1/P2 T10 and P3 T20, seeds 0/1/2.
 
-- 9 matched official B0 runs: P1/P2/P3 × seeds 0/1/2.
+- Reuse the 12 audited, protocol-matched official B0 references: P0 from the canonical official B0 runs; P1/P2/P3 from `runs_fsccl76/stage2_validation30_20261210` as recorded in the H6-RPB result archive. Verify each reference's class-order SHA, task count, seed, epoch budget and official-source identity.
 - 12 same-commit H6 controls: P0–P3 × seeds 0/1/2.
 - 12 H6-TEMA candidates: P0–P3 × seeds 0/1/2.
-- Reuse the audited P0 canonical T10 B0 references if identity checks match.
+- Do not reuse EWK/EAPG P1/P2/P3 B0 rows, which point to P0/T10.
 
 Primary outcome is protocol-by-protocol comparison of all three paper metrics: higher A_last, higher A_inc, lower paper F_last. Also report per-seed paired deltas, task-wise final accuracy/forgetting, and the task-0 final accuracy. F_old is supplementary only.
 

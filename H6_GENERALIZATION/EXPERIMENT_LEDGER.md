@@ -186,3 +186,20 @@ Implementation branch: h6-generalization-ear-v1. Candidate profile: H6_GENERALIZ
 
 Status at ledger update: files and code are committed on the feature branch, but the tests have **not** been run in the pinned server environment; no dry-run or training has started. Authorized next work is 59 pinned tests, 8 non-training dry-runs, then 12 same-commit H6 controls + 12 H6-EWK candidates (P0–P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 controls. No 200ep, autoresearch, coefficient search or other datasets.
 
+## H6-EWK v1 validation result (2026-12-11)
+
+Executed at `h6-generalization-ear-v1` @ `3307130775ad7b0309cc569c667485cdb33874f3`, 30ep/task, CIFAR-100 P0–P3, seeds 0/1/2. All 24 runs are `COMPLETED`; pinned preflight passed 59/59 tests and 8/8 dry-runs; the fail-closed audit is `ok=true` with 12 candidates + 12 same-commit controls and 0 error. Report: `H6_GENERALIZATION/RESULTS_H6_EWK_V1_20261211/RESULTS_H6_EWK_V1.md`.
+
+Mean over 3 seeds (A_last / A_inc / F_last):
+
+| protocol | H6-EWK | H6 control | official B0 |
+|---|---|---|---|
+| P0 | 35.650 / 45.170 / 9.520 | 36.477 / 46.520 / 10.043 | 33.460 / 42.300 / 8.840 |
+| P1 | 35.137 / 44.777 / 9.640 | 35.790 / 45.650 / 9.860 | 32.410 / 41.760 / 9.350 |
+| P2 | 33.180 / 43.780 / 10.600 | 33.890 / 44.777 / 10.887 | 30.850 / 41.020 / 10.170 |
+| P3 | 21.593 / 33.970 / 12.377 | 22.157 / 34.713 / 12.557 | 19.190 / 29.653 / 10.463 |
+
+Against official B0, A_last/A_inc remain higher in all four protocols, but paper F_last is still worse in all four (+0.680/+0.290/+0.430/+1.913 pp). Relative to same-commit H6, EWK reduces F_last by 0.523/0.220/0.287/0.180 pp but also reduces A_last by 0.827/0.653/0.710/0.563 pp; the F_last improvement is 3/3 seeds only in P0 and 2/3 in P1–P3. Task 0 final accuracy relative to H6 is +0.13/−0.07/+0.10/−0.67 pp, while the EWK−B0 task 0 gap remains −8.13/−9.20/−6.47/−14.73 pp. The early-window intervention did not repair the original task-0 retention gap, so the causal hypothesis is not supported.
+
+Engineering note: 12/12 candidate runs record task 0 scale 1.0 / effective lambda_bi 2.95, task 1–LEBT_START−1 scale 1.6949152542 / effective lambda_bi 5.0, and LEBT_START onward scale 1.0 / effective lambda_bi 2.95. `h6_early_kd_runtime.passed=true`, schedule files are complete and match live records; RAS/RPB/TCR remain off. H6-EWK v1 is mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, coefficient search, or other datasets.
+

@@ -287,3 +287,19 @@ Branch: `h6-generalization-tema-v1b`, based on incident commit `47c7ea9e9858dddd
 **Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 8 unit tests + 8 dry-runs, then exactly up to four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
 
 Main uncertainty: the Procrustes alignment is calibrated on current-task unlabeled images. Whether this aligns historical teacher features well enough on old-class distributions is an empirical question. The alignment residual and scale are logged, not treated as proof of generalization.
+
+
+## H6-TEMA1B minimal smoke — final negative result (2026-12-12)
+
+Executed at the authorized smoke boundary using code HEAD `d2a47313c39f21b8595717e75f8d20e6a1a61a7d`: 4/4 runs completed, P0/P1 × H6/H6-TEMA1B, seed 0, 30ep/task. Full report: `H6_GENERALIZATION/RESULTS_H6_TEMA1B_SMOKE_20261211.md`.
+
+| protocol | method | A_last | A_inc | F_last | F_old |
+|---|---|---:|---:|---:|---:|
+| P0 | H6 | 36.20 | 46.00 | 9.80 | 10.89 |
+| P0 | H6-TEMA1B | 33.64 | 44.69 | 11.05 | 12.28 |
+| P1 | H6 | 35.04 | 45.52 | 10.48 | 11.64 |
+| P1 | H6-TEMA1B | 33.23 | 43.95 | 10.72 | 11.91 |
+
+Both candidate protocols lose on all three official metrics against their same-commit H6 controls. Task 0 improves +5.6 pp in both protocols, but all 18 non-task-0 tasks decline. Old-task mean final accuracy decreases by 2.47 pp (P0) and 1.89 pp (P1). Runtime/identity audit passes 18/18; current-task Procrustes residuals are not evidence of old-class transfer.
+
+**Decision:** `STRUCTURAL_REPAIR_PASS_PERFORMANCE_FAIL`. TEMA1B closed. No P0/P1 three-seed validation, P2/P3 candidate, 24-run matrix, 200ep, EMA decay search or autoresearch. Do not revive this teacher path by adding another controller.

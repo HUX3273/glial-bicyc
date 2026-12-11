@@ -122,6 +122,49 @@ def build_h6_retention_scales(
     return scales, records
 
 
+def build_h6_early_kd_scales(
+    base_scales, lambda_bi, target_lambda_bi, lebt_start_task,
+):
+    """Anchor only pre-LEBT incremental KD to the official B0 coefficient.
+
+    Task 0 has no old teacher and is left untouched. For tasks 1..LEBT_START-1,
+    the existing BiCyc bidirectional KD coefficient is raised from H6's
+    lambda_bi to the frozen B0 lambda_bi=5.0. From LEBT_START onward, all
+    original H6 per-task scales are preserved.
+    """
+    base = [float(x) for x in base_scales]
+    lam = float(lambda_bi)
+    target = float(target_lambda_bi)
+    start = int(lebt_start_task)
+    if not base or any(not math.isfinite(x) or x < 0.0 for x in base):
+        raise ValueError("base_scales must be nonempty, finite and nonnegative")
+    if not (math.isfinite(lam) and lam > 0.0):
+        raise ValueError("lambda_bi must be finite and positive")
+    if not (math.isfinite(target) and target > 0.0):
+        raise ValueError("target_lambda_bi must be finite and positive")
+    if start < 1 or start > len(base):
+        raise ValueError("lebt_start_task must be within the task-scale list")
+    ratio = target / lam
+    scales, records = [], []
+    for task, value in enumerate(base):
+        active = 1 <= task < start
+        multiplier = ratio if active else 1.0
+        scale = value * multiplier
+        scales.append(scale)
+        records.append({
+            "task": int(task),
+            "active": bool(active),
+            "base_scale": float(value),
+            "multiplier": float(multiplier),
+            "final_scale": float(scale),
+            "base_lambda_bi": lam,
+            "effective_lambda_bi": lam * scale,
+            "target_lambda_bi": target if active else lam * value,
+            "reason": "pre_lebt_old_teacher_window" if active else "frozen_h6",
+        })
+    return scales, records
+
+
 def build_h6_projection_budget(
     old_class_count, incoming_class_count, reference_ratio=6.0,
     base_rank=16, base_strength=0.5, feature_dim=64,
@@ -285,6 +328,31 @@ class Appr(LEBTAppr, APGAppr):
             }.get(raw, raw)
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
+        self.h6_early_kd_schedule = os.environ.get(
+            "GLIA_H6_EARLY_KD_SCHEDULE", "off"
+        ).strip().lower()
+        self.h6_early_kd_target = float(os.environ.get(
+            "GLIA_H6_EARLY_KD_TARGET", "5.0"
+        ))
+        self._h6_early_kd_base_scales = list(self.lebt_lambda_task_scales)
+        self._h6_early_kd_records = []
+        self._h6_early_kd_applied = False
+        if self.h6_early_kd_schedule not in ("off", "pre_lebt_b0_anchor_v1"):
+            raise ValueError(
+                f"unknown GLIA_H6_EARLY_KD_SCHEDULE={self.h6_early_kd_schedule!r}"
+            )
+        if self.h6_early_kd_schedule == "pre_lebt_b0_anchor_v1":
+            if not self._h6_early_kd_base_scales:
+                raise ValueError("H6-EWK requires the frozen per-task H6 scale list")
+            self.lebt_lambda_task_scales, self._h6_early_kd_records = (
+                build_h6_early_kd_scales(
+                    self._h6_early_kd_base_scales,
+                    lambda_bi=float(self.lambda_bi),
+                    target_lambda_bi=self.h6_early_kd_target,
+                    lebt_start_task=int(self.lebt_start_task),
+                )
+            )
+            self._h6_early_kd_applied = True
         self.h6_retention_schedule = os.environ.get("GLIA_H6_RETENTION_SCHEDULE", "off").strip().lower()
         self.h6_retention_reference_ratio = float(os.environ.get("GLIA_H6_RETENTION_REFERENCE_RATIO", "5.0"))
         self.h6_retention_alpha = float(os.environ.get("GLIA_H6_RETENTION_ALPHA", "0.35"))
@@ -373,6 +441,30 @@ class Appr(LEBTAppr, APGAppr):
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
+        if self.h6_early_kd_schedule == "pre_lebt_b0_anchor_v1":
+            records = list(self._h6_early_kd_records)
+            if len(records) != len(self.lebt_lambda_task_scales) or int(t) >= len(records):
+                raise RuntimeError("H6-EWK schedule/task count mismatch")
+            rec = dict(records[int(t)])
+            rec["task"] = int(t)
+            rec["runtime_scale"] = float(self.lebt_lambda_task_scales[int(t)])
+            if abs(rec["runtime_scale"] - float(rec["final_scale"])) > 1e-10:
+                raise RuntimeError(f"H6-EWK runtime scale mismatch at task {t}")
+            self._h6_early_kd_records[int(t)] = rec
+            run_dir = os.environ.get("GLIA_FSCCL61_RUN_DIR", "").strip()
+            if run_dir:
+                import json
+                os.makedirs(run_dir, exist_ok=True)
+                with open(os.path.join(run_dir, "h6_early_kd_schedule.json"), "w", encoding="utf-8") as fh:
+                    json.dump({
+                        "schedule": self.h6_early_kd_schedule,
+                        "target_lambda_bi": self.h6_early_kd_target,
+                        "base_lambda_bi": float(self.lambda_bi),
+                        "lebt_start_task": int(self.lebt_start_task),
+                        "complete": int(t) == len(records) - 1,
+                        "records": self._h6_early_kd_records[: int(t) + 1],
+                    }, fh, indent=2, sort_keys=True)
+                    fh.write("\\n")
         if self.h6_retention_schedule == "old_new_log_v1":
             prefix = [int(x) for x in list(self.task_offset)]
             if len(prefix) != int(t) + 1:

@@ -289,7 +289,7 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK")
+    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG")
     is_tcr = args.method == "H6-TCR"
     is_ras = args.method == "H6-RAS"
     is_rpb = args.method == "H6-RPB"
@@ -641,6 +641,9 @@ def main() -> int:
             "apg_start_task": int(getattr(obj, "apg_start_task", -1)),
             "apg_blend": float(getattr(obj, "apg_blend", -1)),
             "apg_old_proj": float(getattr(obj, "apg_old_proj", -1)),
+            "apg_old_mix": float(getattr(obj, "apg_old_mix", -1)),
+            "apg_mode": str(getattr(obj, "apg_mode", "")),
+            "fusion_arm": str(getattr(obj, "fusion_arm", "")),
             "lebt_lambda_task_scales": [float(x) for x in scales],
             "task_proj": float(getattr(obj, "task_proj", -1)),
             "task_k": int(getattr(obj, "task_k", -1)),
@@ -698,6 +701,10 @@ def main() -> int:
                     "h6_early_kd_schedule": "off",
                     "h6_retention_schedule": "off",
                     "h6_projection_budget_schedule": "off",
+                    "apg_old_k": int(expected_cfg["GLIA_APG_OLD_K"]),
+                    "apg_old_mix": float(expected_cfg["GLIA_APG_OLD_MIX"]),
+                    "apg_mode": "plastic",
+                    "fusion_arm": "lebt_apg_transport_aware",
                 })
             if is_tcr:
                 expected_attrs.update({
@@ -769,7 +776,7 @@ def main() -> int:
         def audited_route_features(self, features, t, P_np):
             result = orig_route_features(self, features, t, P_np)
             task = int(t)
-            if task >= 1:
+            if task >= 0:
                 key = str(task)
                 runtime["apg_route_calls"][key] = runtime["apg_route_calls"].get(key, 0) + 1
                 if result and result[0] is not features:
@@ -1039,6 +1046,8 @@ def main() -> int:
                 raise RuntimeError(
                     f"H6-EAPG active APG routing tasks {observed_tasks} != {expected_tasks}"
                 )
+            if int(runtime["apg_route_active_calls"].get("0", 0)) != 0:
+                raise RuntimeError("H6-EAPG unexpectedly routed task 0")
             if any(int(runtime["apg_route_calls"].get(str(t), 0)) <= 0
                    for t in expected_tasks):
                 raise RuntimeError("H6-EAPG missing per-task APG route calls")

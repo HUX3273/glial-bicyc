@@ -277,13 +277,13 @@ Code contract:
 - `src/approach/bicyc_lebt_apg.py`: separate teacher, per-task EMA update, task-local Procrustes calibration, KD feature accessor, exact non-LEBT BiCyc objective using aligned teacher features.
 - `src/approach/bicyc_lebt.py`: only the LEBT routed KD feature extraction uses `_h6_get_kd_features`; `_adapt_routed` deliberately remains `self.old_model(images)`.
 - `FSCCL76/run_protocol.py`: new method `H6-TEMA1B`, one-key profile allowlist, fail-closed audit of teacher/update/alignment records.
-- `tests/test_h6_teacher_ema_v1b.py`: six focused mathematical tests.
+- `tests/test_h6_teacher_ema_v1b.py`: eight focused mathematical/regression tests.
 - profile: `H6_GENERALIZATION/profiles/h6_tema_v1b.json`
 - design: `H6_GENERALIZATION/H6_TEMA1B_RESEARCH_DIRECTION.md`
 - executor scope: `H6_GENERALIZATION/EXECUTOR_TASKBOOK_TEMA1B_SMOKE.md`
 
 Branch: `h6-generalization-tema-v1b`, based on incident commit `47c7ea9e9858ddddc14f29990a8b0188d6ae6ecc`.
 
-**Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 6 unit tests + 8 dry-runs, then exactly four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
+**Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 8 unit tests + 8 dry-runs, then exactly four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
 
 Main uncertainty: the Procrustes alignment is calibrated on current-task unlabeled images. Whether this aligns historical teacher features well enough on old-class distributions is an empirical question. The alignment residual and scale are logged, not treated as proof of generalization.

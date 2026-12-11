@@ -377,7 +377,7 @@ def main() -> int:
         candidate_profile_path = str(profile_path.relative_to(repo))
         candidate_profile_sha256 = A.sha256_file(profile_path)
     elif args.candidate_profile:
-        raise RuntimeError("--candidate-profile is only valid with --method H6-TCR, H6-RAS or H6-RPB")
+        raise RuntimeError("--candidate-profile is only valid with an explicit H6 candidate method")
 
     protocol, pinfo = load_protocol(args.protocol)
     num_tasks = int(pinfo["num_tasks"])

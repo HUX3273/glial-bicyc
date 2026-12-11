@@ -1135,6 +1135,8 @@ def main() -> int:
                 raise RuntimeError("H6-TEMA1B task-0 retention horizon is not normalized")
             if getattr(obj, "kd_teacher", None) is None or obj.kd_teacher is obj.old_model:
                 raise RuntimeError("H6-TEMA1B final kd_teacher is missing or aliases old_model")
+            if obj.kd_teacher.training or any(p.requires_grad for p in obj.kd_teacher.parameters()):
+                raise RuntimeError("H6-TEMA1B kd_teacher must remain eval and frozen")
             runtime["teacher_ema_runtime"] = {
                 "num_tasks": num_tasks,
                 "decay": decay,

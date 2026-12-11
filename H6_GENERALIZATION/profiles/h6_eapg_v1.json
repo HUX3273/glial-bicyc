@@ -1,0 +1,40 @@
+{
+  "name": "H6-EAPG-v1",
+  "base_profile": "H6_EFF_PROFILE for P0/P1/P2; H6_PHASE20_PROFILE for P3",
+  "purpose": "Activate the existing H6 APG plastic-channel gradient route from the first incremental task, while preserving its operator and all KD/transport paths",
+  "parent": "Frozen H6; H6-TCR, H6-RAS, H6-RPB and H6-EWK are disabled",
+  "added_environment": {
+    "GLIA_H6_EARLY_APG_START_TASK": "1"
+  },
+  "mapping": {
+    "frozen_profile": "The registered H6 profile remains unchanged (APG_START_TASK=6 for T10 and 12 for T20); the H6 approach instance alone receives the validated early-start override.",
+    "effective_boundary": "APG gradient routing is active for every incremental task t>=1; task 0 remains unchanged.",
+    "routed_channel": "Existing transport-aware APG route: CE/plastic feature gradient is routed through the unchanged H6 operator; KD/transport feature gradient remains identity-routed.",
+    "old_class_basis": "At each task boundary, use the existing H6 old-class between-class basis built from stored class means; retain frozen rank=16, strength=0.5, old_mix=0.75 and blend=0.10.",
+    "no_new_mechanism": "No new loss, module, parameter, controller, replay, data path, or test-label access."
+  },
+  "frozen_reference": {
+    "T10_base_apg_start_task": 6,
+    "T20_base_apg_start_task": 12,
+    "candidate_effective_apg_start_task": 1,
+    "old_projection_rank": 16,
+    "old_projection_strength": 0.5,
+    "old_projection_mix": 0.75,
+    "apg_blend": 0.1,
+    "apg_mode": "lebt_apg_transport_aware"
+  },
+  "unchanged": [
+    "H6 base config hashes and stage profiles",
+    "H6 lambda_bi=2.95 and all LEBT task scales",
+    "APG online operator K, beta, refresh, top_k and free_gain",
+    "APG old-class projector rank, strength, mix and blend",
+    "LEBT spectral routing, adapter, distiller, cycle and pair losses",
+    "optimizer, data loader, augmentation, batch size, epoch budget, classifier and evaluation",
+    "official BiCyc source"
+  ],
+  "disabled": [
+    "H6-TCR, H6-RAS, H6-RPB and H6-EWK",
+    "replay, exemplars, new losses, new parameters and controllers",
+    "any APG rank/strength/temperature/beta parameter search"
+  ]
+}

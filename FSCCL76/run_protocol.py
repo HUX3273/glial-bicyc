@@ -277,7 +277,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK"])
     ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
@@ -289,11 +289,12 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB")
+    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK")
     is_tcr = args.method == "H6-TCR"
     is_ras = args.method == "H6-RAS"
     is_rpb = args.method == "H6-RPB"
-    is_h6_candidate = is_tcr or is_ras or is_rpb
+    is_ewk = args.method == "H6-EWK"
+    is_h6_candidate = is_tcr or is_ras or is_rpb or is_ewk
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -308,7 +309,8 @@ def main() -> int:
     candidate_env = {}
     if is_h6_candidate:
         default_profile = ("h6_tcr_v1.json" if is_tcr else
-                           "h6_ras_v1.json" if is_ras else "h6_rpb_v1.json")
+                           "h6_ras_v1.json" if is_ras else
+                           "h6_rpb_v1.json" if is_rpb else "h6_ewk_v1.json")
         profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
             repo / "H6_GENERALIZATION" / "profiles" / default_profile
         )
@@ -351,7 +353,7 @@ def main() -> int:
             max_scale = float(candidate_env["GLIA_H6_RETENTION_MAX_SCALE"])
             if not (math.isfinite(ref_ratio) and ref_ratio > 0 and math.isfinite(alpha) and alpha >= 0 and math.isfinite(max_scale) and max_scale >= 1):
                 raise RuntimeError(f"invalid H6-RAS hyperparameters: {candidate_env}")
-        else:
+        elif is_rpb:
             allowed_keys = {
                 "GLIA_APG_OLD_BUDGET_SCHEDULE",
                 "GLIA_APG_OLD_BUDGET_REFERENCE_RATIO",
@@ -363,6 +365,15 @@ def main() -> int:
             ref_ratio = float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"])
             if not math.isfinite(ref_ratio) or abs(ref_ratio - 6.0) > 1e-12:
                 raise RuntimeError("H6-RPB reference ratio is frozen at 6.0")
+        else:
+            allowed_keys = {"GLIA_H6_EARLY_KD_SCHEDULE", "GLIA_H6_EARLY_KD_TARGET"}
+            if not candidate_profile_name or set(candidate_env) != allowed_keys:
+                raise RuntimeError("H6-EWK profile must name exactly the two approved environment keys")
+            if candidate_env["GLIA_H6_EARLY_KD_SCHEDULE"] != "pre_lebt_b0_anchor_v1":
+                raise RuntimeError("H6-EWK must enable pre_lebt_b0_anchor_v1")
+            target = float(candidate_env["GLIA_H6_EARLY_KD_TARGET"])
+            if not math.isfinite(target) or abs(target - 5.0) > 1e-12:
+                raise RuntimeError("H6-EWK target lambda_bi is frozen at official B0 value 5.0")
         candidate_profile_path = str(profile_path.relative_to(repo))
         candidate_profile_sha256 = A.sha256_file(profile_path)
     elif args.candidate_profile:
@@ -626,6 +637,10 @@ def main() -> int:
             "task_temp": float(getattr(obj, "task_temp", -1)),
             "task_mix": float(getattr(obj, "task_mix", -1)),
             "task_proj_base": float(getattr(obj, "task_proj_base", -1)),
+            "h6_early_kd_schedule": str(getattr(obj, "h6_early_kd_schedule", "off")),
+            "h6_early_kd_target": float(getattr(obj, "h6_early_kd_target", -1)),
+            "h6_early_kd_applied": bool(getattr(obj, "_h6_early_kd_applied", False)),
+            "h6_early_kd_records": list(getattr(obj, "_h6_early_kd_records", [])),
             "h6_retention_schedule": str(getattr(obj, "h6_retention_schedule", "off")),
             "h6_retention_applied": bool(getattr(obj, "_h6_retention_schedule_applied", False)),
             "h6_retention_records": list(getattr(obj, "_h6_retention_schedule_records", [])),
@@ -676,6 +691,14 @@ def main() -> int:
             if is_ras:
                 expected_attrs.update({
                     "h6_retention_schedule": candidate_env["GLIA_H6_RETENTION_SCHEDULE"],
+                })
+            if is_ewk:
+                expected_attrs.update({
+                    "h6_early_kd_schedule": candidate_env["GLIA_H6_EARLY_KD_SCHEDULE"],
+                    "h6_early_kd_target": float(candidate_env["GLIA_H6_EARLY_KD_TARGET"]),
+                    "h6_early_kd_applied": True,
+                    "h6_retention_schedule": "off",
+                    "h6_projection_budget_schedule": "off",
                 })
             if is_rpb:
                 expected_attrs.update({
@@ -734,8 +757,28 @@ def main() -> int:
             result = orig_pre(self, t, trn_loader, *a, **kw)
             if is_tcr and int(t) >= 2 and getattr(self, "_task_p", None) is None:
                 raise RuntimeError(f"H6-TCR failed to build task projector at task {t}")
+            if is_ewk:
+                records = list(getattr(self, "_h6_early_kd_records", []))
+                scales = [float(x) for x in getattr(self, "lebt_lambda_task_scales", [])]
+                base_scales = [float(x) for x in h6_profile["GLIA_LEBT_LAMBDA_TASK_SCALES"].split(",")]
+                target = float(candidate_env["GLIA_H6_EARLY_KD_TARGET"])
+                base_lambda = float(self.lambda_bi)
+                start = int(self.lebt_start_task)
+                if len(records) != num_tasks or len(scales) != num_tasks:
+                    raise RuntimeError("H6-EWK schedule length does not match task count")
+                for j, rec in enumerate(records):
+                    active = 1 <= j < start
+                    multiplier = target / base_lambda if active else 1.0
+                    want = base_scales[j] * multiplier
+                    if int(rec.get("task", -1)) != j or bool(rec.get("active")) != active:
+                        raise RuntimeError(f"H6-EWK record identity mismatch at task {j}")
+                    if abs(float(rec.get("final_scale", -1)) - want) > 1e-9 or abs(scales[j] - want) > 1e-9:
+                        raise RuntimeError(f"H6-EWK scale mismatch at task {j}")
+                    if abs(float(rec.get("effective_lambda_bi", -1)) - base_lambda * want) > 1e-8:
+                        raise RuntimeError(f"H6-EWK effective lambda_bi mismatch at task {j}")
+                runtime["early_kd_schedule"] = records[: int(t) + 1]
             if is_ras:
-                if not bool(getattr(self, "_h6_retention_schedule_applied", False)):
+                if not bool(getattr(self, "_h6_retention_schedule_applied", False)): 
                     raise RuntimeError("H6-RAS did not apply its task-ratio retention schedule")
                 records = list(getattr(self, "_h6_retention_schedule_records", []))
                 scales = list(getattr(self, "lebt_lambda_task_scales", []))
@@ -1069,6 +1112,8 @@ def main() -> int:
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
             "retention_schedule": runtime.get("retention_schedule", {}),
             "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
+            "early_kd_schedule": runtime.get("early_kd_schedule", []),
+            "early_kd_schedule_path": str(appr_policy_dir / "h6_early_kd_schedule.json") if is_ewk else "",
             "projection_budget_schedule": runtime.get("projection_budget_schedule", []),
             "projection_budget_runtime": runtime.get("projection_budget_runtime", {}),
             "projection_budget_schedule_path": str(appr_policy_dir / "h6_projection_budget_schedule.json") if is_rpb else "",

@@ -100,3 +100,25 @@ Interpretation: age/exposure matters, but does not explain the non-monotonic tas
 5. whether the measured damage occurs in backbone training or adapter transport.
 
 This rules out a simplistic age-only multiplier as the next mechanism. It also means the cumulative-transport hypothesis remains provisional until per-class boundary states are measured.
+
+## 10. Preliminary literature overlap and novelty boundary
+
+Undermind's completed preliminary searches (not yet a substitute for full-text review) surfaced several direct overlaps:
+
+- The official BiCyc foundation appears to correspond to the 2026 arXiv preprint *Two-Way Is Better Than One: Bidirectional Alignment with Cycle Consistency for Exemplar-Free Class-Incremental Learning* (Xu & Krawczyk, cite key Xu26b). It explicitly uses bidirectional feature maps, cycle consistency, and Gaussian prototype transport. Verify exact identity and full-text details before making any novelty claim.
+- LDC [Gom24] fits a linear old/new feature map on current-task inputs and transports old prototypes.
+- ADC [Gos24] estimates old prototype displacement from current-task examples.
+- AdaGauss [Ryp24] transports old Gaussian means/covariances using an adapter fitted on current-task feature pairs.
+- DPCR [He25b] estimates semantic shift and reconstructs the classifier from stored old-class statistics.
+- EFC/EFC++ [Mag24, Mag25] weight feature drift by classifier sensitivity and rebalance prototypes.
+- SCROLL [Wan25m] provides explicit 10/50-increment and uneven-arrival schedule robustness, but its strongest invariance is tied to fixed representations and stated task-arrival assumptions.
+- InfLoRA [Lia24], EASE [Zho24d], and GACL [Zhu24f] are strong contemporary CIL baselines with different update/state assumptions.
+
+**Therefore, the existence of sequential prototype transport, or fitting a map on current-task data and applying it to old prototypes, is not novel by itself.** The research contribution must be narrower and stronger:
+
+1. Characterize the *signed, class-/task-conditional functional damage* caused by the existing H6/BiCyc update and transport sequence.
+2. Explain why that damage varies with task order, class age, LEBT/APG phase transitions, and T10/T20 horizon.
+3. Derive a correction inside H6's existing update/mapping operator, not an independent teacher/controller.
+4. Demonstrate all three official metrics against protocol-matched B0 and compare with direct transport baselines from LDC/ADC/AdaGauss/DPCR/EFC and with schedule-robust methods such as SCROLL.
+
+This section is provisional until the listed papers are read in full and their exact assumptions, venue status, and equations are verified.

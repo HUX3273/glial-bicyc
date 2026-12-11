@@ -94,7 +94,7 @@ Save to one task-indexed NPZ per task. Save only old classes in the pre/post tra
 
 At task end save, when present:
 - LEBT: `P_A`, `P_D`, `U_old`, `U_new`, `M_A`, `M_D`.
-- APG: exact `K) matrix and exact current APG operator `P) returned by `self._current_operator()`.
+- APG: exact `K` matrix and exact current APG operator `P` returned by `self._current_operator()`.
 
 The output metadata must explicitly label LEBT `P_A/P_D` separately from APG `K/P`. Do not call both of them `P_A`. Save the complete 64×64 matrices, not just traces/Frobenius norms. If an object is not initialized on a task, record its absence in metadata rather than fabricating an identity matrix.
 
@@ -106,7 +106,7 @@ At every task end, compute deterministic layer-wise SHA256 hashes for:
 
 Save per-layer and whole-state hashes. Do not save or deserialize backbone checkpoints.
 
-For every task (t>0), the old-model whole-state hash must equal the previous task's new-model whole-state hash. Task 0 records the initial backbone hash. A mismatch is a hard audit failure.
+For every task `t > 0`, the old-model whole-state hash must equal the previous task's new-model whole-state hash. Task 0 records the initial backbone hash. A mismatch is a hard audit failure.
 
 ### 3.5 Held-out class-conditional support audit
 
@@ -115,11 +115,11 @@ After A_transport has completed its normal training, evaluate the exact mapping 
 - For the incoming task's validation images, compute the current-task held-out mapping error.
 - For every previously learned task's validation images, compute historical-class held-out mapping error.
 - For each image, evaluate:
-  - (z_o = f_{old}(x))
-  - (z_n = f_{new}(x))
-  - (z_A = A_{transport}(z_o)), using the actual LEBT-routed A wrapper when `self.lebt_active` is true, and the plain adapter otherwise.
+  - `z_old = f_old(x)`
+  - `z_new = f_new(x)`
+  - `z_A = A_transport(z_old)`, using the actual LEBT-routed A wrapper when `self.lebt_active` is true, and the plain adapter otherwise.
 - Group only for reporting by the dataset's existing class labels. Labels must never enter a loss, gradient, optimizer, or controller.
-- Record per class: task first learned, class ID, task age, sample count, raw backbone drift MSE (|z_o-z_n|^2), mapped MSE (|z_A-z_n|^2), normalized mapped MSE (divide by target feature energy plus epsilon), and mean cosine similarity.
+- Record per class: task first learned, class ID, task age, sample count, raw backbone drift MSE (mean squared feature difference between z_old and z_new), mapped MSE (mean squared feature difference between z_A and z_new), normalized mapped MSE (divide by target feature energy plus epsilon), and mean cosine similarity.
 - Do not store images or labels beyond the scalar class identifiers/counts and summaries.
 
 This audit distinguishes raw representation drift from the residual error after the actual A_transport mapping. Do not describe a feature MSE as a Gaussian transport error.

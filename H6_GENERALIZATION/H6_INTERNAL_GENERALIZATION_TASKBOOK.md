@@ -10,7 +10,7 @@ Repository: HUX3273/glial-bicyc
 Branch: h6-internal-generalization-diagnostics  
 Required inventory script: FSCCL76/audit_h6_archive_artifacts.py  
 Required tests: tests/test_h6_archive_inventory.py  
-The branch must contain script/test commit 02fef36010fc550b14184759ffcbded2d1c643d1. Do not edit H6 source or the inventory script during this task.
+The branch must contain commit 852f7e06c65a47b54de1ddcb82b9d960df0be66a (this commit includes the final inventory script/tests and the current research synthesis). Do not edit H6 source or the inventory script during this task.
 
 Audit JSON source branch: fsccl76-h6-generalization-audit  
 Audit JSON path: FSCCL76/stage2r_forgetting_audit.json

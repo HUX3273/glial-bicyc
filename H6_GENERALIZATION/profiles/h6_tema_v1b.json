@@ -1,0 +1,18 @@
+{
+  "name": "H6-TEMA1B-v1",
+  "description": "H6 with a separate EMA historical KD teacher, while preserving old_model as the previous-student feature frame used by prototype adaptation.",
+  "added_environment": {
+    "GLIA_H6_TEACHER_EMA_V1B": "1"
+  },
+  "frozen_base": "H6_eff / H6-EFF-PHASE20",
+  "teacher_update": "kd_teacher_1 = copy(old_model_task0); kd_teacher_t = rho_T * kd_teacher_(t-1) + (1-rho_T) * old_model_(t-1), t>=2",
+  "decay": "rho_T = exp(-1/(T-2))",
+  "alignment": "At each task boundary, fit a no-label similarity-Procrustes map from kd_teacher features to the current old_model feature frame using at most 1024 evenly spaced current-task training images. The aligned teacher features are consumed only by the KD feature path.",
+  "invariants": [
+    "self.old_model remains the exact previous-task student snapshot.",
+    "adapt_distributions and Gaussian prototype transport continue to read self.old_model.",
+    "kd_teacher is a distinct frozen/eval model and never replaces old_model.",
+    "LEBT KD reads aligned kd_teacher features; adapter/prototype transport source remains old_model.",
+    "No new trainable parameters, losses, replay, optimizer or data source."
+  ]
+}

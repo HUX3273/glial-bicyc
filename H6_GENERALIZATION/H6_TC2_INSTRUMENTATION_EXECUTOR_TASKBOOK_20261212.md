@@ -32,6 +32,15 @@ Frozen H6 mathematical/profile identities:
 - H6 remains `lebt_apg_transport_aware`; IUSM and all FSCCL controllers remain OFF.
 - T10: LEBT start task 5, APG start task 6. T20: LEBT start task 10, APG start task 12.
 
+The current base branch's core H6 implementation files are byte-identical to the frozen H6 source commit `e7b2946509eefe699e0246096dbd840a49a40476`:
+
+- `src/approach/bicyc_lebt.py`: blob `8699b9f911dfb0a1dfa921ab2941e53e87e9b154`.
+- `src/approach/bicyc_lebt_apg.py`: blob `5044ae7b0f7f27723278d8a54959d406e1c0b6b2`.
+- `src/approach/bicyc_apg.py`: blob `462ba35cfbf15857d00cff81109b9c59ad95ccfd`.
+- `src/approach/lebt_controller.py`: blob `528f6a5ab562bf9b3b2cf891cdd8d906155419a9`.
+
+The T20 profile wrapper at the base branch is `src/approach/bicyc_h6_phase20.py`, blob `0c30b5f3a070d552c9428309314613e08ae50174`; it is a profile-only wrapper and must remain unchanged. The current runner `FSCCL76/run_protocol.py` is blob `fda4ffd0f98131adf7a942d1b22dd295c4d91e18` at the base branch.
+
 Important code-path distinction confirmed from the current branch:
 
 1. `self.adapter_module` is the jointly trained BiCyc old-to-new adapter A_joint, saved after `train_backbone`.

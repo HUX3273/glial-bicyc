@@ -265,3 +265,25 @@ The TEMA matrix was stopped at candidate seed 0. Controls: 12/12 `COMPLETED`. Ca
 Root cause: official `adapt_distributions` uses `self.old_model(images)` as the adapter's old-feature source while `self.means/self.covs` live in the previous student's feature space. TEMA replaces `self.old_model` with the historical EMA teacher, so from task 2 onward the adapter source space and the prototype space differ. The adapter then transports old Gaussians in the wrong coordinates, destroying old-class prototypes. P3's non-positive-definite covariance is a downstream symptom. TEMA therefore changes more than KD: it violates the feature-space invariant of adaptation.
 
 No further seeds, P3 rerun, 200ep, autoresearch, parameter search or other datasets were started. Evidence: `H6_GENERALIZATION/RESULTS_H6_TEMA_V1_20261211/INCIDENT_TEMA_V1_20261211.md`; server root `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211`. A corrected test of the historical-teacher hypothesis must keep `old_model` as the previous student for adaptation and use a separate `kd_teacher` only in `distill_bidirectional`; that is a new candidate requiring Brain authorization.
+
+
+## H6-TEMA1B — separated KD teacher with coordinate alignment (implementation; smoke pending)
+
+TEMA v1's incident exposed the actual invariant: `old_model` is both the KD reference and the previous-student feature source used by `adapt_distributions`; the old Gaussian prototypes are stored in that previous-student frame. Replacing `old_model` with a weight-EMA teacher destroys this invariant.
+
+TEMA1B keeps `old_model` untouched for prototype adaptation and adds a distinct frozen `kd_teacher` for the KD path. Because the EMA teacher's raw feature coordinates can differ from the previous student's, it is not sufficient merely to use a second model: a no-label similarity-Procrustes map is fitted on at most 1024 evenly spaced images from the current task's training dataset, mapping the EMA teacher features into the current `old_model` frame. Task 1 uses identity alignment because teacher and old_model are identical. The map is a fixed rotation/reflection + global scale + translation, not a trainable module.
+
+Code contract:
+- `src/approach/bicyc_lebt_apg.py`: separate teacher, per-task EMA update, task-local Procrustes calibration, KD feature accessor, exact non-LEBT BiCyc objective using aligned teacher features.
+- `src/approach/bicyc_lebt.py`: only the LEBT routed KD feature extraction uses `_h6_get_kd_features`; `_adapt_routed` deliberately remains `self.old_model(images)`.
+- `FSCCL76/run_protocol.py`: new method `H6-TEMA1B`, one-key profile allowlist, fail-closed audit of teacher/update/alignment records.
+- `tests/test_h6_teacher_ema_v1b.py`: six focused mathematical tests.
+- profile: `H6_GENERALIZATION/profiles/h6_tema_v1b.json`
+- design: `H6_GENERALIZATION/H6_TEMA1B_RESEARCH_DIRECTION.md`
+- executor scope: `H6_GENERALIZATION/EXECUTOR_TASKBOOK_TEMA1B_SMOKE.md`
+
+Branch: `h6-generalization-tema-v1b`, based on incident commit `47c7ea9e9858ddddc14f29990a8b0188d6ae6ecc`.
+
+**Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 6 unit tests + 8 dry-runs, then exactly four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
+
+Main uncertainty: the Procrustes alignment is calibrated on current-task unlabeled images. Whether this aligns historical teacher features well enough on old-class distributions is an empirical question. The alignment residual and scale are logged, not treated as proof of generalization.

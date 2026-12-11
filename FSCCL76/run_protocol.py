@@ -697,6 +697,9 @@ def main() -> int:
                     "h6_early_kd_schedule": candidate_env["GLIA_H6_EARLY_KD_SCHEDULE"],
                     "h6_early_kd_target": float(candidate_env["GLIA_H6_EARLY_KD_TARGET"]),
                     "h6_early_kd_applied": True,
+                    "lebt_lambda_task_scales": [
+                        float(x) for x in h6_profile["GLIA_LEBT_LAMBDA_TASK_SCALES"].split(",")
+                    ],
                     "h6_retention_schedule": "off",
                     "h6_projection_budget_schedule": "off",
                 })
@@ -987,6 +990,41 @@ def main() -> int:
             got = [r for r in records if r["task"] == t]
             if {r["event"] for r in got} != {"task_pre", "task_post"}:
                 raise RuntimeError(f"task {t} missing pre/post audit")
+
+        if is_ewk:
+            obj = runtime["appr"]
+            schedule_path = appr_policy_dir / "h6_early_kd_schedule.json"
+            if not schedule_path.is_file():
+                raise RuntimeError("H6-EWK final early KD schedule file is missing")
+            file_schedule = A.load_json(schedule_path)
+            records = list(getattr(obj, "_h6_early_kd_records", []))
+            if not bool(file_schedule.get("complete")):
+                raise RuntimeError("H6-EWK schedule file is not marked complete")
+            if len(records) != num_tasks or len(file_schedule.get("records", [])) != num_tasks:
+                raise RuntimeError("H6-EWK did not record exactly one schedule per task")
+            if file_schedule.get("records") != records:
+                raise RuntimeError("H6-EWK schedule file differs from live runtime records")
+            scales = [float(x) for x in getattr(obj, "lebt_lambda_task_scales", [])]
+            if len(scales) != num_tasks:
+                raise RuntimeError("H6-EWK final scale count differs from num_tasks")
+            for j, rec in enumerate(records):
+                if abs(scales[j] - float(rec["final_scale"])) > 1e-9:
+                    raise RuntimeError(f"H6-EWK final task scale mismatch at task {j}")
+                active = 1 <= j < int(obj.lebt_start_task)
+                if bool(rec["active"]) != active:
+                    raise RuntimeError(f"H6-EWK active window mismatch at task {j}")
+                if active and abs(float(rec["effective_lambda_bi"]) - 5.0 * float(rec["base_scale"])) > 1e-8:
+                    raise RuntimeError(f"H6-EWK early effective lambda_bi mismatch at task {j}")
+            runtime["early_kd_runtime"] = {
+                "path": str(schedule_path),
+                "complete": True,
+                "num_records": len(records),
+                "records": records,
+                "active_tasks": [int(r["task"]) for r in records if bool(r["active"])],
+                "target_lambda_bi": 5.0,
+                "passed": True,
+            }
+            A.write_json(audit_dir / "early_kd_runtime.json", runtime["early_kd_runtime"])
 
         if is_rpb:
             obj = runtime["appr"]

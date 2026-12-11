@@ -563,11 +563,13 @@ def main() -> int:
         else:
             os.environ.pop("GLIA_APG_TASK_PROJ", None)
             os.environ.pop("GLIA_H6_TCR", None)
+            os.environ.pop("GLIA_H6_TEACHER_EMA", None)
             A.assert_task_proj_disabled("runner_preflight")
     else:
         for k in ("GLIA_APG_TASK_PROJ", "GLIA_FSCCL76_H6_PROFILE",
                   "GLIA_FSCCL61_PURE_BASE", "GLIA_FSCCL61_ARM",
-                  "GLIA_FSCCL61_MECHANISM_JSON", "GLIA_FSCCL_ARM"):
+                  "GLIA_FSCCL61_MECHANISM_JSON", "GLIA_FSCCL_ARM",
+                  "GLIA_H6_TEACHER_EMA"):
             os.environ.pop(k, None)
 
     expected_cfg = {k: str(v) for k, v in (h6_profile or {}).items()}

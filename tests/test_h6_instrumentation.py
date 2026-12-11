@@ -59,6 +59,27 @@ class _BnFeatureModel(nn.Module):
         return self.bn(self.linear(x))
 
 
+class _CountingFeatureModel(nn.Module):
+    def __init__(self, scale=1.0):
+        super(_CountingFeatureModel, self).__init__()
+        self.scale = float(scale)
+        self.forward_calls = 0
+
+    def forward(self, x):
+        self.forward_calls += 1
+        return x * self.scale
+
+
+class _CountingLinear(nn.Linear):
+    def __init__(self, in_features, out_features):
+        super(_CountingLinear, self).__init__(in_features, out_features)
+        self.forward_calls = 0
+
+    def forward(self, x):
+        self.forward_calls += 1
+        return super(_CountingLinear, self).forward(x)
+
+
 def _fixture(dim=4, n=8, classes=2, seed=3):
     generator = torch.Generator()
     generator.manual_seed(seed)
@@ -123,6 +144,171 @@ class StateHashTest(unittest.TestCase):
             model.running_mean.add_(1.0)
         after = module_state_hashes(model)
         self.assertNotEqual(before["whole"], after["whole"])
+
+
+class CpuShadowIsolationTest(unittest.TestCase):
+    def test_support_audit_never_forwards_live_modules(self):
+        features, labels = _fixture()
+        loader = DataLoader(TensorDataset(features, labels), batch_size=2)
+        model = _CountingFeatureModel(1.5)
+        old_model = _CountingFeatureModel(0.75)
+        adapter = _CountingLinear(4, 4)
+        controller = type("FakeController", (), {"P_A": torch.eye(4)})()
+        result = run_support_audit(
+            task=1,
+            model=model,
+            old_model=old_model,
+            adapter=adapter,
+            lebt_controller=controller,
+            lebt_active=True,
+            val_loaders=[loader],
+            task_offset=[0, 1, 2],
+            device=torch.device("cpu"),
+        )
+        self.assertEqual(0, model.forward_calls)
+        self.assertEqual(0, old_model.forward_calls)
+        self.assertEqual(0, adapter.forward_calls)
+        self.assertEqual("cpu", result["audit_device"])
+        self.assertFalse(result["live_forward_used"])
+        self.assertTrue(result["lebt_transport_applied"])
+        self.assertGreater(result["num_samples"], 0)
+        self.assertTrue(result["coverage_complete"])
+
+    def test_readout_audit_never_forwards_live_model(self):
+        features, labels = _fixture(classes=2)
+        loader = DataLoader(TensorDataset(features, labels), batch_size=2)
+        model = _CountingFeatureModel(1.0)
+        means = torch.tensor([
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+        ])
+        covs = torch.stack([torch.eye(4), torch.eye(4)])
+        result = run_readout_audit(
+            task=1,
+            model=model,
+            means=means,
+            covs=covs,
+            shrink_cov=h6_diag._cpu_shrink_cov,
+            symmetrize=h6_diag._cpu_symmetrize,
+            norm_cov=h6_diag._cpu_norm_cov,
+            is_normalization=False,
+            val_loaders=[loader],
+            task_offset=[0, 1, 2],
+            device=torch.device("cpu"),
+        )
+        self.assertEqual(0, model.forward_calls)
+        self.assertEqual("cpu", result["audit_device"])
+        self.assertFalse(result["live_forward_used"])
+        self.assertEqual(8, result["num_samples"])
+        self.assertTrue(result["coverage_complete"])
+
+
+class TaskZeroAdapterTest(unittest.TestCase):
+    def test_task_zero_saves_a_joint_and_marks_transport_absent(self):
+        features, labels = _fixture(classes=2)
+        loader = DataLoader(TensorDataset(features, labels), batch_size=2)
+        with tempfile.TemporaryDirectory() as tmp:
+            diag = H6Diagnostics(root=str(Path(tmp) / "h6_internal"), enabled=True)
+            model = _CountingFeatureModel(1.0)
+            adapter = nn.Linear(4, 4)
+            appr = type("FakeTaskZeroAppr", (), {})()
+            appr.model = model
+            appr.old_model = None
+            appr.adapter_module = adapter
+            appr.means = torch.zeros(2, 4)
+            appr.covs = torch.stack([torch.eye(4), torch.eye(4)])
+            appr.covs_raw = appr.covs.clone()
+            appr.task_offset = [0, 2]
+            appr.S = 4
+            appr.is_normalization = False
+            appr.val_data_loaders = [loader]
+            appr.lebt_active = False
+            appr._lebt = None
+            appr._apg = None
+            appr.adaptation_strategy = "none"
+            appr.device = torch.device("cpu")
+
+            diag.on_task_end(0, appr)
+
+            with np.load(str(Path(tmp) / "h6_internal/state/task_00_adapters.npz"),
+                         allow_pickle=False) as loaded:
+                keys = set(loaded.files)
+                self.assertIn("a_joint__weight", keys)
+                self.assertIn("a_joint__bias", keys)
+                self.assertNotIn("a_transport__weight", keys)
+                self.assertEqual(1, int(loaded["a_joint_available"].item()))
+                self.assertEqual(0, int(loaded["a_transport_available"].item()))
+                self.assertEqual(0, int(loaded["transport_executed"].item()))
+                self.assertEqual((4, 4), loaded["a_joint__weight"].shape)
+
+
+class ApgMetadataTest(unittest.TestCase):
+    @staticmethod
+    def _appr(start_task):
+        class _Apg(object):
+            K = np.eye(4, dtype=np.float32)
+
+        appr = type("FakeApgAppr", (), {})()
+        appr._apg = _Apg()
+        appr._current_operator = lambda: np.eye(4, dtype=np.float32)
+        appr.apg_mode = "plastic"
+        appr.apg_start_task = int(start_task)
+        appr.apg_end_task = 999999
+        appr.apg_epoch_start = 0
+        appr.apg_epoch_end = 999999
+        appr._apg_epoch = 0
+        appr.lebt_active = False
+        appr._lebt = None
+        appr.task_offset = [0, 4]
+        return appr
+
+    def test_p_available_is_not_p_applied_before_route_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            diag = H6Diagnostics(root=str(Path(tmp) / "h6_internal"), enabled=True)
+            appr = self._appr(start_task=2)
+            features = torch.zeros(2, 4, requires_grad=True)
+            diag.on_task_start(1, appr)
+            diag.on_first_training_batch(1, appr, features)
+            with np.load(str(Path(tmp) / "h6_internal/state/task_01_operators_start_end.npz"),
+                         allow_pickle=False) as loaded:
+                self.assertEqual(1, int(loaded["start_apg_P_available"].item()))
+                self.assertEqual(0, int(loaded["start_apg_P_applied_first_batch"].item()))
+                self.assertEqual(2, int(loaded["start_apg_start_task"].item()))
+                self.assertEqual(0, int(loaded["start_apg_epoch_first_batch"].item()))
+                self.assertTrue(np.allclose(loaded["start_apg_P_pre_train"], np.eye(4)))
+                self.assertTrue(np.allclose(loaded["start_apg_P"], np.eye(4)))
+
+            diag.on_task_start(2, appr)
+            diag.on_first_training_batch(2, appr, features)
+            with np.load(str(Path(tmp) / "h6_internal/state/task_02_operators_start_end.npz"),
+                         allow_pickle=False) as loaded:
+                self.assertEqual(1, int(loaded["start_apg_P_available"].item()))
+                self.assertEqual(1, int(loaded["start_apg_P_applied_first_batch"].item()))
+
+
+class CoverageCompletenessTest(unittest.TestCase):
+    def test_readout_reports_class_count_mismatch(self):
+        features, _ = _fixture(classes=2)
+        labels = torch.zeros(8, dtype=torch.long)
+        loader = DataLoader(TensorDataset(features, labels), batch_size=4)
+        model = _CountingFeatureModel(1.0)
+        means = torch.zeros(2, 4)
+        covs = torch.stack([torch.eye(4), torch.eye(4)])
+        result = run_readout_audit(
+            task=1,
+            model=model,
+            means=means,
+            covs=covs,
+            shrink_cov=h6_diag._cpu_shrink_cov,
+            symmetrize=h6_diag._cpu_symmetrize,
+            norm_cov=h6_diag._cpu_norm_cov,
+            is_normalization=False,
+            val_loaders=[loader],
+            task_offset=[0, 1, 2],
+        )
+        self.assertFalse(result["readout_class_count_matches"])
+        self.assertFalse(result["coverage_complete"])
+        self.assertEqual(0, model.forward_calls)
 
 
 class RngIsolationTest(unittest.TestCase):

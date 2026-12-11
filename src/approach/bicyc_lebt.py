@@ -456,7 +456,7 @@ class Appr(OfficialAppr):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
         diag = getattr(self, "_h6_diag", None)
         if diag is not None:
-            diag.on_first_training_batch(int(t), self)
+            diag.on_first_training_batch(int(t), self, features)
         if not self.lebt_active:
             # Task-conditioned budget must also cover the pre-LEBT tasks: Q03's
             # historical run passed lambda_bi=2.95 to the *official* path for

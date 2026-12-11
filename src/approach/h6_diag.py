@@ -21,6 +21,7 @@ aggregate scalar summaries and class identifiers, never images or labels.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -242,6 +243,44 @@ def _operator_arrays(prefix: str, appr: Any) -> Dict[str, Any]:
     return payload
 
 
+def _apg_metadata(prefix: str, appr: Any, task: int,
+                  features: Optional[torch.Tensor] = None) -> Dict[str, Any]:
+    """Describe whether an APG operator exists and whether it routed the batch.
+
+    ``P available`` and ``P applied`` are deliberately separate.  A route is
+    applied only under the exact first checks in ``bicyc_apg._route_features``:
+    task > 0, APG enabled, inside the task/epoch window, and features carrying
+    gradients.  A non-identity P alone is not evidence that it was applied.
+    """
+    apg = getattr(appr, "_apg", None)
+    p = _apg_parts(appr).get("P") if apg is not None else None
+    available = bool(apg is not None and p is not None)
+    mode = str(getattr(appr, "apg_mode", "off"))
+    start_task = int(getattr(appr, "apg_start_task", 0))
+    end_task = int(getattr(appr, "apg_end_task", 999999))
+    epoch_start = int(getattr(appr, "apg_epoch_start", 0))
+    epoch_end = int(getattr(appr, "apg_epoch_end", 999999))
+    epoch = int(getattr(appr, "_apg_epoch", 0))
+    requires_grad = None if features is None else bool(features.requires_grad)
+    applied = bool(
+        available and int(task) > 0 and mode != "off"
+        and int(task) >= start_task and int(task) <= end_task
+        and epoch >= epoch_start and epoch <= epoch_end
+        and requires_grad is True
+    )
+    return {
+        prefix + "apg_P_available": int(available),
+        prefix + "apg_P_applied_first_batch": int(applied),
+        prefix + "apg_start_task": int(start_task),
+        prefix + "apg_end_task": int(end_task),
+        prefix + "apg_epoch_start": int(epoch_start),
+        prefix + "apg_epoch_end": int(epoch_end),
+        prefix + "apg_epoch_first_batch": int(epoch),
+        prefix + "apg_features_requires_grad": (
+            -1 if requires_grad is None else int(requires_grad)),
+    }
+
+
 # ---------------------------------------------------------------------------
 # official Bayes readout, mirrored exactly for the diagnostic pass
 # ---------------------------------------------------------------------------
@@ -305,6 +344,127 @@ def _deterministic_loader(loader: Any, fallback_batch_size: int = 128):
 
 
 # ---------------------------------------------------------------------------
+# CPU shadow and class-coverage helpers
+# ---------------------------------------------------------------------------
+def _cpu_tensor(value: Any) -> torch.Tensor:
+    """Copy a tensor/value to CPU; never calls a live module operation."""
+    if torch.is_tensor(value):
+        return value.detach().cpu().clone()
+    return torch.as_tensor(value, dtype=torch.float32).cpu().clone()
+
+
+def _cpu_copy(module: Optional[torch.nn.Module]) -> Optional[torch.nn.Module]:
+    """Deep-copy a module and move *the copy* to CPU for audit inference.
+
+    The live module is only read through ``deepcopy``/``state_dict``.  It is
+    never moved, forwarded, or switched between train/eval by the diagnostic.
+    """
+    if module is None:
+        return None
+    shadow = copy.deepcopy(module)
+    shadow = shadow.cpu()
+    shadow.eval()
+    for parameter in shadow.parameters():
+        parameter.requires_grad_(False)
+    return shadow
+
+
+class _CpuSpectralTransport(torch.nn.Module):
+    """CPU-only copy of LEBTSpectralTransport.forward, without the live controller."""
+
+    def __init__(self, net: torch.nn.Module, P: Any):
+        super(_CpuSpectralTransport, self).__init__()
+        self.net = net
+        matrix = torch.as_tensor(P, dtype=torch.float32).detach().cpu().clone()
+        self.register_buffer("P", matrix, persistent=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + (self.net(x) - x) @ self.P
+
+
+def _loader_class_ids(loader: Any) -> List[int]:
+    """Read class ids from an existing validation dataset without a model forward."""
+    dataset = getattr(loader, "dataset", None)
+    labels = getattr(dataset, "labels", None) if dataset is not None else None
+    if labels is not None:
+        if torch.is_tensor(labels):
+            values = labels.detach().cpu().reshape(-1).tolist()
+        else:
+            values = list(labels)
+        return sorted({int(value) for value in values})
+    # Fallback for a dataset that does not expose labels: read targets only.
+    values: List[int] = []
+    for _, targets in loader:
+        if torch.is_tensor(targets):
+            values.extend(int(v) for v in targets.detach().cpu().reshape(-1).tolist())
+        else:
+            values.extend(int(v) for v in targets)
+    return sorted(set(values))
+
+
+def _expected_classes(val_loaders: Sequence[Any]) -> List[int]:
+    classes = set()
+    for loader in val_loaders:
+        classes.update(_loader_class_ids(loader))
+    return sorted(classes)
+
+
+def _class_coverage(expected: Sequence[int],
+                    observed: Sequence[int],
+                    task_offset: Sequence[int]) -> Dict[str, Any]:
+    expected_set = {int(value) for value in expected}
+    observed_set = {int(value) for value in observed}
+    missing = sorted(expected_set - observed_set)
+    extra = sorted(observed_set - expected_set)
+    order = [
+        {
+            "class_id": int(class_id),
+            "first_task": int(_first_task_for_class(int(class_id), task_offset)),
+        }
+        for class_id in sorted(expected_set)
+    ]
+    order_valid = all(
+        item["first_task"] >= 0 and item["first_task"] < len(list(task_offset)) - 1
+        for item in order)
+    return {
+        "expected_classes": sorted(expected_set),
+        "observed_classes": sorted(observed_set),
+        "missing_classes": missing,
+        "extra_classes": extra,
+        "class_task_order": order,
+        "class_task_order_valid": bool(order_valid),
+        "classes_complete": bool(expected_set and observed_set
+                                 and not missing and not extra and order_valid),
+    }
+
+
+def _cpu_shrink_cov(cov: torch.Tensor, alpha1: float = 1.0,
+                    alpha2: float = 0.0) -> torch.Tensor:
+    """Exact CPU mirror of Appr.shrink_cov, using the input tensor's device."""
+    if alpha2 == -1.0:
+        return cov + alpha1 * torch.eye(
+            cov.shape[0], device=cov.device, dtype=cov.dtype)
+    diag_mean = torch.mean(torch.diagonal(cov))
+    eye = torch.eye(cov.shape[0], device=cov.device, dtype=cov.dtype)
+    mask = eye == 0.0
+    off_diag_mean = (
+        torch.mean(cov[mask]) if mask.any()
+        else torch.tensor(0.0, device=cov.device, dtype=cov.dtype))
+    return (cov + (alpha1 * diag_mean * eye)
+            + (alpha2 * off_diag_mean * (1 - eye)) + 1e-8 * eye)
+
+
+def _cpu_symmetrize(cov: torch.Tensor) -> torch.Tensor:
+    return 0.5 * (cov + cov.T)
+
+
+def _cpu_norm_cov(cov: torch.Tensor) -> torch.Tensor:
+    diag = torch.diagonal(cov, dim1=1, dim2=2)
+    std = torch.sqrt(diag + 1e-12)
+    return cov / (std.unsqueeze(2) @ std.unsqueeze(1) + 1e-12)
+
+
+# ---------------------------------------------------------------------------
 # support-domain audit
 # ---------------------------------------------------------------------------
 def run_support_audit(task: int,
@@ -315,49 +475,80 @@ def run_support_audit(task: int,
                       lebt_active: bool,
                       val_loaders: Sequence[Any],
                       task_offset: Sequence[int],
-                      device: Any) -> Dict[str, Any]:
-    """Per-class feature-mapping audit.  This is not a Gaussian transport error."""
-    if old_model is None:
-        return {
-            "task": int(task),
-            "lebt_active": bool(lebt_active),
-            "adapter_available": adapter is not None,
-            "classes": [],
-            "num_samples": 0,
-            "rng_restored": True,
-            "parameters_unchanged": True,
-            "buffers_unchanged": True,
-            "note": "old_model_unavailable",
-        }
+                      device: Any = None) -> Dict[str, Any]:
+    """Per-class feature-mapping audit.  This is not a Gaussian transport error.
 
-    mapped_adapter = adapter
-    if adapter is not None and lebt_active:
-        if lebt_controller is None or not hasattr(lebt_controller, "wrap"):
-            raise RuntimeError("LEBT-active support audit requires lebt_controller.wrap")
-        mapped_adapter = lebt_controller.wrap(adapter, "A")
-
-    modules = [model, old_model]
-    if adapter is not None:
-        modules.append(adapter)
-    flags = [_module_flags(module) for module in modules]
-    fingerprints_before = _module_fingerprints(modules)
+    All inference runs on deep-copied CPU shadows.  The live model, old_model,
+    adapter, and LEBT controller are never moved, forwarded, or switched between
+    train/eval; only their state_dict/tensor values are read for copies.
+    """
+    del device  # retained for callers; the audit is CPU-only by contract.
     rng_before = snapshot_rng()
-
-    sums: Dict[int, Dict[str, float]] = {}
-    total_samples = 0
+    expected = _expected_classes(val_loaders)
     try:
-        for module in modules:
-            module.eval()
+        if old_model is None:
+            coverage = _class_coverage(expected, [], task_offset)
+            coverage["classes_complete"] = False
+            return {
+                "task": int(task),
+                "lebt_active": bool(lebt_active),
+                "adapter_available": adapter is not None,
+                "audit_device": "cpu",
+                "live_forward_used": False,
+                "classes": [],
+                "expected_classes": coverage["expected_classes"],
+                "observed_classes": [],
+                "missing_classes": coverage["missing_classes"],
+                "extra_classes": coverage["extra_classes"],
+                "class_task_order": coverage["class_task_order"],
+                "coverage_complete": None,
+                "coverage_status": "not_applicable_old_model_unavailable",
+                "num_samples": 0,
+                "rng_restored": True,
+                "parameters_unchanged": True,
+                "buffers_unchanged": True,
+                "note": "old_model_unavailable",
+            }
+
+        if model is None:
+            raise RuntimeError("support audit requires a model")
+
+        mapped_adapter: Optional[torch.nn.Module] = None
+        p_a_cpu: Optional[torch.Tensor] = None
+        if adapter is not None:
+            adapter_cpu = _cpu_copy(adapter)
+            if lebt_active:
+                p_a = getattr(lebt_controller, "P_A", None)
+                if p_a is None:
+                    raise RuntimeError(
+                        "LEBT-active support audit requires the exact P_A")
+                p_a_cpu = _cpu_tensor(p_a)
+                mapped_adapter = _CpuSpectralTransport(adapter_cpu, p_a_cpu)
+            else:
+                mapped_adapter = adapter_cpu
+
+        model_cpu = _cpu_copy(model)
+        old_model_cpu = _cpu_copy(old_model)
+        if model_cpu is None or old_model_cpu is None:
+            raise RuntimeError("support audit could not create CPU shadows")
+
+        live_modules = [model, old_model]
+        if adapter is not None:
+            live_modules.append(adapter)
+        fingerprints_before = _module_fingerprints(live_modules)
+
+        sums: Dict[int, Dict[str, float]] = {}
+        total_samples = 0
         with torch.no_grad():
             for source_loader in val_loaders:
                 loader = _deterministic_loader(source_loader)
                 if loader is None:
                     continue
                 for images, targets in loader:
-                    images = images.to(device)
-                    targets = targets.to(device)
-                    z_old = old_model(images)
-                    z_new = model(images)
+                    images = images.detach().cpu()
+                    targets = targets.detach().cpu()
+                    z_old = old_model_cpu(images)
+                    z_new = model_cpu(images)
                     z_map = mapped_adapter(z_old) if mapped_adapter is not None else None
                     if z_map is not None:
                         if z_map.shape != z_new.shape:
@@ -389,17 +580,19 @@ def run_support_audit(task: int,
                             item["normalized_sum"] += float(normalized.sum().item())
                             item["cosine_sum"] += float(cosine.sum().item())
     finally:
-        for module, original in zip(modules, flags):
-            _restore_module_flags(module, original)
         restore_rng(rng_before)
 
     rng_after = snapshot_rng()
     rng_ok = rng_states_equal(rng_before, rng_after)
     if not rng_ok:
         raise RuntimeError("support audit did not restore Python/NumPy/Torch RNG state")
-    fingerprints_after = _module_fingerprints(modules)
+    fingerprints_after = _module_fingerprints(live_modules)
     if not _fingerprints_unchanged(fingerprints_before, fingerprints_after):
         raise RuntimeError("support audit changed a model/adapter parameter or buffer")
+
+    coverage = _class_coverage(expected, sorted(sums.keys()), task_offset)
+    if total_samples <= 0:
+        coverage["classes_complete"] = False
 
     classes: List[Dict[str, Any]] = []
     for class_id in sorted(sums.keys()):
@@ -427,8 +620,19 @@ def run_support_audit(task: int,
         "task": int(task),
         "lebt_active": bool(lebt_active),
         "adapter_available": adapter is not None,
+        "lebt_transport_applied": bool(lebt_active and mapped_adapter is not None),
+        "lebt_P_A_available": p_a_cpu is not None,
+        "audit_device": "cpu",
+        "live_forward_used": False,
         "feature_mse_definition": "per-sample mean over feature dimensions; mapped_mse is not Gaussian transport error",
         "classes": classes,
+        "expected_classes": coverage["expected_classes"],
+        "observed_classes": coverage["observed_classes"],
+        "missing_classes": coverage["missing_classes"],
+        "extra_classes": coverage["extra_classes"],
+        "class_task_order": coverage["class_task_order"],
+        "class_task_order_valid": coverage["class_task_order_valid"],
+        "coverage_complete": bool(coverage["classes_complete"]),
         "num_samples": int(total_samples),
         "rng_restored": bool(rng_ok),
         "parameters_unchanged": True,
@@ -449,32 +653,44 @@ def run_readout_audit(task: int,
                       is_normalization: bool,
                       val_loaders: Sequence[Any],
                       task_offset: Sequence[int],
-                      device: Any) -> Dict[str, Any]:
-    """Per-class diagnostic of the official H6 Bayes readout."""
-    modules = [model]
-    flags = [_module_flags(model)]
-    fingerprints_before = _module_fingerprints(modules)
+                      device: Any = None) -> Dict[str, Any]:
+    """Per-class diagnostic of the official H6 Bayes readout on CPU shadows.
+
+    The live model is never forwarded or moved.  Features, means, covariances,
+    and the covariance inverse are all CPU tensors.
+    """
+    del device  # retained for callers; the audit is CPU-only by contract.
+    if model is None or means is None or covs is None:
+        raise RuntimeError("readout audit requires model, means, and covs")
+
     rng_before = snapshot_rng()
-    with torch.no_grad():
-        covs_inverted = diagnostic_covs_inverted(
-            means, covs, shrink_cov, symmetrize, norm_cov, is_normalization)
-    counts: Dict[int, int] = {}
-    correct: Dict[int, int] = {}
-    total = 0
-    total_correct = 0
+    expected = _expected_classes(val_loaders)
     try:
-        model.eval()
+        model_cpu = _cpu_copy(model)
+        means_cpu = _cpu_tensor(means)
+        covs_cpu = _cpu_tensor(covs)
+        fingerprints_before = _module_fingerprints([model])
+        if model_cpu is None:
+            raise RuntimeError("readout audit could not create a CPU shadow")
+        with torch.no_grad():
+            covs_inverted = diagnostic_covs_inverted(
+                means_cpu, covs_cpu, shrink_cov, symmetrize, norm_cov,
+                is_normalization)
+        counts: Dict[int, int] = {}
+        correct: Dict[int, int] = {}
+        total = 0
+        total_correct = 0
         with torch.no_grad():
             for source_loader in val_loaders:
                 loader = _deterministic_loader(source_loader)
                 if loader is None:
                     continue
                 for images, targets in loader:
-                    images = images.to(device)
-                    targets = targets.to(device)
-                    features = model(images)
+                    images = images.detach().cpu()
+                    targets = targets.detach().cpu()
+                    features = model_cpu(images)
                     predictions = bayes_predictions(
-                        features, means, covs_inverted, is_normalization)
+                        features, means_cpu, covs_inverted, is_normalization)
                     hits = predictions.eq(targets)
                     total += int(targets.numel())
                     total_correct += int(hits.sum().item())
@@ -484,15 +700,19 @@ def run_readout_audit(task: int,
                         counts[key] = counts.get(key, 0) + int(mask.sum().item())
                         correct[key] = correct.get(key, 0) + int(hits[mask].sum().item())
     finally:
-        for module, original in zip(modules, flags):
-            _restore_module_flags(module, original)
         restore_rng(rng_before)
 
     rng_after = snapshot_rng()
     if not rng_states_equal(rng_before, rng_after):
         raise RuntimeError("readout audit did not restore RNG state")
-    if not _fingerprints_unchanged(fingerprints_before, _module_fingerprints(modules)):
+    if not _fingerprints_unchanged(fingerprints_before, _module_fingerprints([model])):
         raise RuntimeError("readout audit changed a model parameter or buffer")
+
+    coverage = _class_coverage(expected, sorted(counts.keys()), task_offset)
+    classes_in_readout = int(means_cpu.shape[0])
+    readout_count_matches = classes_in_readout == len(expected)
+    coverage_complete = bool(
+        coverage["classes_complete"] and total > 0 and readout_count_matches)
 
     classes: List[Dict[str, Any]] = []
     for class_id in sorted(counts.keys()):
@@ -505,14 +725,24 @@ def run_readout_audit(task: int,
             "count": count,
             "correct": int(correct.get(class_id, 0)),
             "accuracy": float(correct.get(class_id, 0)) / float(max(count, 1)),
-            "classes_in_readout": int(means.shape[0]),
+            "classes_in_readout": classes_in_readout,
         })
     return {
         "task": int(task),
         "is_normalization": bool(is_normalization),
         "covariance_shrink": 3,
         "norm_cov": bool(is_normalization),
-        "classes_in_readout": int(means.shape[0]),
+        "audit_device": "cpu",
+        "live_forward_used": False,
+        "classes_in_readout": classes_in_readout,
+        "readout_class_count_matches": bool(readout_count_matches),
+        "expected_classes": coverage["expected_classes"],
+        "observed_classes": coverage["observed_classes"],
+        "missing_classes": coverage["missing_classes"],
+        "extra_classes": coverage["extra_classes"],
+        "class_task_order": coverage["class_task_order"],
+        "class_task_order_valid": coverage["class_task_order_valid"],
+        "coverage_complete": coverage_complete,
         "classes": classes,
         "num_samples": int(total),
         "correct": int(total_correct),
@@ -670,6 +900,8 @@ class H6Diagnostics(object):
         # start_apg_P at the first batch (see on_first_training_batch).
         payload["start_apg_P_pre_train"] = payload.pop("start_apg_P")
         payload["start_apg_P"] = _to_numpy(None)
+        payload.update(_apg_metadata("start_", appr, task, features=None))
+        payload["start_apg_P_applied_first_batch"] = np.asarray(0, dtype=np.int64)
         payload["start_lebt_active"] = np.asarray(
             int(bool(getattr(appr, "lebt_active", False))), dtype=np.int64)
         payload["start_apg_present"] = np.asarray(
@@ -678,13 +910,16 @@ class H6Diagnostics(object):
         self._start_ops[task] = payload
         self._start_written[task] = False
 
-    def on_first_training_batch(self, task: int, appr: Any) -> None:
+    def on_first_training_batch(self, task: int, appr: Any,
+                                features: Optional[torch.Tensor] = None) -> None:
         """Finalize the exact APG operator after H6 has refreshed its old basis.
 
         H6's subclass updates ``_apg_old_q`` after the allowed LEBT
         ``pre_train_process`` hook returns.  The first training batch is the
         earliest point where ``_current_operator()`` is the operator actually
         used for that task; at this point no APG update has happened yet.
+        ``features`` is the tensor entering distill_bidirectional (the KD path),
+        used only to mirror ``_route_features``' requires_grad guard.
         """
         if not self.enabled:
             return
@@ -696,6 +931,7 @@ class H6Diagnostics(object):
         payload["start_apg_K"] = _to_numpy(apg.get("K"))
         payload["start_apg_P"] = _to_numpy(apg.get("P"))
         payload["start_apg_P_capture"] = np.asarray(1, dtype=np.int64)
+        payload.update(_apg_metadata("start_", appr, task, features=features))
         payload["start_lebt_active"] = np.asarray(
             int(bool(getattr(appr, "lebt_active", False))), dtype=np.int64)
         payload["start_apg_present"] = np.asarray(
@@ -712,8 +948,13 @@ class H6Diagnostics(object):
         combined = dict(payload)
         combined.update(end_payload)
         path = self.root / "state" / ("task_%02d_operators_start_end.npz" % task)
+        applied = payload.get("start_apg_P_applied_first_batch", 0)
+        if hasattr(applied, "item"):
+            applied = applied.item()
         self._write_npz(path, combined, "operators_start_end",
-                        {"capture": "start_at_first_training_batch"})
+                        {"capture": "start_at_first_training_batch",
+                         "start_apg_P_pre_train": "stale_pre_refresh_diagnostic_only",
+                         "start_apg_P_applied_first_batch": int(applied)})
         self._start_written[task] = True
         self._write_manifest()
 
@@ -791,12 +1032,16 @@ class H6Diagnostics(object):
         arrays["a_joint_available"] = np.asarray(int(joint is not None), dtype=np.int64)
         arrays["a_transport_available"] = np.asarray(
             int(captured_adapter is not None), dtype=np.int64)
+        arrays["transport_executed"] = np.asarray(1, dtype=np.int64)
         arrays["task_offset"] = np.asarray(appr.task_offset, dtype=np.int64)
         self._adapter_names[task] = sorted(names)
         self._write_npz(
             self.root / "state" / ("task_%02d_adapters.npz" % task),
             arrays, "adapters",
-            {"parameter_names": sorted(names)})
+            {"parameter_names": sorted(names),
+             "a_joint_available": bool(joint is not None),
+             "a_transport_available": bool(captured_adapter is not None),
+             "transport_executed": True})
         self._adapters_written[task] = True
         if captured_adapter is not None:
             self._transport_adapters[task] = captured_adapter
@@ -809,12 +1054,15 @@ class H6Diagnostics(object):
             start = _operator_arrays("start_", appr)
             start["start_apg_P_pre_train"] = start.pop("start_apg_P")
             start["start_apg_P"] = _to_numpy(None)
+            start.update(_apg_metadata("start_", appr, task, features=None))
+            start["start_apg_P_applied_first_batch"] = np.asarray(0, dtype=np.int64)
             start["start_lebt_active"] = np.asarray(
                 int(bool(getattr(appr, "lebt_active", False))), dtype=np.int64)
             start["start_apg_present"] = np.asarray(
                 int(getattr(appr, "_apg", None) is not None), dtype=np.int64)
             start["start_apg_P_capture"] = np.asarray(0, dtype=np.int64)
         end = _operator_arrays("end_", appr)
+        end.update(_apg_metadata("end_", appr, task, features=None))
         end["end_lebt_active"] = np.asarray(
             int(bool(getattr(appr, "lebt_active", False))), dtype=np.int64)
         end["end_apg_present"] = np.asarray(
@@ -857,16 +1105,28 @@ class H6Diagnostics(object):
              "full_class_count": int(appr.means.shape[0]),
              "transport_applied": bool(task in self._gaussian_post)})
 
-    def _write_empty_adapters(self, task: int, appr: Any) -> None:
-        arrays = {
-            "a_joint_available": np.asarray(0, dtype=np.int64),
-            "a_transport_available": np.asarray(0, dtype=np.int64),
-            "task_offset": np.asarray(appr.task_offset, dtype=np.int64),
-        }
-        self._adapter_names[task] = []
+    def _write_joint_adapters(self, task: int, appr: Any) -> None:
+        """Serialize A_joint even when no transport adaptation ran (task 0)."""
+        joint = getattr(appr, "adapter_module", None)
+        arrays: Dict[str, Any] = {}
+        names: List[str] = []
+        if joint is not None:
+            for name, value in joint.state_dict().items():
+                key = "a_joint__" + str(name).replace(".", "__")
+                arrays[key] = _to_numpy(value)
+                names.append(str(name))
+        arrays["a_joint_available"] = np.asarray(int(joint is not None), dtype=np.int64)
+        arrays["a_transport_available"] = np.asarray(0, dtype=np.int64)
+        arrays["transport_executed"] = np.asarray(0, dtype=np.int64)
+        arrays["task_offset"] = np.asarray(appr.task_offset, dtype=np.int64)
+        self._adapter_names[task] = sorted(names)
         self._write_npz(
             self.root / "state" / ("task_%02d_adapters.npz" % task),
-            arrays, "adapters", {"parameter_names": []})
+            arrays, "adapters",
+            {"parameter_names": sorted(names),
+             "a_joint_available": bool(joint is not None),
+             "a_transport_available": False,
+             "transport_executed": False})
         self._adapters_written[task] = True
 
     def _write_backbone_hashes(self, task: int, appr: Any) -> None:
@@ -906,7 +1166,11 @@ class H6Diagnostics(object):
         task = int(task)
         self._write_full_gaussians(task, appr)
         if not self._adapters_written.get(task):
-            self._write_empty_adapters(task, appr)
+            if task > 0 and str(getattr(appr, "adaptation_strategy", "none")) != "none":
+                raise RuntimeError(
+                    "task %d has adaptation_strategy=%s but no transport adapter artifact"
+                    % (task, getattr(appr, "adaptation_strategy", "none")))
+            self._write_joint_adapters(task, appr)
         self._write_operators_end(task, appr)
         self._write_backbone_hashes(task, appr)
 
@@ -920,31 +1184,39 @@ class H6Diagnostics(object):
             lebt_active=bool(getattr(appr, "lebt_active", False)),
             val_loaders=list(getattr(appr, "val_data_loaders", [])),
             task_offset=list(getattr(appr, "task_offset", [])),
-            device=getattr(appr, "device", torch.device("cpu")),
         )
         self._write_json(
             self.root / "support" / ("task_%02d_class_conditional.json" % task),
             support, "class_conditional",
             {"adapter_available": bool(adapter is not None),
-             "lebt_active": bool(getattr(appr, "lebt_active", False))})
+             "lebt_active": bool(getattr(appr, "lebt_active", False)),
+             "coverage_complete": support.get("coverage_complete")})
+        if support.get("coverage_complete") is False:
+            raise RuntimeError(
+                "support audit class coverage incomplete at task %d: missing=%s extra=%s"
+                % (task, support.get("missing_classes"), support.get("extra_classes")))
 
         readout = run_readout_audit(
             task=task,
             model=getattr(appr, "model", None),
             means=getattr(appr, "means", None),
             covs=getattr(appr, "covs", None),
-            shrink_cov=appr.shrink_cov,
-            symmetrize=appr._symmetrize,
-            norm_cov=appr.norm_cov,
+            shrink_cov=_cpu_shrink_cov,
+            symmetrize=_cpu_symmetrize,
+            norm_cov=_cpu_norm_cov,
             is_normalization=bool(getattr(appr, "is_normalization", False)),
             val_loaders=list(getattr(appr, "val_data_loaders", [])),
             task_offset=list(getattr(appr, "task_offset", [])),
-            device=getattr(appr, "device", torch.device("cpu")),
         )
         self._write_json(
             self.root / "readout" / ("task_%02d_per_class.json" % task),
             readout, "per_class_readout",
-            {"classes_in_readout": int(readout.get("classes_in_readout", 0))})
+            {"classes_in_readout": int(readout.get("classes_in_readout", 0)),
+             "coverage_complete": readout.get("coverage_complete")})
+        if readout.get("coverage_complete") is False:
+            raise RuntimeError(
+                "readout audit class coverage incomplete at task %d: missing=%s extra=%s"
+                % (task, readout.get("missing_classes"), readout.get("extra_classes")))
 
         if task not in self._tasks_completed:
             self._tasks_completed.append(task)

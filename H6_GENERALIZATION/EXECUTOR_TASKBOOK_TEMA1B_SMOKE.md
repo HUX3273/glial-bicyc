@@ -1,6 +1,6 @@
 # Executor taskbook — H6-TEMA1B smoke only
 
-**Authorization boundary:** run preflight, eight dry-runs, and four 30ep/task smoke runs only. This taskbook does **not** authorize the remaining seeds or a full 24-run matrix. Return results to Brain after the smoke.
+**Authorization boundary:** run preflight, eight dry-runs, and up to four 30ep/task smoke runs only. This taskbook does **not** authorize the remaining seeds or a full 24-run matrix. Return results to Brain after the smoke.
 
 ## 1. Objective and source identity
 

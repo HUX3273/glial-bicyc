@@ -1157,6 +1157,7 @@ def main() -> int:
             "retention_schedule": runtime.get("retention_schedule", {}),
             "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
             "early_kd_schedule": runtime.get("early_kd_schedule", []),
+            "early_kd_runtime": runtime.get("early_kd_runtime", {}),
             "early_kd_schedule_path": str(appr_policy_dir / "h6_early_kd_schedule.json") if is_ewk else "",
             "projection_budget_schedule": runtime.get("projection_budget_schedule", []),
             "projection_budget_runtime": runtime.get("projection_budget_runtime", {}),

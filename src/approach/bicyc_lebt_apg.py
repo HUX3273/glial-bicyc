@@ -32,6 +32,7 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import random
@@ -48,6 +49,54 @@ _FUSION_TO_BASE = {
     "lebt_apg_transport_aware": "plastic",
     "lebt_apg_naive": "all",
 }
+
+def fit_h6_teacher_alignment(source_features, target_features):
+    """Fit a no-label similarity-Procrustes map from EMA-teacher to old-student space.
+
+    Row-vector convention: aligned = scale * (source - source_mean) @ rotation
+                          + target_mean.
+    The map is orthogonal up to one global scale, so it cannot arbitrarily shear
+    or collapse the teacher's pairwise geometry.
+    """
+    x = torch.as_tensor(source_features, dtype=torch.float64)
+    y = torch.as_tensor(target_features, dtype=torch.float64)
+    if x.ndim != 2 or y.ndim != 2 or x.shape != y.shape or x.shape[0] < 2:
+        raise ValueError("teacher alignment expects matching [N,D] features with N>=2")
+    if not torch.isfinite(x).all() or not torch.isfinite(y).all():
+        raise ValueError("teacher alignment features must be finite")
+    xm = x.mean(0)
+    ym = y.mean(0)
+    xc = x - xm
+    yc = y - ym
+    cross = xc.t().matmul(yc)
+    u, singular, vh = torch.linalg.svd(cross, full_matrices=False)
+    rotation = u.matmul(vh)
+    denom = xc.square().sum().clamp_min(1e-18)
+    scale = singular.sum() / denom
+    if not torch.isfinite(scale) or float(scale) <= 0:
+        raise RuntimeError("teacher alignment produced an invalid similarity scale")
+    aligned = scale * xc.matmul(rotation) + ym
+    rel_rmse = (aligned - y).square().mean().sqrt() / y.square().mean().sqrt().clamp_min(1e-12)
+    orth_error = torch.linalg.norm(rotation.t().matmul(rotation) - torch.eye(
+        rotation.shape[0], dtype=rotation.dtype))
+    return {
+        "rotation": rotation.float().contiguous(),
+        "source_mean": xm.float().contiguous(),
+        "target_mean": ym.float().contiguous(),
+        "scale": float(scale),
+        "relative_rmse": float(rel_rmse),
+        "orthogonality_error": float(orth_error),
+        "samples": int(x.shape[0]),
+    }
+
+
+def apply_h6_teacher_alignment(features, alignment):
+    """Map EMA-teacher row features into the previous-student coordinate frame."""
+    R = alignment["rotation"].to(device=features.device, dtype=features.dtype)
+    xm = alignment["source_mean"].to(device=features.device, dtype=features.dtype)
+    ym = alignment["target_mean"].to(device=features.device, dtype=features.dtype)
+    return float(alignment["scale"]) * (features - xm).matmul(R) + ym
+
 
 def build_h6_teacher_ema_decay(num_tasks):
     """Normalize historical-teacher decay to the full task horizon.
@@ -381,19 +430,23 @@ class Appr(LEBTAppr, APGAppr):
             }.get(raw, raw)
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
-        # H6-TEMA: alter only how the existing old_model teacher is refreshed.
-        # No extra loss, adapter, replay path or optimizer is introduced.
+        # H6-TEMA-v1b: preserve old_model for prototype-coordinate transport.
+        # The EMA teacher is separate and is consumed only by the KD feature path.
+        if os.environ.get("GLIA_H6_TEACHER_EMA", "0").strip() == "1":
+            raise RuntimeError("H6-TEMA v1 is retired; use the separated H6-TEMA1B profile")
         self.h6_teacher_ema_enabled = (
-            os.environ.get("GLIA_H6_TEACHER_EMA", "0").strip() == "1"
+            os.environ.get("GLIA_H6_TEACHER_EMA_V1B", "0").strip() == "1"
         )
         self.h6_teacher_num_tasks = int(kwargs.get("num_tasks", 0) or 0)
         self.h6_teacher_ema_decay = (
             build_h6_teacher_ema_decay(self.h6_teacher_num_tasks)
             if self.h6_teacher_ema_enabled else 0.0
         )
-        self._h6_teacher_ema_model = None
+        self.kd_teacher = None
         self._h6_teacher_ema_last_task = -1
         self._h6_teacher_ema_records = []
+        self._h6_teacher_alignment = None
+        self._h6_teacher_alignment_records = []
         # H6-EAPG: preserve the frozen H6 profile/hash while activating the
         # existing APG route from the first incremental task.  Only the
         # plastic feature-gradient route changes; transport/KD is untouched.
@@ -515,13 +568,11 @@ class Appr(LEBTAppr, APGAppr):
             )
 
     @torch.no_grad()
-    def _h6_update_historical_teacher(self, t):
-        """Replace the per-task teacher copy by a horizon-normalized EMA.
+    def _h6_prepare_kd_teacher(self, t, trn_loader):
+        """Update the separate EMA teacher and align it to old_model's feature frame.
 
-        BiCyc's train_loop has already copied the immediately preceding model
-        into self.old_model before the first distillation batch. Task 1 seeds
-        the historical teacher from task 0; each later task folds the latest
-        checkpoint into that same existing teacher exactly once.
+        old_model remains the exact previous-task student snapshot. Calibration
+        uses only unlabeled images from the current task's training dataset.
         """
         if not self.h6_teacher_ema_enabled or int(t) <= 0:
             return
@@ -529,48 +580,150 @@ class Appr(LEBTAppr, APGAppr):
         if self._h6_teacher_ema_last_task == task:
             return
         if self.old_model is None:
-            raise RuntimeError("H6-TEMA requires BiCyc old_model before distillation")
+            raise RuntimeError("H6-TEMA1B requires the previous-student old_model")
+        old_model_ref = self.old_model
         if task == 1:
-            self._h6_teacher_ema_model = self.old_model
-            self._h6_teacher_ema_model.eval()
-            self.old_model = self._h6_teacher_ema_model
-            source_task = 0
+            self.kd_teacher = copy.deepcopy(self.old_model).eval()
             update_kind = "initialize_from_task0"
+            source_task = 0
         else:
-            teacher = self._h6_teacher_ema_model
-            if teacher is None or self._h6_teacher_ema_last_task != task - 1:
+            if self.kd_teacher is None or self._h6_teacher_ema_last_task != task - 1:
                 raise RuntimeError(
-                    f"H6-TEMA teacher history discontinuity before task {task}: "
+                    f"H6-TEMA1B teacher history discontinuity before task {task}: "
                     f"last={self._h6_teacher_ema_last_task}"
                 )
-            source = self.old_model
-            decay = float(self.h6_teacher_ema_decay)
-            update_h6_teacher_ema_state(teacher, source, decay)
-            teacher.eval()
-            self.old_model = teacher
-            source_task = task - 1
+            update_h6_teacher_ema_state(
+                self.kd_teacher, self.old_model, float(self.h6_teacher_ema_decay)
+            )
+            self.kd_teacher.eval()
             update_kind = "ema_update"
+            source_task = task - 1
+
+        if self.old_model is not old_model_ref:
+            raise RuntimeError("H6-TEMA1B replaced old_model during teacher update")
+        if self.kd_teacher is self.old_model:
+            raise RuntimeError("H6-TEMA1B kd_teacher aliases old_model")
+        if task == 1:
+            dim = int(self.S)
+            self._h6_teacher_alignment = {
+                "rotation": torch.eye(dim),
+                "source_mean": torch.zeros(dim),
+                "target_mean": torch.zeros(dim),
+                "scale": 1.0,
+                "relative_rmse": 0.0,
+                "orthogonality_error": 0.0,
+                "samples": 0,
+                "identity": True,
+            }
+        else:
+            dataset = trn_loader.dataset
+            n_total = int(len(dataset))
+            n_calib = min(1024, n_total)
+            if n_calib < 2:
+                raise RuntimeError("H6-TEMA1B needs at least two calibration images")
+            indices = torch.linspace(0, n_total - 1, steps=n_calib).round().long().tolist()
+            calibration_set = torch.utils.data.Subset(dataset, indices)
+            calibration_loader = torch.utils.data.DataLoader(
+                calibration_set, batch_size=128, shuffle=False, num_workers=0,
+                drop_last=False,
+            )
+            src_features, tgt_features = [], []
+            self.kd_teacher.eval()
+            self.old_model.eval()
+            for images, _unused_labels in calibration_loader:
+                images = images.to(self.device, non_blocking=True)
+                z_src = self.kd_teacher(images)
+                z_tgt = self.old_model(images)
+                src_features.append(z_src.detach().float().cpu())
+                tgt_features.append(z_tgt.detach().float().cpu())
+            alignment = fit_h6_teacher_alignment(
+                torch.cat(src_features, dim=0), torch.cat(tgt_features, dim=0)
+            )
+            alignment["identity"] = False
+            self._h6_teacher_alignment = alignment
+
+        if self.old_model is not old_model_ref:
+            raise RuntimeError("H6-TEMA1B changed old_model during alignment")
         self._h6_teacher_ema_last_task = task
         self._h6_teacher_ema_records.append({
             "task": task,
             "source_task": source_task,
             "update": update_kind,
             "decay": float(self.h6_teacher_ema_decay),
-            "initial_task0_weight": (
+            "old_model_preserved": True,
+            "teacher_separate_object": self.kd_teacher is not self.old_model,
+            "task0_weight": (
                 1.0 if task == 1
                 else float(self.h6_teacher_ema_decay ** (task - 1))
             ),
         })
+        self._h6_teacher_alignment_records.append({
+            "task": task,
+            "identity": bool(self._h6_teacher_alignment["identity"]),
+            "samples": int(self._h6_teacher_alignment["samples"]),
+            "scale": float(self._h6_teacher_alignment["scale"]),
+            "relative_rmse": float(self._h6_teacher_alignment["relative_rmse"]),
+            "orthogonality_error": float(self._h6_teacher_alignment["orthogonality_error"]),
+            "old_model_preserved": self.old_model is old_model_ref,
+        })
+
+    @torch.no_grad()
+    def _h6_get_kd_features(self, images):
+        """Return historical-teacher features aligned to old_model coordinates."""
+        if (not self.h6_teacher_ema_enabled or self.kd_teacher is None
+                or self._h6_teacher_alignment is None):
+            return self.old_model(images)
+        raw = self.kd_teacher(images)
+        return apply_h6_teacher_alignment(raw, self._h6_teacher_alignment)
+
+    def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
+        old_model_ref = self.old_model
+        self._h6_prepare_kd_teacher(t, trn_loader)
+        if self.old_model is not old_model_ref:
+            raise RuntimeError("H6-TEMA1B must not replace the previous-student old_model")
+        return super().train_backbone(t, trn_loader, val_loader, num_classes_in_t)
 
     def distill_bidirectional(
         self, t, base_loss, features, distiller, adapter, images
     ):
-        # Called after BiCyc train_loop refreshes old_model for this task.
-        # Update the persistent historical teacher once, before any batch KD.
-        self._h6_update_historical_teacher(t)
-        return super().distill_bidirectional(
-            t, base_loss, features, distiller, adapter, images
-        )
+        if (not self.h6_teacher_ema_enabled or int(t) <= 0 or self.lebt_active):
+            return super().distill_bidirectional(
+                t, base_loss, features, distiller, adapter, images
+            )
+
+        # Exact BiCyc bidirectional objective for pre-LEBT tasks, with only
+        # z_old's source replaced by the aligned historical KD teacher.
+        old_lam = float(self.lambda_bi)
+        budget = 1.0
+        if self.lebt_lambda_task_scales:
+            budget *= float(self.lebt_lambda_task_scales[int(t)])
+        budget *= self._bh.scale
+        if budget != 1.0:
+            self.lambda_bi = old_lam * budget
+        try:
+            with torch.no_grad():
+                z_old = self._h6_get_kd_features(images)
+            z_new = features
+            z_old_hat = distiller(z_new)
+            z_new_hat = adapter(z_old)
+            L_new2old = torch.nn.functional.mse_loss(z_old_hat, z_old)
+            L_old2new = torch.nn.functional.mse_loss(z_new_hat, z_new.detach())
+            L_cycle_new = torch.nn.functional.mse_loss(
+                adapter(z_old_hat.detach()), z_new.detach()
+            )
+            L_cycle_old = torch.nn.functional.mse_loss(
+                distiller(z_new_hat.detach()), z_old.detach()
+            )
+            L_pair = torch.zeros((), device=self.device)
+            if self.pair_preserve and self.lambda_pair > 0:
+                L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
+                       + self._pairwise_geom_loss(z_old.detach(), z_old_hat)
+            kd = self.lambda_bi * (L_new2old + L_old2new) \
+               + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
+               + self.lambda_pair * L_pair
+            return base_loss + kd, kd
+        finally:
+            self.lambda_bi = old_lam
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""

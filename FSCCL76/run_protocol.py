@@ -277,7 +277,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG"])
     ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
@@ -294,7 +294,8 @@ def main() -> int:
     is_ras = args.method == "H6-RAS"
     is_rpb = args.method == "H6-RPB"
     is_ewk = args.method == "H6-EWK"
-    is_h6_candidate = is_tcr or is_ras or is_rpb or is_ewk
+    is_eapg = args.method == "H6-EAPG"
+    is_h6_candidate = is_tcr or is_ras or is_rpb or is_ewk or is_eapg
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -310,7 +311,8 @@ def main() -> int:
     if is_h6_candidate:
         default_profile = ("h6_tcr_v1.json" if is_tcr else
                            "h6_ras_v1.json" if is_ras else
-                           "h6_rpb_v1.json" if is_rpb else "h6_ewk_v1.json")
+                           "h6_rpb_v1.json" if is_rpb else
+                           "h6_eapg_v1.json" if is_eapg else "h6_ewk_v1.json")
         profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
             repo / "H6_GENERALIZATION" / "profiles" / default_profile
         )
@@ -365,6 +367,12 @@ def main() -> int:
             ref_ratio = float(candidate_env["GLIA_APG_OLD_BUDGET_REFERENCE_RATIO"])
             if not math.isfinite(ref_ratio) or abs(ref_ratio - 6.0) > 1e-12:
                 raise RuntimeError("H6-RPB reference ratio is frozen at 6.0")
+        elif is_eapg:
+            allowed_keys = {"GLIA_H6_EARLY_APG_START_TASK"}
+            if not candidate_profile_name or set(candidate_env) != allowed_keys:
+                raise RuntimeError("H6-EAPG profile must name exactly GLIA_H6_EARLY_APG_START_TASK")
+            if candidate_env["GLIA_H6_EARLY_APG_START_TASK"] != "1":
+                raise RuntimeError("H6-EAPG start task is frozen at 1")
         else:
             allowed_keys = {"GLIA_H6_EARLY_KD_SCHEDULE", "GLIA_H6_EARLY_KD_TARGET"}
             if not candidate_profile_name or set(candidate_env) != allowed_keys:
@@ -621,6 +629,8 @@ def main() -> int:
         "task_proj_calls": 0,
         "operator_calls": 0,
         "operator_task_p_uses": 0,
+        "apg_route_calls": {},
+        "apg_route_active_calls": {},
         "training_read_written": False,
     }
 
@@ -637,6 +647,7 @@ def main() -> int:
             "task_temp": float(getattr(obj, "task_temp", -1)),
             "task_mix": float(getattr(obj, "task_mix", -1)),
             "task_proj_base": float(getattr(obj, "task_proj_base", -1)),
+            "h6_early_apg_start_task": int(getattr(obj, "h6_early_apg_start_task", "") or -1),
             "h6_early_kd_schedule": str(getattr(obj, "h6_early_kd_schedule", "off")),
             "h6_early_kd_target": float(getattr(obj, "h6_early_kd_target", -1)),
             "h6_early_kd_applied": bool(getattr(obj, "_h6_early_kd_applied", False)),
@@ -673,7 +684,7 @@ def main() -> int:
             attrs = _h6_attrs(self)
             expected_attrs = {
                 "lebt_start_task": int(expected_cfg["GLIA_LEBT_START_TASK"]),
-                "apg_start_task": int(expected_cfg["GLIA_APG_START_TASK"]),
+                "apg_start_task": 1 if is_eapg else int(expected_cfg["GLIA_APG_START_TASK"]),
                 "apg_blend": float(expected_cfg["GLIA_APG_BLEND"]),
                 "apg_old_proj": float(expected_cfg["GLIA_APG_OLD_PROJ"]),
                 "task_proj": 1.0 if is_tcr else 0.0,
@@ -681,6 +692,13 @@ def main() -> int:
                 "lamb": 1.0,
                 "S": 64,
             }
+            if is_eapg:
+                expected_attrs.update({
+                    "h6_early_apg_start_task": 1,
+                    "h6_early_kd_schedule": "off",
+                    "h6_retention_schedule": "off",
+                    "h6_projection_budget_schedule": "off",
+                })
             if is_tcr:
                 expected_attrs.update({
                     "task_k": int(candidate_env["GLIA_APG_TASK_K"]),
@@ -744,6 +762,23 @@ def main() -> int:
                 raise RuntimeError(f"B0 attrs mismatch: {attrs}")
 
     Appr.__init__ = audited_init
+
+    if is_eapg and hasattr(Appr, "_route_features"):
+        orig_route_features = Appr._route_features
+
+        def audited_route_features(self, features, t, P_np):
+            result = orig_route_features(self, features, t, P_np)
+            task = int(t)
+            if task >= 1:
+                key = str(task)
+                runtime["apg_route_calls"][key] = runtime["apg_route_calls"].get(key, 0) + 1
+                if result and result[0] is not features:
+                    runtime["apg_route_active_calls"][key] = (
+                        runtime["apg_route_active_calls"].get(key, 0) + 1
+                    )
+            return result
+
+        Appr._route_features = audited_route_features
 
     if is_h6 and hasattr(Appr, "pre_train_process"):
         orig_pre = Appr.pre_train_process
@@ -991,6 +1026,33 @@ def main() -> int:
             if {r["event"] for r in got} != {"task_pre", "task_post"}:
                 raise RuntimeError(f"task {t} missing pre/post audit")
 
+        if is_eapg:
+            obj = runtime["appr"]
+            expected_tasks = list(range(1, num_tasks))
+            active_counts = {
+                int(k): int(v) for k, v in runtime["apg_route_active_calls"].items()
+            }
+            observed_tasks = sorted(k for k, v in active_counts.items() if v > 0)
+            if int(getattr(obj, "apg_start_task", -1)) != 1:
+                raise RuntimeError("H6-EAPG runtime APG start task is not 1")
+            if observed_tasks != expected_tasks:
+                raise RuntimeError(
+                    f"H6-EAPG active APG routing tasks {observed_tasks} != {expected_tasks}"
+                )
+            if any(int(runtime["apg_route_calls"].get(str(t), 0)) <= 0
+                   for t in expected_tasks):
+                raise RuntimeError("H6-EAPG missing per-task APG route calls")
+            runtime["early_apg_runtime"] = {
+                "base_apg_start_task": int(expected_cfg["GLIA_APG_START_TASK"]),
+                "effective_apg_start_task": int(obj.apg_start_task),
+                "active_tasks": observed_tasks,
+                "route_calls": dict(runtime["apg_route_calls"]),
+                "active_route_calls": dict(runtime["apg_route_active_calls"]),
+                "plastic_channel_only": True,
+                "passed": True,
+            }
+            A.write_json(audit_dir / "early_apg_runtime.json", runtime["early_apg_runtime"])
+
         if is_ewk:
             obj = runtime["appr"]
             schedule_path = appr_policy_dir / "h6_early_kd_schedule.json"
@@ -1156,6 +1218,7 @@ def main() -> int:
             "task_proj_runtime": runtime.get("task_proj_runtime", {}),
             "retention_schedule": runtime.get("retention_schedule", {}),
             "retention_schedule_path": str(appr_policy_dir / "h6_retention_schedule.json") if is_ras else "",
+            "early_apg_runtime": runtime.get("early_apg_runtime", {}),
             "early_kd_schedule": runtime.get("early_kd_schedule", []),
             "early_kd_runtime": runtime.get("early_kd_runtime", {}),
             "early_kd_schedule_path": str(appr_policy_dir / "h6_early_kd_schedule.json") if is_ewk else "",

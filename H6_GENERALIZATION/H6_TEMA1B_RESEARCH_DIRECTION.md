@@ -41,7 +41,7 @@ KD receives:
 [
 z_{KD}(x)=s_t(f_{\bar\theta_t}(x)-\mu_t^{(k)})R_t+\mu_t^{(o)}.
 ]
-This maps the EMA teacher into the previous-student coordinate frame. The map is a fixed similarity transform (rotation/reflection, global scale and translation), not a trainable module; it cannot introduce arbitrary shear or unconstrained collapse.
+This maps the EMA teacher into the previous-student coordinate frame. The map is a fixed similarity transform (rotation/reflection, one global scale and translation), not a trainable module; it cannot introduce arbitrary shear. A near-zero global scale remains possible in principle, so both scale and calibration residual are recorded for inspection.
 
 At task 1, teacher and old_model are identical, so alignment is exactly identity.
 

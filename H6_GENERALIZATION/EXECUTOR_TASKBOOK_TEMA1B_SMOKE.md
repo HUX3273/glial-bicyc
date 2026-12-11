@@ -33,7 +33,7 @@ PYTHONPATH=src python -m unittest discover \
   -s tests -p 'test_h6_teacher_ema_v1b.py' -v
 ```
 
-Expected: compile passes; 6/6 tests pass.
+Expected: compile passes; 8/8 tests pass.
 
 Before training, inspect the source call sites:
 - `src/approach/bicyc_lebt.py::_distill_routed` must use `_h6_get_kd_features` for KD old features.

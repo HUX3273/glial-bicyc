@@ -1,5 +1,6 @@
 import math
 import unittest
+from pathlib import Path
 
 import torch
 
@@ -68,6 +69,20 @@ class H6TeacherEMA1BTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fit_h6_teacher_alignment(torch.randn(8, 4), torch.randn(8, 5))
 
+    def test_prototype_adapter_path_stays_on_previous_student(self):
+        source = Path("src/approach/bicyc_lebt.py").read_text(encoding="utf-8")
+        start = source.index("    def _adapt_routed(")
+        end = source.index("    # hook 5", start)
+        adaptation = source[start:end]
+        self.assertIn("z_old = self.old_model(images)", adaptation)
+        self.assertNotIn("_h6_get_kd_features", adaptation)
+
+    def test_routed_kd_uses_aligned_teacher_accessor(self):
+        source = Path("src/approach/bicyc_lebt.py").read_text(encoding="utf-8")
+        start = source.index("    def _distill_routed(")
+        end = source.index("    def _adapt_routed(", start)
+        distillation = source[start:end]
+        self.assertIn("_h6_get_kd_features", distillation)
 
 if __name__ == "__main__":
     unittest.main()

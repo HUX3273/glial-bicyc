@@ -1,0 +1,84 @@
+# H6 Internal Generalization: Prototype Transport Diagnosis
+
+**Status:** research diagnosis only; no training authorized.
+**Base branch:** `fsccl76-h6-generalization-audit`
+**Frozen learner:** H6_eff, source commit `e7b2946509eefe699e0246096dbd840a49a40476`.
+**Current protocol evidence:** FSCCL-76 Stage 2 / Stage 2R, T10 P1/P2 and T20 P3, 30 epochs/task.
+
+## 1. Observed failure pattern
+
+H6 improves A_last and A_inc over protocol-matched B0 at P1/P2/P3 30ep, but F_last is worse. The paired forgetting penalty is highly concentrated in task 0:
+- P1 T10: +9.13 pp task-0 forgetting;
+- P2 T10: +6.57 pp;
+- P3 T20: +14.07 pp.
+
+Some middle tasks have lower forgetting than B0. Therefore a global scalar stability-plasticity adjustment is unlikely to address the observed heterogeneity.
+
+## 2. Source-level mechanism
+
+The official `Appr.train_loop` snapshots the immediately previous backbone as `old_model` at each task boundary.
+
+The H6 LEBT path then:
+1. trains the backbone and bidirectional distillation using current-task images;
+2. trains an old-to-new adapter A_t on current-task image pairs `old_model(x) -> model(x)`;
+3. applies A_t to Gaussian samples from every old class prototype;
+4. re-estimates all old class means and covariances in the new feature frame.
+
+Thus every old class is transported again at every later boundary, while each A_t is supervised mainly on the incoming task's image support. The oldest classes experience the longest chain of maps.
+
+APG's old-class projector is built from the aggregate old-class means and routes the plastic feature gradient. It does not directly certify class-conditional Gaussian transport through the sequence of A_t maps.
+
+## 3. Falsifiable hypothesis
+
+**H-TC (transport-chain accumulation):** task-age-dependent forgetting is partly caused by compounded class-conditional error in sequential A_t prototype transport. At fixed protocol and seed, the oldest classes should show larger cumulative normalized displacement and/or greater deterioration in class-conditional separability after successive adapter transports than newer classes. The effect should become stronger as task count increases from T10 to T20.
+
+This hypothesis is not established by the final accuracy matrix alone. It must be tested against an alternative explanation: backbone representation drift during the current-task training stage, before prototype adaptation.
+
+## 4. Existing evidence and limitations
+
+- The FSCCL-76 runner writes LEBT and APG diagnostic JSONL files, but does not set `GLIA_DUMP_STATE_DIR`.
+- The LEBT source has an optional state dump (`GLIA_DUMP_STATE_DIR`) for means/covs/covs_raw/task_offset, but this is not enabled by the FSCCL-76 runner by default.
+- The LEBT adapter path can compute per-class source/target transport statistics under the historical shadow instrumentation, but the standard H6 run does not automatically persist all per-class records.
+- Existing ECAF/R experiments already show that replacing coordinate MSE with relational/KL or W2 objectives can catastrophically damage retention. Any follow-up must retain coordinate continuity and must not revive those failed replacement objectives.
+
+## 5. Required offline evidence inventory
+
+Before proposing a new training run, inspect the archived P0/P1/P2/P3 H6 run roots read-only and report whether they contain:
+- task-boundary prototype state files;
+- adapter/distiller checkpoints or parameter dumps;
+- LEBT per-class transport diagnostics;
+- APG task-boundary operator traces;
+- task-wise acc_tag and summary evidence.
+
+If full state snapshots are absent, state clearly which causal questions cannot be answered from the archive. Do not infer missing states from acc_tag.
+
+## 6. Diagnostic measurements if state snapshots exist
+
+For each task boundary and each previously learned class:
+- normalized mean displacement: `||mu_post - mu_pre|| / sqrt(trace(Sigma_pre)/d)`;
+- covariance trace ratio, eigen-spectrum change, condition number, symmetry and PSD checks;
+- pairwise centroid-distance ratio;
+- nearest-class Mahalanobis accuracy within old classes only;
+- nearest-class Mahalanobis accuracy among old plus new classes;
+- metrics grouped by class age / number of previous transports;
+- association with final task-wise accuracy and forgetting.
+
+Separate the following stages where evidence allows:
+1. before current-task backbone update;
+2. after backbone update but before prototype adaptation;
+3. after prototype adaptation;
+4. after new-class prototype creation.
+
+## 7. Decision rule
+
+- If transport error grows with class age and tracks task-wise forgetting, design one H6-internal correction to the existing A_t mapping; do not add an independent teacher/controller.
+- If transport error does not grow with age or does not explain forgetting, reject H-TC and investigate the APG/backbone update path.
+- If archive evidence is insufficient, request a separately authorized instrumentation-only H6 run. No training is authorized by this document.
+
+## 8. Hard constraints
+
+- Do not modify official BiCyc.
+- Do not change the frozen H6 baseline.
+- Do not launch training, smoke, parameter sweeps, or autoresearch.
+- Do not revive TEMA1B, RAS, RPB, EWK, EAPG, or ECAF-R/R2 as candidate mechanisms.
+- Keep the scientific target as all three official metrics better than protocol-matched B0 across protocols.

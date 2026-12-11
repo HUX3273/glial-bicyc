@@ -124,3 +124,10 @@ The strongest current H6-specific question is now narrower:
 **Does the reuse of the jointly trained A initialization and the application of task-global P_A to every old Gaussian produce protocol-dependent, class-conditional transport/readout error?**
 
 This is a hypothesis, not a conclusion. The archive inventory is the next required step. If it reveals no saved A_joint/A_transport/P_A and no old/new model snapshots, a minimal instrumentation-only H6 run may be necessary. No algorithm change or training is authorized yet.
+
+
+## 12. InfLoRA (CVPR 2024): old/new gradient-space intersection
+
+InfLoRA designs each new LoRA update subspace as the intersection of the current-task input/gradient subspace N_t and the residual complement of old-task gradient subspace M_t^perp. DualGPM maintains the old basis with a task-dependent threshold; SVD extracts the low-rank basis B_t. It shows that tuning A_t is equivalent to updating the original weight only within span(rows(B_t)). Its key ablation shows that preserving only old directions harms plasticity, while using only new directions harms stability.
+
+Relevance: this is a pretrained, frozen-ViT PEFT method and is not directly transferable to H6's from-scratch backbone or feature-output P_A. The useful design principle is to inspect whether H6's task-conditioned projection preserves both old-required and new-useful directions, and to monitor subspace rank/energy as task count grows. Do not add LoRA branches or copy DualGPM into H6.

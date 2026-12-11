@@ -122,6 +122,22 @@ def build_h6_retention_scales(
     return scales, records
 
 
+def resolve_h6_early_apg_start_task(base_start_task, requested_start_task=""):
+    """Resolve the one registered H6-EAPG boundary override.
+
+    Empty preserves frozen H6 (6 for T10, 12 for T20); candidate value 1
+    activates the existing APG gradient route at the first old-task update.
+    No other boundary is accepted, preventing this helper from becoming a sweep.
+    """
+    base = int(base_start_task)
+    requested = str(requested_start_task).strip()
+    if not requested:
+        return base
+    if requested != "1":
+        raise ValueError("H6-EAPG only permits an APG start task of 1")
+    return 1
+
+
 def build_h6_early_kd_scales(
     base_scales, lambda_bi, target_lambda_bi, lebt_start_task,
 ):
@@ -331,13 +347,13 @@ class Appr(LEBTAppr, APGAppr):
         # H6-EAPG: preserve the frozen H6 profile/hash while activating the
         # existing APG route from the first incremental task.  Only the
         # plastic feature-gradient route changes; transport/KD is untouched.
-        self.h6_early_apg_start_task = os.environ.get(
-            "GLIA_H6_EARLY_APG_START_TASK", ""
-        ).strip()
-        if self.h6_early_apg_start_task:
-            if self.h6_early_apg_start_task != "1":
-                raise ValueError("H6-EAPG only permits GLIA_H6_EARLY_APG_START_TASK=1")
-            self.apg_start_task = 1
+        _early_apg_start = os.environ.get("GLIA_H6_EARLY_APG_START_TASK", "").strip()
+        self.h6_early_apg_start_task = (
+            int(_early_apg_start) if _early_apg_start else -1
+        )
+        self.apg_start_task = resolve_h6_early_apg_start_task(
+            self.apg_start_task, _early_apg_start
+        )
         self.h6_early_kd_schedule = os.environ.get(
             "GLIA_H6_EARLY_KD_SCHEDULE", "off"
         ).strip().lower()

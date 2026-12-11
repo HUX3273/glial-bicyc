@@ -382,6 +382,10 @@ def main() -> int:
     run_dir = pathlib.Path(reserve_run_dir(str(run_root), run_id))
     diag_dir = run_dir / "diag"
     diag_dir.mkdir(parents=True, exist_ok=True)
+    # H6-TC2: record the reserved diagnostic path even in dry-run.  The
+    # directory itself is created only by the environment-gated recorder, and
+    # only after the dry-run early return below.
+    h6_internal_diag_dir = diag_dir / "h6_internal"
     audit_dir = run_dir / "audit"
     audit_dir.mkdir(parents=True, exist_ok=True)
     appr_policy_dir = audit_dir / "appr_policy"
@@ -406,6 +410,7 @@ def main() -> int:
         "class_order_csv_sha256": pinfo["flat_order_csv_sha256"],
         "num_tasks": num_tasks,
         "classes_per_task": classes_per_task,
+        "h6_internal_diag": ("diag/h6_internal" if args.method == "H6" else ""),
         "argv": sys.argv,
     }
     A.write_json(run_dir / "run_identity.json", started)
@@ -451,6 +456,9 @@ def main() -> int:
             os.environ[k] = str(v)
         os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
         os.environ["GLIA_FSCCL76_H6_PROFILE"] = h6_name
+        # Gate A: only H6 training execution gets the diagnostic root; the
+        # dry-run above returned before this assignment.
+        os.environ["GLIA_H6_DIAG_DIR"] = str(h6_internal_diag_dir)
         os.environ.pop("GLIA_APG_TASK_PROJ", None)
         A.assert_task_proj_disabled("runner_preflight")
     else:

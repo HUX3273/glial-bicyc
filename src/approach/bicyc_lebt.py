@@ -55,6 +55,7 @@ from approach.bicyc import loss_ac
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
+from .h6_diag import H6Diagnostics
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -418,6 +419,24 @@ class Appr(OfficialAppr):
                 laa_event_cap=int(os.environ.get("GLIA_LAA_EVENT_CAP", 50)),
                 laa_b3_seed=int(os.environ.get("GLIA_LAA_B3_SEED", 1993)),
             )
+        # H6-TC2: environment-gated, instrumentation-only recorder.  With
+        # GLIA_H6_DIAG_DIR unset this object is disabled and every hook is a
+        # no-op; it does not create files or alter the training path.
+        self._h6_diag = H6Diagnostics.from_env(self)
+
+    def _build_mlp(self):
+        """Official MLP builder, plus an optional capture of the transport adapter.
+
+        The capture window is opened only around adapt_distributions(), so the
+        backbone-training A/D modules created by train_backbone() are never
+        captured.  The MLP itself is constructed by the official parent method
+        and returned unchanged.
+        """
+        module = super()._build_mlp()
+        diag = getattr(self, "_h6_diag", None)
+        if diag is not None:
+            diag.observe_built_mlp(module)
+        return module
 
     # ---------------------------------------------------------------- hook 2
     def pre_train_process(self, t, trn_loader):
@@ -428,10 +447,16 @@ class Appr(OfficialAppr):
         self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        diag = getattr(self, "_h6_diag", None)
+        if diag is not None:
+            diag.on_task_start(int(t), self)
 
     # ---------------------------------------------------------------- hook 3
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """Official loss; A/D routed through the spectral mask when LEBT is on."""
+        diag = getattr(self, "_h6_diag", None)
+        if diag is not None:
+            diag.on_first_training_batch(int(t), self)
         if not self.lebt_active:
             # Task-conditioned budget must also cover the pre-LEBT tasks: Q03's
             # historical run passed lambda_bi=2.95 to the *official* path for
@@ -463,10 +488,21 @@ class Appr(OfficialAppr):
         old_n = int(self.task_offset[int(t)])
         old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
         old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
-        if not (self.lebt_active and self.adaptation_strategy != "none"):
-            out = super().adapt_distributions(t, trn_loader, val_loader)
-        else:
-            out = self._adapt_routed(t, trn_loader, val_loader)
+        diag = getattr(self, "_h6_diag", None)
+        if diag is not None:
+            diag.on_transport_pre(int(t), self)
+            diag.begin_transport_adapter_capture(int(t))
+        captured = None
+        try:
+            if not (self.lebt_active and self.adaptation_strategy != "none"):
+                out = super().adapt_distributions(t, trn_loader, val_loader)
+            else:
+                out = self._adapt_routed(t, trn_loader, val_loader)
+        finally:
+            if diag is not None:
+                captured = diag.end_transport_adapter_capture(int(t))
+        if diag is not None:
+            diag.on_transport_post(int(t), self, captured)
         if old_mu is not None and old_mu.shape[0] > 0:
             self._bh.observe_drift(old_mu, old_cov,
                                    self.means[:old_n], self.covs[:old_n], t,
@@ -583,6 +619,9 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        diag = getattr(self, "_h6_diag", None)
+        if diag is not None:
+            diag.on_task_end(int(t), self)
         return out
 
     # ------------------------------------------------------------------------

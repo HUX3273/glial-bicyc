@@ -686,7 +686,10 @@ class Appr(LEBTAppr, APGAppr):
     def distill_bidirectional(
         self, t, base_loss, features, distiller, adapter, images
     ):
-        if (not self.h6_teacher_ema_enabled or int(t) <= 0 or self.lebt_active):
+        _lebt_router_ready = bool(
+            self.lebt_active and getattr(getattr(self, "_lebt", None), "P_A", None) is not None
+        )
+        if (not self.h6_teacher_ema_enabled or int(t) <= 0 or _lebt_router_ready):
             return super().distill_bidirectional(
                 t, base_loss, features, distiller, adapter, images
             )

@@ -20,3 +20,8 @@ Therefore:
 The reported EAPG-vs-same-commit-H6 paired comparisons remain valid because those controls and candidates used the same protocol, class order, task count, seed and epoch budget. The EAPG-vs-B0 conclusions for P1/P2/P3 must be treated as **not evaluable**, not as evidence of failure or success against official BiCyc.
 
 This does not change the observed EAPG-vs-H6 trade: across all four protocols EAPG reduced paper F_last while also reducing A_last and A_inc. It does change the validity of the cross-protocol B0 comparison. Future acceptance matrices must run official B0 under each exact protocol. H6-TEMA's executor taskbook includes the missing matched B0 runs.
+
+
+## Scope clarification
+
+The reference mismatch described above is present in the EWK and EAPG `runs.csv` files, which reuse P0/T10 B0 rows for P1/P2/P3. It is **not** present in the H6-RAS/H6-RPB matrices: their result records point P1/P2/P3 to `runs_fsccl76/stage2_validation30_20261210`, with P3 recorded as T20. The H6-TEMA taskbook therefore reuses the already audited RPB matched B0 references rather than wasting compute by rerunning them.

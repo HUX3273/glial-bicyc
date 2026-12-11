@@ -26,6 +26,11 @@ New script:
 
 scripts/analyze_h6_tc2_gate_b.py
 
+New scripts:
+
+- scripts/analyze_h6_tc2_gate_b.py
+- scripts/summarize_h6_tc2_gate_b_strata.py
+
 New tests:
 
 tests/test_h6_tc2_offline_analysis.py
@@ -37,12 +42,14 @@ The script uses NumPy and Python standard library only. It must not import Torch
 1. Sync branch h6-tc2-gate-b-offline-analysis and record exact HEAD.
 2. Run:
    python -m unittest tests.test_h6_tc2_offline_analysis -v
-   python -m py_compile scripts/analyze_h6_tc2_gate_b.py
+   python -m py_compile scripts/analyze_h6_tc2_gate_b.py scripts/summarize_h6_tc2_gate_b_strata.py
 3. Execute exactly:
    python scripts/analyze_h6_tc2_gate_b.py --run P1=<P1_RUN_DIR> --run P2=<P2_RUN_DIR> --run P3=<P3_RUN_DIR> --out <NEW_OUTPUT_DIR>
    where each <P*_RUN_DIR> is the exact path above under the given root, and <NEW_OUTPUT_DIR> is a new sibling directory, not inside any input run.
-4. Confirm the process did not import Torch, initialize CUDA, or access any dataset. Record CPU model, wall time, exit code, and output file inventory.
-5. Preserve the original three run directories and all input artifacts unchanged.
+4. After the first command passes, run:
+   python scripts/summarize_h6_tc2_gate_b_strata.py --analysis-dir <NEW_OUTPUT_DIR>
+5. Confirm neither process imported Torch, initialized CUDA, or accessed any dataset. Record CPU model, wall time, exit code, and output file inventory.
+6. Preserve the original three run directories and all input artifacts unchanged.
 
 ## 4. Scientific outputs required
 
@@ -51,7 +58,7 @@ Return the generated CSV/JSON files and a concise factual report containing:
 ### A. Support-domain comparison
 - Per task: class-macro current-class versus historical-class mapped MSE and normalized mapped MSE.
 - Per protocol: median and range of historical-minus-current gaps.
-- Stratify historical residual by class age and LEBT active/inactive phase. Join APG available and applied_first_batch from operator artifacts; do not treat APG availability as application.
+- The second script must produce support_age_activation_strata.csv and support_age_activation_summary.json, stratifying historical/current residual by class age, LEBT active/inactive, APG availability, and APG applied_first_batch. Do not treat APG availability as application.
 - Report raw backbone drift separately from mapped residual. Do not call feature MSE a Gaussian transport error.
 
 ### B. Readout trajectory

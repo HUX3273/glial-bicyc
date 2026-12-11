@@ -284,6 +284,6 @@ Code contract:
 
 Branch: `h6-generalization-tema-v1b`, based on incident commit `47c7ea9e9858ddddc14f29990a8b0188d6ae6ecc`.
 
-**Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 8 unit tests + 8 dry-runs, then exactly four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
+**Status:** implementation and smoke-only taskbook are committed. No pinned server compile, unit tests, dry-runs or training have been executed. Executor is authorized for compile + 8 unit tests + 8 dry-runs, then exactly up to four 30ep/task smoke runs: same-commit H6 controls P0/P1 seed 0 and H6-TEMA1B candidates P0/P1 seed 0. No other training is authorized. After those four runs, stop and return evidence to Brain; a full 24-run matrix requires a new decision.
 
 Main uncertainty: the Procrustes alignment is calibrated on current-task unlabeled images. Whether this aligns historical teacher features well enough on old-class distributions is an empirical question. The alignment residual and scale are logged, not treated as proof of generalization.

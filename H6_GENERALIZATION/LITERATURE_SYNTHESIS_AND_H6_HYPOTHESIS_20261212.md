@@ -102,3 +102,25 @@ The meaningful H6 differences are:
 This yields a narrower falsifiable question: **does reusing the jointly trained A initialization and/or applying P_A to the Gaussian-transport path create a class-conditional support-domain error under particular task protocols?** This is not established. It requires saved A_joint, A_transport, P_A, old means/covariances and preferably per-task backbone snapshots.
 
 The next step remains the read-only artifact inventory taskbook. If these artifacts are absent, Brain must decide whether to authorize an instrumentation-only H6 run. Do not implement a new adapter, teacher, controller or anti-collapse term; H6 already shares AdaGauss's core transport and L_AC.
+
+
+## 9. DPCR (ICML 2025): class-conditioned row-space calibration
+
+DPCR separates task-wise semantic shift from class-conditioned structure. It first fits a closed-form task projection P from paired old/new features, then projects P into each old class's stored covariance row-space using that class's SVD basis. It transports class means/covariances and reconstructs a global ridge classifier from stored second-order/cross-correlation sufficient statistics, followed by category-wise normalization.
+
+Relevance: H6's P_A is a single task-conditioned mask in U_new, not a separate class-conditioned transport basis. DPCR suggests that class-conditioned subspaces can matter even when a shared task-level map is available. However, DPCR's inference is a linear ridge classifier, it reports A_f/A_avg rather than H6's F_last, and its 3 runs are 3 class orders (non-shuffled + two shuffled), not repeated seeds for the same order. Its T10/T20 experiments use 200/100 epochs, not H6's 30ep protocol. Do not add CIP to H6 before testing whether the current P_A actually suppresses old-class-required transport directions; ECAF-R3's pairwise geometry failure remains a hard constraint.
+
+## 10. GACL (NeurIPS 2024): exact weight invariance under frozen representation
+
+GACL addresses generalized CIL with variable class count, class reappearance, and class imbalance. It freezes a pretrained DeiT-S/16, applies a fixed random expansion layer, and analytically updates a ridge classifier by maintaining autocorrelation inverse R and an exposed-class label gain term. Theorem 3.1 proves its recursive classifier equals the joint ridge-regression solution under its frozen-feature setup. Official code methods/GACL.py implements the Woodbury update with no backbone backpropagation.
+
+Relevance: it is a strong theoretical example of protocol invariance when representation is fixed. It is not directly transferable to H6: H6 is from-scratch, updates its backbone, uses nonlinear BiCyc/LEBT/APG mappings, and uses Gaussian Bayes readout. Its result cannot be used to claim H6's feature updates should be weight-invariant. It helps separate classifier-update invariance from representation-update invariance.
+
+## 11. Revised research hypothesis after BiCyc + AdaGauss + DPCR + DPR + GACL
+
+The generic Gaussian transport chain is not novel: H6 shares its S=64, N=10000, S→32S→S MLP, alpha=beta=1 Cholesky anti-collapse, shrink=0, nepochs//2 adapter schedule, MSE fit and full Gaussian sample transport with AdaGauss. BiCyc's distinctive contribution is the bidirectional/cycle-trained A,D; H6 further adds task-conditioned LEBT/APG routing. DPR (2026 preprint, excluded from the peer-reviewed core 20) also introduces pairwise old-class decision preservation for a linear head, so generic pairwise-margin preservation cannot be claimed as novel. DPCR adds class-conditioned covariance row-space projection but uses a different linear classifier.
+
+The strongest current H6-specific question is now narrower:
+**Does the reuse of the jointly trained A initialization and the application of task-global P_A to every old Gaussian produce protocol-dependent, class-conditional transport/readout error?**
+
+This is a hypothesis, not a conclusion. The archive inventory is the next required step. If it reveals no saved A_joint/A_transport/P_A and no old/new model snapshots, a minimal instrumentation-only H6 run may be necessary. No algorithm change or training is authorized yet.

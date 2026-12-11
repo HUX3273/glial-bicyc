@@ -344,14 +344,14 @@ class Appr(LEBTAppr, APGAppr):
         if self.h6_early_kd_schedule == "pre_lebt_b0_anchor_v1":
             if not self._h6_early_kd_base_scales:
                 raise ValueError("H6-EWK requires the frozen per-task H6 scale list")
-            self.lebt_lambda_task_scales, self._h6_early_kd_records = (
-                build_h6_early_kd_scales(
-                    self._h6_early_kd_base_scales,
-                    lambda_bi=float(self.lambda_bi),
-                    target_lambda_bi=self.h6_early_kd_target,
-                    lebt_start_task=int(self.lebt_start_task),
-                )
+            _, self._h6_early_kd_records = build_h6_early_kd_scales(
+                self._h6_early_kd_base_scales,
+                lambda_bi=float(self.lambda_bi),
+                target_lambda_bi=self.h6_early_kd_target,
+                lebt_start_task=int(self.lebt_start_task),
             )
+            # Keep the constructor-visible H6 profile unchanged. The current
+            # task's scale is installed only at its own pre_train_process hook.
             self._h6_early_kd_applied = True
         self.h6_retention_schedule = os.environ.get("GLIA_H6_RETENTION_SCHEDULE", "off").strip().lower()
         self.h6_retention_reference_ratio = float(os.environ.get("GLIA_H6_RETENTION_REFERENCE_RATIO", "5.0"))
@@ -447,6 +447,7 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("H6-EWK schedule/task count mismatch")
             rec = dict(records[int(t)])
             rec["task"] = int(t)
+            self.lebt_lambda_task_scales[int(t)] = float(rec["final_scale"])
             rec["runtime_scale"] = float(self.lebt_lambda_task_scales[int(t)])
             if abs(rec["runtime_scale"] - float(rec["final_scale"])) > 1e-10:
                 raise RuntimeError(f"H6-EWK runtime scale mismatch at task {t}")

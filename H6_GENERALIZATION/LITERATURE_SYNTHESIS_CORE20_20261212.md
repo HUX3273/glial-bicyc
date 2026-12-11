@@ -4,11 +4,12 @@
 
 This synthesis covers the 20-paper core list in the Undermind workspace. The accessible main texts have now been reviewed, with the following completeness caveats retained rather than concealed:
 
-- Full main text plus available appendices/supplement: BiCyc, DPCR, ADC, AdaGauss, EFC, GACL, TagFex, GPM, SGP, GEM, A-GEM, MAS, EWC, iCaRL, LwF.
-- Main text reviewed; a separate supplement is not present in the supplied source or remains unavailable: LDC, SLCA, InfLoRA, EFC++ (the accessible EFC++ manuscript includes appendices A–J, but no separate journal supplement was supplied).
-- SI: complete supplied author manuscript, including figures and references; its separate supplementary material and the appendix referenced for CIFAR architecture details are absent.
-- InfLoRA supplement was available and read after the initial tracker; its main-paper note should be upgraded from READ_MAIN_ONLY to main+supplement reviewed.
-- LDC's separate supplement and SLCA's separate supplement were not available in the supplied source. The supplied LwF document is the 2017 arXiv revision of the ECCV 2016 work; do not silently treat it as an exact proceedings-version transcription.
+- Complete accessible main text plus all appendices/supplements present in the supplied source: BiCyc, DPCR, ADC, AdaGauss, EFC, GACL, InfLoRA, TagFex, GPM, SGP, GEM, A-GEM, MAS, EWC, iCaRL, and LwF.
+- Main text reviewed, but a separate supplement is not present in the supplied source: LDC and SLCA.
+- EFC++: the accessible 28-page arXiv manuscript, including Appendices A–J, was read; no separate journal-edition supplementary PDF was supplied.
+- SI: the complete supplied author manuscript, including figures and references, was read; its separate supplementary material and the appendix referenced for CIFAR architecture details are absent.
+- InfLoRA's four-page supplement was subsequently located and read; its earlier tracker status should be upgraded from READ_MAIN_ONLY to main+supplement reviewed.
+- The supplied LwF document is the 2017 arXiv revision of the ECCV 2016 work; do not silently treat it as an exact proceedings-version transcription.
 - DPR (arXiv:2611.20619) is an additional 2026 novelty-watch paper, not part of the peer-reviewed core 20.
 
 "Reviewed" here means the available parsed full text and accessible figures/tables/equations were examined. It does not claim pixel-perfect OCR verification of every publisher PDF image where the source was unavailable.

@@ -78,12 +78,17 @@ Run in this order, one process per GPU at a time:
 python FSCCL76/run_protocol.py --protocol P0 --method H6 --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA1B-smoke-control
 python FSCCL76/run_protocol.py --protocol P1 --method H6 --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA1B-smoke-control
 
-# Then candidate seed 0 only.
+# Candidate P0 seed 0. Inspect its task-wise final row and runtime audit.
 python FSCCL76/run_protocol.py --protocol P0 --method H6-TEMA1B --candidate-profile "$PROFILE" --seed 0 --gpu 1 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA1B-smoke-candidate
+```
+
+Only if P0 completes, all runtime invariants pass, and its old-task final accuracies satisfy the non-collapse check in §6, run P1 candidate seed 0:
+
+```bash
 python FSCCL76/run_protocol.py --protocol P1 --method H6-TEMA1B --candidate-profile "$PROFILE" --seed 0 --gpu 3 --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA1B-smoke-candidate
 ```
 
-Total: 2 H6 controls + 2 H6-TEMA1B candidates. No P2/P3 training, no candidate seed 1/2.
+Total maximum: 2 H6 controls + 2 H6-TEMA1B candidates. A P0 structural failure means stop after 3 runs. No P2/P3 training, no candidate seed 1/2.
 
 Reuse only protocol-matched official B0 references from the audited H6-RPB archive:
 - P0 canonical T10, same seed 0.

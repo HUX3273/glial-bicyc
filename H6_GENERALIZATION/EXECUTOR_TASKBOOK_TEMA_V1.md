@@ -52,14 +52,10 @@ for P in P0 P1 P2 P3; do
   python FSCCL76/run_protocol.py --protocol "$P" --method H6-TEMA --candidate-profile "$PROFILE" --seed 0 --gpu "$GPU" --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA-v1-candidate-dryrun --dry-run || exit 1
 done
 
-# Matched official B0 dry-runs for the non-canonical protocols.
-for P in P1 P2 P3; do
-  GPU=3; [ "$P" = P2 ] && GPU=4; [ "$P" = P3 ] && GPU=5
-  python FSCCL76/run_protocol.py --protocol "$P" --method B0 --seed 0 --gpu "$GPU" --nepochs 30 --stage validation --run-root "$ROOT" --tag H6-TEMA-v1-matched-B0-dryrun --dry-run || exit 1
-done
+# Reuse the audited, protocol-matched B0 references listed below; no B0 dry-run is needed.
 ```
 
-This is 11 dry-runs. Confirm that P1/P2/P3 B0 identities contain the exact protocol task count and class-order SHA. If any compile, unit test, dry-run or identity check fails, stop and report; do not start training.
+This is 8 dry-runs. Before training, verify the reused B0 references below have exact protocol task count, class-order SHA, seed and 30ep budget. If any compile, unit test, dry-run or identity check fails, stop and report; do not start training.
 
 ## 4. Formal 30ep/task matrix
 
@@ -72,15 +68,18 @@ PROFILE=H6_GENERALIZATION/profiles/h6_tema_v1.json
 
 Run in this order:
 
-1. **Matched B0:** P1/P2/P3 × seeds 0/1/2 = 9 runs. Use `--method B0` and the protocol file selected by `--protocol`; this must load that protocol's exact class order and task partition.
-2. **H6 controls:** P0/P1/P2/P3 × seeds 0/1/2 = 12 runs, no candidate profile and no H6 candidate environment keys.
-3. **H6-TEMA:** P0/P1/P2/P3 × seeds 0/1/2 = 12 runs, using the single candidate profile.
+1. **H6 controls:** P0/P1/P2/P3 × seeds 0/1/2 = 12 runs, no candidate profile and no H6 candidate environment keys.
+2. **H6-TEMA:** P0/P1/P2/P3 × seeds 0/1/2 = 12 runs, using the single candidate profile.
 
-Reuse the audited official P0/T10 B0 runs only if the recorded class-order SHA exactly matches P0's protocol manifest and the task count is 10. Do not reuse that P0/T10 reference for P1, P2 or P3. P1/P2 are different class permutations; P3 is 20 tasks × 5 classes.
+Reuse protocol-matched official B0 references already audited in the H6 result archive:
+- P0 canonical T10: `runs/cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{0,1,2}`.
+- P1/P2 permutation T10 and P3 canonical T20: `runs_fsccl76/stage2_validation30_20261210`, as recorded in `H6_GENERALIZATION/RESULTS_H6_RPB_V1_20261211/runs.csv` and `RESULTS_H6_RPB_V1.md`.
 
-Use the established GPU mapping P0=1, P1=3, P2=4, P3=5. Within each seed wave, run available protocols concurrently; finish the wave before advancing. Complete the B0 phase before H6 controls, and controls before candidates. No overlapping runs on the same GPU.
+Do **not** reuse the P1/P2/P3 B0 references from EWK/EAPG; those files point to P0 canonical T10 runs. For every reused B0 reference, confirm the run's protocol, class-order SHA, task count, seed, 30ep budget and official-source identity before aggregation.
 
-Total new runs: 33 (9 B0 + 12 H6 + 12 H6-TEMA). P0 B0 references are reused, not rerun.
+Use the established GPU mapping P0=1, P1=3, P2=4, P3=5. Within each seed wave, run four protocols concurrently; finish the wave before advancing. Complete all H6 controls before candidates. No overlapping runs on the same GPU.
+
+Total new runs: 24 (12 H6 + 12 H6-TEMA). All 12 matched B0 references are reused, not rerun.
 
 ## 5. Runtime and result reporting
 

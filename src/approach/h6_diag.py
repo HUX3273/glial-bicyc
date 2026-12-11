@@ -213,6 +213,7 @@ def _fingerprints_unchanged(before: Sequence[Mapping[str, Any]],
 # operator helpers
 # ---------------------------------------------------------------------------
 _LEBT_NAMES = ("P_A", "P_D", "U_old", "U_new", "M_A", "M_D")
+_OPERATOR_NAMES = tuple("lebt_" + name for name in _LEBT_NAMES) + ("apg_K", "apg_P")
 
 
 def _lebt_parts(appr: Any) -> Dict[str, Any]:
@@ -232,15 +233,117 @@ def _apg_parts(appr: Any) -> Dict[str, Any]:
     return {"K": exact_k, "P": operator}
 
 
-def _operator_arrays(prefix: str, appr: Any) -> Dict[str, Any]:
+def _feature_dim(appr: Any) -> int:
+    value = getattr(appr, "S", None)
+    if value is None:
+        return 0
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _expected_operator_shape(name: str, feature_dim: int) -> Tuple[int, ...]:
+    if name.endswith("lebt_M_A") or name.endswith("lebt_M_D"):
+        return (int(feature_dim),)
+    return (int(feature_dim), int(feature_dim))
+
+
+def _operator_actual_shape(value: Any) -> Tuple[int, ...]:
+    if torch.is_tensor(value):
+        return tuple(int(dim) for dim in value.shape)
+    return tuple(int(dim) for dim in np.shape(value))
+
+
+def _attach_operator_array(payload: Dict[str, Any], key: str, value: Any,
+                           expected_shape: Tuple[int, ...]) -> None:
+    """Store one operator with an explicit presence flag and actual shape.
+
+    Absence is represented by ``*_matrix_available=0`` plus an empty
+    ``*_matrix_shape``.  A present matrix with the wrong feature dimension is
+    a malformed diagnostic artifact, not a usable mechanism observation, so it
+    fails closed before anything is written.
+    """
+    present = value is not None
+    actual_shape = _operator_actual_shape(value) if present else ()
+    if present and actual_shape != tuple(expected_shape):
+        raise RuntimeError(
+            "H6 diagnostics operator %s has shape %s, expected %s"
+            % (key, actual_shape, tuple(expected_shape)))
+    payload[key] = _to_numpy(value)
+    payload[key + "_matrix_available"] = np.asarray(int(present), dtype=np.int64)
+    if present:
+        payload[key + "_matrix_shape"] = np.asarray(actual_shape, dtype=np.int64)
+    else:
+        payload[key + "_matrix_shape"] = np.empty((0,), dtype=np.int64)
+
+
+def _operator_arrays(prefix: str, appr: Any,
+                     feature_dim: Optional[int] = None) -> Dict[str, Any]:
+    """Serialize LEBT/APG matrices and audit presence plus exact dimensions.
+
+    The H6 feature width is ``appr.S``.  Every present matrix must match its
+    natural shape: P_A/P_D/U_old/U_new and APG K/P are ``(S, S)``; M_A/M_D are
+    ``(S,)``.  A missing matrix is recorded as ``available=0`` with an empty
+    shape array rather than being inferred from an empty payload.
+    """
+    dim = int(_feature_dim(appr) if feature_dim is None else feature_dim)
     lebt = _lebt_parts(appr)
     apg = _apg_parts(appr)
-    payload: Dict[str, Any] = {}
+    payload: Dict[str, Any] = {
+        prefix + "operator_feature_dim": np.asarray(dim, dtype=np.int64),
+        prefix + "operator_audit_ok": np.asarray(0, dtype=np.int64),
+    }
     for name in _LEBT_NAMES:
-        payload[prefix + "lebt_" + name] = _to_numpy(lebt.get(name))
-    payload[prefix + "apg_K"] = _to_numpy(apg.get("K"))
-    payload[prefix + "apg_P"] = _to_numpy(apg.get("P"))
+        key = prefix + "lebt_" + name
+        _attach_operator_array(
+            payload, key, lebt.get(name), _expected_operator_shape(key, dim))
+    for name in ("K", "P"):
+        key = prefix + "apg_" + name
+        _attach_operator_array(
+            payload, key, apg.get(name), _expected_operator_shape(key, dim))
+    payload[prefix + "operator_audit_ok"] = np.asarray(1, dtype=np.int64)
     return payload
+
+
+def _apg_p_to_pre_train(payload: Dict[str, Any]) -> None:
+    """Relabel a task-start APG P capture as the pre-refresh diagnostic.
+
+    ``start_apg_P_available`` remains the operator-level metadata field owned
+    by ``_apg_metadata``.  The matrix-level audit is moved together with the
+    array so the later first-batch capture cannot inherit the pre-refresh shape
+    flag by accident.
+    """
+    payload["start_apg_P_pre_train"] = payload.pop("start_apg_P")
+    payload["start_apg_P_pre_train_matrix_available"] = payload.pop(
+        "start_apg_P_matrix_available")
+    payload["start_apg_P_pre_train_matrix_shape"] = payload.pop(
+        "start_apg_P_matrix_shape")
+    payload["start_apg_P"] = _to_numpy(None)
+    payload["start_apg_P_matrix_available"] = np.asarray(0, dtype=np.int64)
+    payload["start_apg_P_matrix_shape"] = np.empty((0,), dtype=np.int64)
+
+
+def _matrix_audit_entry(payload: Mapping[str, Any], key: str) -> Dict[str, Any]:
+    value = np.asarray(payload[key + "_matrix_available"])
+    available = int(value.item()) if value.size == 1 else 0
+    shape = [int(item) for item in np.asarray(
+        payload[key + "_matrix_shape"]).reshape(-1).tolist()]
+    return {"available": bool(available), "shape": shape}
+
+
+def _operator_audit_metadata(payload: Mapping[str, Any],
+                             prefix: str) -> Dict[str, Any]:
+    """Build a JSON-safe per-matrix availability/shape audit for the manifest."""
+    audit: Dict[str, Any] = {}
+    for name in _OPERATOR_NAMES:
+        key = prefix + name
+        if key + "_matrix_available" in payload:
+            audit[name] = _matrix_audit_entry(payload, key)
+    pre_train = prefix + "apg_P_pre_train"
+    if pre_train + "_matrix_available" in payload:
+        audit["apg_P_pre_train"] = _matrix_audit_entry(payload, pre_train)
+    return audit
 
 
 def _apg_metadata(prefix: str, appr: Any, task: int,
@@ -898,8 +1001,7 @@ class H6Diagnostics(object):
         # returns, so this pre_train P is not necessarily the operator used by
         # the first training batch.  Keep it explicitly labelled and finalize
         # start_apg_P at the first batch (see on_first_training_batch).
-        payload["start_apg_P_pre_train"] = payload.pop("start_apg_P")
-        payload["start_apg_P"] = _to_numpy(None)
+        _apg_p_to_pre_train(payload)
         payload.update(_apg_metadata("start_", appr, task, features=None))
         payload["start_apg_P_applied_first_batch"] = np.asarray(0, dtype=np.int64)
         payload["start_lebt_active"] = np.asarray(
@@ -927,9 +1029,7 @@ class H6Diagnostics(object):
         if task not in self._start_ops or self._start_written.get(task):
             return
         payload = dict(self._start_ops[task])
-        apg = _apg_parts(appr)
-        payload["start_apg_K"] = _to_numpy(apg.get("K"))
-        payload["start_apg_P"] = _to_numpy(apg.get("P"))
+        payload.update(_operator_arrays("start_", appr))
         payload["start_apg_P_capture"] = np.asarray(1, dtype=np.int64)
         payload.update(_apg_metadata("start_", appr, task, features=features))
         payload["start_lebt_active"] = np.asarray(
@@ -943,6 +1043,16 @@ class H6Diagnostics(object):
         for name in ("lebt_P_A", "lebt_P_D", "lebt_U_old", "lebt_U_new",
                      "lebt_M_A", "lebt_M_D", "apg_K", "apg_P"):
             end_payload["end_" + name] = _to_numpy(None)
+            end_payload["end_" + name + "_matrix_available"] = np.asarray(
+                0, dtype=np.int64)
+            end_payload["end_" + name + "_matrix_shape"] = np.empty(
+                (0,), dtype=np.int64)
+        end_payload["end_operator_audit_ok"] = np.asarray(0, dtype=np.int64)
+        end_payload["end_apg_P_pre_train"] = _to_numpy(None)
+        end_payload["end_apg_P_pre_train_matrix_available"] = np.asarray(
+            0, dtype=np.int64)
+        end_payload["end_apg_P_pre_train_matrix_shape"] = np.empty(
+            (0,), dtype=np.int64)
         end_payload["end_lebt_active"] = np.asarray(-1, dtype=np.int64)
         end_payload["end_apg_present"] = np.asarray(-1, dtype=np.int64)
         combined = dict(payload)
@@ -954,7 +1064,13 @@ class H6Diagnostics(object):
         self._write_npz(path, combined, "operators_start_end",
                         {"capture": "start_at_first_training_batch",
                          "start_apg_P_pre_train": "stale_pre_refresh_diagnostic_only",
-                         "start_apg_P_applied_first_batch": int(applied)})
+                         "start_apg_P_applied_first_batch": int(applied),
+                         "operator_audit": "available_and_shape_per_matrix",
+                         "operator_feature_dim": int(_feature_dim(appr)),
+                         "start_operator_matrix_audit": _operator_audit_metadata(
+                             combined, "start_"),
+                         "end_operator_matrix_audit": _operator_audit_metadata(
+                             combined, "end_")})
         self._start_written[task] = True
         self._write_manifest()
 
@@ -1052,8 +1168,7 @@ class H6Diagnostics(object):
         start = dict(self._start_ops.get(task, {}))
         if not start:
             start = _operator_arrays("start_", appr)
-            start["start_apg_P_pre_train"] = start.pop("start_apg_P")
-            start["start_apg_P"] = _to_numpy(None)
+            _apg_p_to_pre_train(start)
             start.update(_apg_metadata("start_", appr, task, features=None))
             start["start_apg_P_applied_first_batch"] = np.asarray(0, dtype=np.int64)
             start["start_lebt_active"] = np.asarray(
@@ -1075,7 +1190,13 @@ class H6Diagnostics(object):
         self._write_npz(
             self.root / "state" / ("task_%02d_operators_start_end.npz" % task),
             payload, "operators_start_end",
-            {"start_apg_P_capture": int(capture)})
+            {"start_apg_P_capture": int(capture),
+             "operator_audit": "available_and_shape_per_matrix",
+             "operator_feature_dim": int(_feature_dim(appr)),
+             "start_operator_matrix_audit": _operator_audit_metadata(
+                 payload, "start_"),
+             "end_operator_matrix_audit": _operator_audit_metadata(
+                 payload, "end_")})
 
     def _write_full_gaussians(self, task: int, appr: Any) -> None:
         size = int(getattr(appr, "S", 0) or 0)

@@ -7,6 +7,7 @@ The suite uses only the Python standard library plus the repository's existing
 Torch/NumPy runtime.  It does not need pytest, a network, or a GPU.
 """
 import copy
+import json
 import os
 import random
 import sys
@@ -244,6 +245,17 @@ class TaskZeroAdapterTest(unittest.TestCase):
                     loaded["a_joint__weight"],
                     adapter.weight.detach().cpu().numpy()))
 
+            with np.load(str(Path(tmp) /
+                              "h6_internal/state/task_00_operators_start_end.npz"),
+                         allow_pickle=False) as operators:
+                self.assertEqual(
+                    0, int(operators["start_lebt_P_A_matrix_available"].item()))
+                self.assertEqual(0, operators["start_lebt_P_A_matrix_shape"].size)
+                self.assertEqual(
+                    0, int(operators["start_apg_P_matrix_available"].item()))
+                self.assertEqual(0, operators["start_apg_P_matrix_shape"].size)
+                self.assertEqual(1, int(operators["start_operator_audit_ok"].item()))
+
 
 class ApgMetadataTest(unittest.TestCase):
     @staticmethod
@@ -254,6 +266,7 @@ class ApgMetadataTest(unittest.TestCase):
         appr = type("FakeApgAppr", (), {})()
         appr._apg = _Apg()
         appr._current_operator = lambda: np.eye(4, dtype=np.float32)
+        appr.S = 4
         appr.apg_mode = "plastic"
         appr.apg_start_task = int(start_task)
         appr.apg_end_task = 999999
@@ -280,6 +293,13 @@ class ApgMetadataTest(unittest.TestCase):
                 self.assertEqual(0, int(loaded["start_apg_epoch_first_batch"].item()))
                 self.assertTrue(np.allclose(loaded["start_apg_P_pre_train"], np.eye(4)))
                 self.assertTrue(np.allclose(loaded["start_apg_P"], np.eye(4)))
+                self.assertEqual(
+                    1, int(loaded["start_apg_P_matrix_available"].item()))
+                self.assertEqual([4, 4], loaded["start_apg_P_matrix_shape"].tolist())
+                self.assertEqual(
+                    1, int(loaded["start_apg_P_pre_train_matrix_available"].item()))
+                self.assertEqual(
+                    [4, 4], loaded["start_apg_P_pre_train_matrix_shape"].tolist())
 
             diag.on_task_start(2, appr)
             diag.on_first_training_batch(2, appr, features)
@@ -297,6 +317,126 @@ class ApgMetadataTest(unittest.TestCase):
                 self.assertEqual(0, int(loaded["start_apg_P_applied_first_batch"].item()))
                 self.assertEqual(
                     0, int(loaded["start_apg_features_requires_grad"].item()))
+
+
+class OperatorAuditTest(unittest.TestCase):
+    @staticmethod
+    def _appr(dim=4):
+        class _Lebt(object):
+            def __init__(self, S):
+                self.P_A = torch.eye(S)
+                self.P_D = torch.eye(S)
+                self.U_old = torch.eye(S)
+                self.U_new = torch.eye(S)
+                self.M_A = torch.ones(S)
+                self.M_D = torch.ones(S)
+
+        class _Apg(object):
+            def __init__(self, S):
+                self.K = np.eye(S, dtype=np.float32)
+                self.P = np.eye(S, dtype=np.float32)
+
+        appr = type("FakeOperatorAppr", (), {})()
+        appr.S = int(dim)
+        appr._lebt = _Lebt(dim)
+        appr._apg = _Apg(dim)
+        appr._current_operator = lambda: appr._apg.P
+        appr.task_offset = [0, dim]
+        appr.lebt_active = True
+        appr.apg_mode = "plastic"
+        appr.apg_start_task = 0
+        appr.apg_end_task = 999999
+        appr.apg_epoch_start = 0
+        appr.apg_epoch_end = 999999
+        appr._apg_epoch = 0
+        return appr
+
+    def test_records_available_and_shape_for_every_matrix(self):
+        appr = self._appr()
+        payload = h6_diag._operator_arrays("audit_", appr)
+        self.assertEqual(1, int(payload["audit_operator_audit_ok"].item()))
+        self.assertEqual(4, int(payload["audit_operator_feature_dim"].item()))
+        expected = {
+            "audit_lebt_P_A": [4, 4],
+            "audit_lebt_P_D": [4, 4],
+            "audit_lebt_U_old": [4, 4],
+            "audit_lebt_U_new": [4, 4],
+            "audit_lebt_M_A": [4],
+            "audit_lebt_M_D": [4],
+            "audit_apg_K": [4, 4],
+            "audit_apg_P": [4, 4],
+        }
+        for key, shape in expected.items():
+            self.assertEqual(1, int(payload[key + "_matrix_available"].item()))
+            self.assertEqual(shape, payload[key + "_matrix_shape"].tolist())
+
+    def test_missing_matrices_are_explicitly_marked_absent(self):
+        appr = type("FakeMissingOperatorAppr", (), {})()
+        appr.S = 4
+        appr._lebt = None
+        appr._apg = None
+        payload = h6_diag._operator_arrays("audit_", appr)
+        for name in h6_diag._OPERATOR_NAMES:
+            key = "audit_" + name
+            self.assertEqual(0, int(payload[key + "_matrix_available"].item()))
+            self.assertEqual(0, payload[key + "_matrix_shape"].size)
+            self.assertEqual(0, payload[key].size)
+
+    def test_wrong_dimensions_fail_closed(self):
+        cases = ("lebt_P_A", "lebt_M_D", "apg_K")
+        for name in cases:
+            with self.subTest(name=name):
+                appr = self._appr()
+                if name == "lebt_P_A":
+                    appr._lebt.P_A = torch.eye(3)
+                elif name == "lebt_M_D":
+                    appr._lebt.M_D = torch.ones(4, 4)
+                else:
+                    appr._apg.K = np.eye(5, dtype=np.float32)
+                with self.assertRaises(RuntimeError):
+                    h6_diag._operator_arrays("audit_", appr)
+
+    def test_task_file_records_start_and_end_matrix_shapes(self):
+        appr = self._appr()
+        with tempfile.TemporaryDirectory() as tmp:
+            diag = H6Diagnostics(root=str(Path(tmp) / "h6_internal"), enabled=True)
+            diag.on_task_start(0, appr)
+            diag.on_first_training_batch(
+                0, appr, torch.zeros(2, 4, requires_grad=True))
+            diag._write_operators_end(0, appr)
+            path = Path(tmp) / "h6_internal/state/task_00_operators_start_end.npz"
+            with np.load(str(path), allow_pickle=False) as loaded:
+                for prefix in ("start_", "end_"):
+                    self.assertEqual(
+                        1, int(loaded[prefix + "lebt_P_A_matrix_available"].item()))
+                    self.assertEqual(
+                        [4, 4], loaded[prefix + "lebt_P_A_matrix_shape"].tolist())
+                    self.assertEqual(
+                        1, int(loaded[prefix + "apg_P_matrix_available"].item()))
+                    self.assertEqual(
+                        [4, 4], loaded[prefix + "apg_P_matrix_shape"].tolist())
+                self.assertEqual(
+                    1, int(loaded["start_operator_audit_ok"].item()))
+                self.assertEqual(1, int(loaded["end_operator_audit_ok"].item()))
+                self.assertEqual(
+                    4, int(loaded["start_operator_feature_dim"].item()))
+                self.assertEqual(
+                    4, int(loaded["end_operator_feature_dim"].item()))
+            diag._write_manifest()
+            manifest = json.loads(
+                (Path(tmp) / "h6_internal/manifest.json").read_text(encoding="utf-8"))
+            artifact = next(
+                item for item in manifest["artifacts"]
+                if item["path"] == "state/task_00_operators_start_end.npz")
+            start_audit = artifact["metadata"]["start_operator_matrix_audit"]
+            end_audit = artifact["metadata"]["end_operator_matrix_audit"]
+            self.assertEqual(
+                {"available": True, "shape": [4, 4]}, start_audit["lebt_P_A"])
+            self.assertEqual(
+                {"available": True, "shape": [4, 4]},
+                start_audit["apg_P_pre_train"])
+            self.assertEqual(
+                {"available": True, "shape": [4, 4]}, end_audit["apg_P"])
 
 
 class CoverageCompletenessTest(unittest.TestCase):

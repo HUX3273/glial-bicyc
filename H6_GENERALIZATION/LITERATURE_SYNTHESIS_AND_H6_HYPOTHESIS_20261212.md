@@ -140,3 +140,10 @@ GPM derives that fully connected weight gradients lie in the span of layer input
 Critical protocol caveat: GPM's near-zero forgetting on split CIFAR-100 and miniImageNet is primarily reported in multi-head/task-incremental settings. Its appendix's separate class-incremental, no-task-hint test is much weaker (ACC 70.67, BWT −0.26), and the authors state replay may be inevitable for strong class-incremental performance. Do not treat its multi-head forgetting result as a direct H6 precedent.
 
 For H6, GPM is a mathematical ancestor of gradient projection, not the same operator: GPM projects parameter gradients; H6's P_A is a feature-output residual spectral route. The next diagnosis must keep these spaces distinct and test whether P_A preserves actual old-class decision-relevant feature directions.
+
+
+## 14. SGP (AAAI 2023): importance-scaled gradient projection
+
+SGP generalizes GPM by retaining a per-basis importance vector λ. The new gradient is g' = g − MΛMᵀg, so basis i is updated with scale 1−λ_i while the orthogonal component remains unchanged. Basis importance is derived from singular values and accumulated across tasks, capped at 1. Its task-incremental multi-head CIFAR-100 T10 result is ACC 76.05/BWT −0.01 versus GPM 72.48/−0.00; miniImageNet T20 is 62.83/−0.01 versus GPM 60.41/−0.00. The gain in forward transfer comes with slightly more forgetting.
+
+For H6, this is a conceptual ancestor of scaled protection, but it operates in parameter-gradient space, whereas H6 P_A routes adapter output residuals in feature space. Its multi-head results are not direct evidence for strict class-incremental H6. The relevant question is whether H6's spectral weights encode old-class Gaussian decision sensitivity, not whether a scaled projection exists.

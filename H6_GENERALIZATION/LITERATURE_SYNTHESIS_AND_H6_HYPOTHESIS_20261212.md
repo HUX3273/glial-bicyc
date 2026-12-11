@@ -1,0 +1,69 @@
+# H6 文献综合与下一步诊断（2026-12-12）
+
+**状态：** 仅完成第一批 4 篇全文阅读；无训练授权；H6 代码未修改。  
+**研究主线：** H6 内部更新/映射规则的跨任务协议泛化。TEMA1B 已关闭，不再扩展。
+
+## 1. 第一批全文阅读结论
+
+### LDC (ECCV 2024)
+问题：相邻任务 backbone feature drift 使旧类 prototype 坐标失效。方法：冻结相邻两个 backbone，在当前任务数据上拟合 forward projector p_F^t，以 MSE 对齐旧/新特征，再将旧 prototype 映射到新空间。线性层效果最好。  
+与 H6 的关系：核心思想与 H6 的 A_t 映射相同；H6 已经比 LDC 多了双向/循环约束、APG 和完整 Gaussian sample/covariance transport。LDC 不解决 current-task support 到 old-class support 的外推问题。不能把“再加一个线性 projector”作为创新。
+
+### ADC (CVPR 2024)
+问题：当前 task 的全局平均漂移不能准确估计每个旧类的语义漂移。方法：从当前 task 中选择与某旧类 prototype 最近的图像，针对该旧类做 targeted input perturbation，生成 pseudo-exemplars，再用新旧 backbone 的 feature 差估计该类 mean shift。  
+与 H6 的关系：最有价值的是“旧类条件支持域”的思想，而不是攻击本身。ADC 只校正 means，不处理 full Gaussian covariance；H6 不应直接替换成 ADC。它提示我们应测量 H6 的 A_t 对不同旧类条件支持域的误差。
+
+### EFC (ICLR 2024)
+问题：feature distillation 过于各向同性、损害 plasticity；只训练新类分类器则导致 inter-task confusion。方法：用分类器对 feature 的局部敏感度构造 Empirical Feature Matrix (EFM)，以 delta^T(lambda E+eta I)delta 选择性惩罚 classifier-sensitive drift，并配合 Gaussian prototype rehearsal / PR-ACE。prototype mean 用 EFM 距离核加权 current-task drift 更新。  
+与 H6 的关系：可迁移的是“按当前分类读出敏感度衡量 feature drift”；但原论文推导基于线性 softmax classifier，H6 使用 Gaussian generative readout，不能照搬 EFM。必须从 H6 的 Gaussian log-posterior 推导其对应敏感度，且先证明它比几何距离更能预测真实旧类读出损伤。
+
+### EFC++ (IJCV 2026)
+问题：EFC 的 PR-ACE 在 backbone 仍变化时反复使用旧 prototypes，导致 prototypes 在 epoch 内过时；prototype CE 反向梯度又进一步推动 backbone 漂移，早期任务受影响更大。方法：分离 backbone learning 与 classifier rebalancing；先用 EFM 学 backbone，再用 EFM 加权 drift 更新 old means，最后冻结 backbone，以旧 Gaussian prototypes + 当前 task features 训练全局 classifier。  
+关键结果：Cold Start 多个设置较 EFC 提升约 3–4 pp；真实 old means 的收益明显大于真实 covariances 的收益。作者将更准确地估计 old means 视为主要开放问题。  
+与 H6 的关系：H6 的 adapt_distributions 已在 task training 之后独立训练 A_t，再 transport Gaussian samples；所以 EFC++ 的 post-training head phase 不能直接等同于 H6 的 Bayes readout。最有价值的是按 class age 诊断 mean transport error，并分离 backbone update 与 prototype transport 两个阶段。
+
+## 2. H6 当前实现的代码事实
+
+在冻结 H6 源码分支 fsccl76-h6-generalization-audit 中，src/approach/bicyc.py::adapt_distributions 的核心流程是：
+
+1. 保存 old_means、old_covs。
+2. 当前 task 图片分别经过 old_model 与当前 model，得到 z_old、z_new。
+3. 训练 adapter A_t，最小化 MSE(A_t(z_old), z_new)，可选加 loss_ac。
+4. adaptation_strategy=full 时，对每个旧类从 N(mu_c,Sigma_c) 采样 N 个 feature，全部经过 A_t，再重新估计 mean/covariance。
+5. 每个任务边界重复；旧类会经历多个连续 A_t 映射，而每个 A_t 的监督支持主要是新任务数据。
+
+这确认了一个清晰的统计问题：A_t 的训练支持域是当前 task 的图像特征，但部署支持域是所有历史类的 Gaussian 样本。低训练 MSE 不保证对老类条件分布的正确外推。不能仅凭这个结构事实就认定它是遗忘根因，必须测量。
+
+## 3. 不能重复的旧路线
+
+- LDC 式未加诊断的额外 projector：概念已存在，且没有解决支持域外推。
+- ADC 式 mean-only update：不覆盖 H6 的 covariance transport，且不应在没有类条件诊断前直接替换。
+- EFM 直接移植：分类器假设不一致，必须先从 Gaussian readout 推导。
+- ECAF-R2：D∘A 的 W2/后验目标下降，但实际 A 输出读出与旧类可分性恶化。
+- ECAF-R3：直接 pairwise Mahalanobis 几何保持也未改善真实 readout。
+- TEMA1B：结构分离正确，但 P0/P1 的 A_last、A_inc、F_last 均输给同 commit H6，关闭。
+
+## 4. 当前可证伪假设
+
+**H-TC2：H6 的协议敏感性部分来自 task-conditioned adapter 的支持域外推误差及其跨边界复合；但该误差与 class age、class order、LEBT/APG 激活阶段、任务预算存在交互，不应预设为单调年龄规律。**
+
+需要回答：
+1. 每个 A_t 在 current-task fit support 上误差多大？
+2. 同一 A_t 在 old-class held-out images / old Gaussian support 上误差多大？
+3. 误差是否按 class/task age、task order、T10/T20 增长？
+4. 旧类决策函数的损伤发生在 backbone update 后、prototype transport 后，还是两者都有？
+5. mean displacement 与 covariance distortion 哪一个真正解释 H6 的 task-wise F_last？
+
+**候选研究方向（尚未批准实现）：** 直接从 H6 Gaussian log-posterior 推导 readout-sensitive local metric / signed class-conditional functional damage，再将其用于 H6 现有 A_t 的目标或更新规则。它必须与 EFC 的 softmax EFM、ADC 的 class-conditioned drift、LDC 的 forward map、DPCR 的 classifier reconstruction 区分清楚。不能先命名为新机制或宣称创新。
+
+## 5. 现在需要 Executor 的唯一任务
+
+先做只读归档盘点，确认 Stage 2R 既有 run 是否保留了逐任务 means/covs、adapter 参数、LEBT/APG traces。此步骤不是训练实验，也不修改 H6。任务书见 H6_INTERNAL_GENERALIZATION_TASKBOOK.md。
+
+若档案有足够状态，先做纯离线计算；若不足，才由 Brain 决定是否安排一次 instrumentation-only H6 诊断 run。没有进一步授权不得训练。
+
+## 6. 阅读状态与证据标准
+
+已完整读取：LDC 主文（其独立 supplementary 不在主 PDF 中）；ADC 主文+supplementary；EFC 主文+Appendices A–K；EFC++ Springer HTML 主文（独立 supplementary PDF 当前不可访问）。  
+剩余 16 篇尚未全文阅读。不得声称核心 20 篇已经全部精读；每篇需记录主文、附录、图表、公式、代码、协议和失败边界。  
+核心文献清单与筛选标准在 Undermind workspace 的 20 Core Papers Reading Protocol.md。该文件中 iCaRL 与 LwF 已列入 20 篇计划，但因 Undermind 检索配额限制，尚未作为 reference objects 添加到 curated folder。

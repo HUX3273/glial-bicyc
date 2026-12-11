@@ -1113,6 +1113,13 @@ def main() -> int:
                 raise RuntimeError("H6-TEMA1B did not initialize from task 0")
             if not records[0].get("old_model_preserved") or not records[0].get("teacher_separate_object"):
                 raise RuntimeError("H6-TEMA1B task-0 teacher is not separate from old_model")
+            for rec in records:
+                expected_task0_weight = (
+                    1.0 if int(rec["task"]) == 1
+                    else float(decay ** (int(rec["task"]) - 1))
+                )
+                if abs(float(rec.get("task0_weight", -1)) - expected_task0_weight) > 1e-10:
+                    raise RuntimeError(f"H6-TEMA1B task-0 weight record mismatch: {rec}")
             for rec in records[1:]:
                 if (rec.get("update") != "ema_update"
                         or abs(float(rec.get("decay", -1)) - decay) > 1e-12
@@ -1123,7 +1130,10 @@ def main() -> int:
                 if (not rec.get("old_model_preserved")
                         or not math.isfinite(float(rec.get("relative_rmse", float("nan"))))
                         or not math.isfinite(float(rec.get("scale", float("nan"))))
-                        or float(rec.get("scale", 0.0)) <= 0):
+                        or float(rec.get("scale", 0.0)) <= 0
+                        or int(rec.get("samples", 0)) > 1024
+                        or not math.isfinite(float(rec.get("orthogonality_error", float("nan"))))
+                        or float(rec.get("orthogonality_error", float("inf"))) > 1e-4):
                     raise RuntimeError(f"H6-TEMA1B alignment audit invalid: {rec}")
             if not alignments[0].get("identity"):
                 raise RuntimeError("H6-TEMA1B task-1 alignment must be identity")

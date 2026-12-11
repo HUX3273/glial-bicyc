@@ -49,6 +49,23 @@ _FUSION_TO_BASE = {
     "lebt_apg_naive": "all",
 }
 
+def build_h6_teacher_ema_decay(num_tasks):
+    """Normalize historical-teacher decay to the full task horizon.
+
+    The teacher starts as the task-0 model at task 1. It is updated once
+    before each later task, so T-2 EMA updates occur by the final task.
+    Choosing rho=exp(-1/(T-2)) gives the task-0 checkpoint the same final
+    coefficient exp(-1) for any protocol length T>=3.
+    """
+    total = int(num_tasks)
+    if total < 2:
+        raise ValueError("num_tasks must be >= 2")
+    if total == 2:
+        return 0.0
+    return math.exp(-1.0 / float(total - 2))
+
+
+
 def build_observed_task_offsets(task_offset_prefix, incoming_classes):
     """Complete the live ``task_offset`` prefix with the current task boundary.
 
@@ -344,6 +361,19 @@ class Appr(LEBTAppr, APGAppr):
             }.get(raw, raw)
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
+        # H6-TEMA: alter only how the existing old_model teacher is refreshed.
+        # No extra loss, adapter, replay path or optimizer is introduced.
+        self.h6_teacher_ema_enabled = (
+            os.environ.get("GLIA_H6_TEACHER_EMA", "0").strip() == "1"
+        )
+        self.h6_teacher_num_tasks = int(kwargs.get("num_tasks", 0) or 0)
+        self.h6_teacher_ema_decay = (
+            build_h6_teacher_ema_decay(self.h6_teacher_num_tasks)
+            if self.h6_teacher_ema_enabled else 0.0
+        )
+        self._h6_teacher_ema_model = None
+        self._h6_teacher_ema_last_task = -1
+        self._h6_teacher_ema_records = []
         # H6-EAPG: preserve the frozen H6 profile/hash while activating the
         # existing APG route from the first incremental task.  Only the
         # plastic feature-gradient route changes; transport/KD is untouched.
@@ -463,6 +493,74 @@ class Appr(LEBTAppr, APGAppr):
                 lr=float(os.environ.get("GLIA_FSCCL_LR", "0.02") or 0.02),
                 eps=float(os.environ.get("GLIA_FSCCL_EPS", "0.35") or 0.35),
             )
+
+    @torch.no_grad()
+    def _h6_update_historical_teacher(self, t):
+        """Replace the per-task teacher copy by a horizon-normalized EMA.
+
+        BiCyc's train_loop has already copied the immediately preceding model
+        into self.old_model before the first distillation batch. Task 1 seeds
+        the historical teacher from task 0; each later task folds the latest
+        checkpoint into that same existing teacher exactly once.
+        """
+        if not self.h6_teacher_ema_enabled or int(t) <= 0:
+            return
+        task = int(t)
+        if self._h6_teacher_ema_last_task == task:
+            return
+        if self.old_model is None:
+            raise RuntimeError("H6-TEMA requires BiCyc old_model before distillation")
+        if task == 1:
+            self._h6_teacher_ema_model = copy.deepcopy(self.old_model).eval()
+            self.old_model = self._h6_teacher_ema_model
+            source_task = 0
+            update_kind = "initialize_from_task0"
+        else:
+            teacher = self._h6_teacher_ema_model
+            if teacher is None or self._h6_teacher_ema_last_task != task - 1:
+                raise RuntimeError(
+                    f"H6-TEMA teacher history discontinuity before task {task}: "
+                    f"last={self._h6_teacher_ema_last_task}"
+                )
+            source = self.old_model
+            teacher_state = teacher.state_dict()
+            source_state = source.state_dict()
+            if teacher_state.keys() != source_state.keys():
+                raise RuntimeError("H6-TEMA teacher/source state keys differ")
+            decay = float(self.h6_teacher_ema_decay)
+            for key, target in teacher_state.items():
+                incoming = source_state[key]
+                if target.shape != incoming.shape or target.dtype != incoming.dtype:
+                    raise RuntimeError(f"H6-TEMA state mismatch at {key}")
+                if target.is_floating_point() or target.is_complex():
+                    target.mul_(decay).add_(incoming, alpha=1.0 - decay)
+                else:
+                    target.copy_(incoming)
+            teacher.eval()
+            self.old_model = teacher
+            source_task = task - 1
+            update_kind = "ema_update"
+        self._h6_teacher_ema_last_task = task
+        self._h6_teacher_ema_records.append({
+            "task": task,
+            "source_task": source_task,
+            "update": update_kind,
+            "decay": float(self.h6_teacher_ema_decay),
+            "initial_task0_weight": (
+                1.0 if task == 1
+                else float(self.h6_teacher_ema_decay ** (task - 1))
+            ),
+        })
+
+    def distill_bidirectional(
+        self, t, base_loss, features, distiller, adapter, images
+    ):
+        # Called after BiCyc train_loop refreshes old_model for this task.
+        # Update the persistent historical teacher once, before any batch KD.
+        self._h6_update_historical_teacher(t)
+        return super().distill_bidirectional(
+            t, base_loss, features, distiller, adapter, images
+        )
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""

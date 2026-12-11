@@ -606,7 +606,9 @@ class Appr(OfficialAppr):
             finally:
                 self.lambda_bi = _old_lam
         with torch.no_grad():
-            z_old = self.old_model(images)
+            _kd_feature_fn = getattr(self, "_h6_get_kd_features", None)
+            z_old = (_kd_feature_fn(images) if _kd_feature_fn is not None
+                     else self.old_model(images))
         ctl._laa_batch(t, base_loss, z_old)
         # ECAF layers 2-4: class-conditional re-touch of the old engrams, event-gated
         # capture, and the resulting PSD-bounded opening of the D router. Runs BEFORE

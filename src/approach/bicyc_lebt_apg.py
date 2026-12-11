@@ -32,7 +32,6 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
-import copy
 import math
 import os
 import random
@@ -532,7 +531,8 @@ class Appr(LEBTAppr, APGAppr):
         if self.old_model is None:
             raise RuntimeError("H6-TEMA requires BiCyc old_model before distillation")
         if task == 1:
-            self._h6_teacher_ema_model = copy.deepcopy(self.old_model).eval()
+            self._h6_teacher_ema_model = self.old_model
+            self._h6_teacher_ema_model.eval()
             self.old_model = self._h6_teacher_ema_model
             source_task = 0
             update_kind = "initialize_from_task0"

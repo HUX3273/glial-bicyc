@@ -108,11 +108,11 @@ Undermind's completed preliminary searches (not yet a substitute for full-text r
 - The official BiCyc foundation appears to correspond to the 2026 arXiv preprint *Two-Way Is Better Than One: Bidirectional Alignment with Cycle Consistency for Exemplar-Free Class-Incremental Learning* (Xu & Krawczyk, cite key Xu26b). It explicitly uses bidirectional feature maps, cycle consistency, and Gaussian prototype transport. Verify exact identity and full-text details before making any novelty claim.
 - LDC [Gom24] fits a linear old/new feature map on current-task inputs and transports old prototypes.
 - ADC [Gos24] estimates old prototype displacement from current-task examples.
-- AdaGauss [Ryp24] transports old Gaussian means/covariances using an adapter fitted on current-task feature pairs.
+- AdaGauss [Ryp24] transports old Gaussian means/covariances using an adapter fitted on current-task feature pairs and adds an anti-collapse loss; this is the closest direct comparator to H6's Gaussian transport.
 - DPCR [He25b] estimates semantic shift and reconstructs the classifier from stored old-class statistics.
 - EFC/EFC++ [Mag24, Mag25] weight feature drift by classifier sensitivity and rebalance prototypes.
 - SCROLL [Wan25m] provides explicit 10/50-increment and uneven-arrival schedule robustness, but its strongest invariance is tied to fixed representations and stated task-arrival assumptions.
-- InfLoRA [Lia24], EASE [Zho24d], and GACL [Zhu24f] are strong contemporary CIL baselines with different update/state assumptions.
+- InfLoRA [Lia24] and GACL [Zhu24f] are contemporary CIL comparators with different update/state assumptions. EASE was removed from the curated core set because its pre-trained, expandable-branch setting is less aligned with H6's from-scratch fixed-architecture problem.
 
 **Therefore, the existence of sequential prototype transport, or fitting a map on current-task data and applying it to old prototypes, is not novel by itself.** The research contribution must be narrower and stronger:
 

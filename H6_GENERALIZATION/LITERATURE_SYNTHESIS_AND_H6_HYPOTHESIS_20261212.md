@@ -17,7 +17,7 @@
 问题：feature distillation 过于各向同性、损害 plasticity；只训练新类分类器则导致 inter-task confusion。方法：用分类器对 feature 的局部敏感度构造 Empirical Feature Matrix (EFM)，以 delta^T(lambda E+eta I)delta 选择性惩罚 classifier-sensitive drift，并配合 Gaussian prototype rehearsal / PR-ACE。prototype mean 用 EFM 距离核加权 current-task drift 更新。  
 与 H6 的关系：可迁移的是“按当前分类读出敏感度衡量 feature drift”；但原论文推导基于线性 softmax classifier，H6 使用 Gaussian generative readout，不能照搬 EFM。必须从 H6 的 Gaussian log-posterior 推导其对应敏感度，且先证明它比几何距离更能预测真实旧类读出损伤。
 
-### EFC++ (IJCV 2026)
+### EFC++ (IJCV 2025)
 问题：EFC 的 PR-ACE 在 backbone 仍变化时反复使用旧 prototypes，导致 prototypes 在 epoch 内过时；prototype CE 反向梯度又进一步推动 backbone 漂移，早期任务受影响更大。方法：分离 backbone learning 与 classifier rebalancing；先用 EFM 学 backbone，再用 EFM 加权 drift 更新 old means，最后冻结 backbone，以旧 Gaussian prototypes + 当前 task features 训练全局 classifier。  
 关键结果：Cold Start 多个设置较 EFC 提升约 3–4 pp；真实 old means 的收益明显大于真实 covariances 的收益。作者将更准确地估计 old means 视为主要开放问题。  
 与 H6 的关系：H6 的 adapt_distributions 已在 task training 之后独立训练 A_t，再 transport Gaussian samples；所以 EFC++ 的 post-training head phase 不能直接等同于 H6 的 Bayes readout。最有价值的是按 class age 诊断 mean transport error，并分离 backbone update 与 prototype transport 两个阶段。

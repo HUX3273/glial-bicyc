@@ -1,0 +1,10 @@
+{
+  "name": "H6-TEMA-v1",
+  "description": "H6 with a task-horizon-normalized EMA update to its existing old_model teacher.",
+  "added_environment": {
+    "GLIA_H6_TEACHER_EMA": "1"
+  },
+  "frozen_base": "H6_eff / H6-EFF-PHASE20",
+  "formula": "rho_T = exp(-1/(T-2)); teacher_1 = model_0; teacher_t = rho_T * teacher_(t-1) + (1-rho_T) * model_(t-1), t>=2",
+  "scope": "Changes only the refresh rule of the existing old_model teacher; no new loss, adapter, replay, optimizer or APG/LEBT parameter."
+}

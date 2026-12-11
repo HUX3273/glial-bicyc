@@ -131,3 +131,12 @@ This is a hypothesis, not a conclusion. The archive inventory is the next requir
 InfLoRA designs each new LoRA update subspace as the intersection of the current-task input/gradient subspace N_t and the residual complement of old-task gradient subspace M_t^perp. DualGPM maintains the old basis with a task-dependent threshold; SVD extracts the low-rank basis B_t. It shows that tuning A_t is equivalent to updating the original weight only within span(rows(B_t)). Its key ablation shows that preserving only old directions harms plasticity, while using only new directions harms stability.
 
 Relevance: this is a pretrained, frozen-ViT PEFT method and is not directly transferable to H6's from-scratch backbone or feature-output P_A. The useful design principle is to inspect whether H6's task-conditioned projection preserves both old-required and new-useful directions, and to monitor subspace rank/energy as task count grows. Do not add LoRA branches or copy DualGPM into H6.
+
+
+## 13. GPM (ICLR 2021): distinguish parameter-gradient subspace from H6 feature-output routing
+
+GPM derives that fully connected weight gradients lie in the span of layer inputs and convolutional gradients lie in the span of input patches. It uses SVD of layer activations to store Core Gradient Space bases M^l, then projects future parameter gradients onto the orthogonal complement. Its task-dependent energy threshold controls the stability/plasticity trade-off and basis capacity; the official CIFAR-100 code explicitly raises epsilon_th from 0.97 by 0.003 per task.
+
+Critical protocol caveat: GPM's near-zero forgetting on split CIFAR-100 and miniImageNet is primarily reported in multi-head/task-incremental settings. Its appendix's separate class-incremental, no-task-hint test is much weaker (ACC 70.67, BWT −0.26), and the authors state replay may be inevitable for strong class-incremental performance. Do not treat its multi-head forgetting result as a direct H6 precedent.
+
+For H6, GPM is a mathematical ancestor of gradient projection, not the same operator: GPM projects parameter gradients; H6's P_A is a feature-output residual spectral route. The next diagnosis must keep these spaces distinct and test whether P_A preserves actual old-class decision-relevant feature directions.

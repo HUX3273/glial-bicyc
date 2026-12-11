@@ -32,6 +32,7 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import random

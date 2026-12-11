@@ -240,6 +240,9 @@ class TaskZeroAdapterTest(unittest.TestCase):
                 self.assertEqual(0, int(loaded["a_transport_available"].item()))
                 self.assertEqual(0, int(loaded["transport_executed"].item()))
                 self.assertEqual((4, 4), loaded["a_joint__weight"].shape)
+                self.assertTrue(np.allclose(
+                    loaded["a_joint__weight"],
+                    adapter.weight.detach().cpu().numpy()))
 
 
 class ApgMetadataTest(unittest.TestCase):
@@ -284,6 +287,16 @@ class ApgMetadataTest(unittest.TestCase):
                          allow_pickle=False) as loaded:
                 self.assertEqual(1, int(loaded["start_apg_P_available"].item()))
                 self.assertEqual(1, int(loaded["start_apg_P_applied_first_batch"].item()))
+
+            diag.on_task_start(3, appr)
+            diag.on_first_training_batch(
+                3, appr, torch.zeros(2, 4, requires_grad=False))
+            with np.load(str(Path(tmp) / "h6_internal/state/task_03_operators_start_end.npz"),
+                         allow_pickle=False) as loaded:
+                self.assertEqual(1, int(loaded["start_apg_P_available"].item()))
+                self.assertEqual(0, int(loaded["start_apg_P_applied_first_batch"].item()))
+                self.assertEqual(
+                    0, int(loaded["start_apg_features_requires_grad"].item()))
 
 
 class CoverageCompletenessTest(unittest.TestCase):

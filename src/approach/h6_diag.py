@@ -484,8 +484,8 @@ def run_support_audit(task: int,
     """
     del device  # retained for callers; the audit is CPU-only by contract.
     rng_before = snapshot_rng()
-    expected = _expected_classes(val_loaders)
     try:
+        expected = _expected_classes(val_loaders)
         if old_model is None:
             coverage = _class_coverage(expected, [], task_offset)
             coverage["classes_complete"] = False
@@ -664,8 +664,8 @@ def run_readout_audit(task: int,
         raise RuntimeError("readout audit requires model, means, and covs")
 
     rng_before = snapshot_rng()
-    expected = _expected_classes(val_loaders)
     try:
+        expected = _expected_classes(val_loaders)
         model_cpu = _cpu_copy(model)
         means_cpu = _cpu_tensor(means)
         covs_cpu = _cpu_tensor(covs)

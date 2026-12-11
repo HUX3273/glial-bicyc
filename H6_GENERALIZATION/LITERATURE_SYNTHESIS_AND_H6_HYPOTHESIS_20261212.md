@@ -67,3 +67,14 @@
 已完整读取：LDC 主文（其独立 supplementary 不在主 PDF 中）；ADC 主文+supplementary；EFC 主文+Appendices A–K；EFC++ Springer HTML 主文（独立 supplementary PDF 当前不可访问）。  
 剩余 16 篇尚未全文阅读。不得声称核心 20 篇已经全部精读；每篇需记录主文、附录、图表、公式、代码、协议和失败边界。  
 核心文献清单与筛选标准在 Undermind workspace 的 20 Core Papers Reading Protocol.md。该文件中 iCaRL 与 LwF 已列入 20 篇计划，但因 Undermind 检索配额限制，尚未作为 reference objects 添加到 curated folder。
+
+
+## 7. AdaGauss (NeurIPS 2024) — direct Gaussian covariance comparator
+
+AdaGauss must be part of the core 20 because it directly studies the same class-conditional Gaussian representation used by H6. Official code: https://github.com/grypesc/AdaGauss. Paper: https://arxiv.org/abs/2409.18265; NeurIPS 2024 proceedings PDF: https://www.proceedings.com/content/079/079017-2021open.pdf.
+
+Its central claim is that EFCIL methods which update the feature extractor but keep old class covariances fixed misrepresent old distributions; it also identifies task-recency bias caused by dimensionality collapse. It proposes (i) an auxiliary neural projector to transport Gaussian distributions between consecutive feature spaces, including covariance adaptation, and (ii) an anti-collapse loss during backbone training. This is much closer to H6 than EASE/InfLoRA because it explicitly models Gaussian covariance transport.
+
+**Novelty boundary:** H6 already has a learned old-to-new adapter and Monte Carlo re-estimation of old means/covariances. Therefore “learn a projector and update old Gaussian covariance” is not novel. The comparison must focus on the exact transport operator, how the adapter is fitted, how it generalizes beyond current-task support, how covariance rank/conditioning is controlled, and whether H6's signed task-wise functional damage can be predicted from these quantities. AdaGauss also adds anti-collapse training; that is not automatically transferable because H6's architecture, losses, and class-order protocol differ.
+
+This paper's full text is not yet included in the completed-read set; it is queued for the next reading batch.

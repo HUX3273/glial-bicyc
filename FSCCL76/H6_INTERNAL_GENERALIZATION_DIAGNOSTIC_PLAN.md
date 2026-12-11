@@ -130,3 +130,27 @@ The Stage 2R pattern is a 30ep/task result. The historical H6 P0 200ep evidence 
 The task-age hypothesis should therefore be tested as an interaction:
 `task age × LEBT/APG activation phase × per-task update budget × class order`.
 Do not infer a monotonic age law from the 30ep matrix, and do not claim the same failure mode at 200ep without matched evidence.
+
+## 12. Stronger prior evidence from archived ECAF-R2/R3 (do not repeat)
+
+The historical archived reports `ECAFR2_RESULTS.md`, `ECAFR3_DESIGN.md`, and `ECAFR3_RESULTS.md` were re-read. They provide more direct evidence about the prototype-transport path than the aggregate H6 metric matrix:
+
+### R2: distribution preservation through D∘A did not preserve the actual readout
+- R2 optimized Gaussian W2 between `D(A(z_c))` and the old Gaussian, while the classifier consumes the transported `A(z_c)) Gaussians.
+- The W2 objective decreased from 0.188 to 0.133 and covariance ratio rose from 0.629 to 0.723, but A_t fell from 64.8 to 32.9 and task0 from 41.2 to 10.6.
+- `hit_old=1.0` throughout: the old classes were not swallowed by new classes. Instead, old classes lost separability from one another: `sep_all` fell from 0.988 to 0.246, with a sharp divergence from the baseline beginning at task 4.
+- A constructed null-space example proved that D∘A can remain unchanged while A moves prototypes substantially. Thus a low cycle/distribution loss on D∘A is not a valid proxy for the readout geometry consumed by the classifier.
+
+### R3: direct pairwise Mahalanobis relation preservation on A also failed
+- R3 moved the relation objective to A's output and used persistent pairwise Mahalanobis geometry, explicitly removing the D-space mismatch.
+- The measured `sep_all` was still worse than the same-batch baseline at every task from task 3 onward; final `sep_all` was 0.464/0.451/0.378 vs baseline 0.506.
+- A_last was slightly lower (−0.27 to −0.41 pp), and more mechanism components made `sep_all` worse.
+- The pairwise capture signal was almost inert; the relation constraint did not yield the intended readout improvement.
+
+### Consequence
+Do not repeat:
+- W2 or class-posterior objectives on `D(A(z))`;
+- pairwise Gaussian/Mahalanobis relation penalties on A with the same sampling/coverage recipe;
+- generic “preserve old geometry” losses without proving they improve the exact classifier readout.
+
+A future hypothesis must explain why both distribution preservation and pairwise geometry preservation failed. The remaining promising distinction is **direct, class-conditional readout-function preservation on A's transported output**, or a different internal mapping/update formulation that avoids unsupported extrapolation. This is only a literature-informed hypothesis, not an approved implementation. It must first be checked against the full BiCyc paper and current literature, then tested with a low-cost offline diagnostic.

@@ -584,6 +584,8 @@ class Appr(LEBTAppr, APGAppr):
         old_model_ref = self.old_model
         if task == 1:
             self.kd_teacher = copy.deepcopy(self.old_model).eval()
+            for parameter in self.kd_teacher.parameters():
+                parameter.requires_grad_(False)
             update_kind = "initialize_from_task0"
             source_task = 0
         else:
@@ -670,9 +672,10 @@ class Appr(LEBTAppr, APGAppr):
     @torch.no_grad()
     def _h6_get_kd_features(self, images):
         """Return historical-teacher features aligned to old_model coordinates."""
-        if (not self.h6_teacher_ema_enabled or self.kd_teacher is None
-                or self._h6_teacher_alignment is None):
+        if not self.h6_teacher_ema_enabled:
             return self.old_model(images)
+        if self.kd_teacher is None or self._h6_teacher_alignment is None:
+            raise RuntimeError("H6-TEMA1B KD teacher/alignment was not prepared before training")
         raw = self.kd_teacher(images)
         return apply_h6_teacher_alignment(raw, self._h6_teacher_alignment)
 

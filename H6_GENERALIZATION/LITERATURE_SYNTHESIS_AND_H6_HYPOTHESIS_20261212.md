@@ -78,3 +78,27 @@ Its central claim is that EFCIL methods which update the feature extractor but k
 **Novelty boundary:** H6 already has a learned old-to-new adapter and Monte Carlo re-estimation of old means/covariances. Therefore “learn a projector and update old Gaussian covariance” is not novel. The comparison must focus on the exact transport operator, how the adapter is fitted, how it generalizes beyond current-task support, how covariance rank/conditioning is controlled, and whether H6's signed task-wise functional damage can be predicted from these quantities. AdaGauss also adds anti-collapse training; that is not automatically transferable because H6's architecture, losses, and class-order protocol differ.
 
 This paper's full text is not yet included in the completed-read set; it is queued for the next reading batch.
+
+
+## 8. H6 ↔ AdaGauss author-code comparison: exact novelty boundary
+
+Pinned public AdaGauss source: grypesc/AdaGauss, commit 2487d070e3a6159a0f21109e05d86f64514f4e7e, file src/approach/ada_gauss.py.
+
+The core Gaussian transport implementation is nearly identical:
+- both use S=64, N=10000, MLP S→32S→S, adapter LR 0.01;
+- both use alpha=1, beta=1 Cholesky anti-collapse loss;
+- both use shrink=0 by default;
+- both train the adapter for nepochs//2;
+- both fit MSE on current-task old/new backbone feature pairs;
+- both map samples from every old Gaussian and re-estimate full mean/covariance.
+
+Thus “fit a current-task old→new MLP and use it to transport all old Gaussian samples” is already present in AdaGauss (NeurIPS 2024). H6 must not claim this pattern alone as novel.
+
+The meaningful H6 differences are:
+1. **Warm-start coupling:** AdaGauss initializes the transport adapter from scratch after backbone training. H6 jointly trains A and D during backbone learning under bidirectional/cycle losses, copies the learned A into self.adapter_module, then warm-starts the separate prototype-transport adapter from that copy.
+2. **Spectral routing:** During LEBT-active tasks H6 wraps A as y = x + (A(x)-x)P_A, with task-conditioned P_A. The same routed mapping is used in bidirectional training and prototype transport. AdaGauss uses the full unmasked adapter.
+3. **Backbone objective and phase transitions:** AdaGauss uses current-task CE + projected current→old feature distillation + anti-collapse. H6 uses bidirectional old↔new alignment and two cycle terms, with LEBT/APG activation phases.
+
+This yields a narrower falsifiable question: **does reusing the jointly trained A initialization and/or applying P_A to the Gaussian-transport path create a class-conditional support-domain error under particular task protocols?** This is not established. It requires saved A_joint, A_transport, P_A, old means/covariances and preferably per-task backbone snapshots.
+
+The next step remains the read-only artifact inventory taskbook. If these artifacts are absent, Brain must decide whether to authorize an instrumentation-only H6 run. Do not implement a new adapter, teacher, controller or anti-collapse term; H6 already shares AdaGauss's core transport and L_AC.

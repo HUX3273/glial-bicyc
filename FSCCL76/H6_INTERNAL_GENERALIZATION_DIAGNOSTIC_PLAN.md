@@ -82,3 +82,21 @@ Separate the following stages where evidence allows:
 - Do not launch training, smoke, parameter sweeps, or autoresearch.
 - Do not revive TEMA1B, RAS, RPB, EWK, EAPG, or ECAF-R/R2 as candidate mechanisms.
 - Keep the scientific target as all three official metrics better than protocol-matched B0 across protocols.
+
+
+## 9. Refinement from full per-task paired audit
+
+The Stage 2R machine-readable file `FSCCL76/stage2r_forgetting_audit.json` was re-parsed at full per-task/per-seed resolution. The pattern is not a monotonic age-only law:
+
+- P1 T10: mean excess forgetting by task is +9.13 pp (task 0), +0.60 (task 1), +0.97 (task 2), then −2.03 and −5.47 for tasks 3 and 4; later old tasks are near neutral on average.
+- P2 T10: task 0 +6.57, task 1 +3.23; tasks 3 and 4 are −2.63 and −4.67; tasks 5–7 become positive again.
+- P3 T20: early tasks 0–5 average +4.53 pp excess forgetting; middle tasks 6–12 average +0.81; later old tasks 13–18 average +1.50. Task 0 is +14.07 and task 1 +5.80.
+
+Interpretation: age/exposure matters, but does not explain the non-monotonic task groups. The diagnostic must stratify simultaneously by:
+1. class/task age (number of future boundaries);
+2. whether the class was learned before, at, or after LEBT/APG phase activation;
+3. number of actual prototype transport operations;
+4. class-order-specific representation difficulty;
+5. whether the measured damage occurs in backbone training or adapter transport.
+
+This rules out a simplistic age-only multiplier as the next mechanism. It also means the cumulative-transport hypothesis remains provisional until per-class boundary states are measured.

@@ -35,7 +35,11 @@ Expected: 5 tests pass. If not, STOP and report the full error; do not patch.
 
 ## 4. Read-only inventory
 
-Export the exact audit JSON and run:
+Export the exact audit JSON:
+
+    git show origin/fsccl76-h6-generalization-audit:FSCCL76/stage2r_forgetting_audit.json > /tmp/stage2r_forgetting_audit_20261212.json
+
+Then run:
 
     python FSCCL76/audit_h6_archive_artifacts.py --audit-json /tmp/stage2r_forgetting_audit_20261212.json --output /tmp/h6_archive_inventory_20261212.json
 

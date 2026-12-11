@@ -70,3 +70,8 @@
 4. A/C 是否在**修复后**重跑：按 Brain 裁决暂停；若未来重启，必须重跑而非沿用旧数字。
 
 | D-49 | 下一轮先冻结并执行 R1-FULL：官方 BiCyC 全预算复现 → T05 同预算、同数据、同 seed 对照 | T05 30ep 优势尚未在官方 200ep/TrivialAugmentWide/10% validation 协议下验证；历史 run 配置混杂 | 继续 R1-S7 或机制实验 | 分支 full-budget-repro-v1；官方 200ep/task + adapter 100ep/task，seeds 0–4；先官方全部通过再跑 T05；src tree 与 data/runtime preflight 锁定 |
+
+
+## 2026-12-12 — H6-TEMA1B closed after minimal smoke
+
+The authorized P0/P1 seed-0 30ep/task smoke completed 4/4 runs. The candidate passed its structural runtime audit but lost to same-commit H6 on A_last, A_inc and paper F_last in both protocols. Task 0 improved +5.6 pp, while all 18 non-task-0 task accuracies declined. Decision: structural repair succeeded, performance objective failed; close TEMA1B and do not expand to three seeds, P2/P3, 200ep or autoresearch. See `H6_GENERALIZATION/RESULTS_H6_TEMA1B_SMOKE_20261211.md`.

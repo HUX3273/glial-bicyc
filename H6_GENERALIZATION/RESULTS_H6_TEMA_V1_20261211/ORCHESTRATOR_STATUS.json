@@ -1,0 +1,91 @@
+{
+  "commit": "e771d97a7b8baea7a9fd1616e3984e5af2129ce1",
+  "done": true,
+  "fails": [
+    {
+      "log": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/_logs/candidate_P3_s0.log",
+      "protocol": "P3",
+      "returncode": 1,
+      "seed": 0,
+      "stage": "candidate"
+    }
+  ],
+  "root": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211",
+  "runs": {
+    "control_P0_s0": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P0_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P0_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P0_s1": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P0_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P0_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P0_s2": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P0_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P0_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P1_s0": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P1_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P1_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P1_s1": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P1_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P1_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P1_s2": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P1_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P1_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P2_s0": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P2_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P2_H6_T10_s0_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P2_s1": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P2_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P2_H6_T10_s1_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P2_s2": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P2_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+      "run_id": "P2_H6_T10_s2_e771d97a7b8b_c97379ecb865_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P3_s0": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P3_H6_T20_s0_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "run_config_hash": "db0016e23f461012e7fc254fb6bea3757a7a3b6afa27c01d2df7c0ca3fc095cd",
+      "run_id": "P3_H6_T20_s0_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P3_s1": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P3_H6_T20_s1_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "run_config_hash": "db0016e23f461012e7fc254fb6bea3757a7a3b6afa27c01d2df7c0ca3fc095cd",
+      "run_id": "P3_H6_T20_s1_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    },
+    "control_P3_s2": {
+      "dir": "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211/P3_H6_T20_s2_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "run_config_hash": "db0016e23f461012e7fc254fb6bea3757a7a3b6afa27c01d2df7c0ca3fc095cd",
+      "run_id": "P3_H6_T20_s2_e771d97a7b8b_db0016e23f46_H6-TEMA-v1-H6-control",
+      "status": "COMPLETED"
+    }
+  },
+  "seed": 0,
+  "stage": "candidate",
+  "started_utc": "2026-12-11T11:39:24Z"
+}

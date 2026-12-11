@@ -1,0 +1,58 @@
+{
+  "failed_utc": "2026-12-11T13:45:41.591624+00:00",
+  "message": "torch.linalg_cholesky: The factorization could not be completed because the input is not positive-definite (the leading minor of order 55 is not positive-definite).",
+  "started": {
+    "argv": [
+      "FSCCL76/run_protocol.py",
+      "--protocol",
+      "P3",
+      "--method",
+      "H6-TEMA",
+      "--seed",
+      "0",
+      "--gpu",
+      "5",
+      "--nepochs",
+      "30",
+      "--stage",
+      "validation",
+      "--run-root",
+      "/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211",
+      "--tag",
+      "H6-TEMA-v1-candidate",
+      "--candidate-profile",
+      "H6_GENERALIZATION/profiles/h6_tema_v1.json"
+    ],
+    "base_config_hash": "a6b4d217b6b0ed85f9038054e6f449041b2d71bf5e62680b119a4c8009b577f4",
+    "candidate_env": {
+      "GLIA_H6_TEACHER_EMA": "1"
+    },
+    "candidate_profile": "H6-TEMA-v1",
+    "candidate_profile_path": "H6_GENERALIZATION/profiles/h6_tema_v1.json",
+    "candidate_profile_sha256": "c3cf6e20ee0f02ffc0e8b3e866dc234c7919085aada4dfd7fe3a6395e0ce35cf",
+    "class_order_csv_sha256": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
+    "classes_per_task": 5,
+    "commit": "e771d97a7b8baea7a9fd1616e3984e5af2129ce1",
+    "created_utc": "2026-12-11T13:24:34.310178+00:00",
+    "gpu": 5,
+    "h6_profile": "H6-EFF-PHASE20",
+    "method": "H6-TEMA",
+    "nepochs": 30,
+    "num_tasks": 20,
+    "protocol": "P3",
+    "repo": {
+      "commit": "e771d97a7b8baea7a9fd1616e3984e5af2129ce1",
+      "dirty": false,
+      "source_tree": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src"
+    },
+    "run_config_hash": "16ed8b2a08fe7cd9dfdd2ed71e7606c4693646f63c377d840b89b5a55b4acc8e",
+    "run_id": "P3_H6-TEMA_T20_s0_e771d97a7b8b_16ed8b2a08fe_H6-TEMA-v1-candidate",
+    "seed": 0,
+    "stage": "validation",
+    "status": "STARTED",
+    "tag": "H6-TEMA-v1-candidate"
+  },
+  "status": "FAILED",
+  "traceback": "Traceback (most recent call last):\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/FSCCL76/run_protocol.py\", line 1049, in main\n    main_incremental.main(argv)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/main_incremental.py\", line 285, in main\n    appr.train(t, trn_loader[t], val_loader[t], all_val_loader=val_loader)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/FSCCL76/run_protocol.py\", line 1022, in audited_train\n    result = orig_train(self, t, trn_loader, val_loader, *a, **kw)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/incremental_learning.py\", line 56, in train\n    self.train_loop(t, trn_loader, val_loader, all_val_loader=all_val_loader)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc.py\", line 354, in train_loop\n    self.adapt_distributions(t, trn_loader, val_loader)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc_lebt_apg.py\", line 890, in adapt_distributions\n    out = super().adapt_distributions(t, trn_loader, val_loader)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc_lebt.py\", line 469, in adapt_distributions\n    out = self._adapt_routed(t, trn_loader, val_loader)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc_lebt.py\", line 920, in _adapt_routed\n    dist = self._safe_mvn(old_means[c], old_covs[c])\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc.py\", line 753, in _safe_mvn\n    L = self._safe_cholesky(cov)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/h6_generalization_tema_v1/src/approach/bicyc.py\", line 750, in _safe_cholesky\n    return torch.linalg.cholesky(self._symmetrize(cov_spd))\ntorch._C._LinAlgError: torch.linalg_cholesky: The factorization could not be completed because the input is not positive-definite (the leading minor of order 55 is not positive-definite).\n",
+  "type": "_LinAlgError"
+}

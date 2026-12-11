@@ -38,9 +38,9 @@ P1/P2/P3 H6 has higher aggregate accuracy but worse old-task forgetting than B0.
 ## Task0 evidence
 
 - P0 canonical T10/200ep, paired seeds 0–2: H6 final (62.70) vs B0 (58.43), Δ=+4.27pp; H6 forgetting is 4.27pp lower.
-- P1 permutation T10/30ep: Δtask0 final = -9.13pp; Δtask0 forgetting = +9.13pp.
-- P2 permutation T10/30ep: Δtask0 final = -6.57pp; Δtask0 forgetting = +6.57pp.
-- P3 canonical T20/30ep: Δtask0 final = -14.07pp; Δtask0 forgetting = +14.07pp.
+- P0 canonical T10/30ep is protocol-matched; use the P0 B0 reference for P0 task-0 deltas.
+- P1/P2/P3 task-0 deltas against B0 in the EWK/EAPG archives are **not valid**: those files reused P0 canonical T10 B0 rows for P1/P2/P3. See `RESULTS_H6_EAPG_V1_20261211/ERRATUM_PROTOCOL_MATCHED_B0.md`.
+- P1/P2/P3 paired candidate-vs-H6 task-0 deltas remain valid when both arms use the same protocol. The previously quoted P3 −14.07pp B0 gap is withdrawn; it came from the mismatched P0/T10 B0 reference.
 
 
 ## Protocol and data fingerprints
@@ -241,7 +241,7 @@ Engineering note: 12/12 candidates record `effective_apg_start_task=1` with base
 
 ## H6-TEMA v1 — historical teacher update rule (implementation; awaiting Executor)
 
-H6-TEMA is the next H6-internal candidate. It changes only the refresh rule of the existing `old_model` teacher: initialize from task 0, then update the teacher once per later task using a horizon-normalized EMA of the immediately preceding student. The decay is `rho_T = exp(-1/(T-2))), so the task-0 checkpoint retains coefficient `exp(-1)` in the final teacher for both T10 and T20. H6's losses, LEBT/APG operators and coefficients, optimizer and data path are frozen. No new trainable module or loss is added.
+H6-TEMA is the next H6-internal candidate. It changes only the refresh rule of the existing `old_model` teacher: initialize from task 0, then update the teacher once per later task using a horizon-normalized EMA of the immediately preceding student. The decay is `rho_T = exp(-1/(T-2))`, so the task-0 checkpoint retains coefficient `exp(-1)` in the final teacher for both T10 and T20. H6's losses, LEBT/APG operators and coefficients, optimizer and data path are frozen. No new trainable module or loss is added.
 
 Implementation:
 - branch: `h6-generalization-tema-v1`
@@ -252,8 +252,16 @@ Implementation:
 - research note: `H6_GENERALIZATION/H6_TEMA_RESEARCH_DIRECTION.md`
 - executor taskbook: `H6_GENERALIZATION/EXECUTOR_TASKBOOK_TEMA_V1.md`
 
-**Status:** implementation and taskbook committed on the feature branch; no pinned server tests, dry-runs or training have been executed. Executor scope is limited to 4 unit tests, 11 dry-runs, then one 30ep/task CIFAR-100 matrix: 9 protocol-matched B0 runs for P1/P2/P3, 12 same-commit H6 controls and 12 H6-TEMA candidates. Reuse P0 B0 only after class-order identity matches. No 200ep or autoresearch.
+**Status (2026-12-11, stopped):** preflight passed (py_compile + 4/4 TEMA tests + 8/8 dry-runs). The 24-run matrix was launched at `e771d97`; all 12 same-commit H6 controls are `COMPLETED`. Candidate seed 0 exposed a structural failure: P0/P1/P2 candidates are `COMPLETED` but collapse to the last task (A_last ≈ 6.76/8.07/7.64, F_last ≈ 58.64/57.59/57.01), and P3 candidate `FAILED` at task 12 with a non-positive-definite covariance. The matrix was stopped by the fail-closed condition. TEMA v1 as specified is not a viable candidate; see `H6_GENERALIZATION/RESULTS_H6_TEMA_V1_20261211/INCIDENT_TEMA_V1_20261211.md`. No further seeds, 200ep, autoresearch or parameter search were started.
 
 ### Benchmark reference correction (2026-12-11)
 
 Review of `RESULTS_H6_EAPG_V1_20261211/runs.csv` shows the B0 rows for P1, P2 and P3 point to the same `cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{seed}` T10 canonical runs. P1 and P2 are different class permutations; P3 is T20×5. Those B0 rows are not protocol-matched. Therefore EAPG's within-protocol candidate-vs-H6 paired effects remain valid, and P0-vs-B0 is matched, but P1/P2/P3 candidate-vs-B0 conclusions are not valid acceptance evidence. Apply the same caution to any earlier matrix that reused those references. H6-TEMA's taskbook corrects this by running B0 under each exact protocol and class order before candidate evaluation.
+
+### H6-TEMA v1 execution result (2026-12-11, stopped)
+
+The TEMA matrix was stopped at candidate seed 0. Controls: 12/12 `COMPLETED`. Candidates: P0/P1/P2 s0 `COMPLETED`; P3 s0 `FAILED` at task 12 (`_LinAlgError` in `adapt_distributions`, old covariance not positive-definite). Candidate P0/P1/P2 s0 metrics are A_last 6.76/8.07/7.64, A_inc 65.40/65.66/64.65, paper F_last 58.64/57.59/57.01 — i.e. all old tasks collapse to near-zero and only the last task remains. The teacher EMA runtime audit passed (9 records, final task-0 weight \(e^{-1}\)), so the mechanism was active; the failure is semantic.
+
+Root cause: official `adapt_distributions` uses `self.old_model(images)` as the adapter's old-feature source while `self.means/self.covs` live in the previous student's feature space. TEMA replaces `self.old_model` with the historical EMA teacher, so from task 2 onward the adapter source space and the prototype space differ. The adapter then transports old Gaussians in the wrong coordinates, destroying old-class prototypes. P3's non-positive-definite covariance is a downstream symptom. TEMA therefore changes more than KD: it violates the feature-space invariant of adaptation.
+
+No further seeds, P3 rerun, 200ep, autoresearch, parameter search or other datasets were started. Evidence: `H6_GENERALIZATION/RESULTS_H6_TEMA_V1_20261211/INCIDENT_TEMA_V1_20261211.md`; server root `/data/hxz/official_repro/BiCyc_official30_v1/runs_h6_tema_v1_20261211`. A corrected test of the historical-teacher hypothesis must keep `old_model` as the previous student for adaptation and use a separate `kd_teacher` only in `distill_bidirectional`; that is a new candidate requiring Brain authorization.

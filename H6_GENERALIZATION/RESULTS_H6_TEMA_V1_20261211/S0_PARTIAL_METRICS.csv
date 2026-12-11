@@ -1,0 +1,13 @@
+protocol,method,seed,status,A_last,A_inc,F_last,note
+P0,H6-control,0,COMPLETED,36.20,46.00,9.80,
+P1,H6-control,0,COMPLETED,35.04,45.52,10.48,
+P2,H6-control,0,COMPLETED,32.77,44.01,11.24,
+P3,H6-control,0,COMPLETED,22.79,35.76,12.97,
+P0,H6-TEMA,0,COMPLETED,6.76,65.40,58.64,catastrophic collapse to last task
+P1,H6-TEMA,0,COMPLETED,8.07,65.66,57.59,catastrophic collapse to last task
+P2,H6-TEMA,0,COMPLETED,7.64,64.65,57.01,catastrophic collapse to last task
+P3,H6-TEMA,0,FAILED,,,,_LinAlgError at task 12 adapt_distributions
+P0,B0-matched,0,REFERENCE,33.12,41.64,8.52,
+P1,B0-matched,0,REFERENCE,31.81,41.49,9.68,
+P2,B0-matched,0,REFERENCE,29.69,40.60,10.91,
+P3,B0-matched,0,REFERENCE,19.09,30.04,10.95,

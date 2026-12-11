@@ -56,7 +56,7 @@ def fit_h6_teacher_alignment(source_features, target_features):
     Row-vector convention: aligned = scale * (source - source_mean) @ rotation
                           + target_mean.
     The map is orthogonal up to one global scale, so it cannot arbitrarily shear
-    or collapse the teacher's pairwise geometry.
+    the teacher's pairwise geometry; the fitted scale is recorded explicitly.
     """
     x = torch.as_tensor(source_features, dtype=torch.float64)
     y = torch.as_tensor(target_features, dtype=torch.float64)

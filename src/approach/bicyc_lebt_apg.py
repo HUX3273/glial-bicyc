@@ -464,7 +464,7 @@ class Appr(LEBTAppr, APGAppr):
                         "complete": int(t) == len(records) - 1,
                         "records": self._h6_early_kd_records[: int(t) + 1],
                     }, fh, indent=2, sort_keys=True)
-                    fh.write("\\n")
+                    fh.write("\n")
         if self.h6_retention_schedule == "old_new_log_v1":
             prefix = [int(x) for x in list(self.task_offset)]
             if len(prefix) != int(t) + 1:

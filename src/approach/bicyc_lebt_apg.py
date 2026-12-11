@@ -328,6 +328,16 @@ class Appr(LEBTAppr, APGAppr):
             }.get(raw, raw)
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
+        # H6-EAPG: preserve the frozen H6 profile/hash while activating the
+        # existing APG route from the first incremental task.  Only the
+        # plastic feature-gradient route changes; transport/KD is untouched.
+        self.h6_early_apg_start_task = os.environ.get(
+            "GLIA_H6_EARLY_APG_START_TASK", ""
+        ).strip()
+        if self.h6_early_apg_start_task:
+            if self.h6_early_apg_start_task != "1":
+                raise ValueError("H6-EAPG only permits GLIA_H6_EARLY_APG_START_TASK=1")
+            self.apg_start_task = 1
         self.h6_early_kd_schedule = os.environ.get(
             "GLIA_H6_EARLY_KD_SCHEDULE", "off"
         ).strip().lower()

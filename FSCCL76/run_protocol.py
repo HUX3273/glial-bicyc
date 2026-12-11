@@ -644,6 +644,11 @@ def main() -> int:
             "apg_old_mix": float(getattr(obj, "apg_old_mix", -1)),
             "apg_mode": str(getattr(obj, "apg_mode", "")),
             "fusion_arm": str(getattr(obj, "fusion_arm", "")),
+            "apg_beta": float(getattr(obj, "apg_beta", -1)),
+            "apg_refresh": int(getattr(obj, "apg_refresh", -1)),
+            "apg_top_k_override": int(getattr(obj, "apg_top_k_override", -1)),
+            "apg_free_gain": float(getattr(obj, "apg_free_gain", -1)),
+            "apg_horizon_tasks": float(getattr(obj, "apg_horizon_tasks", -1)),
             "lebt_lambda_task_scales": [float(x) for x in scales],
             "task_proj": float(getattr(obj, "task_proj", -1)),
             "task_k": int(getattr(obj, "task_k", -1)),
@@ -705,6 +710,11 @@ def main() -> int:
                     "apg_old_mix": float(expected_cfg["GLIA_APG_OLD_MIX"]),
                     "apg_mode": "plastic",
                     "fusion_arm": "lebt_apg_transport_aware",
+                    "apg_beta": 1.0,
+                    "apg_refresh": int(expected_cfg["GLIA_APG_REFRESH"]),
+                    "apg_top_k_override": int(expected_cfg["GLIA_APG_TOPK"]),
+                    "apg_free_gain": float(expected_cfg["GLIA_APG_FREE_GAIN"]),
+                    "apg_horizon_tasks": 1.0,
                 })
             if is_tcr:
                 expected_attrs.update({

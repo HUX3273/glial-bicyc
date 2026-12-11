@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only inventory of archived H6 run artifacts needed for transport diagnosis.
-
-This script never imports the training stack, never opens checkpoints for deserialization,
-never changes files under a run directory, and never launches training. It only inventories
-paths/metadata and hashes small text/metadata files.
-"""
+"""Read-only inventory of archived H6 run artifacts; never loads checkpoints or trains."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +19,10 @@ KEY_PATTERNS = {
     ),
     "apg_or_update": re.compile(
         r"(apg|projector|operator|gradient|update[_-]?trace)", re.I
+    ),
+    "checkpoint_or_weights": re.compile(
+        r"(checkpoint|(^|[/_.-])model([/_.-]|$)|weights?|state[_-]?dict|\.pt$|\.pth$|\.ckpt$|\.safetensors$)",
+        re.I,
     ),
     "metrics_or_audit": re.compile(
         r"(acc[_-]?tag|summary|task[_-]?audit|diagnostic|trace|manifest|run[_-]?record)", re.I
@@ -50,16 +49,17 @@ def under(path: Path, root: Path) -> bool:
         return False
 
 
-def scan_run(run: dict[str, Any], archive_root: Path) -> dict[str, Any]:
+def scan_run(run: dict[str, Any], allowed_roots: list[Path]) -> dict[str, Any]:
     raw = Path(str(run.get("run_dir", "")))
     run_dir = raw.resolve()
+    matched_root = next((str(root) for root in allowed_roots if under(run_dir, root)), None)
     result: dict[str, Any] = {
         "protocol": run.get("protocol"),
         "method": run.get("method"),
         "seed": run.get("seed"),
         "run_dir": str(raw),
         "exists": run_dir.is_dir(),
-        "within_archive_root": under(run_dir, archive_root),
+        "allowed_root": matched_root,
         "file_count": 0,
         "total_bytes": 0,
         "matches": {k: [] for k in KEY_PATTERNS},
@@ -69,8 +69,8 @@ def scan_run(run: dict[str, Any], archive_root: Path) -> dict[str, Any]:
     if not result["exists"]:
         result["errors"].append("run_dir_missing")
         return result
-    if not result["within_archive_root"]:
-        result["errors"].append("run_dir_outside_archive_root_refused")
+    if matched_root is None:
+        result["errors"].append("run_dir_outside_all_authorized_roots_refused")
         return result
 
     for base, dirs, files in os.walk(run_dir, followlinks=False):
@@ -91,20 +91,24 @@ def scan_run(run: dict[str, Any], archive_root: Path) -> dict[str, Any]:
                 if p.suffix.lower() in TEXT_SUFFIXES and size <= HASH_LIMIT:
                     try:
                         data = p.read_text(encoding="utf-8", errors="replace")
-                        for needle in ("GLIA_DUMP_STATE_DIR", "means", "covs", "adapter", "distiller"):
-                            if needle.lower() in data.lower():
-                                result["text_hits"].append({
-                                    "path": rel,
-                                    "terms": [needle],
-                                    "sha256": sha256_small(p),
-                                })
-                                break
+                        terms = [
+                            needle for needle in (
+                                "GLIA_DUMP_STATE_DIR", "means", "covs",
+                                "adapter", "distiller", "task_offset",
+                                "transport", "projector", "apg"
+                            ) if needle.lower() in data.lower()
+                        ]
+                        if terms:
+                            result["text_hits"].append({
+                                "path": rel,
+                                "terms": terms,
+                                "sha256": sha256_small(p),
+                            })
                     except OSError as exc:
                         result["errors"].append(f"read_text:{rel}:{exc}")
             except OSError as exc:
                 result["errors"].append(f"stat:{p}:{exc}")
 
-    # Keep the report compact and deterministic.
     for category in result["matches"]:
         result["matches"][category].sort(key=lambda x: x["path"])
     result["text_hits"].sort(key=lambda x: x["path"])
@@ -114,27 +118,40 @@ def scan_run(run: dict[str, Any], archive_root: Path) -> dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--audit-json", required=True, help="FSCCL76/stage2r_forgetting_audit.json")
-    ap.add_argument("--output", required=True, help="Output JSON path outside the archived run root")
+    ap.add_argument("--output", required=True, help="Output JSON outside all archived run roots")
     args = ap.parse_args()
 
     audit_path = Path(args.audit_json).resolve()
     output_path = Path(args.output).resolve()
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    archive_root = Path(audit["run_root"]).resolve()
-    if not archive_root.is_dir():
-        raise SystemExit(f"archive root does not exist: {archive_root}")
-    if under(output_path, archive_root):
-        raise SystemExit("refusing to write inventory inside archived run root")
+    allowed_roots = [Path(audit["run_root"]).resolve()]
+    if audit.get("smoke_root"):
+        allowed_roots.append(Path(audit["smoke_root"]).resolve())
+    if any(under(output_path, root) for root in allowed_roots):
+        raise SystemExit("refusing to write inventory inside an archived run root")
+    for root in allowed_roots:
+        if not root.is_dir():
+            raise SystemExit(f"authorized archive root does not exist: {root}")
 
-    runs = audit.get("validation_runs")
-    if not isinstance(runs, list) or not runs:
+    validation = audit.get("validation_runs")
+    if not isinstance(validation, list) or not validation:
         raise SystemExit("audit JSON has no validation_runs list")
+    smoke_obj = audit.get("smoke_runs") or {}
+    smoke = list(smoke_obj.values()) if isinstance(smoke_obj, dict) else smoke_obj
+    runs = list(validation) + list(smoke)
+    seen: set[str] = set()
+    unique_runs = []
+    for run in runs:
+        run_dir = str(run.get("run_dir", ""))
+        if run_dir and run_dir not in seen:
+            seen.add(run_dir)
+            unique_runs.append(run)
 
     report = {
         "audit": "read_only_h6_archive_artifact_inventory",
         "source_audit_json": str(audit_path),
-        "archive_root": str(archive_root),
-        "run_count_expected": len(runs),
+        "authorized_roots": [str(root) for root in allowed_roots],
+        "run_count_expected": len(unique_runs),
         "run_count_scanned": 0,
         "runs": [],
         "summary": {
@@ -142,6 +159,7 @@ def main() -> int:
             "runs_with_prototype_or_state_files": [],
             "runs_with_adapter_or_distiller_files": [],
             "runs_with_apg_or_update_files": [],
+            "runs_with_checkpoint_or_weights": [],
             "runs_with_state_dump_env_mentions": [],
         },
         "safety": {
@@ -151,8 +169,8 @@ def main() -> int:
             "large_binary_hashing": False,
         },
     }
-    for run in runs:
-        item = scan_run(run, archive_root)
+    for run in unique_runs:
+        item = scan_run(run, allowed_roots)
         report["runs"].append(item)
         report["run_count_scanned"] += 1
         label = f'{item["protocol"]}/{item["method"]}/seed{item["seed"]}'
@@ -162,6 +180,7 @@ def main() -> int:
             ("prototype_or_state", "runs_with_prototype_or_state_files"),
             ("adapter_or_distiller", "runs_with_adapter_or_distiller_files"),
             ("apg_or_update", "runs_with_apg_or_update_files"),
+            ("checkpoint_or_weights", "runs_with_checkpoint_or_weights"),
         ):
             if item["matches"][category]:
                 report["summary"][target].append(label)
@@ -176,6 +195,8 @@ def main() -> int:
         "missing": report["summary"]["missing_run_dirs"],
         "state_file_runs": report["summary"]["runs_with_prototype_or_state_files"],
         "adapter_file_runs": report["summary"]["runs_with_adapter_or_distiller_files"],
+        "apg_file_runs": report["summary"]["runs_with_apg_or_update_files"],
+        "checkpoint_file_runs": report["summary"]["runs_with_checkpoint_or_weights"],
         "training_launched": False,
         "archive_modified": False,
     }, indent=2))

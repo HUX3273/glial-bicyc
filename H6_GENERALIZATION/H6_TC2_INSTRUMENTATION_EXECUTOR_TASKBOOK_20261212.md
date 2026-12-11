@@ -101,11 +101,12 @@ Save to one task-indexed NPZ per task. Save only old classes in the pre/post tra
 
 ### 3.3 Save exact operator states, keeping coordinate systems distinct
 
-At task end save, when present:
-- LEBT: `P_A`, `P_D`, `U_old`, `U_new`, `M_A`, `M_D`.
-- APG: exact `K` matrix and exact current APG operator `P` returned by `self._current_operator()`.
+Save operator snapshots at both task start and task end:
+- In the existing `pre_train_process` hook, after `super().pre_train_process(...)` has updated APG state and after the LEBT controller has built the current task's operators, save the task-start state.
+- In the existing `create_distributions` hook, save the task-end state after training and prototype creation.
+- At both points, save when present: LEBT `P_A`, `P_D`, `U_old`, `U_new`, `M_A`, `M_D`; APG exact `K` matrix and exact current APG operator `P` returned by `self._current_operator()`.
 
-The output metadata must explicitly label LEBT `P_A/P_D` separately from APG `K/P`. Do not call both of them `P_A`. Save the complete 64×64 matrices, not just traces/Frobenius norms. If an object is not initialized on a task, record its absence in metadata rather than fabricating an identity matrix.
+The output metadata must explicitly label LEBT `P_A/P_D` separately from APG `K/P`. Do not call both of them `P_A`. Save the complete 64×64 matrices, not just traces/Frobenius norms. If an object is not initialized on a task, record its absence in metadata rather than fabricating an identity matrix. Keeping both snapshots permits a direct task-start/task-end operator delta audit.
 
 ### 3.4 Backbone pair identity without large checkpoint files
 
@@ -155,7 +156,7 @@ Under each run's own `diag/h6_internal/` directory, use a stable layout such as:
 - `manifest.json`
 - `state/task_XX_gaussian_prepost.npz`
 - `state/task_XX_adapters.npz`
-- `state/task_XX_operators.npz`
+- `state/task_XX_operators_start_end.npz`
 - `identity/task_XX_backbone_hashes.json`
 - `support/task_XX_class_conditional.json`
 - `readout/task_XX_per_class.json`

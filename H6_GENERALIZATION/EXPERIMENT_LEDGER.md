@@ -161,3 +161,28 @@ Mean over 3 seeds (A_last / A_inc / F_last):
 Against official B0, A_last/A_inc are higher in all four protocols, but F_last is worse in all four (+1.15/+0.47/+0.68/+2.17 pp); the three-metric target is not met. Against same-commit H6, P0/P1/P2 show only +0.05~+0.08 pp A_last and -0.04~-0.05 pp F_last, with inconsistent seed directions; P3 is -0.03 pp A_last and +0.08 pp F_last. The effect is below seed noise and does not establish a protocol-general improvement. H6-RPB v1 is therefore mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, or parameter search. The next H6 modification must explain the P3 reversal rather than assume that wider projection rank at fixed trace is sufficient.
 
 Engineering note: the 12 candidates' schedules match the frozen ranks/strengths exactly (P0/P1/P2: 16/19/21/24 at 0.5000/0.4211/0.3810/0.3333; P3: 32/35/37/40/43/45/48/51 at 0.2500/0.2286/0.2162/0.2000/0.1860/0.1778/0.1667/0.1569), every active basis rank equals the scheduled rank, and every effective trace is 8.0. The 9 P1/P2/P3 H6 controls reproduce the historical Stage2 H6 metrics exactly (0.0 difference at 10 decimals); the 3 P0 H6 controls reproduce the RAS `0f12790` controls exactly. No 200ep, autoresearch, other datasets, parameter search, or official BiCyc modification was performed.
+
+
+## H6-EWK v1 — early-window KD anchor (design/implementation; validation not started)
+
+### Two-round failure analysis
+
+H6-RAS v1 and H6-RPB v1 were both mechanism-active but did not meet the all-three-metric target. They changed different mechanisms, but both concentrated their changes after the earliest old-teacher transitions:
+- RAS kept T10 tasks 0–5 and T20 tasks 0–5 at the exact H6 scale; its first ratio-driven increases began at task 6.
+- RPB changed APG rank/strength only from APG start (task 6 for T10, task 12 for T20), leaving earlier H6 projection settings untouched.
+
+The per-task RPB paired aggregate exposes the shared failure signature. H6 task-0 final accuracy minus official B0 was -8.27 pp (P0), -9.13 pp (P1), -6.57 pp (P2), and -14.07 pp (P3). P3 task 1 was -4.53 pp and task 5 -2.40 pp, while many later tasks were above B0. The resulting aggregate pattern is higher A_last/A_inc but worse paper F_last. RPB changed task-0 final accuracy relative to H6 by only -0.03/-0.10/+0.13/-0.07 pp across P0–P3. RAS likewise did not produce a stable early-task rescue. The P3 RPB mean reversal versus H6 (-0.03 A_last, +0.08 F_last) is tiny relative to seed spread and should be described as near-zero, not as a robust harmful effect.
+
+### H6-EWK hypothesis
+
+Frozen H6 uses lambda_bi=2.95; the official B0 runner uses lambda_bi=5.0. H6-EWK tests whether the early retention gap is partly caused by weaker distillation during the first old-teacher transitions. It changes only H6's existing per-task scale:
+- task 0 unchanged (no old teacher);
+- tasks 1 through LEBT_START_TASK-1 use multiplier 5.0/2.95 times the frozen H6 task scale, giving effective lambda_bi=5.0 times that frozen scale;
+- at and after LEBT_START_TASK, return exactly to frozen H6 scales and lambda_bi=2.95.
+
+Thus P0/P1/P2 T10 change only tasks 1–4; P3 T20 changes only tasks 1–9. The coefficient is anchored to the existing official B0 runner, not searched. It is a bounded early-window allocation, not a global increase and not a repeat of RAS's late monotone old/new schedule. APG is unchanged. No new module, loss, controller, replay or exemplar is introduced.
+
+Implementation branch: h6-generalization-ear-v1. Candidate profile: H6_GENERALIZATION/profiles/h6_ewk_v1.json. Research note: H6_GENERALIZATION/H6_EWK_RESEARCH_DIRECTION.md. Executor taskbook: H6_GENERALIZATION/EXECUTOR_TASKBOOK_EWK_V1.md. Tests: tests/test_h6_early_kd_schedule.py. Implementation is in src/approach/bicyc_lebt_apg.py; runner method and fail-closed audit are in FSCCL76/run_protocol.py. The constructor-visible H6 profile is intentionally unchanged; only the current task scale is installed at its own pre_train_process boundary, with future task scales left untouched.
+
+Status at ledger update: files and code are committed on the feature branch, but the tests have **not** been run in the pinned server environment; no dry-run or training has started. Authorized next work is 59 pinned tests, 8 non-training dry-runs, then 12 same-commit H6 controls + 12 H6-EWK candidates (P0–P3 × seeds 0/1/2), 30ep/task. Reuse audited official B0 controls. No 200ep, autoresearch, coefficient search or other datasets.
+

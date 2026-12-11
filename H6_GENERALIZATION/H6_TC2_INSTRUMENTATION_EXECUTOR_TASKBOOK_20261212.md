@@ -44,7 +44,7 @@ Important code-path distinction confirmed from the current branch:
 Allowed:
 - Add `src/approach/h6_diag.py` (or an equivalently isolated helper module).
 - Add optional, environment-gated calls in `src/approach/bicyc_lebt.py` only.
-- Add one environment-variable assignment in `FSCCL76/run_protocol.py` to set the per-run diagnostic output directory for H6 runs.
+- Add one environment-variable assignment in `FSCCL76/run_protocol.py` to set the per-run diagnostic output directory for H6 runs. Record that path in `run_identity.json` before the dry-run return; assign the environment variable only after that return.
 - Add stdlib-only tests in `tests/test_h6_instrumentation.py`.
 - Add/update diagnostic documentation only.
 
@@ -195,7 +195,7 @@ After implementation and tests:
 1. Confirm branch and clean worktree; record exact HEAD.
 2. Run the two test commands in §4.
 3. Run only `FSCCL76/run_protocol.py --dry-run` for H6 P1, P2, and P3 with seed 0, 30 epochs, a new temporary run root, and the intended GPU selector. Dry-run must not allocate a GPU or import the training runner.
-4. Confirm the new diagnostic output path is under each reserved run directory and does not overlap historical roots.
+4. Confirm the new diagnostic output path is under each reserved run directory and does not overlap historical roots. Record `diag/h6_internal/` in `run_identity.json` even for dry-runs; set `GLIA_H6_DIAG_DIR` only after the runner's dry-run early return and only for H6 training execution.
 5. Confirm P1/P2 profile hash is `2d93f81d...`; P3 profile hash is `a6b4d217...`.
 6. Return the full changed-file list, diff, tests, dry-run identities, and a sample of the expected diagnostic manifest schema.
 

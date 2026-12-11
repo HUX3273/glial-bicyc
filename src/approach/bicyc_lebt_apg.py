@@ -65,6 +65,26 @@ def build_h6_teacher_ema_decay(num_tasks):
     return math.exp(-1.0 / float(total - 2))
 
 
+def update_h6_teacher_ema_state(teacher, source, decay):
+    """In-place EMA of a model state, copying discrete buffers from source."""
+    if not (0.0 <= float(decay) < 1.0):
+        raise ValueError("teacher EMA decay must be in [0, 1)")
+    teacher_state = teacher.state_dict()
+    source_state = source.state_dict()
+    if teacher_state.keys() != source_state.keys():
+        raise RuntimeError("H6-TEMA teacher/source state keys differ")
+    with torch.no_grad():
+        for key, target in teacher_state.items():
+            incoming = source_state[key]
+            if target.shape != incoming.shape or target.dtype != incoming.dtype:
+                raise RuntimeError(f"H6-TEMA state mismatch at {key}")
+            if target.is_floating_point() or target.is_complex():
+                target.mul_(float(decay)).add_(incoming, alpha=1.0 - float(decay))
+            else:
+                target.copy_(incoming)
+    return teacher
+
+
 
 def build_observed_task_offsets(task_offset_prefix, incoming_classes):
     """Complete the live ``task_offset`` prefix with the current task boundary.
@@ -523,19 +543,8 @@ class Appr(LEBTAppr, APGAppr):
                     f"last={self._h6_teacher_ema_last_task}"
                 )
             source = self.old_model
-            teacher_state = teacher.state_dict()
-            source_state = source.state_dict()
-            if teacher_state.keys() != source_state.keys():
-                raise RuntimeError("H6-TEMA teacher/source state keys differ")
             decay = float(self.h6_teacher_ema_decay)
-            for key, target in teacher_state.items():
-                incoming = source_state[key]
-                if target.shape != incoming.shape or target.dtype != incoming.dtype:
-                    raise RuntimeError(f"H6-TEMA state mismatch at {key}")
-                if target.is_floating_point() or target.is_complex():
-                    target.mul_(decay).add_(incoming, alpha=1.0 - decay)
-                else:
-                    target.copy_(incoming)
+            update_h6_teacher_ema_state(teacher, source, decay)
             teacher.eval()
             self.old_model = teacher
             source_task = task - 1

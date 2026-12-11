@@ -122,3 +122,11 @@ Undermind's completed preliminary searches (not yet a substitute for full-text r
 4. Demonstrate all three official metrics against protocol-matched B0 and compare with direct transport baselines from LDC/ADC/AdaGauss/DPCR/EFC and with schedule-robust methods such as SCROLL.
 
 This section is provisional until the listed papers are read in full and their exact assumptions, venue status, and equations are verified.
+
+## 11. Budget and protocol interaction caveat
+
+The Stage 2R pattern is a 30ep/task result. The historical H6 P0 200ep evidence is not interchangeable with P1/P2/P3 30ep results, and earlier H6 runs used different loader/protocol identities. The follow-up must stratify by training budget and verify loader/class-order identity before comparing trajectories.
+
+The task-age hypothesis should therefore be tested as an interaction:
+`task age × LEBT/APG activation phase × per-task update budget × class order`.
+Do not infer a monotonic age law from the 30ep matrix, and do not claim the same failure mode at 200ep without matched evidence.

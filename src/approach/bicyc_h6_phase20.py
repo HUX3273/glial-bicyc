@@ -66,8 +66,14 @@ class Appr(H6Appr):
                 f"apply_policy61 did not write phase20 hash: {got} != {PHASE20_HASH}")
         if int(getattr(self, "lebt_start_task", -1)) != 10:
             raise RuntimeError("phase20 Appr did not read LEBT_START_TASK=10")
-        if int(getattr(self, "apg_start_task", -1)) != 12:
-            raise RuntimeError("phase20 Appr did not read APG_START_TASK=12")
+        early_apg = os.environ.get("GLIA_H6_EARLY_APG_START_TASK", "").strip()
+        expected_apg_start = 1 if early_apg == "1" else 12
+        if early_apg not in ("", "1"):
+            raise RuntimeError("H6-EAPG only permits GLIA_H6_EARLY_APG_START_TASK=1")
+        if int(getattr(self, "apg_start_task", -1)) != expected_apg_start:
+            raise RuntimeError(
+                f"phase20 Appr APG start={getattr(self, 'apg_start_task', -1)} "
+                f"!= expected {expected_apg_start}")
         scales = list(getattr(self, "lebt_lambda_task_scales", []))
         if len(scales) != 20 or any(float(x) != 1.0 for x in scales):
             raise RuntimeError("phase20 Appr did not read 20×1.0 scales")

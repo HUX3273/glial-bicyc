@@ -1,3 +1,4 @@
+import ast
 import math
 import unittest
 from pathlib import Path
@@ -54,8 +55,9 @@ class H6TeacherEMA1BTests(unittest.TestCase):
         target = 0.7 * source.matmul(q) + 2.0
         alignment = fit_h6_teacher_alignment(source, target)
         aligned = apply_h6_teacher_alignment(source, alignment)
-        d0 = torch.cdist(source, source)
-        d1 = torch.cdist(aligned, aligned)
+        self.assertLess(float((aligned - target).abs().max()), 2e-5)
+        d0 = torch.cdist(source.double(), source.double())
+        d1 = torch.cdist(aligned.double(), aligned.double())
         self.assertTrue(torch.allclose(d0 * alignment["scale"], d1, atol=2e-4, rtol=2e-4))
 
     def test_alignment_rejects_nonfinite_features(self):
@@ -71,9 +73,15 @@ class H6TeacherEMA1BTests(unittest.TestCase):
 
     def test_prototype_adapter_path_stays_on_previous_student(self):
         source = Path("src/approach/bicyc_lebt.py").read_text(encoding="utf-8")
-        start = source.index("    def _adapt_routed(")
-        end = source.index("    # hook 5", start)
-        adaptation = source[start:end]
+        tree = ast.parse(source)
+        node = next(
+            (n for n in ast.walk(tree)
+             if isinstance(n, ast.FunctionDef) and n.name == "_adapt_routed"),
+            None,
+        )
+        self.assertIsNotNone(node)
+        adaptation = ast.get_source_segment(source, node)
+        self.assertIsNotNone(adaptation)
         self.assertIn("z_old = self.old_model(images)", adaptation)
         self.assertNotIn("_h6_get_kd_features", adaptation)
 

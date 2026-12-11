@@ -237,3 +237,23 @@ Against official B0, A_last/A_inc remain higher in all four protocols, but paper
 
 Engineering note: 12/12 candidates record `effective_apg_start_task=1` with base APG start 6 (T10) / 12 (T20); task 0 has zero active route calls, and every task 1..T−1 has positive active plastic-channel routing (510 calls/task for P0–P2; 240 calls/task for P3, seed 0). `early_apg_runtime.passed=true`; APG/LEBT settings, task scales, profile hashes, data and class-order digests pass. RAS/RPB/EWK/TCR remain off. H6-EAPG v1 is mechanism-active but performance-insufficient. Do not promote to 200ep, autoresearch, parameter search, or other datasets.
 
+
+
+## H6-TEMA v1 — historical teacher update rule (implementation; awaiting Executor)
+
+H6-TEMA is the next H6-internal candidate. It changes only the refresh rule of the existing `old_model` teacher: initialize from task 0, then update the teacher once per later task using a horizon-normalized EMA of the immediately preceding student. The decay is `rho_T = exp(-1/(T-2))), so the task-0 checkpoint retains coefficient `exp(-1)` in the final teacher for both T10 and T20. H6's losses, LEBT/APG operators and coefficients, optimizer and data path are frozen. No new trainable module or loss is added.
+
+Implementation:
+- branch: `h6-generalization-tema-v1`
+- method: `H6-TEMA`
+- profile: `H6_GENERALIZATION/profiles/h6_tema_v1.json`
+- implementation: `src/approach/bicyc_lebt_apg.py`, `FSCCL76/run_protocol.py`
+- tests: `tests/test_h6_teacher_ema.py`
+- research note: `H6_GENERALIZATION/H6_TEMA_RESEARCH_DIRECTION.md`
+- executor taskbook: `H6_GENERALIZATION/EXECUTOR_TASKBOOK_TEMA_V1.md`
+
+**Status:** implementation and taskbook committed on the feature branch; no pinned server tests, dry-runs or training have been executed. Executor scope is limited to 4 unit tests, 11 dry-runs, then one 30ep/task CIFAR-100 matrix: 9 protocol-matched B0 runs for P1/P2/P3, 12 same-commit H6 controls and 12 H6-TEMA candidates. Reuse P0 B0 only after class-order identity matches. No 200ep or autoresearch.
+
+### Benchmark reference correction (2026-12-11)
+
+Review of `RESULTS_H6_EAPG_V1_20261211/runs.csv` shows the B0 rows for P1, P2 and P3 point to the same `cifar100_icarl_bicyc_B0_OFFICIAL_30ep_s{seed}` T10 canonical runs. P1 and P2 are different class permutations; P3 is T20×5. Those B0 rows are not protocol-matched. Therefore EAPG's within-protocol candidate-vs-H6 paired effects remain valid, and P0-vs-B0 is matched, but P1/P2/P3 candidate-vs-B0 conclusions are not valid acceptance evidence. Apply the same caution to any earlier matrix that reused those references. H6-TEMA's taskbook corrects this by running B0 under each exact protocol and class order before candidate evaluation.

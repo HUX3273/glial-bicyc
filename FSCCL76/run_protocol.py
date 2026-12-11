@@ -277,7 +277,7 @@ def _write_failure(run_dir: pathlib.Path, exc: BaseException, started: dict[str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
-    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG", "H6-TEMA"])
+    ap.add_argument("--method", required=True, choices=["B0", "H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG", "H6-TEMA1B"])
     ap.add_argument("--candidate-profile", default="")
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--gpu", required=True, type=int)
@@ -289,14 +289,14 @@ def main() -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG", "H6-TEMA")
+    is_h6 = args.method in ("H6", "H6-TCR", "H6-RAS", "H6-RPB", "H6-EWK", "H6-EAPG", "H6-TEMA1B")
     is_tcr = args.method == "H6-TCR"
     is_ras = args.method == "H6-RAS"
     is_rpb = args.method == "H6-RPB"
     is_ewk = args.method == "H6-EWK"
     is_eapg = args.method == "H6-EAPG"
-    is_tema = args.method == "H6-TEMA"
-    is_h6_candidate = is_tcr or is_ras or is_rpb or is_ewk or is_eapg or is_tema
+    is_tema1b = args.method == "H6-TEMA1B"
+    is_h6_candidate = is_tcr or is_ras or is_rpb or is_ewk or is_eapg or is_tema1b
 
     if args.gpu in (0, 2):
         raise RuntimeError(f"GPU {args.gpu} is excluded by FSCCL-76 scheduling policy")
@@ -314,7 +314,7 @@ def main() -> int:
                            "h6_ras_v1.json" if is_ras else
                            "h6_rpb_v1.json" if is_rpb else
                            "h6_eapg_v1.json" if is_eapg else
-                            "h6_tema_v1.json" if is_tema else "h6_ewk_v1.json")
+                            "h6_tema_v1b.json" if is_tema1b else "h6_ewk_v1.json")
         profile_path = pathlib.Path(args.candidate_profile) if args.candidate_profile else (
             repo / "H6_GENERALIZATION" / "profiles" / default_profile
         )
@@ -375,12 +375,12 @@ def main() -> int:
                 raise RuntimeError("H6-EAPG profile must name exactly GLIA_H6_EARLY_APG_START_TASK")
             if candidate_env["GLIA_H6_EARLY_APG_START_TASK"] != "1":
                 raise RuntimeError("H6-EAPG start task is frozen at 1")
-        elif is_tema:
-            allowed_keys = {"GLIA_H6_TEACHER_EMA"}
+        elif is_tema1b:
+            allowed_keys = {"GLIA_H6_TEACHER_EMA_V1B"}
             if not candidate_profile_name or set(candidate_env) != allowed_keys:
-                raise RuntimeError("H6-TEMA profile must name exactly GLIA_H6_TEACHER_EMA")
-            if candidate_env["GLIA_H6_TEACHER_EMA"] != "1":
-                raise RuntimeError("H6-TEMA must enable the historical teacher EMA")
+                raise RuntimeError("H6-TEMA1B profile must name exactly GLIA_H6_TEACHER_EMA_V1B")
+            if candidate_env["GLIA_H6_TEACHER_EMA_V1B"] != "1":
+                raise RuntimeError("H6-TEMA1B must enable the separated historical KD teacher")
         else:
             allowed_keys = {"GLIA_H6_EARLY_KD_SCHEDULE", "GLIA_H6_EARLY_KD_TARGET"}
             if not candidate_profile_name or set(candidate_env) != allowed_keys:
@@ -564,12 +564,13 @@ def main() -> int:
             os.environ.pop("GLIA_APG_TASK_PROJ", None)
             os.environ.pop("GLIA_H6_TCR", None)
             os.environ.pop("GLIA_H6_TEACHER_EMA", None)
+            os.environ.pop("GLIA_H6_TEACHER_EMA_V1B", None)
             A.assert_task_proj_disabled("runner_preflight")
     else:
         for k in ("GLIA_APG_TASK_PROJ", "GLIA_FSCCL76_H6_PROFILE",
                   "GLIA_FSCCL61_PURE_BASE", "GLIA_FSCCL61_ARM",
                   "GLIA_FSCCL61_MECHANISM_JSON", "GLIA_FSCCL_ARM",
-                  "GLIA_H6_TEACHER_EMA"):
+                  "GLIA_H6_TEACHER_EMA", "GLIA_H6_TEACHER_EMA_V1B"):
             os.environ.pop(k, None)
 
     expected_cfg = {k: str(v) for k, v in (h6_profile or {}).items()}
@@ -667,6 +668,10 @@ def main() -> int:
             "task_proj_base": float(getattr(obj, "task_proj_base", -1)),
             "h6_early_apg_start_task": int(getattr(obj, "h6_early_apg_start_task", "") or -1),
             "h6_teacher_ema_enabled": bool(getattr(obj, "h6_teacher_ema_enabled", False)),
+            "h6_teacher_ema_records": list(getattr(obj, "_h6_teacher_ema_records", [])),
+            "h6_teacher_alignment_records": list(getattr(obj, "_h6_teacher_alignment_records", [])),
+            "h6_teacher_separate": (getattr(obj, "kd_teacher", None) is not None
+                                    and getattr(obj, "kd_teacher", None) is not getattr(obj, "old_model", None)),
             "h6_teacher_num_tasks": int(getattr(obj, "h6_teacher_num_tasks", -1)),
             "h6_teacher_ema_decay": float(getattr(obj, "h6_teacher_ema_decay", -1)),
             "h6_early_kd_schedule": str(getattr(obj, "h6_early_kd_schedule", "off")),
@@ -712,9 +717,9 @@ def main() -> int:
                 "lambda_bi": float(expected_cfg["GLIA_LAMBDA_BI"]),
                 "lamb": 1.0,
                 "S": 64,
-                "h6_teacher_ema_enabled": bool(is_tema),
+                "h6_teacher_ema_enabled": bool(is_tema1b),
             }
-            if is_tema:
+            if is_tema1b:
                 expected_attrs.update({
                     "h6_teacher_num_tasks": num_tasks,
                     "h6_teacher_ema_decay": math.exp(-1.0 / float(max(1, num_tasks - 2))) if num_tasks > 2 else 0.0,
@@ -1091,29 +1096,54 @@ def main() -> int:
             }
             A.write_json(audit_dir / "early_apg_runtime.json", runtime["early_apg_runtime"])
 
-        if is_tema:
+        if is_tema1b:
             obj = runtime["appr"]
             records = list(getattr(obj, "_h6_teacher_ema_records", []))
+            alignments = list(getattr(obj, "_h6_teacher_alignment_records", []))
             expected_tasks = list(range(1, num_tasks))
             observed_tasks = [int(r.get("task", -1)) for r in records]
+            observed_alignment_tasks = [int(r.get("task", -1)) for r in alignments]
             decay = float(getattr(obj, "h6_teacher_ema_decay", -1.0))
-            if observed_tasks != expected_tasks:
-                raise RuntimeError(f"H6-TEMA teacher updates {observed_tasks} != {expected_tasks}")
+            if observed_tasks != expected_tasks or observed_alignment_tasks != expected_tasks:
+                raise RuntimeError(
+                    f"H6-TEMA1B teacher/alignment task records mismatch: "
+                    f"{observed_tasks} / {observed_alignment_tasks}"
+                )
             if not records or records[0].get("update") != "initialize_from_task0":
-                raise RuntimeError("H6-TEMA did not initialize its teacher from task 0")
+                raise RuntimeError("H6-TEMA1B did not initialize from task 0")
+            if not records[0].get("old_model_preserved") or not records[0].get("teacher_separate_object"):
+                raise RuntimeError("H6-TEMA1B task-0 teacher is not separate from old_model")
             for rec in records[1:]:
-                if rec.get("update") != "ema_update" or abs(float(rec.get("decay", -1)) - decay) > 1e-12:
-                    raise RuntimeError(f"H6-TEMA update record mismatch: {rec}")
+                if (rec.get("update") != "ema_update"
+                        or abs(float(rec.get("decay", -1)) - decay) > 1e-12
+                        or not rec.get("old_model_preserved")
+                        or not rec.get("teacher_separate_object")):
+                    raise RuntimeError(f"H6-TEMA1B update record mismatch: {rec}")
+            for rec in alignments:
+                if (not rec.get("old_model_preserved")
+                        or not math.isfinite(float(rec.get("relative_rmse", float("nan"))))
+                        or not math.isfinite(float(rec.get("scale", float("nan"))))
+                        or float(rec.get("scale", 0.0)) <= 0):
+                    raise RuntimeError(f"H6-TEMA1B alignment audit invalid: {rec}")
+            if not alignments[0].get("identity"):
+                raise RuntimeError("H6-TEMA1B task-1 alignment must be identity")
+            if any(int(r.get("samples", 0)) < 2 for r in alignments[1:]):
+                raise RuntimeError("H6-TEMA1B missing unlabeled calibration samples")
             final_task0_weight = float(decay ** max(0, num_tasks - 2))
             expected_weight = math.exp(-1.0) if num_tasks > 2 else 1.0
             if abs(final_task0_weight - expected_weight) > 1e-10:
-                raise RuntimeError("H6-TEMA task-0 retention horizon is not normalized")
+                raise RuntimeError("H6-TEMA1B task-0 retention horizon is not normalized")
+            if getattr(obj, "kd_teacher", None) is None or obj.kd_teacher is obj.old_model:
+                raise RuntimeError("H6-TEMA1B final kd_teacher is missing or aliases old_model")
             runtime["teacher_ema_runtime"] = {
                 "num_tasks": num_tasks,
                 "decay": decay,
                 "records": records,
+                "alignment_records": alignments,
                 "final_task0_weight": final_task0_weight,
                 "expected_final_task0_weight": expected_weight,
+                "old_model_reserved_for_prototype_transport": True,
+                "kd_teacher_used_only_for_kd_feature_path": True,
                 "updated_once_per_incremental_task": True,
                 "passed": True,
             }

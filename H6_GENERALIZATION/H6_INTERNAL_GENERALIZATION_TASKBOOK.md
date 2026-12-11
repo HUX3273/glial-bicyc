@@ -18,7 +18,7 @@ Audit JSON path: FSCCL76/stage2r_forgetting_audit.json
 ## 2. Preflight
 
 1. Fetch both branches and check out h6-internal-generalization-diagnostics.
-2. Confirm HEAD contains commit 02fef36010fc550b14184759ffcbded2d1c643d1.
+2. Confirm HEAD contains commit 852f7e06c65a47b54de1ddcb82b9d960df0be66a.
 3. Confirm working tree clean.
 4. Confirm the audit JSON exists on fsccl76-h6-generalization-audit and can be exported to /tmp/stage2r_forgetting_audit_20261212.json.
 5. Do not alter the audit JSON or any archived run directory.

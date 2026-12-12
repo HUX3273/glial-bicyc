@@ -46,7 +46,7 @@ Required checks:
 - Duplicate primary-readout writes fail closed.
 - Existing instrumentation tests remain unchanged and pass.
 - No real training, smoke, evaluation run, dataset access, or GPU use is performed in Stage 0. The synthetic unit test is allowed to execute one CPU dummy-model forward to prove the tap reuses the existing prediction tensor and does not add a second forward.
-- Inspect diff against base and confirm only src/approach/h6_diag.py, src/approach/bicyc_lebt.py, tests/test_h6_instrumentation.py, and this taskbook/design record changed. No H6 loss, optimizer, architecture, config, metric definition, loader, profile, or official third-party code changes.
+- Inspect diff against base and confirm the only changed paths are src/approach/h6_diag.py, src/approach/bicyc_lebt.py, tests/test_h6_instrumentation.py, H6_GENERALIZATION/H6_TC2_GATE_B_ADJUDICATION_20261212.md, H6_GENERALIZATION/H6_TC2_PRIMARY_READOUT_CORRECTION_DESIGN_20261212.md, H6_GENERALIZATION/H6_TC2_PRIMARY_READOUT_CORRECTION_EXECUTOR_TASKBOOK_20261212.md, and H6_GENERALIZATION/LITERATURE_SYNTHESIS_CORE20_20261212.md. No H6 loss, optimizer, architecture, config, metric definition, loader, profile, or official third-party code changes.
 
 If any test fails, STOP. Do not launch Stage 1.
 

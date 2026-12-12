@@ -63,6 +63,20 @@ def record(name, payload):
         RESULTS[name] = payload
 
 
+def gpu_is_free(gpu: int, threshold_mib: int = 1200) -> bool:
+    """True when no other process occupies the GPU (guards against orphan jobs)."""
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits"], text=True)
+        for line in out.strip().splitlines():
+            idx, used = [x.strip() for x in line.split(",")]
+            if int(idx) == int(gpu):
+                return int(used) < int(threshold_mib)
+    except Exception:
+        return True
+    return True
+
+
 def worker(gpu, run_root, log_dir, commit, pool):
     env = dict(os.environ)
     env["LD_LIBRARY_PATH"] = R.ENV_LIB + ((":" + env["LD_LIBRARY_PATH"]) if env.get("LD_LIBRARY_PATH") else "")
@@ -70,9 +84,13 @@ def worker(gpu, run_root, log_dir, commit, pool):
         with COND:
             while True:
                 if QUEUES[gpu]:
-                    job = QUEUES[gpu].popleft()
-                    ACTIVE[0] += 1
-                    break
+                    if gpu_is_free(gpu):
+                        job = QUEUES[gpu].popleft()
+                        ACTIVE[0] += 1
+                        break
+                    # GPU still occupied by an earlier process: wait, do not oversubscribe.
+                    COND.wait(timeout=20.0)
+                    continue
                 if not any(QUEUES.values()) and ACTIVE[0] == 0:
                     return
                 COND.wait(timeout=30.0)
@@ -111,7 +129,7 @@ def run_one(gpu, job, run_root, log_dir, commit, pool, env):
         _, _, run_id = plan(job, tag, commit)
         run_dir = pathlib.Path(run_root) / run_id
 
-    cmd = [sys.executable, str(ROOT / "h6pi" / "run_pi.py"),
+    cmd = [sys.executable, "-u", str(ROOT / "h6pi" / "run_pi.py"),
            "--protocol", job["protocol"], "--method", job["method"], "--seed", str(job["seed"]),
            "--gpu", str(gpu), "--nepochs", str(job["nepochs"]), "--run-root", str(run_root), "--tag", tag]
     if job.get("approach"):

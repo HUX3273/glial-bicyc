@@ -65,3 +65,12 @@ The H6 code path was inspected directly:
 Consequently, the previous `readout_task_comparison` correlations target the official secondary readout, not H6's primary `acc_tag` classifier on LEBT-active tasks. The exact `acc_tag` identity check remains valid. The feature support metrics remain valid. The prior readout association must be relabelled as a secondary-readout association and must not be used as the H-TC2 primary-readout test.
 
 A follow-up instrumentation-only branch adds per-class counts/correct from the predictions already computed inside `_evaluate_raw_gate()`. It adds no model forward, loss, optimizer step, score change, or RNG operation. Three exact protocol/seed/budget replays are required to validate this corrected readout tap; each replay must match the original Gate B `acc_tag` matrix exactly before its per-class output can be interpreted.
+
+
+## 2026-12-12 v1 primary-readout replay failure and v2 correction
+
+The v1 Stage 0 passed at `326a0c3`, but P1 stopped at outer Task 5 on the first LEBT-active evaluation. Source inspection confirmed the eval argument is the per-task index `u`, while the outer incremental boundary is `t`; each outer boundary evaluates every task-specific loader separately. The v1 recorder therefore used the wrong identity and incorrectly required counts for all seen classes in a single-task loader. Its partial `acc_tag` is incomplete and cannot be compared to Gate B or used scientifically. P2/P3 were not started.
+
+The corrected design is documented in `H6_TC2_PRIMARY_READOUT_V2_DESIGN_20261212.md` and executor instructions in `H6_TC2_PRIMARY_READOUT_V2_EXECUTOR_TASKBOOK_20261212.md`. Brain explicitly authorizes a diagnostics-only context wrapper around the existing test evaluation call in `src/main_incremental.py`, plus the corresponding diagnostic recorder/tap and tests. The context keys artifacts by `(outer_task, eval_task, test)`; it does not change the model, loader, call order, metrics, or training path. The scientific analysis will use active-to-active transitions only, avoiding a mixture of pre-LEBT and active readout definitions.
+
+Current status: `READOUT_TARGET_MISMATCH — REOPENED`; v2 implementation and Stage 0 pending; no v2 Stage 1 run is authorized until Stage 0 passes. The v1 failed P1 root and all Gate B archives must remain immutable.

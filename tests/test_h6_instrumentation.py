@@ -640,5 +640,91 @@ class BayesPrimitiveTest(unittest.TestCase):
         self.assertEqual(pred.tolist(), [0, 1])
 
 
+class PrimaryReadoutTapTest(unittest.TestCase):
+    def test_exact_primary_eval_pass_records_per_class_without_extra_forward(self):
+        from approach.bicyc_lebt import Appr as LEBTAppr
+
+        class _Accuracy(object):
+            def __init__(self, *args, **kwargs):
+                self.preds = []
+                self.targets = []
+
+            def update(self, preds, targets):
+                self.preds.extend(preds.detach().cpu().tolist())
+                self.targets.extend(targets.detach().cpu().tolist())
+
+            def compute(self):
+                if not self.targets:
+                    return torch.tensor(0.0)
+                return torch.tensor(sum(
+                    int(p == y) for p, y in zip(self.preds, self.targets)
+                ) / float(len(self.targets)))
+
+        class _Model(nn.Module):
+            def __init__(self):
+                super(_Model, self).__init__()
+                self.calls = 0
+
+            def forward(self, x):
+                self.calls += 1
+                return x
+
+        class _Diag(object):
+            enabled = True
+
+            def __init__(self):
+                self.record = None
+
+            def record_primary_readout(self, task, counts, correct, metadata=None):
+                self.record = (task, counts, correct, metadata)
+
+        fake = type("FakePrimaryReadoutAppr", (), {})()
+        fake.model = _Model()
+        fake.device = torch.device("cpu")
+        fake.means = torch.tensor([[0.0, 0.0], [2.0, 2.0]])
+        fake.covs_inverted = torch.stack([torch.eye(2), torch.eye(2)])
+        fake.class_ca_states = torch.zeros(2)
+        fake.classes_in_tasks = [2]
+        fake.task_offset = [0, 2]
+        fake._h6_diag = _Diag()
+        loader = DataLoader(TensorDataset(
+            torch.tensor([[0.1, 0.0], [0.2, 0.1], [2.0, 2.1], [0.8, 0.8]]),
+            torch.tensor([0, 0, 1, 1])), batch_size=2)
+
+        with unittest.mock.patch("torchmetrics.Accuracy", _Accuracy):
+            result = LEBTAppr._evaluate_raw_gate(fake, 0, loader)
+
+        self.assertEqual(1, fake.model.calls)
+        self.assertEqual(0, result[0])
+        self.assertIsNotNone(fake._h6_diag.record)
+        task, counts, correct, metadata = fake._h6_diag.record
+        self.assertEqual(0, task)
+        self.assertEqual([2, 2], counts)
+        self.assertEqual([2, 1], correct)
+        self.assertEqual("raw_mahalanobis_times_ca_gate", metadata["score"])
+
+    def test_primary_readout_recorder_writes_manifest_and_rejects_duplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            appr = type("FakePrimaryAppr", (), {"task_offset": [0, 2]})()
+            diag = H6Diagnostics(
+                appr=appr, root=str(Path(tmp) / "h6_internal"), enabled=True)
+            diag.record_primary_readout(
+                0, [3, 4], [2, 3], metadata={"score": "raw_mahalanobis_times_ca_gate"})
+            path = Path(tmp) / "h6_internal/primary_readout/task_00_per_class.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual("h6_primary_readout_v1", payload["schema"])
+            self.assertEqual("H6_primary_raw_mahalanobis_ca_gate", payload["readout"])
+            self.assertEqual(7, payload["num_samples"])
+            self.assertAlmostEqual(5.0 / 7.0, payload["accuracy"])
+            manifest = json.loads(
+                (Path(tmp) / "h6_internal/manifest.json").read_text(encoding="utf-8"))
+            self.assertTrue(any(
+                item["path"] == "primary_readout/task_00_per_class.json"
+                for item in manifest["artifacts"]))
+            with self.assertRaises(RuntimeError):
+                diag.record_primary_readout(0, [3, 4], [2, 3])
+
+
+
 if __name__ == "__main__":
     unittest.main()

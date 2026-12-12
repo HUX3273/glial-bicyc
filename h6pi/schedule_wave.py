@@ -64,7 +64,12 @@ def record(name, payload):
 
 
 def gpu_is_free(gpu: int, threshold_mib: int = 1200) -> bool:
-    """True when no other process occupies the GPU (guards against orphan jobs)."""
+    """True when no other process occupies the GPU (guards against orphan jobs).
+
+    ``H6PI_GPU_THRESHOLD_MIB`` overrides the default so that a second scheduler
+    may deliberately share a GPU with a known small job (e.g. GPU0 screening).
+    """
+    threshold_mib = int(os.environ.get("H6PI_GPU_THRESHOLD_MIB", str(threshold_mib)))
     try:
         out = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits"], text=True)

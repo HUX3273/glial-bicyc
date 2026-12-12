@@ -69,8 +69,11 @@
 - **实际修改**：`src/approach/bicyc_lebt.py::_adapt_routed`，新增 opt-in `GLIA_H6_TRANSPORT_ROUTING=routed|unrouted`（默认 routed = 冻结 H6）。unrouted 时 `A_g = adapter`（训练与 pushforward 均为普通 MLP）。commit `a13a506`。
 - **与历史失败方案的区别**：RAS/RPB/EWK/EAPG 只改标量预算（λ_bi、APG 秩/强度、启动任务），TCR 改 APG 分配，TEMA 改教师；都没有触碰"搬运是否经过谱路由"。ECAFR3 在 A 输出上加成对关系损失；本轮不新增任何损失，只移除一个现有组件。
 - **预期**：搬运均值误差下降（由 D2 验证），F_last 下降；若路由原本起到正则作用，A_last 可能略降。
-- **结果**：P0 s0 完成（30ep，GPU0，`runs_h6pi/R01_20261212`）：**A_last 36.29 / A_inc 46.22 / F_last 9.93**（run_record COMPLETED，elapsed 0.89h）。P3 s0 未跑。- **决策**：**待配对基线**（同 commit 的 H6 P0 s0 30ep 在 `R03base_20261212` 中运行，未配对前不作判定）。
-- **注**：P0 30ep 量级参考（不同 commit，fsccl76 `stage2_validation30`）：P1/P2 的 H6 T10 为 35.04/36.17/36.16 与 32.77/34.50/34.40 → R01 的 36.29 落在同分布内，**不构成可见收益**。
+- **结果**：P0 s0 完成（30ep，GPU0，`runs_h6pi/R01_20261212`）：**A_last 36.29 / A_inc 46.22 / F_last 9.93**（0.89h）。
+  配对基线（同协议/同 seed/同 commit，`R03base_20261212` P0 s0）：**36.20 / 46.00 / 9.80**。
+  配对差：**ΔA_last +0.09、ΔA_inc +0.22、ΔF_last +0.13（更差）**，三项都在 0.2pp 噪声容差内且方向不一致。
+- **决策**：**DISCARD**。理由：无超过阈值的正向信号；A_inc 的 +0.22 与 F_last 的 +0.13 方向冲突，不满足"三指标同时不劣"。
+  附带结论（与 D2 一致）：**搬运路径上的谱路由在训练层面既不是主要损失来源，也不是主要收益来源**——它主要影响的是统计搬运的保真度（D2 已测：routed 的均值误差反而小于 unrouted），而不是最终读出。
 
 ### R02 — 可靠性门控读出的协议无关版本（D-gate）
 

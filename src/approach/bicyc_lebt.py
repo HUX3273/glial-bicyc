@@ -912,14 +912,34 @@ class Appr(OfficialAppr):
             else:
                 st_old = None
                 print("[ecafr] no frozen distiller / P_D -> A support disabled", flush=True)
-        for epoch in range(self.nepochs // 2):
+        # H6-PI C2: local residual correction of the transported means.  The routed
+        # transport map A_g is fitted on the current task support; its systematic
+        # residual there, r(x) = z_new(x) - A_g(z_old(x)), is measured once and
+        # transferred to each old class c as a similarity-weighted average in the
+        # OLD space (stored prototypes only; no old data, no task index).
+        _res_mode = os.environ.get("GLIA_H6_TRANSPORT_RESIDUAL", "off").strip().lower()
+        if _res_mode not in ("off", "kernel", "knn"):
+            raise ValueError(f"GLIA_H6_TRANSPORT_RESIDUAL must be off|kernel|knn, got {_res_mode!r}")
+        # The residual is measured on the features the adapter training loop already
+        # produces, cached during its LAST epoch.  Re-iterating trn_loader here would
+        # consume global RNG state (the shuffling sampler) and silently decorrelate the
+        # run from the H6 baseline it has to be paired against.
+        _res_cache = None
+        _n_adapt_epochs = self.nepochs // 2
+        for epoch in range(_n_adapt_epochs):
             adapter.train()
+            _last = bool(_res_mode != "off" and epoch == _n_adapt_epochs - 1)
+            if _last:
+                _res_cache = ([], [])
             for images, _ in trn_loader:
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if _last:
+                    _res_cache[0].append(z_old.detach().float())
+                    _res_cache[1].append(z_new.detach().float())
                 if sh is not None:
                     ctl._sh_acc += self._reactivation(z_new, old_means)
                     ctl._sh_cnt += 1
@@ -1022,25 +1042,16 @@ class Appr(OfficialAppr):
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
         adapter.eval()
-        # H6-PI C2: local residual correction of the transported means.  The routed
-        # transport map A_g is fitted on the current task support; its systematic
-        # residual there, r(x) = z_new(x) - A_g(z_old(x)), is measured once and
-        # transferred to each old class c as a similarity-weighted average in the
-        # OLD space (stored prototypes only; no old data, no task index).
+        # H6-PI C2 (see the pre-loop comment): apply the measured residual correction.
         _res_mode = os.environ.get("GLIA_H6_TRANSPORT_RESIDUAL", "off").strip().lower()
         if _res_mode not in ("off", "kernel", "knn"):
             raise ValueError(f"GLIA_H6_TRANSPORT_RESIDUAL must be off|kernel|knn, got {_res_mode!r}")
         _res_delta = None
-        if _res_mode != "off" and old_means.shape[0] > 0:
+        if _res_mode != "off" and old_means.shape[0] > 0 and _res_cache is not None and _res_cache[0]:
             self.model.eval()
-            zs_old, zs_new = [], []
             with torch.no_grad():
-                for images, _ in trn_loader:
-                    images = images.to(self.device, non_blocking=True)
-                    zs_old.append(self.old_model(images).float())
-                    zs_new.append(self.model(images).float())
-                Z_old = torch.cat(zs_old)
-                Z_new = torch.cat(zs_new)
+                Z_old = torch.cat(_res_cache[0])
+                Z_new = torch.cat(_res_cache[1])
                 R = Z_new - A_g(Z_old)                               # (N, S) transport residual
                 D2 = torch.cdist(Z_old, old_means.float()) ** 2      # (N, C_old) old-space distances
                 if _res_mode == "kernel":

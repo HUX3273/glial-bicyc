@@ -76,6 +76,7 @@ def main() -> int:
     # ---- stored-statistics bookkeeping across boundaries ----
     fresh_trace: dict[int, float] = {}
     acc_sq_disp: dict[int, float] = {}
+    disp_hist: dict[int, list] = {}
     prev_means = None
     states = {}
     for t in boundaries:
@@ -88,8 +89,10 @@ def main() -> int:
                 fresh_trace[c] = float(np.trace(covs[c]))
         if prev_means is not None:
             for c in range(prev_means.shape[0]):
-                d2 = float(((means[c] - prev_means[c]) ** 2).sum())
+                d = means[c] - prev_means[c]
+                d2 = float((d ** 2).sum())
                 acc_sq_disp[c] = acc_sq_disp.get(c, 0.0) + d2
+                disp_hist.setdefault(c, []).append(d)
         prev_means = means
         states[t] = (means, covs, offset, st["covs_inverted"].astype(np.float64))
 
@@ -108,6 +111,16 @@ def main() -> int:
         names += [f"qda_gate{g}"]
     for g in GATES:
         names += [f"raw_gate{g}", f"off_gate{g}"]
+    # divisive gate g_c = 1 / (1 + a * S_c / tr(Sigma_c)): the exact correction for an
+    # additive prototype displacement under the stored Mahalanobis metric.
+    for g in (0.02, 0.03, 0.05, 0.08, 0.1):
+        names += [f"raw_dgate{g}"]
+    # prototype-uncertainty covariance: the transported prototype is mu_c + eps_c with
+    # Cov(eps_c) = alpha * Omega_c, Omega_c = sum of the observed transport
+    # displacements of class c (stored statistics only).  The predictive covariance is
+    # then Sigma_c + alpha * Omega_c, expressed in the same metric as the readout.
+    for k in (0.02, 0.05, 0.1, 0.25, 0.5):
+        names += [f"raw_unc{k}", f"raw_unc{k}_ld", f"raw_unclast{k}"]
     results = {n: np.zeros((num_tasks, num_tasks)) for n in names}
     calib_rows = []
     t0 = time.time()
@@ -160,6 +173,28 @@ def main() -> int:
             gate = (1.0 - g * ratio).clamp(min=0.5, max=1.0)
             scores[f"raw_gate{g}"] = scores["raw"] * gate.unsqueeze(0)
             scores[f"off_gate{g}"] = scores["official"] * gate.unsqueeze(0)
+        for g in (0.02, 0.03, 0.05, 0.08, 0.1):
+            dg = 1.0 / (1.0 + g * ratio)
+            scores[f"raw_dgate{g}"] = scores["raw"] * dg.unsqueeze(0)
+        # ---- prototype-uncertainty covariance (see module docstring) ----
+        sig_corr = torch.linalg.inv(P_o)                                   # readout metric
+        std = torch.sqrt(torch.diagonal(covs, dim1=1, dim2=2).clamp_min(1e-12))
+        om_acc = torch.zeros_like(sig_corr)
+        om_last = torch.zeros_like(sig_corr)
+        for c in range(C):
+            hist = disp_hist.get(c, [])
+            if not hist:
+                continue
+            dd = torch.tensor(np.stack(hist), dtype=torch.float32, device=device) / std[c]
+            om_acc[c] = dd.t() @ dd
+            dl = torch.tensor(hist[-1], dtype=torch.float32, device=device) / std[c]
+            om_last[c] = torch.outer(dl, dl)
+        for k in (0.02, 0.05, 0.1, 0.25, 0.5):
+            reg = sig_corr + k * om_acc
+            d_u = maha(x, means, torch.linalg.inv(reg))
+            scores[f"raw_unc{k}"] = d_u
+            scores[f"raw_unc{k}_ld"] = d_u + torch.logdet(reg).unsqueeze(0)
+            scores[f"raw_unclast{k}"] = maha(x, means, torch.linalg.inv(sig_corr + k * om_last))
         # proper Gaussian (QDA) score with the stored covariances, optionally with
         # predictive covariance inflation and the reliability gate.
         d_mean = torch.diagonal(covs, dim1=1, dim2=2).mean(-1).clamp_min(1e-8)

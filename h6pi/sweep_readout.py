@@ -145,21 +145,23 @@ def main() -> int:
                 sel = (y >= off[u]) & (y < off[u + 1])
                 results[n][t, u] = float((preds[n][sel] == y[sel]).mean()) * 100.0
 
-        # diagnostics: how mis-scaled is each class's stored Gaussian?
-        own = preds_raw = preds["raw"]
+        # diagnostics: how mis-scaled is each class's stored Gaussian, and who fixes it?
+        ref_variants = ["raw", "official", "gate0.05", "mixed"]
         for c in range(C):
             sel = y == c
             if not sel.any():
                 continue
-            diag_rows.append({
+            rec = {
                 "boundary": t, "class": c, "birth": int(ctask[c]),
                 "trace": float(traces[c]), "trace_ref": trace_ref,
                 "trace_ratio": float(traces[c] / max(trace_ref, 1e-12)),
                 "own_mean_d2_over_S": float(d2r[sel, c].mean() / S),
-                "own_rank_raw": float(np.mean(np.argsort(np.argsort(d2r[sel], axis=1), axis=1)[:, c])),
-                "own_acc_raw": float((preds_raw[sel] == c).mean()),
+                "own_mean_d2off_over_S": float(d2o[sel, c].mean() / S),
                 "sq_disp_over_trace": float(ratio[c]),
-            })
+            }
+            for v in ref_variants:
+                rec[f"acc_{v}"] = float((preds[v][sel] == c).mean())
+            diag_rows.append(rec)
         print(f"[sweep] boundary {t}: C={C} trace_ref={trace_ref:.1f}", flush=True)
 
     summary = {n: matrix_metrics(results[n]) for n in names}

@@ -9,7 +9,7 @@ from scripts.analyze_h6_tc2_gate_b import rankdata, spearman, verify_manifest
 
 class OfflineAnalysisHelpersTest(unittest.TestCase):
     def test_average_ranks_handle_ties(self):
-        self.assertEqual([1.0, 2.5, 2.5, 4.0], rankdata([3, 1, 1, 5]).tolist())
+        self.assertEqual([3.0, 1.5, 1.5, 4.0], rankdata([3, 1, 1, 5]).tolist())
 
     def test_spearman_monotonic(self):
         self.assertAlmostEqual(1.0, spearman([1, 2, 3, 4], [2, 4, 6, 8]))

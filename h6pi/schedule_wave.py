@@ -133,7 +133,15 @@ def run_one(gpu, job, run_root, log_dir, commit, pool, env):
     if rc != 0 or st != "COMPLETED":
         attempt += 1
         others = [g for g in pool if g != gpu]
-        if attempt <= int(job.get("max_retries", 2)) and others:
+        # Only hardware-level failures (CUDA / OOM) deserve a retry on another GPU.
+        transient = False
+        try:
+            err = json.loads((run_dir / "failure.json").read_text())
+            blob = (str(err.get("type", "")) + " " + str(err.get("message", "")) + " " + str(err.get("traceback", ""))).lower()
+            transient = any(k in blob for k in ("cuda", "illegal instruction", "out of memory", "device-side assert", "cublas", "cudnn"))
+        except Exception:
+            pass
+        if transient and attempt <= int(job.get("max_retries", 2)) and others:
             target = others[attempt % len(others)]
             print("[wave] FAILED %s (rc=%s status=%s) -> retry on gpu %d" % (name, rc, st, target), flush=True)
             with COND:
@@ -164,6 +172,8 @@ def main() -> int:
     run_root.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
     commit = R.git(ROOT, "rev-parse", "HEAD")
+    if R.git(ROOT, "status", "--porcelain"):
+        raise SystemExit("source tree is dirty (untracked job files count): move wave JSON out of the repo and commit")
     pool = sorted({int(j["gpu"]) for j in jobs})
     for j in jobs:
         g = int(j["gpu"])

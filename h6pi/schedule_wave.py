@@ -117,7 +117,9 @@ def run_one(gpu, job, run_root, log_dir, commit, pool, env):
     attempt = int(job.get("attempt", 0))
     tag = job["tag"] + (("_r%d" % attempt) if attempt else "")
     _, _, run_id = plan(job, tag, commit)
-    run_dir = pathlib.Path(run_root) / run_id
+    _root = pathlib.Path(job["root"]) if job.get("root") else pathlib.Path(run_root)
+    _root.mkdir(parents=True, exist_ok=True)
+    run_dir = _root / run_id
     st = status_of(run_dir)
     if st == "COMPLETED":
         rec = json.loads((run_dir / "run_record.json").read_text())
@@ -137,11 +139,13 @@ def run_one(gpu, job, run_root, log_dir, commit, pool, env):
         job = dict(job, attempt=attempt)
         tag = job["tag"] + "_r%d" % attempt
         _, _, run_id = plan(job, tag, commit)
-        run_dir = pathlib.Path(run_root) / run_id
+        _root = pathlib.Path(job["root"]) if job.get("root") else pathlib.Path(run_root)
+    _root.mkdir(parents=True, exist_ok=True)
+    run_dir = _root / run_id
 
     cmd = [sys.executable, "-u", str(ROOT / "h6pi" / "run_pi.py"),
            "--protocol", job["protocol"], "--method", job["method"], "--seed", str(job["seed"]),
-           "--gpu", str(gpu), "--nepochs", str(job["nepochs"]), "--run-root", str(run_root), "--tag", tag]
+           "--gpu", str(gpu), "--nepochs", str(job["nepochs"]), "--run-root", str(_root), "--tag", tag]
     if job.get("approach"):
         cmd += ["--approach", job["approach"]]
     if job.get("snap"):

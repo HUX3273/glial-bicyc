@@ -56,10 +56,12 @@ DPR [arXiv:2611.20619] already proposes preserving old linear classifier pairwis
 
 ## Current research decision
 
-The latest project constitution is authoritative: develop **H6 itself** into a protocol-general continual-learning method. Do not add a separate controller, teacher, replay system, or mechanism family. The Gate B diagnostic is the current evidence gate. Until its raw per-class results are analyzed, do not select between:
-- support-domain extrapolation error in A_transport;
-- cumulative Gaussian mean/covariance transport error;
-- LEBT/APG operator geometry damaging backbone representations;
-- Gaussian Bayes readout sensitivity to small class-conditional statistic changes.
+The authoritative project objective remains to develop H6 itself into a protocol-general exemplar-free continual-learning method. Do not add a separate controller, teacher, replay system, or mechanism family without a new evidence-backed hypothesis.
 
-The next authorized action is CPU-only offline analysis of the existing three Gate B runs. No training is authorized by this document.
+A critical source audit found that the previous Gate B per-class readout analysis used the official secondary readout on LEBT-active tasks, whereas H6's primary acc_tag path is the raw-feature Mahalanobis + Ca gate (and optional hybrid) path. Thus the previous residual/readout association does not test the intended primary-readout relationship. The exact acc_tag trajectory identity and support-domain residual measurements remain valid; only the per-class readout association target is mismatched.
+
+The immediate next step is therefore a prediction-tap correction that records per-class accuracy from the already-computed H6 primary predictions, followed by exact P1/P2/P3 30ep replays. No new algorithmic mechanism should be designed until this measurement gate is resolved. See:
+- H6_TC2_PRIMARY_READOUT_CORRECTION_DESIGN_20261212.md
+- H6_TC2_PRIMARY_READOUT_CORRECTION_EXECUTOR_TASKBOOK_20261212.md
+
+No training is authorized except the exact three corrected diagnostic replays after the Stage 0 source/test gate passes.

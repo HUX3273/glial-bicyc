@@ -1347,3 +1347,65 @@ class H6Diagnostics(object):
     def finalize(self) -> None:
         if self.enabled:
             self._write_manifest()
+
+
+    def record_primary_readout(self, task: int, class_counts: Sequence[int],
+                               class_correct: Sequence[int],
+                               metadata: Optional[Mapping[str, Any]] = None) -> None:
+        """Persist classwise accuracy from the exact H6 primary eval pass.
+
+        This is deliberately a metric tap: it consumes predictions already
+        produced by _evaluate_raw_gate and performs no additional model
+        forward, score computation, RNG use, or parameter mutation.
+        """
+        if not self.enabled or self.root is None:
+            return
+        task = int(task)
+        counts = [int(value) for value in class_counts]
+        correct = [int(value) for value in class_correct]
+        if len(counts) != len(correct) or not counts:
+            raise RuntimeError("primary readout count/correct vectors are malformed")
+        if any(value < 0 for value in counts + correct):
+            raise RuntimeError("primary readout counts cannot be negative")
+        if any(hit > count for hit, count in zip(correct, counts)):
+            raise RuntimeError("primary readout correct count exceeds class count")
+        if any(count <= 0 for count in counts):
+            raise RuntimeError("primary readout has missing classes")
+        if task in self._primary_readout_written:
+            raise RuntimeError("primary readout was recorded more than once for task %d" % task)
+
+        offsets = list(getattr(self.appr, "task_offset", [])) if self.appr is not None else []
+        classes = []
+        for class_id, (count, hit) in enumerate(zip(counts, correct)):
+            first_task = _first_task_for_class(class_id, offsets) if offsets else -1
+            classes.append({
+                "class_id": int(class_id),
+                "first_task": int(first_task),
+                "task_age": int(task - first_task) if first_task >= 0 else None,
+                "count": int(count),
+                "correct": int(hit),
+                "accuracy": float(hit) / float(count),
+            })
+        total = int(sum(counts))
+        hits = int(sum(correct))
+        payload = {
+            "schema": "h6_primary_readout_v1",
+            "task": int(task),
+            "readout": "H6_primary_raw_mahalanobis_ca_gate",
+            "score_definition": "logit_c = -ca_gate_c * raw_feature_mahalanobis_d2; optional early-task hybrid is applied exactly as in Appr._evaluate_raw_gate",
+            "capture": "same_live_eval_predictions_no_additional_forward",
+            "audit_device": "existing_eval_path",
+            "additional_forward": False,
+            "classes_in_readout": int(len(counts)),
+            "classes": classes,
+            "num_samples": total,
+            "correct": hits,
+            "accuracy": float(hits) / float(max(total, 1)),
+            "metadata": dict(metadata or {}),
+        }
+        path = self.root / "primary_readout" / ("task_%02d_per_class.json" % task)
+        self._write_json(path, payload, "h6_primary_per_class_readout",
+                         {"task": int(task), "classes_in_readout": int(len(counts)),
+                          "capture": "same_eval_predictions"})
+        self._primary_readout_written.add(task)
+        self._write_manifest()

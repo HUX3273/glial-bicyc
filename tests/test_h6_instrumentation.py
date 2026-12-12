@@ -752,7 +752,7 @@ class PrimaryReadoutTapTest(unittest.TestCase):
             other = (Path(tmp) / "h6_internal/primary_readout/"
                      "boundary_03/eval_task_02_test.json")
             self.assertTrue(other.is_file())
-            self.assertEqual(1, len(json.loads(
+            self.assertEqual(2, len(json.loads(
                 other.read_text(encoding="utf-8"))["classes"]))
 
     def test_recorder_rejects_bad_context_coverage_and_duplicate(self):

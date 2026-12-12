@@ -54,7 +54,8 @@ def status_of(run_dir: pathlib.Path):
 def plan(job, tag, commit):
     return R.plan_run(protocol=job["protocol"], method=job["method"], approach=job.get("approach", ""),
                       seed=int(job["seed"]), nepochs=int(job["nepochs"]),
-                      overrides=job.get("profile", []), argv_extra=job.get("argv_extra", []),
+                      overrides={k: v for k, _, v in (str(x).partition("=") for x in job.get("profile", []))},
+            argv_extra=job.get("argv_extra", []),
                       snap=bool(job.get("snap", False)), tag=tag, commit=commit)
 
 
@@ -101,6 +102,10 @@ def worker(gpu, run_root, log_dir, commit, pool):
                 COND.wait(timeout=30.0)
         try:
             run_one(gpu, job, run_root, log_dir, commit, pool, env)
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+            traceback.print_exc()
+            record(job["name"], {"status": "FAILED", "error": f"{type(exc).__name__}: {exc}"[:400], "gpu": gpu})
         finally:
             with COND:
                 ACTIVE[0] -= 1
@@ -188,6 +193,7 @@ def main() -> int:
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--log-dir", required=True)
     ap.add_argument("--allow-gpu0", action="store_true")
+    ap.add_argument("--pool", default="", help="comma list of GPUs used as retry targets (default: job GPUs)")
     args = ap.parse_args()
     jobs = json.loads(pathlib.Path(args.jobs).read_text())
     run_root = pathlib.Path(args.run_root).resolve()
@@ -198,6 +204,8 @@ def main() -> int:
     if R.git(ROOT, "status", "--porcelain"):
         raise SystemExit("source tree is dirty (untracked job files count): move wave JSON out of the repo and commit")
     pool = sorted({int(j["gpu"]) for j in jobs})
+    if args.pool.strip():
+        pool = sorted(set(pool) | {int(x) for x in args.pool.split(",") if x.strip()})
     for j in jobs:
         g = int(j["gpu"])
         if g == 0 and int(j["nepochs"]) >= 100 and not args.allow_gpu0:

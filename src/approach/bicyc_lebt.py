@@ -421,6 +421,13 @@ class Appr(OfficialAppr):
         # displacement of class c's prototype across all transports it has undergone
         # (a stored learning-process statistic; no task index, no old data).
         self._h6pi_ca_gate = float(os.environ.get("GLIA_H6_CA_GATE", "0") or 0)
+        # H6-PI C4: wire the *existing* class-wise Ca protection gate to a MEASURED
+        # reliability statistic instead of the never-written `class_ca_states`.
+        # g_c = clamp(1 - beta * S_c / tr(Sigma_c), 0.5, 1), S_c = accumulated squared
+        # prototype displacement across transports (stored learning-process state).
+        # Only affects the LEBT-active readout, so the pre-LEBT official readout and the
+        # whole default path stay bit-for-bit identical when this is 0.
+        self._h6_reliability_gate = float(os.environ.get("GLIA_H6_RELIABILITY_GATE", "0") or 0)
         self._h6pi_acc_sq_disp = torch.zeros(0, device=self.device)
         self._lebt = None
         self._bh = HarmonicBalance()
@@ -1333,7 +1340,12 @@ class Appr(OfficialAppr):
             res = res @ diff.unsqueeze(3)
             dist = res.squeeze(2).squeeze(2).clamp_min(0)
             beta = float(__import__('os').environ.get("GLIA_ASG_PROT", 0.08))
-            gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)
+            if float(getattr(self, "_h6_reliability_gate", 0.0)) > 0 and self._h6pi_acc_sq_disp.numel() >= n:
+                _tr = torch.diagonal(self.covs[:n], dim1=1, dim2=2).sum(-1).clamp_min(1e-12)
+                _ratio = (self._h6pi_acc_sq_disp[:n] / _tr).clamp_min(0.0)
+                gate = (1.0 - self._h6_reliability_gate * _ratio).clamp(min=0.5, max=1.0).unsqueeze(0)
+            else:
+                gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)
             logits = -(dist * gate)
             # Hybrid readout (eval-only): the official BiCyC normalized
             # Mahalanobis is markedly better on the earliest classes, while

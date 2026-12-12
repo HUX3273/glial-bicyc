@@ -143,6 +143,11 @@ def main():
         "hybrid sw10 gate0.30": hybrid_fn(0.30, 10),
         "hybrid sw10 gate0.60": hybrid_fn(0.60, 10),
         "hybrid sw5  gate0.15": hybrid_fn(0.15, 5),
+        # C6: the structure H6 actually uses, with the MEAN-PRESERVING gate
+        "hybrid sw10 rel0.09": (lambda a, sw: (lambda it, t: relgate_fn(a, "demean")(it, t)
+                                                if t >= sw else it["d2_off"]))(0.09, 10),
+        "hybrid sw10 rel0.18": (lambda a, sw: (lambda it, t: relgate_fn(a, "demean")(it, t)
+                                                if t >= sw else it["d2_off"]))(0.18, 10),
         "mean(d2_raw,d2_off)": lambda it, t: 0.5 * (it["d2_raw"] + it["d2_off"]),
     }
 

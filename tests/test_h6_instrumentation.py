@@ -689,11 +689,12 @@ class PrimaryReadoutTapTest(unittest.TestCase):
         fake._h6_diag = _Diag()
         loader = DataLoader(TensorDataset(
             torch.tensor([[0.1, 0.0], [0.2, 0.1], [2.0, 2.1], [0.8, 0.8]]),
-            torch.tensor([0, 0, 1, 1])), batch_size=2)
+            torch.tensor([0, 0, 1, 1])), batch_size=4)
 
         with unittest.mock.patch("torchmetrics.Accuracy", _Accuracy):
             result = LEBTAppr._evaluate_raw_gate(fake, 0, loader)
 
+        self.assertEqual(len(loader), fake.model.calls)
         self.assertEqual(1, fake.model.calls)
         self.assertEqual(0, result[0])
         self.assertIsNotNone(fake._h6_diag.record)

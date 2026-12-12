@@ -106,8 +106,32 @@ def main():
             return g(it, t) if t >= switch else it["d2_off"]
         return f
 
+    def relgate_fn(a, mode):
+        """Mean-preserving corrections: no global boost toward old *or* new classes."""
+        def f(it, t):
+            r = it["sq_disp"] / np.clip(it["traces"], 1e-12, None)
+            if mode == "demean":
+                ref = r.mean()
+            elif mode == "curtask":
+                off = it["offset"]
+                cur = np.zeros_like(r, dtype=bool)
+                cur[off[t]:off[t + 1]] = True
+                ref = r[cur].mean() if cur.any() else r.mean()
+            elif mode == "median":
+                ref = np.median(r)
+            else:
+                ref = 0.0
+            g = np.clip(1.0 - a * (r - ref), 0.5, 2.0)
+            return it["d2_raw"] * g[None, :]
+        return f
+
     variants = {
         "raw (H6 late readout)": lambda it, t: it["d2_raw"],
+        "rel demean a0.09": relgate_fn(0.09, "demean"),
+        "rel demean a0.18": relgate_fn(0.18, "demean"),
+        "rel curtask a0.09": relgate_fn(0.09, "curtask"),
+        "rel curtask a0.18": relgate_fn(0.18, "curtask"),
+        "rel median a0.09": relgate_fn(0.09, "median"),
         "official flavour": lambda it, t: it["d2_off"],
         "raw+gate0.05": gate_fn(0.05),
         "raw+gate0.09": gate_fn(0.09),

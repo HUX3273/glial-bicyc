@@ -428,6 +428,7 @@ class Appr(OfficialAppr):
         # Only affects the LEBT-active readout, so the pre-LEBT official readout and the
         # whole default path stay bit-for-bit identical when this is 0.
         self._h6_reliability_gate = float(os.environ.get("GLIA_H6_RELIABILITY_GATE", "0") or 0)
+        self._h6_reliability_mode = (os.environ.get("GLIA_H6_RELIABILITY_MODE", "absolute") or "absolute").strip().lower()
         self._h6pi_acc_sq_disp = torch.zeros(0, device=self.device)
         self._lebt = None
         self._bh = HarmonicBalance()
@@ -1343,7 +1344,29 @@ class Appr(OfficialAppr):
             if float(getattr(self, "_h6_reliability_gate", 0.0)) > 0 and self._h6pi_acc_sq_disp.numel() >= n:
                 _tr = torch.diagonal(self.covs[:n], dim1=1, dim2=2).sum(-1).clamp_min(1e-12)
                 _ratio = (self._h6pi_acc_sq_disp[:n] / _tr).clamp_min(0.0)
-                gate = (1.0 - self._h6_reliability_gate * _ratio).clamp(min=0.5, max=1.0).unsqueeze(0)
+                # H6-PI C6: the absolute form (mode=absolute) multiplies every class by
+                # g<=1, i.e. it is a *global* boost of old-class confidence.  That is why
+                # it helps T20 but collapses the newest classes on permuted T10 orders.
+                # The mean-preserving forms centre the statistic on a reference computed
+                # from the same boundary, so the correction redistributes confidence
+                # instead of shifting it: no protocol information, no task index.
+                _gmode = getattr(self, "_h6_reliability_mode", "absolute")
+                if _gmode == "absolute":
+                    _delta = _ratio
+                    _clip = (0.5, 1.0)
+                else:
+                    if _gmode == "curtask":
+                        _off = self.task_offset[int(t)]
+                        _hi = int(self.task_offset[int(t) + 1]) if int(t) + 1 < len(self.task_offset) else n
+                        _ref = _ratio[_off:min(_hi, n)].mean()
+                    elif _gmode == "median":
+                        _ref = _ratio.median()
+                    else:                       # "demean"
+                        _ref = _ratio.mean()
+                    _delta = _ratio - _ref
+                    _clip = (0.5, 2.0)
+                gate = (1.0 - self._h6_reliability_gate * _delta).clamp(
+                    min=_clip[0], max=_clip[1]).unsqueeze(0)
             else:
                 gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)
             logits = -(dist * gate)

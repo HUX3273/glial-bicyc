@@ -1,0 +1,55 @@
+[1/3] papers
+  #01 BiCyc_ICLR2026
+  #02 MACIL_ICML2025
+  #03 EFC_ICLR2024
+  #04 EFCpp_IJCV2026
+  #05 GACL_NeurIPS2024
+  #06 DSAL_AAAI2024
+  #07 FCS_CVPR2024
+  #08 CDS_CVPR2026
+  #09 CIL_Survey_TPAMI2024
+  #10 iCaRL_CVPR2017
+  #11 BiC_CVPR2019
+  #12 LwF_ECCV2016
+  #13 PASS_CVPR2021
+  #14 ACIL_NeurIPS2022
+  #15 FeTrIL_WACV2023
+  #16 BEEF_ICLR2023
+  #17 MEMO_ICLR2023
+  #18 TASS_CVPR2024
+[2/3] repositories
+  BiCyc_ICLR2026 <- https://github.com/HXuSz11/BiCyc_ICLR2026
+    -> ok 73c9717621
+  MACIL <- https://github.com/fwu11/MACIL
+    -> ok 5bb6bd0bb7
+  EFC <- https://github.com/simomagi/elastic_feature_consolidation
+    -> ok 8c6b6eb66b
+  GACL <- https://github.com/CHEN-YIZHU/GACL
+    -> ok fc21369792
+  Analytic-continual-learning <- https://github.com/ZHUANGHP/Analytic-continual-learning
+    -> ok 0afd6bf876
+  FCS <- https://github.com/zhoujiahuan1991/CVPR2024-FCS
+    -> ok 41a4175b03
+  CDS <- https://github.com/lambor9973/cds
+    -> ok a0db216866
+  CIL_Survey <- https://github.com/LAMDA-CL/CIL_Survey
+    -> ok 197fa86215
+  iCaRL <- https://github.com/srebuffi/iCaRL
+    -> ok 7a3d254da4
+  PyCIL <- https://github.com/LAMDA-CL/PyCIL
+    -> ok f3509b8ca3
+  LearningWithoutForgetting <- https://github.com/lizhitwo/LearningWithoutForgetting
+    -> ok 795176d490
+  PASS <- https://github.com/Impression2805/CVPR21_PASS
+    -> ok 8b799939e8
+  FeTrIL <- https://github.com/GregoirePetit/FeTrIL
+    -> ok e3b139ce84
+  BEEF <- https://github.com/G-U-N/ICLR23-BEEF
+    -> ok 2903601492
+  MEMO <- https://github.com/wangkiw/ICLR23-MEMO
+    -> ok d261c11818
+  TASS <- https://github.com/scok30/tass
+    -> ok 8d727fff8e
+[3/3] manifest
+DONE
+exit=0

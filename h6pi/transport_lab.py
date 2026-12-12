@@ -37,7 +37,7 @@ import torch.nn.functional as F
 HERE = pathlib.Path(__file__).resolve()
 ROOT = HERE.parents[1]
 SRC = ROOT / "src"
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(ROOT))
 from h6pi.readout_lab import (DATA, PROTOCOL_DIR, PROTOCOL_FILES, maha,  # noqa: E402
                               matrix_metrics, shrink_cov, sym)
 

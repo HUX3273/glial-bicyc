@@ -1126,6 +1126,14 @@ class Appr(OfficialAppr):
         taw_acc = _AccND("multiclass", num_classes=self.classes_in_tasks[t])
         offset = self.task_offset[t]
         n = self.means.shape[0]
+        diag = getattr(self, "_h6_diag", None)
+        capture_classwise = bool(diag is not None and getattr(diag, "enabled", False))
+        if capture_classwise:
+            class_counts = torch.zeros(int(n), dtype=torch.long)
+            class_correct = torch.zeros(int(n), dtype=torch.long)
+        beta_record = float(__import__('os').environ.get("GLIA_ASG_PROT", 0.08))
+        hybrid_tasks_record = int(os.environ.get("GLIA_EVAL_HYBRID_EARLY_TASKS", "0") or 0)
+        hybrid_weight_record = float(os.environ.get("GLIA_EVAL_HYBRID_WEIGHT", "1.0") or 1.0)
         for images, target in val_loader:
             images = images.to(self.device, non_blocking=True)
             features = self.model(images)
@@ -1159,4 +1167,25 @@ class Appr(OfficialAppr):
             taw_preds = torch.argmax(logits[:, offset:offset + self.classes_in_tasks[t]], dim=1) + offset
             tag_acc.update(tag_preds.cpu(), target)
             taw_acc.update(taw_preds.cpu(), target)
+            if capture_classwise:
+                target_cpu = target.detach().cpu().long().reshape(-1)
+                pred_cpu = tag_preds.detach().cpu().long().reshape(-1)
+                if target_cpu.numel() != pred_cpu.numel():
+                    raise RuntimeError("H6 primary readout prediction/target size mismatch")
+                if target_cpu.numel() and (int(target_cpu.min()) < 0 or int(target_cpu.max()) >= int(n)):
+                    raise RuntimeError("H6 primary readout target outside readout class range")
+                class_counts += torch.bincount(target_cpu, minlength=int(n))
+                class_correct += torch.bincount(
+                    target_cpu[pred_cpu.eq(target_cpu)], minlength=int(n))
+        if capture_classwise:
+            diag.record_primary_readout(
+                int(t), class_counts.tolist(), class_correct.tolist(),
+                metadata={
+                    "lebt_active": True,
+                    "score": "raw_mahalanobis_times_ca_gate",
+                    "ca_protection_beta": beta_record,
+                    "hybrid_early_tasks": hybrid_tasks_record,
+                    "hybrid_early_weight": hybrid_weight_record,
+                    "hybrid_applied": bool(hybrid_tasks_record > 0),
+                })
         return 0, float(taw_acc.compute()), float(tag_acc.compute())

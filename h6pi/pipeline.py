@@ -78,7 +78,9 @@ def main():
     jobs = json.loads(pathlib.Path(args.jobs).read_text())
     pending = list(jobs)
     active = {}                     # gpu -> (proc, name)
-    status_path = pathlib.Path(args.log_dir) / "pipeline_status.json"
+    log_dir = pathlib.Path(args.log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    status_path = log_dir / "pipeline_status.json"
     done = []
     print(f"[pipeline] {len(pending)} jobs, gpus {allowed}, free threshold {args.free_mb} MB", flush=True)
 

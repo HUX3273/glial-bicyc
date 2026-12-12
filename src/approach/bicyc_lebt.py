@@ -75,7 +75,7 @@ def ca_protect_gate(dists, ca_states, beta=0.08):
 
 _H6PI_READOUT_MODES = frozenset({
     "raw", "official", "raw_logdet", "rawcov", "rawcov_logdet", "raw_selfnorm",
-    "truecov_qda", "official_logdet", "official_selfnorm",
+    "truecov_qda", "official_logdet", "official_selfnorm", "raw_gate", "off_gate",
 })
 
 
@@ -417,6 +417,11 @@ class Appr(OfficialAppr):
             raise ValueError(f"GLIA_H6_READOUT must be one of {sorted(_H6PI_READOUT_MODES)}, "
                              f"got {self._h6pi_readout!r}")
         self._h6pi_readout_cache = None
+        # H6-PI D-gate: reliability-tempered class gate.  S_c is the accumulated squared
+        # displacement of class c's prototype across all transports it has undergone
+        # (a stored learning-process statistic; no task index, no old data).
+        self._h6pi_ca_gate = float(os.environ.get("GLIA_H6_CA_GATE", "0") or 0)
+        self._h6pi_acc_sq_disp = torch.zeros(0, device=self.device)
         self._lebt = None
         self._bh = HarmonicBalance()
         self._official_history = []          # secondary readout, for dual reporting
@@ -536,6 +541,12 @@ class Appr(OfficialAppr):
         if diag is not None:
             diag.on_transport_post(int(t), self, captured)
         if old_mu is not None and old_mu.shape[0] > 0:
+            with torch.no_grad():
+                _d2 = ((self.means[:old_n].detach().float() - old_mu.float()) ** 2).sum(1)
+                if self._h6pi_acc_sq_disp.numel() < old_n:
+                    self._h6pi_acc_sq_disp = torch.zeros(old_n, device=self.device)
+                self._h6pi_acc_sq_disp[:old_n] += _d2.to(self.device)
+        if old_mu is not None and old_mu.shape[0] > 0:
             self._bh.observe_drift(old_mu, old_cov,
                                    self.means[:old_n], self.covs[:old_n], t,
                                    apply=bool(self.lebt_active))
@@ -588,6 +599,11 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        with torch.no_grad():
+            _n = int(self.means.shape[0])
+            if self._h6pi_acc_sq_disp.numel() < _n:
+                self._h6pi_acc_sq_disp = torch.cat(
+                    [self._h6pi_acc_sq_disp, torch.zeros(_n - self._h6pi_acc_sq_disp.numel(), device=self.device)])
         # R3: a pair's relation is recorded ONCE, when the newer class of the pair first
         # enters long-term memory, and is never re-anchored afterwards (Brain §3.2).
         if ctl is not None and getattr(ctl, "ecafr3", False):
@@ -1192,11 +1208,13 @@ class Appr(OfficialAppr):
                 "logdet_o": -torch.logdet(P_o), "logdet_r": -torch.logdet(P_r),
                 "logdet_t": torch.logdet(reg),
                 "tr_o": torch.stack([(P_o[c] * covs[c]).sum() for c in range(n)]).clamp_min(1e-12),
+                "sq_over_trace": self._h6pi_acc_sq_disp[:n].detach().float()
+                                 / torch.diagonal(covs, dim1=1, dim2=2).sum(-1).clamp_min(1e-12),
             })
             self._h6pi_readout_cache = cache
         c = cache[1]
         x = features.detach().float()
-        if mode in ("official", "official_logdet", "official_selfnorm"):
+        if mode in ("official", "official_logdet", "official_selfnorm", "off_gate"):
             d = _h6pi_maha(F.normalize(x, p=2, dim=-1), F.normalize(mu, p=2, dim=-1), c["P_o"])
         elif mode in ("rawcov", "rawcov_logdet"):
             d = _h6pi_maha(x, mu, c["P_r"])
@@ -1212,6 +1230,9 @@ class Appr(OfficialAppr):
             d = d + c["logdet_t"].unsqueeze(0)
         if mode in ("raw_selfnorm", "official_selfnorm"):
             d = d / c["tr_o"].unsqueeze(0)
+        if mode in ("raw_gate", "off_gate"):
+            gate = (1.0 - float(self._h6pi_ca_gate) * c["sq_over_trace"]).clamp(min=0.5, max=1.0)
+            d = d * gate.unsqueeze(0)
         return -d
 
     @torch.no_grad()

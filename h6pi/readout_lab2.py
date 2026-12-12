@@ -97,6 +97,9 @@ def main() -> int:
     for k in KAPPAS:
         names += [f"raw_predcov{k}", f"off_predcov{k}"]
     names += ["raw_tracefix", "off_tracefix"]
+    GATES = (0.05, 0.1, 0.2, 0.3, 0.5)
+    for g in GATES:
+        names += [f"raw_gate{g}", f"off_gate{g}"]
     results = {n: np.zeros((num_tasks, num_tasks)) for n in names}
     calib_rows = []
     t0 = time.time()
@@ -142,6 +145,13 @@ def main() -> int:
             P_pc = official_precision(cov_pc)
             scores[f"raw_predcov{k}"] = maha(x, means, P_pc)
             scores[f"off_predcov{k}"] = maha(xn, mn, P_pc)
+        # class-wise multiplicative gate from stored statistics only (H6 Ca-gate semantics):
+        # g_c = clamp(1 - a * S_c / tr(Sigma_c), 0.5, 1).
+        ratio = sq / traces.clamp_min(1e-12)
+        for g in GATES:
+            gate = (1.0 - g * ratio).clamp(min=0.5, max=1.0)
+            scores[f"raw_gate{g}"] = scores["raw"] * gate.unsqueeze(0)
+            scores[f"off_gate{g}"] = scores["official"] * gate.unsqueeze(0)
         for n in names:
             pred = scores[n].argmin(1)
             for u in range(t + 1):

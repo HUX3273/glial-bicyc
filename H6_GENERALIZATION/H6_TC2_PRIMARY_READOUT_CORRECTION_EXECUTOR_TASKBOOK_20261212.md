@@ -45,7 +45,7 @@ Required checks:
 - The primary-readout tap test confirms one model forward only and exact per-class counts from the predictions already generated.
 - Duplicate primary-readout writes fail closed.
 - Existing instrumentation tests remain unchanged and pass.
-- No training, smoke, evaluation, dataset iteration, GPU, or model forward is performed in Stage 0.
+- No real training, smoke, evaluation run, dataset access, or GPU use is performed in Stage 0. The synthetic unit test is allowed to execute one CPU dummy-model forward to prove the tap reuses the existing prediction tensor and does not add a second forward.
 - Inspect diff against base and confirm only src/approach/h6_diag.py, src/approach/bicyc_lebt.py, tests/test_h6_instrumentation.py, and this taskbook/design record changed. No H6 loss, optimizer, architecture, config, metric definition, loader, profile, or official third-party code changes.
 
 If any test fails, STOP. Do not launch Stage 1.

@@ -774,9 +774,25 @@ class LEBTController(torch.nn.Module):
         # --- slow Ca trace (ambient operator, basis independent) ---
         _tau_eff = self.tau
         if self.tau_class_ref > 0:
-            _cit = getattr(appr, "classes_in_tasks", None)
-            if _cit is not None and int(t) < len(_cit) and int(_cit[int(t)]) > 0:
-                _n_new = float(int(_cit[int(t)]))
+            # `classes_in_tasks` at build() time only holds the COMPLETED tasks, so the
+            # current task's class count is taken from its own training set (fallbacks:
+            # the previous task's size, then taskcla).
+            _n_new = None
+            _lab = getattr(getattr(trn_loader, "dataset", None), "labels", None)
+            if _lab is not None:
+                try:
+                    _n_new = float(len(set(int(x) for x in _lab)))
+                except Exception:
+                    _n_new = None
+            if not _n_new:
+                _cit0 = getattr(appr, "classes_in_tasks", None)
+                if _cit0:
+                    _n_new = float(int(_cit0[-1]))
+            if not _n_new:
+                _tc = getattr(appr, "taskcla", None)
+                if _tc is not None and int(t) < len(_tc):
+                    _n_new = float(int(_tc[int(t)][1]))
+            if _n_new and _n_new > 0:
                 _m = (float(self.tau) / max(1.0 - float(self.tau), 1e-6)) * self.tau_class_ref
                 _tau_eff = _m / (_m + _n_new)
                 if not getattr(self, "_tau_class_reported", False):

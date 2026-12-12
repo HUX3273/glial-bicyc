@@ -60,8 +60,8 @@ def matrix_stats(A):
             "final_old": float(final[:-1].mean())}
 
 
-def fmt_row(name, s):
-    return (f"| {name} | {s['T']} | {s['A_last']:.2f} | {s['A_inc']:.2f} | {s['F_last']:.2f} | "
+def fmt_row(proto, name, s):
+    return (f"| {proto} | {name} | {s['T']} | {s['A_last']:.2f} | {s['A_inc']:.2f} | {s['F_last']:.2f} | "
             f"{s['peak_old']:.2f} | {s['final_old']:.2f} | {s['retention_old']:.3f} |")
 
 

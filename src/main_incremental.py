@@ -300,7 +300,12 @@ def main(argv=None):
                                                                  100 * train_acc_taw[t, u], 100 * train_forg_taw[t, u],
                                                                  100 * train_acc_tag[t, u], 100 * train_forg_tag[t, u]))
 
-            test_loss, acc_taw[t, u], acc_tag[t, u] = appr.eval(u, tst_loader[u])
+            _h6_ctx = getattr(appr, "h6_primary_readout_context", None)
+            if _h6_ctx is None:
+                test_loss, acc_taw[t, u], acc_tag[t, u] = appr.eval(u, tst_loader[u])
+            else:
+                with _h6_ctx(t, u, "test"):
+                    test_loss, acc_taw[t, u], acc_tag[t, u] = appr.eval(u, tst_loader[u])
             if u < t:
                 forg_taw[t, u] = acc_taw[:t, u].max(0) - acc_taw[t, u]
                 forg_tag[t, u] = acc_tag[:t, u].max(0) - acc_tag[t, u]

@@ -673,19 +673,23 @@ class PrimaryReadoutTapTest(unittest.TestCase):
             enabled = True
 
             def __init__(self):
+                self.context = {"outer_task": 3, "eval_task": 0, "split": "test"}
                 self.record = None
 
-            def record_primary_readout(self, task, counts, correct, metadata=None):
-                self.record = (task, counts, correct, metadata)
+            def get_primary_context(self):
+                return dict(self.context)
+
+            def record_primary_readout(self, counts, correct, metadata=None):
+                self.record = (counts, correct, metadata)
 
         fake = type("FakePrimaryReadoutAppr", (), {})()
         fake.model = _Model()
         fake.device = torch.device("cpu")
-        fake.means = torch.tensor([[0.0, 0.0], [2.0, 2.0]])
-        fake.covs_inverted = torch.stack([torch.eye(2), torch.eye(2)])
-        fake.class_ca_states = torch.zeros(2)
+        fake.means = torch.tensor([[0.0, 0.0], [2.0, 2.0], [4.0, 4.0], [6.0, 6.0]])
+        fake.covs_inverted = torch.stack([torch.eye(2) for _ in range(4)])
+        fake.class_ca_states = torch.zeros(4)
         fake.classes_in_tasks = [2]
-        fake.task_offset = [0, 2]
+        fake.task_offset = [0, 2, 4, 6]
         fake._h6_diag = _Diag()
         loader = DataLoader(TensorDataset(
             torch.tensor([[0.1, 0.0], [0.2, 0.1], [2.0, 2.1], [0.8, 0.8]]),
@@ -698,33 +702,93 @@ class PrimaryReadoutTapTest(unittest.TestCase):
         self.assertEqual(1, fake.model.calls)
         self.assertEqual(0, result[0])
         self.assertIsNotNone(fake._h6_diag.record)
-        task, counts, correct, metadata = fake._h6_diag.record
-        self.assertEqual(0, task)
-        self.assertEqual([2, 2], counts)
-        self.assertEqual([2, 1], correct)
+        counts, correct, metadata = fake._h6_diag.record
+        self.assertEqual([2, 2, 0, 0], counts)
+        self.assertEqual([2, 1, 0, 0], correct)
         self.assertEqual("raw_mahalanobis_times_ca_gate", metadata["score"])
 
-    def test_primary_readout_recorder_writes_manifest_and_rejects_duplicates(self):
+    def test_context_recorder_creates_unique_eval_task_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
-            appr = type("FakePrimaryAppr", (), {"task_offset": [0, 2]})()
+            appr = type("FakePrimaryAppr", (), {"task_offset": [0, 2, 4, 6]})()
             diag = H6Diagnostics(
                 appr=appr, root=str(Path(tmp) / "h6_internal"), enabled=True)
-            diag.record_primary_readout(
-                0, [3, 4], [2, 3], metadata={"score": "raw_mahalanobis_times_ca_gate"})
-            path = Path(tmp) / "h6_internal/primary_readout/task_00_per_class.json"
+
+            with diag.primary_readout_context(3, 1, "test"):
+                diag.record_primary_readout(
+                    [0, 0, 3, 4, 0, 0], [0, 0, 2, 3, 0, 0],
+                    metadata={"score": "raw_mahalanobis_times_ca_gate",
+                              "ca_protection_beta": 0.08,
+                              "hybrid_early_tasks": 0,
+                              "hybrid_early_weight": 1.0,
+                              "hybrid_applied": False})
+            self.assertIsNone(diag.get_primary_context())
+
+            path = (Path(tmp) / "h6_internal/primary_readout/"
+                    "boundary_03/eval_task_01_test.json")
             payload = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual("h6_primary_readout_v1", payload["schema"])
+            self.assertEqual("h6_primary_readout_v2", payload["schema"])
+            self.assertEqual(3, payload["outer_task"])
+            self.assertEqual(1, payload["eval_task"])
+            self.assertEqual("test", payload["split"])
             self.assertEqual("H6_primary_raw_mahalanobis_ca_gate", payload["readout"])
+            self.assertEqual(2, payload["classes_in_readout"])
+            self.assertEqual([2, 3], [x["class_id"] for x in payload["classes"]])
+            self.assertEqual([2, 2], [x["task_age"] for x in payload["classes"]])
             self.assertEqual(7, payload["num_samples"])
+            self.assertEqual(5, payload["correct"])
             self.assertAlmostEqual(5.0 / 7.0, payload["accuracy"])
+            self.assertFalse(payload["additional_forward"])
+            self.assertEqual("same_live_eval_predictions_no_additional_forward",
+                             payload["capture"])
             manifest = json.loads(
                 (Path(tmp) / "h6_internal/manifest.json").read_text(encoding="utf-8"))
             self.assertTrue(any(
-                item["path"] == "primary_readout/task_00_per_class.json"
+                item["path"] == "primary_readout/boundary_03/eval_task_01_test.json"
                 for item in manifest["artifacts"]))
-            with self.assertRaises(RuntimeError):
-                diag.record_primary_readout(0, [3, 4], [2, 3])
 
+            with diag.primary_readout_context(3, 2, "test"):
+                diag.record_primary_readout(
+                    [0, 0, 0, 0, 2, 2], [0, 0, 0, 0, 1, 2])
+            other = (Path(tmp) / "h6_internal/primary_readout/"
+                     "boundary_03/eval_task_02_test.json")
+            self.assertTrue(other.is_file())
+            self.assertEqual(1, len(json.loads(
+                other.read_text(encoding="utf-8"))["classes"]))
+
+    def test_recorder_rejects_bad_context_coverage_and_duplicate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            appr = type("FakePrimaryAppr", (), {"task_offset": [0, 2, 4, 6]})()
+            diag = H6Diagnostics(
+                appr=appr, root=str(Path(tmp) / "h6_internal"), enabled=True)
+
+            with self.assertRaises(RuntimeError):
+                with diag.primary_readout_context(2, 3, "test"):
+                    pass
+
+            with self.assertRaises(RuntimeError):
+                diag.record_primary_readout([0, 0, 3, 4, 0, 0],
+                                            [0, 0, 2, 3, 0, 0])
+
+            with diag.primary_readout_context(3, 1, "test"):
+                with self.assertRaises(RuntimeError):
+                    diag.record_primary_readout([0, 0, 0, 4, 0, 0],
+                                                [0, 0, 0, 3, 0, 0])
+                with self.assertRaises(RuntimeError):
+                    diag.record_primary_readout([1, 0, 3, 4, 0, 0],
+                                                [1, 0, 2, 3, 0, 0])
+
+            with self.assertRaises(RuntimeError):
+                with diag.primary_readout_context(3, 1, "test"):
+                    raise RuntimeError("simulated eval failure")
+            self.assertIsNone(diag.get_primary_context())
+
+            with diag.primary_readout_context(3, 1, "test"):
+                diag.record_primary_readout([0, 0, 3, 4, 0, 0],
+                                            [0, 0, 2, 3, 0, 0])
+            with self.assertRaises(RuntimeError):
+                with diag.primary_readout_context(3, 1, "test"):
+                    diag.record_primary_readout([0, 0, 3, 4, 0, 0],
+                                                [0, 0, 2, 3, 0, 0])
 
 
 if __name__ == "__main__":

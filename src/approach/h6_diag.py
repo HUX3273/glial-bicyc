@@ -21,6 +21,7 @@ aggregate scalar summaries and class identifiers, never images or labels.
 """
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -887,6 +888,7 @@ class H6Diagnostics(object):
         self._captured: List[torch.nn.Module] = []
         self._tasks_completed: List[int] = []
         self._primary_readout_written: set = set()
+        self._primary_context: Optional[Dict[str, Any]] = None
         self._previous_new_hashes: Optional[Dict[str, Any]] = None
         if self.enabled:
             self.root.mkdir(parents=True, exist_ok=True)
@@ -1350,18 +1352,69 @@ class H6Diagnostics(object):
             self._write_manifest()
 
 
-    def record_primary_readout(self, task: int, class_counts: Sequence[int],
+    @contextlib.contextmanager
+    def primary_readout_context(self, outer_task: int, eval_task: int,
+                                split: str = "test"):
+        """Set the diagnostics-only context for one test-evaluation call.
+
+        The context is deliberately narrow: it identifies the outer training
+        boundary, the evaluated task, and the evaluation split.  It is inert
+        when diagnostics are disabled and is always cleared by the caller's
+        ``finally`` (via context-manager exit).
+        """
+        if not self.enabled:
+            yield
+            return
+        outer_task = int(outer_task)
+        eval_task = int(eval_task)
+        split = str(split)
+        if split != "test":
+            raise RuntimeError("primary readout context requires split='test'")
+        if outer_task < 0 or eval_task < 0 or eval_task > outer_task:
+            raise RuntimeError(
+                "primary readout context requires 0 <= eval_task <= outer_task")
+        if self._primary_context is not None:
+            raise RuntimeError("primary readout context is already active")
+        self._primary_context = {
+            "outer_task": outer_task,
+            "eval_task": eval_task,
+            "split": split,
+        }
+        try:
+            yield
+        finally:
+            self._primary_context = None
+
+    def get_primary_context(self) -> Optional[Dict[str, Any]]:
+        return None if self._primary_context is None else dict(self._primary_context)
+
+    def record_primary_readout(self, class_counts: Sequence[int],
                                class_correct: Sequence[int],
                                metadata: Optional[Mapping[str, Any]] = None) -> None:
-        """Persist classwise accuracy from the exact H6 primary eval pass.
+        """Persist one evaluated-task test readout for the active context.
 
         This is deliberately a metric tap: it consumes predictions already
         produced by _evaluate_raw_gate and performs no additional model
         forward, score computation, RNG use, or parameter mutation.
+
+        The artifact key is (outer_task, eval_task, split).  For an evaluated
+        task ``u``, only classes in ``task_offset[u]:task_offset[u + 1]`` may
+        have nonzero counts; all other seen classes must be zero.
         """
         if not self.enabled or self.root is None:
             return
-        task = int(task)
+        context = self._primary_context
+        if context is None:
+            raise RuntimeError("primary readout context is not active")
+
+        outer_task = int(context["outer_task"])
+        eval_task = int(context["eval_task"])
+        split = str(context["split"])
+        if split != "test":
+            raise RuntimeError("primary readout context requires split='test'")
+        if outer_task < 0 or eval_task < 0 or eval_task > outer_task:
+            raise RuntimeError("primary readout context is invalid")
+
         counts = [int(value) for value in class_counts]
         correct = [int(value) for value in class_correct]
         if len(counts) != len(correct) or not counts:
@@ -1370,43 +1423,73 @@ class H6Diagnostics(object):
             raise RuntimeError("primary readout counts cannot be negative")
         if any(hit > count for hit, count in zip(correct, counts)):
             raise RuntimeError("primary readout correct count exceeds class count")
-        if any(count <= 0 for count in counts):
-            raise RuntimeError("primary readout has missing classes")
-        if task in self._primary_readout_written:
-            raise RuntimeError("primary readout was recorded more than once for task %d" % task)
 
         offsets = list(getattr(self.appr, "task_offset", [])) if self.appr is not None else []
+        if eval_task + 1 >= len(offsets):
+            raise RuntimeError("primary readout task_offset is missing evaluated task interval")
+        start = int(offsets[eval_task])
+        end = int(offsets[eval_task + 1])
+        if start < 0 or end <= start or end > len(counts):
+            raise RuntimeError("primary readout evaluated task interval is invalid")
+
+        for class_id, count in enumerate(counts):
+            if start <= class_id < end:
+                if count <= 0:
+                    raise RuntimeError(
+                        "primary readout has missing evaluated class %d" % class_id)
+            elif count != 0:
+                raise RuntimeError(
+                    "primary readout has nonzero count outside evaluated task at class %d"
+                    % class_id)
+        for class_id in range(start, end):
+            if correct[class_id] > counts[class_id]:
+                raise RuntimeError("primary readout correct count exceeds evaluated class count")
+
+        key = (outer_task, eval_task, split)
+        if key in self._primary_readout_written:
+            raise RuntimeError(
+                "primary readout was recorded more than once for tuple %r" % (key,))
+
         classes = []
-        for class_id, (count, hit) in enumerate(zip(counts, correct)):
+        for class_id in range(start, end):
             first_task = _first_task_for_class(class_id, offsets) if offsets else -1
+            count = int(counts[class_id])
+            hit = int(correct[class_id])
             classes.append({
                 "class_id": int(class_id),
                 "first_task": int(first_task),
-                "task_age": int(task - first_task) if first_task >= 0 else None,
-                "count": int(count),
-                "correct": int(hit),
+                "task_age": int(outer_task - first_task) if first_task >= 0 else None,
+                "count": count,
+                "correct": hit,
                 "accuracy": float(hit) / float(count),
             })
-        total = int(sum(counts))
-        hits = int(sum(correct))
+        total = int(sum(counts[start:end]))
+        hits = int(sum(correct[start:end]))
         payload = {
-            "schema": "h6_primary_readout_v1",
-            "task": int(task),
+            "schema": "h6_primary_readout_v2",
+            "outer_task": int(outer_task),
+            "eval_task": int(eval_task),
+            "split": split,
             "readout": "H6_primary_raw_mahalanobis_ca_gate",
             "score_definition": "logit_c = -ca_gate_c * raw_feature_mahalanobis_d2; optional early-task hybrid is applied exactly as in Appr._evaluate_raw_gate",
             "capture": "same_live_eval_predictions_no_additional_forward",
             "audit_device": "existing_eval_path",
             "additional_forward": False,
-            "classes_in_readout": int(len(counts)),
+            "classes_in_readout": int(end - start),
             "classes": classes,
             "num_samples": total,
             "correct": hits,
             "accuracy": float(hits) / float(max(total, 1)),
             "metadata": dict(metadata or {}),
         }
-        path = self.root / "primary_readout" / ("task_%02d_per_class.json" % task)
-        self._write_json(path, payload, "h6_primary_per_class_readout",
-                         {"task": int(task), "classes_in_readout": int(len(counts)),
+        path = (self.root / "primary_readout" /
+                ("boundary_%02d" % outer_task) /
+                ("eval_task_%02d_%s.json" % (eval_task, split)))
+        self._write_json(path, payload, "h6_primary_per_eval_task_readout",
+                         {"outer_task": int(outer_task),
+                          "eval_task": int(eval_task),
+                          "split": split,
+                          "classes_in_readout": int(end - start),
                           "capture": "same_eval_predictions"})
-        self._primary_readout_written.add(task)
+        self._primary_readout_written.add(key)
         self._write_manifest()

@@ -39,6 +39,7 @@ TERMINOLOGY
     official  : official readout (L2-normalised Mahalanobis + argmin)
 """
 from __future__ import annotations
+import contextlib
 import hashlib   # used by the SHADOW=1 frozen-basis audit inside _adapt_routed
 import os
 
@@ -510,6 +511,17 @@ class Appr(OfficialAppr):
         return out
 
     # ---------------------------------------------------------------- hook 5
+    def h6_primary_readout_context(self, outer_task, eval_task, split="test"):
+        """Diagnostics-only context for the existing test-evaluation call.
+
+        B0 and diagnostics-disabled H6 return an inert context.  This method
+        never changes the evaluation result; it only labels the active tap.
+        """
+        diag = getattr(self, "_h6_diag", None)
+        if diag is None or not bool(getattr(diag, "enabled", False)):
+            return contextlib.nullcontext()
+        return diag.primary_readout_context(outer_task, eval_task, split)
+
     def eval(self, t, val_loader):
         """Primary readout for LEBT; official readout otherwise.
 
@@ -1127,7 +1139,10 @@ class Appr(OfficialAppr):
         offset = self.task_offset[t]
         n = self.means.shape[0]
         diag = getattr(self, "_h6_diag", None)
-        capture_classwise = bool(diag is not None and getattr(diag, "enabled", False))
+        primary_context = None
+        if diag is not None and bool(getattr(diag, "enabled", False)):
+            primary_context = diag.get_primary_context()
+        capture_classwise = bool(primary_context is not None)
         if capture_classwise:
             class_counts = torch.zeros(int(n), dtype=torch.long)
             class_correct = torch.zeros(int(n), dtype=torch.long)
@@ -1179,7 +1194,7 @@ class Appr(OfficialAppr):
                     target_cpu[pred_cpu.eq(target_cpu)], minlength=int(n))
         if capture_classwise:
             diag.record_primary_readout(
-                int(t), class_counts.tolist(), class_correct.tolist(),
+                class_counts.tolist(), class_correct.tolist(),
                 metadata={
                     "lebt_active": True,
                     "score": "raw_mahalanobis_times_ca_gate",

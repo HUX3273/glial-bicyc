@@ -109,6 +109,8 @@ class Appr(OfficialAppr):
         self.apg_top_k_override = int(os.environ.get("GLIA_APG_TOPK", "0") or 0)
         self.apg_free_gain = float(os.environ.get("GLIA_APG_FREE_GAIN", "0.5"))
         self.apg_start_task = int(os.environ.get("GLIA_APG_START_TASK", "0") or 0)
+        # H6-PI: protocol-invariant APG activation by number of old classes seen (0 = frozen H6 rule).
+        self.apg_min_old_classes = int(os.environ.get("GLIA_H6_APG_MIN_OLD_CLASSES", "0") or 0)
         self.apg_end_task = int(os.environ.get("GLIA_APG_END_TASK", "999999") or 999999)
         self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
         self.apg_late_scale = float(os.environ.get("GLIA_APG_LATE_SCALE", "1.0"))
@@ -302,7 +304,12 @@ class Appr(OfficialAppr):
         """
         if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
-        if t < self.apg_start_task or t > self.apg_end_task:
+        if int(getattr(self, "apg_min_old_classes", 0)) > 0:
+            _n_old = int(self.task_offset[int(t)]) if len(self.task_offset) > int(t) else 0
+            _start_ok = _n_old >= int(self.apg_min_old_classes)
+        else:
+            _start_ok = int(t) >= int(self.apg_start_task)
+        if (not _start_ok) or t > self.apg_end_task:
             # R1-S4: optional task window.  The APG state still accumulates,
             # but the plastic-channel gradient is left un-routed outside it.
             return features, features, {}, {}, []

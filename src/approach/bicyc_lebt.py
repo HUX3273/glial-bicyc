@@ -367,6 +367,10 @@ class Appr(OfficialAppr):
         gv = os.environ.get("GLIA_VAR", "base")
         self.lebt_mode = (gv == "lebt")
         self.lebt_start_task = int(os.environ.get("GLIA_LEBT_START_TASK", "0") or 0)
+        # H6-PI: protocol-invariant activation.  When > 0, LEBT routing is enabled by the
+        # number of OLD classes already seen (task_offset[t]) instead of the task index.
+        # Default 0 keeps the frozen H6 task-index rule bit-for-bit.
+        self.lebt_min_old_classes = int(os.environ.get("GLIA_H6_LEBT_MIN_OLD_CLASSES", "0") or 0)
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the
         # historical global lambda_bi.  This is the minimal task-conditioned arm:
@@ -445,7 +449,11 @@ class Appr(OfficialAppr):
         if getattr(self, "_bh", None) is not None:
             self._bh.begin_task(int(t))
         super().pre_train_process(t, trn_loader)
-        self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
+        if int(getattr(self, "lebt_min_old_classes", 0)) > 0:
+            _n_old = int(self.task_offset[int(t)]) if len(self.task_offset) > int(t) else 0
+            self.lebt_active = bool(self.lebt_mode and _n_old >= int(self.lebt_min_old_classes))
+        else:
+            self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
         diag = getattr(self, "_h6_diag", None)
@@ -820,7 +828,14 @@ class Appr(OfficialAppr):
                   "uref_md5": ctl.shadow["uref_md5"], "r_epoch": [], "classes": []}
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
-        A_g = ctl.wrap(adapter, "A")
+        # H6-PI C1: optional removal of the spectral route from the prototype-transport
+        # path only.  "routed" (default) is the frozen H6 behaviour; "unrouted" trains and
+        # applies the transport adapter as the plain MLP (no P_A), which isolates the
+        # effect of LEBT routing on Gaussian transport.
+        _transport_routing = os.environ.get("GLIA_H6_TRANSPORT_ROUTING", "routed").strip().lower()
+        if _transport_routing not in ("routed", "unrouted"):
+            raise ValueError(f"GLIA_H6_TRANSPORT_ROUTING must be routed|unrouted, got {_transport_routing!r}")
+        A_g = ctl.wrap(adapter, "A") if _transport_routing == "routed" else adapter
         # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
         # The adapter is otherwise supervised only on CURRENT-task features and then
         # extrapolated to every old class Gaussian (the support mismatch Brain §1.3

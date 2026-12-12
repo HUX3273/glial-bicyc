@@ -409,6 +409,17 @@ class LEBTController(torch.nn.Module):
         self.appr = appr
         self.S = int(S); self.k_act = int(k_act); self.n_collect = int(n_collect)
         self.tau = float(tau)
+        # H6-PI B2: the slow Ca trace is advanced once per TASK with decay tau, so its
+        # memory is tau/(1-tau) tasks = tau/(1-tau) * classes_per_task CLASSES.
+        # Splitting CIFAR-100 10x10 -> 20x5 therefore HALVES the class memory of the
+        # consolidation statistics, which is a protocol dependence hidden inside an H6
+        # mechanism (the spectral mask's old-energy profile is estimated from C_slow).
+        # GLIA_LEBT_TAU_CLASS_REF=N holds the memory fixed in CLASSES instead:
+        #     M      = tau/(1-tau) * N          (class memory implied by the frozen T10 setting)
+        #     tau_eff = M / (M + n_new)         (n_new = classes added by this task)
+        # With n_new == N this is exactly tau, so the frozen T10 behaviour is preserved
+        # bit for bit; 0 (default) disables the knob and keeps every protocol frozen.
+        self.tau_class_ref = float(os.environ.get("GLIA_LEBT_TAU_CLASS_REF", "0") or 0)
         self.floor_A = float(floor_A); self.floor_D = float(floor_D); self.bridge_D = float(bridge_D)
         self.ca_width = float(ca_width); self.ov_width = float(ov_width)
         self.shared = bool(shared); self.shuffle = bool(shuffle); self.seed = int(seed)
@@ -761,7 +772,18 @@ class LEBTController(torch.nn.Module):
                 self.disc_share = discriminative_share(
                     U_old, self.fisher["U_F"], self.fisher["p"], self.fisher["K"])
         # --- slow Ca trace (ambient operator, basis independent) ---
-        self.C_slow = Sig_n if self.C_slow is None else self.tau * self.C_slow + (1.0 - self.tau) * Sig_n
+        _tau_eff = self.tau
+        if self.tau_class_ref > 0:
+            _cit = getattr(appr, "classes_in_tasks", None)
+            if _cit is not None and int(t) < len(_cit) and int(_cit[int(t)]) > 0:
+                _n_new = float(int(_cit[int(t)]))
+                _m = (float(self.tau) / max(1.0 - float(self.tau), 1e-6)) * self.tau_class_ref
+                _tau_eff = _m / (_m + _n_new)
+                if not getattr(self, "_tau_class_reported", False):
+                    print(f"[B2] class-referenced slow trace: n_new={int(_n_new)} "
+                          f"tau={self.tau:.4f} -> tau_eff={_tau_eff:.4f}", flush=True)
+                    self._tau_class_reported = True
+        self.C_slow = Sig_n if self.C_slow is None else _tau_eff * self.C_slow + (1.0 - _tau_eff) * Sig_n
         # --- new-space structure from current-task TRAIN activity ---
         Z = self._collect(appr, trn_loader)
         U_new, _ = self._hypergraph_basis(Z, self.k_act)

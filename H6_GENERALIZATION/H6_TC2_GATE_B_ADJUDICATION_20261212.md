@@ -2,7 +2,7 @@
 
 ## Verdict
 
-**H-TC2 is not established as the primary explanation for H6's readout degradation. It is not strictly falsified.** The evidence supports a small descriptive historical/current feature-residual gap, but does not establish that this gap has a consequential or causal effect on subsequent old-class readout performance.
+**H-TC2 cannot yet be adjudicated against H6's primary readout.** The support-domain residual comparison is valid as a descriptive feature-mapping observation, but code inspection shows the per-class readout used for the reported correlations is the inherited official readout, not the H6 primary readout used for `acc_tag` when LEBT is active. Therefore the reported correlations do not test the intended H-TC2 → H6-primary-readout relationship.
 
 No method change or experiment is authorized by this adjudication.
 
@@ -18,7 +18,7 @@ The reported coefficients are:
 - P2: -0.1195
 - P3: -0.0531
 
-All three have the predicted sign, but their magnitudes are weak, especially P3. They are descriptive estimates from one seed per protocol; repeated class-boundary observations are dependent. No p-values or independent-replicate claims are justified. Consequently, it would be incorrect to describe the sign as opposite to H-TC2, but equally incorrect to treat it as convincing confirmation.
+All three have the predicted sign for the *official secondary readout*, but their magnitudes are weak, especially P3. More importantly, the target variable is not H6's primary raw-Mahalanobis-plus-Ca readout. These coefficients therefore cannot be used either to support or reject the intended H-TC2 claim about H6 primary retention. They are descriptive estimates from one seed per protocol; repeated class-boundary observations are dependent. No p-values or independent-replicate claims are justified.
 
 Raw-backbone-drift associations (+0.0275, +0.0293, +0.0201) are near zero and do not show a meaningful monotonic relationship in these summaries.
 
@@ -47,8 +47,21 @@ A raw MSE gap can be influenced by feature/class scale. The normalized gap is th
 | H-TC2 explains H6 forgetting | NOT ESTABLISHED |
 | H-TC2 is disproven | NO |
 
-Thus, close H-TC2 as a **primary explanatory mechanism for now**, while retaining the measured residual gap as a secondary diagnostic observation. Do not launch another experiment, alter H6, add a controller, or switch mechanism families on this evidence. The next research step should be chosen only after the project-level paper strategy and protocol-matched performance objectives are reconciled; this Gate B result alone does not authorize it.
+Thus, do **not** close H-TC2 yet. Retain only the descriptive raw/normalized support gap as valid evidence. The next required step is to capture per-class accuracy from the exact H6 primary prediction pass, without adding a forward or changing any score. Only after the corrected primary-readout association is available can H-TC2 be accepted, rejected, or left unresolved. No algorithm change or new mechanism is proposed here.
 
 ## Reproducibility housekeeping
 
 The offline-analysis rank implementation returned the correct average ranks for [3, 1, 1, 5]: [3.0, 1.5, 1.5, 4.0]. The original unit-test expected vector was wrong. The test expectation was corrected in a test-only commit (3c78d473ae8e9d0db8ce7dbb7d9fcc8616d482cf); the analysis implementation and Gate B inputs were not changed. Executor should rerun only the CPU unit test and py_compile if a clean reproducibility record is desired. No GPU, training, evaluation, smoke, or model forward is authorized.
+
+
+## Critical instrumentation correction (2026-12-12)
+
+The H6 code path was inspected directly:
+
+- In `src/approach/bicyc_lebt.py`, `Appr.eval()` returns `_evaluate_raw_gate()` whenever LEBT is active. That primary score is raw-feature Mahalanobis distance multiplied by the Ca protection gate, with an optional early-task hybrid branch.
+- The same method then calls `super().eval()` only as a secondary official-readout record.
+- In `src/approach/h6_diag.py`, `run_readout_audit()` calls `bayes_predictions()` with `is_normalization`; it does not reproduce the primary Ca gate or hybrid branch.
+
+Consequently, the previous `readout_task_comparison` correlations target the official secondary readout, not H6's primary `acc_tag` classifier on LEBT-active tasks. The exact `acc_tag` identity check remains valid. The feature support metrics remain valid. The prior readout association must be relabelled as a secondary-readout association and must not be used as the H-TC2 primary-readout test.
+
+A follow-up instrumentation-only branch adds per-class counts/correct from the predictions already computed inside `_evaluate_raw_gate()`. It adds no model forward, loss, optimizer step, score change, or RNG operation. Three exact protocol/seed/budget replays are required to validate this corrected readout tap; each replay must match the original Gate B `acc_tag` matrix exactly before its per-class output can be interpreted.

@@ -185,6 +185,22 @@ def find_acc_tag(run_dir: pathlib.Path) -> pathlib.Path:
     return hits[-1]
 
 
+def plan_run(*, protocol, method, approach, seed, nepochs, overrides, argv_extra, snap, tag, commit,
+             protocol_json=None):
+    """Deterministic run identity: (run_cfg, cfg_hash, run_id).  Used by the scheduler too."""
+    pinfo = protocol_json or json.loads((PROTOCOL_DIR / PROTOCOL_FILES[protocol]).read_text(encoding="utf-8"))
+    num_tasks = int(pinfo["num_tasks"])
+    run_cfg = {
+        "protocol": protocol, "method": method, "approach": approach,
+        "seed": str(seed), "num_tasks": str(num_tasks), "nepochs": str(nepochs),
+        "batch_size": "256", "class_order_sha256": pinfo["flat_order_csv_sha256"],
+        "h6_overrides": dict(overrides), "argv_extra": list(argv_extra), "snap": bool(snap),
+    }
+    cfg_hash = sha256_bytes(json.dumps(run_cfg, sort_keys=True).encode())
+    run_id = "_".join([f"{protocol}_{method}_T{num_tasks}", f"s{seed}", commit[:10], cfg_hash[:10], tag])
+    return run_cfg, cfg_hash, run_id
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--protocol", required=True, choices=sorted(PROTOCOL_FILES))
@@ -232,15 +248,10 @@ def main() -> int:
         approach = args.approach or "bicyc"
         base_name = "B0"
 
-    run_cfg = {
-        "protocol": args.protocol, "method": args.method, "approach": approach,
-        "seed": str(args.seed), "num_tasks": str(num_tasks), "nepochs": str(args.nepochs),
-        "batch_size": "256", "class_order_sha256": protocol["flat_order_csv_sha256"],
-        "h6_overrides": overrides, "argv_extra": argv_extra, "snap": bool(args.snap),
-    }
-    cfg_hash = sha256_bytes(json.dumps(run_cfg, sort_keys=True).encode())
-    run_id = "_".join([f"{args.protocol}_{args.method}_T{num_tasks}", f"s{args.seed}",
-                       commit[:10], cfg_hash[:10], args.tag])
+    run_cfg, cfg_hash, run_id = plan_run(
+        protocol=args.protocol, method=args.method, approach=approach, seed=args.seed,
+        nepochs=args.nepochs, overrides=overrides, argv_extra=argv_extra, snap=bool(args.snap),
+        tag=args.tag, commit=commit, protocol_json=protocol)
     run_root = pathlib.Path(args.run_root).resolve()
     run_root.mkdir(parents=True, exist_ok=True)
     run_dir = run_root / run_id

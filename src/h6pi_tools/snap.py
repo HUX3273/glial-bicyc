@@ -68,7 +68,7 @@ def dump_snapshot(appr, t: int) -> str:
     except Exception:
         pass
     stem = os.path.join(d, "task%02d" % int(t))
-    tmp = stem + ".npz.tmp"
+    tmp = stem + ".tmp.npz"   # np.savez appends .npz itself
     np.savez(tmp, **payload)
     os.replace(tmp, stem + ".npz")
     mt = stem + "_model.pth.tmp"

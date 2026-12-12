@@ -97,7 +97,15 @@ def main() -> int:
     for k in KAPPAS:
         names += [f"raw_predcov{k}", f"off_predcov{k}"]
     names += ["raw_tracefix", "off_tracefix"]
-    GATES = (0.05, 0.1, 0.2, 0.3, 0.5)
+    GATES = (0.02, 0.03, 0.05, 0.08, 0.1, 0.2, 0.3, 0.5)
+    QKAPPAS = (0.25, 0.5, 1.0)
+    names += ["qda"]
+    for k in QKAPPAS:
+        names += [f"qda_predcov{k}"]
+        for g in (0.05, 0.1, 0.2):
+            names += [f"qda_predcov{k}_gate{g}"]
+    for g in (0.05, 0.1, 0.2):
+        names += [f"qda_gate{g}"]
     for g in GATES:
         names += [f"raw_gate{g}", f"off_gate{g}"]
     results = {n: np.zeros((num_tasks, num_tasks)) for n in names}
@@ -152,6 +160,25 @@ def main() -> int:
             gate = (1.0 - g * ratio).clamp(min=0.5, max=1.0)
             scores[f"raw_gate{g}"] = scores["raw"] * gate.unsqueeze(0)
             scores[f"off_gate{g}"] = scores["official"] * gate.unsqueeze(0)
+        # proper Gaussian (QDA) score with the stored covariances, optionally with
+        # predictive covariance inflation and the reliability gate.
+        d_mean = torch.diagonal(covs, dim1=1, dim2=2).mean(-1).clamp_min(1e-8)
+        base_reg = 0.5 * (covs + covs.transpose(1, 2)) + (1e-6 * d_mean).view(-1, 1, 1) * eye
+        ratio_q = sq / traces.clamp_min(1e-12)
+        def _qda(reg):
+            P = torch.linalg.inv(reg)
+            return maha(x, means, P) + torch.logdet(reg).unsqueeze(0)
+        scores["qda"] = _qda(base_reg)
+        for k in QKAPPAS:
+            reg = base_reg + (k * sq / S).view(-1, 1, 1) * eye
+            dq = _qda(reg)
+            scores[f"qda_predcov{k}"] = dq
+            for g in (0.05, 0.1, 0.2):
+                gate = (1.0 - g * ratio_q).clamp(min=0.5, max=1.0)
+                scores[f"qda_predcov{k}_gate{g}"] = dq * gate.unsqueeze(0)
+        for g in (0.05, 0.1, 0.2):
+            gate = (1.0 - g * ratio_q).clamp(min=0.5, max=1.0)
+            scores[f"qda_gate{g}"] = scores["qda"] * gate.unsqueeze(0)
         for n in names:
             pred = scores[n].argmin(1)
             for u in range(t + 1):

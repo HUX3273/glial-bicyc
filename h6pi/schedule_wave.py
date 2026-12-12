@@ -165,6 +165,10 @@ def run_one(gpu, job, run_root, log_dir, commit, pool, env):
     if rc != 0 or st != "COMPLETED":
         attempt += 1
         others = [g for g in pool if g != gpu]
+        # GPU0 is reserved for short tasks (<100 epochs/task); a retry must not
+        # silently move a long job there.
+        if int(job.get("nepochs", 0)) >= 100:
+            others = [g for g in others if g != 0]
         # Only hardware-level failures (CUDA / OOM) deserve a retry on another GPU.
         transient = False
         try:

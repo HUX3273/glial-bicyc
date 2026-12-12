@@ -886,6 +886,7 @@ class H6Diagnostics(object):
         self._capture_task = -1
         self._captured: List[torch.nn.Module] = []
         self._tasks_completed: List[int] = []
+        self._primary_readout_written: set = set()
         self._previous_new_hashes: Optional[Dict[str, Any]] = None
         if self.enabled:
             self.root.mkdir(parents=True, exist_ok=True)

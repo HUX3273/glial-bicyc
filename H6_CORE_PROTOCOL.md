@@ -59,7 +59,11 @@ All three must pass separately. No metric substitution, cross-seed cherry-pickin
 
 Every candidate modification must remain internal to H6's LEBT/APG/BiCyc learning path. No external protection controller, new mechanism family, task-ID-specific rule, protocol leakage, exemplar replay, or task-specific manual tuning. One mathematically explicit H6-internal change per iteration. Preserve the official BiCyc B0 as the only acceptance baseline.
 
-## 8. Artifact policy
+## 8. Minimal validation
+
+Run the metric unit tests from the repository root with `PYTHONPATH=src python -m unittest discover -s tests -v`. This validates the evaluator only; it is not a training smoke test.
+
+## 9. Artifact policy
 
 Keep only:
 - H6 runtime source and required framework dependencies;

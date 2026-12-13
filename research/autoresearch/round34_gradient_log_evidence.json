@@ -1,0 +1,15 @@
+{
+  "round": 34,
+  "formal_training": false,
+  "hypothesis": "Historical H6 logs in the current workspace contain enough per-batch CE/KD gradient evidence to validate normalization candidates retrospectively.",
+  "measurement": "Searched research/ and glial-bicyc/research/ for *.jsonl and for grad_cls_norm, grad_distill_norm, param_groups, grad_norm_preclip, lossnorm, s2_mean and K_trace. No raw JSONL files were present in either location. Existing reports mention APG K_trace and C13 s2_mean summaries, but do not provide the raw per-batch CE/KD gradient pairs needed here. Registry gives an S1 C13 run path, not local raw evidence.",
+  "decision": "EVIDENCE_INSUFFICIENT. Synthetic R33 gradients cannot establish actual H6 CE/KD conflict or validate C13/per-term normalization. Need read-only server log retrieval or a new authorized diagnostic run; no performance claim.",
+  "next_step": "Read the server manual and existing run registry, then inspect available S1 diagnostic logs without starting training; if raw gradient fields are absent, register that gap and use a minimal authorized diagnostic.",
+  "results": {
+    "local_jsonl_files_found": 0,
+    "raw_gradient_pairs_available": false,
+    "known_summary_fields": ["K_trace", "s2_mean"],
+    "server_run_reference": "S1:/data/hxz/fsccl74_h6_autoresearch/runs/H6_10ep_20261213/H6-RESET_s0_e46d4967c146_c506bbbdb2b7_C13P0/summary.json",
+    "limitation": "Registry paths and report summaries are not raw log contents."
+  }
+}

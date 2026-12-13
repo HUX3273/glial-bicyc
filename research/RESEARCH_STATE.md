@@ -16,7 +16,12 @@
 
 ## 3. 当前状态（2026-12-13）
 
-**预授权机制空间已全部检验完毕，无一达到 FINAL_SUCCESS。**
+**迭代 6（C9）进行中**：unrouted transport（移除搬运路径的谱路由包裹，`GLIA_H6_TRANSPORT_ROUTING=unrouted`，
+授权范围内"改变搬运构造方式"）。冒烟门 PASS（P3/2ep 双臂 COMPLETED，开关生效、矩阵发散）。
+Stage 1 运行中：C9 × 4 协议 × 3 seed（12 run）+ 补齐 B0 10ep s1/s2（8 run，此前只有 s0）。
+run root：`runs_h6pi/C9_S1A_20261213`、`C9_S1B_20261213`、`BASE10FILL_20261213`；commit `6be1ed0`。
+
+### 已检验并关闭的机制族（迭代 1–5，全部 Eq.27 口径）
 
 | # | 机制族 | 候选 | 结局 |
 |---|---|---|---|

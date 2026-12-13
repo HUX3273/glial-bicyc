@@ -1,0 +1,112 @@
+{
+  "round": 24,
+  "formal_training": false,
+  "hypothesis": "APG time-constant conversion preserves steady-state gain across epoch budgets but still uses task-length horizon and therefore is not fully protocol-agnostic.",
+  "measurement": "calibrate_time_constant for epochs10/30/200 and batches/epoch17/19/97. Compute rho,alpha,steady gain,response after one nominal task, and update count to 1-e^-1 of steady state. No training.",
+  "decision": "CONFIRMED limited invariance: steady gain is preserved numerically, but one-task response fraction and time horizon are defined by batches_per_task. This is a unit conversion with a task-length assumption, not a protocol-free adaptation rule.",
+  "next_step": "Measure EventCapture fast/slow state under identical update streams with different task boundary placements to separate boundary effects from time constants.",
+  "results": {
+    "cells": [
+      {
+        "epochs": 10,
+        "batches_per_epoch": 17,
+        "batches_per_task": 170,
+        "rho": 0.9941349142231108,
+        "alpha": 2.9325428884445754,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.0602794142768,
+        "response_fraction_of_steady": 0.6321205588285542,
+        "updates_to_63_212_percent": 77.97477471580467
+      },
+      {
+        "epochs": 10,
+        "batches_per_epoch": 19,
+        "batches_per_task": 190,
+        "rho": 0.9947506682537397,
+        "alpha": 2.6246658731301475,
+        "steady_state_gain": 499.9999999999996,
+        "response_after_one_task": 316.0602794142803,
+        "response_fraction_of_steady": 0.632120558828561,
+        "updates_to_63_212_percent": 87.14827762354474
+      },
+      {
+        "epochs": 10,
+        "batches_per_epoch": 97,
+        "batches_per_task": 970,
+        "rho": 0.9989696033884823,
+        "alpha": 0.5151983057588567,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.06027941427595,
+        "response_fraction_of_steady": 0.6321205588285524,
+        "updates_to_63_212_percent": 444.91489102547575
+      },
+      {
+        "epochs": 30,
+        "batches_per_epoch": 17,
+        "batches_per_task": 510,
+        "rho": 0.9980411367680229,
+        "alpha": 0.9794316159885676,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.0602794142784,
+        "response_fraction_of_steady": 0.6321205588285573,
+        "updates_to_63_212_percent": 233.92432414741188
+      },
+      {
+        "epochs": 30,
+        "batches_per_epoch": 19,
+        "batches_per_task": 570,
+        "rho": 0.9982471520705772,
+        "alpha": 0.8764239647113806,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.06027941427675,
+        "response_fraction_of_steady": 0.6321205588285541,
+        "updates_to_63_212_percent": 261.4448328706393
+      },
+      {
+        "epochs": 30,
+        "batches_per_epoch": 97,
+        "batches_per_task": 2910,
+        "rho": 0.9996564164266756,
+        "alpha": 0.17179178666221193,
+        "steady_state_gain": 499.9999999999996,
+        "response_after_one_task": 316.0602794142601,
+        "response_fraction_of_steady": 0.6321205588285207,
+        "updates_to_63_212_percent": 1334.7446730765425
+      },
+      {
+        "epochs": 200,
+        "batches_per_epoch": 17,
+        "batches_per_task": 3400,
+        "rho": 0.9997059256012962,
+        "alpha": 0.14703719935188472,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.0602794142555,
+        "response_fraction_of_steady": 0.6321205588285116,
+        "updates_to_63_212_percent": 1559.4954943162738
+      },
+      {
+        "epochs": 200,
+        "batches_per_epoch": 19,
+        "batches_per_task": 3800,
+        "rho": 0.9997368767282647,
+        "alpha": 0.13156163586763847,
+        "steady_state_gain": 499.9999999999996,
+        "response_after_one_task": 316.0602794143095,
+        "response_fraction_of_steady": 0.6321205588286195,
+        "updates_to_63_212_percent": 1742.9655524706184
+      },
+      {
+        "epochs": 200,
+        "batches_per_epoch": 97,
+        "batches_per_task": 19400,
+        "rho": 0.9999484549367399,
+        "alpha": 0.02577253163005275,
+        "steady_state_gain": 499.99999999999955,
+        "response_after_one_task": 316.0602794141114,
+        "response_fraction_of_steady": 0.6321205588282234,
+        "updates_to_63_212_percent": 8898.297820517475
+      }
+    ],
+    "limitation": "Constant unit input response; actual event-gated nonstationary activity not measured."
+  }
+}

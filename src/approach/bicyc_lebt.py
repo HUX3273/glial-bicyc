@@ -372,6 +372,13 @@ class Appr(OfficialAppr):
         # is model state, not task identity: it is defined for any task count,
         # any class split and any order.
         self.lebt_onset = str(os.environ.get("GLIA_LEBT_ONSET", "fixed") or "fixed")
+        # C21: onset at a fixed number of PROTECTED CLASSES rather than a fixed task
+        # index.  The frozen index happens to protect 50 classes in P0 (10 classes per
+        # task, onset at t=5) and only 25 in P3 (5 per task), so the quantity the
+        # transport actually depends on - how many old classes it must estimate from -
+        # is set by the protocol rather than chosen.  n_old >= 50 reproduces P0 exactly
+        # and is well defined for any class split.
+        self.lebt_onset_classes = int(os.environ.get("GLIA_LEBT_ONSET_CLASSES", "50") or 50)
         self._lebt_ready_log = []
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the
@@ -442,11 +449,12 @@ class Appr(OfficialAppr):
         if getattr(self, "_bh", None) is not None:
             self._bh.begin_task(int(t))
         super().pre_train_process(t, trn_loader)
-        if self.lebt_onset == "ready":
+        if self.lebt_onset in ("ready", "count"):
             n_old_engrams = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
-            self.lebt_active = bool(self.lebt_mode and n_old_engrams >= 2)
+            need = 2 if self.lebt_onset == "ready" else int(self.lebt_onset_classes)
+            self.lebt_active = bool(self.lebt_mode and n_old_engrams >= need)
             self._lebt_ready_log.append({"task": int(t), "n_old_engrams": n_old_engrams,
-                                         "active": bool(self.lebt_active)})
+                                         "need": need, "active": bool(self.lebt_active)})
         else:
             self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:

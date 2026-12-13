@@ -1,0 +1,39 @@
+{
+  "round": "R91",
+  "spiral": "S4 (intervention) - C18 result: pre-registered prediction FALSIFIED",
+  "title": "Index-free onset at the mathematical minimum (>=2 old engrams) raises peak accuracy but destroys forgetting control; task 1 alone loses 9.7 pp more than the reference",
+  "candidate": {
+    "id": "C18",
+    "change": "GLIA_LEBT_ONSET=ready - activate the transport as soon as >=2 old class engrams exist instead of at the absolute index t >= 5",
+    "commit": "24ca663",
+    "identity": {"frozen_base_hash": "2d93f81d...b287 unchanged", "candidate_keys": {"GLIA_LEBT_ONSET": "ready"}, "audit": "identity_audit.json self-check passed, effective == frozen + candidates"},
+    "wiring_verified": "LEBT diag shows n_old=10 at task 1 (reference: n_old=0 through task 4, first activation n_old=50 at task 5)"
+  },
+  "pre_registered_prediction": "A_last rises well above +1.04 (tasks 0-4 dose 5 -> 9..5) with F_last not worsening",
+  "result_30ep_P0_seed0": {
+    "C18": {"A_last": 34.43, "A_inc": 47.76, "F_last": 10.70, "peak": 45.13},
+    "H6-REF": {"A_last": 34.30, "A_inc": 46.79, "F_last": 9.05, "peak": 43.35},
+    "Official-B0": {"A_last": 33.12, "A_inc": 45.90, "F_last": 8.58, "peak": 41.70},
+    "deltas_vs_B0": {
+      "C18": {"A_last": 1.31, "A_inc": 1.86, "F_last": 2.12},
+      "H6-REF": {"A_last": 1.18, "A_inc": 0.89, "F_last": 0.47}
+    }
+  },
+  "verdict": {
+    "A_last": "unchanged to slightly better (+0.13 vs REF)",
+    "A_inc": "DOUBLED (+1.86 vs B0 against +0.89 for REF) - the strongest A_inc effect measured so far",
+    "F_last": "REJECTED on this axis: +1.65 pp worse than REF and +2.12 vs B0. The prediction that F would not worsen is falsified."
+  },
+  "mechanism_evidence": {
+    "peak": "C18 peak 45.13 vs REF 43.35 vs B0 41.70 - earlier onset RAISES the peak by 1.78 pp, so the transport does not suppress current-task learning when it acts early. This contradicts the simple 'peak is the price of protection' reading of R68 and means the suppression seen later in the chain has a different cause.",
+    "forgetting_location": "task 1 loses 9.7 pp of forgetting relative to REF, and dfog > +0.5 pp on tasks 0,1,2,3,5,6. Tasks 7 and 8 are the only ones that improve (-0.9, +0.3).",
+    "reading": "At n_old=10 the transport is estimated from too few class engrams: it regularises the current task (peak up) but cannot reconstruct the old class geometry (forgetting up, catastrophically on the very first protected task). Transport quality needs estimation sufficiency, not merely mathematical existence."
+  },
+  "consequence_for_the_program": {
+    "what_C18_teaches": "The absolute start index is protocol-dependent not because it is an index, but because it fixes the number of PROTECTED CLASSES to whatever the protocol's class split happens to produce (50 in P0, 25 in P3, 10 in a 2-class protocol where the same index would land in the C18 failure regime).",
+    "therefore": "The protocol-agnostic replacement is onset at a fixed protected-class count, not the earliest possible onset: C21, GLIA_LEBT_ONSET=count with GLIA_LEBT_ONSET_CLASSES=50.",
+    "identity_bonus": "C21 with 50 reproduces P0 exactly (n_old = 50 at t=5), so P0 becomes a bit-for-bit behavioural identity check of the implementation, and only P3 changes (onset at t=10 instead of t=5).",
+    "falsified_reading_to_discard": "R88's linear 'net = dose*g - suppression cost' model is not adequate: C18 increased dose for tasks 0-4 yet A_last did not rise, because g is not constant - it depends on n_old at the time of protection. The model must be re-specified with g = g(n_old)."
+  },
+  "next": "C18 P3 (20 tasks) is still running on GPU 7 and will show whether the early-onset penalty is protocol-specific; C21 is implemented and queued next."
+}

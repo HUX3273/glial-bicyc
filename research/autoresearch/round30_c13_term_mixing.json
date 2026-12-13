@@ -1,0 +1,68 @@
+{
+  "round": 30,
+  "formal_training": false,
+  "hypothesis": "C13 global second-moment normalization changes bidirectional, cycle and pair terms jointly, unlike per-term dimensionless normalization.",
+  "measurement": "Controlled 32x8 features and fixed random linear D/A, scales.1/1/10, seed20261230. Exact BiCyc MSE and cosine pair formulas; lambda_bi2.95,lambda_cycle2,lambda_pair.05. Raw kd=bi+cycle+pair; C13 kd=raw/s2. Relative fractions are unchanged by common scaling; absolute terms and CE/KD ratio change.",
+  "decision": "CONFIRMED mixed-objective scaling: C13 changes total KD and CE/KD balance whenever s2 changes, and divides the already scale-invariant cosine pair term again. It does not change within-KD fractions under a common scalar; earlier fraction wording is corrected. C13 is not a clean single-term normalization.",
+  "next_step": "Measure per-term detached second-moment normalization as a mathematically isolated alternative, without enabling it in training.",
+  "results": {
+    "rng_seed": 20261230,
+    "batch": 32,
+    "dimension": 8,
+    "cells": [
+      {
+        "scale": 0.1,
+        "feature_second_moment": 0.010281296446919441,
+        "L_new2old": 0.011379551142454147,
+        "L_old2new": 0.01229624729603529,
+        "L_cycle_new": 0.011099319905042648,
+        "L_cycle_old": 0.009505603462457657,
+        "L_pair": 0.7402429580688477,
+        "kd_raw": 0.14806561172008514,
+        "kd_c13": 14.401453018188477,
+        "pair_fraction_raw": 0.24997127056121826,
+        "pair_fraction_c13": 0.24997127056121826,
+        "cycle_fraction_raw": 0.2783215343952179,
+        "cycle_fraction_c13": 0.2783215343952179,
+        "bi_fraction_raw": 0.47170719504356384,
+        "bi_fraction_c13": 0.47170719504356384
+      },
+      {
+        "scale": 1.0,
+        "feature_second_moment": 0.8832423686981201,
+        "L_new2old": 1.0728684663772583,
+        "L_old2new": 0.9879550933837891,
+        "L_cycle_new": 0.8229384422302246,
+        "L_cycle_old": 0.8002684116363525,
+        "L_pair": 0.687039852142334,
+        "kd_raw": 9.36019515991211,
+        "kd_c13": 10.597538948059082,
+        "pair_fraction_raw": 0.0036700081545859575,
+        "pair_fraction_c13": 0.0036700081545859575,
+        "cycle_fraction_raw": 0.3468318283557892,
+        "cycle_fraction_c13": 0.3468318283557892,
+        "bi_fraction_raw": 0.6494981050491333,
+        "bi_fraction_c13": 0.6494981050491333
+      },
+      {
+        "scale": 10.0,
+        "feature_second_moment": 103.51898193359375,
+        "L_new2old": 132.45260620117188,
+        "L_old2new": 122.63041687011719,
+        "L_cycle_new": 111.0319595336914,
+        "L_cycle_old": 107.69194030761719,
+        "L_pair": 0.6172098517417908,
+        "kd_raw": 1189.9736328125,
+        "kd_c13": 11.495221138000488,
+        "pair_fraction_raw": 2.5933761207852513e-05,
+        "pair_fraction_c13": 2.5933761207852513e-05,
+        "cycle_fraction_raw": 0.3676113486289978,
+        "cycle_fraction_c13": 0.3676113486289978,
+        "bi_fraction_raw": 0.6323627233505249,
+        "bi_fraction_c13": 0.6323627233505249
+      }
+    ],
+    "correction": "Common scalar preserves within-KD fractions; only total KD and cross-objective balance change.",
+    "limitation": "Synthetic fixed maps; no actual H6 gradients or performance claim."
+  }
+}

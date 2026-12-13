@@ -27,3 +27,11 @@ Thumbs.db
 autoresearch-results/
 
 runs_fsccl20/
+
+# biology papers: local-only large PDFs (text extracts are committed)
+literature/biology/papers/*.pdf
+literature/biology/papers/*.html
+literature/biology/extracted/*.md
+literature/biology/extracted/*.txt
+literature/biology/extracted/*.xml
+literature/biology/extracted/*.log

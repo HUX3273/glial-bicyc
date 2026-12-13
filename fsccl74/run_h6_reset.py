@@ -154,6 +154,8 @@ def main() -> int:
     ap.add_argument("--nepochs", type=int, default=10)
     ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
     ap.add_argument("--lossnorm", default="off", choices=["off", "c13"])
+    ap.add_argument("--apg-k-norm", type=int, default=0, choices=[0, 1],
+                    help="Candidate-only APG trace normalization; default preserves H6.")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -185,6 +187,8 @@ def main() -> int:
     if args.lossnorm != "off":
         run_cfg["GLIA_LOSSNORM"] = args.lossnorm
         run_cfg["GLIA_LOSSNORM_EPS"] = "1e-6"
+    if args.apg_k_norm:
+        run_cfg["GLIA_APG_K_NORM"] = "1"
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -203,6 +207,7 @@ def main() -> int:
     for key, value in run_cfg.items():
         os.environ[key] = str(value)
     os.environ["GLIA_IUSM"] = "1" if iusm else "0"
+    os.environ["GLIA_APG_K_NORM"] = str(args.apg_k_norm)
     if iusm:
         audit_path = run_dir / "iusm_audit.jsonl"
         state_dir = run_dir / "iusm_states"
@@ -329,6 +334,7 @@ def main() -> int:
         "nc_first_task": nc_first,
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
+        "apg_k_norm": int(args.apg_k_norm),
         "iusm_enabled": bool(iusm),
         "seed": int(args.seed),
         "runtime_commit": repo["commit"],
@@ -348,6 +354,7 @@ def main() -> int:
         "nc_first_task": nc_first,
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
+        "apg_k_norm": int(args.apg_k_norm),
         "stage": f"{args.nepochs}ep",
         "seed": int(args.seed),
         "A_last": metrics["A_last"],

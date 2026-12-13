@@ -1,0 +1,20 @@
+{
+  "round": 39,
+  "formal_training": false,
+  "hypothesis": "A single candidate-only runner flag can expose existing APG trace normalization without altering frozen H6 defaults, task schedules, C13, or official B0.",
+  "measurement": "Add --apg-k-norm {0,1}, default0, to fsccl74/run_h6_reset.py. Candidate adds GLIA_APG_K_NORM=1 to run_cfg, environment, runtime_identity and summary. Help/AST parse passed. Frozen base hash=2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287; effective_config({}) equals FROZEN_H6_EFF and does not contain GLIA_APG_K_NORM. Candidate run hash=056b158c59922250840fb126947e2929655650cad4173fe13bb946eabb1abef3. Geometry tests5/5 passed; official evaluator guard runs in controller. No GPU run.",
+  "decision": "SUPPORT minimal candidate interface: default base remains frozen and only candidate run config gains k_norm. This is an interface/identity validation, not evidence that the candidate works or that all runner recovery issues are solved.",
+  "next_step": "Perform a no-training server import/config smoke on the exact candidate source bundle and verify B0 runner protocol/seed/budget matching before authorizing the first 10ep pair.",
+  "results": {
+    "modified_runner": "fsccl74/run_h6_reset.py",
+    "default_apg_k_norm": 0,
+    "candidate_apg_k_norm": 1,
+    "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "candidate_run_hash": "056b158c59922250840fb126947e2929655650cad4173fe13bb946eabb1abef3",
+    "default_frozen_config_unchanged": true,
+    "geometry_tests_passed": 5,
+    "official_b0_modified": false,
+    "training_started": false,
+    "limitations": ["No actual runner-to-APG object binding verified yet.", "No end-to-end resume verification.", "No performance screen or candidate KEEP claim."]
+  }
+}

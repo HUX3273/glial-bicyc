@@ -1,0 +1,39 @@
+{
+  "round": "R92",
+  "spiral": "S4 - model revision after the C18 falsification",
+  "title": "The transport has an estimation threshold near 40 protected classes: below it the correction is net harmful to forgetting, above it is beneficial",
+  "evidence": "C18 vs H6-REF at 30ep P0 seed 0. The two runs differ in exactly one thing: when protection begins. In REF, tasks 0-4 are protected only from task 5 onward (n_old >= 50). In C18 they are protected from task 2 onward (n_old >= 20), and tasks 1-4 are additionally trained while protection is already active.",
+  "per_task_forgetting_delta_C18_minus_REF": {
+    "task_0": 1.20,
+    "task_1": 9.70,
+    "task_2": 3.30,
+    "task_3": 2.40,
+    "task_4": -3.70,
+    "task_5": 2.90,
+    "task_6": 1.30,
+    "task_7": -0.90,
+    "task_8": 0.30,
+    "task_9": 0.00
+  },
+  "reading": {
+    "n_old_at_first_protection": {
+      "10_or_20_or_30": "harmful: tasks 1-3 lose 9.70 / 3.30 / 2.40 pp of forgetting relative to a later start",
+      "40": "beneficial: task 4 gains 3.70 pp even though it is protected later than in C18",
+      "50_plus": "beneficial: this is the frozen regime, and it is the regime in which the verified 200ep result was obtained"
+    },
+    "threshold_estimate": "between 30 and 40 protected classes in P0 (i.e. between task 3 and task 4 of a 10-class protocol)",
+    "why": "the transport fits a Gaussian map from old class means/covariances; with 10-30 classes the fit is dominated by estimation noise, so the mapped statistics are wrong and the corrected readout actively misplaces old classes. With 40+ classes the map is stable and the correction helps."
+  },
+  "model_revision": {
+    "previous": "net_i = dose_i * g - s*1[trained while active], with g constant (R88)",
+    "revised": "net_i = sum over protection instances of g(n_old at that instance) - s*1[trained while active], with g(n) < 0 for n <~ 40 and g(n) > 0 above",
+    "consequence_1": "dose alone is not a sufficient statistic: C18 increased the dose for tasks 0-4 and did not raise A_last, because the added instances had negative g.",
+    "consequence_2": "the frozen index is not arbitrary - it happens to sit just above the estimation threshold in P0 (50) and in P3 (25). In P3 the transport starts below the P0 threshold and still works, so the threshold is not a universal constant in class count; it is plausibly a function of the class-to-dimension ratio or of the covariance regularisation, which is the next thing to measure."
+  },
+  "important_caveat": "single seed, single budget (30ep), one protocol. This is a grade-C observation used to choose the next candidate, not an established law. It is recorded before C18's P3 cell lands so that the threshold claim can be tested rather than fitted after the fact.",
+  "what_it_selects": {
+    "C21": "onset at a fixed protected-class count, N* = 50. Reproduces P0 bit-for-bit (identity check) and moves P3's onset from task 5 (25 classes) to task 10 (50 classes), i.e. it tests whether P3 was in fact starting below the threshold and paying for it.",
+    "rejected_for_now": "earlier onset in any form (C18 and its variants) - falsified at the only budget where it was tested.",
+    "deferred": "readout-coverage normalisation (GLIA_APG_OLD_K fixed at 16 while the old discriminative rank grows to 64). It is the other fixed-versus-growing mismatch, but its predicted effect is on protection breadth rather than on estimation noise, and it needs a diagnostic that does not yet exist."
+  }
+}

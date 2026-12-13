@@ -1,0 +1,55 @@
+{
+  "round": 47,
+  "formal_training": true,
+  "budget": "10ep/task screening (P0 and P3)",
+  "arms": ["H6-RESET (frozen)", "Official-B0", "B0-H6WEIGHT (control)", "APG k_norm (candidate)"],
+  "seeds": [0, 1, 2],
+  "hypothesis": "The user-requested B0-H6WEIGHT control separates two explanations of H6's T10 margin over official B0: (a) the bidirectional loss weight lambda_bi 5.0 -> 2.95, or (b) the LEBT/APG mechanism. If (a) dominates, B0-H6WEIGHT should reproduce most of H6's gain with no LEBT/APG.",
+  "control_definition": {
+    "approach": "bicyc",
+    "lambda_bi": 2.95,
+    "lamb": 1.0,
+    "lambda_cycle": 2.0,
+    "lambda_pair": 0.05,
+    "lebt_enabled": false,
+    "apg_enabled": false,
+    "protocol": "P0",
+    "nepochs": 200,
+    "note": "code fact: lambda_bi = lamb if lambda_bi is None else lambda_bi, and self.lamb has no other reference, so --lamb is inert here; the control isolates exactly lambda_bi"
+  },
+  "results_p0_10ep": {
+    "A_last": {"H6_s0": 19.35, "B0_s0": 17.22, "H6W_s0": 17.53,
+                "H6_s1": 19.54, "B0_s1": 17.35, "H6W_s1": 17.83,
+                "H6_s2": 18.25},
+    "A_inc": {"H6_s0": 30.75, "B0_s0": 29.78, "H6W_s0": 30.09,
+               "H6_s1": 30.89, "B0_s1": 29.97, "H6W_s1": 30.25,
+               "H6_s2": 29.77},
+    "F_last": {"H6_s0": 9.01, "B0_s0": 9.68, "H6W_s0": 10.24,
+                "H6_s1": 8.94, "B0_s1": 9.94, "H6W_s1": 10.04,
+                "H6_s2": 9.15},
+    "paired_delta_vs_B0": {
+      "H6_s0": {"dA_last": 2.13, "dA_inc": 0.97, "dF_last": -0.67},
+      "H6_s1": {"dA_last": 2.19, "dA_inc": 0.92, "dF_last": -1.00},
+      "H6W_s0": {"dA_last": 0.31, "dA_inc": 0.31, "dF_last": 0.56},
+      "H6W_s1": {"dA_last": 0.48, "dA_inc": 0.29, "dF_last": 0.10}
+    }
+  },
+  "results_p3_10ep": {
+    "A_last": {"H6_s0": 8.39, "B0_s0": 7.06, "H6_s2": 8.14, "B0_s2": 7.15},
+    "A_inc": {"H6_s0": 21.95, "B0_s0": 20.76, "H6_s2": 21.46, "B0_s2": 20.59},
+    "F_last": {"H6_s0": 12.70, "B0_s0": 12.56, "H6_s2": 13.03, "B0_s2": 13.39},
+    "paired_delta_vs_B0": {
+      "H6_s0": {"dA_last": 1.33, "dA_inc": 1.19, "dF_last": 0.14},
+      "H6_s2": {"dA_last": 0.99, "dA_inc": 0.87, "dF_last": -0.36}
+    }
+  },
+  "decomposition_note": "On P0/10ep the plasticity slope is essentially identical between H6 and B0 (dP_slope +0.03/+0.24) while retention still differs by +2.4/+2.5. The steep-plasticity trade seen at 200ep (R46, dP_slope -0.43..-0.58) is therefore a long-budget phenomenon and is invisible at 10ep. 10ep cannot adjudicate the plasticity hypothesis.",
+  "decision": "ATTRIBUTION_PARTIAL_AT_10EP: the lambda_bi 2.95 change alone reproduces almost none of H6's accuracy margin (+0.31/+0.48 A_last) and leaves or worsens forgetting (+0.56/+0.10 F_last), while H6 with LEBT/APG gets +2.13/+2.19 A_last and -0.67/-1.00 F_last. At the screening budget the margin is therefore attributable to LEBT/APG, not to the loss weight. This is a 10ep screening statement only: it is NOT a 200ep conclusion and NOT a KEEP/FINAL_SUCCESS decision, and P3 seed 1 plus the two missing B0-H6WEIGHT P3 cells are still outstanding.",
+  "limitations": [
+    "10ep/task is far below the formal 200ep budget and absolute accuracies are not comparable to 200ep numbers.",
+    "Only 2 of 3 seeds have the B0-H6WEIGHT 10ep cell on P0 (s2 missing at snapshot).",
+    "P3 seed 1 is missing entirely and P3 has no B0-H6WEIGHT cell yet.",
+    "F_last at 10ep is mixed on P3 (one seed worse, one better), so no F claim on P3."
+  ],
+  "next_step": "Complete the missing cells, then the decisive comparison is the running P0/200ep B0-H6WEIGHT control (seeds 0/1/2) against the already verified H6 and official B0 200ep matrices, all recomputed by the same canonical evaluator."
+}

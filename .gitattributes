@@ -1,0 +1,6 @@
+# Evidence matrices and JSON must stay byte-identical across platforms.
+research/gate0/acc_tag/*.txt -text
+research/**/*.json -text
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf

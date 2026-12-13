@@ -447,9 +447,9 @@ class Appr(OfficialAppr):
         # motion gets the full transport.  Training-path and readout untouched; default
         # off = bit-identical to frozen H6.
         self._h6_stat_blend = float(os.environ.get("GLIA_H6_STAT_BLEND", "0") or 0)
-        self._h6_stat_slow_rho = float(os.environ.get("GLIA_H6_STAT_SLOW_RHO", "0.9") or 0.9)
+        self._h6_stat_slow_rho = float(os.environ.get("GLIA_H6_STAT_SLOW_RHO", "0.85") or 0.85)
         self._h6_stat_alpha = float(os.environ.get("GLIA_H6_STAT_ALPHA", "1.0") or 1.0)
-        self._h6_stat_theta = float(os.environ.get("GLIA_H6_STAT_THETA", "1.0") or 1.0)
+        self._h6_stat_theta = float(os.environ.get("GLIA_H6_STAT_THETA", "0.2") or 0.2)
         self._h6_stat_slow = torch.zeros(0, device=self.device)
         self._lebt = None
         self._bh = HarmonicBalance()

@@ -1,0 +1,178 @@
+{
+  "round": 21,
+  "formal_training": false,
+  "hypothesis": "Trace normalization may amplify near-null directions under rank deficiency or extreme anisotropy.",
+  "measurement": "Deterministic Q,d=8,beta1,top_k0,k_norm=True. rank1/2/4/8, nonzero eigenvalues geomspace(1000,1,rank), remaining eigenvalues floor0/1e-12/1e-8/1e-4. Measure P eigenvalue range and conditioning. Seed20261221.",
+  "decision": "BOUNDED in tested cases: normalized K has unit mean eigenvalue and base APG maps eigenvalues by (1+w)^-1/2, so P remains in (0,1]. Near-null directions approach identity rather than explode. This does not prove learned null directions are harmless.",
+  "next_step": "Measure APG top_k complement with k_norm: determine whether free_gain can dominate or reverse the intended directional feedback.",
+  "results": {
+    "rng_seed": 20261221,
+    "dimension": 8,
+    "beta": 1.0,
+    "top_k": 0,
+    "free_gain": 0.5,
+    "cells": [
+      {
+        "rank": 1,
+        "small_eigenvalue": 0.0,
+        "K_trace": 1000.0000000000001,
+        "K_condition_nonzero": 1e+303,
+        "P_min_eigenvalue": 0.33333333333333315,
+        "P_max_eigenvalue": 1.0000000000000013,
+        "P_condition": 3.0000000000000058,
+        "P_frobenius": 2.666666666666667
+      },
+      {
+        "rank": 1,
+        "small_eigenvalue": 1e-12,
+        "K_trace": 1000.000000000007,
+        "K_condition_nonzero": 1000000000000000.0,
+        "P_min_eigenvalue": 0.33333333333333404,
+        "P_max_eigenvalue": 0.9999999999999973,
+        "P_condition": 2.999999999999986,
+        "P_frobenius": 2.6666666666666567
+      },
+      {
+        "rank": 1,
+        "small_eigenvalue": 1e-08,
+        "K_trace": 1000.00000007,
+        "K_condition_nonzero": 100000000000.0,
+        "P_min_eigenvalue": 0.3333333333437035,
+        "P_max_eigenvalue": 0.9999999999600022,
+        "P_condition": 2.999999999786675,
+        "P_frobenius": 2.666666666562964
+      },
+      {
+        "rank": 1,
+        "small_eigenvalue": 0.0001,
+        "K_trace": 1000.0007000000002,
+        "K_condition_nonzero": 10000000.0,
+        "P_min_eigenvalue": 0.3333334370370129,
+        "P_max_eigenvalue": 0.9999996000005211,
+        "P_condition": 2.999997866669111,
+        "P_frobenius": 2.6666656296310016
+      },
+      {
+        "rank": 2,
+        "small_eigenvalue": 0.0,
+        "K_trace": 1001.0000000000002,
+        "K_condition_nonzero": 1e+303,
+        "P_min_eigenvalue": 0.3334814321225278,
+        "P_max_eigenvalue": 1.0000000000000009,
+        "P_condition": 2.9986677028320448,
+        "P_frobenius": 2.6651981583646775
+      },
+      {
+        "rank": 2,
+        "small_eigenvalue": 1e-12,
+        "K_trace": 1001.000000000006,
+        "K_condition_nonzero": 1000000000000000.0,
+        "P_min_eigenvalue": 0.3334814321225287,
+        "P_max_eigenvalue": 0.9999999999999979,
+        "P_condition": 2.998667702832028,
+        "P_frobenius": 2.66519815836467
+      },
+      {
+        "rank": 2,
+        "small_eigenvalue": 1e-08,
+        "K_trace": 1001.00000006,
+        "K_condition_nonzero": 100000000000.0,
+        "P_min_eigenvalue": 0.333481432131411,
+        "P_max_eigenvalue": 0.9999999999600411,
+        "P_condition": 2.9986677026323405,
+        "P_frobenius": 2.6651981582759183
+      },
+      {
+        "rank": 2,
+        "small_eigenvalue": 0.0001,
+        "K_trace": 1001.0006000000002,
+        "K_condition_nonzero": 10000000.0,
+        "P_min_eigenvalue": 0.33348152095218275,
+        "P_max_eigenvalue": 0.9999996004000806,
+        "P_condition": 2.9986657058082344,
+        "P_frobenius": 2.665197270768755
+      },
+      {
+        "rank": 4,
+        "small_eigenvalue": 0.0,
+        "K_trace": 1111.0,
+        "K_condition_nonzero": 1e+303,
+        "P_min_eigenvalue": 0.3491998159645162,
+        "P_max_eigenvalue": 1.000000000000002,
+        "P_condition": 2.863689939921436,
+        "P_frobenius": 2.574682861250038
+      },
+      {
+        "rank": 4,
+        "small_eigenvalue": 1e-12,
+        "K_trace": 1111.000000000004,
+        "K_condition_nonzero": 1000000000000000.0,
+        "P_min_eigenvalue": 0.3491998159645166,
+        "P_max_eigenvalue": 0.999999999999997,
+        "P_condition": 2.863689939921419,
+        "P_frobenius": 2.5746828612500336
+      },
+      {
+        "rank": 4,
+        "small_eigenvalue": 1e-08,
+        "K_trace": 1111.00000004,
+        "K_condition_nonzero": 100000000000.0,
+        "P_min_eigenvalue": 0.3491998159700362,
+        "P_max_eigenvalue": 0.9999999999639971,
+        "P_condition": 2.8636899397730615,
+        "P_frobenius": 2.5746828611970423
+      },
+      {
+        "rank": 4,
+        "small_eigenvalue": 0.0001,
+        "K_trace": 1111.0004000000001,
+        "K_condition_nonzero": 10000000.0,
+        "P_min_eigenvalue": 0.3491998711613072,
+        "P_max_eigenvalue": 0.9999996399643211,
+        "P_condition": 2.8636884562376816,
+        "P_frobenius": 2.5746823312826774
+      },
+      {
+        "rank": 8,
+        "small_eigenvalue": 0.0,
+        "K_trace": 1593.690198075244,
+        "K_condition_nonzero": 1000.0,
+        "P_min_eigenvalue": 0.407576472044233,
+        "P_max_eigenvalue": 0.9974995119273213,
+        "P_condition": 2.4473922818073413,
+        "P_frobenius": 2.39909522493201
+      },
+      {
+        "rank": 8,
+        "small_eigenvalue": 1e-12,
+        "K_trace": 1593.690198075244,
+        "K_condition_nonzero": 1000.0,
+        "P_min_eigenvalue": 0.407576472044233,
+        "P_max_eigenvalue": 0.9974995119273213,
+        "P_condition": 2.4473922818073413,
+        "P_frobenius": 2.39909522493201
+      },
+      {
+        "rank": 8,
+        "small_eigenvalue": 1e-08,
+        "K_trace": 1593.690198075244,
+        "K_condition_nonzero": 1000.0,
+        "P_min_eigenvalue": 0.407576472044233,
+        "P_max_eigenvalue": 0.9974995119273213,
+        "P_condition": 2.4473922818073413,
+        "P_frobenius": 2.39909522493201
+      },
+      {
+        "rank": 8,
+        "small_eigenvalue": 0.0001,
+        "K_trace": 1593.690198075244,
+        "K_condition_nonzero": 1000.0,
+        "P_min_eigenvalue": 0.407576472044233,
+        "P_max_eigenvalue": 0.9974995119273213,
+        "P_condition": 2.4473922818073413,
+        "P_frobenius": 2.39909522493201
+      }
+    ],
+    "limitation": "Exact symmetric PSD matrices; finite-sample eigenvector error and actual H6 K not tested."
+  }
+}

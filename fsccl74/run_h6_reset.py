@@ -154,6 +154,10 @@ def main() -> int:
     ap.add_argument("--nepochs", type=int, default=10)
     ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
     ap.add_argument("--lossnorm", default="off", choices=["off", "c13"])
+    ap.add_argument("--lambda-bi", type=float, default=2.95,
+                    help="C20 factorial cell: 2.95 is the frozen H6 value; 5.0 is the "
+                         "official BiCyc value. Used to complete the 2x2 design "
+                         "(lambda_bi in {5.0, 2.95}) x (transport off, on).")
     ap.add_argument("--lebt-onset", default="fixed", choices=["fixed", "ready"],
                     help="C18: fixed keeps the frozen absolute start index; ready activates "
                          "as soon as >=2 old class engrams exist (state-based, index-free)")
@@ -196,6 +200,8 @@ def main() -> int:
     if args.lossnorm != "off":
         run_cfg["GLIA_LOSSNORM"] = args.lossnorm
         run_cfg["GLIA_LOSSNORM_EPS"] = "1e-6"
+    if abs(float(args.lambda_bi) - 2.95) > 1e-9:
+        run_cfg["GLIA_LAMBDA_BI"] = str(args.lambda_bi)
     if args.lebt_onset != "fixed":
         run_cfg["GLIA_LEBT_ONSET"] = args.lebt_onset
     if args.apg_refresh_mode != "fixed":
@@ -289,7 +295,7 @@ def main() -> int:
         "--classifier", "bayes",
         "--S", "64",
         "--lamb", "1.0",
-        "--lambda-bi", "2.95",
+        "--lambda-bi", str(args.lambda_bi),
         "--lambda-cycle", "2.0",
         "--pair-preserve",
         "--lambda-pair", "0.05",
@@ -352,6 +358,7 @@ def main() -> int:
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
         "apg_k_norm": int(args.apg_k_norm),
+        "lambda_bi": float(args.lambda_bi),
         "lebt_onset": args.lebt_onset,
         "apg_refresh_mode": args.apg_refresh_mode,
         "apg_refresh_n": int(args.apg_refresh_n),
@@ -374,6 +381,8 @@ def main() -> int:
     # recomputation disagrees with what the runner recorded, the run is flagged
     # instead of silently inheriting an unreproducible identity string.
     cand_keys = {}
+    if abs(float(args.lambda_bi) - 2.95) > 1e-9:
+        cand_keys["GLIA_LAMBDA_BI"] = str(args.lambda_bi)
     if args.lossnorm != "off":
         cand_keys["GLIA_LOSSNORM"] = args.lossnorm
         cand_keys["GLIA_LOSSNORM_EPS"] = "1e-6"

@@ -1,0 +1,39 @@
+{
+  "round": "R89-R90",
+  "spiral": "S4/S5 - the missing cell of the factorial design, and the per-task diagnostic that motivates it",
+  "title": "The transport is nearly inert on 7 of 10 tasks; the binding lever is not stronger transport but removing the forgetting that lambda_bi=2.95 adds",
+  "per_task_absolute_forgetting_200ep_P0": {
+    "task": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "f_H6": [32.43, 28.30, 20.87, 18.43, 13.50, 13.93, 8.33, 6.03, 1.07, 0.0],
+    "f_B0": [36.70, 28.00, 20.57, 17.20, 13.13, 13.87, 9.07, 6.43, 4.17, 0.0],
+    "gap_f_B0_minus_f_H6": [4.27, -0.30, -0.30, -1.23, -0.37, -0.07, 0.73, 0.40, 3.10, 0.0],
+    "reading": "Seven of ten tasks show |gap| < 1.3 pp. The whole F_last margin (0.623) is produced by task 0 (+4.27) and task 8 (+3.10), i.e. 2 of 10 tasks. The mechanism is not too expensive for the other seven; it is close to inert on them, even though their absolute forgetting is 6-28 pp and therefore has ample room."
+  },
+  "why_inert_matters": "Making the transport stronger cannot fix tasks on which it currently moves nothing by less than 1 pp, and the measured exchange rate shows that any strengthening is paid for in peak accuracy. The F target of ~2 pp (R87) therefore needs a different lever.",
+  "the_factorial_design": {
+    "cells": {
+      "B0": {"lambda_bi": 5.0, "transport": false, "A_last_delta": 0.0, "F_last_delta": 0.0, "source": "verified official 200ep"},
+      "CONTROL": {"lambda_bi": 2.95, "transport": false, "A_last_delta": 0.903, "F_last_delta": 1.920, "source": "B0-H6WEIGHT 200ep, 3 seeds"},
+      "H6": {"lambda_bi": 2.95, "transport": true, "A_last_delta": 1.433, "F_last_delta": -0.623, "source": "verified H6-RESET 200ep"},
+      "MISSING": {"lambda_bi": 5.0, "transport": true, "A_last_delta": null, "F_last_delta": null, "source": "to be run"}
+    },
+    "decomposition_of_causes": {
+      "lambda_bi_effect_on_F": "+1.920 pp of forgetting (adverse) with 3/3 seeds",
+      "transport_gross_benefit": "H6 - CONTROL = -2.543 pp of forgetting",
+      "net_H6_vs_B0": "-0.623 pp, i.e. the transport pays back the lambda_bi debt and leaves only 0.62 pp of net advantage"
+    },
+    "the_missing_cell_answers": "Does the transport still deliver its ~2.5 pp of forgetting control when the bidirectional constraint is left at the official strength of 5.0, or does it only repair drift that the weakened constraint itself created?",
+    "prediction_pre_registered": {
+      "if_complementary": "A_last ~ +0.5 (transport's own contribution, H6 minus control) and F_last ~ -2.0 pp, which would be the first cell with an F margin at the ~2 pp power threshold of R87",
+      "if_parasitic": "F_last ~ 0 or worse, meaning the transport only offsets the damage from lambda_bi=2.95 and the mechanism has no independent value on the binding metric",
+      "either_outcome_is_publishable": "the complementary case gives the paper a dominating configuration; the parasitic case is a strong negative result about how H6's gains are actually produced"
+    }
+  },
+  "implementation": {
+    "file": "fsccl74/run_h6_reset.py",
+    "flag": "--lambda-bi (default 2.95 = frozen; 5.0 completes the design)",
+    "identity": "non-default values enter run_cfg as GLIA_LAMBDA_BI and therefore change the candidate key set; the default path adds no key",
+    "note": "this is a factorial control cell, not a candidate: it changes a frozen hyperparameter to measure a main effect, and it will be labelled CONTROL in every table"
+  },
+  "next": "run the missing cell at 30ep x P0 x seeds 0/1/2 as soon as GPUs free up, then at 200ep for the formal claim"
+}

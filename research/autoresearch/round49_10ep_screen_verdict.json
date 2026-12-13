@@ -1,0 +1,48 @@
+{
+  "round": 49,
+  "formal_training": true,
+  "budget": "10ep/task screening (P0 and P3)",
+  "kind": "10ep SCREEN VERDICT",
+  "note_on_labels": "Every H6 run reports arm == 'H6-RESET'; the variant is recovered from the summary's own lossnorm/apg_k_norm fields. Earlier tables silently collided REF with KNORM; the tool was corrected before this verdict.",
+  "results_P0_10ep": {
+    "H6-REF":  {"s0": {"A_last": 19.25, "A_inc": 30.74, "F_last": 9.10},
+                 "s1": {"A_last": 19.54, "A_inc": 30.89, "F_last": 8.94},
+                 "s2": {"A_last": 18.25, "A_inc": 29.77, "F_last": 9.15}},
+    "H6-KNORM": {"s0": {"A_last": 19.35, "A_inc": 30.75, "F_last": 9.01},
+                  "s1": {"A_last": 19.61, "A_inc": 30.89, "F_last": 8.85}},
+    "Official-B0": {"s0": {"A_last": 17.22, "A_inc": 29.78, "F_last": 9.68},
+                     "s1": {"A_last": 17.35, "A_inc": 29.97, "F_last": 9.94}},
+    "B0-H6WEIGHT": {"s0": {"A_last": 17.53, "A_inc": 30.09, "F_last": 10.24},
+                     "s1": {"A_last": 17.83, "A_inc": 30.25, "F_last": 10.04}}
+  },
+  "results_P3_10ep": {
+    "H6-REF":  {"s0": {"A_last": 8.43, "A_inc": 21.95, "F_last": 12.63},
+                 "s2": {"A_last": 8.16, "A_inc": 21.47, "F_last": 13.00}},
+    "H6-KNORM": {"s0": {"A_last": 8.39, "A_inc": 21.95, "F_last": 12.70},
+                  "s2": {"A_last": 8.14, "A_inc": 21.46, "F_last": 13.03}},
+    "Official-B0": {"s0": {"A_last": 7.06, "A_inc": 20.76, "F_last": 12.56},
+                     "s2": {"A_last": 7.15, "A_inc": 20.59, "F_last": 13.39}},
+    "B0-H6WEIGHT": {"s2": {"A_last": 7.06, "A_inc": 20.75, "F_last": 13.73}}
+  },
+  "knorm_minus_ref": {
+    "P0_s0": {"dA_last": 0.10, "dA_inc": 0.01, "dF_last": -0.09},
+    "P0_s1": {"dA_last": 0.07, "dA_inc": 0.00, "dF_last": -0.09},
+    "P3_s0": {"dA_last": -0.04, "dA_inc": 0.00, "dF_last": 0.07},
+    "P3_s2": {"dA_last": -0.02, "dA_inc": -0.01, "dF_last": 0.03},
+    "max_abs_effect_pp": 0.10
+  },
+  "h6_minus_official_b0_10ep": {
+    "P0_s0": {"dA_last": 2.03, "dA_inc": 0.96, "dF_last": -0.58},
+    "P0_s1": {"dA_last": 2.19, "dA_inc": 0.92, "dF_last": -1.00},
+    "P3_s0": {"dA_last": 1.37, "dA_inc": 1.19, "dF_last": 0.07},
+    "P3_s2": {"dA_last": 1.01, "dA_inc": 0.88, "dF_last": -0.39}
+  },
+  "decision": {
+    "H6-REF": "PASS_AS_REFERENCE: A_last +1.01..+2.19 and A_inc +0.88..+1.19 over the matched official B0 on BOTH protocols, no crash, identity intact (run hash c97379ecb865). F_last is mixed across seeds (+0.07, -0.39, -0.58, -1.00) and is not claimed.",
+    "H6-KNORM": "NO_EFFECT_AT_10EP (max |delta| 0.10 pp over 4 paired cells). It is NOT promoted on evidence of gain. It qualifies for a 30ep test only under the explicit 10ep rule clause 'all metrics within noise AND explicit mechanism evidence supports continuing', because R48 shows the APG-suspect deficit appears only in the late chain and is invisible at 10ep.",
+    "B0-H6WEIGHT": "CONFIRMS_10EP_ATTRIBUTION: +0.31/+0.48 A_last and +0.56/+0.10 F_last on P0, -0.09/+0.34 on P3 s2. The lambda_bi change alone reproduces essentially none of H6's margin and does not improve forgetting.",
+    "P3": "A_last/A_inc gains hold on P3 but F_last is mixed (one seed worse, one better); P3 seed 1 and both P3 B0-H6WEIGHT cells are still missing, so P3 is NOT adjudicated."
+  },
+  "policy_check": "10ep -> 30ep promotion is allowed only for the same candidate. KNORM showed no regression and no gain; it advances solely via the 'all metrics within noise + mechanism evidence' clause, and this is recorded as an escalation for a fair test, not as a positive result.",
+  "next_step": "Run 30ep for H6-REF and H6-KNORM on P0 and P3, seeds 0/1/2, paired with the same-budget official B0, as soon as the 10ep queues release the GPUs. Keep the 200ep B0-H6WEIGHT control running."
+}

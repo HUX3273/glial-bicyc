@@ -18,9 +18,23 @@ from decompose_matrix import decompose  # noqa: E402
 
 
 def arm_of(d):
-    if d.get("arm"):
-        return d["arm"]
-    return "?"
+    """Distinct label per mechanism variant.
+
+    Every H6 run reports arm == 'H6-RESET', so keying on arm alone makes the
+    reference, C13 and k_norm runs overwrite each other. Derive the variant
+    from the summary's own mechanism fields instead.
+    """
+    base = d.get("arm") or "?"
+    if base != "H6-RESET":
+        return base
+    ln = d.get("lossnorm", "off")
+    kn = int(d.get("apg_k_norm", 0) or 0)
+    tag = "REF"
+    if ln == "c13":
+        tag = "C13"
+    if kn == 1:
+        tag = "KNORM" if ln == "off" else "KNORM+C13"
+    return "H6-%s" % tag
 
 
 def collect(root):

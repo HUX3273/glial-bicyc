@@ -1,0 +1,35 @@
+{
+  "round": 48,
+  "formal_training": false,
+  "kind": "DIAGNOSTIC / ZERO_GPU",
+  "hypothesis": "If the R46 retention-for-plasticity trade is caused by LEBT/APG switching on, the per-task diagonal accuracy must show a structural break at the activation boundaries (LEBT at task 5, APG at task 6, 0-indexed). If there is no break, the trade is an accumulated effect and R46's linear P_slope is a fit artefact that must not be used as a mechanism claim.",
+  "measurement": "Per-task diagonal a[i,i] and step deltas a[i,i]-a[i-1,i-1] on the verified 200ep T10 matrices (H6 seeds 0/1/2, Official B0 seeds 0/1/2). Segment means: pre = tasks 1-4, at5 = task 5 (LEBT onset), at6 = task 6 (APG onset), post = tasks 7-9.",
+  "results": {
+    "diagonal_is_sawtooth_in_BOTH_arms": true,
+    "segment_means_pp_per_task": {
+      "H6": {"pre": -5.40, "at5": -13.30, "at6": 5.20, "post": -2.12, "post_minus_pre": 3.28},
+      "B0": {"pre": -6.07, "at5": -12.13, "at6": 6.73, "post": -1.72, "post_minus_pre": 4.34}
+    },
+    "structural_break_at_activation": false,
+    "break_evidence": "The +6/+7 rebound at odd tasks and the -11..-15 drop at even tasks appear in B0 and H6 alike with the same phase, so the sawtooth is task difficulty in the canonical class order, not a mechanism effect. After activation both arms decay LESS than before (post-pre = +3.28 H6, +4.34 B0), so there is no step worsening at t=5 or t=6.",
+    "paired_diagonal_deficit_H6_minus_B0_pp": {
+      "t6": [-0.0, -0.1, -0.2],
+      "t7": [-2.7, -1.3, -1.7],
+      "t8": [-0.2, -3.5, -2.9],
+      "t9": [-0.4, -0.5, -2.8],
+      "mean_t7_to_t9": -1.8
+    }
+  },
+  "decision": "R46_CORRECTED_NO_STEP_BREAK. The slowdown in H6's late-chain plasticity is real and consistent (mean -1.8 pp over tasks 7-9, all three seeds lower at t=7) but it does NOT start at the activation boundary. It appears one task after APG turns on (t=7) and then persists, which is the signature of an accumulating constraint rather than a switch. R46's linear P_slope must therefore be reported as a summary of late-chain level, not as evidence that activation causes the decay.",
+  "consequences_for_candidate_ranking": [
+    "LEBT onset (t=5) is NOT supported as the plasticity culprit: no deficit at t=6 (mean -0.03 pp).",
+    "APG (t>=6, GLIA_APG_REFRESH=10) remains the prime suspect because the deficit begins at the first task after its activation and persists.",
+    "This independently strengthens the already-implemented APG k_norm candidate (trace-normalised APG, run config 056b158c5992) as the next mechanism to test, because APG's gain is the only H6 term that multiplies the raw feature scale."
+  ],
+  "limitations": [
+    "10 tasks give only 3 post-activation points; a break and an accumulation cannot be fully separated.",
+    "Task difficulty variation is larger than the effect of interest, so per-task noise is substantial.",
+    "Diagonal accuracy is a proxy for plasticity; the Nature paper uses effective rank and dormant-unit counts, which are not logged."
+  ],
+  "next_step": "When the 10ep P3 matrix is complete, check whether the same late-chain diagonal deficit appears with 20 tasks (where LEBT would cover 15 of 20 tasks) and whether k_norm removes it. Do not start 30ep before that."
+}

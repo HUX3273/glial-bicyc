@@ -1,0 +1,77 @@
+{
+  "round": 36,
+  "formal_training": false,
+  "hypothesis": "Active APG after/before feature-gradient ratios reveal realized operator dose and possible raw-K saturation.",
+  "measurement": "Full S1 C13 apg_s0.jsonl, tasks6-9,20 records/task,80 active records. Compute after/before per record; summarize mean,sd,min,max and P/K statistics. Source SHA256 844696e7ceb69af3d3267bddd7451dbe2e8d36bec34c9dd166941a08ffdf58c0.",
+  "decision": "MEASURED realized dose; ratio is a scalar norm ratio, not per-coordinate gain or cosine. Compare across tasks but do not infer saturation solely from a narrow range.",
+  "next_step": "Compare observed ratios with a matched synthetic operator using the logged P/K summaries, and determine whether k_norm would materially change the active dose.",
+  "results": {
+    "source": "S1 C13 P0/10ep/seed0",
+    "active_tasks": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "active_record_count": 80,
+    "cells": [
+      {
+        "task": 6,
+        "n": 20,
+        "before_median": 0.028364784084260464,
+        "after_median": 0.026255516335368156,
+        "ratio_mean": 0.9228004931567242,
+        "ratio_sd": 0.008002139129873121,
+        "ratio_min": 0.8906248465085235,
+        "ratio_max": 0.9270757235660188,
+        "P_fro_median": 7.207672362163632,
+        "K_trace_median": 2452143.336219704,
+        "P_min_median": 0.6000649068432931,
+        "P_max_median": 0.9885040377838934
+      },
+      {
+        "task": 7,
+        "n": 20,
+        "before_median": 0.025612245313823223,
+        "after_median": 0.02363752480596304,
+        "ratio_mean": 0.922176897870607,
+        "ratio_sd": 0.006368607993361518,
+        "ratio_min": 0.8962948478444132,
+        "ratio_max": 0.9264666795960654,
+        "P_fro_median": 7.2074767788050655,
+        "K_trace_median": 3310718.5300254496,
+        "P_min_median": 0.6000610381078415,
+        "P_max_median": 0.988405204007182
+      },
+      {
+        "task": 8,
+        "n": 20,
+        "before_median": 0.027674022130668163,
+        "after_median": 0.025691473856568336,
+        "ratio_mean": 0.925813714159891,
+        "ratio_sd": 0.0073850574866538825,
+        "ratio_min": 0.8967821984738864,
+        "ratio_max": 0.9302110585196149,
+        "P_fro_median": 7.20732168466351,
+        "K_trace_median": 4020939.438341173,
+        "P_min_median": 0.6000571784091135,
+        "P_max_median": 0.9883747812896608
+      },
+      {
+        "task": 9,
+        "n": 20,
+        "before_median": 0.02832799404859543,
+        "after_median": 0.026442299596965313,
+        "ratio_mean": 0.9298726508739807,
+        "ratio_sd": 0.008848135069112431,
+        "ratio_min": 0.8959926139216656,
+        "ratio_max": 0.9345858946667196,
+        "P_fro_median": 7.20725451334217,
+        "K_trace_median": 4620863.020641043,
+        "P_min_median": 0.6000475187523184,
+        "P_max_median": 0.9883283981434698
+      }
+    ],
+    "caveat": "C13 changes KD normalization; this is not an original H6 raw-loss control."
+  }
+}

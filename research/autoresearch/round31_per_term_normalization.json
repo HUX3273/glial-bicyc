@@ -1,0 +1,52 @@
+{
+  "round": 31,
+  "formal_training": false,
+  "hypothesis": "Per-term target second-moment normalization separates raw-feature scale from cosine pair geometry, but changes relative objective weights.",
+  "measurement": "Same controlled features/maps as R30, seed20261231. Normalize each raw MSE by its detached target second moment; leave cosine pair unscaled. Compare raw,C13,per-term KD and pair fractions.",
+  "decision": "SUPPORTED as a distinct mathematical alternative, not a validated improvement: per-term normalization avoids re-scaling pair and produces different weighting from C13. It needs a separate preregistered candidate and paired training.",
+  "next_step": "Check gradient scaling of per-term normalization analytically/numerically to identify whether detached denominators preserve direction while changing magnitude.",
+  "results": {
+    "rng_seed": 20261231,
+    "batch": 32,
+    "dimension": 8,
+    "cells": [
+      {
+        "scale": 0.1,
+        "s2": 0.011021186597645283,
+        "raw_kd": 0.14621755480766296,
+        "c13_kd": 13.266952514648438,
+        "per_term_kd": 11.017027854919434,
+        "per_bi": 6.704423904418945,
+        "per_cycle": 4.279436111450195,
+        "per_pair": 0.03316757082939148,
+        "per_pair_fraction": 0.0030105733312666416,
+        "raw_pair_fraction": 0.2268371284008026
+      },
+      {
+        "scale": 1.0,
+        "s2": 0.9008545875549316,
+        "raw_kd": 10.852588653564453,
+        "c13_kd": 12.046992301940918,
+        "per_term_kd": 11.672454833984375,
+        "per_bi": 7.491788387298584,
+        "per_cycle": 4.145892143249512,
+        "per_pair": 0.0347750149667263,
+        "per_pair_fraction": 0.002979237586259842,
+        "raw_pair_fraction": 0.003204305889084935
+      },
+      {
+        "scale": 10.0,
+        "s2": 113.05073547363281,
+        "raw_kd": 1180.1951904296875,
+        "c13_kd": 10.439517974853516,
+        "per_term_kd": 10.614425659179688,
+        "per_bi": 6.755154132843018,
+        "per_cycle": 3.8288230895996094,
+        "per_pair": 0.03044884279370308,
+        "per_pair_fraction": 0.0028686283621937037,
+        "raw_pair_fraction": 2.5799836294027045e-05
+      }
+    ],
+    "limitation": "Synthetic fixed maps; no training or claim that per-term normalization is preferable."
+  }
+}

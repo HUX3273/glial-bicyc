@@ -1,0 +1,76 @@
+{
+  "round": 37,
+  "formal_training": false,
+  "hypothesis": "A matched-spectrum APG control can estimate how k_norm changes active gradient dose before any training candidate is enabled.",
+  "measurement": "Synthetic d=64 K with anisotropic spectrum, top_k43/free_gain.5, default blend.1 and old projection rank16/lambda.5/mix.75. 512 random gradients per cell, scales1/100/10000,k_norm off/on. Seed20261237. This is not a reconstruction of logged K; only a controlled dose comparison.",
+  "decision": "SUPPORT need for explicit dose-matched control. k_norm materially changes the operator relative to raw at large scales; do not enable it as a no-op. Candidate screen should include raw H6 and k_norm H6 with identical budgets/seeds, and report realized after/before ratios.",
+  "next_step": "Inspect current runner and server source identity to prepare a minimal 10ep paired diagnostic for the single k_norm candidate, without starting it until preflight passes.",
+  "results": {
+    "rng_seed": 20261237,
+    "dimension": 64,
+    "gradient_count": 512,
+    "cells": [
+      {
+        "scale": 1.0,
+        "k_norm": false,
+        "P_fro": 6.515548633053406,
+        "P_eff_fro": 7.28637158348686,
+        "gain_mean": 0.9077169041824298,
+        "gain_sd": 0.027416826711994,
+        "gain_q05": 0.8565418864990073,
+        "gain_q95": 0.9480816272045219
+      },
+      {
+        "scale": 1.0,
+        "k_norm": true,
+        "P_fro": 8.892745535626933,
+        "P_eff_fro": 7.385074617865382,
+        "gain_mean": 0.9215556666780738,
+        "gain_sd": 0.026884753776402544,
+        "gain_q05": 0.8741114854268919,
+        "gain_q95": 0.9624687274496192
+      },
+      {
+        "scale": 100.0,
+        "k_norm": false,
+        "P_fro": 3.8594049164143165,
+        "P_eff_fro": 7.2293902672468535,
+        "gain_mean": 0.9018181700993313,
+        "gain_sd": 0.025679244010156806,
+        "gain_q05": 0.8594947384841085,
+        "gain_q95": 0.9400801686163222
+      },
+      {
+        "scale": 100.0,
+        "k_norm": true,
+        "P_fro": 8.892745535626933,
+        "P_eff_fro": 7.385074617865382,
+        "gain_mean": 0.9219135554676601,
+        "gain_sd": 0.02572621153887253,
+        "gain_q05": 0.8757733247012351,
+        "gain_q95": 0.9601923947088695
+      },
+      {
+        "scale": 10000.0,
+        "k_norm": false,
+        "P_fro": 2.4634425628028582,
+        "P_eff_fro": 7.207367754485765,
+        "gain_mean": 0.901290574724704,
+        "gain_sd": 0.0271213803033543,
+        "gain_q05": 0.8536536412761989,
+        "gain_q95": 0.9426643575739104
+      },
+      {
+        "scale": 10000.0,
+        "k_norm": true,
+        "P_fro": 8.892745535626933,
+        "P_eff_fro": 7.385074617865382,
+        "gain_mean": 0.9223974961724615,
+        "gain_sd": 0.024966246609918922,
+        "gain_q05": 0.8757117313279629,
+        "gain_q95": 0.9598992813874814
+      }
+    ],
+    "limitation": "Synthetic spectrum not fitted to full logged K; no performance claim or training launch."
+  }
+}

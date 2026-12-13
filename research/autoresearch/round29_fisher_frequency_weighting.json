@@ -1,0 +1,101 @@
+{
+  "round": 29,
+  "formal_training": false,
+  "hypothesis": "Uniform-class Fisher weighting differs from sample-frequency weighting when class frequencies are unequal.",
+  "measurement": "Same four means/covariances as R28, d=8. Compute weighted Sw,Sb explicitly for weights [1,1,1,1],[8,1,1,1],[1,8,1,1],[1,1,1,8],[16,4,1,1]. Compare eigenvalue sum, K90 and energy shares. Seed20261229. This is a mathematical weighted-statistic control, not a new H6 weighting rule.",
+  "decision": "CONFIRMED frequency sensitivity in weighted control; current uniform-class Fisher is a deliberate class-balanced assumption, not automatically protocol invariant under nonuniform class frequencies. Do not replace it without a preregistered candidate.",
+  "next_step": "Measure BiCyc bidirectional raw-feature MSE normalization per term to isolate C13 global scaling from cycle/pair changes.",
+  "results": {
+    "rng_seed": 20261229,
+    "classes": 4,
+    "dimension": 8,
+    "cells": [
+      {
+        "weights": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "K90": 2,
+        "eig_sum": 9.617670944102633,
+        "top4_energy_share": [
+          0.6666444953604246,
+          0.28040942834937427,
+          0.052946076290201004,
+          7.153314226522862e-17
+        ],
+        "reg": 0.006500000000000001
+      },
+      {
+        "weights": [
+          8,
+          1,
+          1,
+          1
+        ],
+        "K90": 2,
+        "eig_sum": 7.085004096667544,
+        "top4_energy_share": [
+          0.8004334785193377,
+          0.1679884978524103,
+          0.031578023628251926,
+          6.328694511375644e-17
+        ],
+        "reg": 0.005545454545454546
+      },
+      {
+        "weights": [
+          1,
+          8,
+          1,
+          1
+        ],
+        "K90": 2,
+        "eig_sum": 4.901974816024324,
+        "top4_energy_share": [
+          0.533384056180323,
+          0.4258743183469093,
+          0.040741625472767704,
+          2.8461809977474224e-17
+        ],
+        "reg": 0.0061818181818181816
+      },
+      {
+        "weights": [
+          1,
+          1,
+          1,
+          8
+        ],
+        "K90": 3,
+        "eig_sum": 3.3100177995863955,
+        "top4_energy_share": [
+          0.6324651523076362,
+          0.2654167631918909,
+          0.10211808450047288,
+          3.405215898948237e-17
+        ],
+        "reg": 0.007454545454545456
+      },
+      {
+        "weights": [
+          16,
+          4,
+          1,
+          1
+        ],
+        "K90": 2,
+        "eig_sum": 3.716651337058866,
+        "top4_energy_share": [
+          0.8093598471471438,
+          0.1592045502720236,
+          0.03143560258083248,
+          9.122305266856305e-17
+        ],
+        "reg": 0.005409090909090909
+      }
+    ],
+    "limitation": "Synthetic weighted sufficient statistics; actual H6 uses uniform class means and no sample-frequency input."
+  }
+}

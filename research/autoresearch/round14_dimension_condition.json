@@ -1,0 +1,147 @@
+{
+  "experiment_type": "synthetic_diagnostic_only",
+  "rng_seed": 20261214,
+  "replicates": 20,
+  "results": [
+    {
+      "dimension": 8,
+      "samples_per_dimension": 0.5,
+      "samples": 4,
+      "condition_mean": 5136756507203.924,
+      "condition_sd": 1792958109865.0103
+    },
+    {
+      "dimension": 8,
+      "samples_per_dimension": 1.0,
+      "samples": 8,
+      "condition_mean": 3334230677232.3945,
+      "condition_sd": 797384814202.9962
+    },
+    {
+      "dimension": 8,
+      "samples_per_dimension": 2.0,
+      "samples": 16,
+      "condition_mean": 22.536638960861826,
+      "condition_sd": 13.916453009083531
+    },
+    {
+      "dimension": 8,
+      "samples_per_dimension": 5.0,
+      "samples": 40,
+      "condition_mean": 4.959795048890186,
+      "condition_sd": 1.0575087950608173
+    },
+    {
+      "dimension": 8,
+      "samples_per_dimension": 10.0,
+      "samples": 80,
+      "condition_mean": 2.923719184657349,
+      "condition_sd": 0.36032303281200956
+    },
+    {
+      "dimension": 16,
+      "samples_per_dimension": 0.5,
+      "samples": 8,
+      "condition_mean": 5396938259786.178,
+      "condition_sd": 876740753281.8651
+    },
+    {
+      "dimension": 16,
+      "samples_per_dimension": 1.0,
+      "samples": 16,
+      "condition_mean": 3570364535222.371,
+      "condition_sd": 450488764078.7295
+    },
+    {
+      "dimension": 16,
+      "samples_per_dimension": 2.0,
+      "samples": 32,
+      "condition_mean": 24.119288834571798,
+      "condition_sd": 7.532355062322622
+    },
+    {
+      "dimension": 16,
+      "samples_per_dimension": 5.0,
+      "samples": 80,
+      "condition_mean": 5.805083127574427,
+      "condition_sd": 1.141441921134879
+    },
+    {
+      "dimension": 16,
+      "samples_per_dimension": 10.0,
+      "samples": 160,
+      "condition_mean": 3.1880311876899023,
+      "condition_sd": 0.3320452365274928
+    },
+    {
+      "dimension": 32,
+      "samples_per_dimension": 0.5,
+      "samples": 16,
+      "condition_mean": 5326090914665.2705,
+      "condition_sd": 610283899578.2382
+    },
+    {
+      "dimension": 32,
+      "samples_per_dimension": 1.0,
+      "samples": 32,
+      "condition_mean": 3640515199089.815,
+      "condition_sd": 200400262611.61343
+    },
+    {
+      "dimension": 32,
+      "samples_per_dimension": 2.0,
+      "samples": 64,
+      "condition_mean": 27.592415437643744,
+      "condition_sd": 6.232849904880372
+    },
+    {
+      "dimension": 32,
+      "samples_per_dimension": 5.0,
+      "samples": 160,
+      "condition_mean": 6.109001220817302,
+      "condition_sd": 0.5596031371638585
+    },
+    {
+      "dimension": 32,
+      "samples_per_dimension": 10.0,
+      "samples": 320,
+      "condition_mean": 3.331855080201423,
+      "condition_sd": 0.15342296295922395
+    },
+    {
+      "dimension": 64,
+      "samples_per_dimension": 0.5,
+      "samples": 32,
+      "condition_mean": 5607220117643.053,
+      "condition_sd": 337344535410.1632
+    },
+    {
+      "dimension": 64,
+      "samples_per_dimension": 1.0,
+      "samples": 64,
+      "condition_mean": 3840551093864.074,
+      "condition_sd": 169474426931.89102
+    },
+    {
+      "dimension": 64,
+      "samples_per_dimension": 2.0,
+      "samples": 128,
+      "condition_mean": 28.022422549732898,
+      "condition_sd": 3.5190527659345125
+    },
+    {
+      "dimension": 64,
+      "samples_per_dimension": 5.0,
+      "samples": 320,
+      "condition_mean": 6.248908511878202,
+      "condition_sd": 0.33279793621606507
+    },
+    {
+      "dimension": 64,
+      "samples_per_dimension": 10.0,
+      "samples": 640,
+      "condition_mean": 3.5448917695344084,
+      "condition_sd": 0.13689634500419426
+    }
+  ]
+}

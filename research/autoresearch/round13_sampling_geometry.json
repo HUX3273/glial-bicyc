@@ -1,0 +1,50 @@
+{
+  "experiment_type": "synthetic_diagnostic_only",
+  "rng_seed": 20261213,
+  "replicates": 20,
+  "dimension": 8,
+  "results": [
+    {
+      "n_samples": 10,
+      "condition_number_mean": 167.4178418214953,
+      "condition_number_sd": 170.56619995191605,
+      "condition_number_min": 30.95857414305922,
+      "condition_number_max": 730.9305366668639
+    },
+    {
+      "n_samples": 50,
+      "condition_number_mean": 4.065484306509743,
+      "condition_number_sd": 0.9590184152351177,
+      "condition_number_min": 2.743585445646504,
+      "condition_number_max": 6.336448714687642
+    },
+    {
+      "n_samples": 100,
+      "condition_number_mean": 2.5629354141970024,
+      "condition_number_sd": 0.3034965962946682,
+      "condition_number_min": 2.084060107113081,
+      "condition_number_max": 3.2724039269554144
+    },
+    {
+      "n_samples": 200,
+      "condition_number_mean": 1.9404718450968144,
+      "condition_number_sd": 0.20935357098320737,
+      "condition_number_min": 1.614945699418824,
+      "condition_number_max": 2.4233262700927733
+    },
+    {
+      "n_samples": 500,
+      "condition_number_mean": 1.4945666744431998,
+      "condition_number_sd": 0.08500631540494535,
+      "condition_number_min": 1.3326608005519232,
+      "condition_number_max": 1.6641504519500585
+    },
+    {
+      "n_samples": 1000,
+      "condition_number_mean": 1.3418020639751607,
+      "condition_number_sd": 0.05921185733071572,
+      "condition_number_min": 1.227471939186076,
+      "condition_number_max": 1.4495283813845206
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "round": 17,
+  "formal_training": false,
+  "hypothesis": "Split calibration remains valid for unequal class counts if group mixtures are exchangeable, but mixture shift or class-shared dependence can break it.",
+  "measurement": "d=8,m=96/group,400 replicates,seed20261217. unequal_balanced: each group 24 N(0,I)+72 N(2,0.25I). mixture_shift: evaluation pair uses 24 class-0; reference pairs use 72 class-0. dependent_blocks: each group 12 samples from each of 8 realized latent class means, residual sd=.3. Three pair statistics with first evaluated vs max of other two; exact two-sided binomial tests vs 1/3.",
+  "decision": "CONDITIONAL: unequal counts alone do not invalidate exchangeability; distribution shift creates an exceedance signal, while latent class-shared dependence changes null calibration. The statistic cannot claim distribution-free validity under arbitrary class partitions.",
+  "next_step": "Compare raw spectral discrepancy with a symmetric trace-normalized covariance operator distance to identify which geometric changes the statistic misses.",
+  "results": {
+    "rng_seed": 20261217,
+    "replicates": 400,
+    "dimension": 8,
+    "samples_per_group": 96,
+    "cells": [
+      {
+        "case": "unequal_balanced",
+        "replicates": 400,
+        "exceed_max_two_null_rate": 0.3075,
+        "nominal_rate": 0.3333333333333333,
+        "exact_binomial_p_vs_nominal": 0.2889717755450407
+      },
+      {
+        "case": "mixture_shift",
+        "replicates": 400,
+        "exceed_max_two_null_rate": 0.3375,
+        "nominal_rate": 0.3333333333333333,
+        "exact_binomial_p_vs_nominal": 0.8736231280350151
+      },
+      {
+        "case": "dependent_blocks",
+        "replicates": 400,
+        "exceed_max_two_null_rate": 0.315,
+        "nominal_rate": 0.3333333333333333,
+        "exact_binomial_p_vs_nominal": 0.45803064499477203
+      }
+    ],
+    "interpretation": "mixture_shift is an alternative, not a null; dependent_blocks tests non-iid null behavior. No H6 performance conclusion."
+  }
+}

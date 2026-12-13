@@ -40,7 +40,7 @@ PROTOCOLS = {
            "desc": "CIFAR-100 T=20, 5 classes/task (B0-Inc5), canonical order"},
 }
 # Pre-registered flat class order hash (from the P3 protocol manifest).
-P3_FLAT_ORDER_SHA256 = "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e"
+P3_FLAT_ORDER_SHA256 = "88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4"
 
 
 def utc() -> str:

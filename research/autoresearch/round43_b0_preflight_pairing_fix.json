@@ -1,0 +1,21 @@
+{
+  "round": 43,
+  "formal_training": false,
+  "hypothesis": "The unsupported B0 P3 class-order hash can be corrected to the directly verified shared H6/official identity, enabling valid no-training pairing checks without changing official training or evaluation.",
+  "measurement": "Git history shows997a048a... first introduced with B0 runner in13c09d0; no supporting manifest found in current workspace. H6 and official clean73c9717 source readback both produce88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4. Change only P3_FLAT_ORDER_SHA256 to that value; B0 AST/compile and git diff check pass. Exact server smoke runner patched identically and all18 interception combinations (P0/P3 x seeds0/1/2 x H6raw/H6knorm/B0) pass. Shared public argv match numerically; H6 lambda_bi2.95 and official5.0 retained; B0 GLIA env empty; training_batches0. Initial comparator rejected lambda-cycle2.0 vs2; fixed numeric comparison without relaxing nonnumeric identity fields.",
+  "decision": "VERIFIED_B0_PREFLIGHT_CONSTANT_CORRECTION_AND_PAIRING_INTERCEPT_PASS. Official algorithm, data and evaluator were not changed; only an incorrect identity guard was aligned to direct source evidence. This does not prove full training or candidate effectiveness.",
+  "next_step": "Freeze corrected candidate source identity and run a real one-step/no-checkpoint instantiation smoke on S1 before deciding whether the first P0/P3 10ep paired batch can start.",
+  "results": {
+    "old_hash": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
+    "verified_hash": "88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4",
+    "official_training_hyperparameters_changed": false,
+    "official_evaluator_changed": false,
+    "interception_combinations": 18,
+    "pair_groups_passed": 6,
+    "training_batches": 0,
+    "b0_glia_environment_empty": true,
+    "h6_lambda_bi": 2.95,
+    "b0_lambda_bi": 5.0,
+    "limitation": "Argv/env interception is not real model instantiation or completed training."
+  }
+}

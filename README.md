@@ -18,3 +18,23 @@ The historical claim that H6-RESET beats official BiCyc on all three paper-defin
 ## Start
 
 See [H6_CORE_PROTOCOL.md](H6_CORE_PROTOCOL.md) and [ENVIRONMENT.md](ENVIRONMENT.md). Do not start a candidate experiment before Gate 0 has verified source identity, frozen configuration, official B0 provenance, and canonical H6/B0 metrics.
+
+## Clone and controlled start
+
+```bash
+git clone -b executor/h6-autoresearch https://github.com/HUX3273/glial-bicyc.git
+cd glial-bicyc
+conda activate jittor_env
+export PYTHONPATH="$PWD/src:$PWD/fsccl61/pipeline"
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+After Gate 0 is signed off, launch one authorized screening run (example only):
+
+```bash
+python fsccl74/run_h6_reset.py \
+  --arm H6-RESET --seed 0 --gpu 0 --nepochs 10 \
+  --run-root /absolute/path/to/h6_runs --tag gate0_screen
+```
+
+Do not launch the example command before Gate 0. For the formal matrix, follow the seed pairing and 10ep → 30ep → 200ep promotion rules in `H6_CORE_PROTOCOL.md`.

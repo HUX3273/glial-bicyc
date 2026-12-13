@@ -1,0 +1,78 @@
+{
+  "round": 27,
+  "formal_training": false,
+  "hypothesis": "LEBT K90 and core/bridge/plastic masses depend on covariance rank and spectrum even when total energy is normalized.",
+  "measurement": "Actual LEBTController._consolidation on deterministic d=64 spectra with rank1/2/4/8/16/32/64, nonzero eigenvalues geomspace100..1, trace normalized. overlap uses e_cur=v and e_ref=v (sigmoid(log ratio)=.5), width1. Seed20261227.",
+  "decision": "CONFIRMED spectrum/rank dependence in routing quantities; class-count alone is not varied here, so no claim that more classes necessarily changes K90. Routing must be assessed from actual class statistics, not a universal readiness threshold.",
+  "next_step": "Isolate class-count effect in Fisher discriminative basis with fixed per-class means/covariances and replicated class sets.",
+  "results": {
+    "rng_seed": 20261227,
+    "dimension": 64,
+    "cells": [
+      {
+        "rank": 1,
+        "K90": 1,
+        "ca_mean": 0.0078125,
+        "core_mass_mean": 0.00390625,
+        "bridge_mass_mean": 0.00390625,
+        "plastic_mass_mean": 0.9921875,
+        "ca_gt_half": 0
+      },
+      {
+        "rank": 2,
+        "K90": 1,
+        "ca_mean": 0.007834181189537048,
+        "core_mass_mean": 0.00394715229049325,
+        "bridge_mass_mean": 0.003887028433382511,
+        "plastic_mass_mean": 0.9921658039093018,
+        "ca_gt_half": 0
+      },
+      {
+        "rank": 4,
+        "K90": 2,
+        "ca_mean": 0.023629670962691307,
+        "core_mass_mean": 0.016254056245088577,
+        "bridge_mass_mean": 0.007375613320618868,
+        "plastic_mass_mean": 0.9763703346252441,
+        "ca_gt_half": 1
+      },
+      {
+        "rank": 8,
+        "K90": 4,
+        "ca_mean": 0.05504326894879341,
+        "core_mass_mean": 0.045530807226896286,
+        "bridge_mass_mean": 0.009512463584542274,
+        "plastic_mass_mean": 0.9449567198753357,
+        "ca_gt_half": 3
+      },
+      {
+        "rank": 16,
+        "K90": 8,
+        "ca_mean": 0.1176416352391243,
+        "core_mass_mean": 0.10666278749704361,
+        "bridge_mass_mean": 0.010978851467370987,
+        "plastic_mass_mean": 0.8823584318161011,
+        "ca_gt_half": 7
+      },
+      {
+        "rank": 32,
+        "K90": 15,
+        "ca_mean": 0.2281036227941513,
+        "core_mass_mean": 0.2165987640619278,
+        "bridge_mass_mean": 0.011504837311804295,
+        "plastic_mass_mean": 0.7718963623046875,
+        "ca_gt_half": 14
+      },
+      {
+        "rank": 64,
+        "K90": 31,
+        "ca_mean": 0.4781694710254669,
+        "core_mass_mean": 0.4660051167011261,
+        "bridge_mass_mean": 0.01216441486030817,
+        "plastic_mass_mean": 0.5218304991722107,
+        "ca_gt_half": 30
+      }
+    ],
+    "limitation": "Synthetic covariance spectra and overlap=.5 by construction; no class-count or H6 performance conclusion."
+  }
+}

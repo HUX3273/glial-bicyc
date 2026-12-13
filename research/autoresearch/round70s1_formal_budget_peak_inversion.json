@@ -1,0 +1,32 @@
+{
+  "round": "70-S1",
+  "kind": "ATTRIBUTION AT THE FORMAL BUDGET (single seed, provisional)",
+  "spiral": "S2 addendum",
+  "numbering_note": "Executed out of numeric order because the control arm landed during S3/S4 work. The spiral discipline explicitly allows a later pass to overturn an earlier one; this is that event.",
+  "seed": 1,
+  "budget": "200ep/task, P0, canonical Eq.27",
+  "identity": {
+    "control_run": "B0-H6WEIGHT-P0_s1_73c9717621cf_H6W200_20261213 (official code @73c9717, approach=bicyc, lambda_bi=2.95, no LEBT/APG, lamb inert)",
+    "h6": "research/gate0/acc_tag/H6-RESET_s1.txt (verified, sha256 36dfa805...)",
+    "b0": "research/gate0/acc_tag/B0_s1.txt (verified, sha256 a12b8f8f...)"
+  },
+  "results": {
+    "control_s1": {"A_last": 52.910, "A_inc": 65.917, "F_last": 16.450, "peak": 69.36, "forg": 16.45},
+    "h6_s1": {"A_last": 53.410, "A_inc": 66.149, "F_last": 13.820, "peak": 67.23, "forg": 13.82},
+    "b0_s1": {"A_last": 52.020, "A_inc": 64.507, "F_last": 14.410, "peak": 66.43, "forg": 14.41},
+    "deltas_vs_b0": {
+      "control": {"d_peak": 2.930, "d_forg": 2.040, "d_final": 0.890},
+      "h6": {"d_peak": 0.800, "d_forg": -0.590, "d_final": 1.390}
+    },
+    "control_peak_gain_over_h6_peak_gain": 3.66
+  },
+  "decision": "THE_10EP_ATTRIBUTION_INVERTS_AT_THE_FORMAL_BUDGET. At 10ep the control captured about half of H6's peak gain (52-54%). At 200ep the control's peak gain is 3.7x LARGER than H6's (+2.93 vs +0.80), but it pays +2.04 pp MORE forgetting than official B0, whereas H6 pays 0.59 pp LESS. Net A_last is still better for H6 (+1.39 vs +0.89), but the composition is completely different.",
+  "sharpened_statement": "At the formal budget lambda_bi = 2.95 alone buys a large peak-learning gain and spends essentially all of it on forgetting. LEBT/APG does NOT add peak learning at 200ep - it suppresses peak learning (peak gain 0.80 vs 2.93) in exchange for removing 2.63 pp of forgetting relative to the control. The mechanism's contribution is therefore forgetting control, and the correct way to describe H6 is 'a stability mechanism that costs some plasticity', not 'a method that learns better'.",
+  "why_this_is_consistent_with_earlier_rounds": [
+    "R46/R48: H6 has steeper late-chain plasticity decay and a late-task diagonal deficit. A method that suppresses peak learning to hold old classes is exactly that.",
+    "R58: the A_last margin shrinks with budget while A_inc grows, because the peak suppression bites more at the end than the forgetting saving accumulates.",
+    "R67/R68 at 200ep: forgetting improves on only two tasks (0 and 8); peak improves on tasks 1-5. Those two facts together say the mechanism is not uniformly 'better learning'."
+  ],
+  "caveat": "ONE seed. The pre-registered rule requires all three. Seed 1 shows a large directional effect (3.7x), but the sign of d_peak between arms could in principle vary by seed; seeds 0 and 2 are still training (s0 at 1613/2000, s2 at 1895/2000).",
+  "next_step": "Complete seeds 0 and 2, then run peak_forgetting_split.py over all three and decide S2. If the inversion holds on 3/3, S3 must be re-prioritised: the mechanism to strengthen is the forgetting-control path, which points at C17 (retained-rank vs protected-class count) rather than the APG-side candidates C14/k_norm that are already shown to be inert at 10ep."
+}

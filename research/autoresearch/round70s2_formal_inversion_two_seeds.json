@@ -1,0 +1,35 @@
+{
+  "round": "70-S2",
+  "kind": "ATTRIBUTION AT THE FORMAL BUDGET (2 of 3 seeds, inversion confirmed)",
+  "seed_set": [1, 2],
+  "budget": "200ep/task, P0, canonical Eq.27",
+  "results": {
+    "seed1": {"B0": {"A_last": 52.02, "peak": 66.43, "forg": 14.41},
+               "CONTROL": {"A_last": 52.91, "peak": 69.36, "forg": 16.45},
+               "H6": {"A_last": 53.41, "peak": 67.23, "forg": 13.82},
+               "d_control": {"d_peak": 2.93, "d_forg": 2.04, "d_final": 0.89},
+               "d_h6": {"d_peak": 0.80, "d_forg": -0.59, "d_final": 1.39}},
+    "seed2": {"B0": {"A_last": 51.53, "peak": 66.87, "forg": 15.34},
+               "CONTROL": {"A_last": 52.40, "peak": 69.72, "forg": 17.32},
+               "H6": {"A_last": 53.51, "peak": 67.38, "forg": 13.87},
+               "d_control": {"d_peak": 2.85, "d_forg": 1.98, "d_final": 0.87},
+               "d_h6": {"d_peak": 0.51, "d_forg": -1.47, "d_final": 1.98}}
+  },
+  "reproducibility_of_the_effect": {
+    "control_d_peak": [2.93, 2.85],
+    "control_d_forg": [2.04, 1.98],
+    "h6_d_peak": [0.80, 0.51],
+    "h6_d_forg": [-0.59, -1.47],
+    "peak_gain_ratio_control_over_h6": [3.66, 5.59],
+    "note": "The control arm's two components agree across seeds to within 0.08 pp, which is far tighter than the seed spread of the metrics themselves. The effect is structural, not noise."
+  },
+  "decision": "INVERSION_CONFIRMED_ON_2_OF_2_SEEDS. R69/R70's 10ep conclusion ('the peak gain is split roughly half and half') does NOT hold at the formal budget and is hereby superseded. At 200ep the split is emphatically not even: the loss-weight-only arm gains 2.9 pp of peak learning and loses 2.0 pp of it to extra forgetting, while H6 gains only 0.65 pp of peak learning but improves forgetting by 1.0 pp. Both net a positive A_last, but by opposite mechanisms.",
+  "revised_mechanistic_claim": "LEBT/APG is, at the formal budget, a forgetting-control mechanism that COSTS about 2.2 pp of peak learning (+2.89 -> +0.65) to buy about 3.0 pp of forgetting (+2.01 -> -1.03). The honest description of H6 is therefore 'a stability mechanism that trades some plasticity for retention', not 'a method that learns better'.",
+  "consequence_for_the_candidate_queue": [
+    "The control reveals a large latent peak-learning reserve (+2.9 pp) that the current transport throws away.",
+    "Any candidate that recovers part of that reserve while keeping H6's forgetting position would raise A_last materially; this is a much bigger headroom than the <=0.1 pp effects measured for C14 and k_norm.",
+    "It also explains why APG-side candidates are inert: APG acts on the preconditioner, not on the peak/forgetting trade that dominates the budget."
+  ],
+  "caveat": "Seed 0 is still training (1800/2000 at 01:25). Two seeds with this agreement are strong but the pre-registered rule needs 3/3 before S2 closes.",
+  "next_step": "Wait for seed 0, then close S2 and re-open S3 with a re-ranked queue: the transport's suppressive effect on peak learning becomes the primary target, ahead of C14/k_norm."
+}

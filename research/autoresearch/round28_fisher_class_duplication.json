@@ -1,0 +1,84 @@
+{
+  "round": 28,
+  "formal_training": false,
+  "hypothesis": "Exact duplication of class sets should not change normalized Fisher energy if class count is only a uniform weight.",
+  "measurement": "Actual fisher_discriminative_basis with four fixed random means and covariances in d=8, replicated1/2/4/8 times. reg_rel.01,cover.9,kmax32. Seed20261228. Compare K,eigenvalue sum and energy shares.",
+  "decision": "SUPPORTED invariance under exact duplication in this controlled setting; class count alone is not a hidden multiplier in Fisher formula. Different class partitions can still change means/covariances and hence routing.",
+  "next_step": "Test unequal class counts and nonuniform class weights in the Fisher formula to quantify protocol sensitivity when class frequencies differ.",
+  "results": {
+    "rng_seed": 20261228,
+    "base_classes": 4,
+    "dimension": 8,
+    "cells": [
+      {
+        "replicates": 1,
+        "classes": 4,
+        "K": 2,
+        "eig_sum": 5.601465225219727,
+        "top8_energy_share": [
+          0.7367052435874939,
+          0.23680932819843292,
+          0.026485426351428032,
+          3.3172696589645057e-08,
+          1.603301669206303e-08,
+          8.897094616600043e-09,
+          0.0,
+          0.0
+        ],
+        "reg": 0.006499999761581421
+      },
+      {
+        "replicates": 2,
+        "classes": 8,
+        "K": 2,
+        "eig_sum": 5.601466178894043,
+        "top8_energy_share": [
+          0.7367051243782043,
+          0.23680929839611053,
+          0.026485424488782883,
+          7.437198945581258e-08,
+          2.217111472191391e-08,
+          9.162093306258612e-09,
+          0.0,
+          0.0
+        ],
+        "reg": 0.006499999761581421
+      },
+      {
+        "replicates": 4,
+        "classes": 16,
+        "K": 2,
+        "eig_sum": 5.601465702056885,
+        "top8_energy_share": [
+          0.7367051839828491,
+          0.23680928349494934,
+          0.02648543007671833,
+          6.630305904309353e-08,
+          1.7380900274588384e-08,
+          7.837682503009091e-09,
+          0.0,
+          0.0
+        ],
+        "reg": 0.006499999761581421
+      },
+      {
+        "replicates": 8,
+        "classes": 32,
+        "K": 2,
+        "eig_sum": 5.601465702056885,
+        "top8_energy_share": [
+          0.7367050051689148,
+          0.23680943250656128,
+          0.026485444977879524,
+          6.619170989097256e-08,
+          1.992624731883552e-08,
+          5.185348150860136e-09,
+          3.2864917454134e-09,
+          0.0
+        ],
+        "reg": 0.006499999761581421
+      }
+    ],
+    "limitation": "Exact duplicated classes are not realistic new classes; no performance inference."
+  }
+}

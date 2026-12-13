@@ -1,0 +1,32 @@
+{
+  "rounds": [69, 70],
+  "kind": "ATTRIBUTION VERDICT (10ep screening, both protocols, 3 seeds)",
+  "spiral": "S2",
+  "note": "This round applies the pre-registered rule written into peak_forgetting_split.py before the data existed. It also corrects the R47 statement that the margin is attributable to LEBT/APG rather than the loss weight: that statement was based on A_last alone and is now shown to be only half true.",
+  "results_group_means_vs_matched_official_b0": {
+    "P0": {
+      "B0-H6WEIGHT": {"n": 3, "d_peak": 0.67, "d_forg": 0.21, "d_final": 0.46},
+      "H6-REF": {"n": 3, "d_peak": 1.24, "d_forg": -0.79, "d_final": 2.03},
+      "H6-KNORM": {"n": 3, "d_peak": 1.23, "d_forg": -0.86, "d_final": 2.09}
+    },
+    "P3": {
+      "B0-H6WEIGHT": {"n": 3, "d_peak": 0.66, "d_forg": 0.52, "d_final": 0.13},
+      "H6-REF": {"n": 3, "d_peak": 1.28, "d_forg": 0.29, "d_final": 0.99},
+      "H6-KNORM": {"n": 3, "d_peak": 1.25, "d_forg": 0.28, "d_final": 0.97}
+    }
+  },
+  "capture_of_the_peak_advantage_by_the_control": {
+    "P0": "0.67 / 1.24 = 54%",
+    "P3": "0.66 / 1.28 = 52%"
+  },
+  "decision": "ATTRIBUTION_IS_NEARLY_EVENLY_SPLIT. Neither of the two pre-registered outcomes occurred: the control does not reproduce H6's peak advantage (so it is not purely a loss-weight effect), and it is not near zero either (so it is not purely the mechanism). The lambda_bi 5.0 -> 2.95 change supplies about half of the peak-learning gain (+0.67 of +1.24 on P0, +0.66 of +1.28 on P3), and LEBT/APG supplies the other half. The two arms differ completely in what happens to forgetting: the control PAYS FOR its peak gain (+0.21 P0, +0.52 P3, i.e. it forgets more), whereas H6-RESET is net favourable on P0 (-0.79) and neutral on P3 (+0.29).",
+  "sharpened_mechanistic_account": [
+    "lambda_bi = 2.95 alone: higher peaks, higher forgetting -> net A_last +0.46 (P0) / +0.13 (P3). A pure stability/plasticity trade with no net gain worth having.",
+    "LEBT/APG on top: adds the same amount of peak gain again AND reverses the forgetting sign on P0 -> net A_last +2.03 (P0) / +0.99 (P3).",
+    "Therefore the mechanism earns its keep not by adding peak learning but by making the peak gain non-forgetting. This is the first quantitatively supported positive statement about what LEBT/APG actually does."
+  ],
+  "correction_to_R47": "R47 said 'the margin is attributable to LEBT/APG, not the loss weight'. Correct restatement: at 10ep, half the peak component is attributable to the loss weight and half to the mechanism, while the forgetting component is attributable to the mechanism. R47's A_last-level conclusion (control gains +0.46 vs H6's +2.03) still holds numerically.",
+  "p3_caveat": "On P3 no arm reduces forgetting at 10ep (control +0.52, H6 +0.29). The P3 forgetting advantage therefore does not exist yet at this budget, which is consistent with R58's finding that forgetting effects need the longer budget to appear.",
+  "data_hygiene_note": "Two H6-REF P3 seed-0 runs exist from the gap-filling wave (A_last 8.39 and 8.43). screen_peak_split keys on (protocol, seed, variant) and keeps whichever file it reads last, so the P3/s0 row is not deterministic. The difference is 0.04 pp and does not change any sign, but a dedup-by-run-config-hash rule must be added before any formal table is produced.",
+  "next_step": "S2 closure requires the 200ep control (running, 66-83%). Apply the same split there: at the formal budget the pre-registered rule decides whether the mechanism owns the peak advantage outright or only the forgetting half."
+}

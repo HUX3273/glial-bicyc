@@ -1,0 +1,44 @@
+{
+  "round": "70-S3",
+  "kind": "S2 CLOSURE — three-metric attribution at the formal budget (3/3 seeds)",
+  "budget": "200ep/task, P0, canonical Eq.27, same-seed pairing",
+  "identity": {
+    "control": "B0-H6WEIGHT, official BiCyc @73c9717, approach=bicyc, lambda_bi=2.95, no LEBT/APG, lamb inert (R47)",
+    "acc_tag_sha256_prefix": {"s0": "fdf4ab0f4da1389d", "s1": "3161a5256fa6b0c6", "s2": "aeb48555be1effcc"},
+    "h6_and_b0": "research/gate0/acc_tag, sha256 verified in Gate 0"
+  },
+  "results": {
+    "per_seed_deltas_vs_official_b0": {
+      "CONTROL": {"A_last": [0.950, 0.890, 0.870], "A_inc": [1.374, 1.410, 1.167], "F_last": [1.740, 2.040, 1.980]},
+      "H6": {"A_last": [0.930, 1.390, 1.980], "A_inc": [1.550, 1.642, 1.413], "F_last": [0.190, -0.590, -1.470]}
+    },
+    "means": {
+      "CONTROL": {"A_last": 0.903, "A_inc": 1.317, "F_last": 1.920},
+      "H6": {"A_last": 1.433, "A_inc": 1.535, "F_last": -0.623}
+    },
+    "three_metric_test": {"CONTROL": "2/3 (fails F_last)", "H6": "3/3"},
+    "sign_consistency": {
+      "control_A_last_positive": "3/3", "control_F_last_better": "0/3",
+      "h6_A_last_positive": "3/3", "h6_A_inc_positive": "3/3", "h6_F_last_better": "2/3"
+    },
+    "peak_forgetting_split": {
+      "CONTROL": {"d_peak": [2.69, 2.93, 2.85], "d_forg": [1.74, 2.04, 1.98], "d_final": [0.95, 0.89, 0.87]},
+      "H6": {"d_peak": [1.12, 0.80, 0.51], "d_forg": [0.19, -0.59, -1.47], "d_final": [0.93, 1.39, 1.98]},
+      "peak_gain_ratio_control_over_h6": [2.40, 3.66, 5.59]
+    }
+  },
+  "answer_to_the_control_question": {
+    "A_last": "63% of the margin is already produced by the loss weight alone (+0.903 of +1.433), on 3/3 seeds.",
+    "A_inc": "86% of the margin is already produced by the loss weight alone (+1.317 of +1.535).",
+    "F_last": "0% — the control is WORSE than official B0 on 3/3 seeds (+1.74/+2.04/+1.98), while H6 is better on 2/3. The entire forgetting advantage belongs to LEBT/APG.",
+    "three_metric_consequence": "The loss weight alone fails the acceptance test (2/3). Only the mechanism makes 3/3 possible. This is the correct framing of the contribution."
+  },
+  "mechanism_statement": "At the formal budget LEBT/APG does not add peak learning: it suppresses peak learning by about 2.1 pp relative to the loss-weight-only arm (+0.81 vs +2.82 mean d_peak) and returns about 2.5 pp of forgetting (d_forg -0.62 vs +1.92). Its function is to make the gain survive, not to make it larger.",
+  "why_this_matters_for_the_paper": [
+    "It converts the previously narrative claim 'H6 beats B0' into a measured decomposition with a control arm, which is what a reviewer will ask for.",
+    "It identifies the real headroom: the control proves +2.82 pp of peak learning is available at these hyperparameters, but the current transport discards 72% of it. Recovering even a third while holding F_last would move A_last by roughly +0.7 pp.",
+    "It kills the APG-side candidate line as a priority: C14 and k_norm both act on the preconditioner, which is not the term that governs the peak/forgetting trade."
+  ],
+  "S2_status": "CLOSED. The attribution question the user posed is answered at the formal budget with 3 paired seeds. No further control runs are needed.",
+  "next_step": "Re-open S3 with a re-ranked candidate queue: C17 (retained-rank vs protected-class count) becomes the primary target because it is the only remaining H6-internal knob that can plausibly recover suppressed peak learning without giving back forgetting. C15 (class-conditional covariance normalisation) is second. C14/k_norm move to diagnostic-only."
+}

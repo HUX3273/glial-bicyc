@@ -1,0 +1,61 @@
+{
+  "round": 25,
+  "formal_training": false,
+  "hypothesis": "Task boundary placement changes EventCapture q and APG state even for an identical update stream.",
+  "measurement": "Same 240 batches of 16x8 Gaussian features, seed20261225. EventCapture and APG rho.999 alpha.5 beta1 top_k0. Boundaries none,uniform60/120/180,early20/40/60,late180/200/220. reset_fast only at listed positions; compare final c,q,K,P.",
+  "decision": "CONFIRMED boundary sensitivity in controlled stream; task partition is an input to current fast-state dynamics. This does not establish which boundary scheme is better.",
+  "next_step": "Measure whether trace normalization reduces boundary-induced K/P differences or only global scale differences.",
+  "results": {
+    "rng_seed": 20261225,
+    "batches": 240,
+    "batch_size": 16,
+    "dimension": 8,
+    "cells": [
+      {
+        "boundary_scheme": "none",
+        "boundaries": [],
+        "final_c_l2": 11.108528144765256,
+        "final_q_l2": 1.816997583832816,
+        "final_K_trace": 471.0637268716829,
+        "final_P_fro": 0.36596539503719017
+      },
+      {
+        "boundary_scheme": "uniform",
+        "boundaries": [
+          60,
+          120,
+          180
+        ],
+        "final_c_l2": 11.01202965603672,
+        "final_q_l2": 1.8137716070851593,
+        "final_K_trace": 415.93787117480525,
+        "final_P_fro": 0.3889831751954758
+      },
+      {
+        "boundary_scheme": "early",
+        "boundaries": [
+          20,
+          40,
+          60
+        ],
+        "final_c_l2": 11.043848367836357,
+        "final_q_l2": 1.816997573597591,
+        "final_K_trace": 427.12379182497807,
+        "final_P_fro": 0.38397991089301353
+      },
+      {
+        "boundary_scheme": "late",
+        "boundaries": [
+          180,
+          200,
+          220
+        ],
+        "final_c_l2": 10.775586708298801,
+        "final_q_l2": 1.6111126355396752,
+        "final_K_trace": 418.5856360890176,
+        "final_P_fro": 0.38780498391532725
+      }
+    ],
+    "limitation": "Synthetic stream; no actual task data, labels or performance metric."
+  }
+}

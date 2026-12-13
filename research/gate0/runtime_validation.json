@@ -1,0 +1,97 @@
+{
+  "callgraph": {
+    "apg_module": "approach.bicyc_apg",
+    "bicyc_lebt_apg.Appr.mro": [
+      "approach.bicyc_lebt_apg.Appr",
+      "approach.bicyc_lebt.Appr",
+      "approach.bicyc_apg.Appr",
+      "approach.bicyc.Appr",
+      "approach.incremental_learning.Inc_Learning_Appr",
+      "builtins.object"
+    ],
+    "has__adapt_routed": true,
+    "has__distill_routed": true,
+    "has_distill_bidirectional": true,
+    "has_eval": true,
+    "has_observe": false,
+    "lebt_module": "approach.bicyc_lebt",
+    "run_h6_reset.collect_matrix": true,
+    "run_h6_reset.main": true,
+    "run_h6_reset.patch_eval_official": true
+  },
+  "config": {
+    "computed_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "effective_equals_frozen": true,
+    "expected_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "items": {
+      "GLIA_APG_BLEND": "0.10",
+      "GLIA_APG_FREE_GAIN": "0.5",
+      "GLIA_APG_OLD_K": "16",
+      "GLIA_APG_OLD_MIX": "0.75",
+      "GLIA_APG_OLD_PROJ": "0.5",
+      "GLIA_APG_REFRESH": "10",
+      "GLIA_APG_START_TASK": "6",
+      "GLIA_APG_TOPK": "0",
+      "GLIA_EVAL_PRIMARY": "official",
+      "GLIA_GLIAL": "off",
+      "GLIA_LAMBDA_BI": "2.95",
+      "GLIA_LEBT_BRIDGE_D": "0.55",
+      "GLIA_LEBT_CA_WIDTH": "0.7",
+      "GLIA_LEBT_FLOOR_A": "0.15",
+      "GLIA_LEBT_FLOOR_D": "0.15",
+      "GLIA_LEBT_K": "8",
+      "GLIA_LEBT_LAA": "off",
+      "GLIA_LEBT_LAMBDA_TASK_SCALES": "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0",
+      "GLIA_LEBT_N": "512",
+      "GLIA_LEBT_OV_WIDTH": "1.0",
+      "GLIA_LEBT_SEED": "1993",
+      "GLIA_LEBT_SHARED": "0",
+      "GLIA_LEBT_SHUFFLE": "0",
+      "GLIA_LEBT_START_TASK": "5",
+      "GLIA_LEBT_TAU": "0.5",
+      "GLIA_TCTC_GEOM": "0.0",
+      "GLIA_VAR": "lebt"
+    },
+    "match": true,
+    "n_keys": 27
+  },
+  "data_identity": {
+    "test": {
+      "bytes": 31049707,
+      "md5": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/test"
+    },
+    "train": {
+      "bytes": 155249918,
+      "md5": "16019d7e3df5f24257cddd939b257f8d",
+      "path": "/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100/cifar-100-python/train"
+    }
+  },
+  "errors": [],
+  "imports": {
+    "approach": "OK",
+    "approach.apg_geometry": "OK",
+    "approach.ar_policy": "OK",
+    "approach.bicyc": "OK",
+    "approach.bicyc_apg": "OK",
+    "approach.bicyc_lebt": "OK",
+    "approach.bicyc_lebt_apg": "OK",
+    "approach.criterions.ce": "OK",
+    "approach.glia61.config": "OK",
+    "approach.glial_mask": "OK",
+    "approach.incremental_learning": "OK",
+    "approach.lebt_controller": "OK",
+    "approach.models.resnet18": "OK",
+    "approach.mvgb": "OK",
+    "datasets.base_dataset": "OK",
+    "datasets.data_loader": "OK",
+    "datasets.dataset_config": "OK",
+    "fsccl74.run_h6_reset": "OK",
+    "loggers.disk_logger": "OK",
+    "main_incremental": "OK",
+    "networks": "OK",
+    "networks.network": "OK",
+    "official_metrics": "OK",
+    "run_manager": "OK"
+  }
+}

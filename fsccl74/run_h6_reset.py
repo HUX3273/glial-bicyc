@@ -22,6 +22,16 @@ PIPELINE = ROOT / "fsccl61" / "pipeline"
 DATA = pathlib.Path("/data/hxz/official_repro/BiCyc_official30_v1/data/cifar100")
 ENV_LIB = "/home/hxz/miniconda3/envs/jittor_env/lib"
 
+# Pre-registered protocols.  Both are slices of the SAME canonical CIFAR-100
+# class order in src/datasets/dataset_config.py, so the two arms and both
+# protocols share one dataset/split identity.
+PROTOCOLS = {
+    "P0": {"num_tasks": 10, "nc_first_task": 10, "apg_stage": "AR10",
+           "desc": "CIFAR-100 T=10, 10 classes/task (B0-Inc10)"},
+    "P3": {"num_tasks": 20, "nc_first_task": 5, "apg_stage": "AR20",
+           "desc": "CIFAR-100 T=20, 5 classes/task (B0-Inc5), canonical order"},
+}
+
 
 def utc() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -87,19 +97,19 @@ def patch_eval_official() -> None:
     lebt_mod.Appr.eval = official_eval
 
 
-def collect_matrix(acc_tag_path: pathlib.Path) -> dict:
+def collect_matrix(acc_tag_path: pathlib.Path, k: int, n_i: list[int]) -> dict:
     import numpy as np
     from official_metrics import compute_official_metrics
 
     matrix = np.loadtxt(acc_tag_path) * 100.0
-    if matrix.shape != (10, 10):
-        raise ValueError(f"expected a 10x10 T10 acc_tag matrix, got {matrix.shape}")
-    metrics = compute_official_metrics(matrix, [10] * 10)
+    if matrix.shape != (k, k):
+        raise ValueError(f"expected a {k}x{k} acc_tag matrix, got {matrix.shape}")
+    metrics = compute_official_metrics(matrix, n_i)
     metrics["matrix"] = [[float(x) for x in row] for row in matrix]
     # Keep the legacy field name only as an alias; its value is canonical F_last.
     metrics["Forget"] = metrics["F_last"]
     metrics["mean_final"] = metrics["per_task_final_accuracy"]
-    metrics["mean_diag"] = [float(matrix[i, i]) for i in range(10)]
+    metrics["mean_diag"] = [float(matrix[i, i]) for i in range(k)]
     metrics["forget_task"] = metrics["per_task_forgetting"]
     return metrics
 
@@ -142,6 +152,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--gpu", type=int, required=True)
     ap.add_argument("--nepochs", type=int, default=10)
+    ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
+    ap.add_argument("--lossnorm", default="off", choices=["off", "c13"])
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -161,6 +173,18 @@ def main() -> int:
     base_cfg = dict(FROZEN_H6_EFF)
     base_cfg["GLIA_FSCCL61_PURE_BASE"] = "1"
     run_cfg = dict(base_cfg)
+    proto = PROTOCOLS[args.protocol]
+    k = int(proto["num_tasks"])
+    nc_first = int(proto["nc_first_task"])
+    n_i = [nc_first] * k
+    if sum(n_i) != 100:
+        raise RuntimeError(f"protocol {args.protocol} class counts sum to {sum(n_i)}, not 100")
+    # C13 is a candidate mechanism, so it enters the RUN config hash, never the
+    # frozen base hash.  With --lossnorm off the key is omitted entirely and
+    # the run config hash is bit-identical to the historical H6-RESET runs.
+    if args.lossnorm != "off":
+        run_cfg["GLIA_LOSSNORM"] = args.lossnorm
+        run_cfg["GLIA_LOSSNORM_EPS"] = "1e-6"
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -176,7 +200,7 @@ def main() -> int:
     os.environ["GLIA_FSCCL61_PURE_BASE"] = "1"
     os.environ["GLIA_FSCCL61_RUN_DIR"] = str(run_dir)
     apply_policy61()
-    for key, value in base_cfg.items():
+    for key, value in run_cfg.items():
         os.environ[key] = str(value)
     os.environ["GLIA_IUSM"] = "1" if iusm else "0"
     if iusm:
@@ -227,7 +251,7 @@ def main() -> int:
     from datasets.dataset_config import dataset_config
     dataset_config["cifar100_icarl"]["path"] = str(args.data_root)
 
-    run_name = f"T05_AR_FSCCL74_{args.arm}_s{args.seed}"
+    run_name = f"T05_AR_FSCCL74_{args.arm}_{args.protocol}_s{args.seed}"
     diag_root = run_dir / "diag"
     diag_root.mkdir(parents=True, exist_ok=True)
     approach = "bicyc_lebt_apg"
@@ -235,8 +259,8 @@ def main() -> int:
         "--gpu", "0",
         "--approach", approach,
         "--datasets", "cifar100_icarl",
-        "--num-tasks", "10",
-        "--nc-first-task", "10",
+        "--num-tasks", str(k),
+        "--nc-first-task", str(nc_first),
         "--nepochs", str(args.nepochs),
         "--batch-size", "256",
         "--criterion", "ce",
@@ -267,18 +291,20 @@ def main() -> int:
         "--apg-beta", "1.0",
         "--apg-seed", str(args.seed),
         "--apg-horizon-tasks", "1.0",
-        "--apg-stage", "AR10",
+        "--apg-stage", str(proto["apg_stage"]),
         "--apg-diag-path", str(diag_root / f"apg_s{args.seed}.jsonl"),
     ]
     os.environ["GLIA_APG_DIAG_PATH"] = str(diag_root / f"apg_s{args.seed}.jsonl")
     os.environ["GLIA_DIAG_PATH"] = str(diag_root / f"lebt_s{args.seed}.jsonl")
+    if args.lossnorm != "off":
+        os.environ["GLIA_LN_DIAG_PATH"] = str(diag_root / f"lossnorm_s{args.seed}.jsonl")
 
     patch_eval_official()
     import main_incremental
     main_incremental.main(argv)
 
     acc_tag = find_acc_tag(run_dir)
-    metrics = collect_matrix(acc_tag)
+    metrics = collect_matrix(acc_tag, k, n_i)
     audit_path = run_dir / "iusm_audit.jsonl"
     audit = parse_audit(audit_path)
     if iusm:
@@ -298,6 +324,11 @@ def main() -> int:
         "requested_arm": args.arm,
         "instantiated_arm": args.arm,
         "approach": approach,
+        "protocol": args.protocol,
+        "num_tasks": k,
+        "nc_first_task": nc_first,
+        "class_counts": n_i,
+        "lossnorm": args.lossnorm,
         "iusm_enabled": bool(iusm),
         "seed": int(args.seed),
         "runtime_commit": repo["commit"],
@@ -312,6 +343,11 @@ def main() -> int:
     summary = {
         "metric_definition_version": metrics["metric_definition_version"],
         "arm": args.arm,
+        "protocol": args.protocol,
+        "num_tasks": k,
+        "nc_first_task": nc_first,
+        "class_counts": n_i,
+        "lossnorm": args.lossnorm,
         "stage": f"{args.nepochs}ep",
         "seed": int(args.seed),
         "A_last": metrics["A_last"],

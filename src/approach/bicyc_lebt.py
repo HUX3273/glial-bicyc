@@ -378,6 +378,15 @@ class Appr(OfficialAppr):
                 "GLIA_LEBT_LAMBDA_TASK_SCALES needs one multiplier per task "
                 f"(got {len(self.lebt_lambda_task_scales)})")
         self.lebt_active = False
+        # ---- C13: dimensionless bidirectional objective --------------------
+        # The raw-feature MSE family scales as the squared feature RMS, which
+        # grows monotonically along a task chain (measured 6x over T20, 3.4x
+        # over T10).  Dividing the KD term by the current batch's feature
+        # second moment removes that unit drift, so lambda_bi means the same
+        # relative constraint strength at every task position and protocol.
+        self.lossnorm = os.environ.get("GLIA_LOSSNORM", "off").strip() == "c13"
+        self._ln_eps = float(os.environ.get("GLIA_LOSSNORM_EPS", "1e-6") or 1e-6)
+        self._ln_acc = {"n": 0, "ce": 0.0, "kd": 0.0, "s2": 0.0}
         # TCTC (R1-S6): task-conditioned transport compensation on the old-class
         # prototype geometry.  The adapter A is free to move features, but it may
         # not collapse the relative distances among the stored old-class means:
@@ -430,8 +439,57 @@ class Appr(OfficialAppr):
             self._lebt.build(t, self, trn_loader)
 
     # ---------------------------------------------------------------- hook 3
+    def _task_scale(self, t):
+        """Per-task distillation multiplier, index-safe beyond the list length.
+
+        The frozen H6 list has exactly 10 entries.  A protocol with more tasks
+        (e.g. T20) must not crash, and the value beyond the list is the neutral
+        1.0, so a longer sequence simply falls back to the global lambda_bi.
+        """
+        scales = self.lebt_lambda_task_scales
+        if not scales:
+            return 1.0
+        i = int(t)
+        return float(scales[i]) if 0 <= i < len(scales) else 1.0
+
+    def _ln_scale(self, features):
+        """C13 unit: mean feature second moment of the current batch.
+
+        Pure function of the current model state; no labels, no task id, no
+        future information.  Dividing the raw-feature MSE family by it makes
+        the distillation objective dimensionless, so lambda_bi expresses the
+        same *relative* constraint strength at every task position and under
+        every protocol length.
+        """
+        return features.detach().pow(2).mean().clamp_min(self._ln_eps)
+
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
-        """Official loss; A/D routed through the spectral mask when LEBT is on."""
+        """Official loss; A/D routed through the spectral mask when LEBT is on.
+
+        C13 (``GLIA_LOSSNORM=c13``) makes the whole KD term dimensionless by
+        dividing it by the current batch's feature second moment.  When the
+        switch is off this method is a pass-through and the arithmetic is
+        bit-identical to the previous implementation.
+        """
+        total, kd = self._distill_bidirectional_raw(
+            t, base_loss, features, distiller, adapter, images)
+        if not self.lossnorm or t == 0:
+            return total, kd
+        inv = 1.0 / self._ln_scale(features)
+        kd = kd * inv
+        total = base_loss + kd
+        try:
+            with torch.no_grad():
+                acc = self._ln_acc
+                acc["n"] += 1
+                acc["ce"] += float(base_loss.detach())
+                acc["kd"] += float(kd.detach())
+                acc["s2"] += float(self._ln_scale(features))
+        except Exception:                       # diagnostics must never break training
+            pass
+        return total, kd
+
+    def _distill_bidirectional_raw(self, t, base_loss, features, distiller, adapter, images):
         if not self.lebt_active:
             # Task-conditioned budget must also cover the pre-LEBT tasks: Q03's
             # historical run passed lambda_bi=2.95 to the *official* path for
@@ -441,7 +499,7 @@ class Appr(OfficialAppr):
             old_lam = float(self.lambda_bi)
             budget = 1.0
             if self.lebt_lambda_task_scales:
-                budget *= float(self.lebt_lambda_task_scales[int(t)])
+                budget *= self._task_scale(t)
             budget *= self._bh.scale
             if budget != 1.0:
                 self.lambda_bi = old_lam * budget
@@ -504,6 +562,28 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        # ---- C13 diagnostic: per-task mean KD/CE ratio and feature unit ----
+        # This is the direct test of the measured 6x unit drift: if C13 works,
+        # the ratio must stop growing with task position.
+        if self.lossnorm and self._ln_acc["n"] > 0:
+            path = os.environ.get("GLIA_LN_DIAG_PATH", "").strip()
+            if path:
+                import json as _json
+                n = float(self._ln_acc["n"])
+                rec = {
+                    "task": int(t),
+                    "epochs": int(n),
+                    "s2_mean": self._ln_acc["s2"] / n,
+                    "ce_mean": self._ln_acc["ce"] / n,
+                    "kd_mean": self._ln_acc["kd"] / n,
+                    "kd_over_ce": (self._ln_acc["kd"] / max(self._ln_acc["ce"], 1e-12)),
+                }
+                try:
+                    with open(path, "a", encoding="utf-8") as fh:
+                        fh.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+                except Exception as exc:
+                    print("[ln-diag] dump failed:", exc, flush=True)
+        self._ln_acc = {"n": 0, "ce": 0.0, "kd": 0.0, "s2": 0.0}
         # R3: a pair's relation is recorded ONCE, when the newer class of the pair first
         # enters long-term memory, and is never re-anchored afterwards (Brain §3.2).
         if ctl is not None and getattr(ctl, "ecafr3", False):
@@ -724,7 +804,7 @@ class Appr(OfficialAppr):
             # task-indexed scale list is bypassed for dynamic arms.
             lam_bi *= float(self._glia_action["distill_mult"])
         elif self.lebt_lambda_task_scales:
-            lam_bi *= float(self.lebt_lambda_task_scales[int(t)])
+            lam_bi *= self._task_scale(t)
         lam_bi *= self._bh.scale
         kd = lam_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \

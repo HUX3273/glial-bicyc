@@ -1,0 +1,90 @@
+[
+ {
+  "name": "B0_P0_s1_10ep",
+  "protocol": "P0",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 1,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P0_s2_10ep",
+  "protocol": "P0",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 2,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P1_s1_10ep",
+  "protocol": "P1",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 1,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P1_s2_10ep",
+  "protocol": "P1",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 2,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P2_s1_10ep",
+  "protocol": "P2",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 1,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P2_s2_10ep",
+  "protocol": "P2",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 2,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P3_s1_10ep",
+  "protocol": "P3",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 1,
+  "nepochs": 10,
+  "tag": "BASE10"
+ },
+ {
+  "name": "B0_P3_s2_10ep",
+  "protocol": "P3",
+  "method": "B0",
+  "approach": "bicyc_pi_b0",
+  "snap": false,
+  "profile": [],
+  "seed": 2,
+  "nepochs": 10,
+  "tag": "BASE10"
+ }
+]

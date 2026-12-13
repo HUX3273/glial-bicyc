@@ -1,0 +1,33 @@
+[
+ {
+  "name": "SMOKE_C9U_P3_s0_2ep",
+  "protocol": "P3",
+  "method": "H6",
+  "approach": "bicyc_pi_h6",
+  "snap": false,
+  "profile": [
+   "GLIA_H6_LEBT_MIN_OLD_CLASSES=5",
+   "GLIA_H6_APG_MIN_OLD_CLASSES=5",
+   "GLIA_H6_TRANSPORT_ROUTING=unrouted"
+  ],
+  "seed": 0,
+  "nepochs": 2,
+  "tag": "SMOKEC9",
+  "gpu": 3
+ },
+ {
+  "name": "SMOKE_C9R_P3_s0_2ep",
+  "protocol": "P3",
+  "method": "H6",
+  "approach": "bicyc_pi_h6",
+  "snap": false,
+  "profile": [
+   "GLIA_H6_LEBT_MIN_OLD_CLASSES=5",
+   "GLIA_H6_APG_MIN_OLD_CLASSES=5"
+  ],
+  "seed": 0,
+  "nepochs": 2,
+  "tag": "SMOKEC9",
+  "gpu": 4
+ }
+]

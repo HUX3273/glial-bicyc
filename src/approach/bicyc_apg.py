@@ -113,6 +113,15 @@ class Appr(OfficialAppr):
         self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
         self.apg_late_scale = float(os.environ.get("GLIA_APG_LATE_SCALE", "1.0"))
         self.apg_refresh = int(os.environ.get("GLIA_APG_REFRESH", "10") or 10)
+        # C14: "fixed" keeps the frozen step-based cadence; "horizon" holds the
+        # number of operator rebuilds per task constant across protocol/budget.
+        self.apg_refresh_mode = str(
+            os.environ.get("GLIA_APG_REFRESH_MODE", "fixed") or "fixed").strip()
+        if self.apg_refresh_mode not in ("fixed", "horizon"):
+            raise ValueError(
+                f"GLIA_APG_REFRESH_MODE must be fixed|horizon, got {self.apg_refresh_mode!r}")
+        self._apg_refresh = int(self.apg_refresh)
+        self._apg_refresh_n = 0
         self.apg_epoch_start = int(os.environ.get("GLIA_APG_EPOCH_START", "0") or 0)
         self.apg_epoch_end = int(os.environ.get("GLIA_APG_EPOCH_END", "999999") or 999999)
         self._apg_epoch = 0
@@ -220,13 +229,28 @@ class Appr(OfficialAppr):
             top_k = resolve_top_k(self.S)
             if self.apg_top_k_override > 0:
                 top_k = min(int(self.apg_top_k_override), int(self.S))
+            # C14 (R71-R80): horizon-relative operator refresh.
+            # The frozen cadence is expressed in raw batch steps, so the
+            # preconditioner is rebuilt a different number of times per task in
+            # every protocol and at every budget (R52: 9..340, a 37.8x spread).
+            # In "horizon" mode the rebuild count per task is held at
+            # GLIA_APG_REFRESH_N, which makes the mechanism identical across the
+            # 10/30/200ep ladder and across P0/P3.  "fixed" is the frozen
+            # behaviour and is bit-identical to the previous code.
+            refresh_eff = int(self.apg_refresh)
+            refresh_n = int(os.environ.get("GLIA_APG_REFRESH_N", "340") or 340)
+            if self.apg_refresh_mode == "horizon" and refresh_n > 0:
+                _H = float(batches_per_task) * float(self.apg_horizon_tasks)
+                refresh_eff = max(1, int(round(_H / float(refresh_n))))
+            self._apg_refresh = int(refresh_eff)
+            self._apg_refresh_n = int(refresh_n)
             self._apg_event = EventCapture(self.S)
             self._apg = APG(
                 self.S,
                 rho=rho,
                 alpha=alpha,
                 beta=self.apg_beta,
-                refresh=int(self.apg_refresh),
+                refresh=int(refresh_eff),
                 top_k=top_k,
                 free_gain=float(self.apg_free_gain),
             )
@@ -244,6 +268,10 @@ class Appr(OfficialAppr):
                 "batches_per_task": int(batches_per_task),
                 "horizon_tasks": float(self.apg_horizon_tasks),
                 "nepochs": int(self.nepochs),
+                "refresh_mode": self.apg_refresh_mode,
+                "refresh_eff": int(refresh_eff),
+                "refresh_n_target": int(refresh_n),
+                "rebuilds_expected_per_task": int(batches_per_task // max(1, int(refresh_eff))),
                 "seed": int(self.apg_seed),
                 "top_k": int(top_k),
                 "beta": float(self.apg_beta),

@@ -154,6 +154,12 @@ def main() -> int:
     ap.add_argument("--nepochs", type=int, default=10)
     ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
     ap.add_argument("--lossnorm", default="off", choices=["off", "c13"])
+    ap.add_argument("--apg-refresh-mode", default="fixed", choices=["fixed", "horizon"],
+                    help="C14: fixed keeps the frozen step-based operator refresh; "
+                         "horizon holds the rebuild count per task constant")
+    ap.add_argument("--apg-refresh-n", type=int, default=340,
+                    help="C14 target rebuilds per task (horizon mode); 340 is the "
+                         "value observed at the verified P0/200ep cell")
     ap.add_argument("--apg-k-norm", type=int, default=0, choices=[0, 1],
                     help="Candidate-only APG trace normalization; default preserves H6.")
     ap.add_argument("--run-root", required=True)
@@ -187,6 +193,9 @@ def main() -> int:
     if args.lossnorm != "off":
         run_cfg["GLIA_LOSSNORM"] = args.lossnorm
         run_cfg["GLIA_LOSSNORM_EPS"] = "1e-6"
+    if args.apg_refresh_mode != "fixed":
+        run_cfg["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
+        run_cfg["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
     if args.apg_k_norm:
         run_cfg["GLIA_APG_K_NORM"] = "1"
     iusm = False
@@ -208,6 +217,8 @@ def main() -> int:
         os.environ[key] = str(value)
     os.environ["GLIA_IUSM"] = "1" if iusm else "0"
     os.environ["GLIA_APG_K_NORM"] = str(args.apg_k_norm)
+    os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
+    os.environ["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
     if iusm:
         audit_path = run_dir / "iusm_audit.jsonl"
         state_dir = run_dir / "iusm_states"
@@ -335,6 +346,8 @@ def main() -> int:
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
         "apg_k_norm": int(args.apg_k_norm),
+        "apg_refresh_mode": args.apg_refresh_mode,
+        "apg_refresh_n": int(args.apg_refresh_n),
         "iusm_enabled": bool(iusm),
         "seed": int(args.seed),
         "runtime_commit": repo["commit"],
@@ -355,6 +368,8 @@ def main() -> int:
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
         "apg_k_norm": int(args.apg_k_norm),
+        "apg_refresh_mode": args.apg_refresh_mode,
+        "apg_refresh_n": int(args.apg_refresh_n),
         "stage": f"{args.nepochs}ep",
         "seed": int(args.seed),
         "A_last": metrics["A_last"],

@@ -1,0 +1,21 @@
+{
+  "round": 40,
+  "formal_training": false,
+  "hypothesis": "The exact k_norm candidate source bundle can import on S1, preserve H6 identity/config and construct the normalized APG operator without training.",
+  "measurement": "git archive of commit48db167 has106 members, local SHA256 ac467a918f9dfda50035da0c453094aa1663d38a78e030011286adfe211a0a59, contains H6 and B0 runners. Uploaded to independent S1 engineering_smoke_20261213/knorm_48db167/repo, extracted and imported with jittor_env LD_LIBRARY_PATH and PYTHONPATH=src. MRO bicyc_lebt_apg->bicyc_lebt->bicyc_apg->bicyc->Inc_Learning_Appr. torch1.12.1+cu102, CUDA available, base config hash2d93f81d...b287. k_norm APG scale1 vs100 P Frobenius difference2.4347206332892156e-15. Both runner --help commands passed. No main_incremental training invoked.",
+  "decision": "SERVER_IMPORT_CONFIG_SMOKE_PASS, limited to archive import, class hierarchy, config and direct APG construction. This does not prove runner-to-real-Appr binding or training correctness and is not a 10ep screen.",
+  "next_step": "Run a no-training instrumented runner preflight that intercepts main_incremental and asserts the actual constructed argv/environment carries k_norm only in candidate, while B0 protocol/seed/budget match.",
+  "results": {
+    "candidate_commit": "48db1678d827de4f01c17c07a401c75d456ad953",
+    "archive_sha256": "ac467a918f9dfda50035da0c453094aa1663d38a78e030011286adfe211a0a59",
+    "archive_members": 106,
+    "mro_matches_h6": true,
+    "torch": "1.12.1+cu102",
+    "cuda_available": true,
+    "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "knorm_scale_difference": 2.4347206332892156e-15,
+    "h6_b0_help_passed": true,
+    "training_started": false,
+    "remaining_binding_gap": "No full runner-to-instantiated-Appr object assertion yet."
+  }
+}

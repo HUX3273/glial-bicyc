@@ -734,15 +734,23 @@ class LEBTController(torch.nn.Module):
             self.glial.C.form(self.U_new, self.glial.h_ema.unsqueeze(0))
             self.glial.h_ema = None
         n_old = int(appr.means.shape[0])
+        # R54/R76 instrumentation: how much old knowledge the mechanism is asked
+        # to protect at this task. Recorded because the protected class count
+        # differs 2x between P0 (50) and P3 (25) at the same absolute onset index.
+        self.n_old = int(n_old)
         if t == 0 or n_old == 0 or appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
             return False
         # --- old-space structure from stored engrams (exemplar-free) ---
         Sig = appr.covs_raw[:n_old].mean(0)
         Sig = 0.5 * (Sig + Sig.t())
-        Sig_n = Sig / torch.diagonal(Sig).sum().clamp_min(1e-8)
+        Sig_n = Sig / torch.diagonal(Sig).clamp_min(1e-8).sum()
         lam, U_old = torch.linalg.eigh(Sig_n)
         lam = lam.flip(0).clamp_min(0); U_old = U_old.flip(1)             # energy-ranked
         e_old = lam / lam.sum().clamp_min(1e-8)
+        # R76: persist the old-space spectrum so a readiness statistic can be
+        # tested from logs instead of requiring a new instrumented run.
+        self._e_old = e_old.detach().clone()
+        self._old_sig_trace = float(torch.diagonal(Sig).sum())
         # --- ECAF layer 1: discriminative structure of the old engrams -----------------
         # The Fisher operator answers "which directions separate the old CLASSES",
         # which is the object classification actually needs; the covariance energy
@@ -1966,6 +1974,35 @@ class LEBTController(torch.nn.Module):
                     "glial_dM_D_max": round(float(self.glial_dM_D_max), 8),
                     "glial_coord_err": round(float(self.glial_coord_err), 8),
                     "shared": bool(self.shared)})
+        # ---- R76: build-time geometry, so a readiness statistic is testable ----
+        n_old = int(getattr(self, "n_old", 0) or 0)
+        e_old = getattr(self, "_e_old", None)
+        rec.update({
+            "lebt_n_old": n_old,
+            "lebt_rank_k": int(self.k_act),
+            "lebt_rank_per_old_class": (round(float(self.k_act) / n_old, 5) if n_old > 0 else None),
+            "lebt_old_sig_trace": round(float(getattr(self, "_old_sig_trace", 0.0)), 6),
+            "lebt_old_sig_trace_per_class": (round(float(getattr(self, "_old_sig_trace", 0.0)) / n_old, 8)
+                                             if n_old > 0 else None),
+        })
+        if e_old is not None:
+            try:
+                top = [round(float(x), 6) for x in e_old[: min(8, len(e_old))]]
+                rec.update({
+                    "lebt_energy_top8": top,
+                    "lebt_energy_cum_top8": round(float(sum(top)), 6),
+                    "lebt_energy_entropy": round(float(
+                        -(e_old.clamp_min(1e-12).log() * e_old).sum()), 6),
+                })
+            except Exception:
+                pass
+        for name in ("disc_share", "core", "bridge"):
+            v = getattr(self, name, None)
+            try:
+                if v is not None:
+                    rec["lebt_%s_mean" % name] = round(float(v.mean()), 6)
+            except Exception:
+                pass
         if g is not None:
             rec.update(g.stats())
             if g.last_dM is not None:

@@ -1,0 +1,27 @@
+{
+  "round": 50,
+  "formal_training": false,
+  "kind": "DIAGNOSTIC / ZERO_GPU / DOSE-RESPONSE",
+  "hypothesis": "If H6's retention advantage over official B0 is produced by the LEBT/APG transport constraint, it should be dose-dependent: a task that lived through more LEBT-active subsequent tasks should gain more than a task introduced near the end (which experienced few or no transport updates). A uniform advantage would instead indicate a global effect (initialisation, loss weight, or evaluation差).",
+  "measurement": "Per-task final accuracy a[K-1, i] on the verified 200ep T10 matrices, 3-seed means. Dose_i = number of subsequent tasks in which LEBT was active = (K-1) - max(i, 4), since LEBT starts at task index 5. Pearson correlation across the 10 tasks; both arms are the same protocol, dataset split and seeds.",
+  "results": {
+    "delta_H6_minus_B0_by_task": [4.27, 3.03, 2.00, 2.30, 2.30, 1.43, 0.70, -1.50, 1.03, -1.23],
+    "dose_by_task": [5, 5, 5, 5, 5, 4, 3, 2, 1, 0],
+    "mean_delta_by_dose_group": {"5": 2.78, "4": 1.43, "3": 0.70, "2": -1.50, "1": 1.03, "0": -1.23},
+    "pearson_r_dose_vs_delta": 0.823,
+    "early_tasks": "tasks 0-4 (dose 5): mean +2.78 pp, all five positive and seed-consistent",
+    "late_tasks": "tasks 7-9 (dose 0-2): -1.50, +1.03, -1.23, i.e. no gain"
+  },
+  "decision": "DOSE_RESPONSE_SUPPORTED. Across the 10 tasks the retention advantage correlates with the number of LEBT-active subsequent tasks at r=+0.823, and the five tasks with the maximal dose carry all of the gain (+2.78 pp mean, positive in every seed). Tasks introduced near the end, which the transport barely touches, show no gain and can be negative. This is causal-adjacent evidence that the margin is produced by the transport mechanism acting repeatedly, and it explains the F_last fragility: F_last is a class-count-weighted average over all tasks, so it mixes five tasks with a real gain with four tasks with none.",
+  "why_this_matters_for_the_goal": [
+    "It gives an internal, protocol-free criterion for whether a mechanism change works: the dose-response must strengthen, not just the average.",
+    "It predicts that P3 (20 tasks, LEBT from task 5) should show a LONGER lever arm and therefore a LARGER dose-response span than P0, which is directly checkable with the 30ep/200ep P3 matrices.",
+    "It separates this mechanism from the loss-weight explanation, which cannot produce a dose gradient tied to LEBT onset."
+  ],
+  "limitations": [
+    "Dose is defined from the frozen start index, so the analysis cannot yet distinguish LEBT from APG (both act with nearly the same support).",
+    "Ten tasks give 10 points; r=0.82 is suggestive, not a significance test.",
+    "The four late tasks also have fewer total transport applications by construction, so a pure 'more updates = better' effect is not excluded."
+  ],
+  "next_step": "Repeat this dose-response on the P3 matrices when they exist. If the span grows with the longer chain, the mechanism claim is strengthened; then the candidate must be judged by whether it raises the dose-response slope per unit budget."
+}

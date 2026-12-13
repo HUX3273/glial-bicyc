@@ -1,0 +1,46 @@
+{
+  "round": 32,
+  "formal_training": false,
+  "hypothesis": "Detached denominator preserves each MSE gradient direction and scales its magnitude by exactly 1/denominator.",
+  "measurement": "PyTorch autograd on 16x8 MSE, scales.1/1/10, seed20261232. Compare raw and raw/target_second_moment gradients by cosine,norm ratio,expected ratio and max elementwise error.",
+  "decision": "CONFIRMED for isolated MSE: direction is preserved and magnitude scales by inverse detached denominator. Combined objectives can still change direction because each term has a different denominator.",
+  "next_step": "Measure combined CE+KD gradient conflict under C13 and per-term normalization to determine whether scale correction changes stability/plasticity balance.",
+  "results": {
+    "rng_seed": 20261232,
+    "batch": 16,
+    "dimension": 8,
+    "cells": [
+      {
+        "scale": 0.1,
+        "target_second_moment": 0.009276666678488255,
+        "raw_loss": 0.017032157629728317,
+        "normalized_loss": 1.8360213041305542,
+        "gradient_cosine": 1.0,
+        "gradient_norm_ratio": 107.7973403930664,
+        "expected_ratio": 107.7973403930664,
+        "max_gradient_abs_error_after_expected_scaling": 2.9802322387695312e-08
+      },
+      {
+        "scale": 1.0,
+        "target_second_moment": 0.9965742826461792,
+        "raw_loss": 2.1328506469726562,
+        "normalized_loss": 2.1401822566986084,
+        "gradient_cosine": 0.9999999403953552,
+        "gradient_norm_ratio": 1.0034376382827759,
+        "expected_ratio": 1.0034375190734863,
+        "max_gradient_abs_error_after_expected_scaling": 3.725290298461914e-09
+      },
+      {
+        "scale": 10.0,
+        "target_second_moment": 103.57976531982422,
+        "raw_loss": 197.28445434570312,
+        "normalized_loss": 1.9046621322631836,
+        "gradient_cosine": 1.0,
+        "gradient_norm_ratio": 0.009654395282268524,
+        "expected_ratio": 0.009654395282268524,
+        "max_gradient_abs_error_after_expected_scaling": 1.1641532182693481e-10
+      }
+    ],
+    "limitation": "Single MSE with fixed target; no claim about full H6 gradient or performance."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "round": "R85b",
+  "spiral": "S4 (intervention) / audit correction",
+  "title": "Identity audit: the recorded run_config_hash is not reproducible, and the config dumps are overwritten by the approach",
+  "status": "CORRECTION_OF_PRIOR_CLAIM",
+  "trigger": "While wiring the C18 (index-free onset) identity check I recomputed the fixed-configuration run hash and got f99c248acc10e63c instead of the c97379ecb865 that every H6-RESET run directory carries in its name and in run_record.json.",
+  "findings": [
+    {
+      "id": "F1",
+      "claim": "config_hash.json / requested_config.json / effective_config.json do not come from the runner.",
+      "evidence": {
+        "runner_writes": "run_h6_reset.py writes config_hash.json = {base_config_hash, run_config_hash, effective_config} and requested_config.json = dict(run_cfg) at lines 233-244.",
+        "actual_files": "Every H6 run directory instead contains config_hash.json = {config_hash, effective_config} (the apply_policy61 schema) and requested_config.json = {} .",
+        "mechanism": "bicyc_lebt_apg.Appr.__init__ calls apply_policy61(), which rewrites those three files after the runner has written them. requested_config.json therefore ends up empty (hash of {} = 44136fa3...) and the run's own record is destroyed."
+      },
+      "verdict": "CONFIRMED. The three config files are a policy dump, not a run identity record."
+    },
+    {
+      "id": "F2",
+      "claim": "The recorded run_config_hash cannot be regenerated from the frozen config under any tested hypothesis.",
+      "tests": [
+        "config_hash(FROZEN_H6_EFF + GLIA_FSSCL61_PURE_BASE=1) = f99c248acc10e63c  (local and server agree)",
+        "all 32 subsets of {PURE_BASE, IUSM, LOSSNORM, ARM, FSSCL61_ARM}: no hit",
+        "the full 35-key GLIA_* launch environment from env.json: 86f55bb34a4dd806, with or without path keys",
+        "the frozen config at the historical anchor e7b2946 is byte-identical to the current one (27 keys, base 2d93f81d..., zero value differences), so a config change cannot explain it"
+      ],
+      "observed": "Dec-09 run (runner run_iusm.py @ e7b2946) and Dec-13 runs (runner run_h6_reset.py @ d6ba865) both record c97379ecb865e80c... . Two different runners producing the same 12 hex rules out a code-path artefact and rules out environment pollution.",
+      "verdict": "UNRESOLVED / NOT_REPRODUCIBLE. run_config_hash must not be used as an identity field for any run produced so far."
+    },
+    {
+      "id": "F3",
+      "claim": "The identity of every H6-RESET run is nevertheless fully determined by other, verified fields.",
+      "evidence": {
+        "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287 - matches config.py in the worktree, matches every run's dump, recomputed on the server",
+        "effective_config": "27 keys, equal to FROZEN_H6_EFF value-for-value, including GLIA_LEBT_START_TASK=5, GLIA_APG_START_TASK=6, GLIA_LAMBDA_BI=2.95, GLIA_LEBT_K=8, GLIA_APG_REFRESH=10",
+        "candidate_knobs": "runtime_identity.json (written by the runner after training, never overwritten) records lossnorm / apg_k_norm / lebt_onset / apg_refresh_mode / apg_refresh_n explicitly, so a candidate run is distinguishable from the reference",
+        "code": "source_manifest.json carries manifest_sha256 over the executed tree; commit short SHA is in the directory name",
+        "data": "dataset md5 matches the B0 preflight; acc_tag matrices are archived with sha256"
+      },
+      "verdict": "SUFFICIENT for the reference and for candidate separation, as long as the candidate knobs are read from runtime_identity.json (or identity_audit.json) and not from run_config_hash."
+    }
+  ],
+  "correction_of_prior_records": [
+    "R81-R83 and the C14 interface record stated that the fixed path reproduces the historical run hash c97379ec... 'identical to the historical H6-RESET'. That statement is withdrawn: the fixed path reproduces the frozen *base* hash and the identical key set, not the 12-hex string.",
+    "No candidate separation claim depended on that string: C14 (6aa92c8e), k_norm (056b158c) and C18 (e0a1360d) differ from the fixed path because they add a key, which is verifiable from the key sets alone."
+  ],
+  "fix": {
+    "file": "fsccl74/run_h6_reset.py",
+    "change": "identity_audit.json written last by the runner only: frozen base hash, recorded vs recomputed run hash, the exact candidate_keys dict, frozen key count, launch env digest, and an explicit note that run_config_hash is advisory.",
+    "behaviour_change": "none to training; write-only file plus a printed warning if the hashes disagree"
+  },
+  "consequence_for_the_program": "Every performance number in this project rests on base hash + effective config + candidate knobs + source manifest + archived matrices, all of which are verified. The unreproducible string is a bookkeeping defect, not a measurement defect. It is recorded here rather than repaired retroactively, because the affected run directories are append-only evidence and must not be rewritten."
+}

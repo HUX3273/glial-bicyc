@@ -365,6 +365,14 @@ class Appr(OfficialAppr):
         gv = os.environ.get("GLIA_VAR", "base")
         self.lebt_mode = (gv == "lebt")
         self.lebt_start_task = int(os.environ.get("GLIA_LEBT_START_TASK", "0") or 0)
+        # C18: onset rule.  "fixed" reproduces the frozen absolute index
+        # (t >= GLIA_LEBT_START_TASK).  "ready" removes the index entirely and
+        # activates as soon as the transport is mathematically defined, i.e. as
+        # soon as at least two old class engrams exist.  The readiness statistic
+        # is model state, not task identity: it is defined for any task count,
+        # any class split and any order.
+        self.lebt_onset = str(os.environ.get("GLIA_LEBT_ONSET", "fixed") or "fixed")
+        self._lebt_ready_log = []
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the
         # historical global lambda_bi.  This is the minimal task-conditioned arm:
@@ -434,7 +442,13 @@ class Appr(OfficialAppr):
         if getattr(self, "_bh", None) is not None:
             self._bh.begin_task(int(t))
         super().pre_train_process(t, trn_loader)
-        self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
+        if self.lebt_onset == "ready":
+            n_old_engrams = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+            self.lebt_active = bool(self.lebt_mode and n_old_engrams >= 2)
+            self._lebt_ready_log.append({"task": int(t), "n_old_engrams": n_old_engrams,
+                                         "active": bool(self.lebt_active)})
+        else:
+            self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 

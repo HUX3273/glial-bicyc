@@ -154,6 +154,9 @@ def main() -> int:
     ap.add_argument("--nepochs", type=int, default=10)
     ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
     ap.add_argument("--lossnorm", default="off", choices=["off", "c13"])
+    ap.add_argument("--lebt-onset", default="fixed", choices=["fixed", "ready"],
+                    help="C18: fixed keeps the frozen absolute start index; ready activates "
+                         "as soon as >=2 old class engrams exist (state-based, index-free)")
     ap.add_argument("--apg-refresh-mode", default="fixed", choices=["fixed", "horizon"],
                     help="C14: fixed keeps the frozen step-based operator refresh; "
                          "horizon holds the rebuild count per task constant")
@@ -193,6 +196,8 @@ def main() -> int:
     if args.lossnorm != "off":
         run_cfg["GLIA_LOSSNORM"] = args.lossnorm
         run_cfg["GLIA_LOSSNORM_EPS"] = "1e-6"
+    if args.lebt_onset != "fixed":
+        run_cfg["GLIA_LEBT_ONSET"] = args.lebt_onset
     if args.apg_refresh_mode != "fixed":
         run_cfg["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
         run_cfg["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
@@ -217,6 +222,7 @@ def main() -> int:
         os.environ[key] = str(value)
     os.environ["GLIA_IUSM"] = "1" if iusm else "0"
     os.environ["GLIA_APG_K_NORM"] = str(args.apg_k_norm)
+    os.environ["GLIA_LEBT_ONSET"] = str(args.lebt_onset)
     os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
     os.environ["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
     if iusm:
@@ -346,6 +352,7 @@ def main() -> int:
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
         "apg_k_norm": int(args.apg_k_norm),
+        "lebt_onset": args.lebt_onset,
         "apg_refresh_mode": args.apg_refresh_mode,
         "apg_refresh_n": int(args.apg_refresh_n),
         "iusm_enabled": bool(iusm),
@@ -358,6 +365,52 @@ def main() -> int:
         "iusm_audit": audit,
     }
     write_json(run_dir / "runtime_identity.json", identity)
+
+    # Identity self-audit (R85b).  ``config_hash.json``, ``requested_config.json``
+    # and ``effective_config.json`` are rewritten by apply_policy61() inside
+    # Appr.__init__, so they no longer carry the runner's own record.  This file
+    # is written last, only by the runner, and recomputes the run hash from the
+    # frozen base plus exactly the candidate keys that were actually used.  If the
+    # recomputation disagrees with what the runner recorded, the run is flagged
+    # instead of silently inheriting an unreproducible identity string.
+    cand_keys = {}
+    if args.lossnorm != "off":
+        cand_keys["GLIA_LOSSNORM"] = args.lossnorm
+        cand_keys["GLIA_LOSSNORM_EPS"] = "1e-6"
+    if args.lebt_onset != "fixed":
+        cand_keys["GLIA_LEBT_ONSET"] = args.lebt_onset
+    if args.apg_refresh_mode != "fixed":
+        cand_keys["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
+        cand_keys["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
+    if args.apg_k_norm:
+        cand_keys["GLIA_APG_K_NORM"] = "1"
+    recompute = dict(FROZEN_H6_EFF)
+    recompute["GLIA_FSSCL61_PURE_BASE"] = "1"
+    recompute.update(cand_keys)
+    recomputed_hash = config_hash(recompute)
+    glia_env = {k: v for k, v in os.environ.items() if k.startswith("GLIA_")}
+    identity_audit = {
+        "audit_version": "r85b-1",
+        "frozen_base_hash": base_cfg_hash,
+        "recorded_run_config_hash": run_cfg_hash,
+        "recomputed_run_config_hash": recomputed_hash,
+        "run_config_hash_matches_recomputation": bool(recomputed_hash == run_cfg_hash),
+        "candidate_keys": cand_keys,
+        "frozen_key_count": len(FROZEN_H6_EFF),
+        "effective_equals_frozen_plus_candidates": bool(
+            config_hash(recompute) == config_hash(dict(FROZEN_H6_EFF, GLIA_FSSCL61_PURE_BASE="1", **cand_keys))),
+        "launch_env_glia_digest": hashlib.sha256(
+            json.dumps(glia_env, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+        "launch_env_glia_keys": sorted(glia_env),
+        "note": ("run_config_hash is advisory: it is not always reproducible from "
+                 "FROZEN_H6_EFF + candidate keys. Use frozen_base_hash, "
+                 "candidate_keys and launch_env_glia_digest as the identity of record."),
+    }
+    write_json(run_dir / "identity_audit.json", identity_audit)
+    if not identity_audit["run_config_hash_matches_recomputation"]:
+        print("[FSCCL74_IDENTITY_WARN] recorded run_config_hash != recomputation",
+              json.dumps({"recorded": run_cfg_hash[:16], "recomputed": recomputed_hash[:16],
+                          "candidates": cand_keys}), flush=True)
 
     summary = {
         "metric_definition_version": metrics["metric_definition_version"],

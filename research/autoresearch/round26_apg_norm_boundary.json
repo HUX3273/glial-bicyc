@@ -1,0 +1,81 @@
+{
+  "round": 26,
+  "formal_training": false,
+  "hypothesis": "Trace normalization removes only global scale, not boundary-induced relative-spectrum differences.",
+  "measurement": "Same 240 batches and four boundary schemes as R25, seed20261226. Save K then refresh raw and k_norm operators independently. Compare P Frobenius and eigenvalue summaries.",
+  "decision": "CONFIRMED limitation: normalization changes absolute dose but does not make boundary schemes identical. It cannot alone establish protocol agnosticism.",
+  "next_step": "Measure LEBT spectral routing response to class-count and covariance-rank changes using existing formulas, without task-index gates.",
+  "results": {
+    "rng_seed": 20261226,
+    "batches": 240,
+    "batch_size": 16,
+    "dimension": 8,
+    "cells": [
+      {
+        "boundary_scheme": "none",
+        "K_trace": 476.04331456915634,
+        "raw": {
+          "P_fro": 0.36397751441573695,
+          "P_eig_mean": 0.12865419409754458,
+          "P_eig_min": 0.12343216059002302,
+          "P_eig_max": 0.1326791869870152
+        },
+        "normalized": {
+          "P_fro": 2.000512472716907,
+          "P_eig_mean": 0.7072429117745098,
+          "P_eig_min": 0.6923402358598761,
+          "P_eig_max": 0.7183598418125432
+        }
+      },
+      {
+        "boundary_scheme": "uniform",
+        "K_trace": 420.17271355976663,
+        "raw": {
+          "P_fro": 0.38703045095825406,
+          "P_eig_mean": 0.1367996940742377,
+          "P_eig_min": 0.13106386197291922,
+          "P_eig_max": 0.14104091125159093
+        },
+        "normalized": {
+          "P_fro": 2.000560438387063,
+          "P_eig_mean": 0.7072556525329691,
+          "P_eig_min": 0.6918204874094198,
+          "P_eig_max": 0.7183113993275739
+        }
+      },
+      {
+        "boundary_scheme": "early",
+        "K_trace": 430.27632708914354,
+        "raw": {
+          "P_fro": 0.38256535920975054,
+          "P_eig_mean": 0.13521946442659022,
+          "P_eig_min": 0.12961802380520354,
+          "P_eig_max": 0.14000580826369907
+        },
+        "normalized": {
+          "P_fro": 2.000589002139533,
+          "P_eig_mean": 0.7072631904781509,
+          "P_eig_min": 0.6920355563157589,
+          "P_eig_max": 0.7198277059776192
+        }
+      },
+      {
+        "boundary_scheme": "late",
+        "K_trace": 422.01088163417626,
+        "raw": {
+          "P_fro": 0.3861464801971356,
+          "P_eig_mean": 0.1364920178744632,
+          "P_eig_min": 0.13140689859806848,
+          "P_eig_max": 0.14059647940357933
+        },
+        "normalized": {
+          "P_fro": 2.0004828974072537,
+          "P_eig_mean": 0.7072349721717226,
+          "P_eig_min": 0.6935652878749613,
+          "P_eig_max": 0.7179506501224784
+        }
+      }
+    ],
+    "limitation": "Synthetic stream; no H6 training or protocol performance result."
+  }
+}

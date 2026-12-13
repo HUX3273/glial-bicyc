@@ -41,6 +41,7 @@ TERMINOLOGY
 from __future__ import annotations
 import contextlib
 import hashlib   # used by the SHADOW=1 frozen-basis audit inside _adapt_routed
+import math      # C10: tanh for the evidence-proportional statistics blend
 import os
 
 import numpy as np
@@ -430,6 +431,26 @@ class Appr(OfficialAppr):
         self._h6_reliability_gate = float(os.environ.get("GLIA_H6_RELIABILITY_GATE", "0") or 0)
         self._h6_reliability_mode = (os.environ.get("GLIA_H6_RELIABILITY_MODE", "absolute") or "absolute").strip().lower()
         self._h6pi_acc_sq_disp = torch.zeros(0, device=self.device)
+        # H6-PI C10: evidence-proportional statistics maintenance (biology layer,
+        # see literature/notes/bio/SYNTHESIS_BIO.md).  Instead of gating the readout
+        # (C5/C6, failed) or changing the transport map (C9, failed), the per-class
+        # transported statistics are blended with the previously stored ones through an
+        # ADDITIVE convex weight  a_c = alpha * tanh(z_c * e_c / theta) >= 0  where
+        #   z_c  = exponentially-decayed integral of past per-boundary displacement
+        #          ratios (the "multiday eligibility trace", B02/Dewa; slow state, B01),
+        #   e_c  = THIS boundary's transport displacement ratio ||mu'-mu||^2 / tr(cov)
+        #          (current-task evidence; ratio form per B04/Denizot),
+        #   z_c * e_c = coincidence of the slow trace with fresh evidence (B08/Navarrete;
+        #          B03's silent-retention vs structural-update split).
+        # A class whose statistics have demonstrably NOT moved keeps its stored stats
+        # (no noisy re-transport); a class with accumulated AND current evidence of
+        # motion gets the full transport.  Training-path and readout untouched; default
+        # off = bit-identical to frozen H6.
+        self._h6_stat_blend = float(os.environ.get("GLIA_H6_STAT_BLEND", "0") or 0)
+        self._h6_stat_slow_rho = float(os.environ.get("GLIA_H6_STAT_SLOW_RHO", "0.9") or 0.9)
+        self._h6_stat_alpha = float(os.environ.get("GLIA_H6_STAT_ALPHA", "1.0") or 1.0)
+        self._h6_stat_theta = float(os.environ.get("GLIA_H6_STAT_THETA", "1.0") or 1.0)
+        self._h6_stat_slow = torch.zeros(0, device=self.device)
         self._lebt = None
         self._bh = HarmonicBalance()
         self._official_history = []          # secondary readout, for dual reporting
@@ -612,6 +633,10 @@ class Appr(OfficialAppr):
             if self._h6pi_acc_sq_disp.numel() < _n:
                 self._h6pi_acc_sq_disp = torch.cat(
                     [self._h6pi_acc_sq_disp, torch.zeros(_n - self._h6pi_acc_sq_disp.numel(), device=self.device)])
+            # C10: newly born classes carry no motion history yet -> slow trace 0.
+            if self._h6_stat_slow.numel() < _n:
+                self._h6_stat_slow = torch.cat(
+                    [self._h6_stat_slow, torch.zeros(_n - self._h6_stat_slow.numel(), device=self.device)])
         # R3: a pair's relation is recorded ONCE, when the newer class of the pair first
         # enters long-term memory, and is never re-anchored afterwards (Brain §3.2).
         if ctl is not None and getattr(ctl, "ecafr3", False):
@@ -866,6 +891,22 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        old_covs_raw = self.covs_raw.clone()
+        # C10: pad the slow-state trace to cover every old class; report the blend
+        # operating range once per boundary so a smoke run can verify the switch.
+        _n_old = int(old_means.shape[0])
+        if self._h6_stat_slow.numel() < _n_old:
+            self._h6_stat_slow = torch.cat([
+                self._h6_stat_slow,
+                torch.zeros(_n_old - self._h6_stat_slow.numel(), device=self.device)])
+        _c10_on = float(getattr(self, "_h6_stat_blend", 0.0)) > 0
+        _c10_ac = []                       # per-class blend weights this boundary
+        _c10_ec = []                       # per-class current displacement ratios
+        _c10_zc = []                       # per-class slow-trace values (pre-update)
+        if _c10_on:
+            print(f"[H6-PI C10] stat-blend active: rho={self._h6_stat_slow_rho} "
+                  f"alpha={self._h6_stat_alpha} theta={self._h6_stat_theta} "
+                  f"n_old={_n_old}", flush=True)
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1083,6 +1124,17 @@ class Appr(OfficialAppr):
                 self.means = A_g(self.means)
                 if _res_delta is not None:
                     self.means[: old_means.shape[0]] = self.means[: old_means.shape[0]] + _res_delta
+                # C10 in the mean branch: identical evidence-proportional blend for the
+                # mean-only strategy (inactive in frozen-H6 runs, kept for consistency).
+                if _c10_on and _n_old > 0:
+                    _tr_o = torch.diagonal(old_covs[:_n_old], dim1=1, dim2=2).sum(-1).clamp_min(1e-12)
+                    _e = ((self.means[:_n_old] - old_means[:_n_old]).pow(2).sum(-1) / _tr_o).clamp_min(0)
+                    _z_prev = self._h6_stat_slow[:_n_old]
+                    _a = (self._h6_stat_alpha * torch.tanh(_z_prev * _e / max(self._h6_stat_theta, 1e-12))).clamp_min(0).unsqueeze(1)
+                    self.means[:_n_old] = (1.0 - _a) * old_means[:_n_old] + _a * self.means[:_n_old]
+                    self._h6_stat_slow[:_n_old] = (self._h6_stat_slow_rho * _z_prev
+                                                   + (1.0 - self._h6_stat_slow_rho) * _e)
+                    _c10_ac.extend(_a.squeeze(1).tolist())
             if self.adaptation_strategy in ("full", "diag"):
                 for c in range(self.means.size(0)):
                     dist = self._safe_mvn(old_means[c], old_covs[c])
@@ -1095,14 +1147,34 @@ class Appr(OfficialAppr):
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
-                    self.means[c] = mu_new
-                    self.covs[c] = cov_new
-                    if True:      # unconditional since round 7 (Brain §7D)
-                        # ECAF-R coordinate consistency (Brain §1.4): covs_raw must be
-                        # transported together with means/covs, otherwise Fisher's S_w
-                        # (from covs_raw) and S_b (from means) live in different
-                        # feature spaces from the first adaptation onwards.
-                        self.covs_raw[c] = cov_raw_new
+                    if _c10_on and c < _n_old:
+                        # C10: evidence-proportional statistics maintenance.  e_c is the
+                        # THIS-boundary transport displacement ratio (dimensionless),
+                        # z_c the decayed integral of past such ratios.  Their product
+                        # gates the convex blend ADDITIVELY into the stored statistics;
+                        # a_c in [0, alpha] with no asymmetric clip.
+                        _tr_oc = torch.diagonal(old_covs[c]).sum().clamp_min(1e-12)
+                        _e_c = float(((mu_new - old_means[c]).pow(2).sum() / _tr_oc).clamp_min(0))
+                        _z_prev = float(self._h6_stat_slow[c])
+                        _a_c = min(max(self._h6_stat_alpha * math.tanh(
+                            _z_prev * _e_c / max(self._h6_stat_theta, 1e-12)), 0.0), 1.0)
+                        self.means[c] = (1.0 - _a_c) * old_means[c] + _a_c * mu_new
+                        self.covs[c] = (1.0 - _a_c) * old_covs[c] + _a_c * cov_new
+                        self.covs_raw[c] = (1.0 - _a_c) * old_covs_raw[c] + _a_c * cov_raw_new
+                        self._h6_stat_slow[c] = (self._h6_stat_slow_rho * _z_prev
+                                                 + (1.0 - self._h6_stat_slow_rho) * _e_c)
+                        _c10_ac.append(_a_c)
+                        _c10_ec.append(_e_c)
+                        _c10_zc.append(_z_prev)
+                    else:
+                        self.means[c] = mu_new
+                        self.covs[c] = cov_new
+                        if True:      # unconditional since round 7 (Brain §7D)
+                            # ECAF-R coordinate consistency (Brain §1.4): covs_raw must be
+                            # transported together with means/covs, otherwise Fisher's S_w
+                            # (from covs_raw) and S_b (from means) live in different
+                            # feature spaces from the first adaptation onwards.
+                            self.covs_raw[c] = cov_raw_new
                     if sh is not None:
                         Uref = ctl.shadow["uref"]
                         tr_o = float(torch.diagonal(old_covs[c]).sum())
@@ -1158,6 +1230,20 @@ class Appr(OfficialAppr):
                 # transported prototypes, so Fisher's S_w and S_b share a frame.
                 print(f"[ecafr] covs_raw transported with means/covs "
                       f"({old_means.shape[0]} old classes)", flush=True)
+            # C10 smoke/observability gate: the blend-weight distribution must show a
+            # WORKING RANGE (some classes near 0 = silent retention, some near alpha =
+            # full maintenance); all-zero or all-saturated means theta is mis-scaled.
+            if _c10_on and _c10_ac:
+                _ac = torch.tensor(_c10_ac)
+                _ec = torch.tensor(_c10_ec)
+                _zc = torch.tensor(_c10_zc)
+                print(f"[H6-PI C10] boundary t={t}: "
+                      f"e_c med={float(_ec.median()):.4g} q90={float(_ec.quantile(0.9)):.4g} max={float(_ec.max()):.4g} | "
+                      f"z med={float(_zc.median()):.4g} q90={float(_zc.quantile(0.9)):.4g} max={float(_zc.max()):.4g} | "
+                      f"a_c mean={float(_ac.mean()):.4f} median={float(_ac.median()):.4f} max={float(_ac.max()):.4f} "
+                      f"frac>0.5alpha={float((_ac > 0.5 * self._h6_stat_alpha).float().mean()):.3f} "
+                      f"frac<0.05={float((_ac < 0.05).float().mean()):.3f} "
+                      f"(n={len(_c10_ac)})", flush=True)
             # Diagnostic: per spectral mode, how far A_g displaces old means (new-space basis)
             if ctl.P_A is not None and old_means.shape[0] > 0:
                 disp = A_g(old_means) - old_means

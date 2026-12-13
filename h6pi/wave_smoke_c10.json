@@ -1,0 +1,18 @@
+[
+ {
+  "name": "SMOKE_C10_P3_s0_2ep",
+  "protocol": "P3",
+  "method": "H6",
+  "approach": "bicyc_pi_h6",
+  "snap": false,
+  "profile": [
+   "GLIA_H6_LEBT_MIN_OLD_CLASSES=5",
+   "GLIA_H6_APG_MIN_OLD_CLASSES=5",
+   "GLIA_H6_STAT_BLEND=1"
+  ],
+  "seed": 0,
+  "nepochs": 2,
+  "tag": "SMOKEC10",
+  "gpu": 3
+ }
+]

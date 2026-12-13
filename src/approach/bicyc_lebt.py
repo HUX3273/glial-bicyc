@@ -979,10 +979,25 @@ class Appr(OfficialAppr):
         # consume global RNG state (the shuffling sampler) and silently decorrelate the
         # run from the H6 baseline it has to be paired against.
         _res_cache = None
+        # H6-PI C11: PREDICTIVE covariance transport.  The MSE-trained transport map
+        # A_g regresses to the conditional mean, so transporting samples through it
+        # systematically SHRINKS the class covariance (measured: trace ratio decays
+        # 1.000 -> 0.65 over a class lifetime, and per-boundary displacement ratios
+        # explode when a class' stored covariance collapses).  Repair: measure the
+        # transport residual covariance Sigma_res = Cov(z_new - A_g(z_old)) on the
+        # current-task support and add it to EVERY old class uniformly (frame-coherent:
+        # same additive term for all classes -> cross-class geometry untouched, unlike
+        # C10's class-selective blend which was catastrophic).  gamma=1 is the
+        # principled value: Var(z_new) = Var(A_g(z_old)) + Var(residual) under the
+        # MSE orthogonality, so the stored Gaussian becomes the predictive
+        # distribution instead of the contracted conditional-mean cloud.
+        _pred_on = (os.environ.get("GLIA_H6_STAT_PREDICTIVE", "0") or "0").strip().lower() not in ("", "0", "off", "false")
+        _pred_gamma = float(os.environ.get("GLIA_H6_STAT_PRED_GAMMA", "1.0") or 1.0)
+        _pred_res_cov = None
         _n_adapt_epochs = self.nepochs // 2
         for epoch in range(_n_adapt_epochs):
             adapter.train()
-            _last = bool(_res_mode != "off" and epoch == _n_adapt_epochs - 1)
+            _last = bool((_res_mode != "off" or _pred_on) and epoch == _n_adapt_epochs - 1)
             if _last:
                 _res_cache = ([], [])
             for images, _ in trn_loader:
@@ -1101,6 +1116,19 @@ class Appr(OfficialAppr):
         if _res_mode not in ("off", "kernel", "knn"):
             raise ValueError(f"GLIA_H6_TRANSPORT_RESIDUAL must be off|kernel|knn, got {_res_mode!r}")
         _res_delta = None
+        # C11: measure the transport residual covariance ONCE on the last-epoch cache.
+        if _pred_on and old_means.shape[0] > 0 and _res_cache is not None and _res_cache[0]:
+            with torch.no_grad():
+                _Zo = torch.cat(_res_cache[0])
+                _Zn = torch.cat(_res_cache[1])
+                _R = _Zn - A_g(_Zo)                              # (N, S) transport residual
+                _pred_res_cov = torch.cov(_R.t())                # (S, S) Sigma_res
+            _tr_res = float(torch.diagonal(_pred_res_cov).sum())
+            _tr_old_m = float(torch.diagonal(
+                self.covs[: old_means.shape[0]], dim1=1, dim2=2).sum(-1).mean())
+            print(f"[H6-PI C11] predictive transport: gamma={_pred_gamma} "
+                  f"tr(Sigma_res)/mean-tr(old cov)={_tr_res / max(_tr_old_m, 1e-12):.4f} "
+                  f"(residual measured on {int(_Zo.shape[0])} current-task pairs)", flush=True)
         if _res_mode != "off" and old_means.shape[0] > 0 and _res_cache is not None and _res_cache[0]:
             self.model.eval()
             with torch.no_grad():
@@ -1144,6 +1172,9 @@ class Appr(OfficialAppr):
                         samples_new = samples_new + _res_delta[c].unsqueeze(0)
                     mu_new = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
+                    # C11: uniform predictive inflation (frame-coherent, all old classes).
+                    if _pred_on and _pred_res_cov is not None:
+                        cov_raw_new = cov_raw_new + _pred_gamma * _pred_res_cov
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))

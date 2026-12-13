@@ -1,0 +1,96 @@
+{
+  "round": 33,
+  "formal_training": false,
+  "hypothesis": "C13 and per-term normalization alter CE/KD gradient balance and therefore stability/plasticity tradeoff, not just loss units.",
+  "measurement": "Synthetic unit CE/KD gradients in d=64 with controlled negative conflict. Scale.1/1/10; raw weight2.95*s2,C13 weight raw/s2,per-term weight2.95*s2/(s2+.1). Compute total norm and projection shares. Seed20261233.",
+  "decision": "CONFIRMED balance changes in controlled gradients. This identifies a mechanism to measure in real H6, not evidence that either normalization improves canonical metrics.",
+  "next_step": "Measure actual H6 gradient norms and CE/KD conflict from existing diagnostic logs, distinguishing available evidence from missing fields.",
+  "results": {
+    "rng_seed": 20261233,
+    "dimension": 64,
+    "cells": [
+      {
+        "scale": 0.1,
+        "scheme": "raw",
+        "kd_weight": 0.02950000000000001,
+        "ce_kd_cosine": -0.18189608493068643,
+        "total_gradient_norm": 0.9950569737402425,
+        "ce_projection_share": 1.0045404607999986,
+        "kd_projection_share": -0.004540460799998813
+      },
+      {
+        "scale": 0.1,
+        "scheme": "c13",
+        "kd_weight": 2.95,
+        "ce_kd_cosine": -0.18189608493068643,
+        "total_gradient_norm": 2.937569250061852,
+        "ce_projection_share": 0.05370144113939566,
+        "kd_projection_share": 0.9462985588606042
+      },
+      {
+        "scale": 0.1,
+        "scheme": "per_term",
+        "kd_weight": 0.2681818181818182,
+        "ce_kd_cosine": -0.18189608493068643,
+        "total_gradient_norm": 0.9870962678733894,
+        "ce_projection_share": 0.9762507824859261,
+        "kd_projection_share": 0.023749217514073762
+      },
+      {
+        "scale": 1.0,
+        "scheme": "raw",
+        "kd_weight": 2.95,
+        "ce_kd_cosine": -0.22298111440347151,
+        "total_gradient_norm": 2.8960164752672797,
+        "ce_projection_share": 0.0408023520421241,
+        "kd_projection_share": 0.9591976479578761
+      },
+      {
+        "scale": 1.0,
+        "scheme": "c13",
+        "kd_weight": 2.95,
+        "ce_kd_cosine": -0.22298111440347151,
+        "total_gradient_norm": 2.8960164752672797,
+        "ce_projection_share": 0.0408023520421241,
+        "kd_projection_share": 0.9591976479578761
+      },
+      {
+        "scale": 1.0,
+        "scheme": "per_term",
+        "kd_weight": 2.681818181818182,
+        "ce_kd_cosine": -0.22298111440347151,
+        "total_gradient_norm": 2.645025358425125,
+        "ce_projection_share": 0.05746084169334876,
+        "kd_projection_share": 0.9425391583066512
+      },
+      {
+        "scale": 10.0,
+        "scheme": "raw",
+        "kd_weight": 295.0,
+        "ce_kd_cosine": -0.21855883796749212,
+        "total_gradient_norm": 294.7830563068359,
+        "ce_projection_share": -0.0007304604355589894,
+        "kd_projection_share": 1.000730460435559
+      },
+      {
+        "scale": 10.0,
+        "scheme": "c13",
+        "kd_weight": 2.95,
+        "ce_kd_cosine": -0.21855883796749212,
+        "total_gradient_norm": 2.9005176875847174,
+        "ce_projection_share": 0.04222647181712128,
+        "kd_projection_share": 0.9577735281828786
+      },
+      {
+        "scale": 10.0,
+        "scheme": "per_term",
+        "kd_weight": 2.9470529470529474,
+        "ce_kd_cosine": -0.21855883796749212,
+        "total_gradient_norm": 2.8977425934096233,
+        "ce_projection_share": 0.042384096275967446,
+        "kd_projection_share": 0.9576159037240327
+      }
+    ],
+    "limitation": "Synthetic gradients; no actual H6 log or training result."
+  }
+}

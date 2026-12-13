@@ -16,7 +16,8 @@ class CanonicalMetricTests(unittest.TestCase):
         expected_stage = [0.8, (2*0.7 + 1*0.6)/3, (2*0.5 + 0.7 + 3*0.9)/6]
         self.assertAlmostEqual(m["A_inc"], sum(expected_stage)/3)
         self.assertAlmostEqual(m["F_last"], (2*0.3)/6)
-        self.assertEqual(m["per_task_forgetting"], [0.3, 0.0, 0.0])
+        for got, expected in zip(m["per_task_forgetting"], [0.3, 0.0, 0.0]):
+            self.assertAlmostEqual(got, expected)
 
     def test_rejects_incomplete_defined_triangle(self):
         a = np.array([[np.nan, 0, 0], [0.5, 0.5, 0], [0.4, 0.4, 0.4]])

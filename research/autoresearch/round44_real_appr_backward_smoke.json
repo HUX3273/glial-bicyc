@@ -1,0 +1,23 @@
+{
+  "round": 44,
+  "formal_training": false,
+  "hypothesis": "The real main_incremental factory binds default/k_norm correctly to the instantiated H6 Appr and can complete a tiny CUDA forward/backward without a persistent training run.",
+  "measurement": "Exact018f2cf archive on S1, GPU1. Invoke actual run_h6_reset->main_incremental and intercept fused.Appr.train at task0. Real pre_train_process initializes APG; assert default k_normFalse,candidateTrue. Main factory already adds current head; one8-sample task0 forward and CE backward then intentional stop. Both: class approach.bicyc_lebt_apg.Appr, fusion lebt_apg_transport_aware, apg base plastic, LEBT start5,APG start6,nepochs10,CUDA, forward shape[8,64], finite loss and all gradients. Two harness fixes: add src import path; do not call add_head on internal ResNet. No full task or performance matrix completed.",
+  "decision": "REAL_RUNNER_TO_APPR_BINDING_AND_TINY_BACKWARD_PASS. Actual H6 object receives the candidate switch and computes finite gradients. This is a smoke, not a 10ep screen; B0 object is covered by separate official interception, not this H6-specific backward.",
+  "next_step": "Register and launch the first small authorized 10ep paired diagnostic wave on separate idle GPUs with exact corrected source, immutable run ids, raw acc_tag matrices, canonical evaluator and no 30ep/200ep escalation from short-budget results.",
+  "results": {
+    "candidate_commit": "018f2cf1c979743e0ca2788207704b9e1ab18ba5",
+    "real_h6_objects": 2,
+    "default_k_norm": false,
+    "candidate_k_norm": true,
+    "forward_shapes": [[8,64],[8,64]],
+    "loss_finite": [true,true],
+    "backward_finite": [true,true],
+    "lebt_start": 5,
+    "apg_start": 6,
+    "complete_tasks": 0,
+    "training_batches_formal": 0,
+    "performance_claim": false,
+    "harness_errors_corrected": ["Missing src import path", "Incorrect add_head on internal ResNet"]
+  }
+}

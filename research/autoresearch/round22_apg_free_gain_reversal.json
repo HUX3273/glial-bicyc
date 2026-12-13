@@ -1,0 +1,167 @@
+{
+  "round": 22,
+  "formal_training": false,
+  "hypothesis": "APG free_gain complement can dominate or reverse high-activity suppression in the full operator.",
+  "measurement": "Fixed d=64 anisotropic K, eigenvalues geomspace(1e4,1e-2), beta1,k_norm=True. top_k0/8/16/43/64, free_gain0/.5/1. Measure P eigenvalue ranges and low/high activity group means. Seed20261222.",
+  "decision": "CONFIRMED reversal for nonzero free_gain: complement adds positive gain on low-activity directions, so full P can increase rather than suppress them. This is intended plasticity by code design, not a bug by itself; k_norm cannot be interpreted as globally stronger suppression.",
+  "next_step": "Quantify APG blend with identity in the actual transport-aware composition and whether normalization changes effective total gradient dose.",
+  "results": {
+    "rng_seed": 20261222,
+    "dimension": 64,
+    "beta": 1.0,
+    "cells": [
+      {
+        "top_k": 0,
+        "free_gain": 0.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 0,
+        "free_gain": 0.5,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 0,
+        "free_gain": 1.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 8,
+        "free_gain": 0.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 8,
+        "free_gain": 0.5,
+        "P_min": 0.2711379143938901,
+        "P_max": 1.499993698797605,
+        "P_low_activity_mean": 0.38767875857676143,
+        "P_high_activity_mean": 1.4999846464134317,
+        "P_high_minus_low": 1.1123058878366703,
+        "P_frobenius": 10.880947057252575
+      },
+      {
+        "top_k": 8,
+        "free_gain": 1.0,
+        "P_min": 0.2711379143938885,
+        "P_max": 1.9999936987976064,
+        "P_low_activity_mean": 0.38767875857676054,
+        "P_high_activity_mean": 1.999984646413432,
+        "P_high_minus_low": 1.6123058878366716,
+        "P_frobenius": 14.599912920190972
+      },
+      {
+        "top_k": 16,
+        "free_gain": 0.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 16,
+        "free_gain": 0.5,
+        "P_min": 0.27113791439388996,
+        "P_max": 1.4999936987976057,
+        "P_low_activity_mean": 0.38767875857676126,
+        "P_high_activity_mean": 1.4999846464134314,
+        "P_high_minus_low": 1.11230588783667,
+        "P_frobenius": 10.526038574245806
+      },
+      {
+        "top_k": 16,
+        "free_gain": 1.0,
+        "P_min": 0.2711379143938886,
+        "P_max": 1.9999936987976061,
+        "P_low_activity_mean": 0.38767875857676093,
+        "P_high_activity_mean": 1.9999846464134325,
+        "P_high_minus_low": 1.6123058878366716,
+        "P_frobenius": 13.927039013541737
+      },
+      {
+        "top_k": 43,
+        "free_gain": 0.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 43,
+        "free_gain": 0.5,
+        "P_min": 0.2711379143938901,
+        "P_max": 1.4999936987976061,
+        "P_low_activity_mean": 0.38767875857676143,
+        "P_high_activity_mean": 1.4999846464134319,
+        "P_high_minus_low": 1.1123058878366705,
+        "P_frobenius": 8.824965572272264
+      },
+      {
+        "top_k": 43,
+        "free_gain": 1.0,
+        "P_min": 0.2711379143938888,
+        "P_max": 1.9999936987976052,
+        "P_low_activity_mean": 0.3876787585767609,
+        "P_high_activity_mean": 1.9999846464134312,
+        "P_high_minus_low": 1.6123058878366703,
+        "P_frobenius": 10.706422103358042
+      },
+      {
+        "top_k": 64,
+        "free_gain": 0.0,
+        "P_min": 0.2711379143938916,
+        "P_max": 0.9999936987976057,
+        "P_low_activity_mean": 0.38767875857676193,
+        "P_high_activity_mean": 0.999984646413432,
+        "P_high_minus_low": 0.6123058878366701,
+        "P_frobenius": 7.185580035620489
+      },
+      {
+        "top_k": 64,
+        "free_gain": 0.5,
+        "P_min": 0.2711379143938898,
+        "P_max": 0.9999936987976056,
+        "P_low_activity_mean": 0.3876787585767611,
+        "P_high_activity_mean": 0.9999846464134321,
+        "P_high_minus_low": 0.612305887836671,
+        "P_frobenius": 7.185580035620487
+      },
+      {
+        "top_k": 64,
+        "free_gain": 1.0,
+        "P_min": 0.2711379143938888,
+        "P_max": 0.9999936987976062,
+        "P_low_activity_mean": 0.38767875857676093,
+        "P_high_activity_mean": 0.9999846464134317,
+        "P_high_minus_low": 0.6123058878366707,
+        "P_frobenius": 7.185580035620486
+      }
+    ],
+    "default_top_k": 43,
+    "limitation": "Synthetic spectrum only; no claim that free_gain should be removed or that normalized APG improves H6."
+  }
+}

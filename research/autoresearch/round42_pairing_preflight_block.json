@@ -1,0 +1,21 @@
+{
+  "round": 42,
+  "formal_training": false,
+  "hypothesis": "Existing H6/B0 runners provide a valid P0/P3 protocol/seed/budget-matched pairing for a minimal 10ep diagnostic matrix.",
+  "measurement": "Read H6 and official B0 runner argv/config. H6 frozen lambda_bi=2.95 vs official B0 lambda_bi=5.0 is a method identity difference; shared dataset,num_tasks,nc_first_task,nepochs,batch,criterion,classifier,S,lr,weight decay,normalize,rotation,distillation,lambda_cycle,pair,seed must match. No-training pairing interception reached B0 P3 preflight, which rejected class order hash88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4 against hard-coded997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e. Direct source readback on S1: H6 and official clean73c9717621cfdb9d47d2a07b74809b1c2156a046 both have the same100-class order and88fdb256... hash. Prior ITERATION_LOG engineering manifest also records88fdb256... .",
+  "decision": "PAIRING_BLOCKED_BY_STALE_OR_UNJUSTIFIED_B0_HASH_CONSTANT. Actual class order matches between H6/B0, but the isolated preflight constant disagrees. Do not bypass or silently update it; no training started. Proposed12-run P0/P3 x3 seeds xH6knorm/B0 matrix remains unlaunched.",
+  "next_step": "Trace the origin of997a048a... in Git history and any saved manifests; if unsupported, register a one-line preflight correction to the directly verified88fdb256... with tests, then rerun all pairing interceptions.",
+  "results": {
+    "h6_official_class_order_identical": true,
+    "actual_class_order_sha256": "88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4",
+    "b0_hardcoded_p3_sha256": "997a048a5344d216db0a03489cfdfd9b82e9353c7e9494f77f8d8bca56121c7e",
+    "official_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_dirty": false,
+    "training_started": false,
+    "planned_pairs": [{"protocol":"P0","seeds":[0,1,2]},{"protocol":"P3","seeds":[0,1,2]}],
+    "planned_budget_epochs": 10,
+    "h6_lambda_bi": 2.95,
+    "b0_lambda_bi": 5.0,
+    "no_short_budget_keep": true
+  }
+}

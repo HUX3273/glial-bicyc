@@ -1,0 +1,25 @@
+{
+  "round": 18,
+  "formal_training": false,
+  "hypothesis": "Spectral-profile discrepancy omits orientation and class-mean changes relevant to Gaussian readout.",
+  "measurement": "Deterministic d=8 anisotropic covariance C=Q diag(lambda)Q^T. Swap the top two eigenvectors without changing eigenvalues. Independently shift one mean along q0 by 8 units. Compare profile distance, projector mismatch, full trace-normalized covariance Frobenius distance, and squared Mahalanobis mean displacement. Seed for Q=20261218.",
+  "decision": "CONFIRMED omission: profile distance is zero under both constructed changes although orientation and full covariance/mean geometry change. It cannot alone justify LEBT activation or preservation.",
+  "next_step": "Test APG operator response to feature-coordinate scale changes before combining geometry diagnostics.",
+  "results": {
+    "eigenvalues": [
+      8.0,
+      4.0,
+      2.0,
+      1.0,
+      0.5,
+      0.25,
+      0.125,
+      0.0625
+    ],
+    "rotation_profile_discrepancy": 1.5525775109992423e-16,
+    "rotation_top1_subspace_mismatch": 1.0,
+    "rotation_full_normalized_covariance_frobenius": 0.2509803921568627,
+    "mean_shift_spectral_discrepancy": 0.0,
+    "mean_shift_squared_mahalanobis": 134.190620200071
+  }
+}

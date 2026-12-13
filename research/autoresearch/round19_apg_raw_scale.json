@@ -1,0 +1,124 @@
+{
+  "round": 19,
+  "formal_training": false,
+  "hypothesis": "Raw APG feedback saturates with feature scale; trace normalization makes its spectral response invariant to global feature units while preserving relative direction geometry.",
+  "measurement": "Actual APG.form and refresh_operator, d=8,q=ones,beta=1,top_k=0,free_gain=.5. 16 Gaussian samples/batch, scale=.1/1/10,batches=170/570/3800 with calibrate_time_constant. seed20261219. Compare K trace and P eigenvalues.",
+  "decision": "CONFIRMED raw scale sensitivity in this controlled setting. The proposed trace-normalized comparison is measured next from identical K matrices, not assumed from the k_norm comment.",
+  "next_step": "Apply raw and trace-normalized APG operators to exactly the same K and quantify scale invariance and directional changes.",
+  "results": {
+    "rng_seed": 20261219,
+    "dimension": 8,
+    "batch_size": 16,
+    "cells": [
+      {
+        "scale": 0.1,
+        "batches": 170,
+        "rho": 0.9941349142231108,
+        "alpha": 2.9325428884445754,
+        "K_trace": 23.818270442619646,
+        "K_mean_eigenvalue": 2.977283805327457,
+        "P_mean_eigenvalue": 0.5019187295013001,
+        "P_min_eigenvalue": 0.48445916241125053,
+        "P_max_eigenvalue": 0.5227330065773158,
+        "P_identity_frobenius": 1.409260382675166
+      },
+      {
+        "scale": 0.1,
+        "batches": 570,
+        "rho": 0.9982471520705772,
+        "alpha": 0.8764239647113806,
+        "K_trace": 23.690512811650354,
+        "K_mean_eigenvalue": 2.961314101456294,
+        "P_mean_eigenvalue": 0.5025350845023986,
+        "P_min_eigenvalue": 0.49410413336271747,
+        "P_max_eigenvalue": 0.5109617449838394,
+        "P_identity_frobenius": 1.407138287053924
+      },
+      {
+        "scale": 0.1,
+        "batches": 3800,
+        "rho": 0.9997368767282647,
+        "alpha": 0.13156163586763847,
+        "K_trace": 23.644846619498097,
+        "K_mean_eigenvalue": 2.955605827437261,
+        "P_mean_eigenvalue": 0.5028125017615629,
+        "P_min_eigenvalue": 0.4989402716044224,
+        "P_max_eigenvalue": 0.5058033669151646,
+        "P_identity_frobenius": 1.4062724610705541
+      },
+      {
+        "scale": 1.0,
+        "batches": 170,
+        "rho": 0.9941349142231108,
+        "alpha": 2.9325428884445754,
+        "K_trace": 2414.661552657181,
+        "K_mean_eigenvalue": 301.83269408214767,
+        "P_mean_eigenvalue": 0.05754480228176785,
+        "P_min_eigenvalue": 0.054905855088920104,
+        "P_max_eigenvalue": 0.06027072852710688,
+        "P_identity_frobenius": 2.665670440132512
+      },
+      {
+        "scale": 1.0,
+        "batches": 570,
+        "rho": 0.9982471520705772,
+        "alpha": 0.8764239647113806,
+        "K_trace": 2378.22205539615,
+        "K_mean_eigenvalue": 297.27775692451877,
+        "P_mean_eigenvalue": 0.05794348399312271,
+        "P_min_eigenvalue": 0.056153726595675794,
+        "P_max_eigenvalue": 0.060099986144665635,
+        "P_identity_frobenius": 2.6645406545188552
+      },
+      {
+        "scale": 1.0,
+        "batches": 3800,
+        "rho": 0.9997368767282647,
+        "alpha": 0.13156163586763847,
+        "K_trace": 2367.6888487678198,
+        "K_mean_eigenvalue": 295.9611060959775,
+        "P_mean_eigenvalue": 0.058033512331480894,
+        "P_min_eigenvalue": 0.05740062548252981,
+        "P_max_eigenvalue": 0.05860452366110624,
+        "P_identity_frobenius": 2.6642837861491806
+      },
+      {
+        "scale": 10.0,
+        "batches": 170,
+        "rho": 0.9941349142231108,
+        "alpha": 2.9325428884445754,
+        "K_trace": 235672.625388203,
+        "K_mean_eigenvalue": 29459.078173525373,
+        "P_mean_eigenvalue": 0.005834491512453295,
+        "P_min_eigenvalue": 0.005571028734167621,
+        "P_max_eigenvalue": 0.006186349534170544,
+        "P_identity_frobenius": 2.811924737386427
+      },
+      {
+        "scale": 10.0,
+        "batches": 570,
+        "rho": 0.9982471520705772,
+        "alpha": 0.8764239647113806,
+        "K_trace": 237930.5138099484,
+        "K_mean_eigenvalue": 29741.31422624355,
+        "P_mean_eigenvalue": 0.005802004026396295,
+        "P_min_eigenvalue": 0.0056059416195216715,
+        "P_max_eigenvalue": 0.005974516533507609,
+        "P_identity_frobenius": 2.812016598599266
+      },
+      {
+        "scale": 10.0,
+        "batches": 3800,
+        "rho": 0.9997368767282647,
+        "alpha": 0.13156163586763847,
+        "K_trace": 237013.9384953132,
+        "K_mean_eigenvalue": 29626.742311914153,
+        "P_mean_eigenvalue": 0.005810045576703516,
+        "P_min_eigenvalue": 0.005758812623190935,
+        "P_max_eigenvalue": 0.0058717197795629525,
+        "P_identity_frobenius": 2.8119938363673356
+      }
+    ],
+    "limitation": "Synthetic isotropic activity and q=1; no class-conditional or training-performance claim."
+  }
+}

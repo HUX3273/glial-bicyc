@@ -1,0 +1,21 @@
+{
+  "round": 38,
+  "formal_training": false,
+  "hypothesis": "The current server checkout is already identity-matched for a k_norm H6 candidate and can launch a paired diagnostic immediately.",
+  "measurement": "Read-only S1 checks: repo=/data/hxz/fsccl74_h6_autoresearch/repo, branch=executor/h6-autoresearch via symbolic-ref, HEAD=e46d4967c146c2bfe528cccb02dfa29932a85d0a, dirty=0, 58 tracked files, B0 runner present, CIFAR100 data present, Python3.10.20, all 8 GPUs idle. config still has START_TASK5/6 and apg_stage AR10/AR20; APG reads GLIA_APG_K_NORM but no current candidate commit is present.",
+  "decision": "NOT_READY_FOR_LAUNCH. Server is clean and suitable for a future controlled run, but it is at the old baseline and does not include the current candidate definition. No GPU job started. A candidate commit, source bundle, matched B0 protocol and preflight identity are required.",
+  "next_step": "Define one minimal k_norm candidate patch outside frozen H6 base, run local numerical/import tests, and prepare an auditable source bundle plus P0/P3 paired-run plan before server execution.",
+  "results": {
+    "server": "S1",
+    "branch": "executor/h6-autoresearch",
+    "head": "e46d4967c146c2bfe528cccb02dfa29932a85d0a",
+    "dirty": false,
+    "tracked_files": 58,
+    "b0_runner_present": true,
+    "data_present": true,
+    "python": "3.10.20",
+    "idle_gpus_observed": 8,
+    "candidate_commit_present": false,
+    "training_started": false
+  }
+}

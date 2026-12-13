@@ -1,0 +1,34 @@
+{
+  "rounds": [81, 82, 83],
+  "kind": "INTERFACE / IDENTITY / WIRING VERIFICATION",
+  "candidate": "C14 horizon-relative APG refresh",
+  "R81_interface": {
+    "change": "bicyc_apg.Appr gains GLIA_APG_REFRESH_MODE {fixed,horizon} and GLIA_APG_REFRESH_N; run_h6_reset gains --apg-refresh-mode and --apg-refresh-n",
+    "default_is_frozen": "fixed -> refresh_eff = int(GLIA_APG_REFRESH) = 10, arithmetic identical to the previous code",
+    "invalid_mode": "raises ValueError instead of silently falling back",
+    "compile": "PASS (both files)",
+    "tests_on_server": "15/15 OK, including the new test_apg_refresh_cadence suite"
+  },
+  "R82_identity_isolation": {
+    "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287 (unchanged)",
+    "fixed_run_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6 (identical to the historical H6-RESET 200ep runs)",
+    "knorm_run_hash": "056b158c59922250840fb126947e2929655650cad4173fe13bb946eabb1abef3 (unchanged from R39)",
+    "c14_run_hash": "6aa92c8e11616101ae022bb2f34a712047a27ffbf249cf3f174e71ffecdafeb3 (new, distinct)",
+    "verdict": "The candidate enters the RUN hash only. A fixed-mode run is byte-identical in identity to the verified reference, so the reference cannot be contaminated by shipping this code."
+  },
+  "R83_wiring_verified_on_gpu": {
+    "run": "H6-RESET_s0_d6ba8658906b_6aa92c8e1161_C14P0 (P0, 10ep, horizon, GPU 6)",
+    "init_record_fields": {
+      "batches_per_task": 170,
+      "refresh_mode": "horizon",
+      "refresh_eff": 1,
+      "refresh_n_target": 340,
+      "rebuilds_expected_per_task": 170,
+      "op_refresh_every": 1
+    },
+    "prediction_check": "R71 predicted refresh_eff = 1 and 170 rebuilds per task for P0/10ep; the record matches exactly",
+    "verdict": "PASS. The candidate value reaches the APG operator object itself (op_refresh_every = 1), not just the environment or the summary. R53's instrumentation is also confirmed to work (op_refresh_count / op_refresh_every present)."
+  },
+  "scientific_meaning": "At the screening budget C14 multiplies the number of preconditioner rebuilds by 10x on P0 (17 -> 170) and by 10x on P3 (9 -> 90). This is the largest mechanism-level change available at 10ep without touching any coefficient, which is exactly why 10ep is a fair place to look for a signal.",
+  "next_step": "R84: compare C14 against REF and against the matched official B0 at 10ep on P0 and P3; the decision rule is the standard 10ep promotion rule, with the added dose-slope check from R50."
+}

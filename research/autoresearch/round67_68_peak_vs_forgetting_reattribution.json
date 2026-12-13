@@ -1,0 +1,50 @@
+{
+  "rounds": [67, 68],
+  "kind": "DIAGNOSTIC / ZERO_GPU / MECHANISM REATTRIBUTION",
+  "note": "R67 was designed as a robustness check on F_last and instead falsified the R50 interpretation. R68 then produced an exact identity that settles the question.",
+  "R67": {
+    "question": "Is the F_last advantage concentrated in the high-dose (early) tasks, as the R50 dose-response would suggest?",
+    "measurement": "Per-task forgetting f_i on the verified 200ep T10 matrices, 3-seed means, grouped by LEBT dose. Reconstruction check: F_last(H6)=14.2900, F_last(B0)=14.9133, delta=-0.6233, which reproduces Gate 0 exactly.",
+    "results": {
+      "contribution_to_F_difference_pp": {
+        "task0_dose5": -0.4267, "task1_dose5": 0.0300, "task2_dose5": 0.0300,
+        "task3_dose5": 0.1233, "task4_dose5": 0.0367, "task5_dose4": 0.0067,
+        "task6_dose3": -0.0733, "task7_dose2": -0.0400, "task8_dose1": -0.3100,
+        "task9_dose0": 0.0000
+      },
+      "group_sums": {"high_dose_0_5": -0.2000, "mid": -0.0733, "low_dose_7_9": -0.3500}
+    },
+    "decision": "R50_INTERPRETATION_FALSIFIED. The F_last advantage is NOT dose-driven: the low-dose group contributes MORE (-0.35) than the high-dose group (-0.20), and four of the five maximal-dose tasks (1,2,3,4) show H6 with SLIGHTLY WORSE forgetting (+0.03..+1.23). The advantage is concentrated in two tasks: task 0 (-0.43, pure forgetting reduction) and task 8 (-0.31)."
+  },
+  "R68": {
+    "question": "If H6 does not forget less on tasks 1-4, why is its final accuracy higher there?",
+    "measurement": "Exact per-task decomposition of the final-accuracy advantage: d_final = d_peak - d_forg, where peak_i = max_{j>=i} a[j,i] and forg_i = max(0, peak_i - a[K-1,i]). Verified as an identity on all ten tasks.",
+    "results": {
+      "mean_d_peak_pp": 0.810,
+      "mean_d_forg_pp": -0.623,
+      "mean_d_final_pp": 1.433,
+      "identity_holds_on_all_tasks": true,
+      "share_of_gain_from_peak_learning_pct": 57,
+      "share_of_gain_from_reduced_forgetting_pct": 43,
+      "per_task": {
+        "task0": {"d_peak": 0.00, "d_forg": -4.27, "d_final": 4.27, "reading": "identical peak (easy first task, 95.13 both), pure forgetting reduction"},
+        "task1_to_5": {"d_peak": [3.33, 2.30, 3.53, 2.67, 1.50], "d_forg": [0.30, 0.30, 1.23, 0.37, 0.07], "reading": "gain is entirely better within-task learning; forgetting is equal or slightly worse"},
+        "task6": {"d_peak": -0.03, "d_forg": -0.73, "d_final": 0.70},
+        "task7_to_9": {"d_peak": [-1.90, -2.07, -1.23], "d_forg": [-0.40, -3.10, 0.00], "reading": "late-chain learning deficit (the R46/R48 plasticity cost), partly offset by lower forgetting on task 8"}
+      }
+    },
+    "decision": "MECHANISM_REATTRIBUTED. 57% of H6's A_last margin is better learning of a task while it is current, and only 43% is reduced forgetting. For tasks 1-5 the entire gain is peak learning with no forgetting benefit at all. This contradicts the narrative 'LEBT/APG preserves old knowledge'; the dominant effect is that the transport/routing path improves the representation for the current task across most of the chain, while costing late-chain learning.",
+    "why_this_matters": [
+      "It re-targets the research: the mechanism to strengthen is the current-task representation path, not only the retention path.",
+      "It explains F_last fragility completely: a peak-learning gain cannot appear in F_last, so F_last only sees the two tasks where forgetting really improved.",
+      "It predicts that the B0-H6WEIGHT control (same loss weights, no LEBT/APG) should show NO peak-learning advantage if this effect comes from transport, which is directly checkable from the running 200ep control.",
+      "It also predicts the observed budget behaviour: peak gains accumulate over the chain (A_inc grows 1.63x from 10ep to 200ep) while late-chain learning loss bites at the end (A_last shrinks to 0.68x), which is exactly R58."
+    ],
+    "limitations": [
+      "Peak is taken over evaluation stages after introduction, so a peak measured at a later stage than the introduction stage would mix learning and retention; the per-task numbers here show peak at the introduction stage for tasks 1-9 (diagonal), so this is not a factor for these data.",
+      "Only P0/200ep; P3 cannot be decomposed until its matrices exist.",
+      "The identity is arithmetic, but attributing the peak difference to a specific mechanism still requires a controlled arm."
+    ]
+  },
+  "next_step": "Test the peak-learning prediction on the B0-H6WEIGHT control as soon as it completes, and repeat R67/R68 verbatim on P3 to see whether the peak share grows with chain length."
+}

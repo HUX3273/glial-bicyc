@@ -16,13 +16,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from approach.apg_geometry import APG, calibrate_time_constant  # noqa: E402
 
 # R71 table: (label, batches_per_task, expected rebuilds per task, expected refresh_eff)
+# Corrected by R84: a P3 task has 2,250 train samples, so batches_per_epoch
+# is floor(2250/256) = 8, not 9.  The first version of this table used 9 and
+# was falsified by the instrumented C14 smoke (rebuilds_expected_per_task = 80
+# on P3/10ep, which only matches 8 batches per epoch).
 R71 = [
     ("P0 10ep", 170, 170, 1),
     ("P0 30ep", 510, 255, 2),
     ("P0 200ep", 3400, 340, 10),
-    ("P3 10ep", 90, 90, 1),
-    ("P3 30ep", 270, 270, 1),
-    ("P3 200ep", 1800, 360, 5),
+    ("P3 10ep", 80, 80, 1),
+    ("P3 30ep", 240, 240, 1),
+    ("P3 200ep", 1600, 320, 5),
 ]
 
 N_REFRESH = 340

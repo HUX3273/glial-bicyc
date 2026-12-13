@@ -1,0 +1,22 @@
+{
+  "round": 84,
+  "kind": "SELF-CORRECTION triggered by instrumentation",
+  "trigger": "The instrumented C14 smoke (H6-RESET_s0_d6ba8658906b_6aa92c8e1161_C14P0) reported rebuilds_expected_per_task = 170 for P0/10ep, matching the prediction, but the P3 arm reported 80 instead of the predicted 90.",
+  "root_cause": "R52 and R71 assumed floor(2500/256) = 9 batches per epoch for a P3 task. A P3 task actually has 5 classes x 450 train samples = 2250 samples (CIFAR-100 splits each class 450/50 train/val), so batches_per_epoch = floor(2250/256) = 8.",
+  "corrected_table": {
+    "P0_10ep":  {"batches_per_epoch": 17, "batches_per_task": 170,  "now_rebuilds": 17,  "new_rebuilds": 170, "refresh_eff": 1},
+    "P0_30ep":  {"batches_per_epoch": 17, "batches_per_task": 510,  "now_rebuilds": 51,  "new_rebuilds": 255, "refresh_eff": 2},
+    "P0_200ep": {"batches_per_epoch": 17, "batches_per_task": 3400, "now_rebuilds": 340, "new_rebuilds": 340, "refresh_eff": 10},
+    "P3_10ep":  {"batches_per_epoch": 8,  "batches_per_task": 80,   "now_rebuilds": 8,   "new_rebuilds": 80,  "refresh_eff": 1},
+    "P3_30ep":  {"batches_per_epoch": 8,  "batches_per_task": 240,  "now_rebuilds": 24,  "new_rebuilds": 240, "refresh_eff": 1},
+    "P3_200ep": {"batches_per_epoch": 8,  "batches_per_task": 1600, "now_rebuilds": 160, "new_rebuilds": 320, "refresh_eff": 5}
+  },
+  "impact_on_earlier_claims": {
+    "R52_spread": "37.8x becomes 42.5x (8..340 instead of 9..340). The conclusion 'the cadence is protocol and budget dependent' is unchanged and slightly stronger.",
+    "R51": "UNAFFECTED. R51 used P0's measured 17 batches/epoch and P3's assumed 9; the P3 steady-state gain is alpha/(1-rho)=500 regardless of H, so the falsification of the time-constant hypothesis holds for any batches_per_task. Recomputed with 1600: rho=0.99937507, alpha=0.312224, alpha/(1-rho)=500.000, alpha*H=499.6.",
+    "R71": "Predicted new rebuilds for P3 become 80/240/320 instead of 90/270/360; the P0 column is unchanged, so the 'P0/200ep is an identity' anchor still holds."
+  },
+  "artifacts_updated": ["tests/test_apg_refresh_cadence.py (R71 table)", "this round"],
+  "decision": "CORRECTION_ACCEPTED. The erroneous assumption is recorded rather than silently fixed, because the campaign rule is that a self-correction must leave the old number visible. No performance conclusion depended on the wrong value.",
+  "limitation": "R51's P3 rows in the published table still show the assumed 9 batches/epoch. They are arithmetically correct for that input and the invariance conclusion does not depend on the input, but they are not the real P3 configuration; a corrected R51 table is reproduced in this round."
+}

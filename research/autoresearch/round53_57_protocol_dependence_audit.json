@@ -1,0 +1,54 @@
+{
+  "rounds": [53, 54, 55, 56, 57],
+  "kind": "CODE AUDIT / ZERO_GPU (+ one additive instrumentation)",
+  "note": "R53-R57 are one audit pass over the retained H6 code; they are recorded together because each is a single code fact with a numeric consequence.",
+  "R53": {
+    "question": "Can the refresh cadence predicted by R52 be measured instead of derived?",
+    "action": "Additive instrumentation in bicyc_apg.py::_apg_emit: record op_refresh_count, op_step, op_refresh_every on every diagnostic record. Uses getattr with a None guard so the init record (emitted before the operator exists) cannot raise.",
+    "status": "IMPLEMENTED_NOT_YET_VERIFIED",
+    "verification_rule": "On the next run, op_refresh_count at task_end(k) minus task_end(k-1) must equal floor(batches_per_task/10): 34 (P0/10ep), 51 (P0/30ep), 340 (P0/200ep), 9 (P3/10ep), 27 (P3/30ep), 180 (P3/200ep). Any mismatch falsifies the R52 derivation.",
+    "compile": "PASS"
+  },
+  "R54": {
+    "question": "Do LEBT's structural parameters depend on the class count, which differs between protocols at onset?",
+    "code_facts": {
+      "build_state_size": "lebt_controller.py:736 n_old = appr.means.shape[0] -> the operator is built from the accumulated class statistics, so its state size adapts to the class count",
+      "fixed_parameters": "GLIA_LEBT_K=8 (k_act), GLIA_LEBT_N=512, TAU=0.5, FLOOR_A/D=0.15, BRIDGE_D=0.55, CA_WIDTH=0.7, OV_WIDTH=1.0 are all absolute constants on the 64-dim feature space"
+    },
+    "measurement": {
+      "old_classes_at_LEBT_onset": {"P0": 50, "P3": 25},
+      "ratio": 2.0,
+      "protected_spectral_rank_per_old_class": {"P0": 0.16, "P3": 0.32}
+    },
+    "decision": "CONFIRMED_QUANTIFIED_DEPENDENCE. At the same absolute onset index the mechanism protects twice as many old classes on P0 as on P3, with the same fixed rank 8. The compression ratio of old knowledge therefore differs by exactly 2x between the two preregistered protocols. This is a real protocol dependence that no scheduled calibration addresses (unlike rho/alpha in R51).",
+    "candidate_implication": "Any fix must scale the retained subspace with the number of protected classes or with a measured spectral criterion, not with an absolute rank. This is a concrete input for Block C."
+  },
+  "R55": {
+    "question": "How different is the relative position of the fixed onset index?",
+    "measurement": {"P0": {"onset": 5, "K": 10, "relative": 0.50, "active_tasks": 5, "coverage": 0.50},
+                     "P3": {"onset": 5, "K": 20, "relative": 0.25, "active_tasks": 15, "coverage": 0.75}},
+    "decision": "CONFIRMED. Same absolute index, relative position 50% vs 25%, and coverage 50% vs 75%. This is the only remaining dependence whose magnitude is comparable to the observed performance differences, and it is exactly what §2.1 forbids (task position as a mechanism switch)."
+  },
+  "R56": {
+    "question": "Does the task-scale vector silently change the dose when the protocol is longer?",
+    "code_facts": "GLIA_LEBT_LAMBDA_TASK_SCALES has exactly 10 entries; _task_scale(t) returns 1.0 for t >= len(scales) (added this session to stop the T20 IndexError at task 10).",
+    "measurement": "All 10 frozen entries are 1.0, so P0 and P3 receive the identical neutral multiplier; behavior is unchanged.",
+    "decision": "STRUCTURAL_FRAGILITY_CURRENTLY_INERT. No functional dependence today, but the schedule is defined only for K=10: any future non-unit entry would be silently dropped on P3. Must be either removed or redefined relative to the horizon before it is ever used."
+  },
+  "R57": {
+    "question": "Is the primary readout protocol-dependent?",
+    "code_facts": {
+      "readout": "bicyc_lebt.py:1157 _evaluate_raw_gate(t, ...) uses t only through the global class offsets (evaluation scope), not as a mechanism switch",
+      "hard_cap": "bicyc_lebt.py class_ca_states = torch.zeros(100); lebt_controller.py:1611 pair memory sized max(100, C)",
+      "ecaf_inert": "ECAF-R3 allocation is indexed by global class id and grows with the class count, but all ECAF flags are absent from FROZEN_H6_EFF, so it is inert under H6-RESET"
+    },
+    "decision": "PROTOCOL_INVARIANT_WITHIN_CIFAR-100, WITH_A_HARD_CEILING. The readout indexes global class ids and needs no task identity; 100 is exactly this benchmark's total class count, so it is not a dependence on K. But it is a hard ceiling: any protocol with more than 100 classes would silently overflow, and the code must be checked before the method is described as task-count-agnostic in general."
+  },
+  "block_A_summary_so_far": {
+    "closed_by_falsification": ["APG time constant (R51)"],
+    "confirmed_dependences": ["absolute LEBT/APG onset index -> relative position and coverage (R55)", "protected rank vs number of protected classes at onset, 2x (R54)", "APG refresh cadence, 9..340 rebuilds per task (R52)"],
+    "structural_only": ["task-scale vector length tied to K=10 (R56)"],
+    "invariant_with_caveat": ["primary readout / class-id indexing, with a 100-class ceiling (R57)"],
+    "next_step": "R58 tests whether the budget reversal has a measurable functional form, then R59 consolidates the table."
+  }
+}

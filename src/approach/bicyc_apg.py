@@ -427,6 +427,15 @@ class Appr(OfficialAppr):
         record.setdefault("alpha", self._apg_alpha)
         record.setdefault("top_k", self._apg_top_k)
         record.setdefault("beta", float(self.apg_beta))
+        # R53 instrumentation: make the operator-refresh cadence measurable.
+        # R52 showed the frozen cadence rebuilds the preconditioner a different
+        # number of times per task in every protocol and budget (9..340), but the
+        # count was only derivable from the formula, not recorded.
+        _apg = getattr(self, "_apg", None)
+        if _apg is not None:
+            record.setdefault("op_refresh_count", int(getattr(_apg, "refresh_count", -1)))
+            record.setdefault("op_step", int(getattr(_apg, "_step", -1)))
+            record.setdefault("op_refresh_every", int(getattr(_apg, "refresh", -1)))
         if self._apg_diag_fh is not None:
             self._apg_diag_fh.write(json.dumps(record, ensure_ascii=False) + "\n")
 

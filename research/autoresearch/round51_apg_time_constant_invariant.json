@@ -1,0 +1,28 @@
+{
+  "round": 51,
+  "formal_training": false,
+  "kind": "MATH / ZERO_GPU / FALSIFICATION",
+  "hypothesis": "The earlier ledger flagged APG's time constant as a protocol dependence because rho and alpha are derived from nepochs and batches per task. If true, the same frozen config would implement different feedback dynamics on P0 and P3.",
+  "measurement": "Exact evaluation of apg_geometry.calibrate_time_constant for six protocol x budget combinations, using the real frozen values alpha_ref = 0.14703719935188472 and rho_ref = 0.9997059256012962 observed in the 200ep diagnostic log.",
+  "results": {
+    "table": [
+      {"case": "P0 200ep (10 cls, 17 b/epoch)", "batches_per_task": 3400, "H": 3400.0, "rho": 0.99970593, "alpha": 0.147037, "alpha_over_1_minus_rho": 500.000},
+      {"case": "P0 30ep", "batches_per_task": 510, "H": 510.0, "rho": 0.99804114, "alpha": 0.979432, "alpha_over_1_minus_rho": 500.000},
+      {"case": "P0 10ep", "batches_per_task": 170, "H": 170.0, "rho": 0.99413491, "alpha": 2.932543, "alpha_over_1_minus_rho": 500.000},
+      {"case": "P3 200ep (5 cls, 9 b/epoch)", "batches_per_task": 1800, "H": 1800.0, "rho": 0.99944460, "alpha": 0.277701, "alpha_over_1_minus_rho": 500.000},
+      {"case": "P3 30ep", "batches_per_task": 270, "H": 270.0, "rho": 0.99630315, "alpha": 1.848427, "alpha_over_1_minus_rho": 500.000},
+      {"case": "P3 10ep", "batches_per_task": 90, "H": 90.0, "rho": 0.98895039, "alpha": 5.524805, "alpha_over_1_minus_rho": 500.000}
+    ],
+    "steady_state_gain_identical": 500.0,
+    "cumulative_per_task_gain_alpha_times_H": {"P0_200ep": 499.9, "P3_200ep": 499.9, "ratio": 1.000},
+    "per_step_gain_ratio_P3_over_P0_200ep": 1.889,
+    "horizon_in_task_units": 1.0
+  },
+  "decision": "FALSIFIED_APG_TIME_CONSTANT_IS_PROTOCOL_INVARIANT. H = batches_per_task * horizon_tasks, so the memory horizon is exactly one task in every protocol and every budget; the steady-state gain alpha/(1-rho) is exactly 500.000 in all six cases, and the cumulative per-task gain alpha*H is 499.9 in both P0 and P3. The per-step gain differs 1.89x, but that is exactly the compensation required to keep task-unit behaviour identical. APG's time constant is therefore NOT a protocol dependence and must be removed from the suspect list.",
+  "corollary": "This also removes a previously assumed explanation and forces the protocol-dependence search onto other quantities (see R52).",
+  "limitations": [
+    "Exact arithmetic on the documented formula; assumes batches_per_task = nepochs * floor(N_task/batch) which the 200ep log confirms (17 b/epoch).",
+    "Task-unit invariance does not guarantee epoch-level invariance if learning dynamics per epoch differ between 5-class and 10-class tasks."
+  ],
+  "next_step": "Audit every remaining quantity that multiplies or gates APG, starting with the operator refresh cadence, which the same log exposes."
+}

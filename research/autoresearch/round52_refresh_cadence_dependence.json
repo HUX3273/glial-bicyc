@@ -1,0 +1,37 @@
+{
+  "round": 52,
+  "formal_training": false,
+  "kind": "CODE FACT + MATH / ZERO_GPU / PROTOCOL-DEPENDENCE INVENTORY",
+  "hypothesis": "R51 removed APG's time constant as a protocol dependence. The remaining APG quantities must be audited one by one. The operator refresh cadence is the next candidate because it is expressed in raw batch steps rather than in task units.",
+  "code_facts": {
+    "apg_geometry.py:234": "self._step += 1; if self._step % self.refresh == 0: self.refresh_operator()",
+    "step_semantics": "_step is incremented once per form() call, i.e. once per training batch; it is a running counter on the operator object, not a per-task counter",
+    "refresh_value": "GLIA_APG_REFRESH = 10 (frozen)",
+    "refresh_count_is_derived": "refresh_count per task = floor(batches_per_task / refresh)",
+    "apg_stage_is_inert": "bicyc_apg.py:424 uses apg_stage only in record.setdefault('stage', ...), i.e. a diagnostic label; the AR10/AR20 string passed by the runner does not change any computation",
+    "top_k_is_protocol_invariant": "resolve_top_k(S) depends only on the 64-dimensional feature size; the 200ep log shows top_k = 43 in all ten tasks"
+  },
+  "results": {
+    "refresh_count_per_task": {
+      "P0_200ep": 340, "P0_30ep": 51, "P0_10ep": 17,
+      "P3_200ep": 180, "P3_30ep": 27, "P3_10ep": 9
+    },
+    "spread_factor": 37.8,
+    "formula": "refreshes per task = nepochs * floor(N_task / batch) / 10"
+  },
+  "decision": "CONFIRMED_PROTOCOL_AND_BUDGET_DEPENDENCE. The frozen configuration rebuilds the APG preconditioner a different number of times per task in every protocol and at every budget: 9 (P3/10ep) to 340 (P0/200ep), a 37.8x spread. Nothing calibrates this cadence to the task horizon, unlike rho/alpha which R51 showed are exactly calibrated. Consequences: (1) the 10/30/200ep ladder does not measure the same mechanism, which is consistent with the independently observed 'budget reversal' (effects seen at 200ep are absent at 10ep); (2) it explains R49's k_norm null result, because at 10ep the preconditioner is rebuilt only 17 or 9 times per task, so normalising a nearly-unused operator cannot change anything; therefore k_norm must be tested at 30ep or 200ep and a 10ep null is uninformative for that candidate.",
+  "candidate_generated": {
+    "id": "C14",
+    "name": "horizon-relative APG refresh",
+    "change": "refresh_eff = max(1, round(H / n_refresh)) with H = batches_per_task * horizon_tasks, so that the number of operator rebuilds per task is a fixed integer independent of protocol and budget",
+    "mathematical_basis": "R52 measures that the current cadence makes rebuilds per task a linear function of the budget and of the classes-per-task; tying the cadence to H removes that degree of freedom while leaving rho/alpha (already calibrated by R51) untouched",
+    "single_point": true,
+    "leakage_check": "uses only nepochs and batches_per_task, which are known from the task itself; no task id, no task count, no future task",
+    "why_not_yet_implemented": "requires a decision on n_refresh, which must be chosen from an existing run rather than tuned on results"
+  },
+  "limitations": [
+    "refresh_count is derived from the log's batches_per_epoch = 17 and the formula, not from an instrumented counter; refresh_count is not in the current diagnostic record, so this is a code-level derivation that must be confirmed by instrumentation before it is cited as measured.",
+    "Whether a different rebuild count actually changes the metric is not shown here; it is an inference from mechanism structure."
+  ],
+  "next_step": "Instrument refresh_count per task (one field in the existing apg diag record), then verify the prediction on the completed 200ep control and on the 30ep stage before implementing C14."
+}

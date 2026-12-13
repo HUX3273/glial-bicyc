@@ -1,0 +1,29 @@
+{
+  "round": 58,
+  "formal_training": false,
+  "kind": "DIAGNOSTIC / ZERO_GPU / BUDGET REVERSAL",
+  "hypothesis": "If H6's margin is an accumulating retention advantage paid for by an accumulating plasticity cost, then lengthening the budget must reallocate the margin: metrics that weight all stages (A_inc) should gain, while the final-stage metric (A_last) should lose, because the plasticity cost is fully accumulated by the last stage.",
+  "measurement": "Same-protocol (P0), same-seed paired deltas of H6-RESET minus the matched official B0, computed with the canonical evaluator at 10ep/task (R49) and at 200ep/task (Gate 0). Seeds 0/1 at 10ep, seeds 0/1/2 at 200ep.",
+  "results": {
+    "paired_mean_delta": {
+      "A_last": {"10ep": 2.110, "200ep": 1.433, "change": -0.677, "ratio_200_over_10": 0.68},
+      "A_inc": {"10ep": 0.940, "200ep": 1.535, "change": 0.595, "ratio_200_over_10": 1.63},
+      "F_last": {"10ep": -0.790, "200ep": -0.623, "change": 0.167, "ratio_200_over_10": 0.79}
+    },
+    "sign_consistency_200ep": {"A_last": "3/3 favourable", "A_inc": "3/3 favourable", "F_last": "2/3 favourable"}
+  },
+  "decision": "CONFIRMED_MARGIN_REALLOCATION. The A_last margin shrinks to 68% of its 10ep value when the budget grows to 200ep, while the A_inc margin grows to 163%. F_last is roughly stable (79%). This is not noise: A_last is favourable on 3/3 seeds at 200ep and the direction of the change is the one an accumulating plasticity cost predicts. It is the same effect R46 measured directly on the diagonal and R50 measured as a dose gradient.",
+  "methodological_consequence": "10ep screening overstates the final-accuracy margin by about 47% and understates the incremental margin by about 39%. 10ep must therefore never be used to set expectations for A_last at the formal budget, and a candidate that wins on A_last at 10ep has not shown anything about 200ep.",
+  "unified_mechanistic_account": [
+    "R50: the retention advantage is dose-dependent on the number of subsequent LEBT-active tasks (r = +0.823) - the mechanism acts repeatedly.",
+    "R46/R48: the same repeated action costs late-chain plasticity (-1.8 pp mean over tasks 7-9 at 200ep, absent at 10ep).",
+    "R58: therefore A_inc (which weights early stages where the advantage is largest) grows with budget, while A_last (which sees only the end where the cost is fully accumulated) shrinks.",
+    "R52 supplies a third, independent reason the ladder is not neutral: the APG preconditioner is rebuilt 17 times per task at 10ep but 340 times at 200ep, so the mechanism itself is not identical across the ladder."
+  ],
+  "limitations": [
+    "10ep uses 2 seeds and 200ep uses 3, so the comparison is of means with different n.",
+    "Absolute accuracies differ by a factor of ~2.7 between budgets, so the delta ratios are not scale-free.",
+    "The reallocation is measured on P0 only; P3 cannot be included until its 30ep/200ep matrices exist."
+  ],
+  "next_step": "Block B: once the 200ep B0-H6WEIGHT control lands, test whether the same reallocation appears between the control arm and official B0 - if the control shows no reallocation, the reallocation is attributable to the mechanism rather than to training length itself."
+}

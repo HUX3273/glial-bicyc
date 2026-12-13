@@ -1,0 +1,39 @@
+{
+  "round": "R87",
+  "spiral": "S5 (criterion) - executed early because it redefines what a candidate must achieve",
+  "title": "F_last is not statistically resolvable with 3 seeds at the effect sizes H6 actually produces; A_last is marginal, A_inc is strong",
+  "method": {
+    "test": "paired t on the three same-seed deltas, two-sided 95%, df=2 (t_crit = 4.303)",
+    "mde": "minimum detectable effect = t_crit * sd / sqrt(3)",
+    "why": "the pre-registered criterion is a strict inequality on the 3-seed mean; a mean can be strictly larger while the effect is indistinguishable from seed noise, so the mean test alone is not evidence"
+  },
+  "results": {
+    "P0_200ep": {
+      "A_last": {"mean": 1.433, "sd": 0.526, "mde": 1.308, "significant": true, "note": "exceeds MDE by only 10% - one seed drives half the margin (s2 = +1.98)"},
+      "A_inc": {"mean": 1.535, "sd": 0.115, "mde": 0.286, "significant": true, "note": "5.4x MDE, the most robust result in the project"},
+      "F_last": {"mean": -0.623, "sd": 0.831, "mde": 2.063, "significant": false, "note": "3.3x below MDE; seed 0 has the wrong sign"}
+    },
+    "P0_30ep": {
+      "A_last": {"mean": 1.043, "sd": 0.165, "mde": 0.41, "significant": true},
+      "A_inc": {"mean": 0.907, "sd": 0.076, "mde": 0.19, "significant": true},
+      "F_last": {"mean": 0.31, "sd": 0.367, "mde": 0.912, "significant": false}
+    },
+    "P3_30ep": {
+      "A_last": {"mean": 2.223, "sd": 0.394, "mde": 0.979, "significant": true, "note": "2.3x MDE, the strongest A_last result measured"},
+      "A_inc": {"mean": 1.447, "sd": 0.159, "mde": 0.396, "significant": true},
+      "F_last": {"mean": -0.253, "sd": 0.794, "mde": 1.973, "significant": false}
+    }
+  },
+  "conclusions": [
+    "A_inc is the metric H6 improves robustly (5.4x MDE at 200ep, 3/3 seeds, on both protocols). It should carry the paper's main claim.",
+    "A_last is significant but fragile: at 200ep it clears the MDE by only 10% and the margin is dominated by one seed. A candidate that raises the mean without lowering the variance is worth more than one that raises the mean alone.",
+    "F_last can NEVER be declared significant at 3 seeds with the effect sizes H6 produces (0.25-0.62 pp against MDE 0.9-2.1 pp). Reporting 'F_last strictly lower' on the mean is a directional statement, not an established one, and must be labelled as such.",
+    "OPERATIONAL TARGET: an F improvement must reach ~2.1 pp at 200ep to be defensible at 3 seeds. The control arm shows 2.9 pp of latent peak reserve and H6 already converts 2.5 pp of forgetting, so a 2 pp F target is inside the mechanism's demonstrated range, not a wish."
+  ],
+  "implication_for_candidate_selection": {
+    "deprioritised": "C14 (refresh cadence) and k_norm: both change APG's preconditioner, both measured null at 10ep and 30ep with max |delta| <= 0.10 pp. Neither can plausibly move F by 2 pp.",
+    "priority": "anything that changes the peak/forgetting exchange rate itself: the transport's per-direction mix (currently a global scalar OLD_MIX = 0.75) and the onset rule (C18, index-free).",
+    "reason": "the exchange rate is the only quantity measured to control F at a magnitude that matters: the control-to-H6 segment shows 2.54 pp of forgetting bought for 2.01 pp of peak given up, i.e. 1.26 pp of forgetting per pp of peak."
+  },
+  "honest_limitation": "no repetition of the official B0 beyond 3 seeds exists, so run-to-run baseline noise is estimated only from the seed spread; the MDE computed here is a lower bound on the true uncertainty."
+}

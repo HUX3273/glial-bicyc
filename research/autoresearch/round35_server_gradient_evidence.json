@@ -1,0 +1,18 @@
+{
+  "round": 35,
+  "formal_training": false,
+  "hypothesis": "Server C13 diagnostic logs can directly provide actual CE/KD gradient conflict evidence and validate a normalization candidate retrospectively.",
+  "measurement": "Read-only downloaded S1 C13 P0/10ep/seed0 apg_s0.jsonl (320 records, 200 batch records), lebt_s0.jsonl and lossnorm_s0.jsonl. Full APG parse: tasks0-9, 20 batch records/task. lossnorm epochs=170 per task is batch count, s2_mean=4.406873..15.415307. APG feature probe nonzero counts: tasks0-5=0, tasks6-9=20/20. Parameter-group classifier and sqrt(distiller^2+adapter^2) gradient ratios are computed for tasks1-9.",
+  "decision": "PARTIAL_EVIDENCE. Logs support changing parameter-group gradient balance and activation timing, but do not provide a valid CE/KD feature-vector cosine conflict. Zero APG probes before task6 are activation/off-path zeros, not missing-gradient evidence. C13 remains a single incomplete diagnostic.",
+  "next_step": "Quantify APG before/after feature-gradient scaling at active tasks6-9 and compare it with K normalization predictions; keep parameter-group ratios distinct from vector conflict.",
+  "results": {
+    "source": "S1 C13 P0/10ep/seed0",
+    "apg_records": 320,
+    "batch_records": 200,
+    "tasks": [0,1,2,3,4,5,6,7,8,9],
+    "lossnorm_s2_mean_by_task": [4.4068734126932485,5.791237214032342,7.2499112998738005,8.822731646369485,10.67388261907241,11.43194481344784,13.968319724587833,13.926593006358427,15.415306949615479],
+    "parameter_group_ratio_median_by_task": {"1":1.6703607074767461,"2":1.4581924110118245,"3":1.222113789849619,"4":1.2579837464012051,"5":0.8499294163001374,"6":0.7518832984026191,"7":0.6697819078569527,"8":0.6973756081789846,"9":0.772981213765151},
+    "apg_probe_nonzero_by_task": {"0":0,"1":0,"2":0,"3":0,"4":0,"5":0,"6":20,"7":20,"8":20,"9":20},
+    "caveat": "Parameter-group norms are not CE/KD vector cosine conflict; C13 P0/10ep/seed0 has no matched B0/P3/seeds1/2."
+  }
+}

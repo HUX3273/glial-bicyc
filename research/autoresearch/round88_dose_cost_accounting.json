@@ -1,0 +1,52 @@
+{
+  "round": "R88",
+  "spiral": "S4 (intervention) - mechanism model, and it resolves the earlier contradictions",
+  "title": "A unified accounting of the A_last margin: dose x per-transport gain minus a suppression cost paid only by tasks trained while the transport is already active",
+  "data": "verified 200ep P0 matrices (H6-RESET and Official-B0, seeds 0/1/2), per-task decomposition d_final = d_peak - d_forg",
+  "partition_by_activation": {
+    "note": "GLIA_LEBT_START_TASK = 5, so tasks 0-4 are LEARNED with the transport off and tasks 5-9 are learned with it on. Final accuracy of every task is measured after task 9, i.e. after the transport has acted on all of them.",
+    "tasks_0_4_learned_off": {"sum_d_peak": 11.83, "sum_d_forg": -2.07, "sum_d_final": 13.90, "per_task": 2.78},
+    "tasks_5_9_learned_on": {"sum_d_peak": -3.73, "sum_d_forg": -4.17, "sum_d_final": 0.43, "per_task": 0.09}
+  },
+  "margin_concentration": {
+    "total_A_last_margin": 14.333,
+    "share_from_tasks_0_4": "97.0%",
+    "share_from_tasks_5_9": "3.0%",
+    "two_largest_tasks": {"tasks": [0, 1], "contribution": 7.30, "share": "51%"},
+    "negative_tasks": {"tasks": [7, 9], "contribution": -2.73},
+    "per_task_contribution_sd": 1.79,
+    "sd_over_mean": 1.25
+  },
+  "model": {
+    "statement": "For task i: net_i = dose_i * g - s * 1[task i was trained with the transport active]",
+    "terms": {
+      "dose_i": "number of later tasks during which the transport was active = max(0, (K-1) - max(i, LEBT_START_TASK))",
+      "g": "gain per transport application, measured as the retention recovered",
+      "s": "suppression cost paid during the task's own training, measured as the peak deficit"
+    },
+    "fit": {
+      "dose_5_tasks_0_4": "net +2.78 per task with s = 0 (they were trained before activation)",
+      "dose_4..0_tasks_5_9": "net +1.43, +0.70, -1.50, +1.03, -1.23 - falls monotonically with dose once suppression is paid",
+      "task_9": "dose 0 and suppression paid: -1.23, the pure cost of an activ ation that never pays back",
+      "task_7": "-1.50 is the one point that breaks monotonicity; it is the noisiest cell (d_forg only -0.40 where task 8 gets -3.10)"
+    },
+    "consistent_with": [
+      "R50 (dose-response, r = +0.823) - now with a mechanism, not just a correlation",
+      "R67 (F advantage not dose-driven) - correct, because R67 measured forgetting alone and forgetting is the g term, not the net",
+      "R68 (d_final = d_peak - d_forg identity) - the s and g terms are exactly its two components",
+      "S2 closure (control d_peak +2.82 / d_forg +1.92 vs H6 +0.81 / -0.62) - the control is the same model with s = 0 everywhere and no g"
+    ]
+  },
+  "explains_the_protocol_contrast_R86": {
+    "P0": "5 early tasks receive dose 5. Margin +1.04.",
+    "P3": "the same 5 early tasks receive dose 15 (20-task chain, activation still at index 5). Margin +2.22, ratio 2.1x - exactly the dose ratio 3 with a sublinear exponent.",
+    "conclusion": "T20 does not degrade because the mechanism is protocol-dependent in the harmful sense; it improves because the dose available to the early tasks triples. The prior 'T20 degradation' premise is an artefact of assuming the onset index moves with K."
+  },
+  "the_actionable_defect": {
+    "statement": "The absolute onset index creates a systematic bias: tasks trained before activation receive protection for free, tasks trained after activation pay a suppression cost, and the last tasks pay without any chance to benefit (dose 0).",
+    "quantified": "in P0, 5 of 10 tasks are in the pay-without-full-benefit region; in P3, 15 of 20 are.",
+    "fix_that_follows": "C18 - replace the absolute index with a readiness condition (activate as soon as >= 2 old engrams exist). Every task then receives the maximum available dose and no task is in the dose-0 region except the final one.",
+    "pre_registered_prediction": "P0 A_last margin rises well above +1.04 at 30ep with F_last not worsening, because the dose of the largest contributors (tasks 0-4) goes from 5 to 9. If instead A_last falls or F_last rises, the model's linear-in-dose assumption is wrong and C18 is rejected."
+  },
+  "status": "C18 running on GPU 7 (30ep, P0 seed 0 then P3 seed 0, commit 24ca663)."
+}

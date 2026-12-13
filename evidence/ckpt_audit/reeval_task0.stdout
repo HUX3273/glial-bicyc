@@ -1,6 +1,0 @@
-[ckpt] loaded results_d1/cifar100_icarl_bicyc_lebt_d1fd005_200_s1993/models/task0.ckpt
-[ckpt] missing=0 unexpected=0
-  task 0: 10.1000  (n=1000)
-
-A_last (independent) = 10.1000
-per-task: 10.10

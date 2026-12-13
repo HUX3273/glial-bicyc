@@ -1,3 +1,0 @@
-[
-  {"name": "X01_C3_b300_epoch20", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 3.0, "env": {"GLIA_APG_EPOCH_START": "20"}}
-]

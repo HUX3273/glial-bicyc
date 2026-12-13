@@ -1,4 +1,0 @@
-[
-  {"name": "N01_C3_b025_knorm", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 0.25, "env": {"GLIA_APG_K_NORM": "1"}},
-  {"name": "N02_C3_b100_knorm", "approach": "bicyc_lebt_apg", "lebt": true, "apg_mode": "lebt_apg_transport_aware", "beta": 1.0, "env": {"GLIA_APG_K_NORM": "1"}}
-]

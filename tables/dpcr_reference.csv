@@ -1,7 +1,0 @@
-budget,method,seed,A_inc,A_last,Forget,task0_end,source_log,note
-200ep,official DPCR (crop+flip),1993,57.466,43.07,,,evidence/dpcr/dpcr200_s1993.log,DPCR prints only per-task totals; no task x task matrix -> Forget/task0 unavailable
-200ep,official DPCR (crop+flip),1994,59.663,44.57,,,evidence/dpcr/dpcr200_s1994.log,DPCR prints only per-task totals; no task x task matrix -> Forget/task0 unavailable
-30ep,official DPCR (30ep variant),1993,52.658,42.52,,,evidence/dpcr/dpcr30_s1993.log,DPCR prints only per-task totals; no task x task matrix -> Forget/task0 unavailable
-30ep,official DPCR (30ep variant),1994,54.47,43.3,,,evidence/dpcr/dpcr30_s1994.log,DPCR prints only per-task totals; no task x task matrix -> Forget/task0 unavailable
-200ep,official DPCR (crop+flip) [mean],,58.5645,43.82,,,evidence/dpcr/dpcr200_s1993.log; evidence/dpcr/dpcr200_s1994.log,mean over 2 seeds
-30ep,official DPCR (30ep variant) [mean],,53.564,42.91,,,evidence/dpcr/dpcr30_s1993.log; evidence/dpcr/dpcr30_s1994.log,mean over 2 seeds

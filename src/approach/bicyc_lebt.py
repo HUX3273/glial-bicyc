@@ -887,6 +887,11 @@ class Appr(OfficialAppr):
         _transport_routing = os.environ.get("GLIA_H6_TRANSPORT_ROUTING", "routed").strip().lower()
         if _transport_routing not in ("routed", "unrouted"):
             raise ValueError(f"GLIA_H6_TRANSPORT_ROUTING must be routed|unrouted, got {_transport_routing!r}")
+        # C9 smoke gate: the routing choice must be observable in the run log so a
+        # 1-epoch smoke run can prove the switch actually took effect (B2 lesson).
+        print(f"[H6-PI C9] transport routing = {_transport_routing} "
+              f"(A_g = {'routed wrap u+(A(u)-u)@P_A' if _transport_routing == 'routed' else 'plain adapter'})",
+              flush=True)
         A_g = ctl.wrap(adapter, "A") if _transport_routing == "routed" else adapter
         # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
         # The adapter is otherwise supervised only on CURRENT-task features and then

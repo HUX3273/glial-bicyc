@@ -1,0 +1,153 @@
+{
+  "round": 23,
+  "formal_training": false,
+  "hypothesis": "Identity blending and old-class projection change effective gradient dose even when APG K normalization is scale invariant.",
+  "measurement": "Fixed d=64 K, top_k43,free_gain.5,beta1. Actual composition P_eff=(1-b)I+bP then .25P_eff+.75(I-.5Q16Q16^T), b=.1/1. 256 random gradients per cell, scale.01/1/100,k_norm off/on. Seed20261223.",
+  "decision": "CONFIRMED dose distinction: normalized P is scale invariant, but final gradient gain depends on blend and old projection; k_norm does not preserve raw H6 dose. Candidate must be evaluated as a mechanism change, not a no-op unit conversion.",
+  "next_step": "Check whether APG time-constant calibration itself is invariant to epoch budget when expressed in updates, and identify remaining task-length assumptions.",
+  "results": {
+    "rng_seed": 20261223,
+    "dimension": 64,
+    "batch_gradients": 256,
+    "old_projection": {
+      "rank": 16,
+      "lambda": 0.5,
+      "mix": 0.75
+    },
+    "cells": [
+      {
+        "scale": 0.01,
+        "k_norm": false,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6024875929755253,
+        "P_eff_max_eig": 1.0124987500937424,
+        "gradient_gain_rms": 0.9225195858707784,
+        "gradient_gain_mean_row_norm": 0.9220395481794575,
+        "gradient_gain_q05": 0.8735368276351307,
+        "gradient_gain_q95": 0.960853113293509
+      },
+      {
+        "scale": 0.01,
+        "k_norm": false,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.3998759297552498,
+        "P_eff_max_eig": 1.1249875009374217,
+        "gradient_gain_rms": 0.9243398726367004,
+        "gradient_gain_mean_row_norm": 0.9230487216249754,
+        "gradient_gain_q05": 0.8538542932350794,
+        "gradient_gain_q95": 0.984075852075562
+      },
+      {
+        "scale": 0.01,
+        "k_norm": true,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6067784478598472,
+        "P_eff_max_eig": 1.01249984246994,
+        "gradient_gain_rms": 0.9239503091233113,
+        "gradient_gain_mean_row_norm": 0.923446367819842,
+        "gradient_gain_q05": 0.8783637724295054,
+        "gradient_gain_q95": 0.9565146171481498
+      },
+      {
+        "scale": 0.01,
+        "k_norm": true,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.44278447859847214,
+        "P_eff_max_eig": 1.1249984246994018,
+        "gradient_gain_rms": 0.9525748144996774,
+        "gradient_gain_mean_row_norm": 0.9510910296481452,
+        "gradient_gain_q05": 0.8841248939081853,
+        "gradient_gain_q95": 1.0064755003680355
+      },
+      {
+        "scale": 1.0,
+        "k_norm": false,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6002499875009374,
+        "P_eff_max_eig": 1.0123759297552462,
+        "gradient_gain_rms": 0.9132535524474548,
+        "gradient_gain_mean_row_norm": 0.9127868744314317,
+        "gradient_gain_q05": 0.8675786839258509,
+        "gradient_gain_q95": 0.9561741548440001
+      },
+      {
+        "scale": 1.0,
+        "k_norm": false,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.3774998750093739,
+        "P_eff_max_eig": 1.1237592975524608,
+        "gradient_gain_rms": 0.8528651143373172,
+        "gradient_gain_mean_row_norm": 0.8511109746142853,
+        "gradient_gain_q05": 0.7851251042861624,
+        "gradient_gain_q95": 0.9105623410100938
+      },
+      {
+        "scale": 1.0,
+        "k_norm": true,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6067784478598471,
+        "P_eff_max_eig": 1.0124998424699398,
+        "gradient_gain_rms": 0.9223580005718022,
+        "gradient_gain_mean_row_norm": 0.9216736728010245,
+        "gradient_gain_q05": 0.8707255333002888,
+        "gradient_gain_q95": 0.9604882981707188
+      },
+      {
+        "scale": 1.0,
+        "k_norm": true,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.4427844785984726,
+        "P_eff_max_eig": 1.1249984246994016,
+        "gradient_gain_rms": 0.9471038802656799,
+        "gradient_gain_mean_row_norm": 0.9460046770739872,
+        "gradient_gain_q05": 0.8914493445998655,
+        "gradient_gain_q95": 0.9937058339489924
+      },
+      {
+        "scale": 100.0,
+        "k_norm": false,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6000249999875001,
+        "P_eff_max_eig": 1.0051776695298071,
+        "gradient_gain_rms": 0.905449897181732,
+        "gradient_gain_mean_row_norm": 0.9053969117892761,
+        "gradient_gain_q05": 0.8597953921514293,
+        "gradient_gain_q95": 0.9436183154248876
+      },
+      {
+        "scale": 100.0,
+        "k_norm": false,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.37524999987500013,
+        "P_eff_max_eig": 1.0517766952980707,
+        "gradient_gain_rms": 0.7636790136449053,
+        "gradient_gain_mean_row_norm": 0.762789400418215,
+        "gradient_gain_q05": 0.7024022246167975,
+        "gradient_gain_q95": 0.8179015426288323
+      },
+      {
+        "scale": 100.0,
+        "k_norm": true,
+        "blend": 0.1,
+        "P_eff_min_eig": 0.6067784478598476,
+        "P_eff_max_eig": 1.0124998424699403,
+        "gradient_gain_rms": 0.9223713308434325,
+        "gradient_gain_mean_row_norm": 0.9221934580296599,
+        "gradient_gain_q05": 0.8755495516709165,
+        "gradient_gain_q95": 0.9625262358914091
+      },
+      {
+        "scale": 100.0,
+        "k_norm": true,
+        "blend": 1.0,
+        "P_eff_min_eig": 0.4427844785984724,
+        "P_eff_max_eig": 1.1249984246994011,
+        "gradient_gain_rms": 0.9441730623298595,
+        "gradient_gain_mean_row_norm": 0.9444724129095583,
+        "gradient_gain_q05": 0.879284313479641,
+        "gradient_gain_q95": 0.9978046469659371
+      }
+    ],
+    "limitation": "Random gradients and synthetic K; no actual H6 gradient distribution or performance result."
+  }
+}

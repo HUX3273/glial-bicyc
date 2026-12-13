@@ -126,6 +126,8 @@ def main() -> int:
     ap.add_argument("--protocol", default="P0", choices=sorted(PROTOCOLS))
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="b0_official")
+    ap.add_argument("--arm", default="Official-B0", choices=["Official-B0", "B0-H6WEIGHT"],
+                    help="Official baseline or weight-matched bicyc-only control.")
     args = ap.parse_args()
 
     repo = check_repo()
@@ -143,7 +145,9 @@ def main() -> int:
             f"{slice_identity['flat_order_sha256']} != {P3_FLAT_ORDER_SHA256}")
 
     run_root = pathlib.Path(args.run_root).resolve()
-    run_id = f"B0-{args.protocol}_s{args.seed}_{repo['commit'][:12]}_{args.tag}"
+    run_id = f"{args.arm}-{args.protocol}_s{args.seed}_{repo['commit'][:12]}_{args.tag}"
+    weight_control = args.arm == "B0-H6WEIGHT"
+    lamb = 1.0 if weight_control else 5.0
     run_dir = run_root / run_id
     if run_dir.exists():
         raise RuntimeError(f"run dir already exists, refusing to overwrite: {run_dir}")
@@ -152,7 +156,8 @@ def main() -> int:
     identity = {
         "created_utc": utc(),
         "run_id": run_id,
-        "arm": "Official-B0",
+        "arm": args.arm,
+        "lebt_apg_enabled": False,
         "protocol": args.protocol,
         "protocol_desc": proto["desc"],
         "num_tasks": k,
@@ -164,7 +169,7 @@ def main() -> int:
         "official_src": str(OFF_SRC),
         "data": data,
         "class_order": slice_identity,
-        "hyperparameters": {"lamb": 5.0, "lambda_bi": 5.0, "lambda_cycle": 2.0,
+        "hyperparameters": {"lamb": lamb, "lambda_bi": 2.95 if weight_control else 5.0, "lambda_cycle": 2.0,
                             "lambda_pair": 0.05, "batch_size": 256, "S": 64,
                             "classifier": "bayes", "distillation": "projected_bi",
                             "lr": 0.1, "weight_decay": 5e-4, "lr_backbone": 0.01,
@@ -191,7 +196,7 @@ def main() -> int:
 
     dataset_config["cifar100_icarl"]["path"] = str(DATA)
 
-    run_name = f"B0_OFFICIAL_{args.protocol}_{args.nepochs}ep_s{args.seed}"
+    run_name = f"{args.arm}_{args.protocol}_{args.nepochs}ep_s{args.seed}"
     argv = [
         "--gpu", "0",
         "--approach", "bicyc",
@@ -203,16 +208,24 @@ def main() -> int:
         "--criterion", "ce",
         "--classifier", "bayes",
         "--S", "64",
-        "--lamb", "5",
+        "--lamb", str(lamb),
         "--lr", "0.1",
         "--weight-decay", "5e-4",
+        "--lr-backbone", "0.01",
+        "--lr-adapter", "0.01",
+        "--momentum", "0.9",
+        "--clipping", "1.0",
+        "--alpha", "1.0",
+        "--beta", "1.0",
         "--normalize",
         "--rotation",
         "--distillation", "projected_bi",
-        "--lambda-bi", "5",
-        "--lambda-cycle", "2",
+        "--lambda-bi", "2.95" if weight_control else "5",
+        "--lambda-cycle", "2.0",
         "--pair-preserve",
         "--lambda-pair", "0.05",
+        "--num-workers", "4",
+        "--log", "disk",
         "--seed", str(args.seed),
         "--exp-name", run_name,
         "--results-path", str(run_dir),
@@ -233,7 +246,8 @@ def main() -> int:
     met = compute_official_metrics(matrix, [nc] * k)
     summary = {
         "metric_definition_version": met["metric_definition_version"],
-        "arm": "Official-B0",
+        "arm": args.arm,
+        "lebt_apg_enabled": False,
         "protocol": args.protocol,
         "num_tasks": k,
         "nc_first_task": nc,

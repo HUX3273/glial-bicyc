@@ -1,0 +1,21 @@
+{
+  "round": 41,
+  "formal_training": false,
+  "hypothesis": "Intercepting main_incremental in a no-training source smoke can prove the runner emits the intended argv/environment for default and k_norm candidate configurations.",
+  "measurement": "On exact 48db167 archive smoke repo, import fsccl74/run_h6_reset.py and replace main_incremental with a capture-only test double that raises before training. Run default and --apg-k-norm1 with P0,10ep,seed0,lossnorm off. Both reached interception, training_batches=0. Captured env asserts k_norm0/1, no GLIA_LOSSNORM, fixed LEBT start5/APG start6, same frozen hash2d93f81d...b287. argv asserts num_tasks10,nc_first10,nepochs10,seed0 and apg_stage present. First invocation had an incorrect extra argv script path and was rejected by argparse before training; corrected harness then passed.",
+  "decision": "RUNNER_ARGV_ENV_BINDING_PASS. The candidate switch reaches main_incremental as intended without modifying frozen base or B0. This is not a real Appr instantiation, training smoke or performance result; generated run dirs belong to interception only.",
+  "next_step": "Check official B0 argv against the same captured H6 settings and pre-register the smallest paired P0/P3 10ep diagnostic matrix, including required raw matrix/identity outputs and no short-budget KEEP rule.",
+  "results": {
+    "candidate_commit": "48db1678d827de4f01c17c07a401c75d456ad953",
+    "intercepted_runner_calls": 2,
+    "training_batches": 0,
+    "knorm_default_env": "0",
+    "knorm_candidate_env": "1",
+    "lossnorm_absent_in_both": true,
+    "same_frozen_base_hash": true,
+    "same_protocol_seed_budget": true,
+    "real_appr_instantiated": false,
+    "performance_claim": false,
+    "initial_harness_error": "Unrecognized script-path argument, corrected before passing run; no training occurred."
+  }
+}

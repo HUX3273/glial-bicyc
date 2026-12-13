@@ -98,6 +98,9 @@ def collect_matrix(acc_tag_path: pathlib.Path) -> dict:
     metrics["matrix"] = [[float(x) for x in row] for row in matrix]
     # Keep the legacy field name only as an alias; its value is canonical F_last.
     metrics["Forget"] = metrics["F_last"]
+    metrics["mean_final"] = metrics["per_task_final_accuracy"]
+    metrics["mean_diag"] = [float(matrix[i, i]) for i in range(10)]
+    metrics["forget_task"] = metrics["per_task_forgetting"]
     return metrics
 
 
@@ -227,7 +230,7 @@ def main() -> int:
     run_name = f"T05_AR_FSCCL74_{args.arm}_s{args.seed}"
     diag_root = run_dir / "diag"
     diag_root.mkdir(parents=True, exist_ok=True)
-    approach = "bicyc_iusm" if iusm else "bicyc_lebt_apg"
+    approach = "bicyc_lebt_apg"
     argv = [
         "--gpu", "0",
         "--approach", approach,

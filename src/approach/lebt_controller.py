@@ -751,6 +751,26 @@ class LEBTController(torch.nn.Module):
         # tested from logs instead of requiring a new instrumented run.
         self._e_old = e_old.detach().clone()
         self._old_sig_trace = float(torch.diagonal(Sig).sum())
+        # C24 instrumentation: the scale-free reliability of the old-class Gaussian
+        # model, i.e. between-class scatter over within-class scatter
+        #        SNR = tr(S_b) / mean_i tr(Sigma_i)
+        # where S_b is the scatter of the n_old class means.  Every quantity in the
+        # onset rules tested so far (task index, class count, total trace, per-class
+        # trace) failed to separate a harmful early onset in P0 from a harmless one in
+        # P3; SNR is the quantity a Gaussian transport actually needs to be reliable,
+        # so it is logged before any rule uses it.  Write-only: no branch reads it.
+        self._old_snr = None
+        self._old_between_trace = None
+        try:
+            if n_old >= 2:
+                M = appr.means[:n_old].detach().float()
+                Mc = M - M.mean(0, keepdim=True)
+                between = float((Mc.t() @ Mc).diagonal().sum() / float(n_old))
+                within = max(float(torch.diagonal(Sig).sum()), 1e-12)
+                self._old_between_trace = between
+                self._old_snr = between / within
+        except Exception:                     # diagnostics must never break a run
+            self._old_snr = None
         # --- ECAF layer 1: discriminative structure of the old engrams -----------------
         # The Fisher operator answers "which directions separate the old CLASSES",
         # which is the object classification actually needs; the covariance energy
@@ -1982,6 +2002,11 @@ class LEBTController(torch.nn.Module):
             "lebt_rank_k": int(self.k_act),
             "lebt_rank_per_old_class": (round(float(self.k_act) / n_old, 5) if n_old > 0 else None),
             "lebt_old_sig_trace": round(float(getattr(self, "_old_sig_trace", 0.0)), 6),
+            "lebt_old_snr_between_over_within": (
+                round(float(self._old_snr), 8) if getattr(self, "_old_snr", None) else None),
+            "lebt_old_between_trace": (
+                round(float(self._old_between_trace), 6)
+                if getattr(self, "_old_between_trace", None) else None),
             "lebt_old_sig_trace_per_class": (round(float(getattr(self, "_old_sig_trace", 0.0)) / n_old, 8)
                                              if n_old > 0 else None),
         })

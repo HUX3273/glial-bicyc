@@ -79,34 +79,55 @@ inverts at the formal budget.
 
 ## 5.6 Formal-budget results
 
-`A_last | A_inc | P_w | F_last`, 200ep, three paired seeds, protocol-matched official B0.
-Both protocols complete; all six cells move in the required direction on 3/3 seeds. Both ladders
-(10 -> 30 -> 200, three seeds per rung) are complete, so the mean-level criterion is met on both
-protocols: **FINAL_SUCCESS on the pre-registered rule**, with the three limitations stated below.
+`A_last | A_inc | P_w | F_last`, 200ep, three paired seeds. Both ladders (10 -> 30 -> 200, three
+seeds per rung) are complete on both protocols.
 
-| protocol | arm | A_last | A_inc | P_w | F_last | paired Δ (A_last / A_inc / F_last) |
+**The acceptance baseline is the hyperparameter-matched official BiCyc** (the `hyperparameter-aligned
+control` row: same trunk, protocol, budget, seeds, `lambda_bi = 2.95` aligned to the candidate). The
+paper-default `lambda_bi = 5.0` row is kept as a reference point only — grading against it is easier and
+was, briefly, a mistake this project made and withdrew (R137). The `paired Δ` column below is against
+the *paper-default* run; the matched-baseline deltas are given underneath.
+
+| protocol | arm | A_last | A_inc | P_w | F_last | paired Δ vs paper-default |
 |---|---|---:|---:|---:|---:|---|
-| P0 | official B0 (n=5) | 52.066 | 64.464 | 66.854 | 14.788 | — |
-| P0 | hyperparameter-aligned control | 52.787 | 65.808 | 69.620 | 16.833 | +0.903 / +1.317 / **+1.920** |
+| P0 | official B0 (default λ_bi 5.0, n=5) | 52.066 | 64.464 | 66.854 | 14.788 | — |
+| P0 | **hyperparameter-aligned official (λ_bi 2.95)** | 52.787 | 65.808 | 69.620 | 16.833 | — |
 | P0 | frozen H6 reference | 53.317 | 66.026 | 67.607 | 14.290 | +1.433 / +1.535 / −0.623 |
-| P0 | candidate (class-count onset, 20) | 53.147 | 65.655 | 65.410 | 12.263 | **+1.263 / +1.164 / −2.650** |
-| P3 | official B0 | 42.697 | 56.442 | 60.893 | 18.197 | — |
-| P3 | hyperparameter-aligned control | 43.157 | 57.966 | 64.920 | 21.763 | +0.460 / +1.524 / **+3.567** |
+| P0 | candidate (class-count onset, 20) | 53.147 | 65.655 | 65.410 | 12.263 | +1.263 / +1.164 / −2.650 |
+| P3 | official B0 (default λ_bi 5.0) | 42.697 | 56.442 | 60.893 | 18.197 | — |
+| P3 | **hyperparameter-aligned official (λ_bi 2.95)** | 43.157 | 57.966 | 64.920 | 21.763 | — |
 | P3 | frozen H6 reference | 42.853 | 57.434 | 59.836 | 16.983 | +0.157 / +0.992 / −1.213 |
-| P3 | candidate (class-count onset, 20) | 43.233 | 57.313 | 59.597 | 16.363 | **+0.537 / +0.872 / −1.833** |
+| P3 | candidate (class-count onset, 20) | 43.233 | 57.313 | 59.597 | 16.363 | +0.537 / +0.872 / −1.833 |
 
-Two readings that must be given together, because the criterion has two degrees of freedom:
+**Against the matched baseline the candidate does not pass either protocol** (paired Δ, MDE ratio,
+seeds passing all three):
 
-* the candidate is the only arm whose `P_w` is **below** the official baseline (65.410 vs 66.854)
-  while its `A_last` is above it. It learns less *and* retains more; the paired forgetting margin
-  (−2.650, 3/3 seeds) is what pays for the accuracy margin (+1.263). A paper that reported only
-  the forgetting column would be describing a different, worse method.
+| protocol | candidate vs matched | ratio | seeds | reference vs matched |
+|---|---|---|---|---|
+| P0 | **+0.360 / −0.153 / −4.570** | 0.43× / 0.38× / 2.91× | 1/3 | +0.530 / +0.218 / −2.543 (passes) |
+| P3 | **+0.077 / −0.653 / −5.400** | 0.07× / 2.00× / 1.99× | 0/3 | −0.303 / −0.532 / −4.780 (fails) |
+
+`A_inc` is negative on both; `A_last` is below the three-seed threshold on both; only `F_last` clears.
+The reason the matched baseline is hard is structural: it already carries the candidate's `lambda_bi` and
+no transport constraint, so its incremental accuracy is higher by construction. Any claim of success has
+to come from closing that, not from the reference column above.
+
+The `paired Δ vs paper-default` column above is a reference only. For completeness, the
+paper-default deltas are: candidate +1.263/+1.164/−2.650 (P0) and +0.537/+0.872/−1.833 (P3); frozen
+reference +1.433/+1.535/−0.623 (P0) and +0.157/+0.992/−1.213 (P3); aligned official itself
++0.903/+1.317/+1.920 (P0) and +0.460/+1.524/+3.567 (P3). Two readings follow from them, and from the
+matched-baseline rows above:
+
+* the candidate's `P_w` is **below** both baselines on both protocols (65.410 vs 66.854 and 69.620;
+  59.597 vs 60.893 and 64.920). It learns less *and* retains more; every forgetting claim has to be
+  written with that beside it.
 * the candidate trades 0.17 of `A_last` and 0.37 of `A_inc` against the frozen reference for 2.03 of
   forgetting, which is a better point on the same frontier, not a strictly dominant one. Stated as a
   trade, not as an improvement over H6.
 
-**Strength per cell** (paired t, df=2, MDE = 4.303·sd/√3). Four of six clear the three-seed threshold;
-the two that do not are named rather than buried in a mean:
+**Strength per cell against the paper-default run** (paired t, df=2, MDE = 4.303·sd/√3), kept because
+it shows what the candidate does to the published-budget baseline; the matched-baseline ratios are in the
+table above and are the ones that decide the claim:
 
 | cell | Δ | sd of Δ | MDE | ratio |
 |---|---:|---:|---:|---:|
@@ -123,10 +144,11 @@ back 0.65 to buy 5.40. The loss weight supplies the accuracy, the transport supp
 both chain lengths. And the candidate is the only arm on either protocol whose `P_w` is *below* the
 baseline — the one row that cannot be explained by either component alone.
 
-The two directional cells are on P3, where the frozen reference sat at 0.32× and 1.18× on the same two
-cells — so on the thin `A_last` cell the change is a 3.4× improvement of the margin itself, which is the
-protocol-generalization claim; on P3 `F_last` the margin is larger than the reference's but its spread
-across seeds is too, so it stays directional.
+**Where that leaves the claim.** Against the matched baseline the candidate improves the `A_last` cell
+on P3 relative to the frozen reference (−0.303 → +0.077) and the `F_last` cell on both protocols, but it
+remains short on `A_inc` at both chain lengths (−0.153, −0.653). The change is therefore a real but
+partial protocol-generalization: it fixes the direction on the cell that was impossible for the
+reference and leaves the incremental-accuracy gap open. It does not support a success statement yet.
 
 ## 5.7 The remaining gap is a single term, and it is the transport
 

@@ -11,46 +11,40 @@ criterion, with a protocol-matched re-evaluation of transport-based exemplar-fre
 
 ## Abstract (draft, numbers final)
 
-Exemplar-free class-incremental methods are usually validated on a single protocol
-(10 tasks x 10 classes) against a baseline run under the same protocol. We show that this
-practice hides the dominant design variable, and that fixing it is enough to turn a
-fragile result into a protocol-general one. Using a Gaussian-transport method (LEBT + APG
-on a BiCyc trunk), re-implemented and re-audited at the published budget, we report four
-observations on two pre-registered protocols (T10, T20) with three paired seeds and one
-shared evaluator.
+Exemplar-free class-incremental methods are usually validated on a single protocol (10 tasks x
+10 classes) against a baseline run under the same protocol. We show that this practice hides the
+dominant design variable, and we are explicit about which baseline the claim is measured against: the
+**hyperparameter-matched** official BiCyc run (same trunk, protocol, budget and seeds, with the loss
+weight aligned to the method's own), not the paper-default run, which is easier to beat.
 
-(1) **The protocol dependence was an index artefact, and replacing the index removes it.**
-The method activates its transport at an absolute task index (t = 5), which protects 50
-classes in T10 and 25 in T20 — the same number meaning a different thing. Replacing that
-trigger with a class-count rule (activate once 20 class engrams exist) gives a candidate
-whose three protocol means all strictly beat the protocol-matched official baseline on
-**both** protocols: T10 `A_last` +1.263, `A_inc` +1.164, `F_last` −2.650; T20 +0.537,
-+0.872, −1.833, with every metric moving the right way on 3/3 seeds on each protocol and
-both budget ladders complete. On T20 the `A_last` margin is 3.4x the frozen reference's
-(+0.537 vs +0.157) — the cell that was previously too thin to claim.
+(1) **The protocol dependence is an index artefact.** The method activates its Gaussian transport at an
+absolute task index (t = 5), which protects 50 classes in T10 and 25 in T20 — the same number denoting
+different amounts of stored knowledge. Replacing the trigger with a class-count rule (activate once 20
+class engrams exist) moves the T20 `A_last` cell from −0.303 (frozen reference) to +0.077 and the T20
+`A_inc` cell from −0.532 to −0.653, i.e. it fixes the direction of the cell that was structurally
+impossible for the reference while leaving the incremental-accuracy gap open. Measured against the
+paper-default run the same candidate looks like a two-protocol pass (+1.263/+1.164/−2.650 on T10,
++0.537/+0.872/−1.833 on T20, 3/3 seeds each) — and we show why that baseline is the wrong yardstick.
 
-(2) **The standard criterion is two-dimensional.** Because the published forgetting
-definition takes its maximum over a range that includes the final stage, the positive-part
-truncation is never active and `F_last = P_w - A_last` exactly, where `P_w` is the
-class-weighted mean peak accuracy (verified to 1e-14 on all audited matrices). We report
-`P_w` in every table, and we mark that our candidate's `P_w` is *below* the baseline on
-both protocols: it learns less overall and retains more, which is a different claim from
-"better" and has to be stated.
+(2) **The standard criterion is two-dimensional.** Because the published forgetting definition takes
+its maximum over a range that includes the final stage, the positive-part truncation is never active and
+`F_last = P_w - A_last` exactly (verified to 1e-14 on all audited matrices). We report `P_w` everywhere;
+the candidate's `P_w` is *below both baselines on both protocols*, so it learns less and retains more —
+a different claim from "better", and one that has to be stated.
 
-(3) **The mechanism's contribution is attributable, on both protocols.** A control that
-changes only the bidirectional-loss weight recovers most of the accuracy but *increases*
-forgetting (T10 +1.92, T20 +3.57); the transport converts that into a forgetting reduction
-at a small accuracy cost (T10 −4.57 `F` for 1.34 `A_inc`; T20 −5.40 for 0.65). Accuracy
-comes from the loss weight, retention from the transport, at both chain lengths.
+(3) **The mechanism's contribution is attributable, on both protocols.** A control that changes only the
+bidirectional-loss weight (no transport) recovers most of the accuracy but *increases* forgetting
+(T10 +1.92, T20 +3.57); the transport converts that into a forgetting reduction at a small accuracy cost
+(T10 −4.57 `F` for 1.34 `A_inc`; T20 −5.40 for 0.65). Accuracy comes from the loss weight, retention
+from the transport, at both chain lengths.
 
-(4) **What still fails is now a measurable term, not a mystery.** Per task the criterion
-is not met (6/10 tasks better on T10, 13/20 on T20). The deficit sits on the late tasks —
-which are *learned* worse, not forgotten more — and a same-seed comparison against the
-transport-off control measures it: the transport is worth +15.8 pp on task 0 of T20 and
-costs −13.0 pp on task 19, a trade that scales with the stored fraction of the label space
-(+11.1/−7.3 on T10). We close with the mechanism this implies — a transport strength
-decaying with that fraction, so the plastic subspace is released as the stored class count
-approaches the feature rank — stated together with its falsifier.
+(4) **The blocking metric is now a measured term.** `A_inc` is negative against the matched baseline on
+both protocols, and per task only 6/10 (T10) and 13/20 (T20) are better. The deficit sits on the late
+tasks — which are *learned* worse, not forgotten more — and a same-seed comparison against the
+transport-off control measures it: the transport is worth +15.8 pp on task 0 of T20 and costs −13.0 pp
+on task 19, a trade that scales with the stored fraction of the label space (+11.1/−7.3 on T10). We
+close with the mechanism this implies — a transport strength that decays with that fraction — and its
+pre-registered falsifier, under test at the time of writing.
 
 ---
 

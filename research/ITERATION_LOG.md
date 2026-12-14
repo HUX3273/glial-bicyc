@@ -419,6 +419,10 @@ P0/30ep seed 2 is the last missing cell; everything else in the ladder is comple
 
 ## R136 — FINAL_SUCCESS, on the pre-registered criterion, with three limitations attached
 
+> **[Superseded by R137.]** This entry graded against the paper-default official B0 (λ_bi 5.0). The
+> acceptance baseline is the hyperparameter-matched official B0 (λ_bi 2.95); against it the verdict is
+> `NOT_YET` on both protocols. Kept as written because the log is append-only.
+
 P0/30ep seed 2 landed, which was the last missing cell. Both ladders are now 10:[0,1,2] 30:[0,1,2]
 200:[0,1,2], and `final_verdict.py` prints **P0 PASS / P3 PASS / overall FINAL_SUCCESS**;
 `final_audit.py` reports PASS on §1 (formal budget both sides), §2 (ladder) and §3 (pairing and attempt

@@ -811,3 +811,22 @@ over U20 at 10ep) but gives back retention (F margin −0.787 vs −1.387). This
 trade the acceptance rule needs resolved at the formal budget. C30's ladder is
 10ep(3 seeds) DONE, 30ep(0 seeds) MISSING, 200ep(0) — so unfreezing means C30 30ep x3
 FIRST, then 200ep only if the 30ep screen passes. No jump to the formal budget.
+
+**C001 identity collision found and fixed (R149).** The first C001 verdict attempt said
+"no candidate run" because `build_registry.py` did not register `h6_variant` in
+`KNOB_KEYS`: C001 rows carried the same `candidate_knobs` as U20, so the two different
+candidates were indistinguishable (and would be de-duplicated into one). Added
+`h6_variant` to KNOB_KEYS and `legacy` to DEFAULTS (so the legacy smoke keeps the same
+identity as U20, which is correct — they are byte-identical). Rebuilt: C001 ->
+`...;h6_variant=C001`, legacy/U20 -> `lebt_onset=count;lebt_onset_classes=20`.
+
+With that fixed, **C001 P0/10ep = SCREEN_PASS**: paired +2.287/+1.474/-1.313,
+A_last/A_inc at 1.65x/1.71x MDE, F 0.69x (not judged at a screening budget).
+P_w 28.473 vs baseline 27.500 — unlike U20, C001's peak accuracy is ABOVE the matched
+baseline, so the continuous gate does not buy retention by learning less.
+
+**Operational abort (mine, recorded).** A C001 P3 s2 launch was refused by the dirty-tree
+guard (rc=1) because I had copied the edited `build_registry.py` into the server working
+copy instead of committing it. Guard behaved correctly. Fixed by syncing the commit via
+bundle; the seed will be rerun under a fresh tag. No result was produced by the aborted
+attempt.

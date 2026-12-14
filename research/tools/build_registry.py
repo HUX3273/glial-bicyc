@@ -82,8 +82,9 @@ KNOB_KEYS = ("lebt_onset", "lebt_onset_classes", "lebt_onset_energy", "lebt_scop
              "lebt_frac_mode", "lebt_frac_kappa",
              "apg_frac_mode", "apg_frac_kappa",
              "apg_onset", "apg_onset_classes", "apg_subspace", "apg_refresh_mode",
-             "apg_refresh_n", "apg_k_norm", "apg_old_k_cover", "lossnorm", "lambda_bi")
-DEFAULTS = (None, "", "fixed", "off", "full", -1, 0, 0.0, 2.95, "2.95")
+             "apg_refresh_n", "apg_k_norm", "apg_old_k_cover", "lossnorm", "lambda_bi",
+             "h6_variant")
+DEFAULTS = (None, "", "fixed", "off", "full", "legacy", -1, 0, 0.0, 2.95, "2.95")
 
 
 def knobs(ident, args):

@@ -910,3 +910,14 @@ not judged here (R125/R131). C001's P_w is ABOVE the matched baseline on P0 (28.
 C001 now has its 10ep rung on both protocols and is eligible for 30ep. Per the Brain's
 CYCLE-01 schedule it proceeds to 30ep; resource priority remains C30 30ep (sole pre-written
 fallback, already running on GPUs 1/3/5). C001 30ep seeds will fill free cards as available.
+
+**R154 — identified baseline gap: no P0/30ep hyperparameter-matched baseline.** While
+preparing the C30 30ep verdict, `final_verdict` showed P0/30ep has only the paper-default
+official baseline (`official_baseline`, seeds 0/1/2) — the `B0-H6WEIGHT` (aligned_control)
+arm exists at 10ep and 200ep but NOT at 30ep. Since R137 locked the acceptance baseline to
+the matched arm, and C001's 10ep screen already used it, screening should be consistent:
+`run_b0_official.py --arm B0-H6WEIGHT --nepochs 30 --protocol P0` can produce it. Queued as
+a to-do once a card frees (all six of our cards are occupied by C30/C001 30ep runs now).
+No verdict will be issued on a missing or substituted baseline.
+
+C30 30ep s1 landed (37.170/49.683/11.320); s0/s2 still running. C001 30ep s0/s1 running.

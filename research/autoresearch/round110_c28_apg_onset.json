@@ -1,0 +1,42 @@
+{
+  "round": 110,
+  "title": "C28: replace the APG activation index, the exact boundary of the per-task deficit",
+  "date": "2026-12-14",
+  "trigger": "Research Brain observation: final accuracy is better on only 6/10 tasks and the loss is systematic in the second half - is it tied to APG switching on at task 6?",
+  "evidence_for_the_hypothesis": {
+    "boundary_check": "per-task delta (candidate vs archived official B0, P0 200ep, 3 paired seeds): tasks 0-5 are +8.20/+5.80/+4.00/+1.13/+2.20/+0.27 and tasks 6-9 are -1.03/-2.20/-1.87/-3.87. The sign change is exactly at task 6.",
+    "code_fact": "src/approach/glia61/config.py: GLIA_APG_START_TASK = '6', read by bicyc_apg.py:111 and applied at the gate 'if t < self.apg_start_task or t > self.apg_end_task' - an ABSOLUTE task index.",
+    "prior_record": "R59/R60 listed three protocol dependences requiring removal: the absolute onset index, a fixed rank against a growing class count, and the step-based refresh cadence. Only the LEBT onset was replaced (C25 family). The APG index was left in, so the boundary is a known-unfinished item rather than a surprise.",
+    "decomposition": "using d_final = d_peak - d_forg on the same table, task 8 has d_peak = -5.17 with d_forg = -3.30: the late tasks learn WORSE and forget LESS, i.e. the deficit is a peak-learning deficit, not a retention failure."
+  },
+  "what_the_index_costs": {
+    "P0": "index 6 fires with 60 old class means = 50% of a 10-task chain",
+    "P3": "index 6 fires with 30 old class means = 30% of a 20-task chain",
+    "consequence": "the same constant denotes different relative positions, so the mechanism is engaged at a different point in each protocol - the definition of a protocol dependence"
+  },
+  "change": {
+    "files": ["src/approach/bicyc_apg.py", "fsccl74/run_h6_reset.py", "tests/test_apg_onset.py"],
+    "interface": "--apg-onset {fixed,count,never} with --apg-onset-classes N (default 60)",
+    "fixed": "bit-identical to the frozen behaviour: no key enters run_cfg, and the U20 recomputation stays 5fee9b85",
+    "count": "activate once N old class means exist, read from the model's own stored statistics (no task index, no task count, no future information)",
+    "never": "routing stays off for the whole chain while the APG state still accumulates, which isolates the routing contribution",
+    "arithmetic_pinned_by_test": "count/60 reproduces P0's task 6 exactly and lands at task 12 on P3; count/20 activates together with the LEBT onset (task 2 on P0, task 4 on P3)"
+  },
+  "preregistered_experiment": {
+    "budget": "200ep, P0, seed 0 first (30ep is a known biased instrument for activation-timing questions, R102)",
+    "arms": [
+      {"id": "A", "flags": "--apg-onset never", "prediction_if_hypothesis_holds": "tasks 6-9 recover toward zero and A_inc/A_last rise, while F_last worsens by roughly the amount the routing was buying"},
+      {"id": "B", "flags": "--apg-onset count --apg-onset-classes 20", "prediction": "engaging the routing 4 tasks earlier than the frozen index either helps (more consolidation) or hurts (more peak suppression); the sign decides which half of the trade-off the index was serving"}
+    ],
+    "decision_rule": "if A removes the tasks-6..9 deficit, the index is confirmed as the cause and the class-based replacement becomes the candidate for the formal ladder; if A changes nothing, the deficit lives elsewhere and the next probe is C27 (eval path) at 200ep"
+  },
+  "promotion_question_answer": {
+    "question": "does the current candidate meet the threshold to advance from P0 to the other protocols?",
+    "answer": "no",
+    "reasons": [
+      "the stated goal requires every task to beat the matched baseline; the candidate wins 6/10 on final accuracy",
+      "against the hyperparameter-aligned control at 200ep, A_last is +0.530 with MDE 1.405 - not resolvable",
+      "the P3 aligned baseline is still running, so P3 has no aligned verdict at all"
+    ]
+  }
+}

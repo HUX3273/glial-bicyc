@@ -54,6 +54,13 @@ _FUSION_MODES = ("lebt_apg_transport_aware", "lebt_apg_naive")
 _PARSER_MODES = _APG_MODES + _FUSION_MODES
 
 
+def apg_gate_open(n_old: int, need: int, end_task: int, t: int) -> bool:
+    """Pure helper for the count-based APG onset, kept testable without a model."""
+    if t > end_task:
+        return False
+    return int(n_old) >= int(need)
+
+
 class Appr(OfficialAppr):
     """Official BiCyC + APG feature-gradient routing."""
 
@@ -109,6 +116,19 @@ class Appr(OfficialAppr):
         self.apg_top_k_override = int(os.environ.get("GLIA_APG_TOPK", "0") or 0)
         self.apg_free_gain = float(os.environ.get("GLIA_APG_FREE_GAIN", "0.5"))
         self.apg_start_task = int(os.environ.get("GLIA_APG_START_TASK", "0") or 0)
+        # C28: which quantity decides whether the APG routing is on.
+        #   fixed  - the frozen absolute task index (GLIA_APG_START_TASK=6)
+        #   count  - the observed size of the old-class set: activate once
+        #            GLIA_APG_ONSET_CLASSES class means exist
+        #   never  - leave the plastic-channel gradient un-routed for the whole chain
+        # With onset=6 the same number acts at 50% of a 10-task chain and 30% of a
+        # 20-task chain, so it means different things per protocol - one of the three
+        # dependences listed in R59/R60 and the only one still in the code. It is also
+        # the exact boundary of the per-task deficit measured at 200ep (tasks 6..9 are
+        # the only tasks where the candidate loses final accuracy), so it is replaced
+        # here rather than tuned.
+        self.apg_onset = str(os.environ.get("GLIA_APG_ONSET", "fixed") or "fixed")
+        self.apg_onset_classes = int(os.environ.get("GLIA_APG_ONSET_CLASSES", "0") or 0)
         self.apg_end_task = int(os.environ.get("GLIA_APG_END_TASK", "999999") or 999999)
         self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
         self.apg_late_scale = float(os.environ.get("GLIA_APG_LATE_SCALE", "1.0"))
@@ -314,6 +334,22 @@ class Appr(OfficialAppr):
             return make_isotropic_operator(P)
         return P
 
+    def _apg_gate_open(self, t: int) -> bool:
+        """Whether the plastic-channel routing applies at task ``t``.
+
+        ``fixed`` reproduces the frozen absolute-index window exactly. ``count``
+        replaces the index with the observed number of old class means, and
+        ``never`` leaves the routing off while the APG state still accumulates,
+        so the routing contribution can be isolated without touching anything else.
+        """
+        if self.apg_onset == "never":
+            return False
+        if self.apg_onset == "count":
+            means = getattr(self, "means", None)
+            n_old = int(means.shape[0]) if means is not None else 0
+            return apg_gate_open(n_old, self.apg_onset_classes, self.apg_end_task, t)
+        return t >= self.apg_start_task and t <= self.apg_end_task
+
     def _route_features(
         self,
         features: torch.Tensor,
@@ -330,7 +366,7 @@ class Appr(OfficialAppr):
         """
         if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
-        if t < self.apg_start_task or t > self.apg_end_task:
+        if not self._apg_gate_open(t):
             # R1-S4: optional task window.  The APG state still accumulates,
             # but the plastic-channel gradient is left un-routed outside it.
             return features, features, {}, {}, []

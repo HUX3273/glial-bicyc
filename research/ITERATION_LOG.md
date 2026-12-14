@@ -1150,3 +1150,17 @@ recency_logit_gap strictly better than H6-REF"):
 Also: no H6-REF run has telemetry.json at all, so "better than H6-REF" has no reference.
 Conclusion: gate 2 is NOT_DECIDABLE on the current artifacts — the tool already reports
 that rather than passing. Recorded, not silently patched; awaits Brain's semantic ruling.
+
+**R167 — P3/30ep matched baseline gap found and being filled; C001 P3/30ep s0 landed.**
+
+C001 P3/30ep s0 = 20.710/34.681/10.970 (mandatory screen before any P3 200ep). But the
+registry has NO P3/30ep `B0-H6WEIGHT` arm — only the paper-default official 30ep — so the
+paired comparison required by Brain's gate could not be made. This is the same gap as
+P0/30ep in R154. Filled by launching `run_b0_official.py --arm B0-H6WEIGHT --nepochs 30
+--protocol P3` on GPUs 3/4/6 (seeds 0/1/2). No verdict on C001's P3 screen until those
+three seeds land; no P3 200ep launched.
+
+Three-seed confirmation of R165: C002/C004 s2 are also byte-identical
+(19.340/31.101/8.880, sha equal), C006 differs (19.260/31.087/8.990). All P0/10ep
+screens for the four structural candidates are now complete; C002/C003/C004 remain
+un-promoted pending Brain's wiring ruling. C001 P0/200ep x3 continues (task 1).

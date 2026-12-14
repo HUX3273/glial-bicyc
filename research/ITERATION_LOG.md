@@ -764,3 +764,13 @@ This is the check that makes the whole CYCLE-01 addition safe to keep.
 Following the gate, C001's 10ep screen on P0 started on GPUs 0/1 (seeds 0/1); seed 2 and
 the P3 screen are queued as cards free. Note GPUs 4 and 6 are occupied by another user
 (/data/sjc), so only 0/1/2/3/5/7 are ours.
+
+**C21 P3/200ep seed 0 landed (acceptance main bet, 1/3):** 42.920 / 57.922 / 19.180.
+Against the hyperparameter-matched B0 (43.157/57.966/21.763) this seed is
+ΔA_last −0.24, ΔA_inc −0.04, ΔF +1.58 — all three in the WRONG direction on the mean,
+but it is a single seed and the paired verdict needs all three. Per task vs the matched
+baseline: mean ΔA +0.20 (11/20 better), ΔF −2.46 (14/20 lower), yet the final task is
+−14.6 pp — WORSE than U20's −11.13 at the same task. Raising the protected fraction from
+20% to 50% buys the early/mid chain (tasks 3-4 +8.0/+4.4) but pays more at the terminal
+task. This is the predicted protected-fraction trade (R138), now measured on the real
+200ep P3 cell. Held for the 3-seed verdict; no conclusion drawn from one seed.

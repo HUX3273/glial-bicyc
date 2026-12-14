@@ -846,3 +846,40 @@ The matched baseline itself varies by 0.67 pp in A_last across seeds, so a mean-
 comparison is not a verdict. The candidate is seed-split (s0 passes, s1 fails); s2 decides
 whether the three-seed mean clears. No conclusion until s2 lands. This is recorded because
 the mistake was mine and it is the same class of error as using the wrong baseline.
+
+---
+
+## R151 — C21, the acceptance main bet, FALSIFIED on P3 (3 paired seeds vs matched B0)
+
+C21 (onset at 50 stored classes) P3/200ep three paired seeds vs the hyperparameter-matched
+official B0:
+
+| seed | dA_last | dA_inc | dF_last |
+|---|---:|---:|---:|
+| 0 | +0.200 | +0.124 | −2.460 |
+| 1 | −1.680 | −0.220 | −2.060 |
+| 2 | −1.830 | −0.271 | −1.100 |
+| MEAN | **−1.103** | **−0.122** | −1.873 |
+| ratio | 0.39× | 0.23× | 1.08× |
+
+Only 1/3 seeds pass all three. A_last and A_inc are NEGATIVE on the mean; only F clears
+the three-seed threshold. P_w 61.943 vs 64.920 (learns less). Verdict **NOT_YET / failed**:
+the candidate does not meet the acceptance criterion on P3.
+
+**This falsifies the R138 existence proof as applied to C21.** R138 reasoned that the frozen
+reference at 50% protected classes (P0 t=5) has A_inc +0.218 against the matched baseline,
+so making P3 also protect 50% (onset_classes=50, t=10) should move A_inc positive. Measured:
+P3 A_inc = −0.271/−0.220/+0.124 per seed, mean −0.122 — the opposite. Two reasons now visible:
+(a) at P0 the "50% protected" cell ALSO benefits from a 10-class-per-task granularity that
+P3's 5-class-per-task does not have; the protected fraction alone is not the cause;
+(b) the terminal-task plasticity cost grows with chain length (task 19 = −14.6 pp vs U20's
+−11.13), so delaying onset until 50 classes on a 20-task chain leaves even less chain to
+repay the transport cost. C21 is retained as `PROMISING / NEEDS_REVISION` (P0 passes,
+P3 fails with a diagnosis), not discarded.
+
+**Where this leaves the campaign.** Both mechanism bets aimed at A_inc have now been tried
+at the formal budget and failed: C31 (transport-strength decay) falsified on its late-task
+falsifier (R148), C21 (onset at 50%) falsified on P3 (this round). The remaining pre-written
+fallback is C30 (dose decay), whose 10ep position already shows +0.99 A_last / +0.62 A_inc
+over U20 at the cost of retention (R148b). C30 must climb its missing 30ep rung before any
+200ep spend. No new mechanism direction is opened this round.

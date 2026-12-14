@@ -107,3 +107,60 @@ def _write(path: str, payload) -> None:
         json.dump(payload, f, indent=2, sort_keys=True)
         f.write("\n")
     os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------------------
+# CYCLE-01 (Research Brain): protocol-/task-invariant native H6 operators.
+#
+# This registry is deliberately SEPARATE from FROZEN_H6_EFF above.  Adding it
+# does not touch a single byte of the frozen base or of config_hash(); the
+# recomputed FROZEN_H6_EFF hash stays 2d93f81d...b287.  The config objects live
+# in approach.h6_invariant_ops, which imports torch, so they are built by a
+# lazy factory to keep this module importable by lightweight tooling.
+# ---------------------------------------------------------------------------
+
+def candidate_h6_config(name: str):
+    """Return the H6InvariantConfig for a CYCLE-01 candidate id.
+
+    ``legacy`` (and the empty string) return ``None``: the caller's hooks are
+    then inert and the training path is bit-identical to the pre-wiring tree.
+    An unknown name raises rather than silently falling back to legacy.
+    """
+    key = str(name or "legacy").strip()
+    if key in ("", "legacy"):
+        return None
+    from approach.h6_invariant_ops import H6InvariantConfig
+    base = dict(use_continuous_gate=True, use_drift_refresh=True)
+    table = {
+        # C001: remove hard-coded task indices + fixed refresh cadence.
+        "C001": {},
+        # C002: class-centred between-class scatter + PR-adaptive rank + soft mask.
+        "C002": dict(spectral_basis_mode="class_centered_sb",
+                     use_adaptive_rank=True, use_soft_spectral_mask=True),
+        # C003: supervised EFM-gradient spectral basis (parallel to C002).
+        "C003": dict(spectral_basis_mode="efm_grad",
+                     use_adaptive_rank=True, use_soft_spectral_mask=True),
+        # C004: hop/sample-aware covariance shrinking + angular SCC + separation.
+        "C004": dict(use_cov_shrinkage=True, use_angular_scc=True,
+                     lambda_proto_sep=0.05),
+        # C005: scale-normalised lambda_bi + operator homeostasis.
+        "C005": dict(use_bi_scale_norm=True, lambda_homeostasis=0.01),
+        # C006: adaptive OLD_K + Bayes temperature + entropy fusion.
+        "C006": dict(use_adaptive_old_k=True, use_bayes_temp_calib=True,
+                     use_entropy_fusion=True),
+        # C007: spiral synthesis -- filled only after C001..C006 screens land.
+        "C007": {},
+    }
+    if key not in table:
+        raise ValueError(
+            f"unknown h6_variant {key!r}; expected legacy or one of "
+            f"{sorted(table)}")
+    cfg = dict(base)
+    cfg.update(table[key])
+    return H6InvariantConfig(**cfg)
+
+
+def candidate_h6_config_ids():
+    """Names accepted by ``--h6-variant`` (kept here so the runner need not
+    import the torch-based ops module just to build argparse choices)."""
+    return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006", "C007"]

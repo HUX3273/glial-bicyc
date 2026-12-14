@@ -469,3 +469,136 @@ class H6TelemetryMonitor:
                      "recency_logit_gap": recency_gap}
             self.records.append(entry)
             return entry
+
+
+# ==============================================================================
+# Executor wiring facade (CYCLE-01): a single object the training path talks to.
+#
+# Design rule: when ``cfg is None`` (the default ``--h6-variant legacy``), NO
+# submodule is constructed, NO file is written and every method returns an
+# explicit "not enabled" value.  That is what makes the wired tree bit-identical
+# to the pre-wiring tree: the legacy path never executes a single new operation.
+#
+# The Brain's snapshot assumed four different replacement points (including a
+# Bayes readout inside APG).  The audited real tree puts the Bayes readout in the
+# official base class and APG performs gradient routing, so the facade exposes
+# the operators at the *real* call sites instead of inventing a replacement.
+# ==============================================================================
+
+class H6InvariantHooks:
+    """Opt-in facade over the six native operator groups.
+
+    ``cfg=None``  -> legacy: every hook is inert, zero allocations, zero I/O.
+    ``cfg=...``   -> the selected single-factor candidate; each suboperator is
+                     built lazily only if its switch is on.
+    """
+
+    def __init__(self, cfg: Optional[H6InvariantConfig] = None):
+        self.cfg = cfg
+        self.enabled = cfg is not None
+        self.gate: Optional[ContinuousProtocolGate] = None
+        self.refresher: Optional[DriftAdaptiveRefresher] = None
+        self.router: Optional[DiscriminativeSpectralRouter] = None
+        self.bi: Optional[BidirectionalScaleAndIsometryLoss] = None
+        self.cov: Optional[MahalanobisCovarianceTransportAndSCC] = None
+        self.readout: Optional[CalibratedAPGBayesReadout] = None
+        self.telemetry: Optional[H6TelemetryMonitor] = None
+        if not self.enabled:
+            return
+        if cfg.use_continuous_gate:
+            self.gate = ContinuousProtocolGate(cfg)
+        if cfg.use_drift_refresh:
+            self.refresher = DriftAdaptiveRefresher(cfg)
+        if (cfg.spectral_basis_mode != "raw_svd" or cfg.use_adaptive_rank
+                or cfg.use_soft_spectral_mask):
+            self.router = DiscriminativeSpectralRouter(cfg)
+        if cfg.use_bi_scale_norm or cfg.lambda_homeostasis > 0.0:
+            self.bi = BidirectionalScaleAndIsometryLoss(cfg)
+        if (cfg.use_cov_shrinkage or cfg.lambda_cov_logdet > 0.0
+                or cfg.use_angular_scc or cfg.lambda_proto_sep > 0.0):
+            self.cov = MahalanobisCovarianceTransportAndSCC(cfg)
+        if (cfg.use_adaptive_old_k or cfg.use_bayes_temp_calib
+                or cfg.use_entropy_fusion):
+            self.readout = CalibratedAPGBayesReadout(cfg)
+        self.telemetry = H6TelemetryMonitor()
+
+    # -- Domain V & VI: continuous state gate -------------------------------
+    def task_gates(self, features, num_seen_classes: int, task_idx: int):
+        """Return (g_lebt, g_apg, phi), or None when the gate is off."""
+        if self.gate is None:
+            return None
+        return self.gate.update_and_get_gates(features, num_seen_classes, task_idx)
+
+    def refresh_due(self, z_curr, z_anchor, epoch_idx: int, batch_idx: int,
+                    legacy_refresh_epochs: int = 10) -> Optional[bool]:
+        """None means 'use the caller's existing fixed-refresh rule'."""
+        if self.refresher is None:
+            return None
+        return self.refresher.step_and_check(
+            z_curr, z_anchor, epoch_idx, batch_idx, legacy_refresh_epochs)
+
+    # -- Domain II: bidirectional scale / isometry --------------------------
+    def effective_lambda_bi(self, num_new_classes: int,
+                            num_old_classes: int) -> Optional[float]:
+        if self.bi is None:
+            return None
+        return self.bi.compute_effective_lambda_bi(num_new_classes, num_old_classes)
+
+    def bi_isometry_loss(self, z_old, z_new, a_old_to_new, d_new_to_old,
+                         num_new_classes: int, num_old_classes: int,
+                         linear_A=None, linear_D=None):
+        """Return (total_loss, stats) or None.  Caller decides how to add it."""
+        if self.bi is None:
+            return None
+        return self.bi(z_old, z_new, a_old_to_new, d_new_to_old,
+                       num_new_classes, num_old_classes, linear_A, linear_D)
+
+    # -- Domain I: discriminative spectral router ---------------------------
+    def spectral_masks(self, z, labels=None, grad_z=None):
+        """Return (u_k, weights_k, k_eff, M_A, M_D) or None."""
+        if self.router is None:
+            return None
+        u_k, w_k, k_eff = self.router.extract_subspace_and_weights(z, labels, grad_z)
+        u_k2, w_k2, _ = self.router.extract_subspace_and_weights(z, labels, grad_z)
+        m_a, m_d = self.router.build_routed_projections(u_k, w_k, u_k2, w_k2)
+        return u_k, w_k, k_eff, m_a, m_d
+
+    # -- Domain III: covariance shrinkage / angular SCC ---------------------
+    def shrink_covs(self, old_covs, transform_matrix, hop_counts, sample_counts):
+        if self.cov is None or not self.cfg.use_cov_shrinkage:
+            return None
+        return self.cov.transport_and_shrink_covariances(
+            old_covs, transform_matrix, hop_counts, sample_counts)
+
+    def angular_scc(self, z_old, z_new, old_means_prev, old_means_curr):
+        if self.cov is None:
+            return None
+        return self.cov.compute_angular_scc_and_separation(
+            z_old, z_new, old_means_prev, old_means_curr)
+
+    # -- Domain IV: APG / Bayes calibration ---------------------------------
+    def adaptive_old_k(self, num_old_classes: int) -> Optional[int]:
+        if self.readout is None or not self.cfg.use_adaptive_old_k:
+            return None
+        return self.readout.get_adaptive_old_k(num_old_classes)
+
+    def calibrated_logits(self, features, means, covs, hop_counts, num_old_classes):
+        if self.readout is None or not self.cfg.use_bayes_temp_calib:
+            return None
+        return self.readout.compute_calibrated_bayes_logits(
+            features, means, covs, hop_counts, num_old_classes)
+
+    def fuse_logits(self, bayes_logits, raw_mahal_logits, g_apg=1.0):
+        if self.readout is None:
+            return None
+        return self.readout.fuse_readout_logits(bayes_logits, raw_mahal_logits, g_apg)
+
+    # -- Module 6: telemetry ------------------------------------------------
+    def log_task(self, **kwargs):
+        """Append one task record in memory; returns the entry or None."""
+        if self.telemetry is None:
+            return None
+        return self.telemetry.log_task_diagnostics(**kwargs)
+
+    def telemetry_records(self):
+        return self.telemetry.records if self.telemetry is not None else []

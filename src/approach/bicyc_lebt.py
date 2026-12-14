@@ -564,6 +564,23 @@ class Appr(OfficialAppr):
         switch is off this method is a pass-through and the arithmetic is
         bit-identical to the previous implementation.
         """
+        # CYCLE-01 / C005: scale-normalised lambda_bi.  Hooks return None in
+        # legacy mode, so the frozen lambda_bi is used bit-for-bit.  The
+        # effective value depends only on the observed new/old class counts.
+        _h6_lam = None
+        if getattr(self, "_h6_hooks", None) is not None:
+            _n_old = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+            _counts = getattr(self, "classes_in_tasks", None) or []
+            _n_new = int(_counts[-1]) if _counts else 0
+            _h6_lam = self._h6_hooks.effective_lambda_bi(_n_new, _n_old)
+        if _h6_lam is not None:
+            _saved_lam = float(self.lambda_bi)
+            self.lambda_bi = float(_h6_lam)
+            try:
+                return self._distill_bidirectional_raw(
+                    t, base_loss, features, distiller, adapter, images)
+            finally:
+                self.lambda_bi = _saved_lam
         total, kd = self._distill_bidirectional_raw(
             t, base_loss, features, distiller, adapter, images)
         if not self.lossnorm or t == 0:
@@ -1094,6 +1111,27 @@ class Appr(OfficialAppr):
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
         adapter.eval()
+        # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
+        # adaptation point.  Hooks are inert in legacy mode (log_task returns
+        # None and writes nothing), so the frozen path is untouched.
+        if getattr(self, "_h6_hooks", None) is not None and self._h6_hooks.telemetry is not None:
+            try:
+                _hops = torch.full((int(old_covs.shape[0]),), float(int(t)),
+                                   device=old_covs.device)
+                _samples = torch.full((int(old_covs.shape[0]),), float(self.N),
+                                      device=old_covs.device)
+                _eye = torch.eye(old_covs.shape[-1], device=old_covs.device,
+                                 dtype=old_covs.dtype)
+                _shrunk = self._h6_hooks.shrink_covs(old_covs, _eye, _hops, _samples)
+                self._h6_hooks.log_task(
+                    task_id=int(t),
+                    num_seen_classes=int(old_means.shape[0]),
+                    features=old_means,
+                    covs=(_shrunk if _shrunk is not None else old_covs),
+                    linear_A=getattr(self, "distiller_module", None),
+                    linear_D=None)
+            except Exception as _cov_e:  # diagnostics never break training
+                print(f"[h6-telemetry] adapt task {t} skipped: {_cov_e!r}", flush=True)
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = A_g(self.means)

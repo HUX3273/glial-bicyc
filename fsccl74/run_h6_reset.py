@@ -210,6 +210,10 @@ def main() -> int:
                          "coverage measured at the verified P0 onset.")
     ap.add_argument("--apg-k-norm", type=int, default=0, choices=[0, 1],
                     help="Candidate-only APG trace normalization; default preserves H6.")
+    ap.add_argument("--h6-variant", default="legacy",
+                    help="CYCLE-01: H6InvariantConfig candidate id (legacy = all switches "
+                         "off, bit-identical to the pre-wiring runner; C001..C007 are the "
+                         "single-factor native-operator candidates).")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -270,6 +274,11 @@ def main() -> int:
         run_cfg["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     if args.apg_k_norm:
         run_cfg["GLIA_APG_K_NORM"] = "1"
+    # CYCLE-01 native operators.  Only a non-legacy variant changes the run
+    # config (and therefore the run hash); 'legacy' omits the key entirely so
+    # historical run_config_hash values stay bit-identical.
+    if str(args.h6_variant).strip() not in ("", "legacy"):
+        run_cfg["GLIA_H6_VARIANT"] = str(args.h6_variant).strip()
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -303,6 +312,10 @@ def main() -> int:
     os.environ["GLIA_APG_ONSET_CLASSES"] = str(int(args.apg_onset_classes))
     os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
     os.environ["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
+    # The env key is always set (approach reads it), but 'legacy' never entered
+    # run_cfg above, so this does not appear in env.json's candidate keys nor
+    # alter the hash. Setting it to "legacy" is a no-op for the hooks.
+    os.environ["GLIA_H6_VARIANT"] = str(args.h6_variant).strip() or "legacy"
     if iusm:
         audit_path = run_dir / "iusm_audit.jsonl"
         state_dir = run_dir / "iusm_states"
@@ -396,6 +409,10 @@ def main() -> int:
     ]
     os.environ["GLIA_APG_DIAG_PATH"] = str(diag_root / f"apg_s{args.seed}.jsonl")
     os.environ["GLIA_DIAG_PATH"] = str(diag_root / f"lebt_s{args.seed}.jsonl")
+    # CYCLE-01 telemetry lands beside the runner's own records, never inside
+    # the repository working tree (which must stay clean for the dirty guard).
+    if str(args.h6_variant).strip() not in ("", "legacy"):
+        os.environ["GLIA_H6_TELEMETRY_PATH"] = str(run_dir / "telemetry.json")
     if args.lossnorm != "off":
         os.environ["GLIA_LN_DIAG_PATH"] = str(diag_root / f"lossnorm_s{args.seed}.jsonl")
 
@@ -445,6 +462,7 @@ def main() -> int:
         "apg_onset_classes": int(args.apg_onset_classes),
         "apg_refresh_mode": args.apg_refresh_mode,
         "apg_refresh_n": int(args.apg_refresh_n),
+        "h6_variant": str(args.h6_variant).strip() or "legacy",
         "iusm_enabled": bool(iusm),
         "seed": int(args.seed),
         "runtime_commit": repo["commit"],
@@ -496,6 +514,8 @@ def main() -> int:
         cand_keys["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     if args.apg_k_norm:
         cand_keys["GLIA_APG_K_NORM"] = "1"
+    if str(args.h6_variant).strip() not in ("", "legacy"):
+        cand_keys["GLIA_H6_VARIANT"] = str(args.h6_variant).strip()
     recompute = dict(FROZEN_H6_EFF)
     recompute["GLIA_FSSCL61_PURE_BASE"] = "1"
     recompute.update(cand_keys)

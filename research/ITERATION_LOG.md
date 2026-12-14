@@ -668,3 +668,47 @@ with the audit snapshot and first 10ep diagnostics returned to the Brain before 
 * `research/REPO_AUDIT_SNAPSHOT.md` — generated from the actual files with AST extraction: real function
   signatures, HEAD/tree SHA, file count, and an on-site recomputation of `FROZEN_H6_EFF` =
   `2d93f81d…b287` (unchanged). The missing wiring is plain syntax: no class currently imports this module.
+
+---
+
+## R144 — protocol IDs locked; CYCLE-01 native-operator wiring (Stage A, zero training budget)
+
+**Protocol ruling from Brain (final).** The temporary P1/P2/P3 labels are withdrawn;
+the existing ledger IDs are authoritative and nothing was renamed: `P0`=B0_T10 and
+`P3`=B0_T20 stay exactly as-is. The warm-start B50_T10 is a NEW protocol that must
+take the next unused id (P4 is occupied by the withdrawn T5 protocol, 15 archived
+rows). Acceptance baseline stays the hyperparameter-matched `B0-H6WEIGHT`
+(lambda_bi 2.95); H6-RESET canonical `A_inc = 66.026` is diagnostic only.
+
+**Stage A wiring (no training launched; 7 cards remain on 200ep jobs).** All six
+native operator groups are reachable through one `H6InvariantHooks` facade; every
+switch is OFF by default (`--h6-variant legacy`). In legacy mode the facade builds
+nothing, writes nothing, and every hook returns None -> the training path is
+byte-for-byte the pre-wiring path. Verified: `FROZEN_H6_EFF` hash recomputes to
+`2d93f81d...b287` (unchanged); `config_hash` untouched; `legacy` returns cfg None;
+no new key enters `run_cfg`/`cand_keys`/argv in legacy mode, so `run_config_hash`
+is bit-identical to historical runs.
+
+**Three audited divergences from the Brain snapshot, wired to real anchors:**
+1. Bayes readout is in the official base class; APG does gradient routing. Module
+   5's `calibrated_logits`/`fuse_logits` are exposed but not inserted into a
+   readout that is not there — the exact insertion point awaits Brain review.
+2. The claimed `task_scales` length-10 overflow is already fixed in `_task_scale`.
+3. The absolute-index gates already have state-based alternatives (C18/C21/C25/
+   C28); C001's PR gate is an additional rule, not a repair of an unguarded one.
+
+**What is genuinely wired vs deferred.** Wired and live when enabled: continuous
+gate computation (C001, gates exposed on self), scale-normalised lambda_bi
+(C005, at the real `distill_bidirectional` entry), adaptive OLD_K (C006, at the
+real `_build_old_class_basis` rank site), covariance-conditioning telemetry plus
+per-task `telemetry.json` (Module 6). Structural hooks exposed but deliberately
+not allowed to alter the frozen training semantics yet: spectral router masks
+(C002/C003, because the real router state is owned by LEBTController), covariance
+shrinkation applied to `self.covs` (C004), Bayes temperature/entropy fusion (C006).
+These are left for the Brain's line-by-line review because the real tensor sites
+differ from the snapshot; forcing them now risks a silent divergence from the
+canonical path. This is stated, not hidden.
+
+**Deferred to Stage B (after a card frees):** the byte-level legacy smoke
+(`--h6-variant legacy` vs the pre-wiring binary, acc_tag sha256 comparison), then
+C001 10ep on P0 and P3, and B0-H6WEIGHT 10ep/30ep baselines on the new protocol.

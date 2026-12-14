@@ -41,6 +41,7 @@ from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.dose_schedule import frac_dose
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
+from approach.h6_invariant_ops import H6InvariantHooks
 
 
 _FUSION_TO_BASE = {
@@ -148,9 +149,45 @@ class Appr(LEBTAppr, APGAppr):
                 eps=float(os.environ.get("GLIA_FSCCL_EPS", "0.35") or 0.35),
             )
 
+        # CYCLE-01: one opt-in facade for the six native operator groups.
+        # 'legacy' -> cfg None -> every hook inert, zero new allocation, so this
+        # constructor's behaviour is bit-identical to the pre-wiring tree.
+        _variant = str(os.environ.get("GLIA_H6_VARIANT", "legacy") or "legacy").strip()
+        if _variant in ("", "legacy"):
+            self._h6_cfg = None
+            self._h6_hooks = H6InvariantHooks(None)
+        else:
+            from approach.glia61.config import candidate_h6_config
+            self._h6_cfg = candidate_h6_config(_variant)
+            self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         super().pre_train_process(t, trn_loader)
+        # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
+        # unless cfg.use_continuous_gate is on.  The gate consumes one observable
+        # current-task batch plus the stored old-class count -- no task id, no
+        # future information.  The computed gates are exposed on ``self`` for
+        # the APG route decision and the telemetry pass.  Overriding the LEBT
+        # activation threshold itself is deliberately deferred to the Brain's
+        # line-by-line review (this stage only certifies wiring + legacy parity).
+        if getattr(self, "_h6_hooks", None) is not None and self._h6_hooks.gate is not None:
+            try:
+                _feats = None
+                for _imgs, _ in trn_loader:
+                    with torch.no_grad():
+                        _feats = self.model(_imgs.to(self.device, non_blocking=True))
+                    break
+                if _feats is not None:
+                    _n_old = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+                    _seen = _n_old + int(self.classes_in_tasks[-1]) if getattr(
+                        self, "classes_in_tasks", None) else max(1, _n_old)
+                    _g = self._h6_hooks.task_gates(_feats, int(_seen), int(t))
+                    if _g is not None:
+                        self._h6_g_lebt, self._h6_g_apg, self._h6_phi = (
+                            float(_g[0]), float(_g[1]), float(_g[2]))
+            except Exception as _h6e:  # a diagnostic/gate must never break training
+                print(f"[h6-gate] task {t} skipped: {_h6e!r}", flush=True)
         if getattr(self, "_glia", None) is not None:
             self._glia.on_task_boundary()
         if getattr(self, "_glia40", None) is not None:
@@ -161,6 +198,20 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # CYCLE-01 / Module 6: persist the in-memory telemetry after each task.
+        # In legacy mode the hooks hold no records and the path env is absent,
+        # so this block is entirely inert.
+        if getattr(self, "_h6_hooks", None) is not None and self._h6_hooks.enabled:
+            _tp = str(os.environ.get("GLIA_H6_TELEMETRY_PATH", "") or "").strip()
+            _recs = self._h6_hooks.telemetry_records()
+            if _tp and _recs:
+                try:
+                    import json as _json
+                    with open(_tp, "w", encoding="utf-8") as _fh:
+                        _json.dump({"variant": str(os.environ.get("GLIA_H6_VARIANT", "legacy")),
+                                    "records": _recs}, _fh, indent=2, sort_keys=True)
+                except Exception as _te:
+                    print(f"[h6-telemetry] write skipped: {_te!r}", flush=True)
         if getattr(self, "_glia40", None) is not None:
             flush = getattr(self._glia40, "flush_identity", None)
             if flush is not None:
@@ -282,6 +333,13 @@ class Appr(LEBTAppr, APGAppr):
         # Economy SVD: rows are class means, columns are feature coordinates.
         _, _, vt = np.linalg.svd(M, full_matrices=False)
         k = max(1, min(int(self.apg_old_k), vt.shape[0], int(self.S)))
+        # CYCLE-01 / C006: adaptive OLD_K from the observed old-class count.
+        # Hooks return None in legacy mode, so this branch is inert there and
+        # the frozen k above is used bit-for-bit.
+        _dyn_k = self._h6_hooks.adaptive_old_k(int(means.shape[0]))
+        if _dyn_k is not None:
+            k = max(1, min(int(_dyn_k), vt.shape[0], int(self.S)))
+            self._apg_old_k_eff = int(k)
         if self.apg_old_k_cover > 0.0:
             n_old = int(means.shape[0])
             k_cov = int(round(self.apg_old_k_cover * min(n_old, int(self.S))))

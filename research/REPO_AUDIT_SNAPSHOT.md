@@ -162,3 +162,51 @@ uses **P0 = T10** and **P3 = T20**. Existing P3 is therefore the Brain P2, and t
 not silently redefine P3: the mapping and the new protocol need to be added as an explicit
 registry migration before any C001–C007 screening run.
 
+
+## R144 update — protocol ruling and CYCLE-01 wiring (Stage A)
+
+**Protocol IDs are LOCKED to the existing ledger; nothing renamed.** The temporary
+P1/P2/P3 labels from the previous directive are withdrawn. Final mapping:
+
+| ID | definition | state |
+|---|---|---|
+| `P0` | CIFAR-100 cold-start B0_T10 (10x10) | unchanged, 3 budgets complete |
+| `P3` | CIFAR-100 cold-start B0_T20 (20x5) | unchanged, 3 budgets complete |
+| (next free) | warm-start B50_T10 (50 base + 10x5) | NEW, to be pre-registered before any run |
+
+`P4` is occupied in the ledger by the withdrawn T5 protocol (15 archived rows),
+so the warm-start protocol will take the next unused id, not P4. No code or CSV
+ID was renamed. Acceptance baseline remains `B0-H6WEIGHT` (lambda_bi 2.95), the
+default of `final_verdict.py`; H6-RESET canonical A_inc=66.026 stays diagnostic.
+
+**Wiring completed (all switches default OFF = `--h6-variant legacy`).**
+
+* `config.py`: `candidate_h6_config()` / `candidate_h6_config_ids()` registry for
+  C001..C007, added AFTER `FROZEN_H6_EFF`. The frozen dict and its hash are
+  untouched (recomputed on site: `2d93f81d...b287`).
+* `run_h6_reset.py`: `--h6-variant` (default `legacy`). In legacy mode NO new key
+  enters `run_cfg`, `cand_keys`, or argv -> `run_config_hash` is bit-identical to
+  historical runs. Telemetry path env is set only for non-legacy variants.
+* `h6_invariant_ops.py`: added `H6InvariantHooks` facade. With cfg=None it builds
+  nothing, writes nothing and every method returns None/"not enabled".
+* `bicyc_lebt_apg.py`: facade constructed in `__init__`; structural gate hook in
+  `pre_train_process` (gates computed but LEBT activation override deliberately
+  deferred to Brain review); adaptive `OLD_K` wired at `_build_old_class_basis`
+  (the real OLD_K=16 site); telemetry.json persisted in `post_train_process`.
+* `bicyc_lebt.py`: scale-normalised lambda_bi wired at `distill_bidirectional`
+  (real loss entry); covariance-conditioning telemetry at the `_adapt_routed`
+  adaptation point.
+
+**Three audited divergences from the Brain snapshot (wired to real anchors).**
+
+1. Bayes readout lives in the official base class (`bicyc.py::_safe_mvn`/`eval`);
+   APG performs gradient routing, not logit readout. Module 5's
+   `calibrated_logits`/`fuse_logits` are exposed on the facade but NOT inserted
+   into a readout that does not exist at that site — insertion point needs the
+   Brain's line-by-line decision.
+2. `task_scales` length-10 overflow is already fixed in `_task_scale()` (index-safe,
+   neutral 1.0 past the list); no crash in T20.
+3. LEBT/APG absolute-index gates already have state-based alternatives in this
+   branch (C18 ready/count, C21 count, C25 energy, C28 apg count/never). C001's
+   PR-based continuous gate is an ADDITIONAL rule, not a replacement of an
+   unguarded hard-coded index.

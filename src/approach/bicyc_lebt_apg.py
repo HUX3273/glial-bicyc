@@ -92,9 +92,9 @@ class Appr(LEBTAppr, APGAppr):
         # C31: fraction-decayed transport strength (see _apg_frac_gain).
         self.apg_frac_mode = str(os.environ.get("GLIA_APG_FRAC_MODE", "off") or "off")
         self.apg_frac_kappa = float(os.environ.get("GLIA_APG_FRAC_KAPPA", "0") or 0.0)
-        if self.apg_frac_mode not in ("off", "inv", "pow"):
+        if self.apg_frac_mode not in ("off", "inv", "pow", "cube"):
             raise ValueError(
-                f"GLIA_APG_FRAC_MODE must be off|inv|pow, got {self.apg_frac_mode!r}")
+                f"GLIA_APG_FRAC_MODE must be off|inv|pow|cube, got {self.apg_frac_mode!r}")
         self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
         self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
         self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))

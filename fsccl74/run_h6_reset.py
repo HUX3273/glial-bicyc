@@ -165,12 +165,12 @@ def main() -> int:
     ap.add_argument("--lebt-onset-classes", type=int, default=50,
                     help="C21: with --lebt-onset count, activate once this many old "
                          "class engrams exist. 50 reproduces the frozen P0 behaviour exactly.")
-    ap.add_argument("--lebt-frac-mode", default="off", choices=["off", "inv", "pow"],
+    ap.add_argument("--lebt-frac-mode", default="off", choices=["off", "inv", "pow", "cube"],
                     help="C30: decay the distillation dose with the stored fraction of the "
                          "label space, f = n_old/(n_old+n_new); off == reference arithmetic")
     ap.add_argument("--lebt-frac-kappa", type=float, default=0.0,
                     help="C30 strength; 0 reproduces the reference bit-for-bit")
-    ap.add_argument("--apg-frac-mode", default="off", choices=["off", "inv", "pow"],
+    ap.add_argument("--apg-frac-mode", default="off", choices=["off", "inv", "pow", "cube"],
                     help="C31: scale the transport strength with the stored fraction of the "
                          "label space; off == reference operator")
     ap.add_argument("--apg-frac-kappa", type=float, default=0.0,

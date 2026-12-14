@@ -20,14 +20,24 @@ thing in T10 and T20 - which is exactly what the protocol-generalization require
 
 Two monotone schedules, one strength:
 
-    inv: gain = 1 / (1 + kappa f)      bounded, never reaches zero
-    pow: gain = (1 - f) ** kappa       reaches zero at f -> 1
+    inv:  gain = 1 / (1 + kappa f)      bounded, never reaches zero
+    pow:  gain = (1 - f) ** kappa       reaches zero at f -> 1
+    cube: gain = 1 - f ** (3 kappa)     flat until the middle of the chain, then falls fast
 
 kappa = 0 (or mode "off") returns 1.0 exactly, so the reference arithmetic stays bit-identical
 and a zero-dose control is available without a second code path.
+
+Which shape
+-----------
+The cost being corrected is the number of old class means the new task must not move.  The
+feature space is 64-dimensional, so once the stored class count approaches that rank the
+constraint saturates: preserving 90 means in 64 dimensions is possible only by restricting the
+plastic subspace.  That predicts a cost which is flat while f is small and rises sharply around
+f ~ 0.6-0.7 - the shape of ``cube``, not of ``inv`` (which already gives away a third of the
+strength at the midpoint of the chain).
 """
 
-VALID_MODES = ("off", "inv", "pow")
+VALID_MODES = ("off", "inv", "pow", "cube")
 
 
 def frac_dose(mode, kappa, n_old, n_new):
@@ -44,6 +54,8 @@ def frac_dose(mode, kappa, n_old, n_new):
     f = float(n_old) / float(n_old + n_new)
     if mode == "pow":
         return float(max(0.0, 1.0 - f) ** kappa)
+    if mode == "cube":
+        return float(min(1.0, max(0.0, 1.0 - f ** (3.0 * kappa))))
     return float(1.0 / (1.0 + kappa * f))
 
 

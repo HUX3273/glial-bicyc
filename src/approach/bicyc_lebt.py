@@ -407,8 +407,8 @@ class Appr(OfficialAppr):
         #   pow : gain = (1 - f) ** kappa
         self.lebt_frac_mode = str(os.environ.get("GLIA_LEBT_FRAC_MODE", "off") or "off")
         self.lebt_frac_kappa = float(os.environ.get("GLIA_LEBT_FRAC_KAPPA", "0") or 0.0)
-        if self.lebt_frac_mode not in ("off", "inv", "pow"):
-            raise ValueError(f"GLIA_LEBT_FRAC_MODE must be off|inv|pow, got {self.lebt_frac_mode!r}")
+        if self.lebt_frac_mode not in ("off", "inv", "pow", "cube"):
+            raise ValueError(f"GLIA_LEBT_FRAC_MODE must be off|inv|pow|cube, got {self.lebt_frac_mode!r}")
         self._lebt_ready_log = []
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the

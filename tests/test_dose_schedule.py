@@ -38,6 +38,20 @@ def test_pow_reaches_zero_at_the_limit():
     assert frac_dose("pow", 1.0, 0, 10) == 1.0
 
 
+def test_cube_keeps_the_mid_chain_and_falls_at_the_end():
+    """The saturation argument predicts a cost that only bites in the second half."""
+    mid = frac_dose("cube", 1.0, 50, 50)      # f = 0.5
+    late = frac_dose("cube", 1.0, 90, 10)     # f = 0.9
+    assert mid > 0.85, mid                    # still nearly full strength at the midpoint
+    assert late < 0.30, late                  # mostly released at the end of the chain
+    assert frac_dose("cube", 1.0, 0, 10) == 1.0
+    prev = 1.0
+    for n_old in (0, 10, 30, 50, 70, 90):
+        g = frac_dose("cube", 1.0, n_old, 10)
+        assert g <= prev + 1e-12
+        prev = g
+
+
 def test_protocol_agnostic_at_equal_stored_fraction():
     """T10 and T20 must get the same multiplier at the same stored fraction."""
     for kappa in (0.5, 1.0, 2.0):

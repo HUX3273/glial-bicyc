@@ -930,3 +930,15 @@ baseline. So dose decay buys roughly 2x the accuracy gain of U20 but gives back 
 (F worse by +1.48 pp). This is the same trade as 10ep (+3.033/+1.946/-0.787 vs matched).
 Whether the large A gain survives to 200ep without F crossing the matched baseline is the
 one open question the formal budget can answer; no verdict from 30ep (R125/R131).
+
+**R156 — C30's 30ep screen verdict flips with the baseline; do NOT judge on the wrong one.**
+C30 30ep three seeds complete (36.550/49.128/11.390, 37.170/49.683/11.320,
+36.270/49.025/11.930). Against the PAPER-DEFAULT official 30ep baseline (33.460/46.186/
+8.867) the paired deltas are +3.203/+3.093/+2.680 (5.48x/9.79x/4.14x MDE), which trips
+`SCREEN_FAIL` on F_last (+2.68 worse than 2xMDE). But this baseline's F is the LOW
+paper-default value; the acceptance baseline is the hyperparameter-matched B0-H6WEIGHT,
+whose F is structurally higher (transport off -> more forgetting), so the same candidate
+may be neutral or better on F against it. Judging C30 on the paper-default baseline is the
+same class of error as R137. The matched B0-H6WEIGHT 30ep is being run (s0/s1 started);
+NO promotion or discard decision until all three matched seeds land. Recorded as a
+baseline-sensitivity warning, not a verdict.

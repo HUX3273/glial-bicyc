@@ -497,3 +497,43 @@ and `final_audit.py` now requires the matched baseline to be present at 200ep fo
 the paper-default run. The `P_w` gap also widens against the matched baseline (65.410 vs 69.620;
 59.597 vs 64.920) — the candidate trades accuracy for retention, and the trade is now against a
 stronger opponent.
+
+---
+
+## R138 — where `A_inc` is actually lost: the middle of the chain, not the end
+
+With the acceptance baseline corrected (R137) the blocking metric is `A_inc`, and a scalar does not
+say where it is lost. Per-stage weighted accuracy, candidate minus hyperparameter-matched baseline:
+
+| stage (P0) | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Δ stage acc | 0.00 | 0.00 | −0.13 | **−0.59** | −0.20 | −0.17 | **−0.50** | +0.06 | −0.36 | +0.36 |
+
+| stage (P3) | 0–3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Δ stage acc | 0.00 | +0.07 | −0.19 | −0.57 | −1.08 | −1.53 | −1.90 | −1.59 | −1.82 | −0.66 | −0.50 | −0.84 | +0.01 | −1.26 | −0.74 | −0.54 | +0.08 |
+
+Stages 0–1 (transport inactive) are exactly 0, as they must be. The deficit is **mid-chain**: P0 stages
+3–8, P3 stages 6–14, peaking where the stored fraction is 0.3–0.7. The last stages are not the problem —
+P3 stage 19 is +0.08.
+
+**Two consequences, one of which kills a candidate before it runs.**
+
+1. **C31's `cube` shape cannot fix `A_inc`.** `1 − f³` releases only above f ≈ 0.8, i.e. stages 8–9 on P0
+   and 17–19 on P3 — where the deficit is *not*. C31 was designed against the *late-task accuracy* gap of
+   R123/R132 and remains the right test for that per-task claim; it is the wrong instrument for `A_inc`.
+2. **A linear reading of the frontier says no dose scaling can fix `A_inc` either.** On P3 the matched
+   baseline is the transport-off endpoint: (0, 0, 0). The candidate sits at (−0.653, +0.077, −5.400).
+   Any convex combination of the two — i.e. any transport strength between 0 and full — has `A_inc` ≤ 0.
+   A positive `A_inc` therefore cannot come from *how much* transport is applied. It has to come from
+   *when* it is applied.
+
+**And the data already contains an existence proof for "when".** The frozen reference at onset t = 5
+(50 % of P0) has `A_inc` **+0.218** against the same matched baseline; at P3's t = 5 (25 %) it is −0.532.
+The same mechanism is net-positive on accuracy at 50 % protected and net-negative at 25 %. That is the
+protected-fraction law (R94) reappearing on the accuracy side, and it predicts the experiment: make the
+onset protect ~50 % on P3 as well, i.e. `onset_classes = 50`, which lands at t = 10 there — and on P0 it
+is *identical* to the frozen reference by construction, which passes.
+
+That candidate (C21, `lebt_onset=count;classes=50`) is already implemented and 30ep-screened (null, which
+we now know is uninformative). It is queued for its 10ep/30ep rungs and then 200ep on P3.

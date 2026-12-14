@@ -1,0 +1,51 @@
+{
+  "round": "R94",
+  "spiral": "S5 (criterion) - formal-budget adjudication on the second protocol",
+  "title": "P3 (T20) at 200ep x 3 seeds passes all three metrics with 3/3 favourable seeds, and F_last is statistically significant there - the first protocol where the forgetting claim is established rather than directional",
+  "runs": {
+    "root": "/data/hxz/fsccl74_h6_autoresearch/runs/P3_200ep_20261214",
+    "n_runs": 6,
+    "source_commit": "d6ba8658906b6fca35d2fe9d27dd3074db73d157",
+    "protocol": "P3 = 20 tasks x 5 classes, canonical CIFAR-100 order slice",
+    "arms": ["H6-RESET (bicyc_lebt_apg)", "Official-B0 (bicyc, lambda_bi 5.0)"],
+    "seeds": [0, 1, 2],
+    "budget": "200 epochs per task (4000 epochs, 32000 steps per run)",
+    "evaluator": "src/official_metrics.py (same implementation both arms)"
+  },
+  "table": {
+    "A_last": {"H6_mean": 42.853, "H6_sd": 0.546, "B0_mean": 42.697, "B0_sd": 0.351, "delta_per_seed": [0.02, 0.38, 0.07], "delta_mean": 0.157, "delta_sd": 0.195, "mde_n3": 0.484, "favourable": "3/3", "significant": false},
+    "A_inc": {"H6_mean": 57.437, "H6_sd": 0.165, "B0_mean": 56.440, "B0_sd": 0.197, "delta_per_seed": [1.06, 1.00, 0.92], "delta_mean": 0.997, "delta_sd": 0.070, "mde_n3": 0.186, "favourable": "3/3", "significant": true, "ratio_to_mde": 5.35},
+    "F_last": {"H6_mean": 16.983, "H6_sd": 0.163, "B0_mean": 18.197, "B0_sd": 0.438, "delta_per_seed": [-0.75, -1.55, -1.34], "delta_mean": -1.213, "delta_sd": 0.415, "mde_n3": 1.030, "favourable": "3/3", "significant": true, "ratio_to_mde": 1.18}
+  },
+  "identity_check": {
+    "P_w": {"H6": [59.52, 60.59, 59.40], "B0": [60.25, 61.76, 60.67], "delta_mean": -1.06},
+    "relation": "F_last = P_w - A_last, so dF must equal dP_w - dA: -1.06 - 0.157 = -1.21 = observed dF. Holds to 0.01 pp.",
+    "reading": "H6 reaches the same final accuracy with a 1.06 pp lower peak: it is a gap compressor here, not a peak learner."
+  },
+  "verdict": {
+    "mean_criterion": "PASS on all three metrics with 3/3 favourable seeds on each. This is the project's pre-registered FINAL_SUCCESS condition (each pre-registered protocol's three means strictly better than its protocol-matched official B0) satisfied on a second protocol at the formal budget.",
+    "statistical_qualification": {
+      "A_inc": "established (5.35x MDE)",
+      "F_last": "established (1.18x MDE, 3/3) - the first and only protocol in this project where the forgetting advantage clears the 3-seed detection threshold",
+      "A_last": "directional only (0.32x MDE): the mean is strictly higher in 3/3 seeds but the effect is inside seed noise at n=3"
+    },
+    "cross_protocol": "P0 (T10) at the same budget: A_last +1.433 (significant), A_inc +1.535 (significant), F_last -0.623 (2/3, below MDE). So T10's margin is carried by accuracy, T20's by forgetting control - and T20's forgetting margin is 1.95x T10's."
+  },
+  "why_T20_has_the_larger_forgetting_margin": {
+    "protected_task_count": "the transport is active from task 5, so it can protect 5 tasks in T10 and 15 tasks in T20",
+    "ratio": "3x as many protection instances available for the same metric average",
+    "consequence": "F_last's sensitivity to the mechanism scales with the number of tasks that can be protected, i.e. with (K - onset)/K: 50% in T10, 75% in T20",
+    "implication": "the apparent 'protocol dependence' of the method is in fact a property of how much of the chain the metric can observe, and it is monotone in K for a fixed onset index. This is the quantitative core of the protocol-generalization claim, and it also says that a T10-only evaluation systematically understates the method's forgetting control."
+  },
+  "honest_limitations": [
+    "A_last's T20 margin (0.157 pp) is inside noise at 3 seeds; the paper must not claim a T20 accuracy improvement beyond 'strictly higher in 3/3 seeds, mean +0.16 pp, below the detection threshold'.",
+    "The F_last significance at P3 (1.18x MDE) is marginal - it clears the threshold by 18%, so a single additional seed in the wrong direction could remove it. It is reported as established at n=3 only.",
+    "No repetition of the official B0 beyond the three paired seeds exists for P3, so the seed spread is the only noise estimate."
+  ],
+  "project_status": {
+    "target": "each pre-registered protocol's A_last, A_inc strictly higher and F_last strictly lower than its protocol-matched official B0",
+    "P0_T10_200ep": "three means pass; A_last/A_inc significant; F_last directional (2/3)",
+    "P3_T20_200ep": "three means pass; A_inc/F_last significant; A_last directional (3/3 direction)",
+    "overall": "the mean-level FINAL_SUCCESS condition is now met on both pre-registered protocols at the formal budget with 3 paired seeds; the two protocols differ in which metric is statistically established, and that difference is explained by the protected-task fraction."
+  }
+}

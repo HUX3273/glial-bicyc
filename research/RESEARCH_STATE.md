@@ -1,0 +1,102 @@
+# H6 Protocol-Generalization Research State
+
+**Last verified:** 2026-12-14 10:45 (UTC+8)
+**Workspace:** `D:\Desktop\H6 generalization`
+**Repository:** `glial-bicyc`
+**Only branch:** `executor/h6-autoresearch`
+**Local HEAD:** see `git rev-parse HEAD` (R46–R95 committed; 129+ tracked files)
+**Server working copy:** `/data/hxz/fsccl74_h6_autoresearch/repo` @ `9d0fc20`
+
+## 正式预算裁决（2026-12-14，两协议 200ep × 3 seeds）
+
+| 协议 | A_last | A_inc | F_last | 三项均值 | 统计强度 |
+|---|---:|---:|---:|---|---|
+| P0 (T10) | +1.433 | +1.535 | −0.623 | 全过，3/3 / 3/3 / 2/3 | A_last、A_inc 显著；F 仅方向性（0.30×MDE） |
+| P3 (T20) | +0.157 | +0.997 | −1.213 | 全过，3/3 / 3/3 / 3/3 | A_inc 5.35×MDE、**F 1.18×MDE 显著**；A_last 0.32×MDE |
+
+**状态：`MEAN_CRITERION_FINAL_SUCCESS_ON_BOTH_PROTOCOLS`**（按预注册判据：每协议三项均值严格优于协议匹配官方 B0、三种子配对）。**必须同时声明的限制**：P3 的 `A_last`（+0.157）与 P0 的 `F_last`（−0.623）均在 3-seed 检测阈值以下，只能写作方向性结论；P3 的 F 显著边际为 +18%，再加一个反向 seed 即失效。
+
+**R93 结构性恒等式（影响全部表述）**：`F_last ≡ P_w − A_last`（Eq.27 的 max 含 `j=K`，正部截断对 F_last 永不生效；六份核验矩阵上验证到 1e-14）。⇒ 三指标只有两个自由度；任何"F 更低"必须同时报 `P_w`，否则可被读作"学得少、忘得少"。
+
+**协议差异的可解释来源**：F_last 对机制的敏感度 ∝ 可被保护的任务占比 `(K−onset)/K`（T10 50%、T20 75%）。因此 T20 的 F 边际是 T10 的 1.95× 且唯一达到显著——**T10 单协议评估会系统性低估该方法的遗忘控制**。
+
+## 候选裁决汇总（截至 R95）
+
+| 候选 | 接口 | 结果 | 状态 |
+|---|---|---|---|
+| C13 尺度归一化蒸馏 | `--lossnorm c13` | 10ep P0 −0.11/−0.01/+0.07（噪声内） | NEEDS_REVISION（全局标量非 Mahalanobis） |
+| C14 刷新时域归一 | `--apg-refresh-mode horizon` | 10ep 双协议 ≤0.1pp | 降级诊断 |
+| APG k_norm | `--apg-k-norm 1` | 10ep、30ep 均 ≤0.10pp | 降级诊断 |
+| C18 索引无关激活 | `--lebt-onset ready` | P0 F +2.12 vs B0（预测否证）；P3 F −0.70 | **DISCARD**（R91） |
+| C21 固定保护类数激活 | `--lebt-onset count --lebt-onset-classes 50` | P0 逐位等于参照（实现验证成功）；P3 三项全差 | **DISCARD**（R95） |
+| B0-H6WEIGHT 因子格 | `--arm B0-H6WEIGHT` | A_last 63%、A_inc 86% 来自 λ_bi；F 3/3 更差 | **控制组，已闭合** |
+| 缺格 (λ_bi=5.0 + 传输) | `--lambda-bi 5.0` | 接口已实现，未运行 | 待排 |
+
+## 唯一目标
+
+修改 H6-RESET/H6_eff 内部数学机制，消除 task ID、任务数、类别划分、任务顺序与训练协议依赖；每个预注册协议分别严格超过协议匹配官方 BiCyc B0 的 `A_last/A_inc` 并降低 `F_last`。原始 H6 只作诊断参照，不是验收基线。
+
+## 预注册协议（代码事实）
+
+| ID | 任务数 × 每任务类数 | 官方类顺序 | 说明 |
+|---|---|---|---|
+| P0 | 10 × 10 | `dataset_config.py` canonical 100 类切片 | T10 / B0-Inc10 |
+| P3 | 20 × 5 | 同一 canonical 顺序切片 | T20 / B0-Inc5 |
+
+两者 flat order sha256 均为 `88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4`（H6 与官方 `73c9717` 两侧回读一致；`997a048a…` 已作为无依据常量被 R43 修正）。
+
+## 已核验证据
+
+- **Gate 0 通过**：H6-RESET 200ep seeds 0/1/2 原始矩阵 sha256 全部匹配；commit `e7b2946`、base config hash `2d93f81d…b287`、`bicyc_lebt_apg`、IUSM 关闭（audit events=0）、worktree clean。
+- **官方 B0 200ep** seeds 0–4 原始矩阵 sha256 匹配；upstream `73c9717621cfdb9d47d2a07b74809b1c2156a046`，branch `full-budget-repro-v1@989ebd3a`，`approach=bicyc`。
+- **数据身份同一**：train md5 `16019d7e…`、test md5 `f0ef6b0a…`，与 B0 preflight 完全一致。
+- **canonical evaluator 与原文 Eq.(27) 逐项一致**（本次从 BiCyc 附录 A.3.2 逐字复核，含 `[·]_+` 截断与 `|C_i|` 加权）。
+
+### T10 / 200ep（3 seeds）
+
+| | A_last | A_inc | F_last |
+|---|---:|---:|---:|
+| H6-RESET | 53.317 ± 0.253 | 66.026 ± 0.108 | 14.290 ± 0.771 |
+| Official B0（配对 0–2） | 51.883 ± 0.309 | 64.491 ± 0.052 | 14.913 ± 0.470 |
+| paired mean Δ | +1.433 | +1.535 | −0.623 |
+
+状态：**T10 VERIFIED_H6_REFERENCE / F_LAST_DIRECTIONAL_NOT_ROBUST**（F_last 三 seed 中 seed 0 反向，效应 ≈1.1× B0 自身 sd）。
+
+## R46 新结论（塑性/保持分解）
+
+三 seed 同向：H6 的收益**全部在保持**（ΔR_end +1.08/+1.60/+2.51），代价是塑性沿链衰减更快（ΔP_slope −0.43/−0.50/−0.58 pp/任务）、末任务精度更低（−0.40/−0.50/−2.80）。工具 `research/tools/decompose_matrix.py`。
+
+**重要修正（23:19 新增）**：10ep 配对显示 P0 的 `ΔP_slope` 仅 +0.01/+0.24（几乎相同），而 `ΔR_end` 仍 +2.4。
+⇒ **塑性交换只在长预算（200ep）显现，短预算看不到**。因此 10ep 不能用于裁决该假说，只能用 200ep 或 ≥30ep。
+
+## 当前候选
+
+| 候选 | 接口 | run config hash | 状态 |
+|---|---|---|---|
+| H6-RESET（参照） | `--lossnorm off --apg-k-norm 0` | `c97379ecb865…` | 冻结身份 |
+| C13 | `--lossnorm c13` | `c506bbbdb2b7…` | NEEDS_REVISION（R10；全局标量与 Mahalanobis 原则不符） |
+| APG k_norm | `--apg-k-norm 1` | `056b158c5992…` | 10ep 筛选中 |
+| B0-H6WEIGHT（控制组） | `--arm B0-H6WEIGHT` | 官方路径 | **200ep × 3 seeds 运行中** |
+
+**B0-H6WEIGHT 的归因边界（必须写进结论）**：`bicyc.py` 中 `lambda_bi = lamb if lambda_bi is None else lambda_bi`，且 `self.lamb` 全仓库无其他引用 ⇒ 同时给 `--lambda-bi` 时 `--lamb` **惰性**。该控制组真正隔离的唯一变量是 **`λ_bi: 5.0 → 2.95`**。
+
+## 10ep 配对筛选（进行中，23:19 快照）
+
+| P0 | A_last | A_inc | F_last | Δ vs B0 |
+|---|---:|---:|---:|---|
+| H6 s0 | 19.25 | 30.74 | 9.10 | +2.03 / +0.96 / −0.58 |
+| B0 s0 | 17.22 | 29.78 | 9.68 | — |
+| H6 s1 | 19.54 | 30.89 | 8.94 | +2.19 / +0.92 / −1.00 |
+| B0 s1 | 17.35 | 29.97 | 9.94 | — |
+
+P3 H6REF s0/s2 已完成（A_last 8.39/8.14），**P3 官方基线尚未完成** ⇒ P3 暂不可裁决。
+
+## 阻塞与故障记录
+
+- **GPU0 硬件故障**：`CUDA error: an illegal instruction was encountered`（用户手册亦标注 gpu0 不稳定）。受影响 run 已移入 `_aborted_gpu0_fault_20261213/`，队列迁移 GPU7。**不要再用 GPU0。**
+- 首次 200ep 发射因远程算术未展开导致三作业同卡，已终止并归档 `_aborted_wrong_gpu_20261213/`。
+- 服务器 GPU 4–7 属其他用户（sjc），可能被抢占；10ep 任务可容忍重跑，200ep 任务放在 GPU 1–3。
+
+## 恢复顺序
+
+读本文件 → `research/ITERATION_LOG.md`（含 R38–R47）→ `research/autoresearch/round46_plasticity_retention_split.json` → `research/literature_v2/SYNTHESIS_RE_READ.md` → `research/gate0/GATE0_REPORT.md` → 再查 GitHub HEAD 与服务器 run 目录。

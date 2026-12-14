@@ -1,0 +1,39 @@
+{
+  "round": "R95",
+  "spiral": "S4 - C21 result and the rejection of the class-count onset rule",
+  "title": "C21 proves the implementation is exactly equivalent to the reference in P0 (bit-for-bit), and is worse than the reference in P3: protected-class count is not the right activation statistic",
+  "candidate": {
+    "id": "C21",
+    "change": "GLIA_LEBT_ONSET=count with GLIA_LEBT_ONSET_CLASSES=50 - activate the transport once 50 old class engrams exist instead of at the absolute index t >= 5",
+    "commit": "9d0fc20",
+    "reason_it_was_proposed": "R91 showed the frozen index fixes the number of PROTECTED CLASSES to whatever the class split produces (50 in P0, 25 in P3), so a fixed class count was the natural protocol-agnostic replacement"
+  },
+  "result": {
+    "P0_30ep_seed0": {"C21": [34.30, 46.79, 9.05], "H6-REF": [34.30, 46.79, 9.05], "delta": [0.00, 0.00, 0.00], "verdict": "EXACT identity - n_old reaches 50 at task 5, so C21 activates at the same task as the frozen index and reproduces it to the last printed digit"},
+    "P3_30ep_seed0": {"C21": [21.42, 35.41, 10.97], "H6-REF": [21.65, 35.56, 10.28], "delta": [-0.23, -0.15, 0.69], "verdict": "WORSE on all three metrics: delaying the onset from task 5 (25 classes) to task 10 (50 classes) costs 0.23 pp A_last, 0.15 pp A_inc and 0.69 pp F_last"}
+  },
+  "what_the_identity_proves": {
+    "implementation": "the onset rule is wired exactly as intended; C21 with the anchor value is behaviourally identical to the frozen configuration, which is the strongest possible check short of a full re-run",
+    "side_effect": "this run also serves as a second, independent 30ep reproduction of the P0 reference (34.30 / 46.79 / 9.05 matches STAGE30 exactly), i.e. the 30ep reference is reproducible across separate runs three days apart"
+  },
+  "verdict": "C21 REJECTED as a candidate. Protected-class count is not the activation statistic that governs transport quality.",
+  "why_the_class_count_rule_fails": {
+    "P3_evidence": "P3 with 25 protected classes at onset performs BETTER than with 50, so fewer classes are not automatically worse",
+    "P0_evidence": "C18 (R91) showed 10-30 classes are harmful in P0",
+    "the_discriminator_cannot_be_class_count": "the same class count (25) is adequate in P3 and inadequate in P0 when it is 10-20; the difference between the protocols is the per-class feature energy (13.2 in P3 vs 5.5 in P0 at the same task index), i.e. how well-conditioned each class's statistics are"
+  },
+  "measured_estimability_trajectories": {
+    "definition": "total old-space energy = n_old x (per-class covariance trace), taken from the R76 instrumentation",
+    "P0_C18_trajectory": {"t1": 209.4, "t2": 245.6, "t3": 256.7, "t4": 299.8, "t5": 338.1, "t9": 578.3},
+    "P0_REF_at_onset_t5": 275.3,
+    "P3_C18_trajectory": {"t1": 207.8, "t2": 275.5, "t3": 334.6, "t4": 394.4},
+    "P3_REF_at_onset_t5": 330.2,
+    "observation": "P0's harmful early onsets had total energy 209-257; P3's harmless early onset had 208. Total energy does not separate them either, so the discriminative statistic is per-class conditioning, not the class count and not the total energy."
+  },
+  "consequence": {
+    "candidates_rejected_on_the_onset_axis": ["C18 (earliest possible onset): F_last +2.12 vs B0, falsified", "C21 (fixed class count): worse than the reference on P3"],
+    "remaining_onset_options": "the frozen index is not dominated by any tested index-free rule, so the protocol dependence of the onset is real but currently has no better replacement. This is a negative result about the project's central hypothesis on this axis and must be reported as such rather than patched over.",
+    "where_the_value_moved": "R94 - the formal-budget result on P3 - and the R93 two-dimensional criterion. The paper's contribution is now the analysis and the two-protocol formal verification of H6-RESET itself, plus two falsified onset rules, not a new onset rule."
+  },
+  "next_axis": "the readout-coverage mismatch (GLIA_APG_OLD_K fixed at 16 while the old discriminative rank grows to 64) is the one fixed-versus-growing mismatch that has not been tested. It is the only remaining candidate that plausibly moves F by ~1 pp, and all eight GPUs are idle."
+}

@@ -1,0 +1,32 @@
+{
+  "round": "R96",
+  "spiral": "S4/S5 - last structural axis closed, and the protected-fraction law demonstrated structurally",
+  "title": "C22 (old-readout rank coverage) is null on both protocols; on a 5-task protocol the frozen onset index never fires, so the method silently disables its own transport",
+  "C22": {
+    "change": "GLIA_APG_OLD_K_COVER=0.32 - keep a fixed coverage of the achievable old-class discriminative rank instead of the frozen rank 16 (effective 16 -> 19 -> 20 at the chain end)",
+    "identity": "never below the frozen 16, so it is the identity at every onset where the anchor was measured",
+    "result_30ep_paired_vs_REF": {
+      "P0": {"dA_last": [-0.02, -0.20, 0.06], "dA_inc": [-0.03, -0.02, -0.01], "dF_last": [-0.11, 0.10, -0.02], "mean": {"A_last": -0.05, "A_inc": -0.02, "F_last": -0.01}},
+      "P3": {"dA_last": [0.13, -0.05, 0.10], "dA_inc": [0.02, 0.02, -0.01], "dF_last": [-0.14, 0.06, 0.02], "mean": {"A_last": 0.06, "A_inc": 0.01, "F_last": -0.02}}
+    },
+    "verdict": "NULL on both protocols, all |delta| <= 0.20 pp against seed spreads of 0.2-0.8 pp. The old-readout rank is not binding at these scales.",
+    "consequence": "every APG-internal construct tested in this project is now null: refresh cadence (C14), rank normalisation (k_norm) and readout coverage (C22). The transport's behaviour at the tested budgets is fixed by the frozen configuration, not by any of its tunable ranks or cadences."
+  },
+  "P4_structural_demonstration": {
+    "protocol": "P4 = 5 tasks x 20 classes (diagnostic, not pre-registered)",
+    "prediction_from_the_law": "with K = 5 and onset at index 5 (0-indexed tasks 0..4), the transport can never activate; H6 must degenerate exactly into the lambda_bi-2.95-only arm",
+    "measured": "the LEBT diagnostic records lebt_n_old = 0 for ALL FIVE tasks, so build() was never called and the transport never ran",
+    "H6_on_P4_seed0": {"A_last": 45.73, "A_inc": 56.93, "F_last": 9.29, "P_w": 55.02},
+    "status": "mechanism-side confirmation complete (activation never fires); the numeric identity with the weight-only control is pending, that control is running now",
+    "significance": "this is the cleanest possible statement of the project's central problem: the same method, with the same frozen configuration, silently turns its mechanism off when the protocol is shortened. No code change, no warning, no error - the onset index simply never becomes reachable."
+  },
+  "what_the_whole_candidate_series_establishes": {
+    "tested": ["C13 dimensionless distillation (10ep null)", "C14 refresh-cadence time constant (10ep/30ep null)", "k_norm (10ep/30ep null)", "C18 earliest-defined onset (F +2.12 vs B0, falsified)", "C21 fixed protected-class onset (P0 identity, P3 worse on all three)", "C22 readout-rank coverage (null)"],
+    "consistent_negative_result": "the only measured lever on the three official metrics is the bidirectional-loss weight, which raises accuracy and raises forgetting, plus the transport, which compresses the peak-to-final gap. The constructs one would naturally tune (cadences, ranks, onset rules) do not move the metrics at these budgets.",
+    "value_for_the_paper": "this is not a failure to report apologetically: it delimits what is and is not the mechanism, and it makes the two positive results (the attribution and the protected-fraction law) the only explanations left standing."
+  },
+  "honest_status": {
+    "positive_candidate": "NONE. All six candidate modifications are null or falsified. The paper's contribution is analysis + formal verification of the reference method on two protocols, not a new module.",
+    "what_remains_open": "the transport is inert on 7 of 10 tasks at T10 and the reason is not any of the tested constructs; the conditioning measurement (per-class old-space energy 5.5 in T10 vs 13.2 in T20) is the surviving explanation and it is measured, not assumed."
+  }
+}

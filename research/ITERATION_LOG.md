@@ -330,3 +330,32 @@ forgetting only reverses at the formal budget — i.e. every candidate this proj
 Both screening stages now read: P0 `SCREEN_PASS` (9.91× / 6.64× / 5.96× MDE), P3 `SCREEN_PASS`
 (1.41× / 1.51× / 0.10×). Remaining for the formal verdict: P0 30ep s1/s2 (s1 running) and P3 30ep s1/s2
 (both running).
+
+---
+
+## R132 — same-seed measurement on P3: the transport costs 13 pp on the last task and buys 15.8 pp on the first
+
+The aligned control's P3/200ep seed 2 finished (43.360 / 57.942 / 21.160), which allows a **same-seed,
+same-baseline** comparison instead of a cross-seed one. Seed 2, P3, 200ep, per task:
+
+| task | 0 | 5 | 10 | 13 | 15 | 16 | 17 | 18 | 19 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| control (no transport) ΔA | −7.80 | −3.40 | +1.20 | +3.40 | +2.40 | +4.20 | +3.40 | +3.60 | **+5.80** |
+| candidate (transport) ΔA | +8.00 | −2.80 | +3.40 | +1.40 | −4.00 | −3.60 | −7.20 | −6.00 | **−7.20** |
+| **transport contribution** | **+15.80** | +0.60 | +2.20 | −2.00 | −6.40 | −7.80 | **−10.60** | −9.60 | **−13.00** |
+
+Same seed, same official baseline, only the transport switch differs. On P0 the same quantity was
++11.13 on task 0 and −7.30 on task 9; on P3 it is **+15.8 and −13.0**. The trade is not a constant of the
+method — it scales with the chain, i.e. with the stored fraction, which is what the plastic-subspace
+saturation account predicts and what C31 is built to release.
+
+Two consequences for the plan:
+
+* The upside C31 is aiming at on P3 is roughly 5–13 pp on tasks 15–19, not the 1–3 pp it would be on P0.
+  If the graded release delivers even a third of that, P3's late tasks stop being the reason "every task
+  better" fails, and P3's `A_last` margin stops being a 0.83×MDE cell.
+* Turning the transport off is not a solution and was never on the table: the control loses 7.8 pp on task
+  0 and its forgetting is 2.96 pp worse than official. Only a graded release can hold both ends.
+
+Control means will be final once seeds 0 and 1 land; the per-task statement above is seed 2 only and is
+labelled as such.

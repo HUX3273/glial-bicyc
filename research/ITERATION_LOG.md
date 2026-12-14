@@ -1205,3 +1205,26 @@ No experiment launched, no verdict issued. Watchdog continues waiting for the si
 running jobs to finish; next actionable event is C001 P0/200ep completion (the first
 formal-budget test of the continuous PR gate) or the P3/30ep baseline enabling the
 C001 P3 screen verdict.
+
+---
+
+## R169 — watchdog wake was a self-inflicted event replay, not new data
+
+Watchdog exited after one poll reporting 5 "new COMPLETED" events: the five
+`cifar100_icarl_bicyc_FULL200_OFFICIAL_s{0..4}` runs (P0/200ep, official_baseline,
+paper-default lambda_bi=5.0). Those metrics — 52.100/64.433/14.990, 52.020/64.507/14.410,
+51.530/64.533/15.340, 51.990/64.493/15.200, 52.690/64.355/14.000 — are EXACTLY the
+historical official B0 reproduction recorded in R121 (mean 52.066/64.464/14.788).
+No new run happened; this is NOT the acceptance baseline (B0-H6WEIGHT, lambda_bi 2.95)
+and must never be used as one.
+
+Root cause is my own R168 action: syncing the repo's `build_registry.py` into the
+server's gate0 copy changed which run directories are recognised as COMPLETED; on the
+next `poll_once.sh` rebuild those five historical rows were re-emitted into
+`watchdog_events.log`, and the watcher's event counter jumped 183 -> 188. State file
+is now at 188, so this replay will not fire again. Recorded as an operator-caused
+false wake — no scientific content, no verdict, no launch.
+
+Live state unchanged from R168: C001 P0/200ep x3 still running (task 1-2, epochs
+300-429), P3/30ep B0-H6WEIGHT x3 still running (task 5, epochs 165-171). No C001
+formal-budget result exists yet. Watchdog restarted to wait for genuine completions.

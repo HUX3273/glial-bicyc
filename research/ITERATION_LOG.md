@@ -724,3 +724,31 @@ The seven 200ep jobs are alive and every GPU still shows one process. Note: an a
 cross-check of an old `run_config_hash` against `requested_config.json` disagreed; that
 file is rewritten by `apply_policy61()` inside Appr.__init__ (R85b), so it is not the
 runner's original snapshot — not a regression. The byte-level smoke is deferred to Stage B.
+
+---
+
+## R145 — C31's pre-registered falsifier is trending toward FALSIFIED (2 of 3 seeds)
+
+C31 cube (transport strength x (1-f^3), kappa=1) P0/200ep seed 0 and seed 2 landed:
+s0 = 52.960 / 65.529 / 13.040, s2 = 53.100 / 65.529 / 12.280. The R133 pre-registered
+falsifier was "tasks 7-9 peaks do not move". Comparing each against U20 at the same seed
+and protocol, the late-task accuracy deltas are:
+
+| seed | task 7 | task 8 | task 9 |
+|---|---:|---:|---:|
+| s0 | +0.1 | +0.1 | 0.0 |
+| s2 | +0.5 | -0.1 | +0.4 |
+
+So the late tasks move by at most half a point, an order of magnitude below the 7.3 pp
+plasticity cost measured at P3 task 19 (R132) that C31 was built to recover, and the
+sign is inconsistent across seeds. Retention does not improve (mean dF +0.22 on s0).
+This is the direction R138 predicted from the stage profile: cube releases only above
+f~0.8 (the last two tasks), while the A_inc deficit lives mid-chain. Seed 1 still running;
+the verdict stays open until all three land, but the trend is toward falsification, which
+per the pre-written rule activates the C30 dose branch as the only fallback.
+
+**Stage B began** with the legacy byte-identity smoke (GPU0, U20 10ep P0 s0, tag
+LEGACYSMOKE2) — this is the first real-training check that wiring in all six operator
+groups did not perturb the frozen path. The historical pre-wiring acc_tag sha256 is
+`53c0a114aea46a27d1eb...`; the smoke must reproduce it exactly. C001's 10ep screen
+script is prepared but will not launch until the smoke passes.

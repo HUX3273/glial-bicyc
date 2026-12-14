@@ -1106,3 +1106,28 @@ H6-REF", but no historical REF run wrote telemetry.json (the hook was added in R
 tool therefore reports NOT_DECIDABLE rather than silently passing. To make gate 2 usable,
 a legacy-equivalent reference run WITH telemetry is needed — flagged for Brain; not
 launched unilaterally (would consume a card and is outside the approved batch).
+
+---
+
+## R165 — BLOCKER: C002/C003/C004 are structurally inert; their 10ep runs are byte-identical
+
+The first CYCLE-02 seeds landed with an unmistakable signature. At the SAME commit
+(5a89cd9) and seed 0, C002/C003/C004 produce the SAME acc_tag_sha256 `cdca45e2b5f3ddb27a2d`
+and the same 19.330/31.212/7.970, even though their run_config_hashes differ
+(79687f/331773/fa71de). C006 differs (`f78945a3...`, 19.270/31.202/8.040).
+
+Code audit (`grep` over the whole tree) explains it exactly: the real training path calls
+only four hooks — `task_gates` (C001, compute only), `effective_lambda_bi` (C005),
+`adaptive_old_k` (C006) and `shrink_covs` (telemetry only, result discarded for training).
+There is **NO CALL SITE** for `spectral_masks` (the core of C002/C003), `angular_scc` /
+`bi_isometry_loss` / `calibrated_logits` / `fuse_logits`. The R144 audit note already said
+these were "structural hooks, semantics deferred to Brain review" — this is that deferral
+observed as data: C002/C003/C004 are currently C001 plus inert objects.
+
+**Decision taken (within authorization):** the 10ep x3 screens are allowed to finish — they
+are cheap and are the evidence. But these three candidates are NOT auto-promoted to 30ep:
+Brain's auto-promotion was conditioned on "10ep passes", and a byte-identical-to-base run
+with an unwired mechanism is not a pass, it is a non-test. No 30ep was launched for them.
+C006 has a genuinely wired effect and continues normally. C001's P0 200ep and P3 30ep are
+unaffected. Awaiting Brain's decision on wiring the structural operators (the real tensor
+sites were the three documented divergences in R144).

@@ -165,6 +165,11 @@ def main() -> int:
     ap.add_argument("--lebt-onset-classes", type=int, default=50,
                     help="C21: with --lebt-onset count, activate once this many old "
                          "class engrams exist. 50 reproduces the frozen P0 behaviour exactly.")
+    ap.add_argument("--lebt-frac-mode", default="off", choices=["off", "inv", "pow"],
+                    help="C30: decay the distillation dose with the stored fraction of the "
+                         "label space, f = n_old/(n_old+n_new); off == reference arithmetic")
+    ap.add_argument("--lebt-frac-kappa", type=float, default=0.0,
+                    help="C30 strength; 0 reproduces the reference bit-for-bit")
     ap.add_argument("--lebt-scope", default="full", choices=["full", "readout", "train"],
                     help="C26/C27 decomposition: readout = loss official, eval routed; "
                          "train = loss routed, eval official; full = frozen behaviour.")
@@ -241,6 +246,9 @@ def main() -> int:
             run_cfg["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.lebt_scope != "full":
         run_cfg["GLIA_LEBT_SCOPE"] = args.lebt_scope
+    if args.lebt_frac_mode != "off":
+        run_cfg["GLIA_LEBT_FRAC_MODE"] = args.lebt_frac_mode
+        run_cfg["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
     if int(args.apg_subspace) >= 0:
         run_cfg["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":
@@ -278,6 +286,8 @@ def main() -> int:
     os.environ["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
     os.environ["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     os.environ["GLIA_LEBT_SCOPE"] = str(args.lebt_scope)
+    os.environ["GLIA_LEBT_FRAC_MODE"] = str(args.lebt_frac_mode)
+    os.environ["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
     os.environ["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     os.environ["GLIA_APG_ONSET"] = str(args.apg_onset)
     os.environ["GLIA_APG_ONSET_CLASSES"] = str(int(args.apg_onset_classes))
@@ -416,6 +426,8 @@ def main() -> int:
         "lebt_onset_classes": int(args.lebt_onset_classes),
         "lebt_onset_energy": float(args.lebt_onset_energy),
         "lebt_scope": args.lebt_scope,
+        "lebt_frac_mode": args.lebt_frac_mode,
+        "lebt_frac_kappa": float(args.lebt_frac_kappa),
         "apg_subspace": int(args.apg_subspace),
         "apg_onset": args.apg_onset,
         "apg_onset_classes": int(args.apg_onset_classes),
@@ -453,6 +465,9 @@ def main() -> int:
             cand_keys["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.lebt_scope != "full":
         cand_keys["GLIA_LEBT_SCOPE"] = args.lebt_scope
+    if args.lebt_frac_mode != "off":
+        cand_keys["GLIA_LEBT_FRAC_MODE"] = args.lebt_frac_mode
+        cand_keys["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
     if int(args.apg_subspace) >= 0:
         cand_keys["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":

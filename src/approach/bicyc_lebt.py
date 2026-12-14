@@ -55,6 +55,7 @@ from approach.bicyc import loss_ac
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
+from .dose_schedule import frac_dose
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -393,6 +394,21 @@ class Appr(OfficialAppr):
         # reference onset (task 5, 50 classes, 5.505 per class -> 275.25).  Set to this
         # value, the reference cell is reproduced exactly.
         self.lebt_onset_energy = float(os.environ.get("GLIA_LEBT_ONSET_ENERGY", "275.25") or 275.25)
+        # C30: dose schedule driven by the KNOWN FRACTION of the label space.
+        # Every measurement so far puts H6's cost on the tasks learned late in the chain:
+        # their peak accuracy is 2-4 pp below the official baseline (per-task table, R121),
+        # because the distillation constraint acts on an ever-growing set of old classes
+        # while the new task's own plasticity budget stays fixed.  The natural index-free
+        # correction is a dose that decays with the fraction of the label space already
+        # stored:  f = n_old / (n_old + n_new)  with both counts observable at train time.
+        # f is protocol-agnostic by construction (it is a property of the class split, not
+        # of K), and kappa = 0 returns the previous arithmetic bit-for-bit.
+        #   inv : gain = 1 / (1 + kappa f)
+        #   pow : gain = (1 - f) ** kappa
+        self.lebt_frac_mode = str(os.environ.get("GLIA_LEBT_FRAC_MODE", "off") or "off")
+        self.lebt_frac_kappa = float(os.environ.get("GLIA_LEBT_FRAC_KAPPA", "0") or 0.0)
+        if self.lebt_frac_mode not in ("off", "inv", "pow"):
+            raise ValueError(f"GLIA_LEBT_FRAC_MODE must be off|inv|pow, got {self.lebt_frac_mode!r}")
         self._lebt_ready_log = []
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the
@@ -513,6 +529,22 @@ class Appr(OfficialAppr):
         i = int(t)
         return float(scales[i]) if 0 <= i < len(scales) else 1.0
 
+    def _frac_gain(self):
+        """C30: dose multiplier from the fraction of the label space already stored.
+
+        Uses only what the model can observe at training time: the number of old class
+        Gaussians it already holds and the size of the current task's label set.  No task
+        index, no task count, no future information - so the same rule means the same thing
+        under any class split.  kappa = 0 (or mode "off") returns 1.0 exactly, which keeps
+        the reference arithmetic bit-identical.  The arithmetic lives in
+        ``approach.dose_schedule`` so it can be tested without torch.
+        """
+        means = getattr(self, "means", None)
+        n_old = int(means.shape[0]) if means is not None else 0
+        counts = getattr(self, "classes_in_tasks", None) or []
+        n_new = int(counts[-1]) if counts else 0
+        return frac_dose(self.lebt_frac_mode, self.lebt_frac_kappa, n_old, n_new)
+
     def _ln_scale(self, features):
         """C13 unit: mean feature second moment of the current batch.
 
@@ -562,6 +594,7 @@ class Appr(OfficialAppr):
             if self.lebt_lambda_task_scales:
                 budget *= self._task_scale(t)
             budget *= self._bh.scale
+            budget *= self._frac_gain()
             if budget != 1.0:
                 self.lambda_bi = old_lam * budget
             try:
@@ -874,6 +907,7 @@ class Appr(OfficialAppr):
         elif self.lebt_lambda_task_scales:
             lam_bi *= self._task_scale(t)
         lam_bi *= self._bh.scale
+        lam_bi *= self._frac_gain()
         kd = lam_bi * (L_new2old + L_old2new) \
            + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
            + self.lambda_pair * L_pair

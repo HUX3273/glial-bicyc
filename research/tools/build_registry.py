@@ -79,6 +79,7 @@ def classify(args, arm, name):
 
 
 KNOB_KEYS = ("lebt_onset", "lebt_onset_classes", "lebt_onset_energy", "lebt_scope",
+             "lebt_frac_mode", "lebt_frac_kappa",
              "apg_onset", "apg_onset_classes", "apg_subspace", "apg_refresh_mode",
              "apg_refresh_n", "apg_k_norm", "apg_old_k_cover", "lossnorm", "lambda_bi")
 DEFAULTS = (None, "", "fixed", "off", "full", -1, 0, 0.0, 2.95, "2.95")
@@ -104,6 +105,7 @@ def knobs(ident, args):
         "lebt_onset_energy": merged.get("lebt_onset") == "energy",
         "apg_onset_classes": merged.get("apg_onset") == "count",
         "apg_refresh_n": merged.get("apg_refresh_mode") not in (None, "fixed", ""),
+        "lebt_frac_kappa": merged.get("lebt_frac_mode") not in (None, "off", ""),
     }
     out = []
     for k in KNOB_KEYS:

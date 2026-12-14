@@ -35,6 +35,8 @@ Every row names the artifact that would let a reviewer check it.
 | C22 | Delaying the LEBT onset to 20 old classes (U20) buys a large F_last margin at 200ep P0 at a small A cost. | B (directional, 3 seeds, not yet ladder-complete) | vs official B0: +1.081/+1.191/-2.525; vs H6-REF: -0.223/-0.376/-1.985; F margin 4.7x REF's | `runs/UNIV20_200ep_20261214/*_U20P0`, canonical recompute in `research/EXPERIMENT_REGISTRY.csv` |
 | C23 | The official 200ep baseline's forgetting was being mis-read because its metrics were taken from the harness's own summary artefact. | A (corrected) | harness F 16.656 vs canonical Eq.27 recompute 14.788 (mean of 5 seeds) | `phase_summary.json` matrices -> `build_registry.py` canonical path |
 | C24 | A large part of the campaign's knob screening entered at 30ep with no 10ep stage. | A (audited) | 15 candidate groups (P0 8 / P3 7) lack a 10ep record; only one of them (U20) ever advanced to 200ep | `research/tools/check_ladder.py`, `research/EXPERIMENT_REGISTRY.csv` |
+| C25 | Adding the C30 dose schedule leaves the reference arithmetic bit-identical at kappa=0. | A (byte-level) | U20 10ep P0 s0 on `71cefbd` (no C30) vs `0d3411a` (C30 present, off): same acc_tag sha256 `53c0a114aea46a27...` and identical metrics 20.090/31.542/8.460 | `runs/U20_LADDER10_20261214/...71cefbd...` vs `runs/LADDER10_20261214/...0d3411a...` |
+| C26 | An uninformative screening stage is not a skippable stage, and the campaign had been treating it as one. | A (audited, corrected) | 15 candidate groups entered at 30ep; `check_ladder.py` now separates "candidate must climb" from "baseline must exist at the same stage" | `research/tools/check_ladder.py`, `research/EXPERIMENT_PROTOCOL.md` 2 |
 
 ## What this means for the paper
 

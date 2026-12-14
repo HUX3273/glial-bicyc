@@ -104,3 +104,34 @@ task would beat official — but a uniform `b` in that band throws away the F ma
   10ep prepared). Both are defined so that κ=0 is bit-identical to the reference arithmetic.
 * The measure of progress is not a mean; it is whether tasks 6–9 move. That is the pre-registered
   falsifier for C31 and the reason C31 is preferred over C30.
+
+---
+
+## R124 — compliance artefacts, and two self-inflicted aborts
+
+**Added** the three persistent artefacts the constitution requires and that were missing:
+`research/EXPERIMENT_PROTOCOL.md` (pre-registered protocols, ladder, seeds, acceptance rule, identity
+and evidence handling), `research/ITERATION_LOG.md` (this file), and a derived per-stage status report
+(`research/tools/stage_status.py` → `research/stages/*.json`).
+
+**Self-defect caught in the new tool.** The first version of `stage_status.py` picked the first
+missing rung and declared it authorised whenever that rung was 10ep — so U20 at P0, which has 30ep
+and 200ep but no 10ep, came out as *authorised*, which is exactly the condition R121 exists to catch.
+It now reports `stages_present`, `next_missing_stage`, `ladder_violation` and `authorised_next`
+separately; regenerated, U20/P0 reads `violation: True, authorised: False`.
+
+**Number worth keeping from the report.** U20 at 30ep P0 has `dF_last = +1.06` (worse than official)
+and at 200ep `−2.53` (better). The 30ep stage cannot arbitrate the forgetting direction. That is now
+written into the protocol as the reason 30ep may only block on collapse, never judge F.
+
+**Zero-dose identity, verified byte-level (C25).** U20 10ep P0 s0 was run twice: once on `71cefbd`
+(before C30 existed) and once on `0d3411a` (C30 present, `--lebt-frac-mode off`, κ=0). Both produce
+`acc_tag_sha256 = 53c0a114aea46a27…` and identical metrics 20.090 / 31.542 / 8.460. So the new
+mechanism is inert at its zero point to the byte, not merely "approximately". This is the check that
+lets C30/C31 be defined as continuous extensions of the reference rather than as replacements.
+
+**Two aborts, same cause, both mine.** At 19:21 and again at 19:35 the runner refused to start
+(`source tree is dirty`) because helper scripts had been copied into the server working copy. The
+guard is correct and the aborts are recorded rather than removed; the affected seeds were rerun on a
+clean commit (`77c5e4e`). Operational rule adopted: helper scripts live outside the repository on the
+server, and any file that must enter the repo is synced as a commit, never copied.

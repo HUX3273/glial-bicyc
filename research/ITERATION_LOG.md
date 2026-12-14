@@ -803,3 +803,11 @@ branch** as the sole fallback. Note the重新启动 must still start from 10ep: 
 has a 10ep screen (+3.493/+2.236/-0.580 vs official) that improved A but collapsed the
 F margin; against the MATCHED acceptance baseline its exact position must be recomputed
 before deciding. That is the one next mechanism test — not a return to transport scaling.
+
+**C30 fallback ladder state (measured, not assumed).** On P0/10ep against the matched
+baseline: U20 +2.043/+1.322/−1.387; C30 +3.033/+1.946/−0.787; C31 +2.407/+1.402/−1.510.
+C30 buys the two accuracy metrics that are negative at 200ep (+0.99 A_last, +0.62 A_inc
+over U20 at 10ep) but gives back retention (F margin −0.787 vs −1.387). This is the
+trade the acceptance rule needs resolved at the formal budget. C30's ladder is
+10ep(3 seeds) DONE, 30ep(0 seeds) MISSING, 200ep(0) — so unfreezing means C30 30ep x3
+FIRST, then 200ep only if the 30ep screen passes. No jump to the formal budget.

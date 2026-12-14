@@ -1,0 +1,93 @@
+{
+  "round": 108,
+  "title": "Hyperparameter-alignment audit of every arm, and what it invalidates",
+  "date": "2026-12-14",
+  "question": "Is every reported comparison strictly hyperparameter-aligned with the B0 (B0-H6WEIGHT) control? Under the rule 'the acceptance baseline is the protocol-matched, budget-matched official BiCyc, including hyperparameter alignment', which results are valid?",
+  "method": {
+    "artifact_used": "each run's own resolved argparse namespace (args-*.txt written by main_incremental), not the launch command line",
+    "why": "a launcher passes only the flags it wants; the other arm leaves the same fields at default. Comparing command lines therefore mixes 'explicit' with 'default' and cannot decide alignment. The resolved namespace is the effective training configuration.",
+    "tool": "research/tools/audit_alignment.py",
+    "grouping": "by (protocol, seed), so three arms on one protocol are compared field by field",
+    "classes": "IDENTICAL / TREATMENT (declared part of the arm) / UNEXPLAINED (breaks comparability) / ABSENT-in-some"
+  },
+  "result_p0_200ep": {
+    "arms": ["B0-H6WEIGHT", "H6-RESET"],
+    "identical_fields": 61,
+    "treatment_fields": ["approach (bicyc vs bicyc_lebt_apg)", "exp_name", "results_path"],
+    "apg_block_absent_in_control": ["apg_mode", "apg_beta", "apg_seed", "apg_stage", "apg_horizon_tasks", "apg_diag_path"],
+    "unexplained": 0,
+    "verdict": "ALIGNED - 61/61 shared fields identical, the only differences are the mechanism under test and run labels"
+  },
+  "result_p3_200ep": {
+    "arms": ["Official-B0", "H6-RESET"],
+    "identical_fields": 59,
+    "treatment_fields": ["approach", "exp_name", "results_path", "lamb (1.0 vs 5.0 - INERT, see below)", "lambda_bi (2.95 vs 5.0)"],
+    "unexplained": 0,
+    "verdict": "PROTOCOL/BUDGET-MATCHED but NOT hyperparameter-aligned: the baseline runs the official lambda_bi=5.0"
+  },
+  "lamb_inertness_proof": {
+    "code": "bicyc.py:172 self.lambda_bi = self.lamb if (lambda_bi is None) else float(lambda_bi); self.lamb has no other reader in src/ or fsccl74/",
+    "empirical": "tests/test_lamb_inert.py: instantiates the real Appr twice with lambda_bi=2.95 fixed and lamb=1.0 vs 5.0; every resolved attribute is identical except the stored-but-unread lamb. Second test confirms lamb is the fallback only when lambda_bi is None.",
+    "status": "2/2 tests pass on the server",
+    "consequence": "the lamb difference between launchers does NOT break alignment; the only real hyperparameter difference between H6 and the official baseline is lambda_bi"
+  },
+  "coverage_matrix_aligned_baseline": {
+    "note": "aligned baseline = B0-H6WEIGHT (approach=bicyc, lambda_bi=2.95, LEBT/APG off)",
+    "P0": {"10ep": "seeds 0/1/2", "30ep": "seeds 0/1/2", "200ep": "seeds 0/1/2"},
+    "P3": {"10ep": "seeds 0/1/2", "30ep": "MISSING", "200ep": "MISSING"},
+    "P4": {"10ep": "MISSING", "30ep": "seed 0", "200ep": "MISSING"}
+  },
+  "valid_comparisons_available_now": {
+    "P0_200ep_vs_aligned": {
+      "source": "R105, 3 seeds, canonical Eq.27",
+      "delta": {"A_last": 0.530, "A_inc": 0.218, "F_last": -2.543},
+      "significance": {"A_last": "NOT resolvable (0.38x MDE)", "A_inc": "yes (2.4x MDE)", "F_last": "yes, marginal (1.07x MDE)"},
+      "three_metric_mean_test": "PASS"
+    },
+    "P0_10ep_vs_aligned": {
+      "seeds": 3,
+      "delta": {"A_last": 1.573, "A_inc": 0.589, "F_last": -0.997},
+      "MDE": {"A_last": 0.610, "A_inc": 0.232, "F_last": 0.533},
+      "favourable": {"A_last": "3/3", "A_inc": "3/3", "F_last": "3/3"},
+      "verdict": "all three significant at the screening budget"
+    },
+    "P3_10ep_vs_aligned": {
+      "seeds": 3,
+      "delta": {"A_last": 0.857, "A_inc": 0.868, "F_last": -0.233},
+      "MDE": {"A_last": 0.861, "A_inc": 0.360, "F_last": 1.145},
+      "favourable": {"A_last": "3/3", "A_inc": "3/3", "F_last": "2/3"},
+      "verdict": "A_inc significant; A_last and F_last NOT resolvable against the aligned control"
+    },
+    "P4_30ep_vs_aligned": {
+      "seeds": 1,
+      "delta": {"A_last": 1.260, "A_inc": 0.889, "F_last": -0.780},
+      "verdict": "all three favourable, single seed, below any significance claim"
+    }
+  },
+  "consequence_for_acceptance": {
+    "under_strict_alignment": "only P0 currently has a complete aligned baseline at the formal budget",
+    "P3_200ep": "the reported +0.157/+0.993/-1.213 is against the official lambda_bi=5.0 arm and is NOT valid as an aligned comparison",
+    "P4_200ep": "same - no aligned baseline exists yet",
+    "action_taken": "launched ALIGNED200: B0-H6WEIGHT at 200ep for P3 seeds 0/1/2 and P4 seeds 0/1/2, one job per free card, driver scripts/align200.sh"
+  },
+  "defects_found_in_my_own_tooling": [
+    {
+      "defect": "arm collision",
+      "detail": "every H6 variant reports arm='H6-RESET', so SWEEP_ONSET's ON20/ON30/ON40 cells and the mechanism-off reference overwrite each other in a dict keyed by (protocol, seed, arm)",
+      "observed_wrong_value": "P4 candidate read as 45.730/56.930/9.290 (the mechanism-off run) instead of 46.990/57.819/8.510, i.e. a +1.26 pp advantage was reported as exactly 0.00",
+      "fix": "select the candidate by run-directory substring (--cand-match), and label variants by the knobs used"
+    },
+    {
+      "defect": "budget crossing",
+      "detail": "the aligned control exists at 10ep for P3 and at 30ep for P4; a key of (protocol, seed, arm) pairs across budgets",
+      "observed_wrong_value": "a +14.48 pp 'advantage' from a 30ep candidate against a 10ep control",
+      "fix": "budget is part of the key (from summary.stage), and the tool prints which budget it used"
+    },
+    {
+      "defect": "budget detection relied on directory names",
+      "detail": "run directories are named <arm>_s<seed>_<sha>_<hash>_<tag> and carry no budget token; the budget lives in summary.stage and in the root directory name",
+      "fix": "read summary.stage first"
+    }
+  ],
+  "provenance_note": "every number above comes from a run's own summary/metadata recomputed with the single canonical evaluator; no value was carried over from an earlier report without recomputation"
+}

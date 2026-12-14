@@ -1164,3 +1164,44 @@ Three-seed confirmation of R165: C002/C004 s2 are also byte-identical
 (19.340/31.101/8.880, sha equal), C006 differs (19.260/31.087/8.990). All P0/10ep
 screens for the four structural candidates are now complete; C002/C003/C004 remain
 un-promoted pending Brain's wiring ruling. C001 P0/200ep x3 continues (task 1).
+
+---
+
+## R168 — watchdog wake: C003 s2 inertness triple-confirmed; no new decision point
+
+Wake cause: the C003 P0/10ep s2 run completed (19.340/31.101/8.880), byte-identical
+to C002/C004 s2 and to C003 s0/s1 — the THIRD seed confirming R165's structural
+inertness. No 30ep promotion (mechanism is unwired; a non-test is not a pass).
+
+**Correction of this executor's own mis-reading.** The watcher's "LIVE TABLE" is the
+ACTIVE-run table, not a completion table. I initially read C001 P0/200ep x3 and the
+P3/30ep B0-H6WEIGHT x3 rows as "completed"; the server queue log and status file
+show all six are still RUNNING (C001 P0/200ep at task 1, ~326/227/397 epochs;
+P3/30ep baselines started 07:34). Nothing was decided or launched on that bad read.
+Recorded here rather than silently dropped.
+
+Verified state (server registry, rebuilt with jittor_env python at 07:38+):
+- C001 P0/200ep x3: STARTED, no summary yet. `candidate_knobs` is empty ONLY because
+  `runtime_identity.json` is written at run completion; the 10ep/30ep C001 rows carry
+  `h6_variant=C001`, so the variant will be distinguishable once the runs land.
+  (Checked the 200ep run's run_record.json argv: `--h6-variant C001` present.)
+- C001 P3/30ep: only s0 complete (20.710/34.681/10.970, R167). s1/s2 NOT launched.
+- P3/30ep B0-H6WEIGHT x3: RUNNING on GPU 3/4/6 since 07:34; needed for R167's
+  paired gate before any C001 P3/30ep verdict.
+- C006 P0/10ep x3: complete, genuínely distinct acc_tag (19.270/20.260/19.260 A_last),
+  paired vs aligned B0 all three metrics pass at 10ep. NOT promoted: R163 gate 1
+  requires 30ep paired dP_w on BOTH P0 and P3, and gate 2 needs H6-REF telemetry
+  (absent → NOT_DECIDABLE, R166). Promotion needs Brain's semantic ruling, not a
+  10ep screen.
+
+**Tool state.** `research/tools/build_registry.py` in the local repo already has the
+`h6_variant` knob fix (R163); I synced that same file into the server's out-of-repo
+`gate0_canonical_20261213/` copy so the watcher's registry rebuild no longer drops
+the variant identity. Local `EXPERIMENT_REGISTRY.csv` was restored to the committed
+version; the stray lowercase `experiment_registry.csv` from my failed local rebuild
+(numpy missing in the default python) was removed. Worktree clean.
+
+No experiment launched, no verdict issued. Watchdog continues waiting for the six
+running jobs to finish; next actionable event is C001 P0/200ep completion (the first
+formal-budget test of the continuous PR gate) or the P3/30ep baseline enabling the
+C001 P3 screen verdict.

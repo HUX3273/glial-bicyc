@@ -285,3 +285,24 @@ That identity can only hold if the two arms' task-0 *peak* is identical, which i
 is inactive during task 0, so both arms train it the same way and any final-accuracy difference is pure
 retention. The measured exact cancellation therefore validates the matrix extraction and the
 `F = peak − final` algebra on real data, not just on synthetic ones.
+
+---
+
+## R130 — C30's first rung closes; the trade it makes is the wrong one for this criterion
+
+C30 (dose × g(f), `inv`, κ=1) at P0/10ep, three seeds: 20.473 / 31.824 / 9.273 vs official 16.980 /
+29.588 / 9.853 — paired **+3.493 / +2.236 / −0.580** (ratios 24.4× / 8.8× / **1.00×** MDE).
+
+Two things follow.
+
+* The 10ep accuracy margin is the largest measured so far (+3.49 vs U20's +2.85), which is consistent
+  with the mechanism: less dose → more plasticity → better short-budget learning.
+* But the forgetting margin collapses to exactly one MDE (0.58 pp vs U20's 1.29 pp at the same budget,
+  ratio 6.1×). C30 spends the retention advantage that U20 had accumulated, and retention is the metric
+  the acceptance rule requires on *both* protocols.
+
+Per the resource rule written before these runs (R125b), C30 **freezes at its 10ep rung**. It is not
+discarded — it passed direction and identity — but it does not receive 200ep budget unless C31 is
+falsified at the formal budget, in which case the dose branch is the fallback. The reason is now
+quantitative rather than aesthetic: C30 improves the metric that already had slack and gives away the
+one that did not.

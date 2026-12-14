@@ -128,10 +128,16 @@
   }
  },
  "authorised_next": true,
- "why": "200ep authorised: previous stage complete",
+ "why": "200ep is the next stage; all earlier stages complete",
  "generated_by": {
   "tool": "research/tools/stage_status.py",
-  "sha256_16": "0b160d3827c0e33e"
+  "sha256_16": "1a46ab80ffa7809d"
  },
- "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)",
+ "stages_present": [
+  10,
+  30
+ ],
+ "next_missing_stage": 200,
+ "ladder_violation": false
 }

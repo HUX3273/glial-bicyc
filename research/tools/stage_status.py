@@ -114,33 +114,35 @@ def main():
             if len(seeds) >= 3:
                 complete.append(b)
 
+        present = sorted(stages)
         nxt = None
         for b in LADDER:
             if b not in stages:
                 nxt = b
                 break
+        earlier = [x for x in LADDER if nxt is not None and x < nxt]
+        skipped = [b for b in present if b > (nxt or 0)]
+        doc["stages_present"] = present
+        doc["next_missing_stage"] = nxt
+        doc["ladder_violation"] = bool(skipped) and nxt is not None
         if nxt is None:
-            doc["why"] = "all ladder stages present"
             doc["authorised_next"] = None
-        elif nxt == LADDER[0] or all(x in stages for x in LADDER[:LADDER.index(nxt)]):
-            prev = [x for x in LADDER if x < nxt]
-            missing_seeds = {b: 3 - len({str(r["seed"]) for r in stages[b]}) for b in prev}
-            if prev and any(v > 0 for v in missing_seeds.values()):
-                doc["why"] = "previous stage has fewer than 3 seeds: %s" % missing_seeds
-                doc["authorised_next"] = False
-            else:
-                collapsed = False
-                if len(prev) == 1:
-                    a = doc["stage_metrics"]["%dep" % prev[0]]["mean"]["A_last"]
-                    b_ = doc["stage_metrics"]["%dep" % nxt]["mean"]["A_last"] if nxt in stages else None
-                    if a is not None and b_ is not None and (a - b_) > COLLAPSE_PP:
-                        collapsed = True
-                doc["authorised_next"] = (not collapsed) and (nxt in stages or True)
-                doc["why"] = ("previous stage metric collapsed by more than %.1f pp" % COLLAPSE_PP
-                              if collapsed else "%s authorised: previous stage complete" % ("%dep" % nxt))
-        else:
+            doc["why"] = "all ladder stages present"
+        elif doc["ladder_violation"]:
+            # e.g. 30ep and 200ep exist but 10ep does not: the ladder was entered too late.
             doc["authorised_next"] = False
-            doc["why"] = "ladder order violated"
+            doc["why"] = ("ladder violation: %s present without %dep"
+                          % (",".join("%dep" % b for b in skipped), nxt))
+        else:
+            short = {b: 3 - len({str(r["seed"]) for r in stages[b]}) for b in earlier}
+            short = {b: v for b, v in short.items() if v > 0}
+            if short:
+                doc["authorised_next"] = False
+                doc["why"] = "earlier stage has fewer than 3 seeds: %s" % short
+            else:
+                doc["authorised_next"] = True
+                doc["why"] = ("%dep is the next stage; all earlier stages complete"
+                              % nxt if earlier else "%dep is the first stage" % nxt)
 
         path = os.path.join(args.out, "%s_%s.json" % (proto or "NA", slug[:60]))
         with open(path, "w", encoding="utf-8") as fh:

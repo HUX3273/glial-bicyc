@@ -194,7 +194,14 @@
  "why": "all ladder stages present",
  "generated_by": {
   "tool": "research/tools/stage_status.py",
-  "sha256_16": "0b160d3827c0e33e"
+  "sha256_16": "1a46ab80ffa7809d"
  },
- "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)",
+ "stages_present": [
+  10,
+  30,
+  200
+ ],
+ "next_missing_stage": null,
+ "ladder_violation": false
 }

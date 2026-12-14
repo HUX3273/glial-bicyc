@@ -1,5 +1,27 @@
 # H6 Protocol-Generalization Research State
 
+## 最新状态（R151, 2026-12-15 01:55 UTC+8）— 请先读这里
+
+**当前结论：`NOT_YET`（对超参匹配基线）。** CYCLE-01 的原生算子已全部接线（R144），
+`--h6-variant legacy` 的真实训练流逐位复现接线前的 `acc_tag_sha256 = 53c0a114...`（R146）。
+在此之上评估了两个针对 `A_inc` 的机制，**均已在正式预算上被否证**：
+
+| 候选 | 机制 | 裁决 | 证据 |
+|---|---|---|---|
+| C31 | 传输强度随已存占比衰减（cube） | **FALSIFIED**（R148） | 任务7–9 峰值仅上移 0.1–0.5 pp，远低于 7.3 pp 靶子；A_inc 仍 −0.225 |
+| C21 | onset 提前到 50 类（保护比例 20%→50%） | **FALSIFIED on P3**（R151） | P3 三 seed 配对 ΔA_last −1.103 / ΔA_inc −0.122，仅 F 过阈值；P0 与 REF 逐位相同而过 P0 |
+
+**只剩一个事前写好的后备：C30（蒸馏剂量随已存占比衰减）**。它在 10ep 对匹配基线是
++3.033/+1.946/−0.787（比 U20 的 +2.043/+1.322/−1.387 更强的 A、更弱的 F），
+但 30ep 阶段缺失 ⇒ 必须先补 C30 30ep×3 才能上 200ep，不得跳级（R148b）。
+
+**当前在跑**：C001 10ep 筛查（P0 三 seed 已完成 `SCREEN_PASS`：+2.287/+1.474/−1.313；
+P3 s0/s1 完成、s2 在跑）；C31 cube 的 P3 200ep s0。协议 ID 锁定 `P0`=T10、`P3`=T20，
+温启动 B50_T10 预注册为 `P5`（需 runner/dataset/evaluator 三处扩展，待 Brain 授权，
+见 `research/NEW_PROTOCOL_DESIGN.md`）。验收基线始终为 `B0-H6WEIGHT`（λ_bi 2.95）。
+
+以下是历史状态（R121–R137），保留不删。
+
 **Last verified:** 2026-12-14 19:20 (UTC+8)
 **Workspace:** `D:\Desktop\H6 generalization`
 **Repository:** `glial-bicyc`

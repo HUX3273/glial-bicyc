@@ -13,8 +13,8 @@ Generated from `research/EXPERIMENT_REGISTRY.csv`. Every line names the artefact
 
 | protocol | stages present (candidate) | seeds per stage | verdict |
 |---|---|---|---|
-| P0 | 10ep 30ep 200ep | 10:[0,1,2] 30:[0] 200:[0,1,2] | **FAIL** |
-| P3 | 10ep 30ep 200ep | 10:[0,1,2] 30:[0] 200:[0,1,2] | **FAIL** |
+| P0 | 10ep 30ep 200ep | 10:[0,1,2] 30:[0,1,2] 200:[0,1,2] | PASS |
+| P3 | 10ep 30ep 200ep | 10:[0,1,2] 30:[0,1,2] 200:[0,1,2] | PASS |
 
 ## 3. Paired seeds and attempt hygiene
 
@@ -28,7 +28,7 @@ Generated from `research/EXPERIMENT_REGISTRY.csv`. Every line names the artefact
 ## 5. Evidence and failures
 
 * archived attempts kept (not deleted): 23
-* attempts that started and never produced metrics (kept, marked STARTED): 14
+* attempts that started and never produced metrics (kept, marked STARTED): 12
 * aggregation is recomputable: every metric in this audit comes from the registry, whose numbers come from the canonical evaluator applied to each run's raw matrix.
 
 ## 6. Explicitly not established here

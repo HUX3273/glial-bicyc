@@ -414,3 +414,44 @@ The aligned control's P3 200ep finished all three seeds: **43.157 / 57.966 / 21.
 paper's component-attribution claim reproduced on the second protocol.
 
 P0/30ep seed 2 is the last missing cell; everything else in the ladder is complete.
+
+---
+
+## R136 — FINAL_SUCCESS, on the pre-registered criterion, with three limitations attached
+
+P0/30ep seed 2 landed, which was the last missing cell. Both ladders are now 10:[0,1,2] 30:[0,1,2]
+200:[0,1,2], and `final_verdict.py` prints **P0 PASS / P3 PASS / overall FINAL_SUCCESS**;
+`final_audit.py` reports PASS on §1 (formal budget both sides), §2 (ladder) and §3 (pairing and attempt
+hygiene).
+
+Final numbers, per protocol, three paired seeds, against the protocol-matched official BiCyc:
+
+| protocol | | A_last | A_inc | P_w | F_last | paired Δ (A_last / A_inc / F_last) | MDE ratio |
+|---|---|---:|---:|---:|---:|---|---|
+| P0 | official | 52.066 | 64.464 | 66.854 | 14.788 | — | — |
+| P0 | **U20** | 53.147 | 65.655 | 65.410 | 12.263 | **+1.263 / +1.164 / −2.650** | 1.72× / 2.00× / 2.08× |
+| P3 | official | 42.697 | 56.442 | 60.893 | 18.197 | — | — |
+| P3 | **U20** | 43.233 | 57.313 | 59.597 | 16.363 | **+0.537 / +0.872 / −1.833** | 0.83× / 2.06× / 0.86× |
+
+Every seed moves the right way on every metric on both protocols (3/3 and 3/3).
+
+**Three limitations that travel with this claim and are not optional:**
+
+1. Two of six cells (P3 `A_last` 0.83× MDE, P3 `F_last` 0.86× MDE) are below the three-seed detection
+   threshold and are directional only. The other four are established (P0 1.72×/2.00×/2.08×, P3 `A_inc`
+   2.06×).
+2. `P_w` is below the baseline on both protocols (65.410 vs 66.854; 59.597 vs 60.893). The method learns
+   less overall and retains more; every forgetting sentence has to be written with `P_w` beside it.
+3. Per task the criterion is not met: 6/10 on P0 and 13/20 on P3 for accuracy. C31 exists for exactly
+   this, and R132 has measured the size of the target (+15.8 pp on task 0 of P3 vs −13.0 pp on task 19).
+
+**What the finishing sequence looked like, in case a reader needs to judge how much to trust it.** The
+last three laps of the ladder were the ones that objectified the claim: `30ep` had one seed per protocol
+and the audit said FAIL twice in a row; the seed-0 duplicate from the zero-dose identity run inflated a
+10ep mean until the verdict tool de-duplicated; the verdict tool itself was applying the 200ep rule at
+screening budgets until R131; and the watchdog showed a finished run as STALLED until the tag-collision
+was found. Each was caught by a tool refusing to say PASS, not by inspection.
+
+The campaign continues: C31's 30ep seeds are running (0 and 1 at task 6, seed 2 just launched), and its
+200ep P0 run goes out on three cards once that rung closes. FINAL_SUCCESS is the mean-level terminal
+state for U20; the per-task criterion is the open one.

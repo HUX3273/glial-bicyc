@@ -306,3 +306,27 @@ discarded — it passed direction and identity — but it does not receive 200ep
 falsified at the formal budget, in which case the dose branch is the fallback. The reason is now
 quantitative rather than aesthetic: C30 improves the metric that already had slack and gives away the
 one that did not.
+
+---
+
+## R131 — P3's 10ep stage, and a correction to how the verdict tool judges screening stages
+
+U20 at P3/10ep, three paired seeds: 8.760 / 22.140 / 12.980 vs official 7.110 / 20.727 / 12.670 —
+paired **+1.650 / +1.413 / +0.310** (1.41× / 1.51× / **0.10×** MDE).
+
+Accuracy moves in the right direction with a credible margin; the forgetting difference is
+indistinguishable from zero. That is the same pattern the screening budget showed on P0 before its
+forgetting direction reversed at the formal budget (R125), so it is not evidence against the candidate —
+but it is also not a pass of the acceptance rule, and it is not reported as one.
+
+**Tool defect caught here.** `final_verdict.py` had been applying the 200ep acceptance rule at every
+budget, so it printed `NOT_YET — mean criterion not met` for a 10ep stage. That is the wrong gate: the
+constitution's Stage 1 asks for no catastrophic degradation plus either a credible positive signal or
+everything within noise with a mechanism reason to continue. The tool now branches: below 200ep it
+reports `SCREEN_PASS` / `SCREEN_FAIL` / `SCREEN_INCONCLUSIVE` with the rule it applied, and it refuses to
+apply the acceptance rule there at all. Left unfixed, this would have failed every candidate whose
+forgetting only reverses at the formal budget — i.e. every candidate this project actually has.
+
+Both screening stages now read: P0 `SCREEN_PASS` (9.91× / 6.64× / 5.96× MDE), P3 `SCREEN_PASS`
+(1.41× / 1.51× / 0.10×). Remaining for the formal verdict: P0 30ep s1/s2 (s1 running) and P3 30ep s1/s2
+(both running).

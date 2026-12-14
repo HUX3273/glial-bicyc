@@ -155,6 +155,33 @@ def main():
                        if ds["A_last"][i] > 0 and ds["A_inc"][i] > 0 and ds["F_last"][i] < 0)
         ladder_ok = all(b in ladder for b in (10, 30, args.budget))
         three = len(seeds) == 3
+
+        if args.budget < 200:
+            # A screening stage is not judged by the acceptance rule.  Constitution 4.1 asks for
+            # no catastrophic degradation plus either a credible positive signal or everything
+            # within noise with a mechanism reason to continue.  Applying the 200ep rule here
+            # would fail every candidate whose forgetting only reverses at the formal budget.
+            if tcrit:
+                worse = {m: (-means[m] if m != "F_last" else means[m]) for m in METRICS}
+                catastrophic = {m: v for m, v in worse.items()
+                                if v > 2.0 * mde[m] and v > 0.5}
+                positive = [m for m in METRICS if worse[m] < -1.0 * mde[m]]
+            else:
+                catastrophic, positive = {}, []
+            if catastrophic:
+                verdict = "SCREEN_FAIL"
+                why = "metric worse than baseline beyond 2xMDE: %s" % catastrophic
+            elif positive:
+                verdict = "SCREEN_PASS"
+                why = "no collapse; credible positive on %s" % ",".join(positive)
+            else:
+                verdict = "SCREEN_INCONCLUSIVE"
+                why = "every metric within noise"
+            print("  -> %s at a screening budget (%s)" % (verdict, why))
+            print("     the acceptance rule is not applied here: that needs 200ep x 3 seeds")
+            verdicts[proto] = (verdict, why)
+            continue
+
         verdict = "PASS" if (ok and three and ladder_ok) else "NOT_YET"
         why = []
         if not three:

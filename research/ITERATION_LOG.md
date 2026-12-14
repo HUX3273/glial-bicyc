@@ -830,3 +830,19 @@ guard (rc=1) because I had copied the edited `build_registry.py` into the server
 copy instead of committing it. Guard behaved correctly. Fixed by syncing the commit via
 bundle; the seed will be rerun under a fresh tag. No result was produced by the aborted
 attempt.
+
+**R150 — correction: C21 s0 passes on a PAIRED basis; my earlier mean-vs-mean reading was wrong.**
+
+I compared C21's raw mean to the matched baseline's raw mean and called s0 "wrong direction".
+That is the exact error the constitution forbids. Paired by seed (C21 minus matched B0 at
+the SAME seed):
+
+| seed | C21 (A/I/F) | matched (A/I/F) | paired dA/dI/dF |
+|---|---|---|---|
+| 0 | 42.920/57.922/19.180 | 42.720/57.798/21.640 | +0.200/+0.124/−2.460 (PASS) |
+| 1 | 41.710/57.938/20.430 | 43.390/58.158/22.490 | −1.680/−0.220/−2.060 (FAIL) |
+
+The matched baseline itself varies by 0.67 pp in A_last across seeds, so a mean-vs-mean
+comparison is not a verdict. The candidate is seed-split (s0 passes, s1 fails); s2 decides
+whether the three-seed mean clears. No conclusion until s2 lands. This is recorded because
+the mistake was mine and it is the same class of error as using the wrong baseline.

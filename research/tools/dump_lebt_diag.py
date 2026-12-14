@@ -9,8 +9,8 @@ import json
 import os
 import sys
 
-FIELDS = ("lebt_n_old", "lebt_rank_k", "lebt_old_sig_trace_per_class",
-          "lebt_retained_rank", "lebt_old_energy_top8", "lebt_disc_share_sum")
+FIELDS = ("lebt_n_old", "lebt_old_energy_total", "lebt_old_sig_trace_per_class",
+          "lebt_old_snr_between_over_within", "lebt_rank_k")
 
 for path in sys.argv[1:]:
     print("==", os.path.basename(os.path.dirname(os.path.dirname(path))))
@@ -25,4 +25,6 @@ for path in sys.argv[1:]:
             if isinstance(v, float):
                 v = round(v, 4)
             vals.append("%s=%s" % (f.replace("lebt_", ""), v))
-        print("  task %-2s %s" % (d.get("task"), " ".join(vals)))
+        n_old = d.get("lebt_n_old")
+        fired = "ACTIVE" if isinstance(n_old, int) and n_old > 1 else "-"
+        print("  task %-2s %-6s %s" % (d.get("task"), fired, " ".join(vals)))

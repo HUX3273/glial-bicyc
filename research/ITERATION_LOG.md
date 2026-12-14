@@ -921,3 +921,12 @@ a to-do once a card frees (all six of our cards are occupied by C30/C001 30ep ru
 No verdict will be issued on a missing or substituted baseline.
 
 C30 30ep s1 landed (37.170/49.683/11.320); s0/s2 still running. C001 30ep s0/s1 running.
+
+**C30 30ep direction is consistent with 10ep (provisional, R155).** Two seeds landed
+(s0 36.550/49.128/11.390, s1 37.170/49.683/11.320). Vs the paper-default official 30ep
+baseline (used only as a provisional reference; the matched B0-H6WEIGHT 30ep is being
+run): C30 paired +3.325/+3.106/+2.595 vs U20's +1.410/+1.495/+1.120 on the same
+baseline. So dose decay buys roughly 2x the accuracy gain of U20 but gives back retention
+(F worse by +1.48 pp). This is the same trade as 10ep (+3.033/+1.946/-0.787 vs matched).
+Whether the large A gain survives to 200ep without F crossing the matched baseline is the
+one open question the formal budget can answer; no verdict from 30ep (R125/R131).

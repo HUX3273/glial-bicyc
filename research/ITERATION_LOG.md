@@ -359,3 +359,21 @@ Two consequences for the plan:
 
 Control means will be final once seeds 0 and 1 land; the per-task statement above is seed 2 only and is
 labelled as such.
+
+---
+
+## R133 — C31's first rung is null, which is the expected outcome and therefore a check that passed
+
+C31 (transport strength × g(f), `cube`, κ=1) at P0/10ep, seed 0: 20.210 / 31.567 / 8.390 versus U20 at
+the same seed and budget: 20.090 / 31.542 / 8.460 → **+0.12 / +0.03 / −0.07**, i.e. inside noise.
+
+This is what R125 predicted, not a failure: the quantity C31 releases — the late-chain plasticity cost —
+does not exist at the screening budgets. A mechanism that changed the 10ep numbers materially would have
+been suspicious. The stage therefore certifies what it can: the knob is wired (its `run_config_hash`
+`a6722805` is distinct from C30's `be4bde44`), it does not crash, and it does not disturb the arithmetic
+when it should not.
+
+The consequence for scheduling is explicit: **C31's 30ep stage will also be near-null**, so it is run
+purely to satisfy the ladder and to catch implementation faults, and the decision rests on 200ep P0.
+Plan written down before the fact: C31 10ep ×3 → 30ep ×3 (parallel, one seed per card) → 200ep ×3 on P0.
+P3 gets 200ep only if P0 shows the late tasks moving.

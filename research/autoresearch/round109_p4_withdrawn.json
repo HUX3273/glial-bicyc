@@ -1,0 +1,44 @@
+{
+  "round": 109,
+  "title": "P4 withdrawn; acceptance set fixed at the two pre-registered protocols",
+  "date": "2026-12-14",
+  "instruction": "Remove P4 and every P4-related experiment arrangement; no P4-style task protocol is needed.",
+  "what_p4_was": {
+    "definition": "CIFAR-100 T=5, 20 classes/task, canonical class order",
+    "introduced_by": "the executor at commit 8086265",
+    "status_at_introduction": "labelled in code as a DIAGNOSTIC protocol, explicitly not a pre-registered acceptance protocol",
+    "purpose_it_served": "probe the protected-fraction law at its degenerate end, where the frozen onset index (5) cannot be reached on a 5-task chain"
+  },
+  "actions_taken": {
+    "code": "removed the P4 entry from PROTOCOLS in fsccl74/run_h6_reset.py and fsccl74/run_b0_official.py; a comment records the withdrawal. No other protocol reads that entry, so P0/P3 behaviour and their run configs are untouched (frozen base hash 2d93f81d and the U20 recomputation 5fee9b85 both unchanged).",
+    "processes": "24 P4-related processes terminated by exact PID (3 x 200ep official P4 baselines, 1 x 200ep P4 candidate, their dataloader workers, and the 4 queue wrappers that would have relaunched further P4 jobs). Pattern-based pkill was deliberately avoided: it had already killed a launcher once in this project.",
+    "artefacts": "archived, not deleted - runs/_ABANDONED_P4_protocol_20261214/ (P4_DIAG_20261214, P4_DIAG2_20261214) and runs/UNIV20_200ep_20261214/_abandoned_P4_20261214/ (U20P4 seeds, B0P4 seeds)",
+    "documents": "RESEARCH_STATE.md and PAPER_RESULTS_SKELETON.md updated; historical round records R96/R98/R99/R101/R107 keep their P4 content unchanged (append-only) but are marked as no longer citable for acceptance"
+  },
+  "consequence_for_claims": {
+    "acceptance_set": ["P0 (CIFAR-100 T=10, 10 classes/task)", "P3 (CIFAR-100 T=20, 5 classes/task)"],
+    "protected_fraction_law": "now TWO measured points (P0 50% -> dF -0.62 below MDE; P3 75% -> dF -1.213 significant 3/3) plus a structural statement: when K <= onset the index is unreachable and the mechanism cannot run, so the margin is exactly zero in that limit. The former third point (P4, 0%, byte-identical to the control) is withdrawn as evidence.",
+    "withdrawn_claim": "the 'three-protocol monotone curve with an exact zero' phrasing must not be used again"
+  },
+  "identity_fact_recorded": {
+    "observation": "the P0 and P3 candidate runs come from different commits",
+    "P0": "9bc2dc09ec37c69aa32ee3b73127768e506d9b90, source manifest 473fdbbe (42 files)",
+    "P3": "201075c726dda173c883e373b993fb3e7f5d05c6, source manifest 82017ba6 (42 files)",
+    "manifest_diff": ["fsccl74/run_h6_reset.py", "src/approach/bicyc_lebt.py"],
+    "what_the_diff_is": "the C26/C27 --lebt-scope path-decomposition option and its two guards",
+    "resolved_namespace_comparison": "64 fields identical; the only differences are num_tasks (10 vs 20) and nc_first_task (10 vs 5), i.e. the protocol under test",
+    "inertness_guarantee": "tests/test_scope_inert.py asserts that lebt_scope is only ever compared against the literals 'readout' and 'train', so the default 'full' cannot take either branch; the default value is asserted separately",
+    "run_config_hash_note": "the runner itself records run_config_hash_matches_recomputation: false (audit_version r85b-1). The identity of record is frozen_base_hash 2d93f81d + candidate_keys {GLIA_LEBT_ONSET: count, GLIA_LEBT_ONSET_CLASSES: 20} + launch_env_glia_digest 4a31f802. The deterministic recomputation is 5fee9b85, reproduced independently on both sides."
+  },
+  "launched_in_place_of_p4": {
+    "job": "B0-H6WEIGHT (hyperparameter-aligned control) at 200ep on P3, seeds 0/1/2",
+    "why": "P3 is a pre-registered protocol whose 200ep claim has no aligned baseline yet (R108); this is the only run set that can make the P3 statement valid under the strict alignment rule",
+    "commit": "7b906da (all three seeds on one tree)",
+    "gpus": [1, 5, 6],
+    "root": "runs/ALIGNED200_P3_20261214"
+  },
+  "still_running": {
+    "P3 candidate": "H6-RESET onset=count/20 at 200ep, seeds 0/1/2 on commit 201075c (GPUs 2/3/4)",
+    "P3 aligned baseline": "seeds 0/1/2 on commit 7b906da (GPUs 1/5/6)"
+  }
+}

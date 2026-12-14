@@ -1,11 +1,13 @@
 # H6 Protocol-Generalization Research State
 
-**Last verified:** 2026-12-14 10:45 (UTC+8)
+**Last verified:** 2026-12-14 18:05 (UTC+8)
 **Workspace:** `D:\Desktop\H6 generalization`
 **Repository:** `glial-bicyc`
 **Only branch:** `executor/h6-autoresearch`
 **Local HEAD:** see `git rev-parse HEAD` (R46–R95 committed; 129+ tracked files)
-**Server working copy:** `/data/hxz/fsccl74_h6_autoresearch/repo` @ `9d0fc20`
+**Server working copy:** `/data/hxz/fsccl74_h6_autoresearch/repo` @ `7b906da`
+
+**⚠️ 验收集合只有 P0 与 P3（R109）**：P4（T=5）是本 Executor 自加的诊断协议、从未预注册，已按指令从代码与全部实验安排中移除，相关运行按 PID 停止并将产物归档至 `runs/_ABANDONED_P4_protocol_20261214/`。历史轮次中的 P4 内容保留不改，但不再作为验收证据。
 
 ## 正式预算裁决（2026-12-14，两协议 200ep × 3 seeds）
 

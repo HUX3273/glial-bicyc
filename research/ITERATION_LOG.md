@@ -1008,3 +1008,22 @@ This is ONE seed; s1/s2 are running (task 8/9 of 20). No verdict until all three
 But if the trend holds, none of the five candidates (U20, C21, C31, C30, C001) will have
 passed the three-metric acceptance criterion on the matched baseline at 200ep, and the
 campaign must report that honestly rather than widen the search or change the baseline.
+
+**Decision tree prepared for the post-C30 outcome (not an action, R161).** If C30's
+three formal-budget seeds confirm s0 (A_last negative, F worse), then all five candidates
+tested so far fail the matched-baseline three-metric criterion at 200ep:
+
+- U20/C21 (onset rules): A_inc negative on matched baseline.
+- C31 (transport-strength decay) and C30 (dose decay): both fail, and the per-task data
+  locates the residual in the MIDDLE chain (R138/R160), which neither decay shape target.
+- C001 (continuous PR gate): only screened (10ep P0+P3, 30ep P0 all SCREEN_PASS); its P_w
+  stays ABOVE the matched baseline, unlike U20/C21/C30 — the only qualitatively different
+  arm. It has NO formal-budget evidence.
+
+Per §7.1, opening a new mechanism direction, expanding the protocol set, or granting a
+new 200ep budget requires Research Brain authorization. The prepared options to present
+are therefore: (a) grant C001 a 200ep test on P0 (the only untested mechanism with a
+distinct P_w signature); (b) authorize the P5 warm-start protocol (needs the three
+runner/dataset/evaluator extensions in NEW_PROTOCOL_DESIGN.md); or (c) close the campaign
+with the honest NOT_YET result and the measured mechanism diagnosis. NOTHING is launched
+on this list until Brain chooses — writing it down is preparation, not a decision.

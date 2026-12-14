@@ -78,16 +78,41 @@ def classify(args, arm, name):
     return "candidate", "H6-RESET"
 
 
-def knobs(args):
-    if not args:
-        return ""
-    keys = ("lebt_onset", "lebt_onset_classes", "lebt_onset_energy", "lebt_scope",
-            "apg_onset", "apg_onset_classes", "apg_subspace", "apg_refresh_mode",
-            "apg_refresh_n", "apg_k_norm", "apg_old_k_cover", "lossnorm", "lambda_bi")
+KNOB_KEYS = ("lebt_onset", "lebt_onset_classes", "lebt_onset_energy", "lebt_scope",
+             "apg_onset", "apg_onset_classes", "apg_subspace", "apg_refresh_mode",
+             "apg_refresh_n", "apg_k_norm", "apg_old_k_cover", "lossnorm", "lambda_bi")
+DEFAULTS = (None, "", "fixed", "off", "full", -1, 0, 0.0, 2.95, "2.95")
+
+
+def knobs(ident, args):
+    """Candidate knobs from runtime_identity.json first.
+
+    args-*.txt is main_incremental's namespace and does not contain runner-level knobs such
+    as lebt_onset or apg_onset, so reading only args made every candidate row look
+    identical - which silently disabled the duplicate check.
+    """
+    merged = {}
+    if args:
+        merged.update(args)
+    if ident:
+        merged.update({k: v for k, v in ident.items() if k in KNOB_KEYS})
+    # A recorded field is only part of the candidate's identity when the mode that reads
+    # it is active. runtime_identity.json writes every knob with its default, so without
+    # this the same candidate appears under many spellings and duplicates are missed.
+    active = {
+        "lebt_onset_classes": merged.get("lebt_onset") == "count",
+        "lebt_onset_energy": merged.get("lebt_onset") == "energy",
+        "apg_onset_classes": merged.get("apg_onset") == "count",
+        "apg_refresh_n": merged.get("apg_refresh_mode") not in (None, "fixed", ""),
+    }
     out = []
-    for k in keys:
-        v = args.get(k)
-        if v in (None, "", "fixed", "off", 0, 0.0, False, "full", -1, 2.95, 2.95):
+    for k in KNOB_KEYS:
+        v = merged.get(k)
+        if v in DEFAULTS or (isinstance(v, str) and v.strip() in ("", "fixed", "off", "full")):
+            continue
+        if k == "lambda_bi" and abs(float(v) - 2.95) < 1e-9:
+            continue
+        if k in active and not active[k]:
             continue
         out.append("%s=%s" % (k, v))
     return ";".join(out)
@@ -181,7 +206,7 @@ def row_for(d, root):
         "experiment_id": rec.get("run_id") or name,
         "arm_class": arm_class,
         "arm": arm_name,
-        "candidate_knobs": knobs(args) if arm_class == "candidate" else ("" if not args else ""),
+        "candidate_knobs": knobs(ident, args),
         "protocol": proto or "",
         "budget_ep": budget if budget is not None else "",
         "seed": seed if seed is not None else "",

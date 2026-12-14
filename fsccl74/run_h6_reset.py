@@ -175,6 +175,10 @@ def main() -> int:
     ap.add_argument("--lebt-onset", default="fixed", choices=["fixed", "ready", "count", "energy"],
                     help="C18: fixed keeps the frozen absolute start index; ready activates "
                          "as soon as >=2 old class engrams exist (state-based, index-free)")
+    ap.add_argument("--apg-subspace", type=int, default=-1,
+                    help="C29: restrict the APG correction to the span of the stored old-class "
+                         "means so its orthogonal complement is left exactly invariant. "
+                         "The value is a rank cap (0 = full span); -1 keeps the frozen operator.")
     ap.add_argument("--apg-onset", default="fixed", choices=["fixed", "count", "never"],
                     help="C28: 'fixed' keeps the frozen absolute index GLIA_APG_START_TASK=6; "
                          "'count' activates once this many old class means exist; 'never' "
@@ -237,6 +241,8 @@ def main() -> int:
             run_cfg["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.lebt_scope != "full":
         run_cfg["GLIA_LEBT_SCOPE"] = args.lebt_scope
+    if int(args.apg_subspace) >= 0:
+        run_cfg["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":
         run_cfg["GLIA_APG_ONSET"] = args.apg_onset
         if args.apg_onset == "count":
@@ -272,6 +278,7 @@ def main() -> int:
     os.environ["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
     os.environ["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     os.environ["GLIA_LEBT_SCOPE"] = str(args.lebt_scope)
+    os.environ["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     os.environ["GLIA_APG_ONSET"] = str(args.apg_onset)
     os.environ["GLIA_APG_ONSET_CLASSES"] = str(int(args.apg_onset_classes))
     os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
@@ -409,6 +416,7 @@ def main() -> int:
         "lebt_onset_classes": int(args.lebt_onset_classes),
         "lebt_onset_energy": float(args.lebt_onset_energy),
         "lebt_scope": args.lebt_scope,
+        "apg_subspace": int(args.apg_subspace),
         "apg_onset": args.apg_onset,
         "apg_onset_classes": int(args.apg_onset_classes),
         "apg_refresh_mode": args.apg_refresh_mode,
@@ -445,6 +453,8 @@ def main() -> int:
             cand_keys["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.lebt_scope != "full":
         cand_keys["GLIA_LEBT_SCOPE"] = args.lebt_scope
+    if int(args.apg_subspace) >= 0:
+        cand_keys["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":
         cand_keys["GLIA_APG_ONSET"] = args.apg_onset
         if args.apg_onset == "count":

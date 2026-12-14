@@ -41,6 +41,7 @@ from approach.apg_geometry import (
     matrix_stats,
     q_stats,
     resolve_top_k,
+    restrict_to_span,
     route_gradient,
 )
 
@@ -128,6 +129,9 @@ class Appr(OfficialAppr):
         # the only tasks where the candidate loses final accuracy), so it is replaced
         # here rather than tuned.
         self.apg_onset = str(os.environ.get("GLIA_APG_ONSET", "fixed") or "fixed")
+        # C29: >= 0 enables the subspace restriction; the value is the rank cap
+        # (0 = use the full old-class span).  -1 keeps the frozen full-space operator.
+        self.apg_subspace = int(os.environ.get("GLIA_APG_SUBSPACE", "-1") or -1)
         self.apg_onset_classes = int(os.environ.get("GLIA_APG_ONSET_CLASSES", "0") or 0)
         self.apg_end_task = int(os.environ.get("GLIA_APG_END_TASK", "999999") or 999999)
         self.apg_late_start = int(os.environ.get("GLIA_APG_LATE_START", "999999") or 999999)
@@ -332,6 +336,18 @@ class Appr(OfficialAppr):
             return self._apg_q_matrix @ P @ self._apg_q_matrix.T
         if self.apg_mode == "isotropic":
             return make_isotropic_operator(P)
+        if self.apg_subspace >= 0:
+            # C29: project the correction into the old-class span so the orthogonal
+            # complement is left exactly invariant.  The measured per-task profile is
+            # that late tasks lose peak accuracy under the routing while the aligned
+            # control (no routing) is strong there, i.e. the constraint is being paid
+            # in directions the current task needs.  Restricting the correction to the
+            # span of the stored class means removes exactly that cost while keeping
+            # the consolidation inside the old subspace.
+            means = getattr(self, "means", None)
+            M = None if means is None else np.asarray(means.detach().cpu(), dtype=float)
+            if M is not None and len(M) > 1:
+                P = restrict_to_span(P, M, int(self.apg_subspace))
         return P
 
     def _apg_gate_open(self, t: int) -> bool:

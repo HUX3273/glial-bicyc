@@ -1,0 +1,44 @@
+{
+  "round": 111,
+  "title": "The task-6 boundary does NOT survive the natural experiment - the deficit is dose/cost, not the APG index",
+  "date": "2026-12-14",
+  "hypothesis_tested": "the per-task deficit at tasks 6-9 is caused by APG's absolute activation index (GLIA_APG_START_TASK=6)",
+  "natural_experiment": {
+    "design": "frozen H6 has LEBT onset at t=5 and APG at t=6; the candidate moved only the LEBT onset to t=2 and left APG at t=6. All four arms at P0/200ep with 3 paired seeds and the same evaluator.",
+    "arms": {
+      "A_frozen": "H6-RESET (LEBT@5, APG@6) - archived verified matrices",
+      "B_candidate": "universal onset (LEBT@2, APG@6) - live summaries",
+      "C_aligned": "B0-H6WEIGHT (no LEBT, no APG, lambda_bi 2.95)",
+      "D": "candidate - aligned control"
+    }
+  },
+  "result_per_task_delta_final": {
+    "A_frozen": [4.27, 3.03, 2.00, 2.30, 2.30, 1.43, 0.70, -1.50, 1.03, -1.23],
+    "B_candidate": [8.20, 5.80, 4.00, 1.13, 2.20, 0.27, -1.03, -2.20, -1.87, -3.87],
+    "C_aligned": [-2.93, -0.37, -1.07, 1.00, 0.50, 1.20, 1.33, 1.97, 3.97, 3.43],
+    "D_cand_vs_aligned": [11.13, 6.17, 5.07, 0.13, 1.70, -0.93, -2.37, -4.17, -5.83, -7.30]
+  },
+  "falsification_of_the_boundary_claim": {
+    "first_negative_task": {"A": 7, "B": 6, "C": 0, "D": 5},
+    "verdict": "the sign change is NOT pinned to task 6 across arms. In the frozen arm the first negative task is 7; against the aligned control it is 5, and the aligned control is negative on tasks 0-2. The coincidence at task 6 in arm B alone is not evidence of causation.",
+    "reason_it_looked_convincing": "task 5 in arm B is +0.27, i.e. effectively zero, so the last positive and the first negative are one noisy cell apart"
+  },
+  "dose_correlation_is_arm_invariant": {
+    "r_exposure_vs_d_final": {"A": 0.678, "B": 0.679, "D": 0.714},
+    "verdict": "the same +0.68..+0.71 correlation appears in the arm that contains no mechanism at all relative to the control comparison, so it is not an APG signature: it is the general fact that a task with fewer remaining transitions gains less. This reproduces R50's dose-response and says nothing new about APG."
+  },
+  "what_the_data_does_show": {
+    "redistribution": "moving the LEBT onset from t=5 to t=2 moved margin from late to early tasks: mean d_final for tasks 0-5 went +2.556 -> +3.600, and for tasks 6-9 went -0.250 -> -2.242.",
+    "peak_costs_roughly_doubled_on_late_tasks": {
+      "A_d_peak_t6_to_t9": [-0.03, -1.90, -2.07, -1.23],
+      "B_d_peak_t6_to_t9": [-2.23, -4.50, -5.17, -3.87]
+    },
+    "the_aligned_control_is_strong_on_late_tasks": "C shows +1.33/+1.97/+3.97/+3.43 on tasks 6-9 with no mechanism, so the measurable deficit is created by the mechanism, not inherited from the baseline.",
+    "net": "the candidate's aggregate gain survives only because the early-task gains exceed the late-task losses. The per-task clause fails structurally, not by a fixable boundary."
+  },
+  "revised_mechanism_statement": "a task pays the constraint while it is being learned and is repaid only by the transitions that follow it. Tasks near the end of the chain pay in full and are repaid for almost nothing. The per-task profile is therefore predicted by dose and cost with no reference to where APG switches on.",
+  "consequence_for_the_candidate_queue": {
+    "C28_never_arm": "still the only causal test of routing versus no routing, so it keeps running; but the boundary argument is withdrawn from its motivation",
+    "next_candidate": "if a constraint is paid during learning and repaid later, the fix is not when it starts but WHICH DIRECTIONS it constrains: leave the directions the current task needs untouched and consolidate only inside the old-class span. This is the EFC anisotropic idea mapped onto this operator, and it is protocol-free because the span comes from stored class means."
+  }
+}

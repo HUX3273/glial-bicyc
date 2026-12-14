@@ -293,6 +293,33 @@ class GradientPrecondition(torch.autograd.Function):
         return grad_input, None, None
 
 
+def restrict_to_span(P: np.ndarray, span: Optional[np.ndarray], cap: int = 0) -> np.ndarray:
+    """Conjugate ``P`` into the subspace spanned by the old-class means.
+
+    Returns ``I + Pi (P - I) Pi`` with ``Pi`` the orthogonal projector onto
+    ``span(rows of `span`)``. Two properties follow exactly:
+
+      * every direction orthogonal to the old-class span is mapped to itself, so the
+        current task keeps those directions entirely free. This is the anisotropic
+        consolidation idea of EFC applied to this operator: constrain only what the
+        old classes occupy.
+      * inside the old span the operator keeps its original action, so whatever
+        consolidation the frozen configuration provided there is preserved.
+
+    The span comes from stored class means, so no task index, task count or future
+    information enters; the rank therefore grows with the observed class set.
+    """
+    if span is None or len(span) == 0:
+        return P
+    A = np.asarray(span, dtype=float).T                      # [D, n_old]
+    Q, _ = np.linalg.qr(A)
+    if cap and cap > 0:
+        Q = Q[:, :min(cap, Q.shape[1])]
+    Pi = Q @ Q.T
+    I = np.eye(P.shape[0])
+    return I + Pi @ (P - I) @ Pi
+
+
 def route_gradient(
     x: torch.Tensor,
     P: torch.Tensor,

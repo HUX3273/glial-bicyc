@@ -140,6 +140,12 @@ paying it back in plasticity where many are. Two consequences that bound the cla
   plasticity exchange in the frozen reference, only appears at the formal budget. Any screen that
   judged this candidate on its 30ep mean would have discarded it on a direction that reverses.
 
+**Same-seed confirmation on P3.** The aligned control's P3 seed 2 finished, so the comparison no longer
+has to cross seeds: same seed, same official baseline, only the transport switch differs. Task 0: the
+transport is worth **+15.80 pp**; task 19: it costs **−13.00 pp**. The same two numbers on P0 are +11.13
+and −7.30, so the trade scales with the number of stored classes, not with the protocol label. That is the
+plastic-subspace saturation account, measured twice.
+
 **On the longer protocol the same thing is larger, not different.** At P3 the transition sits at task 13
 (not 6) and the final task is learned 11.13 pp worse than the baseline (−3.87 on P0); 13/20 tasks are
 better on accuracy and 15/20 on forgetting. The deficit tracks the stored fraction at the end of the

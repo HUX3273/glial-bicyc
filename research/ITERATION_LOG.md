@@ -1087,3 +1087,22 @@ gates to be real, not cosmetic):
    fusion Appr that computes real Bayes logits from the stored Gaussians on one observable
    validation batch, and made operator-cond extraction robust to nn.Sequential adapters.
    Inert in legacy mode, so the R146 byte-identity remains valid for `--h6-variant legacy`.
+
+**R164 — CYCLE-02 launched on all 8 GPUs; two honest caveats on the anti-hallucination gates.**
+
+Launch verified: GPU0/1/2 = C001 P0 200ep s0/s1/s2 (hash 58eef7b9762c, identical to its
+completed 10ep/30ep screens — legitimate promotion); GPU3 = C001 P3 30ep s0; GPU4/5/6/7 =
+C002/C003/C004/C006 P0 10ep x3 each. Five distinct run_config_hashes confirm the variants
+are really applied. Server tree clean at 5a89cd9 before launch.
+
+Built `research/tools/cycle02_gates.py` implementing Brain's two gates, and tested it on
+existing data. **Caveat 1 (gate 1 cannot catch the C30 failure):** measured dP_w = dA_last +
+dF_last (identity verified to 1e-3) is +1.103 for U20 and +0.823 for C001 at 30ep — both
+far ABOVE the −0.30 floor — yet U20's 200ep dP_w is −3.9 to −4.5 and C30's 30ep dP_w
+(+4.46) became −0.83 at 200ep. A 30ep plasticity floor does NOT extrapolate to the formal
+budget; this is precisely the C30 lesson. Gate 1 is necessary but insufficient.
+**Caveat 2 (gate 2 lacks a reference):** recency_logit_gap must be "strictly better than
+H6-REF", but no historical REF run wrote telemetry.json (the hook was added in R163). The
+tool therefore reports NOT_DECIDABLE rather than silently passing. To make gate 2 usable,
+a legacy-equivalent reference run WITH telemetry is needed — flagged for Brain; not
+launched unilaterally (would consume a card and is outside the approved batch).

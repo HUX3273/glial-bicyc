@@ -1,0 +1,30 @@
+{
+  "round": 113,
+  "title": "The routing's firing was unmeasurable; instrumented, and C28 relaunched on the instrumented tree",
+  "date": "2026-12-14",
+  "finding": {
+    "observation": "the APG diagnostic (runs/<run>/diag/apg_s*.jsonl) emits per-batch, per-epoch and per-task records unconditionally: 6020 records over a 10-task 200ep run, 4000 'batch' plus 2000 'epoch_end' plus 10 'task_end'. op_refresh_count rises by exactly 340 per task (1400 -> 4460), i.e. it counts operator rebuilds, not routing applications.",
+    "consequence": "nothing in the logs distinguishes a task where the routing gate was open from one where it was closed. C28's 'never' arm therefore rested on reading the code, not on measurement - which is exactly the standard this project holds itself to elsewhere.",
+    "why_it_matters_here": "the whole point of the C28 arms is to decide whether the routing causes the late-task peak cost. An unverifiable arm cannot decide it."
+  },
+  "fix": {
+    "code": "src/approach/bicyc_apg.py",
+    "counters": {
+      "route_calls": "calls that reached the gate",
+      "routed_batches": "calls where the gate was open and a routed tensor was returned",
+      "routed_per_task": "delta since the current task began, reset by tracking the task index"
+    },
+    "emitted_in": "the task_end diagnostic record",
+    "identity": "write-only: no run_cfg key is added, so U20 remains 5fee9b85, C28 never 836b6ff8, C28 count/20 2e5078c5, C29 sub0 30ea1968"
+  },
+  "action": {
+    "killed": "both C28 arms by exact tag match (kill_tag.py), after ~40 epochs, i.e. ~2% of the budget",
+    "archived": "runs/C28_APGONSET_20261214/_aborted_pre_instrumentation/",
+    "relaunched": "same two arms on commit 71cefbd, which is the instrumented tree; 29/29 unit tests pass on it"
+  },
+  "what_will_be_readable_once_they_finish": {
+    "arm_never": "routed_per_task must be 0 on all ten tasks - a direct verification that the mechanism was off",
+    "arm_count20": "routed_per_task > 0 from task 2 onward - a direct verification that the earlier onset took effect",
+    "frozen_reference": "routed_per_task > 0 only from task 6 - which finally tests the R110 boundary claim against the gate itself rather than against its code location"
+  }
+}

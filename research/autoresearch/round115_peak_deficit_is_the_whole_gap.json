@@ -1,0 +1,32 @@
+{
+  "round": 115,
+  "title": "The entire remaining per-task gap is the peak deficit; the headroom is quantified",
+  "method": "exact identity d_final = d_peak - d_forg applied per task on P0/200ep with 3 paired seeds; the ceiling is the value d_final would take if every NEGATIVE d_peak were driven to zero while the measured forgetting advantage is kept",
+  "results": {
+    "vs_official_B0": {
+      "current_d_final": [8.20, 5.80, 4.00, 1.13, 2.20, 0.27, -1.03, -2.20, -1.87, -3.87],
+      "d_peak": [0.00, 3.33, -0.43, -0.53, 0.23, -0.70, -2.23, -4.50, -5.17, -3.87],
+      "gain_available_per_task": [0.00, 0.00, 0.43, 0.53, 0.00, 0.70, 2.23, 4.50, 5.17, 3.87],
+      "A_last_now": 1.263,
+      "A_last_at_ceiling": 2.840,
+      "tasks_negative_now": [6, 7, 8, 9],
+      "tasks_negative_at_ceiling": []
+    },
+    "vs_aligned_control": {
+      "current_d_final": [11.13, 6.17, 5.07, 0.13, 1.70, -0.93, -2.37, -4.17, -5.83, -7.30],
+      "d_peak": [0.00, 0.00, -2.73, -4.07, -2.43, -4.40, -5.17, -7.20, -8.80, -7.30],
+      "gain_available_per_task": [0.00, 0.00, 2.73, 4.07, 2.43, 4.40, 5.17, 7.20, 8.80, 7.30],
+      "A_last_now": 0.360,
+      "A_last_at_ceiling": 4.570,
+      "tasks_negative_now": [5, 6, 7, 8, 9],
+      "tasks_negative_at_ceiling": []
+    }
+  },
+  "reading": {
+    "1": "on both comparisons, removing only the negative peak deficits would leave ZERO tasks worse than the matched baseline. The 'every task' clause therefore fails for exactly one reason, and it is measurable.",
+    "2": "tasks 1 and 4 have POSITIVE d_peak vs the official baseline, so the target is not 'zero all peaks' but 'stop the negative ones'. A blanket reduction of the constraint would give back real gains.",
+    "3": "the ceiling is optimistic by construction: it assumes the defcicit can be removed at no cost to the forgetting advantage. Any candidate must be judged on how much of that ceiling it actually takes.",
+    "4": "A_last headroom is +1.58 vs official and +4.21 vs aligned - an order of magnitude above every knob candidate tested so far (C14, k_norm, C22, C13 all <= 0.1 pp). This is why the operator-level fix is worth GPU time and further tuning is not."
+  },
+  "consequence": "C29 (restrict the correction to the old-class span, leaving its orthogonal complement exactly invariant) is aimed exactly at this single term. Its success criterion is pre-registered: reduce the negative d_peak on tasks 6-9 without reducing the forgetting advantage on tasks 0-4."
+}

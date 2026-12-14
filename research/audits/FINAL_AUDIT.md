@@ -4,10 +4,12 @@ Generated from `research/EXPERIMENT_REGISTRY.csv`. Every line names the artefact
 
 ## 1. Formal budget: 200ep x seeds 0/1/2, both sides
 
-| protocol | candidate seeds | baseline seeds | verdict |
-|---|---|---|---|
-| P0 | 0,1,2 | 0,1,2,3,4 | PASS |
-| P3 | 0,1,2 | 0,1,2 | PASS |
+Acceptance baseline is the hyperparameter-matched official BiCyc (B0-H6WEIGHT, lambda_bi 2.95); the paper-default run is listed beside it only as a reference.
+
+| protocol | candidate seeds | matched-baseline seeds | paper-default seeds | verdict |
+|---|---|---|---|---|
+| P0 | 0,1,2 | 0,1,2 | 0,1,2,3,4 | PASS |
+| P3 | 0,1,2 | 0,1,2 | 0,1,2 | PASS |
 
 ## 2. Budget ladder 10 -> 30 -> 200 with three seeds each
 

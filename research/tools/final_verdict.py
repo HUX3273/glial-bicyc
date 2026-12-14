@@ -43,6 +43,11 @@ def main():
     ap.add_argument("--knobs", required=True, help="candidate_knobs signature, e.g. 'lebt_onset=count;...'")
     ap.add_argument("--budget", type=int, default=200)
     ap.add_argument("--protocols", nargs="*", default=["P0", "P3"])
+    ap.add_argument("--baseline", default="aligned", choices=["aligned", "official"],
+                    help="acceptance baseline. 'aligned' = the official BiCyc run whose "
+                         "hyperparameters are matched to the candidate (B0-H6WEIGHT, lambda_bi 2.95); "
+                         "this is the performance comparison object. 'official' = the paper-default "
+                         "run (lambda_bi 5.0), kept only as a reference point")
     args = ap.parse_args()
 
     allrows = rows(args.registry)
@@ -73,9 +78,12 @@ def main():
         cand = dedupe([r for r in allrows if r["protocol"] == proto
                        and r["arm_class"] == "candidate" and r["candidate_knobs"] == args.knobs
                        and r["budget_ep"] == args.budget], "candidate")
+        base_cls = "aligned_control" if args.baseline == "aligned" else "official_baseline"
+        base_label = "hyperparameter-matched official B0 (B0-H6WEIGHT)" if args.baseline == "aligned" \
+            else "official B0 at paper defaults"
         base = dedupe([r for r in allrows if r["protocol"] == proto
-                       and r["arm_class"] == "official_baseline" and r["budget_ep"] == args.budget],
-                      "official baseline")
+                       and r["arm_class"] == base_cls and r["budget_ep"] == args.budget],
+                      base_label)
 
         print("=" * 96)
         print("%s @ %dep   candidate: %s" % (proto, args.budget, args.knobs))
@@ -109,7 +117,8 @@ def main():
             print("  no official baseline at this exact stage -> NOT DECIDABLE")
             verdicts[proto] = ("NOT_DECIDABLE", "no matched baseline")
             continue
-        print("  baseline official B0 mean (n=%d): %s %s %s"
+        print("  acceptance baseline = %s" % base_label)
+        print("  baseline mean (n=%d): %s %s %s"
               % (len(base), fmt(st.mean(float(r["A_last"]) for r in base)),
                  fmt(st.mean(float(r["A_inc"]) for r in base)),
                  fmt(st.mean(float(r["F_last"]) for r in base))))

@@ -455,3 +455,41 @@ was found. Each was caught by a tool refusing to say PASS, not by inspection.
 The campaign continues: C31's 30ep seeds are running (0 and 1 at task 6, seed 2 just launched), and its
 200ep P0 run goes out on three cards once that rung closes. FINAL_SUCCESS is the mean-level terminal
 state for U20; the per-task criterion is the open one.
+
+---
+
+## R137 — the acceptance baseline is the hyperparameter-matched official B0; R136 is withdrawn
+
+**Correction.** R136 graded the candidate against the official BiCyc run at the paper's default
+`lambda_bi = 5.0`. The acceptance baseline is the **hyperparameter-matched** official run
+(`B0-H6WEIGHT`: same trunk, same protocol, same budget, same seeds, `lambda_bi = 2.95` aligned to the
+candidate) — the paper-default run is a reference point, not the comparison object. Grading against the
+easier baseline made the claim wrong, and it is withdrawn here rather than re-labelled.
+
+Against the matched baseline:
+
+| protocol | | A_last | A_inc | P_w | F_last | paired Δ | MDE ratio | seeds passing 3/3 |
+|---|---|---:|---:|---:|---:|---|---|---:|
+| P0 | matched B0 | 52.787 | 65.808 | 69.620 | 16.833 | — | — | — |
+| P0 | U20 | 53.147 | 65.655 | 65.410 | 12.263 | **+0.360 / −0.153 / −4.570** | 0.43× / 0.38× / 2.91× | 1/3 |
+| P3 | matched B0 | 43.157 | 57.966 | 64.920 | 21.763 | — | — | — |
+| P3 | U20 | 43.233 | 57.313 | 59.597 | 16.363 | **+0.077 / −0.653 / −5.400** | 0.07× / 2.00× / 1.99× | 0/3 |
+
+Verdict on both protocols: **NOT_YET**. `A_inc` is **negative** on both; `A_last` is also below the
+three-seed threshold on both (0.43×, 0.07×). Only `F_last` clears, and it clears strongly.
+
+For the record, the frozen reference against the same matched baseline: P0 +0.530 / +0.218 / −2.543
+(passes P0), P3 −0.303 / −0.532 / −4.780 (fails P3). So no arm in the campaign currently passes the
+three-metric criterion on P3 against the matched baseline.
+
+**Why the matched baseline is harder, stated once.** It already has the candidate's `lambda_bi = 2.95`
+and *no* transport constraint, so its incremental accuracy is naturally higher: the transport is a real
+constraint on mid-chain plasticity. Beating its `A_inc` means recovering exactly the term R132 measured
+(+15.8 pp on task 0 ↔ −13.0 pp on task 19). **C31 is therefore no longer a per-task nicety; it is the
+mechanism the acceptance criterion depends on.**
+
+Tools changed with the baseline: `final_verdict.py --baseline aligned|official` (default `aligned`),
+and `final_audit.py` now requires the matched baseline to be present at 200ep for each protocol beside
+the paper-default run. The `P_w` gap also widens against the matched baseline (65.410 vs 69.620;
+59.597 vs 64.920) — the candidate trades accuracy for retention, and the trade is now against a
+stronger opponent.

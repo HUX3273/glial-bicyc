@@ -44,7 +44,7 @@ def main():
 
     rows = load(args.registry)
     cand = [r for r in rows if r["arm_class"] == "candidate" and r["candidate_knobs"] == args.knobs]
-    base = [r for r in rows if r["arm_class"] == "official_baseline"]
+    base = [r for r in rows if r["arm_class"] in ("official_baseline", "aligned_control")]
     done = lambda rs: [r for r in rs if r["status"] == "COMPLETED" and r["A_last"]]
 
     L = []
@@ -53,13 +53,19 @@ def main():
 
     # 1. formal budget complete, per protocol, three seeds, candidate and baseline
     L.append("## 1. Formal budget: 200ep x seeds 0/1/2, both sides\n")
-    L.append("| protocol | candidate seeds | baseline seeds | verdict |")
-    L.append("|---|---|---|---|")
+    L.append("Acceptance baseline is the hyperparameter-matched official BiCyc (B0-H6WEIGHT, "
+             "lambda_bi 2.95); the paper-default run is listed beside it only as a reference.\n")
+    L.append("| protocol | candidate seeds | matched-baseline seeds | paper-default seeds | verdict |")
+    L.append("|---|---|---|---|---|")
     for p in PROTOCOLS:
         cs = sorted({r["seed"] for r in done(cand) if r["protocol"] == p and r["budget_ep"] == 200})
-        bs = sorted({r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200})
-        L.append("| %s | %s | %s | %s |" % (p, ",".join(cs) or "none", ",".join(bs) or "none",
-                                            ok(cs[:3] == ["0", "1", "2"] and bs[:3] == ["0", "1", "2"])))
+        ms = sorted({r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200
+                     and r["arm_class"] == "aligned_control"})
+        ds = sorted({r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200
+                     and r["arm_class"] == "official_baseline"})
+        L.append("| %s | %s | %s | %s | %s |" % (p, ",".join(cs) or "none", ",".join(ms) or "none",
+                                                ",".join(ds) or "none",
+                                                ok(cs[:3] == ["0", "1", "2"] and ms[:3] == ["0", "1", "2"])))
     L.append("")
 
     # 2. ladder

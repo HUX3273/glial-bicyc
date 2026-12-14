@@ -581,3 +581,27 @@ the same training trajectory. Seed 1 is still running; the check completes when 
 C21 P3/10ep (3 seeds) is complete at `7.513 / 21.113 / 13.077` against U20's `8.760 / 22.140 / 12.980`.
 Weaker at a screening budget — consistent with every other case in this campaign where the effect under
 test does not exist until long training, so it is recorded and not used to reject the candidate.
+
+---
+
+## R141 — operational failure: a GPU double-booking in the C31 200ep launch, corrected
+
+C21's last P0/10ep seed landed at `19.540 / 30.891 / 8.940`, **bitwise equal to the frozen reference's
+seed 1**, so all three seeds now confirm that C21-on-P0 *is* the frozen configuration (R140).
+
+I then launched C31's P0/200ep batch from `/tmp/c31_200.sh` while the free cards were **4, 5, 6**; the
+script hard-codes **2, 3, 4**. Two of its three runs landed on GPUs 2 and 3, which were already running
+C31's P3/30ep stage. Detected within one minute from the nvidia-smi table (7225 MiB instead of ~4400).
+Handled:
+
+* terminated only the colliding queues and their python processes (the C31 P3 30ep runs were untouched);
+* moved the three partially written run directories into
+  `runs/C31_200ep_P0_20261214/_aborted_gpu_collision_20261214/` — archived, not deleted;
+* relaunched the same three experiments with explicit GPU/seed pairs (4→s0, 5→s1, 6→s2);
+* deleted the stale hard-coded script so it cannot be reused;
+* verified the final allocation: GPUs 1–3 C31 P3 30ep, 4–6 C31 P0 200ep, 7 C21 P0 30ep, each at one
+  process and one run directory.
+
+No summary or metric was produced by the aborted attempts, so no result is contaminated. This is recorded
+because the failure was mine, not the code's: the queue helper takes the GPU as its first argument and I
+used a pre-written script without re-reading that argument after the free-card set changed.

@@ -208,3 +208,52 @@ duplicate-attempt issue surfaced here: seed 0 exists twice (on `71cefbd` and on 
 by design) and both rows were being averaged, inflating the mean to 19.898 over four rows. The verdict
 tool now de-duplicates per seed and prints that it did. The duplicate is evidence, not noise — but it
 cannot enter a mean twice.
+
+---
+
+## R128 — the candidate passes the three-metric mean criterion on both protocols
+
+P3 finished. Both protocols now have 200ep × 3 seeds of the same candidate, each paired with the
+protocol-matched official BiCyc at the same budget and seed.
+
+| protocol | arm | A_last | A_inc | P_w | F_last |
+|---|---|---:|---:|---:|---:|
+| P0 | official B0 | 52.066 | 64.464 | 66.854 | 14.788 |
+| P0 | U20 | 53.147 | 65.655 | 65.410 | 12.263 |
+| P0 | **paired Δ** | **+1.263** | **+1.164** | −1.444 | **−2.650** |
+| P3 | official B0 | 42.697 | 56.442 | 60.893 | 18.197 |
+| P3 | U20 | 43.233 | 57.313 | 59.597 | 16.363 |
+| P3 | **paired Δ** | **+0.537** | **+0.872** | −1.297 | **−1.833** |
+
+Per seed, per protocol, all three metrics move in the required direction — 3/3 on P0 and 3/3 on P3,
+which is stronger than the mean test alone.
+
+**Strength, stated honestly** (paired t, df=2, MDE = 4.303·sd/√3):
+
+| cell | Δ | sd of Δ | MDE | ratio |
+|---|---:|---:|---:|---:|
+| P0 A_last | +1.263 | 0.295 | 0.734 | **1.72×** |
+| P0 A_inc | +1.164 | 0.234 | 0.582 | **2.00×** |
+| P0 F_last | −2.650 | 0.513 | 1.273 | **2.08×** |
+| P3 A_last | +0.537 | 0.261 | 0.648 | 0.83× |
+| P3 A_inc | +0.872 | 0.170 | 0.423 | **2.06×** |
+| P3 F_last | −1.833 | 0.854 | 2.122 | 0.86× |
+
+Four of six cells clear the three-seed threshold. **P3 `A_last` and P3 `F_last` do not** (0.83×, 0.86×)
+and are stated as directional only. Note that the frozen reference sat at 0.32× and 1.18× on the same
+two cells, so the candidate is a large improvement on the thin one and a small regression on strength
+for the other.
+
+**`P_w` is below the baseline on both protocols** (65.410 vs 66.854; 59.597 vs 60.893). The candidate
+learns slightly less overall and retains much more. Every claim about its forgetting has to be paired
+with that sentence or it describes a different method.
+
+**My previous prediction was falsified, and that matters.** Before P3 landed I reasoned that U20's
+−0.170 `A_last` cost relative to the reference on P0 would flip the P3 `A_last` margin negative, since
+the reference's P3 margin was only +0.156. Measured: U20 is **+0.537** on P3 `A_last`, i.e. 3.4× the
+reference's margin. The P0 cost is not a mechanism constant; it scales with chain length, where the
+delayed onset has more late tasks to help. Recorded as a falsified prediction rather than quietly
+dropped.
+
+**Ladder still incomplete** (this is why the verdict prints NOT_YET, not PASS):
+P0 needs 30ep s1/s2 (queued on GPU 7), P3 needs 10ep ×3 (running on GPUs 2-4) and 30ep s1/s2.

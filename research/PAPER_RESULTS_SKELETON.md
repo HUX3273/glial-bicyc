@@ -80,7 +80,7 @@ inverts at the formal budget.
 ## 5.6 Formal-budget results
 
 `A_last | A_inc | P_w | F_last`, 200ep, three paired seeds, protocol-matched official B0.
-P0 is complete; P3 is `[[campaign]]`.
+Both protocols complete; all six cells move in the required direction on 3/3 seeds.
 
 | protocol | arm | A_last | A_inc | P_w | F_last | paired Δ (A_last / A_inc / F_last) |
 |---|---|---:|---:|---:|---:|---|
@@ -88,8 +88,8 @@ P0 is complete; P3 is `[[campaign]]`.
 | P0 | hyperparameter-aligned control | 52.787 | 65.808 | 69.620 | 16.833 | +0.903 / +1.317 / **+1.920** |
 | P0 | frozen H6 reference | 53.317 | 66.026 | 67.607 | 14.290 | +1.433 / +1.535 / −0.623 |
 | P0 | candidate (class-count onset, 20) | 53.147 | 65.655 | 65.410 | 12.263 | **+1.263 / +1.164 / −2.650** |
-| P3 | official B0 | 42.697 | 56.442 | 60.894 | 18.197 | — |
-| P3 | candidate | `[[campaign]]` | | | | |
+| P3 | official B0 | 42.697 | 56.442 | 60.893 | 18.197 | — |
+| P3 | candidate (class-count onset, 20) | 43.233 | 57.313 | 59.597 | 16.363 | **+0.537 / +0.872 / −1.833** |
 
 Two readings that must be given together, because the criterion has two degrees of freedom:
 
@@ -100,6 +100,23 @@ Two readings that must be given together, because the criterion has two degrees 
 * the candidate trades 0.17 of `A_last` and 0.37 of `A_inc` against the frozen reference for 2.03 of
   forgetting, which is a better point on the same frontier, not a strictly dominant one. Stated as a
   trade, not as an improvement over H6.
+
+**Strength per cell** (paired t, df=2, MDE = 4.303·sd/√3). Four of six clear the three-seed threshold;
+the two that do not are named rather than buried in a mean:
+
+| cell | Δ | sd of Δ | MDE | ratio |
+|---|---:|---:|---:|---:|
+| P0 A_last | +1.263 | 0.295 | 0.734 | 1.72× |
+| P0 A_inc | +1.164 | 0.234 | 0.582 | 2.00× |
+| P0 F_last | −2.650 | 0.513 | 1.273 | 2.08× |
+| P3 A_last | +0.537 | 0.261 | 0.648 | 0.83× |
+| P3 A_inc | +0.872 | 0.170 | 0.423 | 2.06× |
+| P3 F_last | −1.833 | 0.854 | 2.122 | 0.86× |
+
+The two directional cells are on P3, where the frozen reference sat at 0.32× and 1.18× on the same two
+cells — so on the thin `A_last` cell the change is a 3.4× improvement of the margin itself, which is the
+protocol-generalization claim; on P3 `F_last` the margin is larger than the reference's but its spread
+across seeds is too, so it stays directional.
 
 ## 5.7 The remaining gap is a single term, and it is the transport
 

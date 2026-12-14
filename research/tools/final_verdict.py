@@ -131,8 +131,21 @@ def main():
                                              fmt(d["A_last"], True), fmt(d["A_inc"], True),
                                              fmt(d["F_last"], True)))
         means = {m: st.mean(ds[m]) for m in METRICS}
+        sds = {m: (st.stdev(ds[m]) if len(ds[m]) > 1 else 0.0) for m in METRICS}
+        tcrit = 4.302652729749464 if len(ds["A_last"]) == 3 else None
+        mde = {m: (tcrit * sds[m] / (len(ds[m]) ** 0.5) if tcrit else None) for m in METRICS}
         print("  %-8s %10s %10s %10s" % ("MEAN", fmt(means["A_last"], True),
                                          fmt(means["A_inc"], True), fmt(means["F_last"], True)))
+        print("  %-8s %10s %10s %10s" % ("SD", fmt(sds["A_last"]), fmt(sds["A_inc"]),
+                                         fmt(sds["F_last"])))
+        if tcrit:
+            print("  %-8s %10s %10s %10s   (paired t, df=%d)"
+                  % ("MDE", fmt(mde["A_last"]), fmt(mde["A_inc"]), fmt(mde["F_last"]),
+                     len(ds["A_last"]) - 1))
+            print("  %-8s %10s %10s %10s   (>1 means the margin clears the 3-seed threshold)"
+                  % ("ratio", "%.2fx" % (abs(means["A_last"]) / mde["A_last"]),
+                     "%.2fx" % (abs(means["A_inc"]) / mde["A_inc"]),
+                     "%.2fx" % (abs(means["F_last"]) / mde["F_last"])))
         print("  P_w  candidate %s   baseline %s"
               % (fmt(st.mean(float(r["A_last"]) + float(r["F_last"]) for r in cand)),
                  fmt(st.mean(float(r["A_last"]) + float(r["F_last"]) for r in base))))

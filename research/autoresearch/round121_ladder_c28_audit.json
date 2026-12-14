@@ -1,0 +1,66 @@
+{
+  "round": 121,
+  "utc": "2026-12-14T11:30:00Z",
+  "title": "Ladder executed for C28, ladder audit of the whole campaign, attribution audit, registry repair",
+  "question": "Does the C28 index-free APG gate change anything, and is the campaign's budget ladder actually being followed?",
+  "protocol": "P0",
+  "budget_ep": 10,
+  "seeds": [0],
+  "runs": {
+    "never": "runs/C28_LADDER_20261214/H6-RESET_s0_71cefbdccdd6_baa138578fcf_C28S1NEVER",
+    "count20": "runs/C28_LADDER_20261214/H6-RESET_s0_71cefbdccdd6_ef6c4c38d203_C28S1CNT20"
+  },
+  "identity": {
+    "commit": "71cefbdccdd6",
+    "base_config_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "note": "both arms on the instrumented tree; the only difference is apg_onset/classes"
+  },
+  "metrics": {
+    "never": {"A_last": 19.950, "A_inc": 31.545, "F_last": 8.750},
+    "count20": {"A_last": 20.080, "A_inc": 31.571, "F_last": 8.400},
+    "delta_count20_minus_never": {"A_last": 0.130, "A_inc": 0.026, "F_last": -0.350}
+  },
+  "gate_verification": {
+    "never": {"route_calls_per_task": 170, "routed_batches_total": 0, "routed_per_task": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+    "count20": {"route_calls_per_task": 170, "routed_per_task": [0, 170, 170, 170, 170, 170, 170, 170, 170, 170]},
+    "reading": "The gate is evaluated on every batch (170 calls/task) and blocks routing completely in the never arm; with classes=20 it opens exactly at the second task of T10, i.e. when n_old first reaches 20. Two-arm split is therefore a clean ablation, not a no-op artifact.",
+    "artifact": "diag/apg_s0.jsonl event=task_end, fields route_calls/routed_batches/routed_per_task"
+  },
+  "verdict": {
+    "C28": "NULL: effect well below the 3-seed MDE at 10ep; consistent with every other APG-internal knob (refresh cadence, k_norm, old-k coverage, scope split). Not advanced to 30ep.",
+    "ladder_state": "C28 now has a 10ep record; its earlier direct-to-200ep attempt stays archived under _aborted_skipped_ladder_20261214."
+  },
+  "campaign_audit": {
+    "tool": "research/tools/check_ladder.py (rewritten: candidates must climb the ladder, baselines only need stage matching, withdrawn P4 excluded, no duplicate reporting)",
+    "candidate_groups_missing_10ep": 15,
+    "by_protocol": {"P0": 8, "P3": 7},
+    "advanced_to_200ep_anyway": ["lebt_onset=count;lebt_onset_classes=20 (U20)"],
+    "repair": "U20 P0 x 3 seeds 10ep launched at runs/U20_LADDER10_20261214 on GPU 7"
+  },
+  "registry_repair": {
+    "problem": "the official 200ep reproduction writes one phase_summary.json per batch and no per-run summary.json, so those runs were ingested as STARTED with no metrics and the acceptance baseline appeared absent at P0/200ep",
+    "fix": "build_registry.py now reconstructs the stage-by-task matrix from the phase file and recomputes all three metrics with the same canonical evaluator (lower triangle only; undefined cells never read)",
+    "official_b0_P0_200ep_canonical": {"n": 5, "A_last": 52.066, "A_inc": 64.464, "F_last": 14.788,
+                                        "harness_reported_F_last_seed0": 16.656}
+  },
+  "attribution_audit": {
+    "artifact": "research/audits/ATTRIBUTION_AUDIT_P0_P3.md",
+    "method": "field-by-field diff of the resolved argparse namespaces written by the runs themselves",
+    "P0": {"identical_fields": 60, "differing": ["exp_name", "results_path", "lamb 5.0->1.0", "lambda_bi 5.0->2.95"]},
+    "P3": {"identical_fields": 60, "differing": ["exp_name", "results_path", "lamb 5.0->1.0", "lambda_bi 5.0->2.95"]},
+    "verdict": "single effective difference lambda_bi 5.0 -> 2.95 (lamb is inert when lambda_bi is supplied); protocol-, budget- and seed-matched by construction"
+  },
+  "formal_table_200ep": [
+    {"arm": "official B0", "protocol": "P0", "n": 5, "A_last": 52.066, "A_inc": 64.464, "F_last": 14.788},
+    {"arm": "aligned control (lambda_bi 2.95)", "protocol": "P0", "n": 3, "A_last": 52.787, "A_inc": 65.808, "F_last": 16.833},
+    {"arm": "H6-REF", "protocol": "P0", "n": 6, "A_last": 53.370, "A_inc": 66.031, "F_last": 14.248},
+    {"arm": "U20 (LEBT delayed to 20 old classes)", "protocol": "P0", "n": 3, "A_last": 53.147, "A_inc": 65.655, "F_last": 12.263},
+    {"arm": "official B0", "protocol": "P3", "n": 3, "A_last": 42.697, "A_inc": 56.442, "F_last": 18.197},
+    {"arm": "H6-REF", "protocol": "P3", "n": 3, "A_last": 42.853, "A_inc": 57.434, "F_last": 16.983}
+  ],
+  "next": [
+    "finish U20 10ep x 3 seeds, then the 30ep stage (ladder requires it before the 200ep numbers may be quoted)",
+    "P3 aligned control finishes -> P3 attribution is closed the same way P0 was",
+    "U20 vs official per-task check: the F gain is large enough that a per-task failure would be the only thing standing between a mean-level and a task-level claim"
+  ]
+}

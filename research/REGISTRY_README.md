@@ -65,7 +65,24 @@ that finishes while no agent is watching is still captured.
   (`/data/hxz/official_repro/full_budget_repro_v1`); it is included in the default roots but
   its summaries lack a `protocol` field, so the protocol is inferred from
   `num_tasks`/`nc_first_task` in `args-*.txt`;
+* that tree writes **no per-run `summary.json`** - only a batch-level `phase_summary.json`
+  holding the accuracy matrix. Since R121 those rows are reconstructed from the phase file and
+  recomputed with the canonical evaluator, otherwise the acceptance baseline looks absent at
+  P0/200ep while it is in fact the very run every margin is measured against;
 * `run_config_hash` is advisory: the runner itself records
   `run_config_hash_matches_recomputation: false` (audit r85b-1). The identity of record is
   `commit` + `source_manifest_sha256` + the candidate knobs;
 * P4 rows are retained with a `WITHDRAWN` note; P4 is not an acceptance protocol (R109).
+
+## Ladder guard
+
+`research/tools/check_ladder.py registry.csv [--strict]` answers two different questions and
+keeps them apart, because conflating them produced 45 bogus "violations" in the first version:
+
+* **candidates** must climb 10 -> 30 -> 200 with no skipped stage (constitution 4.1);
+* **baselines and controls** are not candidates - for them the requirement is *stage matching*:
+  every `(protocol, budget)` at which a candidate exists must have a baseline at the same
+  `(protocol, budget)`, otherwise that cell is undecidable.
+
+Withdrawn protocols (P4) are excluded by default.
+

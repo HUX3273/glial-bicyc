@@ -1,11 +1,11 @@
 # H6 Protocol-Generalization Research State
 
-**Last verified:** 2026-12-14 18:05 (UTC+8)
+**Last verified:** 2026-12-14 19:20 (UTC+8)
 **Workspace:** `D:\Desktop\H6 generalization`
 **Repository:** `glial-bicyc`
 **Only branch:** `executor/h6-autoresearch`
-**Local HEAD:** see `git rev-parse HEAD` (R46–R95 committed; 129+ tracked files)
-**Server working copy:** `/data/hxz/fsccl74_h6_autoresearch/repo` @ `7b906da`
+**Local HEAD:** see `git rev-parse HEAD` (R46–R121 committed; 130+ tracked files)
+**Server working copy:** `/data/hxz/fsccl74_h6_autoresearch/repo` (runs on the instrumented tree, HEAD `71cefbd`)
 
 **⚠️ 验收集合只有 P0 与 P3（R109）**：P4（T=5）是本 Executor 自加的诊断协议、从未预注册，已按指令从代码与全部实验安排中移除，相关运行按 PID 停止并将产物归档至 `runs/_ABANDONED_P4_protocol_20261214/`。历史轮次中的 P4 内容保留不改，但不再作为验收证据。
 
@@ -35,7 +35,46 @@
 
 **流水线逐位可复现（R97）**：相隔 11 天、不同入口（官方 harness 与本项目 `run_b0_official.py`）的官方 B0 30ep P0 s0 原始矩阵 `cmp` 完全相同（sha256 `c36bb193…`）⇒ **run-to-run 噪声为 0，全部不确定性即种子方差**，R87/R94 的 MDE 为最终阈值（A_last 1.31/0.48、A_inc 0.29/0.18、F_last 2.06/1.03 pp），重复同 seed 无法收窄区间。
 
-## 候选裁决汇总（截至 R95）
+## R121 阶梯执行、C28 裁决、归因审计与注册表修复（2026-12-14 19:20）
+
+**1) C28 按 10ep 首级重跑完毕（P0，seed 0，双臂，带 `routed_per_task` 计数器的树 `71cefbd`）**
+
+| 臂 | A_last | A_inc | F_last | Δ vs never |
+|---|---:|---:|---:|---|
+| `apg_onset=never` | 19.950 | 31.545 | 8.750 | — |
+| `apg_onset=count;classes=20` | 20.080 | 31.571 | 8.400 | +0.130 / +0.026 / −0.350 |
+
+**门语义被计数器证实**：`never` 臂每任务 `route_calls=170`（门每批都评估）但 `routed_batches` 恒 0、`routed_per_task` 十任务全 0 ⇒ 是真正的"零路由"对照，不是"没跑到"；`count/20` 臂 task 1 为 0、从 task 2 起 170/任务 ⇒ 门恰在"旧类数达 20"处打开（T10 上即第 2 个任务）。效应量远低于 3-seed MDE ⇒ **C28 = NULL**，与其它 APG 内部旋钮（刷新节奏、`k_norm`、old-k 覆盖、scope 拆分）全部为 null 的结论一致。早期直接跳到 200ep 的 C28 产物已归档 `runs/C28_APGONSET_20261214/_aborted_skipped_ladder_20261214/`。
+
+**2) 阶梯审计：把"候选逐级"与"基线阶段匹配"分开**（`research/tools/check_ladder.py` 重写）
+
+旧工具把两者混为一谈、对同一组重复打印、并把已撤销的 P4 计为违规。现在：候选必须 10→30→200；基线/控制只要求"候选所在的每个 (协议, 预算) 都有同阶段基线"；P4 默认排除。
+- **候选缺 10ep 的组 15 个**（P0 8 / P3 7）。其中绝大多数是 30ep 单 seed 即判 null、从未进入 200ep 的旋钮；**唯一进入 200ep 的是 U20（`lebt_onset=count;classes=20`）**。已就地修复：U20 的 P0 × 3 seeds 10ep 首筛在 GPU7 运行（`runs/U20_LADDER10_20261214`）。
+- **阶段匹配（修复后）**：P0 10ep 有官方 B0 + 对齐控制；P0 30ep 仅官方 B0；P0 200ep 有官方 B0（5 seeds）+ 对齐控制（3）；P3 10/30/200ep 官方 B0 齐备，P3 200ep 对齐控制运行中。
+
+**3) 注册表修复：官方 200ep 基线此前在注册表里"不存在"**（`build_registry.py`）
+
+官方 200ep 复现只写批次级 `phase_summary.json`（无 per-run `summary.json`），旧 ingest 把这些 run 记成 STARTED 且无指标 ⇒ 守卫报"P0 200ep 无官方基线"的假缺口，而验收基线正是它。现在从 phase 文件内嵌的完整矩阵用同一个 canonical evaluator 重算（不转录 harness 自己的汇总算术；矩阵为上三角未定义的下三角存储，未定义格填 0 且断言不被读取）。
+**官方 B0 P0 200ep canonical（5 seeds）= A_last 52.066 / A_inc 64.464 / F_last 14.788。**
+
+**4) 归因审计（`research/audits/ATTRIBUTION_AUDIT_P0_P3.md`）**
+
+对齐控制 `B0-H6WEIGHT` 与**协议匹配**官方 B0 的 argparse namespace 逐字段对比，P0 与 P3 均 **60 字段相同**，仅 4 字段不同：`exp_name`、`results_path`（标签）、`lamb 5.0→1.0`、`lambda_bi 5.0→2.95`。`lamb` 在提供 `lambda_bi` 时惰性（`lambda_bi = lamb if lambda_bi is None else lambda_bi`，且 `self.lamb` 全树无第二读者）⇒ **唯一有效差异是 λ_bi 5.0→2.95**。这是验收归因所需的单因子控制，协议、预算、种子三重匹配。
+
+**5) 200ep 形式表（canonical，同一评估器）**
+
+| 臂 | 协议 | n | A_last | A_inc | F_last |
+|---|---|---:|---:|---:|---:|
+| 官方 B0 | P0 | 5 | 52.066 | 64.464 | 14.788 |
+| 对齐控制（λ_bi=2.95） | P0 | 3 | 52.787 | 65.808 | 16.833 |
+| H6-REF | P0 | 6 | 53.370 | 66.031 | 14.248 |
+| **U20（LEBT 延迟到 20 旧类）** | P0 | 3 | 53.147 | 65.655 | **12.263** |
+| 官方 B0 | P3 | 3 | 42.697 | 56.442 | 18.197 |
+| H6-REF | P3 | 3 | 42.853 | 57.434 | 16.983 |
+
+U20 vs 官方 B0（P0）：**+1.081 / +1.191 / −2.525**，三向全对，F 边际是 REF 的 4.7 倍；代价是 A_inc 比 REF 低 0.376、A_last 低 0.223（仍在官方之上）。U20 的 F 优势相对**对齐控制**为 −4.570 ⇒ 守恒来自机制而非 λ_bi。
+
+## 候选裁决汇总（截至 R121）
 
 | 候选 | 接口 | 结果 | 状态 |
 |---|---|---|---|
@@ -46,6 +85,8 @@
 | C21 固定保护类数激活 | `--lebt-onset count --lebt-onset-classes 50` | P0 逐位等于参照（实现验证成功）；P3 三项全差 | **DISCARD**（R95） |
 | B0-H6WEIGHT 因子格 | `--arm B0-H6WEIGHT` | A_last 63%、A_inc 86% 来自 λ_bi；F 3/3 更差 | **控制组，已闭合** |
 | 缺格 (λ_bi=5.0 + 传输) | `--lambda-bi 5.0` | 接口已实现，未运行 | 待排 |
+| **C28 索引无关 APG 激活** | `--apg-onset count --apg-onset-classes 20` | 10ep P0 单 seed +0.13/+0.03/−0.35（门语义已由计数器证实） | **NULL**（R121）；10ep 首级已完成，不再进阶 |
+| **U20 LEBT 延迟到 20 旧类** | `--lebt-onset count --lebt-onset-classes 20` | P0 200ep 三向 +1.081/+1.191/−2.525；10ep 首筛补跑中 | **主候选**；阶梯缺 10ep 正在补 |
 
 ## 唯一目标
 

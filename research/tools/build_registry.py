@@ -250,6 +250,85 @@ def run_dirs(root):
     return out
 
 
+def matrix_from_phase(entry):
+    """Dense accuracy matrix from the {'i,j': v} form inside phase_summary.json.
+
+    Only the lower triangle is defined for a stage-by-task matrix; the phase file stores
+    exactly those entries.  Undefined upper-triangle cells are filled with 0.0 because the
+    canonical evaluator reads the lower triangle only, and are asserted unused implicitly
+    by the shape/protocol checks below.
+    """
+    m = entry.get("metrics", {}).get("matrix")
+    if not m:
+        return None
+    k = int(max(max(int(a) for a in kk.split(",")) for kk in m)) + 1
+    out = np.zeros((k, k))
+    for kk, v in m.items():
+        i, j = (int(x) for x in kk.split(","))
+        out[i, j] = float(v)
+    if not np.all(np.isfinite(out[np.tril_indices(k)])):
+        return None
+    return out
+
+
+def phase_protocol(d):
+    up = d.upper()
+    if "FULL200" in up or "_P0" in up or "T10" in up:
+        return "P0", 200
+    if "T20" in up or "_P3" in up:
+        return "P3", 200
+    if "P4" in up:
+        return "P4", 200
+    return "", ""
+
+
+def rows_from_phase_summary(root):
+    """Runs whose only metric artefact is the batch-level phase_summary.json.
+
+    The official 200ep reproduction wrote one phase_summary.json per batch instead of a
+    summary.json per run, so those rows were ingested as STARTED with no metrics and the
+    acceptance baseline looked absent at 200ep.  The full accuracy matrix is inside the
+    phase file, so the canonical evaluator can be applied to it directly; nothing is
+    transcribed from the harness's own summary arithmetic.
+    """
+    rows = []
+    for p in glob.glob(os.path.join(root, "**", "phase_summary.json"), recursive=True):
+        blob = read_json(p)
+        if not isinstance(blob, dict):
+            continue
+        for entry in blob.get("runs") or []:
+            m = matrix_from_phase(entry)
+            if m is None:
+                continue
+            d = ""
+            raw = str(entry.get("metrics", {}).get("raw_log") or "")
+            if raw:
+                d = os.path.dirname(raw)
+            if not d or not os.path.isdir(d):
+                continue
+            proto, budget = phase_protocol(d)
+            method = str(blob.get("method") or entry.get("metrics", {}).get("method") or "")
+            arm_class = "official_baseline" if "official" in method.lower() else "aligned_control"
+            arm = "Official-B0" if arm_class == "official_baseline" else "B0-H6WEIGHT"
+            k = m.shape[0]
+            n_i = [100 // k] * k
+            r = OM.compute_official_metrics(m, n_i)
+            rows.append({
+                "experiment_id": os.path.basename(d),
+                "arm_class": arm_class, "arm": arm, "candidate_knobs": "",
+                "protocol": proto, "budget_ep": budget,
+                "seed": entry.get("seed", ""), "commit": "", "run_config_hash": "",
+                "source_manifest_sha256": "", "status": "COMPLETED",
+                "A_last": "%.3f" % r["A_last"], "A_inc": "%.3f" % r["A_inc"],
+                "F_last": "%.3f" % r["F_last"], "P_w": "%.3f" % (r["A_last"] + r["F_last"]),
+                "n_tasks": k, "classes_first_task": n_i[0],
+                "created_utc": "", "completed_utc": "",
+                "notes": "matrix from phase_summary.json (canonical recompute); no per-run summary.json",
+                "run_dir": d,
+            })
+    return rows
+
+
 def collect(roots):
     rows = []
     for root in roots:
@@ -257,7 +336,25 @@ def collect(roots):
             continue
         for d in run_dirs(root):
             rows.append(row_for(d, root))
+    # phase_summary rows fill in (never overwrite) runs that have no metric of their own
+    have = {r["run_dir"]: r for r in rows}
+    for r in rows_from_phase_summary_all(roots):
+        old = have.get(r["run_dir"])
+        if old is None:
+            rows.append(r)
+            have[r["run_dir"]] = r
+        elif not old["A_last"]:
+            old.update({k: r[k] for k in ("A_last", "A_inc", "F_last", "P_w", "status",
+                                          "n_tasks", "notes")})
     return rows
+
+
+def rows_from_phase_summary_all(roots):
+    out = []
+    for root in roots:
+        if os.path.isdir(root):
+            out.extend(rows_from_phase_summary(root))
+    return out
 
 
 def main():

@@ -187,3 +187,24 @@ candidate is the only arm whose `P_w` is below the baseline while its `A_last` i
 the per-task transport contribution (+11.13 pp on task 0, −7.30 pp on task 9, which has no forgetting
 term), plus the two bounds it implies — lowering `lambda_bi` is not the remedy, and the deficit does not
 exist at 30ep.
+
+---
+
+## R127 — U20's 10ep stage completes and passes
+
+P0, 10ep, three seeds, paired against the official 10ep baseline (same protocol, budget, seed):
+
+| | A_last | A_inc | F_last | paired Δ |
+|---|---:|---:|---:|---|
+| U20 | 19.833 | 31.272 | 8.560 | **+2.853 / +1.683 / −1.293** |
+| official B0 (n=3) | 16.980 | 29.588 | 9.853 | — |
+
+`SD` of `A_last` across seeds is 0.645, so the +2.853 margin is ~4.4× the seed spread, and 3/3 seeds
+pass all three metrics. `P_w` 28.393 vs 26.833 — the accuracy is not bought by learning less at this
+budget either.
+
+This closes the rung whose absence made every earlier "PASS" on the candidate provisional. The same
+duplicate-attempt issue surfaced here: seed 0 exists twice (on `71cefbd` and on `0d3411a`, bit-identical
+by design) and both rows were being averaged, inflating the mean to 19.898 over four rows. The verdict
+tool now de-duplicates per seed and prints that it did. The duplicate is evidence, not noise — but it
+cannot enter a mean twice.

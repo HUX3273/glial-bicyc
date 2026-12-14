@@ -91,6 +91,14 @@ class Appr(LEBTAppr, APGAppr):
         self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
         self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
         self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))
+        # C22: the old-class projection rank is frozen at 16 while the number of old
+        # classes (and therefore the achievable discriminative rank min(n_old, S))
+        # grows along the chain, so the fraction of the old class geometry that the
+        # readout correction can represent decays from 16/50 to 16/64.  This option
+        # keeps a fixed COVERAGE of the achievable rank instead, never below the
+        # frozen 16, so it is the identity at every onset where the frozen anchor
+        # was measured (n_old <= 50) and only grows at the long-chain end.
+        self.apg_old_k_cover = float(os.environ.get("GLIA_APG_OLD_K_COVER", "0.0") or 0.0)
         # TCTC (R1-S6): task-conditioned old-class projection.  Instead of one
         # global Q built from all 100 old means, keep a small between-class basis
         # per old task and reallocate the projection budget to the tasks whose
@@ -248,6 +256,11 @@ class Appr(LEBTAppr, APGAppr):
         # Economy SVD: rows are class means, columns are feature coordinates.
         _, _, vt = np.linalg.svd(M, full_matrices=False)
         k = max(1, min(int(self.apg_old_k), vt.shape[0], int(self.S)))
+        if self.apg_old_k_cover > 0.0:
+            n_old = int(means.shape[0])
+            k_cov = int(round(self.apg_old_k_cover * min(n_old, int(self.S))))
+            k = max(k, min(k_cov, vt.shape[0], int(self.S)))
+            self._apg_old_k_eff = int(k)
         return np.ascontiguousarray(vt[:k].T)
 
     def _apg_emit(self, record: dict):

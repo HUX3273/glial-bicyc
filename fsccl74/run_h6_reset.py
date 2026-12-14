@@ -170,6 +170,11 @@ def main() -> int:
     ap.add_argument("--apg-refresh-n", type=int, default=340,
                     help="C14 target rebuilds per task (horizon mode); 340 is the "
                          "value observed at the verified P0/200ep cell")
+    ap.add_argument("--apg-old-k-cover", type=float, default=0.0,
+                    help="C22: keep a fixed coverage of the achievable old-class "
+                         "discriminative rank instead of a frozen rank 16. 0 disables "
+                         "and reproduces the frozen behaviour; 0.32 = 16/50 is the "
+                         "coverage measured at the verified P0 onset.")
     ap.add_argument("--apg-k-norm", type=int, default=0, choices=[0, 1],
                     help="Candidate-only APG trace normalization; default preserves H6.")
     ap.add_argument("--run-root", required=True)
@@ -212,6 +217,8 @@ def main() -> int:
     if args.apg_refresh_mode != "fixed":
         run_cfg["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
         run_cfg["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
+    if float(args.apg_old_k_cover) > 0.0:
+        run_cfg["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     if args.apg_k_norm:
         run_cfg["GLIA_APG_K_NORM"] = "1"
     iusm = False
@@ -233,6 +240,7 @@ def main() -> int:
         os.environ[key] = str(value)
     os.environ["GLIA_IUSM"] = "1" if iusm else "0"
     os.environ["GLIA_APG_K_NORM"] = str(args.apg_k_norm)
+    os.environ["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     os.environ["GLIA_LEBT_ONSET"] = str(args.lebt_onset)
     os.environ["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
     os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
@@ -364,6 +372,7 @@ def main() -> int:
         "class_counts": n_i,
         "lossnorm": args.lossnorm,
         "apg_k_norm": int(args.apg_k_norm),
+        "apg_old_k_cover": float(args.apg_old_k_cover),
         "lambda_bi": float(args.lambda_bi),
         "lebt_onset": args.lebt_onset,
         "lebt_onset_classes": int(args.lebt_onset_classes),
@@ -400,6 +409,8 @@ def main() -> int:
     if args.apg_refresh_mode != "fixed":
         cand_keys["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
         cand_keys["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
+    if float(args.apg_old_k_cover) > 0.0:
+        cand_keys["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     if args.apg_k_norm:
         cand_keys["GLIA_APG_K_NORM"] = "1"
     recompute = dict(FROZEN_H6_EFF)

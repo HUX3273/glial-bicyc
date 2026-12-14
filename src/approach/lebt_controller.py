@@ -2002,6 +2002,9 @@ class LEBTController(torch.nn.Module):
             "lebt_rank_k": int(self.k_act),
             "lebt_rank_per_old_class": (round(float(self.k_act) / n_old, 5) if n_old > 0 else None),
             "lebt_old_sig_trace": round(float(getattr(self, "_old_sig_trace", 0.0)), 6),
+            "lebt_old_energy_total": (
+                round(float(self.appr._old_energy), 6)
+                if getattr(self.appr, "_old_energy", None) else None),
             "lebt_old_snr_between_over_within": (
                 round(float(self._old_snr), 8) if getattr(self, "_old_snr", None) else None),
             "lebt_old_between_trace": (

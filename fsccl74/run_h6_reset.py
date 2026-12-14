@@ -167,7 +167,11 @@ def main() -> int:
     ap.add_argument("--lebt-onset-classes", type=int, default=50,
                     help="C21: with --lebt-onset count, activate once this many old "
                          "class engrams exist. 50 reproduces the frozen P0 behaviour exactly.")
-    ap.add_argument("--lebt-onset", default="fixed", choices=["fixed", "ready", "count"],
+    ap.add_argument("--lebt-onset-energy", type=float, default=275.25,
+                    help="C25: with --lebt-onset energy, activate once the total scatter "
+                         "of the stored old-class Gaussians reaches this value. 275.25 is "
+                         "the value measured at the verified P0 reference onset.")
+    ap.add_argument("--lebt-onset", default="fixed", choices=["fixed", "ready", "count", "energy"],
                     help="C18: fixed keeps the frozen absolute start index; ready activates "
                          "as soon as >=2 old class engrams exist (state-based, index-free)")
     ap.add_argument("--apg-refresh-mode", default="fixed", choices=["fixed", "horizon"],
@@ -220,6 +224,8 @@ def main() -> int:
         run_cfg["GLIA_LEBT_ONSET"] = args.lebt_onset
         if args.lebt_onset == "count":
             run_cfg["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
+        if args.lebt_onset == "energy":
+            run_cfg["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.apg_refresh_mode != "fixed":
         run_cfg["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
         run_cfg["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
@@ -249,6 +255,7 @@ def main() -> int:
     os.environ["GLIA_APG_OLD_K_COVER"] = str(float(args.apg_old_k_cover))
     os.environ["GLIA_LEBT_ONSET"] = str(args.lebt_onset)
     os.environ["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
+    os.environ["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     os.environ["GLIA_APG_REFRESH_MODE"] = str(args.apg_refresh_mode)
     os.environ["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))
     if iusm:
@@ -382,6 +389,7 @@ def main() -> int:
         "lambda_bi": float(args.lambda_bi),
         "lebt_onset": args.lebt_onset,
         "lebt_onset_classes": int(args.lebt_onset_classes),
+        "lebt_onset_energy": float(args.lebt_onset_energy),
         "apg_refresh_mode": args.apg_refresh_mode,
         "apg_refresh_n": int(args.apg_refresh_n),
         "iusm_enabled": bool(iusm),
@@ -412,6 +420,8 @@ def main() -> int:
         cand_keys["GLIA_LEBT_ONSET"] = args.lebt_onset
         if args.lebt_onset == "count":
             cand_keys["GLIA_LEBT_ONSET_CLASSES"] = str(int(args.lebt_onset_classes))
+        if args.lebt_onset == "energy":
+            cand_keys["GLIA_LEBT_ONSET_ENERGY"] = str(float(args.lebt_onset_energy))
     if args.apg_refresh_mode != "fixed":
         cand_keys["GLIA_APG_REFRESH_MODE"] = args.apg_refresh_mode
         cand_keys["GLIA_APG_REFRESH_N"] = str(int(args.apg_refresh_n))

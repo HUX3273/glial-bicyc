@@ -379,6 +379,10 @@ class Appr(OfficialAppr):
         # is set by the protocol rather than chosen.  n_old >= 50 reproduces P0 exactly
         # and is well defined for any class split.
         self.lebt_onset_classes = int(os.environ.get("GLIA_LEBT_ONSET_CLASSES", "50") or 50)
+        # Anchor of the energy rule: tr(mean_i Sigma_i) measured at the verified P0
+        # reference onset (task 5, 50 classes, 5.505 per class -> 275.25).  Set to this
+        # value, the reference cell is reproduced exactly.
+        self.lebt_onset_energy = float(os.environ.get("GLIA_LEBT_ONSET_ENERGY", "275.25") or 275.25)
         self._lebt_ready_log = []
         # R1-S6 / TCTC Phase B (R056): task-conditioned distillation budget.
         # A comma-separated list of 10 multipliers, one per task.  Empty means the
@@ -449,7 +453,32 @@ class Appr(OfficialAppr):
         if getattr(self, "_bh", None) is not None:
             self._bh.begin_task(int(t))
         super().pre_train_process(t, trn_loader)
-        if self.lebt_onset in ("ready", "count"):
+        # --- C25: always measure the amount of old knowledge -------------------
+        # The statistic is the total scatter of the stored old-class Gaussians,
+        # tr(mean_i Sigma_i).  It is computed unconditionally (cheap: one trace per
+        # task) and logged for every task, so the activation rule is auditable and
+        # calibratable even on tasks where it does not fire.  It uses only the
+        # model's own stored statistics: no task index, no task count, no future
+        # task information, and it is defined for any class split.
+        n_old_e = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+        old_energy = 0.0
+        if n_old_e >= 2:
+            covs = getattr(self, "covs_raw", None)
+            if covs is None:
+                covs = getattr(self, "covs", None)
+            if covs is not None:
+                try:
+                    old_energy = float(torch.diagonal(covs[:n_old_e].mean(0).detach()).sum())
+                except Exception:                 # diagnostics must never break training
+                    old_energy = 0.0
+        self._old_energy = old_energy
+        if self.lebt_onset == "energy":
+            self.lebt_active = bool(self.lebt_mode and old_energy >= float(self.lebt_onset_energy))
+            self._lebt_ready_log.append({"task": int(t), "n_old_engrams": n_old_e,
+                                         "old_energy": old_energy,
+                                         "need": float(self.lebt_onset_energy),
+                                         "active": bool(self.lebt_active)})
+        elif self.lebt_onset in ("ready", "count"):
             n_old_engrams = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
             need = 2 if self.lebt_onset == "ready" else int(self.lebt_onset_classes)
             self.lebt_active = bool(self.lebt_mode and n_old_engrams >= need)

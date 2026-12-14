@@ -30,12 +30,10 @@ PROTOCOLS = {
            "desc": "CIFAR-100 T=10, 10 classes/task (B0-Inc10)"},
     "P3": {"num_tasks": 20, "nc_first_task": 5, "apg_stage": "AR20",
            "desc": "CIFAR-100 T=20, 5 classes/task (B0-Inc5), canonical order"},
-    # P4 is a DIAGNOSTIC protocol, not a pre-registered acceptance protocol. It exists
-    # to falsify the protected-fraction law: with K = 5 and the frozen onset at index 5,
-    # the transport is never activated, so H6 must degenerate exactly into the
-    # weight-only arm. If it does not, the law is wrong.
-    "P4": {"num_tasks": 5, "nc_first_task": 20, "apg_stage": "AR5",
-           "desc": "CIFAR-100 T=5, 20 classes/task (diagnostic: onset index never fires)"},
+    # P4 (T=5, 20 classes/task) was a diagnostic protocol introduced by the executor to
+    # probe the protected-fraction law at its degenerate end. It was never pre-registered
+    # and has been WITHDRAWN on instruction; the acceptance set is P0 (T=10) and P3 (T=20)
+    # only. Its runs are archived under runs/_ABANDONED_P4_protocol_20261214/.
 }
 
 

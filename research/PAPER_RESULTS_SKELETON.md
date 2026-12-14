@@ -39,40 +39,48 @@ operator carries 22.5% weight. Consistent with the measured nulls:
 ## 5.4 Where the protocol dependence lives
 
 The forgetting margin against the protocol-matched baseline is monotone in the fraction of
-the chain the transport can protect `(K − onset)/K`:
+the chain the transport can protect `(K − onset)/K`, measured on the two pre-registered
+protocols:
 
 | protocol | K | frozen onset | protectable | ΔF_last vs official |
 |---|---:|---:|---:|---:|
-| P4 | 5 | 5 | **0%** | **+0.67** (fails; method is byte-identical to the control) |
 | P0 | 10 | 5 | 50% | −0.62 (below MDE at n=3) |
 | P3 | 20 | 5 | 75% | **−1.213** (significant, 3/3) |
 
-At 0% the identity is exact: `cmp` reports the two arms' raw matrices byte-identical
-(sha256 `1b497a0b…`), and the LEBT diagnostic records `n_old = 0` on all five P4 tasks.
+Two measured points plus a structural argument: when `K <= onset` the index is unreachable
+and the mechanism cannot run at all, so the margin must be zero in that limit. The earlier
+third point (P4, T=5) came from a diagnostic protocol introduced by the executor, never
+pre-registered, and **withdrawn** (R109); its runs remain archived but are no longer cited
+as acceptance evidence.
 
 ## 5.5 Making the onset protocol-independent
 
 Four statistics were tested as the activation trigger; the first three are falsified:
-task index (frozen), class count (no single value serves P0/P3/P4: optima 50/25/40), total
-old-space scatter (cannot reach P4: 209 peak vs P0's 209.4 at task 1; and it is budget-
-dependent — 30ep task-1 energy 209 vs 200ep 59 on the same seed), and per-class scatter.
+task index (frozen), class count (no single value serves both protocols: optima 50 for P0
+and 25 for P3; on the withdrawn P4 it was 40), total old-space scatter (it is budget-
+dependent — 30ep task-1 energy 209 vs 200ep 59 on the same seed — so a threshold calibrated
+at one budget cannot hold at another), and per-class scatter.
 
 The surviving rule is expressed in **knowledge**, not time or composition: activate once
-20 class engrams exist. Because every pre-registered protocol covers 100 classes, this rule
-lands at task 2 / 4 / 1 in P0 / P3 / P4 — i.e. the same protectable fraction (80%) in all
-three, which is the invariant worth stating.
+20 class engrams exist. Because both pre-registered protocols cover 100 classes, this rule
+lands at task 2 in P0 and task 4 in P3 — i.e. the same protectable fraction (80%) in both,
+which is the invariant worth stating.
 
 Evidence at the screening budget (`[[campaign]]` for 200ep):
 
 | protocol | onset task | ΔA_last | ΔA_inc | ΔF_last | three-metric |
 |---|---:|---:|---:|---:|---|
-| P4 | 1 | **+2.32** | **+1.80** | **−0.11** | **pass** |
 | P3 | 4 | +2.81 | +1.24 | −1.03 | **pass** |
 | P0 | 2 | +1.70 | +1.46 | +1.06 | fail on F at 30ep (the frozen reference fails it too, +0.47) |
 
+The P0 F cell is a 30ep screen artifact, not a property of the rule: at 200ep the same rule
+gives −2.650 (2.08x MDE, 3/3 seeds). This is the third measured case where a 30ep ordering
+inverts at the formal budget.
+
 ## 5.6 Formal-budget results
 
-`[[campaign]]` — 200ep × 3 seeds × {P0, P4} + the missing official P4 baseline.
+`[[campaign]]` — 200ep × 3 seeds × {P0, P3}, each against the protocol-matched official B0
+and, separately, the hyperparameter-aligned control (R108).
 
 ## 5.7 Honest limitations
 

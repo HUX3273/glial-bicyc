@@ -398,3 +398,19 @@ therefore the only informative test, and its pre-registered falsifier remains "t
 
 C31's 30ep seeds 0 and 1 are now running (GPU 4 and 6), seed 2 next; 200ep P0 follows once the ladder
 rung is complete, on three cards in parallel (`/tmp/c31_200.sh`).
+
+---
+
+## R135 — P3's ladder closes; the control's P3 means sharpen the attribution
+
+P3/30ep finished for seeds 1 and 2, so P3 now has 10ep(3) 30ep(3) 200ep(3). Screening result:
+paired **+2.233 / +1.480 / −0.217** (1.79× / 2.18× / 0.12× MDE) — accuracy positive with credible
+margins, forgetting indistinguishable from zero, `SCREEN_PASS`. Same shape as P0's screening.
+
+The aligned control's P3 200ep finished all three seeds: **43.157 / 57.966 / 21.763** versus official
+42.697 / 56.442 / 18.197, i.e. **+0.46 / +1.52 / +3.57**. Against that, the candidate is
++0.537 / +0.872 / −1.833. So on P3 the transport costs **0.65 pp of `A_inc` and buys 5.40 pp of
+`F_last`** — the same structure as P0 (+1.34 of `A_inc` given back for 4.57 of `F_last`), which is the
+paper's component-attribution claim reproduced on the second protocol.
+
+P0/30ep seed 2 is the last missing cell; everything else in the ladder is complete.

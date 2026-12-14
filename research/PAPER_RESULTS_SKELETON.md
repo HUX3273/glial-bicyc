@@ -140,6 +140,14 @@ paying it back in plasticity where many are. Two consequences that bound the cla
   plasticity exchange in the frozen reference, only appears at the formal budget. Any screen that
   judged this candidate on its 30ep mean would have discarded it on a direction that reverses.
 
+**On the longer protocol the same thing is larger, not different.** At P3 the transition sits at task 13
+(not 6) and the final task is learned 11.13 pp worse than the baseline (−3.87 on P0); 13/20 tasks are
+better on accuracy and 15/20 on forgetting. The deficit tracks the stored fraction at the end of the
+chain (0.95 on P3 vs 0.90 on P0), which is the model's own prediction. One internal check worth stating:
+task 0's `ΔA` and `ΔF` cancel exactly (+9.733 / −9.733), which is only possible if both arms' task-0 peak
+is identical — as it must be, since the mechanism is inactive during task 0. That cancellation validates
+the matrix extraction and the `F = peak − final` algebra on real data.
+
 The mechanism that follows from this is a transport strength which decays with the stored fraction
 of the label space, `P_eff = (1 − b·g(f)) I + b·g(f) P`, `f = n_old/(n_old+n_new)`, with `g` chosen so
 that it releases the plastic subspace only as the stored class count approaches the feature rank

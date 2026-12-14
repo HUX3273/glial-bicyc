@@ -164,3 +164,26 @@ R46. It does not exist at 10ep or 30ep. Two consequences, both binding:
 
 The pre-registered falsifier for C31 therefore has to be evaluated at 200ep P0 first, and only then
 spent on P3.
+
+---
+
+## R126 — verdict tool, a watchdog false alarm, and the paper's two tables
+
+**`research/tools/final_verdict.py`** computes the per-protocol verdict from the registry and refuses
+the three shortcuts that make a KEEP claim unfalsifiable: no cross-protocol averaging, no baseline
+from a different budget or protocol, no three-seed mean without three seeds. First run on U20: P0/200ep
+meets the three-metric mean criterion on 3/3 seeds (+1.263/+1.164/−2.650 paired, `P_w` 65.410 vs
+66.854) but is `NOT_YET` for a missing 10ep stage; P3 has no completed 200ep run.
+
+**Watchdog false alarm, fixed.** A finished run was being shown as `STALL 27 min`. Cause: `active_runs`
+matches by run directory *or by tag suffix*, and every seed of a batch shares the tag, so the live
+seed resurrected its completed siblings, whose logs then looked frozen. Completed rows are now excluded
+from the active table. Checked: 7 active runs, all `ok`, no false alerts.
+
+**Paper skeleton.** §5.6 now carries four P0 arms with paired deltas on one basis — this corrected
+three numbers that had been mean-of-means differences (control +0.903/+1.317/+1.920, reference
++1.433/+1.535/−0.623, candidate +1.263/+1.164/−2.650) — and reports `P_w` for every arm, because the
+candidate is the only arm whose `P_w` is below the baseline while its `A_last` is above it. §5.7 is new:
+the per-task transport contribution (+11.13 pp on task 0, −7.30 pp on task 9, which has no forgetting
+term), plus the two bounds it implies — lowering `lambda_bi` is not the remedy, and the deficit does not
+exist at 30ep.

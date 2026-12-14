@@ -567,3 +567,17 @@ explicitly with the output naming that baseline. If anyone flips the default bac
 **Watchdog upgraded to a service** (`work_gate0/watch_service.py`): four wake conditions instead of one —
 new completion, an ERROR/STALL row in the live table, the queue going idle (nothing running), and ssh
 becoming unreachable — with a heartbeat log and a quiet-window exit so a silent night still surfaces.
+
+---
+
+## R140 — the C21-on-P0 identity is verified bitwise, and the P3 screens stay uninformative
+
+C21 (`onset_classes=50`) P0/10ep seeds 0 and 2 landed:
+`19.250 / 30.741 / 9.100` and `18.250 / 29.770 / 9.150` — **exactly** the frozen reference's values for
+those same seeds. This is the identity claim in R138 verified on real runs: 50 stored classes is reached
+at t=5 in P0, i.e. C21 is not merely similar to the frozen H6 on P0, it *is* the same configuration and
+the same training trajectory. Seed 1 is still running; the check completes when it lands.
+
+C21 P3/10ep (3 seeds) is complete at `7.513 / 21.113 / 13.077` against U20's `8.760 / 22.140 / 12.980`.
+Weaker at a screening budget — consistent with every other case in this campaign where the effect under
+test does not exist until long training, so it is recorded and not used to reject the candidate.

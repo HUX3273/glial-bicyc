@@ -898,3 +898,15 @@ but does not change the R148 verdict.
 C001 10ep: P0 SCREEN_PASS (3 seeds); P3 s0/s1 done (8.740/22.240/14.260 and
 9.230/22.432/13.850 vs official P3 10ep 7.110/20.727/12.670 — accuracy positive,
 forgetting worse, the usual screening pattern), s2 running.
+
+**C001 10ep complete on both protocols — SCREEN_PASS (R153).** Three paired seeds each,
+against the matched baseline: P0 paired +2.287/+1.474/−1.313 (A_last 1.65x, A_inc 1.71x MDE);
+P3 paired +1.397/+1.211/+0.660 (A_last 1.02x, A_inc 5.32x). In both protocols A_last and
+A_inc clear the screen threshold and nothing collapses. On P3, C001's F is WORSE (+0.660),
+the familiar screening-budget pattern where the retention direction has not yet formed —
+not judged here (R125/R131). C001's P_w is ABOVE the matched baseline on P0 (28.473 vs
+27.500), i.e. unlike U20 it does not trade peak accuracy for retention at this budget.
+
+C001 now has its 10ep rung on both protocols and is eligible for 30ep. Per the Brain's
+CYCLE-01 schedule it proceeds to 30ep; resource priority remains C30 30ep (sole pre-written
+fallback, already running on GPUs 1/3/5). C001 30ep seeds will fill free cards as available.

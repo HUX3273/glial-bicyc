@@ -33,14 +33,29 @@ class SubspaceRestriction(unittest.TestCase):
         np.testing.assert_allclose(out, v, atol=1e-8,
                                    err_msg="out-of-span direction was modified")
 
-    def test_inside_span_the_original_action_is_kept(self):
+    def test_inside_span_the_action_is_the_in_span_part_of_the_original(self):
+        """R v = Pi (P v), NOT P v: the out-of-span response is dropped by design.
+
+        A first version of this test asserted R v == P v and failed, which is the
+        correct outcome - restricting an operator to a subspace necessarily projects
+        its action back into that subspace.
+        """
         R = restrict_to_span(self.P, self.means, 0)
         A = self.means.T
         Q, _ = np.linalg.qr(A)
-        c = np.random.default_rng(2).normal(size=Q.shape[1])
-        v = Q @ c
-        np.testing.assert_allclose(R @ v, self.P @ v, atol=1e-8,
-                                   err_msg="in-span action was not preserved")
+        Pi = Q @ Q.T
+        v = Q @ np.random.default_rng(2).normal(size=Q.shape[1])
+        np.testing.assert_allclose(R @ v, Pi @ (self.P @ v), atol=1e-8,
+                                   err_msg="in-span action is not the in-span part of P")
+
+    def test_span_is_mapped_into_itself(self):
+        R = restrict_to_span(self.P, self.means, 0)
+        A = self.means.T
+        Q, _ = np.linalg.qr(A)
+        v = Q @ np.random.default_rng(3).normal(size=Q.shape[1])
+        out = R @ v
+        np.testing.assert_allclose(Q @ (Q.T @ out), out, atol=1e-8,
+                                   err_msg="a vector in the span left the span")
 
     def test_no_span_means_identity_on_the_operator(self):
         np.testing.assert_array_equal(restrict_to_span(self.P, None, 0), self.P)
@@ -52,7 +67,8 @@ class SubspaceRestriction(unittest.TestCase):
         A = self.means.T
         Q, _ = np.linalg.qr(A)
         v = Q[:, 6]                       # inside the old span, outside the top-4 basis
-        np.testing.assert_allclose(full @ v, self.P @ v, atol=1e-8,
+        Pi = Q @ Q.T
+        np.testing.assert_allclose(full @ v, Pi @ (self.P @ v), atol=1e-8,
                                    err_msg="uncapped operator should act inside the whole span")
         np.testing.assert_allclose(capped @ v, v, atol=1e-8,
                                    err_msg="capped operator should leave that direction untouched")

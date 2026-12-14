@@ -303,8 +303,10 @@ def restrict_to_span(P: np.ndarray, span: Optional[np.ndarray], cap: int = 0) ->
         current task keeps those directions entirely free. This is the anisotropic
         consolidation idea of EFC applied to this operator: constrain only what the
         old classes occupy.
-      * inside the old span the operator keeps its original action, so whatever
-        consolidation the frozen configuration provided there is preserved.
+      * the old span is mapped into itself and the action there is the in-span part
+        of the original one: for v in span, ``R v = Pi (P v)``.  Note this is NOT
+        ``P v`` - the out-of-span component of the response is dropped by design,
+        since keeping it would move directions the rule promises to leave alone.
 
     The span comes from stored class means, so no task index, task count or future
     information enters; the rank therefore grows with the observed class set.

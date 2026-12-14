@@ -600,7 +600,14 @@ class Appr(OfficialAppr):
         `_official_history`, so both can be reported without redefining what
         `aia` / `last` have always meant.
         """
-        if not self.lebt_active:
+        if not self.lebt_active or self.lebt_scope == "train":
+            # C27: "train" keeps the routed distillation and the statistical transport
+            # but reads out with the official classifier, completing the 3-way
+            # decomposition of which path carries the peak cost and which carries the
+            # retention benefit:
+            #   full    : loss routed, adapt routed, eval routed
+            #   readout : loss official, adapt routed, eval routed   (C26)
+            #   train   : loss routed,   adapt routed, eval official (C27)
             return super().eval(t, val_loader)
         self._lebt.snapshot("eval_before")
         try:

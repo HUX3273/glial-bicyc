@@ -167,10 +167,9 @@ def main() -> int:
     ap.add_argument("--lebt-onset-classes", type=int, default=50,
                     help="C21: with --lebt-onset count, activate once this many old "
                          "class engrams exist. 50 reproduces the frozen P0 behaviour exactly.")
-    ap.add_argument("--lebt-scope", default="full", choices=["full", "readout"],
-                    help="C26: readout keeps the statistical transport and the "
-                         "transported readout but leaves training-time distillation "
-                         "routing on the official path.")
+    ap.add_argument("--lebt-scope", default="full", choices=["full", "readout", "train"],
+                    help="C26/C27 decomposition: readout = loss official, eval routed; "
+                         "train = loss routed, eval official; full = frozen behaviour.")
     ap.add_argument("--lebt-onset-energy", type=float, default=275.25,
                     help="C25: with --lebt-onset energy, activate once the total scatter "
                          "of the stored old-class Gaussians reaches this value. 275.25 is "

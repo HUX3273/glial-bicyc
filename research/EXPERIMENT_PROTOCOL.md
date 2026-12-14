@@ -45,9 +45,12 @@ F_last(candidate) < F_last(official B0)
 
 Every pre-registered protocol must pass all three on its own. One metric cannot compensate for
 another, and a cross-protocol average cannot hide a failure. The only performance baseline is the
-protocol-matched, budget-matched official BiCyc B0 (its hyperparameters aligned to the candidate's
-where the candidate deviates from the paper defaults, so that the comparison isolates the mechanism).
-The original H6 is a diagnostic reference, never the bar.
+**hyperparameter-matched** official BiCyc B0: same trunk, protocol, budget and seeds, with the one
+hyperparameter the candidate deviates from the paper defaults (`lambda_bi`: 5.0 -> 2.95) aligned. The
+arm is `B0-H6WEIGHT` and it is the `aligned_control` class in the registry. The paper-default run
+(`official_baseline`, `lambda_bi` 5.0) may be cited as a reference point but never as the acceptance
+comparison; `final_verdict.py --baseline aligned` is the default for that reason. The original H6 is a
+diagnostic reference, never the bar.
 
 `F_last` must always be reported together with `P_w = A_last + F_last` because
 `F_last ≡ P_w − A_last` identically under Eq.27 (the max range includes j=K, so the positive part

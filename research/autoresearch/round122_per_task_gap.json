@@ -1,0 +1,39 @@
+{
+  "round": 122,
+  "utc": "2026-12-14T11:40:00Z",
+  "title": "Per-task localisation of the remaining gap, and the candidate it implies",
+  "question": "The mean criterion passes on both protocols. Where exactly does 'every task better' still fail, and is the deficit plasticity or retention?",
+  "tool": "research/tools/per_task_vs_baseline.py",
+  "setup": {
+    "candidate": "U20 (lebt_onset=count, classes=20), P0, 200ep, seeds 0-2",
+    "baseline": "official BiCyc B0, same protocol and budget, paired seeds",
+    "baseline_matrix_source": "/data/hxz/official_repro/full_budget_repro_v1/official/phase_summary.json",
+    "note": "official matrices only became reachable at 10ep/200ep granularity after the R121 registry repair"
+  },
+  "per_task_delta": {
+    "accuracy": [8.200, 5.800, 4.000, 1.133, 2.200, 0.267, -1.033, -2.200, -1.867, -3.867],
+    "forgetting": [-8.200, -2.467, -4.433, -1.667, -1.967, -0.967, -1.200, -2.300, -3.300, 0.000]
+  },
+  "reading": {
+    "mean_delta_accuracy": 1.263,
+    "mean_delta_forgetting": -2.650,
+    "tasks_accuracy_better": "6/10",
+    "tasks_forgetting_lower": "9/10 (task 9 cannot be forgotten, so 9 is the ceiling)",
+    "tasks_better_on_both": "6/10",
+    "structure": "The whole mean margin is produced by tasks 0-5.  Tasks 6-9 are 1.0-3.9 pp worse, and task 9's difference is measured at its own final stage, where no forgetting term exists - so the late-task deficit is a plasticity/peak deficit, not a retention one.  This is the same direction as R46's dP_slope.",
+    "asymmetry": "The F margin is 4.7x the reference's and sits far above the MDE while the A_last margin is near it, so trading some forgetting margin for late-task peak accuracy is not a loss on the acceptance criterion."
+  },
+  "candidate_implied": {
+    "id": "C30",
+    "mechanism": "multiply the distillation dose by g(f), f = n_old/(n_old+n_new)",
+    "why_index_free": "f uses only counts the model observes at train time; it is a property of the class split, not of K, so T10 and T20 get the same dose at the same stored fraction",
+    "zero_point": "kappa=0 or mode=off returns exactly 1.0 via a single code path (approach/dose_schedule.py), so the reference arithmetic stays bit-identical",
+    "prediction": "tasks 6-9 peak accuracy rises; F_last margin shrinks by less than its 2.5 pp surplus",
+    "falsifier": "if tasks 6-9 do not move while F improves further, the late-task deficit is not caused by the dose and this branch of the search is closed"
+  },
+  "next": [
+    "C30 10ep P0 x 3 seeds (ladder stage 1) on GPU 7",
+    "U20 10ep P0 x 3 seeds relaunched on one commit; seed 0 doubles as the C30 zero-dose identity check against the 71cefbd matrix",
+    "then 30ep and 200ep for whichever of U20/C30 survives"
+  ]
+}

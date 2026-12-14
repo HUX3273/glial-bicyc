@@ -951,3 +951,27 @@ B0-H6WEIGHT 30ep (s0/s1/s2) is still in flight; NO 30ep verdict will be issued u
 lands, because C30's screen flipped with the baseline (R156). All formal-budget work
 (C21, C31) is decided; the two live questions are C30's 30ep screen against the matched
 baseline and C001's 30ep screen.
+
+---
+
+## R158 — C30 passes its 30ep screen on the CORRECT baseline; 200ep launched
+
+The matched B0-H6WEIGHT 30ep baseline is complete (34.100/46.748/9.130, 34.720/47.654/
+9.750, 34.160/46.798/9.400). C30 P0/30ep against it, three paired seeds:
+dA_last +2.337 (4.79x MDE), dA_inc +2.212 (5.06x), dF_last +2.120 (1.72x, WORSE).
+`final_verdict` says **SCREEN_PASS** — no collapse, credible positive on both accuracy
+metrics. This confirms R156: the same candidate was SCREEN_FAIL against the paper-default
+baseline (F +2.680, 4.14x) but PASSES against the acceptance baseline, because the matched
+arm's F is structurally higher (transport off). Using the wrong baseline would have
+discarded the only remaining fallback.
+
+C30 P0/200ep x3 launched on GPUs 0/5 (s0/s1), s2 to follow. This is the last pre-written
+fallback mechanism (dose decay inv kappa=1) and the only live route to fixing the negative
+`A_inc` that sank U20 and C21 on the matched baseline: C30's 30ep A_inc margin (+2.21)
+is an order of magnitude larger than U20's 200ep deficit (−0.153), so if it survives to
+the formal budget the two accuracy cells can pass. The open risk is F: +2.12 worse at
+30ep; whether it reverses at 200ep (as U20's did, −4.57) is exactly what the formal run
+decides. No claim until three seeds land.
+
+C001 30ep s0/s1 = 34.650/47.274/9.730 and 34.850/48.286/10.030 (vs matched s0/s1
++0.550/+0.526/+0.600 and +0.130/+0.632/+0.280); s2 still running.

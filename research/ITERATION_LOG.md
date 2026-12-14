@@ -377,3 +377,24 @@ The consequence for scheduling is explicit: **C31's 30ep stage will also be near
 purely to satisfy the ladder and to catch implementation faults, and the decision rests on 200ep P0.
 Plan written down before the fact: C31 10ep ×3 → 30ep ×3 (parallel, one seed per card) → 200ep ×3 on P0.
 P3 gets 200ep only if P0 shows the late tasks moving.
+
+---
+
+## R134 — C31 at 10ep is indistinguishable from U20, per seed
+
+C31 10ep P0, three seeds: 19.847 / 31.280 / 8.550, paired **+2.867 / +1.692 / −1.303**.
+U20 at the same budget and seeds: 19.833 / 31.272 / 8.560, paired **+2.853 / +1.683 / −1.293**.
+Per-seed difference C31 − U20: **+0.12 / −0.12 / +0.04**.
+
+So at the screening budget the two candidates are the same run up to noise, which is the correct
+behaviour for a mechanism whose target (the saturated plastic subspace) has not formed yet. It also
+rules out the failure mode that would invalidate the 200ep test: the knob is not "doing something else"
+early and something unintended later.
+
+Worth noting for expectation management: the frozen blend is `b = 0.10`, so C31's lever runs from 0.10
+to 0 of a 10 %-weighted operator — a small perturbation that accumulates over 340 rebuilds and a full
+chain, which is how it can cost 13 pp on task 19 (R132) while being invisible at 10ep. The 200ep run is
+therefore the only informative test, and its pre-registered falsifier remains "tasks 7–9 do not move".
+
+C31's 30ep seeds 0 and 1 are now running (GPU 4 and 6), seed 2 next; 200ep P0 follows once the ladder
+rung is complete, on three cards in parallel (`/tmp/c31_200.sh`).

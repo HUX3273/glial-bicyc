@@ -135,3 +135,32 @@ lets C30/C31 be defined as continuous extensions of the reference rather than as
 guard is correct and the aborts are recorded rather than removed; the affected seeds were rerun on a
 clean commit (`77c5e4e`). Operational rule adopted: helper scripts live outside the repository on the
 server, and any file that must enter the repo is synced as a commit, never copied.
+
+---
+
+## R125 — the late-chain deficit does not exist at 30ep; therefore only 200ep can judge C31
+
+U20 at 30ep P0 (seed 0, paired against official 30ep seed 0), per task:
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ΔA (pp) | −0.30 | +2.80 | +2.10 | +2.50 | +2.40 | +1.10 | +1.00 | +1.50 | +3.00 | +0.90 |
+| ΔF (pp) | +0.30 | +3.90 | +1.40 | +2.50 | −1.10 | +1.20 | +2.60 | −0.20 | 0.00 | 0.00 |
+
+At 30ep the candidate is better on **9 of 10 tasks** for accuracy — including every late task — and
+worse on forgetting (mean +1.06). At 200ep the same candidate is better on tasks 0–5 and **worse on
+tasks 6–9** for accuracy, with forgetting −2.65.
+
+So the late-chain plasticity deficit is a **long-budget phenomenon**, like the plasticity exchange in
+R46. It does not exist at 10ep or 30ep. Two consequences, both binding:
+
+1. **Neither C30 nor C31 can be judged at a screening budget.** Their entire target — the late-task
+   peak — is zero at 30ep by construction. The ladder still demands 10ep and 30ep for each of them,
+   but those stages certify identity, implementation and numerical health only. Claiming a scientific
+   verdict from them would be exactly the error R121 corrected.
+2. **U20's 30ep stage looks worse than it is.** Measured at 30ep, the candidate would be rejected for
+   its forgetting direction; at 200ep that direction reverses. Screening on the mean would have
+   discarded the best candidate the campaign has.
+
+The pre-registered falsifier for C31 therefore has to be evaluated at 200ep P0 first, and only then
+spent on P3.

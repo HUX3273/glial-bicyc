@@ -1066,3 +1066,24 @@ P_w stays ABOVE the matched baseline (all others' are below), a qualitatively di
 signature. Per R161 the next step requires Research Brain authorization: (a) C001 200ep
 P0; (b) P5 warm-start protocol (needs 3 code extensions); (c) close with NOT_YET. No new
 experiment is launched pending that decision.
+
+---
+
+## R163 — CYCLE-02 directive accepted; exact config anchors + real telemetry before launch
+
+Brain ruled: Cycle-01 `NOT_YET` confirmed (all five candidates fail the matched baseline);
+option (c) rejected, (b) P5 deferred, (a) C001 200ep approved with a mandatory C001 P3/30ep
+supplement, and C002/C003/C004/C006 cross-protocol 10->30ep screens pre-authorized. All
+8 GPUs are free (the /data/sjc jobs ended); server tree clean at e469254.
+
+**Two engineering fixes before any CYCLE-02 run** (both required for the new anti-hallucination
+gates to be real, not cosmetic):
+1. Config anchors made exact: C002/C003 now set `max_rank=12` (dataclass default was 16),
+   C002 sets `sb_within_alpha=0.10`, C004 sets `cov_shrink_base=0.05`/`hop_rate=0.08`,
+   C006 sets `bayes_temp_eta=0.15`. `FROZEN_H6_EFF` hash unchanged (recomputed on site).
+2. Telemetry was PLACEHOLDER: the R144 hook passed no logits/targets, so
+   `recency_logit_gap≡0` and `operator_ad_cond≡1` — Brain's gate 2 ("recency_logit_gap
+   strictly better than H6-REF") would have been undecidable. Added a `eval()` hook on the
+   fusion Appr that computes real Bayes logits from the stored Gaussians on one observable
+   validation batch, and made operator-cond extraction robust to nn.Sequential adapters.
+   Inert in legacy mode, so the R146 byte-identity remains valid for `--h6-variant legacy`.

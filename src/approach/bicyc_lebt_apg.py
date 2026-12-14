@@ -196,6 +196,52 @@ class Appr(LEBTAppr, APGAppr):
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
 
+    def eval(self, t, val_loader):
+        """CYCLE-02: real mechanism telemetry after the official evaluation.
+
+        Inert in legacy mode (no hooks / no telemetry).  When enabled, computes
+        the readout's Bayes logits on one observable validation batch so that
+        ``recency_logit_gap`` and ``operator_ad_cond`` are genuine measurements
+        rather than the placeholders produced when logits/targets are absent.
+        The return value and all accuracy numbers are untouched.
+        """
+        out = super().eval(t, val_loader)
+        _hooks = getattr(self, "_h6_hooks", None)
+        if _hooks is None or _hooks.telemetry is None:
+            return out
+        try:
+            with torch.no_grad():
+                for _imgs, _tgt in val_loader:
+                    _z = self.model(_imgs.to(self.device, non_blocking=True))
+                    _means = self.means.detach().float()
+                    _covs = self.covs.detach().float()
+                    if _means.shape[0] == 0 or _z.shape[0] == 0:
+                        break
+                    # Bayes logits from the actual stored Gaussians: -Mahalanobis^2.
+                    _eye = torch.eye(_covs.shape[-1], device=_covs.device,
+                                     dtype=_covs.dtype).unsqueeze(0)
+                    _L = torch.linalg.cholesky(0.5 * (_covs + _covs.transpose(-1, -2))
+                                               + 1e-4 * _eye)
+                    _diff = _z.float().unsqueeze(1) - _means.unsqueeze(0)
+                    _sol = torch.linalg.solve_triangular(
+                        _L.unsqueeze(0).expand(_z.shape[0], -1, -1, -1),
+                        _diff.unsqueeze(-1), upper=False).squeeze(-1)
+                    _logits = -_sol.pow(2).sum(dim=-1)
+                    _n_old = int(self.task_offset[int(t)]) if getattr(
+                        self, "task_offset", None) else 0
+                    _hooks.log_task(
+                        task_id=int(t), num_seen_classes=int(_means.shape[0]),
+                        features=_z.detach(), covs=_covs,
+                        logits=_logits,
+                        targets=_tgt.to(self.device, non_blocking=True),
+                        num_old_classes=_n_old,
+                        linear_A=getattr(self, "adapter_module", None),
+                        linear_D=getattr(self, "distiller_module", None))
+                    break
+        except Exception as _te:  # diagnostics must never change the verdict
+            print(f"[h6-telemetry] eval task {t} skipped: {_te!r}", flush=True)
+        return out
+
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
         # CYCLE-01 / Module 6: persist the in-memory telemetry after each task.

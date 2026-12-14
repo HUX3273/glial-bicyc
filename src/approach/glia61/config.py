@@ -135,19 +135,26 @@ def candidate_h6_config(name: str):
         # C001: remove hard-coded task indices + fixed refresh cadence.
         "C001": {},
         # C002: class-centred between-class scatter + PR-adaptive rank + soft mask.
-        "C002": dict(spectral_basis_mode="class_centered_sb",
-                     use_adaptive_rank=True, use_soft_spectral_mask=True),
+        # CYCLE-02 anchors: sb_within_alpha=0.10, min_rank=2, max_rank=12.
+        "C002": dict(spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
+                     use_adaptive_rank=True, min_rank=2, max_rank=12,
+                     use_soft_spectral_mask=True),
         # C003: supervised EFM-gradient spectral basis (parallel to C002).
+        # CYCLE-02 anchors: min_rank=2, max_rank=12.
         "C003": dict(spectral_basis_mode="efm_grad",
-                     use_adaptive_rank=True, use_soft_spectral_mask=True),
+                     use_adaptive_rank=True, min_rank=2, max_rank=12,
+                     use_soft_spectral_mask=True),
         # C004: hop/sample-aware covariance shrinking + angular SCC + separation.
-        "C004": dict(use_cov_shrinkage=True, use_angular_scc=True,
+        # CYCLE-02 anchors: cov_shrink_base=0.05, cov_shrink_hop_rate=0.08.
+        "C004": dict(use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
                      lambda_proto_sep=0.05),
         # C005: scale-normalised lambda_bi + operator homeostasis.
         "C005": dict(use_bi_scale_norm=True, lambda_homeostasis=0.01),
         # C006: adaptive OLD_K + Bayes temperature + entropy fusion.
+        # CYCLE-02 anchors: bayes_temp_eta=0.15.
         "C006": dict(use_adaptive_old_k=True, use_bayes_temp_calib=True,
-                     use_entropy_fusion=True),
+                     bayes_temp_eta=0.15, use_entropy_fusion=True),
         # C007: spiral synthesis -- filled only after C001..C006 screens land.
         "C007": {},
     }

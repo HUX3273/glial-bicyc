@@ -774,3 +774,32 @@ baseline: mean ΔA +0.20 (11/20 better), ΔF −2.46 (14/20 lower), yet the fina
 20% to 50% buys the early/mid chain (tasks 3-4 +8.0/+4.4) but pays more at the terminal
 task. This is the predicted protected-fraction trade (R138), now measured on the real
 200ep P3 cell. Held for the 3-seed verdict; no conclusion drawn from one seed.
+
+---
+
+## R148 — C31 FALSIFIED on its pre-registered falsifier; C30 dose branch unfreezes
+
+C31 cube P0/200ep is complete (s0 52.960/65.529/13.040, s1 53.260/65.950/11.920,
+s2 53.100/65.529/12.280). The R133 pre-registered falsifier was "late tasks 7-9 do not
+move". Three-seed per-task C31 minus U20 at the same seed:
+
+| task | s0 | s1 | s2 | verdict |
+|---|---:|---:|---:|---|
+| 7 | +0.1 | +0.4 | +0.5 | noise |
+| 8 | +0.1 | -0.1 | -0.1 | noise |
+| 9 | 0.0 | +0.2 | +0.4 | noise |
+
+Peak movement is 0.1-0.5 pp — an order of magnitude below the 7.3 pp plasticity cost
+measured at P3 task 19 (R132) that C31 was designed to recover. Against the matched
+baseline the three-metric paired deltas are +0.305/-0.225/-4.365 (A_inc still negative,
+same open gap as U20). **C31 is FALSIFIED** per its own pre-registered criterion.
+
+This is exactly the R138 prediction: cube releases only above f~0.8 (last two tasks),
+while the A_inc deficit lives mid-chain (P0 stages 3-8, P3 stages 6-14). Decaying the
+transport strength at the END cannot fix a MIDDLE-chain plasticity cost.
+
+Per the R125b pre-written resource rule, falsification of C31 **unfreezes the C30 dose
+branch** as the sole fallback. Note the重新启动 must still start from 10ep: C30 already
+has a 10ep screen (+3.493/+2.236/-0.580 vs official) that improved A but collapsed the
+F margin; against the MATCHED acceptance baseline its exact position must be recomputed
+before deciding. That is the one next mechanism test — not a return to transport scaling.

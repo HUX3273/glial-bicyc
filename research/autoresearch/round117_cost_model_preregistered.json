@@ -1,0 +1,35 @@
+{
+  "round": 117,
+  "title": "Cost model for the per-task profile, with a pre-registered prediction for arm B",
+  "model": {
+    "statement": "for task i, the mechanism is active during its own training iff onset <= i; while active it charges a per-task peak cost c, and it is repaid by b for each later transition in which it protects the task",
+    "formula": "d_final_i = b * dose_i - c * 1[i >= onset],  dose_i = (K-1) - max(i, onset)",
+    "why_this_shape": "it is the only form that reproduces both measured regularities without extra parameters: the sign change late in the chain (dose falls to zero while the cost stays) and the near-linearity of d_final in dose within the active region"
+  },
+  "crude_fit_on_the_candidate_arm": {
+    "data_used": "P0, 200ep, candidate (onset 2), d_final vs official",
+    "solve_from_endpoints": {"task_9": -3.87, "task_2": 4.00},
+    "result": {"c": 3.87, "b": 1.12},
+    "fit_quality": "the shape is right but the fit is not tight: task 6 predicted -0.50 vs measured -1.03, task 8 predicted -2.75 vs measured -1.87; tasks 0-1 overshoot (predicted 10.1/9.0 vs measured 8.20/5.80)",
+    "conclusion": "a constant c and b are too crude to be predictive at the per-task level. The model is therefore used only for its qualitative predictions, and any quantitative claim would need per-task parameters, which would be overfitting."
+  },
+  "preregistered_prediction_arm_B": {
+    "arm": "--apg-onset count --apg-onset-classes 20, i.e. APG moves from task 6 to task 2",
+    "prediction": {
+      "tasks_2_to_5": "should get WORSE than the candidate: they now pay the constraint while previously they were free, and their dose is large so the net stays positive but smaller",
+      "tasks_6_to_9": "should be UNCHANGED: they were already constrained under the frozen index",
+      "aggregate": "A_last should be lower than the candidate's +1.263"
+    },
+    "falsifier": "if tasks 6-9 improve when APG starts earlier, the model is wrong and the index is not what determines the cost - in which case the direction-restriction route (C29) has no basis in this account and S2 must be rebuilt"
+  },
+  "preregistered_prediction_arm_A": {
+    "arm": "--apg-onset never",
+    "prediction": {
+      "tasks_6_to_9": "the negative d_peak disappears, so d_final should rise to approximately -d_forg, i.e. roughly +1.2/+2.3/+3.3/+0.0 relative to the official baseline",
+      "tasks_0_to_5": "broadly unchanged (they were never routed)",
+      "aggregate": "A_last rises by roughly +1.2 pp and F_last worsens by roughly the amount the routing was buying"
+    },
+    "falsifier": "no change on tasks 6-9 means the routing is not the source of the peak cost, and the next probe is C27 (the transported readout) at 200ep"
+  },
+  "status": "both arms are running on the instrumented tree (71cefbd); the routed_per_task counter will independently confirm that arm A routed zero batches"
+}

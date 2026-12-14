@@ -712,3 +712,15 @@ canonical path. This is stated, not hidden.
 **Deferred to Stage B (after a card frees):** the byte-level legacy smoke
 (`--h6-variant legacy` vs the pre-wiring binary, acc_tag sha256 comparison), then
 C001 10ep on P0 and P3, and B0-H6WEIGHT 10ep/30ep baselines on the new protocol.
+
+**Stage A verification (server-side, no training launched).** On the conda/torch env:
+`FROZEN_H6_EFF` hash recomputes to `2d93f81d...b287`; `candidate_h6_config("legacy")`
+returns None; `H6InvariantHooks(None)` has gate/refresher/router/bi/cov/readout/telemetry
+all None and `task_gates`/`log_task` return None; each C001..C006 instantiates exactly
+its intended suboperators (C001 gate+refresher, C002/3 +router, C004 +cov, C005 +bi,
+C006 +readout); `--h6-variant` is registered in the runner CLI. `git show HEAD -- config.py`
+contains only appended (+) lines — FROZEN_H6_EFF and config_hash are byte-unchanged.
+The seven 200ep jobs are alive and every GPU still shows one process. Note: an attempted
+cross-check of an old `run_config_hash` against `requested_config.json` disagreed; that
+file is rewritten by `apply_policy61()` inside Appr.__init__ (R85b), so it is not the
+runner's original snapshot — not a regression. The byte-level smoke is deferred to Stage B.

@@ -752,3 +752,15 @@ LEGACYSMOKE2) — this is the first real-training check that wiring in all six o
 groups did not perturb the frozen path. The historical pre-wiring acc_tag sha256 is
 `53c0a114aea46a27d1eb...`; the smoke must reproduce it exactly. C001's 10ep screen
 script is prepared but will not launch until the smoke passes.
+
+**Stage B gate 1 PASSED — legacy byte-identity on a real training stream.** The first
+ever real-run check of the wiring: U20 10ep P0 s0 with `--h6-variant legacy` on the
+post-wiring tree produced `A_last/A_inc/F_last = 20.090/31.542/8.460` and
+`acc_tag_sha256 = 53c0a114aea46a27d1eba442...`, **identical** to the pre-wiring historical
+value (C25, runs 71cefbd and 0d3411a). All six operator groups are wired into the import
+graph and the constructor, yet the legacy training path is byte-for-byte the frozen path.
+This is the check that makes the whole CYCLE-01 addition safe to keep.
+
+Following the gate, C001's 10ep screen on P0 started on GPUs 0/1 (seeds 0/1); seed 2 and
+the P3 screen are queued as cards free. Note GPUs 4 and 6 are occupied by another user
+(/data/sjc), so only 0/1/2/3/5/7 are ours.

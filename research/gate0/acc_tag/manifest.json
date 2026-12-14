@@ -1,0 +1,28 @@
+{
+  "arms": {
+    "H6-RESET": {
+      "0": "H6-RESET_s0.txt",
+      "1": "H6-RESET_s1.txt",
+      "2": "H6-RESET_s2.txt"
+    },
+    "Official-B0": {
+      "0": "B0_s0.txt",
+      "1": "B0_s1.txt",
+      "2": "B0_s2.txt"
+    }
+  },
+  "note": "archived verified 200ep P0 raw matrices (append-only); seeds 0,1,2; class counts 10x10",
+  "protocol": "P0",
+  "task_class_counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+  ]
+}

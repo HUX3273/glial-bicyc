@@ -883,3 +883,18 @@ falsifier (R148), C21 (onset at 50%) falsified on P3 (this round). The remaining
 fallback is C30 (dose decay), whose 10ep position already shows +0.99 A_last / +0.62 A_inc
 over U20 at the cost of retention (R148b). C30 must climb its missing 30ep rung before any
 200ep spend. No new mechanism direction is opened this round.
+
+**C30 fallback 30ep rung launched (R152).** With C31 and C21 both falsified on the
+A_inc bet, the pre-written R125b rule leaves C30 (dose decay, inv kappa=1) as the only
+fallback. C30 has 10ep(3) and no 30ep, so 30ep x3 (P0, seeds 0/1/2, GPUs 1/3/5) was
+launched — no jump to 200ep. A shell-script bug (set -- clobbering "$@") caused one
+aborted launch with no run produced; fixed with array indexing and relaunched. Recorded.
+
+C31 P3/200ep seed 0 landed (42.560/57.130/16.910). Full C31 falsifier was already
+established on P0 (three seeds, late-task peaks move 0.1-0.5 pp); the P3 run adds the
+long-protocol read and will be included in the per-task picture once more seeds exist,
+but does not change the R148 verdict.
+
+C001 10ep: P0 SCREEN_PASS (3 seeds); P3 s0/s1 done (8.740/22.240/14.260 and
+9.230/22.432/13.850 vs official P3 10ep 7.110/20.727/12.670 — accuracy positive,
+forgetting worse, the usual screening pattern), s2 running.

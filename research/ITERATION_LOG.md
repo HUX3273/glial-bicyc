@@ -1131,3 +1131,22 @@ with an unwired mechanism is not a pass, it is a non-test. No 30ep was launched 
 C006 has a genuinely wired effect and continues normally. C001's P0 200ep and P3 30ep are
 unaffected. Awaiting Brain's decision on wiring the structural operators (the real tensor
 sites were the three documented divergences in R144).
+
+**R166 — second telemetry blocker: gate-2 inputs are still placeholders in the running jobs.**
+
+Checked the telemetry.json actually written by the CYCLE-02 runs (C002 P0 10ep s0, 98
+records). Two defects, both blocking Brain's gate 2 ("cov_max_cond bounded,
+recency_logit_gap strictly better than H6-REF"):
+1. `recency_logit_gap ≡ 0.0` and `operator_ad_cond ≡ 1.0` even though the R163 eval hook
+   is present in the run's commit and emits no skip message. Root cause: the guard in
+   `H6TelemetryMonitor.log_task` is `0 < num_old_classes < logits.shape[-1]`; at eval
+   time `num_old_classes = task_offset[t]` equals the total number of stored means
+   (`logits.shape[-1]`), so the strict `<` is False and the gap is never computed.
+   Fixing it requires deciding the correct definition of "old classes" at evaluation
+   (global cumulative offset vs local task labels) — a semantic choice Brain owns.
+2. `cov_max_cond = 32174` and is IDENTICAL across tasks 8 and 9, because the R144 hook
+   in `_adapt_routed` records the pre-adaptation `old_covs` on every task. It is not the
+   post-adaptation conditioned covariance and cannot show drift accumulation.
+Also: no H6-REF run has telemetry.json at all, so "better than H6-REF" has no reference.
+Conclusion: gate 2 is NOT_DECIDABLE on the current artifacts — the tool already reports
+that rather than passing. Recorded, not silently patched; awaits Brain's semantic ruling.

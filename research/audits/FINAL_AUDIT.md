@@ -20,8 +20,8 @@ Acceptance baseline is the hyperparameter-matched official BiCyc (B0-H6WEIGHT, l
 
 ## 3. Paired seeds and attempt hygiene
 
-* P0: candidate seeds ['0', '1', '2'], all present in the baseline: PASS
-* P3: candidate seeds ['0', '1', '2'], all present in the baseline: PASS
+* P0: candidate seeds ['0', '1', '2'] | paired with matched baseline: PASS | with paper-default: PASS
+* P3: candidate seeds ['0', '1', '2'] | paired with matched baseline: PASS | with paper-default: PASS
 
 ## 4. Identity fields recorded per run
 
@@ -30,7 +30,7 @@ Acceptance baseline is the hyperparameter-matched official BiCyc (B0-H6WEIGHT, l
 ## 5. Evidence and failures
 
 * archived attempts kept (not deleted): 23
-* attempts that started and never produced metrics (kept, marked STARTED): 12
+* attempts that started and never produced metrics (kept, marked STARTED): 11
 * aggregation is recomputable: every metric in this audit comes from the registry, whose numbers come from the canonical evaluator applied to each run's raw matrix.
 
 ## 6. Explicitly not established here

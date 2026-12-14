@@ -3,6 +3,14 @@
 Ordered so that every claim is immediately followed by its evidence and its qualification.
 Placeholders marked `[[campaign]]` are filled by the running 200ep run.
 
+
+> **Baseline convention (R137).** The acceptance baseline is the **hyperparameter-matched** official
+> BiCyc run (`B0-H6WEIGHT`, `lambda_bi` 2.95 — the `aligned_control` class). Every table below whose
+> deltas are taken against the paper-default official run (`lambda_bi` 5.0) is labelled *reference only*
+> and must not be quoted as a success margin. The acceptance table is 5.6; the verdict of record is
+> produced by `final_verdict.py --baseline aligned` (default) and audited by `final_audit.py`.
+
+
 ## 5.1 The standard criterion has two dimensions
 
 `F_last = P_w − A_last` exactly, because Eq.(27)'s inner max includes `j = K`, so the
@@ -13,7 +21,7 @@ peak-to-final gap", and the three-metric test is a two-metric test.
 Reported table format (from here on): `A_last | A_inc | P_w | F_last` per arm per protocol per
 seed, plus paired deltas and the minimum detectable effect at n=3.
 
-## 5.2 Component attribution at the formal budget (P0)
+## 5.2 Component attribution at the formal budget (P0) — *deltas vs paper-default, reference only*
 
 | arm | ΔA_last | ΔA_inc | ΔF_last | reading |
 |---|---:|---:|---:|---|
@@ -36,7 +44,7 @@ operator carries 22.5% weight. Consistent with the measured nulls:
 | old-readout rank coverage (C22, 16→20) | 30ep, both protocols | ≤ 0.20 pp |
 | training-time routing removed (C26, readout-only) | 30ep P0 | `P_w` +0.05 pp |
 
-## 5.4 Where the protocol dependence lives
+## 5.4 Where the protocol dependence lives — *deltas vs paper-default, reference only*
 
 The forgetting margin against the protocol-matched baseline is monotone in the fraction of
 the chain the transport can protect `(K − onset)/K`, measured on the two pre-registered
@@ -53,7 +61,7 @@ third point (P4, T=5) came from a diagnostic protocol introduced by the executor
 pre-registered, and **withdrawn** (R109); its runs remain archived but are no longer cited
 as acceptance evidence.
 
-## 5.5 Making the onset protocol-independent
+## 5.5 Making the onset protocol-independent — *screening deltas vs paper-default*
 
 Four statistics were tested as the activation trigger; the first three are falsified:
 task index (frozen), class count (no single value serves both protocols: optima 50 for P0
@@ -150,7 +158,7 @@ remains short on `A_inc` at both chain lengths (−0.153, −0.653). The change 
 partial protocol-generalization: it fixes the direction on the cell that was impossible for the
 reference and leaves the incremental-accuracy gap open. It does not support a success statement yet.
 
-## 5.7 The remaining gap is a single term, and it is the transport
+## 5.7 The remaining gap is a single term, and it is the transport — *deltas vs paper-default*
 
 Per-task comparison against the official baseline at 200ep P0 separates the two arms that differ only
 in the transport switch, so the difference between their profiles *is* the transport's contribution:

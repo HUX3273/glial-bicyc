@@ -537,3 +537,33 @@ is *identical* to the frozen reference by construction, which passes.
 
 That candidate (C21, `lebt_onset=count;classes=50`) is already implemented and 30ep-screened (null, which
 we now know is uninformative). It is queued for its 10ep/30ep rungs and then 200ep on P3.
+
+---
+
+## R139 — audit of the toolchain for the same class of error as the baseline mistake
+
+The R137 error was not a typo in a table: it was a *default* that graded against the easier baseline.
+So the audit looked for defaults, not for wrong numbers.
+
+Found and fixed:
+
+| where | what it did | fix |
+|---|---|---|
+| `final_verdict.py` | graded against the paper-default official run at every budget | `--baseline aligned|official`, default `aligned`, and the chosen baseline is printed in the output header |
+| `final_verdict.py` | divided by the MDE, which crashes when the paired differences have zero variance (degenerate but possible, e.g. identical seeds) | ratio returns `n/a`/`inf` instead of raising |
+| `final_audit.py` §3 | checked pairing against "any baseline", so a missing matched baseline could be masked by the paper-default one | checks pairing against `aligned_control` explicitly and prints both |
+| `three_baseline_report.py` | docstring called the paper-default run "the task book's unique acceptance baseline"; P3 branch never loaded the aligned arm at all | docstring corrected (aligned = acceptance, official = reference), P3 aligned arm loaded, the acceptance delta tagged in the output |
+| protocol doc, ledger, paper skeleton, outline, state | deltas vs the paper-default run were unlabelled | a baseline-convention banner at the top of the skeleton and the ledger; §5.2/5.4/5.5/5.7 marked "deltas vs paper-default, reference only"; C3/C4/C5/C8 marked reference-only |
+
+Not bugs, checked and left alone: `build_registry.classify()` already separates `aligned_control`
+(lambda_bi 2.95) from `official_baseline` (lambda_bi 5.0) by configuration, not by name;
+`check_ladder.py` treats both as baselines for stage matching, which is the right role for both.
+
+**Regression test added** (`tests/test_acceptance_baseline.py`): a synthetic registry in which a
+candidate beats the paper-default run on all three metrics but loses `A_inc` to the matched run must
+come out `NOT_YET` under the default invocation, and `PASS` only when `--baseline official` is asked for
+explicitly with the output naming that baseline. If anyone flips the default back, this fails.
+
+**Watchdog upgraded to a service** (`work_gate0/watch_service.py`): four wake conditions instead of one —
+new completion, an ERROR/STALL row in the live table, the queue going idle (nothing running), and ssh
+becoming unreachable — with a heartbeat log and a quiet-window exit so a silent night still surfaces.

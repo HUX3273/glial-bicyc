@@ -3,12 +3,16 @@
 Usage: python three_baseline_report.py <protocol>
 
 Baselines:
-  official  - the task book's unique acceptance baseline (protocol-matched, budget-matched
-              official BiCyc, lambda_bi 5.0)
-  aligned   - the hyperparameter-aligned control (approach=bicyc, lambda_bi 2.95, LEBT/APG off)
+  aligned   - the hyperparameter-matched official BiCyc (approach=bicyc, lambda_bi 2.95, LEBT/APG
+              off, every other field identical).  THIS IS THE ACCEPTANCE BASELINE.
+  official  - the paper-default official BiCyc (lambda_bi 5.0).  Reference point only: it is
+              easier to beat, and grading against it is the error R137 withdrew.
   frozen    - H6-RESET with its frozen onset (task index 5)
 Candidate in this report: the same H6 with the knowledge-based onset (20 class engrams).
 All values are recomputed from raw matrices with the one evaluator.
+
+NOTE 2026-12-14: kept for the three-arm view, but `final_verdict.py --baseline aligned` is the
+tool of record for any verdict; it is the one that prints the acceptance verdict per protocol.
 """
 import glob
 import json
@@ -72,6 +76,7 @@ if PROTO == "P0":
 else:
     arms["official"] = load_summaries(os.path.join(R, "runs", "P3_200ep_20261214"), "*B0200P3")
     arms["frozen"] = load_summaries(os.path.join(R, "runs", "P3_200ep_20261214"), "*H6REF200P3")
+    arms["aligned"] = load_summaries(os.path.join(R, "runs", "ALIGNED200_P3_20261214"), "*ALIGNP3200")
     arms["candidate"] = load_summaries(os.path.join(R, "runs", "UNIV20_200ep_20261214"), "*U20P3")
 
 print("protocol", PROTO, "  (values from raw matrices, Eq.27)\n")
@@ -94,7 +99,8 @@ for ref in ("official", "aligned", "frozen"):
     if not shared:
         print("\ncandidate vs %s: no paired seeds" % ref)
         continue
-    print("\ncandidate - %s (paired, n=%d):" % (ref, len(shared)))
+    tag = "  <-- ACCEPTANCE BASELINE" if ref == "aligned" else "  (reference only)"
+    print("\ncandidate - %s (paired, n=%d)%s:" % (ref, len(shared), tag))
     for key in ("A_last", "A_inc", "F_last"):
         d = [C[s][key] - B[s][key] for s in shared]
         mean = st.mean(d)

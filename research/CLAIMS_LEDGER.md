@@ -9,13 +9,18 @@ Grade definitions
 
 Every row names the artifact that would let a reviewer check it.
 
+**Baseline convention (R137).** "Official B0" in rows written before R137 means the paper-default run
+(lambda_bi 5.0) unless stated otherwise; after R137 the acceptance baseline is the hyperparameter-matched
+run (B0-H6WEIGHT, lambda_bi 2.95). Rows C3/C4/C5/C8 are therefore reference-only statements. See C27 for
+the definition and both sets of numbers.
+
 | # | Claim | Grade | Effect | Artifact |
 |---|---|---|---|---|
 | C1 | Eq.(27) as implemented in `src/official_metrics.py` matches BiCyc Appendix A.3.2 word for word (weighting by \|C_i\|, stage-then-average for A_inc, `[x]_+` truncation for F). | A | — | `literature/text/01_BiCyc_ICLR2026.txt` lines 1118-1172 vs `src/official_metrics.py` |
 | C2 | The historical `A_inc = 67.593` was wrong: it is the diagonal mean, not Eq.(27). Correct value 66.026. | A | 1.57 pp correction | `research/gate0/canonical_metrics.json` vs old summary |
-| C3 | At 200ep on P0, H6-RESET beats the protocol-matched official B0 on A_inc. | A | +1.535 pp, sd 0.115, MDE 0.286 (5.4x), 3/3 | 8 archived `acc_tag` sha256 in `research/gate0/acc_tag/` |
-| C4 | At 200ep on P0, H6-RESET beats official B0 on A_last. | B+ | +1.433 pp, sd 0.526, MDE 1.308 (clears by 10%), 3/3 | same |
-| C5 | At 200ep on P0, H6-RESET has strictly lower F_last than official B0. | **B** | -0.623 pp, sd 0.831, MDE 2.063 (3.3x short), 2/3 | same. **Must be stated as directional, not established.** |
+| C3 | At 200ep on P0 (vs **paper-default** official, reference only), H6-RESET beats the protocol-matched official B0 on A_inc. | A | +1.535 pp, sd 0.115, MDE 0.286 (5.4x), 3/3 | 8 archived `acc_tag` sha256 in `research/gate0/acc_tag/` |
+| C4 | At 200ep on P0 (vs **paper-default** official, reference only), H6-RESET beats official B0 on A_last. | B+ | +1.433 pp, sd 0.526, MDE 1.308 (clears by 10%), 3/3 | same |
+| C5 | At 200ep on P0 (vs **paper-default** official, reference only), H6-RESET has strictly lower F_last than official B0. | **B** | -0.623 pp, sd 0.831, MDE 2.063 (3.3x short), 2/3 | same. **Must be stated as directional, not established.** |
 | C6 | At 30ep, the P3 (20 task) margin is 2.1x the P0 (10 task) margin, and P3 passes all three means while P0 fails F. | A for A_last/A_inc, B for F | P3: +2.223 / +1.447 / -0.253; P0: +1.043 / +0.907 / +0.310 | `runs/STAGE30_202613/` 15 runs, `round86` |
 | C7 | The prior premise that H6 degrades on T20 is falsified at 30ep. | A (for A_last/A_inc) | dR_end +2.26 (P3) vs +1.12 (P0); dP_slope +0.11 vs -0.21 | `round86`, `score_screen` output |
 | C8 | 63% of the A_last margin and 86% of the A_inc margin at 200ep come from the loss weight lambda_bi = 2.95 alone, not from LEBT/APG. | A | control +0.903/+1.317 vs H6 +1.433/+1.535 | `runs/B0H6W_200ep_202613/` 3 seeds, `round70s3` |

@@ -83,18 +83,24 @@ def main():
         L.append("| %s | %s | %s | %s |" % (p, desc, seeds, ok(full)))
     L.append("")
 
-    # 3. pairing and dedupe
+    # 3. pairing and dedupe.  Pairing is checked against the MATCHED baseline specifically: checking
+    # against "any baseline" would pass when only the paper-default run exists, which is the very
+    # confusion R137 corrected.
     L.append("## 3. Paired seeds and attempt hygiene\n")
     for p in PROTOCOLS:
         cs = [r for r in done(cand) if r["protocol"] == p and r["budget_ep"] == 200]
-        bs = {r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200}
+        ms = {r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200
+              and r["arm_class"] == "aligned_control"}
+        ds = {r["seed"] for r in done(base) if r["protocol"] == p and r["budget_ep"] == 200
+              and r["arm_class"] == "official_baseline"}
         per_seed = defaultdict(int)
         for r in cs:
             per_seed[r["seed"]] += 1
         dupes = {k: v for k, v in per_seed.items() if v > 1}
-        paired = all(s in bs for s in per_seed)
-        L.append("* %s: candidate seeds %s, all present in the baseline: %s%s"
-                 % (p, sorted(per_seed), ok(paired),
+        paired_m = all(s in ms for s in per_seed)
+        paired_d = all(s in ds for s in per_seed)
+        L.append("* %s: candidate seeds %s | paired with matched baseline: %s | with paper-default: %s%s"
+                 % (p, sorted(per_seed), ok(paired_m), ok(paired_d),
                     ("; duplicate attempts for %s (de-duplicated in the verdict, kept in the registry)" % dupes)
                     if dupes else ""))
     L.append("")

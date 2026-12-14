@@ -151,10 +151,12 @@ def main():
             print("  %-8s %10s %10s %10s   (paired t, df=%d)"
                   % ("MDE", fmt(mde["A_last"]), fmt(mde["A_inc"]), fmt(mde["F_last"]),
                      len(ds["A_last"]) - 1))
+            def _ratio(m):
+                if mde[m] <= 0.0:
+                    return "n/a" if abs(means[m]) == 0.0 else "inf"
+                return "%.2fx" % (abs(means[m]) / mde[m])
             print("  %-8s %10s %10s %10s   (>1 means the margin clears the 3-seed threshold)"
-                  % ("ratio", "%.2fx" % (abs(means["A_last"]) / mde["A_last"]),
-                     "%.2fx" % (abs(means["A_inc"]) / mde["A_inc"]),
-                     "%.2fx" % (abs(means["F_last"]) / mde["F_last"])))
+                  % ("ratio", _ratio("A_last"), _ratio("A_inc"), _ratio("F_last")))
         print("  P_w  candidate %s   baseline %s"
               % (fmt(st.mean(float(r["A_last"]) + float(r["F_last"]) for r in cand)),
                  fmt(st.mean(float(r["A_last"]) + float(r["F_last"]) for r in base))))

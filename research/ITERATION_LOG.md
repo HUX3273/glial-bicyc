@@ -988,3 +988,23 @@ formal budget first, and C001's continuous gate has no formal-budget evidence ye
 C30's 200ep fails on A_inc, the next decision is whether C001 (whose P_w stays ABOVE the
 baseline, unlike U20/C21) earns the remaining budget — that is a decision for after C30
 lands, not a parallel spend that would starve the running formal test.
+
+---
+
+## R160 — C30's first formal-budget seed reverses the 30ep gain (1/3, verdict open)
+
+C30 P0/200ep s0 = 51.870/65.930/17.420. Paired against matched B0 s0 (53.050/65.807/
+16.730): **−1.180 / +0.123 / +0.690**. Compare U20 s0 (+0.010/−0.301/−3.910).
+
+The 30ep promise (+2.337/+2.212/+2.120) did NOT survive to the formal budget: A_last
+collapsed from +2.34 to −1.18, A_inc from +2.21 to +0.12, F stayed worse (+2.12 -> +0.69).
+Per-task, the A_last loss is concentrated in the MIDDLE of the chain (task 1 −2.1,
+task 3 −5.1, task 7 −4.5), i.e. exactly the P0 stages 3-8 where R138 located the A_inc
+deficit. Dose decay, like transport-strength decay (C31), does not fix the mid-chain
+plasticity cost — the two "decay with stored fraction" variants fail on different ends
+but leave the same core gap.
+
+This is ONE seed; s1/s2 are running (task 8/9 of 20). No verdict until all three land.
+But if the trend holds, none of the five candidates (U20, C21, C31, C30, C001) will have
+passed the three-metric acceptance criterion on the matched baseline at 200ep, and the
+campaign must report that honestly rather than widen the search or change the baseline.

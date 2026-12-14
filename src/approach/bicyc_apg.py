@@ -128,6 +128,12 @@ class Appr(OfficialAppr):
         # the exact boundary of the per-task deficit measured at 200ep (tasks 6..9 are
         # the only tasks where the candidate loses final accuracy), so it is replaced
         # here rather than tuned.
+        # R113 instrumentation: how many batches actually went through the routing
+        # gate.  The diagnostic emitted batch/epoch records regardless of the gate, so
+        # whether the routing fired at all was unmeasurable - an arm that claims
+        # 'routing off' could not be verified.  Write-only.
+        self._routed_batches = 0
+        self._route_calls = 0
         self.apg_onset = str(os.environ.get("GLIA_APG_ONSET", "fixed") or "fixed")
         # C29: >= 0 enables the subspace restriction; the value is the rank cap
         # (0 = use the full old-class span).  -1 keeps the frozen full-space operator.
@@ -382,6 +388,10 @@ class Appr(OfficialAppr):
         """
         if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
+        if getattr(self, "_rt_task", None) != t:
+            self._rt_task = t
+            self._routed_at_task_start = self._routed_batches
+        self._route_calls += 1
         if not self._apg_gate_open(t):
             # R1-S4: optional task window.  The APG state still accumulates,
             # but the plastic-channel gradient is left un-routed outside it.
@@ -391,6 +401,7 @@ class Appr(OfficialAppr):
             # in the last 10 epochs, after the new task has been acquired).
             return features, features, {}, {}, []
 
+        self._routed_batches += 1
         P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)
         probe_cls: Dict[str, float] = {}
         probe_kd: Dict[str, float] = {}
@@ -1062,6 +1073,9 @@ class Appr(OfficialAppr):
             "event": "task_end",
             "task": int(t),
             "applied": bool(t > 0),
+            "route_calls": int(getattr(self, "_route_calls", 0)),
+            "routed_batches": int(getattr(self, "_routed_batches", 0)),
+            "routed_per_task": int(getattr(self, "_routed_batches", 0) - getattr(self, "_routed_at_task_start", 0)),
             "K_trace": float(np.trace(self._apg.K)),
             "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
             "q_last_mean": float(self._apg_last_q.mean()) if self._apg_last_q is not None else 0.0,

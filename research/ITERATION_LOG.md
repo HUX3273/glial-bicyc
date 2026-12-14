@@ -257,3 +257,31 @@ dropped.
 
 **Ladder still incomplete** (this is why the verdict prints NOT_YET, not PASS):
 P0 needs 30ep s1/s2 (queued on GPU 7), P3 needs 10ep ×3 (running on GPUs 2-4) and 30ep s1/s2.
+
+---
+
+## R129 — per task on P3: the same deficit, amplified by chain length
+
+U20 vs protocol-matched official B0 at 200ep P3, per task, three paired seeds:
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ΔA | +9.73 | +3.47 | +6.07 | +5.27 | +6.40 | +1.20 | +3.73 | +1.93 | +1.27 | +1.53 |
+| ΔF | −9.73 | −1.07 | −3.93 | −0.87 | −3.53 | +1.47 | −0.60 | −2.47 | −1.67 | −3.87 |
+
+| task | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ΔA | +0.60 | +2.07 | +0.87 | −1.73 | −0.27 | −1.60 | −5.33 | −8.60 | −4.73 | **−11.13** |
+| ΔF | +3.73 | −3.07 | −5.67 | −3.07 | −0.80 | +1.87 | −0.40 | +0.07 | −3.07 | 0.00 |
+
+13/20 tasks better on accuracy, 15/20 better on forgetting, 11/20 both. The transition is at task 13,
+not task 6 as on P0 — and task 19's `ΔA` is **−11.13 pp**, i.e. the last task is *learned* eleven points
+worse. On P0 the equivalent number was −3.87. The deficit scales with how many classes are already
+stored (f = 0.95 at the end of P3 vs 0.90 on P0), which is exactly what the transport-cost model in
+R123 predicts and what C31 is built to release.
+
+**Independent check on the pipeline.** Task 0's `ΔA` and `ΔF` are exactly opposite (+9.733 / −9.733).
+That identity can only hold if the two arms' task-0 *peak* is identical, which it must be: the mechanism
+is inactive during task 0, so both arms train it the same way and any final-accuracy difference is pure
+retention. The measured exact cancellation therefore validates the matrix extraction and the
+`F = peak − final` algebra on real data, not just on synthetic ones.

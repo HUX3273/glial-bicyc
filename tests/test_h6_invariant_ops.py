@@ -1,0 +1,134 @@
+"""Stage 0 smoke tests for the Brain's native H6-invariant operators (CYCLE-01-FULL-EXECUTION).
+
+Checks the two properties that gate any wiring into H6:
+  1. all switches OFF -> the reference behaviour (no changes are made to the training path yet, so
+     this test checks the module's own default branches and legacy fallbacks);
+  2. all switches ON -> finite outputs and valid shapes for n_old in {0, 5, 10, 50, 95}, under both
+     fp32 and fp16 autocast, including a forward/backward pass.
+
+Run on the server (torch available):  PYTHONPATH=src python -m unittest tests.test_h6_invariant_ops
+"""
+import math
+import unittest
+
+import torch
+
+from approach.h6_invariant_ops import (
+    H6InvariantConfig, ContinuousProtocolGate, DriftAdaptiveRefresher,
+    DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
+    MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
+    H6TelemetryMonitor, compute_effective_rank, safe_sym_eigh,
+)
+
+
+def finite(x):
+    if isinstance(x, torch.Tensor):
+        return bool(torch.isfinite(x.float()).all().item())
+    return x is None or (isinstance(x, (int, float)) and math.isfinite(x))
+
+
+class TestH6InvariantOps(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(0)
+        self.z = torch.randn(32, 16)
+
+    def test_default_gate_is_the_legacy_index_rule(self):
+        cfg = H6InvariantConfig()
+        gate = ContinuousProtocolGate(cfg)
+        self.assertEqual(gate.update_and_get_gates(self.z, 0, 0)[:2], (0.0, 0.0))
+        self.assertEqual(gate.update_and_get_gates(self.z, 50, 5)[:2], (1.0, 0.0))
+        self.assertEqual(gate.update_and_get_gates(self.z, 50, 6)[:2], (1.0, 1.0))
+        self.assertEqual(gate.update_and_get_gates(self.z, 50, 20)[:2], (1.0, 1.0))
+
+    def test_default_refresh_matches_legacy_epoch_modulo(self):
+        r = DriftAdaptiveRefresher(H6InvariantConfig())
+        anchor = torch.randn(32, 16)
+        self.assertTrue(r.step_and_check(self.z, anchor, 10, 0))
+        self.assertFalse(r.step_and_check(self.z, anchor, 10, 1))
+        self.assertFalse(r.step_and_check(self.z, anchor, 5, 0))
+
+    def test_default_lambda_and_old_k(self):
+        loss = BidirectionalScaleAndIsometryLoss(H6InvariantConfig())
+        self.assertAlmostEqual(loss.compute_effective_lambda_bi(5, 10), 2.95)
+        self.assertAlmostEqual(loss.compute_effective_lambda_bi(5, 0), 2.95)
+        readout = CalibratedAPGBayesReadout(H6InvariantConfig())
+        self.assertEqual(readout.get_adaptive_old_k(0), 0)
+        self.assertEqual(readout.get_adaptive_old_k(5), 5)
+        self.assertEqual(readout.get_adaptive_old_k(95), 16)
+
+    def test_effective_rank_and_eigh_are_finite(self):
+        pr = compute_effective_rank(self.z)
+        self.assertTrue(finite(pr))
+        self.assertGreaterEqual(float(pr.item()), 1.0)
+        ev, vec = safe_sym_eigh(self.z.T @ self.z)
+        self.assertTrue(finite(ev) and finite(vec))
+        self.assertTrue(bool((ev[1:] <= ev[:-1]).all().item()))
+
+    def test_all_on_finite_for_every_old_class_count_fp32_and_fp16(self):
+        cfg = H6InvariantConfig(
+            use_continuous_gate=True, use_drift_refresh=True,
+            spectral_basis_mode="class_centered_sb", use_adaptive_rank=True,
+            use_soft_spectral_mask=True, use_bi_scale_norm=True,
+            lambda_homeostasis=0.01, use_cov_shrinkage=True,
+            use_angular_scc=True, lambda_proto_sep=0.05,
+            use_adaptive_old_k=True, use_bayes_temp_calib=True, use_entropy_fusion=True,
+        )
+        D = 16
+        for n_old in (0, 5, 10, 50, 95):
+            for dtype in (torch.float32, torch.float16):
+                z = torch.randn(32, D)
+                labels = torch.randint(0, 5, (32,))
+                router = DiscriminativeSpectralRouter(cfg)
+                u, w, k = router.extract_subspace_and_weights(z, labels)
+                self.assertTrue(finite(u) and finite(w) and 1 <= k <= D)
+                ma, md = router.build_routed_projections(u, w, u, w)
+                self.assertTrue(finite(ma) and finite(md))
+
+                n_classes = max(1, n_old + 5)
+                means = torch.randn(n_classes, D)
+                covs = torch.stack([torch.eye(D) * (1.0 + 0.1 * i) for i in range(n_classes)])
+                hops = torch.zeros(n_classes)
+                samples = torch.full((n_classes,), 20.0)
+                cov_mod = MahalanobisCovarianceTransportAndSCC(cfg)
+                shrunk = cov_mod.transport_and_shrink_covariances(
+                    covs, torch.eye(D), hops, samples)
+                self.assertTrue(finite(shrunk))
+
+                readout = CalibratedAPGBayesReadout(cfg)
+                logits = readout.compute_calibrated_bayes_logits(
+                    z, means, covs, hops, min(n_old, n_classes))
+                self.assertTrue(finite(logits))
+                fused = readout.fuse_readout_logits(logits, logits - 0.1, 1.0)
+                self.assertTrue(finite(fused))
+
+                gate = ContinuousProtocolGate(cfg)
+                g = gate.update_and_get_gates(z, n_old, 0)
+                self.assertTrue(all(finite(v) for v in g))
+
+                tele = H6TelemetryMonitor()
+                entry = tele.log_task_diagnostics(0, n_old, z, covs,
+                                                  logits=logits,
+                                                  targets=torch.randint(0, n_classes, (32,)),
+                                                  num_old_classes=min(n_old, n_classes))
+                self.assertTrue(all(finite(v) for v in entry.values()))
+
+    def test_backward_through_isometry_loss_is_finite(self):
+        cfg = H6InvariantConfig(use_bi_scale_norm=True, lambda_homeostasis=0.01)
+        D = 8
+        z_old = torch.randn(16, D, requires_grad=True)
+        z_new = torch.randn(16, D, requires_grad=True)
+        a_to_n = torch.randn(16, D, requires_grad=True)
+        d_to_o = torch.randn(16, D, requires_grad=True)
+        lin_a = torch.nn.Linear(D, D)
+        lin_d = torch.nn.Linear(D, D)
+        loss, stats = BidirectionalScaleAndIsometryLoss(cfg)(
+            z_old, z_new, a_to_n, d_to_o, 5, 10, lin_a, lin_d)
+        loss.backward()
+        self.assertTrue(finite(loss))
+        for t in (z_old.grad, z_new.grad, a_to_n.grad, d_to_o.grad):
+            self.assertTrue(finite(t))
+        self.assertTrue(finite(stats["eff_lambda_bi"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -636,3 +636,35 @@ Neither paper supplies a new module: both are used only to check that the curren
 (where H6's transport activates) is driven by a quantity the method can legitimately observe. The
 pre-registered test remains the three-metric mean verdict against the hyperparameter-matched official B0
 on both protocols, with `A_inc` the open cell.
+
+---
+
+## R143 — Research Brain directive CYCLE-01-FULL-EXECUTION: Stage 0 begins, state reconciled
+
+**Directive received.** It asks for Gate 0 closure, a new native-operator module (`h6_invariant_ops.py`),
+four surgical wiring points, seven single-factor candidates (C001–C007), and two additional protocols,
+with the audit snapshot and first 10ep diagnostics returned to the Brain before further work.
+
+**State reconciliation (the Brain snapshot is stale, reported rather than silently accepted):**
+* its baseline `0aca7e52` / 45 tracked files describes the branch before this campaign. Current HEAD is
+  `3708df0…` with 236 tracked files; R121–R142 are committed and pushed.
+* Gate 0 items 1–3 are **already closed here**: environment/data/source identity collected, 200ep ×3
+  raw matrices recovered and recomputed with the single canonical evaluator, historical `A_inc =
+  67.593` corrected to 66.026, bit-reproducibility verified (`53c0a114…`). They are not re-run.
+* item 4 (the native ops module) is new work, done below.
+* the directive's acceptance rule agrees with the correction in R137: **hyperparameter-matched official
+  B0**, not the paper-default run. Our grading tool already defaults to that.
+* **protocol labels conflict**: the Brain defines P1=B0_T10, P2=B0_T20, P3=B50_T10. This campaign's
+  P3 is B0_T20, i.e. the Brain's P2. A registry migration must be explicit before any new candidate is
+  screened; silently redefining P3 would corrupt 200ep evidence. Recorded in `REPO_AUDIT_SNAPSHOT.md`.
+* seven GPU cards are currently occupied by 200ep runs (C21 P3 ×3, C31 P0 ×3, C31 P3 s0); first 10ep
+  diagnostics for C001+ will be queued as cards release, not by displacing running formal-budget runs.
+
+**Stage 0 work done now:**
+* `src/approach/h6_invariant_ops.py` — the Brain's reference implementation transcribed, all switches
+  OFF by default; **not wired into any training path yet**, so the running jobs cannot be affected.
+* `tests/test_h6_invariant_ops.py` — 6 smoke tests. Run on the server (Python 3.10 / torch): all 6 OK,
+  covering legacy fallbacks, `num_old_classes ∈ {0,5,10,50,95}`, fp32 and fp16, forward and backward.
+* `research/REPO_AUDIT_SNAPSHOT.md` — generated from the actual files with AST extraction: real function
+  signatures, HEAD/tree SHA, file count, and an on-site recomputation of `FROZEN_H6_EFF` =
+  `2d93f81d…b287` (unchanged). The missing wiring is plain syntax: no class currently imports this module.

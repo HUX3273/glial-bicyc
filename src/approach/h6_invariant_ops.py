@@ -1,0 +1,471 @@
+# -*- coding: utf-8 -*-
+"""
+src/approach/h6_invariant_ops.py
+Brain Reference Implementation: Protocol-/Task-Invariant Native Mathematical Operators for H6-RESET.
+
+设计原则：
+1. 严格内生于 H6 (BiCyc + LEBT + APG) 现有张量流，不引入任何外部微调阶段、辅助解码器或样本回放缓冲；
+2. 全部谱分解与协方差求逆强制在 fp32 下执行，兼容 RTX 2080 Ti AMP/fp16 训练；
+3. 支持按 Candidate 配置独立开启单个组件（严格单因素归因），或正交组合多个组件。
+
+Note (Executor): this file is transcribed verbatim from the Research Brain directive CYCLE-01-FULL-EXECUTION.
+All switches default to OFF.  Nothing here is wired into the training path yet; the wiring and the
+bit-identity smoke test are Stage 0 deliverables tracked separately.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+@dataclass
+class H6InvariantConfig:
+    """跨协议 H6 原生机制配置（默认全 False 时严格退化为原始 FROZEN_H6_EFF 行为）。"""
+
+    # Domain V & VI: 连续状态门控与漂移积分刷新（消除 task_id 与定长 task_scales 硬编码）
+    use_continuous_gate: bool = False
+    pr_ref: float = 24.0
+    seen_classes_ref: float = 50.0
+    gate_theta_lebt: float = 0.55
+    gate_theta_apg: float = 0.65
+    gate_temperature: float = 0.08
+
+    use_drift_refresh: bool = False
+    drift_refresh_threshold: float = 2.5
+    min_refresh_steps: int = 20
+    max_refresh_steps: int = 500
+
+    # Domain I: 判别谱路由与 Participation Ratio 自适应秩
+    spectral_basis_mode: str = "raw_svd"
+    sb_within_alpha: float = 0.10
+    use_adaptive_rank: bool = False
+    min_rank: int = 2
+    max_rank: int = 16
+    use_soft_spectral_mask: bool = False
+    soft_mask_gamma: float = 2.0
+
+    # Domain II & VI: 双向损失尺度归一化、白化近等距与算子正交稳态
+    use_bi_scale_norm: bool = False
+    n_classes_ref: int = 10
+    bi_entropy_exp: float = 0.5
+    bi_stock_exp: float = 0.5
+    lambda_isometry: float = 0.0
+    lambda_homeostasis: float = 0.0
+
+    # Domain III: 协方差多跳收缩与角度结构一致性 + 旧原型边际排斥
+    use_cov_shrinkage: bool = False
+    cov_shrink_base: float = 0.05
+    cov_shrink_hop_rate: float = 0.08
+    lambda_cov_logdet: float = 0.0
+    use_angular_scc: bool = False
+    lambda_proto_sep: float = 0.0
+    proto_sep_margin: float = 0.25
+
+    # Domain IV: APG / Bayes 近因偏差温度校准与自适应邻域
+    use_adaptive_old_k: bool = False
+    old_k_ratio: float = 0.25
+    old_k_min: int = 2
+    old_k_max: int = 24
+    use_bayes_temp_calib: bool = False
+    bayes_temp_eta: float = 0.15
+    use_entropy_fusion: bool = False
+
+
+# ==============================================================================
+# 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+# ==============================================================================
+
+def compute_effective_rank(features: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+    """Participation Ratio: (sum sigma^2)^2 / sum sigma^4, in [1, min(B,D)]."""
+    with torch.amp.autocast("cuda", enabled=False):
+        z = features.detach().float()
+        z = z - z.mean(dim=0, keepdim=True)
+        if z.shape[0] < 2 or z.shape[1] < 1:
+            return torch.tensor(1.0, device=features.device)
+        s = torch.linalg.svdvals(z)
+        eigvals = s.pow(2)
+        num = eigvals.sum().pow(2)
+        den = eigvals.pow(2).sum().clamp_min(eps)
+        return (num / den).clamp(min=1.0, max=float(min(z.shape[0], z.shape[1])))
+
+
+def safe_sym_eigh(mat: torch.Tensor, eps: float = 1e-6) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Symmetric eigh in fp32 with a diagonal jitter; descending (eigvals, eigvecs)."""
+    with torch.amp.autocast("cuda", enabled=False):
+        m = 0.5 * (mat.float() + mat.float().transpose(-1, -2))
+        eye = torch.eye(m.shape[-1], device=m.device, dtype=torch.float32)
+        m = m + eps * eye
+        evals, evecs = torch.linalg.eigh(m)
+        evals = torch.flip(evals, dims=[-1]).clamp_min(eps)
+        evecs = torch.flip(evecs, dims=[-1])
+        return evals, evecs
+
+
+# ==============================================================================
+# Module 1: 连续状态门控与漂移积分刷新器 (Domain V & VI)
+# ==============================================================================
+
+class ContinuousProtocolGate(nn.Module):
+    """Replace discrete START_TASK switches and the fixed 10-entry task_scales."""
+
+    def __init__(self, cfg: H6InvariantConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.register_buffer("ema_pr", torch.tensor(1.0))
+        self.register_buffer("initialized", torch.tensor(False))
+
+    @torch.no_grad()
+    def update_and_get_gates(self, features: torch.Tensor, num_seen_classes: int,
+                             task_idx_fallback: int = 0) -> Tuple[float, float, float]:
+        if not self.cfg.use_continuous_gate:
+            g_lebt = 1.0 if task_idx_fallback >= 5 else 0.0
+            g_apg = 1.0 if task_idx_fallback >= 6 else 0.0
+            return g_lebt, g_apg, float(task_idx_fallback) / 10.0
+
+        if num_seen_classes <= 0:
+            return 0.0, 0.0, 0.0
+
+        pr_batch = compute_effective_rank(features).item()
+        if not bool(self.initialized.item()):
+            self.ema_pr.fill_(pr_batch)
+            self.initialized.fill_(True)
+        else:
+            self.ema_pr.mul_(0.95).add_(0.05 * pr_batch)
+
+        rank_factor = math.sqrt(min(self.ema_pr.item() / max(self.cfg.pr_ref, 1.0), 1.5))
+        class_factor = math.log(num_seen_classes + 1.0) / math.log(self.cfg.seen_classes_ref + 1.0)
+        phi = rank_factor * class_factor
+
+        temp = max(self.cfg.gate_temperature, 1e-4)
+        g_lebt = 1.0 / (1.0 + math.exp(-(phi - self.cfg.gate_theta_lebt) / temp))
+        g_apg = 1.0 / (1.0 + math.exp(-(phi - self.cfg.gate_theta_apg) / temp))
+        if g_lebt < 0.02:
+            g_lebt = 0.0
+        if g_apg < 0.02:
+            g_apg = 0.0
+        return float(g_lebt), float(g_apg), float(phi)
+
+
+class DriftAdaptiveRefresher:
+    """AGMP-inspired replacement for the fixed REFRESH=10 operator cadence."""
+
+    def __init__(self, cfg: H6InvariantConfig):
+        self.cfg = cfg
+        self.cum_drift: float = 0.0
+        self.steps_since_refresh: int = 0
+
+    @torch.no_grad()
+    def step_and_check(self, z_curr: torch.Tensor, z_anchor: Optional[torch.Tensor],
+                       epoch_idx: int, batch_idx: int,
+                       legacy_refresh_epochs: int = 10) -> bool:
+        self.steps_since_refresh += 1
+        if not self.cfg.use_drift_refresh or z_anchor is None:
+            return (batch_idx == 0) and (epoch_idx > 0) and (epoch_idx % legacy_refresh_epochs == 0)
+        cos_sim = F.cosine_similarity(z_curr.detach().float(), z_anchor.detach().float(), dim=-1)
+        batch_drift = float((1.0 - cos_sim).clamp_min(0.0).mean().item())
+        self.cum_drift += batch_drift
+        if self.steps_since_refresh < self.cfg.min_refresh_steps:
+            return False
+        if (self.cum_drift >= self.cfg.drift_refresh_threshold
+                or self.steps_since_refresh >= self.cfg.max_refresh_steps):
+            self.cum_drift = 0.0
+            self.steps_since_refresh = 0
+            return True
+        return False
+
+
+# ==============================================================================
+# Module 2: 判别谱路由与有效秩自适应 (Domain I & II)
+# ==============================================================================
+
+class DiscriminativeSpectralRouter(nn.Module):
+    """Class-centred scatter / gradient EFM bases with PR-adaptive rank and soft mask."""
+
+    def __init__(self, cfg: H6InvariantConfig, legacy_k: int = 8, floor_a: float = 0.15,
+                 floor_d: float = 0.15, bridge_d: float = 0.55):
+        super().__init__()
+        self.cfg = cfg
+        self.legacy_k = legacy_k
+        self.floor_a = floor_a
+        self.floor_d = floor_d
+        self.bridge_d = bridge_d
+
+    @torch.no_grad()
+    def extract_subspace_and_weights(self, z: torch.Tensor, labels: Optional[torch.Tensor] = None,
+                                     grad_z: Optional[torch.Tensor] = None
+                                     ) -> Tuple[torch.Tensor, torch.Tensor, int]:
+        with torch.amp.autocast("cuda", enabled=False):
+            zf = z.detach().float()
+            B, D = zf.shape
+            z_mean = zf.mean(dim=0, keepdim=True)
+            zc = zf - z_mean
+
+            mode = self.cfg.spectral_basis_mode
+            if mode == "efm_grad" and grad_z is not None:
+                gf = grad_z.detach().float()
+                scatter = (gf.transpose(0, 1) @ gf) / max(B, 1)
+            elif mode == "class_centered_sb" and labels is not None:
+                unique_classes = torch.unique(labels)
+                s_b = torch.zeros((D, D), device=zf.device, dtype=torch.float32)
+                s_w = torch.zeros((D, D), device=zf.device, dtype=torch.float32)
+                for c in unique_classes:
+                    mask = labels == c
+                    n_c = int(mask.sum().item())
+                    if n_c == 0:
+                        continue
+                    z_c = zf[mask]
+                    mu_c = z_c.mean(dim=0, keepdim=True)
+                    diff_b = mu_c - z_mean
+                    s_b = s_b + (float(n_c) / max(B, 1)) * (diff_b.transpose(0, 1) @ diff_b)
+                    diff_w = z_c - mu_c
+                    s_w = s_w + (diff_w.transpose(0, 1) @ diff_w) / max(B, 1)
+                scatter = s_b - self.cfg.sb_within_alpha * s_w
+            else:
+                scatter = (zc.transpose(0, 1) @ zc) / max(B, 1)
+
+            evals, evecs = safe_sym_eigh(scatter, eps=1e-6)
+            if self.cfg.use_adaptive_rank:
+                pr = (evals.sum().pow(2) / evals.pow(2).sum().clamp_min(1e-12)).item()
+                k_eff = int(max(self.cfg.min_rank, min(round(pr), self.cfg.max_rank, D)))
+            else:
+                k_eff = min(self.legacy_k, D)
+            k_eff = max(1, min(k_eff, D))
+
+            u_k = evecs[:, :k_eff]
+            top_evals = evals[:k_eff]
+            rel_spec = top_evals / top_evals[0].clamp_min(1e-8)
+            if self.cfg.use_soft_spectral_mask:
+                gamma = self.cfg.soft_mask_gamma
+                tau_spec = rel_spec.median().clamp_min(1e-4)
+                weights_k = rel_spec.pow(gamma) / (rel_spec.pow(gamma) + tau_spec.pow(gamma))
+            else:
+                weights_k = torch.ones(k_eff, device=zf.device, dtype=torch.float32)
+            return u_k, weights_k, k_eff
+
+    def build_routed_projections(self, u_old: torch.Tensor, w_old: torch.Tensor,
+                                 u_new: torch.Tensor, w_new: torch.Tensor
+                                 ) -> Tuple[torch.Tensor, torch.Tensor]:
+        D = u_old.shape[0]
+        eye = torch.eye(D, device=u_old.device, dtype=u_old.dtype)
+        p_old = (u_old * w_old.unsqueeze(0)) @ u_old.transpose(0, 1)
+        p_new = (u_new * w_new.unsqueeze(0)) @ u_new.transpose(0, 1)
+        m_a = self.floor_a * eye + (1.0 - self.floor_a) * p_old
+        p_bridge = 0.5 * (p_old + p_new)
+        m_d = self.floor_d * eye + (self.bridge_d - self.floor_d) * p_bridge + (1.0 - self.bridge_d) * p_old
+        return m_a, m_d
+
+
+# ==============================================================================
+# Module 3: 双向尺度归一化与白化近等距/算子稳态损失 (Domain II & VI)
+# ==============================================================================
+
+class BidirectionalScaleAndIsometryLoss(nn.Module):
+    def __init__(self, cfg: H6InvariantConfig, base_lambda_bi: float = 2.95,
+                 base_lambda_cyc: float = 2.0):
+        super().__init__()
+        self.cfg = cfg
+        self.base_lambda_bi = base_lambda_bi
+        self.base_lambda_cyc = base_lambda_cyc
+
+    def compute_effective_lambda_bi(self, num_new_classes: int, num_old_classes: int) -> float:
+        if not self.cfg.use_bi_scale_norm or num_old_classes <= 0:
+            return self.base_lambda_bi
+        ent_ratio = math.log(num_new_classes + 1.0) / math.log(self.cfg.n_classes_ref + 1.0)
+        stock_ratio = float(num_old_classes) / float(num_old_classes + num_new_classes)
+        scale = (ent_ratio ** self.cfg.bi_entropy_exp) * ((stock_ratio / 0.75) ** self.cfg.bi_stock_exp)
+        return float(self.base_lambda_bi * max(0.25, min(scale, 2.5)))
+
+    def forward(self, z_old: torch.Tensor, z_new: torch.Tensor,
+                a_old_to_new: torch.Tensor, d_new_to_old: torch.Tensor,
+                num_new_classes: int, num_old_classes: int,
+                linear_A: Optional[nn.Linear] = None, linear_D: Optional[nn.Linear] = None
+                ) -> Tuple[torch.Tensor, Dict[str, float]]:
+        lam_bi = self.compute_effective_lambda_bi(num_new_classes, num_old_classes)
+        loss_bi = F.mse_loss(a_old_to_new, z_new) + F.mse_loss(d_new_to_old, z_old.detach())
+        if linear_A is not None and linear_D is not None:
+            cyc_new = linear_A(d_new_to_old)
+            cyc_old = linear_D(a_old_to_new)
+            loss_cyc = F.mse_loss(cyc_new, z_new.detach()) + F.mse_loss(cyc_old, z_old.detach())
+        else:
+            loss_cyc = torch.tensor(0.0, device=z_new.device)
+        total_loss = lam_bi * loss_bi + self.base_lambda_cyc * loss_cyc
+        stats = {"eff_lambda_bi": lam_bi, "loss_bi": float(loss_bi.item()),
+                 "loss_cyc": float(loss_cyc.item())}
+        if self.cfg.lambda_homeostasis > 0.0 and linear_A is not None and linear_D is not None:
+            w_a = linear_A.weight.float()
+            w_d = linear_D.weight.float()
+            eye = torch.eye(w_a.shape[0], device=w_a.device, dtype=torch.float32)
+            loss_hom = (torch.mean((w_a.transpose(0, 1) @ w_a - eye).pow(2))
+                        + torch.mean((w_d.transpose(0, 1) @ w_d - eye).pow(2)))
+            total_loss = total_loss + self.cfg.lambda_homeostasis * loss_hom
+            stats["loss_homeo"] = float(loss_hom.item())
+        return total_loss, stats
+
+
+# ==============================================================================
+# Module 4: 协方差多跳收缩与角度结构一致性 (Domain III)
+# ==============================================================================
+
+class MahalanobisCovarianceTransportAndSCC(nn.Module):
+    def __init__(self, cfg: H6InvariantConfig):
+        super().__init__()
+        self.cfg = cfg
+
+    @torch.no_grad()
+    def transport_and_shrink_covariances(self, old_covs: torch.Tensor,
+                                         transform_matrix: torch.Tensor,
+                                         hop_counts: torch.Tensor,
+                                         sample_counts: torch.Tensor,
+                                         min_eig: float = 1e-4) -> torch.Tensor:
+        with torch.amp.autocast("cuda", enabled=False):
+            covs = old_covs.float()
+            A = transform_matrix.detach().float()
+            C, D, _ = covs.shape
+            transported = torch.einsum("ij,cjk,lk->cil", A, covs, A)
+            transported = 0.5 * (transported + transported.transpose(-1, -2))
+            eye = torch.eye(D, device=covs.device, dtype=torch.float32).unsqueeze(0)
+            if not self.cfg.use_cov_shrinkage:
+                return transported + min_eig * eye
+            traces = torch.diagonal(transported, dim1=-2, dim2=-1).sum(dim=-1)
+            iso_var = (traces / float(D)).clamp_min(min_eig).view(C, 1, 1)
+            hops = hop_counts.float().to(covs.device)
+            n_samp = sample_counts.float().to(covs.device).clamp_min(1.0)
+            sample_reliability = n_samp / (n_samp + float(D))
+            hop_decay = torch.exp(-self.cfg.cov_shrink_hop_rate * hops)
+            beta = 1.0 - (1.0 - self.cfg.cov_shrink_base) * hop_decay * sample_reliability
+            beta = beta.clamp(min=self.cfg.cov_shrink_base, max=0.85).view(C, 1, 1)
+            shrunk = (1.0 - beta) * transported + beta * (iso_var * eye)
+            return shrunk + min_eig * eye
+
+    def compute_angular_scc_and_separation(self, z_old: torch.Tensor, z_new: torch.Tensor,
+                                           old_means_prev: torch.Tensor,
+                                           old_means_curr: torch.Tensor) -> torch.Tensor:
+        if old_means_curr.numel() == 0:
+            return torch.tensor(0.0, device=z_new.device)
+        z_old_n = F.normalize(z_old.detach(), dim=-1)
+        z_new_n = F.normalize(z_new, dim=-1)
+        mu_prev_n = F.normalize(old_means_prev.detach(), dim=-1)
+        mu_curr_n = F.normalize(old_means_curr.detach(), dim=-1)
+        cos_prev = z_old_n @ mu_prev_n.transpose(0, 1)
+        cos_curr = z_new_n @ mu_curr_n.transpose(0, 1)
+        loss = (F.mse_loss(cos_curr, cos_prev) if self.cfg.use_angular_scc
+                else torch.tensor(0.0, device=z_new.device))
+        if self.cfg.lambda_proto_sep > 0.0:
+            margin_violation = F.relu(cos_curr - self.cfg.proto_sep_margin).pow(2).mean()
+            loss = loss + self.cfg.lambda_proto_sep * margin_violation
+        return loss
+
+
+# ==============================================================================
+# Module 5: APG / Bayes 近因偏差温度校准与自适应邻域 (Domain IV)
+# ==============================================================================
+
+class CalibratedAPGBayesReadout(nn.Module):
+    def __init__(self, cfg: H6InvariantConfig, legacy_old_k: int = 16, legacy_blend: float = 0.10):
+        super().__init__()
+        self.cfg = cfg
+        self.legacy_old_k = legacy_old_k
+        self.legacy_blend = legacy_blend
+
+    def get_adaptive_old_k(self, num_old_classes: int) -> int:
+        if num_old_classes <= 0:
+            return 0
+        if not self.cfg.use_adaptive_old_k:
+            return min(self.legacy_old_k, num_old_classes)
+        k_dyn = int(math.ceil(self.cfg.old_k_ratio * num_old_classes))
+        return max(self.cfg.old_k_min, min(k_dyn, self.cfg.old_k_max, num_old_classes))
+
+    @torch.no_grad()
+    def compute_calibrated_bayes_logits(self, features: torch.Tensor, means: torch.Tensor,
+                                        covs: torch.Tensor, hop_counts: torch.Tensor,
+                                        num_old_classes: int) -> torch.Tensor:
+        with torch.amp.autocast("cuda", enabled=False):
+            z = features.float()
+            mu = means.float()
+            sigma = covs.float()
+            B, D = z.shape
+            C = mu.shape[0]
+            if C == 0:
+                return torch.full((B, 0), float("-inf"), device=z.device)
+            eye = torch.eye(D, device=z.device, dtype=torch.float32).unsqueeze(0)
+            sigma = 0.5 * (sigma + sigma.transpose(-1, -2)) + 1e-4 * eye
+            L = torch.linalg.cholesky(sigma)
+            logdet = 2.0 * torch.diagonal(L, dim1=-2, dim2=-1).log().sum(dim=-1)
+            diff = z.unsqueeze(1) - mu.unsqueeze(0)
+            sol = torch.linalg.solve_triangular(L.unsqueeze(0).expand(B, -1, -1, -1),
+                                                diff.unsqueeze(-1), upper=False).squeeze(-1)
+            mahal = sol.pow(2).sum(dim=-1)
+            tau = torch.ones(C, device=z.device, dtype=torch.float32)
+            if self.cfg.use_bayes_temp_calib and 0 < num_old_classes < C:
+                traces = torch.diagonal(sigma, dim1=-2, dim2=-1).sum(dim=-1)
+                new_mean_trace = traces[num_old_classes:].mean().clamp_min(1e-6)
+                old_trace_ratio = (traces[:num_old_classes] / new_mean_trace).clamp(min=0.5, max=3.0)
+                hops_old = hop_counts[:num_old_classes].float().to(z.device)
+                tau[:num_old_classes] = 1.0 + self.cfg.bayes_temp_eta * torch.sqrt(hops_old) * old_trace_ratio
+            tau_b = tau.unsqueeze(0)
+            return -0.5 * (mahal / tau_b) - 0.5 * logdet.unsqueeze(0) - 0.5 * float(D) * tau_b.log()
+
+    @torch.no_grad()
+    def fuse_readout_logits(self, bayes_logits: torch.Tensor, raw_mahal_logits: torch.Tensor,
+                            g_apg: float = 1.0) -> torch.Tensor:
+        if not self.cfg.use_entropy_fusion:
+            w_raw = self.legacy_blend * g_apg
+        else:
+            p_b = F.softmax(bayes_logits, dim=-1).clamp_min(1e-8)
+            p_r = F.softmax(raw_mahal_logits, dim=-1).clamp_min(1e-8)
+            ent_b = -(p_b * p_b.log()).sum(dim=-1).mean()
+            ent_r = -(p_r * p_r.log()).sum(dim=-1).mean()
+            delta_ent = float((ent_b - ent_r).item())
+            w_raw = g_apg * (1.0 / (1.0 + math.exp(-(delta_ent - 1.5))))
+            w_raw = max(0.02, min(w_raw, 0.50))
+        return (1.0 - w_raw) * bayes_logits + w_raw * raw_mahal_logits
+
+
+# ==============================================================================
+# Module 6: 四项内部物理遥测诊断记录器 (Mechanism Telemetry Probe)
+# ==============================================================================
+
+class H6TelemetryMonitor:
+    def __init__(self):
+        self.records: List[Dict[str, float]] = []
+
+    @torch.no_grad()
+    def log_task_diagnostics(self, task_id: int, num_seen_classes: int,
+                             features: torch.Tensor, covs: torch.Tensor,
+                             logits: Optional[torch.Tensor] = None,
+                             targets: Optional[torch.Tensor] = None,
+                             num_old_classes: int = 0,
+                             linear_A: Optional[nn.Linear] = None,
+                             linear_D: Optional[nn.Linear] = None) -> Dict[str, float]:
+        with torch.amp.autocast("cuda", enabled=False):
+            pr = float(compute_effective_rank(features).item())
+            evals, _ = safe_sym_eigh(covs.float(), eps=1e-6)
+            conds = evals[:, 0] / evals[:, -1].clamp_min(1e-6)
+            cov_max_cond = float(conds.max().item())
+            cov_med_cond = float(conds.median().item())
+            op_cond = 1.0
+            if linear_A is not None and linear_D is not None:
+                prod = linear_A.weight.detach().float() @ linear_D.weight.detach().float()
+                s = torch.linalg.svdvals(prod)
+                op_cond = float((s[0] / s[-1].clamp_min(1e-6)).item())
+            recency_gap = 0.0
+            if logits is not None and targets is not None and 0 < num_old_classes < logits.shape[-1]:
+                old_mask = targets < num_old_classes
+                if bool(old_mask.any().item()):
+                    old_logits = logits[old_mask].float()
+                    old_y = targets[old_mask]
+                    true_scores = old_logits.gather(1, old_y.unsqueeze(1)).squeeze(1)
+                    max_new_scores = old_logits[:, num_old_classes:].max(dim=-1).values
+                    recency_gap = float((max_new_scores - true_scores).mean().item())
+            entry = {"task_id": int(task_id), "num_seen_classes": int(num_seen_classes),
+                     "feature_effective_rank": pr, "operator_ad_cond": op_cond,
+                     "cov_max_cond": cov_max_cond, "cov_median_cond": cov_med_cond,
+                     "recency_logit_gap": recency_gap}
+            self.records.append(entry)
+            return entry

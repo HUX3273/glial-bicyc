@@ -170,6 +170,11 @@ def main() -> int:
                          "label space, f = n_old/(n_old+n_new); off == reference arithmetic")
     ap.add_argument("--lebt-frac-kappa", type=float, default=0.0,
                     help="C30 strength; 0 reproduces the reference bit-for-bit")
+    ap.add_argument("--apg-frac-mode", default="off", choices=["off", "inv", "pow"],
+                    help="C31: scale the transport strength with the stored fraction of the "
+                         "label space; off == reference operator")
+    ap.add_argument("--apg-frac-kappa", type=float, default=0.0,
+                    help="C31 strength; 0 reproduces the reference bit-for-bit")
     ap.add_argument("--lebt-scope", default="full", choices=["full", "readout", "train"],
                     help="C26/C27 decomposition: readout = loss official, eval routed; "
                          "train = loss routed, eval official; full = frozen behaviour.")
@@ -249,6 +254,9 @@ def main() -> int:
     if args.lebt_frac_mode != "off":
         run_cfg["GLIA_LEBT_FRAC_MODE"] = args.lebt_frac_mode
         run_cfg["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
+    if args.apg_frac_mode != "off":
+        run_cfg["GLIA_APG_FRAC_MODE"] = args.apg_frac_mode
+        run_cfg["GLIA_APG_FRAC_KAPPA"] = str(float(args.apg_frac_kappa))
     if int(args.apg_subspace) >= 0:
         run_cfg["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":
@@ -288,6 +296,8 @@ def main() -> int:
     os.environ["GLIA_LEBT_SCOPE"] = str(args.lebt_scope)
     os.environ["GLIA_LEBT_FRAC_MODE"] = str(args.lebt_frac_mode)
     os.environ["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
+    os.environ["GLIA_APG_FRAC_MODE"] = str(args.apg_frac_mode)
+    os.environ["GLIA_APG_FRAC_KAPPA"] = str(float(args.apg_frac_kappa))
     os.environ["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     os.environ["GLIA_APG_ONSET"] = str(args.apg_onset)
     os.environ["GLIA_APG_ONSET_CLASSES"] = str(int(args.apg_onset_classes))
@@ -428,6 +438,8 @@ def main() -> int:
         "lebt_scope": args.lebt_scope,
         "lebt_frac_mode": args.lebt_frac_mode,
         "lebt_frac_kappa": float(args.lebt_frac_kappa),
+        "apg_frac_mode": args.apg_frac_mode,
+        "apg_frac_kappa": float(args.apg_frac_kappa),
         "apg_subspace": int(args.apg_subspace),
         "apg_onset": args.apg_onset,
         "apg_onset_classes": int(args.apg_onset_classes),
@@ -468,6 +480,9 @@ def main() -> int:
     if args.lebt_frac_mode != "off":
         cand_keys["GLIA_LEBT_FRAC_MODE"] = args.lebt_frac_mode
         cand_keys["GLIA_LEBT_FRAC_KAPPA"] = str(float(args.lebt_frac_kappa))
+    if args.apg_frac_mode != "off":
+        cand_keys["GLIA_APG_FRAC_MODE"] = args.apg_frac_mode
+        cand_keys["GLIA_APG_FRAC_KAPPA"] = str(float(args.apg_frac_kappa))
     if int(args.apg_subspace) >= 0:
         cand_keys["GLIA_APG_SUBSPACE"] = str(int(args.apg_subspace))
     if args.apg_onset != "fixed":

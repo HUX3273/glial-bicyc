@@ -38,6 +38,7 @@ import numpy as np
 import torch
 
 from approach.bicyc_lebt import Appr as LEBTAppr
+from approach.dose_schedule import frac_dose
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
 
@@ -88,6 +89,12 @@ class Appr(LEBTAppr, APGAppr):
         #   GLIA_APG_OLD_PROJ / _MIX:  mix APG with an old-class
         #       between-class projection  I - lambda Q Q^T
         self.apg_blend = float(os.environ.get("GLIA_APG_BLEND", "1.0"))
+        # C31: fraction-decayed transport strength (see _apg_frac_gain).
+        self.apg_frac_mode = str(os.environ.get("GLIA_APG_FRAC_MODE", "off") or "off")
+        self.apg_frac_kappa = float(os.environ.get("GLIA_APG_FRAC_KAPPA", "0") or 0.0)
+        if self.apg_frac_mode not in ("off", "inv", "pow"):
+            raise ValueError(
+                f"GLIA_APG_FRAC_MODE must be off|inv|pow, got {self.apg_frac_mode!r}")
         self.apg_old_proj = float(os.environ.get("GLIA_APG_OLD_PROJ", "0.0"))
         self.apg_old_mix = float(os.environ.get("GLIA_APG_OLD_MIX", "0.5"))
         self.apg_old_k = int(os.environ.get("GLIA_APG_OLD_K", "16"))
@@ -227,6 +234,24 @@ class Appr(LEBTAppr, APGAppr):
         P = (U * ev.clamp(0.0, 1.0)) @ U.t()
         self._task_p = P.numpy()
 
+    def _apg_frac_gain(self):
+        """C31: transport strength vs the stored fraction of the label space.
+
+        The aligned control (same lambda_bi, transport off) learns the last two tasks
+        +3.4..+4.0 pp *better* than the official baseline while U20 with the transport on
+        learns them 1.9..3.9 pp worse: the transport, not the distillation weight, is what
+        costs late-chain plasticity.  Scaling the routing strength with
+        f = n_old/(n_old+n_new) keeps the early-chain protection (where f is small and the
+        margin is earned) and gives the late tasks their plasticity back.
+
+        kappa = 0 returns 1.0 exactly, so the reference operator is bit-identical.
+        """
+        means = getattr(self, "means", None)
+        n_old = int(means.shape[0]) if means is not None else 0
+        counts = getattr(self, "classes_in_tasks", None) or []
+        n_new = int(counts[-1]) if counts else 0
+        return frac_dose(self.apg_frac_mode, self.apg_frac_kappa, n_old, n_new)
+
     def _current_operator(self) -> np.ndarray:
         P = super()._current_operator()
         if self.fusion_arm != "lebt_apg_transport_aware":
@@ -236,6 +261,7 @@ class Appr(LEBTAppr, APGAppr):
             P = (1.0 - self.task_mix) * P + self.task_mix * self._task_p
         blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
                  if getattr(self, "_glia_action", None) else self.apg_blend)
+        blend = float(min(1.0, max(0.0, blend * self._apg_frac_gain())))
         if blend < 1.0:
             P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:

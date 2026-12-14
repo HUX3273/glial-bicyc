@@ -34,7 +34,11 @@ def densify(mdict):
 def load_candidate(d):
     hits = sorted(glob.glob(os.path.join(d, "summary.json")))
     if not hits:
-        raise SystemExit("no summary.json in %s" % d)
+        # the official-path runner (run_b0_official.py, used for the aligned control) writes
+        # b0_summary.json instead of summary.json; the matrix field is the same shape.
+        hits = sorted(glob.glob(os.path.join(d, "b0_summary.json")))
+    if not hits:
+        raise SystemExit("no summary.json / b0_summary.json in %s" % d)
     s = json.load(open(hits[0]))
     m = np.array(s["matrix"], dtype=float)
     if m.max() <= 1.5:

@@ -70,12 +70,23 @@ def per_task(m):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cand-dirs", nargs="+", required=True)
-    ap.add_argument("--official-phase", required=True)
+    ap.add_argument("--official-phase", default="",
+                    help="batch phase_summary.json holding the official matrices")
+    ap.add_argument("--official-dirs", nargs="*", default=[],
+                    help="official run directories instead of a phase file")
     ap.add_argument("--label", default="candidate")
     ap.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     args = ap.parse_args()
 
-    off = load_official(args.official_phase)
+    if args.official_dirs:
+        off = {}
+        for d in args.official_dirs:
+            s_, m_ = load_candidate(d)
+            off[s_] = m_
+    elif args.official_phase:
+        off = load_official(args.official_phase)
+    else:
+        raise SystemExit("need --official-phase or --official-dirs")
     cand = {}
     for d in args.cand_dirs:
         s, m = load_candidate(d)

@@ -605,3 +605,34 @@ Handled:
 No summary or metric was produced by the aborted attempts, so no result is contaminated. This is recorded
 because the failure was mine, not the code's: the queue helper takes the GPU as its first argument and I
 used a pre-written script without re-reading that argument after the free-card set changed.
+
+---
+
+## R142 — literature link for the current bet, with the reading coverage stated honestly
+
+While the 200ep runs are in flight I re-read the passages of two papers that bear directly on the live
+decision (C21: onset after 50 stored classes), not the whole set. Coverage statement: `literature/`
+holds 21 papers, `literature_manifest.csv` has 21 rows (19 PDF + source clones, 1 PDF blocked with source
+read, 1 with no public code), and `text_coverage.json` honestly marks semantic review as
+`pending_or_partial` for most of them. This note claims **only** the two targeted re-reads below.
+
+* **Nature 2024, *Loss of plasticity in deep continual learning*, Fig. 1** plots representation rank and
+  accuracy against the number of classes in Continual ImageNet (5 → 50 → 100). The paper's mechanism is
+  that continual learning shrinks the effective rank of the representation, so plasticity is lost as more
+  classes are accumulated, and continual backpropuration preserves it by reintroducing low-utility units.
+  This is the same quantity our R138诊断 measures in H6's own terms: `S = 64` feature dimensions while
+  `n_old` reaches 90 (P0) / 95 (P3) at the final task, so preserving all old means requires restricting the
+  plastic subspace. It is a literature-grounded reason why a cost should be **mid/late-chain and
+  class-count-dependent**, not task-index-dependent — and why C31's late-only `cube` release was aimed at
+  the wrong part of the curve (R138).
+* **MACIL, ICML 2025, §1 and §2** explicitly frame task-agnostic CIL as calibrating class-conditional
+  mean/covariance drift without task boundaries, and state the aim as maintaining stability *while
+  preserving plasticity*. The statistic our C21 uses — the number of class engrams already stored — is of
+  the same kind: available at train time, no task ID, no boundary signal, identical meaning in P0 and P3
+  (50 classes = 50 % of the label space in both). This supports treating `onset_classes=50` as a
+  protocol-invariant rule rather than a T20-specific parameter.
+
+Neither paper supplies a new module: both are used only to check that the current single modification
+(where H6's transport activates) is driven by a quantity the method can legitimately observe. The
+pre-registered test remains the three-metric mean verdict against the hyperparameter-matched official B0
+on both protocols, with `A_inc` the open cell.

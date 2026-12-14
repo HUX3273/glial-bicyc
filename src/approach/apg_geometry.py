@@ -293,6 +293,40 @@ class GradientPrecondition(torch.autograd.Function):
         return grad_input, None, None
 
 
+def discriminative_basis(means: np.ndarray, rank: int) -> Optional[np.ndarray]:
+    """Top-``rank`` directions of between-class scatter, as an orthonormal basis.
+
+    The span of the class means is useless here: with S = 64 feature dimensions and up
+    to 100 classes the means span the whole space by task 6, so 'leave the orthogonal
+    complement free' would free nothing exactly where the cost is paid. What the old
+    classes actually occupy is a low-rank discriminative subspace, so the basis is taken
+    from the leading eigenvectors of the between-class scatter instead.
+    """
+    M = np.asarray(means, dtype=float)
+    if M.ndim != 2 or M.shape[0] < 2:
+        return None
+    Mc = M - M.mean(0, keepdims=True)
+    Sb = Mc.T @ Mc / max(1, M.shape[0] - 1)
+    Sb = 0.5 * (Sb + Sb.T)
+    w, V = np.linalg.eigh(Sb)
+    order = np.argsort(w)[::-1]
+    r = int(min(max(1, rank), V.shape[1]))
+    Q = V[:, order[:r]]
+    return Q
+
+
+def restrict_to_basis(P: np.ndarray, basis: Optional[np.ndarray], rank: int = 0) -> np.ndarray:
+    """``I + Pi (P - I) Pi`` with Pi the projector onto ``basis`` (first ``rank`` columns)."""
+    if basis is None or basis.size == 0:
+        return P
+    Q = np.asarray(basis, dtype=float)
+    if rank and rank > 0:
+        Q = Q[:, :min(int(rank), Q.shape[1])]
+    Pi = Q @ Q.T
+    I = np.eye(P.shape[0])
+    return I + Pi @ (P - I) @ Pi
+
+
 def restrict_to_span(P: np.ndarray, span: Optional[np.ndarray], cap: int = 0) -> np.ndarray:
     """Conjugate ``P`` into the subspace spanned by the old-class means.
 

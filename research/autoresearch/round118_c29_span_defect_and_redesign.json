@@ -1,0 +1,34 @@
+{
+  "round": 118,
+  "title": "C29 as first specified was inert exactly where it was needed; redesigned by dimensional analysis",
+  "defect": {
+    "what_i_wrote": "restrict the APG operator to the span of the stored old-class means, i.e. I + Pi(P - I)Pi with Pi projecting onto span(means)",
+    "why_it_fails": "the feature dimension is S = 64 (means are stored as (n_classes, S), bicyc.py:198) and a P0 chain ends with 90 old classes. From 64 classes onward the means span the entire 64-dimensional feature space, so the orthogonal complement is EMPTY and the restriction returns an operator that acts on every direction.",
+    "consequence": "the 'leave the new task's directions free' property would hold for tasks 0-5 and vanish for tasks 6-9 - the exact opposite of what the ceiling analysis (R115) says is needed",
+    "how_it_was_caught": "checking the operator shape against the means shape before spending GPU time; the span version's rank is min(n_old, 64), which reaches 64 at task 6 on P0",
+    "test_that_documents_it": "test_span_version_becomes_vacuous_on_a_long_chain asserts rank(means.T) == 64 for 90 classes and that R v != v for a generic v, i.e. nothing is left untouched"
+  },
+  "redesign": {
+    "statistic": "leading eigenvectors of the old-class between-class scatter Sb = Mc^T Mc / (n-1)",
+    "operator": "I + Pi(P - I)Pi with Pi the projector onto the top-r eigenvectors",
+    "why_this_is_the_right_object": "what the old classes occupy is a low-rank discriminative subspace, not the span of their means. Sb's spectrum is dominated by a few directions, so the constrained subspace stays rank r for ANY number of classes, and the complement keeps 64 - r free dimensions at every point in the chain.",
+    "rank_choice": "r = 8 by default (matching LEBT's K = 8); --apg-subspace N sets it explicitly, -1 keeps the frozen full-space operator",
+    "protocol_free": "Sb comes from stored class means only: no task index, no task count, no future data",
+    "literature": "this is EFC's anisotropic consolidation mapped onto this operator - importance-weighted directions rather than an isotropic penalty, which is also why it cannot repeat C13's error of rescaling a global scalar"
+  },
+  "tests": {
+    "count": 10,
+    "location": "tests/test_apg_subspace.py + tests/test_apg_onset.py",
+    "status": "pass, verified in an isolated copy of the tree so the running arms were not disturbed",
+    "covered": [
+      "span version is vacuous when n_old >= S (the defect, pinned)",
+      "complement invariant to 1e-8 under the importance version",
+      "basis rank constant for n_old in {20, 50, 60, 90, 100}",
+      "non-empty complement at every chain length",
+      "action inside the basis is non-trivial",
+      "no basis -> operator unchanged"
+    ]
+  },
+  "status": "committed locally but NOT deployed: the two C28 arms are running on 71cefbd and must finish on that tree for their identity to hold. C29 goes on the cards when they drain.",
+  "cost_of_the_mistake": "zero GPU time; caught before launch by checking shapes, which is the cheapest possible place to catch it"
+}

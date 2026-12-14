@@ -42,6 +42,8 @@ from approach.apg_geometry import (
     q_stats,
     resolve_top_k,
     restrict_to_span,
+    discriminative_basis,
+    restrict_to_basis,
     route_gradient,
 )
 
@@ -353,7 +355,14 @@ class Appr(OfficialAppr):
             means = getattr(self, "means", None)
             M = None if means is None else np.asarray(means.detach().cpu(), dtype=float)
             if M is not None and len(M) > 1:
-                P = restrict_to_span(P, M, int(self.apg_subspace))
+                # Importance-ordered, not span-based: the means span the whole feature
+                # space once 64 classes exist, so a span restriction would free nothing
+                # on the late tasks where the cost is paid.  The between-class scatter's
+                # leading directions stay low-rank, so the complement keeps 64 - r free
+                # dimensions at every point in the chain.
+                rank = int(self.apg_subspace) if int(self.apg_subspace) > 0 else 8
+                basis = discriminative_basis(M, rank)
+                P = restrict_to_basis(P, basis, rank)
         return P
 
     def _apg_gate_open(self, t: int) -> bool:

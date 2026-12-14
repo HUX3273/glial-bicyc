@@ -79,14 +79,64 @@ inverts at the formal budget.
 
 ## 5.6 Formal-budget results
 
-`[[campaign]]` — 200ep × 3 seeds × {P0, P3}, each against the protocol-matched official B0
-and, separately, the hyperparameter-aligned control (R108).
+`A_last | A_inc | P_w | F_last`, 200ep, three paired seeds, protocol-matched official B0.
+P0 is complete; P3 is `[[campaign]]`.
 
-## 5.7 Honest limitations
+| protocol | arm | A_last | A_inc | P_w | F_last | paired Δ (A_last / A_inc / F_last) |
+|---|---|---:|---:|---:|---:|---|
+| P0 | official B0 (n=5) | 52.066 | 64.464 | 66.854 | 14.788 | — |
+| P0 | hyperparameter-aligned control | 52.787 | 65.808 | 69.620 | 16.833 | +0.903 / +1.317 / **+1.920** |
+| P0 | frozen H6 reference | 53.317 | 66.026 | 67.607 | 14.290 | +1.433 / +1.535 / −0.623 |
+| P0 | candidate (class-count onset, 20) | 53.147 | 65.655 | 65.410 | 12.263 | **+1.263 / +1.164 / −2.650** |
+| P3 | official B0 | 42.697 | 56.442 | 60.894 | 18.197 | — |
+| P3 | candidate | `[[campaign]]` | | | | |
+
+Two readings that must be given together, because the criterion has two degrees of freedom:
+
+* the candidate is the only arm whose `P_w` is **below** the official baseline (65.410 vs 66.854)
+  while its `A_last` is above it. It learns less *and* retains more; the paired forgetting margin
+  (−2.650, 3/3 seeds) is what pays for the accuracy margin (+1.263). A paper that reported only
+  the forgetting column would be describing a different, worse method.
+* the candidate trades 0.17 of `A_last` and 0.37 of `A_inc` against the frozen reference for 2.03 of
+  forgetting, which is a better point on the same frontier, not a strictly dominant one. Stated as a
+  trade, not as an improvement over H6.
+
+## 5.7 The remaining gap is a single term, and it is the transport
+
+Per-task comparison against the official baseline at 200ep P0 separates the two arms that differ only
+in the transport switch, so the difference between their profiles *is* the transport's contribution:
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| control (no transport) ΔA | −2.93 | −0.37 | −1.07 | +1.00 | +0.50 | +1.20 | +1.33 | +1.97 | +3.97 | +3.43 |
+| candidate (transport on) ΔA | +8.20 | +5.80 | +4.00 | +1.13 | +2.20 | +0.27 | −1.03 | −2.20 | −1.87 | −3.87 |
+| **transport contribution** | **+11.13** | +6.17 | +5.07 | +0.13 | +1.70 | −0.93 | −2.37 | −4.17 | **−5.83** | **−7.30** |
+
+The last task cannot be forgotten, so its −7.30 pp is pure plasticity cost: the transport is a
+monotonically increasing trade along the chain, buying retention where few classes are stored and
+paying it back in plasticity where many are. Two consequences that bound the claim:
+
+* lowering the distillation weight is **not** the remedy — the control already sits at the same
+  `lambda_bi` (2.95) and still learns the last two tasks 3.4–4.0 pp better than official;
+* the deficit is **absent at 30ep**. At 30ep the same candidate is better on 9 of 10 tasks
+  (including every late task) and worse on forgetting (+1.06). The plasticity cost, like the
+  plasticity exchange in the frozen reference, only appears at the formal budget. Any screen that
+  judged this candidate on its 30ep mean would have discarded it on a direction that reverses.
+
+The mechanism that follows from this is a transport strength which decays with the stored fraction
+of the label space, `P_eff = (1 − b·g(f)) I + b·g(f) P`, `f = n_old/(n_old+n_new)`, with `g` chosen so
+that it releases the plastic subspace only as the stored class count approaches the feature rank
+(`g = 1 − f³`, 0.875 at f=0.5 and 0.271 at f=0.9). It is under test; its pre-registered falsifier is
+that tasks 7–9 do not move.
+
+## 5.8 Honest limitations
 
 1. Three seeds. Every claim carries its MDE; two cells (P3 `A_last` +0.157, P0 `F_last`
    −0.623) are below it and are stated as directional only.
 2. Bit-reproducibility is empirical for this machine/driver/library set (R97).
-3. Per-task: at P0 the late tasks 7 and 9 are *worse* than the baseline (−1.50, −1.23 pp)
-   because they pay the transport's suppression cost with little remaining chain to repay it.
-   Reported, not hidden; the class-count onset does not fix them, and no tested construct does.
+3. Per-task: at P0 the late tasks 6–9 are *worse* than the baseline (−1.03, −2.20, −1.87,
+   −3.87 pp) because they pay the transport's suppression cost with little remaining chain to
+   repay it. §5.7 measures that cost and attributes it; the class-count onset does not fix it, and
+   the decaying-strength mechanism that should is not yet decided at the formal budget. The mean
+   criterion passes while the per-task criterion does not (6/10 on accuracy, 9/10 on forgetting,
+   which is the ceiling since the last task cannot be forgotten). Both are reported.

@@ -975,3 +975,16 @@ decides. No claim until three seeds land.
 
 C001 30ep s0/s1 = 34.650/47.274/9.730 and 34.850/48.286/10.030 (vs matched s0/s1
 +0.550/+0.526/+0.600 and +0.130/+0.632/+0.280); s2 still running.
+
+**R159 — C001 P0/30ep SCREEN_PASS; resource priority stays with C30 200ep.** C001
+P0/30ep three paired seeds vs matched B0-H6WEIGHT: +0.523/+0.630/+0.300, A_inc at
+2.45x MDE, A_last 0.55x and F 0.42x (not judged at a screening budget). P_w 44.577 vs
+43.753. C001 now has 10ep(P0,P3) SCREEN_PASS and 30ep(P0) SCREEN_PASS.
+
+C30 200ep x3 is now fully launched (s0/s1 since 03:12, s2 at 03:26). All six cards are
+on C30 or other users. C001's P3/30ep rung and any 200ep for it are NOT queued: the
+pre-written resource rule (R125b/R133) gives the sole pre-registered fallback C30 the
+formal budget first, and C001's continuous gate has no formal-budget evidence yet. If
+C30's 200ep fails on A_inc, the next decision is whether C001 (whose P_w stays ABOVE the
+baseline, unlike U20/C21) earns the remaining budget — that is a decision for after C30
+lands, not a parallel spend that would starve the running formal test.

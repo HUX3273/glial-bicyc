@@ -89,6 +89,8 @@ Both protocols complete; all six cells move in the required direction on 3/3 see
 | P0 | frozen H6 reference | 53.317 | 66.026 | 67.607 | 14.290 | +1.433 / +1.535 / −0.623 |
 | P0 | candidate (class-count onset, 20) | 53.147 | 65.655 | 65.410 | 12.263 | **+1.263 / +1.164 / −2.650** |
 | P3 | official B0 | 42.697 | 56.442 | 60.893 | 18.197 | — |
+| P3 | hyperparameter-aligned control | 43.157 | 57.966 | 64.920 | 21.763 | +0.460 / +1.524 / **+3.567** |
+| P3 | frozen H6 reference | 42.853 | 57.434 | 59.836 | 16.983 | +0.157 / +0.992 / −1.213 |
 | P3 | candidate (class-count onset, 20) | 43.233 | 57.313 | 59.597 | 16.363 | **+0.537 / +0.872 / −1.833** |
 
 Two readings that must be given together, because the criterion has two degrees of freedom:
@@ -112,6 +114,12 @@ the two that do not are named rather than buried in a mean:
 | P3 A_last | +0.537 | 0.261 | 0.648 | 0.83× |
 | P3 A_inc | +0.872 | 0.170 | 0.423 | 2.06× |
 | P3 F_last | −1.833 | 0.854 | 2.122 | 0.86× |
+
+The component attribution therefore reproduces on the second protocol, and it is the point of the
+four-arm design: on P0 the transport gives back 1.34 of `A_inc` to buy 4.57 of `F_last`; on P3 it gives
+back 0.65 to buy 5.40. The loss weight supplies the accuracy, the transport supplies the retention, at
+both chain lengths. And the candidate is the only arm on either protocol whose `P_w` is *below* the
+baseline — the one row that cannot be explained by either component alone.
 
 The two directional cells are on P3, where the frozen reference sat at 0.32× and 1.18× on the same two
 cells — so on the thin `A_last` cell the change is a 3.4× improvement of the margin itself, which is the

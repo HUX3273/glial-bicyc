@@ -80,7 +80,9 @@ inverts at the formal budget.
 ## 5.6 Formal-budget results
 
 `A_last | A_inc | P_w | F_last`, 200ep, three paired seeds, protocol-matched official B0.
-Both protocols complete; all six cells move in the required direction on 3/3 seeds.
+Both protocols complete; all six cells move in the required direction on 3/3 seeds. Both ladders
+(10 -> 30 -> 200, three seeds per rung) are complete, so the mean-level criterion is met on both
+protocols: **FINAL_SUCCESS on the pre-registered rule**, with the three limitations stated below.
 
 | protocol | arm | A_last | A_inc | P_w | F_last | paired Δ (A_last / A_inc / F_last) |
 |---|---|---:|---:|---:|---:|---|

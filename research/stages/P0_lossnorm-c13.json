@@ -1,0 +1,57 @@
+{
+ "protocol": "P0",
+ "candidate_knobs": "lossnorm=c13",
+ "ladder": [
+  10,
+  30,
+  200
+ ],
+ "stage_metrics": {
+  "10ep": {
+   "n_seeds": 1,
+   "seeds": [
+    "0"
+   ],
+   "mean": {
+    "A_last": 19.25,
+    "A_last_sd": 0.0,
+    "A_inc": 31.544,
+    "A_inc_sd": 0.0,
+    "F_last": 11.08,
+    "F_last_sd": 0.0,
+    "P_w": 30.33,
+    "P_w_sd": 0.0
+   },
+   "experiment_ids": [
+    "H6-RESET_s0_e46d4967c146_c506bbbdb2b7_C13P0"
+   ],
+   "paired_vs_baseline": {
+    "aligned_control": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 1.72,
+      "dA_inc": 1.45,
+      "dF_last": 0.84
+     }
+    ],
+    "official_baseline": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 2.03,
+      "dA_inc": 1.764,
+      "dF_last": 1.4
+     }
+    ]
+   }
+  }
+ },
+ "authorised_next": false,
+ "why": "previous stage has fewer than 3 seeds: {10: 2}",
+ "generated_by": {
+  "tool": "research/tools/stage_status.py",
+  "sha256_16": "0b160d3827c0e33e"
+ },
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+}

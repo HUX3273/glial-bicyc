@@ -1,0 +1,48 @@
+{
+ "protocol": "P0",
+ "candidate_knobs": "lebt_onset=count;lebt_onset_classes=50",
+ "ladder": [
+  10,
+  30,
+  200
+ ],
+ "stage_metrics": {
+  "30ep": {
+   "n_seeds": 1,
+   "seeds": [
+    "0"
+   ],
+   "mean": {
+    "A_last": 34.3,
+    "A_last_sd": 0.0,
+    "A_inc": 46.794,
+    "A_inc_sd": 0.0,
+    "F_last": 9.05,
+    "F_last_sd": 0.0,
+    "P_w": 43.35,
+    "P_w_sd": 0.0
+   },
+   "experiment_ids": [
+    "H6-RESET_s0_9d0fc202eef2_fc9b20a092bd_C21P0"
+   ],
+   "paired_vs_baseline": {
+    "official_baseline": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 1.18,
+      "dA_inc": 0.897,
+      "dF_last": 0.47
+     }
+    ]
+   }
+  }
+ },
+ "authorised_next": true,
+ "why": "10ep authorised: previous stage complete",
+ "generated_by": {
+  "tool": "research/tools/stage_status.py",
+  "sha256_16": "0b160d3827c0e33e"
+ },
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+}

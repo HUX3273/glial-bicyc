@@ -1,0 +1,106 @@
+# Iteration log (append-only)
+
+One entry per round. Machine-readable detail for most rounds lives in `research/autoresearch/round*.json`;
+this file is the human-readable index and the place where a round's *decision* is stated. Nothing here is
+ever rewritten — a correction is a new entry that says what it supersedes.
+
+---
+
+## R121 — ladder executed for C28; ladder audit of the whole campaign; attribution audit; registry repair
+
+**Ask.** C28 had gone straight to 200ep. Rerun at the first rung and say whether the mechanism does anything.
+
+**Ran.** P0, 10ep, seed 0, both arms, on the instrumented tree `71cefbd`:
+`apg_onset=never` → 19.950 / 31.545 / 8.750; `apg_onset=count,20` → 20.080 / 31.571 / 8.400.
+Δ = +0.130 / +0.026 / −0.350.
+
+**Gate verified, not assumed.** The `never` arm makes 170 gate calls per task (the gate is evaluated
+on every batch) and routes **zero** batches on all ten tasks; the `count/20` arm routes 0 on task 1
+and 170 per task from task 2 on, i.e. exactly when `n_old` first reaches 20. So the pair is a real
+ablation of the gate, not a pair of runs that never reached it.
+
+**Verdict.** C28 = **NULL**. Consistent with every other APG-internal knob (refresh cadence, k_norm,
+old-k coverage, scope split), all of which measured null. Not advanced to 30ep.
+
+**Campaign audit.** `check_ladder.py` was rewritten because the first version conflated "candidates
+must climb the ladder" with "baselines must exist at each stage", reported each group twice and
+counted the withdrawn P4 protocol. The honest picture: 15 candidate groups (P0 8 / P3 7) have a 30ep
+record and no 10ep record. Most were closed as null at 30ep and never advanced; **only U20 ever
+reached 200ep**, so its 10ep stage is the one being repaired.
+
+**Registry repair.** The official 200ep reproduction writes one batch-level `phase_summary.json` and
+no per-run `summary.json`, so those runs were ingested as STARTED with no metrics and the acceptance
+baseline appeared absent at P0/200ep — the very run every margin is measured against. The matrix is
+now read from the phase file and recomputed canonically: **official B0 P0/200ep = 52.066 / 64.464 /
+14.788 (5 seeds)**.
+
+**Attribution audit.** `research/audits/ATTRIBUTION_AUDIT_P0_P3.md`: the aligned control and the
+protocol-matched official B0 have 60 identical argparse fields at both P0 and P3; the only
+differences are `exp_name`, `results_path` (labels), `lamb` (inert when `lambda_bi` is supplied) and
+`lambda_bi 5.0 → 2.95`. Single effective knob, protocol/budget/seed matched.
+
+**Recorded failure.** Two seeds aborted at 19:21 with `source tree is dirty` because tool scripts had
+been copied into the server working copy. The guard was right. Fixed by syncing a bundle and
+resetting the tree to a clean commit; both seeds rerun.
+
+---
+
+## R122 — where the remaining gap actually is
+
+Per-task comparison against the official baseline at 200ep P0 (3 paired seeds):
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ΔA (pp) | +8.20 | +5.80 | +4.00 | +1.13 | +2.20 | +0.27 | −1.03 | −2.20 | −1.87 | −3.87 |
+| ΔF (pp) | −8.20 | −2.47 | −4.43 | −1.67 | −1.97 | −0.97 | −1.20 | −2.30 | −3.30 | 0† |
+
+† the last task cannot be forgotten, so its row is structurally 0 for every method.
+
+Mean criterion passes; "every task better" does not (6/10 on accuracy, 9/10 on forgetting, which is
+the ceiling). Task 9's difference is measured at its own final stage, so it has no forgetting
+component: the late-chain deficit is a **plasticity/peak** deficit, not a retention one. Same
+direction as R46's `ΔP_slope`.
+
+---
+
+## R123 — the deficit is the transport, not the distillation weight
+
+The aligned control has the same `lambda_bi` (2.95) as H6/U20 and no transport, so the difference
+between the two per-task profiles is the transport's own contribution:
+
+| task | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| control (no transport) ΔA | −2.93 | −0.37 | −1.07 | +1.00 | +0.50 | +1.20 | +1.33 | +1.97 | +3.97 | +3.43 |
+| U20 (transport) ΔA | +8.20 | +5.80 | +4.00 | +1.13 | +2.20 | +0.27 | −1.03 | −2.20 | −1.87 | −3.87 |
+| transport contribution | +11.13 | +6.17 | +5.07 | +0.13 | +1.70 | −0.93 | −2.37 | −4.17 | −5.83 | **−7.30** |
+
+The transport is a monotonically increasing trade along the chain. Lowering `lambda_bi` is therefore
+the wrong lever — the control already sits at that `lambda_bi` and still learns the last two tasks
+3.4–4.0 pp better than the official baseline.
+
+**Decision.** C30 (dose, R122) and C31 (transport strength, R123) are both implemented; the data
+says C31 is the mechanism-faithful one. C30 runs its 10ep stage anyway because the ladder is not
+optional and it doubles as the zero-dose identity check.
+
+**C31 design.** `P_eff = (1 − b·g(f)) I + b·g(f) P` with `f = n_old/(n_old+n_new)`. Blend, not
+`beta`, because blend interpolates the operator toward the identity — exactly the direction the
+control ablates. Shape `cube` (`1 − f³`), not `inv`: the cost is the number of old means that must
+not move, in a 64-dimensional space, so it stays near zero until the stored count approaches the
+rank and rises steeply after. `κ = 0` returns `g ≡ 1` through the same code path.
+
+A linear reading of the two endpoints gives a feasible uniform band `b ∈ (0.26, 0.47)` in which every
+task would beat official — but a uniform `b` in that band throws away the F margin
+(`ΔF ≈ 1.92 − 4.57 b` ⇒ positive, i.e. worse than official, at `b = 0.35`). Only an `f`-dependent
+`b(f)` can hold both, which is the reason C31 exists in this form rather than as a constant.
+
+---
+
+## Standing state after R123
+
+* Main candidate: **U20** (`lebt_onset=count, classes=20`). P0/200ep: +1.081 / +1.191 / −2.525 vs
+  official. Its 10ep stage was missing and is being run now; the 30ep stage is next. P3/200ep is
+  running and is the protocol-generality verdict.
+* New candidates: **C30** (dose × g(f), inv κ=1, 10ep queued) and **C31** (transport × g(f), cube κ=1,
+  10ep prepared). Both are defined so that κ=0 is bit-identical to the reference arithmetic.
+* The measure of progress is not a mean; it is whether tasks 6–9 move. That is the pre-registered
+  falsifier for C31 and the reason C31 is preferred over C30.

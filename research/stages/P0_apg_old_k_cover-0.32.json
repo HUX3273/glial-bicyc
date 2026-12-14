@@ -1,0 +1,66 @@
+{
+ "protocol": "P0",
+ "candidate_knobs": "apg_old_k_cover=0.32",
+ "ladder": [
+  10,
+  30,
+  200
+ ],
+ "stage_metrics": {
+  "30ep": {
+   "n_seeds": 3,
+   "seeds": [
+    "0",
+    "1",
+    "2"
+   ],
+   "mean": {
+    "A_last": 34.45,
+    "A_last_sd": 0.339,
+    "A_inc": 47.072,
+    "A_inc_sd": 0.513,
+    "F_last": 9.167,
+    "F_last_sd": 0.384,
+    "P_w": 43.617,
+    "P_w_sd": 0.722
+   },
+   "experiment_ids": [
+    "H6-RESET_s0_07703b3a16e9_ac5e492ff186_C22P0",
+    "H6-RESET_s1_07703b3a16e9_ac5e492ff186_C22P0",
+    "H6-RESET_s2_07703b3a16e9_ac5e492ff186_C22P0"
+   ],
+   "paired_vs_baseline": {
+    "official_baseline": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 1.16,
+      "dA_inc": 0.867,
+      "dF_last": 0.36
+     },
+     {
+      "seed": "1",
+      "paired": true,
+      "dA_last": 0.89,
+      "dA_inc": 0.963,
+      "dF_last": 0.67
+     },
+     {
+      "seed": "2",
+      "paired": true,
+      "dA_last": 0.92,
+      "dA_inc": 0.829,
+      "dF_last": -0.13
+     }
+    ]
+   }
+  }
+ },
+ "authorised_next": true,
+ "why": "10ep authorised: previous stage complete",
+ "generated_by": {
+  "tool": "research/tools/stage_status.py",
+  "sha256_16": "0b160d3827c0e33e"
+ },
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+}

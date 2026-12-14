@@ -1,0 +1,104 @@
+{
+ "protocol": "P3",
+ "candidate_knobs": "apg_k_norm=1",
+ "ladder": [
+  10,
+  30,
+  200
+ ],
+ "stage_metrics": {
+  "10ep": {
+   "n_seeds": 3,
+   "seeds": [
+    "0",
+    "1",
+    "2"
+   ],
+   "mean": {
+    "A_last": 7.992,
+    "A_last_sd": 0.331,
+    "A_inc": 21.894,
+    "A_inc_sd": 0.295,
+    "F_last": 12.987,
+    "F_last_sd": 0.195,
+    "P_w": 20.98,
+    "P_w_sd": 0.176
+   },
+   "experiment_ids": [
+    "H6-RESET_s0_87926ed992b7_056b158c5992_KN10P3",
+    "H6-RESET_s1_9b29c76b2109_056b158c5992_KN10P3",
+    "H6-RESET_s1_d6ba8658906b_056b158c5992_KN10P3",
+    "H6-RESET_s2_87926ed992b7_056b158c5992_KN10P3"
+   ],
+   "paired_vs_baseline": {
+    "aligned_control": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 0.97,
+      "dA_inc": 1.002,
+      "dF_last": -0.08
+     },
+     {
+      "seed": "1",
+      "paired": true,
+      "dA_last": 0.47,
+      "dA_inc": 0.878,
+      "dF_last": 0.04
+     },
+     {
+      "seed": "1",
+      "paired": true,
+      "dA_last": 0.47,
+      "dA_inc": 0.878,
+      "dF_last": 0.04
+     },
+     {
+      "seed": "2",
+      "paired": true,
+      "dA_last": 1.08,
+      "dA_inc": 0.708,
+      "dF_last": -0.7
+     }
+    ],
+    "official_baseline": [
+     {
+      "seed": "0",
+      "paired": true,
+      "dA_last": 1.33,
+      "dA_inc": 1.188,
+      "dF_last": 0.14
+     },
+     {
+      "seed": "1",
+      "paired": true,
+      "dA_last": 0.6,
+      "dA_inc": 1.251,
+      "dF_last": 1.05
+     },
+     {
+      "seed": "1",
+      "paired": true,
+      "dA_last": 0.6,
+      "dA_inc": 1.251,
+      "dF_last": 1.05
+     },
+     {
+      "seed": "2",
+      "paired": true,
+      "dA_last": 0.99,
+      "dA_inc": 0.872,
+      "dF_last": -0.36
+     }
+    ]
+   }
+  }
+ },
+ "authorised_next": true,
+ "why": "30ep authorised: previous stage complete",
+ "generated_by": {
+  "tool": "research/tools/stage_status.py",
+  "sha256_16": "0b160d3827c0e33e"
+ },
+ "inputs": "research/EXPERIMENT_REGISTRY.csv (COMPLETED rows only)"
+}

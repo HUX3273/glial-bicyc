@@ -48,12 +48,34 @@ def main():
     allrows = rows(args.registry)
     verdicts = {}
 
+    def dedupe(rs, label):
+        """One run per seed.
+
+        The registry keeps every attempt (append-only), so a re-run of the same seed on a
+        different commit appears twice.  A verdict must still use exactly one run per seed;
+        the latest completed attempt is taken and the fact is printed rather than hidden.
+        """
+        by_seed = {}
+        for r in rs:
+            by_seed.setdefault(str(r["seed"]), []).append(r)
+        out = []
+        for seed, group in sorted(by_seed.items()):
+            group.sort(key=lambda r: (r.get("completed_utc") or "", r.get("commit") or ""))
+            if len(group) > 1:
+                print("  note: %s has %d attempts for seed %s; using the latest (%s), "
+                      "the others stay in the registry"
+                      % (label, len(group), seed, group[-1]["experiment_id"][:36]))
+            out.append(group[-1])
+        return out
+
+
     for proto in args.protocols:
-        cand = [r for r in allrows if r["protocol"] == proto
-                and r["arm_class"] == "candidate" and r["candidate_knobs"] == args.knobs
-                and r["budget_ep"] == args.budget]
-        base = [r for r in allrows if r["protocol"] == proto
-                and r["arm_class"] == "official_baseline" and r["budget_ep"] == args.budget]
+        cand = dedupe([r for r in allrows if r["protocol"] == proto
+                       and r["arm_class"] == "candidate" and r["candidate_knobs"] == args.knobs
+                       and r["budget_ep"] == args.budget], "candidate")
+        base = dedupe([r for r in allrows if r["protocol"] == proto
+                       and r["arm_class"] == "official_baseline" and r["budget_ep"] == args.budget],
+                      "official baseline")
 
         print("=" * 96)
         print("%s @ %dep   candidate: %s" % (proto, args.budget, args.knobs))

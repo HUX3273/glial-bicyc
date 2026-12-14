@@ -372,6 +372,16 @@ class Appr(OfficialAppr):
         # is model state, not task identity: it is defined for any task count,
         # any class split and any order.
         self.lebt_onset = str(os.environ.get("GLIA_LEBT_ONSET", "fixed") or "fixed")
+        # C26: which half of LEBT is allowed to act.  "full" reproduces the frozen
+        # behaviour.  "readout" keeps the statistical transport of the stored old
+        # Gaussians and the transported readout, but leaves the training-time
+        # distillation routing on the official path.  The measured trade-off (R68/R88)
+        # is that the transport buys a {-2.5 pp} forgetting reduction at a {+2.0 pp}
+        # peak cost, and the peak cost is produced by constraining feature learning
+        # during the task; the retention benefit is produced by moving the stored
+        # statistics.  Splitting the two tests whether the cost can be dropped while
+        # the benefit is kept - a single change to one branch of one mechanism.
+        self.lebt_scope = str(os.environ.get("GLIA_LEBT_SCOPE", "full") or "full")
         # C21: onset at a fixed number of PROTECTED CLASSES rather than a fixed task
         # index.  The frozen index happens to protect 50 classes in P0 (10 classes per
         # task, onset at t=5) and only 25 in P3 (5 per task), so the quantity the
@@ -541,7 +551,7 @@ class Appr(OfficialAppr):
         return total, kd
 
     def _distill_bidirectional_raw(self, t, base_loss, features, distiller, adapter, images):
-        if not self.lebt_active:
+        if not self.lebt_active or self.lebt_scope == "readout":
             # Task-conditioned budget must also cover the pre-LEBT tasks: Q03's
             # historical run passed lambda_bi=2.95 to the *official* path for
             # tasks 0-4, so "LEBT starts at 5" was not a clean late-start test.

@@ -942,3 +942,12 @@ may be neutral or better on F against it. Judging C30 on the paper-default basel
 same class of error as R137. The matched B0-H6WEIGHT 30ep is being run (s0/s1 started);
 NO promotion or discard decision until all three matched seeds land. Recorded as a
 baseline-sensitivity warning, not a verdict.
+
+**R157 — C001 30ep rung being completed; matched 30ep baseline still running.** C001
+P0/30ep s0=34.650/47.274/9.730, s1=34.850/48.286/10.030 landed (vs paper-default official
+30ep s0=33.120/45.897/8.580: +1.530/+1.377/+1.150 — the familiar screening pattern with F
+worse at short budget, per R125). s2 launched on the freed card. The matched baseline
+B0-H6WEIGHT 30ep (s0/s1/s2) is still in flight; NO 30ep verdict will be issued until it
+lands, because C30's screen flipped with the baseline (R156). All formal-budget work
+(C21, C31) is decided; the two live questions are C30's 30ep screen against the matched
+baseline and C001's 30ep screen.

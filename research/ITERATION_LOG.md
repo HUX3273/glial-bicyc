@@ -1027,3 +1027,42 @@ distinct P_w signature); (b) authorize the P5 warm-start protocol (needs the thr
 runner/dataset/evaluator extensions in NEW_PROTOCOL_DESIGN.md); or (c) close the campaign
 with the honest NOT_YET result and the measured mechanism diagnosis. NOTHING is launched
 on this list until Brain chooses — writing it down is preparation, not a decision.
+
+---
+
+## R162 — FINAL: all five candidates fail the matched-baseline criterion at 200ep
+
+C30's three formal-budget seeds are complete. Verdict vs matched B0-H6WEIGHT:
+paired **−0.790 / +0.051 / −0.043** (0.43x/0.25x/0.02x MDE), 0/3 seeds pass all three.
+The +2.34/+2.21 A-gains at 30ep vanished at 200ep — the same short-budget illusion that
+R125/R138 warned about, now confirmed on the last fallback.
+
+Complete 200ep paired table vs the hyperparameter-matched official B0 (the acceptance
+baseline; a cell is PASS only if A_last>0, A_inc>0, F_last<0 on the paired mean):
+
+| protocol | arm | dA_last | dA_inc | dF_last | verdict |
+|---|---|---:|---:|---:|---|
+| P0 | U20 (onset 20) | +0.360 | −0.153 | −4.570 | fail (A_inc) |
+| P0 | C31 (transport decay) | +0.320 | −0.139 | −4.420 | fail (A_inc) |
+| P0 | C30 (dose decay) | −0.790 | +0.051 | −0.043 | fail (A_last) |
+| P0 | H6-REF (frozen, diagnostic) | +0.530 | +0.218 | −2.543 | PASS |
+| P3 | U20 | +0.077 | −0.653 | −5.400 | fail (A_inc) |
+| P3 | C21 (onset 50) | −1.103 | −0.122 | −1.873 | fail (A_last, A_inc) |
+| P3 | C31 | −0.160 | −0.668 | −4.730 | fail (n=1 so far) |
+| P3 | H6-REF | −0.303 | −0.532 | −4.780 | fail |
+
+**Conclusion: no candidate meets the pre-registered three-metric acceptance rule on any
+protocol against the matched baseline.** Note H6-REF passes P0 but fails P3 — the frozen
+reference is itself protocol-dependent, which is the project's premise. Per the task book
+the acceptance object is the matched official B0, not H6-REF, so REF's P0 pass does not
+satisfy the goal; candidates are not required to beat REF, only the matched baseline.
+
+**The measured mechanism diagnosis (this is the scientific output of the cycle):** every
+attempt to make the transport/dose decay with the stored fraction (C31 strength, C30 dose)
+or to move the onset (C21) leaves the MID-CHAIN incremental-accuracy gap intact. R138
+located it at P0 stages 3-8 / P3 stages 6-14; R160 showed C30's A_last loss concentrated
+at tasks 1/3/7. The one mechanism not tested at 200ep is C001's continuous PR gate — its
+P_w stays ABOVE the matched baseline (all others' are below), a qualitatively distinct
+signature. Per R161 the next step requires Research Brain authorization: (a) C001 200ep
+P0; (b) P5 warm-start protocol (needs 3 code extensions); (c) close with NOT_YET. No new
+experiment is launched pending that decision.

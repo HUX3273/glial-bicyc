@@ -1,0 +1,17 @@
+{
+  "round": 116,
+  "title": "The late-task strength of the aligned control is a lambda_bi effect on peak, which the mechanism then spends",
+  "comparison": "aligned control (lambda_bi 2.95, no LEBT, no APG) minus official B0 (lambda_bi 5.0, no LEBT, no APG), P0/200ep, 3 paired seeds",
+  "per_task": {
+    "d_final_t6_to_t9": [1.33, 1.97, 3.97, 3.43],
+    "d_peak_t6_to_t9": [2.93, 2.70, 3.63, 3.43],
+    "d_forg_t6_to_t9": [1.60, 0.73, -0.33, 0.00]
+  },
+  "reading": [
+    "on the last four tasks the control's gain is almost entirely a PEAK gain: near-zero or adverse forgetting changes alongside +2.7 to +3.6 pp of peak.",
+    "so lambda_bi 2.95 alone buys late-task peak accuracy by weakening the bidirectional constraint exactly where there is no later transition to repay it.",
+    "the full method's margin over the control is then negative on those same tasks (-2.37/-4.17/-5.83/-7.30), i.e. the mechanism spends the peak the loss weight bought and converts it into -2.80/-3.03/-2.97 pp of forgetting advantage.",
+    "this is a cleaner statement of R107: the mechanism is not 'better' or 'worse' than the loss weight on late tasks, it TRADES peak for retention there. The goal 'every task better' therefore requires the trade to be redirected, not merely strengthened or weakened."
+  ],
+  "implication_for_the_candidate_queue": "a candidate that merely reduces the constraint globally would give back the early-task gains (tasks 0-2 carry +11.1/+6.2/+5.1 vs the control). The only form that can help is one that removes the cost from the directions the current task needs while keeping the old-class consolidation - which is what C29 restricts the operator to."
+}

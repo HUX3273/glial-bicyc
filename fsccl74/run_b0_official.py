@@ -38,6 +38,8 @@ PROTOCOLS = {
            "desc": "CIFAR-100 T=10, 10 classes/task (B0-Inc10)"},
     "P3": {"num_tasks": 20, "nc_first_task": 5,
            "desc": "CIFAR-100 T=20, 5 classes/task (B0-Inc5), canonical order"},
+    "P4": {"num_tasks": 5, "nc_first_task": 20,
+           "desc": "CIFAR-100 T=5, 20 classes/task (diagnostic)"},
 }
 # Pre-registered flat class order hash (from the P3 protocol manifest).
 P3_FLAT_ORDER_SHA256 = "88fdb256f51cc112808cfccd27366a30619edd365cab0a582a93801dcddbd6e4"

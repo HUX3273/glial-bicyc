@@ -1809,3 +1809,19 @@ canonical-verified. This is the first 30ep seed from a promoted structural candi
 (C003 P0; 1/3). Single-seed direction vs aligned B0 P0/30ep s0 (34.100/46.748/9.130):
 +0.370/+0.076/-0.520 -- all three right, but ONE seed is not a verdict. Other 30ep
 queues at task 9-15. No 30ep x3 complete. Watchdog armed.
+
+---
+
+## R198 — C006 P0/30ep x3 SCREEN_PASS (first full 30ep set); P3 still 2/3
+
+C006 P0/30ep reached 3/3 (s0 34.520/47.089/8.780, s1 35.260/48.004/9.360,
+s2 34.420/46.815/9.400; all canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last +0.407 (1.17x MDE), dA_inc +0.236 (0.50x),
+dF_last -0.247 (0.46x), P_w 43.913 vs 43.753 = +0.160pp (no degradation).
+Verdict: SCREEN_PASS (credible positive on A_last, all three directions right).
+This is the FIRST complete 30ep set in CYCLE-03. It is a screening result, NOT an
+acceptance verdict (that needs 200ep x3).
+
+Also landed (each 1/3 of 30ep): C002 P0 s0 34.460/46.827/9.620,
+C004 P0 s0 35.020/46.990/8.980 (canonical-verified). C006 P3 30ep = 2/3 (s2 task 8).
+No double-protocol 30ep verdict for any candidate yet. Watchdog re-armed.

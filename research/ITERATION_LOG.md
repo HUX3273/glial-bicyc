@@ -2300,3 +2300,19 @@ C010 P3/10ep s0 = 8.590/22.020/13.080 (canonical-verified), P3 1/3 (P0 2/3).
 C008 P0/30ep s0 = 34.530/46.833/9.510 (canonical-verified), 30ep 1/3. All combos'
 30ep runs at s0/s1. No 10ep x3 for C010, no 30ep x3 for any -> no verdict.
 Watchdog re-armed.
+
+---
+
+## R228 — C010 P0 10ep x3 INCONCLUSIVE, gate1 PASS (-0.027pp); class_centered_sb control viable
+
+C010 P0/10ep reached 3/3 (s0 18.910/30.548/8.500, s1 18.580/30.363/9.320,
+s2 17.630/29.630/9.480; canonical-verified). `final_verdict --baseline aligned
+--budget 10 --protocols P0`: dA_last +0.933 (0.97x MDE), dA_inc +0.302 (0.69x),
+dF_last -0.960 (0.56x) -- directions all right, within noise -> SCREEN_INCONCLUSIVE.
+gate1 P0 dP_w -0.027pp PASS (best P0 P_w of all four combos). The class_centered_sb
+control is viable, with the highest P0 dA_last (+0.933) among the four combos, but
+within noise -- no ranking claim.
+
+C010 P3 still 1/3 (s1 at task 9) -> no double-protocol gate, NO promotion. All four
+combos now have a P0 verdict (all INCONCLUSIVE + gate1 PASS). Baseline -> 269;
+watchdog re-armed.

@@ -1963,3 +1963,23 @@ GPU1 (idle, avoiding the faulty card). This restores C002 P0 to a pending 3rd se
 30ep status: C006 both done; C003 both done (only double-SCREEN_PASS candidate);
 C002 P3 done (PASS), P0 s2 rerunning on GPU1; C004 P3 2/3 (s2 task 19), P0 done.
 No 200ep without Brain. Watchdog re-armed.
+
+---
+
+## R209 — C004 P3/30ep x3 SCREEN_PASS (stronger than its P0)
+
+C004 P3/30ep reached 3/3 (s0 21.840/35.461/10.410, s1 21.070/34.631/10.230,
+s2 21.150/34.878/10.990; s2 canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P3`: dA_last +1.443 (1.57x MDE), dA_inc +0.537 (1.01x),
+dF_last -0.603 (0.55x), P_w 31.897 vs 31.057 = +0.840pp (no degradation).
+Verdict: SCREEN_PASS -- stronger than C004's P0 (INCONCLUSIVE, R206).
+
+30ep screen status now (all SCREEN, NOT 200ep acceptance):
+- C003: P0 PASS + P3 PASS (only double-PASS)
+- C006: P0 PASS + P3 INCONCLUSIVE
+- C002: P3 PASS, P0 pending s2 rerun on GPU1 (task 0)
+- C004: P3 PASS, P0 INCONCLUSIVE
+Only ONE run remains in flight (C002 P0 30ep s2 rerun). When it lands, all 30ep
+screens complete -> per Brain Step 3.3 stop watchdog and report the full table
+(3 metrics + P_w + 4 telemetry fields) to Brain for C007 + 200ep ruling. No 200ep
+launched. Watchdog re-armed.

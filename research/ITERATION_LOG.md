@@ -2456,3 +2456,22 @@ All THREE efm_grad orthogonal combos now show the same P0 30ep decay from their
 Systematic across combos and replications; P_w never degrades in any. P0 30ep
 decision rests on C010 now. P3 30ep s2 for C007/C008/C009 in flight; C010 P0 s1
 and P3 s0 in flight. No 200ep. Watchdog re-armed (baseline 284).
+
+---
+
+## R240 — C007/C009 P3 30ep INCONCLUSIVE; C010 P3 s0 landed (1/3); P3 decay too
+
+Three completions at 20:11:52 (canonical-verified):
+- C007 P3/30ep s2 20.730/34.781/11.970 -> P3 3/3. `final_verdict --budget 30
+  --protocols P3`: dA_last +0.840 (0.70x MDE), dA_inc +0.406 (0.64x), dF_last +0.083
+  (worse, 0.04x), P_w 31.980 vs 31.057 = +0.923pp. Verdict: SCREEN_INCONCLUSIVE.
+  (10ep C007 P3 had cleared gate1 with much larger margins; same 10ep->30ep decay.)
+- C009 P3/30ep s2 20.800/34.807/11.990 -> P3 3/3: dA_last +0.860 (0.76x),
+  dA_inc +0.422 (0.68x), dF_last +0.070 (worse), P_w +0.930pp -> SCREEN_INCONCLUSIVE.
+- C010 P3/30ep s0 21.090/35.313/10.630 -> 1/3 (s1 at task 0-3).
+
+So the 10ep advantage decays at 30ep on BOTH protocols for the efm_grad combos:
+on P0 all three are ~0 (INCONCLUSIVE), on P3 two are ~+0.85/+0.41 (INCONCLUSIVE,
+0.7x MDE) despite positive direction and P_w non-degradation. No double-protocol
+30ep PASS among C007-C009 y et. Remaining: C008 P3 s2 (task 19), C010 P0 s1/s2,
+C010 P3 s1/s2. No 200ep. Watchdog re-armed (baseline 287).

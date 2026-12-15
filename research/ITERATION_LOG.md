@@ -1717,3 +1717,12 @@ s0 (20.140/34.955/11.200): +0.910/-0.290/-1.030 (A_inc negative here, unlike C00
 P0 s0's +0.341 -- but one seed at each protocol is not a verdict). C006 P0=1/3,
 P3=1/3. C002 P0 s0 rerun reached task 9 (~complete); C003 P3 s2 at task 0.
 No new complete 3-seed set beyond R188's two P0 sets. No verdict, no promotion.
+
+---
+
+## R191 — C002 P3/10ep s1 landed (7.610/21.702/12.660); no new 3-seed set
+
+C002 P3 = 2/3 (s2 just started). C002 P0 s0 rerun at task 9/epoch 99 (~complete;
+when it lands C002 P0 becomes 3/3 and gets its P0 screen verdict). C003 P3 s2 at
+task 1, C004 P3 s1 near task-end. No new complete 3-seed set -> no verdict, no
+promotion. Watchdog re-armed.

@@ -204,6 +204,21 @@ def candidate_h6_config(name: str):
                      lambda_proto_sep=0.05, use_adaptive_old_k=True,
                      use_bayes_temp_calib=True, bayes_temp_eta=0.15,
                      use_entropy_fusion=True),
+        # ---- CYCLE-05: clean orthogonal pair C004 + C006 (no spectral-routing change) ----
+        # C011 = C004 (Domain III: covariance shrinkage + angular SCC + proto separation)
+        #      + C006 (Domain IV: adaptive OLD_K + Bayes temperature + entropy fusion).
+        # Spectral routing stays frozen at raw_svd, with no adaptive rank / soft mask and
+        # no continuous gate: the two mechanisms act on orthogonal stages (training-time
+        # second-order shaping vs inference-time readout) and avoid the C002/C003 routing
+        # tension identified in CYCLE-04.
+        "C011": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="raw_svd",
+                     use_adaptive_rank=False, use_soft_spectral_mask=False,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
+                     lambda_proto_sep=0.05, use_adaptive_old_k=True,
+                     use_bayes_temp_calib=True, bayes_temp_eta=0.15,
+                     use_entropy_fusion=True),
     }
     if key not in table:
         raise ValueError(
@@ -218,4 +233,4 @@ def candidate_h6_config_ids():
     """Names accepted by ``--h6-variant`` (kept here so the runner need not
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
-            "C007", "C008", "C009", "C010", "REF_PROBE"]
+            "C007", "C008", "C009", "C010", "C011", "REF_PROBE"]

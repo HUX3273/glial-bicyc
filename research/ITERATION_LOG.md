@@ -1884,3 +1884,21 @@ canonical-verified. C002 P3/30ep = 2/3 (s0 21.140/35.311/10.790, s1 20.660/34.51
 s2 at task 0). C004 P3 s1 at task 19 (~complete); C003/C004/C002 P0 s2 at task 6-8.
 C006 remains the only both-protocol-complete 30ep candidate (R202). No 200ep without
 Brain. Watchdog armed.
+
+---
+
+## R205 — C003 P0/30ep x3 SCREEN_PASS; F_last advantage decays vs 10ep
+
+C003 P0/30ep reached 3/3 (s0 34.470/46.824/9.650, s1 34.940/47.717/10.150,
+s2 34.600/46.877/8.820; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last +0.343 (1.23x), dA_inc +0.073 (3.44x),
+dF_last +0.113 (0.08x, WORSE), P_w 44.210 vs 43.753 = +0.457pp (no degradation).
+Verdict: SCREEN_PASS (credible positive on A_last/A_inc). NOTE the F_last sign flip:
+at 10ep C003 P0 had dF -1.107 (better); at 30ep it is +0.113 (worse, s0/s1 worse,
+s2 better). This is the short-budget-forgetting-advantage decay the campaign has
+repeatedly guarded against -- recorded honestly. A_last/A_inc stay positive and
+P_w does not degrade, so the structural mechanism is not the old scalar failure.
+
+30ep inventory: C006 both protocols 3/3 (R198/R202); C003 P0 3/3 (here), P3 2/3;
+C002/C004 each P0 2/3 + P3 2/3 (s2 running on all). No 200ep without Brain.
+Watchdog re-armed.

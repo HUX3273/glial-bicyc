@@ -2756,3 +2756,11 @@ Prequeued the remaining 200ep runs to avoid GPU gaps and fit the 3.5 usable GPUs
   (only after C011 30ep completes).
 At this moment: C006 P0 s1 on GPU7 (~task1), C011 P3 s1 on GPU5 (task1). No verdict.
 Watchdog re-armed (baseline 305).
+
+---
+
+## R260 — C006 P0/200ep s1 landed (52.830/65.430/13.880); P0 2/3
+
+canonical-verified. C006 P0 200ep = 2/3 (s0 53.540/65.574/13.800, s1 here); s2
+started on GPU7. C004 P0 s2 running on GPU6; C011 P3 30ep s1 running on GPU5.
+No 200ep verdict yet. Watchdog re-armed (baseline 306).

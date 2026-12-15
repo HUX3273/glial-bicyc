@@ -2166,3 +2166,18 @@ SCREEN_INCONCLUSIVE. P_w 27.427 vs 27.500 = -0.073pp; `cycle02_gates` gate1 P0 P
 C007 P3 only 1/3 (s0 just landed) -> no double-protocol gate, NO promotion yet.
 Other completions: C008/C009 P3 s0 (1/3 each). C008/C009 P0 still 2/3 (s2 running).
 Baseline -> 253; watchdog re-armed.
+
+---
+
+## R218 — C008 P0/10ep x3 SCREEN_INCONCLUSIVE, gate1 PASS (-0.207pp)
+
+C008 P0/10ep reached 3/3 (s0 18.890/30.549/8.430, s1 18.270/30.290/9.340,
+s2 17.580/29.597/9.370; canonical-verified). `final_verdict --baseline aligned
+--budget 10 --protocols P0`: dA_last +0.807 (0.67x), dA_inc +0.267 (0.51x),
+dF_last -1.013 (0.59x) -- directions all right, within noise -> SCREEN_INCONCLUSIVE.
+gate1 P0 dP_w -0.207pp PASS (closer to the -0.30 floor than C007's -0.073 but still
+passes). C008 = EFM routing + Bayes calibration; its F_last improvement (-1.013) is
+comparable to C007's (-0.920), so the Bayes stage does not harm forgetting either.
+
+P3 still 1/3 for C008 (and C007/C009) -> no double-protocol gate, NO promotion.
+C009 P0 s2 still running (task 9). Baseline -> 254; watchdog re-armed.

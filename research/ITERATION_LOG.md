@@ -2606,3 +2606,22 @@ orthogonal pair C011 = C004 + C006 (raw_svd, no adaptive rank/soft mask/continuo
    Remaining 200ep runs (P0 s2 x2, P3 x3 each) and C011 30ep (if gate1 PASS) will be
    launched onto GPUs 0/5 when the C011 screen finishes, and expanded to more GPUs if
    GPU1-4 become free or as slots open. Watchdog re-armed (baseline 292).
+
+---
+
+## R247 — GPU0 hardware fault killed all 3 C011 P0 10ep seeds; archived & re-queued on GPU5
+
+First CYCLE-05 completion: C011 P3 10ep s0 = 8.260/21.741/13.200 (22:41:22, canonical
+registry later). The C011 P0 10ep queue on GPU0 failed all three seeds with
+`RuntimeError: CUDA error: an illegal instruction was encountered` in `loss_ac`
+(`torch.cov`), all on GPU0 (same hardware-fault signature as R185/R208/R237). GPU0 is
+therefore treated as unusable for CYCLE-05. Partial dirs archived under
+`C011_SCREEN_P0_CYCLE05/_aborted_gpu0_fault_20261215_*` (never evidence).
+C011 P0 10ep s0/s1/s2 re-queued identically via a waiter on GPU5 after the current
+C011 P3 10ep queue (PID 27348) finishes (~23:50; P3 s1 running at 22:45, s2 next).
+No config/code change.
+
+Server contention: external user `lyl` (774% CPU) + `sjc` (4 GPUs) has load average
+~31; our 200ep jobs run slower than expected (C004/C006 P0 s0 at task0 epoch 121 at
+22:45, ~36 min in). ETA therefore extends; will re-estimate after C011 10ep lands.
+Watchdog re-armed (baseline 293).

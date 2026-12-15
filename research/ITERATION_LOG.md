@@ -1841,3 +1841,11 @@ complete 30ep set (SCREEN_PASS, R198); C006 P3 2/3. No new verdict. Watchdog arm
 canonical-verified. C004 P3/30ep = 1/3. All four candidates now have P3/30ep seeds
 landing (1/3 each, C006 2/3); s1 queues active at task 1-6. Only C006 P0 30ep is a
 complete set (SCREEN_PASS, R198). No new verdict. Watchdog armed.
+
+---
+
+## R201 — C003 P0/30ep s1 landed (34.940/47.717/10.150); 2/3
+
+canonical-verified. C003 P0/30ep = 2/3 (s0 34.470/46.824/9.650, s1 34.940/47.717/10.150,
+s2 starting). Still only C006 P0 30ep is a complete set (R198 SCREEN_PASS). No new
+verdict. All other 30ep sets 1/3-2/3. Watchdog armed.

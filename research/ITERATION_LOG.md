@@ -2151,3 +2151,18 @@ comparable. Recorded honestly, not hidden.
 
 Also landed: C007/C008/C009 P0 10ep s1 (each 2/3). No 3-seed set -> no verdict.
 Baseline -> 249; watchdog re-armed.
+
+---
+
+## R217 — C007 P0/10ep x3 SCREEN_INCONCLUSIVE but gate1 PASS; first combo verdict
+
+C007 P0/10ep reached 3/3 (s0 18.950/30.537/8.470, s1 18.480/30.358/9.340,
+s2 17.430/29.634/9.610; canonical-verified). `final_verdict --baseline aligned
+--budget 10 --protocols P0`: dA_last +0.847 (0.68x), dA_inc +0.298 (0.69x),
+dF_last -0.920 (0.48x) -- all directions right, all within 3-seed noise ->
+SCREEN_INCONCLUSIVE. P_w 27.427 vs 27.500 = -0.073pp; `cycle02_gates` gate1 P0 PASS
+(floor -0.30). C007 combo does NOT degrade plasticity.
+
+C007 P3 only 1/3 (s0 just landed) -> no double-protocol gate, NO promotion yet.
+Other completions: C008/C009 P3 s0 (1/3 each). C008/C009 P0 still 2/3 (s2 running).
+Baseline -> 253; watchdog re-armed.

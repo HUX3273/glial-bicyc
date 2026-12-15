@@ -2707,3 +2707,11 @@ at task~7 (GPU5). No 200ep verdict yet. Watchdog re-armed (baseline 300).
 canonical-verified. C011 P0 30ep s0 = 34.790/46.923/9.280 (00:36 -> 01:11, 35 min);
 C011 P0 queue now on s1 (GPU5). C004/C006 P0 200ep s1 both running (GPU6/7).
 No 30ep verdict yet. Watchdog re-armed (baseline 301).
+
+---
+
+## R256 — C011 P0/30ep s1 landed (34.730/47.589/10.010); P0 2/3
+
+canonical-verified. C011 P0 30ep = 2/3 (s0 34.790/46.923/9.280, s1 here); s2 running
+on GPU5. C004/C006 200ep P0 s1 at task1 (GPU6/7). No 30ep verdict yet. Watchdog
+re-armed (baseline 302).

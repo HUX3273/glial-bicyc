@@ -2102,3 +2102,16 @@ GPU0/1 REF_PROBE 30ep (P0/P3 s0, Gate2 budget-matched baseline);
 GPU2/3 C007, GPU4/5 C008, GPU6/7 C009 (10ep x3, P0/P3); C010 chained on GPU6/7
 after C009 (cycle04_c010_chain.sh). Mature onset throughout (no C001 gate).
 Watchdog to be re-armed; P_w floor (<0.30pp) auto-promotion per Brain Step 3.2.
+
+---
+
+## R214 — CYCLE-04 watchdog false wake (2 legacy-smoke events); all 8 jobs early, no verdict
+
+Watchdog reported the two LEGACYSMOKEC04P0/P3 runs as new completions; they are my
+own Gate-1 smokes (already analysed in R213), arriving after the baseline was set to
+240. Self-inflicted event jump (same class as R169/R181). LIVE TABLE shows all 8
+CYCLE-04 jobs at task 0-1 (just started): REF_PROBE 30ep P0/P3, C007/C008/C009 10ep
+P0/P3. P0 three candidates all show last_acc 33.47 and two P3 show 19.87 at task 0-1,
+but the structural operators only activate at mature onset (task>=5/10), so identical
+early accuracy is expected and NOT evidence of inertness -- acc_tag at completion is
+the decisive check. Baseline -> 242; watchdog re-armed. No action on candidates.

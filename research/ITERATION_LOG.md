@@ -2203,3 +2203,25 @@ best on P0 A_last, but within noise -- no ranking claim yet. P3 will be decisive
 
 All three combos' P3 still 1/3 (s1 running at task 8-9); REF_PROBE 30ep P3 at task 18.
 No promotion. Baseline -> 255; watchdog re-armed.
+
+---
+
+## R220 — Both 30ep REF_PROBE baselines landed; final-task telemetry fallback is SYSTEMATIC
+
+REF_PROBE P3/30ep landed (21.770/35.603/10.410, canonical-verified). Together with
+P0 (R216, 34.610/46.948/9.300) the budget-matched Gate2 baselines are COMPLETE.
+Telemetry audit confirms the R216 final-task fallback is SYSTEMATIC, not P0-specific:
+P3 tasks 16-18 show real gap 1096.95 / op_cond 53955.4, but task 19 (final) falls back
+to 0/1. Root cause still undiagnosed; not fixing mid-campaign (all in-flight runs must
+share one code version). Since the SAME fallback will occur in every candidate's final
+task, Gate2 relative comparisons excluding the final task are apples-to-apples.
+
+Budget-matching matters: 30ep REF P3 cov_max_cond=18398 vs the old 10ep REF=626906 --
+a 34x difference purely from budget, confirming the 10ep REF could not gate 30ep candidates.
+
+30ep REF telemetry baselines (Gate2, tasks 0..T-2, last-window):
+P0 gap~528 / op_cond~4252 / cov~10467 / rank~13.4;
+P3 gap~1097 / op_cond~53955 / cov~18398 / rank~11.1.
+
+C010 chain still waiting: C009 GPU7 queue (PID 59646) alive at P3 s1; GPU6 done.
+Three combos' P3 s1 at task 14. No promotion. Baseline -> 256; watchdog re-armed.

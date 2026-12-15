@@ -1902,3 +1902,20 @@ P_w does not degrade, so the structural mechanism is not the old scalar failure.
 30ep inventory: C006 both protocols 3/3 (R198/R202); C003 P0 3/3 (here), P3 2/3;
 C002/C004 each P0 2/3 + P3 2/3 (s2 running on all). No 200ep without Brain.
 Watchdog re-armed.
+
+---
+
+## R206 — C004 P0/30ep x3 SCREEN_INCONCLUSIVE (directions right, within noise)
+
+C004 P0/30ep reached 3/3 (s0 35.020/46.990/8.980, s1 34.720/47.674/9.770,
+s2 34.580/46.897/8.560; s2 canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last +0.447 (0.39x), dA_inc +0.120 (0.43x),
+dF_last -0.323 (0.29x), P_w 43.877 vs 43.753 = +0.124pp (no degradation).
+Verdict: SCREEN_INCONCLUSIVE (three directions right, all within 3-seed noise).
+This is weaker than C004's 10ep SCREEN_PASS (dA_last +1.723, dA_inc +0.616) --
+another short-budget-margin decay at 30ep, consistent with the campaign's C30 lesson,
+though P_w still does not degrade.
+
+30ep status: C006 both protocols 3/3 (done); C003/C004 P0 3/3 (done), P3 2/3;
+C002 P0 2/3 (s2 not landed -- 2 summaries on disk, no s2), P3 2/3. All P3 s2 for
+C002/C003/C004 still running (task 4-9). No 200ep without Brain. Watchdog re-armed.

@@ -1748,3 +1748,25 @@ C004 each 2/3 (s2 running, task 4-7) -- the third seed is not landed yet. Brain
 Step 3 promotion requires BOTH P0 and P3 10ep x3; NO promotion launched until the
 P3 s2 seeds complete and pass their own screen + P_w floor. Then 30ep promotion
 becomes authorized. Registry restored, worktree clean. Watchdog re-armed.
+
+---
+
+## R193 — PROMOTION: C002 + C003 auto-promoted to 30ep x3 (both protocols, gate 1 PASS)
+
+C002 P3 and C003 P3 s2 landed (C002 s2 8.980/22.026/13.090; C003 s2 8.990/21.967/13.030),
+canonical-verified. Both candidates now have complete 10ep x3 on BOTH P0 and P3.
+Ran Brain's own `cycle02_gates.py` gate 1 (dP_w >= -0.30pp on both protocols):
+- C002: P0 dP_w -0.130pp PASS, P3 +0.903pp PASS -> OVERALL PASS
+- C003: P0 dP_w -0.170pp PASS, P3 +0.853pp PASS -> OVERALL PASS
+(final_verdict screens: C002 P0 SCREEN_PASS / P3 SCREEN_PASS; C003 P0 SCREEN_PASS /
+P3 SCREEN_INCONCLUSIVE -- but Brain Step 3.2's promotion criterion is numerical
+integrity + P_w floor, NOT metric significance; both clear the floor on both protocols.)
+
+Per Brain Step 3.2 pre-authorization, auto-promoted C002 and C003 to 30ep x3 on both
+P0 and P3 (mature onset, same variant, new budget = new identity). gate 2 recency
+field remains NOT_DECIDABLE (R179: same placeholder in REF and candidates); it is a
+200ep-preceding stability check, not a Step 3.2 10->30 promotion requirement.
+
+C004: P0 gate 1 PASS (+0.423pp), P3 only 2/3 (s2 running on GPU5, task 19). Will
+evaluate and promote to GPU4 when its P3 s2 lands and clears the floor. C006 30ep
+s1 running on GPU6/7. Registry restored; worktree clean.

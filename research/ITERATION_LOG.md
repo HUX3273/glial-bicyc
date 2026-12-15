@@ -1279,3 +1279,25 @@ H6-REF telemetry definition.
 
 C001 P0/200ep x3 still RUNNING (epochs 598-792). No formal-budget verdict exists yet.
 Local registry restored to committed state; scratch files removed; worktree clean.
+
+---
+
+## R172 — FIRST formal-budget C001 seed landed (P0/200ep s2); s0/s1 still running
+
+`H6-RESET_s2_..._C001F200P0` COMPLETED = 52.580/65.167/12.560 (P_w 65.140).
+Canonical-verified from its raw 10x10 matrix: recompute == recorded exactly. Identity
+`h6_variant=C001` is present in runtime_identity.json and now flows into the registry
+knobs (R168 fix); h6_variant is absent from summary.json by design, not a defect.
+
+Same-seed pair vs aligned B0 s2 (53.050/65.700/17.320, P_w 69.720):
+    dA_last +0.180 / dA_inc -0.533 / dF_last -4.760
+Single-seed, direction-only observation. NOT a verdict — the three-metric rule needs
+all three paired seeds. Note the signature: F_last improves strongly (-4.76) while
+BOTH accuracy metrics are flat-to-worse, i.e. P_w drops ~4.6 pp vs the matched
+baseline. This is the same "learns less, forgets less" pattern seen in other H6
+variants; it does not yet show the mid-chain plasticity gain C001 was meant to test.
+
+C001 P0/200ep s0/s1 still RUNNING (task 8-9, epochs 1704-1890, last acc ~87-90),
+near completion. No verdict issued, no new launch. Watchdog restarted to catch them;
+with three seeds the aligned-baseline `final_verdict` becomes decidable and will be
+the first formal-budget test of the continuous PR gate.

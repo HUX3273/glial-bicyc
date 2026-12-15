@@ -2699,3 +2699,11 @@ on GPU5. No 200ep verdict (need 3 seeds). Watchdog re-armed (baseline 299).
 canonical-verified. C006 P0 200ep s0 = 53.540/65.574/13.800 (22:08 -> 01:01, 2h53m);
 C006 P0 1/3, queue now on s1 (GPU7). C004 P0 s1 also running (GPU6). C011 30ep P0 s0
 at task~7 (GPU5). No 200ep verdict yet. Watchdog re-armed (baseline 300).
+
+---
+
+## R255 — C011 P0/30ep s0 landed (34.790/46.923/9.280); P0 1/3
+
+canonical-verified. C011 P0 30ep s0 = 34.790/46.923/9.280 (00:36 -> 01:11, 35 min);
+C011 P0 queue now on s1 (GPU5). C004/C006 P0 200ep s1 both running (GPU6/7).
+No 30ep verdict yet. Watchdog re-armed (baseline 301).

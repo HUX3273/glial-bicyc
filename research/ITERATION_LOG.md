@@ -1622,3 +1622,27 @@ which is expected at 10ep where the structural router starts only at mature onse
 Investigated a possible stall (C002 P0 s0 appearing frozen in LIVE TABLE): false
 alarm from truncated run-prefix display; the queue log shows s2 at task 6/epoch 2
 with mtime 11:35,进程 healthy. No intervention.
+
+---
+
+## R185 — STALL = GPU0 hardware fault on C002 P0 s0; archived + auto-rerun queued
+
+Watchdog raised STALL on C002 P0 s0 (dbff83..., task 0 / epoch 10 unchanged 23 min).
+Real diagnosis (not the truncated-prefix false alarm of R184): the s0 stderr shows
+`RuntimeError: CUDA error: an illegal instruction was encountered` at task 0
+create_distributions -- the known GPU0 hardware instability (server manual; R53
+historical GPU0 fault). queue.sh ignores rc and proceeded to s1 (completed 11:27,
+A 18.720/30.548/9.450 sha 26b292cc) and s2 (running task 5+ at 11:38). Only ONE run
+in all CYCLE03 dirs has this error; it is GPU0 hardware, NOT a wiring bug.
+
+Actions (within operating discipline, no new experiment): archived the aborted s0
+run dir to `C002_SCREEN_P0_CYCLE03/_aborted_gpu0_fault_s0_20261215/` (path contains
+_aborted -> registry marks ARCHIVED, never evidence). Launched a rerun driver
+(`c002_s0_rerun.sh`, PID 65352) that waits for the GPU0 queue to finish, then
+resubmits C002 P0 s0 with the SAME params/tag on GPU0. This restores the 3-seed set
+without manual babysitting.
+
+Also landed (real completions this cycle): C003 P0 s1 18.640/30.543/9.540,
+C004 P0 s1 19.520/30.889/9.440. Status: C003/C004 P0 have s0+s1 (s2 running);
+C002 P0 has s1 (s0 rerun queued, s2 running). Still NO complete 10ep x3 for any
+candidate -> no promotion verdict. Event baseline -> 206; watchdog re-armed.

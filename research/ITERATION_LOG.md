@@ -1657,3 +1657,17 @@ queue (40178) has ended and will resubmit s0 shortly. Event baseline -> 207.
 No promotion verdict yet (C002 P0 still needs the s0 rerun; C003/C004 P0 need s2;
 C006 has no completed seed). LIVE-TABLE C006 P0 last_acc drop 55.77->11.35 at
 task 9 is the normal TAw reset at a new task, not a fault. Watchdog re-armed.
+
+---
+
+## R187 — C006 P0/30ep s0 landed; C002 s0 rerun confirmed running; no 3-seed set
+
+C006 P0/30ep s0 = 34.520/47.089/8.780, canonical-verified from raw 10x10 matrix
+(sha a7a5b57646a0be42...). Single-seed direction vs aligned B0 P0/30ep s0
+(34.100/46.748/9.130): +0.420/+0.341/-0.350 -- all three point right, but ONE seed
+is not a verdict. C002 P0 s0 rerun dir re-created and run visibly progressing (task 2),
+so the R185 auto-rerun worked.
+
+Inventory (completed summaries, aborted excluded): C002/C003/C004 P0=2 each,
+P3=1 each; C006 P0=1, P3=0. No candidate has 10ep x3 or 30ep x3 -> no promotion
+decision, no P_w floor check. Event baseline -> 208; watchdog re-armed.

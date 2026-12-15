@@ -1406,3 +1406,34 @@ restart from 10ep; their inert 10ep rows stay as the negative control.
 U20 10ep P0 s0 smoke on the post-wiring tree; require `acc_tag_sha256 =
 53c0a114aea46a27d1eba442...` and metrics 20.090/31.542/8.460 (R146 baseline). No
 candidate is launched until this passes.
+
+---
+
+## R176 — CYCLE-03 Step 1a complete; legacy bit-identity smoke running (gate not yet passed)
+
+Wired all four structural groups into the real tree (server commit `27d1d6a`, local
+commits `e2a631d`/`21521a1`), with audited anchors recorded in R175:
+- C002/C003: `lebt_controller.build():747` now replaces the unsupervised `U_old` with
+  a discriminative SxS basis via `_h6_hooks.discriminative_old_basis` (new facade method
+  + router `build_full_discriminative_basis`). C002 = class-centred scatter with
+  within-class penalty; C003 = centred class-mean EFM-grad proxy. Both keep DxD shape
+  and orthonormality (new unit tests pass).
+- C004: covariance shrink on the REAL state write `self.covs[c]=cov_new` in
+  `_adapt_routed` (hop/sample-aware, identity transform since A_g already transported
+  via sampling); angular-SCC replaces the Euclidean pair term in `_distill_routed`.
+  Persistent per-class hop counters added, maintained for every enabled h6 variant.
+- C006: Bayes temperature + entropy fusion wired into the APG eval telemetry probe
+  (`bicyc_apg.py::eval`), replacing the uncalibrated -Mahalanobis^2 logits. This is
+  EXACTLY Brain §3.4's "replace uncalibrated Gaussian log-likelihood" at the file Brain
+  named; it does NOT touch the shared base `bicyc.py` classification path (which uses
+  argmin Mahalanobis distance) -- recorded as the safer reading of the directive.
+- Gate config: C002/C003/C004 explicitly set use_continuous_gate=False,
+  use_drift_refresh=False (Brain Step 2); C001/C006 identity unchanged.
+
+Verification so far: local py_compile OK on all 5 files; server unit tests 8/8 OK
+(incl. 2 new CYCLE-03 tests: legacy facade fully inert + discriminative basis shape/
+orthonormal). Server tree clean after commit. Smoke launch needed LD_LIBRARY_PATH fix
+(first attempt smoke3 died on PIL/libstdc++ import; smoke4 relaunched correctly):
+`--h6-variant legacy` U20 10ep P0 s0 on server HEAD 27d1d6a, awaiting completion.
+**Gate is NOT passed yet** -- no candidate launched until acc_tag_sha256 == 53c0a114...
+and metrics 20.090/31.542/8.460 are confirmed.

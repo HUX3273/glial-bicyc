@@ -2411,3 +2411,19 @@ promoted C010 to 30ep x3 on P0+P3 (GPU6/7, mature onset, new budget identity).
 All four combos (C007/C008/C009/C010) have now cleared double-protocol gate1 and
 entered 30ep. This completes the 10->30 promotion phase for CYCLE-04. NO 200ep
 without Brain. Watchdog re-armed.
+
+---
+
+## R237 — Status check: C007 P0 s2 silent death on GPU0; relaunched on GPU2; ETA ~22:05
+
+On status check, 14/24 CYCLE-04 30ep seeds had landed (C007 4, C008 5, C009 5,
+C010 0). C007 P0/30ep s2 had died silently at task 8 epoch 29 on GPU0 (diag last
+write 18:54, no summary, process gone; run_record GPU0 — same unstable card as
+R185/R208). Its partial dir was archived as `_aborted_c007p0s2_killed_20261215`
+(never evidence) and seed 2 was relaunched identically on GPU2 (19:29). No code,
+config, or seed change.
+
+Remaining 10 runs: C007 P0 s2 (GPU2, ~20:00), C007/C008/C009 P3 s2 (GPUs 1/5/3,
+~20:13-20:18), C010 P0 s0/s1/s2 (GPU6, s0~19:49, s2~20:49), C010 P3 s0/s1/s2
+(GPU7, s0~20:15, s2~22:05). Bottleneck = C010 P3 s2 ~22:05; verdict + table ~22:30.
+Received 30ep P0 verdicts remain C009 and C008 SCREEN_INCONCLUSIVE (R234/R235).

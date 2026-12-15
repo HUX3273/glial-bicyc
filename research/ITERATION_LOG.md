@@ -1792,3 +1792,11 @@ canonical-verified. C006 P0 30ep = 2/3 (s0 34.520/47.089/8.780, s1 35.260/48.004
 P3 1/3. All C002/C003/C004 30ep promotion queues are at task 0-15 (just started,
 ~2-4h remaining at 30ep). No 30ep x3 set complete -> no verdict. This is the long
 budget phase; watchdog stays armed. No action beyond canonical verification.
+
+---
+
+## R196 — C006 P3/30ep s1 landed (21.630/35.433/11.000); 30ep phase ~halfway
+
+canonical-verified. C006 P3 30ep = 2/3 (s0 21.050/34.665/10.170, s1 21.630/35.433/11.000),
+P0 2/3. All C002/C003/C004 30ep queues at task 7-12 (~halfway), C006 s2 starting.
+No 30ep x3 complete -> no verdict. Long-budget phase continues; watchdog armed.

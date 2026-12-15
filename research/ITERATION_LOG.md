@@ -1351,3 +1351,58 @@ items for the next Brain ruling are unchanged and now include this result:
 (c) whether to fill C001 P3/30ep s1/s2 (screen was INCONCLUSIVE at 1 seed, R171);
 (d) whether to close with NOT_YET + mechanism diagnosis or authorize a new mechanism.
 Registry restored to committed state; scratch removed; worktree clean.
+
+---
+
+## R175 — CYCLE-03 Step 1 start: audited wiring plan (Brain directive vs real tree)
+
+Brain authorized CYCLE-03 (structural wiring + 10ep->30ep screens), ruling C001
+falsified, rejecting closure, and approving wiring of C002/C003/C004 + C006 re-screen.
+Executor performed a full code audit before touching training code and found the
+directive's wiring spec was written against a STALE snapshot (0aca7e52). Real anchors
+at HEAD 5847c05 differ; recorded here so the wiring is honest and auditable.
+
+**Four audited divergences (all verified by reading the actual source):**
+
+1. **C002/C003 spectral basis.** Brain spec says replace at `bicyc_lebt.py:772
+   _distill_routed`. In the real tree the old-space eigenbasis `U_old` is BUILT at
+   `lebt_controller.build():747` (`lam, U_old = torch.linalg.eigh(Sig_n)`); `_distill_routed`
+   only CONSUMES the already-built `ctl.U_old/P_A/P_D`. Wiring only at 772 cannot change
+   the routing masks -> C002/C003 would stay inert (repeat of R165). Decision: wire at
+   the real source, `build():747`, via `self.appr._h6_hooks.router` (controller holds
+   `self.appr`). Brain's `spec_router` name does not exist; the real facade method is
+   `_h6_hooks.spectral_masks(z, labels, grad_z)`.
+
+2. **labels / grad_z availability.** Brain spec wants current-batch labels (C002) and
+   classifier logit gradients (C003). `_distill_routed` has neither labels nor a logit
+   tensor. `build()` has stored engrams (`appr.means[:n_old]`, `appr.covs_raw[:n_old]`)
+   but no batch labels. Decision: use the CLASS-CENTRED proxy available at build time —
+   treat each stored old class mean as a class centre (labels = 0..n_old-1) for C002's
+   `class_centered_sb`, and use centred-mean scatter as the EFM-curvature proxy for C003
+   `efm_grad`. This is a real discriminative basis (not unsupervised SVD) and is what
+   "protects discriminative subspace" means in an exemplar-free setting. Documented as
+   an implementation choice of the Brain's intent, not a literal transcription.
+
+3. **C006 Bayes readout.** Brain spec says the Bayes readout is in `bicyc_apg.py:92`.
+   Real Bayes classification readout is in the SHARED base `bicyc.py::eval` (line 681),
+   using Mahalanobis distance argmin. APG only computes a telemetry logit probe in
+   `eval` (line 220). Decision: C006's `use_bayes_temp_calib`/`use_entropy_fusion` will
+   be wired as an OPT-IN branch in `bicyc.py::eval`, guarded by `_h6_hooks` presence +
+   cfg switches. Legacy/official paths (no hooks / switches off) stay bit-identical,
+   proven by smoke. Touches shared base — highest-risk edit, done last, verified hardest.
+
+4. **task_scales length-10.** Brain asks to "remove the fixed task_scales length-10
+   limit". Already done in R144: `_task_scale()` at `bicyc_lebt.py:519` is index-safe
+   (neutral 1.0 beyond the list); T20 runs without crash. No change needed; recording
+   to avoid a redundant/risky edit.
+
+**Gate config:** Brain Step 2 forbids binding C002/C003/C004 to C001's early continuous
+gate. `config.py` base currently sets `use_continuous_gate=True, use_drift_refresh=True`
+for ALL variants. Decision: override these to False for C002/C003/C004 only in the
+variant table (C001/C006 keep historical identity). Mechanism change => those three
+restart from 10ep; their inert 10ep rows stay as the negative control.
+
+**Legacy bit-identity protocol:** before any candidate run, run `--h6-variant legacy`
+U20 10ep P0 s0 smoke on the post-wiring tree; require `acc_tag_sha256 =
+53c0a114aea46a27d1eba442...` and metrics 20.090/31.542/8.460 (R146 baseline). No
+candidate is launched until this passes.

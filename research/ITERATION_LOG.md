@@ -2055,3 +2055,31 @@ Both fixes are inside the telemetry probe (no_grad, diagnostic-only), reached ON
 hooks.telemetry exists (non-legacy). Legacy eval returns before the probe -> bit-identity
 preserved. Will re-run legacy P0/P3 smoke after the edit. Documenting the divergence
 from Brain's stale assumption before touching code.
+
+---
+
+## R212 — CYCLE-04 Step1/2 done (pending legacy gate): Gate2 root causes + C007-C010 registered
+
+Step1a (Gate2 telemetry fixes, server commit d2d5d6297 / local 9e74c52):
+Brain claimed logits/targets/num_old/linear_A/D were not passed. Audit (R211) showed
+they ARE passed; the placeholders had TWO different real causes, both fixed:
+(1) recency_gap=0 because eval uses tst_loader[u] (new classes only) -> old_mask empty.
+    Fix: `bicyc_lebt_apg.py::eval` now prefers an old-class batch from the base class's
+    cached `self.val_data_loaders[:t]` (global labels) for the probe.
+(2) op_cond=1 because multiplier=32 makes adapter's first Linear [2048,64], so the
+    old guard S==32S failed. Fix: `H6TelemetryMonitor` now composes the end-to-end
+    SxS map W2@W1 for each of A/D and measures kappa(W_A@W_D).
+Both inside the no_grad telemetry probe, reached only when hooks.telemetry exists.
+Unit tests 10/10 OK incl. 2 new Gate2 tests (op_cond>1 on multiplier=32 Sequential;
+recency_gap=2.0 on synthetic old-class logits). Legacy eval returns before the probe.
+
+Step2 (config.py): registered C007=C003+C004, C008=C003+C006,
+C009=C003+C004+C006 (main), C010=C002+C004+C006 (parallel control). All set
+use_continuous_gate=False/use_drift_refresh=False (mature onset). spectral_basis_mode
+mutual exclusion respected: C007/8/9=efm_grad, C010=class_centered_sb (with
+sb_within_alpha=0.10). Anchors match Brain table.
+
+Step1b IN PROGRESS: legacy bit-identity regression P0+P3 (LEGACYSMOKEC04P0/P3 on
+server HEAD d2d5d6297) running; must reproduce 53c0a114.../4f4abf70... before any
+candidate launch. Launch scripts prepared (cycle04_launch.sh, cycle04_c010_chain.sh)
+but NOT executed. No CYCLE-04 candidate launched yet.

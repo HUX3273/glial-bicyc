@@ -1561,3 +1561,32 @@ C002/C003/C004 P0 seed0 show identical early acc 25.30 and P3 41.60, but task-0/
 accuracy does NOT exercise the structural operators (onset is mature, task>=5), so
 this is NOT evidence of inertness. The decisive check remains acc_tag_sha256 after
 completion (R165 criterion). Awaiting genuine candidate completions.
+
+---
+
+## R182 — MILESTONE: C003/C004 structural inertness RESOLVED (distinct acc_tag)
+
+Two genuine candidate completions (P0/10ep s0): C003 = 18.860/30.530/8.270,
+C004 = 19.560/30.704/7.880. Both canonical-verified from their raw 10x10 matrices
+(recompute == recorded exactly).
+
+**Decisive inertness check (R165 criterion):** acc_tag_sha256
+- C003 new: a5ab8049fe44f194... (C003S10P0, HEAD 4644c7372)
+- C004 new: e01ececa3f76b1df... (C004S10P0, HEAD 4644c7372)
+- Historical INERT C002/C003/C004 (CYCLE-02, same task/seed/budget): all
+  cdca45e2b5f3ddb27a... (identical to each other = the wiring-gap signature)
+
+The new hashes are distinct from each other AND from the inert baseline: the
+structural operators now genuinely enter the training stream. The R165/R167 blocker
+is RESOLVED for C003 and C004. This is the key scientific unlock of CYCLE-03.
+
+Single-seed direction vs aligned B0 P0/10ep s0 (17.530/30.094/10.240):
+- C003: +1.330 / +0.436 / -1.970
+- C004: +2.030 / +0.610 / -2.360
+All three metrics point the right way, but this is ONE seed at a SCREENING budget:
+NO promotion decision, NO verdict. C002 P0 s0 still running (task 0). C006 30ep early.
+
+Next: wait for all three seeds per protocol; apply Brain Step 3 promotion rule
+(numerical integrity + P_w degradation < 0.30pp vs B0-H6WEIGHT) only on complete
+10ep x3. Re-arm watchdog. No explicit event baseline change needed (these two are
+genuine candidate completions, now counted in the watch state).

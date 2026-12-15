@@ -1697,3 +1697,13 @@ adjudicated. GPUs 2/4 are idle (their P0 queues finished) but I will NOT spend t
 on a partial-protocol promotion -- waiting for P3 to reach 3 seeds. C002 P0 still
 needs its faulted s0 rerun (in progress). Registry restored to committed state;
 scratch removed; worktree clean. Watchdog re-armed.
+
+---
+
+## R189 — C003 P3/10ep s1 landed (7.540/21.671/12.680); no new 3-seed set
+
+Progress inventory (CYCLE03 run_dir, completed): C002 P0 2/3 (await s0 rerun),
+P3 1/3; C003 P0 3/3 (SCREEN_PASS in R188), P3 2/3 (s2 just started task 0);
+C004 P0 3/3 (SCREEN_PASS R188), P3 1/3; C006 P0 1/3, P3 0/3. No new complete
+10ep x3 beyond the two P0 sets already decided in R188 -> no P3 verdict, no
+promotion. C003 P3 s2 is the nearest decision point. Watchdog re-armed.

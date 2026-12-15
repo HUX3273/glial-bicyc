@@ -1514,3 +1514,31 @@ diag baseline is now LOCKED to REF_PROBE telemetry:
 
 Gate 2 status -> DIAGNOSTIC_BASELINE_LOCKED for cov_max_cond / effective_rank;
 recency_logit_gap field explicitly NOT_DECIDABLE. This unblocks Step 2.
+
+---
+
+## R180 — CYCLE-03 Step 2 LAUNCHED: 8 GPUs, four structural candidates
+
+After Step 1 fully cleared (Gate 1 legacy bit-identity P0+P3 passed in R177/R178;
+Gate 2 diag baseline locked in R179), launched the Brain Step 2 matrix at 2026-12-15
+11:13 UTC+8 on server HEAD 4644c7372 (clean tree). All use DEFAULT mature onset
+(`--lossnorm off`, no `--lebt-onset count`) per Brain's design correction -- C001's
+early smooth gate is NOT bound. launch script: `work_gate0/cycle03_launch.sh`.
+
+| GPU | candidate | protocol | budget | seeds | run dir |
+|---|---|---|---|---|---|
+| 0 | C002 | P0 | 10ep | 0/1/2 | C002_SCREEN_P0_CYCLE03 |
+| 1 | C002 | P3 | 10ep | 0/1/2 | C002_SCREEN_P3_CYCLE03 |
+| 2 | C003 | P0 | 10ep | 0/1/2 | C003_SCREEN_P0_CYCLE03 |
+| 3 | C003 | P3 | 10ep | 0/1/2 | C003_SCREEN_P3_CYCLE03 |
+| 4 | C004 | P0 | 10ep | 0/1/2 | C004_SCREEN_P0_CYCLE03 |
+| 5 | C004 | P3 | 10ep | 0/1/2 | C004_SCREEN_P3_CYCLE03 |
+| 6 | C006 | P0 | 30ep | 0/1/2 | C006_SCREEN_P0_CYCLE03 |
+| 7 | C006 | P3 | 30ep | 0/1/2 | C006_SCREEN_P3_CYCLE03 |
+
+All 8 queue.sh processes confirmed alive; all 8 GPUs showing memory use. Variant
+identity flows through `h6_variant` (verified in R168/R171 registry fix). Acceptance
+baseline remains B0-H6WEIGHT (lambda_bi 2.95); three metrics from canonical evaluator
+on raw matrices; paired by seed. Next: re-arm the watchdog; auto-promote per Brain
+Step 3 (numerical integrity + P_w degradation < 0.30pp vs B0-H6WEIGHT) only after
+10ep x3 lands; DISCARD failures. Full 30ep cross-protocol results -> Brain for C007.

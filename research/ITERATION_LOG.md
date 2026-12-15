@@ -2731,3 +2731,12 @@ its single components C004 (+0.447/+0.120/-0.323) and C006 (+0.407/+0.236/-0.247
 the F_last improvement is smaller in magnitude than either single component, though
 still in the right direction. C011 P3 30ep queue now running on GPU5 (s0 task0).
 C004/C006 200ep P0 s1 still running (GPU6/7). Watchdog re-armed (baseline 303).
+
+---
+
+## R258 — C011 P3/30ep s0 landed (22.160/35.606/9.710); P3 1/3
+
+canonical-verified. C011 P3 30ep s0 = 22.160/35.606/9.710 (02:22 -> 03:18, ~56 min),
+vs P3 30ep baseline mean 19.910/34.453/11.147 (single seed, no verdict yet). P3 s1
+running on GPU5. C004/C006 200ep P0 s1 still running (GPU6/7). Watchdog re-armed
+(baseline 304).

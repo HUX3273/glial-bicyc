@@ -2772,3 +2772,23 @@ No 200ep verdict yet. Watchdog re-armed (baseline 306).
 canonical-verified. C011 P3 30ep = 2/3 (s0 22.160/35.606/9.710, s1 here); s2 running
 on GPU5. Last C011 30ep seed. C004 P0 200ep s2 and C006 P0 200ep s2 running (GPU6/7).
 Watchdog re-armed (baseline 307).
+
+---
+
+## R262 — C011 P3/30ep x3 SCREEN_PASS (+1.717/+0.759/-0.590); C011 screen complete
+
+C011 P3/30ep reached 3/3 (s0 22.160/35.606/9.710, s1 21.170/34.893/10.730,
+s2 21.550/35.137/11.230; canonical-verified). `final_verdict --budget 30 --protocols P3
+--baseline aligned`: dA_last +1.717 (1.34x MDE), dA_inc +0.759 (1.32x), dF_last -0.590
+(better, 0.29x), P_w 32.183 vs 31.057 = +1.126pp -> SCREEN_PASS.
+
+C011 30ep summary: P0 INCONCLUSIVE (+0.370/+0.121/-0.117, P_w +0.254pp), P3 PASS
+(+1.717/+0.759/-0.590, P_w +1.126pp). Compared to components at 30ep:
+- C004: P0 +0.447/+0.120/-0.323; P3 +1.443/+0.537/-0.603
+- C006: P0 +0.407/+0.236/-0.247; P3 +1.557/+0.648/-0.593
+C011's P3 A_last (+1.717) is slightly above both components (C004 +1.443, C006 +1.557),
+P3 P_w delta (+1.126) is above both, and its P0 F_last (-0.117) is less improved than
+either component. No C011 200ep launched (screen only, Brain reserves 200ep).
+
+GPU5 chain started C004 P3 200ep s1 at 05:00; C004/C006 P0 200ep s2 running on GPU6/7
+(task2). Watchdog re-armed (baseline 308).

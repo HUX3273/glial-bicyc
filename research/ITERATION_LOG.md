@@ -1437,3 +1437,22 @@ orthonormal). Server tree clean after commit. Smoke launch needed LD_LIBRARY_PAT
 `--h6-variant legacy` U20 10ep P0 s0 on server HEAD 27d1d6a, awaiting completion.
 **Gate is NOT passed yet** -- no candidate launched until acc_tag_sha256 == 53c0a114...
 and metrics 20.090/31.542/8.460 are confirmed.
+
+---
+
+## R177 — Gate 1 P0 legacy smoke PASSED (bit-identical); P3 smoke running
+
+Post-wiring legacy smoke on server HEAD `27d1d6a`, U20 10ep P0 s0
+(`--lebt-onset count --classes 20 --h6-variant legacy`):
+- metrics 20.090 / 31.542 / 8.460
+- `acc_tag_sha256 = 53c0a114aea46a27d1eba442b23c37a6047fbbcb97b825bed0fc981814c16074`
+
+Both are BYTE-IDENTICAL to the historical pre-wiring baseline (R146, LEGACYSMOKE2 on
+commit 32f09b57). The four structural wiring groups therefore do NOT perturb the
+frozen FROZEN_H6_EFF arithmetic. The `[FSCCL74_IDENTITY_WARN]` recorded-vs-recomputed
+run_config_hash warning is benign and expected: the commit changed, but acc_tag (the
+actual training arithmetic) is identical. This is the decisive check, not the hash.
+
+P3 legacy smoke (same params, seed 0, P3, GPU1) launched and running; reference is
+U20S10P3 (9.240/22.204/12.510). Gate 1 is only FULLY passed when P3 also matches.
+No candidate launched until then.

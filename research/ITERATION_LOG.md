@@ -2264,3 +2264,13 @@ cleared the double-protocol P_w floor and entered 30ep.
 C010 (class_centered_sb control) still at 10ep s0 (P0 task 5, P3 task 8). Its P0/P3
 10ep x3 will be screened and gate1-checked separately (no assumption from the efm_grad
 trio). No 200ep without Brain. Watchdog re-armed.
+
+---
+
+## R224 — C010 P0 10ep s0 landed (class_centered_sb triad wired); 30ep promotions early
+
+C010 P0/10ep s0 = 18.910/30.548/8.500 (canonical-verified), sha a662fede... -- distinct
+from the single-component C002 and all three efm_grad combos, confirming the
+class_centered_sb spectral branch is genuinely active in the triad. C010 P0 1/3,
+P3 s0 at task 13. Three 30ep promotions (C007/C008/C009) at task 2-8 (early).
+No 3-seed set for C010, no 30ep set complete -> no verdict. Watchdog re-armed.

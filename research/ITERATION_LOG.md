@@ -2437,3 +2437,22 @@ P_w 44.170 vs 43.753 = +0.417pp (no degradation). C010 P0 now 1/3 (s1 at task ~1
 C010 P3 s0 at task ~14. C007/C008/C009 P3 s2 and C007 P0 s2 (GPU2 rerun after
 GPU0 death, R237) all still running. No 30ep x3 set complete -> no verdict.
 Watchdog re-armed (baseline 283).
+
+---
+
+## R239 — C007 P0/30ep x3 SCREEN_INCONCLUSIVE: 10ep decay is 3/3 systematic on P0
+
+C007 P0/30ep reached 3/3 (s0 34.370/46.877/9.900, s1 34.010/47.493/10.600,
+s2 34.510/47.021/8.850; canonical-verified in gate0 registry).
+`final_verdict --baseline aligned --budget 30 --protocols P0`: dA_last -0.030
+(seed1 -0.710), dA_inc +0.064, dF_last +0.357 (WORSE), P_w 44.080 vs 43.753 =
++0.327pp (no degradation). Verdict: SCREEN_INCONCLUSIVE.
+
+All THREE efm_grad orthogonal combos now show the same P0 30ep decay from their
+10ep values (10ep -> 30ep dA_last):
+- C007: +0.847 -> -0.030 (dF -0.920 -> +0.357)
+- C008: +0.807 -> +0.270 (dF -1.013 -> +0.100)
+- C009: +0.870 -> -0.010 (dF -0.917 -> +0.327)
+Systematic across combos and replications; P_w never degrades in any. P0 30ep
+decision rests on C010 now. P3 30ep s2 for C007/C008/C009 in flight; C010 P0 s1
+and P3 s0 in flight. No 200ep. Watchdog re-armed (baseline 284).

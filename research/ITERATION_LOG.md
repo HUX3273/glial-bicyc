@@ -2527,3 +2527,57 @@ C010 P3 3/3 completes the whole 24-run CYCLE-04 matrix. Watchdog re-armed (basel
 canonical-verified. C010 P3 = 2/3 (s0 21.090/35.313/10.630, s1 here, s2 at task 2).
 s2 is the LAST remaining run of the CYCLE-04 30ep x3 matrix (ETA ~22:03).
 No verdict yet. Watchdog re-armed (baseline 291).
+
+---
+
+## R245 — CYCLE-04 COMPLETE: C010 P3 3/3 INCONCLUSIVE; all 24 30ep runs done, queues empty, full table
+
+Last run C010 P3/30ep s2 = 20.800/34.793/11.830 (canonical-verified), P3 3/3.
+`final_verdict --budget 30 --protocols P3`: dA_last +0.800 (0.58x MDE), dA_inc +0.409
+(0.66x), dF_last +0.103 (worse), P_w 31.960 vs 31.057 = +0.903pp -> SCREEN_INCONCLUSIVE.
+All 24 CYCLE-04 30ep runs (4 combos x 2 protocols x 3 seeds) landed; 0 queues, 0
+training processes. Watchdog NOT re-armed (stopped; DONE=292).
+
+### 30ep x3 performance vs B0-H6WEIGHT (paired same-seed; canonical metrics)
+
+| cand | P0 dA_last/dA_inc/dF_last | P0 P_w | P0 verdict | P3 dA_last/dA_inc/dF_last | P3 P_w | P3 verdict |
+|---|---|---|---|---|---|---|
+| C002 | +0.290/+0.067/+0.133 | +0.423 | PASS | +0.740/+0.299/-0.117 | +0.623 | PASS |
+| C003 | +0.343/+0.073/+0.113 | +0.457 | PASS | +0.820/+0.275/-0.177 | +0.643 | PASS |
+| C004 | +0.447/+0.120/-0.323 | +0.123 | INCONCLUSIVE | +1.443/+0.537/-0.603 | +0.840 | PASS |
+| C006 | +0.407/+0.236/-0.247 | +0.160 | PASS | +1.557/+0.648/-0.593 | +0.963 | INCONCLUSIVE |
+| C007 | -0.030/+0.064/+0.357 | +0.327 | INCONCLUSIVE | +0.840/+0.406/+0.083 | +0.923 | INCONCLUSIVE |
+| C008 | +0.270/+0.065/+0.100 | +0.370 | INCONCLUSIVE | +0.777/+0.411/+0.273 | +1.050 | PASS |
+| C009 | -0.010/+0.065/+0.327 | +0.317 | INCONCLUSIVE | +0.860/+0.422/+0.070 | +0.930 | INCONCLUSIVE |
+| C010 | -0.073/+0.054/+0.360 | +0.287 | INCONCLUSIVE | +0.800/+0.409/+0.103 | +0.903 | INCONCLUSIVE |
+
+No CYCLE-04 combo is double-protocol PASS; C008 alone has one PASS (P3) and its P0 is
+INCONCLUSIVE. All four combos' 10ep P0 advantage decays to noise at 30ep; P3 positives
+(0.78-0.86 A_last) also stay below MDE (0.58-0.76x). P_w never degrades (floor PASS).
+
+### Gate2 telemetry (seed0, terminal eval, tasks 0..T-2 only, median; final-task fallback excluded)
+
+| cand | P0 rank | P0 op_cond | P0 cov_max | P0 cov_med | P0 recency | P3 rank | P3 op_cond | P3 cov_max | P3 cov_med | P3 recency |
+|---|---|---|---|---|---|---|---|---|---|---|
+| REF30 | 13.38 | 4251.7 | 10466.8 | 2377.2 | 528.1 | 11.12 | 53955.4 | 18398.1 | 4475.2 | 1097.0 |
+| C002 | 24.10 | 1.0* | 9605.8 | 2477.9 | 0.0* | 16.25 | 1.0* | 18958.2 | 5015.6 | 0.0* |
+| C003 | 24.12 | 1.0* | 9285.6 | 2426.2 | 0.0* | 16.17 | 1.0* | 18995.3 | 4944.5 | 0.0* |
+| C004 | 20.20 | 1.0* | 9516.2 | 2476.3 | 0.0* | 16.49 | 1.0* | 24058.2 | 4493.2 | 0.0* |
+| C006 | 21.39 | 1.0* | 10545.1 | 2536.2 | 0.0* | 17.28 | 1.0* | 26636.2 | 4459.1 | 0.0* |
+| C007 | 16.53 | 9477.8 | 9090.7 | 2544.3 | 506.5 | 13.43 | 23814.0 | 16325.9 | 4911.7 | 880.3 |
+| C008 | 16.50 | 23674.7 | 9014.8 | 2479.8 | 231.7 | 13.45 | 45767.9 | 17292.7 | 4757.7 | 393.7 |
+| C009 | 16.68 | 6105.7 | 9148.1 | 2517.3 | 238.1 | 13.33 | 18861.7 | 16668.6 | 5001.8 | 391.8 |
+| C010 | 16.74 | 13592.9 | 9084.2 | 2487.4 | 241.0 | 13.34 | 43619.5 | 16831.2 | 4851.0 | 383.4 |
+
+*C002/C003/C004/C006 telemetry was written by pre-fix code (R211/R212): op_cond=1.0 and
+recency=0.0 are stale placeholders, not measurements; their rank/cov fields are real.
+C007-C010 and REF30 all run on the fixed probe -> their four fields are directly
+comparable. On the fixed-code comparison: recency gap is reduced vs REF on both
+protocols, most strongly for the bayes-containing combos C008/C009/C010 (P0 232-241 vs
+528; P3 384-394 vs 1097), while C007 (route+cov, no bayes) is only modestly lower
+(506/880). cov_max is slightly lower than REF for C007-C010 on both protocols;
+cov_median is slightly higher (+4-12%); op_cond is higher than REF on P0 for all four
+but lower or mixed on P3 (C007/C009 lower, C008/C010 slightly lower than 53955).
+Feature rank is higher than REF for all candidates.
+
+STATUS: 30ep screen matrix is CLOSED. No 200ep launched (brain-owned decision).

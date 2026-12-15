@@ -1800,3 +1800,12 @@ budget phase; watchdog stays armed. No action beyond canonical verification.
 canonical-verified. C006 P3 30ep = 2/3 (s0 21.050/34.665/10.170, s1 21.630/35.433/11.000),
 P0 2/3. All C002/C003/C004 30ep queues at task 7-12 (~halfway), C006 s2 starting.
 No 30ep x3 complete -> no verdict. Long-budget phase continues; watchdog armed.
+
+---
+
+## R197 — C003 P0/30ep s0 landed (34.470/46.824/9.650); first structural 30ep seed
+
+canonical-verified. This is the first 30ep seed from a promoted structural candidate
+(C003 P0; 1/3). Single-seed direction vs aligned B0 P0/30ep s0 (34.100/46.748/9.130):
++0.370/+0.076/-0.520 -- all three right, but ONE seed is not a verdict. Other 30ep
+queues at task 9-15. No 30ep x3 complete. Watchdog armed.

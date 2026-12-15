@@ -1825,3 +1825,11 @@ acceptance verdict (that needs 200ep x3).
 Also landed (each 1/3 of 30ep): C002 P0 s0 34.460/46.827/9.620,
 C004 P0 s0 35.020/46.990/8.980 (canonical-verified). C006 P3 30ep = 2/3 (s2 task 8).
 No double-protocol 30ep verdict for any candidate yet. Watchdog re-armed.
+
+---
+
+## R199 — C003/C002 P3/30ep s0 landed; 30ep sets still incomplete
+
+C003 P3/30ep s0 = 21.110/35.240/10.780, C002 P3/30ep s0 = 21.140/35.311/10.790,
+both canonical-verified. Each is 1/3 of its P3/30ep set. C006 P0 30ep is the only
+complete 30ep set (SCREEN_PASS, R198); C006 P3 2/3. No new verdict. Watchdog armed.

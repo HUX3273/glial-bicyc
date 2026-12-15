@@ -2284,3 +2284,10 @@ an orthogonal combination (1/3). Single seed at budget -> no verdict. C010 P0 10
 18.580/30.363/9.320 -> 2/3 (s2 at task 2); C010 P3 s0 at task 18. All other 30ep
 promotions early (s0 task 8-14, C009 P0 s1 starting). No 30ep x3 set complete.
 Watchdog re-armed.
+
+---
+
+## R226 — C007 P0 30ep s0 landed (34.370/46.877/9.900); no 30ep set complete
+
+canonical-verified. C007 P0 30ep = 1/3. C010 P3 s0 at task 19 (~complete); all
+30ep promotions still at s0/s1. No verdict. Watchdog re-armed.

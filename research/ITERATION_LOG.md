@@ -1671,3 +1671,29 @@ so the R185 auto-rerun worked.
 Inventory (completed summaries, aborted excluded): C002/C003/C004 P0=2 each,
 P3=1 each; C006 P0=1, P3=0. No candidate has 10ep x3 or 30ep x3 -> no promotion
 decision, no P_w floor check. Event baseline -> 208; watchdog re-armed.
+
+---
+
+## R188 — FIRST 10ep x3 sets complete: C003/C004 P0 SCREEN_PASS + P_w floor PASS
+
+C003 P0 and C004 P0 each reached 3 completed CYCLE03 seeds (canonical-verified
+individually in R182/R183/s2). Ran `final_verdict.py --baseline aligned --budget 10
+--protocols P0` on the refreshed registry:
+
+| cand | dA_last | dA_inc | dF_last | P_w cand vs base | P_w delta | verdict |
+|---|---:|---:|---:|---|---:|---|
+| C003 | +0.937 (1.08x) | +0.365 (2.01x) | -1.107 (0.58x) | 27.330 vs 27.500 | -0.170pp | SCREEN_PASS |
+| C004 | +1.723 (2.38x) | +0.616 (13.95x) | -1.300 (0.56x) | 27.923 vs 27.500 | +0.423pp | SCREEN_PASS |
+
+Brain Step 3.2 promotion gate = numerical integrity + P_w degradation < 0.30pp vs
+B0-H6WEIGHT. BOTH pass this gate on P0 (C003 -0.170pp, C004 no degradation).
+All three A/F deltas point the right way; A_inc margins clear MDE (2.01x / 13.95x),
+F_last margins are within noise at 10ep (expected -- small budget).
+
+**Decision: NO 30ep promotion launched yet.** Brain Step 3 conditions promotion on
+P0 AND P3 10ep x3 both landing; currently P3 has only s0 for each candidate. Also,
+gate 1 (R163) requires paired P_w on BOTH protocols, so a lone P0/30ep cannot be
+adjudicated. GPUs 2/4 are idle (their P0 queues finished) but I will NOT spend them
+on a partial-protocol promotion -- waiting for P3 to reach 3 seeds. C002 P0 still
+needs its faulted s0 rerun (in progress). Registry restored to committed state;
+scratch removed; worktree clean. Watchdog re-armed.

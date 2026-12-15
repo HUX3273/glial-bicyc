@@ -2812,3 +2812,24 @@ s2 53.340/65.752/13.990; canonical-verified). `final_verdict --budget 200 --prot
 
 GPU6 chain now started C004 P3 200ep s0; GPU5 chain running C004 P3 200ep s1;
 GPU7 finishing C006 P0 200ep s2 (2/3 already). Watchdog re-armed (baseline 309).
+
+---
+
+## R264 — C006 P0/200ep x3 NOT PASS: +0.213/-0.272/-2.747 (A_inc negative on 3/3 seeds); P_w -2.533pp
+
+C006 P0/200ep reached 3/3 (s0 53.540/65.574/13.800, s1 52.830/65.430/13.880,
+s2 52.630/65.605/14.580; canonical-verified). `final_verdict --budget 200 --protocols P0
+--baseline aligned`:
+- candidate mean 53.000 / 65.536 / 14.087 (SD 0.478/0.093/0.429)
+- baseline mean 52.787 / 65.808 / 16.833
+- paired deltas: dA_last +0.213 (0.30x MDE), dA_inc -0.272 (0.55x MDE, NEGATIVE on
+  all three seeds: -0.233/-0.487/-0.095), dF_last -2.747 (6.14x MDE, much better).
+- verdict: **NOT_YET** (mean criterion fails on A_inc; seeds passing all three: 0/3;
+  ladder also flagged missing 10ep stage in registry).
+- P_w 67.087 vs 69.620 = -2.533pp (same peak-proxy tradeoff as C004).
+
+Interpretation to carry: C006's 200ep P0 benefit is almost purely reduced forgetting;
+A_last is only +0.21 (within noise) and A_inc is consistently negative across all seeds.
+C004 P0 is the only formal 200ep PASS so far (R263, with P_w -2.19pp caveat).
+Remaining: C004 P3 200ep (s0/s1/s2 running on GPU5/6), C006 P3 200ep (s0 on GPU7, s1/s2 queued).
+Watchdog re-armed (baseline 310).

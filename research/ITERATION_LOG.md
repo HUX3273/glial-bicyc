@@ -2494,3 +2494,13 @@ double-protocol PASS; 200ep still reserved to Brain.
 
 Remaining: C010 P0 s1/s2, C010 P3 s1/s2 (P0 s1 task 9, P3 s1 task 3). Watchdog
 re-armed (baseline 288).
+
+---
+
+## R242 — C010 P0/30ep s1 landed (34.050/47.496/10.620); P0 2/3
+
+canonical-verified. C010 P0 = 2/3 (s0 34.340/46.890/9.830; s1 here; s2 running at
+task 2). C010 P3 s1 at task 6 (~1/3, s0 21.090/35.313/10.630). No 30ep set newly
+complete -> no verdict. C007-C009 all complete on both protocols (P0: 3x INCONCLUSIVE;
+P3: C008 PASS, C007/C009 INCONCLUSIVE). Remaining only C010 P0 s2 + P3 s1/s2.
+Watchdog re-armed (baseline 289).

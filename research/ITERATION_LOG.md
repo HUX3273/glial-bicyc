@@ -2581,3 +2581,28 @@ but lower or mixed on P3 (C007/C009 lower, C008/C010 slightly lower than 53955).
 Feature rank is higher than REF for all candidates.
 
 STATUS: 30ep screen matrix is CLOSED. No 200ep launched (brain-owned decision).
+
+---
+
+## R246 — CYCLE-05 launch: C011 registered; C004/C006 200ep + C011 10ep started on 4 free GPUs
+
+Brain CYCLE-05 ruling: DISCARD C007/C009/C010 (negative interaction: C004 angular SCC +
+proto-sep conflicts with C002/C003 adaptive routing); freeze C002/C003/C008; authorize
+formal 200ep x3 for C004 and C006 on P0+P3, plus parallel 10ep->30ep screen of the clean
+orthogonal pair C011 = C004 + C006 (raw_svd, no adaptive rank/soft mask/continuous gate).
+
+1. C011 registered in `src/approach/glia61/config.py` (local commit d12da34; server
+   4575c9e9e). Verified fields: raw_svd, adaptive_rank False, soft_mask False,
+   continuous_gate False, cov shrink 0.05/0.08 + angular SCC + proto_sep 0.05,
+   adaptive old_k + Bayes temp (eta 0.15) + entropy fusion. FROZEN_H6_EFF hash remains
+   2d93f81d692d... (unchanged).
+2. GPU availability: GPU1-4 are occupied by an external user's jobs (user sjc, DETR
+   train.py x4, started 20:37, 4.3GB/GPU). Not ours, not touched. Free GPUs: 0,5,6,7.
+3. Adapted launch (server `cycle05_launch.sh`, 22:08:41):
+   - GPU0: C011 P0 10ep seeds 0,1,2 sequential -> C011_SCREEN_P0_CYCLE05
+   - GPU5: C011 P3 10ep seeds 0,1,2 sequential -> C011_SCREEN_P3_CYCLE05
+   - GPU6: C004 P0 200ep seeds 0,1 queued -> C004_STAGE200_P0_CYCLE05
+   - GPU7: C006 P0 200ep seeds 0,1 queued -> C006_STAGE200_P0_CYCLE05
+   Remaining 200ep runs (P0 s2 x2, P3 x3 each) and C011 30ep (if gate1 PASS) will be
+   launched onto GPUs 0/5 when the C011 screen finishes, and expanded to more GPUs if
+   GPU1-4 become free or as slots open. Watchdog re-armed (baseline 292).

@@ -2634,3 +2634,18 @@ canonical-verified in registry. C011 P3 10ep = 2/3 (s0 8.260/21.741/13.200, s1 h
 s2 started on GPU5. C011 P0 10ep still waiting in GPU5 waiter queue (after P3).
 C004/C006 200ep P0 s0 still on task0 (~65 min in, slowed by server load). No verdict.
 Watchdog re-armed (baseline 294).
+
+---
+
+## R249 — C011 P3/10ep x3 SCREEN_PASS (+0.957/+0.817/-0.010); P0 screening started on GPU5
+
+C011 P3/10ep 3/3 (s0 8.260/21.741/13.200, s1 8.010/22.077/12.330, s2 8.330/21.539/14.020;
+canonical-verified). `final_verdict --budget 10 --protocols P3 --baseline aligned`:
+dA_last +0.957 (1.40x MDE), dA_inc +0.817 (6.80x), dF_last -0.010 (0.01x);
+P_w 21.383 vs 20.437 = +0.946pp -> SCREEN_PASS.
+
+P3's 10ep screen is strong (A_last/A_inc clear MDE; no P_w degradation). Promotion to
+30ep still requires P0 10ep x3 + double-protocol gate1 PASS per CYCLE-04 precedence.
+C011 P0 10ep queue started on GPU5 at 23:48 (s0 at task 0), after waiter saw P3 queue end.
+200ep C004/C006 P0 s0 still running on GPU6/7 (server load remains high). Watchdog
+re-armed (baseline 295).

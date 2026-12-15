@@ -1875,3 +1875,12 @@ P0 30ep s1 (each 2/3). Watchdog re-armed.
 canonical-verified. C003 P3/30ep = 2/3 (s0 21.110/35.240/10.780, s1 20.790/34.470/10.760,
 s2 at task 1). C002/C004 P3 s1 at task 19 (~complete). C006 is the only candidate
 with both protocols complete at 30ep (R202). No 200ep without Brain. Watchdog armed.
+
+---
+
+## R204 — C002 P3/30ep s1 landed (20.660/34.513/10.850); 2/3
+
+canonical-verified. C002 P3/30ep = 2/3 (s0 21.140/35.311/10.790, s1 20.660/34.513/10.850,
+s2 at task 0). C004 P3 s1 at task 19 (~complete); C003/C004/C002 P0 s2 at task 6-8.
+C006 remains the only both-protocol-complete 30ep candidate (R202). No 200ep without
+Brain. Watchdog armed.

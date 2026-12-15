@@ -2181,3 +2181,25 @@ comparable to C007's (-0.920), so the Bayes stage does not harm forgetting eithe
 
 P3 still 1/3 for C008 (and C007/C009) -> no double-protocol gate, NO promotion.
 C009 P0 s2 still running (task 9). Baseline -> 254; watchdog re-armed.
+
+---
+
+## R219 — C009 P0/10ep x3 INCONCLUSIVE, gate1 PASS (-0.047pp); all three combos P0 done
+
+C009 P0/10ep reached 3/3 (s0 18.860/30.546/8.510, s1 18.480/30.347/9.420,
+s2 17.590/29.636/9.500; canonical-verified). `final_verdict --baseline aligned
+--budget 10 --protocols P0`: dA_last +0.870 (0.88x), dA_inc +0.298 (0.65x),
+dF_last -0.917 (0.52x) -- directions right, within noise -> SCREEN_INCONCLUSIVE.
+gate1 P0 dP_w -0.047pp PASS (best of the three combos).
+
+P0/10ep combination summary (all INCONCLUSIVE + gate1 PASS):
+| combo | dA_last | dA_inc | dF_last | P_w |
+| C007 (route+cov) | +0.847 | +0.298 | -0.920 | -0.073pp |
+| C008 (route+bayes) | +0.807 | +0.267 | -1.013 | -0.207pp |
+| C009 (route+cov+bayes) | +0.870 | +0.298 | -0.917 | -0.047pp |
+No additive breakthrough at 10ep; all three preserve the P_w floor and improve
+forgetting. C009 (full triad) has the smallest P_w degradation and is numerically the
+best on P0 A_last, but within noise -- no ranking claim yet. P3 will be decisive.
+
+All three combos' P3 still 1/3 (s1 running at task 8-9); REF_PROBE 30ep P3 at task 18.
+No promotion. Baseline -> 255; watchdog re-armed.

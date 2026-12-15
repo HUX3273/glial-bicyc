@@ -1646,3 +1646,14 @@ Also landed (real completions this cycle): C003 P0 s1 18.640/30.543/9.540,
 C004 P0 s1 19.520/30.889/9.440. Status: C003/C004 P0 have s0+s1 (s2 running);
 C002 P0 has s1 (s0 rerun queued, s2 running). Still NO complete 10ep x3 for any
 candidate -> no promotion verdict. Event baseline -> 206; watchdog re-armed.
+
+---
+
+## R186 — C002 P0 s2 landed; s0 rerun driver about to fire (GPU0 queue done)
+
+C002 P0/10ep s2 = 17.700/29.643/9.070 landed. C002 P0 now has s1+s2; the GPU0-faulted
+s0 (R185) is archived and its rerun driver (PID 65352) detected the original GPU0
+queue (40178) has ended and will resubmit s0 shortly. Event baseline -> 207.
+No promotion verdict yet (C002 P0 still needs the s0 rerun; C003/C004 P0 need s2;
+C006 has no completed seed). LIVE-TABLE C006 P0 last_acc drop 55.77->11.35 at
+task 9 is the normal TAw reset at a new task, not a fault. Watchdog re-armed.

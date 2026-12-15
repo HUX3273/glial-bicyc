@@ -2764,3 +2764,11 @@ Watchdog re-armed (baseline 305).
 canonical-verified. C006 P0 200ep = 2/3 (s0 53.540/65.574/13.800, s1 here); s2
 started on GPU7. C004 P0 s2 running on GPU6; C011 P3 30ep s1 running on GPU5.
 No 200ep verdict yet. Watchdog re-armed (baseline 306).
+
+---
+
+## R261 — C011 P3/30ep s1 landed (21.170/34.893/10.730); P3 2/3
+
+canonical-verified. C011 P3 30ep = 2/3 (s0 22.160/35.606/9.710, s1 here); s2 running
+on GPU5. Last C011 30ep seed. C004 P0 200ep s2 and C006 P0 200ep s2 running (GPU6/7).
+Watchdog re-armed (baseline 307).

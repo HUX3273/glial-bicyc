@@ -1456,3 +1456,24 @@ actual training arithmetic) is identical. This is the decisive check, not the ha
 P3 legacy smoke (same params, seed 0, P3, GPU1) launched and running; reference is
 U20S10P3 (9.240/22.204/12.510). Gate 1 is only FULLY passed when P3 also matches.
 No candidate launched until then.
+
+---
+
+## R178 — Gate 1 FULLY PASSED (P0 + P3 legacy bit-identical); Step 1c REF_PROBE launched
+
+P3 legacy smoke (post-wiring HEAD 27d1d6a, U20 10ep P3 s0) completed:
+metrics 9.240 / 22.204 / 12.510, `acc_tag_sha256 =
+4f4abf701ed2e5afc8bc7bd5d717dfb67fde4f8543b0b4fe58fa4e6c8ef426ee` — BYTE-IDENTICAL
+to the historical pre-wiring U20S10P3 run (commit 77c5e4e6). Together with R177's P0
+match (53c0a114...), Gate 1 (legacy bit-identity on BOTH pre-registered protocols) is
+FULLY SATISFIED. The structural wiring is proven not to perturb FROZEN_H6_EFF.
+
+Step 1c: no archived H6-REF checkpoint exists (verified: zero task*_model.pth on the
+server), so Brain's option "same-config single diagnostic collection" is the only
+path. Added `REF_PROBE` variant (config.py, server commit 4644c7372): all operator
+switches default False so training/eval arithmetic is bit-identical to legacy, but
+hooks.enabled=True so H6TelemetryMonitor writes telemetry.json. Two REF_PROBE runs
+(10ep, P0/P3, seed 0) launched to capture the H6-REF diagnostic baseline for Gate 2.
+Their acc_tag must equal the legacy smokes (53c0a114.../4f4abf70...) to confirm the
+probe itself does not alter arithmetic. Gate 2 will be marked DIAGNOSTIC_BASELINE_LOCKED
+only after that check plus a four-metric telemetry export passes review.

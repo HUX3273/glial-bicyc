@@ -17,7 +17,7 @@ from approach.h6_invariant_ops import (
     H6InvariantConfig, ContinuousProtocolGate, DriftAdaptiveRefresher,
     DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
-    H6TelemetryMonitor, compute_effective_rank, safe_sym_eigh,
+    H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
 )
 
 
@@ -128,6 +128,47 @@ class TestH6InvariantOps(unittest.TestCase):
         for t in (z_old.grad, z_new.grad, a_to_n.grad, d_to_o.grad):
             self.assertTrue(finite(t))
         self.assertTrue(finite(stats["eff_lambda_bi"]))
+
+
+    def test_cycle03_legacy_facade_is_fully_inert(self):
+        """CYCLE-03 gate: legacy hooks must return None everywhere (bit-identity)."""
+        hooks = H6InvariantHooks(None)
+        self.assertFalse(hooks.enabled)
+        self.assertIsNone(hooks.discriminative_old_basis(self.z,
+                          labels=torch.arange(8)))
+        self.assertIsNone(hooks.shrink_covs(torch.randn(3, 8, 8),
+                          torch.eye(8), torch.zeros(3), torch.full((3,), 512.0)))
+        self.assertIsNone(hooks.angular_scc(self.z, self.z, torch.randn(3, 8),
+                          torch.randn(3, 8)))
+        self.assertIsNone(hooks.calibrated_logits(self.z, torch.randn(3, 8),
+                          torch.randn(3, 8, 8), torch.zeros(3), 0))
+        self.assertEqual(hooks.telemetry_records(), [])
+
+    def test_cycle03_discriminative_basis_shape_and_orthonormal(self):
+        """CYCLE-03: full discriminative basis keeps D x D shape and orthonormality."""
+        D = 8
+        centres = torch.randn(6, D)
+        labels = torch.arange(6)
+        # C002 mode
+        c2 = H6InvariantHooks(H6InvariantConfig(
+            spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
+            use_adaptive_rank=True, min_rank=2, max_rank=5,
+            use_soft_spectral_mask=True))
+        u, e = c2.discriminative_old_basis(centres, labels=labels)
+        self.assertEqual(tuple(u.shape), (D, D))
+        self.assertEqual(tuple(e.shape), (D,))
+        self.assertTrue(finite(u)); self.assertTrue(finite(e))
+        self.assertAlmostEqual(float(e.sum()), 1.0, places=5)
+        self.assertTrue(torch.allclose(u.t() @ u, torch.eye(D), atol=1e-4))
+        # C003 mode (EFM-grad proxy)
+        grad = centres - centres.mean(0, keepdim=True)
+        c3 = H6InvariantHooks(H6InvariantConfig(
+            spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+            min_rank=2, max_rank=5, use_soft_spectral_mask=True))
+        u3, e3 = c3.discriminative_old_basis(centres, grad_z=grad)
+        self.assertEqual(tuple(u3.shape), (D, D))
+        self.assertTrue(torch.allclose(u3.t() @ u3, torch.eye(D), atol=1e-4))
+        self.assertAlmostEqual(float(e3.sum()), 1.0, places=5)
 
 
 if __name__ == "__main__":

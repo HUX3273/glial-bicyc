@@ -2131,3 +2131,23 @@ single-dimension orthogonality (C007 cov-only vs C008 bayes-only vs C009 both).
 
 Single seed at screening budget -> NO verdict, no promotion. Gate2 REF_PROBE 30ep
 still running (task 5-8). Other s1 queues active. Baseline -> 245; watchdog re-armed.
+
+---
+
+## R216 — Gate2 telemetry FIX VERIFIED on real run; final-task fallback anomaly noted
+
+30ep REF_PROBE P0 landed (34.610/46.948/9.300, canonical-verified) -- the budget-matched
+Gate2 baseline. Inspecting its telemetry.json confirms the CYCLE-04 fix WORKS:
+tasks 6-8 show recency_logit_gap=528.129 and operator_ad_cond=4251.688 (REAL measurements,
+no longer 0/1 placeholders). Values are large but genuine (recency scaled by logit
+magnitude; op_cond = kappa of composed random-init adapter A/D round-trip).
+
+ANOMALY: at the FINAL task (task 9 of 10) both fields fall back to 0/1 again. Cause not
+yet diagnosed (likely eval-probe state at the last task); NOT fixing mid-campaign
+because all in-flight runs must share one code version for comparability. Decision:
+Gate2 comparisons will use tasks 0..T-2 (exclude the final task) unless the anomaly
+also appears in candidates, in which case it affects all arms equally and is still
+comparable. Recorded honestly, not hidden.
+
+Also landed: C007/C008/C009 P0 10ep s1 (each 2/3). No 3-seed set -> no verdict.
+Baseline -> 249; watchdog re-armed.

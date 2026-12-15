@@ -2274,3 +2274,13 @@ from the single-component C002 and all three efm_grad combos, confirming the
 class_centered_sb spectral branch is genuinely active in the triad. C010 P0 1/3,
 P3 s0 at task 13. Three 30ep promotions (C007/C008/C009) at task 2-8 (early).
 No 3-seed set for C010, no 30ep set complete -> no verdict. Watchdog re-armed.
+
+---
+
+## R225 — First combo 30ep seed: C009 P0 s0 (34.460/46.891/9.780); C010 P0 2/3
+
+C009 P0/30ep s0 = 34.460/46.891/9.780 (canonical-verified), the first 30ep seed from
+an orthogonal combination (1/3). Single seed at budget -> no verdict. C010 P0 10ep s1
+18.580/30.363/9.320 -> 2/3 (s2 at task 2); C010 P3 s0 at task 18. All other 30ep
+promotions early (s0 task 8-14, C009 P0 s1 starting). No 30ep x3 set complete.
+Watchdog re-armed.

@@ -1301,3 +1301,17 @@ C001 P0/200ep s0/s1 still RUNNING (task 8-9, epochs 1704-1890, last acc ~87-90),
 near completion. No verdict issued, no new launch. Watchdog restarted to catch them;
 with three seeds the aligned-baseline `final_verdict` becomes decidable and will be
 the first formal-budget test of the continuous PR gate.
+
+---
+
+## R173 — C001 P0/200ep s0 landed (2 of 3); canonical-verified, awaiting s1 for verdict
+
+`H6-RESET_s0_..._C001F200P0` COMPLETED = 52.400/64.944/12.750. Canonical-verified
+from raw 10x10 matrix (recompute == recorded exactly). Now 2/3 formal-budget seeds
+are in: s0 = 52.400/64.944/12.750, s2 = 52.580/65.167/12.560 (R172). s1 still RUNNING
+at task 9 (epoch ~1853), near completion.
+
+No verdict this round. The three-metric rule needs all three paired seeds; with s1
+missing I will not issue a partial verdict or extrapolate. Watchdog restarted to catch
+s1; the moment it lands, run `final_verdict.py --baseline aligned --budget 200
+--protocols P0` for the first formal-budget decision on the continuous PR gate.

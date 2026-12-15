@@ -2715,3 +2715,19 @@ No 30ep verdict yet. Watchdog re-armed (baseline 301).
 canonical-verified. C011 P0 30ep = 2/3 (s0 34.790/46.923/9.280, s1 here); s2 running
 on GPU5. C004/C006 200ep P0 s1 at task1 (GPU6/7). No 30ep verdict yet. Watchdog
 re-armed (baseline 302).
+
+---
+
+## R257 — C011 P0/30ep x3 SCREEN_INCONCLUSIVE (+0.370/+0.121/-0.117)
+
+C011 P0/30ep reached 3/3 (s0 34.790/46.923/9.280, s1 34.730/47.589/10.010,
+s2 34.570/47.051/8.640; canonical-verified). `final_verdict --budget 30 --protocols P0
+--baseline aligned`: dA_last +0.370 (0.44x MDE), dA_inc +0.121 (0.29x), dF_last -0.117
+(better, 0.08x); P_w 44.007 vs 43.753 = +0.254pp. Verdict: SCREEN_INCONCLUSIVE
+(all three directions right, within 3-seed noise; no P_w degradation).
+
+No additive breakthrough on P0 at 30ep: C011 (+0.370/+0.121/-0.117) sits between/at
+its single components C004 (+0.447/+0.120/-0.323) and C006 (+0.407/+0.236/-0.247);
+the F_last improvement is smaller in magnitude than either single component, though
+still in the right direction. C011 P3 30ep queue now running on GPU5 (s0 task0).
+C004/C006 200ep P0 s1 still running (GPU6/7). Watchdog re-armed (baseline 303).

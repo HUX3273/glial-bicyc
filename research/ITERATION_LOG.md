@@ -1941,3 +1941,25 @@ Comparison: C006 P0 PASS + P3 INCONCLUSIVE (R198/R202); C004 P0 INCONCLUSIVE
 (R206), P3 2/3; C002 both 2/3. These are SCREEN results, NOT 200ep acceptance.
 No 200ep launched (Brain Step 3.3 reserves it). C002/C004 P3 s2 at task 16-19
 (~complete). Watchdog re-armed.
+
+---
+
+## R208 — C002 P3/30ep x3 SCREEN_PASS; GPU0 SECOND hardware fault on C002 P0 s2
+
+C002 P3/30ep reached 3/3 (s0 21.140/35.311/10.790, s1 20.660/34.513/10.850,
+s2 20.150/34.431/11.450; s2 canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P3`: dA_last +0.740 (1.32x MDE), dA_inc +0.299 (1.74x),
+dF_last -0.117 (0.11x), P_w 31.680 vs 31.057 = +0.623pp (no degradation).
+Verdict: SCREEN_PASS. C002 P3 joins C003's double-PASS status on the P3 side.
+
+**GPU0 hardware fault #2**: C002 P0/30ep s2 died at task ~6 in `loss_ac`'s `torch.cov`
+with `CUDA error: an illegal instruction was encountered` -- the SAME failure mode as
+the 10ep s0 fault (R185), confirming GPU0's known instability (server manual). Only
+this one run has the error; it is hardware, not a wiring bug. Action: archived the
+aborted s2 under `C002_STAGE30_P0_CYCLE03/_aborted_gpu0_fault_s2_20261215/` (path
+contains _aborted -> ARCHIVED, never evidence) and resubmitted the identical run on
+GPU1 (idle, avoiding the faulty card). This restores C002 P0 to a pending 3rd seed.
+
+30ep status: C006 both done; C003 both done (only double-SCREEN_PASS candidate);
+C002 P3 done (PASS), P0 s2 rerunning on GPU1; C004 P3 2/3 (s2 task 19), P0 done.
+No 200ep without Brain. Watchdog re-armed.

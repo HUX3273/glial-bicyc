@@ -2225,3 +2225,13 @@ P3 gap~1097 / op_cond~53955 / cov~18398 / rank~11.1.
 
 C010 chain still waiting: C009 GPU7 queue (PID 59646) alive at P3 s1; GPU6 done.
 Three combos' P3 s1 at task 14. No promotion. Baseline -> 256; watchdog re-armed.
+
+---
+
+## R221 — C007/C008/C009 P3 10ep s1 landed (each 2/3); s2 running
+
+C007 P3 s1 7.940/21.893/12.160, C008 7.760/21.882/12.350, C009 7.950/21.930/12.200,
+all canonical-verified. All three combos now 2/3 on P3 (s2 at task 4-5), so no
+double-protocol 10ep x3 set -> no gate1 verdict, no promotion. C010 chain still
+waiting on C009 GPU7 queue. Both 30ep REF_PROBE baselines complete (R220).
+Watchdog re-armed.

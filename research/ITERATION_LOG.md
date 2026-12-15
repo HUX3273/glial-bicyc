@@ -2378,3 +2378,22 @@ at s1); no final ranking claim. Recorded honestly, not smoothed over.
 
 Other 30ep P0 s2 (C007/C008) at task 8; C010 P3 10ep s2 at task 14. No other set.
 Baseline -> 277; watchdog re-armed.
+
+---
+
+## R235 — Second combo 30ep: C008 P0 INCONCLUSIVE; P0 decay is now SYSTEMATIC across combos
+
+C008 P0/30ep reached 3/3 (s0 34.530/46.833/9.510, s1 34.740/47.640/10.100,
+s2 34.520/46.922/8.970; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last +0.270 (0.50x), dA_inc +0.065 (0.37x),
+dF_last +0.100 (WORSE, 0.09x), P_w 44.123 vs 43.753 = +0.370pp (no degradation).
+Verdict: SCREEN_INCONCLUSIVE.
+
+SYSTEMATIC PATTERN (2 of 2 decided P0 combos): both C008 and C009 show their 10ep
+P0 advantage substantially decay at 30ep, with F_last flipping worse:
+- C008: 10ep +0.807/+0.267/-1.013 -> 30ep +0.270/+0.065/+0.100
+- C009: 10ep +0.870/+0.298/-0.917 -> 30ep -0.010/+0.065/+0.327
+P_w never degrades in either. This is the short-budget-illusion signature recurring
+at the COMBINATION level on P0, matching CYCLE-01 scalars and CYCLE-03 C003/C004 P0.
+C007 P0 30ep still at s2 (task 8); all P3 30ep at s1. No final ranking. Recorded,
+not hidden. Baseline -> 278; watchdog re-armed.

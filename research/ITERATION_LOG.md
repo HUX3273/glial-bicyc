@@ -1849,3 +1849,21 @@ complete set (SCREEN_PASS, R198). No new verdict. Watchdog armed.
 canonical-verified. C003 P0/30ep = 2/3 (s0 34.470/46.824/9.650, s1 34.940/47.717/10.150,
 s2 starting). Still only C006 P0 30ep is a complete set (R198 SCREEN_PASS). No new
 verdict. All other 30ep sets 1/3-2/3. Watchdog armed.
+
+---
+
+## R202 — C006 P3/30ep x3 SCREEN_INCONCLUSIVE; C006 now complete on BOTH protocols
+
+C006 P3/30ep reached 3/3 (s0 21.050/34.665/10.170, s1 21.630/35.433/11.000,
+s2 21.720/35.204/10.490; all canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P3`: dA_last +1.557 (0.99x MDE), dA_inc +0.648 (0.32x),
+dF_last -0.593 (0.54x), P_w 32.020 vs 31.057 = +0.963pp (no degradation).
+Verdict: SCREEN_INCONCLUSIVE (all three within 3-seed noise, but all directions right
+and A_last margin at the MDE edge; every seed has dA_last>0 and dF_last<0).
+
+C006 is now the FIRST candidate with a complete 30ep x3 on BOTH protocols:
+P0 SCREEN_PASS (R198) + P3 SCREEN_INCONCLUSIVE (here). Both are screening results,
+NOT acceptance verdicts (200ep x3 required). P_w does not degrade on either protocol.
+No 200ep launched: Brain Step 3.3 reserves that decision (plus C007) for itself after
+ALL candidates' 30ep screens complete and the queue empties. Also landed: C002/C004
+P0 30ep s1 (each 2/3). Watchdog re-armed.

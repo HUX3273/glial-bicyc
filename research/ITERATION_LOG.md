@@ -2316,3 +2316,12 @@ within noise -- no ranking claim.
 C010 P3 still 1/3 (s1 at task 9) -> no double-protocol gate, NO promotion. All four
 combos now have a P0 verdict (all INCONCLUSIVE + gate1 PASS). Baseline -> 269;
 watchdog re-armed.
+
+---
+
+## R229 — C007/C009 P3 30ep s0 landed; no 30ep set complete
+
+C009 P3/30ep s0 21.100/35.322/10.530, C007 P3/30ep s0 21.180/35.343/10.490,
+both canonical-verified (each 1/3). All three efm_grad combos' 30ep runs at s0/s1;
+C010 P3 10ep s1 at task 14 (2/3 in progress). No 30ep x3 set -> no verdict.
+Watchdog re-armed.

@@ -2625,3 +2625,12 @@ Server contention: external user `lyl` (774% CPU) + `sjc` (4 GPUs) has load aver
 ~31; our 200ep jobs run slower than expected (C004/C006 P0 s0 at task0 epoch 121 at
 22:45, ~36 min in). ETA therefore extends; will re-estimate after C011 10ep lands.
 Watchdog re-armed (baseline 293).
+
+---
+
+## R248 — C011 P3/10ep s1 landed (8.010/22.077/12.330); P3 2/3, s2 running
+
+canonical-verified in registry. C011 P3 10ep = 2/3 (s0 8.260/21.741/13.200, s1 here);
+s2 started on GPU5. C011 P0 10ep still waiting in GPU5 waiter queue (after P3).
+C004/C006 200ep P0 s0 still on task0 (~65 min in, slowed by server load). No verdict.
+Watchdog re-armed (baseline 294).

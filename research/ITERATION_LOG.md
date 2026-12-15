@@ -1251,3 +1251,31 @@ baseline infrastructure; it is NOT evidence for or against any candidate. The
 C001 P3/30ep screen remains incomplete by construction (one candidate seed), which
 is a gap to resolve at the next Brain ruling, not something to paper over with a
 cross-seed comparison. Watchdog restarted.
+
+---
+
+## R171 — P3/30ep matched baseline complete (3 seeds); C001 P3 screen = INCONCLUSIVE
+
+Baseline s0 (20.140/34.955/11.200) and s2 (19.54/34.113/11.090) landed; together with
+s1 (R170: 20.050/34.291/11.150) the P3/30ep B0-H6WEIGHT arm now has all three seeds.
+s0 and s2 were canonical-verified from their raw 20x20 matrices (recompute == recorded).
+Baseline mean = 19.910/34.453/11.147 (P_w 31.057).
+
+Ran `final_verdict.py --baseline aligned --budget 30 --protocols P3` on C001
+(knobs `lebt_onset=count;lebt_onset_classes=20;h6_variant=C001`; the variant identity now
+flows into the registry thanks to the R168 builder sync). Only candidate seed is s0
+= 20.710/34.681/10.970 (P_w 31.680). Same-seed pair (s0 vs s0):
+    dA_last +0.570 / dA_inc -0.274 / dF_last -0.230
+Verdict: **SCREEN_INCONCLUSIVE** — every metric within noise; the three-metric acceptance
+rule is not applied at a screening budget. NOT a pass, NOT a fail; A_inc even points
+the wrong way. This is consistent with C001's P3/200ep never having been authorized.
+
+Structural gap, stated plainly: C001 P3/30ep has ONE candidate seed while the baseline
+has three. The missing s1/s2 were never launched (R167 sent only s0). Filling them is
+a NEW experiment requiring Brain authorization; I did not launch them, and I will not
+substitute cross-seed comparisons. Listed for the next Brain ruling alongside the
+two open items already pending: (a) C002/C003/C004 structural wiring, (b) gate-2
+H6-REF telemetry definition.
+
+C001 P0/200ep x3 still RUNNING (epochs 598-792). No formal-budget verdict exists yet.
+Local registry restored to committed state; scratch files removed; worktree clean.

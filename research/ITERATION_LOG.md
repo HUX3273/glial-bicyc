@@ -1783,3 +1783,12 @@ C004 clears with margin. Per Brain Step 3.2, auto-promoted C004 to 30ep x3 on P0
 mature onset, GPU4/5. This completes the 30ep promotion phase for all three structural
 candidates (C002/C003 in R193, C004 here); C006 is already at 30ep. Next decision
 point: the 30ep x3 results, where Brain will rule on C007 + 200ep budget.
+
+---
+
+## R195 — C006 P0/30ep s1 landed (35.260/48.004/9.360); all 30ep jobs in early stages
+
+canonical-verified. C006 P0 30ep = 2/3 (s0 34.520/47.089/8.780, s1 35.260/48.004/9.360),
+P3 1/3. All C002/C003/C004 30ep promotion queues are at task 0-15 (just started,
+~2-4h remaining at 30ep). No 30ep x3 set complete -> no verdict. This is the long
+budget phase; watchdog stays armed. No action beyond canonical verification.

@@ -2657,3 +2657,10 @@ re-armed (baseline 295).
 canonical-verified. C011 P0 10ep = 1/3 (s1 running at task1). P3 already 3/3
 SCREEN_PASS (+0.957/+0.817/-0.010, P_w +0.946pp). No P0 verdict yet. 200ep
 C004/C006 P0 s0 still running slowly under server load. Watchdog re-armed (baseline 296).
+
+---
+
+## R251 — C011 P0/10ep s1 landed (19.230/30.593/9.170); P0 2/3
+
+canonical-verified. C011 P0 s2 running on GPU5; p3 already 3/3 PASS. No P0 verdict yet.
+Watchdog re-armed (baseline 297).

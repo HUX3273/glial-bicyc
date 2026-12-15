@@ -1833,3 +1833,11 @@ No double-protocol 30ep verdict for any candidate yet. Watchdog re-armed.
 C003 P3/30ep s0 = 21.110/35.240/10.780, C002 P3/30ep s0 = 21.140/35.311/10.790,
 both canonical-verified. Each is 1/3 of its P3/30ep set. C006 P0 30ep is the only
 complete 30ep set (SCREEN_PASS, R198); C006 P3 2/3. No new verdict. Watchdog armed.
+
+---
+
+## R200 — C004 P3/30ep s0 landed (21.840/35.461/10.410); all P3/30ep sets at 1/3-2/3
+
+canonical-verified. C004 P3/30ep = 1/3. All four candidates now have P3/30ep seeds
+landing (1/3 each, C006 2/3); s1 queues active at task 1-6. Only C006 P0 30ep is a
+complete set (SCREEN_PASS, R198). No new verdict. Watchdog armed.

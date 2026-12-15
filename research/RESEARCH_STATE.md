@@ -1,6 +1,29 @@
 # H6 Protocol-Generalization Research State
 
-## 最新状态（R174, 2026-12-15 09:56 UTC+8）— 请先读这里
+## 最新状态（R210, 2026-12-15 14:32 UTC+8）— 请先读这里
+
+**CYCLE-03 完成，等待 Brain 裁决 C007 + 200ep。** 结构算子 C002/C003/C004 已按真实
+代码锚点接线（Brain 过时快照的 4 处偏差记录于 R175），R165 的结构惰性已**完全解除**
+（三候选 acc_tag 互异且异于惰性签名）；legacy 逐位同一性在 P0+P3 双双通过（R177/R178）。
+四个候选（C002/C003/C004/C006）已在 P0 与 P3 完成 10ep→30ep 全阶梯筛查，全部配对
+由 canonical evaluator 从原始矩阵算出、逐 seed 对齐 B0-H6WEIGHT。30ep 筛查结果：
+
+| 候选 | P0 | P3 | P_w 全程 |
+|---|---|---|---|
+| C003 | SCREEN_PASS | SCREEN_PASS | 两协议均不退化（唯一双 PASS） |
+| C002 | SCREEN_PASS | SCREEN_PASS | 均不退化 |
+| C004 | INCONCLUSIVE | SCREEN_PASS | 均不退化 |
+| C006 | SCREEN_PASS | INCONCLUSIVE | 均不退化 |
+
+多个候选的 10ep 优势在 30ep 衰减（C002/C003 P0 的 F_last 翻转变差）——短预算幻觉教训
+再次成立。**全部为筛查结果，非 200ep 验收**。Gate 2 的 recency_logit_gap / operator_ad_cond
+仍是 placeholder（所有候选与 REF 都为 0/1），NOT_DECIDABLE，未伪造通过。8 卡已清空、
+看门狗已停。完整结果表与遥测见 `ITERATION_LOG.md` R210。**未发射任何 200ep**——Brain
+Step 3.3 保留该决策与 C007 正交组合的裁决权。待 Brain 指令。
+
+以下为 R174 历史状态，保留不删。
+
+## 历史状态（R174, 2026-12-15 09:56 UTC+8）— 请先读这里
 
 **结论仍为 `NOT_YET`，但最后一个未测机制已被否证。** CYCLE-02 批准的唯一 200ep
 候选 C001（连续 PR 门控）三 seed 已全部落地并正式裁决（R174）：

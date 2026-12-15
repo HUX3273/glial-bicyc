@@ -2504,3 +2504,18 @@ task 2). C010 P3 s1 at task 6 (~1/3, s0 21.090/35.313/10.630). No 30ep set newly
 complete -> no verdict. C007-C009 all complete on both protocols (P0: 3x INCONCLUSIVE;
 P3: C008 PASS, C007/C009 INCONCLUSIVE). Remaining only C010 P0 s2 + P3 s1/s2.
 Watchdog re-armed (baseline 289).
+
+---
+
+## R243 — C010 P0/30ep x3 SCREEN_INCONCLUSIVE; all four combos INCONCLUSIVE on P0
+
+C010 P0/30ep reached 3/3 (s0 34.340/46.890/9.830, s1 34.050/47.496/10.620, s2
+34.370/46.976/8.910; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last -0.073, dA_inc +0.054, dF_last +0.360 (worse),
+P_w 44.040 vs 43.753 = +0.287pp. Verdict: SCREEN_INCONCLUSIVE.
+
+P0 30ep complete for all four CYCLE-04 combos: C007 -0.030/+0.064/+0.357,
+C008 +0.270/+0.065/+0.100, C009 -0.010/+0.065/+0.327, C010 -0.073/+0.054/+0.360 --
+all INCONCLUSIVE, P_w never degrades. P3: C008 PASS (+0.777/+0.411/+0.273),
+C007/C009 INCONCLUSIVE (~+0.85/+0.41), C010 P3 pending (s1 at task 16, s2 next).
+C010 P3 3/3 completes the whole 24-run CYCLE-04 matrix. Watchdog re-armed (baseline 290).

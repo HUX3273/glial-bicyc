@@ -2792,3 +2792,23 @@ either component. No C011 200ep launched (screen only, Brain reserves 200ep).
 
 GPU5 chain started C004 P3 200ep s1 at 05:00; C004/C006 P0 200ep s2 running on GPU6/7
 (task2). Watchdog re-armed (baseline 308).
+
+---
+
+## R263 — C004 P0/200ep x3 PASS: +0.720/+0.109/-2.910, 3/3 seeds pass all three; P_w -2.190pp noted
+
+C004 P0/200ep reached 3/3 (s0 53.330/65.813/14.180, s1 53.850/66.186/13.600,
+s2 53.340/65.752/13.990; canonical-verified). `final_verdict --budget 200 --protocols P0
+--baseline aligned`:
+- candidate mean 53.507 / 65.917 / 13.923 (SD 0.297/0.235/0.296)
+- baseline mean 52.787 / 65.808 / 16.833
+- paired deltas: dA_last +0.720 (0.76x MDE), dA_inc +0.109 (0.31x), dF_last -2.910
+  (2.98x MDE, strongly better). Seeds passing all three: 3/3.
+- Verdict: **PASS** (all three metrics on the mean right direction, 3/3 seeds).
+- IMPORTANT CAVEAT: P_w = 67.430 vs baseline 69.620 = **-2.190pp** (A_last+F_last
+  peak proxy lower because F_last improvement is larger than A_last gain). This violates
+  the 0.30pp P_w floor used for screening promotion; final_verdict's formal acceptance
+  rule is the three-metric rule and passes, but Brain must rule on the P_w tradeoff.
+
+GPU6 chain now started C004 P3 200ep s0; GPU5 chain running C004 P3 200ep s1;
+GPU7 finishing C006 P0 200ep s2 (2/3 already). Watchdog re-armed (baseline 309).

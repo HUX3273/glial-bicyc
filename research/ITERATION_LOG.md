@@ -1983,3 +1983,47 @@ Only ONE run remains in flight (C002 P0 30ep s2 rerun). When it lands, all 30ep
 screens complete -> per Brain Step 3.3 stop watchdog and report the full table
 (3 metrics + P_w + 4 telemetry fields) to Brain for C007 + 200ep ruling. No 200ep
 launched. Watchdog re-armed.
+
+---
+
+## R210 — CYCLE-03 COMPLETE: all 30ep screens landed, watchdog stopped, full report to Brain
+
+Last completion: C002 P0/30ep s2 rerun (GPU1, after GPU0 fault R208) = 34.480/46.869/8.960,
+canonical-verified (sha 523fa623..., distinct from inert). C002 P0/30ep = 3/3:
+`final_verdict --baseline aligned --budget 30 --protocols P0`: dA_last +0.290 (1.31x),
+dA_inc +0.067 (1.95x), dF_last +0.133 (WORSE, 0.11x), P_w +0.424pp -> SCREEN_PASS.
+
+All 8 GPUs idle, 0 queues, 0 training procs, watchdog exited on the completion event.
+Per Brain Step 3.3, CYCLE-03 Step 2 is CLOSED. Full 30ep screen table (paired vs
+aligned B0-H6WEIGHT, canonical evaluator, same-seed pairs; SCREEN results, NOT 200ep
+acceptance):
+
+| cand | P0 dA/dI/dF | P0 P_w | P0 verdict | P3 dA/dI/dF | P3 P_w | P3 verdict |
+|---|---|---|---|---|---|---|
+| C002 | +0.290/+0.067/+0.133 | +0.424 | PASS | +0.740/+0.299/-0.117 | +0.623 | PASS |
+| C003 | +0.343/+0.073/+0.113 | +0.457 | PASS | +0.820/+0.275/-0.177 | +0.643 | PASS |
+| C004 | +0.447/+0.120/-0.323 | +0.124 | INCONCLUSIVE | +1.443/+0.537/-0.603 | +0.840 | PASS |
+| C006 | +0.407/+0.236/-0.247 | +0.160 | PASS | +1.557/+0.648/-0.593 | +0.963 | INCONCLUSIVE |
+
+Physical telemetry (seed-0 run, last 3 tasks; REAL fields only):
+H6-REF baseline (REF_PROBE 10ep): P0 cov_max_cond 31644/eff_rank 13.92, P3 cov 626906/rank 4.67.
+Candidates @30ep: C002 P0 cov 9606/rank 19.53, P3 cov 18958/rank 14.87;
+C003 P0 9286/19.51, P3 18995/14.88; C004 P0 9516/16.36, P3 24058/15.12;
+C006 P0 10545/17.28, P3 26636/15.61. All candidates show LOWER terminal cov condition
+and HIGHER effective rank than the frozen REF (direction consistent with the operators
+working), BUT the REF telemetry is 10ep and candidates are 30ep -- NOT budget-matched,
+so this is descriptive only.
+
+Gate 2 HONEST STATUS: `recency_logit_gap = 0.000` and `operator_ad_cond = 1.00` in EVERY
+candidate AND the REF -- both remain the known placeholders (R166/R179: the eval guard
+`0 < num_old < n_classes` fails; operator-cond records geometry not the transported
+operator). Therefore Gate 2 is NOT_DECIDABLE, NOT passed. Do NOT claim "strictly better
+than H6-REF" on recency. Needs Brain's semantic ruling on old-class definition + a
+budget-matched REF probe before it can gate any 200ep spend.
+
+Summary for Brain: 10ep -> 30ep structural wiring succeeded (inertness fully resolved,
+legacy bit-identity held on P0+P3); all 4 candidates screened on both protocols at
+30ep. C003 is the only double-SCREEN_PASS; C002 also double-PASS; C004/C006 mixed.
+P_w never degrades. Several 10ep margins decay at 30ep (F_last flips in C002/C003 P0) --
+the short-budget-illusion lesson holds. NO 200ep launched (reserved to Brain).
+Awaiting Brain ruling on C007 orthogonal composition + 200ep x3 formal budget.

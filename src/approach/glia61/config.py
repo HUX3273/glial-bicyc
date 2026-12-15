@@ -130,6 +130,14 @@ def candidate_h6_config(name: str):
     if key in ("", "legacy"):
         return None
     from approach.h6_invariant_ops import H6InvariantConfig
+    # REF_PROBE: a read-only telemetry probe for the H6-REF (frozen) arithmetic.
+    # All switches default False -> the training/eval path is bit-identical to
+    # legacy, but hooks.enabled=True so H6TelemetryMonitor records the four
+    # physical diagnostics.  This is how Brain Gate 2's H6-REF baseline is
+    # obtained without any archived checkpoint (none exist) and without touching
+    # FROZEN_H6_EFF.  It is a diagnostic-only variant, never an acceptance arm.
+    if key == "REF_PROBE":
+        return H6InvariantConfig()
     base = dict(use_continuous_gate=True, use_drift_refresh=True)
     table = {
         # C001: remove hard-coded task indices + fixed refresh cadence.
@@ -176,4 +184,5 @@ def candidate_h6_config(name: str):
 def candidate_h6_config_ids():
     """Names accepted by ``--h6-variant`` (kept here so the runner need not
     import the torch-based ops module just to build argparse choices)."""
-    return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006", "C007"]
+    return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006", "C007",
+            "REF_PROBE"]

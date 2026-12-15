@@ -1867,3 +1867,11 @@ NOT acceptance verdicts (200ep x3 required). P_w does not degrade on either prot
 No 200ep launched: Brain Step 3.3 reserves that decision (plus C007) for itself after
 ALL candidates' 30ep screens complete and the queue empties. Also landed: C002/C004
 P0 30ep s1 (each 2/3). Watchdog re-armed.
+
+---
+
+## R203 — C003 P3/30ep s1 landed (20.790/34.470/10.760); 2/3
+
+canonical-verified. C003 P3/30ep = 2/3 (s0 21.110/35.240/10.780, s1 20.790/34.470/10.760,
+s2 at task 1). C002/C004 P3 s1 at task 19 (~complete). C006 is the only candidate
+with both protocols complete at 30ep (R202). No 200ep without Brain. Watchdog armed.

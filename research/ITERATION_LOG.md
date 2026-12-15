@@ -2235,3 +2235,19 @@ all canonical-verified. All three combos now 2/3 on P3 (s2 at task 4-5), so no
 double-protocol 10ep x3 set -> no gate1 verdict, no promotion. C010 chain still
 waiting on C009 GPU7 queue. Both 30ep REF_PROBE baselines complete (R220).
 Watchdog re-armed.
+
+---
+
+## R222 — C007 + C009 double-protocol gate1 PASS -> promoted to 30ep x3
+
+C007 P3 s2 8.430/21.443/13.710, C009 P3 s2 8.480/21.431/13.580 (both canonical-
+verified). Both combos now have complete 10ep x3 on P0 AND P3. `cycle02_gates`
+gate1 (P_w floor -0.30pp):
+- C007: P0 -0.073pp PASS, P3 +0.873pp PASS -> OVERALL PASS
+- C009: P0 -0.047pp PASS, P3 +0.840pp PASS -> OVERALL PASS
+Per Brain Step 3.2 pre-authorization, auto-promoted BOTH to 30ep x3 on P0+P3
+(mature onset, same variant, new budget = new identity), on GPUs 0-3.
+
+C008 P3 2/3 (s2 at task 18, ~complete) -> not yet promoted; GPU4 reserved.
+C010 (class_centered_sb triad) launched by the chain driver on GPU6/7 (s0 at
+task 0-2); C008 P3 s2 on GPU5. No 200ep without Brain. Watchdog re-armed.

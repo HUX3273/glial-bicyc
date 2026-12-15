@@ -2649,3 +2649,11 @@ P3's 10ep screen is strong (A_last/A_inc clear MDE; no P_w degradation). Promoti
 C011 P0 10ep queue started on GPU5 at 23:48 (s0 at task 0), after waiter saw P3 queue end.
 200ep C004/C006 P0 s0 still running on GPU6/7 (server load remains high). Watchdog
 re-armed (baseline 295).
+
+---
+
+## R250 — C011 P0/10ep s0 landed (19.250/30.692/8.410); P0 1/3
+
+canonical-verified. C011 P0 10ep = 1/3 (s1 running at task1). P3 already 3/3
+SCREEN_PASS (+0.957/+0.817/-0.010, P_w +0.946pp). No P0 verdict yet. 200ep
+C004/C006 P0 s0 still running slowly under server load. Watchdog re-armed (baseline 296).

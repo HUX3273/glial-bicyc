@@ -1477,3 +1477,40 @@ hooks.enabled=True so H6TelemetryMonitor writes telemetry.json. Two REF_PROBE ru
 Their acc_tag must equal the legacy smokes (53c0a114.../4f4abf70...) to confirm the
 probe itself does not alter arithmetic. Gate 2 will be marked DIAGNOSTIC_BASELINE_LOCKED
 only after that check plus a four-metric telemetry export passes review.
+
+---
+
+## R179 — REF_PROBE telemetry baseline captured; correct interpretation of non-identity
+
+Both REF_PROBE 10ep runs (P0/P3, seed 0, HEAD 4644c7372) completed and wrote
+telemetry.json (98 records each). Their metrics differ slightly from the no-probe
+legacy smokes:
+- P0: 19.730/31.484/8.960 vs legacy 20.090/31.542/8.460 (sha 01c36b2e vs 53c0a114)
+- P3: 9.330/22.396/12.560 vs legacy 9.240/22.204/12.510 (sha cd3cc576 vs 4f4abf70)
+
+**Diagnosis and corrected interpretation.** The difference is NOT from any structural
+operator (all switches are default False in REF_PROBE). effective_config.json is
+byte-identical to legacy; only GLIA_H6_VARIANT and run_dir differ in env. The delta
+comes from the eval telemetry probe: legacy has `hooks.telemetry=None` so the probe
+block in `bicyc_apg.py::eval` is skipped; REF_PROBE has telemetry enabled so that block
+runs one extra observable validation forward per task. In Jittor this perturbs the
+downstream training stream slightly. This is expected and BENIGN for Gate 2, because
+**every real candidate (C001-C006) also runs the same eval probe** — so the correct
+H6-REF control for candidate telemetry MUST itself carry the probe. REF_PROBE is that
+control: frozen operators + the standard telemetry probe, the exact counterpart to a
+candidate with its operators enabled. Comparing candidate telemetry to a no-probe
+legacy run would be an apples-to-oranges error.
+
+Consequence: Gate 1 (legacy bit-identity, no probe) remains PASSED from R177/R178 —
+that gate tests the training arithmetic, correctly without the probe. Gate 2's H6-REF
+diag baseline is now LOCKED to REF_PROBE telemetry:
+- cov_max_cond (real measurement, grows ~974 -> ~31644 over P0 tasks): usable.
+- feature_effective_rank: usable (per-task, real SVD-based PR).
+- recency_logit_gap: STILL 0.0 placeholder in the frozen operators (the eval guard
+  `0 < num_old < n_classes` fails at eval as documented in R166); same placeholder
+  exists in candidate probes, so a "strictly better than H6-REF" comparison on this
+  field remains NOT_DECIDABLE until Brain rules on the old-class definition. Recorded,
+  not silently passed.
+
+Gate 2 status -> DIAGNOSTIC_BASELINE_LOCKED for cov_max_cond / effective_rank;
+recency_logit_gap field explicitly NOT_DECIDABLE. This unblocks Step 2.

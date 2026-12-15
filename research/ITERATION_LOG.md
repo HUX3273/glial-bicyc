@@ -1605,3 +1605,20 @@ s0 still running at task 0, s2 starting.)
 No promotion decision: no candidate has a complete 10ep x3 yet (P0: C002 has s1,
 C003/C004 have s0; P3: none complete). Brain Step 3 promotion requires the full
 3-seed set plus the P_w floor check. Direction remains unknown until complete.
+
+---
+
+## R184 — P3 10ep s0 landed for C002/C003/C004; all distinct acc_tag; no 3-seed set yet
+
+P3/10ep s0 completions: C002 9.230/22.216/12.450, C003 9.100/22.186/12.530,
+C004 8.770/22.118/12.940. Their acc_tag_sha256 (2b0c82c4/0bf6946e/fdb29f24) are
+mutually distinct and distinct from the inert/legacy P3 signature (4f4abf70...),
+so the structural operators are active on P3 as well (not just P0). Full inventory:
+each of C002/C003/C004 has exactly 1 completed seed on each of P0 and P3; C006 has
+none yet. NO candidate has 10ep x3 -> no promotion decision, no P_w check possible.
+The three P3 s0 metrics are close to the legacy reference (9.240/22.204/12.510),
+which is expected at 10ep where the structural router starts only at mature onset
+(task>=10 of 20); any effect is necessarily small here -- not a verdict.
+Investigated a possible stall (C002 P0 s0 appearing frozen in LIVE TABLE): false
+alarm from truncated run-prefix display; the queue log shows s2 at task 6/epoch 2
+with mtime 11:35,进程 healthy. No intervention.

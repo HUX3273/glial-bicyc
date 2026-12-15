@@ -2083,3 +2083,22 @@ Step1b IN PROGRESS: legacy bit-identity regression P0+P3 (LEGACYSMOKEC04P0/P3 on
 server HEAD d2d5d6297) running; must reproduce 53c0a114.../4f4abf70... before any
 candidate launch. Launch scripts prepared (cycle04_launch.sh, cycle04_c010_chain.sh)
 but NOT executed. No CYCLE-04 candidate launched yet.
+
+---
+
+## R213 — CYCLE-04 Gate 1 PASSED + config verified: launching 8-GPU synthesis
+
+Legacy bit-identity after the Gate-2 telemetry fixes (server HEAD d2d5d6297):
+P0 LEGACYSMOKEC04P0 acc_tag 53c0a114aea46a27d1eba442... metrics 20.090/31.542/8.460;
+P3 LEGACYSMOKEC04P3 acc_tag 4f4abf701ed2e5afc8bc7bd5d717dfb... metrics 9.240/22.204/12.510.
+Both BYTE-IDENTICAL to the pre-CYCLE-04 historical baseline -> telemetry probe fixes
+do NOT perturb FROZEN_H6_EFF. Gate 1 (the blocking prerequisite) is SATISFIED.
+
+C007-C010 registered on server HEAD 06f26ab0 (tree clean) and constructed successfully:
+C007 efm_grad+cov (no bayes), C008 efm_grad+bayes (no cov), C009 efm_grad+cov+bayes,
+C010 class_centered_sb+cov+bayes; all use_continuous_gate=False. spectral_basis_mode
+mutual exclusion respected. Launching Brain Step 3 8-GPU matrix:
+GPU0/1 REF_PROBE 30ep (P0/P3 s0, Gate2 budget-matched baseline);
+GPU2/3 C007, GPU4/5 C008, GPU6/7 C009 (10ep x3, P0/P3); C010 chained on GPU6/7
+after C009 (cycle04_c010_chain.sh). Mature onset throughout (no C001 gate).
+Watchdog to be re-armed; P_w floor (<0.30pp) auto-promotion per Brain Step 3.2.

@@ -1726,3 +1726,25 @@ C002 P3 = 2/3 (s2 just started). C002 P0 s0 rerun at task 9/epoch 99 (~complete;
 when it lands C002 P0 becomes 3/3 and gets its P0 screen verdict). C003 P3 s2 at
 task 1, C004 P3 s1 near task-end. No new complete 3-seed set -> no verdict, no
 promotion. Watchdog re-armed.
+
+---
+
+## R192 — ALL THREE structural candidates PASS P0/10ep screen + P_w floor
+
+C002 P0 s0 rerun (GPU0-faulted run restored, R185) landed 18.840/30.513/8.330,
+canonical-verified (sha 4208e8ce..., distinct from inert cdca45e2...). C002 P0 now
+3/3. `final_verdict --baseline aligned --budget 10 --protocols P0`:
+C002 dA_last +0.980 (1.34x) / dA_inc +0.356 (2.31x) / dF_last -1.110 (0.64x),
+P_w 27.370 vs 27.500 = -0.130pp degradation (passes <0.30pp floor) -> SCREEN_PASS.
+
+P0/10ep screen summary (all three, vs aligned B0):
+| cand | dA_last | dA_inc | dF_last | P_w delta | verdict |
+| C002 | +0.980 | +0.356 | -1.110 | -0.130pp | SCREEN_PASS |
+| C003 | +0.937 | +0.365 | -1.107 | -0.170pp | SCREEN_PASS |
+| C004 | +1.723 | +0.616 | -1.300 | +0.423pp | SCREEN_PASS |
+
+All three clear Brain Step 3's P_w conservation floor on P0. P3 status: C002/C003/
+C004 each 2/3 (s2 running, task 4-7) -- the third seed is not landed yet. Brain
+Step 3 promotion requires BOTH P0 and P3 10ep x3; NO promotion launched until the
+P3 s2 seeds complete and pass their own screen + P_w floor. Then 30ep promotion
+becomes authorized. Registry restored, worktree clean. Watchdog re-armed.

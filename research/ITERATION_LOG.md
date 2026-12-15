@@ -1315,3 +1315,39 @@ No verdict this round. The three-metric rule needs all three paired seeds; with 
 missing I will not issue a partial verdict or extrapolate. Watchdog restarted to catch
 s1; the moment it lands, run `final_verdict.py --baseline aligned --budget 200
 --protocols P0` for the first formal-budget decision on the continuous PR gate.
+
+---
+
+## R174 — FORMAL VERDICT: C001 P0/200ep = NOT_YET (continuous PR gate falsified at budget)
+
+All three C001 P0/200ep seeds landed; each canonical-verified from its 10x10 matrix.
+Ran `final_verdict.py --baseline aligned --budget 200 --protocols P0`:
+
+| seed | dA_last | dA_inc | dF_last |
+|---|---:|---:|---:|
+| 0 | -0.650 | -0.863 | -3.980 |
+| 1 | +0.060 | -0.698 | -4.500 |
+| 2 | +0.180 | -0.533 | -4.760 |
+| MEAN | **-0.137** | **-0.698** | **-4.413** |
+| MDE ratio | 0.12x | 1.70x | 4.47x |
+
+Candidate mean 52.650/65.110/12.420 (SD 0.291/0.146/0.418) vs matched baseline
+(B0-H6WEIGHT) 52.787/65.808/16.833. P_w 65.070 vs 69.620 (-4.55).
+Verdict: **NOT_YET** — mean criterion fails on A_last and A_inc; 0/3 seeds pass all
+three. This is the FIRST formally decidable candidate verdict of CYCLE-02, and the
+continuous PR gate (C001) does NOT clear the acceptance rule at the formal budget.
+
+Mechanism reading: F_last improves strongly and robustly (4.47x MDE), but BOTH
+accuracy metrics are flat-to-worse, and P_w drops ~4.55 pp. C001 reproduces the
+"learns less, forgets less" signature of the other H6 variants; it does not deliver
+the mid-chain plasticity gain it was designed to test. Combined with CYCLE-01
+(U20/C21/C30/C31 all NOT_YET) and the C002/C003/C004 inertness, no CYCLE-02 or
+CYCLE-01 candidate has yet passed the matched-baseline criterion on any protocol.
+
+All launched jobs are now COMPLETE (LIVE TABLE empty). No experiment is running.
+Per the standing rule no new job is launched without Brain authorization. The open
+items for the next Brain ruling are unchanged and now include this result:
+(a) C002/C003/C004 structural wiring; (b) gate-2 H6-REF telemetry definition;
+(c) whether to fill C001 P3/30ep s1/s2 (screen was INCONCLUSIVE at 1 seed, R171);
+(d) whether to close with NOT_YET + mechanism diagnosis or authorize a new mechanism.
+Registry restored to committed state; scratch removed; worktree clean.

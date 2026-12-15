@@ -2349,3 +2349,11 @@ set -> no verdict. Watchdog re-armed.
 canonical-verified. C008 P0 30ep = 2/3. All three efm_grad combos' P0 30ep s2 now
 running (task 0-4); no 30ep x3 set complete. C010 P3 10ep s1 at task 19 (~complete).
 No verdict. Watchdog re-armed.
+
+---
+
+## R233 — C010 P3 10ep s1 landed (8.010/21.928/12.190); P3 2/3
+
+canonical-verified. C010 P3/10ep = 2/3 (s2 at task 5); P0 already 3/3 (gate1 PASS in
+R228). Once P3 s2 lands, C010 gets its double-protocol gate1 decision. Three efm_grad
+combos' 30ep s2 at task 2-6; no 30ep x3 set complete. No verdict. Watchdog re-armed.

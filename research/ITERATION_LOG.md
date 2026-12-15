@@ -2333,3 +2333,11 @@ Watchdog re-armed.
 canonical-verified. C009 P0 30ep = 2/3 (s0 34.460/46.891/9.780, s1 34.080/47.496/10.530,
 s2 at task 0). All combos' 30ep sets still incomplete; C010 P3 10ep s1 at task 16.
 No verdict. Watchdog re-armed.
+
+---
+
+## R231 — C008 P3 30ep s0 + C007 P0 30ep s1 landed; no 30ep set complete
+
+C008 P3/30ep s0 21.080/35.320/10.900 (1/3), C007 P0/30ep s1 34.010/47.493/10.600
+(2/3), both canonical-verified. C010 P3 10ep s1 at task 18 (~complete). No 30ep x3
+set -> no verdict. Watchdog re-armed.

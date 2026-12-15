@@ -2427,3 +2427,13 @@ Remaining 10 runs: C007 P0 s2 (GPU2, ~20:00), C007/C008/C009 P3 s2 (GPUs 1/5/3,
 ~20:13-20:18), C010 P0 s0/s1/s2 (GPU6, s0~19:49, s2~20:49), C010 P3 s0/s1/s2
 (GPU7, s0~20:15, s2~22:05). Bottleneck = C010 P3 s2 ~22:05; verdict + table ~22:30.
 Received 30ep P0 verdicts remain C009 and C008 SCREEN_INCONCLUSIVE (R234/R235).
+
+---
+
+## R238 — C010 P0/30ep s0 landed (34.340/46.890/9.830); P0 1/3
+
+C010 P0/30ep s0 canonical-verified in gate0 registry: 34.340/46.890/9.830,
+P_w 44.170 vs 43.753 = +0.417pp (no degradation). C010 P0 now 1/3 (s1 at task ~11);
+C010 P3 s0 at task ~14. C007/C008/C009 P3 s2 and C007 P0 s2 (GPU2 rerun after
+GPU0 death, R237) all still running. No 30ep x3 set complete -> no verdict.
+Watchdog re-armed (baseline 283).

@@ -1228,3 +1228,26 @@ false wake — no scientific content, no verdict, no launch.
 Live state unchanged from R168: C001 P0/200ep x3 still running (task 1-2, epochs
 300-429), P3/30ep B0-H6WEIGHT x3 still running (task 5, epochs 165-171). No C001
 formal-budget result exists yet. Watchdog restarted to wait for genuine completions.
+
+---
+
+## R170 — P3/30ep matched baseline s1 landed; canonical-verified, still no paired verdict
+
+Real completion (not a replay): `B0-H6WEIGHT-P3_s1_..._B0H6W30P3` = 20.050/34.291/11.150.
+Verified with the canonical evaluator from the run's raw 20x20 accuracy matrix
+(task_class_counts 5x20): recompute = 20.050/34.291/11.150, byte-identical to the
+registered values. This is the acceptance baseline (lambda_bi 2.95), correctly typed.
+
+State that BLOCKS a verdict:
+- P3/30ep aligned baseline: only s1 COMPLETED; s0 and s2 still RUNNING (task 19,
+  epochs 600). No full 3-seed pairing exists yet.
+- C001 P3/30ep: only s0 COMPLETED (20.710/34.681/10.970, R167); s1/s2 were never
+  launched. Even once the baseline is complete, the only same-seed pair is s0-vs-s0,
+  and the baseline s0 has not landed. No other same-seed pair exists.
+- C001 P0/200ep x3 still RUNNING (task 1-3, epochs 586-777), no formal-budget result.
+
+No verdict issued, no new launch. Recording the single-seed s1 only as verified
+baseline infrastructure; it is NOT evidence for or against any candidate. The
+C001 P3/30ep screen remains incomplete by construction (one candidate seed), which
+is a gap to resolve at the next Brain ruling, not something to paper over with a
+cross-seed comparison. Watchdog restarted.

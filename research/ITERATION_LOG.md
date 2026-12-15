@@ -2325,3 +2325,11 @@ C009 P3/30ep s0 21.100/35.322/10.530, C007 P3/30ep s0 21.180/35.343/10.490,
 both canonical-verified (each 1/3). All three efm_grad combos' 30ep runs at s0/s1;
 C010 P3 10ep s1 at task 14 (2/3 in progress). No 30ep x3 set -> no verdict.
 Watchdog re-armed.
+
+---
+
+## R230 — C009 P0 30ep s1 landed (34.080/47.496/10.530); 2/3
+
+canonical-verified. C009 P0 30ep = 2/3 (s0 34.460/46.891/9.780, s1 34.080/47.496/10.530,
+s2 at task 0). All combos' 30ep sets still incomplete; C010 P3 10ep s1 at task 16.
+No verdict. Watchdog re-armed.

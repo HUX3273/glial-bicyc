@@ -2357,3 +2357,24 @@ No verdict. Watchdog re-armed.
 canonical-verified. C010 P3/10ep = 2/3 (s2 at task 5); P0 already 3/3 (gate1 PASS in
 R228). Once P3 s2 lands, C010 gets its double-protocol gate1 decision. Three efm_grad
 combos' 30ep s2 at task 2-6; no 30ep x3 set complete. No verdict. Watchdog re-armed.
+
+---
+
+## R234 — FIRST combo 30ep x3: C009 P0 SCREEN_INCONCLUSIVE, 10ep advantage decays at 30ep
+
+C009 P0/30ep reached 3/3 (s0 34.460/46.891/9.780, s1 34.080/47.496/10.530,
+s2 34.410/47.008/8.950; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P0`: dA_last -0.010 (seed1 -0.640), dA_inc +0.065,
+dF_last +0.327 (WORSE), P_w 44.070 vs 43.753 = +0.317pp (no degradation).
+Verdict: SCREEN_INCONCLUSIVE.
+
+IMPORTANT NEGATIVE SIGNAL: C009 P0's 10ep screen was +0.870/+0.298/-0.917; at 30ep
+it decays to ~0/+0.065/+0.327 -- the A_last and F_last advantages essentially vanish
+and forgetting turns slightly worse. This is the SAME short-budget-illusion pattern
+seen in CYCLE-01 scalars and C003/C004 P0 in CYCLE-03. The full triad does NOT escape
+it on P0. P_w still doesn't degrade, so it is not the old P_w-collapse failure, but
+the 30ep numeric gain is not established. Only ONE protocol is decided (P3 30ep still
+at s1); no final ranking claim. Recorded honestly, not smoothed over.
+
+Other 30ep P0 s2 (C007/C008) at task 8; C010 P3 10ep s2 at task 14. No other set.
+Baseline -> 277; watchdog re-armed.

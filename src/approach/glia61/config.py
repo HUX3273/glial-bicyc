@@ -169,8 +169,41 @@ def candidate_h6_config(name: str):
         # CYCLE-02 anchors: bayes_temp_eta=0.15.
         "C006": dict(use_adaptive_old_k=True, use_bayes_temp_calib=True,
                      bayes_temp_eta=0.15, use_entropy_fusion=True),
-        # C007: spiral synthesis -- filled only after C001..C006 screens land.
-        "C007": {},
+        # ---- CYCLE-04 orthogonal synthesis (Brain directive) ----
+        # Mature onset only (no C001 early gate).  spectral_basis_mode is a mutual
+        # exclusion enum: C007/C008/C009 use efm_grad, C010 uses class_centered_sb.
+        # C007 = C003 (EFM routing) + C004 (cov shrink + angular SCC + sep).
+        "C007": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
+                     lambda_proto_sep=0.05),
+        # C008 = C003 (EFM routing) + C006 (Bayes temp + entropy fusion).
+        "C008": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_adaptive_old_k=True, use_bayes_temp_calib=True,
+                     bayes_temp_eta=0.15, use_entropy_fusion=True),
+        # C009 = C007 + C006: full three-stage orthogonal synergy (main candidate).
+        "C009": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
+                     lambda_proto_sep=0.05, use_adaptive_old_k=True,
+                     use_bayes_temp_calib=True, bayes_temp_eta=0.15,
+                     use_entropy_fusion=True),
+        # C010 = C009 with the OTHER spectral basis (class-centred S_b), parallel control.
+        "C010": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
+                     use_adaptive_rank=True, min_rank=2, max_rank=12,
+                     use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
+                     lambda_proto_sep=0.05, use_adaptive_old_k=True,
+                     use_bayes_temp_calib=True, bayes_temp_eta=0.15,
+                     use_entropy_fusion=True),
     }
     if key not in table:
         raise ValueError(
@@ -184,5 +217,5 @@ def candidate_h6_config(name: str):
 def candidate_h6_config_ids():
     """Names accepted by ``--h6-variant`` (kept here so the runner need not
     import the torch-based ops module just to build argparse choices)."""
-    return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006", "C007",
-            "REF_PROBE"]
+    return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+            "C007", "C008", "C009", "C010", "REF_PROBE"]

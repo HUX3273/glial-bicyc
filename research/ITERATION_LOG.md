@@ -2740,3 +2740,19 @@ canonical-verified. C011 P3 30ep s0 = 22.160/35.606/9.710 (02:22 -> 03:18, ~56 m
 vs P3 30ep baseline mean 19.910/34.453/11.147 (single seed, no verdict yet). P3 s1
 running on GPU5. C004/C006 200ep P0 s1 still running (GPU6/7). Watchdog re-armed
 (baseline 304).
+
+---
+
+## R259 — C004 P0/200ep s1 landed (53.850/66.186/13.600); 2/3; remaining 200ep chains queued
+
+canonical-verified. C004 P0 200ep s1 = 53.850/66.186/13.600; C004 P0 now 2/3
+(s0 53.330/65.813/14.180, s1 here; s2 launched on GPU6 at 03:43).
+Prequeued the remaining 200ep runs to avoid GPU gaps and fit the 3.5 usable GPUs:
+- GPU6 chain: C004 P0 s2 -> C004 P3 s0 -> C004 P3 s2 (script `cycle05_gpu6_chain.sh`,
+  already running C004 P0 s2)
+- GPU7 chain (waits for C006 P0 s1 queue PID 27366): C006 P0 s2 -> C006 P3 s0 ->
+  C006 P3 s2
+- GPU5 chain (waits for C011 P3 30ep queue PID 2691): C004 P3 s1 -> C006 P3 s1
+  (only after C011 30ep completes).
+At this moment: C006 P0 s1 on GPU7 (~task1), C011 P3 s1 on GPU5 (task1). No verdict.
+Watchdog re-armed (baseline 305).

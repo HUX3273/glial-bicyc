@@ -2519,3 +2519,11 @@ C008 +0.270/+0.065/+0.100, C009 -0.010/+0.065/+0.327, C010 -0.073/+0.054/+0.360 
 all INCONCLUSIVE, P_w never degrades. P3: C008 PASS (+0.777/+0.411/+0.273),
 C007/C009 INCONCLUSIVE (~+0.85/+0.41), C010 P3 pending (s1 at task 16, s2 next).
 C010 P3 3/3 completes the whole 24-run CYCLE-04 matrix. Watchdog re-armed (baseline 290).
+
+---
+
+## R244 — C010 P3/30ep s1 landed (20.240/34.480/11.290); P3 2/3, final seed running
+
+canonical-verified. C010 P3 = 2/3 (s0 21.090/35.313/10.630, s1 here, s2 at task 2).
+s2 is the LAST remaining run of the CYCLE-04 30ep x3 matrix (ETA ~22:03).
+No verdict yet. Watchdog re-armed (baseline 291).

@@ -2475,3 +2475,22 @@ on P0 all three are ~0 (INCONCLUSIVE), on P3 two are ~+0.85/+0.41 (INCONCLUSIVE,
 0.7x MDE) despite positive direction and P_w non-degradation. No double-protocol
 30ep PASS among C007-C009 y et. Remaining: C008 P3 s2 (task 19), C010 P0 s1/s2,
 C010 P3 s1/s2. No 200ep. Watchdog re-armed (baseline 287).
+
+---
+
+## R241 — C008 P3/30ep x3 SCREEN_PASS (first CYCLE-04 30ep PASS): +0.777/+0.411/+0.273, P_w +1.050pp
+
+C008 P3/30ep reached 3/3 (s0 21.080/35.320/10.900, s1 20.620/34.645/11.360,
+s2 20.360/34.628/12.000; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P3`: dA_last +0.777 (1.66x MDE), dA_inc +0.411 (1.84x),
+dF_last +0.273 (WORSE, 0.18x), P_w 32.107 vs 31.057 = +1.050pp (no degradation).
+Verdict: SCREEN_PASS (first 30ep SCREEN_PASS among CYCLE-04 combos).
+
+C008 is mixed across protocols: P0 30ep INCONCLUSIVE (+0.270/+0.065/+0.100), P3 30ep
+PASS (+0.777/+0.411/+0.273). So its P3 result survives the 10ep->30ep decay better
+than C007/C009 P3 (~+0.84/+0.86 A_last, below MDE), though F_last still slightly worse
+and paired MDE here is small (0.469) because seed deltas are consistent. Not a
+double-protocol PASS; 200ep still reserved to Brain.
+
+Remaining: C010 P0 s1/s2, C010 P3 s1/s2 (P0 s1 task 9, P3 s1 task 3). Watchdog
+re-armed (baseline 288).

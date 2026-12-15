@@ -1770,3 +1770,16 @@ field remains NOT_DECIDABLE (R179: same placeholder in REF and candidates); it i
 C004: P0 gate 1 PASS (+0.423pp), P3 only 2/3 (s2 running on GPU5, task 19). Will
 evaluate and promote to GPU4 when its P3 s2 lands and clears the floor. C006 30ep
 s1 running on GPU6/7. Registry restored; worktree clean.
+
+---
+
+## R194 — C004 gate 1 PASS both protocols -> promoted to 30ep x3
+
+C004 P3 s2 landed (8.750/22.022/13.430), canonical-verified; P3 10ep now 3/3.
+`cycle02_gates.py` gate 1: P0 dP_w +0.423pp PASS, P3 +1.013pp PASS -> OVERALL PASS.
+P3 screen = SCREEN_INCONCLUSIVE (dA_last +1.067, dA_inc +0.989, dF_last -0.053, all
+within noise at 10ep, directions right); promotion criterion is the P_w floor, which
+C004 clears with margin. Per Brain Step 3.2, auto-promoted C004 to 30ep x3 on P0+P3,
+mature onset, GPU4/5. This completes the 30ep promotion phase for all three structural
+candidates (C002/C003 in R193, C004 here); C006 is already at 30ep. Next decision
+point: the 30ep x3 results, where Brain will rule on C007 + 200ep budget.

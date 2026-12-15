@@ -1542,3 +1542,22 @@ baseline remains B0-H6WEIGHT (lambda_bi 2.95); three metrics from canonical eval
 on raw matrices; paired by seed. Next: re-arm the watchdog; auto-promote per Brain
 Step 3 (numerical integrity + P_w degradation < 0.30pp vs B0-H6WEIGHT) only after
 10ep x3 lands; DISCARD failures. Full 30ep cross-protocol results -> Brain for C007.
+
+---
+
+## R181 — watchdog false wake (4 self-inflicted smoke/REF_PROBE events); baseline corrected
+
+Watchdog exited on first poll with 4 "new completions" that were my own Gate-1 smoke
+runs (LEGACYSMOKE4 P0/P3) and REF_PROBE runs (REFTELEP0/P3) from Step 1 -- already
+analysed in R177-R179. Same class of self-inflicted event jump as R169: the DONE
+counter advanced to 198 when those runs landed after the previous baseline (194).
+Local watch state updated to 198; watchdog re-armed. No candidate completed, no
+verdict, no launch.
+
+Observation (not a verdict): LIVE TABLE shows the 8 candidate runs at early tasks
+(P0 seed0 task 0 epoch ~3; P3 seed0 task ~6 epoch ~6), with four DISTINCT run_config
+hash prefixes (a484dc/dbff83/eef2f1/e67fb8) -- so the four variant configs are applied.
+C002/C003/C004 P0 seed0 show identical early acc 25.30 and P3 41.60, but task-0/early
+accuracy does NOT exercise the structural operators (onset is mature, task>=5), so
+this is NOT evidence of inertness. The decisive check remains acc_tag_sha256 after
+completion (R165 criterion). Awaiting genuine candidate completions.

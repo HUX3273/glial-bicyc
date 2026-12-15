@@ -515,20 +515,28 @@ class H6TelemetryMonitor:
             cov_med_cond = float(conds.median().item())
             op_cond = 1.0
             if linear_A is not None and linear_D is not None:
-                # A/D adapters may be nn.Sequential wrappers, not bare nn.Linear;
-                # take the first Linear weight from each so the condition number
-                # is a genuine measurement of the transported operator.
-                def _first_weight(mod):
-                    w = getattr(mod, "weight", None)
-                    if isinstance(w, torch.Tensor):
-                        return w
-                    for _m in mod.modules():
-                        if isinstance(_m, nn.Linear):
-                            return _m.weight
-                    return None
-                wa, wd = _first_weight(linear_A), _first_weight(linear_D)
+                # CYCLE-04 Gate-2 fix: reconstruct the END-TO-END linear transport
+                # operator, not just the first layer.  The real adapters are
+                # nn.Sequential(Linear(S,32S), GELU, Linear(32S,S)) with multiplier=32,
+                # so the old `wa.shape[-1]==wd.shape[0]` check (64==2048) always failed
+                # and op_cond was a constant 1.0 placeholder.  Compose both Linear
+                # weights (ignoring the elementwise GELU) into the effective SxS map
+                # W = W2 @ W1, then measure kappa(W_A @ W_D), the round-trip operator.
+                def _end_to_end_linear(mod):
+                    weights = [m.weight.detach().float() for m in mod.modules()
+                               if isinstance(m, nn.Linear)]
+                    if not weights:
+                        return None
+                    if isinstance(mod, nn.Linear):
+                        return weights[0]
+                    W = weights[0]
+                    for w in weights[1:]:
+                        W = w @ W
+                    return W
+                wa = _end_to_end_linear(linear_A)
+                wd = _end_to_end_linear(linear_D)
                 if wa is not None and wd is not None and wa.shape[-1] == wd.shape[0]:
-                    prod = wa.detach().float() @ wd.detach().float()
+                    prod = wa @ wd                      # SxS round trip (A then D)
                     s = torch.linalg.svdvals(prod)
                     op_cond = float((s[0] / s[-1].clamp_min(1e-6)).item())
             recency_gap = 0.0

@@ -211,7 +211,20 @@ class Appr(LEBTAppr, APGAppr):
             return out
         try:
             with torch.no_grad():
-                for _imgs, _tgt in val_loader:
+                # CYCLE-04 Gate-2 fix: tst_loader[u] carries ONLY task-u (new) classes,
+                # so `targets < num_old_classes` was always empty -> recency_gap=0.
+                # Prefer an OLD-class batch from the base class's cached per-task
+                # val loaders (global labels) for a genuine D_test^old probe.
+                _probe_loaders = []
+                if int(t) > 0 and getattr(self, "val_data_loaders", None):
+                    _probe_loaders = list(self.val_data_loaders[:int(t)])
+                _probe_loaders.append(val_loader)   # fallback / t==0 case
+                _probe_pairs = []
+                for _ld in _probe_loaders:
+                    for _bi, _bt in _ld:
+                        _probe_pairs.append((_bi, _bt))
+                        break
+                for _imgs, _tgt in _probe_pairs:
                     _z = self.model(_imgs.to(self.device, non_blocking=True))
                     _means = self.means.detach().float()
                     _covs = self.covs.detach().float()

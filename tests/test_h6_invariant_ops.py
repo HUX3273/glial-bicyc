@@ -171,5 +171,41 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertAlmostEqual(float(e3.sum()), 1.0, places=5)
 
 
+    def test_cycle04_gate2_operator_cond_uses_full_sequential_map(self):
+        """CYCLE-04 Gate2 fix: kappa of the composed SxS A/D map, not first-layer dims."""
+        S, mult = 8, 32
+        lin_a = torch.nn.Sequential(
+            torch.nn.Linear(S, mult * S), torch.nn.GELU(),
+            torch.nn.Linear(mult * S, S))
+        lin_d = torch.nn.Sequential(
+            torch.nn.Linear(S, mult * S), torch.nn.GELU(),
+            torch.nn.Linear(mult * S, S))
+        # First-layer weights are [S, mult*S], so the old guard S==mult*S failed.
+        mon = H6TelemetryMonitor()
+        covs = torch.eye(S).unsqueeze(0) * 2.0
+        feats = torch.randn(16, S)
+        entry = mon.log_task_diagnostics(1, 10, feats, covs,
+                                         linear_A=lin_a, linear_D=lin_d)
+        self.assertTrue(finite(entry["operator_ad_cond"]))
+        self.assertGreater(entry["operator_ad_cond"], 1.0)  # real measurement, not 1.0
+
+    def test_cycle04_gate2_recency_gap_on_old_class_samples(self):
+        """CYCLE-04 Gate2 fix: non-zero recency gap when old-class logits/targets given."""
+        C = 10                      # 6 old + 4 new classes
+        n_old = 6
+        B = 8
+        logits = torch.zeros(B, C)
+        logits[:, :n_old] = 1.0     # true old class score
+        logits[:, n_old:] = 3.0     # new class logit dominates -> positive gap
+        targets = torch.arange(B) % n_old   # old-class labels
+        mon = H6TelemetryMonitor()
+        feats = torch.randn(B, 8)
+        covs = torch.eye(8).unsqueeze(0) * 2.0
+        entry = mon.log_task_diagnostics(1, C, feats, covs,
+                                         logits=logits, targets=targets,
+                                         num_old_classes=n_old)
+        self.assertAlmostEqual(entry["recency_logit_gap"], 2.0, places=5)
+
+
 if __name__ == "__main__":
     unittest.main()

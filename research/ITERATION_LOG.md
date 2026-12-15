@@ -2664,3 +2664,21 @@ C004/C006 P0 s0 still running slowly under server load. Watchdog re-armed (basel
 
 canonical-verified. C011 P0 s2 running on GPU5; p3 already 3/3 PASS. No P0 verdict yet.
 Watchdog re-armed (baseline 297).
+
+---
+
+## R252 — C011 double-protocol gate1 PASS (P0/P3 10ep both SCREEN_PASS) -> promoted to 30ep x3
+
+C011 P0/10ep reached 3/3 (s0 19.250/30.692/8.410, s1 19.230/30.593/9.170,
+s2 18.400/29.784/9.110; canonical-verified). `final_verdict --budget 10 --protocols P0`:
+dA_last +1.520 (3.51x MDE), dA_inc +0.478 (1.48x), dF_last -1.163 (0.81x),
+P_w 27.857 vs 27.500 = +0.357pp -> SCREEN_PASS.
+P3/10ep was SCREEN_PASS (R249: +0.957/+0.817/-0.010, P_w +0.946pp).
+Gate1 P_w degradation floor (-0.30pp): P0 +0.357pp PASS, P3 +0.946pp PASS -> double
+protocol OVERALL PASS. Per pre-authorization, C011 auto-promoted to 30ep x3:
+- GPU5 P0 queue: C011 30ep seeds 0,1,2 (`C011_STAGE30_P0_CYCLE05`, started 00:36)
+- waiter for P0 queue completion then GPU5 P3 queue: C011 30ep seeds 0,1,2
+  (`C011_STAGE30_P3_CYCLE05`). Only GPU5 is available (GPU0 hardware-faulty; GPU1-4
+  external sjc; GPU6/7 on C004/C006 200ep P0 s0).
+C004/C006 200ep P0 s0 still running (started 22:08; server load high). Watchdog
+re-armed (baseline 298).

@@ -1919,3 +1919,25 @@ though P_w still does not degrade.
 30ep status: C006 both protocols 3/3 (done); C003/C004 P0 3/3 (done), P3 2/3;
 C002 P0 2/3 (s2 not landed -- 2 summaries on disk, no s2), P3 2/3. All P3 s2 for
 C002/C003/C004 still running (task 4-9). No 200ep without Brain. Watchdog re-armed.
+
+---
+
+## R207 — C003 P3/30ep x3 SCREEN_PASS: C003 is the ONLY both-protocol 30ep PASS
+
+C003 P3/30ep reached 3/3 (s0 21.110/35.240/10.780, s1 20.790/34.470/10.760,
+s2 20.290/34.473/11.370; canonical-verified). `final_verdict --baseline aligned
+--budget 30 --protocols P3`: dA_last +0.820 (2.54x MDE), dA_inc +0.275 (1.22x),
+dF_last -0.177 (0.18x), P_w 31.700 vs 31.057 = +0.643pp (no degradation).
+Verdict: SCREEN_PASS.
+
+C003 is now the ONLY structural candidate with BOTH protocols at 30ep SCREEN_PASS:
+- P0: +0.343/+0.073/+0.113, P_w +0.457pp (R205)
+- P3: +0.820/+0.275/-0.177, P_w +0.643pp (here)
+Both protocols have positive A_last and A_inc and non-degrading P_w. (Caveat retained
+from R205: P0 F_last flipped worse at 30ep vs 10ep -- short-budget decay -- but P3
+F_last is still better; this asymmetry is recorded, not smoothed over.)
+
+Comparison: C006 P0 PASS + P3 INCONCLUSIVE (R198/R202); C004 P0 INCONCLUSIVE
+(R206), P3 2/3; C002 both 2/3. These are SCREEN results, NOT 200ep acceptance.
+No 200ep launched (Brain Step 3.3 reserves it). C002/C004 P3 s2 at task 16-19
+(~complete). Watchdog re-armed.

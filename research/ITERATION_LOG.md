@@ -2027,3 +2027,31 @@ legacy bit-identity held on P0+P3); all 4 candidates screened on both protocols 
 P_w never degrades. Several 10ep margins decay at 30ep (F_last flips in C002/C003 P0) --
 the short-budget-illusion lesson holds. NO 200ep launched (reserved to Brain).
 Awaiting Brain ruling on C007 orthogonal composition + 200ep x3 formal budget.
+
+---
+
+## R211 — CYCLE-04 Step1 audit: Brain's "missing args" claim is stale; real root causes found
+
+Brain directive says Gate-2 placeholders come from NOT passing logits/targets/num_old/
+linear_A/linear_D. Code audit shows those args ARE ALREADY PASSED at
+`bicyc_lebt_apg.py::eval` (R202-era code). The placeholders persist for TWO DIFFERENT
+reasons, verified by reading the actual tree:
+
+1. **recency_logit_gap = 0**: eval is called as `appr.eval(u, tst_loader[u])`
+   (main_incremental.py:303). `tst_loader[u]` contains ONLY task-u classes with GLOBAL
+   labels in [offset_u, offset_u+n_u). So `old_mask = targets < task_offset[u]` is
+   EMPTY -> gap stays 0. `task_offset[u]` itself is correct (= sum_{k<u} n_k). Fix
+   must feed OLD-class samples: the base class caches `self.val_data_loaders[k]` per
+   task (bicyc.py:344), whose k<u entries carry old classes with global labels.
+   Use those for the D_test^old expectation.
+
+2. **operator_ad_cond = 1**: `adapter_module`/`distiller_module` are
+   `nn.Sequential(Linear(S,32S), GELU, Linear(32S,S))` with multiplier=32. The current
+   guard `wa.shape[-1] == wd.shape[0]` compares first-layer weights 64 == 2048 -> FALSE
+   -> op_cond stays 1.0. Fix: reconstruct the END-TO-END 64x64 transport operator from
+   both Linear pairs (W2@W1 for each), then kappa(W_A @ W_D).
+
+Both fixes are inside the telemetry probe (no_grad, diagnostic-only), reached ONLY when
+hooks.telemetry exists (non-legacy). Legacy eval returns before the probe -> bit-identity
+preserved. Will re-run legacy P0/P3 smoke after the edit. Documenting the divergence
+from Brain's stale assumption before touching code.

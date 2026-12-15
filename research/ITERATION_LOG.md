@@ -2682,3 +2682,12 @@ protocol OVERALL PASS. Per pre-authorization, C011 auto-promoted to 30ep x3:
   external sjc; GPU6/7 on C004/C006 200ep P0 s0).
 C004/C006 200ep P0 s0 still running (started 22:08; server load high). Watchdog
 re-armed (baseline 298).
+
+---
+
+## R253 — C004 P0/200ep s0 landed (53.330/65.813/14.180); 200ep KEEP stage underway (1/3)
+
+canonical-verified in gate0 registry. C004 P0 200ep s0 = 53.330/65.813/14.180
+(22:08 -> 00:56, 2h48m; slower than ideal but healthy). C004 P0 queue on GPU6 now
+running s1. C006 P0 200ep s0 still near end of task0; GPU7. C011 30ep P0 s0 running
+on GPU5. No 200ep verdict (need 3 seeds). Watchdog re-armed (baseline 299).

@@ -1590,3 +1590,18 @@ Next: wait for all three seeds per protocol; apply Brain Step 3 promotion rule
 (numerical integrity + P_w degradation < 0.30pp vs B0-H6WEIGHT) only on complete
 10ep x3. Re-arm watchdog. No explicit event baseline change needed (these two are
 genuine candidate completions, now counted in the watch state).
+
+---
+
+## R183 — C002 inertness also resolved; all three structural candidates now wired
+
+C002 P0/10ep s1 landed: 18.720/30.548/9.450 (sha 26b292cc815d98aa...). Distinct
+from the CYCLE-02 inert signature cdca45e2b5f3ddb27a... and from C003 (a5ab8049...)
+and C004 (e01ececa...). Thus ALL THREE structural candidates C002/C003/C004 now
+produce distinct acc_tag hashes -- the R165 wiring-gap blocker is fully resolved
+across the whole structural set. (C002's s1 landed before s0 due to GPU scheduling;
+s0 still running at task 0, s2 starting.)
+
+No promotion decision: no candidate has a complete 10ep x3 yet (P0: C002 has s1,
+C003/C004 have s0; P3: none complete). Brain Step 3 promotion requires the full
+3-seed set plus the P_w floor check. Direction remains unknown until complete.

@@ -2115,3 +2115,19 @@ P0/P3. P0 three candidates all show last_acc 33.47 and two P3 show 19.87 at task
 but the structural operators only activate at mature onset (task>=5/10), so identical
 early accuracy is expected and NOT evidence of inertness -- acc_tag at completion is
 the decisive check. Baseline -> 242; watchdog re-armed. No action on candidates.
+
+---
+
+## R215 — CYCLE-04 first completions: C007/C008/C009 P0 10ep s0 (all distinct, wired)
+
+Three genuine completions (P0/10ep s0): C007 18.950/30.537/8.470,
+C008 18.890/30.549/8.430, C009 18.860/30.546/8.510; all canonical-verified.
+acc_tag_sha256: C007 dca35ce7..., C008 b4f9794b..., C009 0e7ef929... -- all mutually
+distinct and distinct from the CYCLE-02 inert signature cdca45e2... and the single-
+component C006 (f78945a3...). The orthogonal combinations are genuinely wired into
+the training stream; no inertness. C009 (efm_grad+cov+bayes) has its own unique hash,
+so all three stages co-act. They are also distinct from each other, confirming
+single-dimension orthogonality (C007 cov-only vs C008 bayes-only vs C009 both).
+
+Single seed at screening budget -> NO verdict, no promotion. Gate2 REF_PROBE 30ep
+still running (task 5-8). Other s1 queues active. Baseline -> 245; watchdog re-armed.

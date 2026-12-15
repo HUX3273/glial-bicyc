@@ -442,6 +442,11 @@ class Appr(OfficialAppr):
         self.tctc_geom_start = int(os.environ.get("GLIA_TCTC_GEOM_START", "0") or 0)
         self.tctc_geom_end = int(os.environ.get("GLIA_TCTC_GEOM_END", "999999") or 999999)
         self.class_ca_states = torch.zeros(100, device=self.device)
+        # CYCLE-03 / C004: persistent per-class hop/sample counters for the
+        # covariance shrink operator.  Inert unless a h6 variant with
+        # use_cov_shrinkage is active; legacy never reads these buffers.
+        self._h6_class_hops = torch.zeros(200, dtype=torch.float32)
+        self._h6_class_samples = torch.full((200,), float(getattr(self, "N", 512)))
         self._lebt = None
         self._bh = HarmonicBalance()
         self._official_history = []          # secondary readout, for dual reporting
@@ -910,7 +915,25 @@ class Appr(OfficialAppr):
         else:
             L_cycle_old = (((r_old @ ctl.U_old) ** 2) * ctl.W_cyc).mean()
         L_pair = torch.zeros((), device=self.device)
-        if self.pair_preserve and self.lambda_pair > 0:
+        _h6 = getattr(self, "_h6_hooks", None)
+        _angular_on = (_h6 is not None and getattr(_h6, "cfg", None) is not None
+                       and (bool(_h6.cfg.use_angular_scc) or _h6.cfg.lambda_proto_sep > 0.0))
+        if _angular_on:
+            # CYCLE-03 / C004: replace the Euclidean pair-preserve term with an
+            # angle-structure consistency term on the old prototypes, computed on the
+            # same batch and weighted by lambda_pair to keep the budget matched.
+            # prev = stored old means; curr = their image under the A adapter.
+            # Legacy: _angular_on False -> verbatim pair-preserve math below.
+            try:
+                with torch.no_grad():
+                    _m_prev = self.means.detach().float()
+                _m_curr = A_g(_m_prev)
+                _ang = _h6.angular_scc(z_old, z_new, _m_prev, _m_curr)
+                if _ang is not None:
+                    L_pair = _ang
+            except Exception as _h6e:              # diagnostics must never break a run
+                print(f"[h6-scc] task {t} skipped: {_h6e!r}", flush=True)
+        elif self.pair_preserve and self.lambda_pair > 0:
             L_pair = self._pairwise_geom_loss(z_new.detach(), z_new_hat) \
                    + self._pairwise_geom_loss(z_old.detach(), z_old_hat)
         # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
@@ -1145,8 +1168,38 @@ class Appr(OfficialAppr):
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
+                    # CYCLE-03 / C004: hop/sample-aware covariance shrinkage on the
+                    # REAL state write.  cov_new is already transported by A_g via
+                    # sampling, so the transform here is the identity: the operator
+                    # shrinks the re-estimated covariance toward its isotropic shell
+                    # with strength growing with the class's hop count.  Legacy:
+                    # shrink_covs returns None -> cov_new is untouched, bit-identical.
+                    _shrunk_cov = None
+                    _h6 = getattr(self, "_h6_hooks", None)
+                    _cov_shrink_on = (_h6 is not None and getattr(_h6, "cfg", None) is not None
+                                      and bool(_h6.cfg.use_cov_shrinkage))
+                    if _cov_shrink_on:
+                        try:
+                            _one = cov_new.detach().float().unsqueeze(0)
+                            _eye1 = torch.eye(cov_new.shape[-1], device=cov_new.device,
+                                              dtype=torch.float32).unsqueeze(0)
+                            _hop1 = torch.tensor([self._h6_class_hops[c]], dtype=torch.float32)
+                            _samp1 = torch.tensor([self._h6_class_samples[c]], dtype=torch.float32)
+                            _out = _h6.shrink_covs(_one, _eye1, _hop1, _samp1)
+                            if _out is not None:
+                                # keep the original dtype/device of the frozen path
+                                _shrunk_cov = _out[0].to(cov_new.dtype)
+                        except Exception as _h6e:           # never break training
+                            _shrunk_cov = None
+                    if _shrunk_cov is not None:
+                        cov_new = _shrunk_cov
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
+                    # hop counter is a general per-class age signal (used by C004's
+                    # shrink and C006's Bayes temperature).  Maintain it for every
+                    # enabled h6 variant; legacy has no hooks and skips this entirely.
+                    if _h6 is not None and getattr(_h6, "enabled", False):
+                        self._h6_class_hops[c] += 1.0
                     if True:      # unconditional since round 7 (Brain §7D)
                         # ECAF-R coordinate consistency (Brain §1.4): covs_raw must be
                         # transported together with means/covs, otherwise Fisher's S_w

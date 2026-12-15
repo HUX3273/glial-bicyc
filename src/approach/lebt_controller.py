@@ -747,6 +747,36 @@ class LEBTController(torch.nn.Module):
         lam, U_old = torch.linalg.eigh(Sig_n)
         lam = lam.flip(0).clamp_min(0); U_old = U_old.flip(1)             # energy-ranked
         e_old = lam / lam.sum().clamp_min(1e-8)
+        # CYCLE-03 / C002+C003: discriminative spectral routing (Brain directive §3.1).
+        # The Brain spec named `bicyc_lebt.py:772 _distill_routed`, but the real
+        # old-space basis is BUILT here at build():747; `_distill_routed` only consumes
+        # ctl.U_old/P_A/P_D.  Wiring at the source is what makes the structural
+        # operator actually enter every downstream mask.  Legacy: `_h6_hooks.router`
+        # is None (all spectral switches off), so this whole block is skipped and the
+        # verbatim eigh(Sig_n) path above is bit-identical to the frozen tree.
+        _hooks = getattr(appr, "_h6_hooks", None)
+        _disc = None
+        if _hooks is not None and getattr(_hooks, "router", None) is not None:
+            try:
+                _cfg = _hooks.cfg
+                _centres = appr.means[:n_old].detach().float()
+                if _cfg.spectral_basis_mode == "class_centered_sb":
+                    # C002: treat each stored old class centre as a labelled sample;
+                    # router builds S_b - alpha*S_w (class-centred between-class
+                    # scatter), removing background/common-mode variance.
+                    _labels = torch.arange(n_old, device=_centres.device)
+                    _disc = _hooks.discriminative_old_basis(_centres, labels=_labels)
+                elif _cfg.spectral_basis_mode == "efm_grad":
+                    # C003: EFM-gradient basis proxy = centred class-mean offsets,
+                    # i.e. the high-curvature discriminative directions available
+                    # exemplar-free at build time (no classifier logits in this path).
+                    _grad = _centres - _centres.mean(0, keepdim=True)
+                    _disc = _hooks.discriminative_old_basis(_centres, grad_z=_grad)
+            except Exception as _h6e:              # diagnostics must never break a run
+                _disc = None
+                print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
+        if _disc is not None:
+            U_old, e_old = _disc[0], _disc[1]
         # R76: persist the old-space spectrum so a readiness statistic can be
         # tested from logs instead of requiring a new instrumented run.
         self._e_old = e_old.detach().clone()

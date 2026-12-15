@@ -217,18 +217,44 @@ class Appr(LEBTAppr, APGAppr):
                     _covs = self.covs.detach().float()
                     if _means.shape[0] == 0 or _z.shape[0] == 0:
                         break
-                    # Bayes logits from the actual stored Gaussians: -Mahalanobis^2.
-                    _eye = torch.eye(_covs.shape[-1], device=_covs.device,
-                                     dtype=_covs.dtype).unsqueeze(0)
-                    _L = torch.linalg.cholesky(0.5 * (_covs + _covs.transpose(-1, -2))
-                                               + 1e-4 * _eye)
-                    _diff = _z.float().unsqueeze(1) - _means.unsqueeze(0)
-                    _sol = torch.linalg.solve_triangular(
-                        _L.unsqueeze(0).expand(_z.shape[0], -1, -1, -1),
-                        _diff.unsqueeze(-1), upper=False).squeeze(-1)
-                    _logits = -_sol.pow(2).sum(dim=-1)
                     _n_old = int(self.task_offset[int(t)]) if getattr(
                         self, "task_offset", None) else 0
+                    # CYCLE-03 / C006: Bayes temperature calibration + entropy fusion.
+                    # Brain §3.4: replace the UNCALIBRATED Gaussian log-likelihood.
+                    # The facade returns None unless the corresponding switch is on,
+                    # so C001-C005 keep the verbatim -Mahalanobis^2 probe below.
+                    _hops = getattr(self, "_h6_class_hops", None)
+                    if _hops is None:
+                        _hops = torch.zeros(int(_means.shape[0]), device=_means.device)
+                    else:
+                        _hops = _hops[:int(_means.shape[0])].to(_means.device)
+                    _logits = _hooks.calibrated_logits(_z, _means, _covs, _hops, _n_old)
+                    if _logits is None:
+                        # frozen, uncalibrated probe: -Mahalanobis^2
+                        _eye = torch.eye(_covs.shape[-1], device=_covs.device,
+                                         dtype=_covs.dtype).unsqueeze(0)
+                        _L = torch.linalg.cholesky(0.5 * (_covs + _covs.transpose(-1, -2))
+                                                   + 1e-4 * _eye)
+                        _diff = _z.float().unsqueeze(1) - _means.unsqueeze(0)
+                        _sol = torch.linalg.solve_triangular(
+                            _L.unsqueeze(0).expand(_z.shape[0], -1, -1, -1),
+                            _diff.unsqueeze(-1), upper=False).squeeze(-1)
+                        _logits = -_sol.pow(2).sum(dim=-1)
+                    else:
+                        # entropy fusion against the raw Mahalanobis logits
+                        _eye = torch.eye(_covs.shape[-1], device=_covs.device,
+                                         dtype=_covs.dtype).unsqueeze(0)
+                        _L = torch.linalg.cholesky(0.5 * (_covs + _covs.transpose(-1, -2))
+                                                   + 1e-4 * _eye)
+                        _diff = _z.float().unsqueeze(1) - _means.unsqueeze(0)
+                        _sol = torch.linalg.solve_triangular(
+                            _L.unsqueeze(0).expand(_z.shape[0], -1, -1, -1),
+                            _diff.unsqueeze(-1), upper=False).squeeze(-1)
+                        _raw = -_sol.pow(2).sum(dim=-1)
+                        _g = float(getattr(self, "_h6_g_apg", 1.0))
+                        _fused = _hooks.fuse_logits(_logits, _raw, _g)
+                        if _fused is not None:
+                            _logits = _fused
                     _hooks.log_task(
                         task_id=int(t), num_seen_classes=int(_means.shape[0]),
                         features=_z.detach(), covs=_covs,

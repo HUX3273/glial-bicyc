@@ -136,17 +136,23 @@ def candidate_h6_config(name: str):
         "C001": {},
         # C002: class-centred between-class scatter + PR-adaptive rank + soft mask.
         # CYCLE-02 anchors: sb_within_alpha=0.10, min_rank=2, max_rank=12.
-        "C002": dict(spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
+        # CYCLE-03: structural candidates are screened WITHOUT C001's early smooth
+        # gate (Brain Step 2) -- mature-onset only, so the causal effect measured is
+        # the structural operator alone, not an early-onset/open-too-soon artifact.
+        "C002": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
         # C003: supervised EFM-gradient spectral basis (parallel to C002).
         # CYCLE-02 anchors: min_rank=2, max_rank=12.
-        "C003": dict(spectral_basis_mode="efm_grad",
+        "C003": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad",
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
         # C004: hop/sample-aware covariance shrinking + angular SCC + separation.
         # CYCLE-02 anchors: cov_shrink_base=0.05, cov_shrink_hop_rate=0.08.
-        "C004": dict(use_cov_shrinkage=True, cov_shrink_base=0.05,
+        "C004": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
                      cov_shrink_hop_rate=0.08, use_angular_scc=True,
                      lambda_proto_sep=0.05),
         # C005: scale-normalised lambda_bi + operator homeostasis.

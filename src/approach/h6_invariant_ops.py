@@ -248,6 +248,70 @@ class DiscriminativeSpectralRouter(nn.Module):
                 weights_k = torch.ones(k_eff, device=zf.device, dtype=torch.float32)
             return u_k, weights_k, k_eff
 
+    @torch.no_grad()
+    def build_full_discriminative_basis(self, z: torch.Tensor,
+                                        labels: Optional[torch.Tensor] = None,
+                                        grad_z: Optional[torch.Tensor] = None
+                                        ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Full D x D orthonormal discriminative basis for the old-space router.
+
+        CYCLE-03 wiring addition.  ``build()`` in lebt_controller needs a SAME-SHAPE
+        replacement for the unsupervised eigenbasis (D x D, energy-ranked), not the
+        truncated top-k returned by ``extract_subspace_and_weights``.  This method
+        builds the discriminative scatter with the SAME mode logic (class_centered_sb
+        / efm_grad / raw) but returns the complete orthonormal basis and a normalised
+        energy profile, so every downstream S-dim consumer stays dimensionally intact.
+
+        Legacy mode never calls this (facade router is None when all spectral switches
+        are off), so the frozen `eigh(Sig_n)` path is bit-identical.
+        """
+        with torch.amp.autocast("cuda", enabled=False):
+            zf = z.detach().float()
+            B, D = zf.shape
+            z_mean = zf.mean(dim=0, keepdim=True)
+            zc = zf - z_mean
+            mode = self.cfg.spectral_basis_mode
+            if mode == "efm_grad" and grad_z is not None:
+                gf = grad_z.detach().float()
+                scatter = (gf.transpose(0, 1) @ gf) / max(B, 1)
+            elif mode == "class_centered_sb" and labels is not None:
+                unique_classes = torch.unique(labels)
+                s_b = torch.zeros((D, D), device=zf.device, dtype=torch.float32)
+                s_w = torch.zeros((D, D), device=zf.device, dtype=torch.float32)
+                for c in unique_classes:
+                    mask = labels == c
+                    n_c = int(mask.sum().item())
+                    if n_c == 0:
+                        continue
+                    z_c = zf[mask]
+                    mu_c = z_c.mean(dim=0, keepdim=True)
+                    d_b = mu_c - z_mean
+                    s_b = s_b + (float(n_c) / max(B, 1)) * (d_b.transpose(0, 1) @ d_b)
+                    d_w = z_c - mu_c
+                    s_w = s_w + (d_w.transpose(0, 1) @ d_w) / max(B, 1)
+                scatter = s_b - self.cfg.sb_within_alpha * s_w
+            else:
+                scatter = (zc.transpose(0, 1) @ zc) / max(B, 1)
+            evals, evecs = safe_sym_eigh(scatter, eps=1e-6)
+            if self.cfg.use_adaptive_rank:
+                pr = (evals.sum().pow(2) / evals.pow(2).sum().clamp_min(1e-12)).item()
+                k_eff = int(max(self.cfg.min_rank, min(round(pr), self.cfg.max_rank, D)))
+            else:
+                k_eff = min(self.legacy_k, D)
+            k_eff = max(1, min(k_eff, D))
+            energy = torch.zeros(D, device=zf.device, dtype=torch.float32)
+            if self.cfg.use_soft_spectral_mask:
+                top = evals[:k_eff]
+                rel = top / top[0].clamp_min(1e-8)
+                g = self.cfg.soft_mask_gamma
+                tau = rel.median().clamp_min(1e-4)
+                w = rel.pow(g) / (rel.pow(g) + tau.pow(g))
+            else:
+                w = torch.ones(k_eff, device=zf.device, dtype=torch.float32)
+            energy[:k_eff] = w
+            energy = energy / energy.sum().clamp_min(1e-8)
+            return evecs, energy
+
     def build_routed_projections(self, u_old: torch.Tensor, w_old: torch.Tensor,
                                  u_new: torch.Tensor, w_new: torch.Tensor
                                  ) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -575,6 +639,17 @@ class H6InvariantHooks:
         u_k2, w_k2, _ = self.router.extract_subspace_and_weights(z, labels, grad_z)
         m_a, m_d = self.router.build_routed_projections(u_k, w_k, u_k2, w_k2)
         return u_k, w_k, k_eff, m_a, m_d
+
+    def discriminative_old_basis(self, z, labels=None, grad_z=None):
+        """Return (SxS discriminative orthonormal basis, S-dim energy) or None.
+
+        CYCLE-03 C002/C003: same-shape replacement for the unsupervised `U_old`
+        built at lebt_controller.build(). Legacy (router None) -> None, so the
+        caller keeps the verbatim eigh(Sig_n) path.
+        """
+        if self.router is None:
+            return None
+        return self.router.build_full_discriminative_basis(z, labels, grad_z)
 
     # -- Domain III: covariance shrinkage / angular SCC ---------------------
     def shrink_covs(self, old_covs, transform_matrix, hop_counts, sample_counts):

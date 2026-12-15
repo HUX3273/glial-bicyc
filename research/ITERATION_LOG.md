@@ -2291,3 +2291,12 @@ Watchdog re-armed.
 
 canonical-verified. C007 P0 30ep = 1/3. C010 P3 s0 at task 19 (~complete); all
 30ep promotions still at s0/s1. No verdict. Watchdog re-armed.
+
+---
+
+## R227 — C010 P3 s0 + C008 P0 30ep s0 landed; no set complete
+
+C010 P3/10ep s0 = 8.590/22.020/13.080 (canonical-verified), P3 1/3 (P0 2/3).
+C008 P0/30ep s0 = 34.530/46.833/9.510 (canonical-verified), 30ep 1/3. All combos'
+30ep runs at s0/s1. No 10ep x3 for C010, no 30ep x3 for any -> no verdict.
+Watchdog re-armed.

@@ -2251,3 +2251,16 @@ Per Brain Step 3.2 pre-authorization, auto-promoted BOTH to 30ep x3 on P0+P3
 C008 P3 2/3 (s2 at task 18, ~complete) -> not yet promoted; GPU4 reserved.
 C010 (class_centered_sb triad) launched by the chain driver on GPU6/7 (s0 at
 task 0-2); C008 P3 s2 on GPU5. No 200ep without Brain. Watchdog re-armed.
+
+---
+
+## R223 — C008 double-protocol gate1 PASS -> promoted to 30ep x3 (all 3 efm_grad combos promoted)
+
+C008 P3 s2 8.430/21.500/13.470 (canonical-verified), P3 now 3/3. gate1: P0 -0.207pp
+PASS, P3 +0.740pp PASS -> OVERALL PASS. Per Brain Step 3.2, promoted C008 to 30ep x3
+on P0+P3 (GPU4/5). With R222's C007/C009, ALL THREE efm_grad orthogonal combos have
+cleared the double-protocol P_w floor and entered 30ep.
+
+C010 (class_centered_sb control) still at 10ep s0 (P0 task 5, P3 task 8). Its P0/P3
+10ep x3 will be screened and gate1-checked separately (no assumption from the efm_grad
+trio). No 200ep without Brain. Watchdog re-armed.

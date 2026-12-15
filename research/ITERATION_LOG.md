@@ -2691,3 +2691,11 @@ canonical-verified in gate0 registry. C004 P0 200ep s0 = 53.330/65.813/14.180
 (22:08 -> 00:56, 2h48m; slower than ideal but healthy). C004 P0 queue on GPU6 now
 running s1. C006 P0 200ep s0 still near end of task0; GPU7. C011 30ep P0 s0 running
 on GPU5. No 200ep verdict (need 3 seeds). Watchdog re-armed (baseline 299).
+
+---
+
+## R254 — C006 P0/200ep s0 landed (53.540/65.574/13.800); 1/3
+
+canonical-verified. C006 P0 200ep s0 = 53.540/65.574/13.800 (22:08 -> 01:01, 2h53m);
+C006 P0 1/3, queue now on s1 (GPU7). C004 P0 s1 also running (GPU6). C011 30ep P0 s0
+at task~7 (GPU5). No 200ep verdict yet. Watchdog re-armed (baseline 300).

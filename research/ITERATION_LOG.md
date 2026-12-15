@@ -2397,3 +2397,17 @@ P_w never degrades in either. This is the short-budget-illusion signature recurr
 at the COMBINATION level on P0, matching CYCLE-01 scalars and CYCLE-03 C003/C004 P0.
 C007 P0 30ep still at s2 (task 8); all P3 30ep at s1. No final ranking. Recorded,
 not hidden. Baseline -> 278; watchdog re-armed.
+
+---
+
+## R236 — C010 double-protocol gate1 PASS (P3 10ep SCREEN_PASS) -> promoted to 30ep x3
+
+C010 P3 s2 8.310/21.430/13.740 (canonical-verified), P3 3/3. P3 10ep verdict:
+dA_last +1.060 (1.62x MDE), dA_inc +0.824 (1.53x), dF_last -0.190, P_w +0.870pp ->
+SCREEN_PASS -- the ONLY combo with a 10ep margin clearing MDE on A_last AND A_inc.
+gate1: P0 -0.027pp PASS, P3 +0.870pp PASS -> OVERALL PASS. Per Brain Step 3.2,
+promoted C010 to 30ep x3 on P0+P3 (GPU6/7, mature onset, new budget identity).
+
+All four combos (C007/C008/C009/C010) have now cleared double-protocol gate1 and
+entered 30ep. This completes the 10->30 promotion phase for CYCLE-04. NO 200ep
+without Brain. Watchdog re-armed.

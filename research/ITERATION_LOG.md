@@ -1707,3 +1707,13 @@ P3 1/3; C003 P0 3/3 (SCREEN_PASS in R188), P3 2/3 (s2 just started task 0);
 C004 P0 3/3 (SCREEN_PASS R188), P3 1/3; C006 P0 1/3, P3 0/3. No new complete
 10ep x3 beyond the two P0 sets already decided in R188 -> no P3 verdict, no
 promotion. C003 P3 s2 is the nearest decision point. Watchdog re-armed.
+
+---
+
+## R190 — C006 P3/30ep s0 landed (21.050/34.665/10.170); no new 3-seed set
+
+canonical-verified from raw 20x20 matrix. Single-seed delta vs aligned B0 P3/30ep
+s0 (20.140/34.955/11.200): +0.910/-0.290/-1.030 (A_inc negative here, unlike C006
+P0 s0's +0.341 -- but one seed at each protocol is not a verdict). C006 P0=1/3,
+P3=1/3. C002 P0 s0 rerun reached task 9 (~complete); C003 P3 s2 at task 0.
+No new complete 3-seed set beyond R188's two P0 sets. No verdict, no promotion.

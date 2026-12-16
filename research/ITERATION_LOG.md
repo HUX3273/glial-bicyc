@@ -3166,3 +3166,11 @@ All 4 usable GPUs (4-7) busy; queued waiters:
 At 18:56: C013 P3 30ep s1 task18 (GPU5), C014 P0 30ep s0 (GPU4), C014 P3 30ep s0
 (GPU7), REF200 P0 task3 (GPU6). All three 10ep screens are now complete and all three
 auto-promoted. Watchdog re-armed (baseline 338).
+
+---
+
+## R289 — C013 P3/30ep s1 landed (20.730/34.975/11.600); P3 2/3
+
+canonical-verified. C013 P3 30ep = 2/3 (s0 21.230/35.629/11.140, s1 here); s2 running
+GPU5. C014 P0 30ep s0 at task8 GPU4; C014 P3 30ep s0 task6 GPU7; REF200 P0 task3 GPU6.
+C012 30ep waiters queued behind C014/C013 queues. Watchdog re-armed.

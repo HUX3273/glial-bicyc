@@ -247,6 +247,18 @@ def candidate_h6_config(name: str):
                      n_classes_ref=10, bi_entropy_exp=0.5, bi_stock_exp=0.5,
                      use_adaptive_old_k=True, use_bayes_temp_calib=True,
                      bayes_temp_eta=0.075, use_entropy_fusion=True),
+        # ---- CYCLE-07: C015 = C014 minus bi_scale_norm (strict lambda_bi=2.95
+        # alignment with B0-H6WEIGHT) + mild angular proto protection (scc/proto_sep
+        # 0.02, margin 0.35) ------------------------------------------------
+        "C015": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=True,
+                     lambda_proto_sep=0.02, proto_sep_margin=0.35,
+                     use_bi_scale_norm=False,
+                     use_adaptive_old_k=True, use_bayes_temp_calib=True,
+                     bayes_temp_eta=0.075, use_entropy_fusion=True),
     }
     if key not in table:
         raise ValueError(
@@ -262,4 +274,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "REF_PROBE"]
+            "C014", "C015", "REF_PROBE"]

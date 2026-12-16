@@ -219,6 +219,34 @@ def candidate_h6_config(name: str):
                      lambda_proto_sep=0.05, use_adaptive_old_k=True,
                      use_bayes_temp_calib=True, bayes_temp_eta=0.15,
                      use_entropy_fusion=True),
+        # ---- CYCLE-06: plasticity recovery + orthogonal synthesis ----
+        # C012 = C003 (EFM adaptive routing) + C004-shrink ONLY: covariance shrinkage
+        # retained, angular SCC and proto separation switched OFF (no zero-space lock).
+        "C012": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=False,
+                     lambda_proto_sep=0.0),
+        # C013 = C012 + Domain II bidirectional class-entropy / stock normalization.
+        "C013": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=False,
+                     lambda_proto_sep=0.0, use_bi_scale_norm=True,
+                     n_classes_ref=10, bi_entropy_exp=0.5, bi_stock_exp=0.5),
+        # C014 = C013 + half-strength C006 (Bayes temp eta=0.075 + entropy fusion),
+        # avoiding the C011 double uncertainty penalty.
+        "C014": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+                     min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+                     use_cov_shrinkage=True, cov_shrink_base=0.05,
+                     cov_shrink_hop_rate=0.08, use_angular_scc=False,
+                     lambda_proto_sep=0.0, use_bi_scale_norm=True,
+                     n_classes_ref=10, bi_entropy_exp=0.5, bi_stock_exp=0.5,
+                     use_adaptive_old_k=True, use_bayes_temp_calib=True,
+                     bayes_temp_eta=0.075, use_entropy_fusion=True),
     }
     if key not in table:
         raise ValueError(
@@ -233,4 +261,5 @@ def candidate_h6_config_ids():
     """Names accepted by ``--h6-variant`` (kept here so the runner need not
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
-            "C007", "C008", "C009", "C010", "C011", "REF_PROBE"]
+            "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+            "C014", "REF_PROBE"]

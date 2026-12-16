@@ -3076,3 +3076,11 @@ C014 P0 10ep s1 = 18.350/30.426/9.440; C014 P3 10ep s1 = 7.890/22.185/12.700
 (canonical-verified). C014 P0 2/3 (s2 running GPU6), P3 2/3 (s2 running GPU7).
 C012 P0 10ep queued after C014 P3 group. C013 30ep s0 running GPU4/5.
 Watchdog re-armed (baseline 329).
+
+---
+
+## R281 — C013 P0/30ep s0 landed (34.580/46.991/9.720); P0 1/3
+
+canonical-verified. C013 P0 30ep s0 = 34.580/46.991/9.720; s1 running GPU4.
+C013 P3 30ep s0 running GPU5 (task14). C014 P0/P3 10ep s2 running GPU6/7.
+Watchdog re-armed (baseline 330).

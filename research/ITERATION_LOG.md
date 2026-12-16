@@ -3474,3 +3474,11 @@ Watchdog re-armed.
 canonical-verified. C015 P3 30ep s0 = 21.260/35.323/10.440; s1 running GPU4.
 C015 P0 30ep s1 task7 GPU3. C014 P0 200ep s0 near end (task9 ~87% GPU5);
 C014 P3 s1/s2 running GPU6/7. Watchdog re-armed.
+
+---
+
+## R314 — C015 P0/30ep s1 landed (34.090/47.499/10.520); P0 2/3
+
+canonical-verified. C015 P0 30ep s2 running GPU3. C015 P3 30ep s1 task6 GPU4.
+C014 P0 200ep s0 still finishing task9 (~88%) GPU5; C014 P3 s1/s2 running GPU6/7.
+Watchdog re-armed.

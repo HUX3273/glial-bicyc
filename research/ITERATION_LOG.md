@@ -3010,3 +3010,14 @@ GPU1-5 + CPU contention). No set complete, no verdict. Watchdog re-armed (baseli
 C012 P3 10ep s1 = 7.890/21.853/12.310; C013 P3 10ep s1 = 7.860/22.183/12.640
 (canonical-verified). Both P3 2/3; s2 running on GPU6/7. No verdict yet.
 Watchdog re-armed (baseline 320).
+
+---
+
+## R274 — C012/C013 P3 10ep x3 complete; GPU chains moved to P0 / C014-P3
+
+C012 P3 10ep = 3/3 (s0 8.470/21.773/13.030, s1 7.890/21.853/12.310,
+s2 8.370/21.464/13.540).
+C013 P3 10ep = 3/3 (s0 8.800/21.999/12.920, s1 7.860/22.183/12.640,
+s2 8.550/21.588/13.700).
+GPU6 now C013 P0 10ep s0; GPU7 now C014 P3 10ep s0. No gate1 verdict yet (need P0 3/3).
+Watchdog re-armed (baseline 322).

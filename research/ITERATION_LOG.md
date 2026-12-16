@@ -3029,3 +3029,10 @@ Watchdog re-armed (baseline 322).
 canonical-verified. C013 P0 10ep s0 = 18.960/30.598/8.440; s1 running GPU6.
 C014 P3 10ep s0 at task~14 (GPU7). C012 P0 10ep queued after C014 P3 group.
 No new verdict. Watchdog re-armed (baseline 323).
+
+---
+
+## R276 — C013 P0/10ep s1 landed (18.310/30.411/9.510); C013 P0 2/3
+
+canonical-verified. C013 P0 s2 running GPU6; C014 P3 10ep s0 at task18 GPU7.
+Watchdog re-armed (baseline 324).

@@ -3394,3 +3394,11 @@ hardware-faulty. Reliable free: GPU3,5,6,7 (4 GPUs).
      On double-protocol gate1 PASS (P_w floor -0.30pp), promote C015 to 30ep x3 on GPU3
      (or freed cards if available).
 Watchdog armed on baseline 354. No 200ep for C015.
+
+---
+
+## R305 — C015 P0/10ep s0 landed (19.000/30.546/8.460); C014 200ep P0 s0-s2 running
+
+canonical-verified. C015 P0 10ep s0 = 19.000/30.546/8.460; s1 running GPU3.
+C014 200ep P0 seeds 0/1/2 all running on GPU5/6/7 (started 03:05).
+Watchdog re-armed.

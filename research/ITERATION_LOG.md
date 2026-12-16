@@ -3509,3 +3509,10 @@ dA_inc +0.053 (0.12x), dF_last +0.357 (worse, 0.21x); P_w 44.013 vs 43.753 =
 +0.260pp -> SCREEN_INCONCLUSIVE (A_last slightly negative mean; seed1 -0.630).
 C015 P3 30ep s1 at task17 GPU4 (s0 21.260/35.323/10.440). C014 P3 200ep s0/s1/s2
 running GPU5/6/7 (task1/6/6). Watchdog re-armed.
+
+---
+
+## R317 — C015 P3/30ep s1 landed (20.270/34.456/11.050); P3 2/3
+
+canonical-verified. C015 P3 30ep = 2/3 (s0 21.260/35.323/10.440, s1 here); s2 running
+GPU4. C014 P3 200ep s0/s1/s2 running GPU5/6/7 (task2/7/7). Watchdog re-armed.

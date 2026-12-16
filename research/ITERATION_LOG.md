@@ -3256,3 +3256,16 @@ REF200 P3 200ep s0 running GPU6 (task0). Watchdog re-armed.
 canonical-verified. C012 P0 30ep = 2/3 (s0 34.450/46.821/9.670, s1 here); s2 running
 GPU4. C012 P3 s1 running GPU5; C014 P3 s2 running GPU7 (task16); REF200 P3 task2 GPU6.
 Watchdog re-armed.
+
+---
+
+## R299 — C014 P3/30ep x3 SCREEN_PASS (+0.967/+0.715/+0.497); C014 both protocols PASS
+
+C014 P3/30ep reached 3/3 (s0 21.340/35.641/11.180, s1 20.670/35.005/11.740,
+s2 20.620/34.858/12.010; canonical-verified). final_verdict P3 budget30:
+dA_last +0.967 (1.27x MDE), dA_inc +0.715 (9.75x), dF_last +0.497 (WORSE, 0.42x);
+P_w 32.520 vs 31.057 = +1.463pp -> SCREEN_PASS.
+C014 30ep: P0 PASS (+0.323/+0.269/+0.277, P_w +0.600pp), P3 PASS
+(+0.967/+0.715/+0.497, P_w +1.463pp); F_last worse on BOTH protocols.
+GPU7 freed; C012 P0 30ep s2 running GPU4 (task6), C012 P3 30ep s1 running GPU5
+(task16), REF200 P3 200ep s0 running GPU6 (task5). Watchdog re-armed.

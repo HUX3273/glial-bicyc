@@ -3002,3 +3002,11 @@ First CYCLE-06 completions at 15:14:41:
 - C013 P3 10ep s0 = 8.800/21.999/12.920
 Both canonical-verified; each P3 10ep seed took ~32 min on GPU6/7 (external sjc jobs on
 GPU1-5 + CPU contention). No set complete, no verdict. Watchdog re-armed (baseline 318).
+
+---
+
+## R273 — C012/C013 P3 10ep s1 landed (2/3 each)
+
+C012 P3 10ep s1 = 7.890/21.853/12.310; C013 P3 10ep s1 = 7.860/22.183/12.640
+(canonical-verified). Both P3 2/3; s2 running on GPU6/7. No verdict yet.
+Watchdog re-armed (baseline 320).

@@ -3516,3 +3516,16 @@ running GPU5/6/7 (task1/6/6). Watchdog re-armed.
 
 canonical-verified. C015 P3 30ep = 2/3 (s0 21.260/35.323/10.440, s1 here); s2 running
 GPU4. C014 P3 200ep s0/s1/s2 running GPU5/6/7 (task2/7/7). Watchdog re-armed.
+
+---
+
+## R318 — C015 P3/30ep x3 INCONCLUSIVE (+0.910/+0.404/-0.073); C015 screen complete
+
+C015 P3 30ep reached 3/3 (s0 21.260/35.323/10.440, s1 20.270/34.456/11.050,
+s2 20.930/34.793/11.730). final_verdict P3 budget30: dA_last +0.910 (0.60x MDE),
+dA_inc +0.404 (0.63x), dF_last -0.073 (better, 0.04x); P_w 31.893 vs 31.057 =
++0.836pp -> SCREEN_INCONCLUSIVE (within noise; no MDE metric clears).
+C015 30ep overall: P0 INCONCLUSIVE (-0.097/+0.053/+0.357, P_w +0.260pp),
+P3 INCONCLUSIVE (+0.910/+0.404/-0.073, P_w +0.836pp). Neither protocol PASS.
+C015 screen ends (no further task); only C014 P3 200ep s0/s1/s2 running GPU5/6/7
+(task7/12/12). Watchdog re-armed.

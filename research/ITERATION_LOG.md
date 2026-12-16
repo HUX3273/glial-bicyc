@@ -3043,3 +3043,19 @@ Watchdog re-armed (baseline 324).
 
 canonical-verified. C014 P3 10ep s0 = 8.700/21.926/13.090; s1 running GPU7.
 C013 P0 s2 running GPU6 (task8). Watchdog re-armed (baseline 325).
+
+---
+
+## R278 — C013 10ep double-protocol gate1 PASS -> promoted to 30ep x3 on GPU4/5
+
+C013 P0 10ep 3/3: s0 18.960/30.598/8.440, s1 18.310/30.411/9.510,
+s2 17.420/29.589/9.570. final_verdict P0 budget10: dA_last +0.790 (0.57x MDE),
+dA_inc +0.321 (0.74x), dF_last -0.887; P_w 27.403 vs 27.500 = -0.097pp (gate1 PASS,
+floor -0.30pp). P3 10ep gate1: P_w +1.053pp PASS; verdict SCREEN_PASS (+1.160/+0.955/
+-0.107). Double-protocol gate1 PASS -> auto-promoted to 30ep x3.
+
+GPU4 and GPU5 just freed (were external sjc). Launched C013 30ep:
+- GPU4: C013_STAGE30_P0_CYCLE06 (seeds 0,1,2)
+- GPU5: C013_STAGE30_P3_CYCLE06 (seeds 0,1,2)
+C012 P0 10ep and C014 P0/P3 10ep still running on GPU6/7; C014 P3 1/3, C013 P0 done.
+Ref200 still pending on a free GPU. Watchdog re-armed (baseline 326).

@@ -2858,3 +2858,12 @@ s2 queued. No P3 verdict yet. Watchdog re-armed (baseline 312).
 canonical-verified. C006 P3 200ep s0 = 43.190/57.539/16.780; C006 P3 1/3 (s1 running
 GPU5, s2 started GPU7 after s0). C004 P3 s2 running GPU6 (~88%, task2). No P3 verdict
 yet. Watchdog re-armed (baseline 313).
+
+---
+
+## R268 — C006 P3/200ep s1 landed (42.930/56.894/16.390); P3 2/3; only two final seeds in flight
+
+canonical-verified. C006 P3 200ep = 2/3 (s0 43.190/57.539/16.780, s1 here; s2 running
+GPU7). C004 P3 200ep s2 running GPU6. GPU5 now idle (C011 and C004/C006 P3 s1 done).
+Remaining: C004 P3 s2, C006 P3 s2 - both running; no queue waits. Watchdog re-armed
+(baseline 314).

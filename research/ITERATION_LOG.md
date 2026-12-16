@@ -3119,3 +3119,11 @@ auto-promoted to 30ep x3. Queued waiters:
 C013 P0 30ep s1 = 34.750/47.846/10.490 (P0 2/3, s2 running GPU4).
 C013 P3 s1 running GPU5 (1/3 done); REF200 P0 running GPU6; C012 P0 10ep s0 running GPU7.
 Watchdog re-armed (baseline 334).
+
+---
+
+## R285 — C012 P0/10ep s0 landed (18.910/30.536/8.420); C012 P0 1/3
+
+canonical-verified. C012 P0 10ep s0 = 18.910/30.536/8.420; s1 running GPU7.
+C013 P0 30ep s2 running GPU4; C013 P3 s1 running GPU5; REF200 P0 at task1 GPU6.
+Watchdog re-armed (baseline 335).

@@ -3222,3 +3222,11 @@ dA_inc +0.269 (1.41x), dF_last +0.277 (WORSE, 0.21x); P_w 44.353 vs 43.753 =
 +0.600pp -> SCREEN_PASS (credible positive on A_inc; F_last worse like C013).
 GPU4 freed; C012 P0 30ep s0 started automatically. C012 P3 30ep s0 running GPU5;
 C014 P3 30ep s1 running GPU7; REF200 P0 task8 GPU6 (near end). Watchdog re-armed.
+
+---
+
+## R295 — C014 P3/30ep s1 landed (20.670/35.005/11.740); P3 2/3
+
+canonical-verified. C014 P3 30ep = 2/3 (s0 21.340/35.641/11.180, s1 here); s2 running
+GPU7. C012 P0 30ep s0 running GPU4; C012 P3 30ep s0 running GPU5; REF200 P0 at task9
+GPU6 (near end). Watchdog re-armed.

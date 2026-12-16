@@ -3269,3 +3269,14 @@ C014 30ep: P0 PASS (+0.323/+0.269/+0.277, P_w +0.600pp), P3 PASS
 (+0.967/+0.715/+0.497, P_w +1.463pp); F_last worse on BOTH protocols.
 GPU7 freed; C012 P0 30ep s2 running GPU4 (task6), C012 P3 30ep s1 running GPU5
 (task16), REF200 P3 200ep s0 running GPU6 (task5). Watchdog re-armed.
+
+---
+
+## R300 — C012 P0/30ep x3 SCREEN_INCONCLUSIVE (+0.310/+0.064/+0.140)
+
+C012 P0 30ep reached 3/3 (s0 34.450/46.821/9.670, s1 34.790/47.639/10.100,
+s2 34.670/46.932/8.930). final_verdict P0 budget30: dA_last +0.310 (0.56x MDE),
+dA_inc +0.064 (0.34x), dF_last +0.140 (WORSE, 0.10x); P_w 44.203 vs 43.753 =
++0.450pp -> SCREEN_INCONCLUSIVE.
+C012 P3 30ep: s0 21.110/35.284/10.960; s1 finishing (task19) GPU5, s2 next.
+REF200 P3 200ep s0 running GPU6 (task6). Watchdog re-armed.

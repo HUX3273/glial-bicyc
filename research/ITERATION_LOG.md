@@ -2867,3 +2867,22 @@ canonical-verified. C006 P3 200ep = 2/3 (s0 43.190/57.539/16.780, s1 here; s2 ru
 GPU7). C004 P3 200ep s2 running GPU6. GPU5 now idle (C011 and C004/C006 P3 s1 done).
 Remaining: C004 P3 s2, C006 P3 s2 - both running; no queue waits. Watchdog re-armed
 (baseline 314).
+
+---
+
+## R269 — C004 P3/200ep x3 NOT PASS: -0.203/-0.169/-4.633; P_w -4.837pp
+
+C004 P3/200ep reached 3/3 (s0 43.240/57.709/16.280, s1 42.200/57.877/18.920,
+s2 43.420/57.805/16.190; canonical-verified). `final_verdict --budget 200 --protocols P3
+--baseline aligned`:
+- candidate mean 42.953/57.797/17.130 (SD 0.659/0.084/1.551)
+- baseline mean 43.157/57.966/21.763
+- paired deltas: dA_last -0.203 (0.09x MDE; seeds +0.520, -1.190, +0.060),
+  dA_inc -0.169 (0.68x; all three negative), dF_last -4.633 (1.98x MDE, much better).
+- verdict: **NOT_YET** (mean criterion not met on A_last and A_inc; 0/3 seeds pass all).
+- P_w 60.083 vs 64.920 = -4.837pp.
+
+So C004 at 200ep is protocol-inconsistent: P0 PASS (+0.720/+0.109/-2.910, R263) but
+P3 NOT_YET (A_last and A_inc negative, F_last strongly better). C006 P3 s2 is the only
+remaining 200ep run, in flight on GPU7 (~last task). C011 30ep already complete.
+Watchdog re-armed (baseline 315).

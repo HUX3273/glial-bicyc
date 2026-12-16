@@ -3084,3 +3084,15 @@ Watchdog re-armed (baseline 329).
 canonical-verified. C013 P0 30ep s0 = 34.580/46.991/9.720; s1 running GPU4.
 C013 P3 30ep s0 running GPU5 (task14). C014 P0/P3 10ep s2 running GPU6/7.
 Watchdog re-armed (baseline 330).
+
+---
+
+## R282 — C014 P0/10ep x3 INCONCLUSIVE, gate1 P0 PASS; REF200 P0 launched on free GPU6
+
+C014 P0 10ep 3/3 (s0 18.950/30.595/8.530, s1 18.350/30.426/9.440,
+s2 17.440/29.598/9.510). final_verdict P0 budget10: dA_last +0.807 (0.61x MDE),
+dA_inc +0.328 (0.80x), dF_last -0.900; P_w 27.407 vs 27.500 = -0.093pp (gate1 PASS).
+C014 P3 10ep s2 running GPU7 (still 2/3, verdict pending).
+GPU6 became free after C014 P0 group -> launched REF_PROBE 200ep seed0 P0
+(`REF200_CYCLE06_P0`, GPU6) for budget-matched REF200 Gate2 baseline. C013 30ep
+P0 s1/P3 s0 running GPU4/5. Watchdog re-armed (baseline 331).

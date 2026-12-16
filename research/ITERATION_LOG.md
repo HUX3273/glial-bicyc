@@ -2833,3 +2833,12 @@ A_last is only +0.21 (within noise) and A_inc is consistently negative across al
 C004 P0 is the only formal 200ep PASS so far (R263, with P_w -2.19pp caveat).
 Remaining: C004 P3 200ep (s0/s1/s2 running on GPU5/6), C006 P3 200ep (s0 on GPU7, s1/s2 queued).
 Watchdog re-armed (baseline 310).
+
+---
+
+## R265 — C004 P3/200ep s1 landed (42.200/57.877/18.920); P3 1/3
+
+canonical-verified. C004 P3 200ep s1 = 42.200/57.877/18.920 (05:00 -> 08:17, 3h17m).
+C004 P3 1/3: s1 here; s0 running on GPU6 (~76%), s2 queued behind s0. C006 P3 s0
+running on GPU7 (~87%), s1 now running on GPU5, s2 queued. No P3 verdict yet.
+Watchdog re-armed (baseline 311).

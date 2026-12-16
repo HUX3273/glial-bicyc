@@ -2850,3 +2850,11 @@ Watchdog re-armed (baseline 311).
 canonical-verified. C004 P3 200ep = 2/3 (s0 here, s1 42.200/57.877/18.920); s2
 started on GPU6 (task2). C006 P3 200ep s0 on GPU7 task18 (~83%), s1 on GPU5,
 s2 queued. No P3 verdict yet. Watchdog re-armed (baseline 312).
+
+---
+
+## R267 — C006 P3/200ep s0 landed (43.190/57.539/16.780); C006 P3 1/3; C004 P3 s2 near done
+
+canonical-verified. C006 P3 200ep s0 = 43.190/57.539/16.780; C006 P3 1/3 (s1 running
+GPU5, s2 started GPU7 after s0). C004 P3 s2 running GPU6 (~88%, task2). No P3 verdict
+yet. Watchdog re-armed (baseline 313).

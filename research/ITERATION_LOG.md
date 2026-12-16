@@ -3148,3 +3148,21 @@ but F_last direction is worse at 30ep — watch for P3).
 GPU4 freed automatically; C014 P0 30ep queue started (PID 49468). C013 P3 30ep s1
 running GPU5; REF200 P0 running GPU6 (task2); C012 P0 10ep s2 running GPU7.
 Watchdog re-armed.
+
+---
+
+## R288 — C012 10ep double-protocol gate1 PASS -> promoted to 30ep x3; REF200 P3 queued
+
+C012 P0 10ep reached 3/3 (s0 18.910/30.536/8.420, s1 18.230/30.285/9.420,
+s2 17.440/29.578/9.420). final_verdict P0 budget10: dA_last +0.753 (0.56x MDE),
+dA_inc +0.254 (0.49x), dF_last -0.973; P_w 27.280 vs 27.500 = -0.220pp (gate1 PASS,
+floor -0.30pp; note borderline). P3 10ep gate1 P_w +0.766pp PASS.
+Double-protocol gate1 PASS -> C012 auto-promoted to 30ep x3.
+
+All 4 usable GPUs (4-7) busy; queued waiters:
+- GPU4 after C014 P0 30ep queue (PID 49468): C012 P0 30ep s0-2
+- GPU5 after C013 P3 30ep queue (PID 21401): C012 P3 30ep s0-2
+- GPU6 after REF200 P0 queue (PID 17125): REF200 P3 200ep seed0 (ref200 p3)
+At 18:56: C013 P3 30ep s1 task18 (GPU5), C014 P0 30ep s0 (GPU4), C014 P3 30ep s0
+(GPU7), REF200 P0 task3 (GPU6). All three 10ep screens are now complete and all three
+auto-promoted. Watchdog re-armed (baseline 338).

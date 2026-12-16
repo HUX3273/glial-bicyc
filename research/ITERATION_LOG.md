@@ -3368,3 +3368,29 @@ C006 still halves recency gap vs REF200 (144 vs 265 P0; 124 vs 231 P3) while its
 cov/rank are modestly higher. So C006's Bayes effect is real relative to REF200;
 C004's gain is not telemetry-detectable in these four fields at 200ep (performance
 tradeoff remains P_w down, F down).
+
+---
+
+## R304 — CYCLE-07 launch: C015 registered; C014 200ep x3 (P0->P3 per seed on GPU5/6/7), C015 10ep on GPU3
+
+Brain CYCLE-07 ruling: C014 is the CYCLE-06 winner; formal P0+P3 200ep x3 authorized.
+Also register C015 = C014 with use_bi_scale_norm=False (strict lambda_bi=2.95 alignment)
++ mild angular protection (use_angular_scc=True, lambda_proto_sep=0.02,
+proto_sep_margin=0.35); run 10ep->30ep screen on spare GPU.
+
+1. C015 registered in config.py (local 8eea8b8; server 2ab7cff05). Verified fields:
+efm_grad, adaptive rank 2-12, soft mask, cov shrink 0.05/0.08, angular_scc True,
+lambda_proto_sep 0.02, proto_sep_margin 0.35, bi_scale_norm False, adaptive_old_k True,
+bayes_temp_calib True, bayes_temp_eta 0.075, entropy_fusion True. FROZEN_H6_EFF hash
+still 2d93f81d692d.
+2. GPU status at 03:00: GPU1,2,4 occupied by external sjc (3.4-10.9GB); GPU0 free but
+hardware-faulty. Reliable free: GPU3,5,6,7 (4 GPUs).
+3. Adapted launch (03:05):
+   - GPU5,6,7: C014 200ep chains, one seed per card, P0 then P3 on same GPU:
+     GPU5 seed0 P0->P3; GPU6 seed1 P0->P3; GPU7 seed2 P0->P3
+     (dirs C014_STAGE200_P0_CYCLE07 / C014_STAGE200_P3_CYCLE07, tags C014S200P0/P3)
+   - GPU3: C015 screen chain: 10ep P0 seeds 0-2 -> 10ep P3 seeds 0-2
+     (dirs C015_SCREEN_P0_CYCLE07 / C015_SCREEN_P3_CYCLE07, tags C015S10P0/P3)
+     On double-protocol gate1 PASS (P_w floor -0.30pp), promote C015 to 30ep x3 on GPU3
+     (or freed cards if available).
+Watchdog armed on baseline 354. No 200ep for C015.

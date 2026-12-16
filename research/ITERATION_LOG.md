@@ -3096,3 +3096,11 @@ C014 P3 10ep s2 running GPU7 (still 2/3, verdict pending).
 GPU6 became free after C014 P0 group -> launched REF_PROBE 200ep seed0 P0
 (`REF200_CYCLE06_P0`, GPU6) for budget-matched REF200 Gate2 baseline. C013 30ep
 P0 s1/P3 s0 running GPU4/5. Watchdog re-armed (baseline 331).
+
+---
+
+## R283 — C013 P3/30ep s0 landed (21.230/35.629/11.140); P3 1/3
+
+canonical-verified. C013 P3 30ep s0 = 21.230/35.629/11.140; s1 running GPU5.
+C013 P0 s1 running GPU4; C014 P3 10ep s2 at task19 GPU7 (~done); REF200 P0 running
+GPU6 (task0). Watchdog re-armed (baseline 332).

@@ -3182,3 +3182,10 @@ C012 30ep waiters queued behind C014/C013 queues. Watchdog re-armed.
 canonical-verified. C014 P0 30ep s0 = 34.550/46.994/9.630; s1 running GPU4.
 C013 P3 30ep s2 running GPU5; C014 P3 30ep s0 task9 GPU7; REF200 P0 task4 GPU6.
 Watchdog re-armed.
+
+---
+
+## R291 — C014 P0/30ep s1 landed (34.830/47.860/10.400); P0 2/3
+
+canonical-verified. C014 P0 30ep s2 running GPU4. C013 P3 30ep s2 at task15 GPU5;
+C014 P3 s0 at task18 GPU7; REF200 P0 task6 GPU6. Watchdog re-armed.

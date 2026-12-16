@@ -3498,3 +3498,14 @@ s2 50.610/65.228/15.890; canonical-verified). final_verdict P0 budget200:
 C014's 30ep advantage does NOT survive 200ep on P0: A_last reverses sharply below
 baseline despite F improvement. P3 200ep s0/s1/s2 now running GPU5/6/7 after P0
 stage; C015 P0 30ep s2/P3 s1 running GPU3/4. Watchdog re-armed.
+
+---
+
+## R316 — C015 P0/30ep x3 INCONCLUSIVE (-0.097/+0.053/+0.357); P_w +0.260pp
+
+C015 P0 30ep reached 3/3 (s0 34.290/46.868/9.880, s1 34.090/47.499/10.520,
+s2 34.310/46.991/8.950). final_verdict P0 budget30: dA_last -0.097 (0.08x MDE),
+dA_inc +0.053 (0.12x), dF_last +0.357 (worse, 0.21x); P_w 44.013 vs 43.753 =
++0.260pp -> SCREEN_INCONCLUSIVE (A_last slightly negative mean; seed1 -0.630).
+C015 P3 30ep s1 at task17 GPU4 (s0 21.260/35.323/10.440). C014 P3 200ep s0/s1/s2
+running GPU5/6/7 (task1/6/6). Watchdog re-armed.

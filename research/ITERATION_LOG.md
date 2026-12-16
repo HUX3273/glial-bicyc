@@ -3135,3 +3135,16 @@ Watchdog re-armed (baseline 335).
 canonical-verified. C012 P0 10ep s2 running GPU7. C013 P0 30ep s2 running GPU4
 (task~9), C013 P3 s1 running GPU5, REF200 P0 at task2 GPU6. Watchdog re-armed
 (baseline 336).
+
+---
+
+## R287 — C013 P0/30ep x3 SCREEN_PASS (+0.290/+0.269/+0.373); C014 P0 30ep launched on GPU4
+
+C013 P0 30ep reached 3/3 (s0 34.580/46.991/9.720, s1 34.750/47.846/10.490,
+s2 34.520/47.171/9.190; canonical-verified). final_verdict P0 budget30:
+dA_last +0.290 (0.50x MDE), dA_inc +0.269 (1.16x), dF_last +0.373 (WORSE, 0.29x);
+P_w 44.417 vs 43.753 = +0.664pp. Verdict SCREEN_PASS (credible positive on A_inc;
+but F_last direction is worse at 30ep — watch for P3).
+GPU4 freed automatically; C014 P0 30ep queue started (PID 49468). C013 P3 30ep s1
+running GPU5; REF200 P0 running GPU6 (task2); C012 P0 10ep s2 running GPU7.
+Watchdog re-armed.

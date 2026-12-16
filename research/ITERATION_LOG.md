@@ -3446,3 +3446,14 @@ GPU4 also became free (GPU2 external load dropped?); launched immediately:
 - GPU3: C015 P0 30ep s0-2 (`C015_STAGE30_P0_CYCLE07`)
 - GPU4: C015 P3 30ep s0-2 (`C015_STAGE30_P3_CYCLE07`)
 C014 200ep P0 s0/s1/s2 still on GPU5/6/7 (task6-8). Watchdog re-armed.
+
+---
+
+## R311 — C014 P0/200ep s1 landed (51.560/65.909/14.990); C015 P0/30ep s0 (34.290/46.868/9.880)
+
+canonical-verified.
+- C014 P0 200ep s1 = 51.560/65.909/14.990 (GPU6; now running C014 P3 200ep s1).
+  P0 s0/s2 still running GPU5/7 (task8/9). C014 P0 200ep 1/3; no verdict.
+- C015 P0 30ep s0 = 34.290/46.868/9.880 (GPU3; s1 running). C015 P3 30ep s0 at
+  task14 GPU4.
+Watchdog re-armed.

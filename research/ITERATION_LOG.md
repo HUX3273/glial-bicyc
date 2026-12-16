@@ -3305,3 +3305,66 @@ All three C012-C014 30ep matrices complete. Summary at 30ep:
 All three have F_last WORSE than baseline on both protocols; the A_last/A_inc gains
 are larger on P3 than C004/C006 single-mechanism 30ep, but forgetting direction flipped.
 Only REF200 P3 200ep seed0 still running (GPU6, task12). Watchdog re-armed.
+
+---
+
+## R303 — CYCLE-06 COMPLETE: REF200 P3 landed; all queues empty; final report
+
+REF200 P3 seed0 (REF_PROBE 200ep) = 43.010/57.809/17.320 (00:01:52). All CYCLE-06
+queues/processes finished (0 running); watch stopped; DONE=354.
+All C012-C014 30ep x3 paired screens complete; REF200 (P0/P3 seed0) telemetry baseline
+available. No 200ep candidate launched (Brain reserves the FINAL_SUCCESS decision).
+
+### C012-C014 30ep x3 screen tables (paired B0-H6WEIGHT; baseline P0 mean
+34.327/47.067/9.427, P_w 43.753; P3 mean 19.910/34.453/11.147, P_w 31.057)
+
+C012 P0 (INCONCLUSIVE): seeds 34.450/46.821/9.670, 34.790/47.639/10.100,
+34.670/46.932/8.930; mean 34.637/47.131/9.567 (SD .172/.444/.592);
+paired d +0.310/+0.064/+0.140; MDE .553/.186/1.333 -> ratios .56x/.34x/.10x;
+P_w 44.203 vs 43.753 = +0.450pp.
+C012 P3 (SCREEN_PASS): seeds 21.110/35.284/10.960, 20.640/34.642/11.300,
+20.470/34.653/11.990; mean 20.740/34.860/11.417 (SD .332/.368/.525);
+paired d +0.830/+0.407/+0.270; MDE .519/.288/1.439 -> ratios 1.60x/1.41x/.19x;
+P_w 32.157 vs 31.057 = +1.100pp.
+
+C013 P0 (SCREEN_PASS): seeds 34.580/46.991/9.720, 34.750/47.846/10.490,
+34.520/47.171/9.190; mean 34.617/47.336/9.800 (SD .119/.451/.654);
+paired d +0.290/+0.269/+0.373; MDE .579/.232/1.269 -> ratios .50x/1.16x/.29x;
+P_w 44.417 vs 43.753 = +0.664pp.
+C013 P3 (SCREEN_PASS): seeds 21.230/35.629/11.140, 20.730/34.975/11.600,
+20.610/34.892/12.200; mean 20.857/35.165/11.647 (SD .329/.404/.532);
+paired d +0.947/+0.712/+0.500; MDE .574/.144/1.457 -> ratios 1.65x/4.95x/.34x;
+P_w 32.503 vs 31.057 = +1.446pp.
+
+C014 P0 (SCREEN_PASS): seeds 34.550/46.994/9.630, 34.830/47.860/10.400,
+34.570/47.152/9.080; mean 34.650/47.335/9.703 (SD .156/.461/.663);
+paired d +0.323/+0.269/+0.277; MDE .462/.190/1.297 -> ratios .70x/1.41x/.21x;
+P_w 44.353 vs 43.753 = +0.600pp.
+C014 P3 (SCREEN_PASS): seeds 21.340/35.641/11.180, 20.670/35.005/11.740,
+20.620/34.858/12.010; mean 20.877/35.168/11.643 (SD .402/.416/.423);
+paired d +0.967/+0.715/+0.497; MDE .761/.073/1.185 -> ratios 1.27x/9.75x/.42x;
+P_w 32.520 vs 31.057 = +1.463pp.
+
+KEY PATTERN: all three remove the angular-SCC proto-loss: P_w rises on all cells
+(+0.45..+1.46pp) and A_last/A_inc improve, especially P3 (+0.83..+0.97 A_last,
++0.41..+0.72 A_inc). BUT F_last is WORSE than baseline on ALL six cells:
+C012 +0.140/+0.270; C013 +0.373/+0.500; C014 +0.277/+0.497 (P0/P3). This is the
+mirror image of C004 (P_w -2.19/-4.84pp, F -2.91/-4.63pp): the plasticity is
+recovered but the forgetting benefit is lost. C013 and C014 pass both protocols on
+A metrics; C012 passes P3 only. No candidate is a 3-metric double-protocol pass yet.
+
+### Gate 2 same-budget telemetry (200ep seed0/3-seed means; terminal eval, tasks 0..T-2)
+REF200 P0 (seed0): rank 11.37, op_cond 8.31, cov_max 986.0, cov_med 170.2, recency 265.0
+C004 P0 200ep (mean): rank 11.69, op_cond 6.77, cov_max 953.3, cov_med 134.4, recency 294.5
+C006 P0 200ep (mean): rank 10.79, op_cond 10.34, cov_max 1097.9, cov_med 173.0, recency 144.3
+REF200 P3 (seed0): rank 14.50, op_cond 8.61, cov_max 419.6, cov_med 76.5, recency 231.5
+C004 P3 200ep (mean): rank 14.77, op_cond 10.49, cov_max 489.7, cov_med 89.4, recency 238.4
+C006 P3 200ep (mean): rank 16.58, op_cond 8.62, cov_max 449.7, cov_med 87.4, recency 123.7
+
+Findings: at matched 200ep budget the huge cov collapse seen at 30ep is largely a
+budget effect (REF200 also has cov_max ~986/420 vs ~10k/18k at 30ep). C004's
+terminal geometry is comparable to REF200 (recency 294 vs 265 P0, 238 vs 231 P3);
+C006 still halves recency gap vs REF200 (144 vs 265 P0; 124 vs 231 P3) while its
+cov/rank are modestly higher. So C006's Bayes effect is real relative to REF200;
+C004's gain is not telemetry-detectable in these four fields at 200ep (performance
+tradeoff remains P_w down, F down).

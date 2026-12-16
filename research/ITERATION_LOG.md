@@ -3248,3 +3248,11 @@ task17 GPU5; C014 P3 30ep s2 at task3 GPU7. Watchdog re-armed.
 canonical-verified. C012 P3 30ep s0 = 21.110/35.284/10.960; s1 running GPU5.
 C012 P0 30ep s1 running GPU4 (task5); C014 P3 30ep s2 running GPU7 (task11);
 REF200 P3 200ep s0 running GPU6 (task0). Watchdog re-armed.
+
+---
+
+## R298 — C012 P0/30ep s1 landed (34.790/47.639/10.100); P0 2/3
+
+canonical-verified. C012 P0 30ep = 2/3 (s0 34.450/46.821/9.670, s1 here); s2 running
+GPU4. C012 P3 s1 running GPU5; C014 P3 s2 running GPU7 (task16); REF200 P3 task2 GPU6.
+Watchdog re-armed.

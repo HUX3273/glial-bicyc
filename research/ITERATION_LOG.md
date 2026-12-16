@@ -3280,3 +3280,10 @@ dA_inc +0.064 (0.34x), dF_last +0.140 (WORSE, 0.10x); P_w 44.203 vs 43.753 =
 +0.450pp -> SCREEN_INCONCLUSIVE.
 C012 P3 30ep: s0 21.110/35.284/10.960; s1 finishing (task19) GPU5, s2 next.
 REF200 P3 200ep s0 running GPU6 (task6). Watchdog re-armed.
+
+---
+
+## R301 — C012 P3/30ep s1 landed (20.640/34.642/11.300); P3 2/3
+
+canonical-verified. C012 P3 30ep = 2/3 (s0 21.110/35.284/10.960, s1 here); s2 running
+GPU5. REF200 P3 200ep s0 running GPU6 (task6). Watchdog re-armed.

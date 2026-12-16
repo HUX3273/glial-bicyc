@@ -2886,3 +2886,84 @@ So C004 at 200ep is protocol-inconsistent: P0 PASS (+0.720/+0.109/-2.910, R263) 
 P3 NOT_YET (A_last and A_inc negative, F_last strongly better). C006 P3 s2 is the only
 remaining 200ep run, in flight on GPU7 (~last task). C011 30ep already complete.
 Watchdog re-armed (baseline 315).
+
+---
+
+## R270 — CYCLE-05 COMPLETE: C006 P3 200ep NOT_YET; all queues empty; final report
+
+Last run C006 P3/200ep s2 = 42.490/57.252/16.880 (25:08 = 13:25 local, canonical-
+verified). `final_verdict --budget 200 --protocols P3 --baseline aligned`:
+- candidate mean 42.870 / 57.228 / 16.683 (SD 0.354/0.323/0.259)
+- baseline mean 43.157 / 57.966 / 21.763
+- paired deltas: dA_last -0.287 (0.17x MDE), dA_inc -0.738 (0.59x), dF_last -5.080
+  (2.20x, much better); seeds passing all three 0/3; P_w 59.553 vs 64.920 = -5.367pp
+- verdict NOT_YET (mean criterion not met; ladder flags missing 10ep for C006 — C006
+  was screened directly at 30ep by design, no 10ep arm).
+All CYCLE-05 queues/processes finished (0 queues, 0 trainers), watch stopped. DONE=316.
+
+### CYCLE-05 200ep x3 final paired tables (B0-H6WEIGHT baseline raw P0 s0/1/2 =
+53.050/65.807/16.730, 52.910/65.917/16.450, 52.400/65.700/17.320; P3 s0/1/2 =
+42.720/57.798/21.640, 43.390/58.158/22.490, 43.360/57.942/21.160)
+
+C004 P0 (PASS):
+seed0 53.330/65.813/14.180; seed1 53.850/66.186/13.600; seed2 53.340/65.752/13.990
+mean 53.507/65.917/13.923 (SD 0.297/0.235/0.296)
+paired d: s0 +0.280/+0.006/-2.550; s1 +0.940/+0.269/-2.850; s2 +0.940/+0.052/-3.330
+mean +0.720/+0.109/-2.910; MDE 0.947/0.349/0.977; ratios 0.76x/0.31x/2.98x; P_w 67.430 vs 69.620 (-2.190pp).
+
+C004 P3 (NOT_YET):
+seed0 43.240/57.709/16.280; seed1 42.200/57.877/18.920; seed2 43.420/57.805/16.190
+mean 42.953/57.797/17.130 (SD 0.659/0.084/1.551)
+paired d: s0 +0.520/-0.089/-5.360; s1 -1.190/-0.281/-3.570; s2 +0.060/-0.137/-4.970
+mean -0.203/-0.169/-4.633; MDE 2.198/0.248/2.338; ratios 0.09x/0.68x/1.98x; P_w 60.083 vs 64.920 (-4.837pp).
+
+C006 P0 (NOT_YET):
+seed0 53.540/65.574/13.800; seed1 52.830/65.430/13.880; seed2 52.630/65.605/14.580
+mean 53.000/65.536/14.087 (SD 0.478/0.093/0.429)
+paired d: s0 +0.490/-0.233/-2.930; s1 -0.080/-0.487/-2.570; s2 +0.230/-0.095/-2.740
+mean +0.213/-0.272/-2.747; MDE 0.709/0.494/0.447; ratios 0.30x/0.55x/6.14x; P_w 67.087 vs 69.620 (-2.533pp).
+
+C006 P3 (NOT_YET):
+seed0 43.190/57.539/16.780; seed1 42.930/56.894/16.390; seed2 42.490/57.252/16.880
+mean 42.870/57.228/16.683 (SD 0.354/0.323/0.259)
+paired d: s0 +0.470/-0.259/-4.860; s1 -0.460/-1.264/-6.100; s2 -0.870/-0.690/-4.280
+mean -0.287/-0.738/-5.080; MDE 1.706/1.252/2.310; ratios 0.17x/0.59x/2.20x; P_w 59.553 vs 64.920 (-5.367pp).
+
+Summary: C004 passes formal KEEP on P0 only (P3 fails on A_last/A_inc); C006 fails
+both protocols (P0 and P3 A_inc negative, A_last not positive enough; F_last strongly
+better). No CYCLE-05 candidate is double-protocol PASS at 200ep. Forgetting reduction
+is robust and large on all four cells (-2.75 to -5.08pp), while A_last/A_inc gains do
+NOT survive on P3 and are inconsistent on P0.
+
+### C011 30ep screening (10ep gate1 PASS both -> promoted)
+C011 P0 30ep (SCREEN_INCONCLUSIVE): seeds 34.790/46.923/9.280, 34.730/47.589/10.010,
+34.570/47.051/8.640; mean 34.697/47.188/9.310; d +0.370/+0.121/-0.117; P_w +0.254pp.
+C011 P3 30ep (SCREEN_PASS): seeds 22.160/35.606/9.710, 21.170/34.893/10.730,
+21.550/35.137/11.230; mean 21.627/35.212/10.557; d +1.717/+0.759/-0.590; P_w +1.126pp.
+Component 30ep: C004 P0 +0.447/+0.120/-0.323 (P_w +0.124), P3 +1.443/+0.537/-0.603
+(+0.840); C006 P0 +0.407/+0.236/-0.247 (+0.160), P3 +1.557/+0.648/-0.593 (+0.963).
+Additive check (C004+C006 sum vs C011): P0 A_last +0.854 vs +0.370 (sub-additive
+-0.484), A_inc +0.356 vs +0.121 (-0.235), F -0.570 vs -0.117 (less F benefit);
+P3 A_last +3.000 vs +1.717 (-1.283), A_inc +1.185 vs +0.759 (-0.426), F -1.196 vs
+-0.590 (-0.606); P_w P0 +0.284 vs +0.254; P3 +1.803 vs +1.126. C011 is sub-additive
+on every metric; on P3 it is the best single 30ep combo on A_last/P_w, on P0 it is
+below both components on A_last and F_last.
+
+### Gate 2 telemetry at 200ep (3-seed mean of seed-medians; terminal eval, tasks
+0..T-2; valid fixed-probe values). REF30 row is the 30ep budget-matched reference
+(no 200ep REF_PROBE exists — 200ep absolute values are descriptive, budget-confounded):
+| cell | rank | op_cond | cov_max | cov_med | recency_gap |
+| C004 P0 200ep | 11.69 | 6.77 | 953.3 | 134.4 | 294.5 |
+| C006 P0 200ep | 10.79 | 10.34 | 1097.9 | 173.0 | 144.3 |
+| C004 P3 200ep | 14.77 | 10.49 | 489.7 | 89.4 | 238.4 |
+| C006 P3 200ep | 16.58 | 8.62 | 449.7 | 87.4 | 123.7 |
+| REF30 P0 (30ep) | 13.38 | 4251.7 | 10466.8 | 2377.2 | 528.1 |
+| REF30 P3 (30ep) | 11.12 | 53955.4 | 18398.1 | 4475.2 | 1097.0 |
+Per-seed C004/C006 200ep telemetry ranges are in the run telemetry files; recency gap
+is consistently lower for C006 than C004 on both protocols (P0 144 vs 294; P3 124 vs
+238), consistent with the Bayes-calibration stage; terminal covariance scales are
+~10x smaller than at 30ep, but without a 200ep REF_PROBE this cannot be attributed to
+mechanism vs budget. Mechanistic telemetry is directionally consistent with the 30ep
+fixed-probe findings but the formal A_last/A_inc gains did not persist at 200ep P3.
+
+Recorded honestly; no 200ep for C011; all commitments closed.

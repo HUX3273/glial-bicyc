@@ -3021,3 +3021,11 @@ C013 P3 10ep = 3/3 (s0 8.800/21.999/12.920, s1 7.860/22.183/12.640,
 s2 8.550/21.588/13.700).
 GPU6 now C013 P0 10ep s0; GPU7 now C014 P3 10ep s0. No gate1 verdict yet (need P0 3/3).
 Watchdog re-armed (baseline 322).
+
+---
+
+## R275 — C013 P0/10ep s0 landed (18.960/30.598/8.440); C013 P0 1/3
+
+canonical-verified. C013 P0 10ep s0 = 18.960/30.598/8.440; s1 running GPU6.
+C014 P3 10ep s0 at task~14 (GPU7). C012 P0 10ep queued after C014 P3 group.
+No new verdict. Watchdog re-armed (baseline 323).

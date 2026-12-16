@@ -3174,3 +3174,11 @@ auto-promoted. Watchdog re-armed (baseline 338).
 canonical-verified. C013 P3 30ep = 2/3 (s0 21.230/35.629/11.140, s1 here); s2 running
 GPU5. C014 P0 30ep s0 at task8 GPU4; C014 P3 30ep s0 task6 GPU7; REF200 P0 task3 GPU6.
 C012 30ep waiters queued behind C014/C013 queues. Watchdog re-armed.
+
+---
+
+## R290 — C014 P0/30ep s0 landed (34.550/46.994/9.630); P0 1/3
+
+canonical-verified. C014 P0 30ep s0 = 34.550/46.994/9.630; s1 running GPU4.
+C013 P3 30ep s2 running GPU5; C014 P3 30ep s0 task9 GPU7; REF200 P0 task4 GPU6.
+Watchdog re-armed.

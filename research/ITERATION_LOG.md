@@ -2842,3 +2842,11 @@ canonical-verified. C004 P3 200ep s1 = 42.200/57.877/18.920 (05:00 -> 08:17, 3h1
 C004 P3 1/3: s1 here; s0 running on GPU6 (~76%), s2 queued behind s0. C006 P3 s0
 running on GPU7 (~87%), s1 now running on GPU5, s2 queued. No P3 verdict yet.
 Watchdog re-armed (baseline 311).
+
+---
+
+## R266 — C004 P3/200ep s0 landed (43.240/57.709/16.280); P3 2/3
+
+canonical-verified. C004 P3 200ep = 2/3 (s0 here, s1 42.200/57.877/18.920); s2
+started on GPU6 (task2). C006 P3 200ep s0 on GPU7 task18 (~83%), s1 on GPU5,
+s2 queued. No P3 verdict yet. Watchdog re-armed (baseline 312).

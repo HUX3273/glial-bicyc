@@ -3230,3 +3230,13 @@ C014 P3 30ep s1 running GPU7; REF200 P0 task8 GPU6 (near end). Watchdog re-armed
 canonical-verified. C014 P3 30ep = 2/3 (s0 21.340/35.641/11.180, s1 here); s2 running
 GPU7. C012 P0 30ep s0 running GPU4; C012 P3 30ep s0 running GPU5; REF200 P0 at task9
 GPU6 (near end). Watchdog re-armed.
+
+---
+
+## R296 — REF200 P0 seed0 landed (53.290/65.781/14.100); REF200 P3 started; C012 P0 30ep s0
+
+REF_PROBE 200ep P0 seed0 completed: 53.290/65.781/14.100 (candidate tag REF200P0,
+GPU6) -> REF200 P0 telemetry baseline available. GPU6 waiter immediately started
+REF200 P3 200ep seed0 (`REF200_CYCLE06_P3`).
+C012 P0 30ep s0 = 34.450/46.821/9.670 (1/3); s1 running GPU4. C012 P3 30ep s0 at
+task17 GPU5; C014 P3 30ep s2 at task3 GPU7. Watchdog re-armed.

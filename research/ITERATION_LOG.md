@@ -3104,3 +3104,18 @@ P0 s1/P3 s0 running GPU4/5. Watchdog re-armed (baseline 331).
 canonical-verified. C013 P3 30ep s0 = 21.230/35.629/11.140; s1 running GPU5.
 C013 P0 s1 running GPU4; C014 P3 10ep s2 at task19 GPU7 (~done); REF200 P0 running
 GPU6 (task0). Watchdog re-armed (baseline 332).
+
+---
+
+## R284 — C014 10ep double-protocol PASS -> promoted to 30ep x3; C013 P0 30ep s1 landed
+
+C014 P3 10ep reached 3/3 (s0 8.700/21.926/13.090, s1 7.890/22.185/12.700,
+s2 8.560/21.608/13.740). final_verdict P3 budget10: dA_last +1.140 (1.03x MDE),
+dA_inc +0.938 (5.19x), dF_last -0.017; P_w 21.560 vs 20.437 = +1.123pp PASS.
+P0 10ep gate1 was PASS (-0.093pp, R282). Double-protocol gate1 PASS -> C014
+auto-promoted to 30ep x3. Queued waiters:
+- GPU4 after C013 P0 30ep queue (PID 21400): C014 P0 30ep s0-2
+- GPU7 after current screen chain (PID 22790, ends after C012 P0 group): C014 P3 30ep s0-2
+C013 P0 30ep s1 = 34.750/47.846/10.490 (P0 2/3, s2 running GPU4).
+C013 P3 s1 running GPU5 (1/3 done); REF200 P0 running GPU6; C012 P0 10ep s0 running GPU7.
+Watchdog re-armed (baseline 334).

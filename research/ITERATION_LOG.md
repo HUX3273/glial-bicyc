@@ -3432,3 +3432,17 @@ P_w -0.027pp (INCONCLUSIVE, gate1 PASS). Watchdog re-armed.
 
 canonical-verified. C015 P3 10ep s2 running GPU3. C014 200ep P0 s0/s1/s2 at task4/5
 GPU5/6/7. Watchdog re-armed.
+
+---
+
+## R310 — C015 10ep double-protocol gate1 PASS -> promoted to 30ep x3 on GPU3/4
+
+C015 P3 10ep 3/3: s0 8.600/21.965/13.060, s1 7.890/21.920/12.220,
+s2 8.430/21.493/13.670. final_verdict P3 budget10: dA_last +1.063 (1.13x MDE),
+dA_inc +0.824 (1.97x), dF_last -0.210 (better); P_w 21.290 vs 20.437 = +0.853pp
+-> SCREEN_PASS. P0 10ep gate1: P_w -0.027pp PASS (R307: +0.940/+0.299/-0.967).
+Double-protocol gate1 PASS -> auto-promoted to 30ep x3.
+GPU4 also became free (GPU2 external load dropped?); launched immediately:
+- GPU3: C015 P0 30ep s0-2 (`C015_STAGE30_P0_CYCLE07`)
+- GPU4: C015 P3 30ep s0-2 (`C015_STAGE30_P3_CYCLE07`)
+C014 200ep P0 s0/s1/s2 still on GPU5/6/7 (task6-8). Watchdog re-armed.

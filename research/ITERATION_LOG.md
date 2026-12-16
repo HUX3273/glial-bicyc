@@ -3409,3 +3409,11 @@ Watchdog re-armed.
 
 canonical-verified. C015 P0 10ep s2 running GPU3. C014 200ep P0 s0/s1/s2 running
 GPU5/6/7 (task0). Watchdog re-armed.
+
+---
+
+## R307 — C015 P0/10ep x3 complete; P3 10ep s0 started on GPU3
+
+C015 P0 10ep 3/3 (s0 19.000/30.546/8.460, s1 18.600/30.364/9.280,
+s2 17.540/29.624/9.540). C015 P3 10ep s0 running GPU3.
+C014 200ep P0 s0/s1/s2 running GPU5/6/7 (task0/1). Watchdog re-armed.

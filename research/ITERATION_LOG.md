@@ -3402,3 +3402,10 @@ Watchdog armed on baseline 354. No 200ep for C015.
 canonical-verified. C015 P0 10ep s0 = 19.000/30.546/8.460; s1 running GPU3.
 C014 200ep P0 seeds 0/1/2 all running on GPU5/6/7 (started 03:05).
 Watchdog re-armed.
+
+---
+
+## R306 — C015 P0/10ep s1 landed (18.600/30.364/9.280); P0 2/3
+
+canonical-verified. C015 P0 10ep s2 running GPU3. C014 200ep P0 s0/s1/s2 running
+GPU5/6/7 (task0). Watchdog re-armed.

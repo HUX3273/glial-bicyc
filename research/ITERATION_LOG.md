@@ -2992,3 +2992,13 @@ provide a budget-matched REF200 Gate2 baseline.
    they free up; checked at wakes).
 3. No core algorithm changes; no 200ep candidate launches authorized. Watchdog armed
    on baseline 316.
+
+---
+
+## R272 — C012/C013 P3 10ep s0 landed; slow P3 seed (~32 min) under external load
+
+First CYCLE-06 completions at 15:14:41:
+- C012 P3 10ep s0 = 8.470/21.773/13.030
+- C013 P3 10ep s0 = 8.800/21.999/12.920
+Both canonical-verified; each P3 10ep seed took ~32 min on GPU6/7 (external sjc jobs on
+GPU1-5 + CPU contention). No set complete, no verdict. Watchdog re-armed (baseline 318).

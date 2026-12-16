@@ -3067,3 +3067,12 @@ Ref200 still pending on a free GPU. Watchdog re-armed (baseline 326).
 canonical-verified. C014 P0 10ep s0 = 18.950/30.595/8.530; s1 running GPU6.
 C014 P3 10ep s1 running GPU7 (task16). C013 30ep P0/P3 s0 running GPU4/5.
 Watchdog re-armed (baseline 327).
+
+---
+
+## R280 — C014 P0/P3 10ep s1 landed (2/3 each)
+
+C014 P0 10ep s1 = 18.350/30.426/9.440; C014 P3 10ep s1 = 7.890/22.185/12.700
+(canonical-verified). C014 P0 2/3 (s2 running GPU6), P3 2/3 (s2 running GPU7).
+C012 P0 10ep queued after C014 P3 group. C013 30ep s0 running GPU4/5.
+Watchdog re-armed (baseline 329).

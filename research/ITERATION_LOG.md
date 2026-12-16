@@ -2967,3 +2967,28 @@ mechanism vs budget. Mechanistic telemetry is directionally consistent with the 
 fixed-probe findings but the formal A_last/A_inc gains did not persist at 200ep P3.
 
 Recorded honestly; no 200ep for C011; all commitments closed.
+
+---
+
+## R271 — CYCLE-06 launch: C012-C014 registered; 10ep phase started on GPU6/7; REF200 pending
+
+Brain CYCLE-06 directive: keep C004 as BEST_KEEP_CANDIDATE; register 3 pure orthogonal
+candidates C012 = C003(EFM routing) + C004-shrink (covariance shrinkage only, angular
+SCC/proto separation OFF), C013 = C012 + Domain II bi_scale_norm (n_classes_ref=10,
+bi_entropy_exp=0.5, bi_stock_exp=0.5), C014 = C013 + half-strength C006 (Bayes temp
+eta=0.075, adaptive old_k, entropy fusion). Also run REF_PROBE 200ep seed0 (P0+P3) to
+provide a budget-matched REF200 Gate2 baseline.
+
+1. C012-C014 registered in `src/approach/glia61/config.py` (local d60494e; server
+   9441fbdb2). Verified fields and FROZEN_H6_EFF hash 2d93f81d692d unchanged.
+2. GPU reality: at 14:40, GPU1-5 were again held by user sjc DETR jobs (2.6-4.3GB each)
+   and GPU0 remains hardware-faulty (illegal-instruction on every run attempted there).
+   Only GPU6/7 are reliably free. Adapted 10ep phase to 2 GPUs (each candidate/protocol
+   seeds sequential on one GPU):
+   - GPU6 (`cycle06_screen_gpu6.sh`): C012 P3 10ep s0-2 -> C013 P0 10ep s0-2 -> C014 P0 10ep s0-2
+   - GPU7 (`cycle06_screen_gpu7.sh`): C013 P3 10ep s0-2 -> C014 P3 10ep s0-2 -> C012 P0 10ep s0-2
+   Launch time 14:42:13. Once all 10ep sets complete -> gate1 -> launch 30ep for passers.
+   REF200 (P0/P3 seed0) will be launched on free GPUs (GPU6/7 after phase, or GPU1-5 if
+   they free up; checked at wakes).
+3. No core algorithm changes; no 200ep candidate launches authorized. Watchdog armed
+   on baseline 316.

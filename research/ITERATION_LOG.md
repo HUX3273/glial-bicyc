@@ -3466,3 +3466,11 @@ canonical-verified. C014 P0 200ep s2 = 50.610/65.228/15.890; GPU7 now C014 P3 20
 s0 still running GPU5 (task8 ~88%); s1 was 51.560/65.909/14.990 (P3 s1 running GPU6).
 C015 P0 30ep s1 running GPU3; C015 P3 30ep s0 task14 GPU4. No verdict yet.
 Watchdog re-armed.
+
+---
+
+## R313 — C015 P3/30ep s0 landed (21.260/35.323/10.440); P3 1/3
+
+canonical-verified. C015 P3 30ep s0 = 21.260/35.323/10.440; s1 running GPU4.
+C015 P0 30ep s1 task7 GPU3. C014 P0 200ep s0 near end (task9 ~87% GPU5);
+C014 P3 s1/s2 running GPU6/7. Watchdog re-armed.

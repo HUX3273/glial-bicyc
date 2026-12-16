@@ -3211,3 +3211,14 @@ C013 30ep: P0 PASS (+0.290/+0.269/+0.373, P_w +0.664pp), P3 PASS
 protocols (+0.37/+0.50) -- the A_last/A_inc gains come with a forgetting cost.
 GPU5 freed; C012 P3 30ep s0 started automatically. C014 P0 30ep s2 running GPU4;
 C014 P3 s1 running GPU7; REF200 P0 task7 GPU6. Watchdog re-armed.
+
+---
+
+## R294 — C014 P0/30ep x3 SCREEN_PASS (+0.323/+0.269/+0.277); C012 P0 30ep started on GPU4
+
+C014 P0 30ep reached 3/3 (s0 34.550/46.994/9.630, s1 34.830/47.860/10.400,
+s2 34.570/47.152/9.080). final_verdict P0 budget30: dA_last +0.323 (0.70x MDE),
+dA_inc +0.269 (1.41x), dF_last +0.277 (WORSE, 0.21x); P_w 44.353 vs 43.753 =
++0.600pp -> SCREEN_PASS (credible positive on A_inc; F_last worse like C013).
+GPU4 freed; C012 P0 30ep s0 started automatically. C012 P3 30ep s0 running GPU5;
+C014 P3 30ep s1 running GPU7; REF200 P0 task8 GPU6 (near end). Watchdog re-armed.

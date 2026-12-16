@@ -3127,3 +3127,11 @@ Watchdog re-armed (baseline 334).
 canonical-verified. C012 P0 10ep s0 = 18.910/30.536/8.420; s1 running GPU7.
 C013 P0 30ep s2 running GPU4; C013 P3 s1 running GPU5; REF200 P0 at task1 GPU6.
 Watchdog re-armed (baseline 335).
+
+---
+
+## R286 — C012 P0/10ep s1 landed (18.230/30.285/9.420); C012 P0 2/3
+
+canonical-verified. C012 P0 10ep s2 running GPU7. C013 P0 30ep s2 running GPU4
+(task~9), C013 P3 s1 running GPU5, REF200 P0 at task2 GPU6. Watchdog re-armed
+(baseline 336).

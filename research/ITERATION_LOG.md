@@ -3482,3 +3482,19 @@ C014 P3 s1/s2 running GPU6/7. Watchdog re-armed.
 canonical-verified. C015 P0 30ep s2 running GPU3. C015 P3 30ep s1 task6 GPU4.
 C014 P0 200ep s0 still finishing task9 (~88%) GPU5; C014 P3 s1/s2 running GPU6/7.
 Watchdog re-armed.
+
+---
+
+## R315 — C014 P0/200ep x3 NOT_YET: -1.620/-0.219/-1.367 (A_last clearly WORSE); P_w -2.987pp
+
+C014 P0 200ep reached 3/3 (s0 51.330/65.630/15.520, s1 51.560/65.909/14.990,
+s2 50.610/65.228/15.890; canonical-verified). final_verdict P0 budget200:
+- candidate mean 51.167/65.589/15.467 (SD 0.496/0.342/0.452)
+- baseline mean 52.787/65.808/16.833
+- paired deltas: dA_last -1.620 (2.76x MDE, NEGATIVE on 3/3 seeds: -1.720/-1.350/-1.790),
+  dA_inc -0.219 (0.38x, negative on 3/3), dF_last -1.367 (4.03x, better).
+- P_w 66.633 vs 69.620 = -2.987pp.
+- verdict NOT_YET (0/3 seeds pass all three).
+C014's 30ep advantage does NOT survive 200ep on P0: A_last reverses sharply below
+baseline despite F improvement. P3 200ep s0/s1/s2 now running GPU5/6/7 after P0
+stage; C015 P0 30ep s2/P3 s1 running GPU3/4. Watchdog re-armed.

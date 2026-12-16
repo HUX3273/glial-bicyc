@@ -3059,3 +3059,11 @@ GPU4 and GPU5 just freed (were external sjc). Launched C013 30ep:
 - GPU5: C013_STAGE30_P3_CYCLE06 (seeds 0,1,2)
 C012 P0 10ep and C014 P0/P3 10ep still running on GPU6/7; C014 P3 1/3, C013 P0 done.
 Ref200 still pending on a free GPU. Watchdog re-armed (baseline 326).
+
+---
+
+## R279 — C014 P0/10ep s0 landed (18.950/30.595/8.530); C014 P0 1/3
+
+canonical-verified. C014 P0 10ep s0 = 18.950/30.595/8.530; s1 running GPU6.
+C014 P3 10ep s1 running GPU7 (task16). C013 30ep P0/P3 s0 running GPU4/5.
+Watchdog re-armed (baseline 327).

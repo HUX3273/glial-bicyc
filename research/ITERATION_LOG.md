@@ -3287,3 +3287,21 @@ REF200 P3 200ep s0 running GPU6 (task6). Watchdog re-armed.
 
 canonical-verified. C012 P3 30ep = 2/3 (s0 21.110/35.284/10.960, s1 here); s2 running
 GPU5. REF200 P3 200ep s0 running GPU6 (task6). Watchdog re-armed.
+
+---
+
+## R302 — C012 P3/30ep x3 SCREEN_PASS (+0.830/+0.407/+0.270); all C012-C014 30ep complete
+
+C012 P3/30ep reached 3/3 (s0 21.110/35.284/10.960, s1 20.640/34.642/11.300,
+s2 20.470/34.653/11.990). final_verdict P3 budget30: dA_last +0.830 (1.60x MDE),
+dA_inc +0.407 (1.41x), dF_last +0.270 (WORSE, 0.19x); P_w 32.157 vs 31.057 =
++1.100pp -> SCREEN_PASS.
+C012 30ep overall: P0 INCONCLUSIVE (+0.310/+0.064/+0.140, P_w +0.450pp),
+P3 PASS (+0.830/+0.407/+0.270, P_w +1.100pp).
+All three C012-C014 30ep matrices complete. Summary at 30ep:
+- C012: P0 INC (A +0.310/+0.064, F +0.140); P3 PASS (+0.830/+0.407, F +0.270)
+- C013: P0 PASS (+0.290/+0.269, F +0.373); P3 PASS (+0.947/+0.712, F +0.500)
+- C014: P0 PASS (+0.323/+0.269, F +0.277); P3 PASS (+0.967/+0.715, F +0.497)
+All three have F_last WORSE than baseline on both protocols; the A_last/A_inc gains
+are larger on P3 than C004/C006 single-mechanism 30ep, but forgetting direction flipped.
+Only REF200 P3 200ep seed0 still running (GPU6, task12). Watchdog re-armed.

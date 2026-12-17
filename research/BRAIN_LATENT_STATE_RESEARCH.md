@@ -1,8 +1,8 @@
 # Latent State Structure in Long-Horizon H6 Learning
 **Research Brain memo / R329 offline diagnostic proposal**  
 Date: 2026-12-17  
-Base: \`executor/h6-autoresearch\` @ \`bd4126b3f92d1d2ed730575847b619507eacb7e0\`  
-Branch: \`brain/latent-state-research\`
+Base: `executor/h6-autoresearch` @ `bd4126b3f92d1d2ed730575847b619507eacb7e0`  
+Branch: `brain/latent-state-research`
 
 ## 1. Research question and verdict
 
@@ -60,13 +60,13 @@ Rank alone measures neither accessibility nor functional compatibility. A Fisher
 
 ## 4. Source audit of current H6 implementation
 
-Inspected current \`executor/h6-autoresearch\` at R328 HEAD \`bd4126b3f92d1d2ed730575847b619507eacb7e0\`:
+Inspected current `executor/h6-autoresearch` at R328 HEAD `bd4126b3f92d1d2ed730575847b619507eacb7e0`:
 
-- \`src/approach/lebt_controller.py\`: \`build()\` constructs the old-space basis and \`P_D\); C016/C017 predictive Fisher basis is computed from stored old Gaussian means and official Mahalanobis precision matrices. \`P_D\) is a full 64x64 operator, not merely a diagonal covariance mask.
-- \`src/approach/bicyc_lebt.py\`: \`_distill_routed()\` consumes the built \`P_A/P_D\) routers during bidirectional distillation; \`_adapt_routed()\` trains the old-to-new adapter on current-task paired features and applies it to stored old Gaussians.
-- \`src/approach/bicyc_lebt.py\`: optional \`GLIA_DUMP_STATE_DIR\` stores task-boundary \`means\`, \`covs\`, \`covs_raw\`, and \`task_offset\`; optional \`GLIA_SAVE_MODEL_DIR\` stores model checkpoints.
-- \`src/approach/bicyc_lebt_apg.py\`: APG evaluates Gaussian/Mahalanobis logits and can route feature gradients at the shared 64-D representation tensor.
-- \`src/approach/h6_invariant_ops.py\`: C016 predictive Fisher is a prototype-quadrature categorical Fisher of the exact Mahalanobis readout, evaluated at stored old-class means. It does not use the incoming task's gradient covariance in its basis construction.
+- `src/approach/lebt_controller.py`: `build()` constructs the old-space basis and `P_D\); C016/C017 predictive Fisher basis is computed from stored old Gaussian means and official Mahalanobis precision matrices. `P_D\) is a full 64x64 operator, not merely a diagonal covariance mask.
+- `src/approach/bicyc_lebt.py`: `_distill_routed()` consumes the built `P_A/P_D\) routers during bidirectional distillation; `_adapt_routed()` trains the old-to-new adapter on current-task paired features and applies it to stored old Gaussians.
+- `src/approach/bicyc_lebt.py`: optional `GLIA_DUMP_STATE_DIR` stores task-boundary `means`, `covs`, `covs_raw`, and `task_offset`; optional `GLIA_SAVE_MODEL_DIR` stores model checkpoints.
+- `src/approach/bicyc_lebt_apg.py`: APG evaluates Gaussian/Mahalanobis logits and can route feature gradients at the shared 64-D representation tensor.
+- `src/approach/h6_invariant_ops.py`: C016 predictive Fisher is a prototype-quadrature categorical Fisher of the exact Mahalanobis readout, evaluated at stored old-class means. It does not use the incoming task's gradient covariance in its basis construction.
 
 Important distinction: C016/C017's Fisher profile is an old-readout sensitivity estimate. It is not yet a measurement of the overlap between old-readout-sensitive directions and the current task's useful gradient directions. That missing interaction is the key offline diagnostic.
 
@@ -107,14 +107,14 @@ Also log the existing state variables: Fisher/covariance spectra, K90, P_D eigen
 - R326/R327 C017 10ep and R328 C017 30ep artifacts.
 - R325 C016 30ep artifacts.
 - Exact P0/P3 B0-H6WEIGHT matched baseline artifacts already registered.
-- Existing task-level \`acc_tag\` matrices, canonical evaluator, model checkpoints and \`GLIA_DUMP_STATE_DIR\` files where present.
+- Existing task-level `acc_tag` matrices, canonical evaluator, model checkpoints and `GLIA_DUMP_STATE_DIR` files where present.
 - No baseline reruns. No new candidate. No 200ep.
 
 ### Analysis sequence
 1. **Inventory first:** list exact checkpoint, matrix, JSONL, state-dump and config identities available for each protocol/seed/budget. Do not assume state dumps/checkpoints exist; report missing artifacts explicitly.
-2. **Recompute metrics:** use the canonical official evaluator from complete task-level matrices. Confirm \`A_last\`, \`A_inc\`, \`F_last\`, and `P_w` reproduce recorded summaries. Keep P0/T10 and P3/T20 separate.
+2. **Recompute metrics:** use the canonical official evaluator from complete task-level matrices. Confirm `A_last`, `A_inc`, `F_last`, and `P_w` reproduce recorded summaries. Keep P0/T10 and P3/T20 separate.
 3. **Separate acquisition from retention:** from each matrix, calculate current-task/new-class acquisition and old-class retention by task boundary. Locate the earliest task where C017 diverges from matched B0 and C016. Do not infer this from aggregate A/F alone.
-4. **Reconstruct old geometry:** from saved \`means/covs/covs_raw\` and JSONL, recompute Fisher and covariance spectra, K90, P_D trace/eigenvalues, dose, and their temporal changes. Confirm whether the stored Fisher basis and the basis used by P_D are the same object and in the same coordinate system.
+4. **Reconstruct old geometry:** from saved `means/covs/covs_raw` and JSONL, recompute Fisher and covariance spectra, K90, P_D trace/eigenvalues, dose, and their temporal changes. Confirm whether the stored Fisher basis and the basis used by P_D are the same object and in the same coordinate system.
 5. **Frozen gradient probes:** only if exact checkpoint + task data + code identity are available, run forward/backward-only probes (no optimizer step) on current-task training batches to estimate \(G_t\), \(\chi_t\), \(a_t\), gradient norm/reliability, and the actual APG/LEBT routed-gradient effect. Use deterministic fixed batches and save hashes. Do not use future-task data.
 6. **Trainability probes:** on cloned checkpoints only, run 1/10/100-step adaptation probes on a fixed current-task subset, with the original checkpoint untouched. Report train loss and held-out current-task loss separately. This is a diagnostic, not a benchmark run.
 7. **Transport diagnostic:** if the required checkpoints and retrospective test split are available, measure old-class feature displacement and Gaussian mean/covariance mismatch. Mark this as post-hoc evaluator-only analysis; no tuning or feedback to training.
@@ -148,7 +148,7 @@ A successful association is not yet causality. A later single-factor H6 interven
 
 The old-readout Fisher basis used by C016/C017 is built from old Gaussian means and precision matrices in the **old feature coordinates**. The incoming-task cross-entropy gradient is in the **current feature coordinates**. These vectors must not be compared directly.
 
-For a current feature \(z_{\mathrm{new}}\), let the actual routed new-to-old map be \(D_g(z_{\mathrm{new}})\), as used by \`_distill_routed()\`. If \(J_D(z)=\partial D_g(z)/\partial z\), pull the old-readout Fisher metric into current coordinates:
+For a current feature \(z_{\mathrm{new}}\), let the actual routed new-to-old map be \(D_g(z_{\mathrm{new}})\), as used by `_distill_routed()`. If \(J_D(z)=\partial D_g(z)/\partial z\), pull the old-readout Fisher metric into current coordinates:
 
 \[
 F_{\mathrm{new}}(z)=J_D(z)^\top F_{\mathrm{old}}J_D(z).

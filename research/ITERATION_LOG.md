@@ -3542,3 +3542,27 @@ Action taken: terminated all three C014 P3 200ep queues/workers on GPU5/6/7
 three partial directories under `C014_STAGE200_P3_CYCLE07/_aborted_c014_p0_failed_20261217_*`
 (no completed summary.json; not evidence). Zero training processes remain; all GPUs
 free. No new jobs launched.
+
+
+---
+
+## R320 — Brain implemented C016: Mahalanobis readout-predictive Fisher basis; Executor validation pending
+
+Brain audit found that current C002/C003 old-space basis branches are mathematically equivalent under their live input construction: C002 receives one stored mean per unique synthetic class label, so within-class scatter is zero and its scatter reduces to centred between-class means; C003 passes those same centred means as `grad_z` and forms the same Gram matrix. C003 is therefore a class-centre offset proxy, not the empirical classifier-output EFM implied by the earlier name. A unit test now compares their weighted projectors.
+
+Brain implemented C016 as a **single-factor replacement** of that basis statistic. It computes a prototype-probed predictive Fisher matrix for the official BiCyc Mahalanobis scores using the exact `appr.covs_inverted` matrices and old-class means already held by H6. It then uses C003's unchanged PR-adaptive rank (2–12) and soft-mask rule. No covariance shrink, angular SCC, BiCyc loss scaling, Bayes temperature, entropy fusion, APG modification, external controller, or old-image replay is added.
+
+Code commits (all on `executor/h6-autoresearch`):
+- `720794c` — predictive Fisher matrix, router basis, hook in `h6_invariant_ops.py`.
+- `2f54e81` — C016 candidate config and ID registration; C003 comments corrected.
+- `f64061c` — C016 live LEBT build wiring; fail-closed readout constraints; basis-source log.
+- `c0695b9` — Fisher invariance / PSD / basis tests and C002-C003 projector equivalence test.
+- `a036fdc` — positive-definite precision validation.
+- `e2d6e24` — log selected basis rank and entropy.
+- `04e1d0b`, `559146f` — C016 isolation / precision tests and test import correction.
+
+Brain's independent synthetic numerical check confirmed symmetry/PSD, class-permutation invariance, the expected inverse-square feature scaling, and separation from simple between-class scatter. **This was not execution of the repository test suite and is not performance evidence.** The repository unit tests, runtime integration and training have not yet been executed by Executor.
+
+Design and handoff: `research/BRAIN_R320_C016_PREDICTIVE_FISHER.md`. The current code path requires the unnormalized Bayes/Mahalanobis H6 readout and exact positive-definite `covs_inverted`; invalid state raises rather than silently reverting to the covariance basis.
+
+Executor is authorized to run source/syntax/config checks and paired C016 screening at 10ep then 30ep on P0 and P3, seeds 0/1/2, using exact existing matched B0-H6WEIGHT records. Executor must preserve raw matrices and per-task proof of `old_basis_src=mahalanobis_predictive_fisher`, rank and entropy. Stop after the 30ep screen and return evidence to Brain; **200ep is not authorized by R320**. The frozen protocol and acceptance metrics are unchanged. No training was launched by Brain.

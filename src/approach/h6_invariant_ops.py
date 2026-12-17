@@ -153,6 +153,55 @@ def select_old_consolidation_profile(
 
 
 @torch.no_grad()
+def dose_match_unit_interval_mask(
+    mask: torch.Tensor,
+    target_mass: float | torch.Tensor,
+    eps: float = 1e-12,
+    iterations: int = 56,
+) -> Tuple[torch.Tensor, float]:
+    """Shift mask logits so its sum matches a reference protection budget.
+
+    The scalar shift is the unique solution b to
+        sum_j sigmoid(logit(mask_j) + b) = target_mass.
+    It preserves every pairwise ordering in the input mask and changes no
+    direction-specific ranking; only the total mask mass is calibrated.
+    """
+    if not isinstance(mask, torch.Tensor) or mask.ndim != 1 or mask.numel() < 2:
+        raise ValueError("mask must be a 1-D tensor with at least two entries")
+    if not bool(torch.isfinite(mask).all().item()):
+        raise ValueError("mask contains non-finite values")
+    if bool(((mask < 0.0) | (mask > 1.0)).any().item()):
+        raise ValueError("mask entries must lie in [0, 1]")
+    if not math.isfinite(float(eps)) or not (0.0 < float(eps) < 0.5):
+        raise ValueError("eps must lie in (0, 0.5)")
+    try:
+        target = float(target_mass.detach().double().item()) if isinstance(
+            target_mass, torch.Tensor
+        ) else float(target_mass)
+    except (TypeError, ValueError, RuntimeError) as exc:
+        raise ValueError("target_mass must be a finite scalar") from exc
+    n = int(mask.numel())
+    if not math.isfinite(target) or not (0.0 < target < float(n)):
+        raise ValueError(f"target_mass must lie strictly between 0 and {n}")
+    if int(iterations) < 16:
+        raise ValueError("iterations must be at least 16")
+
+    work = mask.detach().double().clamp(float(eps), 1.0 - float(eps))
+    logits = torch.log(work) - torch.log1p(-work)
+    lo, hi = -80.0, 80.0
+    for _ in range(int(iterations)):
+        mid = 0.5 * (lo + hi)
+        mass = float(torch.sigmoid(logits + mid).sum().item())
+        if mass < target:
+            lo = mid
+        else:
+            hi = mid
+    shift = 0.5 * (lo + hi)
+    matched = torch.sigmoid(logits + shift).to(dtype=mask.dtype)
+    return matched, float(shift)
+
+
+@torch.no_grad()
 def mahalanobis_predictive_fisher_matrix(
     means: torch.Tensor,
     precision_matrices: torch.Tensor,

@@ -3868,3 +3868,66 @@ MDE 0.939 / 0.096 / 1.470; ratios 0.94× / 6.24× / 0.08×; signs: A_last +3/3, 
 **Registry / verdicts.** Canonical registry rebuilt: `gate0_canonical_20261213/registry.csv` (438 rows, 388 COMPLETED). C017 now has 10(3) on both protocols at commit `1a0018651faa` (plus preserved R325 `345e7afe3498` diagnostic row). `final_verdict.py --knobs "h6_variant=C017" --budget 10` → P0 `SCREEN_PASS`, P3 `SCREEN_PASS`, overall `NOT_YET` (acceptance requires 200ep × 3 seeds); it notes the seed-0 duplicate and uses the latest R326 attempt. `check_ladder.py --strict`: C017 shows `10(3)` on P0 and P3; the same 15 pre-existing violations remain, none added.
 
 **Stop.** No C017 30ep/200ep, no C016 run, no other candidate was launched; no training/queue processes remain; all GPUs free (GPU2 is another user's job); all worktrees clean; R321–R326 evidence untouched.
+
+---
+
+## R328 — C017 30ep double-protocol promotion stage: both P0 and P3 SCREEN_FAIL (A_last −1.567 / −2.080, F_last +1.797 / +2.710 vs B0; also below C016 30ep); mechanism active on all 60 eligible builds; no 200ep
+
+**Authorization (Brain R328).** Complete C017 30ep on P0/P3 × seeds 0/1/2 at the frozen R326 C017 identity; reuse matched B0-H6WEIGHT 30ep baselines and existing C016 30ep runs; no 200ep; include mechanism physical-quantity analysis. R327 10ep evidence preserved unchanged.
+
+**Frozen identity (all six runs).** Worktree `/data/hxz/fsccl74_h6_autoresearch/repo_c017_r326` clean at `1a0018651faaa4466ac4e0831da1c9e2c9407839`; source manifest `fdade0fb941b3a78b3d0ef3dd2716f44be331d3d23e4e29b1a044ff1882cba92` (44 files); run_config_hash `64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b`; frozen base `2d93f81d…b287`; `candidate_keys={GLIA_H6_VARIANT: C017}`; `effective_equals_frozen_plus_candidates=true`; env shared=0 / shuffle=0 / lambda_bi=2.95 / no ECAF-R1 keys; frozen `--normalize`. All six launched 13:21:18 CST on GPU1/3/4/5/6/7; every queue rc=0.
+
+| proto | seed | GPU | run dir | start → end (CST) | acc_tag sha256 |
+|---|---:|---:|---|---|---|
+| P0 | 0 | 1 | `runs/C017_STAGE30_P0_R328/H6-RESET_s0_1a0018651faa_64077eaefdd8_C017S30P0` | 13:21:18 → 13:55:26 | `c0a9b16b0278a45792704a460e93b75cc224b33b5a2d278533e7e4d7d7e65427` |
+| P0 | 1 | 3 | `runs/C017_STAGE30_P0_R328/H6-RESET_s1_1a0018651faa_64077eaefdd8_C017S30P0` | 13:21:18 → 13:53:11 | `a63a809701a2d9169ca8e881445711fa559c426a1c996cf1f52dc160bee40699` |
+| P0 | 2 | 4 | `runs/C017_STAGE30_P0_R328/H6-RESET_s2_1a0018651faa_64077eaefdd8_C017S30P0` | 13:21:18 → 13:55:11 | `2d9b27d5e73d983ccc46f735753ba3c19ffbe07f435ceec8bbeaa0db25e0524f` |
+| P3 | 0 | 5 | `runs/C017_STAGE30_P3_R328/H6-RESET_s0_1a0018651faa_64077eaefdd8_C017S30P3` | 13:21:18 → 14:17:07 | `5e2bd932bca574138ac8fd92f9872e97e0939d9613d606c5a0558f8345d9e8a1` |
+| P3 | 1 | 6 | `runs/C017_STAGE30_P3_R328/H6-RESET_s1_1a0018651faa_64077eaefdd8_C017S30P3` | 13:21:18 → 14:15:05 | `8ac201306561a1f08f1871fa78c64a86dd2d558bf8ade2f36b6cd033165af8a6` |
+| P3 | 2 | 7 | `runs/C017_STAGE30_P3_R328/H6-RESET_s2_1a0018651faa_64077eaefdd8_C017S30P3` | 13:21:18 → 14:15:25 | `79c516b5c441f1abe38f6df9757f1243f012fb2972c84517f0f8c5dddafa4a5c` |
+
+Paired baselines reused without retraining: `runs/BASELINE30_MATCHED_20261215/B0-H6WEIGHT-P0_s{0,1,2}_…_B0H6W30P0` and `runs/BASELINE30_MATCHED_P3_20261215/B0-H6WEIGHT-P3_s{0,1,2}_…_B0H6W30P3` (identity verified in R325). C016 30ep comparison uses existing R325 runs `runs/C016_STAGE30_{P0,P3}_R325/H6-RESET_s{0,1,2}_c9044ed1e9f9_…_C016S30{P0,P3}`.
+
+**Mechanism evidence (all six runs).** Eligible builds: P0 tasks 5–9 (15 builds), P3 tasks 5–19 (45 builds), 60/60 pass: `c017_diag_complete=true`, `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, `ca_src=predictive_fisher_profile_dose_matched`, `ca_energy_src=slow_ca`, `c017_fisher_dose_match=true`, `mask_src=fisher_profile_dose_matched`, `shared_effective=false`; ranks 2–12; all numeric fields finite; `max |post−target| = 1.91e-6` (P0) / `1.91e-6` (P3); `max |actual−expected P_D trace| = 2.29e-6` (P0) / `3.43e-6` (P3); `P_D_trace = 64*0.15 + target`. Tasks 0–4: `lebt_n_old=0`, `c017_diag_complete=false`, basis null. Each log: 0 skipped/fallback/traceback/NaN/RuntimeError/`glial-diag` dump; only 4 torchvision deprecation-warning lines. Canonical evaluator recomputation matches every `summary.json`; `F_last ≡ P_w − A_last`.
+
+**P0 @ 30ep — SCREEN_FAIL** — candidate mean 32.760 ± 0.318 (A_last), 46.738 ± 0.464 (A_inc), 11.223 ± 0.393 (F_last), P_w 43.983 ± 0.470; matched B0-H6WEIGHT mean 34.327 ± 0.342, 47.067 ± 0.509, 9.427 ± 0.311, P_w 43.753 ± 0.642.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 32.420 | 46.403 | 11.450 | 43.870 | −1.680 | −0.345 | +2.320 | +0.640 |
+| 1 | 33.050 | 47.268 | 11.450 | 44.500 | −1.670 | −0.386 | +1.700 | +0.030 |
+| 2 | 32.810 | 46.542 | 10.770 | 43.580 | −1.350 | −0.256 | +1.370 | +0.020 |
+| **mean ± SD** | | | | | **−1.567 ± 0.188** | **−0.329 ± 0.066** | **+1.797 ± 0.482** | **+0.230 ± 0.355** |
+
+MDE 0.466 / 0.165 / 1.198; ratios **3.36× / 1.99× / 1.50×**; signs: A_last 0+/3−, A_inc 0+/3−, F_last 3+/0− (worse), P_w 3+/0− (ns). `final_verdict`: SCREEN_FAIL (A_last worse than baseline beyond 2×MDE).
+
+**P3 @ 30ep — SCREEN_FAIL** — candidate mean 17.830 ± 0.243 (A_last), 33.461 ± 0.277 (A_inc), 13.857 ± 0.707 (F_last), P_w 31.687 ± 0.947; matched B0 mean 19.910 ± 0.324, 34.453 ± 0.444, 11.147 ± 0.055, P_w 31.057 ± 0.376.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 17.550 | 33.774 | 13.070 | 30.620 | −2.590 | −1.181 | +1.870 | −0.720 |
+| 1 | 17.950 | 33.363 | 14.060 | 32.010 | −2.100 | −0.928 | +2.910 | +0.810 |
+| 2 | 17.990 | 33.247 | 14.440 | 32.430 | −1.550 | −0.866 | +3.350 | +1.800 |
+| **mean ± SD** | | | | | **−2.080 ± 0.520** | **−0.992 ± 0.167** | **+2.710 ± 0.760** | **+0.630 ± 1.270** |
+
+MDE 1.292 / 0.415 / 1.888; ratios **1.61× / 2.40× / 1.44×**; signs: A_last 0+/3−, A_inc 0+/3−, F_last 3+/0− (worse), P_w 2+/1− (ns). `final_verdict`: SCREEN_FAIL (A_inc worse than baseline beyond 2×MDE).
+
+**C017 vs C016 @30ep (incremental effect of Fisher redistribution, existing R325 matrices).** P0: dA_last −1.270 ± 0.106 (4.83× MDE), dA_inc −0.271 ± 0.057 (1.90×), dF_last +1.070 ± 0.147 (2.92× worse), dP_w −0.200 ± 0.046; all 3 seeds negative on A/P_w. P3: dA_last −2.823 ± 0.433 (2.63×), dA_inc −1.247 ± 0.098 (5.13×), dF_last +2.390 ± 0.044 (22.07× worse), dP_w −0.433 ± 0.448; all 3 seeds negative. The 10ep gain over C016 did not persist; at 30ep the Fisher-aligned redistribution is worse than C016's covariance-profile consolidation on both protocols.
+
+**Plasticity/retention split (candidate − baseline, seed mean).** P0: dP_end −0.393, dP_slope −0.157, dR_end −1.922 (3/3 seeds negative). P3: dP_end +0.487, dP_slope +0.090, dR_end −2.123 (3/3 seeds negative). At 30ep the retention advantage seen at 10ep (+1.200 P0 / +0.839 P3) fully reverses into a retention loss; plasticity slope is slightly flatter on P3.
+
+**Mechanism physical quantities (per protocol, seed-mean over tasks; full table in `work_gate0/c017_r328_mech_and_verdict.txt`).**
+- Fisher vs covariance spectral concentration: `K90_old` (Fisher) vs `K90_old_energy` (covariance) — P0 9.87 (9–10) vs 40.87 (39–44), difference +31.0, Fisher < energy in 15/15 builds; P3 8.93 (7–10) vs 26.38 (22–41), difference +17.4, 45/45. The Fisher profile is far more concentrated (≈9–10 modes cover 90% mass vs ≈22–44 covariance modes).
+- Profile means: `ca_old_mean` vs `ca_energy_mean` — P0 0.609→0.469 vs 0.615→0.489 across tasks 5→9 (difference mean +0.012); P3 0.612→0.225 vs 0.615→0.260 across tasks 5→19 (difference +0.023). Scalar means are close by construction of the trace matching; the redistribution lives in the per-direction allocation (reflected in the K90 gap), not in the mean.
+- Dose redistribution/conservation: `c017_d_trace_extra_pre → target → post`: P0 5.73→23.80→23.80 (task 5) down to 5.84→19.30→19.30 (task 9); P3 4.51→23.40→23.40 (task 5) down to 6.17→10.72→10.72 (task 19); `max |post−target| ≤ 1.91e-6`; `P_D_trace = 64*0.15 + target` and actual≈expected within 3.43e-6.
+- `c017_logit_shift`: P0 27.70→27.00 (mean 27.31, range 26.95–27.77); P3 27.82→24.60 (mean 25.78, range 24.45–27.89). P3's shift and dose fall much more steeply along the chain.
+- Early (tasks 5–7) → late (last 3 tasks): P0 `K90_old` 9.78→10.00 (+0.22), `K90_old_energy` 41.56→39.89 (−1.67), logit_shift −0.36, dose_target −2.29; P3 `K90_old` 7.78→9.89 (+2.11), `K90_old_energy` 35.33→22.33 (−13.00), logit_shift −2.82, dose_target −10.38. The Fisher–covariance concentration gap narrows in P3 (27.6→12.4) but stays large in P0 (31.8→29.9).
+- Link to performance (descriptive): per-task forgetting correlates positively with ca means / logit shift / dose target / `P_D_trace` (r ≈ 0.7–0.97, p<0.01) and negatively with `K90_old` (r ≈ −0.74 P3 / −0.42 P0), while per-task final accuracy has weaker negative correlations with `K90_old_energy`/dose (P0 r −0.66; P3 r −0.23). These quantities co-vary with task position (early tasks have both larger dose and larger forgetting), so these correlations are not causal evidence.
+- C017 vs C016 mechanism: task-5 `P_D_trace` equals C016 for every seed (identical trajectory through task 4); later tasks differ modestly (P0 +0.0 to +0.6; P3 −1.0 to +0.8) as trajectories diverge; ranks/entropy are nearly identical between C017 and C016.
+- Vector-level distances (cosine/JS between full Fisher and covariance profiles) are **not recoverable**: artifacts serialize only scalar K90/ca means and the top-8 Fisher energy (`lebt_energy_top8`); the covariance profile vector is never logged. No vector-distance claim is made.
+
+**Registry / verdicts.** Canonical registry rebuilt: `gate0_canonical_20261213/registry.csv` (444 rows, 394 COMPLETED); C017 now has 10(3) and 30(3) on both protocols (plus the preserved R325 diagnostic row). `final_verdict.py --knobs "h6_variant=C017" --budget 30` → P0 `SCREEN_FAIL`, P3 `SCREEN_FAIL`, overall `NOT_YET`. `check_ladder.py --strict`: C017 `10(3) 30(3)` on both protocols; the same 15 pre-existing violations remain, none added.
+
+**30ep screening judgment (Brain §7 criteria).** All six cells completed; identity and canonical metrics are reproducible; mechanism is active on 60/60 eligible builds; no engineering/numerical failure. However, the performance signal at 30ep is significantly negative on both protocols relative to matched B0 (A_last and F_last beyond MDE on both; A_inc beyond 2×MDE on P3) and also below C016 30ep on all three metrics with 3/3 seeds; the 10ep gains did not persist. Per the R328 decision tree this is the "no performance benefit at 30ep" branch: C017 should not advance to 200ep without a Brain ruling; the mechanism-to-performance hypothesis (Fisher importance redistribution improving long-chain retention) is not supported by this 30ep test.
+
+**Stop.** No C017 200ep, no further C017 seeds, no C016 run, no other candidate was launched; no training/queue processes remain; GPUs free (GPU2 is another user's job); all worktrees clean; R321–R327 evidence untouched.

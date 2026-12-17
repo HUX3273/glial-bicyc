@@ -4056,3 +4056,17 @@ If Brain chooses to act on the only partially supported channel, the single H6-i
 **Not copied:** the full 270 task-boundary bundles (~30 GB: model states, criterion, distiller/adapter states, transport adapters, Gaussian state, router operators, fixed probe tensors) remain at the `run_root/tals` paths in `MANIFEST.json`; their per-file SHA256 values are preserved in the copied manifests, and `scripts/r330_probe_one.py` reconstructs the delivered probe JSON from them. Seed 0 uses the `s0b` roots (the first `s0` attempt was stopped after a recorder defect and is preserved on the server only); seeds 1/2 use `s1`/`s2`.
 
 **Stop.** No training, no parameter update, no new candidate, no 200ep, no modification to any Brain branch and no change to the H6 algorithm was performed for this handoff.
+
+---
+
+## R331-A — Exact backbone-gradient reprobe complete: detach semantics fixed, 204 tasks validated; Euclidean conflict still not uniformly worse in C017, Fisher interaction is protocol-dependent
+
+**Authorization (Brain taskbook at `brain/r331-offline-state-mining` @ `0894935ba1404b17388698b6005cb6642a6a5f4b`).** Offline zero-update reanalysis only. No training, optimizer step, parameter update, source-algorithm change, new seed, candidate or 200ep. Added only new analysis files under `research/r330_evidence/`; original R330 scripts/JSON/manifests untouched.
+
+**Correction.** New `scripts/r331a_exact_probe_one.py` reconstructs the actual legacy LEBT feature-gradient contract: `L_old2new` target `z_new.detach()` gives exactly zero backbone gradient; cycle terms likewise zero; pair-preserve old-space term with source `cos` metric is included; `lambda_bi_eff = 2.95 × task_scale(1.0) × bh_scale(1.0) × frac_gain(1.0)` reconstructed from saved env (0 unresolved); AC uses labelled 1e-3 jitter because raw covariance Cholesky fails on 32×64 probes. Full gradient vectors and Fisher matrices (`F_post`, `F_pull`) saved with eigensystems and tensor hashes.
+
+**Validation.** 204 exact tasks (H6 tasks 5–9/5–19 plus B0 eligible tasks; 12 pre-onset H6 tasks inactive by design): `L_old2new` zero **204/204**, cycle zero **204/204**, parameters/buffers unchanged **204/204**, `g_total` vs component sum max relative error **8.83e-7**, effective coefficient unresolved **0/204**. AC jitter 1e-3 vs 1e-2 changes AC gradient by 71%/101% on two checks, but AC norm (~0.003) and pair-old norm (1e-5–3e-5) are small relative to CE (~0.34–0.37) and D (~0.22–0.52).
+
+**Result (per protocol/arm, full task-level in `research/r330_evidence/r331_exact_gradients/`).** Mean Euclidean cos(g_C,g_D): P0 B0 −0.0948 / C016 −0.1134 / C017 −0.1030; P3 B0 −0.0353 / C016 −0.0828 / C017 −0.0812. Mean rho_F(post): P0 −0.1484 / −0.0900 / −0.0792; P3 −0.0597 / −0.0504 / −0.0626. Paired C017−C016: P0 Euclidean cos +0.008→+0.019 at t5→t9, rho_post +0.001→+0.026, rho_pull +0.010→+0.035 (less conflict in P0); P3 Euclidean cos small/mixed (−0.011 at t19), rho_post +0.009→−0.055 (onset t7, −0.099 at t17), rho_pull −0.034 at t19 (onset t11). Pair-old and AC are too small to drive these directions. No protocol-uniform C017 gradient-interference effect exists; Fisher-weighted interaction separates C017 by protocol (P0 improves, P3 worsens late). No candidate formula or training is authorized by this result.
+
+**Stop.** No training or parameter update occurred; no Brain branch was modified; R330 evidence and all R321–R330 experiment runs remain untouched.

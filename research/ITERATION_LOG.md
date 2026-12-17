@@ -4070,3 +4070,43 @@ If Brain chooses to act on the only partially supported channel, the single H6-i
 **Result (per protocol/arm, full task-level in `research/r330_evidence/r331_exact_gradients/`).** Mean Euclidean cos(g_C,g_D): P0 B0 −0.0948 / C016 −0.1134 / C017 −0.1030; P3 B0 −0.0353 / C016 −0.0828 / C017 −0.0812. Mean rho_F(post): P0 −0.1484 / −0.0900 / −0.0792; P3 −0.0597 / −0.0504 / −0.0626. Paired C017−C016: P0 Euclidean cos +0.008→+0.019 at t5→t9, rho_post +0.001→+0.026, rho_pull +0.010→+0.035 (less conflict in P0); P3 Euclidean cos small/mixed (−0.011 at t19), rho_post +0.009→−0.055 (onset t7, −0.099 at t17), rho_pull −0.034 at t19 (onset t11). Pair-old and AC are too small to drive these directions. No protocol-uniform C017 gradient-interference effect exists; Fisher-weighted interaction separates C017 by protocol (P0 improves, P3 worsens late). No candidate formula or training is authorized by this result.
 
 **Stop.** No training or parameter update occurred; no Brain branch was modified; R330 evidence and all R321–R330 experiment runs remain untouched.
+
+---
+
+## R332 — CYCLE-09 candidate C018 (readout-metric transport): 10ep double-protocol SCREEN_PASS; 30ep ×3 promoted and running
+
+**Why this candidate.** R330/R331-A established that (a) the CE-vs-D distillation conflict is readout-weighted (negative Fisher-metric interaction in every arm) and (b) the training objective still measures the D-direction transport error in the isotropic Euclidean metric, while the official BiCyc decision is a normalized Mahalanobis (Gaussian Bayes) readout whose sufficient statistics H6 already stores (`means`, `covs_inverted`). The literature line EFC (ICLR 2024) / EFC++ (IJCV 2026) shows the distillation penalty should live in the classifier's own output-sensitivity metric; MACIL (ICML 2025) shows the geometry object is the class-conditional Mahalanobis metric. C018 is the single-factor H6-internal instantiation: only the **metric of the existing D-direction loss** changes.
+
+**Mathematical definition (single object).** At each LEBT build `t` (t≥5, where the routed path is active), using only stored old-class statistics exactly as the readout does:
+
+```text
+F = mahalanobis_predictive_fisher_matrix(means[:n_old], covs_inverted[:n_old],
+                                         normalize_features=appr.is_normalization)
+M = (I + F / λ_max(F)) · D / tr(I + F / λ_max(F))      # D=64
+L_new2old = E_batch[ (D_g(z_new) − z_old)ᵀ M (D_g(z_new) − z_old) ]
+```
+
+`M` is symmetric PSD, trace = D, eigenvalues in (0, 2], invariant to F→cF, equals I for isotropic F. No knob, no task index/onset/label protocol information, no old images; only `L_new2old` changes (`L_old2new`, cycle, pair terms, routing masks, APG and readout are the frozen H6 arithmetic). Fail-closed if requested without Bayes readout / `covs_inverted`.
+
+**Implementation & validation (server, repo_c018).** Commit `3ff80ab820031d16f6812ee381ec30839eb9d671` on `executor/h6-autoresearch`: `readout_metric_from_fisher` in `h6_invariant_ops.py`; config `C018` = `use_readout_metric_transport=True` (differs from `H6InvariantConfig()` defaults in exactly this one key); `lebt_controller.build()` computes/stores the metric and logs it; `glial_diag` copies fields and fail-closes on missing/non-finite/non-normalised metric; `bicyc_lebt._distill_routed` uses it for `L_new2old`. Server checks: `py_compile` OK; `tests.test_h6_invariant_ops` **19/19 OK**; full discover **48 tests OK**. Frozen base hash unchanged `2d93f81d…b287`; C018 run_config_hash `59a42f9babb0aedc50cb901979c22832701136d0e7f58030d14e908054894eeb`; source manifest `27f8f33e3d82674b04f8a687c42fe96a172345a28f5e34b0f6dee05f512b26a9` (44 files); `candidate_keys={GLIA_H6_VARIANT: C018}`.
+
+**Stage 1 — 10ep/task × {P0,P3} × seeds {0,1,2} (6 runs, run root `runs/C018_SCREEN10_R332`, launched 00:02 CST 2026-12-18, GPU1/3/4/5/7 + chained P3 s2; all rc=0; logs 0 Traceback/RuntimeError).** Paired against the protocol-matched `B0-H6WEIGHT` 10ep runs (canonical recomputation from raw matrices; `F_last ≡ P_w − A_last` holds; all summary values match recomputation ≤1e-6):
+
+| proto | metric | C018 mean (SD) | B0-H6WEIGHT mean | paired Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 18.827 (0.366) | 17.440 | **+1.387 (0.091)** | +1.32/+1.35/+1.49 | 0.225 | 6.15× |
+| P0 | A_inc | 30.330 (0.445) | 29.878 | **+0.452 (0.096)** | 3/3 positive | 0.238 | 1.90× |
+| P0 | F_last | 8.843 (0.211) | 10.060 | **−1.217 (0.372)** | −1.64/−1.07/−0.94 | 0.925 | 1.31× |
+| P0 | P_w | 27.670 (0.416) | 27.500 | +0.170 (0.445) | — | 1.106 | 0.15× |
+| P3 | A_last | 8.110 (0.612) | 7.243 | **+0.867 (0.703)** | +0.11/+1.50/+0.99 | 1.747 | 0.50× |
+| P3 | A_inc | 21.550 (0.497) | 20.969 | **+0.581 (0.319)** | 3/3 positive | 0.792 | 0.73× |
+| P3 | F_last | 12.567 (1.092) | 13.193 | −0.627 (0.927) | −0.39/+0.13/−0.20 | 2.302 | 0.27× |
+| P3 | P_w | 20.677 (0.788) | 20.437 | +0.240 (0.501) | — | 1.244 | 0.19× |
+
+Mechanism evidence (all 6 runs, `diag/lebt_s*.jsonl`): tasks 0–4 `c018_readout_metric` null / `c018_diag_complete=false` (5/5 each); every eligible build (P0 tasks 5–9: 15/15; P3 tasks 5–19: 45/45) has `c018_readout_metric=true`, `c018_diag_complete=true`, `c018_metric_trace = 64.0`, `c018_metric_cond ∈ [1.9983, 2.0000]`, finite `c018_fisher_lmax`/`c018_fisher_trace`; no problems recorded. `old_basis_src=covariance` (frozen raw_svd path) as designed.
+
+**10ep verdict.** `SCREEN_PASS` on both protocols under the pre-registered screen: credible positive on A_last and A_inc on P0 (6.15× / 1.90× MDE) and directionally positive on both A metrics on P3 (3/3 seeds each), F last better on P0 (1.31×) and directionally better on P3, no collapse on any protocol. 10ep is a screening rung only (history: C016/C017 also passed 10ep).
+
+**Stage 2 — promoted.** Launch 30ep/task × {P0,P3} × seeds {0,1,2} on the same source identity (`repo_c018`, commit `3ff80ab82003`, run_config_hash `59a42f9babb0`, run root `runs/C018_STAGE30_R332`, GPU1/3/4/5/6/7, tag C018S30P0/P3, launched 00:52 CST 2026-12-18). No 200ep; no other candidate; R321–R331 evidence untouched.
+
+**Watchdog.** Agent-side `work_gate0/r332b_watch.py` polls the cycle-15 log and summary count; exits 0 on ALL_DONE, 1 on stall (40 min without a new summary), 4 on SSH unreachable.

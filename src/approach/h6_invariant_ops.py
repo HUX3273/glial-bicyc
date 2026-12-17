@@ -107,6 +107,73 @@ def safe_sym_eigh(mat: torch.Tensor, eps: float = 1e-6) -> Tuple[torch.Tensor, t
         return evals, evecs
 
 
+@torch.no_grad()
+def mahalanobis_predictive_fisher_matrix(
+    means: torch.Tensor,
+    precision_matrices: torch.Tensor,
+) -> torch.Tensor:
+    """Prototype-probed predictive Fisher of BiCyc's Mahalanobis readout.
+
+    BiCyc predicts with the class scores s_k(z) = -d_k^2(z), where
+        d_k^2(z) = (z - mu_k)^T Q_k (z - mu_k)
+    and Q_k is the exact precision matrix used by the current readout.
+    For a smooth categorical probe p(k|z)=softmax(s_k), the feature-space
+    predictive Fisher is
+        F(z) = sum_k p_k (g_k - gbar)(g_k - gbar)^T,
+        g_k = grad_z s_k = -2 Q_k (z - mu_k),
+        gbar = sum_k p_k g_k.
+    We evaluate F at each stored old-class prototype and average uniformly.
+
+    This is a deterministic prototype quadrature of the readout's local output
+    sensitivity, not the EFC empirical EFM and not a feature covariance. It
+    uses only old Gaussian sufficient statistics; no images, labels, replay,
+    task index, or future information. Float64 is used for the small boundary
+    calculation so confidently classified prototypes do not underflow to a
+    numerically zero Fisher matrix.
+    """
+    if means.ndim != 2:
+        raise ValueError(f"means must be [classes, features], got {tuple(means.shape)}")
+    if precision_matrices.ndim != 3:
+        raise ValueError("precision_matrices must be [classes, features, features]")
+    n_classes, dim = means.shape
+    if n_classes < 2:
+        raise ValueError("predictive Fisher requires at least two old classes")
+    if tuple(precision_matrices.shape) != (n_classes, dim, dim):
+        raise ValueError(
+            "precision_matrices shape mismatch: "
+            f"expected {(n_classes, dim, dim)}, got {tuple(precision_matrices.shape)}"
+        )
+
+    mu = means.detach().to(dtype=torch.float64)
+    precision = precision_matrices.detach().to(dtype=torch.float64)
+    if not bool(torch.isfinite(mu).all().item()) or not bool(torch.isfinite(precision).all().item()):
+        raise ValueError("non-finite means or readout precision matrices")
+    precision = 0.5 * (precision + precision.transpose(-1, -2))
+
+    # Anchor i is the stored mean mu_i; candidate class k uses its own Q_k.
+    delta = mu[:, None, :] - mu[None, :, :]                   # [anchor, class, feature]
+    q_delta = torch.einsum("kde,ake->akd", precision, delta)
+    distances = (delta * q_delta).sum(dim=-1).clamp_min(0.0)
+    probabilities = torch.softmax(-distances, dim=1)
+
+    score_gradients = -2.0 * q_delta
+    mean_gradient = (probabilities.unsqueeze(-1) * score_gradients).sum(
+        dim=1, keepdim=True
+    )
+    centered = score_gradients - mean_gradient
+    fisher = torch.einsum(
+        "ak,akd,ake->de", probabilities, centered, centered
+    ) / float(n_classes)
+    fisher = 0.5 * (fisher + fisher.transpose(0, 1))
+
+    if not bool(torch.isfinite(fisher).all().item()):
+        raise RuntimeError("predictive Fisher matrix contains non-finite values")
+    trace = torch.diagonal(fisher).sum()
+    if not bool((trace > torch.finfo(fisher.dtype).tiny).item()):
+        raise RuntimeError("predictive Fisher matrix has zero numerical trace")
+    return fisher
+
+
 # ==============================================================================
 # Module 1: 连续状态门控与漂移积分刷新器 (Domain V & VI)
 # ==============================================================================
@@ -247,6 +314,42 @@ class DiscriminativeSpectralRouter(nn.Module):
             else:
                 weights_k = torch.ones(k_eff, device=zf.device, dtype=torch.float32)
             return u_k, weights_k, k_eff
+
+    @torch.no_grad()
+    def build_mahalanobis_predictive_fisher_basis(
+        self, means: torch.Tensor, precision_matrices: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Full D x D basis ranked by local sensitivity of the BiCyc readout."""
+        with torch.amp.autocast("cuda", enabled=False):
+            fisher = mahalanobis_predictive_fisher_matrix(means, precision_matrices)
+            evals, evecs = torch.linalg.eigh(fisher)
+            evals = torch.flip(evals, dims=[-1]).clamp_min(0.0)
+            evecs = torch.flip(evecs, dims=[-1])
+
+            total = evals.sum()
+            if not bool((total > torch.finfo(evals.dtype).tiny).item()):
+                raise RuntimeError("predictive Fisher spectrum has zero mass")
+            if self.cfg.use_adaptive_rank:
+                pr = (total.pow(2) / evals.pow(2).sum().clamp_min(
+                    torch.finfo(evals.dtype).tiny)).item()
+                k_eff = int(max(self.cfg.min_rank,
+                                min(round(pr), self.cfg.max_rank, means.shape[1])))
+            else:
+                k_eff = min(self.legacy_k, means.shape[1])
+            k_eff = max(1, min(k_eff, means.shape[1]))
+
+            energy = torch.zeros(means.shape[1], device=means.device, dtype=torch.float64)
+            if self.cfg.use_soft_spectral_mask:
+                top = evals[:k_eff]
+                rel = top / top[0].clamp_min(torch.finfo(top.dtype).tiny)
+                gamma = self.cfg.soft_mask_gamma
+                tau = rel.median().clamp_min(1e-4)
+                weights = rel.pow(gamma) / (rel.pow(gamma) + tau.pow(gamma))
+            else:
+                weights = torch.ones(k_eff, device=means.device, dtype=torch.float64)
+            energy[:k_eff] = weights
+            energy = energy / energy.sum().clamp_min(torch.finfo(energy.dtype).tiny)
+            return evecs.float(), energy.float()
 
     @torch.no_grad()
     def build_full_discriminative_basis(self, z: torch.Tensor,
@@ -658,6 +761,14 @@ class H6InvariantHooks:
         if self.router is None:
             return None
         return self.router.build_full_discriminative_basis(z, labels, grad_z)
+
+    def mahalanobis_predictive_fisher_old_basis(self, means, precision_matrices):
+        """Return the full readout-predictive Fisher basis and normalized spectrum."""
+        if self.router is None:
+            return None
+        return self.router.build_mahalanobis_predictive_fisher_basis(
+            means, precision_matrices
+        )
 
     # -- Domain III: covariance shrinkage / angular SCC ---------------------
     def shrink_covs(self, old_covs, transform_matrix, hop_counts, sample_counts):

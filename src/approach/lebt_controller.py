@@ -987,6 +987,10 @@ class LEBTController(torch.nn.Module):
             "align_best_abs_cos_mean": float(align),
             "e_old_top5": [float(x) for x in e_old[:5]],
             "old_basis_src": _basis_src,
+            "old_basis_rank": int((e_old > 0).sum().item()),
+            "old_basis_entropy": float(
+                -(e_old.clamp_min(1e-12) * e_old.clamp_min(1e-12).log()).sum()
+            ),
             "tau": self.tau, "shared": self.shared, "shuffle": self.shuffle,
             "shared_effective": bool(use_shared),
             "mask_src": mask_src,

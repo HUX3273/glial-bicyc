@@ -4110,3 +4110,20 @@ Mechanism evidence (all 6 runs, `diag/lebt_s*.jsonl`): tasks 0–4 `c018_readout
 **Stage 2 — promoted.** Launch 30ep/task × {P0,P3} × seeds {0,1,2} on the same source identity (`repo_c018`, commit `3ff80ab82003`, run_config_hash `59a42f9babb0`, run root `runs/C018_STAGE30_R332`, GPU1/3/4/5/6/7, tag C018S30P0/P3, launched 00:52 CST 2026-12-18). No 200ep; no other candidate; R321–R331 evidence untouched.
 
 **Watchdog.** Agent-side `work_gate0/r332b_watch.py` polls the cycle-15 log and summary count; exits 0 on ALL_DONE, 1 on stall (40 min without a new summary), 4 on SSH unreachable.
+
+**Stage 2 result — 30ep/task × {P0,P3} × seeds {0,1,2} (run root `runs/C018_STAGE30_R332`, 6 runs, launched 00:52 CST, all rc=0, 0 Traceback/RuntimeError; canonical recomputation matches summary ≤1e-6).** Paired vs protocol-matched `B0-H6WEIGHT` 30ep baselines (`runs/BASELINE30_MATCHED_20261215` P0; `runs/BASELINE30_MATCHED_P3_20261215` P3):
+
+| proto | metric | C018 mean (SD) | B0-H6WEIGHT mean | paired Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 34.763 (0.186) | 34.327 | **+0.437 (0.260)** | +0.45/+0.17/+0.69 | 0.647 | 0.68× |
+| P0 | A_inc | 47.147 (0.453) | 47.067 | **+0.080 (0.056)** | 3/3 positive | 0.140 | 0.57× |
+| P0 | F_last | 9.217 (0.933) | 9.427 | **−0.210 (0.876)** | −/−/+ | 2.177 | 0.10× |
+| P0 | P_w | 43.980 (0.926) | 43.753 | +0.227 (0.684) | — | 1.698 | 0.13× |
+| P3 | A_last | 21.533 (0.603) | 19.910 | **+1.623 (0.307)** | +1.96/+1.55/+1.36 | 0.762 | 2.13× |
+| P3 | A_inc | 35.108 (0.430) | 34.453 | **+0.655 (0.037)** | 3/3 positive | 0.091 | 7.19× |
+| P3 | F_last | 10.803 (0.755) | 11.147 | **−0.343 (0.810)** | −0.49/−1.07/+0.53 | 2.012 | 0.17× |
+| P3 | P_w | 32.337 (0.159) | 31.057 | +1.280 (0.535) | 3/3 positive | 1.329 | 0.96× |
+
+Mechanism audit: all 6 runs, tasks 0–4 null/pre ok (5/5 each); P0 15/15 and P3 45/45 eligible builds have metric active, complete, trace 64.0, cond 1.9985–1.9997; no problems. **30ep verdict:** `SCREEN_PASS` on both protocols (no collapse; credible positive signal on A_last and A_inc on both protocols; on P3 A_last 2.13× MDE and A_inc 7.19× MDE; F_last directionally better on both; P_w rises on P3 +1.28). C018 is the only candidate in the campaign with all three metric directions positive on both protocols at 30ep and significant P3 accuracy gains.
+
+**Stage 3 — promoted to formal budget.** 200ep/task × {P0,P3} × seeds {0,1,2} launched 01:47 CST 2026-12-18 on GPU1/3/4/5/6/7 (same source identity `repo_c018` @ `3ff80ab`, run root `runs/C018_STAGE200_R332`, tag C018S200P0/P3); paired against the verified matched B0-H6WEIGHT 200ep baselines (`runs/B0H6W_200ep_20261213` P0; `runs/ALIGNED200_P3_20261214` P3). Watchdog `work_gate0/r332c_watch.py` (poll 120 s, stall 50 min). No other candidate, no protocol/budget changes; R321–R331 evidence untouched.

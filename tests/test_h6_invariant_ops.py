@@ -19,6 +19,7 @@ from approach.h6_invariant_ops import (
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
     mahalanobis_predictive_fisher_matrix,
+from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 )
 
 
@@ -276,6 +277,26 @@ class TestH6InvariantOps(unittest.TestCase):
             mahalanobis_predictive_fisher_matrix(
                 torch.randn(4, 8), torch.eye(8).unsqueeze(0).repeat(3, 1, 1)
             )
+
+
+    def test_mahalanobis_predictive_fisher_rejects_non_positive_precision(self):
+        means = torch.randn(4, 8)
+        precision = torch.eye(8).unsqueeze(0).repeat(4, 1, 1)
+        precision[0, 0, 0] = -1.0
+        with self.assertRaises(ValueError):
+            mahalanobis_predictive_fisher_matrix(means, precision)
+
+    def test_c016_is_registered_as_a_single_factor_basis_replacement(self):
+        self.assertIn("C016", candidate_h6_config_ids())
+        cfg = candidate_h6_config("C016")
+        self.assertEqual(cfg.spectral_basis_mode, "mahalanobis_predictive_fisher")
+        self.assertTrue(cfg.use_adaptive_rank)
+        self.assertTrue(cfg.use_soft_spectral_mask)
+        self.assertFalse(cfg.use_cov_shrinkage)
+        self.assertFalse(cfg.use_angular_scc)
+        self.assertFalse(cfg.use_bi_scale_norm)
+        self.assertFalse(cfg.use_bayes_temp_calib)
+        self.assertFalse(cfg.use_entropy_fusion)
 
 
 if __name__ == "__main__":

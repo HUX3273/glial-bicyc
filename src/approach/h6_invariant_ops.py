@@ -111,25 +111,31 @@ def safe_sym_eigh(mat: torch.Tensor, eps: float = 1e-6) -> Tuple[torch.Tensor, t
 def mahalanobis_predictive_fisher_matrix(
     means: torch.Tensor,
     precision_matrices: torch.Tensor,
+    normalize_features: bool = False,
+    normalize_eps: float = 1e-12,
 ) -> torch.Tensor:
-    """Prototype-probed predictive Fisher of BiCyc's Mahalanobis readout.
+    """Prototype-probed predictive Fisher of the exact BiCyc Mahalanobis readout.
 
-    BiCyc predicts with the class scores s_k(z) = -d_k^2(z), where
-        d_k^2(z) = (z - mu_k)^T Q_k (z - mu_k)
-    and Q_k is the exact precision matrix used by the current readout.
-    For a smooth categorical probe p(k|z)=softmax(s_k), the feature-space
-    predictive Fisher is
-        F(z) = sum_k p_k (g_k - gbar)(g_k - gbar)^T,
-        g_k = grad_z s_k = -2 Q_k (z - mu_k),
-        gbar = sum_k p_k g_k.
-    We evaluate F at each stored old-class prototype and average uniformly.
+    The official normalized readout first applies F.normalize to both query
+    features and stored means, then evaluates the Mahalanobis distance with
+    covs_inverted computed from norm_cov. When normalize_features is true,
+    this function differentiates that exact score with respect to the raw H6
+    feature vector: the L2-normalization Jacobian is applied to every score
+    gradient. The resulting Fisher therefore lives in the same raw feature
+    coordinates that LEBT uses for its old-space routing basis.
 
-    This is a deterministic prototype quadrature of the readout's local output
-    sensitivity, not the EFC empirical EFM and not a feature covariance. It
-    uses only old Gaussian sufficient statistics; no images, labels, replay,
-    task index, or future information. Float64 is used for the small boundary
-    calculation so confidently classified prototypes do not underflow to a
-    numerically zero Fisher matrix.
+    Let u(z)=normalize(z), v_k=normalize(mu_k), Q_k be the exact readout
+    precision, and s_k(z)=-(u(z)-v_k)^T Q_k (u(z)-v_k). Then
+        grad_z s_k = J(z)^T [-2 Q_k (u(z)-v_k)],
+    where J(z)=(I-u u^T)/||z|| when ||z||>eps, matching PyTorch
+    F.normalize's clamped-denominator derivative. Without normalization,
+    J=I and the original Mahalanobis Fisher is recovered.
+
+    We evaluate the categorical Fisher of softmax(s) at every stored old-class
+    prototype and average uniformly. This deterministic prototype quadrature
+    is EFC-inspired, but is not EFC's empirical EFM: it uses only the stored
+    Gaussian sufficient statistics and no images, labels, replay, task index,
+    or future information. Float64 is used for the task-boundary calculation.
     """
     if means.ndim != 2:
         raise ValueError(f"means must be [classes, features], got {tuple(means.shape)}")
@@ -143,6 +149,8 @@ def mahalanobis_predictive_fisher_matrix(
             "precision_matrices shape mismatch: "
             f"expected {(n_classes, dim, dim)}, got {tuple(precision_matrices.shape)}"
         )
+    if not math.isfinite(float(normalize_eps)) or float(normalize_eps) <= 0.0:
+        raise ValueError("normalize_eps must be finite and positive")
 
     mu = means.detach().to(dtype=torch.float64)
     precision = precision_matrices.detach().to(dtype=torch.float64)
@@ -155,13 +163,32 @@ def mahalanobis_predictive_fisher_matrix(
     if not bool((precision_eigs.min() > 0.0).item()):
         raise ValueError("readout precision_matrices must be positive definite")
 
-    # Anchor i is the stored mean mu_i; candidate class k uses its own Q_k.
-    delta = mu[:, None, :] - mu[None, :, :]                   # [anchor, class, feature]
+    # Each stored class mean is both a probe location and a normalized
+    # readout prototype. This mirrors eval(): normalize(query), normalize(means).
+    if normalize_features:
+        radius = torch.linalg.vector_norm(mu, ord=2, dim=1, keepdim=True)
+        prototypes = mu / radius.clamp_min(float(normalize_eps))
+        eye = torch.eye(dim, device=mu.device, dtype=mu.dtype).unsqueeze(0)
+        outer = prototypes.unsqueeze(-1) @ prototypes.unsqueeze(-2)
+        jacobian_regular = (eye - outer) / radius.clamp_min(float(normalize_eps)).unsqueeze(-1)
+        jacobians = torch.where(
+            (radius > float(normalize_eps)).unsqueeze(-1),
+            jacobian_regular,
+            eye / float(normalize_eps),
+        )
+    else:
+        prototypes = mu
+        jacobians = None
+
+    delta = prototypes[:, None, :] - prototypes[None, :, :]  # [probe, class, feature]
     q_delta = torch.einsum("kde,ake->akd", precision, delta)
     distances = (delta * q_delta).sum(dim=-1).clamp_min(0.0)
     probabilities = torch.softmax(-distances, dim=1)
 
     score_gradients = -2.0 * q_delta
+    if jacobians is not None:
+        # Chain rule: raw-feature gradient = J(probe)^T * normalized-feature gradient.
+        score_gradients = torch.einsum("iab,ikb->ika", jacobians, score_gradients)
     mean_gradient = (probabilities.unsqueeze(-1) * score_gradients).sum(
         dim=1, keepdim=True
     )
@@ -177,7 +204,6 @@ def mahalanobis_predictive_fisher_matrix(
     if not bool((trace > torch.finfo(fisher.dtype).tiny).item()):
         raise RuntimeError("predictive Fisher matrix has zero numerical trace")
     return fisher
-
 
 # ==============================================================================
 # Module 1: 连续状态门控与漂移积分刷新器 (Domain V & VI)
@@ -322,11 +348,14 @@ class DiscriminativeSpectralRouter(nn.Module):
 
     @torch.no_grad()
     def build_mahalanobis_predictive_fisher_basis(
-        self, means: torch.Tensor, precision_matrices: torch.Tensor
+        self, means: torch.Tensor, precision_matrices: torch.Tensor,
+        normalize_features: bool = False
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Full D x D basis ranked by local sensitivity of the BiCyc readout."""
+        """Full D x D basis ranked by sensitivity of the exact BiCyc readout."""
         with torch.amp.autocast("cuda", enabled=False):
-            fisher = mahalanobis_predictive_fisher_matrix(means, precision_matrices)
+            fisher = mahalanobis_predictive_fisher_matrix(
+                means, precision_matrices, normalize_features=normalize_features
+            )
             evals, evecs = torch.linalg.eigh(fisher)
             evals = torch.flip(evals, dims=[-1]).clamp_min(0.0)
             evecs = torch.flip(evecs, dims=[-1])
@@ -767,12 +796,14 @@ class H6InvariantHooks:
             return None
         return self.router.build_full_discriminative_basis(z, labels, grad_z)
 
-    def mahalanobis_predictive_fisher_old_basis(self, means, precision_matrices):
-        """Return the full readout-predictive Fisher basis and normalized spectrum."""
+    def mahalanobis_predictive_fisher_old_basis(
+        self, means, precision_matrices, normalize_features: bool = False
+    ):
+        """Return the readout-predictive Fisher basis in raw H6 feature coordinates."""
         if self.router is None:
             return None
         return self.router.build_mahalanobis_predictive_fisher_basis(
-            means, precision_matrices
+            means, precision_matrices, normalize_features=normalize_features
         )
 
     # -- Domain III: covariance shrinkage / angular SCC ---------------------

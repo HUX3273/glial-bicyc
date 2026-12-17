@@ -24,6 +24,7 @@ import torch
 import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
+from .h6_invariant_ops import select_old_consolidation_profile
 
 
 # =============================================================================
@@ -761,6 +762,12 @@ class LEBTController(torch.nn.Module):
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             try:
                 _cfg = _hooks.cfg
+                _c017_profile = bool(getattr(_cfg, "use_predictive_fisher_consolidation", False))
+                if _c017_profile and (
+                        self.r1_arm != "off" or self.ecaf or self.ecafr
+                        or self.ecafr2 or self.ecafr3):
+                    raise RuntimeError(
+                        "C017 is a single-factor candidate and cannot be combined with R1/ECAF modes")
                 _centres = appr.means[:n_old].detach().float()
                 if _cfg.spectral_basis_mode == "class_centered_sb":
                     # C002: one stored old-class centre per label -> between-class scatter.
@@ -881,17 +888,22 @@ class LEBTController(torch.nn.Module):
             ca_old, K_old = self._consolidation(v_old / v_old.sum().clamp_min(1e-8), width=self.ca_width)
             ca_new, K_new = self._consolidation(v_new / v_new.sum().clamp_min(1e-8), width=self.ca_width)
             ca_src = "slow_ca"
-        # ECAF layer 1b: which old modes count as "old memory structure".
-        #   mode 1 (fisher):     the D router is built in the Fisher basis below; the
-        #                        per-mode profile is kept for diagnostics only.
-        #   mode 2 (sham):       DOSE-MATCHED control -- protect the top-K_F modes by
-        #                        VARIANCE instead of by discrimination, same K_F, same
-        #                        floor, same trace. If mode 1 == mode 2 then the gain
-        #                        was dose, not discriminative structure.
-        # `ca_energy` (covariance/slow-Ca energy) stays the definition used by the
-        # old-space CYCLE weights, so the ECAF ablation changes exactly one object:
-        # the D router.
+        # Preserve the covariance-derived profile for the bidirectional-cycle weights.
+        # C017 changes only the D-router consolidation profile, not W_cyc.
         ca_energy = ca_old.clone()
+        K_old_energy = int(K_old)
+        ca_energy_src = ca_src
+        if _hooks is not None and getattr(_hooks, "router", None) is not None:
+            _cfg = _hooks.cfg
+            if bool(getattr(_cfg, "use_predictive_fisher_consolidation", False)):
+                if _basis_src != "mahalanobis_predictive_fisher":
+                    raise RuntimeError("C017 requires the C016 predictive-Fisher old-space basis")
+                fisher_profile = select_old_consolidation_profile(
+                    v_old / v_old.sum().clamp_min(1e-8), e_old,
+                    use_predictive_fisher=True,
+                )
+                ca_old, K_old = self._consolidation(fisher_profile, width=self.ca_width)
+                ca_src = "predictive_fisher_profile"
         K_disc = None
         if self.ecaf_fisher_mode == 1 and self.fisher is not None:
             ca_old, K_old = self._consolidation(self.disc_share, width=self.ca_width)
@@ -978,8 +990,11 @@ class LEBTController(torch.nn.Module):
         self._wrap_cache = {}
         self.records.append({
             "task": int(t), "n_old": n_old, "n_samples": int(Z.shape[0]),
-            "K90_old": int(K_old), "K90_new": int(K_new),
-            "ca_old_mean": float(ca_old.mean()), "ca_new_mean": float(ca_new.mean()),
+            "K90_old": int(K_old), "K90_old_energy": int(K_old_energy),
+            "ca_src": ca_src, "ca_energy_src": ca_energy_src,
+            "K90_new": int(K_new),
+            "ca_old_mean": float(ca_old.mean()), "ca_energy_mean": float(ca_energy.mean()),
+            "ca_new_mean": float(ca_new.mean()),
             "n_core": int(((ca_old > 0.5) & (ov_old < 0.5)).sum()),
             "n_bridge": int(((ca_old > 0.5) & (ov_old >= 0.5)).sum()),
             "n_plastic": int((ca_old <= 0.5).sum()),

@@ -156,22 +156,38 @@ def select_old_consolidation_profile(
 def dose_match_unit_interval_mask(
     mask: torch.Tensor,
     target_mass: float | torch.Tensor,
+    weights: Optional[torch.Tensor] = None,
     eps: float = 1e-12,
     iterations: int = 56,
 ) -> Tuple[torch.Tensor, float]:
-    """Shift mask logits so its sum matches a reference protection budget.
+    """Shift mask logits so a (possibly weighted) protection budget is matched.
 
     The scalar shift is the unique solution b to
-        sum_j sigmoid(logit(mask_j) + b) = target_mass.
+        sum_j weights_j * sigmoid(logit(mask_j) + b) = target_mass.
     It preserves every pairwise ordering in the input mask and changes no
-    direction-specific ranking; only the total mask mass is calibrated.
+    direction-specific ranking; only the total weighted mask mass is calibrated.
+    With weights omitted, this reduces to ordinary mask-mass matching.
     """
     if not isinstance(mask, torch.Tensor) or mask.ndim != 1 or mask.numel() < 2:
         raise ValueError("mask must be a 1-D tensor with at least two entries")
+    if not mask.is_floating_point():
+        raise ValueError("mask must have a floating-point dtype")
     if not bool(torch.isfinite(mask).all().item()):
         raise ValueError("mask contains non-finite values")
     if bool(((mask < 0.0) | (mask > 1.0)).any().item()):
         raise ValueError("mask entries must lie in [0, 1]")
+    if weights is None:
+        weight = torch.ones_like(mask, dtype=torch.float64)
+    else:
+        if not isinstance(weights, torch.Tensor) or weights.ndim != 1:
+            raise ValueError("weights must be a 1-D tensor")
+        if weights.shape != mask.shape or weights.device != mask.device:
+            raise ValueError("weights must match mask shape and device")
+        if not weights.is_floating_point() or not bool(torch.isfinite(weights).all().item()):
+            raise ValueError("weights must be finite floating-point values")
+        if bool((weights < 0.0).any().item()):
+            raise ValueError("weights must be non-negative")
+        weight = weights.detach().double()
     if not math.isfinite(float(eps)) or not (0.0 < float(eps) < 0.5):
         raise ValueError("eps must lie in (0, 0.5)")
     try:
@@ -180,9 +196,9 @@ def dose_match_unit_interval_mask(
         ) else float(target_mass)
     except (TypeError, ValueError, RuntimeError) as exc:
         raise ValueError("target_mass must be a finite scalar") from exc
-    n = int(mask.numel())
-    if not math.isfinite(target) or not (0.0 < target < float(n)):
-        raise ValueError(f"target_mass must lie strictly between 0 and {n}")
+    capacity = float(weight.sum().item())
+    if not math.isfinite(target) or not (0.0 < target < capacity):
+        raise ValueError("target_mass must lie strictly between zero and total weight")
     if int(iterations) < 16:
         raise ValueError("iterations must be at least 16")
 
@@ -191,7 +207,7 @@ def dose_match_unit_interval_mask(
     lo, hi = -80.0, 80.0
     for _ in range(int(iterations)):
         mid = 0.5 * (lo + hi)
-        mass = float(torch.sigmoid(logits + mid).sum().item())
+        mass = float((weight * torch.sigmoid(logits + mid)).sum().item())
         if mass < target:
             lo = mid
         else:

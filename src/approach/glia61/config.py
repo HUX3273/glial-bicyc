@@ -151,7 +151,9 @@ def candidate_h6_config(name: str):
                      spectral_basis_mode="class_centered_sb", sb_within_alpha=0.10,
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
-        # C003: supervised EFM-gradient spectral basis (parallel to C002).
+        # C003: class-centre gradient proxy (parallel to C002), not classifier EFM.
+        # build() supplies centred stored class means as grad_z; no logits/Jacobian
+        # enter this path, so C002 and C003 are the same between-class scatter here.
         # CYCLE-02 anchors: min_rank=2, max_rank=12.
         "C003": dict(use_continuous_gate=False, use_drift_refresh=False,
                      spectral_basis_mode="efm_grad",
@@ -220,7 +222,7 @@ def candidate_h6_config(name: str):
                      use_bayes_temp_calib=True, bayes_temp_eta=0.15,
                      use_entropy_fusion=True),
         # ---- CYCLE-06: plasticity recovery + orthogonal synthesis ----
-        # C012 = C003 (EFM adaptive routing) + C004-shrink ONLY: covariance shrinkage
+        # C012 = C003 (class-centre proxy routing) + C004-shrink ONLY: covariance shrinkage
         # retained, angular SCC and proto separation switched OFF (no zero-space lock).
         "C012": dict(use_continuous_gate=False, use_drift_refresh=False,
                      spectral_basis_mode="efm_grad", use_adaptive_rank=True,
@@ -259,6 +261,15 @@ def candidate_h6_config(name: str):
                      use_bi_scale_norm=False,
                      use_adaptive_old_k=True, use_bayes_temp_calib=True,
                      bayes_temp_eta=0.075, use_entropy_fusion=True),
+        # ---- CYCLE-08: isolate the actual output sensitivity of H6's own readout.
+        # C016 changes only C003's spectral statistic: class-centre offsets are replaced
+        # by a prototype-probed predictive Fisher matrix derived from the exact
+        # Mahalanobis precision matrices used by BiCyc eval.  Rank and soft-mask rules
+        # remain identical to C003; no covariance shrink, loss scaling or APG changes.
+        "C016": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="mahalanobis_predictive_fisher",
+                     use_adaptive_rank=True, min_rank=2, max_rank=12,
+                     use_soft_spectral_mask=True),
     }
     if key not in table:
         raise ValueError(
@@ -274,4 +285,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "REF_PROBE"]
+            "C014", "C015", "C016", "REF_PROBE"]

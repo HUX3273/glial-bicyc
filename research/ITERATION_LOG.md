@@ -3617,3 +3617,34 @@ R320's old taskbook is marked superseded; the current-state banner now points to
 **Executor authorization.** First rerun compile/import/config checks and the repository unit suite at the corrected HEAD. Then run only P0/10ep/seed0 through the existing runner. Require the per-task JSONL record to prove `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, rank 2–12, finite entropy and no fallback, and confirm the complete 10ep run produces canonical metrics/raw matrix. Stop and return this integration evidence to Brain. Do not launch other 10ep cells, 30ep, or 200ep yet. Preserve the R321 failed directory and do not rerun exact matched B0-H6WEIGHT baselines.
 
 **No performance evidence.** The R321 run has no metrics; the R322 code has not been run on the server. No acceptance rule changed. After the integration diagnostic is reviewed, the registered 10ep → 30ep P0/P3, seeds 0/1/2 screen may resume. 200ep remains unauthorized.
+
+---
+
+## R323 — R322 integration diagnostic PASSED: normalized C016 Fisher active on tasks 5–9; P0/10ep/s0 = 18.670 / 30.544 / 9.060
+
+**Stage 0 — PASS at HEAD `c9044ed1e9f991c97449e5fa85e44123301722a0`.** Server tree reset to exact commit via bundle; `git status --short` empty. `py_compile` OK for the four files; `PYTHONPATH=src python -m unittest tests.test_h6_invariant_ops -v` → **Ran 16 tests, OK** (incl. `test_l2_normalized_predictive_fisher_matches_autograd_and_scale_law`); C016 isolation check OK (`spectral_basis_mode='mahalanobis_predictive_fisher'`, adaptive rank 2–12 + soft mask on, cov_shrinkage / angular_scc / bi_scale_norm / bayes_temp_calib / entropy_fusion all False). Source manifest sha256 `46c7aa2aa19071cf0d95b038dee90921754dd9bcdaa01e14bf08db2d6bfe8063` (44 files); key hashes: h6_invariant_ops `6cfba1a7…b62d62`, config `b349f044…e97c7`, lebt_controller `4384bc48…c4533`; frozen base config hash `2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287`; env lthpc, Python 3.10.20, torch 1.12.1+cu102.
+
+**Diagnostic run (only authorized run).** P0 / 10ep / seed 0, GPU1, queue.sh, tag `C016R322S10P0`:
+`runs/C016_R322_DIAG_P0/H6-RESET_s0_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P0`, commit `c9044ed1e9f991c97449e5fa85e44123301722a0`, source manifest `46c7aa2a…`, run_config_hash `5b7fdcd69de8…`, base_config_hash `2d93f81d…b287`, argv `--arm H6-RESET --lossnorm off --h6-variant C016 --nepochs 10 --seed 0 --protocol P0`, args `normalize=True` (frozen), env `GLIA_H6_VARIANT=C016`, runtime identity `approach=bicyc_lebt_apg`, `iusm_enabled=false`, `lambda_bi=2.95`. Started 09:29:43 CST, completed rc=0 at 09:42:38 CST (~12m55s); stderr 0 lines; no `[h6-router] … skipped` / fallback message.
+
+**Per-task JSONL evidence (`diag/lebt_s0.jsonl`).** Tasks 0–4: LEBT inactive (`lebt_n_old=0`), basis fields null as expected. Tasks 5–9 (first eligible build onward):
+
+| task | lebt_n_old | old_basis_src | old_basis_geometry | old_basis_rank | old_basis_entropy |
+|---:|---:|---|---|---:|---:|
+| 5 | 50 | mahalanobis_predictive_fisher | l2_normalized_mahalanobis | 11 | 2.252630 |
+| 6 | 60 | mahalanobis_predictive_fisher | l2_normalized_mahalanobis | 11 | 2.276307 |
+| 7 | 70 | mahalanobis_predictive_fisher | l2_normalized_mahalanobis | 11 | 2.254369 |
+| 8 | 80 | mahalanobis_predictive_fisher | l2_normalized_mahalanobis | 11 | 2.252809 |
+| 9 | 90 | mahalanobis_predictive_fisher | l2_normalized_mahalanobis | 11 | 2.255863 |
+
+No covariance fallback; rank in [2,12]; entropy finite on every active task.
+
+**Canonical metrics (recomputed from raw `acc_tag` matrix with `src/official_metrics.py`, sha256 `cf9d82fea3258d5d43b169d792ccf6c1fd421e43e9a4158bbf3bf32ccbaa2078`; matches `summary.json` exactly):**
+A_last 18.670, A_inc 30.544071, F_last 9.060, P_w 27.730.
+Per-task final accuracy: [34.9, 9.9, 20.1, 9.1, 26.6, 15.2, 18.1, 21.0, 15.5, 16.3].
+Per-task forgetting: [31.4, 16.3, 9.4, 7.7, 10.0, 9.3, 1.8, 4.7, 0.0, 0.0].
+Registry rebuilt: new run recorded `COMPLETED`, `candidate_knobs=h6_variant=C016`, P0/10ep/seed0. The R321 failed directory is untouched and still listed STARTED.
+
+**Identity note.** Runner emitted the pre-existing advisory `FSCCL74_IDENTITY_WARN` (recorded vs recomputed run_config_hash differ; `identity_audit.json` states the hash is advisory and that `frozen_base_hash`, `candidate_keys={GLIA_H6_VARIANT: C016}`, `launch_env_glia_digest` are the identity of record; same warning exists on the C015 runs; `effective_equals_frozen_plus_candidates=true`).
+
+**Stop.** No other 10ep cell, no 30ep, no 200ep was launched; no training/queue processes remain; all GPUs free. This is an integration diagnostic only, not a screening verdict. Awaiting Brain review before resuming the R320 10ep → 30ep screen.

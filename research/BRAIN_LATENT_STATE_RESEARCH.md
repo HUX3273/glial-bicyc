@@ -112,7 +112,7 @@ Also log the existing state variables: Fisher/covariance spectra, K90, P_D eigen
 
 ### Analysis sequence
 1. **Inventory first:** list exact checkpoint, matrix, JSONL, state-dump and config identities available for each protocol/seed/budget. Do not assume state dumps/checkpoints exist; report missing artifacts explicitly.
-2. **Recompute metrics:** use the canonical official evaluator from complete task-level matrices. Confirm \`A_last\`, \`A_inc\`, \`F_last\`, and \`P_w\) reproduce recorded summaries. Keep P0/T10 and P3/T20 separate.
+2. **Recompute metrics:** use the canonical official evaluator from complete task-level matrices. Confirm \`A_last\`, \`A_inc\`, \`F_last\`, and `P_w` reproduce recorded summaries. Keep P0/T10 and P3/T20 separate.
 3. **Separate acquisition from retention:** from each matrix, calculate current-task/new-class acquisition and old-class retention by task boundary. Locate the earliest task where C017 diverges from matched B0 and C016. Do not infer this from aggregate A/F alone.
 4. **Reconstruct old geometry:** from saved \`means/covs/covs_raw\` and JSONL, recompute Fisher and covariance spectra, K90, P_D trace/eigenvalues, dose, and their temporal changes. Confirm whether the stored Fisher basis and the basis used by P_D are the same object and in the same coordinate system.
 5. **Frozen gradient probes:** only if exact checkpoint + task data + code identity are available, run forward/backward-only probes (no optimizer step) on current-task training batches to estimate \(G_t\), \(\chi_t\), \(a_t\), gradient norm/reliability, and the actual APG/LEBT routed-gradient effect. Use deterministic fixed batches and save hashes. Do not use future-task data.
@@ -142,3 +142,18 @@ The working hypothesis is weakened if:
 - a simple task-index/current-accuracy baseline predicts equally well.
 
 A successful association is not yet causality. A later single-factor H6 intervention must show that changing the proposed state transition changes the predicted outcome while preserving the registered P0/P3 evaluation and official metric contract.
+
+
+### Coordinate-system correction for the gradient-overlap probe
+
+The old-readout Fisher basis used by C016/C017 is built from old Gaussian means and precision matrices in the **old feature coordinates**. The incoming-task cross-entropy gradient is in the **current feature coordinates**. These vectors must not be compared directly.
+
+For a current feature \(z_{\mathrm{new}}\), let the actual routed new-to-old map be \(D_g(z_{\mathrm{new}})\), as used by \`_distill_routed()\`. If \(J_D(z)=\partial D_g(z)/\partial z\), pull the old-readout Fisher metric into current coordinates:
+
+\[
+F_{\mathrm{new}}(z)=J_D(z)^\top F_{\mathrm{old}}J_D(z).
+\]
+
+Average this metric over deterministic current-task batches (and, where appropriate, pseudo-samples from stored old Gaussians). Then compare it with \(G_t=\mathbb E[g_{\mathrm{CE,new}}g_{\mathrm{CE,new}}^\top]\) in the same current-feature coordinates. Report both a continuous normalized overlap \(\operatorname{tr}(F_{\mathrm{new}}G_t)/[\operatorname{tr}(F_{\mathrm{new}})\operatorname{tr}(G_t)+\epsilon]\) and projector-based overlap over a pre-registered rank sweep. Do not directly compare an old-coordinate eigenvector with a new-coordinate gradient.
+
+If the actual \(D_g\) Jacobian cannot be obtained robustly, report that overlap as unavailable rather than silently assuming coordinate identity. Also report un-routed \(D\) and routed \(D_g\) separately to identify whether the router itself changes accessibility.

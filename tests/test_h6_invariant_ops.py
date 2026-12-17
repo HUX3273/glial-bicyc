@@ -19,6 +19,7 @@ from approach.h6_invariant_ops import (
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
     mahalanobis_predictive_fisher_matrix, select_old_consolidation_profile,
+    dose_match_unit_interval_mask,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
@@ -359,6 +360,37 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertFalse(torch.allclose(candidate, legacy))
         self.assertTrue(torch.equal(covariance, covariance_before))
         self.assertTrue(torch.equal(fisher, fisher_before))
+
+    def test_c017_dose_match_preserves_order_and_total_protection_mass(self):
+        mask = torch.tensor([0.04, 0.12, 0.43, 0.78, 0.94], dtype=torch.float64)
+        target = 2.35
+        matched, shift = dose_match_unit_interval_mask(mask, target)
+        self.assertAlmostEqual(float(matched.sum()), target, places=7)
+        self.assertTrue(torch.all(matched[1:] > matched[:-1]))
+        self.assertTrue(bool(((matched > 0.0) & (matched < 1.0)).all()))
+        self.assertTrue(math.isfinite(shift))
+        self.assertEqual(matched.dtype, mask.dtype)
+        self.assertEqual(matched.device, mask.device)
+
+        unchanged, zero_shift = dose_match_unit_interval_mask(mask, float(mask.sum()))
+        self.assertTrue(torch.allclose(unchanged, mask, atol=1e-10, rtol=1e-10))
+        self.assertAlmostEqual(zero_shift, 0.0, places=8)
+
+    def test_c017_dose_match_rejects_invalid_target_or_mask(self):
+        mask = torch.tensor([0.1, 0.4, 0.8])
+        for target in (float("nan"), -0.1, 0.0, 3.0, float("inf")):
+            with self.subTest(target=target):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(mask, target)
+        for bad in (
+            torch.tensor([0.1, float("nan"), 0.8]),
+            torch.tensor([-0.1, 0.4, 0.8]),
+            torch.tensor([0.1, 0.4, 1.1]),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(mask=bad):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(bad, 1.5)
 
     def test_c017_profile_rejects_invalid_fisher_distribution(self):
         covariance = torch.tensor([0.5, 0.3, 0.2])

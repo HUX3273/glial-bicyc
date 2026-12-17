@@ -1020,7 +1020,7 @@ class LEBTController(torch.nn.Module):
             "ecaf_K_disc_modes": K_disc,
             "ecaf_eig_share_top5": ([round(float(x), 6) for x in self.fisher["p"][:5]]
                                     if self.fisher is not None else None),
-            "laa_arm": self.laa_arm, "r1_arm": self.r1_arm, "ca_src": ca_src,
+            "laa_arm": self.laa_arm, "r1_arm": self.r1_arm,
             "r1_fallback": self.r1_fallback,
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })

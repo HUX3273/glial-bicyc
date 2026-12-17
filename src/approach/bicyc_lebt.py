@@ -721,8 +721,12 @@ class Appr(OfficialAppr):
             except Exception as exc:                     # never break a run on this
                 print("[ecafr3] update_pair_reference failed:", repr(exc), flush=True)
         # ---- glial mask-response audit (Brain §6): one JSONL record per task ----
+        if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017" and ctl is None:
+            raise RuntimeError("C017 requires an active LEBT controller to emit build diagnostics")
         if ctl is not None:
             path = os.environ.get("GLIA_DIAG_PATH")
+            if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017" and not path:
+                raise RuntimeError("C017 requires GLIA_DIAG_PATH for per-task mechanism evidence")
             if path:
                 try:
                     import json as _json

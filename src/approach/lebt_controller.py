@@ -17,6 +17,7 @@ Terminology (fixed, use these names everywhere):
 from __future__ import annotations
 import copy
 import hashlib
+import math
 import os
 
 import numpy as np
@@ -904,6 +905,8 @@ class LEBTController(torch.nn.Module):
         c017_d_trace_extra_pre = None
         c017_d_trace_extra_target = None
         c017_d_trace_extra_post = None
+        c017_p_d_trace_expected = None
+        c017_p_d_trace_actual = None
         c017_logit_shift = None
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             _cfg = _hooks.cfg
@@ -995,6 +998,16 @@ class LEBTController(torch.nn.Module):
             mask_src = "shared_M_A" if use_shared else "cov_modes"
         if c017_profile_active:
             mask_src = "fisher_profile_dose_matched"
+            c017_p_d_trace_expected = (
+                float(self.S) * self.floor_D + c017_d_trace_extra_target
+            )
+            c017_p_d_trace_actual = float(torch.diagonal(P_D_new).sum())
+            if not math.isclose(
+                    c017_p_d_trace_actual, c017_p_d_trace_expected,
+                    rel_tol=2e-5, abs_tol=2e-4):
+                raise RuntimeError(
+                    "C017 D-router trace failed dose-match: "
+                    f"actual={c017_p_d_trace_actual} expected={c017_p_d_trace_expected}")
         W_old = ca_energy.clone(); W_new = ca_new.clone()
         W_old = W_old / W_old.mean() if float(W_old.mean()) > 1e-6 else torch.ones_like(W_old)
         W_new = W_new / W_new.mean() if float(W_new.mean()) > 1e-6 else torch.ones_like(W_new)
@@ -1025,6 +1038,8 @@ class LEBTController(torch.nn.Module):
             "c017_d_trace_extra_pre": c017_d_trace_extra_pre,
             "c017_d_trace_extra_target": c017_d_trace_extra_target,
             "c017_d_trace_extra_post": c017_d_trace_extra_post,
+            "c017_p_d_trace_expected": c017_p_d_trace_expected,
+            "c017_p_d_trace_actual": c017_p_d_trace_actual,
             "c017_logit_shift": c017_logit_shift,
             "K90_new": int(K_new),
             "ca_old_mean": float(ca_old.mean()), "ca_energy_mean": float(ca_energy.mean()),

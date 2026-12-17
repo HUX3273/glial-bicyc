@@ -113,6 +113,19 @@ class TestTALSRecorder(unittest.TestCase):
                 self.assertTrue(os.path.isfile(p), p)
                 self.assertEqual(hashlib.sha256(open(p, "rb").read()).hexdigest(), rec["sha256"])
 
+    def test_task0_transport_placeholder(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.environ[ENV_KEY] = td
+            tals_recorder.reset()
+            net = nn.Linear(3, 3)
+            appr = _Appr(t=0)
+            tals_recorder.note_backbone(0, net, net, net, {"local_C": 2, "S": 3})
+            man = tals_recorder.write_boundary(0, appr, _Loader(_DS()))
+            self.assertTrue(man["complete"], man["errors"])
+            p = os.path.join(td, "task00", "transport_adapter_state.pt")
+            self.assertTrue(os.path.isfile(p))
+            self.assertTrue(torch.load(p, map_location="cpu")["absent"])
+
     def test_roundtrip_tensor_hash(self):
         with tempfile.TemporaryDirectory() as td:
             x = torch.arange(12, dtype=torch.float64).reshape(3, 4)

@@ -4043,3 +4043,17 @@ C017 changes the directional distribution of the D-router profile while matching
 The R330 aggregate summary is in GitHub, but the raw per-task probe outputs and exact analysis scripts remain in server-side work_gate0/ and runs/_r330_probes/, not in the inspected GitHub branch. R331 requires those exact scripts, hashes, per-run/per-task arrays and bundle manifest to be made accessible. This is a data synchronization/read-only analysis handoff only, not an experiment request.
 
 **Stop:** no training, no algorithm implementation, no 10ep/30ep/200ep run, no hyperparameter search. Executor receives an experiment taskbook only after Brain has derived one protocol-general H6-internal formula and its falsifiable predictions.
+
+
+### R331-A — exact feature-gradient probe correction and offline handoff
+
+After the evidence package arrived at executor/h6-autoresearch @ f2c8a2e240ba4e42bff852b0e9a74f3968005189, Brain compared the exact R330 probe script with the live source.
+
+- Probe bug: R330 differentiates MSE(A_g(z_old), z_new) with respect to z_new, but live L_old2new uses z_new.detach(); its true backbone derivative is zero.
+- Omitted live term: pair_preserve=true and lambda_pair=0.05 in the saved flags. The old-space pairwise term through D_g(z_new) contributes to the backbone gradient and was omitted from R330 g_D.
+- Therefore the R330 Euclidean CE/D cosine is not the exact live feature-gradient interaction. Withdraw “gradient conflict unsupported”; the channel is now UNDECIDED pending exact zero-update recomputation. This is not evidence that conflict exists.
+- Probe JSONs store summary scalars, not full gradient vectors or full Fisher matrices. Recompute from the frozen server bundles, no training required.
+
+**Executor data-only taskbook:** research/R331A_EXACT_BACKBONE_GRADIENT_REPROBE.md  
+**Main R331 note updated:** research/R331_OFFLINE_STATE_MINING_AND_DROUTER_DERIVATION.md  
+**Authorization:** offline zero-update probe only. No source algorithm edits, no optimizer, no parameter updates, no training, no candidate. Preserve original R330 evidence and hashes.

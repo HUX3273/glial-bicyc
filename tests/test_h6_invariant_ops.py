@@ -18,6 +18,7 @@ from approach.h6_invariant_ops import (
     DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
+    mahalanobis_predictive_fisher_matrix,
 )
 
 
@@ -169,6 +170,11 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertEqual(tuple(u3.shape), (D, D))
         self.assertTrue(torch.allclose(u3.t() @ u3, torch.eye(D), atol=1e-4))
         self.assertAlmostEqual(float(e3.sum()), 1.0, places=5)
+        # With one stored centre per pseudo-class, C002's S_b and C003's
+        # centred-mean "gradient" produce the same weighted projector.
+        p2 = u @ torch.diag(e) @ u.t()
+        p3 = u3 @ torch.diag(e3) @ u3.t()
+        self.assertTrue(torch.allclose(p2, p3, atol=1e-5, rtol=1e-5))
 
 
     def test_cycle04_gate2_operator_cond_uses_full_sequential_map(self):
@@ -205,6 +211,71 @@ class TestH6InvariantOps(unittest.TestCase):
                                          logits=logits, targets=targets,
                                          num_old_classes=n_old)
         self.assertAlmostEqual(entry["recency_logit_gap"], 2.0, places=5)
+
+
+    def test_mahalanobis_predictive_fisher_is_psd_permutation_and_scale_invariant(self):
+        torch.manual_seed(41)
+        C, D = 7, 9
+        means = torch.randn(C, D) * 0.45
+        a = torch.randn(C, D, D)
+        covs = a @ a.transpose(1, 2) / float(D) + 2.5 * torch.eye(D)
+        precision = torch.linalg.inv(covs)
+
+        fisher = mahalanobis_predictive_fisher_matrix(means, precision)
+        self.assertEqual(tuple(fisher.shape), (D, D))
+        self.assertTrue(finite(fisher))
+        self.assertTrue(torch.allclose(fisher, fisher.t(), atol=1e-10, rtol=1e-10))
+        self.assertGreater(float(torch.trace(fisher)), 0.0)
+        self.assertGreaterEqual(float(torch.linalg.eigvalsh(fisher).min()), -1e-9)
+
+        perm = torch.tensor([4, 1, 6, 0, 3, 5, 2])
+        fisher_perm = mahalanobis_predictive_fisher_matrix(
+            means[perm], precision[perm]
+        )
+        self.assertTrue(torch.allclose(fisher, fisher_perm, atol=1e-9, rtol=1e-8))
+
+        scale = 3.0
+        fisher_scaled = mahalanobis_predictive_fisher_matrix(
+            means * scale, precision / (scale * scale)
+        )
+        self.assertTrue(torch.allclose(
+            fisher_scaled * (scale * scale), fisher, atol=1e-7, rtol=1e-6
+        ))
+
+        centred = means - means.mean(0, keepdim=True)
+        between = centred.t() @ centred / float(C)
+        normalized_gap = torch.linalg.matrix_norm(
+            fisher / torch.trace(fisher) - between / torch.trace(between)
+        )
+        self.assertGreater(float(normalized_gap), 1e-3)
+
+    def test_mahalanobis_predictive_fisher_hook_returns_full_orthonormal_basis(self):
+        torch.manual_seed(42)
+        C, D = 8, 10
+        means = torch.randn(C, D) * 0.35
+        a = torch.randn(C, D, D)
+        covs = a @ a.transpose(1, 2) / float(D) + 3.0 * torch.eye(D)
+        precision = torch.linalg.inv(covs)
+        cfg = H6InvariantConfig(
+            spectral_basis_mode="mahalanobis_predictive_fisher",
+            use_adaptive_rank=True, min_rank=2, max_rank=6,
+            use_soft_spectral_mask=True,
+        )
+        hooks = H6InvariantHooks(cfg)
+        u, energy = hooks.mahalanobis_predictive_fisher_old_basis(means, precision)
+        self.assertEqual(tuple(u.shape), (D, D))
+        self.assertEqual(tuple(energy.shape), (D,))
+        self.assertTrue(finite(u) and finite(energy))
+        self.assertTrue(torch.allclose(u.t() @ u, torch.eye(D), atol=1e-4))
+        self.assertAlmostEqual(float(energy.sum()), 1.0, places=5)
+        self.assertGreaterEqual(int((energy > 0).sum()), cfg.min_rank)
+        self.assertLessEqual(int((energy > 0).sum()), cfg.max_rank)
+
+    def test_mahalanobis_predictive_fisher_rejects_mismatched_stats(self):
+        with self.assertRaises(ValueError):
+            mahalanobis_predictive_fisher_matrix(
+                torch.randn(4, 8), torch.eye(8).unsqueeze(0).repeat(3, 1, 1)
+            )
 
 
 if __name__ == "__main__":

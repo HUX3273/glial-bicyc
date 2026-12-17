@@ -31,6 +31,7 @@ import torch
 
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
+from .tals_recorder import tals_recorder as _TALS
 
 from approach.apg_geometry import (
     APG,
@@ -1077,6 +1078,14 @@ class Appr(OfficialAppr):
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()
+        # R330 opt-in recorder: APG overrides train_backbone; capture the local
+        # criterion/distiller/adapter here as well. Strict no-op when disabled.
+        _TALS.note_backbone(t, criterion, distiller, adapter, {
+            "local_C": int(local_C), "S": int(self.S),
+            "criterion_class": type(criterion).__module__ + "." + type(criterion).__name__,
+            "device": str(self.device), "smoothing": 0.0,
+            "nepochs": int(self.nepochs), "apg_mode": str(getattr(self, "apg_mode", "?")),
+        })
 
         self._apg_emit({
             "event": "task_end",

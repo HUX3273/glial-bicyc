@@ -163,6 +163,13 @@ class TALSRecorder:
             tr = pending.get("transport")
             if tr is not None:
                 put("transport_adapter_state.pt", tr["adapter_state"], "torch")
+            elif t == 0:
+                # Task 0 has no prototype adaptation/transport by design; record
+                # an explicit absent marker so the bundle is still complete.
+                put("transport_adapter_state.pt", {
+                    "absent": True,
+                    "reason": "task0 has no adaptation/transport by protocol",
+                }, "torch")
             else:
                 errors.append("transport_adapter_state")
             put("criterion_meta.json", bb["meta"] if bb is not None else {}, "json")

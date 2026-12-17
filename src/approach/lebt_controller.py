@@ -984,6 +984,8 @@ class LEBTController(torch.nn.Module):
             M_D = M_A.clone() if use_shared else self.floor_D + (1.0 - self.floor_D) * core + self.bridge_D * bridge
             P_D_new = (U_old * M_D) @ U_old.t()
             mask_src = "shared_M_A" if use_shared else "cov_modes"
+        if c017_profile_active:
+            mask_src = "fisher_profile_dose_matched"
         W_old = ca_energy.clone(); W_new = ca_new.clone()
         W_old = W_old / W_old.mean() if float(W_old.mean()) > 1e-6 else torch.ones_like(W_old)
         W_new = W_new / W_new.mean() if float(W_new.mean()) > 1e-6 else torch.ones_like(W_new)

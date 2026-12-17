@@ -19,8 +19,8 @@ from approach.h6_invariant_ops import (
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
     mahalanobis_predictive_fisher_matrix,
-from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 )
+from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
 
 def finite(x):

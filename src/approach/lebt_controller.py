@@ -760,6 +760,10 @@ class LEBTController(torch.nn.Module):
         # is None (all spectral switches off), so this whole block is skipped and the
         # verbatim eigh(Sig_n) path above is bit-identical to the frozen tree.
         _hooks = getattr(appr, "_h6_hooks", None)
+        _c017_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017"
+        if _c017_requested and (
+                _hooks is None or getattr(_hooks, "router", None) is None):
+            raise RuntimeError("C017 was requested but the H6 predictive-Fisher router is unavailable")
         _disc = None
         _basis_src = "covariance"
         _basis_geometry = "raw_feature_covariance"
@@ -767,6 +771,8 @@ class LEBTController(torch.nn.Module):
             try:
                 _cfg = _hooks.cfg
                 _c017_profile = bool(getattr(_cfg, "use_predictive_fisher_consolidation", False))
+                if _c017_requested and not _c017_profile:
+                    raise RuntimeError("C017 was requested but its predictive-Fisher consolidation flag is inactive")
                 if _c017_profile and (self.shared or self.shuffle):
                     raise RuntimeError(
                         "C017 requires an independent deterministic D router; "

@@ -1,0 +1,63 @@
+{
+ "complete": true,
+ "errors": [],
+ "files": {
+  "backbone_adapter_state.pt": {
+   "bytes": 1058335,
+   "sha256": "f1010b9737db939a82b818d7c72c6c0058cc258f62d920940934ccac860c5348"
+  },
+  "backbone_distiller_state.pt": {
+   "bytes": 1058335,
+   "sha256": "d0bee38fd3c215195a52887c736784635c9fc84da8f3d845781803b476faea11"
+  },
+  "covs_inverted.pt": {
+   "bytes": 164587,
+   "sha256": "f381e07238d4f802ab5b82c5de394af5eb9e6a7718e0d232e515b7b52cc02a2c"
+  },
+  "criterion_meta.json": {
+   "bytes": 156,
+   "sha256": "2ed48cd0ea023759a37348e4c78e129a573a879cbf20e4d80b81d880a6df7351"
+  },
+  "criterion_state.pt": {
+   "bytes": 11303,
+   "sha256": "414901cb64fc331e8bcec380c6c0fe06a78d8413d25bc7cb832b110a8d62a4df"
+  },
+  "loss_flags.json": {
+   "bytes": 3395,
+   "sha256": "c761bc561c770893da2835619ccdceb87e40841ba4ae399938c2cb47c53355cc"
+  },
+  "model_state.pt": {
+   "bytes": 44880461,
+   "sha256": "52fbb768e05717ddfbb3c7bf8bb1db73b74492ce7f9d921a588b6b782bd049a7"
+  },
+  "old_model_state.pt": {
+   "bytes": 44880461,
+   "sha256": "8b5b7ca8a769988f25b4009e92ed5230948d0055e3cf8c8c4ba514bba29a9c98"
+  },
+  "probe_current.pt": {
+   "bytes": 395171,
+   "sha256": "f076d85bc29ca1e243dc2f2939dbd34f3bbda1cefa07cc4aca1f2e3fe995ded9"
+  },
+  "probe_old.pt": {
+   "bytes": 1251,
+   "sha256": "e2e6fe15bef8aa17dc0d2d95e5dcfe5ac43d8b35b2e4901d78ca22b210646708"
+  },
+  "router.pt": {
+   "bytes": 559,
+   "sha256": "49ad251a7f05b880817032af53cecfb6f494c4ab42be86fde62acf7fc19cd9c7"
+  },
+  "stats_post.pt": {
+   "bytes": 331427,
+   "sha256": "d4be2de328e27dadf9ba083e4dfa45e91b7af2eb3c3fca4244ed198e1d8baa71"
+  },
+  "stats_pre.pt": {
+   "bytes": 331427,
+   "sha256": "d4be2de328e27dadf9ba083e4dfa45e91b7af2eb3c3fca4244ed198e1d8baa71"
+  },
+  "transport_adapter_state.pt": {
+   "bytes": 495,
+   "sha256": "2966d19868772cb1d0f288f108ec92d4a387dcac7f084e5e221a9381fa674eec"
+  }
+ },
+ "task": 0
+}

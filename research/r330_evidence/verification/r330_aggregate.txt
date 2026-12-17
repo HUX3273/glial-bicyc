@@ -1,0 +1,19 @@
+probed cells: 18 of 18
+channel trajectories (task-mean across seeds):
+== P0
+  cos_CE_D_mean                      B0-H6 -0.103→-0.122 | C016 -0.149→-0.131 | C017 -0.147→-0.131
+  lambda_D_over_CE                   B0-H6 1.054→1.159 | C016 0.993→1.270 | C017 1.012→1.262
+  chi_pulled_k8                      B0-H6 n/a | C016 0.154→0.173 | C017 0.154→0.179
+  chi_post_k8                        B0-H6 n/a | C016 0.150→0.144 | C017 0.141→0.166
+  transport_support_error_mean       B0-H6 n/a | C016 0.130→0.189 | C017 0.132→0.189
+  gaussian_mean_err_norm_mean        B0-H6 n/a | C016 0.994→1.295 | C017 1.008→1.362
+  gaussian_cov_err_fro_mean          B0-H6 n/a | C016 2.277→2.765 | C017 2.284→2.775
+== P3
+  cos_CE_D_mean                      B0-H6 -0.059→-0.032 | C016 -0.089→-0.023 | C017 -0.089→-0.038
+  lambda_D_over_CE                   B0-H6 1.981→2.899 | C016 1.684→2.960 | C017 1.670→2.714
+  chi_pulled_k8                      B0-H6 n/a | C016 0.130→0.142 | C017 0.130→0.156
+  chi_post_k8                        B0-H6 n/a | C016 0.130→0.193 | C017 0.128→0.177
+  transport_support_error_mean       B0-H6 n/a | C016 0.223→0.464 | C017 0.226→0.426
+  gaussian_mean_err_norm_mean        B0-H6 n/a | C016 1.019→1.422 | C017 1.045→1.646
+  gaussian_cov_err_fro_mean          B0-H6 n/a | C016 1.945→2.548 | C017 1.964→2.041
+wrote /tmp/r330_aggregate.json

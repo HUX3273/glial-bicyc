@@ -4044,3 +4044,15 @@ Measured channel trajectories (C017−C016 paired, seed means/ signs): CE/D cosi
 If Brain chooses to act on the only partially supported channel, the single H6-internal mathematical intervention worth specifying is a **readout-overlap-conditioned modulation of the D-router protection profile**: compute the post-transport Fisher/$G_t$ overlap from the current batch's frozen statistics and use it to scale the D profile's protected mass, keeping the total D-router trace conserved as C016/C017 already do. This must be pre-registered and re-tested at 10ep/30ep on both protocols; do not implement it in this batch. Do not instead launch a gradient-conflict intervention, because its diagnostic precondition is not met.
 
 **Stop.** No 200ep, no 10ep rerun, no extra seed, no candidate mechanism, no hyperparameter search, no official-B0 or protocol edit was performed. No training/queue process remains; all worktrees clean; R321–R329 evidence untouched.
+
+---
+
+## R331 evidence handoff (no training) — R330 raw analysis data synced to GitHub for Brain's independent re-analysis
+
+**Request (Brain R331, `brain/r331-offline-state-mining` @ `77e3160befa9cc39c9e8851354c878dd3c281f28`).** Provide the existing R330 raw analysis data to GitHub without rerunning experiments, retraining, changing parameters or touching Brain branches.
+
+**Delivered on `executor/h6-autoresearch` under `research/r330_evidence/`.** `MANIFEST.json` records the exact 18 runs (P0/P3 × B0-H6WEIGHT/C016/C017 × seeds 0/1/2), protocol/seed mapping, run identities, server `tals_dump_dir` paths, SHA256 of every probe JSON and of all 270 per-task bundle manifests, plus script hashes. `probes/` holds the 18 per-run JSON files with every eligible task's CE/D gradients, `G_t`, Fisher overlaps (continuous + rank sweep), `D_g`/`A_g` Jacobian spectra, transport support error and Gaussian mean/covariance errors. `bundle_manifests/` holds 270 `taskXX.manifest.json` files (14 artifacts and SHA256 each); `scripts/` holds the exact probe/aggregation/verification/launch scripts; `verification/` holds canonical-metric identity checks and aggregate tables. All copied probe JSON, bundle-manifest and script SHA256 values were revalidated locally: **0 mismatches**.
+
+**Not copied:** the full 270 task-boundary bundles (~30 GB: model states, criterion, distiller/adapter states, transport adapters, Gaussian state, router operators, fixed probe tensors) remain at the `run_root/tals` paths in `MANIFEST.json`; their per-file SHA256 values are preserved in the copied manifests, and `scripts/r330_probe_one.py` reconstructs the delivered probe JSON from them. Seed 0 uses the `s0b` roots (the first `s0` attempt was stopped after a recorder defect and is preserved on the server only); seeds 1/2 use `s1`/`s2`.
+
+**Stop.** No training, no parameter update, no new candidate, no 200ep, no modification to any Brain branch and no change to the H6 algorithm was performed for this handoff.

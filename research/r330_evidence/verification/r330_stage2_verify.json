@@ -1,0 +1,206 @@
+{
+ "P0_B0-H6WEIGHT_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 34.72,
+   "A_inc": 47.6542619047619,
+   "F_last": 9.75,
+   "P_w": 44.47
+  },
+  "commit": null
+ },
+ "P0_B0-H6WEIGHT_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 34.16,
+   "A_inc": 46.798448412698406,
+   "F_last": 9.4,
+   "P_w": 43.559999999999995
+  },
+  "commit": null
+ },
+ "P0_C016_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 34.2,
+   "A_inc": 47.544710317460314,
+   "F_last": 10.54,
+   "P_w": 44.74
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P0_C016_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 34.16,
+   "A_inc": 46.75232936507937,
+   "F_last": 9.57,
+   "P_w": 43.73
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P0_C017_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 33.05,
+   "A_inc": 47.26766666666667,
+   "F_last": 11.45,
+   "P_w": 44.5
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P0_C017_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 32.81,
+   "A_inc": 46.54181349206349,
+   "F_last": 10.77,
+   "P_w": 43.58
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P3_B0-H6WEIGHT_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 20.05,
+   "A_inc": 34.29109452952447,
+   "F_last": 11.15,
+   "P_w": 31.200000000000003
+  },
+  "commit": null
+ },
+ "P3_B0-H6WEIGHT_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 19.54,
+   "A_inc": 34.11297425222696,
+   "F_last": 11.09,
+   "P_w": 30.63
+  },
+  "commit": null
+ },
+ "P3_C016_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 20.57,
+   "A_inc": 34.61630487336022,
+   "F_last": 11.62,
+   "P_w": 32.19
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P3_C016_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 20.52,
+   "A_inc": 34.39347707168992,
+   "F_last": 12.08,
+   "P_w": 32.6
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P3_C017_s1": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 17.95,
+   "A_inc": 33.36321794768699,
+   "F_last": 14.06,
+   "P_w": 32.01
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ },
+ "P3_C017_s2": {
+  "ok": true,
+  "maxcell": 0.0,
+  "diffs": {
+   "A_last": 0.0,
+   "A_inc": 0.0,
+   "F_last": 0.0,
+   "P_w": 0.0
+  },
+  "new": {
+   "A_last": 17.99,
+   "A_inc": 33.24654480216206,
+   "F_last": 14.44,
+   "P_w": 32.43
+  },
+  "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e"
+ }
+}

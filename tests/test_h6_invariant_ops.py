@@ -423,6 +423,11 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertEqual(c016.use_soft_spectral_mask, c017.use_soft_spectral_mask)
         self.assertFalse(c016.use_predictive_fisher_consolidation)
         self.assertTrue(c017.use_predictive_fisher_consolidation)
+        changed = sorted(
+            key for key in vars(c016)
+            if getattr(c016, key) != getattr(c017, key)
+        )
+        self.assertEqual(changed, ["use_predictive_fisher_consolidation"])
         for key in (
             "use_continuous_gate", "use_drift_refresh", "use_bi_scale_norm",
             "use_cov_shrinkage", "use_angular_scc", "use_bayes_temp_calib",

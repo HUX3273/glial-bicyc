@@ -3819,3 +3819,52 @@ Per-task final accuracy (seed mean): P0 tasks 0–9 = 53.30, 20.73, 32.33, 24.63
 **Cross-run / reproducibility checks.** Task-5 `P_D_trace` 31.93783 and rank 11 / entropy 2.2526302337646484 equal C016 R322's same-state values (31.93783 / 11 / 2.2526302337646484). The repaired R326 run is **bit-identical to R325** (`acc_tag` sha256 `8354079f…1fe6`, identical matrix and per-task arrays), confirming the repair is instrumentation-only and did not alter the C017 operator. R325 directory `runs/C017_DIAG_P0_R325/...` untouched.
 
 **Registry / stop.** Canonical registry rebuilt: `gate0_canonical_20261213/registry.csv` (433 rows, 383 COMPLETED; two COMPLETED C017 P0/10ep/s0 rows: R325 `345e7afe3498` and R326 `1a0018651faa`). No screening verdict is claimed. No other C017 cell, no C017 30ep/200ep, no C016 run was launched; no training/queue processes remain; all GPUs free; all three server worktrees clean.
+
+---
+
+## R327 — C017 10ep double-protocol screening complete: P0 and P3 both SCREEN_PASS at 10ep (overall NOT_YET); P0 seed0 reused from R326 DIAG
+
+**Authorization (Brain R327).** Complete C017 10ep screening on P0 and P3 × seeds 0/1/2 using the frozen R326 C017 source identity. P0/seed0 reuses the R326 integration diagnostic (`reused_diagnostic=true`, not rerun); five new cells: P0 s1/s2 and P3 s0/s1/s2. No 30ep/200ep, no C016 run, no extra knobs.
+
+**Frozen identity (all six cells).** Worktree `/data/hxz/fsccl74_h6_autoresearch/repo_c017_r326` clean at `1a0018651faaa4466ac4e0831da1c9e2c9407839`; source manifest `fdade0fb941b3a78b3d0ef3dd2716f44be331d3d23e4e29b1a044ff1882cba92` (44 files); run_config_hash `64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b`; frozen base `2d93f81d…b287`; `candidate_keys={GLIA_H6_VARIANT: C017}`; `effective_equals_frozen_plus_candidates=true`; env `GLIA_LEBT_SHARED=0`, `GLIA_LEBT_SHUFFLE=0`, `GLIA_LAMBDA_BI=2.95`, no ECAF/R1 keys; frozen `--normalize`. Main repo untouched at `c9044ed1e9f9`.
+
+| proto | seed | status | run dir | GPU | start → end (CST) | acc_tag sha256 |
+|---|---:|---|---|---:|---|---|
+| P0 | 0 | **REUSED R326 DIAG** | `runs/C017_DIAG_P0_R326/H6-RESET_s0_1a0018651faa_64077eaefdd8_C017S10P0` | 1 | 12:04:02 → 12:16:48 | `8354079f58c252a4c1c90eb1fc402da6df21fd0f571ee8fa6d338c035c0e1fe6` |
+| P0 | 1 | new | `runs/C017_SCREEN10_P0_R327/H6-RESET_s1_1a0018651faa_64077eaefdd8_C017S10P0` | 1 | 12:27:43 → 12:42:11 | `080a25a89054ffbadaf81b3699bce0f1068bd93b6652bb1f28f8b4f586335414` |
+| P0 | 2 | new | `runs/C017_SCREEN10_P0_R327/H6-RESET_s2_1a0018651faa_64077eaefdd8_C017S10P0` | 3 | 12:27:43 → 12:42:15 | `7c8a8c10be207022400c98b4893d56daaf0f8a41b25880d84e5db5f7ab19a281` |
+| P3 | 0 | new | `runs/C017_SCREEN10_P3_R327/H6-RESET_s0_1a0018651faa_64077eaefdd8_C017S10P3` | 4 | 12:27:43 → 13:02:09 | `fc4de9fca1d6c01f60ca5fd3e12ec62ff31cdaf196232c7a42a11c1fbd0b731a` |
+| P3 | 1 | new | `runs/C017_SCREEN10_P3_R327/H6-RESET_s1_1a0018651faa_64077eaefdd8_C017S10P3` | 5 | 12:27:43 → 13:05:45 | `bdc496365cb72294cbcdab0640a77b53abcf230aeef2a3ee956f864fe2115b9a` |
+| P3 | 2 | new | `runs/C017_SCREEN10_P3_R327/H6-RESET_s2_1a0018651faa_64077eaefdd8_C017S10P3` | 6 | 12:27:43 → 13:04:07 | `9a04165afe2ac08775de796e969c6eed9fd44a8d4e4eef2164bbd9c6ccf268af` |
+
+**Mechanism evidence (all six cells verified from JSONL).** Tasks 0–4: `lebt_n_old=0`, `c017_diag_complete=false`, build fields null. Every eligible build (P0 tasks 5–9; P3 tasks 5–19) has `c017_diag_complete=true`, `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, `ca_src=predictive_fisher_profile_dose_matched`, `ca_energy_src=slow_ca`, `c017_fisher_dose_match=true`, `mask_src=fisher_profile_dose_matched`, `shared_effective=false`; all required numeric fields finite; ranks in [2,12]; `max |post−target| = 1.91e-6` (P0) / `4.77e-7` (P3) ≤ 1e-5; `max |actual−expected P_D trace| = 2.29e-6` within rtol 2e-5 / atol 2e-4; `P_D_trace = 64*0.15 + target` and equals the build-record actual within 1e-5; `K90_old_energy` (covariance cycle profile) remains distinct from Fisher `K90_old`. Each log: 0 skipped, 0 fallback, 0 traceback, 0 NaN, 0 RuntimeError, 0 `glial-diag` dump messages; only the 4 standard torchvision deprecation-warning lines. Canonical evaluator recomputation matches `summary.json` on every cell; `F_last ≡ P_w − A_last` holds.
+
+**P0 @ 10ep** — candidate mean 18.360 ± 0.596 (A_last), 30.240 ± 0.491 (A_inc), 9.477 ± 0.343 (F_last), P_w 27.837 ± 0.463; baseline B0-H6WEIGHT mean 17.440 ± 0.442, 29.879 ± 0.517, 10.060 ± 0.171, P_w 27.500 ± 0.557.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 (DIAG reused) | 18.610 | 30.549 | 9.100 | 27.710 | +1.080 | +0.455 | −1.140 | −0.060 |
+| 1 | 18.790 | 30.498 | 9.560 | 28.350 | +0.960 | +0.245 | −0.480 | +0.480 |
+| 2 | 17.680 | 29.674 | 9.770 | 27.450 | +0.720 | +0.385 | −0.130 | +0.590 |
+| **mean ± SD** | | | | | **+0.920 ± 0.183** | **+0.362 ± 0.107** | **−0.583 ± 0.513** | **+0.337 ± 0.348** |
+
+MDE 0.455 / 0.265 / 1.274; ratios 2.02× / 1.36× / 0.46×; signs: A_last +3/3, A_inc +3/3, F_last −3/3. → **SCREEN_PASS** (credible positive on A_last, A_inc; F_last directionally better but below MDE).
+
+**P3 @ 10ep** — candidate mean 8.123 ± 0.261 (A_last), 21.565 ± 0.249 (A_inc), 13.077 ± 0.898 (F_last), P_w 21.200 ± 1.152; baseline mean 7.243 ± 0.180, 20.968 ± 0.226, 13.193 ± 0.487, P_w 20.437 ± 0.312.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 8.150 | 21.505 | 12.900 | 21.050 | +0.730 | +0.558 | +0.120 | +0.850 |
+| 1 | 7.850 | 21.839 | 12.280 | 20.130 | +0.600 | +0.635 | −0.790 | −0.190 |
+| 2 | 8.370 | 21.351 | 14.050 | 22.420 | +1.310 | +0.597 | +0.320 | +1.630 |
+| **mean ± SD** | | | | | **+0.880 ± 0.378** | **+0.597 ± 0.039** | **−0.117 ± 0.592** | **+0.763 ± 0.913** |
+
+MDE 0.939 / 0.096 / 1.470; ratios 0.94× / 6.24× / 0.08×; signs: A_last +3/3, A_inc +3/3, F_last +2/−1. → **SCREEN_PASS** (credible positive on A_inc; A_last 3/3 positive but just below MDE; F_last seed-variable, 2/3 worse).
+
+**Plasticity/retention split (candidate − baseline, seed mean).** P0: dP_end +0.217, dP_slope +0.022, dR_end +1.200 (all 3 seeds positive on R_end). P3: dP_end +0.637, dP_slope +0.102, dR_end +0.839 (R_end +0.58/+0.49/+1.44). Both protocols' 10ep gains are retention-side with slightly flatter plasticity slope.
+
+**Context — C017 vs C016 at 10ep (not a verdict input).** P0 mean: C017 18.360/30.240/9.477 vs C016 18.313/30.216/9.463 (Δ +0.047/+0.024/+0.013); P3 mean: C017 8.123/21.565/13.077 vs C016 7.993/21.421/12.973 (Δ +0.130/+0.144/+0.103). The incremental 10ep effect of Fisher-aligned redistribution over C016 is small on these seeds; the screening pass relative to matched B0 closely tracks C016's R324 pass.
+
+**Registry / verdicts.** Canonical registry rebuilt: `gate0_canonical_20261213/registry.csv` (438 rows, 388 COMPLETED). C017 now has 10(3) on both protocols at commit `1a0018651faa` (plus preserved R325 `345e7afe3498` diagnostic row). `final_verdict.py --knobs "h6_variant=C017" --budget 10` → P0 `SCREEN_PASS`, P3 `SCREEN_PASS`, overall `NOT_YET` (acceptance requires 200ep × 3 seeds); it notes the seed-0 duplicate and uses the latest R326 attempt. `check_ladder.py --strict`: C017 shows `10(3)` on P0 and P3; the same 15 pre-existing violations remain, none added.
+
+**Stop.** No C017 30ep/200ep, no C016 run, no other candidate was launched; no training/queue processes remain; all GPUs free (GPU2 is another user's job); all worktrees clean; R321–R326 evidence untouched.

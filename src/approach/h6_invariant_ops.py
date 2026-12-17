@@ -149,6 +149,11 @@ def mahalanobis_predictive_fisher_matrix(
     if not bool(torch.isfinite(mu).all().item()) or not bool(torch.isfinite(precision).all().item()):
         raise ValueError("non-finite means or readout precision matrices")
     precision = 0.5 * (precision + precision.transpose(-1, -2))
+    if precision.device != mu.device:
+        raise ValueError("means and precision_matrices must be on the same device")
+    precision_eigs = torch.linalg.eigvalsh(precision)
+    if not bool((precision_eigs.min() > 0.0).item()):
+        raise ValueError("readout precision_matrices must be positive definite")
 
     # Anchor i is the stored mean mu_i; candidate class k uses its own Q_k.
     delta = mu[:, None, :] - mu[None, :, :]                   # [anchor, class, feature]

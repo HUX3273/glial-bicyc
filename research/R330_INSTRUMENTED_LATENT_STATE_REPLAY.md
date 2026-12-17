@@ -2,12 +2,12 @@
 **Research Brain taskbook / executor handoff**  
 Date: 2026-12-17  
 Parent evidence: R329 `90003ede6ecda0295465fea51d3961f556e42b1f`
-Base branch: \`executor/h6-autoresearch\`  
-Research branch: \`brain/r330-latent-state-instrumentation\`
+Base branch: `executor/h6-autoresearch`  
+Research branch: `brain/r330-latent-state-instrumentation`
 
 ## 1. Brain ruling
 
-R329 is validly \`NOT_DECIDABLE_ARTIFACT_LIMITED\`. Its absence of checkpoints and Gaussian state dumps is a real evidence boundary. Do not impute gradient overlap, trainability, or transport mismatch from K90, P_D effective rank, old SNR, logit shift, or accuracy matrices.
+R329 is validly `NOT_DECIDABLE_ARTIFACT_LIMITED`. Its absence of checkpoints and Gaussian state dumps is a real evidence boundary. Do not impute gradient overlap, trainability, or transport mismatch from K90, P_D effective rank, old SNR, logit shift, or accuracy matrices.
 
 **Current research bet:** C017's mid-chain pattern (slightly higher acquisition but lower retention than C016) may arise from either:
 1. interference/geometry in the backbone's actual H6 D-distillation gradient path; and/or
@@ -19,14 +19,14 @@ The next test is not a new candidate. It is a diagnostic replay with opt-in arti
 
 Audited on R329 HEAD:
 
-- \`src/approach/bicyc.py::train_backbone\` creates local \`criterion\`, \`distiller\`, and \`adapter\`; after training it copies the latter two into \`self.distiller_module\` and \`self.adapter_module\`. The criterion is otherwise discarded.
-- \`src/approach/bicyc.py::adapt_distributions\` creates a fresh local adapter, trains it on paired current-task old/new features, then applies it to stored old Gaussian samples. That transport adapter is not retained after the method returns.
-- \`src/approach/bicyc_lebt.py::_adapt_routed\` similarly creates a fresh local adapter, wraps it as \`A_g\`, trains it, and uses it to transport old Gaussians. This local adapter must be captured before it goes out of scope.
-- \`src/approach/lebt_controller.py::LEBTSpectralTransport.forward\` is exactly:
-  \`y = x + (net(x) - x) @ P\`.
-  \`wrap(net,"D")\` uses \`P_D\` for new→old; \`wrap(net,"A")\` uses \`P_A\` for old→new.
-- \`P_D\` is built in the old-output coordinate basis \`U_old\`; \`P_A\` is built in the new-output coordinate basis \`U_new\`. Do not call them the same coordinate system.
-- Existing \`GLIA_SAVE_MODEL_DIR\` saves only \`self.model.state_dict()\`; existing \`GLIA_DUMP_STATE_DIR\` saves means/covs/covs_raw/task_offset. Neither is sufficient for the proposed probes because the criterion, D network, task-trained A network, old model and router operators are missing.
+- `src/approach/bicyc.py::train_backbone` creates local `criterion`, `distiller`, and `adapter`; after training it copies the latter two into `self.distiller_module` and `self.adapter_module`. The criterion is otherwise discarded.
+- `src/approach/bicyc.py::adapt_distributions` creates a fresh local adapter, trains it on paired current-task old/new features, then applies it to stored old Gaussian samples. That transport adapter is not retained after the method returns.
+- `src/approach/bicyc_lebt.py::_adapt_routed` similarly creates a fresh local adapter, wraps it as `A_g`, trains it, and uses it to transport old Gaussians. This local adapter must be captured before it goes out of scope.
+- `src/approach/lebt_controller.py::LEBTSpectralTransport.forward` is exactly:
+  `y = x + (net(x) - x) @ P`.
+  `wrap(net,"D")` uses `P_D` for new→old; `wrap(net,"A")` uses `P_A` for old→new.
+- `P_D` is built in the old-output coordinate basis `U_old`; `P_A` is built in the new-output coordinate basis `U_new`. Do not call them the same coordinate system.
+- Existing `GLIA_SAVE_MODEL_DIR` saves only `self.model.state_dict()`; existing `GLIA_DUMP_STATE_DIR` saves means/covs/covs_raw/task_offset. Neither is sufficient for the proposed probes because the criterion, D network, task-trained A network, old model and router operators are missing.
 
 ## 3. Exact measurement design
 
@@ -97,21 +97,21 @@ Do not run cloned-checkpoint 1/10/100-step trainability probes \(q_t(k)\) in thi
 
 ## 4. Required opt-in artifact bundle
 
-Add an opt-in \`GLIA_TALS_DUMP_DIR\` recorder. With the variable unset, training must remain bit-identical and no additional model/data computation may occur.
+Add an opt-in `GLIA_TALS_DUMP_DIR` recorder. With the variable unset, training must remain bit-identical and no additional model/data computation may occur.
 
 At every task boundary, save identity-keyed, CPU-portable artifacts sufficient to reconstruct:
 
-- current backbone \`model.state_dict()\`;
-- pre-task \`old_model.state_dict()\`;
-- current-task \`criterion.state_dict()\` and criterion construction metadata;
-- backbone-training \`distiller\` and \`adapter\` state dicts;
-- task-local transport adapter state dict from \`adapt_distributions\` / \`_adapt_routed\`;
-- pre-adaptation and post-adaptation \`means\`, \`covs\`, \`covs_raw\`, \`task_offset\`, and exact \`covs_inverted\` or all inputs needed to recompute it exactly;
-- LEBT controller \`U_old,U_new,P_D,P_A,M_D,M_A\`, old Fisher eigenvalues/matrix where available, and task ID; B0 explicitly records router as absent;
+- current backbone `model.state_dict()`;
+- pre-task `old_model.state_dict()`;
+- current-task `criterion.state_dict()` and criterion construction metadata;
+- backbone-training `distiller` and `adapter` state dicts;
+- task-local transport adapter state dict from `adapt_distributions` / `_adapt_routed`;
+- pre-adaptation and post-adaptation `means`, `covs`, `covs_raw`, `task_offset`, and exact `covs_inverted` or all inputs needed to recompute it exactly;
+- LEBT controller `U_old,U_new,P_D,P_A,M_D,M_A`, old Fisher eigenvalues/matrix where available, and task ID; B0 explicitly records router as absent;
 - fixed current-task probe tensors/labels and fixed old-class retrospective test tensors/labels, or exact stable dataset indices plus deterministic transform identity;
 - effective per-task loss coefficients and all active loss-term flags.
 
-The transport adapter is local and is not \`self.adapter_module\`; saving only the latter is insufficient. The criterion is local and discarded by current code; it must be saved while still in scope.
+The transport adapter is local and is not `self.adapter_module`; saving only the latter is insufficient. The criterion is local and discarded by current code; it must be saved while still in scope.
 
 **RNG / trajectory invariance:** artifact capture must not consume or alter Python, NumPy, CPU Torch, CUDA RNG state; must not change BatchNorm buffers, module train/eval state, optimizer state, data-loader order, or any model/controller tensor. Prefer serializing already available tensors and modules. If a fixed probe batch must be materialized, isolate and restore all RNG states and use deterministic transforms. Run all gradient/Jacobian/transport probes in a separate post-run process, never inline in training.
 

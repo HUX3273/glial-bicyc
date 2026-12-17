@@ -1,6 +1,6 @@
 # H6 Protocol-Generalization Research State
 
-> **状态索引已过期（R210）。** 本文件以下正文是 R210 及更早的历史快照，不得据此启动或裁决当前实验。当前分支进度以 [ITERATION_LOG.md 的 R319/R320](ITERATION_LOG.md) 和 [R320 C016 Brain 设计与 Executor 交接](BRAIN_R320_C016_PREDICTIVE_FISHER.md) 为准。当前工作分支为 `executor/h6-autoresearch`；Brain 已实现 C016 代码，仓库测试和 10/30ep 筛查等待 Executor，200ep 尚未授权。
+> **正文状态索引已过期（R210）。** 本文件以下正文是 R210 及更早的历史快照，不得据此启动或裁决当前实验。当前分支进度以 [ITERATION_LOG.md 的 R319–R322](ITERATION_LOG.md) 和 [R322 C016 归一化 Fisher 修正与 Executor 交接](BRAIN_R322_C016_NORMALIZED_FISHER.md) 为准。当前工作分支为 `executor/h6-autoresearch`；R321 的首个 C016 运行因读出几何不匹配而阻塞（无性能证据）；Brain 已修正归一化 Fisher 推导及逐任务诊断序列化，服务器测试和 P0/10ep/seed0 集成诊断待 Executor，200ep 未授权。
 
 ## 最新状态（R210, 2026-12-15 14:32 UTC+8）— 请先读这里
 

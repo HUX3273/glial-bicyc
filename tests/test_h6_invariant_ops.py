@@ -376,6 +376,15 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertTrue(torch.allclose(unchanged, mask, atol=1e-10, rtol=1e-10))
         self.assertAlmostEqual(zero_shift, 0.0, places=8)
 
+        weights = torch.tensor([0.55, 0.62, 0.71, 0.80, 0.85], dtype=torch.float64)
+        weighted_target = 1.63
+        weighted, weighted_shift = dose_match_unit_interval_mask(
+            mask, weighted_target, weights=weights
+        )
+        self.assertAlmostEqual(float((weights * weighted).sum()), weighted_target, places=7)
+        self.assertTrue(torch.all(weighted[1:] > weighted[:-1]))
+        self.assertTrue(math.isfinite(weighted_shift))
+
     def test_c017_dose_match_rejects_invalid_target_or_mask(self):
         mask = torch.tensor([0.1, 0.4, 0.8])
         for target in (float("nan"), -0.1, 0.0, 3.0, float("inf")):
@@ -391,6 +400,16 @@ class TestH6InvariantOps(unittest.TestCase):
             with self.subTest(mask=bad):
                 with self.assertRaises(ValueError):
                     dose_match_unit_interval_mask(bad, 1.5)
+
+        for bad_weights in (
+            torch.tensor([-0.1, 0.5, 0.7]),
+            torch.tensor([float("nan"), 0.5, 0.7]),
+            torch.ones(2),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(weights=bad_weights):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(mask, 1.5, weights=bad_weights)
 
     def test_c017_profile_rejects_invalid_fisher_distribution(self):
         covariance = torch.tensor([0.5, 0.3, 0.2])

@@ -766,9 +766,10 @@ class LEBTController(torch.nn.Module):
             try:
                 _cfg = _hooks.cfg
                 _c017_profile = bool(getattr(_cfg, "use_predictive_fisher_consolidation", False))
-                if _c017_profile and self.shared:
+                if _c017_profile and (self.shared or self.shuffle):
                     raise RuntimeError(
-                        "C017 requires an independent D router; GLIA_LEBT_SHARED must be 0")
+                        "C017 requires an independent deterministic D router; "
+                        "GLIA_LEBT_SHARED and GLIA_LEBT_SHUFFLE must both be 0")
                 if _c017_profile and (
                         self.r1_arm != "off" or self.ecaf or self.ecafr
                         or self.ecafr2 or self.ecafr3):
@@ -900,9 +901,9 @@ class LEBTController(torch.nn.Module):
         K_old_energy = int(K_old)
         ca_energy_src = ca_src
         c017_profile_active = False
-        c017_ca_pre_match_sum = None
-        c017_ca_target_sum = None
-        c017_ca_post_match_sum = None
+        c017_d_trace_extra_pre = None
+        c017_d_trace_extra_target = None
+        c017_d_trace_extra_post = None
         c017_logit_shift = None
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             _cfg = _hooks.cfg
@@ -914,12 +915,6 @@ class LEBTController(torch.nn.Module):
                     use_predictive_fisher=True,
                 )
                 ca_old, K_old = self._consolidation(fisher_profile, width=self.ca_width)
-                c017_ca_pre_match_sum = float(ca_old.sum())
-                c017_ca_target_sum = float(ca_energy.sum())
-                ca_old, c017_logit_shift = dose_match_unit_interval_mask(
-                    ca_old, c017_ca_target_sum
-                )
-                c017_ca_post_match_sum = float(ca_old.sum())
                 c017_profile_active = True
                 ca_src = "predictive_fisher_profile_dose_matched"
         K_disc = None
@@ -961,6 +956,20 @@ class LEBTController(torch.nn.Module):
                              if md.get("kind") == "injection"]})
         ov_old = self._overlap(e_cur_old, e_old, width=self.ov_width)
         ov_new = self._overlap(e_cur_new, v_new / v_new.sum().clamp_min(1e-8), width=self.ov_width)
+        if c017_profile_active:
+            # Match the actual incremental D-router trace, not just sum(ca):
+            # tr(P_D) = floor_D*S + sum_j ca_j * q_j,
+            # q_j = (1-ov_j)(1-floor_D) + ov_j*bridge_D.
+            d_trace_weights = (
+                (1.0 - ov_old) * (1.0 - self.floor_D)
+                + ov_old * self.bridge_D
+            )
+            c017_d_trace_extra_target = float((ca_energy * d_trace_weights).sum())
+            c017_d_trace_extra_pre = float((ca_old * d_trace_weights).sum())
+            ca_old, c017_logit_shift = dose_match_unit_interval_mask(
+                ca_old, c017_d_trace_extra_target, weights=d_trace_weights
+            )
+            c017_d_trace_extra_post = float((ca_old * d_trace_weights).sum())
         align = ((U_old.t() @ U_new).abs().max(1).values).mean()        # diagnostic only
         if self.shuffle:
             g = torch.Generator().manual_seed(self.seed)
@@ -1013,9 +1022,9 @@ class LEBTController(torch.nn.Module):
             "K90_old": int(K_old), "K90_old_energy": int(K_old_energy),
             "ca_src": ca_src, "ca_energy_src": ca_energy_src,
             "c017_fisher_dose_match": bool(c017_profile_active),
-            "c017_ca_pre_match_sum": c017_ca_pre_match_sum,
-            "c017_ca_target_sum": c017_ca_target_sum,
-            "c017_ca_post_match_sum": c017_ca_post_match_sum,
+            "c017_d_trace_extra_pre": c017_d_trace_extra_pre,
+            "c017_d_trace_extra_target": c017_d_trace_extra_target,
+            "c017_d_trace_extra_post": c017_d_trace_extra_post,
             "c017_logit_shift": c017_logit_shift,
             "K90_new": int(K_new),
             "ca_old_mean": float(ca_old.mean()), "ca_energy_mean": float(ca_energy.mean()),

@@ -3720,3 +3720,70 @@ Full stage×task matrices and forgetting vectors are in each run's `summary.json
 - Overall: **NOT_YET** — acceptance rule not applied (requires 200ep × 3 seeds); ladder at 10ep only (`P0 h6_variant=C016 10(3)`, `P3 h6_variant=C016 10(3)`; `check_ladder.py --strict` shows no C016 violation, but 30ep/200ep are absent).
 
 **Stop.** After the five 10ep runs finished no other run was launched; no 30ep/200ep; no training/queue processes remain; all GPUs free. Awaiting Brain review to decide on 30ep.
+
+---
+
+## R325 — C016 30ep complete (P0 SCREEN_INCONCLUSIVE, P3 SCREEN_PASS; overall NOT_YET); C017 Stage 0 PASS + single P0/10ep/s0 diagnostic ran, but required C017 build fields are not serialized in the per-task JSONL
+
+**Authorization (Brain R325 taskbook).** Track A: C016 30ep P0/P3 × seeds 0/1/2 at the unchanged C016 source identity `c9044ed1e9f991c97449e5fa85e44123301722a0` (existing P0/P3 B0-H6WEIGHT 30ep baselines reused, not rerun). Track B: C017 Stage 0 validation in a separate worktree of `brain/c017-fisher-profile` @ `345e7afe3498aa4990d2bdca3868e3d3db9585cf` without touching the C016 working tree. Track C: exactly one C017 P0/10ep/seed0 integration diagnostic. No C016 200ep; no C017 multi-seed/30ep/200ep. R321/R322/R324 evidence untouched.
+
+### Track A — C016 30ep (6 new runs)
+
+**Baseline check (before launch).** Server canonical registry rebuilt to `/tmp/registry_pre_r325.csv` (425 rows, 375 COMPLETED). Matched `B0-H6WEIGHT` 30ep rows exist for both protocols and all three seeds and were reused unmodified: P0 = 34.100/46.748/9.130, 34.720/47.654/9.750, 34.160/46.798/9.400; P3 = 20.140/34.955/11.200, 20.050/34.291/11.150, 19.540/34.113/11.090. Baseline `b0_identity.json` confirms `lambda_bi=2.95`, 30ep, official commit `73c9717`, canonical class order. No C016 30ep run existed.
+
+**Identity (all six runs identical to R324).** Main repo `/data/hxz/fsccl74_h6_autoresearch/repo` stayed clean at `c9044ed1e9f9`; source manifest `46c7aa2aa19071cf0d95b038dee90921754dd9bcdaa01e14bf08db2d6bfe8063` (44 files); frozen base config hash `2d93f81d…b287`; run_config_hash `5b7fdcd69de8…`; `candidate_keys={GLIA_H6_VARIANT: C016}`; `effective_equals_frozen_plus_candidates=true`; env `GLIA_LEBT_SHARED=0`, `GLIA_LEBT_SHUFFLE=0`, `GLIA_LAMBDA_BI=2.95`, no ECAF/R1 keys. Launched 11:01:23 CST on GPU1/3/4/5/6/7 via `queue.sh`; each queue rc=0; each log has 0 skipped / fallback / covariance-fallback / traceback.
+
+| proto | seed | GPU | run dir | start → end (CST) | acc_tag sha256 |
+|---|---:|---:|---|---|---|
+| P0 | 0 | 1 | `runs/C016_STAGE30_P0_R325/H6-RESET_s0_c9044ed1e9f9_5b7fdcd69de8_C016S30P0` | 11:01:23 → 11:33:20 | `2198f337372b5aa82f3221ab31d934513b9e2b9600856f410cd3ddd6c88a4e1e` |
+| P0 | 1 | 3 | `runs/C016_STAGE30_P0_R325/H6-RESET_s1_c9044ed1e9f9_5b7fdcd69de8_C016S30P0` | 11:01:23 → 11:31:57 | `c4ac0c5535f9e192603c92b3f213433feaee29247054a3fd77438dc03313353b` |
+| P0 | 2 | 4 | `runs/C016_STAGE30_P0_R325/H6-RESET_s2_c9044ed1e9f9_5b7fdcd69de8_C016S30P0` | 11:01:23 → 11:31:17 | `0ae9a8bfa83e9163512d4676fe1a4597c93904d6e4b54068ccf739825e7c2ed9` |
+| P3 | 0 | 5 | `runs/C016_STAGE30_P3_R325/H6-RESET_s0_c9044ed1e9f9_5b7fdcd69de8_C016S30P3` | 11:01:23 → 11:55:08 | `87c6596cd29d9d0a0f2d58a30df99b95ef39aab7ae3edc9bc593f378e98577f1` |
+| P3 | 1 | 6 | `runs/C016_STAGE30_P3_R325/H6-RESET_s1_c9044ed1e9f9_5b7fdcd69de8_C016S30P3` | 11:01:23 → 11:53:58 | `94eb21fa68b8deef294e1e1903baa91eda41672e84fe02da2fd67290dffd195a` |
+| P3 | 2 | 7 | `runs/C016_STAGE30_P3_R325/H6-RESET_s2_c9044ed1e9f9_5b7fdcd69de8_C016S30P3` | 11:01:23 → 11:55:43 | `2764cc597fd59cc53bf44088de9431e2a3b0c9925b8ba51e86cdeaa0619c3929` |
+
+**Per-task JSONL evidence (verified for all six runs).** Tasks 0–4: `lebt_n_old=0`, all four `old_basis_*` fields null. Tasks 5–9 (P0) / 5–19 (P3): every record has `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, integer rank in [2,12], finite entropy, `lebt_n_old>0`; no covariance fallback. P0 active ranks are all 12 (entropy 2.36–2.42); P3 active ranks 9–12 (entropy 2.04–2.39). All metrics below recomputed from the raw `acc_tag` matrix with `src/official_metrics.py`; every value matches `summary.json` to 1e-9; `F_last ≡ P_w − A_last` verified.
+
+**P0 @ 30ep** — candidate mean 34.030 ± 0.261 (A_last), 47.008 ± 0.465 (A_inc), 10.153 ± 0.514 (F_last), P_w 44.183 ± 0.513; baseline mean 34.327 ± 0.342, 47.067 ± 0.509, 9.427 ± 0.311, P_w 43.753 ± 0.642.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 33.730 | 46.727 | 10.350 | 44.080 | −0.370 | −0.021 | +1.220 | +0.850 |
+| 1 | 34.200 | 47.545 | 10.540 | 44.740 | −0.520 | −0.109 | +0.790 | +0.270 |
+| 2 | 34.160 | 46.752 | 9.570 | 43.730 | +0.000 | −0.046 | +0.170 | +0.170 |
+| **mean ± SD** | | | | | **−0.297 ± 0.268** | **−0.059 ± 0.045** | **+0.727 ± 0.528** | **+0.430 ± 0.367** |
+
+MDE 0.665 / 0.113 / 1.311 / 0.912; ratios 0.45× / 0.52× / 0.55× / 0.47×. → **SCREEN_INCONCLUSIVE** (every metric within noise; no positive signal on A_last or A_inc, F_last direction is worse).
+
+**P3 @ 30ep** — candidate mean 20.653 ± 0.189 (A_last), 34.708 ± 0.370 (A_inc), 11.467 ± 0.703 (F_last), P_w 32.120 ± 0.519; baseline mean 19.910 ± 0.324, 34.453 ± 0.444, 11.147 ± 0.055, P_w 31.057 ± 0.376.
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 20.870 | 35.116 | 10.700 | 31.570 | +0.730 | +0.161 | −0.500 | +0.230 |
+| 1 | 20.570 | 34.616 | 11.620 | 32.190 | +0.520 | +0.325 | +0.470 | +0.990 |
+| 2 | 20.520 | 34.393 | 12.080 | 32.600 | +0.980 | +0.280 | +0.990 | +1.970 |
+| **mean ± SD** | | | | | **+0.743 ± 0.230** | **+0.255 ± 0.085** | **+0.320 ± 0.756** | **+1.063 ± 0.872** |
+
+MDE 0.572 / 0.210 / 1.879 / 2.167; ratios 1.30× / 1.21× / 0.17× / 0.49×. → **SCREEN_PASS** (no collapse; credible positive on A_last, A_inc); F_last is seed-variable (2/3 seeds worse; 0.17× MDE).
+
+**Plasticity/retention split (candidate → baseline, seed mean).** P0: P_end 43.147 vs 43.710 (d −0.563), P_last 29.833 vs 29.333 (d +0.500), P_slope −3.596 vs −3.359 (d −0.237), R_end 34.496 vs 34.881 (d −0.385). P3: P_end 30.363 vs 30.240 (d +0.123), P_last 19.067 vs 18.133 (d +0.933), P_slope −1.749 vs −1.908 (d +0.159), R_end 20.737 vs 20.003 (d +0.733). Thus the P3 30ep gain is retention-side (`R_end +0.73`), with a slightly flatter plasticity slope; P0 shows a small retention loss (`R_end −0.39`).
+
+Per-task final accuracy (seed mean): P0 tasks 0–9 = 53.30, 20.73, 32.33, 24.63, 43.70, 24.70, 40.20, 34.13, 36.73, 29.83; P3 tasks 0–19 = 49.07, 15.73, 8.33, 15.80, 10.07, 24.40, 15.13, 9.73, 28.87, 35.80, 20.60, 6.27, 24.73, 18.53, 22.20, 23.27, 29.40, 13.00, 23.07, 19.07. Full matrices and forgetting vectors are in `/data/hxz/fsccl74_h6_autoresearch/runs/C016_STAGE30_{P0,P3}_R325/*/summary.json`.
+
+**Registry / verdicts.** Canonical registry rebuilt: `gate0_canonical_20261213/registry.csv` (432 rows, 382 COMPLETED). C016 now has 10(3) + 30(3) on both protocols. `final_verdict.py --knobs "h6_variant=C016" --budget 30` → P0 `SCREEN_INCONCLUSIVE`, P3 `SCREEN_PASS`, overall `NOT_YET` (acceptance requires 200ep × 3 seeds). `check_ladder.py --strict` still exits 1 with the same 15 pre-existing violations; no C016 or C017 violation was added.
+
+### Track B — C017 Stage 0 (PASS)
+
+**Separate worktree.** `/data/hxz/fsccl74_h6_autoresearch/repo_c017` detached at `345e7afe3498aa4990d2bdca3868e3d3db9585cf`, clean (`git status --short` empty); main repo untouched at `c9044ed1e9f9`. Source manifest `ab8a67add7a6a5d032b98568fdf0fe366eabab5ee8645ddec82fbed60a892d9a` (44 files); key hashes: `h6_invariant_ops.py` `5f5b9670…2601`, `config.py` `3e839f8c…e715`, `lebt_controller.py` `13075e5d…deca`, `tests/test_h6_invariant_ops.py` `95fa5294…5df26`.
+
+**Checks.** `py_compile` OK on all four files; `PYTHONPATH=src python -m unittest tests.test_h6_invariant_ops -v` → **Ran 21 tests, OK** (5 new C017 tests: profile selection, order/mass-preserving dose match, invalid-input rejection, C016+one-flag isolation). `candidate_h6_config("C017")` vs `C016` differs in exactly `["use_predictive_fisher_consolidation"]` (C016 `false`, C017 `true`); C016 core switches unchanged. Frozen base hash `2d93f81d…b287`; frozen env `GLIA_LEBT_SHARED=0`, `GLIA_LEBT_SHUFFLE=0`, `GLIA_LAMBDA_BI=2.95`, `GLIA_LEBT_START_TASK=5`, `GLIA_APG_START_TASK=6`, no ECAF/R1 keys; runner unconditionally passes `--normalize`, has no shared/ECAF overrides, default `lambda_bi=2.95`. Runner run_config_hash reproduced for C016 (`5b7fdcd69de8…`) and computed for C017 (`64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b`).
+
+### Track C — C017 single integration diagnostic (P0 / 10ep / seed 0)
+
+**Run.** GPU4, 11:31:37 → 11:45:11 CST, rc=0, tag `C017S10P0`: `runs/C017_DIAG_P0_R325/H6-RESET_s0_345e7afe3498_64077eaefdd8_C017S10P0`. Identity: commit `345e7afe3498…`, manifest `ab8a67ad…`, run_config_hash `64077eaefdd8…`, base `2d93f81d…b287`, `candidate_keys={GLIA_H6_VARIANT: C017}`, `effective_equals_frozen_plus_candidates=true`, env shared=0 / shuffle=0 / lambda_bi=2.95 / variant C017 / no ECAF-R1 keys. Log: 0 skipped, 0 fallback, 0 traceback, 0 NaN, 0 RuntimeError. Raw `acc_tag` sha256 `8354079f58c252a4…`; canonical recomputation matches `summary.json`: **A_last 18.610, A_inc 30.548746, F_last 9.100, P_w 27.710** (diagnostic only, not screening evidence). Per-task final accuracy [34.9, 10.1, 19.8, 9.9, 26.8, 14.8, 17.6, 20.7, 16.0, 15.5]; forgetting [31.4, 16.1, 9.7, 6.9, 9.8, 10.0, 2.3, 4.8, 0.0, 0.0].
+
+**Live-path evidence actually present in `diag/lebt_s0.jsonl`.** Tasks 0–4: basis fields null, `lebt_n_old=0`. Tasks 5–9: `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, rank [11,11,12,11,11], entropy [2.252630, 2.275921, 2.345713, 2.252809, 2.255815], `lebt_n_old` 50–90, `shared=false`, `P_D_trace` = [31.93783, 30.24431, 28.314964, 25.287374, 23.684593]. Cross-run check at task 5 (identical trajectory through task 4): C017 `P_D_trace` 31.93783 equals C016 R322 task-5 value 31.93783 exactly, and rank 11 / entropy 2.2526302337646484 are identical to C016 — the total D-router trace is preserved at the first eligible build. Tasks 6–9 differ slightly from C016 (30.244 vs 29.669; 28.315 vs 27.811; 25.287 vs 25.117; 23.685 vs 23.665), consistent with the redistributed D-router changing the trajectory. The controller's fail-closed guards (C017 not wired / flag inactive / shared or shuffle / R1 or ECAF active / D-trace mismatch beyond tolerance) did not fire; a run that reached completion therefore passed them.
+
+**BLOCKING EVIDENCE GAP (same class as R321's secondary finding).** The per-task JSONL emitted by the frozen runner is `LEBTController.glial_diag(t)`, which copies only `old_basis_src/geometry/rank/entropy` from the build record. The C017 build fields — `ca_src`, `ca_energy_src`, `c017_fisher_dose_match`, `c017_d_trace_extra_{pre,target,post}`, `c017_p_d_trace_{expected,actual}`, `c017_logit_shift`, `mask_src`, `shared_effective` — live only in `self.records` and are **not serialized anywhere** (`diagnostics()` has no caller; `telemetry.json` carries only feature/covariance telemetry). Verified on the actual run artifacts: `lebt_s0.jsonl` contains none of these strings. Therefore the taskbook §4 field-by-field check (`ca_src=predictive_fisher_profile_dose_matched`, `mask_src=fisher_profile_dose_matched`, `|post−target|≤1e-5`, `shared_effective=false`) cannot be completed from this run's JSONL; only `old_basis_*`, `shared=false`, `P_D_trace` and the non-firing runtime assertions are observable. Brain should patch `glial_diag()` (or dump `records`) on the C017 branch before the diagnostic can be accepted as mechanism evidence; this run directory is preserved unmodified.
+
+**Stop.** No other C017 cell, no C017 30ep/200ep, no C016 200ep was launched; no training/queue processes remain; all GPUs free (GPU2 is another user's job); both worktrees clean.

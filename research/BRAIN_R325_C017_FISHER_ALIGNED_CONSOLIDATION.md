@@ -170,7 +170,7 @@ Use a separate worktree/check-out of `brain/c017-fisher-profile`. Do not merge t
 **Stage 1 — one integration diagnostic only**
 
 6. Run exactly **P0 / 10ep / seed 0 / C017** using the frozen H6 runner. Reuse the existing matched B0-H6WEIGHT P0/10ep/seed0 baseline; do not rerun it. The candidate must have only `h6_variant=C017` as its candidate key. Keep `--normalize` and the existing normalized official readout; do not disable normalization or alter any other hyperparameter.
-7. Inspect every eligible LEBT build's JSONL diagnostics. Check all conditions in §4, especially `shared_effective=false`, `mask_src=fisher_profile_dose_matched`, exact D-trace matching, and unchanged covariance-derived `W_cyc`.
+7. Inspect every eligible LEBT build's JSONL diagnostics. Check all conditions in §4, especially `shared_effective=false`, `mask_src=fisher_profile_dose_matched`, the runtime D-trace assertion, and unchanged covariance-derived `W_cyc`.
 8. Recompute A_last, A_inc, F_last and P_w from the raw task-level matrix using the canonical evaluator. Confirm it agrees with `summary.json`.
 9. Stop after this one diagnostic and return the exact run evidence to Brain. Do **not** launch the remaining five C017 10ep cells, C017 30ep, or C017 200ep until Brain reviews the live path and grants the next authorization.
 

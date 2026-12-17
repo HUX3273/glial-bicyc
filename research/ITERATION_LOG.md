@@ -3590,3 +3590,30 @@ then `RuntimeError: C016 predictive-Fisher basis failed closed` (lebt_controller
 **Registry / verdict.** Canonical registry rebuilt (`gate0_canonical_20261213/registry.csv`): the failed run is recorded STARTED (crashed, no summary; rerun legitimate). `final_verdict.py --knobs "h6_variant=C016" --budget 10` and `--budget 30` → P0/P3 `NOT_DECIDABLE (no completed candidate)`, overall NOT_YET. `check_ladder.py --strict` unchanged (no completed C016 rung).
 
 **Decision.** C016 is blocked at Stage 1; no performance evidence exists. Awaiting Brain ruling on (1) the readout mismatch — the frozen H6 protocol is normalized, while C016 requires unnormalized — and (2) exporting `old_basis_*` fields to the per-task diag record.
+
+
+---
+
+## R322 — C016 corrected to the registered normalized readout; per-task basis evidence serialized
+
+**Ruling.** R321 is `IMPLEMENTATION_BLOCKED`, not a performance failure. Executor's fail-closed stop was correct. The registered runner unconditionally passes `--normalize`; official BiCyc evaluation normalizes both query features and class means, and uses `covs_inverted` derived from the regularized covariance after `norm_cov`. The unnormalized-only assumption in R320 was a Brain design error. No protocol, runner or baseline is to be altered to accommodate it.
+
+**Corrected mathematics.** For normalized score
+`s_k(z)=-(u(z)-v_k)^T Q_k(u(z)-v_k)`,
+C016 now applies the exact L2-normalization Jacobian
+`J(z)=(I-u u^T)/||z||` (with the PyTorch `F.normalize` epsilon-clamp branch) to the normalized-space score gradients. The categorical predictive Fisher is therefore pulled back into raw H6 feature coordinates before it is eigendecomposed and used by LEBT. It reads the exact current `appr.covs_inverted[:n_old]`; no alternative precision is reconstructed. The unnormalized branch is retained as the identity-Jacobian case. No extra candidate factor/knob was added; C016 remains the single old-space basis-statistic replacement.
+
+**Implementation.** On `executor/h6-autoresearch`:
+- `f60ffc7` — normalized-readout Fisher pullback in `h6_invariant_ops.py`;
+- `86c90aa` — remove the wrong guard and select geometry from `appr.is_normalization`;
+- `26d0466` — add exact-autograd, class-permutation and normalized inverse-square scaling tests;
+- `research/BRAIN_R322_C016_NORMALIZED_FISHER.md` — full derivation and corrected Executor handoff.
+R320's old taskbook is marked superseded; the current-state banner now points to R322.
+
+**Evidence serialization fix.** The per-task `glial_diag(t)` JSONL record now copies `old_basis_src`, `old_basis_geometry`, `old_basis_rank` and `old_basis_entropy` from the matching controller build record. This closes the R321 observability gap in the file actually written by the frozen runner.
+
+**Brain-side numerical check.** Independent PyTorch 2.10 CPU verification compared the vectorized normalized formula with autograd of the exact normalize-then-Mahalanobis score: max absolute matrix error ≈ `3.5e-18`, relative Frobenius error ≈ `1.9e-16`, inverse-square scaling residual ≈ `1.4e-17`. This is algebraic verification only; the server's PyTorch 1.12.1 repository tests and training integration remain unverified.
+
+**Executor authorization.** First rerun compile/import/config checks and the repository unit suite at the corrected HEAD. Then run only P0/10ep/seed0 through the existing runner. Require the per-task JSONL record to prove `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, rank 2–12, finite entropy and no fallback, and confirm the complete 10ep run produces canonical metrics/raw matrix. Stop and return this integration evidence to Brain. Do not launch other 10ep cells, 30ep, or 200ep yet. Preserve the R321 failed directory and do not rerun exact matched B0-H6WEIGHT baselines.
+
+**No performance evidence.** The R321 run has no metrics; the R322 code has not been run on the server. No acceptance rule changed. After the integration diagnostic is reviewed, the registered 10ep → 30ep P0/P3, seeds 0/1/2 screen may resume. 200ep remains unauthorized.

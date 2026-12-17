@@ -3529,3 +3529,16 @@ C015 30ep overall: P0 INCONCLUSIVE (-0.097/+0.053/+0.357, P_w +0.260pp),
 P3 INCONCLUSIVE (+0.910/+0.404/-0.073, P_w +0.836pp). Neither protocol PASS.
 C015 screen ends (no further task); only C014 P3 200ep s0/s1/s2 running GPU5/6/7
 (task7/12/12). Watchdog re-armed.
+
+---
+
+## R319 — C014 P3 200ep terminated by Brain ruling: P0 already failed, P3 cannot rescue acceptance
+
+Brain ruling: C014 P0/200ep failed (R315: -1.620/-0.219/-1.367, 0/3 seeds, P_w
+-2.987pp), and formal acceptance/FINAL_SUCCESS is protocol-consistent, so even a
+P3 success could not make C014 usable; continuing P3 is a meaningless experiment.
+Action taken: terminated all three C014 P3 200ep queues/workers on GPU5/6/7
+(queue pids 11097/46619/54983 and children); stopped the local watchdog; archived the
+three partial directories under `C014_STAGE200_P3_CYCLE07/_aborted_c014_p0_failed_20261217_*`
+(no completed summary.json; not evidence). Zero training processes remain; all GPUs
+free. No new jobs launched.

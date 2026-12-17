@@ -766,6 +766,9 @@ class LEBTController(torch.nn.Module):
             try:
                 _cfg = _hooks.cfg
                 _c017_profile = bool(getattr(_cfg, "use_predictive_fisher_consolidation", False))
+                if _c017_profile and self.shared:
+                    raise RuntimeError(
+                        "C017 requires an independent D router; GLIA_LEBT_SHARED must be 0")
                 if _c017_profile and (
                         self.r1_arm != "off" or self.ecaf or self.ecafr
                         or self.ecafr2 or self.ecafr3):

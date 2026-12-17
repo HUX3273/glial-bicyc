@@ -24,7 +24,10 @@ import torch
 import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
-from .h6_invariant_ops import select_old_consolidation_profile
+from .h6_invariant_ops import (
+    dose_match_unit_interval_mask,
+    select_old_consolidation_profile,
+)
 
 
 # =============================================================================
@@ -893,6 +896,11 @@ class LEBTController(torch.nn.Module):
         ca_energy = ca_old.clone()
         K_old_energy = int(K_old)
         ca_energy_src = ca_src
+        c017_profile_active = False
+        c017_ca_pre_match_sum = None
+        c017_ca_target_sum = None
+        c017_ca_post_match_sum = None
+        c017_logit_shift = None
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             _cfg = _hooks.cfg
             if bool(getattr(_cfg, "use_predictive_fisher_consolidation", False)):
@@ -903,7 +911,14 @@ class LEBTController(torch.nn.Module):
                     use_predictive_fisher=True,
                 )
                 ca_old, K_old = self._consolidation(fisher_profile, width=self.ca_width)
-                ca_src = "predictive_fisher_profile"
+                c017_ca_pre_match_sum = float(ca_old.sum())
+                c017_ca_target_sum = float(ca_energy.sum())
+                ca_old, c017_logit_shift = dose_match_unit_interval_mask(
+                    ca_old, c017_ca_target_sum
+                )
+                c017_ca_post_match_sum = float(ca_old.sum())
+                c017_profile_active = True
+                ca_src = "predictive_fisher_profile_dose_matched"
         K_disc = None
         if self.ecaf_fisher_mode == 1 and self.fisher is not None:
             ca_old, K_old = self._consolidation(self.disc_share, width=self.ca_width)
@@ -992,6 +1007,11 @@ class LEBTController(torch.nn.Module):
             "task": int(t), "n_old": n_old, "n_samples": int(Z.shape[0]),
             "K90_old": int(K_old), "K90_old_energy": int(K_old_energy),
             "ca_src": ca_src, "ca_energy_src": ca_energy_src,
+            "c017_fisher_dose_match": bool(c017_profile_active),
+            "c017_ca_pre_match_sum": c017_ca_pre_match_sum,
+            "c017_ca_target_sum": c017_ca_target_sum,
+            "c017_ca_post_match_sum": c017_ca_post_match_sum,
+            "c017_logit_shift": c017_logit_shift,
             "K90_new": int(K_new),
             "ca_old_mean": float(ca_old.mean()), "ca_energy_mean": float(ca_energy.mean()),
             "ca_new_mean": float(ca_new.mean()),

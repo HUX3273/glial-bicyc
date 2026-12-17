@@ -757,6 +757,7 @@ class LEBTController(torch.nn.Module):
         _hooks = getattr(appr, "_h6_hooks", None)
         _disc = None
         _basis_src = "covariance"
+        _basis_geometry = "raw_feature_covariance"
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             try:
                 _cfg = _hooks.cfg
@@ -776,13 +777,17 @@ class LEBTController(torch.nn.Module):
                     # directly so the probe matches the current readout geometry.
                     if getattr(appr, "classifier", "bayes") != "bayes":
                         raise RuntimeError("C016 requires the official Bayes/Mahalanobis readout")
-                    if bool(getattr(appr, "is_normalization", False)):
-                        raise RuntimeError("C016 currently requires the unnormalized H6 feature space")
+                    _is_normalized = bool(getattr(appr, "is_normalization", False))
                     _precision = getattr(appr, "covs_inverted", None)
                     if _precision is None or int(_precision.shape[0]) < n_old:
                         raise RuntimeError("C016 requires the current official covs_inverted for all old classes")
                     _disc = _hooks.mahalanobis_predictive_fisher_old_basis(
-                        _centres, _precision[:n_old].detach().float()
+                        _centres, _precision[:n_old].detach().float(),
+                        normalize_features=_is_normalized
+                    )
+                    _basis_geometry = (
+                        "l2_normalized_mahalanobis" if _is_normalized
+                        else "unnormalized_mahalanobis"
                     )
             except Exception as _h6e:              # diagnostics must never break legacy candidates
                 _disc = None
@@ -987,6 +992,7 @@ class LEBTController(torch.nn.Module):
             "align_best_abs_cos_mean": float(align),
             "e_old_top5": [float(x) for x in e_old[:5]],
             "old_basis_src": _basis_src,
+            "old_basis_geometry": _basis_geometry,
             "old_basis_rank": int((e_old > 0).sum().item()),
             "old_basis_entropy": float(
                 -(e_old.clamp_min(1e-12) * e_old.clamp_min(1e-12).log()).sum()
@@ -2037,6 +2043,16 @@ class LEBTController(torch.nn.Module):
         """
         g = getattr(self, "glial", None)
         rec = {"task": int(t), "glial_mode": (g.mode if g is not None else "off")}
+        # C016: copy the task's build-time basis provenance into the JSONL record
+        # emitted by bicyc_lebt.create_distributions(). The in-memory
+        # diagnostics() snapshot is not called by the frozen runner.
+        basis_record = next(
+            (r for r in reversed(self.records) if int(r.get("task", -1)) == int(t)),
+            None,
+        )
+        for key in ("old_basis_src", "old_basis_geometry",
+                    "old_basis_rank", "old_basis_entropy"):
+            rec[key] = basis_record.get(key) if basis_record is not None else None
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

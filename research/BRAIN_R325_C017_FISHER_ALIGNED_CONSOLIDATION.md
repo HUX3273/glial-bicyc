@@ -106,7 +106,7 @@ Unchanged: C016 Fisher calculation and normalized readout geometry; adaptive ran
 
 The new pure helper `select_old_consolidation_profile` selects and validates the Fisher profile. `dose_match_unit_interval_mask` applies the scalar logit shift with optional nonnegative weights. The live LEBT path uses the exact D-trace weights (q_j) above.
 
-The controller fails closed if C017 is combined with shared or shuffled routing, R1, or ECAF/ECAF-R modes. These modes would bypass or alter the isolated D-router effect. The registered run must use:
+The controller also fails closed if `GLIA_H6_VARIANT=C017` is requested but the predictive-Fisher router or C017 config flag is not actually wired into the live LEBT path. It fails closed if C017 is combined with shared or shuffled routing, R1, or ECAF/ECAF-R modes. These modes would bypass or alter the isolated D-router effect. The registered run must use:
 
 - `GLIA_LEBT_SHARED=0`
 - `GLIA_LEBT_SHUFFLE=0`

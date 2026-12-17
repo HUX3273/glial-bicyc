@@ -2120,9 +2120,49 @@ class LEBTController(torch.nn.Module):
             (r for r in reversed(self.records) if int(r.get("task", -1)) == int(t)),
             None,
         )
-        for key in ("old_basis_src", "old_basis_geometry",
-                    "old_basis_rank", "old_basis_entropy"):
+        for key in (
+                "old_basis_src", "old_basis_geometry",
+                "old_basis_rank", "old_basis_entropy",
+                "ca_src", "ca_energy_src", "c017_fisher_dose_match",
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+                "mask_src", "shared_effective",
+                "K90_old", "K90_old_energy",
+                "ca_old_mean", "ca_energy_mean", "ca_new_mean",
+                "ov_old_mean", "P_D_trace",
+        ):
             rec[key] = basis_record.get(key) if basis_record is not None else None
+        # C017 acceptance depends on per-build evidence, not merely on a run
+        # completing or on the runtime trace assertion not firing.  Refuse to
+        # emit an apparently valid C017 record if any required build field is
+        # absent from the live record.
+        c017_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017"
+        c017_eligible = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if c017_requested and c017_eligible:
+            required = (
+                "ca_src", "ca_energy_src", "c017_fisher_dose_match",
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+                "mask_src", "shared_effective",
+            )
+            missing = [key for key in required if key not in basis_record]
+            if missing:
+                raise RuntimeError(
+                    "C017 diagnostic record is incomplete; missing build fields: "
+                    + ", ".join(missing))
+            if basis_record.get("c017_fisher_dose_match") is not True:
+                raise RuntimeError("C017 eligible build did not activate Fisher dose matching")
+            if basis_record.get("ca_src") != "predictive_fisher_profile_dose_matched":
+                raise RuntimeError("C017 eligible build has unexpected ca_src")
+            if basis_record.get("mask_src") != "fisher_profile_dose_matched":
+                raise RuntimeError("C017 eligible build has unexpected mask_src")
+            if basis_record.get("shared_effective") is not False:
+                raise RuntimeError("C017 eligible build unexpectedly uses shared routing")
+            rec["c017_diag_complete"] = True
+        else:
+            rec["c017_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

@@ -5,6 +5,7 @@ from argparse import ArgumentParser
 
 from loggers.exp_logger import ExperimentLogger
 from datasets.exemplars_dataset import ExemplarsDataset
+from .tals_recorder import tals_recorder as _TALS
 
 
 class Inc_Learning_Appr:
@@ -135,7 +136,9 @@ class Inc_Learning_Appr:
 
     def post_train_process(self, t, trn_loader):
         """Runs after training all the epochs of the task (after the train session)"""
-        pass
+        # R330 opt-in recorder: strict no-op unless GLIA_TALS_DUMP_DIR is set.
+        # All gradient/Jacobian/transport probes run later in a separate process.
+        _TALS.write_boundary(t, self, trn_loader)
 
     def train_epoch(self, t, trn_loader):
         """Runs a single epoch"""

@@ -56,6 +56,7 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+from .tals_recorder import tals_recorder as _TALS
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -637,6 +638,8 @@ class Appr(OfficialAppr):
         old_n = int(self.task_offset[int(t)])
         old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
         old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
+        # R330 opt-in recorder: pre-adaptation state for both routed/unrouted paths.
+        _TALS.note_pre_adaptation(t, self.means, self.covs, self.covs_raw, self.task_offset)
         if not (self.lebt_active and self.adaptation_strategy != "none"):
             out = super().adapt_distributions(t, trn_loader, val_loader)
         else:
@@ -1277,6 +1280,14 @@ class Appr(OfficialAppr):
                 ctl.transport_drift = ((disp @ ctl.U_new) ** 2).mean(0).sqrt().detach()
             if sh is not None:
                 ctl.shadow["tasks"].append(sh)
+        # R330 opt-in recorder: capture the task-local A adapter (not
+        # self.adapter_module) together with its routed wrapper metadata.
+        _TALS.note_transport(t, adapter, True, {
+            "strategy": str(self.adaptation_strategy),
+            "wrapper": "LEBTSpectralTransport(adapter, P_A)",
+            "basis": "new_output_U_new",
+            "router_version": int(getattr(ctl, "version", -1)),
+        })
 
     @torch.no_grad()
     def _transport_overlap(self, A_g, means, covs, n_per=8):

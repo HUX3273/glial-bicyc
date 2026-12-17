@@ -13,6 +13,7 @@ from .mvgb import ClassMemoryDataset, ClassDirectoryDataset
 from .models.resnet18 import resnet18
 from .incremental_learning import Inc_Learning_Appr
 from .criterions.ce import CE
+from .tals_recorder import tals_recorder as _TALS
 
 
 # -------------------- Rotation augmentation (PASS-style) --------------------
@@ -495,6 +496,14 @@ class Appr(Inc_Learning_Appr):
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()
+        # R330 opt-in recorder: local criterion is discarded after this method.
+        # No-op unless GLIA_TALS_DUMP_DIR is set; no RNG/state access when disabled.
+        _TALS.note_backbone(t, criterion, distiller, adapter, {
+            "local_C": int(local_C), "S": int(self.S),
+            "criterion_class": type(criterion).__module__ + "." + type(criterion).__name__,
+            "device": str(self.device), "smoothing": 0.0,
+            "nepochs": int(self.nepochs),
+        })
 
     # -------------------- linear head training --------------------
 
@@ -602,6 +611,8 @@ class Appr(Inc_Learning_Appr):
         )
 
         self.model.eval()
+        # R330 opt-in recorder: capture pre-adaptation Gaussian state in scope.
+        _TALS.note_pre_adaptation(t, self.means, self.covs, self.covs_raw, self.task_offset)
 
         adapter = self._build_mlp().to(self.device, non_blocking=True)
         if self.adapter_module is not None:
@@ -658,6 +669,12 @@ class Appr(Inc_Learning_Appr):
 
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
+        # R330 opt-in recorder: the transport adapter is local and is NOT
+        # self.adapter_module; capture it before it leaves scope.
+        _TALS.note_transport(t, adapter, False, {
+            "strategy": str(self.adaptation_strategy),
+            "wrapper": "unwrapped_official_adapter",
+        })
 
     # -------------------- optimizers --------------------
 

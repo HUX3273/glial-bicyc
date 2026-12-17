@@ -721,15 +721,25 @@ class Appr(OfficialAppr):
             except Exception as exc:                     # never break a run on this
                 print("[ecafr3] update_pair_reference failed:", repr(exc), flush=True)
         # ---- glial mask-response audit (Brain §6): one JSONL record per task ----
+        if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017" and ctl is None:
+            raise RuntimeError("C017 requires an active LEBT controller to emit build diagnostics")
         if ctl is not None:
             path = os.environ.get("GLIA_DIAG_PATH")
+            if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017" and not path:
+                raise RuntimeError("C017 requires GLIA_DIAG_PATH for per-task mechanism evidence")
             if path:
                 try:
                     import json as _json
                     with open(path, "a", encoding="utf-8") as fh:
                         fh.write(_json.dumps(ctl.glial_diag(t), ensure_ascii=False) + "\n")
-                except Exception as exc:                     # never break training
+                except Exception as exc:
                     print("[glial-diag] dump failed:", exc, flush=True)
+                    # C017's mechanism acceptance requires a complete per-build
+                    # audit trail.  Do not let a failed diagnostic write produce
+                    # a completed-looking candidate run with unverifiable routing.
+                    if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017":
+                        raise RuntimeError(
+                            "C017 requires successful glial_diag JSONL serialization") from exc
             # ---- ECAF audit: fisher K / capture / operator trace per task ----
             epath = os.environ.get("GLIA_ECAF_DIAG_PATH")
             if epath and getattr(ctl, "ecaf", False):

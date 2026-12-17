@@ -18,7 +18,8 @@ from approach.h6_invariant_ops import (
     DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
-    mahalanobis_predictive_fisher_matrix,
+    mahalanobis_predictive_fisher_matrix, select_old_consolidation_profile,
+    dose_match_unit_interval_mask,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
@@ -342,6 +343,116 @@ class TestH6InvariantOps(unittest.TestCase):
         precision[0, 0, 0] = -1.0
         with self.assertRaises(ValueError):
             mahalanobis_predictive_fisher_matrix(means, precision)
+
+    def test_c017_selects_normalized_predictive_fisher_profile_without_mutating_inputs(self):
+        covariance = torch.tensor([0.60, 0.25, 0.10, 0.05], dtype=torch.float64)
+        fisher = torch.tensor([0.05, 0.15, 0.30, 0.50], dtype=torch.float64)
+        covariance_before = covariance.clone()
+        fisher_before = fisher.clone()
+
+        legacy = select_old_consolidation_profile(covariance)
+        candidate = select_old_consolidation_profile(
+            covariance, fisher, use_predictive_fisher=True
+        )
+        self.assertTrue(torch.allclose(legacy, covariance.float()))
+        self.assertTrue(torch.allclose(candidate, fisher.float()))
+        self.assertAlmostEqual(float(candidate.sum()), 1.0, places=6)
+        self.assertFalse(torch.allclose(candidate, legacy))
+        self.assertTrue(torch.equal(covariance, covariance_before))
+        self.assertTrue(torch.equal(fisher, fisher_before))
+
+    def test_c017_dose_match_preserves_order_and_total_protection_mass(self):
+        mask = torch.tensor([0.04, 0.12, 0.43, 0.78, 0.94], dtype=torch.float64)
+        target = 2.35
+        matched, shift = dose_match_unit_interval_mask(mask, target)
+        self.assertAlmostEqual(float(matched.sum()), target, places=7)
+        self.assertTrue(torch.all(matched[1:] > matched[:-1]))
+        self.assertTrue(bool(((matched > 0.0) & (matched < 1.0)).all()))
+        self.assertTrue(math.isfinite(shift))
+        self.assertEqual(matched.dtype, mask.dtype)
+        self.assertEqual(matched.device, mask.device)
+
+        unchanged, zero_shift = dose_match_unit_interval_mask(mask, float(mask.sum()))
+        self.assertTrue(torch.allclose(unchanged, mask, atol=1e-10, rtol=1e-10))
+        self.assertAlmostEqual(zero_shift, 0.0, places=8)
+
+        weights = torch.tensor([0.55, 0.62, 0.71, 0.80, 0.85], dtype=torch.float64)
+        weighted_target = 1.63
+        weighted, weighted_shift = dose_match_unit_interval_mask(
+            mask, weighted_target, weights=weights
+        )
+        self.assertAlmostEqual(float((weights * weighted).sum()), weighted_target, places=7)
+        self.assertTrue(torch.all(weighted[1:] > weighted[:-1]))
+        self.assertTrue(math.isfinite(weighted_shift))
+
+    def test_c017_dose_match_rejects_invalid_target_or_mask(self):
+        mask = torch.tensor([0.1, 0.4, 0.8])
+        for target in (float("nan"), -0.1, 0.0, 3.0, float("inf")):
+            with self.subTest(target=target):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(mask, target)
+        for bad in (
+            torch.tensor([0.1, float("nan"), 0.8]),
+            torch.tensor([-0.1, 0.4, 0.8]),
+            torch.tensor([0.1, 0.4, 1.1]),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(mask=bad):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(bad, 1.5)
+
+        for bad_weights in (
+            torch.tensor([-0.1, 0.5, 0.7]),
+            torch.tensor([float("nan"), 0.5, 0.7]),
+            torch.ones(2),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(weights=bad_weights):
+                with self.assertRaises(ValueError):
+                    dose_match_unit_interval_mask(mask, 1.5, weights=bad_weights)
+
+    def test_c017_profile_rejects_invalid_fisher_distribution(self):
+        covariance = torch.tensor([0.5, 0.3, 0.2])
+        for bad in (
+            torch.tensor([0.5, -0.1, 0.6]),
+            torch.tensor([float("nan"), 0.5, 0.5]),
+            torch.zeros(3),
+            torch.ones(2),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    select_old_consolidation_profile(
+                        covariance, bad, use_predictive_fisher=True
+                    )
+
+        with self.assertRaises(ValueError):
+            select_old_consolidation_profile(
+                covariance, None, use_predictive_fisher=True
+            )
+
+    def test_c017_is_c016_plus_only_d_router_profile_switch(self):
+        self.assertIn("C017", candidate_h6_config_ids())
+        c016 = candidate_h6_config("C016")
+        c017 = candidate_h6_config("C017")
+        self.assertEqual(c016.spectral_basis_mode, c017.spectral_basis_mode)
+        self.assertEqual(c016.use_adaptive_rank, c017.use_adaptive_rank)
+        self.assertEqual(c016.min_rank, c017.min_rank)
+        self.assertEqual(c016.max_rank, c017.max_rank)
+        self.assertEqual(c016.use_soft_spectral_mask, c017.use_soft_spectral_mask)
+        self.assertFalse(c016.use_predictive_fisher_consolidation)
+        self.assertTrue(c017.use_predictive_fisher_consolidation)
+        changed = sorted(
+            key for key in vars(c016)
+            if getattr(c016, key) != getattr(c017, key)
+        )
+        self.assertEqual(changed, ["use_predictive_fisher_consolidation"])
+        for key in (
+            "use_continuous_gate", "use_drift_refresh", "use_bi_scale_norm",
+            "use_cov_shrinkage", "use_angular_scc", "use_bayes_temp_calib",
+            "use_entropy_fusion",
+        ):
+            self.assertEqual(getattr(c016, key), getattr(c017, key), key)
 
     def test_c016_is_registered_as_a_single_factor_basis_replacement(self):
         self.assertIn("C016", candidate_h6_config_ids())

@@ -76,6 +76,10 @@ class H6InvariantConfig:
     bayes_temp_eta: float = 0.15
     use_entropy_fusion: bool = False
 
+    # C017: align the old-space D-router profile with C016 predictive Fisher;
+    # appended here to preserve all legacy positional dataclass arguments.
+    use_predictive_fisher_consolidation: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -105,6 +109,112 @@ def safe_sym_eigh(mat: torch.Tensor, eps: float = 1e-6) -> Tuple[torch.Tensor, t
         evals = torch.flip(evals, dims=[-1]).clamp_min(eps)
         evecs = torch.flip(evecs, dims=[-1])
         return evals, evecs
+
+
+@torch.no_grad()
+def select_old_consolidation_profile(
+    covariance_energy: torch.Tensor,
+    predictive_fisher_energy: Optional[torch.Tensor] = None,
+    use_predictive_fisher: bool = False,
+) -> torch.Tensor:
+    """Select and normalize the 1-D importance profile used by the LEBT D router.
+
+    C016 changes the old-space axes and the overlap reference to the predictive-Fisher
+    basis, but its consolidation mask still uses projected covariance energy. C017
+    aligns only that D-router profile with the same predictive-Fisher spectrum. The
+    caller keeps the covariance-derived profile separately for bidirectional-cycle
+    weights, so this helper changes no cycle-loss weighting.
+    """
+    if not isinstance(covariance_energy, torch.Tensor) or covariance_energy.ndim != 1:
+        raise ValueError("covariance_energy must be a 1-D tensor")
+    if use_predictive_fisher:
+        if not isinstance(predictive_fisher_energy, torch.Tensor):
+            raise ValueError("predictive_fisher_energy is required when enabled")
+        if predictive_fisher_energy.ndim != 1:
+            raise ValueError("predictive_fisher_energy must be a 1-D tensor")
+        if predictive_fisher_energy.shape != covariance_energy.shape:
+            raise ValueError("covariance and predictive-Fisher profiles must have identical shapes")
+        if predictive_fisher_energy.device != covariance_energy.device:
+            raise ValueError("covariance and predictive-Fisher profiles must share a device")
+        selected = predictive_fisher_energy.detach().float()
+    else:
+        selected = covariance_energy.detach().float()
+
+    if selected.numel() < 2:
+        raise ValueError("old-space consolidation requires at least two spectral modes")
+    if not bool(torch.isfinite(selected).all().item()):
+        raise ValueError("old-space consolidation profile contains non-finite values")
+    if bool((selected < 0.0).any().item()):
+        raise ValueError("old-space consolidation profile must be non-negative")
+    total = selected.sum()
+    if not bool((total > torch.finfo(selected.dtype).tiny).item()):
+        raise ValueError("old-space consolidation profile has zero mass")
+    return selected / total
+
+
+@torch.no_grad()
+def dose_match_unit_interval_mask(
+    mask: torch.Tensor,
+    target_mass: float | torch.Tensor,
+    weights: Optional[torch.Tensor] = None,
+    eps: float = 1e-12,
+    iterations: int = 56,
+) -> Tuple[torch.Tensor, float]:
+    """Shift mask logits so a (possibly weighted) protection budget is matched.
+
+    The scalar shift is the unique solution b to
+        sum_j weights_j * sigmoid(logit(mask_j) + b) = target_mass.
+    It preserves every pairwise ordering in the input mask and changes no
+    direction-specific ranking; only the total weighted mask mass is calibrated.
+    With weights omitted, this reduces to ordinary mask-mass matching.
+    """
+    if not isinstance(mask, torch.Tensor) or mask.ndim != 1 or mask.numel() < 2:
+        raise ValueError("mask must be a 1-D tensor with at least two entries")
+    if not mask.is_floating_point():
+        raise ValueError("mask must have a floating-point dtype")
+    if not bool(torch.isfinite(mask).all().item()):
+        raise ValueError("mask contains non-finite values")
+    if bool(((mask < 0.0) | (mask > 1.0)).any().item()):
+        raise ValueError("mask entries must lie in [0, 1]")
+    if weights is None:
+        weight = torch.ones_like(mask, dtype=torch.float64)
+    else:
+        if not isinstance(weights, torch.Tensor) or weights.ndim != 1:
+            raise ValueError("weights must be a 1-D tensor")
+        if weights.shape != mask.shape or weights.device != mask.device:
+            raise ValueError("weights must match mask shape and device")
+        if not weights.is_floating_point() or not bool(torch.isfinite(weights).all().item()):
+            raise ValueError("weights must be finite floating-point values")
+        if bool((weights < 0.0).any().item()):
+            raise ValueError("weights must be non-negative")
+        weight = weights.detach().double()
+    if not math.isfinite(float(eps)) or not (0.0 < float(eps) < 0.5):
+        raise ValueError("eps must lie in (0, 0.5)")
+    try:
+        target = float(target_mass.detach().double().item()) if isinstance(
+            target_mass, torch.Tensor
+        ) else float(target_mass)
+    except (TypeError, ValueError, RuntimeError) as exc:
+        raise ValueError("target_mass must be a finite scalar") from exc
+    capacity = float(weight.sum().item())
+    if not math.isfinite(target) or not (0.0 < target < capacity):
+        raise ValueError("target_mass must lie strictly between zero and total weight")
+    if int(iterations) < 16:
+        raise ValueError("iterations must be at least 16")
+
+    work = mask.detach().double().clamp(float(eps), 1.0 - float(eps))
+    logits = torch.log(work) - torch.log1p(-work)
+    lo, hi = -80.0, 80.0
+    for _ in range(int(iterations)):
+        mid = 0.5 * (lo + hi)
+        mass = float((weight * torch.sigmoid(logits + mid)).sum().item())
+        if mass < target:
+            lo = mid
+        else:
+            hi = mid
+    shift = 0.5 * (lo + hi)
+    matched = torch.sigmoid(logits + shift).to(dtype=mask.dtype)
+    return matched, float(shift)
 
 
 @torch.no_grad()

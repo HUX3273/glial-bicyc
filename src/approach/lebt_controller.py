@@ -17,6 +17,7 @@ Terminology (fixed, use these names everywhere):
 from __future__ import annotations
 import copy
 import hashlib
+import math
 import os
 
 import numpy as np
@@ -24,6 +25,10 @@ import torch
 import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
+from .h6_invariant_ops import (
+    dose_match_unit_interval_mask,
+    select_old_consolidation_profile,
+)
 
 
 # =============================================================================
@@ -755,12 +760,28 @@ class LEBTController(torch.nn.Module):
         # is None (all spectral switches off), so this whole block is skipped and the
         # verbatim eigh(Sig_n) path above is bit-identical to the frozen tree.
         _hooks = getattr(appr, "_h6_hooks", None)
+        _c017_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017"
+        if _c017_requested and (
+                _hooks is None or getattr(_hooks, "router", None) is None):
+            raise RuntimeError("C017 was requested but the H6 predictive-Fisher router is unavailable")
         _disc = None
         _basis_src = "covariance"
         _basis_geometry = "raw_feature_covariance"
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             try:
                 _cfg = _hooks.cfg
+                _c017_profile = bool(getattr(_cfg, "use_predictive_fisher_consolidation", False))
+                if _c017_requested and not _c017_profile:
+                    raise RuntimeError("C017 was requested but its predictive-Fisher consolidation flag is inactive")
+                if _c017_profile and (self.shared or self.shuffle):
+                    raise RuntimeError(
+                        "C017 requires an independent deterministic D router; "
+                        "GLIA_LEBT_SHARED and GLIA_LEBT_SHUFFLE must both be 0")
+                if _c017_profile and (
+                        self.r1_arm != "off" or self.ecaf or self.ecafr
+                        or self.ecafr2 or self.ecafr3):
+                    raise RuntimeError(
+                        "C017 is a single-factor candidate and cannot be combined with R1/ECAF modes")
                 _centres = appr.means[:n_old].detach().float()
                 if _cfg.spectral_basis_mode == "class_centered_sb":
                     # C002: one stored old-class centre per label -> between-class scatter.
@@ -881,17 +902,30 @@ class LEBTController(torch.nn.Module):
             ca_old, K_old = self._consolidation(v_old / v_old.sum().clamp_min(1e-8), width=self.ca_width)
             ca_new, K_new = self._consolidation(v_new / v_new.sum().clamp_min(1e-8), width=self.ca_width)
             ca_src = "slow_ca"
-        # ECAF layer 1b: which old modes count as "old memory structure".
-        #   mode 1 (fisher):     the D router is built in the Fisher basis below; the
-        #                        per-mode profile is kept for diagnostics only.
-        #   mode 2 (sham):       DOSE-MATCHED control -- protect the top-K_F modes by
-        #                        VARIANCE instead of by discrimination, same K_F, same
-        #                        floor, same trace. If mode 1 == mode 2 then the gain
-        #                        was dose, not discriminative structure.
-        # `ca_energy` (covariance/slow-Ca energy) stays the definition used by the
-        # old-space CYCLE weights, so the ECAF ablation changes exactly one object:
-        # the D router.
+        # Preserve the covariance-derived profile for the bidirectional-cycle weights.
+        # C017 changes only the D-router consolidation profile, not W_cyc.
         ca_energy = ca_old.clone()
+        K_old_energy = int(K_old)
+        ca_energy_src = ca_src
+        c017_profile_active = False
+        c017_d_trace_extra_pre = None
+        c017_d_trace_extra_target = None
+        c017_d_trace_extra_post = None
+        c017_p_d_trace_expected = None
+        c017_p_d_trace_actual = None
+        c017_logit_shift = None
+        if _hooks is not None and getattr(_hooks, "router", None) is not None:
+            _cfg = _hooks.cfg
+            if bool(getattr(_cfg, "use_predictive_fisher_consolidation", False)):
+                if _basis_src != "mahalanobis_predictive_fisher":
+                    raise RuntimeError("C017 requires the C016 predictive-Fisher old-space basis")
+                fisher_profile = select_old_consolidation_profile(
+                    v_old / v_old.sum().clamp_min(1e-8), e_old,
+                    use_predictive_fisher=True,
+                )
+                ca_old, K_old = self._consolidation(fisher_profile, width=self.ca_width)
+                c017_profile_active = True
+                ca_src = "predictive_fisher_profile_dose_matched"
         K_disc = None
         if self.ecaf_fisher_mode == 1 and self.fisher is not None:
             ca_old, K_old = self._consolidation(self.disc_share, width=self.ca_width)
@@ -931,6 +965,20 @@ class LEBTController(torch.nn.Module):
                              if md.get("kind") == "injection"]})
         ov_old = self._overlap(e_cur_old, e_old, width=self.ov_width)
         ov_new = self._overlap(e_cur_new, v_new / v_new.sum().clamp_min(1e-8), width=self.ov_width)
+        if c017_profile_active:
+            # Match the actual incremental D-router trace, not just sum(ca):
+            # tr(P_D) = floor_D*S + sum_j ca_j * q_j,
+            # q_j = (1-ov_j)(1-floor_D) + ov_j*bridge_D.
+            d_trace_weights = (
+                (1.0 - ov_old) * (1.0 - self.floor_D)
+                + ov_old * self.bridge_D
+            )
+            c017_d_trace_extra_target = float((ca_energy * d_trace_weights).sum())
+            c017_d_trace_extra_pre = float((ca_old * d_trace_weights).sum())
+            ca_old, c017_logit_shift = dose_match_unit_interval_mask(
+                ca_old, c017_d_trace_extra_target, weights=d_trace_weights
+            )
+            c017_d_trace_extra_post = float((ca_old * d_trace_weights).sum())
         align = ((U_old.t() @ U_new).abs().max(1).values).mean()        # diagnostic only
         if self.shuffle:
             g = torch.Generator().manual_seed(self.seed)
@@ -954,6 +1002,18 @@ class LEBTController(torch.nn.Module):
             M_D = M_A.clone() if use_shared else self.floor_D + (1.0 - self.floor_D) * core + self.bridge_D * bridge
             P_D_new = (U_old * M_D) @ U_old.t()
             mask_src = "shared_M_A" if use_shared else "cov_modes"
+        if c017_profile_active:
+            mask_src = "fisher_profile_dose_matched"
+            c017_p_d_trace_expected = (
+                float(self.S) * self.floor_D + c017_d_trace_extra_target
+            )
+            c017_p_d_trace_actual = float(torch.diagonal(P_D_new).sum())
+            if not math.isclose(
+                    c017_p_d_trace_actual, c017_p_d_trace_expected,
+                    rel_tol=2e-5, abs_tol=2e-4):
+                raise RuntimeError(
+                    "C017 D-router trace failed dose-match: "
+                    f"actual={c017_p_d_trace_actual} expected={c017_p_d_trace_expected}")
         W_old = ca_energy.clone(); W_new = ca_new.clone()
         W_old = W_old / W_old.mean() if float(W_old.mean()) > 1e-6 else torch.ones_like(W_old)
         W_new = W_new / W_new.mean() if float(W_new.mean()) > 1e-6 else torch.ones_like(W_new)
@@ -978,8 +1038,18 @@ class LEBTController(torch.nn.Module):
         self._wrap_cache = {}
         self.records.append({
             "task": int(t), "n_old": n_old, "n_samples": int(Z.shape[0]),
-            "K90_old": int(K_old), "K90_new": int(K_new),
-            "ca_old_mean": float(ca_old.mean()), "ca_new_mean": float(ca_new.mean()),
+            "K90_old": int(K_old), "K90_old_energy": int(K_old_energy),
+            "ca_src": ca_src, "ca_energy_src": ca_energy_src,
+            "c017_fisher_dose_match": bool(c017_profile_active),
+            "c017_d_trace_extra_pre": c017_d_trace_extra_pre,
+            "c017_d_trace_extra_target": c017_d_trace_extra_target,
+            "c017_d_trace_extra_post": c017_d_trace_extra_post,
+            "c017_p_d_trace_expected": c017_p_d_trace_expected,
+            "c017_p_d_trace_actual": c017_p_d_trace_actual,
+            "c017_logit_shift": c017_logit_shift,
+            "K90_new": int(K_new),
+            "ca_old_mean": float(ca_old.mean()), "ca_energy_mean": float(ca_energy.mean()),
+            "ca_new_mean": float(ca_new.mean()),
             "n_core": int(((ca_old > 0.5) & (ov_old < 0.5)).sum()),
             "n_bridge": int(((ca_old > 0.5) & (ov_old >= 0.5)).sum()),
             "n_plastic": int((ca_old <= 0.5).sum()),
@@ -1005,7 +1075,7 @@ class LEBTController(torch.nn.Module):
             "ecaf_K_disc_modes": K_disc,
             "ecaf_eig_share_top5": ([round(float(x), 6) for x in self.fisher["p"][:5]]
                                     if self.fisher is not None else None),
-            "laa_arm": self.laa_arm, "r1_arm": self.r1_arm, "ca_src": ca_src,
+            "laa_arm": self.laa_arm, "r1_arm": self.r1_arm,
             "r1_fallback": self.r1_fallback,
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
@@ -2050,9 +2120,70 @@ class LEBTController(torch.nn.Module):
             (r for r in reversed(self.records) if int(r.get("task", -1)) == int(t)),
             None,
         )
-        for key in ("old_basis_src", "old_basis_geometry",
-                    "old_basis_rank", "old_basis_entropy"):
+        for key in (
+                "old_basis_src", "old_basis_geometry",
+                "old_basis_rank", "old_basis_entropy",
+                "ca_src", "ca_energy_src", "c017_fisher_dose_match",
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+                "mask_src", "shared_effective",
+                "K90_old", "K90_old_energy",
+                "ca_old_mean", "ca_energy_mean", "ca_new_mean",
+                "ov_old_mean", "P_D_trace",
+        ):
             rec[key] = basis_record.get(key) if basis_record is not None else None
+        # C017 acceptance depends on per-build evidence, not merely on a run
+        # completing or on the runtime trace assertion not firing.  Refuse to
+        # emit an apparently valid C017 record if any required build field is
+        # absent from the live record.
+        c017_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C017"
+        c017_eligible = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if c017_requested and c017_eligible:
+            required = (
+                "ca_src", "ca_energy_src", "c017_fisher_dose_match",
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+                "mask_src", "shared_effective",
+            )
+            missing = [key for key in required if key not in basis_record]
+            if missing:
+                raise RuntimeError(
+                    "C017 diagnostic record is incomplete; missing build fields: "
+                    + ", ".join(missing))
+            if basis_record.get("c017_fisher_dose_match") is not True:
+                raise RuntimeError("C017 eligible build did not activate Fisher dose matching")
+            if basis_record.get("ca_src") != "predictive_fisher_profile_dose_matched":
+                raise RuntimeError("C017 eligible build has unexpected ca_src")
+            if basis_record.get("mask_src") != "fisher_profile_dose_matched":
+                raise RuntimeError("C017 eligible build has unexpected mask_src")
+            if basis_record.get("shared_effective") is not False:
+                raise RuntimeError("C017 eligible build unexpectedly uses shared routing")
+            if basis_record.get("ca_energy_src") != "slow_ca":
+                raise RuntimeError("C017 must preserve the covariance-derived slow_ca cycle profile")
+            finite_fields = (
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+            )
+            for key in finite_fields:
+                value = basis_record.get(key)
+                if value is None or not math.isfinite(float(value)):
+                    raise RuntimeError(f"C017 diagnostic field {key} is not finite")
+            if not math.isclose(
+                    float(basis_record["c017_d_trace_extra_post"]),
+                    float(basis_record["c017_d_trace_extra_target"]),
+                    rel_tol=0.0, abs_tol=1e-5):
+                raise RuntimeError("C017 serialized D-router dose does not match its target")
+            if not math.isclose(
+                    float(basis_record["c017_p_d_trace_actual"]),
+                    float(basis_record["c017_p_d_trace_expected"]),
+                    rel_tol=2e-5, abs_tol=2e-4):
+                raise RuntimeError("C017 serialized P_D trace does not match its expected value")
+            rec["c017_diag_complete"] = True
+        else:
+            rec["c017_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

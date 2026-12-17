@@ -2160,6 +2160,27 @@ class LEBTController(torch.nn.Module):
                 raise RuntimeError("C017 eligible build has unexpected mask_src")
             if basis_record.get("shared_effective") is not False:
                 raise RuntimeError("C017 eligible build unexpectedly uses shared routing")
+            if basis_record.get("ca_energy_src") != "slow_ca":
+                raise RuntimeError("C017 must preserve the covariance-derived slow_ca cycle profile")
+            finite_fields = (
+                "c017_d_trace_extra_pre", "c017_d_trace_extra_target",
+                "c017_d_trace_extra_post", "c017_p_d_trace_expected",
+                "c017_p_d_trace_actual", "c017_logit_shift",
+            )
+            for key in finite_fields:
+                value = basis_record.get(key)
+                if value is None or not math.isfinite(float(value)):
+                    raise RuntimeError(f"C017 diagnostic field {key} is not finite")
+            if not math.isclose(
+                    float(basis_record["c017_d_trace_extra_post"]),
+                    float(basis_record["c017_d_trace_extra_target"]),
+                    rel_tol=0.0, abs_tol=1e-5):
+                raise RuntimeError("C017 serialized D-router dose does not match its target")
+            if not math.isclose(
+                    float(basis_record["c017_p_d_trace_actual"]),
+                    float(basis_record["c017_p_d_trace_expected"]),
+                    rel_tol=2e-5, abs_tol=2e-4):
+                raise RuntimeError("C017 serialized P_D trace does not match its expected value")
             rec["c017_diag_complete"] = True
         else:
             rec["c017_diag_complete"] = False

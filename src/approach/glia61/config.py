@@ -270,6 +270,15 @@ def candidate_h6_config(name: str):
                      spectral_basis_mode="mahalanobis_predictive_fisher",
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
+        # ---- CYCLE-09: measure the existing H6 D-direction distillation error in
+        # the readout's own predictive-Fisher metric.  C018 changes exactly one
+        # object: the metric of L_new2old = E[(D(z_new) - z_old)^T M (D(z_new) - z_old)].
+        # M is the trace-normalised PSD metric built from the exact official Bayes
+        # readout statistics (stored means + covs_inverted).  Spectral routing stays
+        # at the frozen raw_svd basis; no adaptive rank, mask, shrinkage or readout
+        # calibration is added.
+        "C018": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     use_readout_metric_transport=True),
     }
     if key not in table:
         raise ValueError(
@@ -285,4 +294,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "REF_PROBE"]

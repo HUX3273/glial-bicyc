@@ -18,7 +18,7 @@ from approach.h6_invariant_ops import (
     DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
-    mahalanobis_predictive_fisher_matrix,
+    mahalanobis_predictive_fisher_matrix, readout_metric_from_fisher,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
@@ -354,6 +354,68 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertFalse(cfg.use_bi_scale_norm)
         self.assertFalse(cfg.use_bayes_temp_calib)
         self.assertFalse(cfg.use_entropy_fusion)
+
+    # ---- C018: readout-metric transport ---------------------------------
+    def test_c018_is_registered_as_a_single_factor_metric_replacement(self):
+        self.assertIn("C018", candidate_h6_config_ids())
+        cfg = candidate_h6_config("C018")
+        self.assertTrue(cfg.use_readout_metric_transport)
+        self.assertFalse(cfg.use_continuous_gate)
+        self.assertFalse(cfg.use_drift_refresh)
+        self.assertEqual(cfg.spectral_basis_mode, "raw_svd")
+        self.assertFalse(cfg.use_adaptive_rank)
+        self.assertFalse(cfg.use_soft_spectral_mask)
+        self.assertFalse(cfg.use_cov_shrinkage)
+        self.assertFalse(cfg.use_angular_scc)
+        self.assertFalse(cfg.use_bi_scale_norm)
+        self.assertFalse(cfg.use_bayes_temp_calib)
+        self.assertFalse(cfg.use_entropy_fusion)
+        legacy = H6InvariantConfig()
+        self.assertFalse(legacy.use_readout_metric_transport)
+
+    def test_readout_metric_properties(self):
+        torch.manual_seed(7)
+        d = 16
+        a = torch.randn(d, d, dtype=torch.float64)
+        fisher = a @ a.t() / float(d)
+        m, stats = readout_metric_from_fisher(fisher)
+        self.assertEqual(tuple(m.shape), (d, d))
+        self.assertTrue(finite(m))
+        self.assertTrue(torch.allclose(m, m.t(), atol=1e-5))
+        self.assertAlmostEqual(float(torch.diagonal(m).sum()), float(d), places=4)
+        ev = torch.linalg.eigvalsh(m.double())
+        self.assertGreater(float(ev.min()), 0.0)
+        self.assertLessEqual(float(ev.max()), 2.0 + 1e-5)
+        self.assertTrue(math.isfinite(stats["fisher_lmax"]))
+        self.assertAlmostEqual(stats["metric_trace"], float(d), places=4)
+        # scale invariance: only the shape of the readout sensitivity enters
+        m2, _ = readout_metric_from_fisher(fisher * 7.5)
+        self.assertTrue(torch.allclose(m, m2, atol=1e-5))
+        # isotropic Fisher -> identity metric (same average weight, no anisotropy)
+        m3, _ = readout_metric_from_fisher(3.2 * torch.eye(d, dtype=torch.float64))
+        self.assertTrue(torch.allclose(m3, torch.eye(d), atol=1e-5))
+        # the metric is built from the exact predictive Fisher without altering it
+        means = torch.randn(6, d) * 0.4
+        b = torch.randn(6, d, d)
+        covs = b @ b.transpose(1, 2) / float(d) + 2.0 * torch.eye(d)
+        precision = torch.linalg.inv(covs)
+        f = mahalanobis_predictive_fisher_matrix(means, precision, normalize_features=True)
+        m4, st4 = readout_metric_from_fisher(f)
+        self.assertTrue(finite(m4))
+        self.assertGreater(st4["metric_lmax"], st4["metric_lmin"])
+
+    def test_readout_metric_rejects_invalid_fisher(self):
+        with self.assertRaises(ValueError):
+            readout_metric_from_fisher(torch.eye(8, dtype=torch.float64)[None])
+        bad = torch.eye(4, dtype=torch.float64)
+        bad[0, 0] = float("nan")
+        with self.assertRaises(ValueError):
+            readout_metric_from_fisher(bad)
+        nonpsd = torch.diag(torch.tensor([1.0, -1.0, 1.0, 1.0], dtype=torch.float64))
+        with self.assertRaises(ValueError):
+            readout_metric_from_fisher(nonpsd)
+        with self.assertRaises(ValueError):
+            readout_metric_from_fisher(torch.zeros(4, 4, dtype=torch.float64))
 
 
 if __name__ == "__main__":

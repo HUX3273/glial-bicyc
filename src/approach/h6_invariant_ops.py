@@ -76,6 +76,11 @@ class H6InvariantConfig:
     bayes_temp_eta: float = 0.15
     use_entropy_fusion: bool = False
 
+    # C018: measure the D-direction (new -> old) distillation error in the
+    # predictive-Fisher metric of the official Bayes readout instead of the
+    # Euclidean metric.  Appended last to preserve positional dataclass layout.
+    use_readout_metric_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -204,6 +209,75 @@ def mahalanobis_predictive_fisher_matrix(
     if not bool((trace > torch.finfo(fisher.dtype).tiny).item()):
         raise RuntimeError("predictive Fisher matrix has zero numerical trace")
     return fisher
+
+
+@torch.no_grad()
+def readout_metric_from_fisher(
+    fisher: torch.Tensor,
+    dim: Optional[int] = None,
+) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """C018: PSD, trace-normalised transport metric built from a readout Fisher.
+
+    The Euclidean MSE penalises every feature direction alike, while the
+    official BiCyc readout is a Mahalanobis (Gaussian Bayes) classifier whose
+    local sensitivity to feature perturbations is the predictive Fisher F
+    computed by ``mahalanobis_predictive_fisher_matrix``.  This helper turns F
+    into the bounded, scale-free metric
+
+        M = (I + F / lambda_max(F)) * D / trace(I + F / lambda_max(F))
+
+    so that trace(M) = D (same average weight as the identity metric used by
+    the plain MSE) and eigenvalues lie in (0, 2].  When F is proportional to
+    the identity, M is the identity.  M is invariant to F -> cF (c > 0):
+    only the shape of the readout sensitivity enters, no scale is tuned.
+
+    Args:
+        fisher: symmetric PSD [D, D] or batched [..., D, D] matrix in float64.
+        dim: optional expected feature dimension; defaults to fisher.shape[-1].
+    """
+    if not isinstance(fisher, torch.Tensor) or fisher.ndim != 2:
+        raise ValueError("fisher must be a 2-D tensor")
+    if fisher.shape[0] != fisher.shape[1] or fisher.shape[0] < 2:
+        raise ValueError("fisher must be a square matrix with side >= 2")
+    d = int(fisher.shape[0])
+    if dim is not None and int(dim) != d:
+        raise ValueError(f"fisher dimension {d} does not match expected {int(dim)}")
+    f = fisher.detach().to(dtype=torch.float64)
+    if not bool(torch.isfinite(f).all().item()):
+        raise ValueError("fisher contains non-finite values")
+    f = 0.5 * (f + f.transpose(0, 1))
+    eigvals, eigvecs = torch.linalg.eigh(f)
+    scale = float(eigvals.abs().max().item())
+    if not math.isfinite(scale) or scale <= torch.finfo(torch.float64).tiny:
+        raise ValueError("fisher has zero numerical magnitude")
+    if float(eigvals.min().item()) < -1e-6 * scale:
+        raise ValueError("fisher is not positive semidefinite")
+    eigvals = eigvals.clamp_min(0.0)
+    f = (eigvecs * eigvals.unsqueeze(0)) @ eigvecs.transpose(0, 1)
+    f = 0.5 * (f + f.transpose(0, 1))
+    f_max = float(eigvals.max().item())
+    if not math.isfinite(f_max) or f_max <= torch.finfo(torch.float64).tiny:
+        raise ValueError("fisher has zero top eigenvalue")
+    eye = torch.eye(d, device=f.device, dtype=torch.float64)
+    m = eye + f / f_max
+    trace_m = float(torch.diagonal(m).sum().item())
+    if not math.isfinite(trace_m) or trace_m <= 0.0:
+        raise ValueError("readout metric has invalid trace")
+    m = m * (float(d) / trace_m)
+    m = 0.5 * (m + m.transpose(0, 1))
+    m_eigs = torch.linalg.eigvalsh(m)
+    stats = {
+        "fisher_lmax": f_max,
+        "fisher_trace": float(torch.diagonal(f).sum().item()),
+        "metric_trace": float(torch.diagonal(m).sum().item()),
+        "metric_lmin": float(m_eigs.min().item()),
+        "metric_lmax": float(m_eigs.max().item()),
+        "metric_cond": float(
+            (m_eigs.max() / m_eigs.min().clamp_min(1e-300)).item()),
+    }
+    if not all(math.isfinite(v) for v in stats.values()):
+        raise ValueError("readout metric statistics are not finite")
+    return m.float(), stats
 
 # ==============================================================================
 # Module 1: 连续状态门控与漂移积分刷新器 (Domain V & VI)

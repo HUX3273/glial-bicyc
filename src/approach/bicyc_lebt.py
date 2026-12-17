@@ -870,7 +870,15 @@ class Appr(OfficialAppr):
             if getattr(self, "_glia40", None) is not None:
                 _w = self._glia40.sample_distill_weights(
                     z_old, z_old_hat, z_new, z_new_hat)
-            if _w is None:
+            _metric_D = getattr(ctl, "_transport_metric", None)
+            if _w is None and _metric_D is not None:
+                # C018: D-direction distillation error measured in the readout's
+                # predictive-Fisher metric (trace-normalised PSD, eigenvalues in
+                # (0, 2]) instead of the isotropic Euclidean MSE.
+                _eD = z_old_hat - z_old
+                _MD = _metric_D.to(device=_eD.device, dtype=_eD.dtype)
+                L_new2old = ((_eD @ _MD) * _eD).mean()
+            elif _w is None:
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()

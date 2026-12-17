@@ -17,6 +17,7 @@ Terminology (fixed, use these names everywhere):
 from __future__ import annotations
 import copy
 import hashlib
+import math
 import os
 
 import numpy as np
@@ -966,6 +967,51 @@ class LEBTController(torch.nn.Module):
         self.W_cyc, self.W_cyc_new = W_old.detach(), W_new.detach()
         self.P_A = ((U_new * M_A) @ U_new.t()).detach()
         self.P_D = P_D_new.detach()
+        # ---- CYCLE-09 (C018): readout-metric transport ----------------------
+        # Single-factor candidate: the D-direction distillation error is weighted
+        # by the trace-normalised predictive-Fisher metric of the exact official
+        # Bayes readout.  Built from the same stored sufficient statistics as the
+        # readout itself (old means + covs_inverted); no images, task index or
+        # protocol information enters.  Fail-closed when requested but unavailable.
+        _c018_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _c018_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C018"
+        _c018_on = bool(_c018_cfg is not None
+                        and getattr(_c018_cfg, "use_readout_metric_transport", False))
+        if _c018_requested and not _c018_on:
+            raise RuntimeError("C018 was requested but use_readout_metric_transport is inactive")
+        self._transport_metric = None
+        _tm_active = False
+        _tm_fisher_lmax = None
+        _tm_fisher_trace = None
+        _tm_metric_trace = None
+        _tm_metric_cond = None
+        if _c018_on:
+            if getattr(appr, "classifier", "bayes") != "bayes":
+                raise RuntimeError("C018 requires the official Bayes/Mahalanobis readout")
+            _tm_precision = getattr(appr, "covs_inverted", None)
+            if _tm_precision is None or int(_tm_precision.shape[0]) < n_old:
+                raise RuntimeError("C018 requires the current official covs_inverted for all old classes")
+            try:
+                from .h6_invariant_ops import (
+                    mahalanobis_predictive_fisher_matrix,
+                    readout_metric_from_fisher,
+                )
+                _tm_is_norm = bool(getattr(appr, "is_normalization", False))
+                _tm_fisher = mahalanobis_predictive_fisher_matrix(
+                    appr.means[:n_old].detach().float(),
+                    _tm_precision[:n_old].detach().float(),
+                    normalize_features=_tm_is_norm,
+                )
+                _tm_metric, _tm_stats = readout_metric_from_fisher(_tm_fisher, dim=self.S)
+            except Exception as _tm_exc:
+                raise RuntimeError("C018 readout-metric construction failed closed") from _tm_exc
+            self._transport_metric = _tm_metric.detach().to(
+                device=appr.means.device, dtype=torch.float32)
+            _tm_active = True
+            _tm_fisher_lmax = float(_tm_stats["fisher_lmax"])
+            _tm_fisher_trace = float(_tm_stats["fisher_trace"])
+            _tm_metric_trace = float(_tm_stats["metric_trace"])
+            _tm_metric_cond = float(_tm_stats["metric_cond"])
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1007,6 +1053,11 @@ class LEBTController(torch.nn.Module):
                                     if self.fisher is not None else None),
             "laa_arm": self.laa_arm, "r1_arm": self.r1_arm, "ca_src": ca_src,
             "r1_fallback": self.r1_fallback,
+            "c018_readout_metric": bool(_tm_active),
+            "c018_fisher_lmax": _tm_fisher_lmax,
+            "c018_fisher_trace": _tm_fisher_trace,
+            "c018_metric_trace": _tm_metric_trace,
+            "c018_metric_cond": _tm_metric_cond,
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -2051,8 +2102,32 @@ class LEBTController(torch.nn.Module):
             None,
         )
         for key in ("old_basis_src", "old_basis_geometry",
-                    "old_basis_rank", "old_basis_entropy"):
+                    "old_basis_rank", "old_basis_entropy",
+                    "c018_readout_metric", "c018_fisher_lmax",
+                    "c018_fisher_trace", "c018_metric_trace",
+                    "c018_metric_cond"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
+        # C018 fail-closed evidence: an eligible build must have produced the
+        # readout metric, with finite statistics and a trace-normalised matrix.
+        _c018_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C018"
+        _c018_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _c018_req and _c018_elig:
+            if basis_record.get("c018_readout_metric") is not True:
+                raise RuntimeError("C018 eligible build did not activate the readout-metric transport")
+            for _c018_key in ("c018_fisher_lmax", "c018_fisher_trace",
+                              "c018_metric_trace", "c018_metric_cond"):
+                _c018_val = basis_record.get(_c018_key)
+                if _c018_val is None or not math.isfinite(float(_c018_val)):
+                    raise RuntimeError(f"C018 diagnostic field {_c018_key} is not finite")
+            if not math.isclose(float(basis_record["c018_metric_trace"]),
+                                float(self.S), rel_tol=1e-5, abs_tol=1e-4):
+                raise RuntimeError("C018 readout metric is not trace-normalised")
+            _c018_mtr = getattr(self, "_transport_metric", None)
+            if _c018_mtr is None or tuple(_c018_mtr.shape) != (int(self.S), int(self.S)):
+                raise RuntimeError("C018 transport metric tensor is missing or mis-shaped")
+            rec["c018_diag_complete"] = True
+        else:
+            rec["c018_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

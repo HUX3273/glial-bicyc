@@ -3931,3 +3931,79 @@ MDE 1.292 / 0.415 / 1.888; ratios **1.61× / 2.40× / 1.44×**; signs: A_last 0+
 **30ep screening judgment (Brain §7 criteria).** All six cells completed; identity and canonical metrics are reproducible; mechanism is active on 60/60 eligible builds; no engineering/numerical failure. However, the performance signal at 30ep is significantly negative on both protocols relative to matched B0 (A_last and F_last beyond MDE on both; A_inc beyond 2×MDE on P3) and also below C016 30ep on all three metrics with 3/3 seeds; the 10ep gains did not persist. Per the R328 decision tree this is the "no performance benefit at 30ep" branch: C017 should not advance to 200ep without a Brain ruling; the mechanism-to-performance hypothesis (Fisher importance redistribution improving long-chain retention) is not supported by this 30ep test.
 
 **Stop.** No C017 200ep, no further C017 seeds, no C016 run, no other candidate was launched; no training/queue processes remain; GPUs free (GPU2 is another user's job); all worktrees clean; R321–R327 evidence untouched.
+
+---
+
+## R329 — Offline latent-state diagnostic: metrics/boundaries/geometry reproduced; gradient-overlap, trainability and transport probes UNAVAILABLE (zero checkpoints/state dumps); decision NOT_DECIDABLE_ARTIFACT_LIMITED
+
+**Authorization (Brain R329 memo, branch `brain/latent-state-research` @ `34ee85f`; memo base `bd4126b`).** Offline diagnostics only. No new candidate training, no hyperparameter search, no code-path modification, no 200ep. Inputs: completed C016/C017/B0 runs only; no baseline reruns. P0 and P3 analyzed separately.
+
+### 1. Artifact inventory (read-only)
+
+63 completed runs inventoried across C016 10/30ep, C017 10/30ep, matched B0-H6WEIGHT 10/30ep and older 200ep controls; exact per-run identities in `work_gate0/r329_inventory.json`. 36 runs selected for the main comparison (C016 10/30, C017 10/30, B0-H6WEIGHT 10/30, P0/P3 × seeds 0/1/2; the preserved R325 C017 diagnostic was excluded as a duplicate of R326).
+
+- **Present:** `acc_tag` matrices for all 36; `summary.json`/`b0_summary.json` and `identity_audit.json`/`b0_identity.json`; H6 runs also have `diag/lebt_s*.jsonl` (10 or 20 per run) and `diag/apg_s*.jsonl` (320/640 for 10ep, 920/1840 for 30ep) plus `telemetry.json`; config hashes and run records complete.
+- **Absent (explicit):** **0 model checkpoints** (`*.pth/*.pt/*.pkl` in all 63 run trees; `models/` directories exist but are empty), **0 `*_state.npz` task-boundary dumps**, and **0 runs** with `GLIA_SAVE_MODEL_DIR` or `GLIA_DUMP_STATE_DIR` in `env.json`. B0 runs have no LEBT JSONL by design (mechanism off).
+- Consequence: the required $G_t$, $\chi_t$, $a_t$, $q_t(k)$, Jacobian $J_{D_g}$, and post-hoc transport mismatch $m_t$ cannot be computed from existing artifacts. No new training was launched to create them.
+
+### 2. Canonical metric recomputation
+
+All 36/36 recorded summaries reproduce from the complete `acc_tag` matrices with `src/official_metrics.py` (max deviation <1e-8); `F_last ≡ P_w − A_last` holds. Group means ± sample SD:
+
+| arm | budget | P0 A_last / A_inc / F_last | P3 A_last / A_inc / F_last |
+|---|---|---|---|
+| B0-H6WEIGHT | 10 | 17.440±0.442 / 29.878±0.517 / 10.060±0.171 | 7.243±0.180 / 20.969±0.226 / 13.193±0.487 |
+| C016 | 10 | 18.313±0.456 / 30.216±0.496 / 9.463±0.374 | 7.993±0.223 / 21.421±0.210 / 12.973±1.045 |
+| C017 | 10 | 18.360±0.596 / 30.240±0.491 / 9.477±0.343 | 8.123±0.261 / 21.565±0.250 / 13.077±0.898 |
+| B0-H6WEIGHT | 30 | 34.327±0.342 / 47.067±0.509 / 9.427±0.311 | 19.910±0.324 / 34.453±0.444 / 11.147±0.055 |
+| C016 | 30 | 34.030±0.261 / 47.008±0.465 / 10.153±0.514 | 20.653±0.189 / 34.709±0.370 / 11.467±0.703 |
+| C017 | 30 | 32.760±0.318 / 46.738±0.464 / 11.223±0.393 | 17.830±0.243 / 33.461±0.277 / 13.857±0.707 |
+
+### 3. Acquisition vs retention by task boundary
+
+From each matrix: acquisition$_t$ = $a[t,t]$, retention$_t$ = mean$_{i<t} a[t,i]$. Earliest divergence criterion (descriptive, fixed here): first task with `|mean Δ| ≥ 1.0 pp` and the same sign in ≥2/3 seeds.
+
+| comparison | P0 10ep | P0 30ep | P3 10ep | P3 30ep |
+|---|---|---|---|---|
+| C016 vs B0 | ret task 8 (+1.15), acq task 6 | ret none, acq task 3 | ret task 10 (+1.29), acq task 8 | ret task 10 (+1.05), acq task 2 |
+| C017 vs B0 | ret task 8 (+1.20), acq task 6 | **ret task 8 (−1.48, −1.92)**, acq task 3 | ret task 10 (+1.38), acq task 8 | **ret task 6 (−1.26 … −1.69)**, acq task 2 |
+| C017 vs C016 | ret none, acq none | **ret task 9 (−1.54), acq task 9 (+1.13)** | ret none, acq task 12 (small) | **ret task 8 (−1.33), acq task 7 (+2.20)** |
+
+Thus C017's 10ep advantage is shared with C016 (no C017-specific boundary divergence). At 30ep the C017-specific divergence starts in the middle of the chain (task 9 P0, task 8 P3, i.e. not at the LEBT onset at task 5); around those boundaries C017 acquires slightly *better* than C016 but retains *worse*. P3's C017-vs-B0 retention turn happens earlier (task 6) than P0's (task 8).
+
+### 4. Reconstructed internal geometry (240 eligible builds, 24 H6 runs, none incomplete)
+
+Code audit (`repo_c017_r326/src/approach/lebt_controller.py`): Fisher eigenpairs come from `mahalanobis_predictive_fisher_old_basis` with `normalize_features=appr.is_normalization` (lines 795–819), `U_old, e_old = _disc[0], _disc[1]`, and `P_D_new = (U_old * M_D) @ U_old.T` (line 1003). Therefore the stored Fisher basis and the P_D basis are the *same* `U_old` object, in current feature coordinates; the normalized-readout Fisher is pulled back by the L2-normalization Jacobian in `h6_invariant_ops.py` (line 278). This is consistent with the logged `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, and `P_D_trace = 64*0.15 + dose target`. P_D eigenvalues are not serialized; effective rank is estimated as `trace(P_D)^2/fro(P_D)^2` from logged `P_D_trace`/`P_D_fro`.
+
+Seed-mean trajectories, first eligible build (task 5) → last eligible build (P0 task 9 / P3 task 19):
+
+| arm/budget/protocol | Fisher−cov K90 gap | logit shift | dose target | P_D trace | P_D effective rank | old SNR |
+|---|---|---|---|---|---|---|
+| C016 10 P0 | n/a | n/a | n/a | 31.85→23.82 | 56.46→44.26 | 0.438→0.301 |
+| C017 10 P0 | 29.33→12.67 | 27.60→26.23 | 22.25→14.02 | 31.85→23.62 | 57.43→45.30 | 0.438→0.288 |
+| C016 30 P0 | n/a | n/a | n/a | 33.40→28.31 | 57.41→53.03 | 0.506→0.273 |
+| C017 30 P0 | 34.00→30.00 | 27.70→27.00 | 23.80→19.30 | 33.40→28.90 | 57.13→50.67 | 0.506→0.243 |
+| C016 10 P3 | n/a | n/a | n/a | 31.82→14.14 | 57.27→39.83 | 0.723→0.439 |
+| C017 10 P3 | 29.33→2.33 | 27.71→16.61 | 22.22→5.51 | 31.82→15.11 | 58.52→34.23 | 0.723→0.432 |
+| C016 30 P3 | n/a | n/a | n/a | 33.00→19.73 | 57.27→45.93 | 0.503→0.200 |
+| C017 30 P3 | 33.33→12.00 | 27.82→24.60 | 23.40→10.72 | 33.00→20.32 | 58.49→34.29 | 0.503→0.131 |
+
+Key observations: (i) the Fisher profile is much more concentrated than the covariance profile at every build (K90 gap positive in all C017 builds), and the gap collapses along the chain far more in P3 than P0; (ii) in 30ep P3, C017's P_D effective rank falls by 24.2 vs C016's 11.3 (P0: 6.5 vs 4.4) — the D-router becomes more concentrated under C017 specifically in T20; (iii) dose/logit trajectories track P_D trace exactly by construction; (iv) seed-level anomaly: 10ep P3 seed 2 has `c017_logit_shift = 3.156` at task 19 vs 23.861/22.797 for seeds 0/1 with similar dose targets, so cross-seed logit-shift deltas must not be over-interpreted.
+
+### 5–7. Unavailable probes (reported, not imputed)
+
+- **Frozen gradient probe:** needs exact task-boundary checkpoint + task data + code identity to compute $G_t$ on fixed current-task batches and $J_{A_g}$ for the coordinate pullback (`A_g = ctl.wrap(adapter, "A")`, `bicyc_lebt.py:831/1004`; old means transported at line 1170). No checkpoints exist → $\chi_t$, $a_t$, routed-vs-unrouted accessibility and pullback overlap are **unavailable**; no assumption of coordinate identity was made.
+- **Trainability probe:** needs cloned checkpoints for 1/10/100-step adaptation → **unavailable**; $q_t(k)$ not measured.
+- **Transport diagnostic:** needs old-class features from current checkpoints plus retrospective old-class test split for Gaussian mean/covariance mismatch → **unavailable**; $m_t$ not measured. Logged `lebt_old_snr_between_over_within` and `lebt_old_energy_total` are coarse geometry summaries only, not a substitute for transport error.
+
+### 8. Cross-protocol/seed comparison (descriptive only)
+
+Per-seed 10ep→30ep changes were compared for six state summaries against the change in A_last advantage over B0 (all 3 seeds negative in both protocols). Sign concordance is 0/3 for K90 gap, logit shift, dose target and P_D trace (these state quantities *increase* with budget while advantage decreases); `lebt_old_snr_between_over_within` decreases in 3/3 seeds alongside advantage (P0 Pearson r −0.995, P3 r −0.201 with n=3 only). Leave-one-seed-out sign prediction is uninformative because the target sign is negative for all seeds (constant predictor also 3/3); no high-capacity state predictor was fitted and no validated low-dimensional state is claimed. P0 and P3 were kept separate; the K90-gap collapse and P_D rank collapse are much stronger in P3.
+
+### 9. Decision memo — `NOT_DECIDABLE_ARTIFACT_LIMITED`
+
+Pattern A (increasing old-readout overlap with declining accessible-gradient mass/trainability), B (stable accessibility with growing Gaussian transport mismatch), C (both) and D (neither) are all defined in terms of $\chi_t,a_t,q_t(k),m_t$, none of which can be measured from the existing artifact set. The available geometry/curvature summaries do distinguish C016/C017/B0 at task boundaries and show a C017-specific mid-chain retention loss plus a P3-specific P_D rank collapse, but they are **not** the pre-registered decision variables and cannot establish A vs B vs C vs D. No pattern is claimed and no mechanism is attributed. Falsification criteria remain untested.
+
+Minimum future instrumentation for a real R329-style decision (requires separate Brain authorization, no new candidate training): enable `GLIA_SAVE_MODEL_DIR` and `GLIA_DUMP_STATE_DIR` on task boundaries for matched C016/C017/B0 cells, then run forward/backward-only probes with fixed batches; audit the `A_g` Jacobian and the normalized-readout Fisher pullback before computing overlap. Until then, do not implement a state-conditioned router or another protection mechanism.
+
+**Stop.** No training, no hyperparameter search, no code-path modification and no 200ep run was performed; no server or repository experiment file was changed. All analysis was read-only on existing run directories; local analysis scripts and JSON outputs are in `work_gate0/`.

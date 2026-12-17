@@ -270,6 +270,13 @@ def candidate_h6_config(name: str):
                      spectral_basis_mode="mahalanobis_predictive_fisher",
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
+        # C017: C016 plus Fisher-aligned old-space D-router consolidation.
+        # Only the D-router CA profile changes; covariance-derived cycle weights remain frozen.
+        "C017": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     spectral_basis_mode="mahalanobis_predictive_fisher",
+                     use_adaptive_rank=True, min_rank=2, max_rank=12,
+                     use_soft_spectral_mask=True,
+                     use_predictive_fisher_consolidation=True),
     }
     if key not in table:
         raise ValueError(
@@ -285,4 +292,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "REF_PROBE"]
+            "C014", "C015", "C016", "C017", "REF_PROBE"]

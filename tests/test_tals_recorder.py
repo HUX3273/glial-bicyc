@@ -164,7 +164,7 @@ class TestTALSRecorder(unittest.TestCase):
             blob = torch.load(p, map_location="cpu")
             net2 = nn.Sequential(nn.Linear(4, 4), nn.Tanh())
             net2.load_state_dict(blob["net"])
-            rebuilt = LEBTSpectralTransport(net2.double(), blob["P"].double()).eval()
+            rebuilt = LEBTSpectralTransport(net2.double(), blob["P"]).double().eval()
             with torch.no_grad():
                 got = rebuilt(x)
             self.assertLess(float((got - expected).abs().max()), 1e-7)

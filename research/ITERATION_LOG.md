@@ -3648,3 +3648,75 @@ Registry rebuilt: new run recorded `COMPLETED`, `candidate_knobs=h6_variant=C016
 **Identity note.** Runner emitted the pre-existing advisory `FSCCL74_IDENTITY_WARN` (recorded vs recomputed run_config_hash differ; `identity_audit.json` states the hash is advisory and that `frozen_base_hash`, `candidate_keys={GLIA_H6_VARIANT: C016}`, `launch_env_glia_digest` are the identity of record; same warning exists on the C015 runs; `effective_equals_frozen_plus_candidates=true`).
 
 **Stop.** No other 10ep cell, no 30ep, no 200ep was launched; no training/queue processes remain; all GPUs free. This is an integration diagnostic only, not a screening verdict. Awaiting Brain review before resuming the R320 10ep → 30ep screen.
+
+---
+
+## R324 — C016 10ep screening complete (P0/P3, seeds 0/1/2): P0 and P3 both SCREEN_PASS at 10ep; overall NOT_YET
+
+**Authorization (Brain R323 review).** R322 integration diagnostic accepted (not SCREEN_PASS on its own); corrected normalized Fisher geometry acknowledged; only the remaining 10ep cells authorized: P0 seeds 1/2 and P3 seeds 0/1/2 (5 new runs). P0 seed 0 is reused from R322 and was not rerun. No 30ep/200ep authorized; no other candidate knobs; no baseline rerun; R321 failed directory and R322 original evidence preserved.
+
+**Identity.** Server repo stayed at `c9044ed1e9f991c97449e5fa85e44123301722a0` (clean); source manifest sha256 `46c7aa2aa19071cf0d95b038dee90921754dd9bcdaa01e14bf08db2d6bfe8063` (44 files), identical for all five new runs and the reused R322 run; frozen base config hash `2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287`; run_config_hash `5b7fdcd69de8…`; `GLIA_H6_VARIANT=C016` is the only candidate key (`candidate_keys={GLIA_H6_VARIANT: C016}`, `effective_equals_frozen_plus_candidates=true`, `launch_env_glia_digest=22e5b2f4…`); frozen runner flags unchanged (`--arm H6-RESET --lossnorm off --h6-variant C016 --nepochs 10`, frozen `--normalize`). Pre-existing advisory `FSCCL74_IDENTITY_WARN` on all runs as before.
+
+**New runs (launched 09:57:32 CST 2026-12-17 on GPU1–5; each queue rc=0; stderr/skip/fallback/traceback count 0 in each run's log):**
+
+| proto | seed | GPU | run dir | tag | start → end (CST) | acc_tag sha256 |
+|---|---:|---:|---|---|---|---|
+| P0 | 1 | 1 | `runs/C016_R322_SCREEN10_P0/H6-RESET_s1_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P0` | C016R322S10P0 | 09:57:32 → 10:11:21 | `0e020c00a299ae5bd87d224c5e1d851960eed1d7d367540cf180bdf7fe78b4ab` |
+| P0 | 2 | 2 | `runs/C016_R322_SCREEN10_P0/H6-RESET_s2_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P0` | C016R322S10P0 | 09:57:32 → 10:11:10 | `a2ff163e30409fe5f46822e551d6abe1e0448b5c38eb437a4ded9d5ca817fbd1` |
+| P3 | 0 | 3 | `runs/C016_R322_SCREEN10_P3/H6-RESET_s0_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P3` | C016R322S10P3 | 09:57:32 → 10:31:36 | `489d69033e5bee8e61684df86374baf74bb0f4cd26176405831bc5377993ac5e` |
+| P3 | 1 | 4 | `runs/C016_R322_SCREEN10_P3/H6-RESET_s1_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P3` | C016R322S10P3 | 09:57:32 → 10:31:35 | `189ffea7b9258a3f9a120b1392bef667c39604b60bbad76ce0d965c37b1486e1` |
+| P3 | 2 | 5 | `runs/C016_R322_SCREEN10_P3/H6-RESET_s2_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P3` | C016R322S10P3 | 09:57:32 → 10:31:43 | `a99bc0d8b966a12e4f0d7cc45ba3a18b0d50442d24e4c9436e057d61007ee220` |
+
+Reused P0/10ep/seed0 (R322): `runs/C016_R322_DIAG_P0/H6-RESET_s0_c9044ed1e9f9_5b7fdcd69de8_C016R322S10P0`, acc_tag sha256 `cf9d82fea3258d5d43b169d792ccf6c1fd421e43e9a4158bbf3bf32ccbaa2078`. Its GPU1 `_logs` file is shared with the historical R321 crash segment; the R322 segment (after the `C016_R322_DIAG_P0` path banner) has no skip/fallback/traceback. R321 directory `runs/C016_SCREEN_P0_CYCLE08/H6-RESET_s0_810a5b6de775_5b7fdcd69de8_C016S10P0` untouched (still STARTED). R322 directory untouched.
+
+**Per-task JSONL evidence (`diag/lebt_s*.jsonl`, verified for every run):** tasks 0–4 have `lebt_n_old=0` and all four `old_basis_*` fields null. From task 5 (first eligible build; `lebt_n_old=50` P0 / `25` P3) through the last task, every record has `old_basis_src=mahalanobis_predictive_fisher`, `old_basis_geometry=l2_normalized_mahalanobis`, integer rank in [2,12], finite `old_basis_entropy`; no covariance fallback; no `[h6-router] … skipped` message. Rank sequences and entropy ranges:
+
+| run | active tasks | rank sequence | entropy range |
+|---|---|---|---|
+| P0 s0 | 5–9 | 11,11,11,11,11 | 2.2526–2.2763 |
+| P0 s1 | 5–9 | 11,11,12,11,12 | 2.2521–2.3749 |
+| P0 s2 | 5–9 | 11,11,11,11,12 | 2.2301–2.3709 |
+| P3 s0 | 5–19 | 9,9,8,8,8,8,7,7,8,8,8,7,7,7,7 | 1.6932–2.0925 |
+| P3 s1 | 5–19 | 10,10,8,8,8,8,7,8,8,8,8,8,7,7,7 | 1.7682–2.1842 |
+| P3 s2 | 5–19 | 8,8,8,8,8,8,9,7,8,7,7,8,7,8,8 | 1.7837–2.0012 |
+
+**Canonical metrics** (recomputed from raw `acc_tag` matrices with `src/official_metrics.py`; every value matches its `summary.json` and matrix/forgetting arrays within 1e-9; P0 class counts 10×10, P3 5×20):
+
+P0 (three seeds; candidate -> baseline B0-H6WEIGHT matched P0/10ep s0/s1/s2 = 17.530/30.094/10.240, 17.830/30.253/10.040, 16.960/29.289/9.900):
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 (R322) | 18.670 | 30.544 | 9.060 | 27.730 | +1.140 | +0.450 | −1.180 | −0.040 |
+| 1 | 18.470 | 30.459 | 9.800 | 28.270 | +0.640 | +0.206 | −0.240 | +0.400 |
+| 2 | 17.800 | 29.645 | 9.530 | 27.330 | +0.840 | +0.356 | −0.370 | +0.470 |
+| **mean ± SD** | **18.313 ± 0.456** | **30.216 ± 0.496** | **9.463 ± 0.374** | **27.777 ± 0.472** | **+0.873 ± 0.252** | **+0.337 ± 0.123** | **−0.597 ± 0.509** | **+0.277 ± 0.277** |
+
+MDE (paired t, df=2): 0.625 / 0.306 / 1.265; ratios 1.40× / 1.10× / 0.47×. Baseline mean 17.440 / 29.879 / 10.060 (P_w 27.500).
+
+P3 (candidate -> baseline matched P3/10ep s0/s1/s2 = 7.420/20.947/12.780, 7.250/21.204/13.070, 7.060/20.754/13.730):
+
+| seed | A_last | A_inc | F_last | P_w | dA_last | dA_inc | dF_last | dP_w |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 7.880 | 21.318 | 12.860 | 20.740 | +0.460 | +0.371 | +0.080 | +0.540 |
+| 1 | 7.850 | 21.663 | 11.990 | 19.840 | +0.600 | +0.459 | −1.080 | −0.480 |
+| 2 | 8.250 | 21.283 | 14.070 | 22.320 | +1.190 | +0.529 | +0.340 | +1.530 |
+| **mean ± SD** | **7.993 ± 0.223** | **21.421 ± 0.210** | **12.973 ± 1.045** | **20.967 ± 1.255** | **+0.750 ± 0.387** | **+0.453 ± 0.079** | **−0.220 ± 0.756** | **+0.530 ± 1.005** |
+
+MDE: 0.962 / 0.197 / 1.878; ratios 0.78× / 2.30× / 0.12×. Baseline mean 7.243 / 20.968 / 13.193 (P_w 20.437).
+
+**Per-task final accuracy (task 0..K−1):**
+- P0 s0: 34.9, 9.9, 20.1, 9.1, 26.6, 15.2, 18.1, 21.0, 15.5, 16.3
+- P0 s1: 32.6, 11.7, 16.8, 10.0, 25.8, 15.4, 19.0, 21.7, 17.6, 14.1
+- P0 s2: 32.2, 10.1, 17.1, 9.0, 24.8, 13.2, 20.6, 21.4, 16.3, 13.3
+- P3 s0: 18.8, 8.0, 3.6, 4.6, 4.4, 6.0, 4.0, 3.8, 4.2, 12.6, 8.4, 4.2, 6.4, 9.4, 5.8, 9.2, 11.0, 3.6, 14.8, 14.8
+- P3 s1: 17.0, 5.0, 3.0, 3.0, 3.6, 6.0, 10.6, 2.6, 8.2, 17.8, 17.0, 3.8, 2.0, 6.2, 7.8, 4.0, 10.8, 2.0, 14.2, 12.4
+- P3 s2: 10.6, 3.8, 1.6, 1.8, 1.8, 11.6, 11.4, 2.6, 6.0, 13.8, 15.0, 3.2, 14.4, 9.0, 9.4, 8.8, 11.0, 6.4, 14.4, 8.4
+
+Full stage×task matrices and forgetting vectors are in each run's `summary.json` and raw `acc_tag` file.
+
+**Registry / verdicts.** Canonical registry rebuilt from runs: `gate0_canonical_20261213/registry.csv` (425 rows, 375 COMPLETED). Six COMPLETED C016 rows with `candidate_knobs=h6_variant=C016`, all commit `c9044ed1e9f9`, manifest `46c7aa2aa190`: P0 10ep seeds 0/1/2 and P3 10ep seeds 0/1/2; R321 STARTED row preserved with empty knobs. `final_verdict.py --registry registry.csv --knobs "h6_variant=C016" --budget 10`:
+- P0 @ 10ep → **SCREEN_PASS at a screening budget** (no collapse; credible positive on A_last, A_inc): dA_last +0.873 (1.40× MDE), dA_inc +0.337 (1.10× MDE), dF_last −0.597 (0.47× MDE); P_w 27.777 vs 27.500 (+0.277).
+- P3 @ 10ep → **SCREEN_PASS at a screening budget** (no collapse; credible positive on A_inc): dA_inc +0.453 (2.30× MDE), dA_last +0.750 (0.78× MDE), dF_last −0.220 (0.12× MDE); P_w 20.967 vs 20.437 (+0.530).
+- Overall: **NOT_YET** — acceptance rule not applied (requires 200ep × 3 seeds); ladder at 10ep only (`P0 h6_variant=C016 10(3)`, `P3 h6_variant=C016 10(3)`; `check_ladder.py --strict` shows no C016 violation, but 30ep/200ep are absent).
+
+**Stop.** After the five 10ep runs finished no other run was launched; no 30ep/200ep; no training/queue processes remain; all GPUs free. Awaiting Brain review to decide on 30ep.

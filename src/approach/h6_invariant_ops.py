@@ -43,6 +43,9 @@ class H6InvariantConfig:
 
     # Domain I: 判别谱路由与 Participation Ratio 自适应秩
     spectral_basis_mode: str = "raw_svd"
+    # C017: use the C016 predictive-Fisher spectrum, rather than covariance energy,
+    # to define the old-space D-router consolidation profile. Cycle weights stay legacy.
+    use_predictive_fisher_consolidation: bool = False
     sb_within_alpha: float = 0.10
     use_adaptive_rank: bool = False
     min_rank: int = 2
@@ -105,6 +108,47 @@ def safe_sym_eigh(mat: torch.Tensor, eps: float = 1e-6) -> Tuple[torch.Tensor, t
         evals = torch.flip(evals, dims=[-1]).clamp_min(eps)
         evecs = torch.flip(evecs, dims=[-1])
         return evals, evecs
+
+
+@torch.no_grad()
+def select_old_consolidation_profile(
+    covariance_energy: torch.Tensor,
+    predictive_fisher_energy: Optional[torch.Tensor] = None,
+    use_predictive_fisher: bool = False,
+) -> torch.Tensor:
+    """Select and normalize the 1-D importance profile used by the LEBT D router.
+
+    C016 changes the old-space axes and the overlap reference to the predictive-Fisher
+    basis, but its consolidation mask still uses projected covariance energy. C017
+    aligns only that D-router profile with the same predictive-Fisher spectrum. The
+    caller keeps the covariance-derived profile separately for bidirectional-cycle
+    weights, so this helper changes no cycle-loss weighting.
+    """
+    if not isinstance(covariance_energy, torch.Tensor) or covariance_energy.ndim != 1:
+        raise ValueError("covariance_energy must be a 1-D tensor")
+    if use_predictive_fisher:
+        if not isinstance(predictive_fisher_energy, torch.Tensor):
+            raise ValueError("predictive_fisher_energy is required when enabled")
+        if predictive_fisher_energy.ndim != 1:
+            raise ValueError("predictive_fisher_energy must be a 1-D tensor")
+        if predictive_fisher_energy.shape != covariance_energy.shape:
+            raise ValueError("covariance and predictive-Fisher profiles must have identical shapes")
+        if predictive_fisher_energy.device != covariance_energy.device:
+            raise ValueError("covariance and predictive-Fisher profiles must share a device")
+        selected = predictive_fisher_energy.detach().float()
+    else:
+        selected = covariance_energy.detach().float()
+
+    if selected.numel() < 2:
+        raise ValueError("old-space consolidation requires at least two spectral modes")
+    if not bool(torch.isfinite(selected).all().item()):
+        raise ValueError("old-space consolidation profile contains non-finite values")
+    if bool((selected < 0.0).any().item()):
+        raise ValueError("old-space consolidation profile must be non-negative")
+    total = selected.sum()
+    if not bool((total > torch.finfo(selected.dtype).tiny).item()):
+        raise ValueError("old-space consolidation profile has zero mass")
+    return selected / total
 
 
 @torch.no_grad()

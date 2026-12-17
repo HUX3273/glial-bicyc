@@ -756,27 +756,42 @@ class LEBTController(torch.nn.Module):
         # verbatim eigh(Sig_n) path above is bit-identical to the frozen tree.
         _hooks = getattr(appr, "_h6_hooks", None)
         _disc = None
+        _basis_src = "covariance"
         if _hooks is not None and getattr(_hooks, "router", None) is not None:
             try:
                 _cfg = _hooks.cfg
                 _centres = appr.means[:n_old].detach().float()
                 if _cfg.spectral_basis_mode == "class_centered_sb":
-                    # C002: treat each stored old class centre as a labelled sample;
-                    # router builds S_b - alpha*S_w (class-centred between-class
-                    # scatter), removing background/common-mode variance.
+                    # C002: one stored old-class centre per label -> between-class scatter.
                     _labels = torch.arange(n_old, device=_centres.device)
                     _disc = _hooks.discriminative_old_basis(_centres, labels=_labels)
                 elif _cfg.spectral_basis_mode == "efm_grad":
-                    # C003: EFM-gradient basis proxy = centred class-mean offsets,
-                    # i.e. the high-curvature discriminative directions available
-                    # exemplar-free at build time (no classifier logits in this path).
+                    # C003 is a class-centre offset proxy, not classifier-output EFM:
+                    # build() has means but no empirical old-logit gradient samples.
                     _grad = _centres - _centres.mean(0, keepdim=True)
                     _disc = _hooks.discriminative_old_basis(_centres, grad_z=_grad)
-            except Exception as _h6e:              # diagnostics must never break a run
+                elif _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
+                    # C016: sensitivity of the exact BiCyc Mahalanobis readout.
+                    # Its precision matrices are already regularized for eval; use them
+                    # directly so the probe matches the current readout geometry.
+                    if getattr(appr, "classifier", "bayes") != "bayes":
+                        raise RuntimeError("C016 requires the official Bayes/Mahalanobis readout")
+                    if bool(getattr(appr, "is_normalization", False)):
+                        raise RuntimeError("C016 currently requires the unnormalized H6 feature space")
+                    _precision = getattr(appr, "covs_inverted", None)
+                    if _precision is None or int(_precision.shape[0]) < n_old:
+                        raise RuntimeError("C016 requires the current official covs_inverted for all old classes")
+                    _disc = _hooks.mahalanobis_predictive_fisher_old_basis(
+                        _centres, _precision[:n_old].detach().float()
+                    )
+            except Exception as _h6e:              # diagnostics must never break legacy candidates
                 _disc = None
                 print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
+                if _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
+                    raise RuntimeError("C016 predictive-Fisher basis failed closed") from _h6e
         if _disc is not None:
             U_old, e_old = _disc[0], _disc[1]
+            _basis_src = _cfg.spectral_basis_mode
         # R76: persist the old-space spectrum so a readiness statistic can be
         # tested from logs instead of requiring a new instrumented run.
         self._e_old = e_old.detach().clone()
@@ -971,6 +986,7 @@ class LEBTController(torch.nn.Module):
             "rank_M_D": float(M_D.sum() ** 2 / (M_D * M_D).sum().clamp_min(1e-12)),
             "align_best_abs_cos_mean": float(align),
             "e_old_top5": [float(x) for x in e_old[:5]],
+            "old_basis_src": _basis_src,
             "tau": self.tau, "shared": self.shared, "shuffle": self.shuffle,
             "shared_effective": bool(use_shared),
             "mask_src": mask_src,

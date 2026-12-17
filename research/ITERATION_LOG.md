@@ -4007,3 +4007,39 @@ Pattern A (increasing old-readout overlap with declining accessible-gradient mas
 Minimum future instrumentation for a real R329-style decision (requires separate Brain authorization, no new candidate training): enable `GLIA_SAVE_MODEL_DIR` and `GLIA_DUMP_STATE_DIR` on task boundaries for matched C016/C017/B0 cells, then run forward/backward-only probes with fixed batches; audit the `A_g` Jacobian and the normalized-readout Fisher pullback before computing overlap. Until then, do not implement a state-conditioned router or another protection mechanism.
 
 **Stop.** No training, no hyperparameter search, no code-path modification and no 200ep run was performed; no server or repository experiment file was changed. All analysis was read-only on existing run directories; local analysis scripts and JSON outputs are in `work_gate0/`.
+
+
+---
+
+## R331 — Offline state mining and H6-native D-router derivation (Brain; no training)
+
+**Brain branch:** brain/r331-offline-state-mining  
+**Parent:** R330 Brain taskbook commit 009f5c36ee4a2a35145a9b104ffdcdf7cc9894a0  
+**Taskbook:** research/R331_OFFLINE_STATE_MINING_AND_DROUTER_DERIVATION.md  
+**Taskbook commit:** 780f94142e58bd8ef16c0933c4ef940e91cb6230
+
+### Mainline
+
+The final objective remains to modify H6 itself and beat protocol-matched official BiCyc B0 independently on P0/T10 and P3/T20 for canonical 200ep A_last, A_inc and F_last. R331 does not authorize a candidate or training.
+
+### Source-derived correction
+
+The R330 Euclidean CE/D cosine result does not settle the old-readout Fisher geometry. In _distill_routed, L_old2new and both cycle terms detach z_new from the backbone feature-gradient path. The direct D-route backbone gradient is principally from L_new2old, plus the old-space pair-preserve term if active; alpha*L_AC is separate. TCTC/engram terms act on stored prototypes/A_g rather than directly on z_new. Reconstruct the actual autograd path from active flags instead of summing scalar loss terms.
+
+R331 adds a Fisher-metric signed interaction:
+\[
+\rho_F=
+\frac{E[g_C^T F g_D]}
+{\sqrt{E[g_C^T F g_C]E[g_D^T F g_D]}+\epsilon}
+\]
+for both current-space post-transport Fisher and coordinate-correct D_g-pulled old Fisher. Also report the Fisher-risk proxy of the combined feature gradient and mode-wise contributions. These are local feature-space diagnostics, not parameter-update or final-performance evidence.
+
+### D-router counterfactual
+
+C017 changes the directional distribution of the D-router profile while matching total trace. A scalar rescaling followed by trace normalization is a no-op. R331 tests only offline trace-neutral, direction-specific perturbations of P_D and their effect on Fisher-risk proxies; no direction is selected from chi_k alone.
+
+### Evidence boundary / next action
+
+The R330 aggregate summary is in GitHub, but the raw per-task probe outputs and exact analysis scripts remain in server-side work_gate0/ and runs/_r330_probes/, not in the inspected GitHub branch. R331 requires those exact scripts, hashes, per-run/per-task arrays and bundle manifest to be made accessible. This is a data synchronization/read-only analysis handoff only, not an experiment request.
+
+**Stop:** no training, no algorithm implementation, no 10ep/30ep/200ep run, no hyperparameter search. Executor receives an experiment taskbook only after Brain has derived one protocol-general H6-internal formula and its falsifiable predictions.

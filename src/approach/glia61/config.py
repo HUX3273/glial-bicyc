@@ -270,8 +270,8 @@ def candidate_h6_config(name: str):
                      spectral_basis_mode="mahalanobis_predictive_fisher",
                      use_adaptive_rank=True, min_rank=2, max_rank=12,
                      use_soft_spectral_mask=True),
-        # C017: C016 plus Fisher-aligned old-space D-router consolidation.
-        # Only the D-router CA profile changes; covariance-derived cycle weights remain frozen.
+        # C017: C016 plus Fisher-aligned, D-trace-matched old-space consolidation.
+        # Only the D-router profile allocation changes; total trace and cycle weights stay fixed.
         "C017": dict(use_continuous_gate=False, use_drift_refresh=False,
                      spectral_basis_mode="mahalanobis_predictive_fisher",
                      use_adaptive_rank=True, min_rank=2, max_rank=12,

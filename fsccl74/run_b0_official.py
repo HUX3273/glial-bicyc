@@ -166,6 +166,7 @@ def main() -> int:
         "class_counts": [nc] * k,
         "seed": int(args.seed),
         "nepochs": int(args.nepochs),
+        "tals_dump_dir": str(os.environ.get("GLIA_TALS_DUMP_DIR", "") or "") or None,
         "official_repo": repo,
         "official_src": str(OFF_SRC),
         "data": data,
@@ -186,9 +187,15 @@ def main() -> int:
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     old_ld = os.environ.get("LD_LIBRARY_PATH", "")
     os.environ["LD_LIBRARY_PATH"] = ENV_LIB + ((":" + old_ld) if old_ld else "")
+    # R330: preserve ONLY the opt-in recorder path; every other GLIA_* key is
+    # still removed so the official B0 configuration stays bit-identical.
+    _tals_dump = str(os.environ.get("GLIA_TALS_DUMP_DIR", "") or "")
     for key in list(os.environ):
-        if key.startswith("GLIA_"):
+        if key.startswith("GLIA_") and key != "GLIA_TALS_DUMP_DIR":
             del os.environ[key]
+    if _tals_dump:
+        os.environ["GLIA_TALS_DUMP_DIR"] = _tals_dump
+        identity["tals_dump_dir"] = _tals_dump
 
     sys.path.insert(0, str(OFF_SRC))
     sys.path.insert(0, str(SRC))

@@ -43,9 +43,6 @@ class H6InvariantConfig:
 
     # Domain I: 判别谱路由与 Participation Ratio 自适应秩
     spectral_basis_mode: str = "raw_svd"
-    # C017: use the C016 predictive-Fisher spectrum, rather than covariance energy,
-    # to define the old-space D-router consolidation profile. Cycle weights stay legacy.
-    use_predictive_fisher_consolidation: bool = False
     sb_within_alpha: float = 0.10
     use_adaptive_rank: bool = False
     min_rank: int = 2
@@ -78,6 +75,10 @@ class H6InvariantConfig:
     use_bayes_temp_calib: bool = False
     bayes_temp_eta: float = 0.15
     use_entropy_fusion: bool = False
+
+    # C017: align the old-space D-router profile with C016 predictive Fisher;
+    # appended here to preserve all legacy positional dataclass arguments.
+    use_predictive_fisher_consolidation: bool = False
 
 
 # ==============================================================================

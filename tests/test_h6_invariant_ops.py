@@ -18,7 +18,7 @@ from approach.h6_invariant_ops import (
     DiscriminativeSpectralRouter, BidirectionalScaleAndIsometryLoss,
     MahalanobisCovarianceTransportAndSCC, CalibratedAPGBayesReadout,
     H6TelemetryMonitor, H6InvariantHooks, compute_effective_rank, safe_sym_eigh,
-    mahalanobis_predictive_fisher_matrix,
+    mahalanobis_predictive_fisher_matrix, select_old_consolidation_profile,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
@@ -342,6 +342,61 @@ class TestH6InvariantOps(unittest.TestCase):
         precision[0, 0, 0] = -1.0
         with self.assertRaises(ValueError):
             mahalanobis_predictive_fisher_matrix(means, precision)
+
+    def test_c017_selects_normalized_predictive_fisher_profile_without_mutating_inputs(self):
+        covariance = torch.tensor([0.60, 0.25, 0.10, 0.05], dtype=torch.float64)
+        fisher = torch.tensor([0.05, 0.15, 0.30, 0.50], dtype=torch.float64)
+        covariance_before = covariance.clone()
+        fisher_before = fisher.clone()
+
+        legacy = select_old_consolidation_profile(covariance)
+        candidate = select_old_consolidation_profile(
+            covariance, fisher, use_predictive_fisher=True
+        )
+        self.assertTrue(torch.allclose(legacy, covariance.float()))
+        self.assertTrue(torch.allclose(candidate, fisher.float()))
+        self.assertAlmostEqual(float(candidate.sum()), 1.0, places=6)
+        self.assertFalse(torch.allclose(candidate, legacy))
+        self.assertTrue(torch.equal(covariance, covariance_before))
+        self.assertTrue(torch.equal(fisher, fisher_before))
+
+    def test_c017_profile_rejects_invalid_fisher_distribution(self):
+        covariance = torch.tensor([0.5, 0.3, 0.2])
+        for bad in (
+            torch.tensor([0.5, -0.1, 0.6]),
+            torch.tensor([float("nan"), 0.5, 0.5]),
+            torch.zeros(3),
+            torch.ones(2),
+            torch.ones(3, 1),
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    select_old_consolidation_profile(
+                        covariance, bad, use_predictive_fisher=True
+                    )
+
+        with self.assertRaises(ValueError):
+            select_old_consolidation_profile(
+                covariance, None, use_predictive_fisher=True
+            )
+
+    def test_c017_is_c016_plus_only_d_router_profile_switch(self):
+        self.assertIn("C017", candidate_h6_config_ids())
+        c016 = candidate_h6_config("C016")
+        c017 = candidate_h6_config("C017")
+        self.assertEqual(c016.spectral_basis_mode, c017.spectral_basis_mode)
+        self.assertEqual(c016.use_adaptive_rank, c017.use_adaptive_rank)
+        self.assertEqual(c016.min_rank, c017.min_rank)
+        self.assertEqual(c016.max_rank, c017.max_rank)
+        self.assertEqual(c016.use_soft_spectral_mask, c017.use_soft_spectral_mask)
+        self.assertFalse(c016.use_predictive_fisher_consolidation)
+        self.assertTrue(c017.use_predictive_fisher_consolidation)
+        for key in (
+            "use_continuous_gate", "use_drift_refresh", "use_bi_scale_norm",
+            "use_cov_shrinkage", "use_angular_scc", "use_bayes_temp_calib",
+            "use_entropy_fusion",
+        ):
+            self.assertEqual(getattr(c016, key), getattr(c017, key), key)
 
     def test_c016_is_registered_as_a_single_factor_basis_replacement(self):
         self.assertIn("C016", candidate_h6_config_ids())

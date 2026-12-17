@@ -3566,3 +3566,27 @@ Brain's independent synthetic numerical check confirmed symmetry/PSD, class-perm
 Design and handoff: `research/BRAIN_R320_C016_PREDICTIVE_FISHER.md`. The current code path requires the unnormalized Bayes/Mahalanobis H6 readout and exact positive-definite `covs_inverted`; invalid state raises rather than silently reverting to the covariance basis.
 
 Executor is authorized to run source/syntax/config checks and paired C016 screening at 10ep then 30ep on P0 and P3, seeds 0/1/2, using exact existing matched B0-H6WEIGHT records. Executor must preserve raw matrices and per-task proof of `old_basis_src=mahalanobis_predictive_fisher`, rank and entropy. Stop after the 30ep screen and return evidence to Brain; **200ep is not authorized by R320**. The frozen protocol and acceptance metrics are unchanged. No training was launched by Brain.
+
+---
+
+## R321 — C016 validation blocked at Stage 1: fail-closed guard rejects the frozen H6 normalized readout
+
+Executor performed the R320 validation on required HEAD `810a5b6de775fef11dbb3fe0df04f867e937f205` (server bundle reset to that exact commit; `git status --short` empty).
+
+**Stage 0 — PASS.** `py_compile` OK on all four files; `PYTHONPATH=src python -m unittest tests.test_h6_invariant_ops -v` → 15/15 OK; C016 isolation check OK (`spectral_basis_mode == "mahalanobis_predictive_fisher"`, `use_adaptive_rank` and `use_soft_spectral_mask` on, cov_shrinkage / angular_scc / bi_scale_norm / bayes_temp_calib / entropy_fusion all False). Source manifest sha256 `63190eea30a21437812f2dc42e9eebc828de63bd53b0bb325a397af5381a2ecd` (44 files); frozen base config hash `2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287`; env: lthpc (Linux 5.4.0-47), Python 3.10.20, torch 1.12.1+cu102, 8 GPUs.
+
+**Stage 1 — blocked at the first diagnostic run.** One P0/10ep/seed0 candidate run on GPU1 via `queue.sh`:
+`runs/C016_SCREEN_P0_CYCLE08/H6-RESET_s0_810a5b6de775_5b7fdcd69de8_C016S10P0` (tag C016S10P0, run_config_hash `5b7fdcd69de8...`, commit 810a5b6de775, seed 0, protocol P0, budget 10).
+Tasks 0–4 completed; at task 5 the LEBT build hit C016's fail-closed guard:
+`[h6-router] build task 5 skipped: RuntimeError('C016 currently requires the unnormalized H6 feature space')`
+then `RuntimeError: C016 predictive-Fisher basis failed closed` (lebt_controller.py:791). Queue ended rc=1 at 09:14:20 CST. `diag/lebt_s0.jsonl` holds only task 0–4 records; no task-5 record was written.
+
+**Root cause.** The frozen runner `fsccl74/run_h6_reset.py:395` unconditionally passes `--normalize`, so BiCyC sets `Appr.is_normalization=True` (bicyc.py:168) and the official Bayes/Mahalanobis readout is computed on L2-normalized features/means with `norm_cov` covariances (bicyc.py:363, 699–700). C016's guard (lebt_controller.py:779–780) requires the unnormalized readout. The protocol-matched B0-H6WEIGHT baseline uses the same `--normalize`; C016 as implemented therefore cannot execute under the registered P0/P3 protocol.
+
+**Action.** Per the R320 stop rule ("C016 requires unnormalized Bayes/Mahalanobis readout; if the run configuration does not meet this, stop and report") C016 screening was stopped after the first failure: the other 10ep runs, all 30ep runs and 200ep were not launched; no code was modified; no training/queue processes remain; all GPUs are free; the failed run directory is preserved unmodified.
+
+**Secondary static finding (evidence gap).** `old_basis_src` / `old_basis_rank` / `old_basis_entropy` are appended only to the in-memory `LEBTController.records` list (lebt_controller.py:974–991). The per-task record written to `diag/lebt_s*.jsonl` (`glial_diag`) does not include them, and `LEBTController.diagnostics()` (which is the only emitter of `"tasks": self.records`) has no caller in the training path. Even after the readout mismatch is resolved, the required per-task `old_basis_*` evidence will not be serialized unless those fields are added to the per-task `glial_diag` record.
+
+**Registry / verdict.** Canonical registry rebuilt (`gate0_canonical_20261213/registry.csv`): the failed run is recorded STARTED (crashed, no summary; rerun legitimate). `final_verdict.py --knobs "h6_variant=C016" --budget 10` and `--budget 30` → P0/P3 `NOT_DECIDABLE (no completed candidate)`, overall NOT_YET. `check_ladder.py --strict` unchanged (no completed C016 rung).
+
+**Decision.** C016 is blocked at Stage 1; no performance evidence exists. Awaiting Brain ruling on (1) the readout mismatch — the frozen H6 protocol is normalized, while C016 requires unnormalized — and (2) exporting `old_basis_*` fields to the per-task diag record.

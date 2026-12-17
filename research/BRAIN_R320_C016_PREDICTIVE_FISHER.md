@@ -1,5 +1,7 @@
 # Brain R320 — C016: readout-predictive Fisher routing
 
+> **Historical handoff — superseded by R322.** R321 proved that the registered runner uses normalized features. The unnormalized-only assumption and executor commands below are no longer valid; use `research/BRAIN_R322_C016_NORMALIZED_FISHER.md`.
+
 **Status: code implemented; repository tests and all training runs are still pending.**
 **Branch:** `executor/h6-autoresearch`
 **Starting source revision:** `559146fe82903165606c1c3649d12063a41b1afd` (R319 + Brain C016 implementation).

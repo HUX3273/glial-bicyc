@@ -250,6 +250,61 @@ class TestH6InvariantOps(unittest.TestCase):
         )
         self.assertGreater(float(normalized_gap), 1e-3)
 
+    def test_l2_normalized_predictive_fisher_matches_autograd_and_scale_law(self):
+        torch.manual_seed(16016)
+        C, D = 6, 5
+        means = torch.randn(C, D, dtype=torch.float64) + 0.7
+        a = torch.randn(C, D, D, dtype=torch.float64)
+        covs = a @ a.transpose(1, 2) / float(D) + 2.0 * torch.eye(D, dtype=torch.float64)
+        precision = torch.linalg.inv(covs)
+
+        fisher = mahalanobis_predictive_fisher_matrix(
+            means, precision, normalize_features=True
+        )
+        self.assertTrue(finite(fisher))
+        self.assertTrue(torch.allclose(fisher, fisher.t(), atol=1e-10, rtol=1e-10))
+        self.assertGreater(float(torch.trace(fisher)), 0.0)
+        self.assertGreaterEqual(float(torch.linalg.eigvalsh(fisher).min()), -1e-9)
+
+        # Independent autograd reference for the exact F.normalize -> Mahalanobis
+        # score path used in BiCyc.eval(), with Q_k fixed to covs_inverted[k].
+        prototypes = torch.nn.functional.normalize(means, p=2, dim=1, eps=1e-12)
+        reference = torch.zeros(D, D, dtype=torch.float64)
+        for i in range(C):
+            z = means[i].detach().clone().requires_grad_(True)
+            query = torch.nn.functional.normalize(z, p=2, dim=0, eps=1e-12)
+            scores, gradients = [], []
+            for k in range(C):
+                delta = query - prototypes[k]
+                score = -(delta @ precision[k] @ delta)
+                scores.append(score)
+                gradients.append(torch.autograd.grad(
+                    score, z, retain_graph=True, create_graph=False
+                )[0])
+            scores = torch.stack(scores)
+            gradients = torch.stack(gradients)
+            probabilities = torch.softmax(scores.detach(), dim=0)
+            mean_gradient = (probabilities[:, None] * gradients).sum(0, keepdim=True)
+            centered = gradients - mean_gradient
+            reference += torch.einsum(
+                "k,kd,ke->de", probabilities, centered, centered
+            ) / float(C)
+        self.assertTrue(torch.allclose(fisher, reference, atol=1e-8, rtol=1e-7))
+
+        perm = torch.tensor([3, 0, 5, 2, 1, 4])
+        permuted = mahalanobis_predictive_fisher_matrix(
+            means[perm], precision[perm], normalize_features=True
+        )
+        self.assertTrue(torch.allclose(fisher, permuted, atol=1e-9, rtol=1e-8))
+
+        scale = 2.75
+        scaled = mahalanobis_predictive_fisher_matrix(
+            means * scale, precision, normalize_features=True
+        )
+        self.assertTrue(torch.allclose(
+            scaled * (scale * scale), fisher, atol=1e-8, rtol=1e-7
+        ))
+
     def test_mahalanobis_predictive_fisher_hook_returns_full_orthonormal_basis(self):
         torch.manual_seed(42)
         C, D = 8, 10
@@ -263,7 +318,9 @@ class TestH6InvariantOps(unittest.TestCase):
             use_soft_spectral_mask=True,
         )
         hooks = H6InvariantHooks(cfg)
-        u, energy = hooks.mahalanobis_predictive_fisher_old_basis(means, precision)
+        u, energy = hooks.mahalanobis_predictive_fisher_old_basis(
+            means, precision, normalize_features=True
+        )
         self.assertEqual(tuple(u.shape), (D, D))
         self.assertEqual(tuple(energy.shape), (D,))
         self.assertTrue(finite(u) and finite(energy))

@@ -115,9 +115,12 @@ These checks validate algebraic properties of the proposed statistic, not integr
 The next work requiring Executor is execution in the repository's Jittor/PyTorch training environment and the remote GPUs:
 
 1. Verify clean checkout and run syntax/import/config checks plus `PYTHONPATH=src python -m unittest tests.test_h6_invariant_ops`.
-2. Run C016 on P0 and P3 through the registered 10ep and 30ep stages, paired by seed against existing matched B0-H6WEIGHT records. Do not rerun an exact existing baseline.
+2. Register all C016 candidate rows with the exact `candidate_knobs=h6_variant=C016` signature (do not add onset, APG, loss-scale or other knobs). Run C016 on P0 and P3 through the registered 10ep and 30ep stages, paired by seed against existing matched B0-H6WEIGHT records. Do not rerun an exact existing baseline. Use the existing runner/queue path used for C014/C015; do not invent a new launcher.
 3. Preserve per-task controller records and prove that every eligible LEBT build reports `old_basis_src=mahalanobis_predictive_fisher`, rank in 2–12, finite entropy, and no fallback. Verify that C016's Fisher call is actually reached after the first task where LEBT is active.
 4. Report the full canonical metric triplet and (P_w), paired seed deltas, per-task final accuracies, raw stage×task matrices, source identity and numerical diagnostics.
-5. Stop after the 30ep screen and return evidence to Brain for review. Do not autonomously start 200ep. Any 200ep continuation requires a separate Brain ruling after both P0/P3 results and diagnostics are inspected.
+5. Recompute screening comparisons with the canonical tools, e.g.
+   `python3 research/tools/final_verdict.py --registry research/EXPERIMENT_REGISTRY.csv --knobs "h6_variant=C016" --budget 10`
+   and again with `--budget 30`; run `python3 research/tools/check_ladder.py research/EXPERIMENT_REGISTRY.csv --strict`. Keep the full raw matrices and per-task reports with those verdicts.
+6. Stop after the 30ep screen and return evidence to Brain for review. Do not autonomously start 200ep. Any 200ep continuation requires a separate Brain ruling after both P0/P3 results and diagnostics are inspected.
 
 No acceptance rule is changed here. The unchanged authoritative contract remains `research/EXPERIMENT_PROTOCOL.md`: P0 and P3 each must independently beat matched official B0 on mean `A_last`, `A_inc`, and `F_last` with seeds 0/1/2, using the canonical Eq.27 evaluator.

@@ -164,3 +164,27 @@ Only after the Brain completes the mathematical derivation will Executor receive
 - forbid task-ID/task-position dependence, protocol-specific manual tuning, test-data adaptation, replay, and external controller additions.
 
 **Current authorization: no training and no algorithm implementation.** The research objective remains beating official BiCyc B0 on both registered protocols and all three final metrics.
+
+
+## 8. R331 source-to-probe audit correction (2026-12-17)
+
+After the R330 evidence package arrived on executor/h6-autoresearch @ f2c8a2e240ba4e42bff852b0e9a74f3968005189, the exact probe script and source were compared line by line.
+
+**Material probe defect:** r330_probe_one.py computes its D feature gradient from l1 + l2, where l2 = MSE(A_g(z_old), zdi.unsqueeze(0)). The live training graph instead defines L_old2new = MSE(z_new_hat, z_new.detach()). Thus the R330 probe accidentally differentiates through the target of L_old2new and adds a gradient that is exactly zero in live backbone training.
+
+**Omitted active term:** the saved R330 flags show pair_preserve=true and lambda_pair=0.05. In the legacy pair-preserve branch, the old-space term pairwise_geom_loss(z_old.detach(), D_g(z_new)) differentiates through z_new. The R330 g_D calculation does not include this term. The new-space pair term has no direct backbone derivative because z_new is detached and A_g(z_old) is independent of z_new.
+
+**Correct live feature-gradient decomposition:** for the audited legacy LEBT path, the candidate terms are:
+- CE gradient;
+- effective lambda_bi times the D_g new→old MSE gradient;
+- lambda_pair times the old-space pairwise geometry gradient, if that branch is active;
+- alpha times the actual AC gradient in inherited train_backbone;
+- any additional feature-dependent term only if the saved run config/source proves it is active.
+
+The two cycle terms and L_old2new have zero direct derivative to z_new due to detach. TCTC/engram terms in this block act on stored prototypes/A_g rather than current z_new. Verify any angular-SCC or other H6 hook branch before using the legacy pairwise formula.
+
+**Evidence implication:** the reported R330 Euclidean CE/D cosine is not the exact live backbone CE-versus-distillation cosine. The earlier R331 statement that the Euclidean conflict channel is unsupported is therefore withdrawn pending exact offline reconstruction. This does not establish that conflict exists; it makes the channel undecided.
+
+**Data limitation:** the 18 probe JSON files contain aggregate norms/cosines/overlap scalars, not the full per-example gradient vectors or full Fisher matrices needed for Fisher-metric cross terms. Those must be recomputed from the frozen server bundles; no training rerun is needed.
+
+The exact zero-update reprobe is specified in research/R331A_EXACT_BACKBONE_GRADIENT_REPROBE.md. Until it passes, do not use the R330 CE/D cosine to exclude gradient interaction or select a D-router direction.

@@ -38,7 +38,7 @@ P0's paired final-row task deltas (percentage points) are:
 
 The negative tasks are 1, 5, 8 and 9; task 5 is the largest loss. P3's negative tasks are 1, 2, 5 and 7; its later-task gains are larger and more numerous. This pattern does **not** identify a causal task-age, class-count, or readout explanation. Do not infer one from these 30ep means.
 
-P0's (F_{last}) mean improves only slightly and is seed-mixed: per-seed deltas are (-0.04,+0.49,-0.86). P3 is also seed-mixed: (-1.20,+0.15,-0.07). The three-seed aggregate directions pass R344's strict mean inequalities, but they are not uniformly positive by seed.
+P0's \(F_{last}\) mean improves only slightly and is seed-mixed: per-seed deltas are \(-0.04,+0.49,-0.86\). P3 is also seed-mixed: \(-1.20,+0.15,-0.07\). The three-seed aggregate directions pass R344's strict mean inequalities, but they are not uniformly positive by seed.
 
 ### 1.2 The R344 telemetry is not a B0 comparison
 
@@ -63,21 +63,21 @@ The loss must use the score produced by the real inference path, not a textbook 
 
 In `src/approach/bicyc_lebt.py:Appr._evaluate_raw_gate`:
 
-[
-d_c(z)=(z-mu_c)^	op Pi_c(z-mu_c),
-qquad
-s_c(z)=-g_c,d_c(z),
-]
+\[
+d_c(z)=(z-\mu_c)^\top \Pi_c(z-\mu_c),
+\qquad
+s_c(z)=-g_c\,d_c(z),
+\]
 
-where (Pi_c) is the actual `self.covs_inverted[c]` tensor used by evaluation and
+where \(\Pi_c\) is the actual `self.covs_inverted[c]` tensor used by evaluation and
 
-[
-g_c=operatorname{ca\_protect\_gate}
-(	exttt{class\_ca\_states},eta)_c,qquad
-eta=	exttt{GLIA\_ASG\_PROT}.
-]
+\[
+g_c=\operatorname{ca\_protect\_gate}
+(\texttt{class\_ca\_states},\beta)_c,\qquad
+\beta=\texttt{GLIA\_ASG\_PROT}.
+\]
 
-The active branch uses raw features (no L2 normalization). It has no log-determinant or class-prior term. If the runtime Ca vector is all zero, (g_c=1) and the deployed score reduces to raw-feature Mahalanobis.
+The active branch uses raw features (no L2 normalization). It has no log-determinant or class-prior term. If the runtime Ca vector is all zero, \(g_c=1\) and the deployed score reduces to raw-feature Mahalanobis.
 
 ### 2.2 Official branch
 
@@ -91,8 +91,8 @@ When LEBT is inactive or `lebt_scope == "train"`, the inherited official readout
 
 The literature points to the support mismatch, but it does not already solve H6's problem.
 
-1. **BiCyc** [Xu26b]: bidirectional alignment and cycle consistency (Eqs. 6–8) are trained on paired features of current-task inputs. Old Gaussian samples are used later to transport/refit moments; the paper does not train (A) on old Gaussian support or preserve old/new deployed scores. Its CIFAR-100 component ablation supports the combined alignment/cycle system, not the proposed score loss.
-2. **Decision-Preserving Regularization (DPR)** [Zhu26, preprint]: its centered-logit identity for a frozen bias-free linear old-class head is exact. More generally, for any class-score vector (s), equality of centered score changes preserves pairwise score differences. But DPR's practical feature penalty uses current-task inputs and a fixed linear head; its SVD feature-space implementation does not directly extend to H6's input-dependent quadratic Mahalanobis scores. Its separate Gaussian calibration step is not the same as training (A_g) on old support.
+1. **BiCyc** [Xu26b]: bidirectional alignment and cycle consistency (Eqs. 6–8) are trained on paired features of current-task inputs. Old Gaussian samples are used later to transport/refit moments; the paper does not train \(A\) on old Gaussian support or preserve old/new deployed scores. Its CIFAR-100 component ablation supports the combined alignment/cycle system, not the proposed score loss.
+2. **Decision-Preserving Regularization (DPR)** [Zhu26, preprint]: its centered-logit identity for a frozen bias-free linear old-class head is exact. More generally, for any class-score vector \(s\), equality of centered score changes preserves pairwise score differences. But DPR's practical feature penalty uses current-task inputs and a fixed linear head; its SVD feature-space implementation does not directly extend to H6's input-dependent quadratic Mahalanobis scores. Its separate Gaussian calibration step is not the same as training \(A_g\) on old support.
 3. **Geometry-Anchored Transport** [Xu26, preprint]: its margin-stability theorem is conditional on bounded mean/covariance errors, positive covariance eigenvalue bounds, and sufficient pointwise margin. It does not guarantee that those conditions hold or guarantee terminal old-class accuracy. Its score is ungated Mahalanobis, unlike H6's actual branch.
 4. **AdaGauss** [Ryp24] and **LDC** [Gom24]: learn maps from current-task paired features, then transport old Gaussian samples or prototypes. They establish useful empirical transport baselines, not a guarantee that current-task support predicts the map on every old-class region.
 5. **EFC++** [Mag25]: EFM is a predictive feature metric evaluated on current-task inputs; prototype drift estimation uses current-task examples; classifier rebalancing later uses synthetic old prototypes. It does not preserve old/new relative scores.
@@ -106,72 +106,74 @@ The gap is therefore specific: no inspected source establishes that preserving t
 
 ### 4.1 Construct a bidirectional reference and a transported student
 
-At a task boundary (t>0), let (mathcal C_o) be old classes, (mathcal C_t) current classes, and (mathcal C=mathcal C_ocupmathcal C_t).
+At a task boundary \(t>0\), let \(\mathcal C_o\) be old classes, \(\mathcal C_t\) current classes, and \(\mathcal C=\mathcal C_o\cup\mathcal C_t\).
 
-- **Old-space reference (mathcal G^-_t):** retain each stored old Gaussian ((mu_c^-,Sigma_c^-)), (cinmathcal C_o). For each current class (jinmathcal C_t), estimate its old-space proxy moments from current-task features passed through the already-trained reverse map (D_g):
-  [
-  {D_g(z_i^t):y_i=j, x_iin D_t}
-  longrightarrow(mu_j^-,Sigma_j^-).
-  ]
-  This uses current-task data only. It is a bidirectionally reconstructed reference, **not ground truth**; the reliability of (D_g)'s extrapolation must be measured.
-- **Current-space student (mathcal G^+_t):** use the current-task class statistics already computed by H6 for (jinmathcal C_t). For old classes, estimate transported moments from a differentiable fit support (U_c^{fit}simmathcal N(mu_c^-,Sigma_c^-)) passed through the existing (A_g):
-  [
-  mu_c^+=rac1Ksum_{uin U_c^{fit}}A_g(u),qquad
-  Sigma_c^+=operatorname{Cov}{A_g(u):uin U_c^{fit}}.
-  ]
-  Apply the exact existing covariance processing before building (Pi_c^+).
+- **Old-space reference \(\mathcal G^-_t\):** retain each stored old Gaussian \((\mu_c^-,\Sigma_c^-)\), \(c\in\mathcal C_o\). For each current class \(j\in\mathcal C_t\), estimate its old-space proxy moments from current-task features passed through the already-trained reverse map \(D_g\):
+  \[
+  \{D_g(z_i^t):y_i=j,\ x_i\in D_t\}
+  \longrightarrow(\mu_j^-,\Sigma_j^-).
+  \]
+  This uses current-task data only. It is a bidirectionally reconstructed reference, **not ground truth**; the reliability of \(D_g\)'s extrapolation must be measured.
+- **Current-space student \(\mathcal G^+_t\):** use the current-task class statistics already computed by H6 for \(j\in\mathcal C_t\). For old classes, estimate transported moments from a differentiable fit support \(U_c^{fit}\sim\mathcal N(\mu_c^-,\Sigma_c^-)\) passed through the existing \(A_g\):
+  \[
+  \mu_c^+=\frac1K\sum_{u\in U_c^{fit}}A_g(u),\qquad
+  \Sigma_c^+=\operatorname{Cov}\{A_g(u):u\in U_c^{fit}\}.
+  \]
+  Apply the exact existing covariance processing before building \(\Pi_c^+\).
 
-Use the actual old-space deployed readout at the previous boundary for the reference and the actual current-space deployed readout for the student. This matters at LEBT onset, where the primary readout branch changes. If `class_ca_states` is in fact unpopulated, both branches must use the resulting identity gate; do not invent Ca values.
+The reference is **not** literally the historical previous-stage all-seen classifier, because the current classes did not yet exist at that boundary. It is the previous boundary's deployed scoring rule extended to current classes using the \(D_g\)-derived current-class proxies. This distinction must remain explicit. If the new-class Ca state or any other required per-class readout state cannot be obtained exactly, block the all-seen reference rather than inventing it.
+
+Use the actual old-space deployed scoring rule from the previous boundary for the reference and the actual current-space deployed scoring rule for the student. This matters at LEBT onset, where the primary readout branch changes. If `class_ca_states` is in fact unpopulated, both branches must use the resulting identity gate; do not invent Ca values.
 
 ### 4.2 Normalize the centered score profile
 
-For (C=|mathcal C|), define
+For \(C=|\mathcal C|\), define
 
-[
-H_C=I_C-rac1Cmathbf1mathbf1^	op,
-qquad
-q(s)=rac{H_Cs}
-{sqrt{rac1C|H_Cs|_2^2+epsilon}},
-]
+\[
+H_C=I_C-\frac1C\mathbf1\mathbf1^\top,
+\qquad
+q(s)=\frac{H_Cs}
+{\sqrt{\frac1C\|H_Cs\|_2^2+\epsilon}},
+\]
 
-with a fixed numerical (epsilon). This removes a shared score offset and positive global score scale, both of which are irrelevant to class ranking. It retains the relative ordering and normalized pairwise margin profile across all seen classes.
+with a fixed numerical \(\epsilon\). This removes a shared score offset and positive global score scale, both of which are irrelevant to class ranking. It retains the relative ordering and normalized pairwise margin profile across all seen classes.
 
-For old support queries (u_{ck}simmathcal N(mu_c^-,Sigma_c^-)), define the single proposed loss
+For old support queries \(u_{ck}\sim\mathcal N(\mu_c^-,\Sigma_c^-)\), define the single proposed loss
 
-[
-oxed{
-L_{mathrm{DSP}}=
-rac1{|mathcal C_o|K}
-sum_{cinmathcal C_o}sum_{k=1}^{K}
-left|
-q!left(s_t^+(A_g(u_{ck});mathcal G_t^+)ight)
--operatorname{stopgrad}
-q!left(s_t^-(u_{ck};mathcal G_t^-)ight)
-ight|_2^2
+\[
+\boxed{
+L_{\mathrm{DSP}}=
+\frac1{|\mathcal C_o|K}
+\sum_{c\in\mathcal C_o}\sum_{k=1}^{K}
+\left\|
+q\!\left(s_t^+(A_g(u_{ck});\mathcal G_t^+)\right)
+-\operatorname{stopgrad}
+q\!\left(s_t^-(u_{ck};\mathcal G_t^-)\right)
+\right\|_2^2
 }
-]
+\]
 
 and the adapter objective
 
-[
-L_A=L_{A,0}+L_{mathrm{DSP}},
-]
+\[
+L_A=L_{A,0}+L_{\mathrm{DSP}},
+\]
 
-where (L_{A,0}) is the exact existing H6 adapter objective (current-task paired-feature MSE plus its existing anti-collapse term). The coefficient is fixed at one for this initial dimensionless formulation; no sweep or per-task/protocol coefficient is permitted.
+where \(L_{A,0}\) is the exact existing H6 adapter objective (current-task paired-feature MSE plus its existing anti-collapse term). The coefficient is fixed at one for this initial dimensionless formulation; no sweep or per-task/protocol coefficient is permitted.
 
-The teacher is detached. Gradients may flow through (A_g(u)) **and through the student transported moments/inverse-covariance path**. They must not update the backbone or (D_g). If the real readout's covariance processing cannot be differentiated safely, or if the score path has to be approximated, this candidate is not ready.
+The teacher is detached. Gradients may flow through \(A_g(u)\) **and through the student transported moments/inverse-covariance path**. They must not update the backbone or \(D_g\). If the real readout's covariance processing cannot be differentiated safely, or if the score path has to be approximated, this candidate is not ready.
 
 ### 4.3 What the loss does and does not guarantee
 
-If (q(s^+)=q(s^-)) at a support point, the two score vectors differ only by a positive scale and a shared offset; therefore all class rankings and normalized pairwise score ratios at that point agree.
+If \(q(s^+)=q(s^-)\) at a support point, the two score vectors differ only by a positive scale and a shared offset; therefore all class rankings and normalized pairwise score ratios at that point agree.
 
-Let the teacher's top-two normalized margin be (gamma(u)>0). If
-[
-|q(s^+)-q(s^-)|_infty<gamma(u)/2,
-]
+Let the teacher's top-two normalized margin be \(\gamma(u)>0\). If
+\[
+\|q(s^+)-q(s^-)\|_\infty<\gamma(u)/2,
+\]
 then the student and teacher have the same top-1 class at that point.
 
-An average squared loss does **not** establish this pointwise bound, does not guarantee that the teacher is correct, and says nothing about inputs outside the stored Gaussian support. The old-space teacher can itself be wrong because new-class statistics are inferred through (D_g). Therefore teacher correctness and held-out decision transfer are kill criteria, not assumed benefits.
+An average squared loss does **not** establish this pointwise bound, does not guarantee that the teacher is correct, and says nothing about inputs outside the stored Gaussian support. The old-space teacher can itself be wrong because new-class statistics are inferred through \(D_g\). Therefore teacher correctness and held-out decision transfer are kill criteria, not assumed benefits.
 
 ## 5. R345 Stage 0 — Executor taskbook (authorized now)
 
@@ -190,18 +192,18 @@ Implement an **offline-only** helper under `research/r345_stage0/`; do not edit 
 
 - Reproduce the official and active LEBT score branches from the exact source, including optional hybrid behavior only when the resolved config activates it.
 - Reuse the actual covariance inverse construction/processing and the runtime Ca vector. Do not add logdet/prior terms.
-- On frozen features and frozen state, compare helper scores against the canonical `Appr.eval` prediction path for both branches. Require maximum absolute score difference (le 10^{-6}) and identical argmax on the same examples.
+- On frozen features and frozen state, compare helper scores against the canonical `Appr.eval` prediction path for both branches. Require maximum absolute score difference \(\le 10^{-6}\) and identical argmax on the same examples.
 - Confirm the helper includes all seen classes in the same order as `means`, `covs_inverted`, and `task_offset`.
 
 If exact parity fails, stop. No score-preservation experiment can proceed on an approximate readout.
 
 ### 5.3 Teacher reliability and support diagnostics
 
-Proceed only if the exact artifacts needed to construct both (mathcal G_t^-) and (mathcal G_t^+) exist.
+Proceed only if the exact artifacts needed to construct both \(\mathcal G_t^-\) and \(\mathcal G_t^+\) exist.
 
 - Generate independent held-out synthetic query nodes from each old stored Gaussian. These are feature-space statistics samples, not old images or replay.
-- Construct current-class old-space proxy moments only from current-task examples passed through the exact (D_g) path; construct current-space current-class moments from the exact H6 statistics. Do not omit new classes from the all-seen score vector.
-- Use separate fit nodes for (Sigma_c^+) and held-out query nodes for score evaluation. Report sample-count convergence of the moment/readout diagnostics; this is numerical calibration, not a hyperparameter search.
+- Construct current-class old-space proxy moments only from current-task examples passed through the exact \(D_g\) path; construct current-space current-class moments from the exact H6 statistics. Do not omit new classes from the all-seen score vector.
+- Use separate fit nodes for \(\Sigma_c^+\) and held-out query nodes for score evaluation. Report sample-count convergence of the moment/readout diagnostics; this is numerical calibration, not a hyperparameter search.
 - Report, by protocol, seed, boundary, task age and old class:
   1. old-space teacher top-1 accuracy against the generating Gaussian class;
   2. current student top-1 accuracy on the same held-out old support;
@@ -209,7 +211,7 @@ Proceed only if the exact artifacts needed to construct both (mathcal G_t^-) and
   4. old-to-new takeover rate;
   5. normalized centered score-profile error;
   6. pairwise-margin sign agreement;
-  7. fraction of support points satisfying the pointwise (gamma/2) sufficient condition.
+  7. fraction of support points satisfying the pointwise \(\gamma/2\) sufficient condition.
 - Resample/stratify by class for uncertainty; do not treat thousands of support points from one Gaussian as independent task seeds.
 - If the old-space teacher is less accurate than the current student beyond class-bootstrap uncertainty, it is not a safe target: return `FAIL_TEACHER_UNRELIABLE`. Do not train to imitate a worse teacher.
 
@@ -217,15 +219,11 @@ Proceed only if the exact artifacts needed to construct both (mathcal G_t^-) and
 
 If the exact adapter, D map, current-task paired features and Gaussian state are available:
 
-- Compute (L_{mathrm{DSP}}), (L_{A,0}), and their gradients on cloned/frozen snapshots. Do not call `optimizer.step()`.
-- Verify (
-abla L_{mathrm{DSP}}) is finite and nonzero on (A_g), and exactly absent from backbone and (D_g) parameters.
-- Verify the student-statistics path is differentiable; report the separate gradient contribution through mapped queries and through ((mu_c^+,Sigma_c^+,Pi_c^+)).
-- Compute the directional derivative of the **held-out** score-profile error along (-
-abla_A L_{mathrm{DSP}}). It must predict a reduction in held-out error in at least two of three seeds in each protocol where complete snapshots exist.
-- Report (|
-abla_A L_{mathrm{DSP}}|/|
-abla_A L_{A,0}|) and cosine similarity. Do not tune the coefficient. If the score gradient is numerically negligible, overwhelms the base adapter gradient by orders of magnitude, or systematically conflicts with held-out error/current-pair fit, kill the proposal.
+- Compute \(L_{\mathrm{DSP}}\), \(L_{A,0}\), and their gradients on cloned/frozen snapshots. Do not call `optimizer.step()`.
+- Verify \(\nabla L_{\mathrm{DSP}}\) is finite and nonzero on \(A_g\), and exactly absent from backbone and \(D_g\) parameters.
+- Verify the student-statistics path is differentiable; report the separate gradient contribution through mapped queries and through \((\mu_c^+,\Sigma_c^+,\Pi_c^+)\).
+- Compute the directional derivative of the **held-out** score-profile error along \(-\nabla_A L_{\mathrm{DSP}}\). It must predict a reduction in held-out error in at least two of three seeds in each protocol where complete snapshots exist.
+- Report \(\|\nabla_A L_{\mathrm{DSP}}\|/\|\nabla_A L_{A,0}\|\) and cosine similarity. Do not tune the coefficient. If the score gradient is numerically negligible, overwhelms the base adapter gradient by orders of magnitude, or systematically conflicts with held-out error/current-pair fit, kill the proposal.
 
 No adapter fitting, no fine-tuning, no optimizer step, and no benchmark training are authorized in Stage 0.
 
@@ -244,9 +242,9 @@ Commit only the offline script, tests, manifests and report under `research/r345
 
 ## 6. Conditional next step — not authorized yet
 
-Only if Stage 0 returns `PASS_OFFLINE_FEASIBILITY` will Brain author a separate implementation PR for the single (L_{mathrm{DSP}}) addition. The planned comparison would keep QMC-GC's transport rule and every other H6 setting fixed, so the only candidate/control difference is the new adapter loss. Existing exact R343 10ep B0/QMC-GC controls and R344 30ep B0/QMC-GC controls should be reused where identities match; do not rerun them.
+Only if Stage 0 returns `PASS_OFFLINE_FEASIBILITY` will Brain author a separate implementation PR for the single \(L_{\mathrm{DSP}}\) addition. The planned comparison would keep QMC-GC's transport rule and every other H6 setting fixed, so the only candidate/control difference is the new adapter loss. Existing exact R343 10ep B0/QMC-GC controls and R344 30ep B0/QMC-GC controls should be reused where identities match; do not rerun them.
 
-The later ladder would be 10ep (ightarrow) 30ep, with P0/P3 independently required to beat protocol-matched official B0 on all three canonical metrics and meet the frozen 80% final-task coverage gate. No 200ep follows automatically; Brain must separately authorize it after reviewing the 30ep evidence.
+The later ladder would be 10ep \(\rightarrow\) 30ep, with P0/P3 independently required to beat protocol-matched official B0 on all three canonical metrics and meet the frozen 80% final-task coverage gate. No 200ep follows automatically; Brain must separately authorize it after reviewing the 30ep evidence.
 
 ## 7. Explicit prohibitions
 
@@ -260,8 +258,8 @@ The later ladder would be 10ep (ightarrow) 30ep, with P0/P3 independently requi
 
 ## 8. Brain's current bet and falsification condition
 
-**Bet:** the remaining promising direction is to make the existing (A_g) fit decision-sufficient on the old Gaussian support it already transports. The specific gap is that H6 fits (A_g) on current-task paired features, then uses it to move old Gaussian support; current-task MSE/cycle alignment does not directly constrain the deployed all-seen score profile on that old support.
+**Bet:** the remaining promising direction is to make the existing \(A_g\) fit decision-sufficient on the old Gaussian support it already transports. The specific gap is that H6 fits \(A_g\) on current-task paired features, then uses it to move old Gaussian support; current-task MSE/cycle alignment does not directly constrain the deployed all-seen score profile on that old support.
 
 **Falsification:** if the D-derived old-space teacher is not at least as reliable as the current student on held-out old Gaussian support, if exact score parity is impossible, or if the A-only score gradient does not reduce held-out profile error without a severe conflict with the current-pair objective, close this direction before any benchmark training.
 
-**Evidence status:** R344 canonical metrics and per-task coverage are verified report data; score algebra is a direct derivation; the causal link from (L_{mathrm{DSP}}) to terminal accuracy is unproven and must be tested.
+**Evidence status:** R344 canonical metrics and per-task coverage are verified report data; score algebra is a direct derivation; the causal link from \(L_{\mathrm{DSP}}\) to terminal accuracy is unproven and must be tested.

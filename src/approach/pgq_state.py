@@ -169,6 +169,83 @@ def cloud_shape_stats(X: torch.Tensor):
         }
 
 
+def ca_gate_telemetry(dists, ca_states, beta=0.08):
+    """Numerically identical local copy of bicyc_lebt.ca_protect_gate (eval only).
+
+    Kept local to avoid a circular import: bicyc_lebt imports pgq_state.
+    The Stage-0.1 test suite checks exact parity against the canonical function.
+    """
+    c_min, c_max = ca_states.min(), ca_states.max()
+    span = (c_max - c_min) if float(c_max - c_min) > 1e-8 else None
+    norm_ca = ((ca_states - c_min) / span) if span is not None else torch.zeros_like(ca_states)
+    return (1.0 - beta * norm_ca).clamp(min=0.5, max=1.0).unsqueeze(0)
+
+
+def telemetry_scores(appr, features, means, invs, n_seen):
+    """Deployed primary-readout scores for evaluation-only telemetry.
+
+    Mirrors bicyc_lebt.Appr.eval / _evaluate_raw_gate exactly:
+      official branch when LEBT inactive or lebt_scope == 'train';
+      LEBT raw+Ca gate otherwise, with optional early-task hybrid.
+    Returns (scores, meta); scores is (batch, n_seen), higher is better.
+    """
+    lebt_active = bool(getattr(appr, "lebt_active", False))
+    scope = str(getattr(appr, "lebt_scope", "full") or "full")
+    if not torch.isfinite(means).all() or not torch.isfinite(invs).all():
+        raise RuntimeError("non-finite Gaussian readout state in telemetry")
+    if (not lebt_active) or scope == "train":
+        if bool(getattr(appr, "is_normalization", True)):
+            diff = (F.normalize(features.unsqueeze(1), p=2, dim=-1)
+                    - F.normalize(means.unsqueeze(0), p=2, dim=-1))
+        else:
+            diff = features.unsqueeze(1) - means.unsqueeze(0)
+        res = diff.unsqueeze(2) @ invs.unsqueeze(0)
+        res = res @ diff.unsqueeze(3)
+        dist = res.squeeze(2).squeeze(2)
+        return -dist, {
+            "readout_kind": "official_normalized_mahalanobis",
+            "lebt_active": lebt_active, "lebt_scope": scope,
+            "beta": None, "hybrid_tasks": 0, "hybrid_weight": None,
+        }
+    beta = float(os.environ.get("GLIA_ASG_PROT", 0.08) or 0.08)
+    hybrid_tasks = int(os.environ.get("GLIA_EVAL_HYBRID_EARLY_TASKS", "0") or 0)
+    hybrid_weight = float(os.environ.get("GLIA_EVAL_HYBRID_WEIGHT", "1.0") or 1.0)
+    ca = getattr(appr, "class_ca_states", None)
+    if ca is None:
+        raise RuntimeError("LEBT telemetry requires class_ca_states")
+    ca = ca[:n_seen].detach().float()
+    if not torch.isfinite(ca).all():
+        raise RuntimeError("non-finite Ca state in telemetry")
+    diff = features.unsqueeze(1) - means.unsqueeze(0)
+    res = diff.unsqueeze(2) @ invs.unsqueeze(0)
+    res = res @ diff.unsqueeze(3)
+    dist = res.squeeze(2).squeeze(2).clamp_min(0)
+    gate = ca_gate_telemetry(dist, ca, beta)
+    scores = -(dist * gate)
+    if hybrid_tasks > 0:
+        offsets = list(getattr(appr, "task_offset", [0]))
+        n_early = int(offsets[min(hybrid_tasks, len(offsets)) - 1])
+        n_early = min(n_early, n_seen)
+        if n_early > 0:
+            feat_n = F.normalize(features, p=2, dim=-1)
+            mean_n = F.normalize(means[:n], p=2, dim=-1)
+            diff_n = feat_n.unsqueeze(1) - mean_n.unsqueeze(0)
+            res_n = diff_n.unsqueeze(2) @ invs.unsqueeze(0)
+            res_n = res_n @ diff_n.unsqueeze(3)
+            dist_n = res_n.squeeze(2).squeeze(2).clamp_min(0)
+            raw = (dist * gate)[:, :n_early]
+            scores[:, :n_early] = -((1.0 - hybrid_weight) * raw + hybrid_weight * dist_n[:, :n_early])
+        readout_kind = "lebt_raw_ca_hybrid"
+    else:
+        readout_kind = "lebt_raw_ca_gate"
+    return scores, {
+        "readout_kind": readout_kind,
+        "lebt_active": lebt_active, "lebt_scope": scope,
+        "beta": beta, "hybrid_tasks": hybrid_tasks,
+        "hybrid_weight": hybrid_weight if hybrid_tasks > 0 else None,
+    }
+
+
 def _host_rss_mb():
     try:
         with open("/proc/self/status", "r", encoding="utf-8") as fh:
@@ -439,21 +516,15 @@ class QuadratureState:
         total_correct = 0
         total_count = 0
         conf_old_new = np.zeros((2, 2), dtype=np.int64)  # [true_is_old, pred_is_old]
-        appr.model.eval()
+        pred_hash = hashlib.sha256()
+        score_meta = {}
         for images, target in val_loader:
             images = images.to(appr.device, non_blocking=True)
             target = target.long().to(appr.device)
             features = appr.model(images)
-            if getattr(appr, "is_normalization", False):
-                diff = (F.normalize(features.unsqueeze(1), p=2, dim=-1)
-                        - F.normalize(means.unsqueeze(0), p=2, dim=-1))
-            else:
-                diff = features.unsqueeze(1) - means.unsqueeze(0)
-            res = diff.unsqueeze(2) @ invs.unsqueeze(0)
-            res = res @ diff.unsqueeze(3)
-            dist = res.squeeze(2).squeeze(2)
-            pred = dist.argmin(dim=1)
-            scores = -dist
+            scores, score_meta = telemetry_scores(appr, features, means, invs, n_seen)
+            pred = scores.argmax(dim=1)
+            pred_hash.update(pred.detach().cpu().numpy().astype(np.int32).tobytes())
             s_y = scores.gather(1, target.unsqueeze(1)).squeeze(1)
             masked = scores.clone()
             masked.scatter_(1, target.unsqueeze(1), float("-inf"))
@@ -474,8 +545,11 @@ class QuadratureState:
                 old_all_correct += int(hit[old_mask].sum())
                 old_count += int(old_mask.sum())
                 if n_old_stage > 0:
-                    dist_old = dist[:, :n_old_stage]
-                    pred_old = dist_old.argmin(dim=1).detach().cpu().numpy()
+                    # Restricted-prototype diagnostic: same primary readout formula,
+                    # but competition limited to old classes only.
+                    old_scores, _ = telemetry_scores(
+                        appr, features, means[:n_old_stage], invs[:n_old_stage], n_old_stage)
+                    pred_old = old_scores.argmax(dim=1).detach().cpu().numpy()
                     old_old_correct += int((pred_old[old_mask] == y_np[old_mask]).sum())
             new_mask = ~old_mask
             if new_mask.any():
@@ -504,6 +578,8 @@ class QuadratureState:
             "stage": int(stage),
             "eval_task": int(t),
             "split": split,
+            "pred_sha256": pred_hash.hexdigest(),
+            **score_meta,
             "n_seen": n_seen,
             "n_old_stage": n_old_stage,
             "n_samples": int(total_count),

@@ -1,0 +1,24 @@
+{
+ "b0_official_commit": [
+  "73c9717621cfdb9d47d2a07b74809b1c2156a046"
+ ],
+ "candidate_Z_sha_by_seed": {
+  "0": [
+   "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299"
+  ],
+  "1": [
+   "c0bb18f9c4aaa4299a3b09574892246a2d67a5a823a7af796515ba4c75178c24"
+  ],
+  "2": [
+   "5c58cfcaf786bea19c517b77f2b1e9d7eef5e40e60da963f0c38463b83432be3"
+  ]
+ },
+ "candidate_cloud_count_always_zero": true,
+ "candidate_commit": [
+  "56bab2f78020002de2ba500e3cf43c41f42ababd"
+ ],
+ "candidate_source_manifest": [
+  "84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb"
+ ],
+ "diag_cloud_count_note": "QMC-GC diag cloud_count counts last mapped/hash entries, not persistent clouds; persistent cloud count verified zero in Stage 0 audit"
+}

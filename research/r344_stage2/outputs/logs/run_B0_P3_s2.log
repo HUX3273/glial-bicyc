@@ -1,0 +1,112 @@
+============================================================================================================
+Arguments =
+	approach: bicyc
+	batch_size: 256
+	clipping: 1.0
+	datasets: ['cifar100_icarl']
+	eval_on_train: False
+	exp_name: B0-H6WEIGHT_P3_30ep_s2
+	extra_aug: 
+	fix_bn: False
+	gpu: 0
+	gridsearch_tasks: -1
+	keep_existing_head: False
+	last_layer_analysis: False
+	log: ['disk']
+	lr: 0.1
+	lr_factor: 3
+	lr_min: 0.0001
+	lr_patience: 5
+	momentum: 0.9
+	multi_softmax: False
+	nc_first_task: 5
+	nepochs: 30
+	network: resnet18
+	no_cudnn_deterministic: False
+	num_tasks: 20
+	num_workers: 4
+	pin_memory: False
+	pretrained: False
+	results_path: /data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344/B0-H6WEIGHT-P3_s2_73c9717621cf_B0H6W30P3R344
+	save_models: False
+	seed: 2
+	stop_at_task: 0
+	use_test_as_val: False
+	use_valid_only: False
+	warmup_lr_factor: 1.0
+	warmup_nepochs: 0
+	weight_decay: 0.0005
+============================================================================================================
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and will be removed in 0.15, please use 'weights' instead.
+  warnings.warn(
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and will be removed in 0.15. The current behavior is equivalent to passing `weights=None`.
+  warnings.warn(msg)
+Approach arguments =
+	DA_lr: 0.0
+	DA_wd: 0.0
+	N: 10000
+	S: 64
+	adaptation_strategy: full
+	alpha: 1.0
+	beta: 1.0
+	classifier: bayes
+	criterion: ce
+	distillation: projected_bi
+	fp_use_grad_norm: False
+	lamb: 1.0
+	lambda_bi: 2.95
+	lambda_cycle: 2.0
+	lambda_fp_ce: 0.0
+	lambda_fp_gn: 0.0
+	lambda_pair: 0.05
+	lr_adapter: 0.01
+	lr_backbone: 0.01
+	multiplier: 32
+	nnet: resnet18
+	normalize: True
+	pair_preserve: True
+	pretrained_net: False
+	rho_ce: 0.0
+	rotation: True
+	shrink: 0.0
+	use_224: False
+============================================================================================================
+Files already downloaded and verified
+Files already downloaded and verified
+[(0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (11, 5), (12, 5), (13, 5), (14, 5), (15, 5), (16, 5), (17, 5), (18, 5), (19, 5)]
+************************************************************************************************************
+Task  0
+************************************************************************************************************
+### Training backbone ###
+Traceback (most recent call last):
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py", line 277, in <module>
+    raise SystemExit(main())
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py", line 238, in main
+    main_incremental.main(argv)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/main_incremental.py", line 285, in main
+    appr.train(t, trn_loader[t], val_loader[t], all_val_loader=val_loader)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/incremental_learning.py", line 56, in train
+    self.train_loop(t, trn_loader, val_loader, all_val_loader=all_val_loader)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc.py", line 350, in train_loop
+    self.train_backbone(t, trn_loader, val_loader, num_classes_in_t)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc.py", line 451, in train_backbone
+    features = self.model(images)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/models/resnet18.py", line 87, in forward
+    x = self.layer1(x)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/container.py", line 139, in forward
+    input = module(input)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/models/resnet18.py", line 26, in forward
+    out = self.bn1(out)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/batchnorm.py", line 168, in forward
+    return F.batch_norm(
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/functional.py", line 2438, in batch_norm
+    return torch.batch_norm(
+RuntimeError: CUDA out of memory. Tried to allocate 64.00 MiB (GPU 0; 10.76 GiB total capacity; 583.91 MiB already allocated; 26.44 MiB free; 602.00 MiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF

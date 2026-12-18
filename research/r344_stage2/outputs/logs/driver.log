@@ -1,0 +1,24 @@
+[driver] START QMC_GC_P0_s0 gpu=1 pid=23659
+[driver] START QMC_GC_P0_s1 gpu=2 pid=23660
+[driver] START QMC_GC_P0_s2 gpu=3 pid=23661
+[driver] START QMC_GC_P3_s0 gpu=4 pid=23662
+[driver] START QMC_GC_P3_s1 gpu=5 pid=23663
+[driver] START QMC_GC_P3_s2 gpu=6 pid=23664
+[driver] START B0_P3_s0 gpu=7 pid=23665
+[driver] END B0_P3_s0 rc=1 20.0s
+[driver] START B0_P3_s1 gpu=7 pid=32314
+[driver] END B0_P3_s1 rc=1 20.0s
+[driver] START B0_P3_s2 gpu=7 pid=41579
+[driver] END B0_P3_s2 rc=1 20.0s
+[driver] END QMC_GC_P0_s1 rc=0 1861.8s
+[driver] END QMC_GC_P0_s2 rc=0 1941.9s
+[driver] END QMC_GC_P0_s0 rc=0 2102.1s
+[driver] END QMC_GC_P3_s2 rc=0 3343.4s
+[driver] END QMC_GC_P3_s0 rc=0 3383.4s
+[driver] END QMC_GC_P3_s1 rc=0 3583.6s
+{
+ "n_jobs": 9,
+ "n_ok": 6,
+ "n_failed": 3,
+ "elapsed_sec": 3583.603806734085
+}

@@ -1,0 +1,86 @@
+{
+ "done": [
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py",
+    "--arm",
+    "B0-H6WEIGHT",
+    "--nepochs",
+    "30",
+    "--seed",
+    "0",
+    "--protocol",
+    "P3",
+    "--tag",
+    "B0H6W30P3R344",
+    "--gpu",
+    "1",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1"
+   ],
+   "elapsed_sec": 1821.819768190384,
+   "gpu": 1,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r344_stage2_outputs/logs/run_B0_P3_s0_RETRY1.log",
+   "pid": 3795,
+   "rc": 0,
+   "run_root": "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1",
+   "seed": 0
+  },
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py",
+    "--arm",
+    "B0-H6WEIGHT",
+    "--nepochs",
+    "30",
+    "--seed",
+    "1",
+    "--protocol",
+    "P3",
+    "--tag",
+    "B0H6W30P3R344",
+    "--gpu",
+    "2",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1"
+   ],
+   "elapsed_sec": 1821.819499015808,
+   "gpu": 2,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r344_stage2_outputs/logs/run_B0_P3_s1_RETRY1.log",
+   "pid": 3796,
+   "rc": 0,
+   "run_root": "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1",
+   "seed": 1
+  },
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py",
+    "--arm",
+    "B0-H6WEIGHT",
+    "--nepochs",
+    "30",
+    "--seed",
+    "2",
+    "--protocol",
+    "P3",
+    "--tag",
+    "B0H6W30P3R344",
+    "--gpu",
+    "3",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1"
+   ],
+   "elapsed_sec": 1821.8191154003143,
+   "gpu": 3,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r344_stage2_outputs/logs/run_B0_P3_s2_RETRY1.log",
+   "pid": 3797,
+   "rc": 0,
+   "run_root": "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1",
+   "seed": 2
+  }
+ ],
+ "n": 3
+}

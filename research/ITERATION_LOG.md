@@ -4416,3 +4416,21 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **C022 盘点（只读）。** `runs/C022_STAGE30_R336/` 6 个 30ep 目录（P0/P3×3 seeds）只有 JSON/log/diag，**无任何 tals bundle / task-local transport adapter / P_A / pre-post Gaussian 状态快照**；R340 不能把 C022 的逐任务模式归因于闭合机制，也未启动任何 C022 replay。
 
 **R340 最终裁决：`readout_divergence_without_robust_terminal_link`。** 重复 Gaussian 闭合缺陷在分布/矩层面真实且大（Levels A/B），并系统性降低精确 Gaussian readout 对旧类云的读取（Level C）；但**未能建立**其与真实旧任务终局精度的稳健联系（P0 弱、P3 配对方向相反、B0 P3 无关联、条件回归符号混合）。按任务书决策树：**suggestive, not validated**；Executor 在 R340 下**不提出**新 loss / 修正，交 Brain 做机制层裁决。限制：frozen-map open-loop（不重训 backbone/LEBT/adapters）、Gaussian surrogate 非真实旧图像、QMC 2048 一步对账 ~1.05–1.10× MC 变异、合成 readout 诊断非官方指标、类内依赖与 12/18 cluster。下一步（需 Brain 授权，不在 R340 范围）：(1) 若 Brain 认为值得，设计带预注册 falsifier 的 closed-loop / Gaussian-state 修正检验；(2) 不把 C022 hop 模式从 R330 外推；如需 C022 归因需另行授权的 instrumented replay；(3) 80% 逐任务覆盖门协议同步仍待 Brain/Executor 后续处理（R340 未改协议/注册表/源码）。
+
+---
+
+## R341 Stage 0 — PGQ / QMC-GC 实现与预检完成（只读；无训练，等待 Brain 放行 10ep）
+
+**任务书与分支。** Brain `brain/r341-persistent-gaussian-quadrature` @ `cbe27f84b8fad07eb0562e2b6cf1f14259a75524`（PR #31 head）；PR #31 已由 Executor **fast-forward 合并**到 `executor/h6-autoresearch`（`df4a865..cbe27f8`）并推送，只新增 R341 任务书与 `EXPERIMENT_PROTOCOL.md` 的 80% 逐任务覆盖规则；未改任何 Brain 分支，PR #30 仍 open/未合并。**执行提交 `e254b015359a54c22e9118617e07a4a6185dce3b`**（父提交 `cbe27f8`）。Stage 0 完成，未启动 10ep/30ep/200ep，无训练/optimizer/backward/旧图像使用。
+
+**实现（唯一机制）。** 新增 `src/approach/pgq_state.py`：`derive_quadrature_seed(run_seed,S)` 仅依赖 run seed 与 S；N=10000/S=64 的 whitened scrambled-Sobol 高斯设计 Z（`ndtri`→中心化→无偏协方差白化→float32，mean |max| 8.52e-10、cov Fro dev 8.77e-8、Z SHA256 `f542c7f9…`）；PGQ 在类别出生时以 `X_c=mu_c+Z L_c^T` 初始化一次，之后每边界只推进同一 CPU float32 云（`A_g` 前单类搬到设备、映射后搬回 CPU），矩估计与原有 `shrink_cov`/`covs_raw`/readout 完全不变；QMC-GC 用同一 Z/N/Cholesky/估计器，但每边界从当前单 Gaussian 重新生成并丢弃云。两者唯一差异是云是否持久。`safe_cholesky_pgq` 是官方 `_safe_cholesky` 精确副本并显式记录 jitter/fallback，非有限输入/结果 fail-closed。`H6InvariantConfig` 末尾追加 `quadrature_state_mode`（默认 `off`）；`candidate_h6_config` 增加 `PGQ`（candidate）与 `QMC-GC`（matched control，非候选）；`bicyc_lebt_apg` 仅为两种变体创建状态并对 variant/mode 不一致、缺 run seed、`adaptation_strategy!=full/diag`、`GLIA_IUSM=1` fail-closed；`bicyc_lebt` 在 `create_distributions` 出生钩与 `_adapt_routed`/`_adapt_unrouted_quadrature` 状态写入钩接入（后者是官方 adapter 路径的 H6-local 副本，覆盖 t<5 未启用 LEBT 的边界）。runner 仅为两变体写 `GLIA_H6_RUN_SEED` 与 PGQ diag/eval JSONL 路径并写入 `runtime_identity.json`。B0、legacy H6、所有 loss/optimizer/router/APG/readout 均未改动。
+
+**配置身份。** `outputs/config_check.json` all_ok=true：H6 base run hash `c97379ecb865e80c…`；PGQ `7dc3b3a4f5148ba3…`、QMC-GC `c161a2f7f5f7d2fc…`，与 base 的唯一差异为 `GLIA_H6_VARIANT`。解析配置 N=10000、S=64、`adaptation_strategy=full`、Bayes、`--normalize`、`lambda_bi=2.95`；runner 无 `--N` 覆盖。
+
+**基线核验（不重跑）。** `outputs/baseline_identity_check.json`：**12/12** B0-H6WEIGHT 单元（P0/P3×10ep/30ep×seeds 0/1/2）全部通过：official commit `73c9717`、clean tree、lambda_bi 2.95、协议/seed/预算/类数一致、acc_tag SHA256 匹配、canonical 指标与 registry 重算一致；无缺失单元。
+
+**测试与数学等价性。** `outputs/stage0_tests.log`：**66/66 tests OK**（57 个既有 + 9 个 R341 新测试）。测试 1 task-0 初始化 hash/矩一致；2 Z 矩误差与 SHA256 确定性；3 仿射映射解析矩一致、rank-deficient 用官方 jitter 策略并记录、NaN fail-closed；4 identity adapter 状态写入逐类一致；5 固定 GELU MLP：hop1 完全一致，hop2 分离（Δμ=6.39e-5、cov_fro=0.0470、Bures W2=0.00481；PGQ skew 0.276 vs QMC-GC 0.117，hash 不同）；6 无梯度进入训练路径（Z/cloud/Y `requires_grad=False`、MLP grad 为 None）；7 Python/NumPy/Torch CPU/CUDA RNG 不变；8 append-only diag 字段齐全、状态 hash 随云变化、缺云/坏配置 raise；9 legacy 默认 `off`、57 既有测试不变。
+
+**一次 task-0/单边界非训练 smoke。** `outputs/stage0_smoke.json` all_ok=true：100 类、N=10000、S=64、CPU；出生 2.17 s（PGQ/QMC-GC 100/100 hash 一致，矩误差 ≤1.2e-7）；单边界全尺寸 GELU 映射 10.24 s（0.102 s/class，hop1 映射 hash 一致）；host RSS 264.6→616.3 MB（Δ≈351.7 MB；理论云 244 MiB + Z 2.44 MB；CUDA 未用，Stage 1/2 将记录）；eval-only telemetry 在合成 64-D batch 上给出有限 per-class margin、old-only/all-seen accuracy 与 old-vs-new confusion；RNG 隔离、no-training 断言全过。
+
+**停止与下一步。** Stage 0 仅做实现/身份/数学等价性/测试与一次非训练 smoke；**没有** 10ep/30ep/200ep 结果，也没有新 loss 或候选晋级。交付物在 `research/r341_pgq_stage0/`（报告、源码 diff、source hashes、基线/配置/smoke JSON、测试日志、diag JSONL、脚本）。Executor 在此停止，交 Brain 审阅实现身份与测试证据并决定是否放行 Stage 1 10ep；若放行，将按任务书跑 PGQ 与 QMC-GC × P0/P3 × seeds 0/1/2 共 12 个 10ep run，复用已核验 B0 身份，不自行授权 200ep。

@@ -179,3 +179,19 @@ No GPU experiment is authorized by this document. Brain owns repository/history 
 - 10ep/30ep task-wise outputs and automatic gates, including the new 80% coverage rule.
 
 At that point a separate executor taskbook will specify implementation and staged runs. No 200ep authorization can bypass either the three-metric G30 gate or the 80% per-task terminal-accuracy gate.
+
+
+## 9. R340 — repeated Gaussian closure is the next falsifiable mechanism audit
+
+R337's C022 per-task terminal margins correlate strongly with the number of subsequent old-class transport boundaries (P0 Pearson r = -0.951; P3 r = -0.882; Spearman -0.964/-0.889). This is retrospective association only, not causal evidence. It motivates testing whether repeated nonlinear A transport followed by single-Gaussian moment matching discards higher-order structure that later A maps convert into mean/covariance and readout-margin errors.
+
+This is deliberately distinct from the rejected ECAF-R2 D∘A distribution objective and ECAF-R3 A-output pairwise Mahalanobis preservation. The primary comparison is:
+- the H6 path: apply each saved task-local A_g, moment-match, apply the exact source covariance processing, and use that Gaussian as the next input;
+- the no-intermediate-projection counterfactual: propagate the same birth-Gaussian feature-space particles through the same saved A_g sequence without re-Gaussianizing between boundaries.
+
+R340 is an offline-only audit of the 18 R330 state-trajectory runs (P0/P3 × B0-H6WEIGHT/C016/C017 × seeds 0/1/2), 270 task bundles. It tests non-Gaussianity, cumulative moment divergence, and exact saved Mahalanobis readout margin impact, then joins those outputs to canonical terminal task accuracy. It also inventories any C022 saved state artifacts read-only; without them it must not claim direct causal attribution to C022.
+
+No candidate or training is authorized. If R340 finds only non-Gaussianity without downstream moment/readout/accuracy consequences, reject the mechanism. If it finds downstream divergence but no relationship to old-task accuracy, do not implement a correction. Only if the full chain is supported will Brain derive one H6-internal state-transport correction.
+
+Executor taskbook: research/R340_REPEATED_GAUSSIAN_CLOSURE_AUDIT.md  
+Commit: 107c9fd391fe3e98cb9368419c94a395c2f987e0  

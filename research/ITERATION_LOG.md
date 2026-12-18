@@ -4373,3 +4373,46 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **执行（用户指令：“如果不是就停止实验”）。** 终止 C023 的 10ep screen：杀掉 `cycle26_r337_c023_screen10.sh` 与全部 `run_h6_reset.py ... C023` 进程（18:41 CST，最后一枚 P3 s2 pid 用 SIGKILL 清除）；本地看门狗 task `KxA6CV` 已停止；服务器 6 张卡已空出（GPU1/2/3/4/5/7 3 MiB、0%）。C023 的 6 个未完成 run 目录保留为 append-only 证据（`runs/C023_SCREEN10_R337/*`，无 summary，**未删除、未改造**），不作为任何结论的证据。本轮没有其它在跑任务。
 
 **状态变更。** R337/C023 中止（未产生任何可评估结果）；C022 的 `NOT_YET@30ep` 结论不变，且逐任务核对显示其 30ep 效应本就集中在后段任务（早期任务显著低于 B0）。campaign 现无在跑候选、无在跑 watchdog；等待下一轮授权/指令。
+
+---
+
+## R340 — Repeated Gaussian Closure and Transport Non-associativity Audit（离线只读机制审计；无训练/无候选/无新 run）
+
+**任务书身份。** Brain 分支 `brain/r338-h6-mathematical-reconstruction` @ `f3d9469024e4cdfe49c5e5008740ee04054f5188`；PR #30 head `6aca91573f58fbef40d0d7cd1c3374b9ce9e1eba`（base executor HEAD `e2cb8be628b6aff47cf8944d5472a8768446ae50`）；taskbook blob SHA256 `b1b42fbbbecdbc10d308513598a599ef6d2ab82cb6bd46dbe0043777056cf910`。Executor 未合并 PR #30、未改动任何 Brain 分支；**analysis-only**：无训练、无 optimizer、无 backward、无旧图像 replay、无候选实现、无 10ep/30ep/200ep。**执行提交 `3d4fe6c20ec991b56eb7ef19c38cf54e022d7f7c`**（`executor/h6-autoresearch`，父提交 `e2cb8be`）；全部交付物在 `research/r340_gaussian_closure_audit/`。
+
+**输入核验。** R330 evidence manifest（SHA256 `16937a29...`）全部 probe/script/verification/bundle-manifest 与 R331A manifest 级校验通过；**270/270 bundles 完整、3780/3780 文件 SHA256+字节数匹配**；252 个 k>=1 bundle 的 `stats_pre(k)==stats_post(k-1)` 最大差 **0.0**；行数与 wrapper 语义全过；18/18 run 身份（H6 commit/source-manifest/run-config hash；B0 official `73c9717`）与 canonical 指标重算一致。**缺失项仅 18 个 `task00/transport_adapter_state.pt` absent 标记（协议设计，task0 无 transport）**，无损坏/缺失文件；`fv_c017_30.txt` 不在 R330 evidence 目录（R331 交接遗漏），其 SHA256 与 executor `work_gate0/fv_c017_30.txt` 一致并据此核验。分析前后输入哈希逐字节一致。
+
+**源重建与校准。** 重建 `A_g(z)=z+(MLP(z)-z)P_A`（routed H6 t>=5）与 `A_g(z)=MLP(z)`（B0 及 H6 t<5，unwrapped）；状态协方差处理为 `shrink_cov(cov,0)=cov+1e-8I`（`covs_raw` 不作采样协方差）；readout `inv(norm_cov(symmetrize(shrink_cov(covs,3))))` 与保存 `covs_inverted` 最大差 <=1e-6。对 120/120 归档 R330 probe 的 transport 诊断精确复现（support error 最大差 8.94e-8，mean/cov 诊断差 0.0）。QMC 设计：2048 粒子、64 维 scrambled Sobol-normal（seed 20261218）再矩匹配到精确零均值/无偏样本协方差 I（Z SHA256 `1f1f13c3...`；独立参考设计 Z_ref `88aee25e...` 仅用于 design-null）；128 个固定单位随机投影方向。153 个分层 (run,class,hop) 对的一步 QMC 对账：512/1024/2048 的 z_mu 均值 1.066/1.055/1.051，z_cov 1.741/1.269/1.098，全部 z<=3；N=10000 MC 变异尺度 e_mu=0.00934、e_cov=0.03598；预链差 0.0、birth cov 处理差 0.0、Cholesky 无 jitter/fallback。identity-map 两路径 floor：d_mu<=2.3e-7、cov_fro<=1.5e-6、bures_norm<=4.2e-6（hop>=2 阈值 2.24e-7 / 1.52e-6 / 4.22e-6）。详细校准见 `calibration/QMC_CALIBRATION_REPORT.md`。
+
+**18 个 run cell（全部完成；12,600 个 old-class/class-boundary 行 = P0 4,050 + P3 8,550；57,060 条 readout class 行；1,008 条 boundary 汇总行）。**
+
+| proto | arm | seed | A_last | A_inc | F_last | P_w | run root |
+|---|---|---:|---:|---:|---:|---:|---|
+| P0 | B0-H6WEIGHT | 0 | 34.100 | 46.748 | 9.130 | 43.230 | R330_B0H6WEIGHT_P0_s0b |
+| P0 | B0-H6WEIGHT | 1 | 34.720 | 47.654 | 9.750 | 44.470 | R330_B0H6WEIGHT_P0_s1 |
+| P0 | B0-H6WEIGHT | 2 | 34.160 | 46.798 | 9.400 | 43.560 | R330_B0H6WEIGHT_P0_s2 |
+| P0 | C016 | 0 | 33.730 | 46.727 | 10.350 | 44.080 | R330_H6_C016_P0_s0b |
+| P0 | C016 | 1 | 34.200 | 47.545 | 10.540 | 44.740 | R330_H6_C016_P0_s1 |
+| P0 | C016 | 2 | 34.160 | 46.752 | 9.570 | 43.730 | R330_H6_C016_P0_s2 |
+| P0 | C017 | 0 | 32.420 | 46.403 | 11.450 | 43.870 | R330_H6_C017_P0_s0b |
+| P0 | C017 | 1 | 33.050 | 47.268 | 11.450 | 44.500 | R330_H6_C017_P0_s1 |
+| P0 | C017 | 2 | 32.810 | 46.542 | 10.770 | 43.580 | R330_H6_C017_P0_s2 |
+| P3 | B0-H6WEIGHT | 0 | 20.140 | 34.955 | 11.200 | 31.340 | R330_B0H6WEIGHT_P3_s0b |
+| P3 | B0-H6WEIGHT | 1 | 20.050 | 34.291 | 11.150 | 31.200 | R330_B0H6WEIGHT_P3_s1 |
+| P3 | B0-H6WEIGHT | 2 | 19.540 | 34.113 | 11.090 | 30.630 | R330_B0H6WEIGHT_P3_s2 |
+| P3 | C016 | 0 | 20.870 | 35.116 | 10.700 | 31.570 | R330_H6_C016_P3_s0b |
+| P3 | C016 | 1 | 20.570 | 34.616 | 11.620 | 32.190 | R330_H6_C016_P3_s1 |
+| P3 | C016 | 2 | 20.520 | 34.393 | 12.080 | 32.600 | R330_H6_C016_P3_s2 |
+| P3 | C017 | 0 | 17.550 | 33.774 | 13.070 | 30.620 | R330_H6_C017_P3_s0b |
+| P3 | C017 | 1 | 17.950 | 33.363 | 14.060 | 32.010 | R330_H6_C017_P3_s1 |
+| P3 | C017 | 2 | 17.990 | 33.247 | 14.440 | 32.430 | R330_H6_C017_P3_s2 |
+
+**结果（三层判据）。**
+1. **Level A（单步非高斯性）— SUPPORTED。** 六格 hop-1 超过 birth-Gaussian design-null SW1_norm p99（0.02582，零假设期望 1%）的 old-class 比例 21.8%–56.7%（P0 54.4/56.7/54.4%；P3 42.5/25.6/21.8%）；六格 hop-1 平均 skew_dim_absmean 0.0459–0.0557 均 > null p99 0.03679；kurt 0.0797–0.0867（null p99 0.0901）。
+2. **Level B（重复闭合矩发散）— SUPPORTED。** hop 1 两路径同粒子、矩差为 0；hop>=2 的 d_mu/cov_fro/bures_norm 超过 identity-floor p95 的比例在六格均为 **100%**；18/18 run 内 rho(metric, hops)=0.91–0.98；末边界 hop>=2 类 100% 超 floor。中位末边界 cov_fro：B0 P0/P3 0.053/0.105，C016 0.055/0.054，C017 0.045/0.048（floor ~1.5e-7）；B0 unwrapped 的累积发散大于 routed H6。
+3. **Level C（精确 Gaussian readout 影响）— SUPPORTED（readout divergence）。** 末边界实际 readout 下，连续云比 Gaussian 化投影云在 **99–100%** old classes 上 margin 更差；margin(cont)−margin(proj) 均值 P0 B0/C016/C017 = −0.0086/−0.0115/−0.0126，P3 = −0.0331/−0.0282/−0.0297，且随 hop 增大（如 P3 C017 hop1 −0.0045 → hop19 −0.0405）；用连续粒子统计构造 counterfactual readout 对连续查询 margin 仅改变 +0.0005..+0.0047，远小于 cont−proj 差距。注意：这些是合成特征空间诊断量，不是官方验证精度。
+4. **Level 3（与真实终局精度的稳健联系）— NOT SUPPORTED。** R330 各 arm 的终局精度与 remaining hops 关系很弱（Spearman −0.34..+0.12），**不呈现** C022 的 hop-精度梯度。H6 的 task-level rho(cov_fro, terminal acc) 两协议均为负（P0 C016 −0.094/C017 −0.078；P3 C016 −0.229/C017 −0.323；均 3/3 seeds 负），closure 块在 R330 诊断之外对终局精度增量 ΔR²=+0.166（cluster p=7.7e-9；含 B0 +0.089, p=6.3e-4；boundary accuracy ΔR²=+0.270, p=6.3e-9）。**但**：(i) P0 幅度弱（~−0.08..−0.09）；(ii) B0 P3 task-level 关联 ~0（+0.017）却有最大 closure 发散；(iii) 条件回归系数符号混合（bures −490±278、cov_fro −126±189 为负，但 d_mu +3696±1326、sw1 +1821±709 为正）；(iv) 配对 C016/C017−B0 在 P3 虽降低 closure，但跨任务 corr(Δacc, Δcov_fro) 为**正**（C016 +0.40..+0.52；C017 +0.67..+0.75），即 closure 降得更多的任务并未获得更多精度增益。D∘A 循环残差二次审计：在 closure 之后仍增量 ΔR²=+0.024（p=0.0038），但符号与 closure 相反且强共线（rho −0.51..−0.96），仅作次级统计。
+
+**C022 盘点（只读）。** `runs/C022_STAGE30_R336/` 6 个 30ep 目录（P0/P3×3 seeds）只有 JSON/log/diag，**无任何 tals bundle / task-local transport adapter / P_A / pre-post Gaussian 状态快照**；R340 不能把 C022 的逐任务模式归因于闭合机制，也未启动任何 C022 replay。
+
+**R340 最终裁决：`readout_divergence_without_robust_terminal_link`。** 重复 Gaussian 闭合缺陷在分布/矩层面真实且大（Levels A/B），并系统性降低精确 Gaussian readout 对旧类云的读取（Level C）；但**未能建立**其与真实旧任务终局精度的稳健联系（P0 弱、P3 配对方向相反、B0 P3 无关联、条件回归符号混合）。按任务书决策树：**suggestive, not validated**；Executor 在 R340 下**不提出**新 loss / 修正，交 Brain 做机制层裁决。限制：frozen-map open-loop（不重训 backbone/LEBT/adapters）、Gaussian surrogate 非真实旧图像、QMC 2048 一步对账 ~1.05–1.10× MC 变异、合成 readout 诊断非官方指标、类内依赖与 12/18 cluster。下一步（需 Brain 授权，不在 R340 范围）：(1) 若 Brain 认为值得，设计带预注册 falsifier 的 closed-loop / Gaussian-state 修正检验；(2) 不把 C022 hop 模式从 R330 外推；如需 C022 归因需另行授权的 instrumented replay；(3) 80% 逐任务覆盖门协议同步仍待 Brain/Executor 后续处理（R340 未改协议/注册表/源码）。

@@ -66,6 +66,9 @@ The source path in the current Executor code has the following semantics:
 1. At task boundary, the local transport adapter is created, optionally warm-started from the adapter learned during backbone training, and trained on current-task paired features.
 2. The task-local transport wrapper is \(A_g(z)=z+(A(z)-z)P_A\) for routed H6. B0 uses its saved unwrapped A map, matching the R330 convention.
 3. For each stored old class, samples are drawn from the stored pre-transport \((\mu_c,\Sigma_c)\), transformed by this task's A_g, and used to calculate the new mean and raw covariance.
+
+The audited R330 source builds the A/D MLP as Linear(S, 32S) → GELU → Linear(32S, S) (with per-run multiplier authoritative; S=64 and multiplier=32 in the standard configuration), then composes A with the saved spectral router P_A. GELU is smooth, so the higher-order Taylor expansion in §0 is an appropriate local description of how non-Gaussian cumulants can affect a later map. The router is linear; the routed composition remains nonlinear whenever the underlying MLP is nonlinear on the class support.
+
 4. The stored covariance used for the next task is the result of the run's actual shrinkage and adaptation-strategy path. The code also stores covs_raw separately; do not accidentally use covs_raw as the sampling covariance.
 5. The official evaluation path must be reconstructed from the saved normalization flag, means, covariances/inverse covariances, and exact evaluator. Do not substitute Euclidean distance or a newly invented classifier.
 

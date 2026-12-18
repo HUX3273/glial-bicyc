@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl61/pipeline/run_manager.py", line 28, in reserve_run_dir
+    os.mkdir(path)  # exclusive: fails if it already exists
+FileExistsError: [Errno 17] File exists: '/data/hxz/fsccl74_h6_autoresearch/runs/QMC-GC_STAGE10_CAPSULE_R346/H6-RESET_s0_9a418a6f1ace_c161a2f7f5f7_R346S10QMC_GC_CAPSULE'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_h6_reset.py", line 620, in <module>
+    raise SystemExit(main())
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_h6_reset.py", line 289, in main
+    run_dir = pathlib.Path(reserve_run_dir(str(run_root), run_id))
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl61/pipeline/run_manager.py", line 30, in reserve_run_dir
+    raise FileExistsError(f"run_id already exists, refusing to overwrite: {path}")
+FileExistsError: run_id already exists, refusing to overwrite: /data/hxz/fsccl74_h6_autoresearch/runs/QMC-GC_STAGE10_CAPSULE_R346/H6-RESET_s0_9a418a6f1ace_c161a2f7f5f7_R346S10QMC_GC_CAPSULE

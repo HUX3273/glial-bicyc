@@ -1,0 +1,65 @@
+{
+ "done": [
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_h6_reset.py",
+    "--arm",
+    "H6-RESET",
+    "--lossnorm",
+    "off",
+    "--h6-variant",
+    "QMC-GC",
+    "--nepochs",
+    "10",
+    "--seed",
+    "0",
+    "--protocol",
+    "P0",
+    "--tag",
+    "R346S10QMC_GC_CAPSULE_P0_V2",
+    "--gpu",
+    "1",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/QMC-GC_STAGE10_CAPSULE_R346_V2"
+   ],
+   "elapsed_sec": 1881.8689379692078,
+   "gpu": 1,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r346_stage0b_attempt2/logs/run_P0.log",
+   "pid": 1627,
+   "protocol": "P0",
+   "rc": 0
+  },
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_h6_reset.py",
+    "--arm",
+    "H6-RESET",
+    "--lossnorm",
+    "off",
+    "--h6-variant",
+    "QMC-GC",
+    "--nepochs",
+    "10",
+    "--seed",
+    "0",
+    "--protocol",
+    "P3",
+    "--tag",
+    "R346S10QMC_GC_CAPSULE_P3_V2",
+    "--gpu",
+    "2",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/QMC-GC_STAGE10_CAPSULE_R346_V2"
+   ],
+   "elapsed_sec": 1881.8685262203217,
+   "gpu": 2,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r346_stage0b_attempt2/logs/run_P3.log",
+   "pid": 1628,
+   "protocol": "P3",
+   "rc": 0
+  }
+ ],
+ "n_jobs": 2
+}

@@ -1,0 +1,8 @@
+[0b-v2] START P0 gpu=1 pid=1627
+[0b-v2] START P3 gpu=2 pid=1628
+[0b-v2] END P0 rc=0 1881.9s
+[0b-v2] END P3 rc=0 1881.9s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

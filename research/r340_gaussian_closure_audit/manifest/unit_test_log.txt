@@ -1,0 +1,21 @@
+test_norm_cov_formula (__main__.TestCovarianceProcessing) ... ok
+test_safe_cholesky_psd_and_jitter (__main__.TestCovarianceProcessing) ... ok
+test_shrink_cov_batched_matches_scalar (__main__.TestCovarianceProcessing) ... ok
+test_shrink_cov_scalar_matches_official_formula (__main__.TestCovarianceProcessing) ... ok
+test_shrink_cov_zero_is_plus_1e8_eye (__main__.TestCovarianceProcessing) ... ok
+test_affine_map_zero_closure (__main__.TestMetrics) ... ok
+test_canonical_metrics_toy (__main__.TestMetrics) ... ok
+test_closure_metrics_diagonal_bures (__main__.TestMetrics) ... ok
+test_qmc_design_deterministic_and_shape (__main__.TestMetrics) ... ok
+test_shape_metrics_skew_kurt (__main__.TestMetrics) ... ok
+test_sw1_and_scale (__main__.TestMetrics) ... ok
+test_margin_summary (__main__.TestReadout) ... ok
+test_readout_distance_matches_explicit (__main__.TestReadout) ... ok
+test_readout_prepare_matches_saved_bundle_if_present (__main__.TestReadout) ... ok
+test_saved_bundle_wrapper_matches_router (__main__.TestWrapper) ... ok
+test_wrapper_formula (__main__.TestWrapper) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.488s
+
+OK

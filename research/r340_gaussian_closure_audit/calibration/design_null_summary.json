@@ -1,0 +1,12 @@
+{
+ "kurt_dim_absmean_mean": 0.07254331063065264,
+ "kurt_proj_absmean_mean": 0.08768297530710698,
+ "n_classes": 1800,
+ "skew_dim_absmean_mean": 0.028381118317031197,
+ "skew_proj_absmean_mean": 0.035948987126143445,
+ "sw1_norm_max": 0.02633099946083542,
+ "sw1_norm_mean": 0.024349879220066744,
+ "sw1_norm_p50": 0.0243705094456143,
+ "sw1_norm_p95": 0.025485650033558106,
+ "sw1_norm_p99": 0.02582376966859194
+}

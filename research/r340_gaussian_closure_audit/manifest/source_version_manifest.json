@@ -1,0 +1,114 @@
+{
+ "analysis_constants": {
+  "DIR_SEED": 20261219,
+  "MC_N": 10000,
+  "MC_REPEATS": 8,
+  "N_DIRECTIONS": 128,
+  "QMC_DIM": 64,
+  "QMC_N": 2048,
+  "QMC_SEED": 20261218,
+  "SHRINK_READOUT": 3.0,
+  "SHRINK_STATE": 0.0,
+  "STATE_EPS": 1e-08
+ },
+ "environment": {
+  "device": "cpu (float32 primary; float64 only for Bures/whitened metrics/eigendecomposition)",
+  "numpy": "1.26.4",
+  "python": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "scipy": "1.15.1",
+  "torch": "1.12.1+cu102"
+ },
+ "executor_base_commit": "e2cb8be628b6aff47cf8944d5472a8768446ae50",
+ "executor_branch": "executor/h6-autoresearch",
+ "r330_evidence_manifest_sha256": "16937a29f19e104da0d4c886c326ed6676e2dafd45a1ff82844204b2d2314b58",
+ "r331a_manifest_sha256": "a3cf3e1fc074414cc0dda1bc1087686f6d95677431b9e6737a06b18151462856",
+ "r340_scripts": {
+  "analyze_results.py": {
+   "bytes": 66063,
+   "sha256": "32643541828f7a072efead413b1b6aa51928245bd21b65bf446694e2f56f4feb"
+  },
+  "build_manifest.py": {
+   "bytes": 5810,
+   "sha256": "c1cff95e6a50d6557d1593ffbe94c85917eefe78f6be3a9b90e86f9d931e19bf"
+  },
+  "calibrate_qmc.py": {
+   "bytes": 18707,
+   "sha256": "82d4b9ba812cd27f05307d861248656be2354cddaf163319b362b7070bef7ab1"
+  },
+  "closure_sweep.py": {
+   "bytes": 15594,
+   "sha256": "b2cc46b5b8d66051265b1440d9f2f0f04d44246395251e081df4f740ff8a4037"
+  },
+  "make_qmc_report.py": {
+   "bytes": 8310,
+   "sha256": "0d99e10a727260cbf23607b3be2a53c45817e864b95c88a8b9fb24d63139a137"
+  },
+  "make_report.py": {
+   "bytes": 30192,
+   "sha256": "30e4aeb64646fbccc5d805a4cefd860792a74050e0f7dd717fee606e4fec53a0"
+  },
+  "map_parity.py": {
+   "bytes": 8832,
+   "sha256": "f1a9d2b65c3dbbf9c31fd12b770d93922832731c19d2759ec3bc268de4e3e75a"
+  },
+  "r340_lib.py": {
+   "bytes": 18379,
+   "sha256": "8c7a0ba096f60b81531b55c5126fe171dac61066504f0cf122571e2fd2a310e0"
+  },
+  "run_sweep_all.py": {
+   "bytes": 3725,
+   "sha256": "207692e4ad0631b9ae263615e4f661045d41c0582ab3d7c37b2170f1c32ae408"
+  },
+  "test_r340.py": {
+   "bytes": 9374,
+   "sha256": "676e4915019e1b54e7f21bacb6131464ac90c3f9ac0f347d9e122a1113a11d35"
+  },
+  "verify_inputs.py": {
+   "bytes": 21075,
+   "sha256": "8894b6cf6b9aa019b776785532868ed5b64317ad297c8b914a231a1b5b87ef53"
+  }
+ },
+ "r340_taskbook": {
+  "brain_branch": "brain/r338-h6-mathematical-reconstruction",
+  "brain_head_reported": "f3d9469024e4cdfe49c5e5008740ee04054f5188",
+  "note": "Executor did not merge PR #30; taskbook read from PR head ref.",
+  "pr30_base_executor_head": "e2cb8be628b6aff47cf8944d5472a8768446ae50",
+  "pr30_head": "6aca91573f58fbef40d0d7cd1c3374b9ce9e1eba",
+  "taskbook_blob_sha256": "b1b42fbbbecdbc10d308513598a599ef6d2ab82cb6bd46dbe0043777056cf910",
+  "title": "R340 - Repeated Gaussian Closure and Transport Non-associativity Audit"
+ },
+ "source_repos": {
+  "official_B0": {
+   "git": {
+    "commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "dirty": false
+   },
+   "hashes": {
+    "src/approach/bicyc.py": "55d7744ecf47b6f957d8e7cd9e4fbc6ca83d386ecd92ba5df910d4f4a35235c2",
+    "src/official_metrics.py": null
+   },
+   "path": "/data/hxz/official_repro/BiCyc_official30_v1/code/official"
+  },
+  "repo_r330_v3": {
+   "git": {
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "dirty": false
+   },
+   "hashes": {
+    "fsccl74/run_b0_official.py": "4e6364b6c67287bb4380e2a0f514a58ed2a0c4aec31edac440dab0d03364487f",
+    "fsccl74/run_h6_reset.py": "cb19d0b727557e106f05c81b5734659419f8b31b4cec519668812da36542d8db",
+    "src/approach/bicyc.py": "034f55e3751532c26802b4eff36901b504f65a41d3fbc0cd4394d98673241f9f",
+    "src/approach/bicyc_lebt.py": "0944be8cc54cd769c58290fa187474fa3b01cc1de99495a2033383f7bc07291c",
+    "src/approach/bicyc_lebt_apg.py": "214665f82dd4e979ca8783fc363dbfbc4f7c1d02bd65ff1c96a979afe9464b2b",
+    "src/approach/glia61/config.py": "3e839f8c856c61e6bb349b375ecfc0a021d0b8774733b5dc90402c8dce8be715",
+    "src/approach/h6_invariant_ops.py": "5f5b96701b3f956d6a3def8771a530c5744db213d493acdeea4b5b6d57732601",
+    "src/approach/lebt_controller.py": "5e0a2d01fcdafe4a1c16ed2e60f4d8cacde6c3781c7547c94b88085d3d2ecfe1",
+    "src/approach/models/resnet18.py": "798de50fa6c0dbd023d2ce0e80378bd238c195c15568c79ff8eef0c4cebfaa33",
+    "src/approach/tals_recorder.py": "3f99978d8b7776a3d6b850390401707ef2a2114a07eb4ea568a2101d415b1204",
+    "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+   },
+   "path": "/data/hxz/fsccl74_h6_autoresearch/repo_r330_v3"
+  }
+ },
+ "status": "offline read-only mechanism audit; no training, no optimizer, no backward, no candidate"
+}

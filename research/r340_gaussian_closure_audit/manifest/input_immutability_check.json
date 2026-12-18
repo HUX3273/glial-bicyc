@@ -1,0 +1,16 @@
+{
+ "after": {
+  "outputs/manifest/bundle_verification.json": "d409656c0c4a1ee6abb73ee0403be57aeb9e37429b7003703bea140929f48033",
+  "outputs/manifest/input_verification.json": "55f641f7af17c4acc6aa69da35164820ac11a507cc0b00c7d09bdd1fa468fbae",
+  "outputs/manifest/verified_input_sha256.csv": "7eeeefefda2294ce2333e4a53de341c95f7df0b91656a721435e94cb7d607ca9"
+ },
+ "before": {
+  "outputs/manifest/bundle_verification.json": "d409656c0c4a1ee6abb73ee0403be57aeb9e37429b7003703bea140929f48033",
+  "outputs/manifest/input_verification.json": "55f641f7af17c4acc6aa69da35164820ac11a507cc0b00c7d09bdd1fa468fbae",
+  "outputs/manifest/verified_input_sha256.csv": "7eeeefefda2294ce2333e4a53de341c95f7df0b91656a721435e94cb7d607ca9"
+ },
+ "identical": true,
+ "manifest_sha256_after": "16937a29f19e104da0d4c886c326ed6676e2dafd45a1ff82844204b2d2314b58",
+ "note": "R330/R331A inputs and all 270 bundles re-hashed after analysis; before/after SHA256 identical",
+ "r331a_manifest_sha256_after": "a3cf3e1fc074414cc0dda1bc1087686f6d95677431b9e6737a06b18151462856"
+}

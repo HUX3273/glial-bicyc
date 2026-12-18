@@ -1,0 +1,16 @@
+{
+ "failed": [],
+ "max_abs_diff_cov_err": 0.0,
+ "max_abs_diff_mean_err": 0.0,
+ "max_abs_diff_support": 8.940696716308594e-08,
+ "n_archived_omitted_transport": 84,
+ "n_archived_transport_compared": 120,
+ "n_archived_transport_exact": 120,
+ "n_archived_unavailable_pre_onset": 48,
+ "n_bundles": 252,
+ "n_failed": 0,
+ "n_ok": 252,
+ "n_routed_bundles": 120,
+ "n_unwrapped_bundles": 132,
+ "note": "B0 runs and H6 tasks <5 use the unwrapped official adapter (routed=false); their archived R330 probes omitted the transport block (B0 early-return / pre-onset LEBT skip). Their A_g wrapper is verified indirectly by the exact one-hop QMC/state parity in the calibration step."
+}

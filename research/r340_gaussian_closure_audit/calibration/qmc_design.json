@@ -1,0 +1,29 @@
+{
+ "U_sha256": "63318090a98d645b8ac6e365b0bdf66abed1c63e3e53b85dc13284b3d24afb70",
+ "U_unit_norm_err": 5.960464477539063e-08,
+ "Z_cov_fro_dev": 1.414835963942096e-07,
+ "Z_mean_absmax": 1.949956640601158e-09,
+ "Z_null_description": "independent scrambled Sobol-normal design (seed=20261219) whitened identically; used only for design-null calibration",
+ "Z_null_sha256": "88aee25e6fc1f70ae2f010fc2fd19c29d7aa409759e0de3dee20d38d5b23ae93",
+ "Z_prefix_cov_fro_dev": {
+  "1024": 0.07248566299676895,
+  "2048": 1.414835963942096e-07,
+  "512": 0.15583837032318115
+ },
+ "Z_prefix_mean_absmax": {
+  "1024": 0.0008021437679417431,
+  "2048": 1.949956640601158e-09,
+  "512": 0.001875887275673449
+ },
+ "Z_sha256": "1f1f13c3d8b6bcb43fcb2bf066ee0fb43a63d7a8296c9eb72fad3ccacb93994a",
+ "design": "scipy.stats.qmc.Sobol(d=64, scramble=True, seed=20261218), random_base2(11), ndtri clipped [1e-12,1-1e-12], then moment-matched to exact zero mean and unbiased sample covariance I (float64 whitening, cast float32)",
+ "dim": 64,
+ "n_particles": 2048,
+ "prefix_sizes": [
+  512,
+  1024,
+  2048
+ ],
+ "projection_directions": 128,
+ "seed": 20261218
+}

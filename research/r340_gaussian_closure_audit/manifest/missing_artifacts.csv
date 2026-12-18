@@ -1,0 +1,19 @@
+run,task,artifact,status,detail
+R330_B0H6WEIGHT_P0_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_B0H6WEIGHT_P0_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_B0H6WEIGHT_P0_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P0_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P0_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P0_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P0_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P0_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P0_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_B0H6WEIGHT_P3_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_B0H6WEIGHT_P3_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_B0H6WEIGHT_P3_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P3_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P3_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C016_P3_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P3_s0b,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P3_s1,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol
+R330_H6_C017_P3_s2,task00,transport_adapter_state.pt,absent_by_design_marker,task0 has no adaptation/transport by protocol

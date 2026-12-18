@@ -1,0 +1,2487 @@
+{
+ "bundle_verification": {
+  "all_bundles_ok": true,
+  "all_rows_ok": true,
+  "all_state_chain_exact": true,
+  "all_wrapper_ok": true,
+  "bundle_manifest_sha_mismatches": [],
+  "max_state_chain_diff": 0.0,
+  "n_bundles_expected": 270,
+  "n_bundles_ok": 270,
+  "n_bundles_seen": 270,
+  "n_files_checked": 3780,
+  "n_files_ok": 3780,
+  "n_runs": 18,
+  "semantic_failures": []
+ },
+ "c022_inventory": {
+  "all_c022_dirs": [
+   "C022_SCREEN10_R336",
+   "C022_STAGE30_R336"
+  ],
+  "any_complete_snapshot": false,
+  "conclusion": "C022 stage-30 runs contain no task-boundary state snapshots (no tals bundle, no task-local transport adapter / P_A / pre-post Gaussian states); R340 cannot attribute C022's per-task margins to the closure mechanism from existing artifacts.",
+  "n_stage30_runs": 6,
+  "runs": [
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s0.jsonl",
+     "diag/lebt_s0.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s0_98c064a05450_28b8a775005d_C022S30P0",
+     "seed": 0,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s0_98c064a05450_28b8a775005d_C022S30P0"
+   },
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s0.jsonl",
+     "diag/lebt_s0.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s0_98c064a05450_28b8a775005d_C022S30P3",
+     "seed": 0,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s0_98c064a05450_28b8a775005d_C022S30P3"
+   },
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s1.jsonl",
+     "diag/lebt_s1.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s1_98c064a05450_28b8a775005d_C022S30P0",
+     "seed": 1,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s1_98c064a05450_28b8a775005d_C022S30P0"
+   },
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s1.jsonl",
+     "diag/lebt_s1.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s1_98c064a05450_28b8a775005d_C022S30P3",
+     "seed": 1,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s1_98c064a05450_28b8a775005d_C022S30P3"
+   },
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s2.jsonl",
+     "diag/lebt_s2.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s2_98c064a05450_28b8a775005d_C022S30P0",
+     "seed": 2,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s2_98c064a05450_28b8a775005d_C022S30P0"
+   },
+   {
+    "complete_state_snapshot": false,
+    "dir": "C022_STAGE30_R336",
+    "files_sample": [
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/args-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/raw_log-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/acc_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/acc_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/avg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/avg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/wavg_accs_tag-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/wavg_accs_taw-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/stderr-2026-12-18-17-32-39.txt",
+     "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/stdout-2026-12-18-17-32-39.txt",
+     "config_hash.json",
+     "diag/apg_s2.jsonl",
+     "diag/lebt_s2.jsonl",
+     "effective_config.json",
+     "env.json",
+     "identity_audit.json",
+     "requested_config.json",
+     "run_record.json",
+     "runtime_identity.json",
+     "source_manifest.json"
+    ],
+    "has_P_A": false,
+    "has_pre_post_gaussian_states": false,
+    "has_tals_dir": false,
+    "has_task_local_transport_adapter": false,
+    "has_task_state_artifacts": false,
+    "identity": {
+     "commit": "98c064a054504d3d4a3f58b182773fe13d783c32",
+     "run_config_hash": "28b8a775005d2f764a8fb4b6cfc160def2974b3b9226e6b165124f00163e60d6",
+     "run_id": "H6-RESET_s2_98c064a05450_28b8a775005d_C022S30P3",
+     "seed": 2,
+     "source_manifest_sha256": "f639cdec8d210b5d48d8250316b029c8f63d23f16c2a255732249d50fa20e141",
+     "status": "COMPLETED"
+    },
+    "n_files": 22,
+    "pt_or_npz_files": [],
+    "run": "H6-RESET_s2_98c064a05450_28b8a775005d_C022S30P3"
+   }
+  ],
+  "stage30_dirs": [
+   "C022_STAGE30_R336"
+  ]
+ },
+ "evidence_manifest": {
+  "all_ok": true,
+  "local_bundle_manifest_checks": [
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P0_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P0_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s0b",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s1",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C016_P3_s2",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s0b",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s1",
+    "task": "task19"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task00"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task01"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task02"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task03"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task04"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task05"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task06"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task07"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task08"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task09"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task10"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task11"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task12"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task13"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task14"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task15"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task16"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task17"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task18"
+   },
+   {
+    "ok": true,
+    "run": "R330_H6_C017_P3_s2",
+    "task": "task19"
+   }
+  ],
+  "manifest_bytes": 62827,
+  "manifest_path": "/data/hxz/fsccl74_h6_autoresearch/r340_gaussian_closure/inputs/r330_evidence/MANIFEST.json",
+  "manifest_sha256": "16937a29f19e104da0d4c886c326ed6676e2dafd45a1ff82844204b2d2314b58",
+  "n_runs": 18,
+  "probe_checks": [
+   {
+    "ok": true,
+    "probe": "P0_B0-H6WEIGHT_s0.json",
+    "sha256": "c1bbf8b9208c57d084b5a2fcceeddd6a80ec34c6ffaf0a24b6fafc4179acc74c"
+   },
+   {
+    "ok": true,
+    "probe": "P0_B0-H6WEIGHT_s1.json",
+    "sha256": "083eec8ce335d7acb24be5f457e3097153f1bfa007aa82ed23053394b24c1a05"
+   },
+   {
+    "ok": true,
+    "probe": "P0_B0-H6WEIGHT_s2.json",
+    "sha256": "2bc671df8b11cb6f6578a6caaffd9a3ddf7a07ee708c3f374e3250d0f444fe41"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C016_s0.json",
+    "sha256": "706a3df0f8f2446b07d294d6bb14a038fd20efe693bc957f43f9ddd6aaf8f478"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C016_s1.json",
+    "sha256": "00ec7aba8778857d81a5d449f80b154e593d95042c4e42ad6d32af2c8c3df46e"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C016_s2.json",
+    "sha256": "c188cde8f5955d9a8bc61bb08d9897b0e79c39f31342d35af388e1520dceb0b2"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C017_s0.json",
+    "sha256": "133ca8697a84b0e31ecd9081e13a5a6e19dd872c473e9a2cb4417997ca147385"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C017_s1.json",
+    "sha256": "68572f730dd6799d9c30ce421842b2234a2403a3ab36adc88ccf44c36b38ac32"
+   },
+   {
+    "ok": true,
+    "probe": "P0_C017_s2.json",
+    "sha256": "5d56cae8981012908e7d112134c60a84dbeaeb8cd6b9fb206329419c8883e134"
+   },
+   {
+    "ok": true,
+    "probe": "P3_B0-H6WEIGHT_s0.json",
+    "sha256": "2cd38f1437ac84bc5539dde80fca2094acee892efcd693eafbfbd24addfdad3e"
+   },
+   {
+    "ok": true,
+    "probe": "P3_B0-H6WEIGHT_s1.json",
+    "sha256": "2069975731209e112c4ff87eef0735dc4ea10ee9fa422a942a5cab1d7a32cff6"
+   },
+   {
+    "ok": true,
+    "probe": "P3_B0-H6WEIGHT_s2.json",
+    "sha256": "efc0fe3af04a8fbbdc1e2a236ac7b872fc7ab5944b9dddc7f221b5d90828c3cc"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C016_s0.json",
+    "sha256": "e9bbeb52248b1fb9c0efde0bd140b92402a2a360a594a174d1973f78dc88ce29"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C016_s1.json",
+    "sha256": "b2b535193c371985b461367d5e9d02252169bc94baf0c075f8601eb003ea1a4c"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C016_s2.json",
+    "sha256": "e29a48f5c9855af96e99ce78903d8bcf57da8187759b222e468f27cae432ff7a"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C017_s0.json",
+    "sha256": "76169a0fcee1263ab2d9de3d7882af85f3e4ee861e5972a0d642a5ee73f0460c"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C017_s1.json",
+    "sha256": "8bdc16bca351905b0c29a5630e7a14c9c9516bf67c9cce8634228dd2da2e3da5"
+   },
+   {
+    "ok": true,
+    "probe": "P3_C017_s2.json",
+    "sha256": "723331b40dfd1d98f7cfc82758aa1125f541c8e23299c6393af1a0fe6287fa1f"
+   }
+  ],
+  "r331a_checks": {
+   "checks": {
+    "aggregate_json_sha256": {
+     "actual": "76dc8e6c7c2366dd089929f344e962ab4d4de3586d211f0e4a9b26b899bdb3c2",
+     "expected": "76dc8e6c7c2366dd089929f344e962ab4d4de3586d211f0e4a9b26b899bdb3c2",
+     "ok": true,
+     "path": "r331a_aggregate.json"
+    },
+    "report_sha256": {
+     "actual": "cb6bc5d989f060199ee73f1fd8dbd1e5a6c8c08e2ac39ef6a55f99faf3b79565",
+     "expected": "cb6bc5d989f060199ee73f1fd8dbd1e5a6c8c08e2ac39ef6a55f99faf3b79565",
+     "ok": true,
+     "path": "R331A_EXACT_GRADIENT_REPROBE_REPORT.md"
+    },
+    "script_sha256": {
+     "actual": "953bdabfaec9bd458f1b68e3e9da49f21f76de38190b20236f06fee9ee2cd166",
+     "expected": "953bdabfaec9bd458f1b68e3e9da49f21f76de38190b20236f06fee9ee2cd166",
+     "ok": true,
+     "path": "scripts/r331a_exact_probe_one.py"
+    }
+   },
+   "declared_npy": 408,
+   "declared_npz": 204,
+   "manifest_sha256": "a3cf3e1fc074414cc0dda1bc1087686f6d95677431b9e6737a06b18151462856",
+   "metadata_count": 18
+  },
+  "script_checks": [
+   {
+    "ok": true,
+    "script": "r330_ranksweep.py",
+    "sha256": "b8ab62b72eeefab14c6bcbc392192caf68d6bc958c64b56570fa189bc57a8928"
+   },
+   {
+    "ok": true,
+    "script": "r330_probe_one.py",
+    "sha256": "3ccd8bf03939c0ebe781d94efa8877eff8e8780d4f55cb8dcb0ecd5af2bf993d"
+   },
+   {
+    "ok": true,
+    "script": "r330_onset.py",
+    "sha256": "af09506dbefb8873ba19aa56295040b39605d42a458470d74ec5d69327660ff6"
+   },
+   {
+    "ok": true,
+    "script": "r330_aggregate.py",
+    "sha256": "dbd3e9d37dd326abcbf7f2f2e85240d923e0e477d5d3cee9c00d0649b61b763d"
+   },
+   {
+    "ok": true,
+    "script": "cycle12b_r330_stage1.sh",
+    "sha256": "6eee3f398a4b4162efec0cba17e34ca4c6b1c2dcbecce470a62e576fe85d0fdf"
+   },
+   {
+    "ok": true,
+    "script": "cycle13_r330_stage2.sh",
+    "sha256": "1fad3cc52fb30f1ef16432b5a1a9f82d0db7b3046fdef1fb0a443401f5fed2ea"
+   }
+  ],
+  "verification_file_checks": [
+   {
+    "file": "r330_stage1_verify.json",
+    "ok": true,
+    "sha256": "a86d735c94e3f0d44d867aa472c5777a287c669e72f920321fa17889e2f7eaeb",
+    "source": "research/r330_evidence/verification"
+   },
+   {
+    "file": "r330_stage2_verify.json",
+    "ok": true,
+    "sha256": "e59b01048978bccb13ae4353f1a673f0bce7ed0db1f9771b32f8c88aa2b8dec3",
+    "source": "research/r330_evidence/verification"
+   },
+   {
+    "file": "r330_aggregate.json",
+    "ok": true,
+    "sha256": "b49f5827b9df97d3dca7b689d5cc2b5c4d8bf8d74627c52fa154251f7e48602d",
+    "source": "research/r330_evidence/verification"
+   },
+   {
+    "file": "r330_aggregate.txt",
+    "ok": true,
+    "sha256": "cbb89d69d495c011af870ba957cf7971e01aa5cc94d046622bfd0fca628f6dad",
+    "source": "research/r330_evidence/verification"
+   },
+   {
+    "file": "fv_c017_30.txt",
+    "ok": true,
+    "sha256": "b6fdc5f89412414379abe52ad7ffdea1cfd43394c303c64c115358bec991bd42",
+    "source": "executor_work_gate0_local_copy (R331 handoff omitted this file from research/r330_evidence/verification)"
+   }
+  ]
+ },
+ "identity_verification": {
+  "all_ok": true,
+  "runs": [
+   {
+    "A_inc": 46.74772222222222,
+    "A_last": 34.1,
+    "F_last": 9.129999999999999,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P0_s0b/B0-H6WEIGHT-P0_s0_73c9717621cf_R330V2S30B0P0/cifar100_icarl_bicyc_B0-H6WEIGHT_P0_30ep_s0/results/acc_tag-2026-12-17-15-49-09.txt",
+    "acc_tag_sha256": "0d01103e695ff4b255011e06a89af910125f8b78f1f3aa8f0bb2bde10f262ce1",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P0",
+    "run": "R330_B0H6WEIGHT_P0_s0b",
+    "seed": 0,
+    "summary_acc_tag_sha256": "0d01103e695ff4b255011e06a89af910125f8b78f1f3aa8f0bb2bde10f262ce1",
+    "terminal_per_task": [
+     52.300000000000004,
+     22.900000000000002,
+     32.300000000000004,
+     26.6,
+     44.5,
+     26.8,
+     38.4,
+     31.5,
+     35.4,
+     30.3
+    ]
+   },
+   {
+    "A_inc": 47.6542619047619,
+    "A_last": 34.72,
+    "F_last": 9.75,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P0_s1/B0-H6WEIGHT-P0_s1_73c9717621cf_R330V2S30B0P0/cifar100_icarl_bicyc_B0-H6WEIGHT_P0_30ep_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "6811ab24658686038ca621d61b362b88ef1e53ebd5c445f9dfc137ddf782e5d6",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P0",
+    "run": "R330_B0H6WEIGHT_P0_s1",
+    "seed": 1,
+    "summary_acc_tag_sha256": "6811ab24658686038ca621d61b362b88ef1e53ebd5c445f9dfc137ddf782e5d6",
+    "terminal_per_task": [
+     52.1,
+     24.6,
+     34.599999999999994,
+     23.599999999999998,
+     44.800000000000004,
+     26.700000000000003,
+     40.9,
+     34.699999999999996,
+     37.5,
+     27.700000000000003
+    ]
+   },
+   {
+    "A_inc": 46.798448412698406,
+    "A_last": 34.16,
+    "F_last": 9.4,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P0_s2/B0-H6WEIGHT-P0_s2_73c9717621cf_R330V2S30B0P0/cifar100_icarl_bicyc_B0-H6WEIGHT_P0_30ep_s2/results/acc_tag-2026-12-17-17-18-02.txt",
+    "acc_tag_sha256": "b3179ef1c6931a1a5d4ebeed4d1750ef9e3b806faa900624409838b008f237c2",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P0",
+    "run": "R330_B0H6WEIGHT_P0_s2",
+    "seed": 2,
+    "summary_acc_tag_sha256": "b3179ef1c6931a1a5d4ebeed4d1750ef9e3b806faa900624409838b008f237c2",
+    "terminal_per_task": [
+     50.3,
+     22.8,
+     32.7,
+     22.7,
+     45.300000000000004,
+     27.900000000000002,
+     39.5,
+     33.5,
+     36.9,
+     30.0
+    ]
+   },
+   {
+    "A_inc": 46.72663095238095,
+    "A_last": 33.73,
+    "F_last": 10.35,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P0_s0b/H6-RESET_s0_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_tag-2026-12-17-15-49-09.txt",
+    "acc_tag_sha256": "2198f337372b5aa82f3221ab31d934513b9e2b9600856f410cd3ddd6c88a4e1e",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P0_s0b",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 0,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "2198f337372b5aa82f3221ab31d934513b9e2b9600856f410cd3ddd6c88a4e1e",
+    "terminal_per_task": [
+     55.300000000000004,
+     19.6,
+     31.5,
+     24.6,
+     43.5,
+     26.0,
+     37.7,
+     32.7,
+     35.5,
+     30.9
+    ]
+   },
+   {
+    "A_inc": 47.544710317460314,
+    "A_last": 34.2,
+    "F_last": 10.54,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P0_s1/H6-RESET_s1_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "c4ac0c5535f9e192603c92b3f213433feaee29247054a3fd77438dc03313353b",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P0_s1",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 1,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "c4ac0c5535f9e192603c92b3f213433feaee29247054a3fd77438dc03313353b",
+    "terminal_per_task": [
+     53.400000000000006,
+     21.7,
+     32.7,
+     23.7,
+     45.2,
+     23.599999999999998,
+     42.9,
+     34.599999999999994,
+     36.6,
+     27.6
+    ]
+   },
+   {
+    "A_inc": 46.75232936507937,
+    "A_last": 34.16,
+    "F_last": 9.57,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P0_s2/H6-RESET_s2_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/acc_tag-2026-12-17-17-18-02.txt",
+    "acc_tag_sha256": "0ae9a8bfa83e9163512d4676fe1a4597c93904d6e4b54068ccf739825e7c2ed9",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P0_s2",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 2,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "0ae9a8bfa83e9163512d4676fe1a4597c93904d6e4b54068ccf739825e7c2ed9",
+    "terminal_per_task": [
+     51.2,
+     20.9,
+     32.800000000000004,
+     25.6,
+     42.4,
+     24.5,
+     40.0,
+     35.099999999999994,
+     38.1,
+     31.0
+    ]
+   },
+   {
+    "A_inc": 46.40305158730159,
+    "A_last": 32.42,
+    "F_last": 11.450000000000003,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P0_s0b/H6-RESET_s0_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_tag-2026-12-17-15-49-09.txt",
+    "acc_tag_sha256": "c0a9b16b0278a45792704a460e93b75cc224b33b5a2d278533e7e4d7d7e65427",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P0_s0b",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 0,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "c0a9b16b0278a45792704a460e93b75cc224b33b5a2d278533e7e4d7d7e65427",
+    "terminal_per_task": [
+     55.7,
+     18.0,
+     30.5,
+     21.6,
+     40.8,
+     24.2,
+     37.3,
+     29.5,
+     35.099999999999994,
+     31.5
+    ]
+   },
+   {
+    "A_inc": 47.26766666666667,
+    "A_last": 33.05,
+    "F_last": 11.45,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P0_s1/H6-RESET_s1_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "a63a809701a2d9169ca8e881445711fa559c426a1c996cf1f52dc160bee40699",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P0_s1",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 1,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "a63a809701a2d9169ca8e881445711fa559c426a1c996cf1f52dc160bee40699",
+    "terminal_per_task": [
+     53.300000000000004,
+     19.6,
+     32.1,
+     20.5,
+     43.0,
+     23.599999999999998,
+     40.5,
+     32.4,
+     36.5,
+     28.999999999999996
+    ]
+   },
+   {
+    "A_inc": 46.54181349206349,
+    "A_last": 32.81,
+    "F_last": 10.77,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P0_s2/H6-RESET_s2_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s2/results/acc_tag-2026-12-17-17-18-23.txt",
+    "acc_tag_sha256": "2d9b27d5e73d983ccc46f735753ba3c19ffbe07f435ceec8bbeaa0db25e0524f",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P0",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P0_s2",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 2,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "2d9b27d5e73d983ccc46f735753ba3c19ffbe07f435ceec8bbeaa0db25e0524f",
+    "terminal_per_task": [
+     51.4,
+     18.9,
+     31.8,
+     24.0,
+     39.800000000000004,
+     22.3,
+     39.1,
+     32.0,
+     36.4,
+     32.4
+    ]
+   },
+   {
+    "A_inc": 34.95496262161471,
+    "A_last": 20.14,
+    "F_last": 11.2,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P3_s0b/B0-H6WEIGHT-P3_s0_73c9717621cf_R330V2S30B0P3/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_30ep_s0/results/acc_tag-2026-12-17-15-49-09.txt",
+    "acc_tag_sha256": "7f1971bc387e8f519b964ab88e09ae4983fb0256e3daacaac24927d621e824f3",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P3",
+    "run": "R330_B0H6WEIGHT_P3_s0b",
+    "seed": 0,
+    "summary_acc_tag_sha256": "7f1971bc387e8f519b964ab88e09ae4983fb0256e3daacaac24927d621e824f3",
+    "terminal_per_task": [
+     50.0,
+     19.6,
+     10.6,
+     18.2,
+     16.0,
+     25.8,
+     14.399999999999999,
+     10.4,
+     26.400000000000002,
+     36.0,
+     19.0,
+     8.200000000000001,
+     23.799999999999997,
+     13.0,
+     22.0,
+     21.2,
+     24.0,
+     8.799999999999999,
+     15.8,
+     19.6
+    ]
+   },
+   {
+    "A_inc": 34.29109452952447,
+    "A_last": 20.05,
+    "F_last": 11.15,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P3_s1/B0-H6WEIGHT-P3_s1_73c9717621cf_R330V2S30B0P3/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_30ep_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "458bd470eb0f3c19bdb99ae5c5ea9cacd0b9369667b3544761d957244d4f246b",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P3",
+    "run": "R330_B0H6WEIGHT_P3_s1",
+    "seed": 1,
+    "summary_acc_tag_sha256": "458bd470eb0f3c19bdb99ae5c5ea9cacd0b9369667b3544761d957244d4f246b",
+    "terminal_per_task": [
+     50.8,
+     14.6,
+     9.0,
+     15.6,
+     12.2,
+     23.799999999999997,
+     14.2,
+     10.0,
+     24.0,
+     33.4,
+     26.200000000000003,
+     5.800000000000001,
+     20.599999999999998,
+     16.400000000000002,
+     22.0,
+     24.0,
+     22.400000000000002,
+     13.200000000000001,
+     23.799999999999997,
+     19.0
+    ]
+   },
+   {
+    "A_inc": 34.11297425222696,
+    "A_last": 19.54,
+    "F_last": 11.09,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P3_s2/B0-H6WEIGHT-P3_s2_73c9717621cf_R330V2S30B0P3/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_30ep_s2/results/acc_tag-2026-12-17-17-24-14.txt",
+    "acc_tag_sha256": "bfc0266ed807d986010243e9ccb39e3fb318dcc4c9e7f62dff496100321e437e",
+    "acc_tag_sha_ok": true,
+    "arm": "B0-H6WEIGHT",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "official_repo_commit": "73c9717621cfdb9d47d2a07b74809b1c2156a046",
+    "official_repo_dirty": false,
+    "ok": true,
+    "protocol": "P3",
+    "run": "R330_B0H6WEIGHT_P3_s2",
+    "seed": 2,
+    "summary_acc_tag_sha256": "bfc0266ed807d986010243e9ccb39e3fb318dcc4c9e7f62dff496100321e437e",
+    "terminal_per_task": [
+     44.800000000000004,
+     17.4,
+     10.0,
+     17.0,
+     10.8,
+     27.200000000000003,
+     16.8,
+     7.199999999999999,
+     25.2,
+     34.4,
+     22.2,
+     7.000000000000001,
+     23.400000000000002,
+     12.0,
+     21.2,
+     21.2,
+     23.599999999999998,
+     14.2,
+     19.400000000000002,
+     15.8
+    ]
+   },
+   {
+    "A_inc": 35.115801131359184,
+    "A_last": 20.87,
+    "F_last": 10.7,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P3_s0b/H6-RESET_s0_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_tag-2026-12-17-15-49-08.txt",
+    "acc_tag_sha256": "87c6596cd29d9d0a0f2d58a30df99b95ef39aab7ae3edc9bc593f378e98577f1",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P3_s0b",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 0,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "87c6596cd29d9d0a0f2d58a30df99b95ef39aab7ae3edc9bc593f378e98577f1",
+    "terminal_per_task": [
+     51.0,
+     19.0,
+     9.2,
+     17.599999999999998,
+     12.2,
+     26.6,
+     14.799999999999999,
+     9.0,
+     28.999999999999996,
+     37.0,
+     19.6,
+     6.4,
+     23.400000000000002,
+     19.400000000000002,
+     22.0,
+     24.6,
+     28.799999999999997,
+     9.0,
+     20.8,
+     18.0
+    ]
+   },
+   {
+    "A_inc": 34.61630487336022,
+    "A_last": 20.57,
+    "F_last": 11.62,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P3_s1/H6-RESET_s1_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "94eb21fa68b8deef294e1e1903baa91eda41672e84fe02da2fd67290dffd195a",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P3_s1",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 1,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "94eb21fa68b8deef294e1e1903baa91eda41672e84fe02da2fd67290dffd195a",
+    "terminal_per_task": [
+     50.6,
+     12.8,
+     6.800000000000001,
+     13.600000000000001,
+     11.0,
+     25.0,
+     14.2,
+     11.0,
+     26.6,
+     36.0,
+     20.8,
+     4.6,
+     24.4,
+     20.0,
+     23.799999999999997,
+     23.599999999999998,
+     27.400000000000002,
+     13.8,
+     26.6,
+     18.8
+    ]
+   },
+   {
+    "A_inc": 34.39347707168992,
+    "A_last": 20.52,
+    "F_last": 12.08,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C016_P3_s2/H6-RESET_s2_e2e5ef5008a6_5b7fdcd69de8_R330V2S30C016P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/acc_tag-2026-12-17-17-41-13.txt",
+    "acc_tag_sha256": "2764cc597fd59cc53bf44088de9431e2a3b0c9925b8ba51e86cdeaa0619c3929",
+    "acc_tag_sha_ok": true,
+    "arm": "C016",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C016_P3_s2",
+    "run_config_hash": "5b7fdcd69de8bb0e185287214859743328f9e09746a8e892673a177e9bcb0682",
+    "seed": 2,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "2764cc597fd59cc53bf44088de9431e2a3b0c9925b8ba51e86cdeaa0619c3929",
+    "terminal_per_task": [
+     45.6,
+     15.4,
+     9.0,
+     16.2,
+     7.000000000000001,
+     21.6,
+     16.400000000000002,
+     9.2,
+     31.0,
+     34.4,
+     21.4,
+     7.8,
+     26.400000000000002,
+     16.2,
+     20.8,
+     21.6,
+     32.0,
+     16.2,
+     21.8,
+     20.4
+    ]
+   },
+   {
+    "A_inc": 33.77418184588888,
+    "A_last": 17.55,
+    "F_last": 13.07,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P3_s0b/H6-RESET_s0_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_tag-2026-12-17-15-49-09.txt",
+    "acc_tag_sha256": "5e2bd932bca574138ac8fd92f9872e97e0939d9613d606c5a0558f8345d9e8a1",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P3_s0b",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 0,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "5e2bd932bca574138ac8fd92f9872e97e0939d9613d606c5a0558f8345d9e8a1",
+    "terminal_per_task": [
+     46.6,
+     14.799999999999999,
+     4.6,
+     15.0,
+     8.6,
+     19.0,
+     13.4,
+     4.8,
+     20.8,
+     32.6,
+     19.400000000000002,
+     7.000000000000001,
+     18.6,
+     15.0,
+     21.6,
+     20.599999999999998,
+     28.000000000000004,
+     6.6000000000000005,
+     16.8,
+     17.2
+    ]
+   },
+   {
+    "A_inc": 33.36321794768699,
+    "A_last": 17.95,
+    "F_last": 14.06,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P3_s1/H6-RESET_s1_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s1/results/acc_tag-2026-12-17-16-47-53.txt",
+    "acc_tag_sha256": "8ac201306561a1f08f1871fa78c64a86dd2d558bf8ade2f36b6cd033165af8a6",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P3_s1",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 1,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "8ac201306561a1f08f1871fa78c64a86dd2d558bf8ade2f36b6cd033165af8a6",
+    "terminal_per_task": [
+     42.8,
+     12.6,
+     2.6,
+     9.6,
+     6.4,
+     17.0,
+     12.4,
+     10.4,
+     21.6,
+     27.200000000000003,
+     19.0,
+     4.3999999999999995,
+     28.799999999999997,
+     18.8,
+     23.799999999999997,
+     23.200000000000003,
+     25.4,
+     13.600000000000001,
+     23.599999999999998,
+     15.8
+    ]
+   },
+   {
+    "A_inc": 33.24654480216206,
+    "A_last": 17.99,
+    "F_last": 14.44,
+    "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_H6_C017_P3_s2/H6-RESET_s2_e2e5ef5008a6_64077eaefdd8_R330V2S30C017P3/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s2/results/acc_tag-2026-12-17-17-43-05.txt",
+    "acc_tag_sha256": "79c516b5c441f1abe38f6df9757f1243f012fb2972c84517f0f8c5dddafa4a5c",
+    "acc_tag_sha_ok": true,
+    "arm": "C017",
+    "commit": "e2e5ef5008a6bd4b7a3d4e08d1c0b2557b1b148e",
+    "identity_ok": true,
+    "metric_match_summary": true,
+    "ok": true,
+    "protocol": "P3",
+    "repo_dirty": false,
+    "run": "R330_H6_C017_P3_s2",
+    "run_config_hash": "64077eaefdd8afedb29f7739e1f25bdda360950fcff0bd3404e7c879f1547c9b",
+    "seed": 2,
+    "source_manifest_sha256": "de9679fb459fbc713405ad5844ab1d4f340dc7169ff7e80c5f13b0ce41ba01b6",
+    "summary_acc_tag_sha256": "79c516b5c441f1abe38f6df9757f1243f012fb2972c84517f0f8c5dddafa4a5c",
+    "terminal_per_task": [
+     38.2,
+     11.4,
+     3.8,
+     13.600000000000001,
+     5.800000000000001,
+     14.799999999999999,
+     16.400000000000002,
+     7.199999999999999,
+     22.6,
+     30.8,
+     22.6,
+     3.2,
+     26.8,
+     14.2,
+     18.0,
+     19.400000000000002,
+     32.6,
+     16.8,
+     24.0,
+     17.599999999999998
+    ]
+   }
+  ]
+ },
+ "input_sha256_before_analysis": {
+  "MANIFEST.json": "16937a29f19e104da0d4c886c326ed6676e2dafd45a1ff82844204b2d2314b58",
+  "R331A_MANIFEST.json": "a3cf3e1fc074414cc0dda1bc1087686f6d95677431b9e6737a06b18151462856"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "by_protocol_arm_seed_size": {},
+ "max_birth_cov_processing_diff": 0.0,
+ "max_cholesky_jitter": 0.0,
+ "max_pre_chain_diff": 0.0,
+ "mc_scale_cov_mean": 0.0359800239333995,
+ "mc_scale_mu_mean": 0.009337745839512706,
+ "n_cholesky_fallback": 0,
+ "n_cholesky_jitter_nonzero": 0,
+ "n_ok": 153,
+ "n_pairs": 153,
+ "n_qmc": {
+  "1024": {
+   "e_cov_vs_saved_mean": 0.045781606771782335,
+   "e_cov_vs_saved_median": 0.04477217048406601,
+   "e_cov_vs_saved_p95": 0.06310518085956573,
+   "e_mu_vs_saved_mean": 0.009810659054398926,
+   "e_mu_vs_saved_median": 0.009477670304477215,
+   "e_mu_vs_saved_p95": 0.013180901482701303,
+   "frac_z_cov_le_3": 1.0,
+   "frac_z_mu_le_3": 1.0,
+   "z_cov_mean": 1.2688454446290558,
+   "z_cov_p95": 1.4717489468516407,
+   "z_mu_mean": 1.055394721888882,
+   "z_mu_p95": 1.4005580936271784
+  },
+  "2048": {
+   "e_cov_vs_saved_mean": 0.03938633442119835,
+   "e_cov_vs_saved_median": 0.03895799443125725,
+   "e_cov_vs_saved_p95": 0.051412618905305865,
+   "e_mu_vs_saved_mean": 0.009768441267725494,
+   "e_mu_vs_saved_median": 0.009421013295650482,
+   "e_mu_vs_saved_p95": 0.013190431892871857,
+   "frac_z_cov_le_3": 1.0,
+   "frac_z_mu_le_3": 1.0,
+   "z_cov_mean": 1.0976315105928895,
+   "z_cov_p95": 1.243419532889865,
+   "z_mu_mean": 1.0509287453931506,
+   "z_mu_p95": 1.39834585444419
+  },
+  "512": {
+   "e_cov_vs_saved_mean": 0.0634108700369503,
+   "e_cov_vs_saved_median": 0.05894680693745613,
+   "e_cov_vs_saved_p95": 0.09443671852350237,
+   "e_mu_vs_saved_mean": 0.009907054860948348,
+   "e_mu_vs_saved_median": 0.009781497530639172,
+   "e_mu_vs_saved_p95": 0.013030289858579637,
+   "frac_z_cov_le_3": 1.0,
+   "frac_z_mu_le_3": 1.0,
+   "z_cov_mean": 1.740573149915328,
+   "z_cov_p95": 2.112758989990092,
+   "z_mu_mean": 1.0659234185691122,
+   "z_mu_p95": 1.42695683260844
+  }
+ },
+ "saved_vs_mcmean_frac_z_le_3_cov": 1.0,
+ "saved_vs_mcmean_frac_z_le_3_mu": 1.0,
+ "saved_vs_mcmean_z_cov_mean": 1.1363309039032168,
+ "saved_vs_mcmean_z_mu_mean": 1.116310107273893
+}

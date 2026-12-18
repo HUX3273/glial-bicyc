@@ -4205,3 +4205,27 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **R333 FINAL VERDICT — `NOT_YET` (F-only gap compression again).** Accuracy does not improve: `A_last` −0.077 (P0) / −0.387 (P3) and `A_inc` −0.070 / −0.454 against the matched baseline; only `F_last` (with `P_w`) improves. The 30ep margins again did not survive the 4× longer per-task optimisation: P0 `A_last` +1.470 (10ep) → +0.650 (30ep) → −0.077 (200ep); P3 +1.170 → +1.823 → −0.387; P3 `A_inc` +0.872 → +0.864 → −0.454. **Comparative mechanistic reading (this is the useful new fact):** removing the APG plastic channel (C019) did **not** recover post-onset acquisition; it made accuracy *worse* than the APG-on family at 200ep (C019 P0 −0.077/−0.070 vs H6-RESET +0.530/+0.218 and C018 +0.050/−0.006) and gave back part of the retention gain (F −1.85 P0 / −3.70 P3 vs C018 −2.42/−4.72, H6-REF −2.54/−4.78). So APG's old-subspace gradient shrink is retention-positive and not the source of the accuracy deficit; the accuracy ceiling at the formal budget lives in LEBT routing/transport or the family's intrinsic stability-plasticity trade, not in the APG channel. C019 closed `NOT_YET`; server idle; evidence `work_gate0/r333_eval_C019_{10,30,200}ep.json` and server `runs/C019_SCREEN10_R333`, `C019_STAGE30_R333`, `C019_STAGE200_R333`. No other run launched.
 
 **Campaign state after R333.** Across R121–R333 every registered candidate (C001–C016, C017 on its branch, C018, C019, plus the earlier U20/C21/C30/C31 line) has reached or been screened toward the formal budget; only P0 has ever passed the three-metric 200ep criterion (H6-RESET reference, C004); P3 has never passed on both accuracy means. The robust reproducible family effect at 200ep remains `F_last↓` via `P_w↓` (and, for C004/C019, tiny accuracy moves). Any next candidate needs an accuracy-side mathematical mechanism that survives 200 epochs/task; the candidate space of spectral masks, bases/profiles, metrics, calibration, onset/refresh/dose, covariance shrinkage and APG channel switching is now exhausted at the formal budget.
+
+---
+
+## R334 — CYCLE-11 开轮：C020 判决空间传输（decision-space transport）；专家精读与十轮计划
+
+**文献锚（`research/literature_v2/EXPERT_READING_21_QA.md`）。** 21 篇按「问题→答案→方法/数学→架构→局限/未来→可迁移杠杆」重读后的结论：C001–C019 的共同结构是只在“保持/F”轴；文献里对 accuracy 的杠杆全部要求改读出或冻结主干，而我们唯一能改的是 H6 内部的 LEBT/APG 训练算术。因此十轮计划（`research/R334_R343_SPIRAL_PLAN.md`）把候选分成两条轴：
+- **保护成本轴**（判决空间/度量/校准）：C020–C022；
+- **塑性轴**（Nature 2024 的“越学越笨”）：C023–C026；
+每条都按 `R334→R343` 的顺序、单因素、先 10ep 后 30ep 后 200ep。
+
+**预注册（先于结果）。** `research/R334_R343_SPIRAL_PLAN.md` §1 判定门为本轮冻结判据；本轮只改一个对象。
+
+**C020 数学（commit `d573abd`，`src/approach/lebt_controller.py` `readout_posterior_scores` + `posterior_transport_loss`；`bicyc_lebt.py` `_distill_routed`）。**
+- 旧：`L_new2old = E‖D(z_new) − z_old‖²`（坐标回归 MSE）。
+- 新：`L_new2old = E_i KL( sg π_old(z_old,i) ‖ π_old(D(z_new),i) )`，其中
+  `π_old(z) = softmax_c( −0.5 · (z̃−μ̃_c)ᵀ P_c (z̃−μ̃_c) / τ )`，`z̃, μ̃` 为可选 L2 归一化（与 `bicyc.eval` 的 `is_normalization` 路径一致），`P_c = covs_inverted[c]`，`τ = median_c std_d(score_c(μ_c,d))`（在类中心处跨类分数的中位标准差，自温度、无量纲、缩放不变）。
+- 其余全部冻结：LEBT 的 `P_A/P_D/M_A/M_D`、`λbi=2.95`、cycle、pair、APG、读出、评估器、数据、种子。
+- 信息合法性：只用已存的旧类均值 + `covs_inverted`（旧类记忆本）与当前 batch；无 task ID、无协议字段、无旧样本、无未来信息。
+- 作用解释：旧类判决的 logits 被锚定，而**与旧类判决无关的特征方向**可以自由生长 → 预测晚任务峰值差缩小而 F 不恶化。
+
+**10ep 预算。** `runs/C020_SCREEN10_R334`，GPU1/2/3/4/5/7，13:39:33 CST 启动（六路）。watchdog `work_gate0/r334_watch.py`（poll 60s，stall 30min）。`run_config_hash 938c1d9a5ea4…`；`frozen base hash 2d93f81d…b287` 未变。`C020` 相对 `H6InvariantConfig` 默认仅差 `use_posterior_transport: False→True`；服务器单测 22/22 通过（新增 C020 注册隔离 + `readout_posterior_scores` 非负/等价点 KL=0/归一化路径尺度不变/梯度有限 4 组断言）。
+
+**预测与判据（冻结）。** G10：两协议 `ΔA_last`、`ΔA_inc` 不双负，且至少一个协议 `ΔA_last ≥ +0.2pp 或 ≥1.5×MDE` 且 `ΔF_last` 同向；否则 `KILL@10ep`。若 C020 在 30ep 仍双过，则 200ep×3 seeds。
+

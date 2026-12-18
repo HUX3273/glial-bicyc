@@ -4472,3 +4472,17 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **审计结论（`research/r344_stage0/outputs/stage0_audit.json`，all_ok=true）。** `f551ff2..d27b452` 的代码差异仅为 telemetry stage/hybrid 索引与测试；`make_quadrature_design`、`safe_cholesky_pgq`、`cloud_from_gaussian`、`QuadratureState.map_class`、`state_sha256` 函数源码 hash 全部不变，canonical eval 未动。unrouted adaptation 与官方 `bicyc.Appr.adapt_distributions` 的 adapter warm-start/optimizer/scheduler/epochs/loss/clip/shrink_cov/state-write 顺序一致，唯一训练路径差异是以 `QuadratureState.map_class` 替换 `_safe_mvn(...).sample((N,))`；routed 路径保留官方采样分支与 PGQ 分支，LEBT/APG 与 `covs_raw` 语义不变。QMC-GC 合成审计：`clouds_len=0` 始终成立，两次映射输入 hash 相同（同一 run-seed Z），映射有限、`requires_grad=False`，RNG/参数/optimizer 不变。frozen-map 校准 `NOT_AVAILABLE`（R343 未保存 task-local adapter/Gaussian snapshots，未伪造）。测试 **76/76 OK**。
 
 **基线。** P0 B0-H6WEIGHT 30ep seeds 0/1/2 三格已在 `BASELINE_REGISTRY.csv`/`EXPERIMENT_REGISTRY.csv` 注册且身份核验通过，复用不重跑；P3 B0-H6WEIGHT 30ep seeds 0/1/2 在三个 executor 注册表中均为 0 格（server gate0 registry 有 R330 replay 行但未进入 executor handoff），按 R344 明确授权新跑三格匹配基线，保留既有目录。Stage 0 无训练；下一步执行 9 个 30ep run（QMC-GC P0/P3×3 + 新 P3 B0×3），无 200ep。
+
+---
+
+## R344 Stage 2 — QMC-GC 30ep 完成并停止（P0 覆盖门失败，P3 通过；无 200ep）
+
+**运行与身份。** 9 个新 30ep run：QMC-GC P0/P3×seeds 0/1/2（6）+ 新匹配 P3 B0-H6WEIGHT×3；P0 B0 30ep 三格复用已核验身份。QMC-GC 全部使用 executor HEAD `56bab2f78020002de2ba500e3cf43c41f42ababd`、source manifest `84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb`；B0 新基线使用 official commit `73c9717621cfdb9d47d2a07b74809b1c2156a046`、arm B0-H6WEIGHT、lambda_bi 2.95、30ep。首轮 3 个 P3 B0 因 GPU7 复用过快 CUDA OOM（20s，目录/日志保留于 `_aborted_stage2_b0_oom_20261218`），在独立 GPU 上同配置/同 seed 重试成功。候选矩阵墙钟 3583.6s，基线重试 1821.8s。本轮执行提交 `224d0ad48a85`（全 hash `224d0ad48a85dcdff2ef17144abfb96191d1dc49`）。
+
+**Canonical（30ep，raw acc_tag 重算）。** P0：A_last +0.233±0.194、A_inc +0.158±0.116、F_last −0.137±0.680（3/3 A 正）。P3：A_last +1.727±0.491、A_inc +0.823±0.263、F_last −0.373±0.724（3/3 A 正）。逐 seed 与逐任务表在 `research/r344_stage2/outputs/analysis/`。
+
+**硬门。** 三协议分别判定：P0 三 aggregate 指标 PASS，但终局逐任务覆盖 **6/10 < 8/10** → **FAIL**；P3 三指标 PASS、覆盖 **16/20 = 16/20** → PASS。按 R344 §5.4/§6，未在两协议同时通过，**QMC-GC 不具备 200ep 资格**；未跨协议平均、未调 N/design、未加新 loss。Executor 停止并交 Brain 裁决。
+
+**诊断。** 部署 readout 分支正确（LEBT 前 official normalized，LEBT 后 lebt_raw_ca_gate，beta 0.08，无 hybrid）；old-query all/old-prototype、new-query all、all-seen 与 per-class margin/confusion 在 `deployed_telemetry.csv`；B0 无同 readout margin 遥测，未做 B0 margin 比较。Z seed/hash 与 Stage 0 一致，QMC-GC 无持久云，mapped skew/kurt P0 0.039/0.043、P3 0.036/0.040；transport 1.15s(P0)/0.97s(P3) 每边界，host RSS ≈3.06–3.07GB。frozen-map 校准仍 `NOT_AVAILABLE`（无 task-local adapter/Gaussian snapshots）。
+
+**结论。** 30ep 上确定性 Gaussian cubature 复现并放大了 10ep 的准确率收益，但 P0 任务级覆盖未达冻结 80% 门，协议泛化未建立；不晋升 200ep。交付 `research/r344_stage2/`（报告、gate JSON、analysis CSV、run manifests、全部日志）。

@@ -4276,3 +4276,22 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 
 
 
+
+**R335 Stage 1 结果（10ep，六路 15:31–15:53 CST 全部 rc=0；审计：P0 15/15、P3 45/45 eligible builds `c020_posterior_active=True`、`tau∈[0.17,0.20]`、`c020_scale`/`c020_dose` 探针齐全；无 traceback；canonical 重算一致）。**
+
+| proto | metric | C021 mean | B0 mean | Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 17.613 | 17.440 | +0.173 (0.194) | 2/3 pos | 0.483 | 0.36× |
+| P0 | A_inc | 30.048 | 29.878 | +0.169 (0.154) | 3/3 pos | 0.382 | 0.44× |
+| P0 | F_last | 9.717 | 10.060 | −0.343 (0.140) | 3/3 lower | 0.348 | 0.99× |
+| P0 | P_w | 27.330 | 27.500 | −0.170 (0.303) | 1/3 higher | 0.754 | 0.23× |
+| P3 | A_last | 8.253 | 7.243 | **+1.010 (0.010)** | 3/3 pos | 0.025 | **40.66×** |
+| P3 | A_inc | 21.848 | 20.969 | **+0.879 (0.223)** | 3/3 pos | 0.555 | **1.58×** |
+| P3 | F_last | 13.417 | 13.193 | +0.223 (0.781) | 2/3 higher | 1.941 | 0.12× |
+| P3 | P_w | 21.670 | 20.437 | +1.233 (0.777) | 3/3 higher | 1.930 | 0.64× |
+
+**剂量核对（C021 的目的）。** `c020_kl` ≈ 0.006–0.014，`c020_mse_ref` ≈ 1.72–3.22，`c020_scale = mse_ema/kl_ema` ≈ 77–190（P0）/ 89–102（P3），`c020_dose = kl×scale` ≈ 0.56–1.52，与 `mse_ref` 同量级 → 有效 D 项剂量确实回到 H6 坐标 MSE 的水平（不再是 C020 的 1/50）。
+
+**G10 判定（修正后，权威 §1.4 Stage-1）。** 两协议不双负；P3 `ΔA_last=+1.01≥+0.2pp` 且 `ΔA_inc=+0.879`（1.58×MDE）→ 满足“至少一个协议”；P0 的两项仅在噪声带内（0.36×/0.44×MDE，但均正、3/3 A_inc）→ **PASS，晋级 30ep**。如实标注：P0 在 10ep 不显著，本轮晋级 30ep 的证据权重主要在 P3。
+
+**Stage 2 — promoted。** `runs/C021_STAGE30_R335`，GPU1/2/3/4/5/7，15:56:01 CST 启动；`repo_c021 @ 74e6c8f`；tag `C021S30P0/P3`；watchdog `work_gate0/r335b_watch.py`（task `4vv3pw`，poll 90s，stall 45min）。评估脚本 `work_gate0/r335_eval_c021_30.py`。

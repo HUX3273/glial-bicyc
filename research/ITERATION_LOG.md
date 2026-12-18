@@ -4317,3 +4317,20 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **R336/C022（预注册，同一文献线 L2 的下一问）。** 既然锚本身不可替换（C020/C021），那就问“锚应该在什么几何里度量”：官方评测的读出是 **L2 归一化特征上的 Mahalanobis**（`bicyc.eval` 的 `is_normalization` 路径），径向尺度被完全丢弃；但 H6 的 D 锚仍是**原始坐标的欧氏 MSE**，把容量花在读出根本不用的径向分量上。C022 = **角向 D 锚**：`L_new2old = E‖normalize(D(z_new)) − normalize(z_old)‖²`（`eps=1e-8`），其余（LEBT 掩码、cycle、pair、A 方向 MSE、APG、读出、λbi=2.95）全部冻结。文献来源：MACIL 的尺度不变/类条件度量、PASS 的尺度标定、BiCyc Cor.2 的白化空间分析。预测：若“径向浪费”成立，则等几何下 D 锚更省塑性 → late-task 峰值税下降且 F 保持；若失败，则锚的欧氏形状本身就是必要的正则（不是浪费）。门：权威 §1.4 Stage-1。
 
 **R336/C022 启动（2026-12-18）。** `repo_c022 @ 98c064a`（修正：`angular_transport_loss` 用逐样本弦距平方（对特征维求和，∈[0,4]），与原坐标 MSE 同损失量级；若用对维取均值会缩 S 倍、重蹈 C020 剂量塌缩）；`C022` 相对 `H6InvariantConfig` 默认仅差 `{use_angular_transport_target: True}`；`run_config_hash 28b8a775005d…`；服务器单测 26/26 通过。`runs/C022_SCREEN10_R336`，GPU1/2/3/4/5/7，16:55:58 CST 启动（六路）；watchdog `work_gate0/r336_watch.py`（task `zTEaHU`）。诊断：`glial_diag` 输出 `c022_angular_target`/`c022_diag_complete`（有旧类的 build 缺失即 fail-closed）与 `c022_loss_scale`（`c022_ang` 对 `c022_mse_ref`）。
+
+**R336 Stage 1 结果（C022 角向 D 锚，10ep，六路 17:08–17:29 CST 全部 rc=0；审计：P0 15/15、P3 45/45 eligible builds `c022_angular_target=True` 且 `c022_diag_complete=True`，无 problem/traceback；canonical 重算一致）。**
+
+| proto | metric | C022 mean | B0 mean | Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 19.117 | 17.440 | **+1.677 (0.220)** | 3/3 pos | 0.547 | 3.06× |
+| P0 | A_inc | 30.475 | 29.878 | **+0.597 (0.084)** | 3/3 pos | 0.210 | 2.85× |
+| P0 | F_last | 9.800 | 10.060 | −0.260 (0.485) | 3/3 lower | 1.205 | 0.22× |
+| P0 | P_w | 28.917 | 27.500 | +1.417 (0.272) | 3/3 higher | 0.676 | 2.10× |
+| P3 | A_last | 9.273 | 7.243 | **+2.030 (0.243)** | 3/3 pos | 0.604 | 3.36× |
+| P3 | A_inc | 22.311 | 20.969 | **+1.342 (0.201)** | 3/3 pos | 0.500 | 2.69× |
+| P3 | F_last | 14.543 | 13.193 | +1.350 (1.246) | 3/3 higher | 3.095 | 0.44× |
+| P3 | P_w | 23.817 | 20.437 | +3.380 (1.017) | 3/3 higher | 2.526 | 1.34× |
+
+**G10 判定：PASS → 晋级 30ep。** 两协议 `ΔA_last` 与 `ΔA_inc` 全正、3/3 seeds，且两协议都 ≥+0.2pp 且 >1.5×MDE（P0 3.06×/2.85×；P3 3.36×/2.69×）。这是本 campaign 10ep 最强的一轮 accuracy 信号（超过 C018/C019/C020）。**剂量注记**：`c022_ang≈0.097–0.10`（P0）/`0.15–0.17`（P3）vs `c022_mse_ref≈1.13–1.19`/`2.23–2.31` → 角向项的损失量级约为原 MSE 的 1/11–1/13（不是 1/50 的 C020）。若 30ep 失败，下一轮将做剂量标定版以分离“几何”与“剂量”（与 C020→C021 同构）。
+
+**Stage 2 — promoted。** `runs/C022_STAGE30_R336`，GPU1/2/3/4/5/7，17:32:37 CST 启动；`repo_c022 @ 98c064a`；tag `C022S30P0/P3`；watchdog `work_gate0/r336b_watch.py`。评估脚本 `work_gate0/r336_eval_c022_30.py`。

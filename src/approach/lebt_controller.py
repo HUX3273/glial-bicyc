@@ -1868,7 +1868,12 @@ class LEBTController(torch.nn.Module):
         z_ref = z_ref.detach()
         a = F.normalize(z_map, p=2.0, dim=-1, eps=1e-8)
         b = F.normalize(z_ref, p=2.0, dim=-1, eps=1e-8)
-        return ((a - b) ** 2).mean()
+        # Per-sample squared chord distance ||a - b||^2 in [0, 4] (sum over the
+        # feature dimension, mean over the batch): 2 - 2 cos(a, b).  Summing over
+        # dimensions keeps the term in the same loss units as the coordinate MSE
+        # it replaces (a mean over dimensions would shrink it ~S-fold and turn
+        # the candidate into a near-zero dose, which is not the question asked).
+        return ((a - b) ** 2).sum(dim=-1).mean()
 
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).

@@ -4486,3 +4486,17 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **诊断。** 部署 readout 分支正确（LEBT 前 official normalized，LEBT 后 lebt_raw_ca_gate，beta 0.08，无 hybrid）；old-query all/old-prototype、new-query all、all-seen 与 per-class margin/confusion 在 `deployed_telemetry.csv`；B0 无同 readout margin 遥测，未做 B0 margin 比较。Z seed/hash 与 Stage 0 一致，QMC-GC 无持久云，mapped skew/kurt P0 0.039/0.043、P3 0.036/0.040；transport 1.15s(P0)/0.97s(P3) 每边界，host RSS ≈3.06–3.07GB。frozen-map 校准仍 `NOT_AVAILABLE`（无 task-local adapter/Gaussian snapshots）。
 
 **结论。** 30ep 上确定性 Gaussian cubature 复现并放大了 10ep 的准确率收益，但 P0 任务级覆盖未达冻结 80% 门，协议泛化未建立；不晋升 200ep。交付 `research/r344_stage2/`（报告、gate JSON、analysis CSV、run manifests、全部日志）。
+
+---
+
+## R345 Stage 0 — 离线决策充分性可行性审查：`BLOCKED_MISSING_ARTIFACTS`
+
+**身份。** PR #35（R345 任务书）fast-forward 合并 `f0410af..c708c38` 并推送；Brain 分支未改。Stage 0 提交 `cd3c2785149d`（全 hash `cd3c2785149d6707f71377b6db7308ccc15c06bc`），HEAD `c708c38` clean tree，source manifest `84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb`；未改 `src/approach/`，76/76 测试通过。
+
+**源码/状态。** `git grep class_ca_states` 确认唯一写点为 `bicyc_lebt.py:446` 初始化 `torch.zeros(100)`，其余均为读取/诊断；无运行时快照，但源码证明运行向量恒为零，gate 恒等于 1 → **`CA_GATE_IDENTITY`**。R344 的 `lebt_raw_ca_gate` 标签只是代码分支，实际是 raw-feature Mahalanobis，无 Ca 调制；R342.1 DummyAppr 非零值 parity 不代表生产态。未修 gate。
+
+**Score parity。** `research/r345_stage0/scripts/score_helper.py` 离线复现 official normalized/raw 与 LEBT raw+Ca(+hybrid) score；32 组分支（normalize 开关、Ca 零/非零、hybrid 开关、LEBT inactive/train/full/readout）最大 score 差 **0.0**，argmax 与 canonical eval/raw-gate 全一致，seen classes 顺序一致 → parity 通过，不被近似 readout 阻断。
+
+**Artifacts。** R344 精确 run 目录（QMC-GC_STAGE30_R344、新 P3 B0、复用 P0）只有 identity/config/acc_tag/telemetry/logs，**0 个 state-like 快照**：无 task-local A/D adapter、router、Gaussian state、`class_ca_states` 或当前任务配对特征。R330/R340 历史 bundle 279 个完整目录具备所需字段，但 provenance 是 e2e5ef5 的 H6/B0/C016/C017，不是 R344 f0410af QMC-GC；按任务书禁止替代，未用于教师/梯度分析。
+
+**停止码。** 教师可靠性与梯度可行性均 `NOT_EVALUATED_BLOCKED`；最终 Stage 0 verdict **`BLOCKED_MISSING_ARTIFACTS`**。未做 adapter fitting/optimizer step/训练，未改任何训练路径。交付 `research/r345_stage0/`（报告、score helper、inventory/parity JSON、测试日志）。交 Brain 裁决；若需继续须提供精确快照或另行授权。

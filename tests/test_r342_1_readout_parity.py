@@ -32,7 +32,7 @@ class DummyAppr:
         g = torch.Generator().manual_seed(31)
         self.means = torch.randn(4, 3, generator=g)
         A = torch.randn(3, 3, generator=g) / 3
-        self.covs_inverted = torch.linalg.inv(A @ A.T + 0.5 * torch.eye(3))
+        self.covs_inverted = torch.linalg.inv(A @ A.T + 0.5 * torch.eye(3)).unsqueeze(0).repeat(4, 1, 1)
         self.class_ca_states = torch.tensor([0.9, 0.3, 0.6, 0.1])
         self.task_offset = [0, 2, 4]
         self.classes_in_tasks = [2, 2, 2]
@@ -76,7 +76,7 @@ def lebt_scores(appr, features, hybrid=False):
     gate = ca_protect_gate(dist, appr.class_ca_states[:means.shape[0]], beta)
     scores = -(dist * gate)
     if hybrid:
-        n_early = int(appr.task_offset[min(1, len(appr.task_offset)) - 1])
+        n_early = int(appr.task_offset[min(3, len(appr.task_offset)) - 1])
         feat_n = torch.nn.functional.normalize(features, p=2, dim=-1)
         mean_n = torch.nn.functional.normalize(means[:n_early], p=2, dim=-1)
         dn = feat_n.unsqueeze(1) - mean_n.unsqueeze(0)
@@ -131,15 +131,15 @@ class TestR342ReadoutParity(unittest.TestCase):
 
     def test_4_hybrid_parity(self):
         with patch.dict(os.environ, {"GLIA_ASG_PROT": "0.08",
-                                     "GLIA_EVAL_HYBRID_EARLY_TASKS": "1",
+                                     "GLIA_EVAL_HYBRID_EARLY_TASKS": "3",
                                      "GLIA_EVAL_HYBRID_WEIGHT": "0.4"}):
-            appr = DummyAppr(lebt_active=True, scope="full", hybrid_tasks=1)
+            appr = DummyAppr(lebt_active=True, scope="full", hybrid_tasks=3)
             loader = batch()
             X, y = loader[0]
             scores, meta = telemetry_scores(appr, X, appr.means, appr.covs_inverted, 4)
             expected = lebt_scores(appr, X, hybrid=True)
             self.assertEqual(meta["readout_kind"], "lebt_raw_ca_hybrid")
-            self.assertEqual(meta["hybrid_tasks"], 1)
+            self.assertEqual(meta["hybrid_tasks"], 3)
             self.assertAlmostEqual(meta["hybrid_weight"], 0.4)
             self.assertLess(float((scores - expected).abs().max()), 1e-6)
             _, _, tag = LEBTAppr._evaluate_raw_gate(appr, 0, loader)

@@ -228,7 +228,7 @@ def telemetry_scores(appr, features, means, invs, n_seen):
         n_early = min(n_early, n_seen)
         if n_early > 0:
             feat_n = F.normalize(features, p=2, dim=-1)
-            mean_n = F.normalize(means[:n], p=2, dim=-1)
+            mean_n = F.normalize(means[:n_early], p=2, dim=-1)
             diff_n = feat_n.unsqueeze(1) - mean_n.unsqueeze(0)
             res_n = diff_n.unsqueeze(2) @ invs.unsqueeze(0)
             res_n = res_n @ diff_n.unsqueeze(3)
@@ -475,7 +475,10 @@ class QuadratureState:
         """Aggregate old-class margins / accuracies / old-vs-new confusion (eval only)."""
         if not getattr(appr, "_pgq_stage_eval_active", False):
             return None
-        stage = len(getattr(appr, "task_offset", [0])) - 1
+        # task_offset starts as [0] and is appended once per trained task;
+        # main_incremental evaluates task u AFTER training task t, so the
+        # current trained-task index is len(task_offset)-2 (not -1).
+        stage = max(0, len(getattr(appr, "task_offset", [0])) - 2)
         key = (int(stage), int(t))
         if force_split is None:
             cnt = int(self._eval_calls.get(key, 0)) + 1

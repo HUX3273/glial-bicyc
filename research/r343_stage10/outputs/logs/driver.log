@@ -1,0 +1,31 @@
+[driver] START PGQ_P0_s0 gpu=1 pid=64959
+[driver] START PGQ_P0_s1 gpu=2 pid=64960
+[driver] START PGQ_P0_s2 gpu=3 pid=64961
+[driver] START PGQ_P3_s0 gpu=4 pid=64962
+[driver] START PGQ_P3_s1 gpu=5 pid=64963
+[driver] START PGQ_P3_s2 gpu=6 pid=64964
+[driver] START QMC-GC_P0_s0 gpu=7 pid=64965
+[driver] END PGQ_P0_s1 rc=0 961.0s
+[driver] END PGQ_P0_s2 rc=0 961.0s
+[driver] END QMC-GC_P0_s0 rc=0 961.0s
+[driver] START QMC-GC_P0_s1 gpu=5 pid=18516
+[driver] START QMC-GC_P0_s2 gpu=6 pid=18563
+[driver] START QMC-GC_P3_s0 gpu=7 pid=18564
+[driver] END PGQ_P0_s0 rc=0 1001.0s
+[driver] START QMC-GC_P3_s1 gpu=7 pid=24020
+[driver] END QMC-GC_P0_s2 rc=0 1141.1s
+[driver] START QMC-GC_P3_s2 gpu=7 pid=2568
+[driver] END QMC-GC_P3_s2 rc=1 20.0s
+[driver] FAILED QMC-GC_P3_s2 log=/data/hxz/fsccl74_h6_autoresearch/r343_stage10_outputs/logs/run_QMC-GC_P3_s2.log
+[driver] END QMC-GC_P0_s1 rc=0 1301.3s
+[driver] END PGQ_P3_s0 rc=0 2502.5s
+[driver] END PGQ_P3_s1 rc=0 2722.7s
+[driver] END PGQ_P3_s2 rc=0 2782.8s
+[driver] END QMC-GC_P3_s1 rc=0 2422.4s
+[driver] END QMC-GC_P3_s0 rc=0 2622.6s
+{
+ "n_jobs": 12,
+ "n_ok": 11,
+ "n_failed": 1,
+ "elapsed_sec": 3603.63250207901
+}

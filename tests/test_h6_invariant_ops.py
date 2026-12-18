@@ -524,6 +524,48 @@ class TestH6InvariantOps(unittest.TestCase):
         s3, sc3 = dose_matched_kl(torch.tensor(0.01), 0.5, state3)
         self.assertTrue(math.isfinite(float(s3)) and math.isfinite(sc3))
 
+    # ---- C022: angular (readout-space) D anchor --------------------------
+    def test_c022_is_registered_as_a_single_factor_geometry_replacement(self):
+        self.assertIn("C022", candidate_h6_config_ids())
+        cfg = candidate_h6_config("C022")
+        self.assertTrue(cfg.use_angular_transport_target)
+        self.assertFalse(cfg.use_continuous_gate)
+        self.assertFalse(cfg.use_drift_refresh)
+        self.assertEqual(cfg.spectral_basis_mode, "raw_svd")
+        self.assertFalse(cfg.use_adaptive_rank)
+        self.assertFalse(cfg.use_soft_spectral_mask)
+        self.assertFalse(cfg.use_cov_shrinkage)
+        self.assertFalse(cfg.use_angular_scc)
+        self.assertFalse(cfg.use_bi_scale_norm)
+        self.assertFalse(cfg.use_bayes_temp_calib)
+        self.assertFalse(cfg.use_entropy_fusion)
+        self.assertFalse(cfg.use_readout_metric_transport)
+        self.assertFalse(cfg.disable_apg_routing)
+        self.assertFalse(cfg.use_posterior_transport)
+        self.assertFalse(cfg.posterior_transport_dose_matched)
+        legacy = H6InvariantConfig()
+        self.assertFalse(legacy.use_angular_transport_target)
+
+    def test_c022_angular_loss_properties(self):
+        from approach.lebt_controller import LEBTController
+        torch.manual_seed(13)
+        z_ref = torch.randn(12, 16)
+        # identical direction of student and teacher -> zero; opposite -> 4
+        loss_same = LEBTController.angular_transport_loss(None, z_ref, z_ref)
+        self.assertLess(float(loss_same), 1e-8)
+        loss_opp = LEBTController.angular_transport_loss(None, z_ref, -z_ref)
+        self.assertAlmostEqual(float(loss_opp), 4.0, places=4)
+        # any positive rescaling on either side leaves the loss unchanged
+        z_map2 = (z_ref + 0.3 * torch.randn_like(z_ref)).requires_grad_(True)
+        l2 = LEBTController.angular_transport_loss(None, z_ref * 3.7, z_map2)
+        l2_scaled = LEBTController.angular_transport_loss(None, z_ref, z_map2 * 0.01)
+        self.assertTrue(torch.allclose(l2.detach(), l2_scaled.detach(), atol=1e-5))
+        l2.backward()
+        self.assertTrue(bool(torch.isfinite(z_map2.grad).all()))
+        self.assertGreater(float(z_map2.grad.abs().sum()), 0.0)
+        self.assertGreater(float(l2), 0.0)
+        self.assertLess(float(l2), 4.0)
+
 
 if __name__ == "__main__":
     unittest.main()

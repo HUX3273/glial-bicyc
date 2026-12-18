@@ -102,6 +102,13 @@ class H6InvariantConfig:
     # frozen MSE would have had.  Depends only on running loss magnitudes.
     posterior_transport_dose_matched: bool = False
 
+    # C022: angular D-anchor.  The official readout consumes L2-normalised
+    # features only (bicyc.eval, is_normalization path); the frozen LEBT anchor
+    # L_new2old = E||D(z_new) - z_old||^2 still spends capacity on the radial
+    # scale the readout discards.  C022 measures that one term in the geometry
+    # the readout actually uses: E||normalize(D(z_new)) - normalize(z_old)||^2.
+    use_angular_transport_target: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -307,6 +307,15 @@ def candidate_h6_config(name: str):
         "C021": dict(use_continuous_gate=False, use_drift_refresh=False,
                      use_posterior_transport=True,
                      posterior_transport_dose_matched=True),
+        # ---- CYCLE-11c: angular (readout-space) D anchor ------------------
+        # C022 keeps the coordinate anchor of H6 and changes only the geometry
+        # in which it is measured: the D-direction term becomes the squared
+        # distance between the L2-normalised mapped features and the
+        # L2-normalised old features -- the space the official Bayes readout
+        # actually consumes (bicyc.eval normalises both z and mu).  The radial
+        # component is dropped from the anchor; everything else is frozen.
+        "C022": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     use_angular_transport_target=True),
     }
     if key not in table:
         raise ValueError(
@@ -322,4 +331,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "REF_PROBE"]

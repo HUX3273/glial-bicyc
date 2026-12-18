@@ -1100,6 +1100,18 @@ class LEBTController(torch.nn.Module):
                 "tau": float(_ps_tau), "klmax": 50.0, "n_old": int(n_old),
                 "dose_matched": bool(getattr(_c020_cfg, "posterior_transport_dose_matched", False)),
             }
+        # ---- CYCLE-11c (C022): angular (readout-space) D anchor -----------
+        # Single-factor candidate: L_new2old is measured on L2-normalised
+        # features, i.e. in the geometry the official Bayes readout actually
+        # consumes.  No statistics, no task/protocol information: this block
+        # only records that the candidate is live for the audit trail.
+        _c022_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _c022_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C022"
+        _c022_on = bool(_c022_cfg is not None
+                        and getattr(_c022_cfg, "use_angular_transport_target", False))
+        if _c022_requested and not _c022_on:
+            raise RuntimeError("C022 was requested but use_angular_transport_target is inactive")
+        self._angular_transport = _c022_on
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1150,6 +1162,7 @@ class LEBTController(torch.nn.Module):
             "c020_posterior_tau": _ps_tau,
             "c020_posterior_n_old": (int(self._posterior_transport["n_old"])
                                      if self._posterior_transport is not None else None),
+            "c022_angular_target": bool(_c022_on),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -1841,6 +1854,22 @@ class LEBTController(torch.nn.Module):
             return scaled, stats
         return kl_mean, stats
 
+    def angular_transport_loss(self, z_ref, z_map):
+        """C022: squared Euclidean distance between L2-normalised features.
+
+            L = E || normalize(z_map) - normalize(z_ref) ||^2
+              = 2 - 2 cos(z_map, z_ref)   (in [0, 4])
+
+        z_ref is the detached teacher coordinate.  This is the D-direction
+        anchor measured in the geometry the official Bayes readout consumes
+        (it L2-normalises both features and means).  Variance of the radial
+        component is no longer constrained by this term.
+        """
+        z_ref = z_ref.detach()
+        a = F.normalize(z_map, p=2.0, dim=-1, eps=1e-8)
+        b = F.normalize(z_ref, p=2.0, dim=-1, eps=1e-8)
+        return ((a - b) ** 2).mean()
+
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
 
@@ -2238,7 +2267,7 @@ class LEBTController(torch.nn.Module):
                     "c018_fisher_trace", "c018_metric_trace",
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
-                    "c020_posterior_n_old"):
+                    "c020_posterior_n_old", "c022_angular_target"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
@@ -2285,6 +2314,22 @@ class LEBTController(torch.nn.Module):
             rec["c020_loss_scale"] = {
                 k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
                     "last": round(float(v[-1]), 6)} for k, v in _p020.items()}
+        # C022 fail-closed evidence: every eligible build must record that the
+        # angular D anchor was the live loss geometry.
+        _c022_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C022"
+        _c022_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _c022_req and _c022_elig:
+            if rec.get("c022_angular_target") is not True:
+                raise RuntimeError("C022 eligible build did not record the angular D anchor")
+            rec["c022_diag_complete"] = True
+        else:
+            rec["c022_diag_complete"] = False
+        _p022 = getattr(self, "_ecafr_probe", None) or {}
+        _p022 = {k: v for k, v in _p022.items() if k.startswith("c022_") and v}
+        if _p022:
+            rec["c022_loss_scale"] = {
+                k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
+                    "last": round(float(v[-1]), 6)} for k, v in _p022.items()}
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

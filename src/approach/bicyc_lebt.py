@@ -892,6 +892,14 @@ class Appr(OfficialAppr):
                 if "scale" in _pst:
                     ctl.probe("c020_scale", _pst["scale"])
                     ctl.probe("c020_dose", _pst["dose"])
+            elif _w is None and getattr(ctl, "_angular_transport", False):
+                # C022: the D-direction anchor measured on L2-normalised features,
+                # i.e. in the geometry the official Bayes readout consumes.  Same
+                # coordinates, same mask, same weight; only the radial component
+                # (discarded by the readout) leaves the anchor.
+                L_new2old = ctl.angular_transport_loss(z_old, z_old_hat)
+                ctl.probe("c022_ang", float(L_new2old.detach()))
+                ctl.probe("c022_mse_ref", float(F.mse_loss(z_old_hat, z_old).detach()))
             elif _w is None:
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:

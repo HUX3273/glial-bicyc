@@ -116,6 +116,8 @@ For each later boundary k=b+1,...,T−1, apply the exact saved A_g,k map to ever
 
 This is a deterministic pushforward of a *stored Gaussian surrogate*, not access to the original old images and not an estimate of the real raw-data distribution. State this limitation in every report table.
 
+**Frozen-map scope:** both paths replay the A_g,k and P_A,k sequence saved from the actual run. The continuous path does not recompute later LEBT masks, backbones, or adapters from its counterfactual moments. This is an open-loop decomposition of the direct repeated-projection effect under the observed map sequence, not a fully retrained closed-loop counterfactual. If R340 is positive, Brain must separately reason about the feedback path before designing a candidate.
+
 ### 4.2 H6 projected-Gaussian path
 
 Initialize the projected path from exactly the same birth Gaussian and the same base Gaussian design.

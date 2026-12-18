@@ -4171,3 +4171,20 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **10ep verdict.** `SCREEN_PASS` on both protocols (credible positive on A_last and A_inc on both, 3/3 seeds each; F directionally better on P0; no collapse).
 
 **Stage 2 — promoted.** 30ep/task × {P0,P3} × seeds {0,1,2} launched 08:49 CST 2026-12-18 on GPU1/2/3/4/5/7 (run root `runs/C019_STAGE30_R333`, tag C019S30P0/P3, same source identity). Watchdog `work_gate0/r333b_watch.py`. No 200ep yet; R321–R332 evidence untouched.
+
+**Stage 2 result — 30ep/task × {P0,P3} × seeds {0,1,2} (6 runs, finished 09:38 CST, all rc=0; canonical recomputation matches summary ≤1e-6; audit: 10/20 lebt records, pre 5/5, post 5/5 & 15/15, no apg_s file (APG off), candidate_keys C019, 0 traceback).** Paired vs matched `B0-H6WEIGHT` 30ep baselines:
+
+| proto | metric | C019 mean | B0 mean | Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 34.977 | 34.327 | **+0.650 (0.266)** | 3/3 positive | 0.661 | 0.98× |
+| P0 | A_inc | 47.226 | 47.067 | **+0.159 (0.077)** | 3/3 positive | 0.192 | 0.83× |
+| P0 | F_last | 9.250 | 9.427 | −0.177 (0.687) | 2/3 lower | 1.707 | 0.10× |
+| P0 | P_w | 44.227 | 43.753 | +0.473 (0.495) | 2/3 higher | 1.231 | 0.39× |
+| P3 | A_last | 21.733 | 19.910 | **+1.823 (0.133)** | 3/3 positive | 0.331 | **5.51×** |
+| P3 | A_inc | 35.317 | 34.453 | **+0.864 (0.109)** | 3/3 positive | 0.270 | **3.20×** |
+| P3 | F_last | 10.817 | 11.147 | −0.330 (0.538) | 2/3 lower | 1.338 | 0.25× |
+| P3 | P_w | 32.550 | 31.057 | +1.493 (0.645) | 3/3 higher | 1.602 | 0.93× |
+
+**30ep verdict.** `SCREEN_PASS` on both protocols: all three metric directions favourable on both protocols (3/3 seeds on A_last & A_inc on both; F directionally better); unlike the H6 family/C018 the gain is not peak compression — `P_w` rises (+0.47/+1.49) while `A_last` and `A_inc` rise, i.e. post-onset tasks are learned better. Best 30ep table of the campaign. **Note the pre-onset caveat**: C019 is identical to H6 for tasks 0–4 only modulo RNG; P0/P3 stage-0..4 values are the standard repo-vs-official RNG offset and are part of the measured mean.
+
+**Stage 3 — promoted.** 200ep/task × {P0,P3} × seeds {0,1,2} launched 09:42 CST 2026-12-18 on GPU1/2/3/4/5/7 (run root `runs/C019_STAGE200_R333`, tag C019S200P0/P3, same source `repo_c019` @ `3dfe1a1`, run_config_hash `57416a0e62b8…`). Watchdog `work_gate0/r333c_watch.py` (progress = newest file mtime under run root, poll 120 s, stall 30 min). Acceptance: paired mean vs matched `B0-H6WEIGHT` 200ep (`B0H6W_200ep_20261213` P0; `ALIGNED200_P3_20261214` P3) on `P0` and `P3` each with `A_last↑ A_inc↑ F_last↓`. No other run.

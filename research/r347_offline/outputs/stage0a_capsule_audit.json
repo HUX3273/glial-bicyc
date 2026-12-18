@@ -1,0 +1,1004 @@
+{
+ "all_hashes_ok": true,
+ "capsules": [
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 20,
+   "old_means_actual_classes": 20,
+   "paired": 4352,
+   "post_expected_classes": 20,
+   "pre_expected_classes": 10,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 1
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 30,
+   "old_means_actual_classes": 30,
+   "paired": 4352,
+   "post_expected_classes": 30,
+   "pre_expected_classes": 20,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 2
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 40,
+   "old_means_actual_classes": 40,
+   "paired": 4352,
+   "post_expected_classes": 40,
+   "pre_expected_classes": 30,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 3
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 50,
+   "old_means_actual_classes": 50,
+   "paired": 4352,
+   "post_expected_classes": 50,
+   "pre_expected_classes": 40,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 4
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 60,
+   "old_means_actual_classes": 60,
+   "paired": 4352,
+   "post_expected_classes": 60,
+   "pre_expected_classes": 50,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 5
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 70,
+   "old_means_actual_classes": 70,
+   "paired": 4352,
+   "post_expected_classes": 70,
+   "pre_expected_classes": 60,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 6
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 80,
+   "old_means_actual_classes": 80,
+   "paired": 4352,
+   "post_expected_classes": 80,
+   "pre_expected_classes": 70,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 7
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 90,
+   "old_means_actual_classes": 90,
+   "paired": 4352,
+   "post_expected_classes": 90,
+   "pre_expected_classes": 80,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 8
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 100,
+   "old_means_actual_classes": 100,
+   "paired": 4352,
+   "post_expected_classes": 100,
+   "pre_expected_classes": 90,
+   "protocol": "P0",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 9
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 10,
+   "old_means_actual_classes": 10,
+   "paired": 2048,
+   "post_expected_classes": 10,
+   "pre_expected_classes": 5,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 1
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 15,
+   "old_means_actual_classes": 15,
+   "paired": 2048,
+   "post_expected_classes": 15,
+   "pre_expected_classes": 10,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 2
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 20,
+   "old_means_actual_classes": 20,
+   "paired": 2048,
+   "post_expected_classes": 20,
+   "pre_expected_classes": 15,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 3
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": false,
+   "n_files": 14,
+   "n_seen": 25,
+   "old_means_actual_classes": 25,
+   "paired": 2048,
+   "post_expected_classes": 25,
+   "pre_expected_classes": 20,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 4
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 30,
+   "old_means_actual_classes": 30,
+   "paired": 2048,
+   "post_expected_classes": 30,
+   "pre_expected_classes": 25,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 5
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 35,
+   "old_means_actual_classes": 35,
+   "paired": 2048,
+   "post_expected_classes": 35,
+   "pre_expected_classes": 30,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 6
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 40,
+   "old_means_actual_classes": 40,
+   "paired": 2048,
+   "post_expected_classes": 40,
+   "pre_expected_classes": 35,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 7
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 45,
+   "old_means_actual_classes": 45,
+   "paired": 2048,
+   "post_expected_classes": 45,
+   "pre_expected_classes": 40,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 8
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 50,
+   "old_means_actual_classes": 50,
+   "paired": 2048,
+   "post_expected_classes": 50,
+   "pre_expected_classes": 45,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 9
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 55,
+   "old_means_actual_classes": 55,
+   "paired": 2048,
+   "post_expected_classes": 55,
+   "pre_expected_classes": 50,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 10
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 60,
+   "old_means_actual_classes": 60,
+   "paired": 2048,
+   "post_expected_classes": 60,
+   "pre_expected_classes": 55,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 11
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 65,
+   "old_means_actual_classes": 65,
+   "paired": 2048,
+   "post_expected_classes": 65,
+   "pre_expected_classes": 60,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 12
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 70,
+   "old_means_actual_classes": 70,
+   "paired": 2048,
+   "post_expected_classes": 70,
+   "pre_expected_classes": 65,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 13
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 75,
+   "old_means_actual_classes": 75,
+   "paired": 2048,
+   "post_expected_classes": 75,
+   "pre_expected_classes": 70,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 14
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 80,
+   "old_means_actual_classes": 80,
+   "paired": 2048,
+   "post_expected_classes": 80,
+   "pre_expected_classes": 75,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 15
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 85,
+   "old_means_actual_classes": 85,
+   "paired": 2048,
+   "post_expected_classes": 85,
+   "pre_expected_classes": 80,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 16
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 90,
+   "old_means_actual_classes": 90,
+   "paired": 2048,
+   "post_expected_classes": 90,
+   "pre_expected_classes": 85,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 17
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 95,
+   "old_means_actual_classes": 95,
+   "paired": 2048,
+   "post_expected_classes": 95,
+   "pre_expected_classes": 90,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 18
+  },
+  {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "hashes_all_ok": true,
+   "lebt_active": true,
+   "n_files": 18,
+   "n_seen": 100,
+   "old_means_actual_classes": 100,
+   "paired": 2048,
+   "post_expected_classes": 100,
+   "pre_expected_classes": 95,
+   "protocol": "P3",
+   "python_hash_seed": 0,
+   "scope": "full",
+   "seed": 0,
+   "semantics": "POST_TASK_OVERWRITE",
+   "source_commit": "8e469768d30d",
+   "task": 19
+  }
+ ],
+ "hashes": [
+  {
+   "all_match": true,
+   "manifest_sha256": "53d7ec4c9f893c98cd190a5377e4effa0dc518c87b6c21b20fc06cb17d1e2309",
+   "n_files": 14,
+   "protocol": "P0",
+   "task": 1
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "358dfa1e4112c273ddd44ff61793113f5e0f213cbdc4c6bbbc78cb2c069381ee",
+   "n_files": 14,
+   "protocol": "P0",
+   "task": 2
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "3af052b905844518368b6b5c25f26bac82f67568986b2ec6508726941c3d621b",
+   "n_files": 14,
+   "protocol": "P0",
+   "task": 3
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "f0c1ecc85467d69afc03771696a9a74de74b7849e8c79ee445860292a301f251",
+   "n_files": 14,
+   "protocol": "P0",
+   "task": 4
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "5b6febdd2332c210ef00983d632e81b94980ff1052590cbe32eb834ed6cf0702",
+   "n_files": 18,
+   "protocol": "P0",
+   "task": 5
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "f2932e29809ecfb3e4c822c9bb440d322548763930c89aea807d2064fe8039ae",
+   "n_files": 18,
+   "protocol": "P0",
+   "task": 6
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "58c8147b9ea055a484fee4b40924a861705b45ac96f886650525e26ed7205d90",
+   "n_files": 18,
+   "protocol": "P0",
+   "task": 7
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "ffa2b7701e16ec3ca80f9bcaedb97f48f178f52537276369d34ef862c2690fec",
+   "n_files": 18,
+   "protocol": "P0",
+   "task": 8
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "3f5a4600977b77fda91f594c860f60491dedd560c57b474aa2c44b7ce1009e62",
+   "n_files": 18,
+   "protocol": "P0",
+   "task": 9
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "337bcb3c8624ee3f381337ce8a2e3c9d32edd82f21f34733a75721fcec0e228a",
+   "n_files": 14,
+   "protocol": "P3",
+   "task": 1
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "6762a69cfd1d5bf88d039f1916dcdf36e7ece56a5c7ca9009a2553213797e0df",
+   "n_files": 14,
+   "protocol": "P3",
+   "task": 2
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "894ba1c5b146496e727dcd17f9b9e984bfb78ffd9bd04b762135bed14468ca8b",
+   "n_files": 14,
+   "protocol": "P3",
+   "task": 3
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "5e3c42d1685351d5fd1d46d177510f9f2bf8218998284214e16b910cfef0b085",
+   "n_files": 14,
+   "protocol": "P3",
+   "task": 4
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "e0f49d40ef6beef6436d1cec68a40ce6bbdebfabec525c904d6f1713c86b09a9",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 5
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "67a036245f0577fa5eebd9cec862e91d2badeaf38a88e2fd9b4b3c5bc5b9ba74",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 6
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "6528c6c712bc85fde69ebf85e187fbb8fbad7f93c722b2a1bb4b2c2c06d6b1b5",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 7
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "331fce4de0b862c8422154272e596ea25873a5ca6d59cdfc2ff33843ad15f4e3",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 8
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "b83f51ac7b350e49abbd4e208d6496b06e2839913b9f87266ffae5df9339d75d",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 9
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "bcd675d02dbec57a9b228f3b11c917245f7da1282ab59f8dc005520b44bf128b",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 10
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "af2b2b5fb784c78cda7e8fd6d02a71fbbd673f3cf0f9532721d5ff2196b1b1d9",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 11
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "5fc6ff7a0ab0eaa076bae5f550350188b224966b7a2f974110880121ca4a84f9",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 12
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "720981b5e511c8f69fd5869b053cbfb495ae4a9b6369c0c3fe10d67b40cf396b",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 13
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "7cfe7a12dd70c0022bd82ba178617c5fb1a476fa5fd2b1a630d8d298822c8b04",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 14
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "4f561f3e9040c3f90e6eef60ceab83980346ba6a0301925054fb9d24d59d4453",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 15
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "f3f6e4585e75994d26615695f361d839172645e95d8b36bcee6439219ea1b5dc",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 16
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "eef13d031f4e71010997731772214f049387bf49c5f7c9bc0d95a662168b0646",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 17
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "0e124f0e09dc62635a77e7cfa4f283cdb7992a838854830a5c6546e71737eb02",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 18
+  },
+  {
+   "all_match": true,
+   "manifest_sha256": "92cf075bb28fdcafd0efa5fb6e971780ccfd735bf53b13617ac33aff94b4a5b5",
+   "n_files": 18,
+   "protocol": "P3",
+   "task": 19
+  }
+ ],
+ "n_capsules": 28,
+ "note": "POST_TASK_OVERWRITE means old_means/old_covs actually contain post-task all-seen state; pre-state chain must use previous capsule.",
+ "purpose": "R347 Stage 0A forensic capsule audit",
+ "semantic_counts": {
+  "POST_TASK_OVERWRITE": 28
+ },
+ "source_writes_to_means_covs": [
+  {
+   "code": "self.means = torch.empty((0, self.S), device=self.device)",
+   "file": "bicyc.py",
+   "line": 198
+  },
+  {
+   "code": "self.covs = torch.empty((0, self.S, self.S), device=self.device)",
+   "file": "bicyc.py",
+   "line": 199
+  },
+  {
+   "code": "self.covs_raw = torch.empty((0, self.S, self.S), device=self.device)",
+   "file": "bicyc.py",
+   "line": 200
+  },
+  {
+   "code": "self.covs_inverted = None",
+   "file": "bicyc.py",
+   "line": 201
+  },
+  {
+   "code": "covs = self.covs.clone()",
+   "file": "bicyc.py",
+   "line": 360
+  },
+  {
+   "code": "self.covs_inverted = torch.linalg.inv(covs)",
+   "file": "bicyc.py",
+   "line": 365
+  },
+  {
+   "code": "self.means = torch.cat([self.means, new_means], dim=0)",
+   "file": "bicyc.py",
+   "line": 591
+  },
+  {
+   "code": "self.covs = torch.cat([self.covs, new_covs], dim=0)",
+   "file": "bicyc.py",
+   "line": 592
+  },
+  {
+   "code": "self.covs_raw = torch.cat([self.covs_raw, new_covs_raw], dim=0)",
+   "file": "bicyc.py",
+   "line": 593
+  },
+  {
+   "code": "old_means = self.means.clone()",
+   "file": "bicyc.py",
+   "line": 615
+  },
+  {
+   "code": "old_covs = self.covs.clone()",
+   "file": "bicyc.py",
+   "line": 616
+  },
+  {
+   "code": "self.means = adapter(self.means)",
+   "file": "bicyc.py",
+   "line": 645
+  },
+  {
+   "code": "self.means[c] = mu_new",
+   "file": "bicyc.py",
+   "line": 659
+  },
+  {
+   "code": "self.covs[c] = cov_new",
+   "file": "bicyc.py",
+   "line": 660
+  },
+  {
+   "code": "tag_acc = Accuracy(\"multiclass\", num_classes=self.means.shape[0])",
+   "file": "bicyc.py",
+   "line": 684
+  },
+  {
+   "code": "diff = F.normalize(features.unsqueeze(1), p=2, dim=-1) - F.normalize(self.means.unsqueeze(0), p=2, dim=-1)",
+   "file": "bicyc.py",
+   "line": 700
+  },
+  {
+   "code": "diff = features.unsqueeze(1) - self.means.unsqueeze(0)",
+   "file": "bicyc.py",
+   "line": 702
+  },
+  {
+   "code": "res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)",
+   "file": "bicyc.py",
+   "line": 704
+  },
+  {
+   "code": "n_old_e = int(self.means.shape[0]) if getattr(self, \"means\", None) is not None else 0",
+   "file": "bicyc_lebt.py",
+   "line": 497
+  },
+  {
+   "code": "n_old_engrams = int(self.means.shape[0]) if getattr(self, \"means\", None) is not None else 0",
+   "file": "bicyc_lebt.py",
+   "line": 516
+  },
+  {
+   "code": "_n_old = int(self.means.shape[0]) if getattr(self, \"means\", None) is not None else 0",
+   "file": "bicyc_lebt.py",
+   "line": 580
+  },
+  {
+   "code": "old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None",
+   "file": "bicyc_lebt.py",
+   "line": 641
+  },
+  {
+   "code": "old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None",
+   "file": "bicyc_lebt.py",
+   "line": 642
+  },
+  {
+   "code": "old_means = self.means.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 696
+  },
+  {
+   "code": "old_covs = self.covs.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 697
+  },
+  {
+   "code": "self.means = adapter(self.means)",
+   "file": "bicyc_lebt.py",
+   "line": 738
+  },
+  {
+   "code": "self.means[c] = mu_new",
+   "file": "bicyc_lebt.py",
+   "line": 755
+  },
+  {
+   "code": "self.covs[c] = cov_new",
+   "file": "bicyc_lebt.py",
+   "line": 756
+  },
+  {
+   "code": "n_seen = int(self.means.shape[0])",
+   "file": "bicyc_lebt.py",
+   "line": 817
+  },
+  {
+   "code": "info = ctl.update_pair_reference(self.means, self.covs, t,",
+   "file": "bicyc_lebt.py",
+   "line": 858
+  },
+  {
+   "code": "means=self.means.detach().cpu().float().numpy(),",
+   "file": "bicyc_lebt.py",
+   "line": 918
+  },
+  {
+   "code": "covs=self.covs.detach().cpu().float().numpy(),",
+   "file": "bicyc_lebt.py",
+   "line": 919
+  },
+  {
+   "code": "covs_raw=self.covs_raw.detach().cpu().float().numpy(),",
+   "file": "bicyc_lebt.py",
+   "line": 920
+  },
+  {
+   "code": "and int(t) <= self.tctc_geom_end and self.means.shape[0] >= 2):",
+   "file": "bicyc_lebt.py",
+   "line": 1067
+  },
+  {
+   "code": "_m0 = self.means.detach().float()",
+   "file": "bicyc_lebt.py",
+   "line": 1068
+  },
+  {
+   "code": "_m_prev = self.means.detach().float()",
+   "file": "bicyc_lebt.py",
+   "line": 1107
+  },
+  {
+   "code": "old_means = self.means.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 1157
+  },
+  {
+   "code": "old_covs = self.covs.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 1158
+  },
+  {
+   "code": "old_means = self.means.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 1159
+  },
+  {
+   "code": "old_covs = self.covs.clone()",
+   "file": "bicyc_lebt.py",
+   "line": 1160
+  },
+  {
+   "code": "self.means = A_g(self.means)",
+   "file": "bicyc_lebt.py",
+   "line": 1359
+  },
+  {
+   "code": "self.means[c] = mu_new",
+   "file": "bicyc_lebt.py",
+   "line": 1407
+  },
+  {
+   "code": "self.covs[c] = cov_new",
+   "file": "bicyc_lebt.py",
+   "line": 1408
+  },
+  {
+   "code": "self.covs_raw[c] = cov_raw_new",
+   "file": "bicyc_lebt.py",
+   "line": 1419
+  },
+  {
+   "code": "Cn = int(self.means.shape[0])",
+   "file": "bicyc_lebt.py",
+   "line": 1508
+  },
+  {
+   "code": "nc = 0.5 * (self.covs.float() + self.covs.float().transpose(1, 2))",
+   "file": "bicyc_lebt.py",
+   "line": 1513
+  },
+  {
+   "code": "diff = ys.unsqueeze(1) - self.means.unsqueeze(0)",
+   "file": "bicyc_lebt.py",
+   "line": 1520
+  },
+  {
+   "code": "nc = 0.5 * (self.covs.float() + self.covs.float().transpose(1, 2))",
+   "file": "bicyc_lebt.py",
+   "line": 1550
+  },
+  {
+   "code": "diff = ys.unsqueeze(1) - self.means.unsqueeze(0)",
+   "file": "bicyc_lebt.py",
+   "line": 1557
+  },
+  {
+   "code": "tag_acc = _AccND(\"multiclass\", num_classes=self.means.shape[0])",
+   "file": "bicyc_lebt.py",
+   "line": 1582
+  },
+  {
+   "code": "n = self.means.shape[0]",
+   "file": "bicyc_lebt.py",
+   "line": 1585
+  },
+  {
+   "code": "diff = features.unsqueeze(1) - self.means.unsqueeze(0)",
+   "file": "bicyc_lebt.py",
+   "line": 1589
+  },
+  {
+   "code": "res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)",
+   "file": "bicyc_lebt.py",
+   "line": 1590
+  },
+  {
+   "code": "_mean_n = F.normalize(self.means[:n], p=2, dim=-1)",
+   "file": "bicyc_lebt.py",
+   "line": 1607
+  },
+  {
+   "code": "_res_n = _diff_n.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)",
+   "file": "bicyc_lebt.py",
+   "line": 1609
+  }
+ ],
+ "unavailable_boundaries": [
+  {
+   "boundary": 1,
+   "exact_task00_candidates": [],
+   "protocol": "P0",
+   "status": "PRESTATE_UNAVAILABLE"
+  },
+  {
+   "boundary": 1,
+   "exact_task00_candidates": [],
+   "protocol": "P3",
+   "status": "PRESTATE_UNAVAILABLE"
+  }
+ ]
+}

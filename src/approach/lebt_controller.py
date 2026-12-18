@@ -1106,12 +1106,14 @@ class LEBTController(torch.nn.Module):
         # consumes.  No statistics, no task/protocol information: this block
         # only records that the candidate is live for the audit trail.
         _c022_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
-        _c022_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C022"
+        _c022_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in ("C022", "C023")
         _c022_on = bool(_c022_cfg is not None
                         and getattr(_c022_cfg, "use_angular_transport_target", False))
         if _c022_requested and not _c022_on:
-            raise RuntimeError("C022 was requested but use_angular_transport_target is inactive")
+            raise RuntimeError("C022/C023 was requested but use_angular_transport_target is inactive")
         self._angular_transport = _c022_on
+        self._angular_dose_matched = bool(_c022_on
+                                          and getattr(_c022_cfg, "angular_transport_dose_matched", False))
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1163,6 +1165,7 @@ class LEBTController(torch.nn.Module):
             "c020_posterior_n_old": (int(self._posterior_transport["n_old"])
                                      if self._posterior_transport is not None else None),
             "c022_angular_target": bool(_c022_on),
+            "c023_angular_dose_matched": bool(self._angular_dose_matched),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -1873,7 +1876,21 @@ class LEBTController(torch.nn.Module):
         # dimensions keeps the term in the same loss units as the coordinate MSE
         # it replaces (a mean over dimensions would shrink it ~S-fold and turn
         # the candidate into a near-zero dose, which is not the question asked).
-        return ((a - b) ** 2).sum(dim=-1).mean()
+        ang = ((a - b) ** 2).sum(dim=-1).mean()
+        with torch.no_grad():
+            mse_ref = F.mse_loss(z_map.detach(), z_ref)
+        stats = {"ang_raw": float(ang.detach()), "mse_ref": float(mse_ref.detach())}
+        if getattr(self, "_angular_dose_matched", False):
+            # C023: express the chord loss in the running loss units of the MSE
+            # it replaced (detached EMA ratio; gradient direction stays angular).
+            if getattr(self, "_c023_state", None) is None:
+                self._c023_state = {}
+            scaled, scale = dose_matched_kl(ang, mse_ref.detach(), self._c023_state)
+            stats["ang"] = float(scaled.detach())
+            stats["scale"] = float(scale)
+            return scaled, stats
+        stats["ang"] = stats["ang_raw"]
+        return ang, stats
 
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
@@ -2272,7 +2289,8 @@ class LEBTController(torch.nn.Module):
                     "c018_fisher_trace", "c018_metric_trace",
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
-                    "c020_posterior_n_old", "c022_angular_target"):
+                    "c020_posterior_n_old", "c022_angular_target",
+                    "c023_angular_dose_matched"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
@@ -2321,11 +2339,14 @@ class LEBTController(torch.nn.Module):
                     "last": round(float(v[-1]), 6)} for k, v in _p020.items()}
         # C022 fail-closed evidence: every eligible build must record that the
         # angular D anchor was the live loss geometry.
-        _c022_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C022"
+        _c022_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in ("C022", "C023")
         _c022_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
         if _c022_req and _c022_elig:
             if rec.get("c022_angular_target") is not True:
-                raise RuntimeError("C022 eligible build did not record the angular D anchor")
+                raise RuntimeError("C022/C023 eligible build did not record the angular D anchor")
+            if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C023" \
+                    and rec.get("c023_angular_dose_matched") is not True:
+                raise RuntimeError("C023 eligible build did not record the dose-matched angular anchor")
             rec["c022_diag_complete"] = True
         else:
             rec["c022_diag_complete"] = False

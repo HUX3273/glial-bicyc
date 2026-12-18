@@ -316,6 +316,15 @@ def candidate_h6_config(name: str):
         # component is dropped from the anchor; everything else is frozen.
         "C022": dict(use_continuous_gate=False, use_drift_refresh=False,
                      use_angular_transport_target=True),
+        # ---- CYCLE-11d: dose-matched angular anchor -----------------------
+        # C023 is C022 plus one scalar: the angular chord loss is expressed in the
+        # running loss units of the coordinate MSE it replaced (mse_ema/ang_ema,
+        # detached).  C022's probes showed the chord loss is ~1/9-1/11 of the MSE,
+        # so C022 mixed "angular geometry" with "~10x weaker anchor dose"; C023
+        # restores the dose at the same angular geometry.
+        "C023": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     use_angular_transport_target=True,
+                     angular_transport_dose_matched=True),
     }
     if key not in table:
         raise ValueError(
@@ -331,4 +340,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023", "REF_PROBE"]

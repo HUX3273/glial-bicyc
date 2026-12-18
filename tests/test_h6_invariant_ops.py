@@ -551,20 +551,55 @@ class TestH6InvariantOps(unittest.TestCase):
         torch.manual_seed(13)
         z_ref = torch.randn(12, 16)
         # identical direction of student and teacher -> zero; opposite -> 4
-        loss_same = LEBTController.angular_transport_loss(None, z_ref, z_ref)
+        loss_same, _ = LEBTController.angular_transport_loss(None, z_ref, z_ref)
         self.assertLess(float(loss_same), 1e-8)
-        loss_opp = LEBTController.angular_transport_loss(None, z_ref, -z_ref)
+        loss_opp, _ = LEBTController.angular_transport_loss(None, z_ref, -z_ref)
         self.assertAlmostEqual(float(loss_opp), 4.0, places=4)
         # any positive rescaling on either side leaves the loss unchanged
         z_map2 = (z_ref + 0.3 * torch.randn_like(z_ref)).requires_grad_(True)
-        l2 = LEBTController.angular_transport_loss(None, z_ref * 3.7, z_map2)
-        l2_scaled = LEBTController.angular_transport_loss(None, z_ref, z_map2 * 0.01)
+        l2, st2 = LEBTController.angular_transport_loss(None, z_ref * 3.7, z_map2)
+        l2_scaled, _ = LEBTController.angular_transport_loss(None, z_ref, z_map2 * 0.01)
         self.assertTrue(torch.allclose(l2.detach(), l2_scaled.detach(), atol=1e-5))
+        self.assertAlmostEqual(st2["ang"], st2["ang_raw"], places=6)
         l2.backward()
         self.assertTrue(bool(torch.isfinite(z_map2.grad).all()))
         self.assertGreater(float(z_map2.grad.abs().sum()), 0.0)
         self.assertGreater(float(l2), 0.0)
         self.assertLess(float(l2), 4.0)
+
+    # ---- C023: dose-matched angular anchor -------------------------------
+    def test_c023_differs_from_c022_by_exactly_the_dose_field(self):
+        self.assertIn("C023", candidate_h6_config_ids())
+        c22 = candidate_h6_config("C022")
+        c23 = candidate_h6_config("C023")
+        self.assertTrue(c23.use_angular_transport_target)
+        self.assertTrue(c23.angular_transport_dose_matched)
+        self.assertFalse(c22.angular_transport_dose_matched)
+        from dataclasses import asdict
+        d22, d23 = asdict(c22), asdict(c23)
+        diff = [k for k in d22 if d22[k] != d23[k]]
+        self.assertEqual(diff, ["angular_transport_dose_matched"])
+        legacy = H6InvariantConfig()
+        self.assertFalse(legacy.angular_transport_dose_matched)
+
+    def test_c023_dose_matching_restores_mse_units(self):
+        from approach.lebt_controller import LEBTController
+
+        class _Dummy:
+            _angular_dose_matched = True
+            _c023_state = {}
+
+        torch.manual_seed(17)
+        z_ref = torch.randn(40, 16) * 5.0
+        z_map = (z_ref + 0.8 * torch.randn_like(z_ref)).requires_grad_(True)
+        loss, st = LEBTController.angular_transport_loss(_Dummy(), z_ref, z_map)
+        self.assertGreater(st["ang_raw"], 0.0)
+        self.assertGreater(st["mse_ref"], 0.0)
+        self.assertAlmostEqual(st["scale"], st["mse_ref"] / st["ang_raw"], delta=1e-2)
+        self.assertAlmostEqual(st["ang"], st["ang_raw"] * st["scale"], places=4)
+        loss.backward()
+        self.assertTrue(bool(torch.isfinite(z_map.grad).all()))
+        self.assertGreater(float(z_map.grad.abs().sum()), 0.0)
 
 
 if __name__ == "__main__":

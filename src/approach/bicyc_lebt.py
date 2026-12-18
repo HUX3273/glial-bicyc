@@ -897,9 +897,14 @@ class Appr(OfficialAppr):
                 # i.e. in the geometry the official Bayes readout consumes.  Same
                 # coordinates, same mask, same weight; only the radial component
                 # (discarded by the readout) leaves the anchor.
-                L_new2old = ctl.angular_transport_loss(z_old, z_old_hat)
-                ctl.probe("c022_ang", float(L_new2old.detach()))
-                ctl.probe("c022_mse_ref", float(F.mse_loss(z_old_hat, z_old).detach()))
+                # C023: same geometry, rescaled to the running loss units of the
+                # coordinate MSE (dose-matched), separating geometry from dose.
+                L_new2old, _angst = ctl.angular_transport_loss(z_old, z_old_hat)
+                ctl.probe("c022_ang", _angst["ang"])
+                ctl.probe("c022_ang_raw", _angst["ang_raw"])
+                ctl.probe("c022_mse_ref", _angst["mse_ref"])
+                if "scale" in _angst:
+                    ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:

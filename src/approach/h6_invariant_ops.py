@@ -109,6 +109,13 @@ class H6InvariantConfig:
     # the readout actually uses: E||normalize(D(z_new)) - normalize(z_old)||^2.
     use_angular_transport_target: bool = False
 
+    # C023: dose-matched angular anchor.  C022's angular chord loss is ~1/9-1/11
+    # of the coordinate MSE it replaced (probe c022_ang vs c022_mse_ref), so at
+    # the frozen lambda_bi it also reduced the anchor dose.  C023 keeps the same
+    # angular geometry and rescales it by the running ratio of the two objectives
+    # (detached EMAs, loss units only) so geometry and dose are separated.
+    angular_transport_dose_matched: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

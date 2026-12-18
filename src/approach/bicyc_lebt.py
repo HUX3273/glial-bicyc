@@ -41,6 +41,7 @@ TERMINOLOGY
 from __future__ import annotations
 import hashlib   # used by the SHADOW=1 frozen-basis audit inside _adapt_routed
 import os
+import time
 
 import numpy as np
 import torch
@@ -52,6 +53,7 @@ from approach.bicyc import Appr as OfficialAppr
 # explicitly is the only reason this line is here (bug found 2026-11-26:
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
+from approach.pgq_state import cloud_shape_stats
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -637,7 +639,16 @@ class Appr(OfficialAppr):
         old_n = int(self.task_offset[int(t)])
         old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
         old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
-        if not (self.lebt_active and self.adaptation_strategy != "none"):
+        _pgq = getattr(self, "_pgq", None)
+        if _pgq is not None:
+            # Before router onset H6 uses the unwrapped official adapter path;
+            # PGQ/QMC-GC must still persist the cloud there, so an H6-local
+            # copy of the official state write is used (B0 is untouched).
+            if not (self.lebt_active and self.adaptation_strategy != "none"):
+                out = self._adapt_unrouted_quadrature(t, trn_loader, val_loader)
+            else:
+                out = self._adapt_routed(t, trn_loader, val_loader)
+        elif not (self.lebt_active and self.adaptation_strategy != "none"):
             out = super().adapt_distributions(t, trn_loader, val_loader)
         else:
             out = self._adapt_routed(t, trn_loader, val_loader)
@@ -646,6 +657,95 @@ class Appr(OfficialAppr):
                                    self.means[:old_n], self.covs[:old_n], t,
                                    apply=bool(self.lebt_active))
         return out
+
+    # ---------------------------------------------------- R341 PGQ (unrouted)
+    @torch.no_grad()
+    def _adapt_unrouted_quadrature(self, t, trn_loader, val_loader):
+        """H6-local copy of official adapt_distributions with PGQ/QMC-GC state.
+
+        Used only before router onset (tasks < GLIA_LEBT_START_TASK) for the
+        R341 variants.  The adapter training loop, warm start, optimizer, loss,
+        clipping and covariance processing are copied verbatim from
+        approach.bicyc.Appr.adapt_distributions; only the source of the mapped
+        samples for the old-class moment write changes (quadrature cloud vs
+        _safe_mvn Monte-Carlo draw).  B0 and legacy H6 never call this method.
+        """
+        _pgq = getattr(self, "_pgq", None)
+        if _pgq is None:
+            raise RuntimeError("_adapt_unrouted_quadrature requires an active PGQ state")
+        trn_loader = torch.utils.data.DataLoader(
+            trn_loader.dataset,
+            batch_size=trn_loader.batch_size,
+            num_workers=trn_loader.num_workers,
+            shuffle=True,
+            drop_last=True,
+        )
+        self.model.eval()
+        adapter = self._build_mlp().to(self.device, non_blocking=True)
+        if self.adapter_module is not None:
+            try:
+                adapter.load_state_dict(self.adapter_module.state_dict(), strict=True)
+                print("[adapt_distributions] Warm-start adapter from backbone training.")
+            except Exception as e:
+                print(f"[adapt_distributions] Warm-start failed: {e}")
+        optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        old_means = self.means.clone()
+        old_covs = self.covs.clone()
+        for epoch in range(self.nepochs // 2):
+            adapter.train()
+            for images, _ in trn_loader:
+                images = images.to(self.device, non_blocking=True)
+                optimizer.zero_grad()
+                with torch.no_grad():
+                    z_new = self.model(images)
+                    z_old = self.old_model(images)
+                z_old_to_new = adapter(z_old)
+                loss = F.mse_loss(z_old_to_new, z_new)
+                if self.alpha > 0:
+                    ac, _ = loss_ac(z_old_to_new, self.beta)
+                    loss = loss + self.alpha * ac
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
+                optimizer.step()
+            lr_scheduler.step()
+            if epoch % 10 == 9:
+                print(f"[adapt_distributions] epoch {epoch:03d}")
+        adapter.eval()
+        with torch.no_grad():
+            if self.adaptation_strategy == "mean":
+                self.means = adapter(self.means)
+            if self.adaptation_strategy in ("full", "diag"):
+                _t0 = time.time()
+                _shapes = []
+                _jit = 0
+                _fb = 0
+                for c in range(self.means.size(0)):
+                    samples_new, _pmeta = _pgq.map_class(
+                        c, old_means[c], old_covs[c], adapter, self.device)
+                    _shapes.append(cloud_shape_stats(samples_new))
+                    _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
+                    _fb += int(bool(_pmeta.get("fallback")))
+                    mu_new = samples_new.mean(0)
+                    cov_new = torch.cov(samples_new.T)
+                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    if self.adaptation_strategy == "diag":
+                        cov_new = torch.diag(torch.diag(cov_new))
+                    self.means[c] = mu_new
+                    self.covs[c] = cov_new
+                    # Official unwrapped path does not refresh covs_raw; keep
+                    # that exact semantics here (no new state-write behaviour).
+                _pgq.record_task(int(t), "adapt", {
+                    "n_old": int(self.means.size(0)),
+                    "n_seen": int(self.means.size(0)),
+                    "transport_wall_sec": float(time.time() - _t0),
+                    "mapped_jitter_count": _jit,
+                    "mapped_fallback_count": _fb,
+                    "mapped_skew_absmean_mean": float(np.mean([x["skew_absmean"] for x in _shapes])),
+                    "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
+                    "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
+                    "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
+                })
+        return None
 
     # ---------------------------------------------------------------- hook 5
     def eval(self, t, val_loader):
@@ -685,6 +785,27 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
+        # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
+        # create_distributions has already appended this task's new means/covs;
+        # the cloud is generated from that Gaussian with the same shared Z in
+        # both modes (identity at task 0), and never enters any loss/gradient.
+        _pgq = getattr(self, "_pgq", None)
+        if _pgq is not None:
+            n_seen = int(self.means.shape[0])
+            n_new = int(num_classes_in_t)
+            _t0 = time.time()
+            _metas = []
+            for c in range(max(0, n_seen - n_new), n_seen):
+                _metas.append(_pgq.on_birth(c, self.means[c], self.covs[c], int(t)))
+            _pgq.record_task(int(t), "birth", {
+                "n_seen": n_seen, "n_new": n_new, "n_old": n_seen - n_new,
+                "birth_wall_sec": float(time.time() - _t0),
+                "birth_jitter_count": sum(1 for m in _metas if m.get("jitter", 0.0) > 0.0),
+                "birth_fallback_count": sum(1 for m in _metas if m.get("fallback")),
+                "birth_mean_err_max": max([float(m["mean_err_norm"]) for m in _metas] or [0.0]),
+                "birth_cov_fro_err_max": max([float(m["cov_fro_err"]) for m in _metas] or [0.0]),
+            })
         # ---- C13 diagnostic: per-task mean KD/CE ratio and feature unit ----
         # This is the direct test of the measured 6x unit drift: if C13 works,
         # the ratio must stop growing with task position.
@@ -995,6 +1116,7 @@ class Appr(OfficialAppr):
 
     def _adapt_routed(self, t, trn_loader, val_loader):
         """Official adapt_distributions with the adapter routed through A_g (old -> new)."""
+        _pgq = getattr(self, "_pgq", None)
         ctl = self._lebt
         trn_loader = torch.utils.data.DataLoader(
             trn_loader.dataset, batch_size=trn_loader.batch_size,
@@ -1194,10 +1316,22 @@ class Appr(OfficialAppr):
             if self.adaptation_strategy == "mean":
                 self.means = A_g(self.means)
             if self.adaptation_strategy in ("full", "diag"):
+                _t0 = time.time() if _pgq is not None else 0.0
+                _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
                 for c in range(self.means.size(0)):
-                    dist = self._safe_mvn(old_means[c], old_covs[c])
-                    samples = dist.sample((self.N,))
-                    samples_new = A_g(samples)
+                    if _pgq is not None:
+                        # R341: PGQ persistent cloud or matched QMC-GC
+                        # regeneration.  Existing covariance processing below
+                        # is untouched; the cloud never enters any training loss.
+                        samples_new, _pmeta = _pgq.map_class(
+                            c, old_means[c], old_covs[c], A_g, self.device)
+                        _pgq_shapes.append(cloud_shape_stats(samples_new))
+                        _pgq_jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
+                        _pgq_fb += int(bool(_pmeta.get("fallback")))
+                    else:
+                        dist = self._safe_mvn(old_means[c], old_covs[c])
+                        samples = dist.sample((self.N,))
+                        samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
@@ -1274,6 +1408,18 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+            if _pgq is not None:
+                _pgq.record_task(int(t), "adapt", {
+                    "n_old": int(self.means.size(0)),
+                    "n_seen": int(self.means.size(0)),
+                    "transport_wall_sec": float(time.time() - _t0),
+                    "mapped_jitter_count": _pgq_jit,
+                    "mapped_fallback_count": _pgq_fb,
+                    "mapped_skew_absmean_mean": float(np.mean([x["skew_absmean"] for x in _pgq_shapes])),
+                    "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
+                    "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
+                    "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
+                })
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

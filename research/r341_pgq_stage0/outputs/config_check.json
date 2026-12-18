@@ -1,0 +1,62 @@
+{
+ "all_ok": true,
+ "appr_defaults": {
+  "N": 10000,
+  "S": 64,
+  "adaptation_strategy": "full",
+  "classifier": "bayes",
+  "lambda_bi": null,
+  "normalize": false,
+  "shrink": 0.0
+ },
+ "base_frozen_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "base_run_hash_legacy": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+ "pgq_switches": {
+  "disable_apg_routing": false,
+  "quadrature_state_mode": "persistent",
+  "use_angular_scc": false,
+  "use_angular_transport_target": false,
+  "use_bayes_temp_calib": false,
+  "use_continuous_gate": false,
+  "use_cov_shrinkage": false,
+  "use_drift_refresh": false,
+  "use_entropy_fusion": false,
+  "use_posterior_transport": false,
+  "use_readout_metric_transport": false
+ },
+ "purpose": "R341 Stage 0 resolved config identity (no training)",
+ "qmc_mode": "qmc_gaussian_closure",
+ "runner_static_checks": {
+  "runner_has_no_N_override": true,
+  "runner_passes_S_64": true,
+  "runner_passes_bayes": true,
+  "runner_passes_lambda_bi": true,
+  "runner_passes_normalize": true,
+  "runner_sets_pgq_diag_paths": true,
+  "runner_sets_run_seed_env": true
+ },
+ "variants": [
+  {
+   "diff_vs_h6_base": [],
+   "n_keys": 28,
+   "run_config_hash": "c97379ecb865e80c502d6bd623a61625248741f19c14b72672eab9d9241903c6",
+   "variant": "legacy"
+  },
+  {
+   "diff_vs_h6_base": [
+    "GLIA_H6_VARIANT"
+   ],
+   "n_keys": 29,
+   "run_config_hash": "7dc3b3a4f5148ba38f6636b9ea88f7b4d029c59d12ab7989ae234bbae4a4a208",
+   "variant": "PGQ"
+  },
+  {
+   "diff_vs_h6_base": [
+    "GLIA_H6_VARIANT"
+   ],
+   "n_keys": 29,
+   "run_config_hash": "c161a2f7f5f7d2fc586e7c25712dd31e24c927a25f0fabf9f030aee21782a4b4",
+   "variant": "QMC-GC"
+  }
+ ]
+}

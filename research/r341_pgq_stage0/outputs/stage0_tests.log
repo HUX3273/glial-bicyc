@@ -1,0 +1,83 @@
+test_count_20_activates_together_with_lebt (test_apg_onset.ApgOnset) ... ok
+test_count_60_reproduces_p0_and_moves_p3 (test_apg_onset.ApgOnset) ... ok
+test_frozen_index_means_different_fractions (test_apg_onset.ApgOnset) ... ok
+test_gate_respects_end_task (test_apg_onset.ApgOnset) ... ok
+test_unreachable_target_never_opens (test_apg_onset.ApgOnset) ... ok
+test_frozen_cadence_reproduces_r52_spread (test_apg_refresh_cadence.TestAPGRebuildCount) ... ok
+test_rebuild_count_is_floor_steps_over_refresh (test_apg_refresh_cadence.TestAPGRebuildCount) ... ok
+test_never_below_one (test_apg_refresh_cadence.TestHorizonRefreshFormula) ... ok
+test_r71_table (test_apg_refresh_cadence.TestHorizonRefreshFormula) ... ok
+test_verified_cell_is_identity (test_apg_refresh_cadence.TestHorizonRefreshFormula) ... ok
+test_horizon_is_one_task (test_apg_refresh_cadence.TestTimeConstantInvariance) ... ok
+test_steady_state_gain_is_constant (test_apg_refresh_cadence.TestTimeConstantInvariance) ... ok
+test_basis_rank_is_constant_in_the_number_of_classes (test_apg_subspace.ImportanceOrderedRestriction) ... ok
+test_importance_version_keeps_the_complement_free (test_apg_subspace.ImportanceOrderedRestriction) ... ok
+test_no_basis_is_identity_on_the_operator (test_apg_subspace.ImportanceOrderedRestriction) ... ok
+test_rank_one_still_acts_inside_the_basis (test_apg_subspace.ImportanceOrderedRestriction) ... ok
+test_span_version_becomes_vacuous_on_a_long_chain (test_apg_subspace.ImportanceOrderedRestriction)
+Documents the defect that forced the redesign. ... ok
+test_degenerate_inputs_fail (test_h6_geometry_diagnostics.GeometryDiagnosticTests) ... ok
+test_feature_scale (test_h6_geometry_diagnostics.GeometryDiagnosticTests) ... ok
+test_identity_and_uniform_scale (test_h6_geometry_diagnostics.GeometryDiagnosticTests) ... ok
+test_spectral_change_is_detected (test_h6_geometry_diagnostics.GeometryDiagnosticTests) ... ok
+test_subspace_rotation_is_detected (test_h6_geometry_diagnostics.GeometryDiagnosticTests) ... ok
+test_all_on_finite_for_every_old_class_count_fp32_and_fp16 (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_backward_through_isometry_loss_is_finite (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c016_is_registered_as_a_single_factor_basis_replacement (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c018_is_registered_as_a_single_factor_metric_replacement (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c019_is_registered_as_apg_routing_off_single_factor (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c020_is_registered_as_a_single_factor_target_replacement (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c020_posterior_scores_and_kl_properties (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c021_differs_from_c020_by_exactly_the_dose_field (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c021_dose_matching_scale_properties (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c022_angular_loss_properties (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c022_is_registered_as_a_single_factor_geometry_replacement (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c023_differs_from_c022_by_exactly_the_dose_field (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c023_dose_matching_restores_mse_units (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_cycle03_discriminative_basis_shape_and_orthonormal (test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-03: full discriminative basis keeps D x D shape and orthonormality. ... ok
+test_cycle03_legacy_facade_is_fully_inert (test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-03 gate: legacy hooks must return None everywhere (bit-identity). ... ok
+test_cycle04_gate2_operator_cond_uses_full_sequential_map (test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-04 Gate2 fix: kappa of the composed SxS A/D map, not first-layer dims. ... ok
+test_cycle04_gate2_recency_gap_on_old_class_samples (test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-04 Gate2 fix: non-zero recency gap when old-class logits/targets given. ... ok
+test_default_gate_is_the_legacy_index_rule (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_default_lambda_and_old_k (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_default_refresh_matches_legacy_epoch_modulo (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_effective_rank_and_eigh_are_finite (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_l2_normalized_predictive_fisher_matches_autograd_and_scale_law (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_hook_returns_full_orthonormal_basis (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_is_psd_permutation_and_scale_invariant (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_rejects_mismatched_stats (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_rejects_non_positive_precision (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_readout_metric_properties (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_readout_metric_rejects_invalid_fisher (test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_lamb_does_not_change_any_resolved_attribute (test_lamb_inert.LambInert) ... ok
+test_lamb_is_the_fallback_only (test_lamb_inert.LambInert) ... ok
+test_rejects_incomplete_defined_triangle (test_official_metrics.CanonicalMetricTests) ... ok
+test_rejects_invalid_class_counts (test_official_metrics.CanonicalMetricTests) ... ok
+test_weighted_metrics_and_positive_forgetting (test_official_metrics.CanonicalMetricTests) ... ok
+test_1_task0_init_identity_pgq_vs_qmc (test_r341_pgq.TestR341PGQ) ... ok
+test_2_design_moments_and_seed_derivation (test_r341_pgq.TestR341PGQ) ... ok
+test_3_affine_and_singular_fail_closed (test_r341_pgq.TestR341PGQ) ... ok
+test_4_identity_adapter_state_write_parity (test_r341_pgq.TestR341PGQ) ... ok
+test_5_nonlinear_two_hop_separation (test_r341_pgq.TestR341PGQ) ... ok
+test_6_no_training_path (test_r341_pgq.TestR341PGQ) ... ok
+test_7_rng_isolation (test_r341_pgq.TestR341PGQ) ... ok
+test_8_serialization_and_fail_closed (test_r341_pgq.TestR341PGQ) ... ok
+test_9_disabled_path_and_config_identity (test_r341_pgq.TestR341PGQ) ... ok
+test_default_is_full (test_scope_inert.ScopeInert) ... /data/hxz/fsccl74_h6_autoresearch/repo_r341_stage0/tests/test_scope_inert.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r341_stage0/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_lebt_scope_only_guards_against_readout_and_train (test_scope_inert.ScopeInert) ... /data/hxz/fsccl74_h6_autoresearch/repo_r341_stage0/tests/test_scope_inert.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r341_stage0/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 66 tests in 1.743s
+
+OK
+{"hop2_dmu": 6.38738929410465e-05, "hop2_cov_fro": 0.04701472073793411, "hop2_bures_w2": 0.004811101434391644, "pgq_skew": {"skew_absmean": 0.2757290005683899, "skew_absmax": 0.5911410450935364, "kurt_absmean": 0.30043745040893555, "kurt_absmax": 1.0870366096496582}, "qmc_gc_skew": {"skew_absmean": 0.11662176251411438, "skew_absmax": 0.2864788770675659, "kurt_absmean": 0.09060889482498169, "kurt_absmax": 0.34757375717163086}, "pgq_hash": "14b0c2aff759231f51e710068fb647b5ff8ba5142d2e30df5aa2256ad50c78d2", "qmc_hash": "59e21749f9a7004881ee36ba281b47254d43e9facd11535f75aad9bd225a2a6a"}

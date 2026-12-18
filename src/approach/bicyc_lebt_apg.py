@@ -42,6 +42,7 @@ from approach.dose_schedule import frac_dose
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
 from approach.h6_invariant_ops import H6InvariantHooks
+from approach.pgq_state import validate_quadrature_config
 
 
 _FUSION_TO_BASE = {
@@ -180,8 +181,30 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("C019 requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_c019_apg_off"
 
+        # ---- R341 PGQ / QMC-GC --------------------------------------------
+        # The quadrature state is a H6-internal transport-state change only.
+        # It is created for the two registered variants and is strictly off for
+        # every legacy/candidate path (zero new allocations on those paths).
+        self._pgq = None
+        self._pgq_stage_eval_active = False
+        self._pgq_eval_calls = {}
+        _mode = (getattr(self._h6_cfg, "quadrature_state_mode", "off")
+                 if self._h6_cfg is not None else "off")
+        _vcfg = validate_quadrature_config(
+            _variant, _mode, self.N, self.S, self.adaptation_strategy,
+            os.environ.get("GLIA_H6_RUN_SEED", ""), os.environ.get("GLIA_IUSM", "0"))
+        if _vcfg is not None:
+            from approach.pgq_state import QuadratureState
+            self._pgq = QuadratureState(
+                mode=_vcfg["mode"], N=_vcfg["N"], S=_vcfg["S"],
+                run_seed=_vcfg["run_seed"], device=self.device,
+                diag_path=os.environ.get("GLIA_PGQ_DIAG_PATH", ""),
+                eval_diag_path=os.environ.get("GLIA_PGQ_EVAL_DIAG_PATH", ""))
+
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
+        if getattr(self, "_pgq", None) is not None:
+            self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
@@ -225,6 +248,13 @@ class Appr(LEBTAppr, APGAppr):
         The return value and all accuracy numbers are untouched.
         """
         out = super().eval(t, val_loader)
+        _pgq = getattr(self, "_pgq", None)
+        if _pgq is not None:
+            try:
+                _pgq.maybe_record_eval_telemetry(self, t, val_loader)
+            except Exception as _pe:
+                # Reporting must never change the canonical metric or stop a run.
+                print(f"[pgq-eval-diag] skipped: {_pe!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         if _hooks is None or _hooks.telemetry is None:
             return out
@@ -320,6 +350,11 @@ class Appr(LEBTAppr, APGAppr):
             flush = getattr(self._glia40, "flush_identity", None)
             if flush is not None:
                 flush()
+        if getattr(self, "_pgq", None) is not None:
+            # Stage test loop (main_incremental) runs immediately after this hook;
+            # evaluation-only telemetry is enabled only for that loop, not for
+            # the per-epoch validation calls inside train_loop.
+            self._pgq_stage_eval_active = True
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

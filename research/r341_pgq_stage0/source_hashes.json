@@ -1,0 +1,41 @@
+{
+ "base_commit": "cbe27f84b8fad07eb0562e2b6cf1f14259a75524",
+ "files": {
+  "fsccl74/run_h6_reset.py": {
+   "bytes": 30816,
+   "sha256": "adc0fe54445d7e14494afb24d9f741f146c48bcca4c64715bcd1dc5f92c227ee"
+  },
+  "research/EXPERIMENT_PROTOCOL.md": {
+   "bytes": 7788,
+   "sha256": "9bf8da9f1bb1ef87f8e297d1fe269d689a58ef539fe1be43c60d85f4f05424f4"
+  },
+  "research/R341_PERSISTENT_GAUSSIAN_QUADRATURE_STATE.md": {
+   "bytes": 25610,
+   "sha256": "3da6d203dcfbfb9949e1cb7993f97be1a484b317b3b7acc67aeb13a264361640"
+  },
+  "src/approach/bicyc_lebt.py": {
+   "bytes": 92141,
+   "sha256": "6ea6f97b2bafb95b89d97dd65427a75616edffb2c50059a6d6687cf413c221ad"
+  },
+  "src/approach/bicyc_lebt_apg.py": {
+   "bytes": 27393,
+   "sha256": "b0f8e2b7c49af707457372c8fb1a6fa4bd1b9f8494981abe41743ed7e8911e9e"
+  },
+  "src/approach/glia61/config.py": {
+   "bytes": 20443,
+   "sha256": "b824a3c23653b412f14d3191353d0a15bb9e4fade3797cb9f304d0994ae7316c"
+  },
+  "src/approach/h6_invariant_ops.py": {
+   "bytes": 48864,
+   "sha256": "002305af8cbea525d2c71bfd412b6cc5d14bee09c68e83c9de10f122657e519d"
+  },
+  "src/approach/pgq_state.py": {
+   "bytes": 23543,
+   "sha256": "fa39fd2a91aae9ae49f1c67d8c39ab940e1cddc3314743c241ecee2eaa1cc4bd"
+  },
+  "tests/test_r341_pgq.py": {
+   "bytes": 13212,
+   "sha256": "fd8415e6d040990856827ddf84bf495eb8f659ea91df10950e3b0074d4f90a79"
+  }
+ }
+}

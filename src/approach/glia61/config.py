@@ -325,6 +325,19 @@ def candidate_h6_config(name: str):
         "C023": dict(use_continuous_gate=False, use_drift_refresh=False,
                      use_angular_transport_target=True,
                      angular_transport_dose_matched=True),
+        # R341: Persistent Gaussian Quadrature (PGQ) candidate.  Changes ONLY the
+        # old-class state recursion: a fixed deterministic quadrature cloud is
+        # initialised at class birth and pushed through every later A_g map
+        # without intermediate Gaussian re-projection.  All other H6 fields stay
+        # at their frozen defaults (no gate, no drift refresh, raw_svd routing,
+        # no covariance shrinkage/angular SCC/Bayes calibration, no APG change).
+        "PGQ": dict(use_continuous_gate=False, use_drift_refresh=False,
+                    quadrature_state_mode="persistent"),
+        # R341: matched QMC-GC diagnostic control (NOT a candidate).  Same Z, N,
+        # Cholesky, adapter, moment estimator and covariance processing as PGQ,
+        # but regenerates the cloud from the stored Gaussian at every boundary.
+        "QMC-GC": dict(use_continuous_gate=False, use_drift_refresh=False,
+                       quadrature_state_mode="qmc_gaussian_closure"),
     }
     if key not in table:
         raise ValueError(
@@ -340,4 +353,5 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+            "PGQ", "QMC-GC", "REF_PROBE"]

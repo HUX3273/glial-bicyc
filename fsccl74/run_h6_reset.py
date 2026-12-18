@@ -212,8 +212,8 @@ def main() -> int:
                     help="Candidate-only APG trace normalization; default preserves H6.")
     ap.add_argument("--h6-variant", default="legacy",
                     help="CYCLE-01: H6InvariantConfig candidate id (legacy = all switches "
-                         "off, bit-identical to the pre-wiring runner; C001..C007 are the "
-                         "single-factor native-operator candidates).")
+                         "off, bit-identical to the pre-wiring runner; R341 adds PGQ "
+                         "(persistent quadrature state) and QMC-GC (matched control).")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -316,6 +316,11 @@ def main() -> int:
     # run_cfg above, so this does not appear in env.json's candidate keys nor
     # alter the hash. Setting it to "legacy" is a no-op for the hooks.
     os.environ["GLIA_H6_VARIANT"] = str(args.h6_variant).strip() or "legacy"
+    _r341_variant = str(args.h6_variant).strip() or "legacy"
+    if _r341_variant in ("PGQ", "QMC-GC"):
+        # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
+        # never from task index / protocol / class age / future information.
+        os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))
     if iusm:
         audit_path = run_dir / "iusm_audit.jsonl"
         state_dir = run_dir / "iusm_states"
@@ -367,6 +372,9 @@ def main() -> int:
     run_name = f"T05_AR_FSCCL74_{args.arm}_{args.protocol}_s{args.seed}"
     diag_root = run_dir / "diag"
     diag_root.mkdir(parents=True, exist_ok=True)
+    if _r341_variant in ("PGQ", "QMC-GC"):
+        os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
+        os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
     approach = "bicyc_lebt_apg"
     argv = [
         "--gpu", "0",
@@ -472,6 +480,12 @@ def main() -> int:
         "iusm_state_dir": str(run_dir / "iusm_states") if iusm else "",
         "iusm_audit": audit,
     }
+    if _r341_variant in ("PGQ", "QMC-GC"):
+        identity["quadrature_state_mode"] = (
+            "persistent" if _r341_variant == "PGQ" else "qmc_gaussian_closure")
+        identity["quadrature_run_seed"] = int(args.seed)
+        identity["pgq_diag_path"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
+        identity["pgq_eval_diag_path"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
     write_json(run_dir / "runtime_identity.json", identity)
 
     # Identity self-audit (R85b).  ``config_hash.json``, ``requested_config.json``

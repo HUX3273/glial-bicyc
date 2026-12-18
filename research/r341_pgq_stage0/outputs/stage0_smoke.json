@@ -1,0 +1,256 @@
+{
+ "N": 10000,
+ "S": 64,
+ "all_ok": true,
+ "assertions": {
+  "birth_hashes_identical": true,
+  "hop1_mapped_hashes_identical": true,
+  "identity_adapter_all_match": true,
+  "no_training": true,
+  "rng_isolated": true,
+  "telemetry_finite": true
+ },
+ "birth": {
+  "hashes_identical_pgq_vs_qmc": true,
+  "host_rss_after_birth_mb": 616.27734375,
+  "host_rss_before_mb": 264.58984375,
+  "max_cov_fro_err": 1.1546290323849462e-07,
+  "max_mean_err_norm": 8.737607259945435e-08,
+  "wall_sec": 2.1700613498687744
+ },
+ "boundary": {
+  "mapped_hashes_identical_pgq_vs_qmc": true,
+  "mapped_kurt_absmean_mean": 0.05514834474772215,
+  "mapped_skew_absmean_mean": 0.061254297345876695,
+  "per_class_wall_sec": 0.10237648248672486,
+  "state_sha256_pgq": "daff409cb3405563efda43d16f9eea76905e7b6fb7b5a12240fd4318c70b50e8",
+  "state_sha256_qmc_gc": "2807eb03a6911d78c33002b92287f668667efda21d54994d38bd2e9106958992",
+  "wall_sec": 10.237648248672485
+ },
+ "derived_seed": 1048827032,
+ "design": {
+  "N": 10000,
+  "S": 64,
+  "cov_fro_dev": 8.765388770370919e-08,
+  "design": "scipy.stats.qmc.Sobol(d=S, scramble=True, seed=seed).random(N) -> ndtri clipped [1e-12,1-1e-12] -> center -> unbiased-cov whitening (float64) -> center -> float32",
+  "dtype": "float32",
+  "mean_absmax": 8.523464156695582e-10,
+  "seed": 1048827032,
+  "sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+  "whiten_eig_max": 1.0234510348309036,
+  "whiten_eig_min": 0.9749162558815412
+ },
+ "device": "cpu",
+ "eval_telemetry": {
+  "pgq": {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "all_seen_acc": 1.0,
+   "eval_task": 2,
+   "mode": "persistent",
+   "n_old_stage": 90,
+   "n_samples": 200,
+   "n_seen": 100,
+   "new_count": 100,
+   "new_query_all_proto_acc": 1.0,
+   "old_count": 100,
+   "old_query_all_proto_acc": 1.0,
+   "old_query_old_proto_acc": 1.0,
+   "old_vs_new_confusion": {
+    "true_new_pred_new": 100,
+    "true_new_pred_old": 0,
+    "true_old_pred_new": 0,
+    "true_old_pred_old": 100
+   },
+   "per_class": {
+    "0": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.2697224617004395,
+     "margin_median": 2.2697224617004395
+    },
+    "1": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.337559938430786,
+     "margin_median": 2.337559938430786
+    },
+    "2": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.2872990369796753,
+     "margin_median": 1.2872990369796753
+    },
+    "3": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.0862462520599365,
+     "margin_median": 2.0862462520599365
+    },
+    "4": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.148643970489502,
+     "margin_median": 1.148643970489502
+    },
+    "90": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.177202820777893,
+     "margin_median": 1.177202820777893
+    },
+    "91": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.987436294555664,
+     "margin_median": 1.987436294555664
+    },
+    "92": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.6165555715560913,
+     "margin_median": 1.6165555715560913
+    },
+    "93": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.26784086227417,
+     "margin_median": 2.26784086227417
+    },
+    "94": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.3389291763305664,
+     "margin_median": 1.3389291763305664
+    }
+   },
+   "quadrature_seed": 1048827032,
+   "split": "test",
+   "stage": 2,
+   "timestamp": 1797598132.6313217
+  },
+  "qmc_gc": {
+   "Z_sha256": "f542c7f9606279486ed33926273dcea765e24ab9e50dfc11a395b9b53cac8299",
+   "all_seen_acc": 1.0,
+   "eval_task": 2,
+   "mode": "qmc_gaussian_closure",
+   "n_old_stage": 90,
+   "n_samples": 200,
+   "n_seen": 100,
+   "new_count": 100,
+   "new_query_all_proto_acc": 1.0,
+   "old_count": 100,
+   "old_query_all_proto_acc": 1.0,
+   "old_query_old_proto_acc": 1.0,
+   "old_vs_new_confusion": {
+    "true_new_pred_new": 100,
+    "true_new_pred_old": 0,
+    "true_old_pred_new": 0,
+    "true_old_pred_old": 100
+   },
+   "per_class": {
+    "0": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.2697224617004395,
+     "margin_median": 2.2697224617004395
+    },
+    "1": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.337559938430786,
+     "margin_median": 2.337559938430786
+    },
+    "2": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.2872990369796753,
+     "margin_median": 1.2872990369796753
+    },
+    "3": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.0862462520599365,
+     "margin_median": 2.0862462520599365
+    },
+    "4": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.148643970489502,
+     "margin_median": 1.148643970489502
+    },
+    "90": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.177202820777893,
+     "margin_median": 1.177202820777893
+    },
+    "91": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.987436294555664,
+     "margin_median": 1.987436294555664
+    },
+    "92": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.6165555715560913,
+     "margin_median": 1.6165555715560913
+    },
+    "93": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 2.26784086227417,
+     "margin_median": 2.26784086227417
+    },
+    "94": {
+     "correct": 20,
+     "count": 20,
+     "margin_mean": 1.3389291763305664,
+     "margin_median": 1.3389291763305664
+    }
+   },
+   "quadrature_seed": 1048827032,
+   "split": "test",
+   "stage": 2,
+   "timestamp": 1797598132.6801238
+  }
+ },
+ "identity_adapter_parity": [
+  {
+   "cov_fro_diff": 0.0,
+   "hash_match": true,
+   "mean_absdiff": 0.0
+  },
+  {
+   "cov_fro_diff": 0.0,
+   "hash_match": true,
+   "mean_absdiff": 0.0
+  },
+  {
+   "cov_fro_diff": 0.0,
+   "hash_match": true,
+   "mean_absdiff": 0.0
+  },
+  {
+   "cov_fro_diff": 0.0,
+   "hash_match": true,
+   "mean_absdiff": 0.0
+  },
+  {
+   "cov_fro_diff": 0.0,
+   "hash_match": true,
+   "mean_absdiff": 0.0
+  }
+ ],
+ "memory": {
+  "cuda_allocated": "not used in Stage 0 smoke (device=cpu)",
+  "host_rss_after_birth_mb": 616.27734375,
+  "host_rss_before_mb": 264.58984375,
+  "theoretical_Z_bytes": 2560000,
+  "theoretical_cloud_bytes_100_classes": 256000000
+ },
+ "n_classes": 100,
+ "purpose": "R341 Stage 0 non-training smoke (task-0 birth + one boundary)",
+ "rng_unchanged": true,
+ "run_seed": 0
+}

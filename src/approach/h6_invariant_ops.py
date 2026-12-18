@@ -116,6 +116,14 @@ class H6InvariantConfig:
     # (detached EMAs, loss units only) so geometry and dose are separated.
     angular_transport_dose_matched: bool = False
 
+    # R341: persistent Gaussian quadrature state (PGQ) and its matched QMC-GC
+    # control.  "off" keeps the frozen H6 path untouched.  "persistent" stores a
+    # fixed deterministic quadrature cloud per old class and transports it
+    # without re-Gaussianising; "qmc_gaussian_closure" regenerates the same
+    # quadrature design from the stored Gaussian at every boundary (control).
+    # Appended last to preserve positional dataclass layout.
+    quadrature_state_mode: str = "off"
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

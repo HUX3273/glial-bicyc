@@ -3,7 +3,7 @@
 **Status:** Brain-authored execution contract.  
 **Parent candidate:** R341 PGQ / QMC-GC, implementation commit `e254b015359a54c22e9118617e07a4a6185dce3b`, Executor integration tip `f6cd9f463a938f38452a7d7d3d6d4e17dd2f95b6`.  
 **Purpose:** turn the R340 closure finding and R341 matched-state implementation into a falsifiable, correctly instrumented 10ep experiment.  
-**Authorization:** Stage-0.1 readout-parity implementation/tests are authorized. The 12-run Stage-1 10ep matrix is conditionally authorized only after Stage-0.1 passes and is merged into the Executor branch. No 30ep or 200ep is authorized by this document.
+**Authorization:** Stage-0.1 readout-parity implementation/tests are authorized. The 12-run Stage-1 10ep matrix is conditionally authorized only after Stage-0.1 passes and is merged into the Executor branch. No 30ep or 200ep is authorized by this document. This R343 handoff supersedes the older R341 taskbook's automatic instruction to advance to 30ep after a non-catastrophic 10ep screen; Stage 1 now stops for Brain review.
 
 ---
 

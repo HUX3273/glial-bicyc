@@ -1,0 +1,10 @@
+{
+ "head_ok": true,
+ "source_manifest": "84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb",
+ "R344_state_like_files": 0,
+ "R340_complete_bundles": 279,
+ "ca_verdict": "CA_GATE_IDENTITY",
+ "parity_ok": true,
+ "parity_max_abs": 0.0,
+ "verdict": "BLOCKED_MISSING_ARTIFACTS"
+}

@@ -1,0 +1,484 @@
+{
+ "artifact_inventory": {
+  "R340": {
+   "class_ca_states_snapshot_found": false,
+   "n_boundary_dirs": 303,
+   "n_complete_14file_bundles": 279,
+   "provenance_note": "Historical R330/R340 H6/B0/C016/C017 evidence at source e2e5ef5; NOT R344 QMC-GC snapshots at f0410af. No substitution was made.",
+   "required_files": [
+    "model_state.pt",
+    "old_model_state.pt",
+    "backbone_adapter_state.pt",
+    "backbone_distiller_state.pt",
+    "router.pt",
+    "transport_adapter_state.pt",
+    "stats_pre.pt",
+    "stats_post.pt",
+    "covs_inverted.pt",
+    "probe_current.pt",
+    "probe_old.pt",
+    "manifest.json"
+   ],
+   "sample_complete_bundle": "/data/hxz/fsccl74_h6_autoresearch/runs/R330_B0H6WEIGHT_P0_s0/tals/task01",
+   "sample_hashes": {
+    "backbone_adapter_state.pt": "aafb6679e791b2035a9bce5f61fa30e16cb9e4ef185b64df9ee3e7916d23b698",
+    "backbone_distiller_state.pt": "a854b09ab35f495f0aba2bc219a9dcb5f5719b4e255b9faf28669fc47ed54adb",
+    "covs_inverted.pt": "87b8876be97bee9e2d29d1cc4bc4cd6bb7ecf19444ec4d3c17f71646b8dd43e7",
+    "manifest.json": "9b84a66f508130aecab214bbba22bcc57bcdc95b12944bceb9c8c46d5e2ec15e",
+    "model_state.pt": "e15f1c4f4bf5ea9e5e6e9513f9b6e73ee2638b52b21d4fff4a14ad29acaba486",
+    "old_model_state.pt": "ff5719e32153c665fabbf875b6fd0e9b5ca2a2c8ee91f8a7b5259f0f24d6242d",
+    "probe_current.pt": "0ddab557369893da3c76344dea9c22fbf91e041fa1997e06b817e776290d490c",
+    "probe_old.pt": "e69b077a8fd08273654e4cd88d5fb17cf5ece2b4b10532e7e745d8fab00679b0",
+    "router.pt": "9fed6d0effb204c23c8caa728751ba5fa881b59bacc027936c788f2a0059fdd0",
+    "stats_post.pt": "521282b73c1ab8982905649100351406e40d6aefc949a7386bfc5794af6db452",
+    "stats_pre.pt": "727f229f1135ff0191233f31d3aedb422db4f0851b1294daf0f5e9f943817a76",
+    "transport_adapter_state.pt": "371d3c94535f14400bc53f0e76c7c063a00034fba510c113ad3ba5f876d3a321"
+   }
+  },
+  "R344": {
+   "files": [],
+   "label": "R344 exact run dirs",
+   "n_files": 0,
+   "roots": [
+    "/data/hxz/fsccl74_h6_autoresearch/runs/QMC-GC_STAGE30_R344",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/B0_P3_STAGE30_R344_RETRY1",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_20261215"
+   ],
+   "state_like_count": 0,
+   "state_like_files": []
+  }
+ },
+ "ca_gate_audit": {
+  "grep_lines": [
+   "HEAD:src/approach/bicyc_lebt.py:446:        self.class_ca_states = torch.zeros(100, device=self.device)",
+   "HEAD:src/approach/bicyc_lebt.py:1553:            gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)",
+   "HEAD:src/approach/lebt_controller.py:1310:                (\"class_ca_states\", [getattr(appr, \"class_ca_states\", None)]),",
+   "HEAD:src/approach/lebt_controller.py:2520:                       self.appr.class_ca_states, self.appr.means, self.appr.covs):",
+   "HEAD:src/approach/pgq_state.py:213:    ca = getattr(appr, \"class_ca_states\", None)",
+   "HEAD:src/approach/pgq_state.py:215:        raise RuntimeError(\"LEBT telemetry requires class_ca_states\")"
+  ],
+  "init_line": [
+   "HEAD:src/approach/bicyc_lebt.py:446:        self.class_ca_states = torch.zeros(100, device=self.device)"
+  ],
+  "note": "R342.1 DummyAppr used manually populated nonzero values for formula parity; that is not evidence of production population. No runtime class_ca_states snapshot exists.",
+  "read_lines": [
+   "HEAD:src/approach/bicyc_lebt.py:1553:            gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)",
+   "HEAD:src/approach/lebt_controller.py:1310:                (\"class_ca_states\", [getattr(appr, \"class_ca_states\", None)]),",
+   "HEAD:src/approach/pgq_state.py:213:    ca = getattr(appr, \"class_ca_states\", None)"
+  ],
+  "runtime_values_available": false,
+  "verdict": "CA_GATE_IDENTITY",
+  "write_like_lines": [
+   "HEAD:src/approach/bicyc_lebt.py:446:        self.class_ca_states = torch.zeros(100, device=self.device)"
+  ]
+ },
+ "gradient_feasibility": {
+  "reason": "same artifact gap; no optimizer step or synthetic substitute performed",
+  "status": "NOT_EVALUATED_BLOCKED"
+ },
+ "identity": {
+  "clean_tree": true,
+  "expected_head": "c708c38bfd561abc6d4a20379da1e24772239de5",
+  "head": "c708c38bfd561abc6d4a20379da1e24772239de5",
+  "head_ok": true,
+  "parent_head": "f0410afc5671876b210b51a1005a86d26a1bdc4b",
+  "source_manifest_files": 45,
+  "source_manifest_sha256": "84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb"
+ },
+ "purpose": "R345 Stage 0 offline feasibility",
+ "score_parity": {
+  "all_ok": true,
+  "n_cases": 32,
+  "rows": [
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": true,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": false,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 0,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_gate",
+    "scope": "readout"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": false,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "official_normalized_mahalanobis",
+    "scope": "train"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "full"
+   },
+   {
+    "accuracy_matches_canonical": true,
+    "all_seen_classes_in_order": true,
+    "argmax_matches_truth": true,
+    "ca_nonzero": true,
+    "hybrid": 3,
+    "lebt_active": true,
+    "max_abs_score_diff": 0.0,
+    "normalize": false,
+    "readout_kind": "lebt_raw_ca_hybrid",
+    "scope": "readout"
+   }
+  ]
+ },
+ "teacher_reliability": {
+  "reason": "R344 exact adapter/D-map/Gaussian/paired-feature snapshots absent; R340 historical bundles not substituted",
+  "status": "NOT_EVALUATED_BLOCKED"
+ },
+ "verdict": "BLOCKED_MISSING_ARTIFACTS"
+}

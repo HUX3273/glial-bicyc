@@ -64,6 +64,14 @@ class Appr(LEBTAppr, APGAppr):
         else:
             apply_policy()
         raw = str(apg_mode).lower()
+        # C019 (CYCLE-10): identity APG plastic channel.  The frozen H6 runner
+        # passes --apg-mode lebt_apg_transport_aware; for the single-factor
+        # candidate C019 the APG base mode is forced to the structural "off"
+        # path (direct super().train_backbone), so no feature-gradient routing
+        # operator is applied.  LEBT routing is untouched.
+        _c019_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C019"
+        if _c019_variant:
+            raw = "off"
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]
             self.fusion_arm = raw
@@ -160,6 +168,17 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        if _c019_variant:
+            # Fail-closed evidence that the config and the runtime agree.
+            if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
+                raise RuntimeError(
+                    "C019 requested but disable_apg_routing is inactive in the candidate config")
+            if str(getattr(self, "apg_mode", "")) != "off":
+                raise RuntimeError(
+                    f"C019 requires the APG plastic channel to be off, got {self.apg_mode!r}")
+            if not bool(getattr(self, "lebt_mode", False)):
+                raise RuntimeError("C019 requires the LEBT transport to remain active")
+            self.fusion_arm = "lebt_apg_c019_apg_off"
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""

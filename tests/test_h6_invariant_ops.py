@@ -404,6 +404,22 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertTrue(finite(m4))
         self.assertGreater(st4["metric_lmax"], st4["metric_lmin"])
 
+    def test_c019_is_registered_as_apg_routing_off_single_factor(self):
+        self.assertIn("C019", candidate_h6_config_ids())
+        cfg = candidate_h6_config("C019")
+        self.assertTrue(cfg.disable_apg_routing)
+        self.assertFalse(cfg.use_readout_metric_transport)
+        self.assertFalse(cfg.use_continuous_gate)
+        self.assertFalse(cfg.use_drift_refresh)
+        self.assertEqual(cfg.spectral_basis_mode, "raw_svd")
+        self.assertFalse(cfg.use_adaptive_rank)
+        self.assertFalse(cfg.use_soft_spectral_mask)
+        self.assertFalse(cfg.use_cov_shrinkage)
+        self.assertFalse(cfg.use_angular_scc)
+        self.assertFalse(cfg.use_bi_scale_norm)
+        self.assertFalse(cfg.use_bayes_temp_calib)
+        self.assertFalse(cfg.use_entropy_fusion)
+
     def test_readout_metric_rejects_invalid_fisher(self):
         with self.assertRaises(ValueError):
             readout_metric_from_fisher(torch.eye(8, dtype=torch.float64)[None])

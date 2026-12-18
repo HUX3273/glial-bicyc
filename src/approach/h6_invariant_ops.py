@@ -81,6 +81,11 @@ class H6InvariantConfig:
     # Euclidean metric.  Appended last to preserve positional dataclass layout.
     use_readout_metric_transport: bool = False
 
+    # C019: disable the APG plastic-channel feature-gradient preconditioner
+    # (the routing operator P on the CE + anti-collapse gradient channel).
+    # LEBT routing, transport, adapters, losses and readout stay untouched.
+    disable_apg_routing: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

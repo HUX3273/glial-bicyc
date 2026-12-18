@@ -279,6 +279,14 @@ def candidate_h6_config(name: str):
         # calibration is added.
         "C018": dict(use_continuous_gate=False, use_drift_refresh=False,
                      use_readout_metric_transport=True),
+        # ---- CYCLE-10: isolate the acquisition-side half of the H6 routing.
+        # C019 sets the APG plastic-channel feature-gradient operator to the
+        # identity (apg_mode=off): the old-class-discriminative-subspace shrink
+        # (P_eff ~ 0.975 I - 0.375 Q Q^T) and the activity preconditioner are
+        # removed from the CE/anti-collapse gradient channel.  LEBT routing,
+        # Gaussian transport, losses, adapters and the readout are unchanged.
+        "C019": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     disable_apg_routing=True),
     }
     if key not in table:
         raise ValueError(
@@ -294,4 +302,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "C018", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "C019", "REF_PROBE"]

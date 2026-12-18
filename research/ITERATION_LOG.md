@@ -4446,3 +4446,19 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **证据。** `outputs/stage01_tests.log`：**74/74 tests OK**（66 既有 + 8 新 R342.1 parity test）：official parity、LEBT raw+Ca 与 `_evaluate_raw_gate` prediction/tag accuracy parity、`scope=train/full/readout` 分支、hybrid parity、margin 独立重算、无 state/param/RNG mutation、split selection 仅第二次 call、official eval 输出不变。state-consistency：N=10000/S=64/shrink=0/full/无 cov hook，只有 `1e-8 I` floor，未加 Bures/QMC 新 arm。交付 `research/r342_stage01_deployed_readout/`（报告、code_diff.patch、source_hashes.json、测试日志）。
 
 **停止。** Stage 0.1 无训练/无 benchmark smoke；parity 全过且代码已合并。按 R343 §4 条件授权，下一步执行 12 个 10ep run（PGQ/QMC-GC × P0/P3 × seeds 0/1/2），B0 复用已核验 identity；30ep/200ep 不在本轮授权。
+
+---
+
+## R343 Stage 1 — PGQ / QMC-GC 12×10ep 完成并停止（无 30ep/200ep）
+
+**身份。** 任务书 `research/R343_PGQ_STAGE1_EXPERIMENT_AND_ANALYSIS_PROTOCOL.md`（PR #33 merge `7aa8f68`）；Stage 0.1 parity 已过（PR #32 / `1822527`）；首个 Stage-1 矩阵因 unrouted adapter 被 `@torch.no_grad()` 包住而在 task1 `loss.backward()` 失败（保留于 `_aborted_stage1_nograd_20261218`），修复提交 `f551ff286ca76bd6be0d065ab558b39d344a41f9` 并加 wiring 测试；**所有有效 run 使用 `f551ff2`**，工作树 clean，source manifest `3a33982743da1b0df85097bcb467accfcb8e78c8b6a27522a35235be57507273`。本轮执行/交付提交 `3ba8bd0d9197`（全 hash `3ba8bd0d919719e585bd721a0338e91b02c7b023`）。
+
+**运行。** 12 个 10ep run（PGQ/QMC-GC × P0/P3 × seeds 0/1/2）。首次 driver 因 Popen 对象记录 bug 中断（训练前，保留 `_aborted_driver_crash_20261218`）；第二次：11 成功 + QMC-GC P3 s2 CUDA OOM（20s 失败，日志/部分目录保留），该 seed 以相同 commit/config/seed 在 `runs/QMC-GC_STAGE10_R343_RETRY1` 成功重试（保留两个 attempt 链接）。矩阵总墙钟 3603.6s + retry ~1800s。B0-H6WEIGHT 10ep 六格复用已核验身份，未重跑；所有 6 个配对 seed 的 Z SHA256/quadrature seed 一致，出生与 hop1 class-hash 字典全等；hop≥2 状态 hash 在 156 个 adapt 记录中分离，机制确实激活。
+
+**Canonical（10ep，描述性）。** P0：PGQ−B0 A_last/A_inc/F_last 均值 +1.66/+0.59/−1.13，QMC-GC−B0 +1.61/+0.58/−1.07，PGQ−QMC-GC +0.07/+0.02/−0.06（逐 seed 混合）。P3：PGQ−B0 +0.93/+0.61/−0.11，QMC-GC−B0 +0.89/+0.58/+0.01，PGQ−QMC-GC +0.04/+0.02/−0.16（F 由 s2 −0.49 驱动）。**QMC-GC 已解释几乎全部对 B0 的收益，持久化机制无一致增益。**
+
+**部署 readout 诊断。** Stage 0.1 parity 先行通过；run 中 pre-LEBT 为 `official_normalized_mahalanobis`、LEBT 后为 `lebt_raw_ca_gate`（beta 0.08，无 hybrid）。live telemetry 用 `stage=len(task_offset)-1` 导致 old/new 划分退化（全标 old）；本轮分析从 per-class count 以正确 trained-task index 事后重算 old-query/new-query all-prototype accuracy（标注为 post-hoc，无重训），old-only restricted accuracy 无法从已存 per-class 计数恢复，标 NOT_AVAILABLE；诊断代码在本轮后修正 stage 索引及 hybrid 切片，76/76 测试通过。PGQ−QMC-GC：old-query all-proto Δ 均值 P0 +0.0004 / P3 +0.00004（median 0，正比例 43%/42%）；class-balanced margin Δ 中位 0 / +0.58，均值受少量大 margin 类影响（P3 +5.02，max 39）。未做 B0 margin 比较（无 B0 同 readout 诊断，且未授权重跑）。
+
+**机制/资源。** PGQ mapped skew 随 stage 上升（P0 s0 0.072→0.114），QMC-GC 下降（0.072→0.057），说明保留的非高斯结构真实存在但未转化为决策收益。PGQ transport 每边界 0.92s(P0)/0.96s(P3)，QMC-GC 1.44/1.07s；host RSS PGQ≈3.4GB vs QMC≈3.1GB；云状态 244MiB（100 类）+ Z 2.56MB，GPU max allocated ≈1.4–1.7GB。
+
+**裁决。** 按 R343 §6 属“PGQ 改变云形状但旧类实际决策未改善”，**closure-to-decision bridge 在 10ep 未获支持**；suggestive, not validated。两协议均不晋升；Executor 停止并交 Brain 审阅，**未启动 30ep/200ep**，也未新增 loss/协议/候选。交付 `research/r343_stage10/`（报告、preflight、run manifests、analysis CSV/JSON、76 测试日志、all logs、aborted attempts 索引在服务器路径）。

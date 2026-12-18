@@ -4500,3 +4500,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Artifacts。** R344 精确 run 目录（QMC-GC_STAGE30_R344、新 P3 B0、复用 P0）只有 identity/config/acc_tag/telemetry/logs，**0 个 state-like 快照**：无 task-local A/D adapter、router、Gaussian state、`class_ca_states` 或当前任务配对特征。R330/R340 历史 bundle 279 个完整目录具备所需字段，但 provenance 是 e2e5ef5 的 H6/B0/C016/C017，不是 R344 f0410af QMC-GC；按任务书禁止替代，未用于教师/梯度分析。
 
 **停止码。** 教师可靠性与梯度可行性均 `NOT_EVALUATED_BLOCKED`；最终 Stage 0 verdict **`BLOCKED_MISSING_ARTIFACTS`**。未做 adapter fitting/optimizer step/训练，未改任何训练路径。交付 `research/r345_stage0/`（报告、score helper、inventory/parity JSON、测试日志）。交 Brain 裁决；若需继续须提供精确快照或另行授权。
+
+---
+
+## R346 Stage 0A/0B — Boundary capsule pipeline `PASS_CAPSULE_PIPELINE`
+
+**身份。** PR #36（R346 任务书）fast-forward 合并到 `executor/h6-autoresearch`（`0fe362c..8a6048e`）；Brain 分支未改。Stage 0A 实现提交 `9a418a6`（capsule writer/hooks + 83/83 测试），fingerprint writer hotfix `b84ecc3`；Stage 0B 执行提交 `d39d9f276667`（全 hash `d39d9f27666738cc69ee5668a112e8091625756d`）。所有有效 run 使用 `b84ecc3` clean tree；未改训练算法行为。
+
+**Stage 0A。** `src/approach/r346_capsule.py` 默认关闭（`GLIA_H6_CAPSULE_DIR`），`begin_capture()` 关闭时返回 None；`bicyc_lebt` 在现有 adapter epoch 中 detach-copy `z_old/z_new/labels`，捕获 adaptation 前 Gaussian、训练后 bare A adapter、P_A/U_new/P_D/U_old、router version、wrapped probe；`bicyc_lebt_apg.post_train_process` 在 `covs_inverted` 重建后原子写 capsule + SHA256 manifest，写失败只记日志不中止。83/83 测试通过：capture on/off RNG/参数/buffer/loss/gradient 不变，无额外 forward/backward/optimizer/dataloader，paired 特征形状/类别覆盖/无 graph，wrapped A 重建 ≤1e-6，R345 score helper parity，manifest 哈希/原子/损坏检测，无图像/路径，历史 bundle 仅格式 smoke。
+
+**Stage 0B。** 两个 10ep 采集 smoke（P0/P3 × QMC-GC × seed 0，R344 设置）。P0 首轮因 P0/P3 共用 run_id 冲突在训练前失败（日志保留），以协议专属 tag 重试成功；P3 一次成功。`outputs/stage0b_verification.json`：P0 9 个 capsule、P3 19 个，全部 complete、hash 验证、paired 类别全覆盖；wrapped-A fingerprint 全匹配；R345 score helper 重建有限且 argmax 一致；**canonical A_last/A_inc/F_last 与 raw acc_tag SHA256 与 R343 capture-off 同 seed 完全一致**，证明采集未改变训练状态/RNG。capsule 总量 P0 48.2MB / P3 76.1MB，仅存服务器 sidecar。
+
+**停止。** `PASS_CAPSULE_PIPELINE`。无 DSP loss、Ca gate 修复、QMC-GC 调整、30ep/200ep 或 B0。交 Brain 使用新 capsule 做教师可靠性/score profile/A-only 梯度离线分析；未自动晋级。

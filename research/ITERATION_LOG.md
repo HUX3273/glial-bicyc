@@ -4512,3 +4512,17 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Stage 0B。** 两个 10ep 采集 smoke（P0/P3 × QMC-GC × seed 0，R344 设置）。P0 首轮因 P0/P3 共用 run_id 冲突在训练前失败（日志保留），以协议专属 tag 重试成功；P3 一次成功。`outputs/stage0b_verification.json`：P0 9 个 capsule、P3 19 个，全部 complete、hash 验证、paired 类别全覆盖；wrapped-A fingerprint 全匹配；R345 score helper 重建有限且 argmax 一致；**canonical A_last/A_inc/F_last 与 raw acc_tag SHA256 与 R343 capture-off 同 seed 完全一致**，证明采集未改变训练状态/RNG。capsule 总量 P0 48.2MB / P3 76.1MB，仅存服务器 sidecar。
 
 **停止。** `PASS_CAPSULE_PIPELINE`。无 DSP loss、Ca gate 修复、QMC-GC 调整、30ep/200ep 或 B0。交 Brain 使用新 capsule 做教师可靠性/score profile/A-only 梯度离线分析；未自动晋级。
+
+---
+
+## R347 — Capsule 语义审计 + DSP 离线裁决：`FAIL_GRADIENT_PATH`
+
+**身份。** PR #37 fast-forward 合并 `23c98f2..1914b3e`；Brain 分支未改。Stage 0A schema 修复 `4d34621`（v2 字段 + 85/85 测试），本轮离线结果提交 `14c98d48bb6f`（全 hash `14c98d48bb6f3d847c1d208a73e055617551ef52`）。无训练/optimizer/DSP loss/B0/10ep/30ep/200ep，未改 Ca/QMC-GC。
+
+**Stage 0A。** 28 个 R346 sidecar（P0 9 / P3 19）全部 manifest SHA256 与原始 `.pt` 字节一致；但 `old_means/old_covs` 全部是 post-task all-seen 形状，确认 `finish_capture` 覆盖。源码审计确认边界间 `means/covs` 无隐藏写入，`task(t-1)` post = `task(t)` pre（t≥2）；task00 精确状态不存在，t=1 标 `PRESTATE_UNAVAILABLE`，未反演 A。v2 schema 分离 pre/post 字段、真实 run seed/protocol/source commit、语义完整性规则；新测试覆盖不覆盖/形状/seed/不完整拒绝，capture off/on 不变，85/85 测试通过。
+
+**Stage 0B。** 26 个有效边界（P0 2–9，P3 2–19）。精确 QMC-GC 支持节点与 A wrapper 指纹匹配；score 不退化为常数。profile MSE（1/C）全部 >1e-3 数值下限（均值 0.109）：旧 Gaussian support 上确实存在部署 score profile 漂移。教师 top-1 在 23/26 边界不低于学生；P3 task 7/12/15 教师略差且 bootstrap CI 上界 <0（差 1.1–2.9pp），这三格排除出梯度。gamma/2 逐点条件 0%，说明平均 profile 保持不能保证逐点 top-1。
+
+**Stage 0C。** 23 个梯度边界，完整 QMC 重建的 post 均值误差 ≤4e-6；梯度有限、非零、仅作用 A，backbone/D 不可训练。query-path 与 stats-path 梯度均非零；`||g_DSP||/||g_A0||` 中位 0.40（0.08–5.15），cosine 中位 0.029（−0.141–0.266）。held-out −g_DSP 方向导数 12/23 负、11/23 正，中位 ≈−1.1e-8，不能稳定降低 held-out profile error → 按预注册 stop code **`FAIL_GRADIENT_PATH`**。
+
+**裁决。** 不实现 DSP，不调系数硬救；无 200ep。交付 `research/r347_offline/`（报告、逐边界 CSV、JSON、raw hashes、日志）。交 Brain 决定下一方向；R346 原始 capsule 保持不可变，未来 capsule 使用 v2 schema。

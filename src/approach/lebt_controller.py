@@ -2199,7 +2199,9 @@ class LEBTController(torch.nn.Module):
                     "old_basis_rank", "old_basis_entropy",
                     "c018_readout_metric", "c018_fisher_lmax",
                     "c018_fisher_trace", "c018_metric_trace",
-                    "c018_metric_cond"):
+                    "c018_metric_cond",
+                    "c020_posterior_active", "c020_posterior_tau",
+                    "c020_posterior_n_old"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
@@ -2222,6 +2224,30 @@ class LEBTController(torch.nn.Module):
             rec["c018_diag_complete"] = True
         else:
             rec["c018_diag_complete"] = False
+        # C020 fail-closed evidence: every eligible build must record that the
+        # posterior target was live, with a finite positive auto-temperature;
+        # an absent field (None) is not treated as evidence of activation.
+        _c020_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C020"
+        _c020_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _c020_req and _c020_elig:
+            if rec.get("c020_posterior_active") is not True:
+                raise RuntimeError("C020 eligible build did not activate the posterior transport")
+            _c020_tau = rec.get("c020_posterior_tau")
+            if _c020_tau is None or not math.isfinite(float(_c020_tau)) or float(_c020_tau) <= 0.0:
+                raise RuntimeError(f"C020 posterior auto-temperature is not finite/positive: {_c020_tau!r}")
+            if int(rec.get("c020_posterior_n_old") or -1) != int(basis_record.get("n_old", 0) or 0):
+                raise RuntimeError("C020 posterior statistics do not cover every old class")
+            rec["c020_diag_complete"] = True
+        else:
+            rec["c020_diag_complete"] = False
+        # C020 loss-scale probe (KL of the posterior target vs the plain coordinate
+        # MSE it replaced), so the effective dose is auditable from the JSONL.
+        _p020 = getattr(self, "_ecafr_probe", None) or {}
+        _p020 = {k: v for k, v in _p020.items() if k.startswith("c020_") and v}
+        if _p020:
+            rec["c020_loss_scale"] = {
+                k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
+                    "last": round(float(v[-1]), 6)} for k, v in _p020.items()}
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

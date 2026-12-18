@@ -95,3 +95,19 @@ new attempt id.
 | 10ep | identity, implementation, numerical health, mechanism invoked; cannot settle the science | three metrics, per-task diagnostics, activation counters, paired deltas vs the 10ep official baseline |
 | 30ep | whether the mechanism still moves in the predicted direction, and whether the 10ep signal was noise | same, plus the plasticity/retention split |
 | 200ep × 3 | KEEP | per-seed values, means, sample std, paired deltas, per-task tables, and the F_last/P_w pair |
+
+
+## 9. Additional 30ep per-task terminal-accuracy gate (R338, 2026-12-18)
+
+A candidate is eligible to enter 200ep only if it passes both the existing 30ep three-metric gate and this per-task coverage gate on each pre-registered protocol separately.
+
+For protocol p with K_p tasks and seeds S={0,1,2}, let a_cand[p,s,i](K_p) be the canonical terminal accuracy for task i after the final 30ep training stage, and a_B0[p,s,i](K_p) the same task's terminal accuracy from the hyperparameter-matched B0-H6WEIGHT run with the same protocol, 30ep budget and seed. Define:
+
+    Delta_term[p,i] = (1/3) * sum_s (a_cand[p,s,i](K_p) - a_B0[p,s,i](K_p))
+    Coverage[p] = (1/K_p) * sum_i 1[Delta_term[p,i] >= 0]
+
+Require Coverage[p] >= 0.80 for each of P0 and P3. Thus P0 requires at least 8/10 tasks and P3 at least 16/20 tasks with candidate terminal accuracy greater than or equal to paired B0. Equality counts as meeting the gate. The comparison is per task at the final 30ep evaluation row, not each task's historical peak, not pooled accuracy, and not a cross-protocol aggregate. Use the same class-count weighting / task accuracy extraction as the canonical evaluator and report the full per-task paired margins, all three seed-level margins, and the count.
+
+This is an additional screen, not a replacement for the existing 30ep metric gate. Passing requires: (i) existing G30: on each protocol, mean over the 3 paired seeds has A_last(candidate)>A_last(B0), A_inc(candidate)>A_inc(B0), F_last(candidate)<F_last(B0), with the existing minimum evidence/identity checks; and (ii) Coverage[p] >=0.80 on both protocols. A candidate failing either condition is NOT eligible for 200ep. Do not start or continue a 200ep run for a failed candidate. Existing historical 200ep results remain historical evidence and are not retroactively invalidated.
+
+The coverage statistic is defined on the three-seed paired mean, not as a requirement that every individual seed independently reach 80%; seed-level counts must nevertheless be shown to expose instability. No seed may be dropped or substituted. This rule is frozen prospectively from R338 onward.

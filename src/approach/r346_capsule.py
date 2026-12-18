@@ -126,7 +126,7 @@ def finish_capture(appr, cap):
             h = hashlib.sha256(path.read_bytes()).hexdigest()
             files[name] = {"sha256": h, "shape": list(t.shape), "dtype": str(t.dtype),
                            "finite": bool(torch.isfinite(t.float()).all())}
-        if "adapter_state" in flat and "P_A" in flat:
+        if any(k.startswith("adapter_state.") for k in flat) and "P_A" in flat:
             h = hashlib.sha256()
             for k in sorted(x for x in flat if x.startswith("adapter_state.")):
                 h.update(k.encode()); h.update(flat[k].detach().cpu().numpy().tobytes())

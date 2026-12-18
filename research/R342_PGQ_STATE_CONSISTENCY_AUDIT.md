@@ -265,3 +265,73 @@ The Gaussian-sum particle-flow paper [Com22b] empirically shows that multiple Ga
 
 Thus a small Gaussian mixture is a plausible later compression/representation branch only if PGQ validates the need for non-Gaussian state and its memory cost proves unacceptable. It is not a reason to add components to R341.
 
+
+
+## 10. Critical Stage-0 telemetry audit: official readout is not always the deployed H6 readout
+
+A second source audit found a material diagnostics mismatch in the merged R341 implementation. This does **not** alter canonical acc_tag or training, but it means the current PGQ per-class margins must not be interpreted as the primary H6 classifier after LEBT activation.
+
+### 10.1 Actual H6 evaluation branch
+
+The frozen run configuration in src/approach/glia61/config.py sets:
+- GLIA_VAR=lebt;
+- GLIA_LEBT_START_TASK=5;
+- GLIA_EVAL_PRIMARY=official;
+- GLIA_LEBT_SCOPE is not explicitly set, so src/approach/bicyc_lebt.py defaults it to full.
+
+The actual LEBT eval method in src/approach/bicyc_lebt.py has this branch:
+- if LEBT is inactive, or GLIA_LEBT_SCOPE == "train", it returns the official superclass eval;
+- otherwise it calls _evaluate_raw_gate as the primary metric and only computes the official superclass eval as secondary history.
+
+For active LEBT, _evaluate_raw_gate explicitly documents that its primary readout differs from official: it uses raw, unnormalized features and class-wise Ca protection:
+\[
+d_c(z)=(z-\mu_c)^TQ_c(z-\mu_c),\qquad
+g_c=\operatorname{clip}\left(1-\beta\,\operatorname{minmax}(Ca_c),\,0.5,\,1.0\right),
+\]
+\[
+s_c^{LEBT}(z)=-d_c(z)g_c,\qquad \beta=0.08\text{ by default}.
+\]
+If GLIA_EVAL_HYBRID_EARLY_TASKS is set, the first configured task classes are blended with normalized Mahalanobis distances; its default is zero, so no hybrid is active unless explicitly configured.
+
+### 10.2 What the R341 telemetry currently computes
+
+src/approach/pgq_state.py::_collect_eval_telemetry always:
+- L2-normalizes query features and means when is_normalization is true;
+- computes s_c=-d_c;
+- does not apply class_ca_states or ca_protect_gate;
+- does not inspect lebt_active, lebt_scope, or the optional early-task hybrid.
+
+The run loop in src/main_incremental.py confirms that each (stage, eval task) gets exactly two calls: train loader first, test loader second. Thus the telemetry's second-call selection is correct. The mismatch is the score function, not the split selection.
+
+Therefore:
+- before LEBT onset, current telemetry matches the official primary readout;
+- after LEBT onset under the frozen full scope, current telemetry is an **official-normalized counterfactual**, not the deployed H6 primary readout;
+- canonical acc_tag remains computed by the unchanged actual H6 eval path and is not corrupted;
+- any Stage-1/Stage-2 report must not call the current telemetry "actual deployed old-class margins" for active LEBT tasks.
+
+The presence of GLIA_EVAL_PRIMARY=official in FROZEN_H6_EFF does not change the inspected LEBT.eval branch: that branch uses lebt_active and lebt_scope to choose its primary output.
+
+### 10.3 Required diagnostics-only correction before relying on Stage-1/2 margin telemetry
+
+Add a readout selector to evaluation telemetry, without changing the classifier or canonical eval:
+
+1. If LEBT is inactive or lebt_scope=="train", compute the official normalized Mahalanobis score exactly as current telemetry does.
+2. If LEBT is active and scope is full/readout, compute the exact primary LEBT score using raw features, current covs_inverted, class_ca_states, beta from GLIA_ASG_PROT (default 0.08), and the exact optional early-task hybrid rule.
+3. Record readout_kind, lebt_active, lebt_scope, beta, hybrid_tasks, and hybrid_weight in every record.
+4. Optionally preserve the normalized official score as a separately named official_counterfactual diagnostic. Never mix its margins with the primary H6 margins.
+5. Compute per-class margins, old-only/all-seen accuracy and old-vs-new confusion from the selected primary score matrix. The validation/test data remain evaluation-only and are not stored.
+6. Add a synthetic unit test for the raw+Ca score and hybrid path, plus an integration parity test proving telemetry predictions exactly match the predictions of the primary eval function on the same fixed batch. Confirm the canonical returned metrics are unchanged.
+
+This is a diagnostics-only correction. It must not change training, stored class state, optimizer, loss, LEBT/APG operators, covariance processing, or classifier output. The active R341 PGQ/QMC-GC transport implementation remains unchanged.
+
+### 10.4 Brain decision for the 10ep release
+
+Stage 0's algorithmic implementation, config identity, baseline reuse, and 66 tests are otherwise positive. However, the taskbook's intended real-decision bridge is not yet measured by the current telemetry after LEBT onset.
+
+Recommended execution sequence:
+- do not discard or rewrite the completed Stage 0;
+- perform a small Stage-0.1 telemetry-only patch and parity tests before 10ep;
+- retain the existing official-normalized diagnostic under an explicit counterfactual label if useful;
+- after Stage-0.1 passes, Brain can release the already-planned 10ep PGQ/QMC-GC screen without changing the algorithm candidate.
+
+If a time-critical 10ep screen is started before this correction, canonical accuracy results remain valid, but all active-LEBT PGQ margin telemetry must be treated as counterfactual and cannot support the mechanism conclusion.

@@ -659,7 +659,8 @@ class Appr(OfficialAppr):
         return out
 
     # ---------------------------------------------------- R341 PGQ (unrouted)
-    @torch.no_grad()
+    # NOTE: no @torch.no_grad() here: the adapter training loop must retain
+    # gradients. The quadrature state write below has its own no_grad block.
     def _adapt_unrouted_quadrature(self, t, trn_loader, val_loader):
         """H6-local copy of official adapt_distributions with PGQ/QMC-GC state.
 

@@ -4434,3 +4434,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **一次 task-0/单边界非训练 smoke。** `outputs/stage0_smoke.json` all_ok=true：100 类、N=10000、S=64、CPU；出生 2.17 s（PGQ/QMC-GC 100/100 hash 一致，矩误差 ≤1.2e-7）；单边界全尺寸 GELU 映射 10.24 s（0.102 s/class，hop1 映射 hash 一致）；host RSS 264.6→616.3 MB（Δ≈351.7 MB；理论云 244 MiB + Z 2.44 MB；CUDA 未用，Stage 1/2 将记录）；eval-only telemetry 在合成 64-D batch 上给出有限 per-class margin、old-only/all-seen accuracy 与 old-vs-new confusion；RNG 隔离、no-training 断言全过。
 
 **停止与下一步。** Stage 0 仅做实现/身份/数学等价性/测试与一次非训练 smoke；**没有** 10ep/30ep/200ep 结果，也没有新 loss 或候选晋级。交付物在 `research/r341_pgq_stage0/`（报告、源码 diff、source hashes、基线/配置/smoke JSON、测试日志、diag JSONL、脚本）。Executor 在此停止，交 Brain 审阅实现身份与测试证据并决定是否放行 Stage 1 10ep；若放行，将按任务书跑 PGQ 与 QMC-GC × P0/P3 × seeds 0/1/2 共 12 个 10ep run，复用已核验 B0 身份，不自行授权 200ep。
+
+---
+
+## R342.1 Stage 0.1 — 部署 readout telemetry parity 修复完成（诊断 ONLY；无训练）
+
+**身份。** PR #32（R342/R342.1 任务书）与 PR #33（R343 Stage-1 设计）已并入 `executor/h6-autoresearch`：PR #32 fast-forward `f6cd9f4..7b33695`，PR #33 merge commit `7aa8f68`；Brain 分支未改，PR #30 仍 open。R342.1 实现提交 **`182252713749ec5fb0b8284d348d445ac7c095d2`**；诊断-only 修复，不动 PGQ/QMC-GC 状态数学、Z、adapter、backbone、loss、optimizer、covariance state、canonical eval、B0。
+
+**修复。** `src/approach/pgq_state.py` 新增只读 `telemetry_scores(appr,…)`：LEBT 未激活或 `lebt_scope=train` 走 official normalized Mahalanobis（按 `is_normalization` 决定 normalized/raw）；否则走 `_evaluate_raw_gate` 同款 raw feature/mean、`covs_inverted`、dist clamp、Ca gate `clip(1-beta*minmax(Ca),0.5,1)`（`beta=GLIA_ASG_PROT` 默认 0.08）、score `-d*g`，并精确复现 early-task hybrid 的 task 范围/权重。local `ca_gate_telemetry` 与 canonical `ca_protect_gate` 做 parity 测试，避免循环 import。telemetry 记录 `readout_kind`/`lebt_active`/`lebt_scope`/`beta`/hybrid 字段、`pred_sha256`、per-class count/correct/margin mean+median、old-query all-prototype、old-query old-prototype、new-query all-prototype、all-seen accuracy、old-vs-new confusion；第二阶段 eval call（test loader）选择逻辑不变，official counterfactual 不与 primary 混用。
+
+**证据。** `outputs/stage01_tests.log`：**74/74 tests OK**（66 既有 + 8 新 R342.1 parity test）：official parity、LEBT raw+Ca 与 `_evaluate_raw_gate` prediction/tag accuracy parity、`scope=train/full/readout` 分支、hybrid parity、margin 独立重算、无 state/param/RNG mutation、split selection 仅第二次 call、official eval 输出不变。state-consistency：N=10000/S=64/shrink=0/full/无 cov hook，只有 `1e-8 I` floor，未加 Bures/QMC 新 arm。交付 `research/r342_stage01_deployed_readout/`（报告、code_diff.patch、source_hashes.json、测试日志）。
+
+**停止。** Stage 0.1 无训练/无 benchmark smoke；parity 全过且代码已合并。按 R343 §4 条件授权，下一步执行 12 个 10ep run（PGQ/QMC-GC × P0/P3 × seeds 0/1/2），B0 复用已核验 identity；30ep/200ep 不在本轮授权。

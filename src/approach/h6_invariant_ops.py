@@ -94,6 +94,14 @@ class H6InvariantConfig:
     # statistics the readout already stores; appended last for layout stability.
     use_posterior_transport: bool = False
 
+    # C021: dose-matched posterior transport.  C020's KL is measured in nats
+    # (~0.016) while the coordinate MSE it replaced is ~0.76-1.28, so at the
+    # frozen lambda_bi the D-direction protection collapsed ~50x.  C021 keeps
+    # the same posterior target but scales it by the running ratio of the two
+    # objectives (both detached EMAs, loss units only), restoring the dose the
+    # frozen MSE would have had.  Depends only on running loss magnitudes.
+    posterior_transport_dose_matched: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

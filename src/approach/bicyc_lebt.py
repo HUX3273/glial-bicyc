@@ -889,6 +889,9 @@ class Appr(OfficialAppr):
                 ctl.probe("c020_kl", _pst["kl"])
                 ctl.probe("c020_kl_clamped", _pst["clamped"])
                 ctl.probe("c020_mse_ref", float(F.mse_loss(z_old_hat, z_old).detach()))
+                if "scale" in _pst:
+                    ctl.probe("c020_scale", _pst["scale"])
+                    ctl.probe("c020_dose", _pst["dose"])
             elif _w is None:
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:

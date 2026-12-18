@@ -485,6 +485,45 @@ class TestH6InvariantOps(unittest.TestCase):
         self.assertTrue(bool(torch.isfinite(z.grad).all()))
         self.assertGreater(float(z.grad.abs().sum()), 0.0)
 
+    # ---- C021: dose-matched posterior transport --------------------------
+    def test_c021_differs_from_c020_by_exactly_the_dose_field(self):
+        self.assertIn("C021", candidate_h6_config_ids())
+        c20 = candidate_h6_config("C020")
+        c21 = candidate_h6_config("C021")
+        self.assertTrue(c21.use_posterior_transport)
+        self.assertTrue(c21.posterior_transport_dose_matched)
+        self.assertFalse(c20.posterior_transport_dose_matched)
+        from dataclasses import asdict
+        d20, d21 = asdict(c20), asdict(c21)
+        diff = [k for k in d20 if d20[k] != d21[k]]
+        self.assertEqual(diff, ["posterior_transport_dose_matched"])
+        legacy = H6InvariantConfig()
+        self.assertFalse(legacy.posterior_transport_dose_matched)
+
+    def test_c021_dose_matching_scale_properties(self):
+        from approach.lebt_controller import dose_matched_kl
+        torch.manual_seed(5)
+        kl = torch.tensor(0.016)
+        state = {}
+        scaled, scale = dose_matched_kl(kl, 0.80, state)
+        self.assertTrue(math.isfinite(scale) and scale > 0.0)
+        self.assertAlmostEqual(scale, 0.80 / 0.016, places=3)
+        self.assertAlmostEqual(float(scaled), 0.80, places=4)
+        # the gradient flows through kl unchanged apart from the scalar
+        self.assertTrue(torch.allclose(scaled, kl * scale, atol=1e-6))
+        # EMAs converge to the constant ratio when inputs are stationary
+        for _ in range(300):
+            scaled, scale = dose_matched_kl(kl, 0.80, state)
+        self.assertAlmostEqual(scale, 0.80 / 0.016, places=2)
+        # zero KL is guarded (no division by zero, finite scale)
+        state2 = {}
+        s0, sc0 = dose_matched_kl(torch.tensor(0.0), 0.5, state2)
+        self.assertTrue(math.isfinite(float(s0)) and math.isfinite(sc0))
+        # a NaN scale falls back to 1 and never propagates
+        state3 = {"kl": float("nan"), "mse": 0.5}
+        s3, sc3 = dose_matched_kl(torch.tensor(0.01), 0.5, state3)
+        self.assertTrue(math.isfinite(float(s3)) and math.isfinite(sc3))
+
 
 if __name__ == "__main__":
     unittest.main()

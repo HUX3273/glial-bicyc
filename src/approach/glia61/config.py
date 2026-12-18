@@ -297,6 +297,16 @@ def candidate_h6_config(name: str):
         # auto-temperature (median cross-class score spread at the centres).
         "C020": dict(use_continuous_gate=False, use_drift_refresh=False,
                      use_posterior_transport=True),
+        # ---- CYCLE-11b: dose-matched posterior transport ------------------
+        # C021 keeps C020's decision-space target and adds one scalar: the KL
+        # is expressed in the running loss units of the coordinate MSE it
+        # replaced (ratio of two detached EMAs, updated per batch).  10ep/30ep
+        # of C020 showed its KL is ~50x smaller than the MSE (mse/kl ~ 48-60),
+        # so C020 tested "almost no D-protection", not "decision-space
+        # protection".  C021 restores the dose at the same posterior target.
+        "C021": dict(use_continuous_gate=False, use_drift_refresh=False,
+                     use_posterior_transport=True,
+                     posterior_transport_dose_matched=True),
     }
     if key not in table:
         raise ValueError(
@@ -312,4 +322,4 @@ def candidate_h6_config_ids():
     import the torch-based ops module just to build argparse choices)."""
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
-            "C014", "C015", "C016", "C018", "C019", "C020", "REF_PROBE"]
+            "C014", "C015", "C016", "C018", "C019", "C020", "C021", "REF_PROBE"]

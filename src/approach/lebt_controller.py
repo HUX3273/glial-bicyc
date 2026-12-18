@@ -409,6 +409,27 @@ def readout_posterior_scores(z, mu, prec, normalize=False, tau=1.0):
     return -0.5 * d2 / float(tau), d2
 
 
+def dose_matched_kl(kl_mean, mse_ref, state, beta=0.99, cap=1e4):
+    """C021: express a posterior KL in the running loss units of the coordinate MSE.
+
+    `state` carries the two detached EMAs ("kl", "mse") and is updated in place.
+    Returns (kl_mean * scale, scale) where scale = mse_ema / max(kl_ema, 1e-8),
+    clamped to [0, cap].  The scale depends only on running loss magnitudes of
+    the two objectives: no task index, no protocol field, no gradient, no data.
+    """
+    k = float(kl_mean)
+    m = float(mse_ref)
+    ka = state.get("kl")
+    ma = state.get("mse")
+    state["kl"] = k if ka is None else beta * float(ka) + (1.0 - beta) * k
+    state["mse"] = m if ma is None else beta * float(ma) + (1.0 - beta) * m
+    scale = state["mse"] / max(state["kl"], 1e-8)
+    if scale != scale:                                   # NaN guard
+        scale = 1.0
+    scale = min(max(scale, 0.0), float(cap))
+    return kl_mean * scale, scale
+
+
 class LEBTSpectralTransport(torch.nn.Module):
     """Residual spectral router around an official BiCyc MLP.
 
@@ -1048,11 +1069,11 @@ class LEBTController(torch.nn.Module):
         # optional L2 normalisation); no images, task index or protocol enters.
         # Fail-closed when requested but unavailable.
         _c020_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
-        _c020_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C020"
+        _c020_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in ("C020", "C021")
         _c020_on = bool(_c020_cfg is not None
                         and getattr(_c020_cfg, "use_posterior_transport", False))
         if _c020_requested and not _c020_on:
-            raise RuntimeError("C020 was requested but use_posterior_transport is inactive")
+            raise RuntimeError("C020/C021 was requested but use_posterior_transport is inactive")
         self._posterior_transport = None
         _ps_tau = None
         if _c020_on:
@@ -1077,6 +1098,7 @@ class LEBTController(torch.nn.Module):
             self._posterior_transport = {
                 "mu": _ps_mu, "prec": _ps_p, "normalize": _ps_norm,
                 "tau": float(_ps_tau), "klmax": 50.0, "n_old": int(n_old),
+                "dose_matched": bool(getattr(_c020_cfg, "posterior_transport_dose_matched", False)),
             }
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
@@ -1800,9 +1822,24 @@ class LEBTController(torch.nn.Module):
         raw = float(kl.mean().detach())
         cut = float(st["klmax"])
         kl = kl.clamp(max=cut)
-        return kl.mean(), {"kl": float(kl.mean().detach()), "kl_raw": raw,
-                           "clamped": float((kl >= cut).float().mean()),
-                           "n": int(kl.numel())}
+        kl_mean = kl.mean()
+        stats = {"kl": float(kl_mean.detach()), "kl_raw": raw,
+                 "clamped": float((kl >= cut).float().mean()),
+                 "n": int(kl.numel())}
+        if st.get("dose_matched"):
+            # C021: restore the loss units the frozen coordinate MSE would have
+            # had at the same point of training (detached running ratio; the
+            # gradient direction stays exactly that of the posterior KL).
+            if getattr(self, "_c021_state", None) is None:
+                self._c021_state = {}
+            with torch.no_grad():
+                _mse_ref = F.mse_loss(z_map.detach(), z_ref.detach())
+            scaled, scale = dose_matched_kl(kl_mean, _mse_ref.detach(), self._c021_state)
+            stats["scale"] = float(scale)
+            stats["dose"] = float(scaled.detach())
+            stats["mse_ref"] = float(_mse_ref.detach())
+            return scaled, stats
+        return kl_mean, stats
 
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
@@ -2227,7 +2264,7 @@ class LEBTController(torch.nn.Module):
         # C020 fail-closed evidence: every eligible build must record that the
         # posterior target was live, with a finite positive auto-temperature;
         # an absent field (None) is not treated as evidence of activation.
-        _c020_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C020"
+        _c020_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in ("C020", "C021")
         _c020_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
         if _c020_req and _c020_elig:
             if rec.get("c020_posterior_active") is not True:

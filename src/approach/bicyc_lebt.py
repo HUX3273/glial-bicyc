@@ -54,6 +54,7 @@ from approach.bicyc import Appr as OfficialAppr
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
 from approach.pgq_state import cloud_shape_stats
+from approach import r346_capsule
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -674,6 +675,8 @@ class Appr(OfficialAppr):
         _pgq = getattr(self, "_pgq", None)
         if _pgq is None:
             raise RuntimeError("_adapt_unrouted_quadrature requires an active PGQ state")
+        _cap = r346_capsule.begin_capture(self, int(t))
+        self._r346_capsule_stage = _cap
         trn_loader = torch.utils.data.DataLoader(
             trn_loader.dataset,
             batch_size=trn_loader.batch_size,
@@ -692,14 +695,19 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        if _cap is not None:
+            _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
+            _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         for epoch in range(self.nepochs // 2):
             adapter.train()
-            for images, _ in trn_loader:
+            for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if _cap is not None and epoch == 0:
+                    r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
                 loss = F.mse_loss(z_old_to_new, z_new)
                 if self.alpha > 0:
@@ -711,6 +719,19 @@ class Appr(OfficialAppr):
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _cap is not None:
+            _cap["tensors"]["adapter_state"] = {
+                k: v.detach().to("cpu", dtype=torch.float32).clone()
+                for k, v in adapter.state_dict().items()}
+            _ctl = getattr(self, "_lebt", None)
+            if _ctl is not None:
+                for _name in ("P_A", "U_new", "P_D", "U_old"):
+                    _v = getattr(_ctl, _name, None)
+                    if _v is not None:
+                        _cap["tensors"][_name] = _v.detach().to("cpu", dtype=torch.float32).clone()
+                _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
+            _cap["tensors"]["wrapped_probe"] = torch.linspace(
+                -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
@@ -1118,6 +1139,8 @@ class Appr(OfficialAppr):
     def _adapt_routed(self, t, trn_loader, val_loader):
         """Official adapt_distributions with the adapter routed through A_g (old -> new)."""
         _pgq = getattr(self, "_pgq", None)
+        _cap = r346_capsule.begin_capture(self, int(t))
+        self._r346_capsule_stage = _cap
         ctl = self._lebt
         trn_loader = torch.utils.data.DataLoader(
             trn_loader.dataset, batch_size=trn_loader.batch_size,
@@ -1135,6 +1158,9 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        if _cap is not None:
+            _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
+            _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1184,12 +1210,14 @@ class Appr(OfficialAppr):
                 print("[ecafr] no frozen distiller / P_D -> A support disabled", flush=True)
         for epoch in range(self.nepochs // 2):
             adapter.train()
-            for images, _ in trn_loader:
+            for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if _cap is not None and epoch == 0:
+                    r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 if sh is not None:
                     ctl._sh_acc += self._reactivation(z_new, old_means)
                     ctl._sh_cnt += 1
@@ -1291,6 +1319,19 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _cap is not None:
+            _cap["tensors"]["adapter_state"] = {
+                k: v.detach().to("cpu", dtype=torch.float32).clone()
+                for k, v in adapter.state_dict().items()}
+            _ctl = getattr(self, "_lebt", None)
+            if _ctl is not None:
+                for _name in ("P_A", "U_new", "P_D", "U_old"):
+                    _v = getattr(_ctl, _name, None)
+                    if _v is not None:
+                        _cap["tensors"][_name] = _v.detach().to("cpu", dtype=torch.float32).clone()
+                _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
+            _cap["tensors"]["wrapped_probe"] = torch.linspace(
+                -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns

@@ -332,6 +332,14 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # R346: optional boundary-capsule writer (diagnostic sidecar only).
+        _cap = getattr(self, "_r346_capsule_stage", None)
+        if _cap is not None:
+            from approach import r346_capsule
+            result = r346_capsule.finish_capture(self, _cap)
+            self._r346_capsule_stage = None
+            if result:
+                print(f"[r346-capsule] task {t}: {result}", flush=True)
         # CYCLE-01 / Module 6: persist the in-memory telemetry after each task.
         # In legacy mode the hooks hold no records and the path env is absent,
         # so this block is entirely inert.

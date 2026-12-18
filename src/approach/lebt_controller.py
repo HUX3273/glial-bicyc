@@ -381,6 +381,34 @@ def relational_kl(z_ref, z_map, st, S, klmax=50.0, tau=1.0):
                   "clamped": float(clamped), "n": int(kl.numel())}
 
 
+# ---------------------------------------------------------------------------
+# C020: decision-space transport.  The old-class posteriors are the OFFICIAL
+# readout's own: argmin_c (z - mu_c)^T P_c (z - mu_c) after optional L2
+# normalisation of z and mu_c (bicyc.Appr.eval).  Scores are tempered by an
+# auto-temperature so the KL is dimensionless and has a usable gradient; the
+# log-det term is deliberately omitted: the readout never uses it, so adding
+# it would change the ordering the posterior is meant to preserve.
+# ---------------------------------------------------------------------------
+
+def readout_posterior_scores(z, mu, prec, normalize=False, tau=1.0):
+    """(B,C) tempered readout scores  -0.5 * d_c^2(z) / tau  and the distances.
+
+    Class loop instead of a (B,C,S,S) einsum: C is up to 90 at task 9 and the
+    training batch is 256, so the dense temporary would be ~0.4 GB per call.
+    d_c^2(z) = (z - mu_c)^T P_c (z - mu_c) is exactly the official readout's
+    Mahalanobis score (after the same optional L2 normalisation of z and mu_c).
+    """
+    if normalize:
+        z = F.normalize(z, dim=-1)
+        mu = F.normalize(mu, dim=-1)
+    cols = []
+    for c in range(int(mu.shape[0])):
+        dc = z - mu[c].unsqueeze(0)
+        cols.append((dc @ prec[c] * dc).sum(-1))
+    d2 = torch.stack(cols, 1).clamp_min(0.0)
+    return -0.5 * d2 / float(tau), d2
+
+
 class LEBTSpectralTransport(torch.nn.Module):
     """Residual spectral router around an official BiCyc MLP.
 
@@ -1012,6 +1040,44 @@ class LEBTController(torch.nn.Module):
             _tm_fisher_trace = float(_tm_stats["fisher_trace"])
             _tm_metric_trace = float(_tm_stats["metric_trace"])
             _tm_metric_cond = float(_tm_stats["metric_cond"])
+        # ---- CYCLE-11 (C020): decision-space transport ---------------------
+        # Single-factor candidate: L_new2old no longer regresses D(z_new) onto
+        # the old COORDINATES; it matches the old-class posterior of the exact
+        # official readout.  Built from the same stored sufficient statistics the
+        # readout itself evaluates with (means + covs_inverted, and the same
+        # optional L2 normalisation); no images, task index or protocol enters.
+        # Fail-closed when requested but unavailable.
+        _c020_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _c020_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C020"
+        _c020_on = bool(_c020_cfg is not None
+                        and getattr(_c020_cfg, "use_posterior_transport", False))
+        if _c020_requested and not _c020_on:
+            raise RuntimeError("C020 was requested but use_posterior_transport is inactive")
+        self._posterior_transport = None
+        _ps_tau = None
+        if _c020_on:
+            if getattr(appr, "classifier", "bayes") != "bayes":
+                raise RuntimeError("C020 requires the official Bayes/Mahalanobis readout")
+            _ps_prec = getattr(appr, "covs_inverted", None)
+            if _ps_prec is None or int(_ps_prec.shape[0]) < n_old:
+                raise RuntimeError("C020 requires the current official covs_inverted for all old classes")
+            _ps_mu = appr.means[:n_old].detach().float()
+            _ps_p = _ps_prec[:n_old].detach().float()
+            _ps_norm = bool(getattr(appr, "is_normalization", False))
+            try:
+                if int(_ps_mu.shape[0]) >= 2:
+                    _lg, _ = readout_posterior_scores(_ps_mu, _ps_mu, _ps_p, _ps_norm, 1.0)
+                    _ps_tau = float(_lg.std(dim=1).median().clamp_min(1e-6))
+                else:
+                    _ps_tau = 1.0
+            except Exception as _ps_exc:
+                raise RuntimeError("C020 auto-temperature failed closed") from _ps_exc
+            if not (_ps_tau == _ps_tau and _ps_tau > 0.0):
+                raise RuntimeError(f"C020 auto-temperature is not finite/positive: {_ps_tau!r}")
+            self._posterior_transport = {
+                "mu": _ps_mu, "prec": _ps_p, "normalize": _ps_norm,
+                "tau": float(_ps_tau), "klmax": 50.0, "n_old": int(n_old),
+            }
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1058,6 +1124,10 @@ class LEBTController(torch.nn.Module):
             "c018_fisher_trace": _tm_fisher_trace,
             "c018_metric_trace": _tm_metric_trace,
             "c018_metric_cond": _tm_metric_cond,
+            "c020_posterior_active": bool(self._posterior_transport is not None),
+            "c020_posterior_tau": _ps_tau,
+            "c020_posterior_n_old": (int(self._posterior_transport["n_old"])
+                                     if self._posterior_transport is not None else None),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -1709,6 +1779,30 @@ class LEBTController(torch.nn.Module):
             self._ecafr_eng.append(rec)
         if stat.get("clamped", 0.0) > 0.0:
             self._ecafr_kl_clamped += 1
+
+    def posterior_transport_loss(self, z_ref, z_map):
+        """C020: KL( old-class readout posterior of z_old || of D(z_new) ).
+
+        z_ref is the detached teacher coordinate; z_map carries the gradient.
+        The KL is an average over the batch of the per-sample KL; it is clamped
+        only as a numerical guard.  Returns (loss, stats).
+        """
+        st = getattr(self, "_posterior_transport", None)
+        if st is None:
+            raise RuntimeError("C020 posterior transport requested but no statistics were built")
+        s_ref, _ = readout_posterior_scores(z_ref.detach(), st["mu"], st["prec"],
+                                            st["normalize"], st["tau"])
+        s_map, _ = readout_posterior_scores(z_map, st["mu"], st["prec"],
+                                            st["normalize"], st["tau"])
+        logp = torch.log_softmax(s_ref, 1)
+        logq = torch.log_softmax(s_map, 1)
+        kl = (logp.exp() * (logp - logq)).sum(1)
+        raw = float(kl.mean().detach())
+        cut = float(st["klmax"])
+        kl = kl.clamp(max=cut)
+        return kl.mean(), {"kl": float(kl.mean().detach()), "kl_raw": raw,
+                           "clamped": float((kl >= cut).float().mean()),
+                           "n": int(kl.numel())}
 
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).

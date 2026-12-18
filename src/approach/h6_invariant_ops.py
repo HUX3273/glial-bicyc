@@ -86,6 +86,14 @@ class H6InvariantConfig:
     # LEBT routing, transport, adapters, losses and readout stay untouched.
     disable_apg_routing: bool = False
 
+    # C020: replace the D-direction (new -> old) coordinate-regression target
+    # of the LEBT distillation with the OLD-CLASS READOUT POSTERIOR: the loss
+    # is a KL divergence between the official readout's softmax over the stored
+    # old-class Mahalanobis scores evaluated on z_old (teacher) and on D(z_new).
+    # Decision-preserving instead of coordinate-preserving.  Uses only the
+    # statistics the readout already stores; appended last for layout stability.
+    use_posterior_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -871,6 +871,7 @@ class Appr(OfficialAppr):
                 _w = self._glia40.sample_distill_weights(
                     z_old, z_old_hat, z_new, z_new_hat)
             _metric_D = getattr(ctl, "_transport_metric", None)
+            _post_D = getattr(ctl, "_posterior_transport", None)
             if _w is None and _metric_D is not None:
                 # C018: D-direction distillation error measured in the readout's
                 # predictive-Fisher metric (trace-normalised PSD, eigenvalues in
@@ -878,6 +879,16 @@ class Appr(OfficialAppr):
                 _eD = z_old_hat - z_old
                 _MD = _metric_D.to(device=_eD.device, dtype=_eD.dtype)
                 L_new2old = ((_eD @ _MD) * _eD).mean()
+            elif _w is None and _post_D is not None:
+                # C020: decision-space transport.  The D-direction target is the
+                # official readout's posterior over the stored old classes, not
+                # the old feature coordinates: KL( pi_old(z_old) || pi_old(D(z_new)) ).
+                # Features free to move in directions that do not change the old
+                # Bayes decisions; old decisions pinned to their pre-task value.
+                L_new2old, _pst = ctl.posterior_transport_loss(z_old, z_old_hat)
+                ctl.probe("c020_kl", _pst["kl"])
+                ctl.probe("c020_kl_clamped", _pst["clamped"])
+                ctl.probe("c020_mse_ref", float(F.mse_loss(z_old_hat, z_old).detach()))
             elif _w is None:
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:

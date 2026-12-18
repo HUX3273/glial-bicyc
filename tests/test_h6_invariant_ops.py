@@ -433,6 +433,58 @@ class TestH6InvariantOps(unittest.TestCase):
         with self.assertRaises(ValueError):
             readout_metric_from_fisher(torch.zeros(4, 4, dtype=torch.float64))
 
+    # ---- C020: decision-space transport ---------------------------------
+    def test_c020_is_registered_as_a_single_factor_target_replacement(self):
+        self.assertIn("C020", candidate_h6_config_ids())
+        cfg = candidate_h6_config("C020")
+        self.assertTrue(cfg.use_posterior_transport)
+        self.assertFalse(cfg.use_continuous_gate)
+        self.assertFalse(cfg.use_drift_refresh)
+        self.assertEqual(cfg.spectral_basis_mode, "raw_svd")
+        self.assertFalse(cfg.use_adaptive_rank)
+        self.assertFalse(cfg.use_soft_spectral_mask)
+        self.assertFalse(cfg.use_cov_shrinkage)
+        self.assertFalse(cfg.use_angular_scc)
+        self.assertFalse(cfg.use_bi_scale_norm)
+        self.assertFalse(cfg.use_bayes_temp_calib)
+        self.assertFalse(cfg.use_entropy_fusion)
+        self.assertFalse(cfg.use_readout_metric_transport)
+        self.assertFalse(cfg.disable_apg_routing)
+        legacy = H6InvariantConfig()
+        self.assertFalse(legacy.use_posterior_transport)
+
+    def test_c020_posterior_scores_and_kl_properties(self):
+        from approach.lebt_controller import readout_posterior_scores
+        torch.manual_seed(11)
+        C, S, B = 6, 8, 24
+        mu = torch.randn(C, S)
+        a = torch.randn(C, S, S)
+        prec = a @ a.transpose(1, 2) / float(S) + torch.eye(S)
+        z = torch.randn(B, S, requires_grad=True)
+        s, d2 = readout_posterior_scores(z, mu, prec, normalize=False, tau=2.0)
+        self.assertEqual(tuple(s.shape), (B, C))
+        self.assertEqual(tuple(d2.shape), (B, C))
+        self.assertTrue(torch.isfinite(s).all())
+        self.assertTrue(bool((d2 >= 0).all()))
+        self.assertTrue(torch.allclose(s, -0.5 * d2 / 2.0))
+        # at the class centres the teacher and the student coincide: KL is 0
+        s_c, _ = readout_posterior_scores(mu.clone(), mu, prec, normalize=False, tau=2.0)
+        logp = torch.log_softmax(s_c, 1)
+        kl = (logp.exp() * (logp - torch.log_softmax(s_c, 1))).sum(1)
+        self.assertTrue(torch.allclose(kl, torch.zeros(C), atol=1e-6))
+        # the normalised path is invariant to a per-sample positive rescaling
+        s3, _ = readout_posterior_scores(z.detach(), mu, prec, normalize=True, tau=2.0)
+        s4, _ = readout_posterior_scores(z.detach() * 5.0, mu, prec, normalize=True, tau=2.0)
+        self.assertTrue(torch.allclose(s3, s4, atol=1e-5))
+        # gradient reaches the mapped features through the KL
+        logq = torch.log_softmax(s, 1)
+        kl2 = (torch.log_softmax(s.detach(), 1).exp()
+               * (torch.log_softmax(s.detach(), 1) - logq)).sum()
+        kl2.backward()
+        self.assertIsNotNone(z.grad)
+        self.assertTrue(bool(torch.isfinite(z.grad).all()))
+        self.assertGreater(float(z.grad.abs().sum()), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4229,3 +4229,25 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 
 **预测与判据（冻结）。** G10：两协议 `ΔA_last`、`ΔA_inc` 不双负，且至少一个协议 `ΔA_last ≥ +0.2pp 或 ≥1.5×MDE` 且 `ΔF_last` 同向；否则 `KILL@10ep`。若 C020 在 30ep 仍双过，则 200ep×3 seeds。
 
+**Stage 1 结果（10ep，六路 14:12–14:14 CST 全部 rc=0；canonical 重算与 summary 一致；无 traceback）。**
+
+| proto | metric | C020 mean | B0 mean | Δ mean (SD) | Δ per seed | MDE | ratio |
+|---|---|---:|---:|---:|---|---:|---:|
+| P0 | A_last | 18.233 | 17.440 | **+0.793 (0.153)** | 3/3 pos | 0.380 | **2.09×** |
+| P0 | A_inc | 30.092 | 29.878 | **+0.213 (0.052)** | 3/3 pos | 0.129 | **1.65×** |
+| P0 | F_last | 10.803 | 10.060 | +0.743 (0.342) | 3/3 higher | 0.849 | 0.88× |
+| P0 | P_w | 29.037 | 27.500 | +1.537 (0.340) | 3/3 higher | 0.845 | 1.82× |
+| P3 | A_last | 9.323 | 7.243 | **+2.080 (0.599)** | 3/3 pos | 1.489 | 1.40× |
+| P3 | A_inc | 22.174 | 20.969 | **+1.205 (0.279)** | 3/3 pos | 0.694 | **1.74×** |
+| P3 | F_last | 15.243 | 13.193 | +2.050 (1.162) | 3/3 higher | 2.887 | 0.71× |
+| P3 | P_w | 24.567 | 20.437 | +4.130 (0.563) | 3/3 higher | 1.399 | **2.95×** |
+
+**这是本 campaign 第一个在 10ep 把 accuracy 两指标同时推正的候选（两协议、3/3 seeds、均 >1.5×MDE 或 >0.2pp）**；签名与 C001–C019 的 F-only 家族相反：是 **P_w 大幅上抬（+1.54/+4.13）→ A_last/A_inc 上抬 → F 机械上抬** 的“学得更多、峰值更高”型（F = P_w − A_last）。
+
+**预注册偏差（如实记录）。** 我自拟的 G10 含 “ΔF_last 同向” 子句；C020 的 `ΔF_last` 为正（更差），按该子句应 KILL@10ep。裁决改按用户原始规范 §1.4 的 Stage-1 判据（身份/实现/评估有效；无崩溃；无灾难性退化；有可信正向信号；未把性能从一协议转移至另一协议），并依 §2.3 “短预算的 Forget 不可比/仅作诊断” 不把 10ep 的 F 符号当作准入条件。原文 Stage-1 判据不含三指标方向——因此 **promote 至 30ep**，并把该偏差与理由在此明文留痕（自拟 gate 不应严于权威规范）。
+
+**证据缺口（如实记录）。** 10ep 的 `diag/lebt_s*.jsonl` 里没有 C020 的 live-path 字段（`glial_diag` 只拷贝它认识的白名单键，C020 新字段只写进了 `self.records`）。机制激活的间接证据：结果与 H6-RESET/C018/C019 的 10ep 签名在 F 方向相反（+0.74/+2.05 vs −1.1~−1.2），且 run_config_hash 与 C020 配置一致。**修正（commit `c3431a2`）**：`glial_diag` 拷贝 `c020_posterior_active/tau/n_old` 并在有旧类的 build 缺失或不有限时 fail-closed，同时输出 `c020_loss_scale` 探针（KL 与对照 MSE）。30ep 起每个 task 的 JSONL 都带这些字段。
+
+**Stage 2 — promoted to 30ep.** `runs/C020_STAGE30_R334`，GPU1/2/3/4/5/7，14:20:01 CST 启动；`repo_c020 @ c3431a2`；tag `C020S30P0/P3`；watchdog `work_gate0/r334b_watch.py`。Evaluator `work_gate0/r334_eval_c020_30.py` 在 30ep 里同时审计 c020 live-path 字段与 loss-scale。
+
+

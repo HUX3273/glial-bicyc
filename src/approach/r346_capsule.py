@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 from pathlib import Path
 
 import torch
@@ -32,11 +33,24 @@ def begin_capture(appr, task: int):
             "format_version": FORMAT_VERSION,
             "task": int(task),
             "variant": str(os.environ.get("GLIA_H6_VARIANT", "legacy")),
-            "seed": int(os.environ.get("PYTHONHASHSEED", "0") or 0),
+            "seed": int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0),
+            "python_hash_seed": int(os.environ.get("PYTHONHASHSEED", "0") or 0),
             "nepochs": int(getattr(appr, "nepochs", 0)),
         },
         "pair_count": 0,
     }
+    if getattr(appr, "covs_inverted", None) is not None:
+        cap["tensors"]["pre_covs_inverted"] = appr.covs_inverted.detach().to(
+            "cpu", dtype=torch.float32).clone()
+    if getattr(appr, "class_ca_states", None) is not None:
+        cap["tensors"]["pre_class_ca_states"] = appr.class_ca_states.detach().to(
+            "cpu", dtype=torch.float32).clone()
+    try:
+        cap["meta"]["source_commit"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            text=True).strip()
+    except Exception:
+        cap["meta"]["source_commit"] = ""
     return cap
 
 
@@ -63,10 +77,16 @@ def finish_capture(appr, cap):
         d = root / f"task{int(cap['task']):02d}"
         d.mkdir(parents=True, exist_ok=True)
         tensors = dict(cap["tensors"])
-        tensors["old_means"] = appr.means.detach().to("cpu", dtype=torch.float32).clone()
-        tensors["old_covs"] = appr.covs.detach().to("cpu", dtype=torch.float32).clone()
-        tensors["covs_inverted"] = appr.covs_inverted.detach().to("cpu", dtype=torch.float32).clone()
-        tensors["class_ca_states"] = appr.class_ca_states.detach().to("cpu", dtype=torch.float32).clone()
+        # v2 semantic schema: pre-adaptation tensors are never overwritten.
+        if "old_means" in tensors:
+            tensors["pre_adapt_means"] = tensors["old_means"]
+            tensors["pre_adapt_covs"] = tensors["old_covs"]
+        tensors["post_task_means"] = appr.means.detach().to("cpu", dtype=torch.float32).clone()
+        tensors["post_task_covs"] = appr.covs.detach().to("cpu", dtype=torch.float32).clone()
+        tensors["post_covs_inverted"] = appr.covs_inverted.detach().to("cpu", dtype=torch.float32).clone()
+        tensors["post_class_ca_states"] = appr.class_ca_states.detach().to("cpu", dtype=torch.float32).clone()
+        tensors["covs_inverted"] = tensors["post_covs_inverted"]  # backward-compatible alias
+        tensors["class_ca_states"] = tensors["post_class_ca_states"]
         tensors["task_offset"] = torch.tensor(list(appr.task_offset), dtype=torch.long)
         tensors["classes_in_tasks"] = torch.tensor(list(appr.classes_in_tasks), dtype=torch.long)
         if "z_old_pairs" in tensors:
@@ -75,8 +95,10 @@ def finish_capture(appr, cap):
             tensors["pair_labels"] = torch.cat(tensors["pair_labels"], 0)
 
         meta = dict(cap["meta"])
+        n_tasks = int(len(appr.task_offset) - 1)
         meta.update({
-            "n_tasks": int(len(appr.task_offset) - 1),
+            "n_tasks": n_tasks,
+            "protocol": "P0" if n_tasks == 10 else "P3" if n_tasks == 20 else "UNKNOWN",
             "n_seen_classes": int(appr.means.shape[0]),
             "paired_feature_count": int(cap["pair_count"]),
             "lebt_active": bool(getattr(appr, "lebt_active", False)),
@@ -132,8 +154,13 @@ def finish_capture(appr, cap):
                 h.update(k.encode()); h.update(flat[k].detach().cpu().numpy().tobytes())
             h.update(flat["P_A"].detach().cpu().numpy().tobytes())
             meta["wrapped_A_fingerprint"] = h.hexdigest()
-        manifest = {"complete": all(v["finite"] for v in files.values())
-                    and int(cap["pair_count"]) > 0,
+        semantic_ok = (all(k in files for k in ("pre_adapt_means", "pre_adapt_covs",
+                                                 "post_task_means", "post_task_covs"))
+                       and int(cap["pair_count"]) > 0)
+        if "pre_adapt_means" in files and "post_task_means" in files:
+            semantic_ok = semantic_ok and (files["pre_adapt_means"]["shape"][0]
+                                           <= files["post_task_means"]["shape"][0])
+        manifest = {"complete": all(v["finite"] for v in files.values()) and semantic_ok,
                     "format_version": FORMAT_VERSION, "meta": meta, "files": files}
         tmp_manifest = d / "manifest.json.tmp"
         tmp_manifest.write_text(json.dumps(manifest, sort_keys=True, indent=1), encoding="utf-8")

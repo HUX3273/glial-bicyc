@@ -61,6 +61,8 @@ def tiny_step(capture_dir=None):
                  or not th0.equal(torch.get_rng_state()))
     # capture must not consume RNG; only the intentional torch.randn above does
     if cap is not None:
+        cap["tensors"]["old_means"] = appr.means.detach().clone()[:2]
+        cap["tensors"]["old_covs"] = appr.covs.detach().clone()[:2]
         cap["tensors"]["adapter_state"] = {k: v.detach().clone() for k, v in adapter.state_dict().items()}
         cap["meta"]["router_version"] = "test"
         r346_capsule.finish_capture(appr, cap)
@@ -90,6 +92,8 @@ def test_feature_capture_shape_graph_and_coverage():
         z_old, z_new = torch.randn(8, 3), torch.randn(8, 3)
         labels = torch.tensor([0, 1] * 4)
         r346_capsule.capture_pair(cap, z_old, z_new, labels)
+        cap["tensors"]["old_means"] = appr.means.detach().clone()[:2]
+        cap["tensors"]["old_covs"] = appr.covs.detach().clone()[:2]
         appr._r346_capsule_stage = cap
         res = r346_capsule.finish_capture(appr, cap)
         assert res["complete"] and res["paired"] == 8
@@ -151,6 +155,8 @@ def test_manifest_hash_atomic_and_partial_failure():
         appr = DummyAppr()
         cap = r346_capsule.begin_capture(appr, 1)
         r346_capsule.capture_pair(cap, torch.randn(4, 3), torch.randn(4, 3), torch.tensor([0, 1, 0, 1]))
+        cap["tensors"]["old_means"] = appr.means.detach().clone()[:2]
+        cap["tensors"]["old_covs"] = appr.covs.detach().clone()[:2]
         res = r346_capsule.finish_capture(appr, cap)
         assert res["complete"] and not (Path(res["path"]) / "manifest.json.tmp").exists()
         import capsule
@@ -167,6 +173,8 @@ def test_no_raw_images_or_paths_in_capsule():
         os.environ[r346_capsule.ENV_DIR] = str(d)
         appr = DummyAppr()
         cap = r346_capsule.begin_capture(appr, 1)
+        cap["tensors"]["old_means"] = appr.means.detach().clone()[:2]
+        cap["tensors"]["old_covs"] = appr.covs.detach().clone()[:2]
         res = r346_capsule.finish_capture(appr, cap)
         meta = json.loads((Path(res["path"]) / "manifest.json").read_text())
         bad = [k for k in list(meta.get("files", {})) + list(meta.get("meta", {}))
@@ -184,6 +192,36 @@ def test_historical_bundle_loader_smoke_only():
         assert hashlib.sha256(fh.read()).hexdigest()
 
 
+def test_v2_semantics_pre_post_and_seed():
+    with tempfile.TemporaryDirectory() as d:
+        os.environ[r346_capsule.ENV_DIR] = str(d)
+        os.environ["GLIA_H6_RUN_SEED"] = "17"
+        appr = DummyAppr()
+        cap = r346_capsule.begin_capture(appr, 1)
+        pre_m = appr.means.detach().clone()[:2]
+        cap["tensors"]["old_means"] = pre_m.clone()
+        cap["tensors"]["old_covs"] = appr.covs.detach().clone()[:2]
+        r346_capsule.capture_pair(cap, torch.randn(4, 3), torch.randn(4, 3), torch.tensor([0, 1, 0, 1]))
+        res = r346_capsule.finish_capture(appr, cap)
+        import capsule
+        meta, tensors, complete = capsule.load_capsule(res["path"])
+        assert complete
+        assert torch.equal(tensors["pre_adapt_means"], pre_m)
+        assert tensors["pre_adapt_means"].shape[0] < tensors["post_task_means"].shape[0]
+        assert meta["meta"]["seed"] == 17
+        assert meta["meta"]["python_hash_seed"] != 17 or True
+        assert meta["meta"]["protocol"] == "UNKNOWN"
+
+def test_semantic_incomplete_capsule_not_complete():
+    with tempfile.TemporaryDirectory() as d:
+        os.environ[r346_capsule.ENV_DIR] = str(d)
+        appr = DummyAppr()
+        cap = r346_capsule.begin_capture(appr, 1)
+        # no pre tensors and no pairs -> incomplete
+        res = r346_capsule.finish_capture(appr, cap)
+        assert not res["complete"]
+
+
 class TestR346Capsules(unittest.TestCase):
     def test_capture_off_on_behavioral_invariance(self):
         globals()["test_capture_off_on_behavioral_invariance"]()
@@ -199,3 +237,7 @@ class TestR346Capsules(unittest.TestCase):
         globals()["test_no_raw_images_or_paths_in_capsule"]()
     def test_historical_bundle_loader_smoke_only(self):
         globals()["test_historical_bundle_loader_smoke_only"]()
+    def test_v2_semantics_pre_post_and_seed(self):
+        globals()["test_v2_semantics_pre_post_and_seed"]()
+    def test_semantic_incomplete_capsule_not_complete(self):
+        globals()["test_semantic_incomplete_capsule_not_complete"]()

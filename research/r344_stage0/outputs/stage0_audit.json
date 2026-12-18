@@ -1,0 +1,162 @@
+{
+ "all_ok": true,
+ "call_graph": {
+  "routed_covs_raw_write": true,
+  "routed_has_legacy_sample": true,
+  "routed_has_pgq_branch": true,
+  "unrouted_adapter_warm_start_both": true,
+  "unrouted_clip_both": true,
+  "unrouted_epochs_both": true,
+  "unrouted_loss_both": true,
+  "unrouted_no_covs_raw_write": true,
+  "unrouted_optimizer_both": true,
+  "unrouted_shrink_cov_both": true
+ },
+ "changed_files": [
+  "research/ITERATION_LOG.md",
+  "research/R344_QMC_GC_DETERMINISTIC_TRANSPORT_CANDIDATE.md",
+  "research/r343_stage10/R343_STAGE1_REPORT.md",
+  "research/r343_stage10/outputs/analysis/canonical_cells.csv",
+  "research/r343_stage10/outputs/analysis/canonical_cells_full.json",
+  "research/r343_stage10/outputs/analysis/deployed_readout_telemetry.csv",
+  "research/r343_stage10/outputs/analysis/deployed_readout_telemetry_corrected.csv",
+  "research/r343_stage10/outputs/analysis/hop_class_diagnostics.csv",
+  "research/r343_stage10/outputs/analysis/identity_consistency.csv",
+  "research/r343_stage10/outputs/analysis/paired_canonical_deltas.csv",
+  "research/r343_stage10/outputs/analysis/paired_canonical_summary.csv",
+  "research/r343_stage10/outputs/analysis/paired_telemetry_deltas.csv",
+  "research/r343_stage10/outputs/analysis/paired_telemetry_robust.csv",
+  "research/r343_stage10/outputs/analysis/per_task_terminal.csv",
+  "research/r343_stage10/outputs/analysis/per_task_terminal_summary.csv",
+  "research/r343_stage10/outputs/analysis/resource_summary.csv",
+  "research/r343_stage10/outputs/analysis/stage_telemetry_deltas.csv",
+  "research/r343_stage10/outputs/analysis/transport_diagnostics.csv",
+  "research/r343_stage10/outputs/analyze_stage1.py",
+  "research/r343_stage10/outputs/launch_stage1.py",
+  "research/r343_stage10/outputs/logs/driver.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P0_s0.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P0_s1.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P0_s2.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P3_s0.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P3_s1.log",
+  "research/r343_stage10/outputs/logs/run_PGQ_P3_s2.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P0_s0.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P0_s1.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P0_s2.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P3_s0.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P3_s1.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P3_s2.log",
+  "research/r343_stage10/outputs/logs/run_QMC-GC_P3_s2_RETRY1.log",
+  "research/r343_stage10/outputs/mechanism_signature.json",
+  "research/r343_stage10/outputs/postrun_tests.log",
+  "research/r343_stage10/outputs/prepare_stage1.py",
+  "research/r343_stage10/outputs/stage1_analysis.json",
+  "research/r343_stage10/outputs/stage1_preflight.json",
+  "research/r343_stage10/outputs/stage1_run_manifest.json",
+  "research/r343_stage10/outputs/stage1_run_manifest_final.json",
+  "research/r343_stage10/outputs/stage1_run_status.json",
+  "research/r343_stage10/scripts/analyze_stage1.py",
+  "research/r343_stage10/scripts/launch_stage1.py",
+  "research/r343_stage10/scripts/make_stage1_report.py",
+  "research/r343_stage10/scripts/prepare_stage1.py",
+  "src/approach/pgq_state.py",
+  "tests/test_r342_1_readout_parity.py"
+ ],
+ "clean_tree": true,
+ "expected_head": "d27b45281d8af9df4adf8e6bc91c6c0265e84646",
+ "head": "d27b45281d8af9df4adf8e6bc91c6c0265e84646",
+ "optional_calibration": {
+  "files_sample": [],
+  "n_files": 0,
+  "reason": "R343 artifacts contain no task-local adapter/Gaussian snapshots; no reconstruction performed",
+  "status": "NOT_AVAILABLE"
+ },
+ "p0_baseline_30ep_identity_cells": {
+  "P0": [
+   [
+    0,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_20261215/B0-H6WEIGHT-P0_s0_73c9717621cf_B0H6W30P0"
+   ],
+   [
+    1,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_20261215/B0-H6WEIGHT-P0_s1_73c9717621cf_B0H6W30P0"
+   ],
+   [
+    2,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_20261215/B0-H6WEIGHT-P0_s2_73c9717621cf_B0H6W30P0"
+   ]
+  ],
+  "P3": [
+   [
+    0,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_P3_20261215/B0-H6WEIGHT-P3_s0_73c9717621cf_B0H6W30P3"
+   ],
+   [
+    1,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_P3_20261215/B0-H6WEIGHT-P3_s1_73c9717621cf_B0H6W30P3"
+   ],
+   [
+    2,
+    "/data/hxz/fsccl74_h6_autoresearch/runs/BASELINE30_MATCHED_P3_20261215/B0-H6WEIGHT-P3_s2_73c9717621cf_B0H6W30P3"
+   ]
+  ]
+ },
+ "p0_p3_baseline_identity_note": "P0 3 cells verified in R341 Stage0; P3 3 30ep cells found in R330 replay identity audit but absent from executor research registries; per R344 explicit authorization new P3 B0 30ep runs will be launched",
+ "purpose": "R344 Stage 0 read-only source/identity audit",
+ "qmc_gc_no_persistent_cloud": {
+  "clouds_len": 0,
+  "clouds_len_after_1": 0,
+  "clouds_len_after_2": 0,
+  "input_hash_1": "9d9001236cb597c97bbb95f01901b7f820ab1ba2d15061fd78729b0357b7942e",
+  "input_hash_2": "9d9001236cb597c97bbb95f01901b7f820ab1ba2d15061fd78729b0357b7942e",
+  "mapped_finite_1": true,
+  "mapped_finite_2": true,
+  "mode": "qmc_gaussian_closure",
+  "no_grad_outputs": true,
+  "rng_unchanged": true,
+  "same_z_hash": true
+ },
+ "registries": {
+  "BASELINE_REGISTRY.csv": {
+   "n_rows": 48,
+   "p0_30ep": 3,
+   "p3_30ep": 0
+  },
+  "CANDIDATE_REGISTRY.csv": {
+   "n_rows": 166,
+   "p0_30ep": 0,
+   "p3_30ep": 0
+  },
+  "EXPERIMENT_REGISTRY.csv": {
+   "n_rows": 214,
+   "p0_30ep": 3,
+   "p3_30ep": 0
+  }
+ },
+ "source_manifest_sha256": "84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb",
+ "stable_implementation_commit": "f551ff286ca76bd6be0d065ab558b39d344a41f9",
+ "stage_index_fix_present": true,
+ "telemetry_diff": [
+  "--- \n",
+  "+++ \n",
+  "@@ -45,7 +45,7 @@\n",
+  "         n_early = min(n_early, n_seen)\n",
+  "         if n_early > 0:\n",
+  "             feat_n = F.normalize(features, p=2, dim=-1)\n",
+  "-            mean_n = F.normalize(means[:n], p=2, dim=-1)\n",
+  "+            mean_n = F.normalize(means[:n_early], p=2, dim=-1)\n",
+  "             diff_n = feat_n.unsqueeze(1) - mean_n.unsqueeze(0)\n",
+  "             res_n = diff_n.unsqueeze(2) @ invs.unsqueeze(0)\n",
+  "             res_n = res_n @ diff_n.unsqueeze(3)\n"
+ ],
+ "telemetry_only_change": true,
+ "transport_functions_unchanged": {
+  "QuadratureState.__init__": true,
+  "QuadratureState.cloud_from_gaussian": true,
+  "QuadratureState.map_class": true,
+  "QuadratureState.state_sha256": true,
+  "cloud_shape_stats": true,
+  "make_quadrature_design": true,
+  "safe_cholesky_pgq": true
+ }
+}

@@ -1,0 +1,106 @@
+--- bicyc.Appr.adapt_distributions
++++ bicyc_lebt.Appr._adapt_unrouted_quadrature
+@@ -1,14 +1,24 @@
+-    def adapt_distributions(self, t, trn_loader, val_loader):
++    def _adapt_unrouted_quadrature(self, t, trn_loader, val_loader):
++        """H6-local copy of official adapt_distributions with PGQ/QMC-GC state.
++
++        Used only before router onset (tasks < GLIA_LEBT_START_TASK) for the
++        R341 variants.  The adapter training loop, warm start, optimizer, loss,
++        clipping and covariance processing are copied verbatim from
++        approach.bicyc.Appr.adapt_distributions; only the source of the mapped
++        samples for the old-class moment write changes (quadrature cloud vs
++        _safe_mvn Monte-Carlo draw).  B0 and legacy H6 never call this method.
++        """
++        _pgq = getattr(self, "_pgq", None)
++        if _pgq is None:
++            raise RuntimeError("_adapt_unrouted_quadrature requires an active PGQ state")
+         trn_loader = torch.utils.data.DataLoader(
+             trn_loader.dataset,
+             batch_size=trn_loader.batch_size,
+             num_workers=trn_loader.num_workers,
+             shuffle=True,
+-            drop_last=True
++            drop_last=True,
+         )
+-
+         self.model.eval()
+-
+         adapter = self._build_mlp().to(self.device, non_blocking=True)
+         if self.adapter_module is not None:
+             try:
+@@ -16,51 +26,61 @@
+                 print("[adapt_distributions] Warm-start adapter from backbone training.")
+             except Exception as e:
+                 print(f"[adapt_distributions] Warm-start failed: {e}")
+-
+         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+         old_means = self.means.clone()
+         old_covs = self.covs.clone()
+-
+         for epoch in range(self.nepochs // 2):
+             adapter.train()
+             for images, _ in trn_loader:
+                 images = images.to(self.device, non_blocking=True)
+                 optimizer.zero_grad()
+-
+                 with torch.no_grad():
+                     z_new = self.model(images)
+                     z_old = self.old_model(images)
+-
+                 z_old_to_new = adapter(z_old)
+                 loss = F.mse_loss(z_old_to_new, z_new)
+                 if self.alpha > 0:
+                     ac, _ = loss_ac(z_old_to_new, self.beta)
+                     loss = loss + self.alpha * ac
+-
+                 loss.backward()
+                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
+                 optimizer.step()
+-
+             lr_scheduler.step()
+             if epoch % 10 == 9:
+                 print(f"[adapt_distributions] epoch {epoch:03d}")
+-
+         adapter.eval()
+         with torch.no_grad():
+             if self.adaptation_strategy == "mean":
+                 self.means = adapter(self.means)
+-
+             if self.adaptation_strategy in ("full", "diag"):
++                _t0 = time.time()
++                _shapes = []
++                _jit = 0
++                _fb = 0
+                 for c in range(self.means.size(0)):
+-                    dist = self._safe_mvn(old_means[c], old_covs[c])
+-                    samples = dist.sample((self.N,))
+-                    samples_new = adapter(samples)
+-
++                    samples_new, _pmeta = _pgq.map_class(
++                        c, old_means[c], old_covs[c], adapter, self.device)
++                    _shapes.append(cloud_shape_stats(samples_new))
++                    _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
++                    _fb += int(bool(_pmeta.get("fallback")))
+                     mu_new = samples_new.mean(0)
+                     cov_new = torch.cov(samples_new.T)
+                     cov_new = self.shrink_cov(cov_new, self.shrink)
+                     if self.adaptation_strategy == "diag":
+                         cov_new = torch.diag(torch.diag(cov_new))
+-
+                     self.means[c] = mu_new
+                     self.covs[c] = cov_new
++                    # Official unwrapped path does not refresh covs_raw; keep
++                    # that exact semantics here (no new state-write behaviour).
++                _pgq.record_task(int(t), "adapt", {
++                    "n_old": int(self.means.size(0)),
++                    "n_seen": int(self.means.size(0)),
++                    "transport_wall_sec": float(time.time() - _t0),
++                    "mapped_jitter_count": _jit,
++                    "mapped_fallback_count": _fb,
++                    "mapped_skew_absmean_mean": float(np.mean([x["skew_absmean"] for x in _shapes])),
++                    "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
++                    "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
++                    "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
++                })
++        return None

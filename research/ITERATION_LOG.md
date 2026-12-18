@@ -4462,3 +4462,13 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **机制/资源。** PGQ mapped skew 随 stage 上升（P0 s0 0.072→0.114），QMC-GC 下降（0.072→0.057），说明保留的非高斯结构真实存在但未转化为决策收益。PGQ transport 每边界 0.92s(P0)/0.96s(P3)，QMC-GC 1.44/1.07s；host RSS PGQ≈3.4GB vs QMC≈3.1GB；云状态 244MiB（100 类）+ Z 2.56MB，GPU max allocated ≈1.4–1.7GB。
 
 **裁决。** 按 R343 §6 属“PGQ 改变云形状但旧类实际决策未改善”，**closure-to-decision bridge 在 10ep 未获支持**；suggestive, not validated。两协议均不晋升；Executor 停止并交 Brain 审阅，**未启动 30ep/200ep**，也未新增 loss/协议/候选。交付 `research/r343_stage10/`（报告、preflight、run manifests、analysis CSV/JSON、76 测试日志、all logs、aborted attempts 索引在服务器路径）。
+
+---
+
+## R344 Stage 0 — QMC-GC 只读源码/身份审计通过（无训练）
+
+**身份。** PR #34（R344 任务书）fast-forward 合并 `d39fb64..d27b452` 并推送；Brain 分支未改。本轮 Stage 0 提交 `1a22bd7eccca`（全 hash `1a22bd7eccca764dd78e2acfecb5ec2549fb31ca`），源码 HEAD `d27b45281d8af9df4adf8e6bc91c6c0265e84646` clean tree，source manifest `84030c0e7d4f581fe107576692a8c3cb10e1528bb6ef92e5571c3d0e167d6ddb`。
+
+**审计结论（`research/r344_stage0/outputs/stage0_audit.json`，all_ok=true）。** `f551ff2..d27b452` 的代码差异仅为 telemetry stage/hybrid 索引与测试；`make_quadrature_design`、`safe_cholesky_pgq`、`cloud_from_gaussian`、`QuadratureState.map_class`、`state_sha256` 函数源码 hash 全部不变，canonical eval 未动。unrouted adaptation 与官方 `bicyc.Appr.adapt_distributions` 的 adapter warm-start/optimizer/scheduler/epochs/loss/clip/shrink_cov/state-write 顺序一致，唯一训练路径差异是以 `QuadratureState.map_class` 替换 `_safe_mvn(...).sample((N,))`；routed 路径保留官方采样分支与 PGQ 分支，LEBT/APG 与 `covs_raw` 语义不变。QMC-GC 合成审计：`clouds_len=0` 始终成立，两次映射输入 hash 相同（同一 run-seed Z），映射有限、`requires_grad=False`，RNG/参数/optimizer 不变。frozen-map 校准 `NOT_AVAILABLE`（R343 未保存 task-local adapter/Gaussian snapshots，未伪造）。测试 **76/76 OK**。
+
+**基线。** P0 B0-H6WEIGHT 30ep seeds 0/1/2 三格已在 `BASELINE_REGISTRY.csv`/`EXPERIMENT_REGISTRY.csv` 注册且身份核验通过，复用不重跑；P3 B0-H6WEIGHT 30ep seeds 0/1/2 在三个 executor 注册表中均为 0 格（server gate0 registry 有 R330 replay 行但未进入 executor handoff），按 R344 明确授权新跑三格匹配基线，保留既有目录。Stage 0 无训练；下一步执行 9 个 30ep run（QMC-GC P0/P3×3 + 新 P3 B0×3），无 200ep。

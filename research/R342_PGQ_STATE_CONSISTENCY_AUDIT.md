@@ -209,3 +209,59 @@ The first evidence to request from Executor is:
 5. PGQ-vs-QMC-GC differences in actual old-class margins/accuracy.
 
 If registered covariance processing is identity plus 1e-8 I, proceed with R341 and record the negligible mismatch. If nontrivial covariance processing is enabled, stop before Stage 1 only if the mismatch exceeds the predeclared numerical tolerance; Brain may then issue a separate MC-PGQ revision. Do not edit an in-flight run or silently reinterpret its results.
+
+
+## 9. QMC design validity and particle-support diagnostics
+
+The R341 Sobol design is a sensible common-random-number integration choice, but its accuracy must be established empirically for this 64-dimensional nonlinear adapter. Do not cite generic randomized-QMC asymptotics as a guarantee.
+
+### 9.1 What the scrambled-net theory actually guarantees
+
+Owen [Owe97] proves unbiasedness and variance results for randomized nested scrambles of specified digital nets. For smooth integrands under the theorem's assumptions, the stated variance rate is \(O(N^{-3}(\log N)^{s-1})\). However:
+- the theorem concerns a scrambled \((t,m,s)\)-net with its stated base and balance assumptions;
+- the stronger smooth-integrand result is not a finite-N error bound;
+- the paper explicitly warns that the asymptotic benefit may not begin until sample size is very large relative to dimension;
+- the theorem does not directly establish the same rate for a generic base-2 Sobol sequence with \(t>0\);
+- \(N=10,000\) is not a power of two, so the full set is not a single \(2^m\)-point Sobol net;
+- dimension \(s=64\) and the adapter moment integrands are not covered by a project-specific error theorem.
+
+Therefore R341 may call Z a scrambled Sobol/QMC design, but must not claim an \(N^{-3/2}\) error rate or guaranteed superior accuracy at 10,000 points.
+
+### 9.2 Single scramble is not an error estimate
+
+A single fixed scrambled design provides one deterministic quadrature estimate after its seed is fixed. It does not provide a scramble-to-scramble variance estimate. Reusing the same Z at later boundaries creates common random numbers, not independent replication.
+
+Before any future claim that QMC integration error is negligible, run an **offline calibration only** on representative stored Gaussian states and saved task-local adapters:
+- generate at least 4 independently scrambled designs, with seeds independent of the model-training seed;
+- compare N=2,048, 4,096, 8,192, and 10,000 where feasible;
+- measure mean/covariance differences and downstream exact Mahalanobis margin differences;
+- compare each to a high-N reference design and to the existing Monte Carlo N=10,000 variation;
+- report between-scramble SD, max pairwise discrepancy, and convergence curves separately by protocol and hop;
+- do not average multiple scrambles into the actual PGQ state unless that becomes a separately registered algorithm change.
+
+This is not a request to rerun the completed R340 audit. It is a calibration requirement for interpreting R341 if its Stage-0 diagnostics do not already provide independent-scramble evidence at N=10,000.
+
+### 9.3 Equal weights do not imply support adequacy
+
+Surace et al. [Sur17] show that importance-weight degeneracy is one specific particle-filter failure mode; equal weights avoid that particular ESS collapse. They do not show that an arbitrary equal-weight cloud has adequate support. Their feedback-particle-filter scaling result relies on observation-driven interacting particle dynamics, not merely equal weights, and cannot be transferred to PGQ.
+
+For PGQ, monitor:
+- empirical covariance eigen-spectrum and effective rank of each cloud;
+- minimum eigenvalue and condition number before/after each A_g;
+- pairwise duplicate/near-duplicate rate and robust radial quantiles;
+- sliced skew/kurtosis and sliced Wasserstein under fixed projections;
+- cloud-to-Gaussian moment consistency;
+- actual old validation margin/accuracy.
+
+A cloud may remain equal-weight while collapsing onto a narrow manifold. Do not use equal weights, finite covariance, or high nominal N as proof that the cloud still covers old-class support.
+
+### 9.4 Lower-point cubature is a future option, not a current replacement
+
+Butler et al. [But25] propose a spherical-radial double-exponential cubature with \(2S N_q\) points. At S=64, Nq=8 gives 1,024 points and Nq=16 gives 2,048 points. Their numerical evidence is for smooth/radially structured integrals and filtering examples in dimensions 2–6, not H6's 64-dimensional GELU adapter. Their rule does not retain the classical polynomial exactness of standard spherical cubature after the radial DE construction. It is therefore a possible future memory/runtime study, not a justified replacement for the registered N=10,000 Sobol cloud.
+
+### 9.5 Gaussian-mixture alternatives
+
+The Gaussian-sum particle-flow paper [Com22b] empirically shows that multiple Gaussian components can improve approximation in some nonlinear filtering simulations. But its component count is fixed, all components continue to be processed, and total particles scale with component count; it does not implement compact adaptive merging. The AGSF preprint [Tsa26] proposes a covariance-controlled continuum between particle-like and Gaussian-sum-like representations, but its theory and evidence are for Bayesian filtering, not deterministic feature transport.
+
+Thus a small Gaussian mixture is a plausible later compression/representation branch only if PGQ validates the need for non-Gaussian state and its memory cost proves unacceptable. It is not a reason to add components to R341.
+

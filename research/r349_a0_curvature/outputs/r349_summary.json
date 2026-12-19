@@ -1,0 +1,83 @@
+{
+ "identity_ok": true,
+ "n_boundaries": 26,
+ "q4_conflict_counts": {
+  "proj": 0,
+  "raw": 8
+ },
+ "q5_all": [
+  {
+   "common_feasible": false,
+   "direction": "raw",
+   "eps": 0.0001,
+   "p0_feas": 5,
+   "p0_n": 8,
+   "p3_feas": 13,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "raw",
+   "eps": 0.001,
+   "p0_feas": 3,
+   "p0_n": 8,
+   "p3_feas": 13,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "raw",
+   "eps": 0.01,
+   "p0_feas": 0,
+   "p0_n": 8,
+   "p3_feas": 2,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "raw",
+   "eps": 0.03,
+   "p0_feas": 0,
+   "p0_n": 8,
+   "p3_feas": 0,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "proj",
+   "eps": 0.0001,
+   "p0_feas": 5,
+   "p0_n": 8,
+   "p3_feas": 16,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "proj",
+   "eps": 0.001,
+   "p0_feas": 3,
+   "p0_n": 8,
+   "p3_feas": 13,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "proj",
+   "eps": 0.01,
+   "p0_feas": 0,
+   "p0_n": 8,
+   "p3_feas": 2,
+   "p3_n": 18
+  },
+  {
+   "common_feasible": false,
+   "direction": "proj",
+   "eps": 0.03,
+   "p0_feas": 0,
+   "p0_n": 8,
+   "p3_feas": 0,
+   "p3_n": 18
+  }
+ ],
+ "q5_common_feasible": []
+}

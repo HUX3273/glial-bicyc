@@ -1,0 +1,40 @@
+{
+ "a0_identity": {
+  "L_AC": "loss_ac(A_g(z_old), beta=1.0) signed",
+  "L_MSE": "mse(A_g(z_old), z_new)",
+  "active_extra_terms": [],
+  "apg_adapter_operator": false,
+  "conclusion": "ECAF/ECAFR/ECAFR2/ECAFR3 all inactive (zero keys in env.json); GLIA_VAR=lebt not lebt_apg_naive (no apg_adapter_operator); alpha=beta=1.0 from runner. A0 = L_MSE + L_AC exactly."
+ },
+ "all_ok": true,
+ "clean": true,
+ "env_audit": {
+  "P0": {
+   "GLIA_VAR": "lebt",
+   "alpha_env": null,
+   "beta_env": null,
+   "ecaf_keys": {},
+   "n_keys": 50
+  },
+  "P3": {
+   "GLIA_VAR": "lebt",
+   "alpha_env": null,
+   "beta_env": null,
+   "ecaf_keys": {},
+   "n_keys": 50
+  }
+ },
+ "frozen_r348_sha256": {
+  "R348_REPORT.md": "872347a68e70475f1239019e9b114871d550534aa21d427c54e39dcf4d8e9dcb",
+  "dsp_offline_result_v2.json": "deffa37568b9c36a07406099df3924961271684fd47d7ca23bcf07d522ae6d6e",
+  "stage0b_boundary_metrics_v2.csv": "cf70cc124b983e9b6ed402d4cd30b5141cfa47769602a086cc38a187a13ba781",
+  "stage0c_class_bootstrap.csv": "5374580348bfca5d9324a643d7ba21c4662ff30e9b831b805f7a928f9726b5da",
+  "stage0c_directional.csv": "1a796daa1e4d23dfeca24d53e37f7b7f27525755c46472f7f678509e0a64e891"
+ },
+ "head": "de727ccae259ccc506ccbd889e7fd22f0f8b5698",
+ "parent_expected": "de727ccae259ccc506ccbd889e7fd22f0f8b5698",
+ "runner_alpha_beta": {
+  "--alpha 1.0": true,
+  "--beta 1.0": true
+ }
+}

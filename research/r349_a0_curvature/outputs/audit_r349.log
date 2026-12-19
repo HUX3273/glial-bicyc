@@ -1,0 +1,15 @@
+{
+ "all_ok": true,
+ "head": "de727ccae259",
+ "env_ecaf": {
+  "P0": 0,
+  "P3": 0
+ }
+}
+{
+ "n_boundaries": 26,
+ "n_fd": 3536,
+ "n_crv": 208,
+ "n_boot": 208,
+ "n_blocked": 2
+}

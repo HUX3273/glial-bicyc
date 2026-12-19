@@ -1,0 +1,305 @@
+{
+ "root": "/data/hxz/fsccl74_h6_autoresearch/runs/R355_RMAR_on_s0",
+ "files": [
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/args-2026-12-19-20-42-36.txt",
+   "bytes": 1763,
+   "mtime": "2026-12-19T12:42:36Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/raw_log-2026-12-19-20-42-36.txt",
+   "bytes": 17975,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_tag-2026-12-19-20-42-36.txt",
+   "bytes": 900,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_taw-2026-12-19-20-42-36.txt",
+   "bytes": 900,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/avg_accs_tag-2026-12-19-20-42-36.txt",
+   "bytes": 90,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/avg_accs_taw-2026-12-19-20-42-36.txt",
+   "bytes": 90,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/wavg_accs_tag-2026-12-19-20-42-36.txt",
+   "bytes": 90,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/wavg_accs_taw-2026-12-19-20-42-36.txt",
+   "bytes": 90,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/stderr-2026-12-19-20-42-36.txt",
+   "bytes": 0,
+   "mtime": "2026-12-19T12:42:36Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/stdout-2026-12-19-20-42-36.txt",
+   "bytes": 39870,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "config_hash.json",
+   "bytes": 977,
+   "mtime": "2026-12-19T12:42:38Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "diag/apg_s0.jsonl",
+   "bytes": 381826,
+   "mtime": "2026-12-19T12:54:54Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "diag/lebt_s0.jsonl",
+   "bytes": 10582,
+   "mtime": "2026-12-19T12:55:09Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "diag/pgq_eval_s0.jsonl",
+   "bytes": 104029,
+   "mtime": "2026-12-19T12:56:07Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "diag/pgq_s0.jsonl",
+   "bytes": 89866,
+   "mtime": "2026-12-19T12:55:09Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "diag/rmar_s0.jsonl",
+   "bytes": 1139,
+   "mtime": "2026-12-19T12:54:55Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "effective_config.json",
+   "bytes": 810,
+   "mtime": "2026-12-19T12:42:38Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "env.json",
+   "bytes": 2671,
+   "mtime": "2026-12-19T12:42:34Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "identity_audit.json",
+   "bytes": 2335,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "requested_config.json",
+   "bytes": 3,
+   "mtime": "2026-12-19T12:42:38Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "run_record.json",
+   "bytes": 2018,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "runtime_identity.json",
+   "bytes": 1772,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "source_manifest.json",
+   "bytes": 5319,
+   "mtime": "2026-12-19T12:42:34Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "summary.json",
+   "bytes": 3951,
+   "mtime": "2026-12-19T12:56:11Z"
+  },
+  {
+   "protocol": "P0",
+   "path": "telemetry.json",
+   "bytes": 26266,
+   "mtime": "2026-12-19T12:55:09Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/args-2026-12-19-20-56-37.txt",
+   "bytes": 1762,
+   "mtime": "2026-12-19T12:56:37Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/raw_log-2026-12-19-20-56-37.txt",
+   "bytes": 68229,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_tag-2026-12-19-20-56-37.txt",
+   "bytes": 3600,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_taw-2026-12-19-20-56-37.txt",
+   "bytes": 3600,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/avg_accs_tag-2026-12-19-20-56-37.txt",
+   "bytes": 180,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/avg_accs_taw-2026-12-19-20-56-37.txt",
+   "bytes": 180,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/wavg_accs_tag-2026-12-19-20-56-37.txt",
+   "bytes": 180,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/wavg_accs_taw-2026-12-19-20-56-37.txt",
+   "bytes": 180,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/stderr-2026-12-19-20-56-37.txt",
+   "bytes": 0,
+   "mtime": "2026-12-19T12:56:37Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/stdout-2026-12-19-20-56-37.txt",
+   "bytes": 127089,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "config_hash.json",
+   "bytes": 977,
+   "mtime": "2026-12-19T12:56:40Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "diag/apg_s0.jsonl",
+   "bytes": 770891,
+   "mtime": "2026-12-19T13:27:02Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "diag/lebt_s0.jsonl",
+   "bytes": 23225,
+   "mtime": "2026-12-19T13:27:11Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "diag/pgq_eval_s0.jsonl",
+   "bytes": 279436,
+   "mtime": "2026-12-19T13:30:10Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "diag/pgq_s0.jsonl",
+   "bytes": 180590,
+   "mtime": "2026-12-19T13:27:11Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "diag/rmar_s0.jsonl",
+   "bytes": 3270,
+   "mtime": "2026-12-19T13:27:03Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "effective_config.json",
+   "bytes": 810,
+   "mtime": "2026-12-19T12:56:40Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "env.json",
+   "bytes": 2671,
+   "mtime": "2026-12-19T12:56:35Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "identity_audit.json",
+   "bytes": 2335,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "requested_config.json",
+   "bytes": 3,
+   "mtime": "2026-12-19T12:56:40Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "run_record.json",
+   "bytes": 2018,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "runtime_identity.json",
+   "bytes": 1831,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "source_manifest.json",
+   "bytes": 5319,
+   "mtime": "2026-12-19T12:56:35Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "summary.json",
+   "bytes": 8479,
+   "mtime": "2026-12-19T13:30:16Z"
+  },
+  {
+   "protocol": "P3",
+   "path": "telemetry.json",
+   "bytes": 105721,
+   "mtime": "2026-12-19T13:27:11Z"
+  }
+ ]
+}

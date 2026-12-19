@@ -213,6 +213,17 @@ class MarginHelper:
             ref, stu = self._current_prototypes(appr, t, trn_loader)
             self.ref_cur_mu, self.ref_cur_cov = ref
             self.stu_cur_mu, self.stu_cur_cov = stu
+            if os.environ.get("R351_INTEGRATION_PROBE") == "1":
+                # prototype parity vs official create_distributions-equivalent construction
+                self.telemetry["proto_finite"] = bool(
+                    torch.isfinite(self.stu_cur_mu).all() and torch.isfinite(self.stu_cur_cov).all())
+                self.telemetry["proto_requires_grad"] = bool(
+                    self.stu_cur_mu.requires_grad or self.stu_cur_cov.requires_grad)
+                self.telemetry["ref_requires_grad"] = bool(
+                    self.ref_cur_mu.requires_grad or self.ref_cur_cov.requires_grad)
+                print(f"[r351-proto] task {t} finite={self.telemetry['proto_finite']} "
+                      f"stu_req_grad={self.telemetry['proto_requires_grad']} "
+                      f"ref_req_grad={self.telemetry['ref_requires_grad']}", flush=True)
         self.ref_cur_prec, _ = official_process_offline(
             self.ref_cur_cov, self.shrink, self.normalize, self.diag_only)
         self.stu_cur_prec, _ = official_process_offline(

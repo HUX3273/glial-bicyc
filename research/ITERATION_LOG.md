@@ -4526,3 +4526,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Stage 0C。** 23 个梯度边界，完整 QMC 重建的 post 均值误差 ≤4e-6；梯度有限、非零、仅作用 A，backbone/D 不可训练。query-path 与 stats-path 梯度均非零；`||g_DSP||/||g_A0||` 中位 0.40（0.08–5.15），cosine 中位 0.029（−0.141–0.266）。held-out −g_DSP 方向导数 12/23 负、11/23 正，中位 ≈−1.1e-8，不能稳定降低 held-out profile error → 按预注册 stop code **`FAIL_GRADIENT_PATH`**。
 
 **裁决。** 不实现 DSP，不调系数硬救；无 200ep。交付 `research/r347_offline/`（报告、逐边界 CSV、JSON、raw hashes、日志）。交 Brain 决定下一方向；R346 原始 capsule 保持不可变，未来 capsule 使用 v2 schema。
+
+---
+
+## R348 — 修正后的 DSP 离线审计：`INCONCLUSIVE`（8 项数学测试 + 85/85 源码测试；无训练）
+
+**身份。** PR #38 fast-forward 合并 `eb61214..4366a17`（仅任务书）；源码 HEAD 固定父提交 `eb6121440a3981e0c8feb4a32df69cd000cf6cf1`，clean tree，未改 `src/approach/`。本轮结果提交 `1105e576465d`（全 hash `1105e576465d40761a59edd1a301103f11bd790b`）。R347 输出 immutability 已用 SHA256 记录。无 DSP loss / optimizer.step / 参数拟合 / B0 / 10ep/30ep/200ep / Ca/QMC-GC/readout 改动 / R346 capsule 修改。
+
+**Stage 0A 修复（R347 三处测量缺陷 + 任务书四条契约）。** 新增 `research/r348_repair/scripts/dsp_math.py` 与 8 项单元测试（全过）：(a) per-parameter 梯度 unflatten 精确往返；(b) 已知二次函数方向导数 −||g||；(c) 参数扰动后 mean/cov/precision 重算；(d) generating-class 标签随 query reshape 携带；(e) 归一化 margin 单位；(f) 汇总计数由 CSV 行程序生成；另 profile RMS/正标量缩放不变、class bootstrap。修复：梯度按参数张量保留（R347 是 flatten 后标量 zip）；每个 J_U(theta) 从 F_fit 在当前 theta 重算学生矩/精度（无 stale precision）；`gc_top1` 用真实生成类标签（R347 的 `teacher_top1` 只是 old-block 命中率，保留为 `old_block_win_*`）；`gamma_q` 在归一化 q 坐标计算（R347 用 raw margin，单位不一致）。A0 = MSE + 1.0·loss_ac(beta=1.0)，由 runner `--alpha/--beta=1.0` 且 resolved config 无 ECAF key 证明。审计中另发现并修复一处 bootstrap baseline bug（teacher-vs-teacher≈0），改为 student-before vs student-after。
+
+**Stage 0B（26 有效边界，P0 8 / P3 18；task1 均 PRESTATE_UNAVAILABLE）。** 教师 generating-class top-1 在 26/26 边界不低于学生（gc bootstrap hi<0 为 0/26），P0 教师 0.401/学生 0.375、P3 教师 0.268/学生 0.235；R347 的“教师 23/26 可靠”结论得以用正确指标重确认为更强。profile MSE 26/26 高于 1e-3 下限（均值 0.081）。梯度有限非零、仅作用 A，query/stats 两路均非零；train 目标方向导数一致性 26/26 通过（fd_slope≈−||g||）。4 组独立 held-out 设计 × 4 eps 共 416 个方向导数全为负（R347 的 12/23 由错误更新产生，作废）；class bootstrap 104/104 设计稳定改善（hi<0）、0 稳定损害；gc-top1 损害 0/26。唯一未过：**P3 task8 的 A0 loss 相对升幅 >5%（绝对仅 +0.0032，基线 0.0233）**，gc 仅 −0.0008。
+
+**裁决。** 按 R348 §6 预注册 stop code，因 1 个边界触发 A0-harm 判据，且不事后放宽阈值：`INCONCLUSIVE`。R347 的 `FAIL_GRADIENT_PATH` 保留为“方向导数实现无效、已被取代”的历史结果。无 DSP 训练授权；交 Brain 裁决。交付 `research/r348_repair/`（报告、dsp_math.py + 8 测试、审计脚本、逐边界 CSV、JSON、hash、日志）。

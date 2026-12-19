@@ -1,0 +1,8 @@
+[r353] START ASP=on P3 gpu=1 pid=7117
+[r353] START ASP=off P3 gpu=2 pid=7118
+[r353] END ASP=on P3 rc=0 2282.3s
+[r353] END ASP=off P3 rc=0 2282.3s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

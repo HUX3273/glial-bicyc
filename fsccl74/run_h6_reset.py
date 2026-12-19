@@ -224,6 +224,9 @@ def main() -> int:
                     choices=["euclidean", "mahalanobis"],
                     help="R354-RAPG: probe geometry. euclidean = R353-ASP; "
                          "mahalanobis = align selection/steps/acceptance with official readout.")
+    ap.add_argument("--a-rmar", default="off", choices=["off", "on"],
+                    help="R355-RMAR: replace routed A pair-MSE with the readout-metric "
+                         "quadratic form Qbar_y. off = bit-identical to existing path.")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -295,6 +298,8 @@ def main() -> int:
         run_cfg["GLIA_H6_A_SUPPORT_PROBES"] = "on"
     if str(args.a_support_probes) == "on" and str(args.asp_geometry) != "euclidean":
         run_cfg["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
+    if str(args.a_rmar) == "on":
+        run_cfg["GLIA_H6_A_RMAR"] = "on"
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -335,6 +340,7 @@ def main() -> int:
     os.environ["GLIA_H6_MARGIN_ARM"] = str(args.margin_arm)
     os.environ["GLIA_H6_A_SUPPORT_PROBES"] = str(args.a_support_probes)
     os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
+    os.environ["GLIA_H6_A_RMAR"] = str(args.a_rmar)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
     if _r341_variant in ("PGQ", "QMC-GC") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
@@ -393,6 +399,8 @@ def main() -> int:
     diag_root.mkdir(parents=True, exist_ok=True)
     if str(args.a_support_probes) == "on":
         os.environ["GLIA_H6_ASP_DIAG_PATH"] = str(diag_root / f"asp_s{args.seed}.jsonl")
+    if str(args.a_rmar) == "on":
+        os.environ["GLIA_H6_A_RMAR_DIAG_PATH"] = str(diag_root / f"rmar_s{args.seed}.jsonl")
     if _r341_variant in ("PGQ", "QMC-GC"):
         os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
         os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")

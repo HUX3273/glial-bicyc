@@ -57,6 +57,7 @@ from approach.pgq_state import cloud_shape_stats
 from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
+from approach import h6_adapter_metric
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -1215,6 +1216,11 @@ class Appr(OfficialAppr):
             _asp = h6_support_probes.build_probe_support(
                 self, t, trn_loader, old_means, self.device, run_seed=_run_seed)
             _asp_gen = h6_support_probes.make_generator(_run_seed, t)
+        # ---- R355 RMAR (default-off) ----
+        _rmar_qbar = None
+        if h6_adapter_metric.enabled():
+            _rmar_qbar, _ = h6_adapter_metric.build_precision_bank(
+                self, t, trn_loader, val_loader)
         # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
         # The adapter is otherwise supervised only on CURRENT-task features and then
         # extrapolated to every old class Gaussian (the support mismatch Brain §1.3
@@ -1269,7 +1275,12 @@ class Appr(OfficialAppr):
                     _p_t = torch.as_tensor(_p_adapter, device=z_old_to_new.device,
                                            dtype=z_old_to_new.dtype)
                     z_old_to_new = route_gradient(z_old_to_new, _p_t)
-                loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _rmar_qbar is not None:
+                    loss_cur = h6_adapter_metric.rmar_loss(
+                        z_old_to_new, z_new, targets, _rmar_qbar,
+                        self.task_offset[t], self.is_normalization)
+                else:
+                    loss_cur = F.mse_loss(z_old_to_new, z_new)
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(A_g(_u_p), _v_p)

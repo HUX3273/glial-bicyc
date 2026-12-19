@@ -1,0 +1,22 @@
+........................................................................................./data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/tests/test_r352_readout_scope.py:104: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/tests/test_r352_readout_scope.py:116: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....{"hop2_dmu": 6.38738929410465e-05, "hop2_cov_fro": 0.04701472073793411, "hop2_bures_w2": 0.004811101434391644, "pgq_skew": {"skew_absmean": 0.2757290005683899, "skew_absmax": 0.5911410450935364, "kurt_absmean": 0.30043745040893555, "kurt_absmax": 1.0870366096496582}, "qmc_gc_skew": {"skew_absmean": 0.11662176251411438, "skew_absmax": 0.2864788770675659, "kurt_absmean": 0.09060889482498169, "kurt_absmax": 0.34757375717163086}, "pgq_hash": "14b0c2aff759231f51e710068fb647b5ff8ba5142d2e30df5aa2256ad50c78d2", "qmc_hash": "59e21749f9a7004881ee36ba281b47254d43e9facd11535f75aad9bd225a2a6a"}
+[r353-asp] task 1 geom=euclidean C_old=2 C_valid=2 acc=20/24 rho=0.8421 gen_sec=0.01
+...[r353-asp] task 1 geom=euclidean C_old=2 C_valid=2 acc=20/24 rho=0.8421 gen_sec=0.01
+..[r353-asp] task 1 geom=euclidean C_old=2 C_valid=2 acc=33/40 rho=0.7619 gen_sec=0.01
+.[r353-asp] task 1 geom=euclidean C_old=2 C_valid=2 acc=20/24 rho=0.8421 gen_sec=0.01
+......../data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/tests/test_scope_inert.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/tests/test_scope_inert.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc_lebt.py' mode='r' encoding='utf-8'>
+  src = open(PATH, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 112 tests in 2.280s
+
+OK

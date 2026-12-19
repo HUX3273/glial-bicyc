@@ -1,0 +1,8 @@
+[r354] START RAPG=on geom=mahalanobis P3 gpu=1 pid=21903
+[r354] START RAPG=off geom=euclidean P3 gpu=2 pid=21904
+[r354] END RAPG=on P3 rc=0 2242.2s
+[r354] END RAPG=off P3 rc=0 2242.2s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

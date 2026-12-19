@@ -4630,3 +4630,18 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **实现。** 将探针的选择/输入梯度目标/验收三处欧氏几何统一替换为官方 `Appr.eval` 的归一化 Mahalanobis 几何：`d_c^2(z)=(ν(z)-ν(μ_c))^T P_c (ν(z)-ν(μ_c))`，P_c=`covs_inverted[c]`；其余 R353 条件冻结（top-32、3 步、25/255、每类≥8、类均衡采样、rho_t、A 损失/优化器/架构）。Stage 0 距离与官方公式逐数值一致、输入梯度有限非零。
 
 **Stage A（P3 seed0 10ep）。** RAPG ON: A_last 8.650 / A_inc 21.875 / F_last 11.870 / P_w 20.520；OFF: 8.350 / 21.638 / 13.570；B0-H6WEIGHT: 7.420 / 20.947 / 12.780。**三指标全胜 B0**：A_last +1.230、A_inc +0.927、F_last −0.910（修掉了 R353 的 F_last 失败）；vs OFF +0.300/+0.237/−1.700。**但终局逐任务覆盖率 14/20=70% < 16/20（80%）**：失败任务 9,11,14,15,17,20。按 80% 严格覆盖率规则 P3 门失败 → STOP R354-RAPG，不跑 P0/30ep/200ep、不调参；按 Brain 指示关闭像素生成式支持探针路线。交付 `research/r354_rapg/`（报告、canonical CSV/JSON、probe_coverage、manifests、logs、tests）。交 Brain 裁决下一步。
+
+---
+
+## R355 — Readout-Metric Adapter Regression（RMAR）：P0/P3 全部指标与覆盖率崩塌，STOP
+
+**身份。** PR #45 任务书合并入 executor 分支（仅文档）；源码提交 `13eb94b4c5ad1aec4de3c3407a91b0286544f70e`（默认关闭 `GLIA_H6_A_RMAR` / `--a-rmar`，只改 routed A 目标；`h6_adapter_metric.py`），119/119 测试通过（7 项 R355 测试：precision parity、isotropic identity、normalization parity、pairwise algebra/permutation、梯度+中心差分、无状态/RNG 污染、default-off）。OFF 路径未改，pre-onset rows 0–4 与 R351 QMC-GC control 逐位一致。
+
+**实现。** 用当前任务冻结模型+训练图像构造 detached 当前类 precision bank（复现 create_distributions + shrink_cov(3)/symmetrize/norm_cov/inv），`Q_y=P_y+mean_{c≠y}P_c`，trace 归一化 `Qbar_y`；将 routed A 配对 MSE 替换为 `L=(1/B)Σ(1/S)e_i^T Qbar_{y_i} e_i`，`e_i=ν(A_g(z_i^-))-ν(z_i^+)`。只替换 MSE，不动 alpha*loss_ac、backbone/D/router/QMC-GC/readout；不改 `_adapt_unrouted_quadrature`。
+
+**Stage A（10ep seed0，P0 先 P3 后）。**
+- P0：A_last 10.130 / A_inc 26.967 / F_last 29.890（B0 17.530 / 30.094 / 10.240；Δ −7.400 / −3.127 / +19.650），覆盖率 2/10（胜出 task 9,10）。
+- P3：A_last 3.740 / A_inc 16.859 / F_last 41.860（B0 7.420 / 20.947 / 12.780；Δ −3.680 / −4.089 / +29.080），覆盖率 2/20（胜出 task 19,20）。
+- RMAR 在 task 5 起生效；P0/P3 终局行旧任务几乎全崩、新任务学得更高，属灾难性遗忘。precision bank 数值有效（P0 qbar eig_min 0.31–0.34、cond≤4.75；P3 0.16–0.20、cond≤8.7）。
+
+**裁决。** 两协议均未过三指标与 80% 覆盖率门 → `FAIL_P0_GATE`/`FAIL_P3_GATE`，按规则 STOP R355-RMAR，不跑 30ep/200ep、不调参。交付 `research/r355_rmar/`。交 Brain 裁决下一步。

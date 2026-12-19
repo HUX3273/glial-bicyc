@@ -372,10 +372,13 @@ class MarginHelper:
             Xq = checkpoint(lambda z: A_g(z), _q_flat, use_reentrant=False)
         else:
             Xq = A_g(_q_flat)
-        sq = deployed_scores(Xq, stu_mu, stu_prec, self.ca, self.normalize,
-                             self.beta, self.lebt_active, self.lebt_scope,
-                             self.hybrid_tasks, self.hybrid_weight, self.off)
-        q_plus = centered_profile(sq).reshape(self.o_t, K_QUERY, self.C)
+        sq_parts = []
+        for start in range(0, Xq.shape[0], 512):
+            sq_parts.append(deployed_scores(
+                Xq[start:start + 512], stu_mu, stu_prec, self.ca, self.normalize,
+                self.beta, self.lebt_active, self.lebt_scope,
+                self.hybrid_tasks, self.hybrid_weight, self.off))
+        q_plus = centered_profile(torch.cat(sq_parts, 0)).reshape(self.o_t, K_QUERY, self.C)
         q_ref = self._ref_q
         k = q_ref.argmax(-1)                           # (o_t, K)
         g = self.gate

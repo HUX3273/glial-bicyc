@@ -24,13 +24,13 @@ R354's useful scientific signal is narrower: changing the geometry used by the s
 ## 1. Source facts (verified in current Executor branch)
 
 1. In `src/approach/bicyc_lebt.py::_adapt_routed`, H6 builds the routed adapter (A_g=\texttt{ctl.wrap(adapter,"A")}). For each current-task minibatch it computes, under `no_grad`,
-   \\[
+   \[
    z_i^- = f_{t-1}(x_i),\qquad z_i^+=f_t(x_i),
-   \\]
+   \]
    then minimizes the isotropic pair loss
-   \\[
+   \[
    L_{A,0}=\operatorname{MSE}(A_g(z_i^-),z_i^+).
-   \\]
+   \]
    This is the exact A objective R355 changes. Backbone, D, router, Gaussian state-write, QMC-GC, APG, and inference code remain unchanged.
 
 2. In `src/approach/bicyc.py::create_distributions`, current-class statistics are estimated from the current task's training images using the validation/evaluation transform, both original and horizontal-flip views, class-wise feature means and `torch.cov`, then the configured `self.shrink` and optional diagonal covariance mode.
@@ -38,9 +38,9 @@ R354's useful scientific signal is narrower: changing the geometry used by the s
 3. The deployed Bayes readout is constructed after A adaptation in `train_loop`: for each class it applies evaluation-time `shrink_cov(cov, 3)`, symmetrization, optional `norm_cov` when `is_normalization` is true, and matrix inversion to produce `covs_inverted`. The official readout uses the corresponding feature normalization convention. At A-adaptation time, `self.covs_inverted` still represents the previous state; it must **not** be mistaken for the current-task class precision.
 
 4. R354's `h6_support_probes.py` uses exactly the official Mahalanobis distance
-   \\[
+   \[
    d_c^2(z)=(\nu(z)-\nu(\mu_c))^T P_c(\nu(z)-\nu(\mu_c)),
-   \\]
+   \]
    where (P_c) is the actual class precision and (\nu) is the configured feature normalization. This is the geometry principle to transfer.
 
 5. R346 boundary capsules exist for the QMC-GC reference P0/P3 seed-0 runs, and their capture was verified behavior-preserving. They do **not** contain R354-ON internals. Do not claim that R346 capsules identify the causal mechanism of R354.
@@ -50,31 +50,31 @@ R354's useful scientific signal is narrower: changing the geometry used by the s
 ### 2.1 Why isotropic pair MSE is mismatched
 
 The existing A objective minimizes Euclidean residual energy:
-\\[
+\[
 r_i=A_g(z_i^-)-z_i^+,qquad L_{A,0}=\frac{1}{BS}\sum_i\|r_i\|_2^2.
-\\]
+\]
 But the deployed classifier does not treat all feature directions equally. Its class-(c) score is a negative quadratic distance in the readout coordinate:
-\\[
+\[
 d_c^2(z)=(\nu(z)-\nu(\mu_c))^T P_c(\nu(z)-\nu(\mu_c)).
-\\]
+\]
 A residual that is small in Euclidean norm can still be large in a high-precision direction and materially perturb a class score. Conversely, error along a low-precision direction can have little effect on the deployed decision.
 
 For a fixed class (c), let (v_c=\nu(z^+)-\nu(\mu_c)) and let (e=\nu(A_g(z^-))-\nu(z^+)). The change in squared Mahalanobis distance is exactly
-\\[
+\[
 d_c^2(z^++e)-d_c^2(z^+)=2e^TP_cv_c+e^TP_ce.
-\\]
+\]
 By Cauchy-Schwarz in the (P_c) inner product,
-\\[
+\[
 |\Delta d_c^2|\le 2\|e\|_{P_c}\|v_c\|_{P_c}+\|e\|_{P_c}^2.
-\\]
+\]
 Thus a readout-metric residual directly controls a term in a bound on deployed score perturbation. This is a local alignment argument, not a proof that aggregate continual-learning accuracy must improve.
 
 ### 2.2 Pairwise readout metric for a labeled current example
 
 For a current-task example with true class (y), a classification decision compares the true-class score with each current-task competitor. Define the average true-vs-competitor precision:
-\\[
+\[
 Q_y=P_y+\\frac{1}{C_t-1}\\sum_{c\\ne y}P_c,
-\\]
+\]
 where (C_t) is the number of current-task classes actually present in the training dataset. Equivalently, (Q_y) is the average of (P_y+P_c) over current-task competitors. It is class-conditioned but uses no task position, protocol identity, class age, or fixed class count.
 
 For the distance margin (m_{yc}=d_c^2-d_y^2), the residual-induced change contains a quadratic term (e^T(P_c+P_y)e). Averaging that quadratic term over all current-task competitors gives exactly (e^TQ_ye). The remaining linear terms are bounded by Cauchy-Schwarz in the same precision metrics. Thus (Q_y) is a principled quadratic envelope for average current-task pairwise score-margin perturbation; it is not an exact margin loss.
@@ -82,13 +82,13 @@ For the distance margin (m_{yc}=d_c^2-d_y^2), the residual-induced change contai
 **Scope limitation:** at the time A is fitted, valid new-coordinate precisions for the current classes can be computed exactly from the frozen current model. The old-class precisions after transport depend on the A map being learned and are not included in this fixed metric bank. RMAR therefore aligns A residuals to the current-task classifier geometry; it does not claim to directly constrain every old-vs-new margin or the complete all-seen classifier. Whether this proxy transfers to old Gaussian transport is the empirical hypothesis under test.
 
 Normalize only the overall scale:
-\\[
+\[
 \\bar Q_y=\\frac{Q_y}{\\operatorname{tr}(Q_y)/S}.
-\\]
+\]
 The mean eigenvalue of (\\bar Q_y) is one. This makes the metric dimensionless and prevents the loss scale from being dominated simply by the overall precision magnitude. If all class geometries are isotropic and equal, (\\bar Q_y=I).
 
 The R355 candidate objective is:
-\\[
+\[
 \boxed{
 L_{A,\mathrm{RMAR}}=
 \frac1B\sum_{i=1}^{B}
@@ -97,7 +97,7 @@ L_{A,\mathrm{RMAR}}=
 \quad
 e_i=\nu(A_g(z_i^-))-\nu(z_i^+).
 }
-\\]
+\]
 When `is_normalization=False`, (\nu(z)=z). When true, use the same (L_2)-normalization operation as the deployed readout on both mapped old features and current target features. Do not substitute a different normalization, covariance, or classifier.
 
 The (1/S) factor makes the isotropic limit exactly the ordinary mean-over-features MSE in readout coordinates. In the no-normalization/isotropic-precision unit test, the new loss and gradient must equal `F.mse_loss(A_g(z_old), z_new)` to numerical tolerance.

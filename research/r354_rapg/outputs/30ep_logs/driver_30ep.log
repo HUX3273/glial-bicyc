@@ -1,0 +1,16 @@
+[r354-30ep] START P0 s0 gpu=1 pid=49605
+[r354-30ep] START P0 s1 gpu=2 pid=49606
+[r354-30ep] END P0 s1 rc=0 1734.4s
+[r354-30ep] START P0 s2 gpu=2 pid=37316
+[r354-30ep] END P0 s0 rc=0 2016.1s
+[r354-30ep] START P3 s0 gpu=1 pid=7151
+[r354-30ep] END P0 s2 rc=0 1751.5s
+[r354-30ep] START P3 s1 gpu=2 pid=54608
+[r354-30ep] END P3 s0 rc=0 3212.2s
+[r354-30ep] START P3 s2 gpu=1 pid=9674
+[r354-30ep] END P3 s1 rc=0 3095.4s
+[r354-30ep] END P3 s2 rc=0 3211.4s
+{
+ "n_ok": 6,
+ "n_failed": 0
+}

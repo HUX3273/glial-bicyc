@@ -28,14 +28,14 @@ The next research step is **not R356 training**. It is an offline forensic study
 Compare the first RMAR-on evaluation row with the matched B0 row.
 
 P0, after the first RMAR-on task (task 6), candidate minus B0 terminal-row accuracy by task is:
-[
+\[
 [-8.3,-7.1,-1.2,-3.9,-4.9,+14.6] 	ext{pp}.
-]
+\]
 
 P3, after the first RMAR-on task (task 6):
-[
+\[
 [-7.4,-10.6,-10.0,-8.8,-11.6,+19.8] 	ext{pp}.
-]
+\]
 
 The consistent pattern is old-task loss plus new-task gain. This is consistent with an A-map that fits the current task more aggressively but extrapolates poorly over stored old Gaussian support. It does **not yet prove** that the A adapter alone caused the full effect; the exact candidate A checkpoints and post-transport class statistics must be inspected if they were saved.
 
@@ -44,9 +44,9 @@ The consistent pattern is old-task loss plus new-task gain. This is consistent w
 R355 constructs (Q_y) solely from the current task's class precision matrices and weights the current-task paired residuals. It does not contain old-class precision matrices or old Gaussian support samples in the A regression objective.
 
 The adapter is trained on paired current-task observations:
-[
+\[
 z^- = f_{t-1}(x_t),qquad z^+=f_t(x_t),
-]
+\]
 then the same learned (A_g) is applied to old class Gaussian samples to update all old means/covariances. This is a train-support / deployment-support mismatch: the loss is measured on current-task image pairs, while the state write transports old Gaussian distributions.
 
 The R355 result is consistent with the hypothesis that emphasizing current-task discriminative directions biases this extrapolation and damages old Gaussian transport. It does not establish that covariance weighting alone is the cause.
@@ -54,13 +54,13 @@ The R355 result is consistent with the hypothesis that emphasizing current-task 
 ### 1.3 Correction to the previous R355 derivation
 
 The earlier R355 taskbook overstated the pairwise-margin algebra. For
-[
+\[
 m_{yc}(z)=d_c^2(z)-d_y^2(z),
-]
+\]
 the quadratic term in the change caused by residual (e) is
-[
+\[
 e^T(P_c-P_y)e,
-]
+\]
 not (e^T(P_c+P_y)e). The sum (P_c+P_y) can upper-bound the absolute quadratic contribution by bounding the two class-score perturbations separately, but it is not the exact margin curvature. Thus (Q_y=P_y+\operatorname{mean}_{c\ne y}P_c) is at best a conservative current-class score-perturbation envelope, not the exact pairwise margin metric claimed in the earlier taskbook.
 
 This mathematical correction further weakens the RMAR motivation. It does not change the empirical STOP decision.

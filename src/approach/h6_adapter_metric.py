@@ -83,12 +83,13 @@ def build_precision_bank(appr, t, trn_loader, val_loader):
                     ds = ClassDirectoryDataset(imgs, transforms)
                 else:
                     ds = ClassMemoryDataset(trn_loader.dataset.images[train_indices], transforms)
-                loader = torch.utils.data.DataLoader(ds, batch_size=128, num_workers=0, shuffle=False)
-                feats = torch.full((2 * len(ds), S), 0.0, device=device)
+                n_ds = len(ds)
+                feats = torch.full((2 * n_ds, S), 0.0, device=device)
                 frm = 0
-                for images in loader:
+                for start in range(0, n_ds, 128):
+                    end = min(start + 128, n_ds)
+                    images = torch.stack([ds[i] for i in range(start, end)], 0).to(device, non_blocking=True)
                     bsz = images.size(0)
-                    images = images.to(device, non_blocking=True)
                     feats[frm:frm + bsz] = model(images)
                     feats[frm + bsz:frm + 2 * bsz] = model(torch.flip(images, dims=(3,)))
                     frm += 2 * bsz

@@ -4608,3 +4608,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Stage A（P3 seed0 10ep）。** ASP ON: A_last 9.220 / A_inc 21.912 / F_last 13.020；ASP OFF: 8.350 / 21.638 / 13.570；B0-H6WEIGHT: 7.420 / 20.947 / 12.780。探针覆盖 C_valid 5..72（C_old 5..95），rho 0.066..0.506，生成 0.6–5.8s/边界。
 
 **裁决。** 门条件：A_last ON>B0 ✓（+1.800）、A_inc ON>B0 ✓（+0.964）、ON vs OFF 无 >0.5pp 退化 ✓（+0.870/+0.274）；但 **F_last 13.020 > B0 12.780（+0.240）→ 第三项失败**。按 §6.2 立即 STOP R353-ASP，不跑 P0/30ep/200ep、不调参。负结果保留。交付 `research/r353_a_support_probes/`（报告、canonical CSV/JSON、probe_coverage、manifests、logs、tests）。交 Brain 裁决下一步。
+
+---
+
+## R353 补充裁决：P_w 与 80% 严格终局任务覆盖率（附录，原报告不变）
+
+PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353 任务书）已合并入 `executor/h6-autoresearch`。
+
+**P_w = A_last + F_last（P3/10ep/seed0）。** ASP ON 22.240、ASP OFF 21.920、B0-H6WEIGHT 20.200；ON−B0 +2.040。ASP 提高了历史峰值表现（A_last/A_inc/P_w），但终局保留改善不足：F_last 13.020 比 B0 12.780 高 0.240。
+
+**逐任务终局覆盖率（最后一行 ON−B0，P3 task 1–20，pp）。**
+`[-2.2, -2.4, -0.6, -0.4, +4.6, -0.8, +9.2, +1.8, +2.2, +7.8, +0.4, +0.2, +4.8, -1.8, -4.0, +2.8, +3.8, +1.0, +10.4, -0.8]`
+严格胜出 **12/20 = 60%**（要求 ≥16/20）；失败任务 1,2,3,4,6,14,15,20。R353 同时未过 F_last 与逐任务覆盖率门。**R353-ASP 关闭**，不跑 P0/30ep/200ep/不调参。附录见 `research/r353_a_support_probes/R353_BRAIN_ADJUDICATION_ADDENDUM.md`。下一候选 R354-RAPG。

@@ -4657,3 +4657,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **P0 结果（10ep seed0）。** RAPG ON A_last 19.230 / A_inc 30.613 / F_last 8.430 / P_w 27.660；B0-H6WEIGHT 17.530 / 30.094 / 10.240；Δ +1.700 / +0.519 / −1.810；终局逐任务严格胜出 **9/10 = 90%**（失败 task 10，−2.8pp）。逐任务差 `[+3.0,+0.7,+2.3,+0.8,+2.3,+2.2,+5.6,+1.6,+1.3,−2.8]`。
 
 **合并状态（10ep seed0）。** P0 与 P3 均独立满足三项 canonical 指标严格胜 B0 与 70% 覆盖率门（P0 9/10、P3 14/20）。按新规则为 10ep 筛选通过，不自动授权 30ep；交 Brain 决定是否进入 30ep（seeds 0/1/2，协议分别判定）。结果 `e1f9bed9`，交付 `research/r354_rapg/`（`R354_P0_RESULT_ADDENDUM.md`、`R354_REOPEN_ADDENDUM.md`、更新 canonical CSV/JSON、P0 logs）。
+
+---
+
+## R354-RAPG 30ep（3 seeds）裁决：P3 通过三指标+覆盖率 16/20，P0 三指标通过但覆盖率 5/10<7/10 → STOP，不进入 200ep
+
+**运行。** 授权 30ep：P0/P3 × seeds 0,1,2，RAPG ON 源码 `8cdc0575`（同 R354），manifest `84cf4433...`，cfg `f4846639...`，flags 同 R354（`--a-support-probes on --asp-geometry mahalanobis`，QMC-GC，margin off，30ep），无调参；6 个候选全部 rc=0（无中止）。复用 R330_B0H6WEIGHT 30ep 匹配基线（P0/P3 × s0b/s1/s2），未重跑基线。
+
+**P0 30ep（3-seed 均值）。** A_last 34.447 vs B0 34.327（Δ +0.120，过）；A_inc 47.218 vs 47.067（Δ +0.152，过）；F_last 9.337 vs 9.427（Δ −0.090，过）；**3-seed 配对终局逐任务覆盖率 5/10（需 7/10）→ FAIL**；逐任务差 `[+2.8,−0.7,+1.3,−0.2,+0.2,−1.9,+0.3,+1.3,−1.1,−0.7]`，失败 task 2,4,6,9,10。
+
+**P3 30ep（3-seed 均值）。** A_last 21.763 vs B0 19.910（Δ +1.853，过）；A_inc 35.214 vs 34.453（Δ +0.761，过）；F_last 9.877 vs 11.147（Δ −1.270，过）；**覆盖率 16/20（需 14/20）→ PASS**；逐任务差 `[+5.3,−2.1,−0.3,+3.5,+1.1,−0.7,+1.5,+0.2,+2.4,+5.7,+1.0,+0.8,+2.0,+5.8,+3.3,+0.1,+4.7,+0.5,+2.7,−0.6]`，失败 task 2,3,6,20。
+
+**裁决。** 规则要求 P0/P3 独立全部通过；P0 覆盖率 5/10 < 7/10 → **STOP R354-RAPG，不进入 200ep**，交 Brain 裁决。结果 `0b7f1f5ee8a3886319ddfcfc83cbb4b4d8ebaaf3`，交付 `research/r354_rapg/`（`R354_30EP_RESULT_ADDENDUM.md`、`canonical_cells_full_30ep.json`、`canonical_summary_30ep.csv`、`manifest_30ep.json`、30ep logs）。

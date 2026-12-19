@@ -97,17 +97,63 @@ new attempt id.
 | 200ep × 3 | KEEP | per-seed values, means, sample std, paired deltas, per-task tables, and the F_last/P_w pair |
 
 
-## 9. Additional 30ep per-task terminal-accuracy gate (R338, 2026-12-18)
+## 9. Promotion gate: terminal per-task accuracy plus all three metrics (effective R353, 2026-12-19)
 
-A candidate is eligible to enter 200ep only if it passes both the existing 30ep three-metric gate and this per-task coverage gate on each pre-registered protocol separately.
+This rule applies to **every new candidate** and every promotion step. At both 10ep → 30ep and 30ep → 200ep, a candidate must pass (i) all three canonical aggregate metrics and (ii) the terminal per-task accuracy coverage gate, on **each** pre-registered protocol separately. At 200ep, the same two-part rule is required for FINAL_SUCCESS. No cross-protocol averaging can hide a failure.
 
-For protocol p with K_p tasks and seeds S={0,1,2}, let a_cand[p,s,i](K_p) be the canonical terminal accuracy for task i after the final 30ep training stage, and a_B0[p,s,i](K_p) the same task's terminal accuracy from the hyperparameter-matched B0-H6WEIGHT run with the same protocol, 30ep budget and seed. Define:
+### 9.1 Definition of terminal per-task accuracy
 
-    Delta_term[p,i] = (1/3) * sum_s (a_cand[p,s,i](K_p) - a_B0[p,s,i](K_p))
-    Coverage[p] = (1/K_p) * sum_i 1[Delta_term[p,i] >= 0]
+For protocol (p) with (K_p) tasks, budget (b), seed (s), and evaluation task (i), let
+(a_{m}[p,b,s,i]) denote the canonical accuracy for task (i) in the **last evaluation row** of the task-level accuracy matrix for method (m). The matrix rows are training phases and columns are evaluation tasks. This is final-row accuracy on each previously learned task after the full task sequence at budget (b); it is **not** the accuracy of only the final newly introduced task, a historical peak, a diagonal average, or pooled accuracy.
 
-Require Coverage[p] >= 0.80 for each of P0 and P3. Thus P0 requires at least 8/10 tasks and P3 at least 16/20 tasks with candidate terminal accuracy greater than or equal to paired B0. Equality counts as meeting the gate. The comparison is per task at the final 30ep evaluation row, not each task's historical peak, not pooled accuracy, and not a cross-protocol aggregate. Use the same class-count weighting / task accuracy extraction as the canonical evaluator and report the full per-task paired margins, all three seed-level margins, and the count.
+For each task (i), compare the candidate against the protocol-, budget-, and seed-matched B0-H6WEIGHT run (`lambda_bi=2.95`).
 
-This is an additional screen, not a replacement for the existing 30ep metric gate. Passing requires: (i) existing G30: on each protocol, mean over the 3 paired seeds has A_last(candidate)>A_last(B0), A_inc(candidate)>A_inc(B0), F_last(candidate)<F_last(B0), with the existing minimum evidence/identity checks; and (ii) Coverage[p] >=0.80 on both protocols. A candidate failing either condition is NOT eligible for 200ep. Do not start or continue a 200ep run for a failed candidate. Existing historical 200ep results remain historical evidence and are not retroactively invalidated.
+### 9.2 10ep promotion screen
 
-The coverage statistic is defined on the three-seed paired mean, not as a requirement that every individual seed independently reach 80%; seed-level counts must nevertheless be shown to expose instability. No seed may be dropped or substituted. This rule is frozen prospectively from R338 onward.
+10ep is the single-seed screening stage and uses seed (s=0). Define:
+
+```
+Delta_term[p,i] = a_candidate[p,10,0,i] - a_B0[p,10,0,i]
+Coverage_10[p] = (1/K_p) * sum_i 1[Delta_term[p,i] > 0]
+```
+
+Require **strictly positive** terminal-accuracy improvement on at least 80% of tasks:
+- P0: at least 8 of 10 tasks;
+- P3: at least 16 of 20 tasks.
+
+The candidate must also strictly beat the matched B0-H6WEIGHT on all three canonical aggregate metrics:
+`A_last(candidate) > A_last(B0)`, `A_inc(candidate) > A_inc(B0)`, and `F_last(candidate) < F_last(B0)`.
+
+All conditions must pass separately on P0 and P3 before the candidate may advance from 10ep to 30ep. Equality in a per-task terminal accuracy does **not** count as exceeding B0. A seed-0 pass is a screening decision only; it is not statistical evidence and does not waive the three-seed 30ep gate.
+
+### 9.3 30ep promotion screen
+
+At 30ep use all fixed seeds (S={0,1,2}). Define the paired three-seed mean terminal margin:
+
+```
+Delta_term[p,i] = (1/3) * sum_s (a_candidate[p,30,s,i] - a_B0[p,30,s,i])
+Coverage_30[p] = (1/K_p) * sum_i 1[Delta_term[p,i] > 0]
+```
+
+Require `Coverage_30[p] >= 0.80` on each protocol: P0 at least 8/10, P3 at least 16/20 tasks with strictly positive mean paired terminal-accuracy margin. Equality does not count.
+
+The candidate must also pass the three aggregate canonical metric gates using means over the same three paired seeds, separately on each protocol:
+`mean A_last(candidate) > mean A_last(B0)`,
+`mean A_inc(candidate) > mean A_inc(B0)`, and
+`mean F_last(candidate) < mean F_last(B0)`.
+
+A candidate failing either the aggregate metrics or terminal-accuracy coverage on either protocol is **not eligible for 200ep**. Do not start or continue a 200ep run for a failed candidate.
+
+### 9.4 200ep final decision
+
+At 200ep, use seeds 0/1/2 and require the same two-part acceptance on P0 and P3:
+1. all three canonical metrics strictly beat matched B0-H6WEIGHT on the three-seed mean; and
+2. at least 80% of tasks have a strictly positive three-seed mean paired terminal-accuracy margin (P0 ≥8/10; P3 ≥16/20).
+
+Only then can a candidate receive FINAL_SUCCESS. Report per-task seed-level margins, mean paired margins, coverage counts, each seed's coverage, aggregate metrics, sample standard deviations, and the complete canonical matrices.
+
+### 9.5 Evidence and backward compatibility
+
+10ep uses only seed 0 for its per-task gate; 30ep and 200ep use the three paired seeds. Never substitute or drop a seed. Baseline cells must be completed and stage-matched; reuse valid completed runs rather than rerunning them. Preserve every failed/aborted attempt append-only.
+
+This promotion gate is effective for new candidates and decisions from R353 onward. Existing historical runs, already completed promotion decisions, and archived candidates are not retroactively invalidated or re-labelled. The earlier R338 30ep coverage rule is superseded prospectively by this section; in particular, equality no longer counts as per-task improvement.

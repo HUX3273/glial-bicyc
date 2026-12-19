@@ -214,6 +214,9 @@ def main() -> int:
                     help="CYCLE-01: H6InvariantConfig candidate id (legacy = all switches "
                          "off, bit-identical to the pre-wiring runner; R341 adds PGQ "
                          "(persistent quadrature state) and QMC-GC (matched control).")
+    ap.add_argument("--margin-arm", default="off", choices=["off", "M0", "M1", "M2"],
+                    help="R351: all-seen decision-margin arm inside the A objective. "
+                         "off = bit-identical to QMC-GC/H6.")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -279,6 +282,8 @@ def main() -> int:
     # historical run_config_hash values stay bit-identical.
     if str(args.h6_variant).strip() not in ("", "legacy"):
         run_cfg["GLIA_H6_VARIANT"] = str(args.h6_variant).strip()
+    if str(args.margin_arm) != "off":
+        run_cfg["GLIA_H6_MARGIN_ARM"] = str(args.margin_arm)
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -316,8 +321,9 @@ def main() -> int:
     # run_cfg above, so this does not appear in env.json's candidate keys nor
     # alter the hash. Setting it to "legacy" is a no-op for the hooks.
     os.environ["GLIA_H6_VARIANT"] = str(args.h6_variant).strip() or "legacy"
+    os.environ["GLIA_H6_MARGIN_ARM"] = str(args.margin_arm)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
-    if _r341_variant in ("PGQ", "QMC-GC"):
+    if _r341_variant in ("PGQ", "QMC-GC") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
         # never from task index / protocol / class age / future information.
         os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))

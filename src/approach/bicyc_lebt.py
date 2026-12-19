@@ -55,6 +55,7 @@ from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import loss_ac
 from approach.pgq_state import cloud_shape_stats
 from approach import r346_capsule
+from approach import h6_margin
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -698,6 +699,12 @@ class Appr(OfficialAppr):
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
+        # ---- R351 margin (default-off) ----
+        _margin = None
+        if h6_margin.enabled():
+            _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+            _margin = h6_margin.MarginHelper(self, t, trn_loader, adapter, _run_seed)
+            print(f"[r351-margin] task {t} arm={_margin.arm} {_margin.telemetry}", flush=True)
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -713,6 +720,9 @@ class Appr(OfficialAppr):
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
+                if _margin is not None:
+                    L_m, _mt = _margin.margin_loss(adapter)
+                    loss = loss + h6_margin.LAMBDA_MARGIN * L_m
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -1176,6 +1186,12 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # ---- R351 margin (default-off) ----
+        _margin = None
+        if h6_margin.enabled():
+            _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+            _margin = h6_margin.MarginHelper(self, t, trn_loader, A_g, _run_seed)
+            print(f"[r351-margin] task {t} arm={_margin.arm} {_margin.telemetry}", flush=True)
         # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
         # The adapter is otherwise supervised only on CURRENT-task features and then
         # extrapolated to every old class Gaussian (the support mismatch Brain §1.3
@@ -1309,6 +1325,9 @@ class Appr(OfficialAppr):
                         loss = loss + ctl.ecafr_leng * L_sup
                         ctl.record_relational("A", {"kl": float(L_sup.detach()),
                                                     "q": 0.0, "clamped": 0.0, "n": 1})
+                if _margin is not None:
+                    L_m, _mt = _margin.margin_loss(A_g)
+                    loss = loss + h6_margin.LAMBDA_MARGIN * L_m
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()

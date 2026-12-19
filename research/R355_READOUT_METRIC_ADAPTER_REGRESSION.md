@@ -71,17 +71,21 @@ Thus a readout-metric residual directly controls a term in a bound on deployed s
 
 ### 2.2 Pairwise readout metric for a labeled current example
 
-For a current-task example with true class (y), a classification decision compares the true-class score with every competing class. A metric using only (P_y) would ignore competitor geometry. Define the average true-vs-competitor precision:
+For a current-task example with true class (y), a classification decision compares the true-class score with each current-task competitor. Define the average true-vs-competitor precision:
 \\[
-Q_y=P_y+\frac{1}{C_t-1}\sum_{c\ne y}P_c,
+Q_y=P_y+\\frac{1}{C_t-1}\\sum_{c\\ne y}P_c,
 \\]
-where (C_t) is the number of current-task classes actually present in the current training dataset. This is the average of (P_y+P_c) over all current-task competitors (c\ne y). It is class-conditioned, but does not use task position, protocol identity, class age, or a fixed class count.
+where (C_t) is the number of current-task classes actually present in the training dataset. Equivalently, (Q_y) is the average of (P_y+P_c) over current-task competitors. It is class-conditioned but uses no task position, protocol identity, class age, or fixed class count.
+
+For the distance margin (m_{yc}=d_c^2-d_y^2), the residual-induced change contains a quadratic term (e^T(P_c+P_y)e). Averaging that quadratic term over all current-task competitors gives exactly (e^TQ_ye). The remaining linear terms are bounded by Cauchy-Schwarz in the same precision metrics. Thus (Q_y) is a principled quadratic envelope for average current-task pairwise score-margin perturbation; it is not an exact margin loss.
+
+**Scope limitation:** at the time A is fitted, valid new-coordinate precisions for the current classes can be computed exactly from the frozen current model. The old-class precisions after transport depend on the A map being learned and are not included in this fixed metric bank. RMAR therefore aligns A residuals to the current-task classifier geometry; it does not claim to directly constrain every old-vs-new margin or the complete all-seen classifier. Whether this proxy transfers to old Gaussian transport is the empirical hypothesis under test.
 
 Normalize only the overall scale:
 \\[
-\bar Q_y=\frac{Q_y}{\operatorname{tr}(Q_y)/S}.
+\\bar Q_y=\\frac{Q_y}{\\operatorname{tr}(Q_y)/S}.
 \\]
-The mean eigenvalue of (\bar Q_y) is one. This makes the metric dimensionless and prevents the loss scale from being dominated simply by the overall precision magnitude. If all class geometries are isotropic and equal, (\bar Q_y=I).
+The mean eigenvalue of (\\bar Q_y) is one. This makes the metric dimensionless and prevents the loss scale from being dominated simply by the overall precision magnitude. If all class geometries are isotropic and equal, (\\bar Q_y=I).
 
 The R355 candidate objective is:
 \\[

@@ -310,7 +310,7 @@ class MarginHelper:
         parts = []
         with torch.no_grad():
             for start in range(0, X.shape[0], 128):
-                xb = X[start:start + 512]
+                xb = X[start:start + 128]
                 s = deployed_scores(xb, self.ref_mu.detach(), self.ref_prec.detach(),
                                     self.ca.detach(), self.normalize,
                                     self.beta, self.lebt_active, self.lebt_scope,
@@ -386,7 +386,7 @@ class MarginHelper:
         sq_parts = []
         for start in range(0, Xq.shape[0], 128):
             sq_parts.append(deployed_scores(
-                Xq[start:start + 512], stu_mu, stu_prec, self.ca, self.normalize,
+                Xq[start:start + 128], stu_mu, stu_prec, self.ca, self.normalize,
                 self.beta, self.lebt_active, self.lebt_scope,
                 self.hybrid_tasks, self.hybrid_weight, self.off))
         q_plus = centered_profile(torch.cat(sq_parts, 0)).reshape(self.o_t, K_QUERY, self.C)

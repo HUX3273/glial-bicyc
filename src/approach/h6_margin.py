@@ -21,6 +21,7 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 
 from approach.pgq_state import QuadratureState, safe_cholesky_pgq
 
@@ -31,6 +32,10 @@ K_QUERY = 128
 K_HOLDOUT = 128
 EPS_Q = 1e-6
 LAMBDA_MARGIN = 1.0  # fixed candidate identity; never tuned inside R351
+# Math-equivalent memory optimization: recompute A activations in backward
+# instead of storing them. Does NOT change K_fit, statistics, loss or gradient
+# values; verified by equivalence test. Set to "0" only for diagnostics.
+USE_CHECKPOINT = os.environ.get("GLIA_H6_MARGIN_CHECKPOINT", "1") != "0"
 
 
 def arm() -> str:
@@ -194,6 +199,7 @@ class MarginHelper:
         self.hybrid_tasks = int(os.environ.get("GLIA_EVAL_HYBRID_EARLY_TASKS", "0") or 0)
         self.hybrid_weight = float(os.environ.get("GLIA_EVAL_HYBRID_WEIGHT", "1.0") or 1.0)
         self.run_seed = int(run_seed)
+        self.training = bool(getattr(appr.model, "training", False))
         self.arm_id = f"s{self.run_seed}_t{self.t}_{self.arm}"
         self.telemetry = {"arm": self.arm, "task": self.t, "run_seed": self.run_seed}
         self.off = list(appr.task_offset)
@@ -340,7 +346,12 @@ class MarginHelper:
         if self.arm == "off":
             return torch.zeros((), device=self.device), self.telemetry
         # student old Gaussian support through current A (differentiable)
-        Y_fit = A_g(self.fit_nodes.reshape(-1, self.S)).reshape(self.o_t, K_FIT, self.S)
+        _fit_flat = self.fit_nodes.reshape(-1, self.S)
+        if USE_CHECKPOINT:
+            Y_fit = checkpoint(lambda z: A_g(z), _fit_flat, use_reentrant=False)
+        else:
+            Y_fit = A_g(_fit_flat)
+        Y_fit = Y_fit.reshape(self.o_t, K_FIT, self.S)
         mu_s = Y_fit.mean(dim=1)                       # (o_t, S)
         Yc = Y_fit - mu_s.unsqueeze(1)
         cov_s = (Yc.transpose(1, 2) @ Yc) / float(K_FIT - 1)
@@ -351,7 +362,11 @@ class MarginHelper:
         stu_mu = torch.cat([mu_s, self.stu_cur_mu], 0)
         stu_prec = torch.cat([prec_s, self.stu_cur_prec], 0)
         # student query through current A
-        Xq = A_g(self.query_nodes.reshape(-1, self.S))
+        _q_flat = self.query_nodes.reshape(-1, self.S)
+        if USE_CHECKPOINT:
+            Xq = checkpoint(lambda z: A_g(z), _q_flat, use_reentrant=False)
+        else:
+            Xq = A_g(_q_flat)
         sq = deployed_scores(Xq, stu_mu, stu_prec, self.ca, self.normalize,
                              self.beta, self.lebt_active, self.lebt_scope,
                              self.hybrid_tasks, self.hybrid_weight, self.off)

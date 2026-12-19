@@ -43,6 +43,33 @@ class TestR351Margin(unittest.TestCase):
         self.assertTrue(torch.isfinite(g).all())
         self.assertGreater(float(g.abs().sum()), 0.0)
 
+    def test_checkpoint_gradient_equivalence(self):
+        """Checkpointed transport must give identical forward and gradients."""
+        torch.manual_seed(9)
+        net = torch.nn.Sequential(torch.nn.Linear(4, 16), torch.nn.GELU(),
+                                  torch.nn.Linear(16, 4))
+        P = torch.eye(4)
+        class W(torch.nn.Module):
+            def __init__(self):
+                super().__init__(); self.net = net; self.register_buffer("P", P)
+            def forward(self, x):
+                return x + (self.net(x) - x) @ self.P
+        A = W()
+        X = torch.randn(32, 4)
+        from torch.utils.checkpoint import checkpoint
+        old = M.USE_CHECKPOINT
+        try:
+            M.USE_CHECKPOINT = False
+            y1 = A(X); l1 = y1.pow(2).mean(); g1 = torch.autograd.grad(l1, tuple(A.parameters()))
+            M.USE_CHECKPOINT = True
+            y2 = checkpoint(lambda z: A(z), X, use_reentrant=False)
+            l2 = y2.pow(2).mean(); g2 = torch.autograd.grad(l2, tuple(A.parameters()))
+            self.assertTrue(torch.allclose(y1, y2, atol=1e-6))
+            for a, b in zip(g1, g2):
+                self.assertTrue(torch.allclose(a, b, atol=1e-6))
+        finally:
+            M.USE_CHECKPOINT = old
+
     def test_arm_validation(self):
         old = os.environ.get(M.ENV_ARM)
         try:

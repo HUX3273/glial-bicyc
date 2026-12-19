@@ -4596,3 +4596,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **条件数分解（capsule，类中位）。** Σ_c 条件数 P3 task19 ~94,778 → `shrink_cov(3)` 后 ~9.4 → `norm_cov` 后 ~12.6 → Λ_c ~12.6；P0 task5 1938→5.6→6.5→6.5。存储协方差病态，但部署 precision 条件良好，不能用 Σ_c 条件数推断部署读出病态。
 
 **裁决。** 按 §5.2 关闭 readout mismatch 假设：canonical 读出本就是 normalized，telemetry 差异只是 score rescaling，无旧类准确率/canonical 收益。交付 `research/r352_readout_scope/`（报告、canonical/telemetry/counterfactual/cond CSV、run manifests、logs、测试）；R351 handoff 加 erratum。交 Brain 裁决下一步（A transport 边界适配残差 / 支持域外推）。
+
+---
+
+## R353 — A-Adapter Support-Pair Augmentation（ASP）：Stage A P3 未过 F_last 门，STOP
+
+**身份。** PR #43 fast-forward 合并 `f731d96..506bb4e`（仅任务书）；源码提交 `34839c7e4b2e3584a9f52cec46ea55fef16326f1`（R353 默认关闭 ASP + runner `--a-support-probes` + 10 项测试），106/106 测试通过；ON/OFF executable manifest `b2c9a866...` 一致。**默认关闭逐位一致**：ASP OFF `acc_tag` SHA256 `083b862491ac...` = R351 QMC-GC no-margin P3 control，run config hash `c161a2f7...` 相同。
+
+**实现。** `src/approach/h6_support_probes.py`：从当前任务训练图像 clean view 生成旧类邻域探针（每旧类 top-32、3 步输入梯度步长 25/255、旧模型 NCM 接受、每类≥8 有效、类均衡采样、rho_t=32*C_v/(N_t+32*C_v)），配对特征加入既有 A MSE；`GLIA_H6_A_SUPPORT_PROBES=off` 默认。接入 `_adapt_routed` 与 `_adapt_unrouted_quadrature`。探针生成每边界一次，保留 encoder 模式/requires_grad，不改全局 RNG，不读旧/测试图像。
+
+**Stage A（P3 seed0 10ep）。** ASP ON: A_last 9.220 / A_inc 21.912 / F_last 13.020；ASP OFF: 8.350 / 21.638 / 13.570；B0-H6WEIGHT: 7.420 / 20.947 / 12.780。探针覆盖 C_valid 5..72（C_old 5..95），rho 0.066..0.506，生成 0.6–5.8s/边界。
+
+**裁决。** 门条件：A_last ON>B0 ✓（+1.800）、A_inc ON>B0 ✓（+0.964）、ON vs OFF 无 >0.5pp 退化 ✓（+0.870/+0.274）；但 **F_last 13.020 > B0 12.780（+0.240）→ 第三项失败**。按 §6.2 立即 STOP R353-ASP，不跑 P0/30ep/200ep、不调参。负结果保留。交付 `research/r353_a_support_probes/`（报告、canonical CSV/JSON、probe_coverage、manifests、logs、tests）。交 Brain 裁决下一步。

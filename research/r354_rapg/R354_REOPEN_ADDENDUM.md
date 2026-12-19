@@ -26,3 +26,11 @@ Run R354-RAPG ON on P0 / 10ep / seed 0 with the same RAPG mathematics and config
 and check P0 coverage ≥7/10. Only if P0 and P3 both pass the three aggregate metrics and
 the 70% coverage gate may R354 be considered for 30ep authorization. No 30ep/200ep is
 authorized here.
+
+## Outcome
+
+P0/10ep/seed0 has now been run (source commit `8cdc0575`, same RAPG flags): A_last 19.230,
+A_inc 30.613, F_last 8.430 vs B0-H6WEIGHT 17.530 / 30.094 / 10.240; terminal coverage
+9/10 = 90%. Both P0 and P3 independently beat all three canonical metrics and the 70%
+coverage gate. See `R354_P0_RESULT_ADDENDUM.md` for details and aborted-attempt record.
+30ep is not authorized automatically; return to Brain for the 30ep decision.

@@ -4538,3 +4538,17 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Stage 0B（26 有效边界，P0 8 / P3 18；task1 均 PRESTATE_UNAVAILABLE）。** 教师 generating-class top-1 在 26/26 边界不低于学生（gc bootstrap hi<0 为 0/26），P0 教师 0.401/学生 0.375、P3 教师 0.268/学生 0.235；R347 的“教师 23/26 可靠”结论得以用正确指标重确认为更强。profile MSE 26/26 高于 1e-3 下限（均值 0.081）。梯度有限非零、仅作用 A，query/stats 两路均非零；train 目标方向导数一致性 26/26 通过（fd_slope≈−||g||）。4 组独立 held-out 设计 × 4 eps 共 416 个方向导数全为负（R347 的 12/23 由错误更新产生，作废）；class bootstrap 104/104 设计稳定改善（hi<0）、0 稳定损害；gc-top1 损害 0/26。唯一未过：**P3 task8 的 A0 loss 相对升幅 >5%（绝对仅 +0.0032，基线 0.0233）**，gc 仅 −0.0008。
 
 **裁决。** 按 R348 §6 预注册 stop code，因 1 个边界触发 A0-harm 判据，且不事后放宽阈值：`INCONCLUSIVE`。R347 的 `FAIL_GRADIENT_PATH` 保留为“方向导数实现无效、已被取代”的历史结果。无 DSP 训练授权；交 Brain 裁决。交付 `research/r348_repair/`（报告、dsp_math.py + 8 测试、审计脚本、逐边界 CSV、JSON、hash、日志）。
+
+---
+
+## R349 — DSP 有限步可行性与 A0 曲率审计：无共用可行 epsilon（offline-only；无训练）
+
+**身份。** PR #39 fast-forward 合并 `de727cc..ed644b4`（仅任务书）；源码 HEAD 固定父提交 `de727ccae259ccc506ccbd889e7fd22f0f8b5698` clean tree，未改 `src/approach/`。本轮结果提交 `df600417b9ae`（全 hash `df600417b9aea97703bb6810a59d436372c91e61`）。无训练/optimizer.step/参数拟合/B0/10ep/30ep/200ep，未改 QMC-GC/Ca/D/router/APG/readout，未动 R346 capsule。R348 输入全部 SHA256 冻结。85/85 源码测试通过。
+
+**Stage 0A 精确 A0。** 两个协议 run 的 `env.json` 均 **零 ECAF key**（GLIA_ECAF/GLIA_ECAFR/GLIA_ECAFR2/GLIA_ECAFR3 及 A-side 子项全未启用）；`GLIA_VAR=lebt`（非 `lebt_apg_naive`，故无 `apg_adapter_operator`）；runner `--alpha/--beta=1.0`。A0 = `L_MSE + L_AC(beta=1.0)` 精确成立，无额外活跃项；`L_AC` 为有符号负值，加 `S_A0=L_MSE+|L_AC|` 尺度诊断，保留 R348 原始 +0.0032386 与 5% 标签不改写。
+
+**Stage 0B（26 有效边界，P0 8/P3 18；task1 PRESTATE_UNAVAILABLE）。** 每边界计算 `g_D`（DSP 全梯度）与 `g_0`（A0 梯度）；`d_raw=-g_D/||g_D||`，`d_proj` 投影到 `g0^T d<=0` 半空间（若 ||v||≈0 标不可行，未发生）。两方向 × 4 eps `[1e-4,1e-3,1e-2,3e-2]` × 正负扰动，每次从 F_fit 重算学生矩/精度；报 `delta_plus/delta_minus/中心差分`、`A0` 各分量与总量、`g0^T d` 解析值与曲率残差、四组 hold 的 generating-class top-1 与 class-bootstrap。
+
+**六问结论。** (1) 两方向 DSP 在单侧与中心差分均稳定下降（P0 32/32、P3 72/72 全负；非独立 n）。(2) P3 task8：一阶 `g0·d_raw=+0.139`（真实一阶冲突），eps=0.01 时一阶只预测 +0.0014、实际 +0.00324，曲率残差 +0.00184；L_MSE +0.00345 与 L_AC −0.00022 部分抵消；是**一阶冲突+有限步曲率+分量抵消**共同作用，非单一百分比阈值。(3) raw 方向 A0 在 eps=0.01 时 P0 8/8、P3 16/18 上升（均值 +0.00075/+0.00119，尺度归一后 +0.0007 量级），eps=0.03 全部上升。(4) 投影把一阶冲突从 8/26 降到 0/26，但**不能消除有限步 A0 上升**（eps=0.01 仍 P0 8/8、P3 16/18）。(5) **无单一共用 epsilon** 使 raw 或 proj 在两协议全部边界同时降 held-out DSP 且不升 A0；小 eps 仅部分边界可行（proj@1e-4 P0 5/8、P3 16/18），大 eps 全失效。(6) generating-class top-1 四 hold 设计变化均在 ±0.005 内、无 >1pp 下降；bootstrap 104/104 两方向均稳定改善、0 稳定损害。
+
+**裁决。** 按 Brain §7 follow-up：不存在两协议共用的有限步可行方向，naive DSP profile 目标作为独立附加项不成立；不通过调权重硬救。仅几何诊断，非候选/非控制器/非源码改动，不授权 10ep/30ep/200ep。交付 `research/r349_a0_curvature/`（报告、identity JSON、boundary/finite-diff/curvature/bootstrap CSV、summary、hash、日志）。交 Brain 裁决下一步（决策敏感且对齐 A0 的约束方向）。

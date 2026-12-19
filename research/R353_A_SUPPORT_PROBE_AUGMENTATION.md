@@ -218,7 +218,7 @@ These are correctness checks, not a new research gate or a reason for another di
 4. **Targeting/filter correctness:** on a tiny synthetic feature fixture, top-\(m\) selection is correct and a probe is accepted iff previous-model NCM predicts its target old class.
 5. **Class balancing/objective:** valid classes have equal sampling probability; \(\rho_t\) matches the formula; \`L_cur\`, \`L_probe\`, and existing \`alpha * loss_ac\` are combined exactly once.
 6. **No RNG/data leakage:** global RNG states and next natural DataLoader batch are unchanged; only current training paths are read; no image/probe bytes enter persistent output files.
-7. **Numerics/coverage:** accepted features and loss are finite; report valid-class coverage and accepted counts. A boundary below 80% valid old classes fails closed.
+7. **Numerics/coverage:** accepted features and loss are finite; report valid-class coverage and accepted counts. A boundary with zero valid old classes fails closed; otherwise let the canonical performance screen decide whether partial support is useful.
 
 Do not spend GPU time on a separate long smoke matrix. A short in-process fixture is sufficient before the first performance run.
 

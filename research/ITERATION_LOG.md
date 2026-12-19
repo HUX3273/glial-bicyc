@@ -4552,3 +4552,15 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **六问结论。** (1) 两方向 DSP 在单侧与中心差分均稳定下降（P0 32/32、P3 72/72 全负；非独立 n）。(2) P3 task8：一阶 `g0·d_raw=+0.139`（真实一阶冲突），eps=0.01 时一阶只预测 +0.0014、实际 +0.00324，曲率残差 +0.00184；L_MSE +0.00345 与 L_AC −0.00022 部分抵消；是**一阶冲突+有限步曲率+分量抵消**共同作用，非单一百分比阈值。(3) raw 方向 A0 在 eps=0.01 时 P0 8/8、P3 16/18 上升（均值 +0.00075/+0.00119，尺度归一后 +0.0007 量级），eps=0.03 全部上升。(4) 投影把一阶冲突从 8/26 降到 0/26，但**不能消除有限步 A0 上升**（eps=0.01 仍 P0 8/8、P3 16/18）。(5) **无单一共用 epsilon** 使 raw 或 proj 在两协议全部边界同时降 held-out DSP 且不升 A0；小 eps 仅部分边界可行（proj@1e-4 P0 5/8、P3 16/18），大 eps 全失效。(6) generating-class top-1 四 hold 设计变化均在 ±0.005 内、无 >1pp 下降；bootstrap 104/104 两方向均稳定改善、0 稳定损害。
 
 **裁决。** 按 Brain §7 follow-up：不存在两协议共用的有限步可行方向，naive DSP profile 目标作为独立附加项不成立；不通过调权重硬救。仅几何诊断，非候选/非控制器/非源码改动，不授权 10ep/30ep/200ep。交付 `research/r349_a0_curvature/`（报告、identity JSON、boundary/finite-diff/curvature/bootstrap CSV、summary、hash、日志）。交 Brain 裁决下一步（决策敏感且对齐 A0 的约束方向）。
+
+---
+
+## R350 — R349 中心差分修复完成（offline-only；无训练）
+
+**身份。** PR #40 fast-forward 合并 `116bfd4..728af32`（仅任务书）；源码 HEAD 固定父提交 `de727ccae259ccc506ccbd889e7fd22f0f8b5698` clean tree，未改 `src/approach/`。本轮结果提交 `9e6fb4694706`（全 hash `9e6fb4694706986d6880e10b11b93c7287757ad3`）。R349 冻结输出 SHA256 全部核对通过（5/5）；R346 capsule 未动。无训练/optimizer.step/参数拟合/B0/10ep/30ep/200ep。
+
+**修复。** R349 的 `step_by(params, dvec, sign*eps)` 以 live 参数为基，正扰动后 `theta+eps*d - eps*d = theta`，使负扰动退化为 theta——CSV 中 81.4% 行 `J_minus==J_before`。新增 `research/r350_central_diff_repair/scripts/perturb.py` 的 `make_perturbed_params(theta0, d, sign*eps)`：正负两侧都从冻结 theta0 出发；5 项单元测试（signed displacement、对称性 theta+ + theta- = 2theta0、R349 bug 复现会被拒绝、二次函数中心差分收敛、评估后参数恢复）全过。审计期对每边界×方向×eps 加 fail-closed 断言：**208/208 扰动 ok、3536/3536 plus 状态与 R349 CSV 逐值一致**。源码 85/85 测试通过。
+
+**六问结论（26 有效边界，P0 8/P3 18）。** (1) 真中心 DSP 导数在两协议、四 hold 设计、四 eps 全部为负（P0 32/32、P3 72/72，均值 −0.448/−0.432；非独立 n）。(2) 中心 A0 斜率收敛到解析 `g0·d`：abs gap 在 eps=1e-3/1e-2 为 8e-6–1.5e-5（P0）、1e-4–4e-4（P3），eps=1e-4 有舍入噪声（P3 达 3e-3）——确认 R349 中心斜率作废、修复后与解析一致。(3) P3 task8 正扰动曲率残差从 verified theta+ 重算仍为正：eps=0.01 时 delta_plus +0.003239、一阶 +0.001394、残差 +0.001844，修复后中心斜率 +0.139561≈解析 +0.139417——一阶冲突+有限步曲率解释成立。(4) 投影把一阶冲突从 8/26 降到 0/26，但 eps=0.01 时 A0 仍 24 升/2 降（raw 均值 +0.001055、proj +0.000843）——有限步曲率不因一阶投影消失。(5) 从冻结数据独立重算 Q5：仍**无共用 epsilon** 使两协议全边界降 DSP 且不升 A0（proj@1e-4 最多 P0 5/8、P3 16/18）——R349 结论不变。(6) R349 bootstrap 在 epsilon 循环恢复 orig 后执行且 theta+ 位移已逐值验证，故 104/104 稳定改善、0 稳定损害**保留**，无需重跑。
+
+**裁决。** R349 中心差分章节标记 superseded；R349 仅正向（theta+）结论保留为单侧证据。纯数值测量修复，不授权 DSP 实现/10ep/30ep/200ep。交付 `research/r350_central_diff_repair/`（报告、perturb.py+5测试、审计脚本、central_diffs/扰动诊断/blocked CSV、identity JSON、测试日志）。交 Brain 裁决下一步（决策敏感约束方向）。

@@ -220,6 +220,10 @@ def main() -> int:
     ap.add_argument("--a-support-probes", default="off", choices=["off", "on"],
                     help="R353-ASP: add current-data old-class probe pairs to the A MSE. "
                          "off = bit-identical to the existing path.")
+    ap.add_argument("--asp-geometry", default="euclidean",
+                    choices=["euclidean", "mahalanobis"],
+                    help="R354-RAPG: probe geometry. euclidean = R353-ASP; "
+                         "mahalanobis = align selection/steps/acceptance with official readout.")
     ap.add_argument("--run-root", required=True)
     ap.add_argument("--tag", default="fsccl74_10ep")
     ap.add_argument("--data-root", default=str(DATA))
@@ -289,6 +293,8 @@ def main() -> int:
         run_cfg["GLIA_H6_MARGIN_ARM"] = str(args.margin_arm)
     if str(args.a_support_probes) == "on":
         run_cfg["GLIA_H6_A_SUPPORT_PROBES"] = "on"
+    if str(args.a_support_probes) == "on" and str(args.asp_geometry) != "euclidean":
+        run_cfg["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
     iusm = False
     if iusm:
         run_cfg["GLIA_IUSM"] = "1"
@@ -328,6 +334,7 @@ def main() -> int:
     os.environ["GLIA_H6_VARIANT"] = str(args.h6_variant).strip() or "legacy"
     os.environ["GLIA_H6_MARGIN_ARM"] = str(args.margin_arm)
     os.environ["GLIA_H6_A_SUPPORT_PROBES"] = str(args.a_support_probes)
+    os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
     if _r341_variant in ("PGQ", "QMC-GC") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;

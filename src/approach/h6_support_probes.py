@@ -24,7 +24,10 @@ import torch
 import torch.nn.functional as F
 
 ENV_FLAG = "GLIA_H6_A_SUPPORT_PROBES"
+ENV_GEOM = "GLIA_H6_ASP_GEOMETRY"
 ENV_DIAG = "GLIA_H6_ASP_DIAG_PATH"
+GEOM_EUCLIDEAN = "euclidean"
+GEOM_MAHALANOBIS = "mahalanobis"
 
 M_PROBES = 32
 N_STEPS = 3
@@ -37,6 +40,71 @@ CIFAR_STD = (0.2675, 0.2565, 0.2761)
 
 def enabled() -> bool:
     return str(os.environ.get(ENV_FLAG, "off") or "off").strip().lower() == "on"
+
+
+def geometry() -> str:
+    g = str(os.environ.get(ENV_GEOM, GEOM_EUCLIDEAN) or GEOM_EUCLIDEAN).strip().lower()
+    if g not in (GEOM_EUCLIDEAN, GEOM_MAHALANOBIS):
+        raise RuntimeError(f"invalid {ENV_GEOM}={g!r}")
+    return g
+
+
+def _feat_norm(z, is_normalization):
+    """Official readout coordinate map nu(z): L2-normalize if enabled."""
+    if is_normalization:
+        return F.normalize(z, p=2, dim=-1)
+    return z
+
+
+def _maha_dist2(z, mu, prec, is_normalization):
+    """Official per-class squared Mahalanobis distances (N, C).
+
+    d_c^2(z) = (nu(z) - nu(mu_c))^T P_c (nu(z) - nu(mu_c)), P_c = prec[c].
+    Matches Appr.eval() exactly when is_normalization matches.
+    """
+    nz = _feat_norm(z, is_normalization)
+    nmu = _feat_norm(mu, is_normalization)
+    N, S = nz.shape
+    C = nmu.shape[0]
+    out = torch.empty((N, C), device=z.device, dtype=z.dtype)
+    for c in range(C):
+        diff = nz - nmu[c].unsqueeze(0)                    # (N, S)
+        # diff @ P_c then row-wise dot
+        q = diff @ prec[c]                                  # (N, S)
+        out[:, c] = (q * diff).sum(dim=1)
+    return out
+
+
+def _maha_dist2_batch(z, mu, prec, is_normalization):
+    """Batched Mahalanobis distances for a small query set z (B, S) -> (B, C)."""
+    nz = _feat_norm(z, is_normalization)
+    nmu = _feat_norm(mu, is_normalization)
+    diff = nz.unsqueeze(1) - nmu.unsqueeze(0)              # (B, C, S)
+    q = torch.einsum("bcs,csd->bcd", diff, prec)           # (B, C, S)
+    return (q * diff).sum(dim=-1)                          # (B, C)
+
+
+def _ncm_predict_maha(u, mu, prec, is_normalization):
+    return _maha_dist2_batch(u, mu, prec, is_normalization).argmin(dim=1)
+
+
+def _targeted_steps_maha(x, mu_c, P_c, old_model, device, steps=N_STEPS,
+                         is_normalization=True):
+    """Targeted input-gradient steps minimizing 0.5 * d_c^2(f^-(N(x)))."""
+    x = x.detach().requires_grad_(True)
+    mu_c = mu_c.view(1, -1)
+    nmu = _feat_norm(mu_c, is_normalization)
+    for _ in range(steps):
+        nx = _normalize(x, device)
+        feat = old_model(nx)
+        nf = _feat_norm(feat, is_normalization)
+        diff = nf - nmu
+        q = diff @ P_c
+        per_img = 0.5 * (q * diff).sum(dim=1)
+        grad = torch.autograd.grad(per_img.sum(), x)[0]
+        gn = grad.flatten(1).norm(dim=1).view(-1, 1, 1, 1).clamp_min(EPS)
+        x = (x - STEP * grad / gn).clamp(0.0, 1.0).detach().requires_grad_(True)
+    return x.detach()
 
 
 def _to_clean_tensor(images, indices, device):
@@ -120,7 +188,7 @@ class ProbeSupport:
 
 def build_probe_support(appr, t, trn_loader, old_means, device,
                         m=M_PROBES, steps=N_STEPS, min_accept=MIN_ACCEPT,
-                        run_seed=0):
+                        run_seed=0, geom=None):
     """Generate class-balanced probe support once per boundary.
 
     Returns ProbeSupport, or None if there are no old classes.
@@ -137,6 +205,16 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
     old_model = appr.old_model
     new_model = appr.model
     S = int(appr.S)
+    geom = geometry() if geom is None else geom
+    is_norm = bool(getattr(appr, "is_normalization", True))
+    prec = None
+    if geom == GEOM_MAHALANOBIS:
+        prec = getattr(appr, "covs_inverted", None)
+        if prec is None or int(prec.shape[0]) != C_old:
+            raise RuntimeError(
+                f"RAPG requires old-class covs_inverted of shape ({C_old},S,S), "
+                f"got {None if prec is None else tuple(prec.shape)}")
+        prec = prec.detach().to(device).float()
 
     # ---- preserve encoder state / modes / requires_grad -------------------
     modes = (old_model.training, new_model.training)
@@ -162,8 +240,12 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
                 z_old[start:end] = old_model(nx)
 
         mu = old_means.to(device).float()  # (C_old, S)
-        mu_norm2 = (mu * mu).sum(dim=1)
-        z_norm2 = (z_old * z_old).sum(dim=1)
+        if geom == GEOM_MAHALANOBIS:
+            # selection distance: official Mahalanobis d_c^2 for all images
+            dist_mat = _maha_dist2(z_old, mu, prec, is_norm)     # (N_t, C_old)
+        else:
+            mu_norm2 = (mu * mu).sum(dim=1)
+            z_norm2 = (z_old * z_old).sum(dim=1)
 
         probes_u, probes_v, accepted_counts, valid_classes = [], [], [], []
         total_attempts = 0
@@ -171,20 +253,30 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
 
         for c in range(C_old):
             # squared distances of all current images to mu_c
-            dist = z_norm2 + mu_norm2[c] - 2.0 * (z_old @ mu[c])
+            if geom == GEOM_MAHALANOBIS:
+                dist = dist_mat[:, c]
+            else:
+                dist = z_norm2 + mu_norm2[c] - 2.0 * (z_old @ mu[c])
             sel = _stable_topk(dist, m)
             total_attempts += len(sel)
 
             # 2) targeted input-gradient steps (3 iterations)
             x = _to_clean_tensor(images, sel, device).detach()
             mu_c = mu[c].view(1, S)
-            x = _targeted_steps(x, mu_c, old_model, device, steps=steps)
+            if geom == GEOM_MAHALANOBIS:
+                x = _targeted_steps_maha(x, mu_c, prec[c], old_model, device,
+                                         steps=steps, is_normalization=is_norm)
+            else:
+                x = _targeted_steps(x, mu_c, old_model, device, steps=steps)
 
             with torch.no_grad():
                 nx = _normalize(x, device)
                 u = old_model(nx)                                  # (b, S)
                 # 3) NCM acceptance using previous model + stored old means
-                pred = _ncm_predict(u, mu)
+                if geom == GEOM_MAHALANOBIS:
+                    pred = _ncm_predict_maha(u, mu, prec, is_norm)
+                else:
+                    pred = _ncm_predict(u, mu)
                 acc = (pred == c)
                 n_acc = int(acc.sum().item())
                 accepted_counts.append(n_acc)
@@ -210,9 +302,10 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
             "C_valid": int(C_v), "attempts": int(total_attempts),
             "accepted": int(total_accepted), "accepted_per_class": accepted_counts,
             "rho": float(rho), "gen_sec": round(time.time() - t0, 2),
+            "geometry": geom,
         }
         _emit_diag(telemetry)
-        print(f"[r353-asp] task {t} C_old={C_old} C_valid={C_v} "
+        print(f"[r353-asp] task {t} geom={geom} C_old={C_old} C_valid={C_v} "
               f"acc={total_accepted}/{total_attempts} rho={rho:.4f} "
               f"gen_sec={telemetry['gen_sec']}", flush=True)
         return ProbeSupport(u_flat, v_flat, counts, rho, telemetry)

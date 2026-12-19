@@ -251,12 +251,13 @@ Run only:
 Reuse the completed matched B0-H6WEIGHT P3/10ep/seed0 cell if verifiable.
 
 The candidate passes the **P3 seed-0 screening gate** only when all are true:
-- canonical \(A_{\mathrm{last}}(\mathrm{ASP})>A_{\mathrm{last}}(\mathrm{B0\mbox{-}H6WEIGHT})\);
-- canonical \(A_{\mathrm{inc}}(\mathrm{ASP})>A_{\mathrm{inc}}(\mathrm{B0\mbox{-}H6WEIGHT})\);
-- canonical \(F_{\mathrm{last}}(\mathrm{ASP})<F_{\mathrm{last}}(\mathrm{B0\mbox{-}H6WEIGHT})\);
-- versus same-source R353-ASP OFF, neither \(A_{\mathrm{last}}\) nor \(A_{\mathrm{inc}}\) regresses by more than 0.5 percentage points.
+- canonical A_last(ASP) > A_last(B0-H6WEIGHT);
+- canonical A_inc(ASP) > A_inc(B0-H6WEIGHT);
+- canonical F_last(ASP) < F_last(B0-H6WEIGHT);
+- **strict terminal per-task accuracy coverage:** using the last row of the raw task×task matrix, ASP must exceed paired B0-H6WEIGHT on at least 16 of 20 evaluation tasks (80%); equality does not count;
+- versus same-source R353-ASP OFF, neither A_last nor A_inc regresses by more than 0.5 percentage points.
 
-The purpose is to detect a direct P3 performance gain, not merely a telemetry shift or a lower forgetting value obtained by learning less. If any condition fails, stop R353-ASP. Do not run P0, 30ep, 200ep, an expanded diagnostic, or a parameter sweep. Preserve the negative result.
+The purpose is to detect a direct P3 performance gain across the task sequence, not merely a terminal aggregate gain, telemetry shift, or lower forgetting value obtained by learning less. If any condition fails, stop R353-ASP. Do not run P0, 30ep, 200ep, an expanded diagnostic, or a parameter sweep. Preserve the negative result.
 
 ### 6.3 Stage B — P0 only if Stage A passes
 
@@ -266,16 +267,18 @@ Run:
 
 Reuse the completed matched B0-H6WEIGHT P0/10ep/seed0 cell if verifiable.
 
-Require all three strict canonical wins over B0-H6WEIGHT and no more than 0.5 percentage-point regression in P0 \(A_{\mathrm{last}}\) or \(A_{\mathrm{inc}}\) versus the same-source flag-off control. P0 must not materially sacrifice the current H6 advantage to achieve P3.
+Require all three strict canonical wins over B0-H6WEIGHT, **strict terminal per-task accuracy coverage on at least 8 of 10 P0 evaluation tasks (80%)** using the last row of the raw task×task matrix (equality does not count), and no more than 0.5 percentage-point regression in P0 A_last or A_inc versus the same-source flag-off control. P0 must not materially sacrifice the current H6 advantage to achieve P3.
 
 If Stage B fails, close R353-ASP. If both P3 and P0 pass, stop and return to Brain. This seed-0 result is a screening signal, not statistical evidence and not permission to skip the formal ladder.
 
 ### 6.4 No automatic promotion
 
-Only after Brain reviews both protocol screens may 30ep seed-0/1/2 be authorized. 200ep is not authorized by this taskbook. If authorized later, follow `research/EXPERIMENT_PROTOCOL.md` exactly:
+Only after Brain reviews both protocol screens may 30ep seed-0/1/2 be authorized. 200ep is not authorized by this taskbook. If authorized later, follow the repository experiment promotion protocol exactly:
 - 10ep → 30ep → 200ep, no skipped stage;
 - seeds 0/1/2 paired with protocol/budget-matched B0-H6WEIGHT;
-- at 30ep, all three canonical metric means must beat B0 separately on P0 and P3, plus final-row per-task coverage ≥8/10 (P0) and ≥16/20 (P3);
+- at 30ep, the three-seed mean of all three canonical metrics must strictly beat B0 separately on P0 and P3;
+- at 30ep, the three-seed mean terminal accuracy must strictly exceed matched B0 on at least 80% of tasks separately on P0 and P3 (P0 ≥8/10; P3 ≥16/20; equality does not count);
+- the same 80% strict terminal per-task coverage and three-metric gate apply to 200ep final success;
 - only a 30ep pass allows Brain to consider 200ep.
 
 ## 7. Required outputs (keep small and decision-oriented)

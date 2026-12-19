@@ -1,0 +1,12 @@
+{
+ "all_ok": true,
+ "source": "de727ccae259",
+ "hashes_ok": true
+}
+{
+ "n_rows": 3536,
+ "n_disp": 208,
+ "symmetry_failures": 0,
+ "plus_mismatch": 0,
+ "n_blocked": 2
+}

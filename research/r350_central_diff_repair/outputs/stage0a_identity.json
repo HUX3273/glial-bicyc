@@ -1,0 +1,22 @@
+{
+ "all_ok": true,
+ "parent": "116bfd4e7b639d10bdeca28b839ec3597cd696f8",
+ "r349_expected_sha256": {
+  "bootstrap_by_design.csv": "94293db8281e5f7a3af8eff7dacf9b9d4a108b0da123a13a330709069c2396b7",
+  "boundary_summary.csv": "2207192f3bf6542de1c38def98fb492ea95d535c827fd436608353d2048fecc9",
+  "curvature.csv": "1c87320a4a596c68d394314bc6ac98c8b9078ac06b1c9ce2681cebfbf41fbe9d",
+  "finite_diffs.csv": "81b01432695df8bc9ca7854a870b40705cd55f725043e4afb315be3c78c6bcef",
+  "stage0a_identity.json": "5e8753713fcd15c978f7b3e7e55de5139db6993478f2bff3e57c3821c3d99252"
+ },
+ "r349_frozen_sha256": {
+  "bootstrap_by_design.csv": "94293db8281e5f7a3af8eff7dacf9b9d4a108b0da123a13a330709069c2396b7",
+  "boundary_summary.csv": "2207192f3bf6542de1c38def98fb492ea95d535c827fd436608353d2048fecc9",
+  "curvature.csv": "1c87320a4a596c68d394314bc6ac98c8b9078ac06b1c9ce2681cebfbf41fbe9d",
+  "finite_diffs.csv": "81b01432695df8bc9ca7854a870b40705cd55f725043e4afb315be3c78c6bcef",
+  "stage0a_identity.json": "5e8753713fcd15c978f7b3e7e55de5139db6993478f2bff3e57c3821c3d99252"
+ },
+ "r349_hashes_ok": true,
+ "source_clean": true,
+ "source_expected": "de727ccae259ccc506ccbd889e7fd22f0f8b5698",
+ "source_head": "de727ccae259ccc506ccbd889e7fd22f0f8b5698"
+}

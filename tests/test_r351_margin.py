@@ -36,7 +36,7 @@ class TestR351Margin(unittest.TestCase):
         torch.manual_seed(1)
         raw = torch.randn(4, 8, 8, requires_grad=True)
         cov = raw @ raw.transpose(1, 2) + torch.eye(8)
-        prec, proc = M.diff_precision(cov.unsqueeze(0).repeat(4, 1, 1), 0.0, True, False)
+        prec, proc = M.diff_precision(cov, 0.0, True, False)
         loss = prec.diagonal(dim1=1, dim2=2).sum()
         g = torch.autograd.grad(loss, [raw])[0]
         self.assertIsNotNone(g)

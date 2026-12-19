@@ -178,7 +178,8 @@ def make_nodes(means, covs, K, run_seed, S, stream, device):
 class MarginHelper:
     """Per-boundary temporary reference/student prototypes + M0/M1/M2 loss."""
 
-    def __init__(self, appr, t, trn_loader, A_g, run_seed, stream_sha=None):
+    def __init__(self, appr, t, trn_loader, A_g, run_seed, stream_sha=None,
+                 injected_prototypes=None):
         self.arm = arm()
         self.appr = appr
         self.t = int(t)
@@ -204,15 +205,18 @@ class MarginHelper:
         self.old_means = appr.means.detach().float().clone()
         self.old_covs = appr.covs.detach().float().clone()
         # current-task temporary reference/student prototypes (detached, cached once)
-        ref, stu = self._current_prototypes(appr, t, trn_loader)
-        self.ref_cur_mu, self.ref_cur_cov = ref
-        self.stu_cur_mu, self.stu_cur_cov = stu
+        if injected_prototypes is not None:
+            ref, stu = injected_prototypes
+            self.ref_cur_mu, self.ref_cur_cov = ref[0].detach(), ref[1].detach()
+            self.stu_cur_mu, self.stu_cur_cov = stu[0].detach(), stu[1].detach()
+        else:
+            ref, stu = self._current_prototypes(appr, t, trn_loader)
+            self.ref_cur_mu, self.ref_cur_cov = ref
+            self.stu_cur_mu, self.stu_cur_cov = stu
         self.ref_cur_prec, _ = official_process_offline(
-            self.ref_cur_cov.unsqueeze(0).repeat(self.nc, 1, 1), self.shrink,
-            self.normalize, self.diag_only)
+            self.ref_cur_cov, self.shrink, self.normalize, self.diag_only)
         self.stu_cur_prec, _ = official_process_offline(
-            self.stu_cur_cov.unsqueeze(0).repeat(self.nc, 1, 1), self.shrink,
-            self.normalize, self.diag_only)
+            self.stu_cur_cov, self.shrink, self.normalize, self.diag_only)
         # reference full classifier statistics (detached)
         self.ref_mu = torch.cat([self.old_means[:self.o_t], self.ref_cur_mu], 0).detach()
         self.ref_cov = torch.cat([self.old_covs[:self.o_t], self.ref_cur_cov], 0).detach()
@@ -324,8 +328,9 @@ class MarginHelper:
             })
 
     # ----- differentiable full objective -----
-    def margin_loss(self, A_g):
-        """Returns (loss, telemetry). Every evaluation recomputes student state."""
+    def margin_loss(self, A_g, detach_stats=False):
+        """Returns (loss, telemetry). Every evaluation recomputes student state.
+        detach_stats=True is a diagnostic only (query-path gradient)."""
         if self.arm == "off":
             return torch.zeros((), device=self.device), self.telemetry
         # student old Gaussian support through current A (differentiable)
@@ -335,6 +340,8 @@ class MarginHelper:
         cov_s = (Yc.transpose(1, 2) @ Yc) / float(K_FIT - 1)
         prec_s, cov_proc = diff_precision(cov_s, self.shrink, self.normalize,
                                           self.diag_only, eval_shrink=3.0)
+        if detach_stats:
+            mu_s = mu_s.detach(); prec_s = prec_s.detach()
         stu_mu = torch.cat([mu_s, self.stu_cur_mu], 0)
         stu_prec = torch.cat([prec_s, self.stu_cur_prec], 0)
         # student query through current A

@@ -309,7 +309,7 @@ class MarginHelper:
         X = self.query_nodes.reshape(-1, self.S)
         parts = []
         with torch.no_grad():
-            for start in range(0, X.shape[0], 512):
+            for start in range(0, X.shape[0], 128):
                 xb = X[start:start + 512]
                 s = deployed_scores(xb, self.ref_mu.detach(), self.ref_prec.detach(),
                                     self.ca.detach(), self.normalize,
@@ -351,15 +351,21 @@ class MarginHelper:
         if self.arm == "off":
             return torch.zeros((), device=self.device), self.telemetry
         # student old Gaussian support through current A (differentiable)
-        _fit_flat = self.fit_nodes.reshape(-1, self.S)
-        if USE_CHECKPOINT:
-            Y_fit = checkpoint(lambda z: A_g(z), _fit_flat, use_reentrant=False)
-        else:
-            Y_fit = A_g(_fit_flat)
-        Y_fit = Y_fit.reshape(self.o_t, K_FIT, self.S)
-        mu_s = Y_fit.mean(dim=1)                       # (o_t, S)
-        Yc = Y_fit - mu_s.unsqueeze(1)
-        cov_s = (Yc.transpose(1, 2) @ Yc) / float(K_FIT - 1)
+        # Per-class chunked fit transport: bound autograd graph memory while
+        # keeping every statistic math-identical (same K_fit=1024 nodes/class).
+        mus, covs = [], []
+        for c in range(self.o_t):
+            xc = self.fit_nodes[c]                     # (K_fit, S)
+            if USE_CHECKPOINT:
+                yc = checkpoint(lambda z: A_g(z), xc, use_reentrant=False)
+            else:
+                yc = A_g(xc)
+            m = yc.mean(0)
+            d = yc - m
+            cov = (d.transpose(0, 1) @ d) / float(K_FIT - 1)
+            mus.append(m); covs.append(cov)
+        mu_s = torch.stack(mus, 0)
+        cov_s = torch.stack(covs, 0)
         prec_s, cov_proc = diff_precision(cov_s, self.shrink, self.normalize,
                                           self.diag_only, eval_shrink=3.0)
         if detach_stats:
@@ -373,7 +379,7 @@ class MarginHelper:
         else:
             Xq = A_g(_q_flat)
         sq_parts = []
-        for start in range(0, Xq.shape[0], 512):
+        for start in range(0, Xq.shape[0], 128):
             sq_parts.append(deployed_scores(
                 Xq[start:start + 512], stu_mu, stu_prec, self.ca, self.normalize,
                 self.beta, self.lebt_active, self.lebt_scope,

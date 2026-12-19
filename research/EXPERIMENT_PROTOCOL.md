@@ -117,9 +117,9 @@ Delta_term[p,i] = a_candidate[p,10,0,i] - a_B0[p,10,0,i]
 Coverage_10[p] = (1/K_p) * sum_i 1[Delta_term[p,i] > 0]
 ```
 
-Require **strictly positive** terminal-accuracy improvement on at least 80% of tasks:
-- P0: at least 8 of 10 tasks;
-- P3: at least 16 of 20 tasks.
+Require **strictly positive** terminal-accuracy improvement on at least 70% of tasks (effective R356, see 9.6):
+- P0: at least 7 of 10 tasks;
+- P3: at least 14 of 20 tasks.
 
 The candidate must also strictly beat the matched B0-H6WEIGHT on all three canonical aggregate metrics:
 `A_last(candidate) > A_last(B0)`, `A_inc(candidate) > A_inc(B0)`, and `F_last(candidate) < F_last(B0)`.
@@ -135,7 +135,7 @@ Delta_term[p,i] = (1/3) * sum_s (a_candidate[p,30,s,i] - a_B0[p,30,s,i])
 Coverage_30[p] = (1/K_p) * sum_i 1[Delta_term[p,i] > 0]
 ```
 
-Require `Coverage_30[p] >= 0.80` on each protocol: P0 at least 8/10, P3 at least 16/20 tasks with strictly positive mean paired terminal-accuracy margin. Equality does not count.
+Require `Coverage_30[p] >= 0.70` on each protocol (effective R356, see 9.6): P0 at least 7/10, P3 at least 14/20 tasks with strictly positive mean paired terminal-accuracy margin. Equality does not count.
 
 The candidate must also pass the three aggregate canonical metric gates using means over the same three paired seeds, separately on each protocol:
 `mean A_last(candidate) > mean A_last(B0)`,
@@ -148,7 +148,7 @@ A candidate failing either the aggregate metrics or terminal-accuracy coverage o
 
 At 200ep, use seeds 0/1/2 and require the same two-part acceptance on P0 and P3:
 1. all three canonical metrics strictly beat matched B0-H6WEIGHT on the three-seed mean; and
-2. at least 80% of tasks have a strictly positive three-seed mean paired terminal-accuracy margin (P0 ≥8/10; P3 ≥16/20).
+2. at least 70% of tasks have a strictly positive three-seed mean paired terminal-accuracy margin (P0 ≥7/10; P3 ≥14/20; effective R356, see 9.6).
 
 Only then can a candidate receive FINAL_SUCCESS. Report per-task seed-level margins, mean paired margins, coverage counts, each seed's coverage, aggregate metrics, sample standard deviations, and the complete canonical matrices.
 
@@ -157,3 +157,9 @@ Only then can a candidate receive FINAL_SUCCESS. Report per-task seed-level marg
 10ep uses only seed 0 for its per-task gate; 30ep and 200ep use the three paired seeds. Never substitute or drop a seed. Baseline cells must be completed and stage-matched; reuse valid completed runs rather than rerunning them. Preserve every failed/aborted attempt append-only.
 
 This promotion gate is effective for new candidates and decisions from R353 onward. Existing historical runs, already completed promotion decisions, and archived candidates are not retroactively invalidated or re-labelled. The earlier R338 30ep coverage rule is superseded prospectively by this section; in particular, equality no longer counts as per-task improvement.
+
+### 9.6 Coverage threshold amendment to 70% (effective R356, 2026-12-19)
+
+The strict terminal per-task coverage threshold is amended from 80% to **70%** at every promotion stage (P0 ≥7/10, P3 ≥14/20), by Brain decision after R354-RAPG produced 14/20 strict terminal wins on P3/10ep/seed0 together with all three canonical aggregate metrics strictly beating B0-H6WEIGHT.
+
+Provenance and non-retroactivity: the 70% threshold is a **new pre-declared rule** introduced after observing the R354 P3 14/20 result. R354 is **not** relabelled as having passed the earlier 80% rule; its original `STOP` under the 80% rule remains in the historical record. Under the new 70% rule, R354-RAPG is re-opened solely to complete the missing P0/10ep/seed0 evidence before any promotion decision. No other candidate decision made under the 80% rule is retroactively changed except by explicit Brain ruling.

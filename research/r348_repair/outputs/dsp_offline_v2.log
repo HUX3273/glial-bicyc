@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/data/hxz/fsccl74_h6_autoresearch/r348_repair/dsp_offline_v2.py", line 450, in <module>
+    main()
+  File "/data/hxz/fsccl74_h6_autoresearch/r348_repair/dsp_offline_v2.py", line 390, in main
+    harm_a0 = int((df["a0_loss_step_delta"] > 0.05 * df["a0_loss_before_step"].abs().clamp_min(1e-8)).sum()) if len(df) else 0
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/pandas/core/generic.py", line 6299, in __getattr__
+    return object.__getattribute__(self, name)
+AttributeError: 'Series' object has no attribute 'clamp_min'

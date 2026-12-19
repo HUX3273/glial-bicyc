@@ -1,0 +1,87 @@
+{
+ "boot_stable_harm": 0,
+ "boot_stable_improve": 104,
+ "constants": {
+  "ALPHA": 1.0,
+  "BETA": 1.0,
+  "EPS_SWEEP": [
+   0.0001,
+   0.001,
+   0.01,
+   0.03
+  ],
+  "FLOOR": 0.001,
+  "RUN_SEED": 0,
+  "S": 64,
+  "node_set_derivation": "run_seed+S offsets only; never protocol/task",
+  "node_sets": [
+   "F_fit",
+   "U_train",
+   "U_hold0",
+   "U_hold1",
+   "U_hold2",
+   "U_hold3"
+  ]
+ },
+ "derivative_failures": 0,
+ "directional_frac_negative": 1.0,
+ "directional_summary": {
+  "mean": -0.004120193155428644,
+  "median": -0.00128933228552335,
+  "n": 416,
+  "n_negative": 416,
+  "n_positive": 0,
+  "n_zero": 0
+ },
+ "gradient_failures": 0,
+ "harm_a0_boundaries": 1,
+ "harm_gc_boundaries": 0,
+ "input_sha256": {
+  "capsule.py": "b85e0826366ff2ceec44bbad16ca644b6386ed76346f66e3002fe1b1cca6d1fd",
+  "pgq_state.py": "c58c812eec150697479fb912a67a7cc234407c14994d53452178a3be09ca92a7",
+  "score_helper.py": "21c66ddd2b0d0478bf1285d783e2c8b7647cfa6fdf9c562e98ec95c175bebe48"
+ },
+ "n_blocked": 2,
+ "n_valid_boundaries": 26,
+ "parent_head": "eb6121440a3981e0c8feb4a32df69cd000cf6cf1",
+ "per_protocol": {
+  "P0": {
+   "directional": {
+    "n": 128,
+    "n_negative": 128,
+    "n_positive": 0
+   },
+   "grad_cosine_median": 0.0101854475215077,
+   "grad_ratio_median": 0.6726251840591431,
+   "n_boundaries": 8,
+   "profile_mse_mean": 0.08843353297561403,
+   "student_gc_top1_mean": 0.37518520280718803,
+   "teacher_gc_top1_mean": 0.4014055095613003
+  },
+  "P3": {
+   "directional": {
+    "n": 288,
+    "n_negative": 288,
+    "n_positive": 0
+   },
+   "grad_cosine_median": 0.03998779878020285,
+   "grad_ratio_median": 0.20950856059789652,
+   "n_boundaries": 18,
+   "profile_mse_mean": 0.0771243846457865,
+   "student_gc_top1_mean": 0.23494127227200398,
+   "teacher_gc_top1_mean": 0.2678511126173867
+  }
+ },
+ "preserved_r347_sha256": {
+  "dsp_offline_result.json": "8d47d6fe67464233b057500e696b2f485ce61948a382ee86a253bbae8f4703a9",
+  "stage0a_capsule_audit.csv": "8789d6568e15081f61280fd805ef15c7278f9f6feeb96b4132758157ba45b635",
+  "stage0b_boundary_metrics.csv": "cf63dad47d2e6f1bc9d59450c44a8bd606c667ead76fbcca998a867d402cae0f",
+  "stage0c_gradient_metrics.csv": "830a97ef4468c0bf691b19ddf375e22f08238614c9decbcba0c563d5aa425e7f"
+ },
+ "profile_above_floor_boundaries": 26,
+ "source_dirty": false,
+ "source_head": "eb6121440a3981e0c8feb4a32df69cd000cf6cf1",
+ "teacher_worse_boundaries": 0,
+ "teacher_worse_fraction": 0.0,
+ "verdict": "INCONCLUSIVE"
+}

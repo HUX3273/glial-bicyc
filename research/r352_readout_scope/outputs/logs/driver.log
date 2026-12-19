@@ -1,0 +1,8 @@
+[r352] START NORM P0 gpu=1 pid=5819
+[r352] START NORM P3 gpu=2 pid=5820
+[r352] END NORM P0 rc=0 1921.9s
+[r352] END NORM P3 rc=0 1921.9s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

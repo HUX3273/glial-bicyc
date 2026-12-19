@@ -281,6 +281,15 @@ logits = -(dist * gate)
 - R344 QMC-GC 30ep：P3 三项均值过但 terminal task coverage 16/20（要求 16/20 刚好边界，P0 6/10 未达 8/10）。
 - R351 QMC-GC 10ep：P3 A_last/A_inc 均高于 B0，仅 F_last 高 0.79（13.57 vs 12.78）。
 
+
+> **ERRATUM (added in R352):** the `old_vs_new_confusion` dict keys in the pgq_eval telemetry are
+> swapped relative to their names. In `pgq_state._collect_eval_telemetry`, `conf[ti,pi]` is indexed
+> with `ti=1` = true-old and `pi=1` = pred-old, but the returned dict assigns `true_old_pred_old` to
+> `conf[0,0]` (= true-new-pred-new), etc. Therefore the "old→new takeover" numbers in section 3.3b
+> (0.776 etc.) are actually **new→old** (new queries predicted as old). The true P3 terminal
+> old→new takeover is ~0.089 (RAW) / ~0.050 (NORM); the old-class separability collapse
+> (old-only accuracy ~0.09) is unchanged and remains the real failure mode. See R352 report.
+
 ## 3. P3 边界漂移诊断
 
 ### 3.1 旧类/新类读出与遗忘（R351 QMC-off P3 的 pgq_eval 遥测）

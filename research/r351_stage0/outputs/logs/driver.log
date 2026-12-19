@@ -1,0 +1,25 @@
+[r351] START M2_P3_s0 gpu=1 pid=53253
+[r351] START M2_P0_s0 gpu=2 pid=53254
+[r351] START M1_P3_s0 gpu=3 pid=53255
+[r351] START M1_P0_s0 gpu=4 pid=53256
+[r351] START M0_P3_s0 gpu=5 pid=53257
+[r351] START M0_P0_s0 gpu=6 pid=53258
+[r351] START QMC_OFF_P3_s0 gpu=7 pid=53259
+[r351] END M1_P0_s0 rc=0 1181.2s
+[r351] START QMC_OFF_P0_s0 gpu=7 pid=48158
+[r351] END M0_P0_s0 rc=0 1221.2s
+[r351] START B0_P3_s0 gpu=7 pid=60511
+[r351] END M2_P0_s0 rc=0 1421.4s
+[r351] START B0_P0_s0 gpu=7 pid=19817
+[r351] END B0_P0_s0 rc=1 20.0s
+[r351] END B0_P3_s0 rc=1 400.4s
+[r351] END QMC_OFF_P0_s0 rc=0 1161.2s
+[r351] END M2_P3_s0 rc=0 3063.1s
+[r351] END QMC_OFF_P3_s0 rc=0 3123.2s
+[r351] END M1_P3_s0 rc=0 3183.2s
+[r351] END M0_P3_s0 rc=0 3243.3s
+{
+ "n_jobs": 10,
+ "n_ok": 8,
+ "n_failed": 2
+}

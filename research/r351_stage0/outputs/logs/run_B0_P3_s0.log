@@ -1,0 +1,283 @@
+============================================================================================================
+Arguments =
+	approach: bicyc
+	batch_size: 256
+	clipping: 1.0
+	datasets: ['cifar100_icarl']
+	eval_on_train: False
+	exp_name: B0-H6WEIGHT_P3_10ep_s0
+	extra_aug: 
+	fix_bn: False
+	gpu: 0
+	gridsearch_tasks: -1
+	keep_existing_head: False
+	last_layer_analysis: False
+	log: ['disk']
+	lr: 0.1
+	lr_factor: 3
+	lr_min: 0.0001
+	lr_patience: 5
+	momentum: 0.9
+	multi_softmax: False
+	nc_first_task: 5
+	nepochs: 10
+	network: resnet18
+	no_cudnn_deterministic: False
+	num_tasks: 20
+	num_workers: 4
+	pin_memory: False
+	pretrained: False
+	results_path: /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0
+	save_models: False
+	seed: 0
+	stop_at_task: 0
+	use_test_as_val: False
+	use_valid_only: False
+	warmup_lr_factor: 1.0
+	warmup_nepochs: 0
+	weight_decay: 0.0005
+============================================================================================================
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and will be removed in 0.15, please use 'weights' instead.
+  warnings.warn(
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and will be removed in 0.15. The current behavior is equivalent to passing `weights=None`.
+  warnings.warn(msg)
+Approach arguments =
+	DA_lr: 0.0
+	DA_wd: 0.0
+	N: 10000
+	S: 64
+	adaptation_strategy: full
+	alpha: 1.0
+	beta: 1.0
+	classifier: bayes
+	criterion: ce
+	distillation: projected_bi
+	fp_use_grad_norm: False
+	lamb: 1.0
+	lambda_bi: 2.95
+	lambda_cycle: 2.0
+	lambda_fp_ce: 0.0
+	lambda_fp_gn: 0.0
+	lambda_pair: 0.05
+	lr_adapter: 0.01
+	lr_backbone: 0.01
+	multiplier: 32
+	nnet: resnet18
+	normalize: True
+	pair_preserve: True
+	pretrained_net: False
+	rho_ce: 0.0
+	rotation: True
+	shrink: 0.0
+	use_224: False
+============================================================================================================
+Files already downloaded and verified
+Files already downloaded and verified
+[(0, 5), (1, 5), (2, 5), (3, 5), (4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (11, 5), (12, 5), (13, 5), (14, 5), (15, 5), (16, 5), (17, 5), (18, 5), (19, 5)]
+************************************************************************************************************
+Task  0
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.1002 | kd 0.0000 | acc 13.92
+Epoch 001 | loss 2.3758 | kd 0.0000 | acc 28.07
+Epoch 002 | loss 2.2009 | kd 0.0000 | acc 32.00
+Epoch 003 | loss 2.0329 | kd 0.0000 | acc 37.24
+Epoch 004 | loss 1.8728 | kd 0.0000 | acc 40.74
+Epoch 005 | loss 1.8815 | kd 0.0000 | acc 41.60
+Epoch 006 | loss 1.8722 | kd 0.0000 | acc 40.97
+Epoch 007 | loss 1.8537 | kd 0.0000 | acc 42.22
+Epoch 008 | loss 1.8078 | kd 0.0000 | acc 43.27
+Epoch 009 | loss 1.8456 | kd 0.0000 | acc 41.18
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 82.0%, forg=  0.0%| TAg acc= 82.0%, forg=  0.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 77.6%, forg=  0.0%| TAg acc= 77.6%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  1
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.1061 | kd 44.4039 | acc 20.41
+Epoch 001 | loss 1.6275 | kd 36.5884 | acc 33.69
+Epoch 002 | loss 1.3552 | kd 29.1941 | acc 44.82
+Epoch 003 | loss 1.2952 | kd 25.4764 | acc 46.78
+Epoch 004 | loss 1.2757 | kd 24.3589 | acc 46.88
+Epoch 005 | loss 1.2604 | kd 23.3393 | acc 47.90
+Epoch 006 | loss 1.2904 | kd 23.0121 | acc 47.75
+Epoch 007 | loss 1.2595 | kd 22.8549 | acc 48.39
+Epoch 008 | loss 1.2996 | kd 22.9866 | acc 46.58
+Epoch 009 | loss 1.2595 | kd 23.0684 | acc 47.46
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 79.6%, forg=  2.4%| TAg acc= 71.0%, forg= 11.1% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 75.4%, forg=  2.2%| TAg acc= 66.4%, forg= 11.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  1 : loss=0.000 | TAw acc= 63.6%, forg=  0.0%| TAg acc= 37.9%, forg=  0.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 60.0%, forg=  0.0%| TAg acc= 34.4%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  2
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.0581 | kd 50.8740 | acc 22.75
+Epoch 001 | loss 1.7402 | kd 40.9701 | acc 29.44
+Epoch 002 | loss 1.5428 | kd 30.2562 | acc 36.04
+Epoch 003 | loss 1.4594 | kd 24.8946 | acc 40.58
+Epoch 004 | loss 1.4811 | kd 23.6872 | acc 40.53
+Epoch 005 | loss 1.4320 | kd 22.7019 | acc 40.09
+Epoch 006 | loss 1.4041 | kd 22.2187 | acc 42.43
+Epoch 007 | loss 1.4419 | kd 22.1531 | acc 41.21
+Epoch 008 | loss 1.4327 | kd 21.9000 | acc 40.48
+Epoch 009 | loss 1.4228 | kd 22.0365 | acc 40.48
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 76.7%, forg=  5.4%| TAg acc= 65.4%, forg= 16.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 74.2%, forg=  3.4%| TAg acc= 62.2%, forg= 15.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  1 : loss=0.000 | TAw acc= 61.3%, forg=  2.2%| TAg acc= 30.8%, forg=  7.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 56.8%, forg=  3.2%| TAg acc= 27.2%, forg=  7.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  2 : loss=0.000 | TAw acc= 54.1%, forg=  0.0%| TAg acc= 26.6%, forg=  0.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 55.6%, forg=  0.0%| TAg acc= 26.8%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  3
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.2934 | kd 65.6319 | acc 18.75
+Epoch 001 | loss 1.8719 | kd 51.1463 | acc 26.32
+Epoch 002 | loss 1.7242 | kd 34.2814 | acc 31.93
+Epoch 003 | loss 1.5691 | kd 27.0031 | acc 35.40
+Epoch 004 | loss 1.5732 | kd 25.6811 | acc 35.40
+Epoch 005 | loss 1.5471 | kd 24.5573 | acc 34.77
+Epoch 006 | loss 1.5688 | kd 24.0048 | acc 34.28
+Epoch 007 | loss 1.5423 | kd 23.8079 | acc 34.96
+Epoch 008 | loss 1.5550 | kd 24.0068 | acc 36.52
+Epoch 009 | loss 1.5414 | kd 23.2102 | acc 36.13
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 76.0%, forg=  6.0%| TAg acc= 61.2%, forg= 20.9% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 72.2%, forg=  5.4%| TAg acc= 56.8%, forg= 20.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  1 : loss=0.000 | TAw acc= 60.8%, forg=  2.8%| TAg acc= 27.2%, forg= 10.7% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 56.6%, forg=  3.4%| TAg acc= 25.6%, forg=  8.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  2 : loss=0.000 | TAw acc= 53.5%, forg=  0.6%| TAg acc= 25.4%, forg=  1.2% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 55.0%, forg=  0.6%| TAg acc= 24.8%, forg=  2.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  3 : loss=0.000 | TAw acc= 48.4%, forg=  0.0%| TAg acc= 19.7%, forg=  0.0% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 48.8%, forg=  0.0%| TAg acc= 20.4%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  4
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.3593 | kd 78.6559 | acc 18.02
+Epoch 001 | loss 1.8416 | kd 59.6838 | acc 27.25
+Epoch 002 | loss 1.5703 | kd 38.1253 | acc 34.18
+Epoch 003 | loss 1.5447 | kd 29.2140 | acc 37.01
+Epoch 004 | loss 1.5137 | kd 27.7887 | acc 37.55
+Epoch 005 | loss 1.4350 | kd 26.1720 | acc 41.02
+Epoch 006 | loss 1.4545 | kd 25.6093 | acc 40.48
+Epoch 007 | loss 1.4848 | kd 25.0110 | acc 38.77
+Epoch 008 | loss 1.4653 | kd 24.9985 | acc 39.45
+Epoch 009 | loss 1.4742 | kd 25.1180 | acc 38.92
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 75.2%, forg=  6.8%| TAg acc= 60.4%, forg= 21.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 72.2%, forg=  5.4%| TAg acc= 57.2%, forg= 20.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  1 : loss=0.000 | TAw acc= 60.3%, forg=  3.3%| TAg acc= 25.4%, forg= 12.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 56.8%, forg=  3.2%| TAg acc= 22.6%, forg= 11.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  2 : loss=0.000 | TAw acc= 52.8%, forg=  1.4%| TAg acc= 16.6%, forg= 10.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 56.0%, forg= -0.4%| TAg acc= 16.2%, forg= 10.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  3 : loss=0.000 | TAw acc= 47.2%, forg=  1.2%| TAg acc= 14.8%, forg=  4.9% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 49.8%, forg= -1.0%| TAg acc= 14.8%, forg=  5.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  4 : loss=0.000 | TAw acc= 53.0%, forg=  0.0%| TAg acc= 22.0%, forg=  0.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 52.0%, forg=  0.0%| TAg acc= 21.0%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  5
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.3782 | kd 104.2495 | acc 24.76
+Epoch 001 | loss 1.9463 | kd 74.9747 | acc 32.47
+Epoch 002 | loss 1.6195 | kd 44.4398 | acc 38.92
+Epoch 003 | loss 1.5088 | kd 32.2620 | acc 42.33
+Epoch 004 | loss 1.4870 | kd 30.6651 | acc 42.87
+Epoch 005 | loss 1.4439 | kd 29.2657 | acc 43.55
+Epoch 006 | loss 1.4444 | kd 27.7251 | acc 43.65
+Epoch 007 | loss 1.4614 | kd 28.3876 | acc 42.48
+Epoch 008 | loss 1.4151 | kd 27.4356 | acc 43.41
+Epoch 009 | loss 1.4319 | kd 27.6662 | acc 42.43
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 74.2%, forg=  7.8%| TAg acc= 57.4%, forg= 24.6% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 71.8%, forg=  5.8%| TAg acc= 53.2%, forg= 24.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  1 : loss=0.000 | TAw acc= 60.3%, forg=  3.2%| TAg acc= 21.3%, forg= 16.6% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 57.6%, forg=  2.4%| TAg acc= 18.0%, forg= 16.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  2 : loss=0.000 | TAw acc= 51.7%, forg=  2.4%| TAg acc= 11.3%, forg= 15.3% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 53.0%, forg=  3.0%| TAg acc= 13.2%, forg= 13.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  3 : loss=0.000 | TAw acc= 46.2%, forg=  2.3%| TAg acc= 12.8%, forg=  6.8% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 48.4%, forg=  1.4%| TAg acc= 12.2%, forg=  8.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  4 : loss=0.000 | TAw acc= 50.7%, forg=  2.3%| TAg acc= 18.3%, forg=  3.7% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 49.8%, forg=  2.2%| TAg acc= 16.6%, forg=  4.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+>>> Train on task  5 : loss=0.000 | TAw acc= 62.2%, forg=  0.0%| TAg acc= 25.0%, forg=  0.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 63.8%, forg=  0.0%| TAg acc= 26.8%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0/B0-H6WEIGHT-P3_s0_73c9717621cf_R351_B0_P3_s0/cifar100_icarl_bicyc_B0-H6WEIGHT_P3_10ep_s0
+************************************************************************************************************
+Task  6
+************************************************************************************************************
+### Training backbone ###
+Traceback (most recent call last):
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py", line 277, in <module>
+    raise SystemExit(main())
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py", line 238, in main
+    main_incremental.main(argv)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/main_incremental.py", line 285, in main
+    appr.train(t, trn_loader[t], val_loader[t], all_val_loader=val_loader)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/incremental_learning.py", line 56, in train
+    self.train_loop(t, trn_loader, val_loader, all_val_loader=all_val_loader)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc.py", line 350, in train_loop
+    self.train_backbone(t, trn_loader, val_loader, num_classes_in_t)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc.py", line 457, in train_backbone
+    total_loss, kd_loss = self.distill_bidirectional(
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/bicyc.py", line 314, in distill_bidirectional
+    z_old = self.old_model(images)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/models/resnet18.py", line 87, in forward
+    x = self.layer1(x)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/container.py", line 139, in forward
+    input = module(input)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/src/approach/models/resnet18.py", line 26, in forward
+    out = self.bn1(out)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1130, in _call_impl
+    return forward_call(*input, **kwargs)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/modules/batchnorm.py", line 168, in forward
+    return F.batch_norm(
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/nn/functional.py", line 2438, in batch_norm
+    return torch.batch_norm(
+RuntimeError: CUDA out of memory. Tried to allocate 64.00 MiB (GPU 0; 10.76 GiB total capacity; 1.53 GiB already allocated; 27.44 MiB free; 1.72 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF

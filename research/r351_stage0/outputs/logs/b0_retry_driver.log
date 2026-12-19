@@ -1,0 +1,8 @@
+[b0-retry] START P0 gpu=1 pid=54956
+[b0-retry] START P3 gpu=2 pid=54957
+[b0-retry] END P0 rc=0 780.8s
+[b0-retry] END P3 rc=0 780.8s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

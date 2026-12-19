@@ -1,0 +1,57 @@
+{
+ "done": [
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py",
+    "--arm",
+    "B0-H6WEIGHT",
+    "--nepochs",
+    "10",
+    "--seed",
+    "0",
+    "--protocol",
+    "P0",
+    "--tag",
+    "R351_B0_P0_s0",
+    "--gpu",
+    "1",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0"
+   ],
+   "elapsed_sec": 780.7737147808075,
+   "gpu": 1,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r351_runs/logs/run_B0_P0_s0_RETRY1.log",
+   "pid": 54956,
+   "protocol": "P0",
+   "rc": 0
+  },
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_b0_official.py",
+    "--arm",
+    "B0-H6WEIGHT",
+    "--nepochs",
+    "10",
+    "--seed",
+    "0",
+    "--protocol",
+    "P3",
+    "--tag",
+    "R351_B0_P3_s0",
+    "--gpu",
+    "2",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/R351_B0_s0"
+   ],
+   "elapsed_sec": 780.773428440094,
+   "gpu": 2,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r351_runs/logs/run_B0_P3_s0_RETRY1.log",
+   "pid": 54957,
+   "protocol": "P3",
+   "rc": 0
+  }
+ ],
+ "n": 2
+}

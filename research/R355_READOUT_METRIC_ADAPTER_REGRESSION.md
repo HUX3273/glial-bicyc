@@ -73,7 +73,7 @@ Thus a readout-metric residual directly controls a term in a bound on deployed s
 
 For a current-task example with true class (y), a classification decision compares the true-class score with each current-task competitor. Define the average true-vs-competitor precision:
 \[
-Q_y=P_y+\\frac{1}{C_t-1}\\sum_{c\\ne y}P_c,
+Q_y=P_y+\frac{1}{C_t-1}\sum_{c\ne y}P_c,
 \]
 where (C_t) is the number of current-task classes actually present in the training dataset. Equivalently, (Q_y) is the average of (P_y+P_c) over current-task competitors. It is class-conditioned but uses no task position, protocol identity, class age, or fixed class count.
 
@@ -83,9 +83,9 @@ For the distance margin (m_{yc}=d_c^2-d_y^2), the residual-induced change contai
 
 Normalize only the overall scale:
 \[
-\\bar Q_y=\\frac{Q_y}{\\operatorname{tr}(Q_y)/S}.
+\bar Q_y=\frac{Q_y}{\operatorname{tr}(Q_y)/S}.
 \]
-The mean eigenvalue of (\\bar Q_y) is one. This makes the metric dimensionless and prevents the loss scale from being dominated simply by the overall precision magnitude. If all class geometries are isotropic and equal, (\\bar Q_y=I).
+The mean eigenvalue of (\bar Q_y) is one. This makes the metric dimensionless and prevents the loss scale from being dominated simply by the overall precision magnitude. If all class geometries are isotropic and equal, (\bar Q_y=I).
 
 The R355 candidate objective is:
 \[

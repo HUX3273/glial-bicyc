@@ -56,6 +56,7 @@ from approach.bicyc import loss_ac
 from approach.pgq_state import cloud_shape_stats
 from approach import r346_capsule
 from approach import h6_margin
+from approach import h6_support_probes
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -705,6 +706,14 @@ class Appr(OfficialAppr):
             _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
             _margin = h6_margin.MarginHelper(self, t, trn_loader, adapter, _run_seed)
             print(f"[r351-margin] task {t} arm={_margin.arm} {_margin.telemetry}", flush=True)
+        # ---- R353 ASP (default-off) ----
+        _asp = None
+        _asp_gen = None
+        if h6_support_probes.enabled():
+            _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+            _asp = h6_support_probes.build_probe_support(
+                self, t, trn_loader, old_means, self.device, run_seed=_run_seed)
+            _asp_gen = h6_support_probes.make_generator(_run_seed, t)
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -716,7 +725,13 @@ class Appr(OfficialAppr):
                 if _cap is not None and epoch == 0:
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
-                loss = F.mse_loss(z_old_to_new, z_new)
+                loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _asp is not None:
+                    _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
+                    loss_probe = F.mse_loss(adapter(_u_p), _v_p)
+                    loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
+                else:
+                    loss = loss_cur
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
@@ -1192,6 +1207,14 @@ class Appr(OfficialAppr):
             _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
             _margin = h6_margin.MarginHelper(self, t, trn_loader, A_g, _run_seed)
             print(f"[r351-margin] task {t} arm={_margin.arm} {_margin.telemetry}", flush=True)
+        # ---- R353 ASP (default-off) ----
+        _asp = None
+        _asp_gen = None
+        if h6_support_probes.enabled():
+            _run_seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+            _asp = h6_support_probes.build_probe_support(
+                self, t, trn_loader, old_means, self.device, run_seed=_run_seed)
+            _asp_gen = h6_support_probes.make_generator(_run_seed, t)
         # ---- ECAF-R: engram-supported A training (Brain §2 mechanism 2) ----------
         # The adapter is otherwise supervised only on CURRENT-task features and then
         # extrapolated to every old class Gaussian (the support mismatch Brain §1.3
@@ -1246,7 +1269,13 @@ class Appr(OfficialAppr):
                     _p_t = torch.as_tensor(_p_adapter, device=z_old_to_new.device,
                                            dtype=z_old_to_new.dtype)
                     z_old_to_new = route_gradient(z_old_to_new, _p_t)
-                loss = F.mse_loss(z_old_to_new, z_new)
+                loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _asp is not None:
+                    _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
+                    loss_probe = F.mse_loss(A_g(_u_p), _v_p)
+                    loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
+                else:
+                    loss = loss_cur
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:

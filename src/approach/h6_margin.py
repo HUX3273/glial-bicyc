@@ -258,50 +258,45 @@ class MarginHelper:
     # ----- current-task prototypes from COMPLETE training set -----
     def _current_prototypes(self, appr, t, trn_loader):
         from approach.mvgb import ClassMemoryDataset, ClassDirectoryDataset
-        from PIL import Image
+        from itertools import compress
         transforms = trn_loader.dataset.transform
         labels = list(trn_loader.dataset.labels)
         base = int(self.off[t])
-        idx = torch.tensor([lab == c for lab in labels], dtype=torch.bool)
-        ref_features = torch.zeros((self.nc, self.S), device=self.device)
-        stu_features = torch.zeros((self.nc, self.S), device=self.device)
+        ref_feats, stu_feats = [], []
         for j in range(self.nc):
             c = base + j
-            train_indices = torch.tensor(labels) == c
+            train_indices = torch.tensor([lab == c for lab in labels], dtype=torch.bool)
             if isinstance(trn_loader.dataset.images, list):
-                from itertools import compress
-                imgs = list(compress(trn_loader.dataset.images, train_indices))
+                imgs = list(compress(trn_loader.dataset.images, train_indices.tolist()))
                 ds = ClassDirectoryDataset(imgs, transforms)
             else:
                 ds = ClassMemoryDataset(trn_loader.dataset.images[train_indices], transforms)
-            dl = torch.utils.data.DataLoader(ds, batch_size=128, num_workers=trn_loader.num_workers, shuffle=False)
-            feats_r, feats_s, ptr = [], [], 0
+            dl = torch.utils.data.DataLoader(ds, batch_size=128,
+                                             num_workers=trn_loader.num_workers, shuffle=False)
+            fr_parts, fs_parts = [], []
             with torch.no_grad():
                 appr.model.eval(); appr.old_model.eval()
                 for images in dl:
-                    bsz = images.size(0)
                     images = images.to(self.device, non_blocking=True)
-                    fr = appr.old_model(images)
-                    fs = appr.model(images)
-                    frf = appr.old_model(torch.flip(images, dims=(3,)))
-                    fsf = appr.model(torch.flip(images, dims=(3,)))
-                    feats_r.append(torch.cat([fr, frf], 0))
-                    feats_s.append(torch.cat([fs, fsf], 0))
-                    ptr += 2 * bsz
-            fr_all = torch.cat(feats_r, 0); fs_all = torch.cat(feats_s, 0)
-            ref_features[j] = fr_all.mean(0); stu_features[j] = fs_all.mean(0)
-            if j == 0:
-                self._first_stu_features = fs_all.detach().clone()
-        def cov_of(feats):
-            cov = torch.cov(feats.T)
-            cov = diff_shrink_cov(cov.unsqueeze(0), alpha1=self.shrink).squeeze(0)
-            if self.diag_only:
-                cov = torch.diag(torch.diag(cov))
-            return cov.detach()
-        ref_covs = torch.stack([cov_of(torch.randn(2, self.S, device=self.device)) for _ in range(self.nc)])  # replaced below
-        # recompute per-class cov from stored features (cache features per class)
-        return (ref_features.detach(), torch.zeros(self.nc, self.S, self.S, device=self.device)), \
-               (stu_features.detach(), torch.zeros(self.nc, self.S, self.S, device=self.device))
+                    fr_parts.append(torch.cat([appr.old_model(images),
+                                               appr.old_model(torch.flip(images, dims=(3,)))], 0))
+                    fs_parts.append(torch.cat([appr.model(images),
+                                               appr.model(torch.flip(images, dims=(3,)))], 0))
+            ref_feats.append(torch.cat(fr_parts, 0).detach())
+            stu_feats.append(torch.cat(fs_parts, 0).detach())
+        def proto_stats(feat_list):
+            mus, covs = [], []
+            for f in feat_list:
+                mus.append(f.mean(0).detach())
+                cov = diff_shrink_cov(torch.cov(f.T).unsqueeze(0), alpha1=self.shrink).squeeze(0).detach()
+                if self.diag_only:
+                    cov = torch.diag(torch.diag(cov)).detach()
+                covs.append(cov)
+            return torch.stack(mus, 0), torch.stack(covs, 0)
+        ref_mu, ref_cov = proto_stats(ref_feats)
+        stu_mu, stu_cov = proto_stats(stu_feats)
+        return (ref_mu[:self.nc].detach(), ref_cov[:self.nc].detach()), \
+               (stu_mu[:self.nc].detach(), stu_cov[:self.nc].detach())
 
     # ----- reference query scores -----
     def _reference_query(self):

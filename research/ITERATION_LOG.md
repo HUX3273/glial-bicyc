@@ -4669,3 +4669,17 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **P3 30ep（3-seed 均值）。** A_last 21.763 vs B0 19.910（Δ +1.853，过）；A_inc 35.214 vs 34.453（Δ +0.761，过）；F_last 9.877 vs 11.147（Δ −1.270，过）；**覆盖率 16/20（需 14/20）→ PASS**；逐任务差 `[+5.3,−2.1,−0.3,+3.5,+1.1,−0.7,+1.5,+0.2,+2.4,+5.7,+1.0,+0.8,+2.0,+5.8,+3.3,+0.1,+4.7,+0.5,+2.7,−0.6]`，失败 task 2,3,6,20。
 
 **裁决。** 规则要求 P0/P3 独立全部通过；P0 覆盖率 5/10 < 7/10 → **STOP R354-RAPG，不进入 200ep**，交 Brain 裁决。结果 `0b7f1f5ee8a3886319ddfcfc83cbb4b4d8ebaaf3`，交付 `research/r354_rapg/`（`R354_30EP_RESULT_ADDENDUM.md`、`canonical_cells_full_30ep.json`、`canonical_summary_30ep.csv`、`manifest_30ep.json`、30ep logs）。
+
+---
+
+## R356 — A-Transport Onset Forensics（离线）：首次 RMAR 边界时间定位成立，候选状态缺失 → `INCONCLUSIVE_ARTIFACTS_MISSING`
+
+**Stage 0 身份/产物。** R355 实际训练提交 `a243f452`（仅相对 `13eb94b4` 改 `h6_adapter_metric.py` 5+/4-，避免 DataLoader 消耗 RNG），manifest `a4205971`。`FSCCL74_IDENTITY_WARN` 已解析为良性 recompute-schema bug：记录哈希 `f2a0f187` = FROZEN + `GLIA_FSCCL61_PURE_BASE=1` + `GLIA_H6_VARIANT=QMC-GC` + `GLIA_H6_A_RMAR=on`；重算 `d7ded4b7` 因 `cand_keys` 漏掉 `GLIA_H6_A_RMAR` 且拼写为 `GLIA_FSSCL61_PURE_BASE`。记录哈希正确、可复现，无需重跑。R355 两 run 共 50 文件/2.29MB，无 `.pth/.pt/.npz`，`models/` 为空（`save_models=false`）→ 无 adapter/router/Gaussian 状态，Stage 1B 不可做。R346 capsules 配置哈希 `c161a2f7f5f7` 与 R351 QMC-GC 参考一致（源码提交不同，仅作基线参考，不混池）。
+
+**Stage 1A（矩阵）。** P0/P3 pre-onset rows 0–4 与 R351 QMC-GC 对照逐位一致；首次分歧 row idx 5（task 6，首个 RMAR-on）。P0 old-task DiD `[-8.8,-6.7,-2.0,-4.0,-5.1]`、新任务 +14.6；P3 DiD `[-6.4,-7.0,-6.6,-8.8,-16.8]`、新任务 +19.8。→ 灾难性遗忘时间上定位在首次 A 适配边界。
+
+**Stage 1C（R346 capsule 基线参考）。** 重建 `A_g=x+(MLP(x)-x)P_A`（task1–4 无 P_A 用未包裹 MLP）。参考 H6 运输已显著改变旧类：相对均值位移 0.505(P0)/0.473(P3)，协方差相对 Frobenius 误差 0.351/0.342，Bures 3.3–8.1；readout margin 平均小幅下降（−0.011/−0.011，>半数类下降），以均值位移驱动为主、协方差精度项略正。旧类位移方向在当前任务 trace 归一化 Qbar 下能量比 0.685(P0)/0.415(P3)（各向同性=1）→ 当前任务精度度量低权重旧类位移方向。与终局准确率相关性弱（−0.261/−0.179）。
+
+**Stage 1D。** R355 仅记录 precision bank 谱（P0 eig 0.309–0.337 cond≤4.75；P3 0.158–0.198 cond≤9.8），无 A 目标 loss/梯度范数，无 checkpoint 可恢复 → unavailable。
+
+**结论 `INCONCLUSIVE_ARTIFACTS_MISSING`**：时间定位由矩阵确证，但候选 A 映射/高斯状态未保存，候选机制不可归因；参考 capsule 显示基线运输失真与 Qbar 方向错配，二者不足以区分支持外推 vs 几何失配。报告无候选提议。交付 `research/r356_forensics/`（`R356_REPORT.md`、3 脚本、4 JSON 输出）。结果 `8b324f0028ef4cafa28c5033e8d806a6fdf3f36d`，交 Brain 裁决。

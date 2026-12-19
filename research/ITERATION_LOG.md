@@ -4578,3 +4578,21 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **Canonical（10ep）。** P0：M0 A_last 19.17/A_inc 30.37/F 9.31，M1 19.31/30.30/9.31，M2 19.44/30.59/9.04；QMC-off 19.18/30.58/8.93；B0 17.53/30.09/10.24。P3：M0 7.57/20.91/14.61，M1 7.80/20.94/14.01，M2 7.56/21.12/14.25；QMC-off 8.35/21.64/13.57；B0 7.42/20.95/12.78。**所有 arm 在 P3 上 A_last/A_inc 均低于 QMC-off（−0.55..−0.79 / −0.52..−0.73），F_last 更差（+0.44..+1.04）**；P0 上 M2 仅 A_last +0.26、A_inc +0.003，F_last 仍差。
 
 **梯度剂量与裁决。** 离线剂量代理：M0/M1 margin 梯度量与 A0 可比（P0 0.086/0.107 vs A0 0.268；P3 0.233/0.275 vs A0 1.21），非欠剂量；M2 低剂量（P0 0.009/P3 0.034）但 M1 同样无效，欠剂量不解释失败。live per-epoch dose 未记录，已明确标注为限制。无任一 arm 在 P0/P3 同时对 QMC-off 呈现 old-support 与 canonical 双改善；P3 主动变差。按 R351 §11 **关闭 naive score-margin 独立附加项**，不调 λ、不加 gate；无训练晋级。交付 `research/r351_stage0/`（报告、Stage0 CSV、canonical CSV/JSON、10 run manifests、logs、测试）。交 Brain 裁决下一步。
+
+---
+
+## R352 — Readout Metric Coherence：`READOUT_MISMATCH_NOT_SUPPORTED`（offline-only 之外新增 2 个 10ep 运行）
+
+**身份。** PR #42 fast-forward 合并 `1b289a3..0b678bc`（仅任务书）；源码提交 `9c6bfe50`（R351 源码树 + R352 分支测试），executable manifest `16aebf95...` 与 R351 raw control 一致；96/96 测试通过（5 项 R352 分支测试）。未改源码算法，无 30ep/200ep。
+
+**Stage 0 通过。** 5 项测试：`scope=train` → `OfficialAppr.eval`；`scope=train` 下 `distill_bidirectional` 仍走 `_distill_routed`；`adapt_distributions` 不依赖 `lebt_scope`；`scope=full` → `_evaluate_raw_gate`；8 项 readout parity + 全量 96/96 通过。`normalize=True/GLIA_VAR=lebt/QMC-GC/margin off` 已在 env/config 核实。
+
+**10ep seed0（2 run，P0/P3）。** 启动 `--lebt-scope train --h6-variant QMC-GC --margin-arm off` 两任务。**canonical 指标与 R351 raw control 完全相同**（acc_tag SHA256 P0 `02338bc1...`、P3 `083b8624...` 逐字节一致）。原因：`run_h6_reset.py::patch_eval_official()` 对 `lebt_active` 任务总是调用官方 superclass eval（normalized Mahalanobis），与 `lebt_scope` 无关——因此 canonical 读出早已是官方 normalized；`--lebt-scope train` 只改 `pgq_eval` 遥测读出。
+
+**遥测（修正 confusion 键语义后）。** P3 terminal：RAW old→new 0.0888 / NORM 0.0501（下降）；old_all RAW 0.0832 / NORM 0.0817（略降）；old_only RAW 0.0912 / NORM 0.0865（略降）。P0 terminal：old_all 0.2067→0.1967，old→new 0.0654→0.0457。即 normalized 读出只降低旧→新接管，不提高旧类查询准确率，也不改 canonical。
+
+**重要更正。** `pgq_eval` 的 `old_vs_new_confusion` 键名与实际含义互换（`conf[ti,pi]` ti=1 旧、pi=1 旧，但 dict 把 `true_old_pred_old` 赋给 `conf[0,0]`=新→新 等）。R351 handoff 的 0.776 等"old→new takeover"其实是 **new→old**；真实 P3 terminal old→new 仅 ~0.089（RAW）。旧类可分性崩塌（old-only ~0.09）仍是真实失败模式。已在 R351 handoff 加 erratum。
+
+**条件数分解（capsule，类中位）。** Σ_c 条件数 P3 task19 ~94,778 → `shrink_cov(3)` 后 ~9.4 → `norm_cov` 后 ~12.6 → Λ_c ~12.6；P0 task5 1938→5.6→6.5→6.5。存储协方差病态，但部署 precision 条件良好，不能用 Σ_c 条件数推断部署读出病态。
+
+**裁决。** 按 §5.2 关闭 readout mismatch 假设：canonical 读出本就是 normalized，telemetry 差异只是 score rescaling，无旧类准确率/canonical 收益。交付 `research/r352_readout_scope/`（报告、canonical/telemetry/counterfactual/cond CSV、run manifests、logs、测试）；R351 handoff 加 erratum。交 Brain 裁决下一步（A transport 边界适配残差 / 支持域外推）。

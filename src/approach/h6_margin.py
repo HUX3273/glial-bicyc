@@ -307,11 +307,16 @@ class MarginHelper:
     # ----- reference query scores -----
     def _reference_query(self):
         X = self.query_nodes.reshape(-1, self.S)
+        parts = []
         with torch.no_grad():
-            s = deployed_scores(X, self.ref_mu, self.ref_prec, self.ca, self.normalize,
-                                self.beta, self.lebt_active, self.lebt_scope,
-                                self.hybrid_tasks, self.hybrid_weight, self.off)
-            q = centered_profile(s).reshape(self.o_t, K_QUERY, self.C)
+            for start in range(0, X.shape[0], 512):
+                xb = X[start:start + 512]
+                s = deployed_scores(xb, self.ref_mu.detach(), self.ref_prec.detach(),
+                                    self.ca.detach(), self.normalize,
+                                    self.beta, self.lebt_active, self.lebt_scope,
+                                    self.hybrid_tasks, self.hybrid_weight, self.off)
+                parts.append(centered_profile(s))
+            q = torch.cat(parts, 0).reshape(self.o_t, K_QUERY, self.C)
         return q.detach(), {"t": self.t, "C": self.C}
 
     def _gate(self):

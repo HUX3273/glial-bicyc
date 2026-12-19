@@ -37,6 +37,10 @@ P3, after the first RMAR-on task (task 6):
 [-7.4,-10.6,-10.0,-8.8,-11.6,+19.8] 	ext{pp}.
 \]
 
+The matched transition difference-in-differences for the old tasks (R355 row-6 minus row-5, less B0 row-6 minus row-5) is:
+- P0 old tasks 1–5: `[-8.8,-6.7,-2.0,-4.0,-5.1]` pp; new task 6 is +14.6 pp versus B0.
+- P3 old tasks 1–5: `[-6.4,-7.0,-6.6,-8.8,-16.8]` pp; new task 6 is +19.8 pp versus B0.
+
 The consistent pattern is old-task loss plus new-task gain. This is consistent with an A-map that fits the current task more aggressively but extrapolates poorly over stored old Gaussian support. It does **not yet prove** that the A adapter alone caused the full effect; the exact candidate A checkpoints and post-transport class statistics must be inspected if they were saved.
 
 ### 1.2 Geometry and objective scope

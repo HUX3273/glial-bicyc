@@ -4620,3 +4620,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **逐任务终局覆盖率（最后一行 ON−B0，P3 task 1–20，pp）。**
 `[-2.2, -2.4, -0.6, -0.4, +4.6, -0.8, +9.2, +1.8, +2.2, +7.8, +0.4, +0.2, +4.8, -1.8, -4.0, +2.8, +3.8, +1.0, +10.4, -0.8]`
 严格胜出 **12/20 = 60%**（要求 ≥16/20）；失败任务 1,2,3,4,6,14,15,20。R353 同时未过 F_last 与逐任务覆盖率门。**R353-ASP 关闭**，不跑 P0/30ep/200ep/不调参。附录见 `research/r353_a_support_probes/R353_BRAIN_ADJUDICATION_ADDENDUM.md`。下一候选 R354-RAPG。
+
+---
+
+## R354 — Readout-Aligned Probe Geometry（RAPG）：P3 三指标全胜 B0，但终局覆盖率 14/20 未过 80% 门，STOP
+
+**身份。** 无新 PR（R354 按 Brain 指令在 executor 分支直接实现）；源码提交 `8cdc05758d630c6c4307c2879016473ab8ba0317`（`GLIA_H6_ASP_GEOMETRY`/`--asp-geometry`，默认 euclidean 保留 R353 路径），112/112 测试通过（含 6 项 R354 几何 parity/梯度测试）。默认关闭逐位一致：OFF `acc_tag` SHA256 `083b862491ac...` = R351 QMC-GC P3 control，cfg `c161a2f7...` 相同；ON/OFF manifest `84cf4433...` 一致。
+
+**实现。** 将探针的选择/输入梯度目标/验收三处欧氏几何统一替换为官方 `Appr.eval` 的归一化 Mahalanobis 几何：`d_c^2(z)=(ν(z)-ν(μ_c))^T P_c (ν(z)-ν(μ_c))`，P_c=`covs_inverted[c]`；其余 R353 条件冻结（top-32、3 步、25/255、每类≥8、类均衡采样、rho_t、A 损失/优化器/架构）。Stage 0 距离与官方公式逐数值一致、输入梯度有限非零。
+
+**Stage A（P3 seed0 10ep）。** RAPG ON: A_last 8.650 / A_inc 21.875 / F_last 11.870 / P_w 20.520；OFF: 8.350 / 21.638 / 13.570；B0-H6WEIGHT: 7.420 / 20.947 / 12.780。**三指标全胜 B0**：A_last +1.230、A_inc +0.927、F_last −0.910（修掉了 R353 的 F_last 失败）；vs OFF +0.300/+0.237/−1.700。**但终局逐任务覆盖率 14/20=70% < 16/20（80%）**：失败任务 9,11,14,15,17,20。按 80% 严格覆盖率规则 P3 门失败 → STOP R354-RAPG，不跑 P0/30ep/200ep、不调参；按 Brain 指示关闭像素生成式支持探针路线。交付 `research/r354_rapg/`（报告、canonical CSV/JSON、probe_coverage、manifests、logs、tests）。交 Brain 裁决下一步。

@@ -80,7 +80,7 @@ This creates a reference classifier in the pre-update feature space that contain
 ### 3.2 Student classifier in the post-update feature space
 
 - Old classes: compute transported old-class moments from fixed QMC-GC support nodes passed through the exact A mapping used by the existing state write (\(A_g\), including the existing P_A route when active).
-- Current-task classes: compute temporary class means/covariances from the frozen current \`model\` features of the same current-task training images, using exactly the official \`create_distributions\` construction.
+- Current-task classes: compute temporary class means/covariances once per task boundary from the frozen current \`model\` features of the complete current-task training set, using exactly the official \`create_distributions\` construction. Explicitly detach current-model features and all resulting means/covariances/precisions; the backbone is fixed during A adaptation. Cache these statistics across adapter minibatches. Do not estimate class covariance from an individual minibatch: P3 has only five new classes per task, and batch-level covariance may be singular or unstable.
 - The temporary current-class statistics are not written into \`self.means\` during adapter fitting. The normal official \`create_distributions\` call remains in its existing position after adaptation.
 - Verify that the temporary current-model means/covariances match the subsequently created official new-class statistics. A mismatch is an implementation error, not an acceptable approximation.
 
@@ -123,7 +123,7 @@ The final QMC-GC state write remains unchanged at its existing \(N=10000\). The 
 \frac{\partial s^+}{\partial(\mu^+,\Sigma^+,\Pi^+)}
 \frac{\partial(\mu^+,\Sigma^+,\Pi^+)}{\partial A}.
 \]
-Teacher/reference statistics, reference scores, current-task student prototypes, query labels, and all discrete masks are detached. Only A-adapter parameters may receive gradients.
+Teacher/reference statistics, reference scores, current-task student prototypes (including current-model feature tensors, means, covariances, and precision), query labels, and all discrete masks are detached. Only A-adapter parameters may receive gradients. Stage 0 must explicitly assert requires_grad=False for cached current-model features/prototypes and verify no backbone gradient after margin backward.
 
 Do not use cached student precision from a different A state. Do not use \`torch.no_grad()\` around the student statistics path. Do not train the backbone or D from this loss.
 
@@ -249,6 +249,8 @@ At representative boundaries and during training, log separately:
 
 The \([0.1,10]\) gradient ratio is a diagnostic band only. Outside it, flag a weak-dose or strong-interference risk; **do not** auto-adjust \(\lambda\) to 0.1 or 10. Fixed \(\lambda=1\) is part of this candidate's identity.
 
+**Under-dose adjudication:** report per-boundary and per-epoch ||g_m||/||g_0||, including the fraction of active adapter updates for which the ratio is below 1e-2. If M1 or M2 remains below 1e-2 for at least 80% of active boundary/epoch observations (and the margin path is finite, correctly differentiated, and not clipped away), a null performance result is **UNDER-SCALED / INCONCLUSIVE**, not evidence that decision-margin preservation is false. Do not change lambda inside R351. A separate, explicitly registered follow-up may perform one order-of-magnitude alignment check (lambda=10 for a persistently under-dosed arm, or lambda=0.1 for a persistently over-dosed arm), paired against the same no-margin control. This is a new candidate identity and requires Brain authorization; no automatic follow-up is authorized here. A margin arm with adequate gradient dose and no held-out decision or canonical benefit may be rejected as a null result.
+
 Do not add a broad HVP/Rayleigh screening gate. R350 already showed that frozen-point A0 curvature is positive across the audited boundaries; the relevant question is whether the combined objective can improve held-out decisions during joint adapter optimization.
 
 ## 7. Implementation scope and required code paths
@@ -263,7 +265,7 @@ The same margin implementation must be called from both paths, using the exact A
 Implementation requirements:
 
 1. Add a shared H6-internal helper for temporary current-task reference/student prototypes, QMC fit/query nodes, deployed scores, and M0/M1/M2 losses. This is a helper for the A objective, not a new controller or stateful module.
-2. Build current-task temporary stats from current training data only. Preserve class order and exactly match official \`create_distributions\` for current-model student prototypes. Use old_model features for the reference current-class prototypes.
+2. Build current-task temporary stats once per task boundary from the complete current training set only. Detach and cache current-model features and all temporary current-class statistics across A minibatches. Preserve class order and exactly match official \`create_distributions\` for current-model student prototypes. Use old_model features for the reference current-class prototypes.
 3. Preserve model parameters/buffers, adapter initialization, optimizer, scheduler, dataloader order, RNG state, and all pre-existing losses when the margin flag is off. A no-margin run on the modified source must be behaviorally identical to QMC-GC/H6.
 4. With margin enabled, add only \(\lambda L_{\mathrm{M}x}\) to the existing A loss. Do not change backbone, D, A architecture, P_A/P_D, APG, Gaussian transport state write, readout, or evaluation.
 5. Use the exact \(A_g\) that the final QMC-GC state write uses. The student old means/covariances/precision must be recomputed from the current A every loss evaluation.
@@ -284,10 +286,11 @@ Required outputs:
 3. **Closed-loop gradient:** demonstrate that the gradient includes both \(A(U)\) and the transported student means/covariances/precision. Compare full gradient with query-only and stats-only diagnostic components; do not train with the decomposed variants.
 4. **Finite-difference check:** on one representative P0 and one P3 boundary, recompute all student statistics at \(\theta_0,\theta_0+\epsilon d,\theta_0-\epsilon d\). Both perturbations must be derived from the same frozen \(\theta_0\), using the repaired R350 helper. Report central-vs-analytic discrepancy.
 5. **QMC approximation:** compare \(K_{\mathrm{fit}}=1024\) student state against exact \(N=10000\) transport on independent held-out queries at the same A snapshot. Report mean/covariance error, score error, top-1 agreement, and margin rank correlation.
-6. **Runtime/memory:** time one full margin forward/backward on representative early and late boundaries. Chunk score evaluation if needed, but do not detach student statistics or reuse stale precision.
-7. **Readout parity:** verify the exact active branch, Ca state, covariance shrink/normalization, class ordering, and all-seen score parity against the R342.1/R348 helpers.
-8. **Prototype parity:** verify temporary current-model prototypes equal the later official \`create_distributions\` outputs under the same deterministic transforms and two-view construction.
-9. **Inertness:** with margin disabled, verify RNG, parameters, buffers, optimizer steps, dataloader sequence, final state, and canonical metrics are unchanged relative to the existing QMC-GC path.
+6. **Runtime/memory:** time one full margin forward/backward on representative early and late boundaries. Cache detached current-task new-class prototypes once per boundary; do not rebuild them per minibatch. Recompute differentiable old-class A-transported student means/covariances/precision for each current A state. Chunk score evaluation if needed, but do not detach student old statistics or reuse stale precision. Compare adapter-epoch wall time with matched no-margin QMC-GC: >2x is a profiling warning; >3x is a Stage-0 stop pending optimization or a documented compute-feasibility decision. Record peak GPU memory and projected 10ep wall time on the actual multi-GPU allocation.
+7. **Covariance stability:** for temporary new-class prototypes, use exactly official shrink_cov(cov, self.shrink) and diag handling, followed by the exact deployed evaluation-time shrink_cov(cov, 3), optional normalization, and precision construction. Do not estimate new-class covariance from adapter minibatches or add candidate-specific jitter/shrinkage. Nonfinite or non-SPD outputs are fail-closed errors.
+8. **Readout parity:** verify the exact active branch, Ca state, covariance shrink/normalization, class ordering, and all-seen score parity against the R342.1/R348 helpers.
+9. **Prototype parity:** verify temporary current-model prototypes equal the later official \`create_distributions\` outputs under the same deterministic transforms and two-view construction.
+10. **Inertness:** with margin disabled, verify RNG, parameters, buffers, optimizer steps, dataloader sequence, final state, and canonical metrics are unchanged relative to the existing QMC-GC path.
 
 After the finite static checks and the two-boundary gradient/readout correctness checks pass, Track A may proceed directly to the seed-0 10ep matrix below. Do not wait for serial Brain approval. If the score path, current-prototype parity, gradient path, or numerical stability is broken, stop and report the precise failure; do not launch the six candidates.
 
@@ -301,14 +304,14 @@ The R343 QMC-GC 10ep controls exist (P0/P3, seed 0), but the recorded source man
 
 The current \`BASELINE_REGISTRY.csv\` entries for B0-H6WEIGHT 10ep seed-0 P0/P3 do not carry source-manifest/config/evaluator hashes. Reuse only if Executor can retrieve and verify the full server-side run manifests and canonical evaluator identity. Otherwise rerun them.
 
-### 9.2 Controls
+### 9.2 Controls — run all four fresh in the same batch
 
-On the exact R351 implementation commit and resolved config:
+Do not spend Track-A time reconciling the legacy R343/R344 manifest mismatch or incomplete B0 registry hashes. Run all four controls fresh, seed 0 and 10ep, in the same batch as the six candidates:
 
 - QMC-GC/H6 no-margin: P0 seed 0, P3 seed 0; margin path fully disabled and inert.
 - Official \`B0-H6WEIGHT\`: P0 seed 0, P3 seed 0; use the canonical official runner/evaluator and protocol-matched data split.
 
-If exact B0 identity cannot be proven from the server artifacts, rerun the two B0 controls. Thus the maximum control addition is four 10ep runs. No baseline identity may be inferred from a registry row with missing hashes.
+All ten jobs must share the exact checked-out source commit/tree, environment/dependency lock, resolved data split/order, and evaluator implementation/version. The algorithm identity necessarily differs between QMC-GC/H6 and official B0; record each algorithm identity plus source-tree, data, evaluator, config, and raw acc_tag hashes. Do not claim the algorithm implementations are identical.
 
 ### 9.3 Candidate matrix
 
@@ -345,14 +348,14 @@ Do not use F9/F10/F19/F20 as substitutes for canonical \(F_{last}\). Do not infe
 
 ## 11. Interpretation and promotion
 
-The 10ep matrix is a dynamic screen, not proof of protocol generalization. Report both query-level and class-level coverage; the loss is class-balanced over eligible old classes, while missing classes remain visible in the coverage table.
+The 10ep matrix is a dynamic screen, not proof of protocol generalization. Run all four fresh controls and six candidate jobs as one ten-run batch on the same source tree, environment, split/order and evaluator identity. Report both query-level and class-level coverage; the loss is class-balanced over eligible old classes, while missing classes remain visible in the coverage table.
 
 - M0 vs no-margin tests the base correctness-filtered all-seen margin constraint.
 - M1 vs M0 tests whether confidence-selected correct queries are more useful than all correct queries.
 - M2 vs M1 tests whether focusing on the two strongest student competitors improves the result beyond query selection.
 - If M1 does not have better confidence calibration than the lower-confidence group, do not claim the gate filters unreliable reference decisions.
 - If M2's gradient dose differs materially from M1, report the difference and interpret the result as dose-plus-selection unless the matched-size/gradient diagnostics support a selection-specific effect.
-- If margin loss falls but held-out old-support decisions do not improve, reject this objective form.
+- If margin loss falls but held-out old-support decisions do not improve, reject this objective form only when the margin gradient dose was adequate. If M1/M2 meets the under-dose rule in Section 6, classify the null as under-scaled/inconclusive and require a separately authorized dose-alignment follow-up before rejecting the underlying decision-preservation hypothesis.
 - If old-support decisions improve but current-task accuracy or canonical forgetting worsens, do not promote; analyze the plasticity/retention tradeoff.
 - A result on only one protocol is not evidence of protocol invariance.
 - If none of M0/M1/M2 shows a consistent old-support and canonical improvement over QMC-GC no-margin across P0/P3, close this margin formulation rather than adding more gates or coefficients.

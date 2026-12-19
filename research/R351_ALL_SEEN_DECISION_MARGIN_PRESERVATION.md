@@ -155,11 +155,11 @@ c_i=q^-_{i,(1)}-q^-_{i,(2)}.
 \]
 For each generating old class \(y\), compute its own 75th percentile over that class's full query set:
 \[
-h_i=\mathbf1[c_i\ge Q_{0.75}(c\mid y_i)].
+h_i=\mathbf1[c_i\ge Q_{0.75}(c\mid y_i)],
 \qquad
 g_i=r_i h_i.
 \]
-Per-generating-class quantiles prevent globally high-confidence classes from consuming the entire gate. This uses the known source Gaussian class label, not task identity or task position. Report the selected-correct fraction and number of covered old classes; if a class has no eligible query, report it rather than silently changing the quantile.
+Use the literal \(\ge\) rule when confidence values tie; do not break ties by sample order or a new random draw. Report the actual selected fraction and tie rate. Per-generating-class quantiles prevent globally high-confidence classes from consuming the entire gate. This uses the known source Gaussian class label, not task identity or task position. Report the selected-correct fraction and number of covered old classes; if a class has no eligible query, report it rather than silently changing the quantile.
 
 For \(j\ne k_i\), define:
 \[
@@ -171,12 +171,19 @@ m^+_{ij}=q^+_{i,k_i}-q^+_{ij},
 \]
 This is a **one-sided margin floor**: it penalizes a student margin only when it falls below the reference margin; increasing a margin is not penalized.
 
-Let \(N_r=\sum_i r_i\) and \(N_g=\sum_i g_i\). The three arms are:
+For each old generating class \(c\), define
+\[
+R_c=\{i:y_i=c,\ r_i=1\},\qquad
+G_c=\{i:y_i=c,\ g_i=1\}.
+\]
+Let \(\mathcal C_r=\{c:|R_c|>0\}\) and \(\mathcal C_g=\{c:|G_c|>0\}\). Average first within each eligible old class and then across eligible classes. This prevents classes with higher reference accuracy from receiving more loss weight simply because they contribute more correct queries.
 
 **M0 — correctness-filtered, all competitors**
 \[
 L_{\mathrm{M0}}=
-\frac1{N_r}\sum_i r_i
+\frac1{|\mathcal C_r|}
+\sum_{c\in\mathcal C_r}
+\frac1{|R_c|}\sum_{i\in R_c}
 \left[
 \frac1{C-1}\sum_{j\ne k_i}\ell_{ij}
 \right].
@@ -185,7 +192,9 @@ L_{\mathrm{M0}}=
 **M1 — correctness + high-confidence selection, all competitors**
 \[
 L_{\mathrm{M1}}=
-\frac1{N_g}\sum_i g_i
+\frac1{|\mathcal C_g|}
+\sum_{c\in\mathcal C_g}
+\frac1{|G_c|}\sum_{i\in G_c}
 \left[
 \frac1{C-1}\sum_{j\ne k_i}\ell_{ij}
 \right].
@@ -197,11 +206,15 @@ L_{\mathrm{M1}}=
 \]
 \[
 L_{\mathrm{M2}}=
-\frac1{N_g}\sum_i g_i
+\frac1{|\mathcal C_g|}
+\sum_{c\in\mathcal C_g}
+\frac1{|G_c|}\sum_{i\in G_c}
 \left[
 \frac1{C-1}\sum_{j\in\mathcal K_i}\ell_{ij}
 \right].
 \]
+
+If \(\mathcal C_r\) or \(\mathcal C_g\) is empty, define the corresponding loss as exactly zero and log an empty-eligibility event; never divide by zero or silently substitute another mask.
 
 Use \(\lambda_{\mathrm{margin}}=1\) for every task and both protocols:
 \[
@@ -332,7 +345,7 @@ Do not use F9/F10/F19/F20 as substitutes for canonical \(F_{last}\). Do not infe
 
 ## 11. Interpretation and promotion
 
-The 10ep matrix is a dynamic screen, not proof of protocol generalization.
+The 10ep matrix is a dynamic screen, not proof of protocol generalization. Report both query-level and class-level coverage; the loss is class-balanced over eligible old classes, while missing classes remain visible in the coverage table.
 
 - M0 vs no-margin tests the base correctness-filtered all-seen margin constraint.
 - M1 vs M0 tests whether confidence-selected correct queries are more useful than all correct queries.

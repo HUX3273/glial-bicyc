@@ -316,7 +316,12 @@ class MarginHelper:
                                     self.beta, self.lebt_active, self.lebt_scope,
                                     self.hybrid_tasks, self.hybrid_weight, self.off)
                 parts.append(centered_profile(s))
-            q = torch.cat(parts, 0).reshape(self.o_t, K_QUERY, self.C)
+            qcat = torch.cat(parts, 0)
+            if qcat.numel() != self.o_t * K_QUERY * self.C:
+                raise RuntimeError(f"ref-query shape: X={tuple(X.shape)} parts={[tuple(x.shape) for x in parts[:2]]} "
+                                   f"cat={tuple(qcat.shape)} expected={self.o_t,K_QUERY,self.C} "
+                                   f"o_t={self.o_t} nc={self.nc} C={self.C}")
+            q = qcat.reshape(self.o_t, K_QUERY, self.C)
         return q.detach(), {"t": self.t, "C": self.C}
 
     def _gate(self):

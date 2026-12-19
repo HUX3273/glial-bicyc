@@ -4564,3 +4564,17 @@ Audit (6 runs): 10/20 `lebt_s*.jsonl` records each, pre-onset 5/5 `lebt_n_old=0`
 **六问结论（26 有效边界，P0 8/P3 18）。** (1) 真中心 DSP 导数在两协议、四 hold 设计、四 eps 全部为负（P0 32/32、P3 72/72，均值 −0.448/−0.432；非独立 n）。(2) 中心 A0 斜率收敛到解析 `g0·d`：abs gap 在 eps=1e-3/1e-2 为 8e-6–1.5e-5（P0）、1e-4–4e-4（P3），eps=1e-4 有舍入噪声（P3 达 3e-3）——确认 R349 中心斜率作废、修复后与解析一致。(3) P3 task8 正扰动曲率残差从 verified theta+ 重算仍为正：eps=0.01 时 delta_plus +0.003239、一阶 +0.001394、残差 +0.001844，修复后中心斜率 +0.139561≈解析 +0.139417——一阶冲突+有限步曲率解释成立。(4) 投影把一阶冲突从 8/26 降到 0/26，但 eps=0.01 时 A0 仍 24 升/2 降（raw 均值 +0.001055、proj +0.000843）——有限步曲率不因一阶投影消失。(5) 从冻结数据独立重算 Q5：仍**无共用 epsilon** 使两协议全边界降 DSP 且不升 A0（proj@1e-4 最多 P0 5/8、P3 16/18）——R349 结论不变。(6) R349 bootstrap 在 epsilon 循环恢复 orig 后执行且 theta+ 位移已逐值验证，故 104/104 稳定改善、0 稳定损害**保留**，无需重跑。
 
 **裁决。** R349 中心差分章节标记 superseded；R349 仅正向（theta+）结论保留为单侧证据。纯数值测量修复，不授权 DSP 实现/10ep/30ep/200ep。交付 `research/r350_central_diff_repair/`（报告、perturb.py+5测试、审计脚本、central_diffs/扰动诊断/blocked CSV、identity JSON、测试日志）。交 Brain 裁决下一步（决策敏感约束方向）。
+
+---
+
+## R351 — All-Seen Decision-Margin Preservation：Stage 0 通过，10 个 10ep 完成，naive margin 方向关闭
+
+**身份。** PR #41 fast-forward 合并 `116bfd4..b11cf58`（仅任务书）；源码 HEAD `5b8a1513211a1b791a7f1473d0d38bd848741c04` clean tree。本轮结果提交 `386d9100796b`（全 hash `386d9100796b03168c6d0bcbc7c905cadd110c02`）。未改正式基线、未合并 PR、未启动 30ep/200ep。90/90 测试通过（含 6 项 R351 测试）。
+
+**Stage 0。** 新增 `src/approach/h6_margin.py`（默认关闭，`GLIA_H6_MARGIN_ARM`）：可微 batched `shrink_cov`/`norm_cov`/precision（与官方 no-grad 方法数值 parity、梯度非零）；M0/M1/M2 单侧 margin 目标；当前任务参考/学生原型按完整训练集、flip 两视图、detach 缓存；QMC 流按 run_seed+S 固定盐。通过：readout parity 0.0（78 组合）、query+stats 双路径梯度非零、中心差分中位 gap 1e-5、QMC 1024 vs 10000 argmax ≥99.1%、原型 detach/finite、真实数据 9/9 margin 任务无 OOM。数学等价工程优化：逐类 + 分数块 gradient checkpoint（等价测试通过），未改 K_fit=1024/K_query=128/采样/损失定义/λ=1。
+
+**Track A（10 run，seed0/10ep，同源码树/env/evaluator）。** 6 候选 M0/M1/M2×P0/P3 + 4 fresh controls（QMC-GC no-margin×2、B0-H6WEIGHT×2，同批）。首轮 8 成功、2 个 B0 因 GPU7 快速复用 OOM（失败目录/日志保留于 `_aborted_r351_b0_*`），在独立 GPU 同配置重试成功。全部 10 完成。
+
+**Canonical（10ep）。** P0：M0 A_last 19.17/A_inc 30.37/F 9.31，M1 19.31/30.30/9.31，M2 19.44/30.59/9.04；QMC-off 19.18/30.58/8.93；B0 17.53/30.09/10.24。P3：M0 7.57/20.91/14.61，M1 7.80/20.94/14.01，M2 7.56/21.12/14.25；QMC-off 8.35/21.64/13.57；B0 7.42/20.95/12.78。**所有 arm 在 P3 上 A_last/A_inc 均低于 QMC-off（−0.55..−0.79 / −0.52..−0.73），F_last 更差（+0.44..+1.04）**；P0 上 M2 仅 A_last +0.26、A_inc +0.003，F_last 仍差。
+
+**梯度剂量与裁决。** 离线剂量代理：M0/M1 margin 梯度量与 A0 可比（P0 0.086/0.107 vs A0 0.268；P3 0.233/0.275 vs A0 1.21），非欠剂量；M2 低剂量（P0 0.009/P3 0.034）但 M1 同样无效，欠剂量不解释失败。live per-epoch dose 未记录，已明确标注为限制。无任一 arm 在 P0/P3 同时对 QMC-off 呈现 old-support 与 canonical 双改善；P3 主动变差。按 R351 §11 **关闭 naive score-margin 独立附加项**，不调 λ、不加 gate；无训练晋级。交付 `research/r351_stage0/`（报告、Stage0 CSV、canonical CSV/JSON、10 run manifests、logs、测试）。交 Brain 裁决下一步。

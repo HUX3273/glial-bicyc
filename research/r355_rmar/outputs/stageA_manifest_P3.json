@@ -1,0 +1,38 @@
+{
+ "done": [
+  {
+   "cmd": [
+    "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "/data/hxz/fsccl74_h6_autoresearch/repo_r343_stage10/fsccl74/run_h6_reset.py",
+    "--arm",
+    "H6-RESET",
+    "--lossnorm",
+    "off",
+    "--h6-variant",
+    "QMC-GC",
+    "--margin-arm",
+    "off",
+    "--a-rmar",
+    "on",
+    "--nepochs",
+    "10",
+    "--seed",
+    "0",
+    "--protocol",
+    "P3",
+    "--tag",
+    "R355_RMAR_on_P3_s0",
+    "--gpu",
+    "1",
+    "--run-root",
+    "/data/hxz/fsccl74_h6_autoresearch/runs/R355_RMAR_on_s0"
+   ],
+   "elapsed_sec": 2022.0544486045837,
+   "gpu": 1,
+   "log": "/data/hxz/fsccl74_h6_autoresearch/r355_runs/logs/run_R355_RMAR_on_P3_s0.log",
+   "pid": 12218,
+   "protocol": "P3",
+   "rc": 0
+  }
+ ]
+}

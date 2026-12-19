@@ -1,0 +1,6 @@
+[r355] START RMAR P0 gpu=1 pid=21235
+[r355] END RMAR P0 rc=0 817.7s
+{
+ "n_ok": 1,
+ "n_failed": 0
+}

@@ -359,15 +359,18 @@ class MarginHelper:
         # Per-class chunked fit transport: bound autograd graph memory while
         # keeping every statistic math-identical (same K_fit=1024 nodes/class).
         mus, covs = [], []
-        for c in range(self.o_t):
-            xc = self.fit_nodes[c]                     # (K_fit, S)
-            if USE_CHECKPOINT:
-                yc = checkpoint(lambda z: A_g(z), xc, use_reentrant=False)
-            else:
-                yc = A_g(xc)
+        def _class_stats(xc):
+            yc = A_g(xc)
             m = yc.mean(0)
             d = yc - m
             cov = (d.transpose(0, 1) @ d) / float(K_FIT - 1)
+            return m, cov
+        for c in range(self.o_t):
+            xc = self.fit_nodes[c]                     # (K_fit, S)
+            if USE_CHECKPOINT:
+                m, cov = checkpoint(_class_stats, xc, use_reentrant=False)
+            else:
+                m, cov = _class_stats(xc)
             mus.append(m); covs.append(cov)
         mu_s = torch.stack(mus, 0)
         cov_s = torch.stack(covs, 0)
@@ -384,11 +387,16 @@ class MarginHelper:
         else:
             Xq = A_g(_q_flat)
         sq_parts = []
+        def _score_chunk(xb):
+            return deployed_scores(xb, stu_mu, stu_prec, self.ca, self.normalize,
+                                   self.beta, self.lebt_active, self.lebt_scope,
+                                   self.hybrid_tasks, self.hybrid_weight, self.off)
         for start in range(0, Xq.shape[0], 128):
-            sq_parts.append(deployed_scores(
-                Xq[start:start + 128], stu_mu, stu_prec, self.ca, self.normalize,
-                self.beta, self.lebt_active, self.lebt_scope,
-                self.hybrid_tasks, self.hybrid_weight, self.off))
+            xb = Xq[start:start + 128]
+            if USE_CHECKPOINT:
+                sq_parts.append(checkpoint(_score_chunk, xb, use_reentrant=False))
+            else:
+                sq_parts.append(_score_chunk(xb))
         q_plus = centered_profile(torch.cat(sq_parts, 0)).reshape(self.o_t, K_QUERY, self.C)
         q_ref = self._ref_q
         k = q_ref.argmax(-1)                           # (o_t, K)

@@ -4645,3 +4645,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - RMAR 在 task 5 起生效；P0/P3 终局行旧任务几乎全崩、新任务学得更高，属灾难性遗忘。precision bank 数值有效（P0 qbar eig_min 0.31–0.34、cond≤4.75；P3 0.16–0.20、cond≤8.7）。
 
 **裁决。** 两协议均未过三指标与 80% 覆盖率门 → `FAIL_P0_GATE`/`FAIL_P3_GATE`，按规则 STOP R355-RMAR，不跑 30ep/200ep、不调参。交付 `research/r355_rmar/`。交 Brain 裁决下一步。
+
+---
+
+## R354-RAPG 重新开放（70% 覆盖率新规则，R356 治理）：P0/10ep/seed0 通过，P0+P3 双协议三指标全胜 B0
+
+**规则变更（新预先声明，非追溯）。** `EXPERIMENT_PROTOCOL.md` §9.6（R356 生效）将严格终局逐任务覆盖率门槛由 80% 改为 **70%**（P0 ≥7/10，P3 ≥14/20）。明确记录：70% 是看到 R354 P3 14/20 之后提出的新规则，R354 不追溯标记为通过旧 80% 规则；其原 STOP 保留在历史记录中。R354 仅重新开放以补齐 P0/10ep/seed0 证据。
+
+**P0 运行。** 源码 `8cdc05758d630c6c4307c2879016473ab8ba0317`（与 R354 P3 ON 同一 R354 源码），manifest `84cf4433...`，RAPG ON cfg `f4846639...`；flags 完全同 R354（`--a-support-probes on --asp-geometry mahalanobis`，QMC-GC，margin off，10ep，seed0，lambda_bi 2.95），无调参。P0 `acc_tag` SHA256 `734fbe2db281...`。两次中止尝试按 append-only 保留：`ABORTED_partial`（SSH 断开）、`ABORTED_gpu0_cuda`（GPU0 已知故障，task 9 报 CUDA illegal instruction）；GPU2 重跑成功（rc=0，813.7s）。
+
+**P0 结果（10ep seed0）。** RAPG ON A_last 19.230 / A_inc 30.613 / F_last 8.430 / P_w 27.660；B0-H6WEIGHT 17.530 / 30.094 / 10.240；Δ +1.700 / +0.519 / −1.810；终局逐任务严格胜出 **9/10 = 90%**（失败 task 10，−2.8pp）。逐任务差 `[+3.0,+0.7,+2.3,+0.8,+2.3,+2.2,+5.6,+1.6,+1.3,−2.8]`。
+
+**合并状态（10ep seed0）。** P0 与 P3 均独立满足三项 canonical 指标严格胜 B0 与 70% 覆盖率门（P0 9/10、P3 14/20）。按新规则为 10ep 筛选通过，不自动授权 30ep；交 Brain 决定是否进入 30ep（seeds 0/1/2，协议分别判定）。结果 `e1f9bed9`，交付 `research/r354_rapg/`（`R354_P0_RESULT_ADDENDUM.md`、`R354_REOPEN_ADDENDUM.md`、更新 canonical CSV/JSON、P0 logs）。

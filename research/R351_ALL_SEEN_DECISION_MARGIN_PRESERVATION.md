@@ -235,7 +235,7 @@ M0 is not allowed to preserve known-wrong reference decisions. M1 adds the high-
 - M0 → M1: confidence-based query selection among correct reference decisions;
 - M1 → M2: sparse focus on the student's strongest competing classes.
 
-The confidence gate's usefulness is an empirical question, not an assumption. Report reference generating-class accuracy by confidence decile, top-quartile vs lower-three-quartile, and per class. Also compare M1's gradient with matched-size random subsets of the correct queries as an **offline diagnostic only**; do not add a fourth training arm.
+The confidence gate's usefulness is an empirical question, not an assumption. Report reference generating-class accuracy by confidence decile, top-quartile vs lower-three-quartile, and per class. Also compare M1's gradient with matched-size random subsets of correct queries **within each generating class** as an offline diagnostic only; do not add a fourth training arm. The correctness mask deliberately leaves reference-wrong queries unconstrained: this avoids preserving known errors, but it cannot repair those errors. Report their share and held-out accuracy separately.
 
 ## 6. Gradient, clipping, and numerical attribution
 

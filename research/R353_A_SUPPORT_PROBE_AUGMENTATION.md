@@ -1,7 +1,7 @@
 # R353 — A-Adapter Support-Pair Augmentation with Current-Data Old-Class Probes
 
 **Status:** Brain-authored, docs-only experiment taskbook.  
-**Parent Executor commit:** \`f731d96348da83de8d185f41be120fbf5a0eb9b8\` (\`executor/h6-autoresearch\`, R352 complete).  
+**Parent Executor commit:** `f731d96348da83de8d185f41be120fbf5a0eb9b8` (`executor/h6-autoresearch`, R352 complete).  
 **Candidate:** R353-ASP (Adversarial Support-Pair augmentation).  
 **Track:** one H6-internal A-adaptation change; performance-first screening.  
 **Authorization in this document:** implementation/tests and staged 10ep seed-0 screening only.  
@@ -11,7 +11,7 @@
 
 ## 0. Brain ruling
 
-R352 closes the readout-mismatch hypothesis. The canonical evaluator was already the official normalized Mahalanobis path; changing \`lebt_scope\` changed telemetry but not the canonical prediction matrix. Do not revisit the readout, \`floor_A\`, \`k_act\`, adapter epoch count, covariance shrinkage, QMC-GC, or the R351 score-margin arms in this round.
+R352 closes the readout-mismatch hypothesis. The canonical evaluator was already the official normalized Mahalanobis path; changing `lebt_scope` changed telemetry but not the canonical prediction matrix. Do not revisit the readout, `floor_A`, `k_act`, adapter epoch count, covariance shrinkage, QMC-GC, or the R351 score-margin arms in this round.
 
 R353 makes one new bet:
 
@@ -25,9 +25,9 @@ The user-approved research order applies: establish a real canonical performance
 
 ### 1.1 Current A fit and deployment path
 
-At parent commit \`f731d96348da83de8d185f41be120fbf5a0eb9b8\`:
+At parent commit `f731d96348da83de8d185f41be120fbf5a0eb9b8`:
 
-- \`src/approach/bicyc_lebt.py\`, inside \`adapt_distributions\` / \`_adapt_routed\`, creates the existing routed adapter \`A_g = ctl.wrap(adapter, "A")\`.
+- `src/approach/bicyc_lebt.py`, inside `adapt_distributions` / `_adapt_routed`, creates the existing routed adapter `A_g = ctl.wrap(adapter, "A")`.
 - Its natural adaptation pairs are obtained from the same current-task image batch:
   \[
   u_i=f^{-}(x_i)=\texttt{self.old\_model}(x_i),\qquad
@@ -38,24 +38,24 @@ At parent commit \`f731d96348da83de8d185f41be120fbf5a0eb9b8\`:
   \[
   L_{\mathrm{cur}}=\operatorname{MSE}(A_g(u_i),v_i),
   \]
-  plus the already-existing \`alpha * loss_ac\` term when enabled.
-- The wrapped A operator, including the current \`P_A\) routing/mask, is the deployed operator used to transport old Gaussian state. Keep this operator intact.
+  plus the already-existing `alpha * loss_ac` term when enabled.
+- The wrapped A operator, including the current `P_A\) routing/mask, is the deployed operator used to transport old Gaussian state. Keep this operator intact.
 - The transported old Gaussian state is then used by the existing QMC-GC path and official normalized evaluator.
 
 Thus the A map is learned from current-task natural-image support and is applied to old-class feature support. R353 changes only the paired support available to this already-existing A regression.
 
 ### 1.2 Available current data and preprocessing
 
-- \`src/datasets/base_dataset.py\` stores the current task's training image paths in \`BaseDataset.images\`; \`__getitem__\` opens those paths with PIL and transforms them.
-- \`src/datasets/data_loader.py::get_transforms\` overrides the CIFAR-100 training transform with crop/flip/TrivialAugmentWide/ToTensor/Normalize and uses the CIFAR constants:
-  - mean = \`(0.5071, 0.4867, 0.4408)\`
-  - std = \`(0.2675, 0.2565, 0.2761)\`
+- `src/datasets/base_dataset.py` stores the current task's training image paths in `BaseDataset.images`; `__getitem__` opens those paths with PIL and transforms them.
+- `src/datasets/data_loader.py::get_transforms` overrides the CIFAR-100 training transform with crop/flip/TrivialAugmentWide/ToTensor/Normalize and uses the CIFAR constants:
+  - mean = `(0.5071, 0.4867, 0.4408)`
+  - std = `(0.2675, 0.2565, 0.2761)`
 - The test transform uses ToTensor plus the same normalization.
-- For R353 probe construction, read **only** paths from the current \`trn_loader.dataset\`. Use a deterministic clean view (RGB PIL → ToTensor → the exact CIFAR normalization above), not a stochastic augmentation pipeline. Do not read validation/test paths or any earlier task's image.
+- For R353 probe construction, read **only** paths from the current `trn_loader.dataset`. Use a deterministic clean view (RGB PIL → ToTensor → the exact CIFAR normalization above), not a stochastic augmentation pipeline. Do not read validation/test paths or any earlier task's image.
 
 ### 1.3 R352 correction carried forward
 
-The R352 erratum is authoritative: the previous \`pgq_eval.old_vs_new_confusion\` field labels were swapped. Do not use the former 0.7–0.8 values as old→new takeover evidence. The actual R352 terminal P3 old-only query accuracy is around 0.09, and changing telemetry readout did not improve it or any canonical metric.
+The R352 erratum is authoritative: the previous `pgq_eval.old_vs_new_confusion` field labels were swapped. Do not use the former 0.7–0.8 values as old→new takeover evidence. The actual R352 terminal P3 old-only query accuracy is around 0.09, and changing telemetry readout did not improve it or any canonical metric.
 
 ## 2. Literature basis and transfer boundary
 
@@ -75,8 +75,8 @@ The paper's ADC method selects current-task images near each stored old-class pr
 
 At task boundary \(t\), let:
 
-- \(f^{-}\) be the frozen previous-task encoder (\`self.old_model\`);
-- \(f^{+}\) be the just-trained current encoder (\`self.model\`);
+- \(f^{-}\) be the frozen previous-task encoder (`self.old_model`);
+- \(f^{+}\) be the just-trained current encoder (`self.model`);
 - \(\{\mu_c^{-}\}_{c=1}^{C_{\mathrm{old}}}\) be the stored old-class means in the coordinate system of \(f^{-}\);
 - \(X_t\) be the current task's training images only;
 - \(N_t=|X_t|\).
@@ -117,7 +117,7 @@ x^{(r)}
 
 The gradient norm is computed **per image** across all pixel/channel dimensions. The minus sign is gradient descent towards the target prototype. The step size \(25/255\) expresses the ADC paper's 8-bit pixel step \(\alpha=25\) in \([0,1]\) coordinates. Clamp only to the valid pixel range; do not add a separate \(\ell_p\) budget or a new perturbation hyperparameter.
 
-Freeze encoder parameters and keep both encoders in evaluation mode, but preserve the input Jacobian: use \`torch.autograd.grad(loss, x)\` with input gradients enabled. Do not use \`torch.no_grad()\` around the previous encoder during this operation. No model parameter, BatchNorm buffer, optimizer state, or D-router state may change.
+Freeze encoder parameters and keep both encoders in evaluation mode, but preserve the input Jacobian: use `torch.autograd.grad(loss, x)` with input gradients enabled. Do not use `torch.no_grad()` around the previous encoder during this operation. No model parameter, BatchNorm buffer, optimizer state, or D-router state may change.
 
 ### 3.3 NCM acceptance and paired features
 
@@ -141,7 +141,7 @@ D_t^{\mathrm{probe}}=
 
 The NCM decision uses **only stored old-class means and the previous encoder**. Do not use test data, future-task information, current labels, or the new model's classifier to decide probe acceptance.
 
-To prevent a few classes from dominating, include a class in the valid support set only if it has at least 8 accepted distinct probes among its 32 attempts. Sample the valid classes uniformly and sample probes within a selected class with replacement when necessary. Require at least 80% of old classes to be valid at a boundary; otherwise mark that boundary \`PROBE_COVERAGE_FAIL\` and stop the candidate run rather than silently treating a low-coverage pool as representative.
+To prevent a few classes from dominating, include a class in the valid support set only if it has at least 8 accepted distinct probes among its 32 attempts. Sample the valid classes uniformly and sample probes within a selected class with replacement when necessary. Report valid-class coverage at every boundary, but do not impose an arbitrary coverage percentage gate. If no old class has a valid probe at a boundary, mark `PROBE_SUPPORT_EMPTY` and stop the candidate run because the candidate mechanism did not activate.
 
 After feature pairs are materialized, discard generated pixel tensors. Keep only the temporary paired feature pool for this task's A fit; clear it after A adaptation. Never write probe images to disk or carry them to the next task.
 
@@ -169,7 +169,7 @@ L_{\mathrm{R353}}=
 }
 \]
 
-Here \(L_{\mathrm{AC,cur}}\) is exactly the existing \`loss_ac\` term computed on the natural current-task batch, with the frozen existing \`alpha\` and \`beta\`. Do not apply a new AC term to probes. When \`alpha=0\), that term remains absent exactly as before.
+Here \(L_{\mathrm{AC,cur}}\) is exactly the existing `loss_ac` term computed on the natural current-task batch, with the frozen existing `alpha` and `beta`. Do not apply a new AC term to probes. When `alpha=0\), that term remains absent exactly as before.
 
 This is the empirical squared-error risk on the union of (i) natural current-task pairs and (ii) an equal-per-old-class support set of 32 virtual pairs per valid old class. The mass ratio is determined only by the actual current training-set size and the number of currently stored old classes with valid probes. It is not a task-position schedule, protocol-specific constant, or tuned loss coefficient.
 
@@ -179,20 +179,20 @@ For reference, at a late P0 boundary with 90 old classes, \(N_t=5000\), and all 
 
 ### Allowed source change
 
-Only the existing A adaptation path in \`src/approach/bicyc_lebt.py\` may consume R353 probe pairs and replace the natural-only MSE by the boxed weighted MSE. A small helper module is allowed for deterministic image loading, probe generation, class-balanced sampling, and tests.
+Only the existing A adaptation path in `src/approach/bicyc_lebt.py` may consume R353 probe pairs and replace the natural-only MSE by the boxed weighted MSE. A small helper module is allowed for deterministic image loading, probe generation, class-balanced sampling, and tests.
 
 Add one default-off switch:
-- \`GLIA_H6_A_SUPPORT_PROBES=off\` by default;
-- \`on\` enables R353-ASP for the candidate run.
+- `GLIA_H6_A_SUPPORT_PROBES=off` by default;
+- `on` enables R353-ASP for the candidate run.
 
-The default-off route must preserve the old H6/QMC-GC no-margin computation, RNG stream, data-loader ordering, model states, gradients, and canonical \`acc_tag\` bit-for-bit.
+The default-off route must preserve the old H6/QMC-GC no-margin computation, RNG stream, data-loader ordering, model states, gradients, and canonical `acc_tag` bit-for-bit.
 
 ### Frozen and forbidden
 
 Do not change:
-- backbone training, old/new encoder weights, D/distiller, \`lambda_bi\`, \`lambda_cycle\`, \`lambda_pair\`;
-- \`A_g\)'s architecture, initialization, \`P_A\), \`P_D\), any router basis/mask, \`floor_A\), \`floor_D\), \`k_act\), APG, Ca gate, onset or refresh rules;
-- \`alpha\), \`beta\`, adapter optimizer, learning rate, weight decay, gradient clipping, scheduler, \`range(self.nepochs // 2)\`, number/order of optimizer steps;
+- backbone training, old/new encoder weights, D/distiller, `lambda_bi`, `lambda_cycle`, `lambda_pair`;
+- `A_g\)'s architecture, initialization, `P_A\), `P_D\), any router basis/mask, `floor_A\), `floor_D\), `k_act\), APG, Ca gate, onset or refresh rules;
+- `alpha\), `beta`, adapter optimizer, learning rate, weight decay, gradient clipping, scheduler, `range(self.nepochs // 2)`, number/order of optimizer steps;
 - QMC-GC, Gaussian moment/covariance transport, shrinkage, normalized official evaluation, canonical metrics;
 - R351 margin code/arms, ECAF/ECAFR/ECAF-R branches, DSP, score-margin, KL/profile/relational losses;
 - dataset split, class order, image transforms used in the ordinary training loader, or any baseline.
@@ -201,9 +201,9 @@ Do not implement ADC's direct prototype-mean correction. Do not add old-image re
 
 ### Determinism and state isolation
 
-- Use only current-task \`trn_loader.dataset.images\`; do not iterate the training DataLoader to construct probes, and do not touch its sampler/workers/RNG.
+- Use only current-task `trn_loader.dataset.images`; do not iterate the training DataLoader to construct probes, and do not touch its sampler/workers/RNG.
 - Use deterministic clean image conversion and deterministic top-\(m\) selection (stable index tie-break). Use a dedicated local generator for any probe-pool sampling; never advance the global Python/NumPy/Torch/CUDA RNG states.
-- Preserve each encoder's prior train/eval mode and each parameter's prior \`requires_grad\` value. No encoder parameter gradients may be accumulated.
+- Preserve each encoder's prior train/eval mode and each parameter's prior `requires_grad` value. No encoder parameter gradients may be accumulated.
 - Probe generation must leave model parameters/buffers, optimizer/scheduler states, router state, and the natural DataLoader's next-batch order unchanged.
 - Probe generation and support-pair construction occur once per boundary, before the existing A fit. Do not regenerate probes at every adapter epoch or optimizer step.
 - All probe features must be finite and have the same feature dimension/dtype/device expectations as the natural A pairs.
@@ -213,10 +213,10 @@ Do not implement ADC's direct prototype-mean correction. Do not add old-image re
 These are correctness checks, not a new research gate or a reason for another diagnostic campaign:
 
 1. **Default-off parity:** with the flag absent/off, the A loss, A parameter update, RNG states, and existing QMC-GC path are unchanged in a deterministic unit/integration fixture.
-2. **Input-gradient correctness:** finite, nonzero per-image input gradients; exactly three updates; every pixel remains in \([0,1]\); encoder parameter gradients remain \`None\`.
+2. **Input-gradient correctness:** finite, nonzero per-image input gradients; exactly three updates; every pixel remains in \([0,1]\); encoder parameter gradients remain `None`.
 3. **Encoder/state isolation:** old/new encoder parameters and buffers, D, router state, optimizer/scheduler state, and train/eval modes are restored/unchanged after generation.
 4. **Targeting/filter correctness:** on a tiny synthetic feature fixture, top-\(m\) selection is correct and a probe is accepted iff previous-model NCM predicts its target old class.
-5. **Class balancing/objective:** valid classes have equal sampling probability; \(\rho_t\) matches the formula; \`L_cur\`, \`L_probe\`, and existing \`alpha * loss_ac\` are combined exactly once.
+5. **Class balancing/objective:** valid classes have equal sampling probability; \(\rho_t\) matches the formula; `L_cur`, `L_probe`, and existing `alpha * loss_ac` are combined exactly once.
 6. **No RNG/data leakage:** global RNG states and next natural DataLoader batch are unchanged; only current training paths are read; no image/probe bytes enter persistent output files.
 7. **Numerics/coverage:** accepted features and loss are finite; report valid-class coverage and accepted counts. A boundary with zero valid old classes fails closed; otherwise let the canonical performance screen decide whether partial support is useful.
 
@@ -226,9 +226,9 @@ Do not spend GPU time on a separate long smoke matrix. A short in-process fixtur
 
 ### 6.1 Candidate and controls
 
-- Candidate: \`H6-RESET\`, \`--h6-variant QMC-GC\`, \`--margin-arm off\`, R353 flag \`on\`.
-- Same-source causal control: the same new source commit and resolved configuration, R353 flag \`off\`.
-- Performance comparator: **B0-H6WEIGHT (aligned official BiCyc, \`lambda_bi=2.95\`)**, not paper-default \`Official-B0\` with \`lambda_bi=5.0\`.
+- Candidate: `H6-RESET`, `--h6-variant QMC-GC`, `--margin-arm off`, R353 flag `on`.
+- Same-source causal control: the same new source commit and resolved configuration, R353 flag `off`.
+- Performance comparator: **B0-H6WEIGHT (aligned official BiCyc, `lambda_bi=2.95`)**, not paper-default `Official-B0` with `lambda_bi=5.0`.
 - Reuse an existing completed B0-H6WEIGHT cell from the registry if the protocol/budget/seed, raw matrix, canonical evaluator and successful run identity are all verifiable. Do not repeat a completed baseline. If it is not verifiable, run a matched B0-H6WEIGHT cell on the same environment.
 - Existing R351 QMC-GC no-margin controls are useful reference values, but create the same-source R353 flag-off control for the causal comparison.
 
@@ -272,7 +272,7 @@ If Stage B fails, close R353-ASP. If both P3 and P0 pass, stop and return to Bra
 
 ### 6.4 No automatic promotion
 
-Only after Brain reviews both protocol screens may 30ep seed-0/1/2 be authorized. 200ep is not authorized by this taskbook. If authorized later, follow \`research/EXPERIMENT_PROTOCOL.md\` exactly:
+Only after Brain reviews both protocol screens may 30ep seed-0/1/2 be authorized. 200ep is not authorized by this taskbook. If authorized later, follow `research/EXPERIMENT_PROTOCOL.md` exactly:
 - 10ep → 30ep → 200ep, no skipped stage;
 - seeds 0/1/2 paired with protocol/budget-matched B0-H6WEIGHT;
 - at 30ep, all three canonical metric means must beat B0 separately on P0 and P3, plus final-row per-task coverage ≥8/10 (P0) and ≥16/20 (P3);
@@ -280,9 +280,9 @@ Only after Brain reviews both protocol screens may 30ep seed-0/1/2 be authorized
 
 ## 7. Required outputs (keep small and decision-oriented)
 
-Write to \`research/r353_a_support_probes/\`:
-- \`R353_REPORT.md\`: source identity, exact candidate flag/resolved config, stage-0 result, per-protocol canonical metrics and paired deltas, explicit PASS/STOP;
-- \`run_manifest.json\`: source commit/tree cleanliness/source manifest, executable config, protocol/budget/seed, run directories and reused baseline identities;
+Write to `research/r353_a_support_probes/`:
+- `R353_REPORT.md`: source identity, exact candidate flag/resolved config, stage-0 result, per-protocol canonical metrics and paired deltas, explicit PASS/STOP;
+- `run_manifest.json`: source commit/tree cleanliness/source manifest, executable config, protocol/budget/seed, run directories and reused baseline identities;
 - canonical raw task×task matrices and canonical evaluator output for each new run;
 - compact per-boundary probe coverage/count and generation-time table (no image/probe data);
 - logs and unit/integration test output.

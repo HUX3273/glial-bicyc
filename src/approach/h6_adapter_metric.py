@@ -127,8 +127,8 @@ def build_precision_bank(appr, t, trn_loader, val_loader):
     ev_all = torch.linalg.eigvalsh(qbar)
     telemetry = {
         "task": int(t), "C_t": C_t, "S": S,
-        "qbar_trace_min": float(torch.trace(qbar, dim1=1, dim2=2).min()),
-        "qbar_trace_max": float(torch.trace(qbar, dim1=1, dim2=2).max()),
+        "qbar_trace_min": float(torch.diagonal(qbar, dim1=1, dim2=2).sum(-1).min()),
+        "qbar_trace_max": float(torch.diagonal(qbar, dim1=1, dim2=2).sum(-1).max()),
         "qbar_eig_min": float(ev_all.min()),
         "qbar_eig_max": float(ev_all.max()),
         "qbar_cond_max": float((ev_all[:, -1] / ev_all[:, 0].clamp_min(EPS)).max()),

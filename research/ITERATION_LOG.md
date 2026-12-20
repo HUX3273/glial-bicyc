@@ -4847,3 +4847,11 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R369_TRIPLE10_P0_s0` rc=0 808.4s：A_last 18.91 vs 17.53（+1.38）、A_inc 30.524 vs 30.094（+0.430）、F_last 8.94 vs 10.24（−1.30）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R369_TRIPLE10_P3_s0` rc=0 1938.4s：A_last 8.99 vs 7.42（+1.57）、A_inc 21.827 vs 20.947（+0.879）、终局 **14/20** 达标，但 **F_last 12.92 vs 12.78（+0.14）** → 失败。相对 R367/R368（描述）：P3 F_last gap 13.58(+0.80)→13.01(+0.23)→12.92(+0.14)，覆盖 14/20→12/20→14/20；P0 覆盖 9/10→8/10→7/10 全过。三通路组合缩小 P3 遗忘缺口但未清硬门槛。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R369_TRIPLE10_*`、`r369_runs/logs/`。交付 `research/r369_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `5ab6d89beb61f85c823d9a6789aa7f9a62daa39e`，交 Brain 裁决。
+
+---
+
+## R370 QMC-GC-C003-ODGP：Stage0 单元通过但运行身份验证失败（runner 未给 ODGP 注入 GLIA_H6_RUN_SEED），停止，无 canonical 指标
+
+**范围。** Brain 分支 `brain/r370-qmc-gc-c003-odgp-handoff` PR #55 精确 HEAD `a9f4c3cb`（clean worktree，base `ee35f1da`），PR Draft 未合并。focused `tests.test_h6_invariant_ops` 33/33、全量 124/124 OK；config 相对 R369 仅差 `disable_apg_routing`（True→False），C003 router/QMC closure/正常 APG plastic-KD split 路径与 ODGP fail-closed/runtime 检查均在源码中。但 Executor Stage0 静态检查不足：只验证 runner 含 seed 注入代码，未验证 ODGP 属于触发注入的 variant tuple。runner line345 tuple 为 `("PGQ","QMC-GC","QMC-GC-C003-C019")`，遗漏 `QMC-GC-C003-ODGP`；line404 诊断路径 tuple 已包含 ODGP。
+
+**Stage1 尝试立即失败。** P0/P3 两个 10ep seed0 run 约 8s rc=1：`bicyc_lebt_apg.py:210 Appr.__init__ -> pgq_state.py:301 validate_quadrature_config`，`RuntimeError: PGQ/QMC-GC require GLIA_H6_RUN_SEED (run seed) to be set`。无 canonical 矩阵、无 70% 覆盖评估。按任务书“任何关键检查失败停止并报告 Brain”，不修 runner tuple、不调参、不共享 QMC/Cholesky 改动，未进 30ep/200ep。报告与失败日志保留于 `research/r370_forensics/` 与 `r370_runs/logs/`。结果 `9db462a587be5a7a63d8ad7259869bda1f513656`，交 Brain 裁决。

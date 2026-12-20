@@ -417,8 +417,10 @@ class Appr(OfficialAppr):
             k = int(active.numel())
             if k < 1 or k >= int(features.shape[1]):
                 raise RuntimeError(f"ODGP invalid C003 active rank {k}")
-            basis = basis_full[:, :k].detach().to(device=features.device, dtype=torch.float32)
-            weights = energy[:k].detach().to(device=features.device, dtype=torch.float32)
+            basis = basis_full.index_select(1, active).detach().to(
+                device=features.device, dtype=torch.float32)
+            weights = energy.index_select(0, active).detach().to(
+                device=features.device, dtype=torch.float32)
             if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
                 raise RuntimeError("ODGP C003 basis/weights are non-finite")
             if getattr(self, "_rt_task", None) != t:

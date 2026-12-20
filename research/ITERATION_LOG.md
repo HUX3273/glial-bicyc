@@ -4807,3 +4807,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R365_TAL10_P0_s0` rc=0 892.9s：A_last 19.16 vs B0 17.53（+1.63）、A_inc 30.653 vs 30.094（+0.559）、F_last 9.18 vs 10.24（−1.06）、终局正向 **8/10**（Task6 +4.4、Task9 +2.3）→ 四门槛全过。P3 `R365_TAL10_P3_s0` rc=0 1824.9s：A_last 8.20 vs 7.42（+0.78）、A_inc 21.016 vs 20.947（+0.069），但 **F_last 14.16 vs 12.78（+1.38）**、终局 **12/20** → 两门槛失败。相对 R363（描述）：P0 A_last 18.96→19.16、F_last 9.23→9.18、覆盖 8/10 不变；P3 A_last 8.37→8.20、F_last 14.08→14.16、覆盖 12/20 不变，TAL 未在本轮关闭 P3 缺口。
 
 **停止。** 未调参、未重引 cycle、未进 30ep/200ep。原始矩阵/日志保留于服务器 `runs/R365_TAL10_*`、`r365_runs/logs/`。交付 `research/r365_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `f32f3a46e706959405bb516dd3e2eb45b7b2ed4c`，交 Brain 裁决。
+
+---
+
+## R366 QMC-GC-GBJD：Stage0 通过；Stage1 P0 四门槛通过 7/10，P3 F_last/覆盖失败 13/20 → 停止
+
+**范围。** Brain 分支 `brain/r366-qmc-gc-group-balanced-jd` PR #51 精确 HEAD `073d98e5`（clean worktree）；任务书所述 parent `70e1a2e1` 为祖先，实际 immediate parent `e0acd136`（11 个 R366 commits）。未改历史分支、未改共享 QMC/Cholesky。Stage0：focused 5/5、full 127/127 OK；config `QMC-GC-GBJD` qmc_gaussian_closure + joint decision + group balance ON，R362 loss off；TAL/cycle 字段在该 R363-based 分支为 absent（非仅 off）；lambda_bi=2.95、其他 arms off。历史 `QMC-GC-JD` 保持 R363 拼接 CE 路径（group_balance=False）。数值验证 `loss=0.5*old_group_loss+0.5*new_group_loss` 最大差 0.0；两路径均传 group_balance flag；梯度只到 adapter，25% 冲突投影不变；RNG 不变、Woodbury/dense parity 通过；cfg `b4393c255e02`。
+
+**Stage1（10ep seed0）。** P0 `R366_GBJD10_P0_s0` rc=0 857.5s：A_last 19.17 vs 17.53（+1.64）、A_inc 30.660 vs 30.094（+0.567）、F_last 9.39 vs 10.24（−0.85）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R366_GBJD10_P3_s0` rc=0 2015.8s：A_last 8.73 vs 7.42（+1.31）、A_inc 21.381 vs 20.947（+0.434），但 **F_last 14.12 vs 12.78（+1.34）**、终局 **13/20**（<14）→ 两门槛失败。相对 R363/R365（描述）：P3 覆盖 12/20→13/20、A_last 8.37/8.20→8.73，但 F_last 仍 ~14.1；group balance 未关闭 P3 缺口；P0 覆盖 8/10→7/10 仍过。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R366_GBJD10_*`、`r366_runs/logs/`。交付 `research/r366_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `dbbfffec749dc713f389f4955c9a26c2b727a1e5`，交 Brain 裁决。

@@ -4683,3 +4683,19 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage 1D。** R355 仅记录 precision bank 谱（P0 eig 0.309–0.337 cond≤4.75；P3 0.158–0.198 cond≤9.8），无 A 目标 loss/梯度范数，无 checkpoint 可恢复 → unavailable。
 
 **结论 `INCONCLUSIVE_ARTIFACTS_MISSING`**：时间定位由矩阵确证，但候选 A 映射/高斯状态未保存，候选机制不可归因；参考 capsule 显示基线运输失真与 Qbar 方向错配，二者不足以区分支持外推 vs 几何失配。报告无候选提议。交付 `research/r356_forensics/`（`R356_REPORT.md`、3 脚本、4 JSON 输出）。结果 `8b324f0028ef4cafa28c5033e8d806a6fdf3f36d`，交 Brain 裁决。
+
+---
+
+## R357 — R354-30EP Net-Gain Collapse Forensics（离线）：P0 总收益坍缩约 90% 来自非 RAPG 的 QMC-GC base 相对 B0 收敛，而非 probe 过拟合；probe 遗忘收益随预算缩小
+
+**范围。** 仅离线分析已有 R354 10ep/30ep、匹配 QMC-GC probes-off 对照（R351 10ep / R344 30ep）与官方 B0-H6WEIGHT（R351_B0 / R330）；不改数学、不调参、不新训练。39 个 canonical cells 重算 0 失配；R354 OFF 10ep P3 与 R351 对照 `acc_tag` 逐位一致（`083b862491`），确认 probes-off 路径未变，R344 30ep 为匹配对照（配置哈希 `c161a2f7` vs ON `f4846639`；源码差异仅默认关闭的 probe/margin/capsule 代码）。所有 run `models/` 为空、无 `.pth/.pt/.npz` → 无 adapter/Gaussian/backbone checkpoint；A loss/probe MSE/梯度未记录 → 不可恢复。
+
+**Q1 收益分解（total = base[CTRL−B0] + probe[ON−CTRL]）。** P0 A_last：10ep seed0 +1.700 = base +1.650 + probe +0.050；30ep 3-seed +0.120 = base +0.233 + probe −0.113。坍缩 −1.580 中 base 占 **90%**、probe 占 10%；A_inc 同样 90%/10%；F_last 坍缩 68% base / 32% probe；immediate forgetting 62%/38%。P3 A_last +1.230 = +0.930 + 0.300 → +1.853 = +1.727 + 0.127（base 增强、probe 仍正）。30ep P0 probe A_last 逐 seed `[−0.21,+0.11,−0.24]`（SE 0.112）；P3 `[−0.03,+0.23,+0.18]`。P0 30ep row_total 全程未积累优势（最高 +0.65，终 +0.12）；10ep 在 t7–t10 由 base 累积到 +1.70。Brain 标记的 task 6/7/9 坍缩亦以 base 为主（base 变化 −3.5/−4.7/−3.0 vs probe −0.6/−0.7/+0.6）。
+
+**Q2 probe/A 预算。** A epochs 5→15；实际 `batches_per_epoch` P0=17、P3=8（非 19/9）；A steps/boundary P0 85→255、P3 40→120；全程总 A steps P0 2295 vs P3 2280（几乎相同）；probe draws/boundary P0 21760→65280、P3 10240→30720；每 probe 期望重复抽样 task1 P0 73→209、P3 71→197；累计 draws/最老类 ×3（P0 6156→18468，P3 7266→21797）。**rho_t 非常数 0.066**：P0 0.066→0.30–0.37，P3 0.066→0.38–0.50（按 32·C_valid 而非实际 pool 计，晚期 P3 名义 probe 权重 44–50%）。30ep probe pool 质量反而更好（coverage P0 0.90→0.94、P3 0.72→0.83；acceptance 0.65→0.69、0.50→0.57），C_valid/C_old 未退化 → “pool 质量下降”被排除。rho 与 probe 效应：P3 corr(rho,new_probe)=−0.657、corr(rho,old_probe)=+0.456，显示高 rho 以新任务准确率换旧任务保持；P3 t15–t20 new_probe −0.93..−2.47、terminal probe 在 task16–20 为负，probe A_inc −0.062（3/3 seed 负）。P0 probe A_last 变化在 seed 噪声内。
+
+**Q3 backbone vs A。** 无 checkpoint，`Δ_encoder/Δ_A/interaction` 不可辨识；可辨识的臂分解显示 P0 坍缩主要在 base 组分。ON vs CTRL 的 `lebt` diag 在 task 0–4 完全一致，从 task 5 起仅小幅差异（`P_A_trace` 最大相对差 P0 2–3%、P3 2.7–6%），提示 probe 干预有小幅下游耦合，不能进一步拆分。
+
+**Q4 P3 为何不同。** P3 base 优势增长（+0.93→+1.73）且 probe A_last 仍正（+0.127）、probe F_last −0.897±0.244 / immediate forgetting −0.933±0.168（3/3 seed 改善）；P0 probe 遗忘收益消失（F_last −0.500→+0.047；immediate −0.440→+0.153±0.386）。P3 并非免疫：高 rho 晚期新任务受损、probe A_inc 微负。总 A 预算 P0/P3 几乎相同，P0 coverage 更高、rho 更低，P3 coverage 更低、rho 更高却保留 probe 收益 → “P0 A 优化更多”与“coverage 假设”均不成立。
+
+**机制排序（P0）。** M1 非 RAPG 的 base 相对 B0 收敛（主导，~90% A_last/A_inc）；M2 probe 遗忘收益随 3× A 预算缩小（P0 消失、P3 约减半）；M3 rho 随旧类数增长导致新/旧权衡；M4 固定 pool 重复抽样过拟合（支持：预算×3；反证：pool 质量提升、P3 保留收益、P0 在噪声内，未确证）；M5 pool 质量下降（排除）；M6 backbone 编码器分歧（无 checkpoint 不可辨识，LEBT 差异小）。未授权任何新训练/候选。交付 `research/r357_forensics/`（`R357_REPORT.md`、4 脚本、`collected_diag.json`、`outputs/` 12 文件）。结果 `1c40f729fa34e821b7eced88e33ab1e83def170b`，交 Brain 裁决。

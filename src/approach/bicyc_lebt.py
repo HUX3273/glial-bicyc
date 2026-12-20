@@ -58,6 +58,11 @@ from approach.h6_qmc_decision_transport import (
     qmc_decision_transport_loss,
     backward_with_decision_budget,
 )
+from approach.h6_qmc_joint_decision import (
+    build_current_task_support,
+    qmc_joint_decision_loss,
+    backward_with_conflict_projection,
+)
 from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
@@ -707,6 +712,11 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _joint_support = None
+        if (bool(getattr(getattr(self, "_h6_cfg", None),
+                         "use_qmc_joint_decision_loss", False))
+                and int(old_means.shape[0]) >= 2):
+            _joint_support = build_current_task_support(self, trn_loader, val_loader)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -756,9 +766,27 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                _qds_loss = None
+                _joint_loss = None
                 if bool(getattr(getattr(self, "_h6_cfg", None),
-                                "use_qmc_decision_transport_loss", False)):
+                                "use_qmc_joint_decision_loss", False)):
+                    if _joint_support is None:
+                        raise RuntimeError("R363 joint decision support was not initialized")
+                    _joint_loss, _joint_meta = qmc_joint_decision_loss(
+                        self, adapter, old_means, old_covs, _joint_support, _pgq)
+                    if _joint_loss is not None:
+                        _joint_grad_meta = backward_with_conflict_projection(
+                            loss, _joint_loss, adapter.parameters())
+                        self._qjd_last_meta = {**_joint_meta, **_joint_grad_meta}
+                        if int(_joint_meta["step"]) % 100 == 0:
+                            print(f"[qmc-gc-jd] task={int(t)} step={int(_joint_meta['step'])} "
+                                  f"L={float(_joint_meta['joint_decision_loss']):.4g} "
+                                  f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
+                                  f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
+                                  f"conflict={_joint_grad_meta['gradient_conflict_projected']}",
+                                  flush=True)
+                _qds_loss = None
+                if (_joint_loss is None and bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_qmc_decision_transport_loss", False))):
                     _qds_loss, _qds_meta = qmc_decision_transport_loss(
                         self, adapter, old_means, old_covs, z_new, _pgq)
                     if _qds_loss is not None:
@@ -771,7 +799,7 @@ class Appr(OfficialAppr):
                                   f"Lrank={float(_qds_meta['old_new_rank_loss']):.4g} "
                                   f"gfrac={_qds_grad_meta['decision_gradient_fraction']:.2f}",
                                   flush=True)
-                if _qds_loss is None:
+                if _joint_loss is None and _qds_loss is None:
                     loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -1221,6 +1249,11 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _joint_support = None
+        if (bool(getattr(getattr(self, "_h6_cfg", None),
+                         "use_qmc_joint_decision_loss", False))
+                and int(old_means.shape[0]) >= 2):
+            _joint_support = build_current_task_support(self, trn_loader, val_loader)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -1413,9 +1446,27 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                _qds_loss = None
+                _joint_loss = None
                 if bool(getattr(getattr(self, "_h6_cfg", None),
-                                "use_qmc_decision_transport_loss", False)):
+                                "use_qmc_joint_decision_loss", False)):
+                    if _joint_support is None:
+                        raise RuntimeError("R363 joint decision support was not initialized")
+                    _joint_loss, _joint_meta = qmc_joint_decision_loss(
+                        self, A_g, old_means, old_covs, _joint_support, _pgq)
+                    if _joint_loss is not None:
+                        _joint_grad_meta = backward_with_conflict_projection(
+                            loss, _joint_loss, adapter.parameters())
+                        self._qjd_last_meta = {**_joint_meta, **_joint_grad_meta}
+                        if int(_joint_meta["step"]) % 100 == 0:
+                            print(f"[qmc-gc-jd] task={int(t)} step={int(_joint_meta['step'])} "
+                                  f"L={float(_joint_meta['joint_decision_loss']):.4g} "
+                                  f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
+                                  f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
+                                  f"conflict={_joint_grad_meta['gradient_conflict_projected']}",
+                                  flush=True)
+                _qds_loss = None
+                if (_joint_loss is None and bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_qmc_decision_transport_loss", False))):
                     _qds_loss, _qds_meta = qmc_decision_transport_loss(
                         self, A_g, old_means, old_covs, z_new, _pgq)
                     if _qds_loss is not None:
@@ -1428,7 +1479,7 @@ class Appr(OfficialAppr):
                                   f"Lrank={float(_qds_meta['old_new_rank_loss']):.4g} "
                                   f"gfrac={_qds_grad_meta['decision_gradient_fraction']:.2f}",
                                   flush=True)
-                if _qds_loss is None:
+                if _joint_loss is None and _qds_loss is None:
                     loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()

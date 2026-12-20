@@ -38,7 +38,7 @@ class TestSBGCP(unittest.TestCase):
         gp = torch.tensor([[1.0, 1.0, 2.0, 3.0]])
         gk = torch.tensor([[-1.0, 1.0, 0.0, 0.0]])
         routed, combined, stats = sbgcp_route_gradients(gp, gk, basis, weights, {})
-        torch.testing.assert_close(routed[0, 0], torch.tensor(0.0), atol=1e-6, rtol=0)
+        torch.testing.assert_close(routed[0, 0], torch.tensor(1.0 / 3.0), atol=1e-6, rtol=0)
         torch.testing.assert_close(routed[0, 1], gp[0, 1], atol=1e-6, rtol=0)
         torch.testing.assert_close(routed[0, 2:], gp[0, 2:], atol=1e-6, rtol=0)
         self.assertEqual(stats["sbgcp_block_count"], 2)

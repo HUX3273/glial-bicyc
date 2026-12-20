@@ -348,6 +348,14 @@ def candidate_h6_config(name: str):
             min_rank=2, max_rank=12, use_soft_spectral_mask=True,
             disable_apg_routing=True,
             quadrature_state_mode="qmc_gaussian_closure"),
+        # R370: retain QMC-GC + C003, but replace C019 full APG identity with
+        # overlap-conditioned protection of the transported old discriminative
+        # subspace on the CE/AC plastic channel; LEBT KD remains untouched.
+        "QMC-GC-C003-ODGP": dict(
+            use_continuous_gate=False, use_drift_refresh=False,
+            spectral_basis_mode="efm_grad", use_adaptive_rank=True,
+            min_rank=2, max_rank=12, use_soft_spectral_mask=True,
+            quadrature_state_mode="qmc_gaussian_closure"),
     }
     if key not in table:
         raise ValueError(
@@ -364,4 +372,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "QMC-GC-C003-C019", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-ODGP", "REF_PROBE"]

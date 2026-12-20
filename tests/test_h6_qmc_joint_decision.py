@@ -3,13 +3,18 @@ from __future__ import annotations
 
 import math
 import unittest
+from types import SimpleNamespace
+
+import numpy as np
 
 import torch
 import torch.nn as nn
+from PIL import Image
 
 from approach.glia61.config import candidate_h6_config
 from approach.h6_qmc_joint_decision import (
     CurrentTaskSupport,
+    build_current_task_support,
     qmc_joint_decision_loss,
     backward_with_conflict_projection,
 )
@@ -77,6 +82,38 @@ class TestQMCJointDecision(unittest.TestCase):
         grads = [p.grad for p in adapter.parameters()]
         self.assertTrue(any(g is not None and g.abs().sum() > 0 for g in grads))
         self.assertTrue(all(g is None or torch.isfinite(g).all() for g in grads))
+
+
+    def test_current_task_support_is_balanced_and_rng_neutral(self):
+        class _Images:
+            def __init__(self):
+                self.images = np.arange(4 * 4 * 4 * 3, dtype=np.uint8).reshape(4, 4, 4, 3)
+                self.labels = np.asarray([5, 5, 9, 9], dtype=np.int64)
+
+        class _Flatten(nn.Module):
+            def forward(self, x):
+                return x.flatten(1)
+
+        transform = lambda im: torch.from_numpy(
+            np.asarray(im).copy()
+        ).permute(2, 0, 1).float()
+        dataset = _Images()
+        appr = SimpleNamespace(
+            model=_Flatten(), device=torch.device("cpu"),
+            adaptation_strategy="full",
+        )
+        trn_loader = SimpleNamespace(dataset=dataset, num_workers=0)
+        val_loader = SimpleNamespace(
+            dataset=SimpleNamespace(transform=transform)
+        )
+
+        rng_before = torch.get_rng_state().clone()
+        support = build_current_task_support(appr, trn_loader, val_loader)
+        self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
+        self.assertEqual(support.class_ids.tolist(), [5, 9])
+        self.assertEqual(tuple(support.means.shape), (2, 48))
+        self.assertEqual(tuple(support.covs_raw.shape), (2, 48, 48))
+        self.assertEqual(tuple(support.queries.shape), (2, 8, 48))
 
     def test_conflict_projection_preserves_base_descent_direction(self):
         p = nn.Parameter(torch.tensor([0.5, 0.5]))

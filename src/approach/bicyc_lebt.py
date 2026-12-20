@@ -653,8 +653,9 @@ class Appr(OfficialAppr):
         _pgq = getattr(self, "_pgq", None)
         if _pgq is not None:
             # Before router onset H6 uses the unwrapped official adapter path;
-            # PGQ/QMC-GC/QMC-GC-DS must still use the H6-local quadrature state there, so an H6-local
-            # copy of the official state write is used (B0 is untouched).
+            # PGQ/QMC-GC/QMC-GC-DS keep the H6-local quadrature state before
+            # router onset, so use an H6-local copy of the official state write.
+            # The official B0 path is untouched.
             if not (self.lebt_active and self.adaptation_strategy != "none"):
                 out = self._adapt_unrouted_quadrature(t, trn_loader, val_loader)
             else:

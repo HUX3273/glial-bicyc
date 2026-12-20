@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import r358_diag
+from approach import r359_state
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -642,6 +643,7 @@ class Appr(OfficialAppr):
         the old class Gaussians into the new feature space.
         """
         old_n = int(self.task_offset[int(t)])
+        r359_state.capture_pre(self, t, trn_loader, val_loader)
         old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
         old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
         _pgq = getattr(self, "_pgq", None)
@@ -657,6 +659,7 @@ class Appr(OfficialAppr):
             out = super().adapt_distributions(t, trn_loader, val_loader)
         else:
             out = self._adapt_routed(t, trn_loader, val_loader)
+        r359_state.capture_mid(self, t, old_n)
         if old_mu is not None and old_mu.shape[0] > 0:
             self._bh.observe_drift(old_mu, old_cov,
                                    self.means[:old_n], self.covs[:old_n], t,
@@ -845,6 +848,7 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        r359_state.capture_post(self, t, val_loader)
         # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
         # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
         # create_distributions has already appended this task's new means/covs;

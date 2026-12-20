@@ -19,7 +19,6 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from itertools import compress
-from typing import List
 
 import numpy as np
 import torch
@@ -222,6 +221,10 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
         raise RuntimeError("R363 current class means have the wrong feature dimension")
     if current.covs_raw.shape != (n_new, dim, dim):
         raise RuntimeError("R363 current class covariances have the wrong shape")
+    if current.precision.shape != (n_new, dim, dim):
+        raise RuntimeError("R363 current class precision bank has the wrong shape")
+    if not bool(torch.isfinite(current.precision).all().item()):
+        raise RuntimeError("R363 current class precision bank is non-finite")
     if current.queries.shape != (n_new, N_NEW_QUERY, dim):
         raise RuntimeError("R363 current query support has the wrong shape")
     if pgq is None or str(getattr(pgq, "mode", "")) != "qmc_gaussian_closure":
@@ -252,7 +255,6 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
         chol, _jitter, _fallback = safe_cholesky_pgq(cov_old[c])
         x_by_class.append(mu_old[c].unsqueeze(0) + z_design @ chol.T)
     x_support = torch.stack(x_by_class, dim=0)
-    x_stats = x_support[:, :N_STATS, :]
     x_query = x_support[:, N_STATS:, :]
 
     y_all = _map_in_chunks(

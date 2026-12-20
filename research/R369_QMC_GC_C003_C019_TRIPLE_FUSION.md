@@ -69,6 +69,47 @@ while retaining the LEBT transport/distillation contribution and C003's LEBT rou
 
 The intended interaction is: release acquisition-side feature updates from APG's plastic-channel preconditioner, while the distinct LEBT transport path continues to shape old-class mappings using a discriminative basis whose geometry is computed from the transported Gaussian state. The QMC state estimator keeps that basis input tied to the deterministic Gaussian transport recursion.
 
+### 2.4 Closed-loop coupling and the non-additive term
+
+The three changes are distinct at their direct call sites, but the learner is not a sum of independent modules. Write the task-local adapter as (A_t(\cdot;\theta_t,P_t)), where \(\theta_t\) is the shared representation state and \(P_t=\Psi(M_t)\) is the C003 LEBT routing operator. The boundary recurrence is
+\[
+M_{t+1}=\mathcal Q_{N}(A_t(\cdot;\theta_t,P_t),M_t,\Sigma_t),\qquad
+P_{t+1}=\Psi(M_{t+1}),
+\]
+where \(\mathcal Q_N\) denotes the QMC-GC finite-design moment map. Thus C003 closes a state-dependent routing loop through the means written by QMC-GC.
+
+For the shared feature update, let \(g_{CE}\) be the CE/anti-collapse plastic-channel gradient and \(g_L\) collect the unchanged LEBT/backbone contributions. Abstracting APG's plastic-channel operator as \(P_{APG,t}\), the reference update is
+\[
+\Delta\theta_{base}=-\eta(P_{APG,t}g_{CE}+g_L),
+\]
+whereas C019 gives
+\[
+\Delta\theta_{C019}=-\eta(g_{CE}+g_L),\qquad
+\delta\theta=-\eta(I-P_{APG,t})g_{CE}.
+\]
+This is not an extra loss: it changes which component of the existing CE gradient reaches the shared representation. Since the adapter is trained in that representation, its map changes by first order
+\[
+\delta A_t(x)\simeq D_{\theta}A_t(x)\,\delta\theta,
+\qquad
+\delta\mu_{c,t+1}^{plastic}\simeq
+\mathbb E_{X_{c,t}}[D_{\theta}A_t(X_{c,t})]\,\delta\theta.
+\]
+
+Now separate the exact pushed-forward centre matrix \(M^*\) from two perturbations: finite-QMC integration error \(E_Q\) and the centre displacement induced by the changed plastic update \(E_P\). With \(H=I-\mathbf1\mathbf1^\top/C_o\), define \(D=HM^*\) and \(R=H(E_Q+E_P)\). The C003 scatter error is
+\[
+\widehat G-G^*=
+\frac{D^\top R+R^\top D+R^\top R}{C_o}.
+\]
+Expanding the quadratic term exposes the cross-interaction
+\[
+R^\top R=
+E_Q^\top H E_Q+E_P^\top H E_P
++E_Q^\top H E_P+E_P^\top H E_Q.
+\]
+The last two terms are absent from either parent considered alone. They express why the combined candidate cannot be predicted by adding R367 and R368 metric deltas: APG release changes the representation and therefore the adapter's pushforward, QMC-GC estimates that changed pushforward, and C003 turns the resulting class-centre geometry into the next LEBT route. The eigengap then controls how this total scatter perturbation affects the selected discriminative subspace (via Davis–Kahan when the relevant gap is positive).
+
+This derivation identifies the intended interaction and its failure modes; it does **not** prove that either perturbation is smaller or that the cross-term is beneficial. The experiment measures the end-to-end sign.
+
 ## 3. Why this is the next empirical bet
 
 The parent evidence motivates the composition but does not prove it:

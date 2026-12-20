@@ -368,6 +368,62 @@ def route_gradient(
         raise ValueError(f"P must be [{x.shape[1]},{x.shape[1]}], got {tuple(P.shape)}")
     return GradientPrecondition.apply(x, P.detach(), probe)
 
+def overlap_conditioned_old_subspace_gradient(
+    grad: torch.Tensor,
+    features: torch.Tensor,
+    basis: torch.Tensor,
+    weights: torch.Tensor,
+    eps: float = 1e-12,
+) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Contract CE/AC gradients only where the current batch reuses old discriminative modes.
+
+    Let U_k be the orthonormal C003 old-class basis and w_k its soft spectral
+    weights (rescaled to max 1).  The current batch's centred feature-energy
+    share in that subspace is
+        r = ||(Z - mean(Z)) U_k||_F^2 / ||Z - mean(Z)||_F^2.
+    Under isotropic feature energy the expected share is k/D.  The parameter-
+    free reuse gate removes that isotropic floor:
+        rho = clip((r - k/D) / (1 - k/D), 0, 1).
+    The plastic-channel backward map is
+        g' = g [I - rho U_k diag(w_k) U_k^T].
+
+    The forward map is identity.  The KD/LEBT channel is not passed through this
+    operator.  Since U_k is orthonormal, 0<=w<=1 and 0<=rho<=1, every eigenvalue
+    of the backward operator lies in [0,1]: it is PSD and non-expansive, with
+    no gradient amplification and no tunable coefficient.
+    """
+    if grad.ndim != 2 or features.ndim != 2 or grad.shape != features.shape:
+        raise ValueError("grad and features must have the same [B,D] shape")
+    if basis.ndim != 2 or basis.shape[0] != features.shape[1]:
+        raise ValueError("basis must have shape [D,K]")
+    if weights.ndim != 1 or weights.shape[0] != basis.shape[1]:
+        raise ValueError("weights must have shape [K]")
+    if basis.shape[1] < 1 or basis.shape[1] >= basis.shape[0]:
+        raise ValueError("basis rank must be in [1,D-1]")
+    with torch.no_grad():
+        z = features.detach().float()
+        u = basis.detach().to(device=grad.device, dtype=torch.float32)
+        w = weights.detach().to(device=grad.device, dtype=torch.float32)
+        w = (w / w.abs().max().clamp_min(float(eps))).clamp(0.0, 1.0)
+        zc = z - z.mean(dim=0, keepdim=True)
+        total = zc.square().sum().clamp_min(float(eps))
+        projected = zc @ u
+        share = (projected.square().sum() / total).clamp(0.0, 1.0)
+        k_over_d = float(basis.shape[1]) / float(basis.shape[0])
+        rho = ((share - k_over_d) / max(1.0 - k_over_d, float(eps))).clamp(0.0, 1.0)
+    g = grad.float()
+    g_old = g @ u
+    routed = g - rho * ((g_old * w.unsqueeze(0)) @ u.transpose(0, 1))
+    stats = {
+        "odgp_overlap_share": float(share.item()),
+        "odgp_isotropic_floor": float(k_over_d),
+        "odgp_protection_gate": float(rho.item()),
+        "odgp_basis_rank": float(basis.shape[1]),
+        "odgp_grad_norm_before": float(g.norm().item()),
+        "odgp_grad_norm_after": float(routed.norm().item()),
+    }
+    return routed.to(dtype=grad.dtype), stats
+
 
 # ---------------------------------------------------------------------------
 # Control operators

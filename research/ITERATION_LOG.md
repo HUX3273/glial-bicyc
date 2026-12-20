@@ -4847,3 +4847,16 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R369_TRIPLE10_P0_s0` rc=0 808.4s：A_last 18.91 vs 17.53（+1.38）、A_inc 30.524 vs 30.094（+0.430）、F_last 8.94 vs 10.24（−1.30）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R369_TRIPLE10_P3_s0` rc=0 1938.4s：A_last 8.99 vs 7.42（+1.57）、A_inc 21.827 vs 20.947（+0.879）、终局 **14/20** 达标，但 **F_last 12.92 vs 12.78（+0.14）** → 失败。相对 R367/R368（描述）：P3 F_last gap 13.58(+0.80)→13.01(+0.23)→12.92(+0.14)，覆盖 14/20→12/20→14/20；P0 覆盖 9/10→8/10→7/10 全过。三通路组合缩小 P3 遗忘缺口但未清硬门槛。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R369_TRIPLE10_*`、`r369_runs/logs/`。交付 `research/r369_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `5ab6d89beb61f85c823d9a6789aa7f9a62daa39e`，交 Brain 裁决。
+
+
+---
+
+## R370 — QMC-GC × C003 × ODGP implemented on current Executor head; awaiting Stage 0/1
+
+**Parent result.** R369 Stage 0 passed (29/29 focused, 120/120 full). Stage 1 10ep/s0: P0 deltas `(+1.38,+0.430,−1.30)`, terminal coverage 7/10 (all gates pass); P3 deltas `(+1.57,+0.879,+0.14)`, coverage 14/20 (F_last alone fails by +0.14pp). No R369 30ep/200ep and no tuning.
+
+**Research decision.** Preserve R369's QMC-GC Gaussian closure and C003 transported class-centre LEBT basis. Replace only C019's global identity plastic channel with **overlap-conditioned discriminative gradient protection (ODGP)**. Let C003 provide orthonormal (U_k) and soft weights (w), (2\le k\le12). For current batch features (Z_c=Z-\mathbf1\bar z^\top), compute reuse share (r=\|Z_cU_k\|_F^2/(\|Z_c\|_F^2+\epsilon)), isotropic baseline (k/S), and (ho=\operatorname{clip}_{[0,1]}((r-k/S)/(1-k/S))). The CE/AC plastic-channel gradient is transformed by (Q=I-\rho U_k\operatorname{diag}(w/\max w)U_k^\top); KD/LEBT is untouched. (Q) is symmetric PSD with eigenvalues in [0,1], so it cannot amplify gradients. At isotropic overlap the operator is identity (R369 behaviour); protection rises only when the current batch actually reuses the old discriminative subspace. No tunable coefficient, task/epoch schedule, replay or new loss.
+
+**Implementation.** Branch `brain/r370-qmc-gc-c003-odgp-handoff`, based on latest Executor head `ee35f1da61ae4badca5a7cd3d09c558dd0918101` (includes R369 report, manifests and executor result log). R369 source implementation is included unchanged, plus ODGP operator/hook, QMC wiring, config, fail-closed checks, four new tests and derivation/taskbook `research/R370_QMC_GC_C003_ODGP.md`. Candidate ID `QMC-GC-C003-ODGP`; relative to C003 config only QMC closure changes; APG plastic routing is enabled and replaced by ODGP on CE/AC, with KD identity. C016/C017 predictive-Fisher basis is not reused because C017's 30ep evidence was strongly negative.
+
+**Executor handoff.** Stage 0: focused (expected 33 tests) and full CPU tests; verify QMC/C003/APG/LEBT wiring, no fixed task/epoch gate in ODGP, finite overlap/rank/gate telemetry, KD identity and gradient non-expansion. Stage 1: P0/P3 10ep seed0 only, matched B0-H6WEIGHT baselines reused; each protocol independently passes A_last, A_inc, F_last and terminal coverage ≥70% (7/10, 14/20). Only if both pass may 30ep×seeds 0/1/2 run. No 200ep authorized. Brain has not run tests or training.

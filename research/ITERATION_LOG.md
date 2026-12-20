@@ -4755,3 +4755,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **feature norm。** 原始 query norm 中位 22.9→P0 27.0/P3 40.1，mean norm P0 15.2→15.9/P3 13.7→21.9；canonical 归一化后幅度不直接入分，post-norm nearest-mean cosine P0 0.709→0.633、P3 0.630→0.641 → 支持“训练/协方差间接效应”，不支持 readout-scale 直接解释。
 
 **裁决 Outcome 1+2**：raw-vs-canonical 不一致确认且 normalized 几何实质不同；normalized readout 无 R359 式任务失败签名，拒绝 raw-scale 解释；主线转向 LEBT/APG onset 与累积状态变化（task6/7 分开、task9 获取失败、task2/10 seed 不稳定）。未授权候选。交付 `research/r360_forensics/`（报告+erratum+14 表+3 脚本）。结果 `909dd74abdeb00c70fd5d2954ed64b638971982f`，交 Brain 裁决。
+
+---
+
+## R361 固定任务列离线修正：撤回 R360 onset DiD；P0 Task6 为获取后保留漂移、Task9 为获取期落后；P0/P3 在相同旧类数下非均匀
+
+**范围。** 纯离线；无训练/算法改动/候选。按 Brain 裁决，R360 evaluator 纠错与终局逐任务差值接受，R360 的 `D_new/D_old/D_row` onset DiD 因跨阶段类别集合改变而撤回（追加 `R360_ONSET_ERRATUM.md`，不改原报告）。R361 固定任务列定义：task column j 的 `d_t(j)=(H6-B0)_{t,j}` 完整轨迹与增量；固定旧集合转移 `Δ_old(t)=mean_{j<t}[d_t(j)-d_{t-1}(j)]`；新任务 acquisition 单独取 `d_t(t)`，不与别的任务对角线相减。
+
+**更正 onset（三 seed pp）。** P0 task6（LEBT 首激活）Δ_old −0.04/−0.22/+0.76，new +1.0/−1.1/−0.9；P0 task7（APG 首激活）Δ_old +0.37/+0.92/+0.02，new −3.7/−2.6/−1.7。P3 task6 Δ_old +0.76/+2.32/+0.92，new −3.2/−1.4/−3.4；P3 task7 Δ_old +1.20/+0.10/0.00，new −2.0/−3.2/−0.8。无一致 LEBT 即时损害；APG 首激活 acquisition 偏弱但 P3 同样出现，且 P0 task7 终局 +0.43pp，acquisition 与 retention 分离。
+
+**Task6/Task9。** P0 task6 完整轨迹 seed0 [1.0,3.5,−0.3,0.9,−0.2]、seed1 [−1.1,1.4,0.6,−0.2,−1.2]、seed2 [−0.9,0.1,−1.7,−1.5,−3.5]；task8 边界增量三 seed 全负（−3.8/−0.8/−1.8）→ 获取后保留漂移，非首次获取失败或 APG 首激活瞬间。P0 task9 acquisition −2.5/−1.0/−1.7 全负，轨迹小幅回升但仍负 → 获取期弱点。task2/task10 seed 不稳定。
+
+**P0/P3 相同旧类数匹配。** C=20–50 时 P3 acquisition 更差（−3.20/−2.00/−2.47/−5.53 vs P0 +0.50/+0.20/−0.07/−0.33），C=60–90 时 P0 更差；Δ_old 亦非 P0 独有。→ 漂移不是协议无关或单纯 P0 特有，任务粒度/难度与阶段交互。下一步仅作为研究边界：分别检查训练期 `distill_bidirectional()`、任务末 `_adapt_routed()` Gaussian transport、APG 梯度路由，不合并为“LEBT 保护”；未授权改造或 GPU。交付 `research/r361_fixed_queue/`（报告+erratum+6 表+manifest+脚本）。结果 `59cffae1aa739a32e85dba635d7489b2619b0d61`，交 Brain 裁决。

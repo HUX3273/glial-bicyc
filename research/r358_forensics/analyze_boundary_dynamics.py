@@ -88,6 +88,8 @@ def apg_exposure(run_key: str, d: dict) -> dict:
     active_tasks = max(0, end - first + 1)
     refresh = max(1, int(init.get("refresh_eff", init.get("refresh", 1))))
     adapt_epochs = n_epoch // 2
+    batches_per_epoch = batches // n_epoch if n_epoch else 0
+    adapter_steps_per_boundary = adapt_epochs * batches_per_epoch
     boundaries = max(0, k - 1)
     # For t >= start_task, every task has the same loader length; task 0's
     # rotation wrapper is before the gate and is therefore not counted here.
@@ -116,9 +118,10 @@ def apg_exposure(run_key: str, d: dict) -> dict:
         "apg_refresh_mode": init.get("refresh_mode"),
         "apg_diag_event_records_not_route_steps": d.get("apg_n_batch_events"),
         "adapter_epochs_per_boundary": adapt_epochs,
-        "adapter_steps_per_boundary": adapt_epochs * batches,
+        "backbone_batches_per_epoch": batches_per_epoch,
+        "adapter_steps_per_boundary": adapter_steps_per_boundary,
         "adapter_boundaries": boundaries,
-        "adapter_total_steps_nominal": boundaries * adapt_epochs * batches,
+        "adapter_total_steps_nominal": boundaries * adapter_steps_per_boundary,
         "optimizer_reinitializations_nominal": boundaries,
         "gaussian_class_transport_ops": nc * k * (k - 1) // 2,
         "mean_transport_hops_per_class": (k - 1) / 2 if k else None,

@@ -4797,3 +4797,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1 失败。** 修复后两个 10ep seed0 run 在 0-based task6（APG 首激活边界）task-boundary QMC state write 处崩溃：`pgq_state.map_class -> cloud_from_gaussian -> safe_cholesky_pgq -> torch.linalg.cholesky`，leading minor order 42 非正定。失败前遥测：P0 `task=6 step=500 cyc=14.6 conflict=True`（cycle 从 task2–4 的 ~2.5–4.8 增长），P3 `task=6 step=200 cyc=1.89e+03 conflict=False`（task3 ~8.49）。无 canonical 矩阵、无 70% 覆盖评估。判断为候选算法/运行期不稳定（adapter-refit cycle 使 transported old Gaussian 近奇异，共享 QMC 递归无法分解），不是单测错误；修改共享 `safe_cholesky_pgq` 或 cycle dose 属未授权算法改动，停止。
 
 **停止。** 未调参、未修改共享 QMC 状态递归、未进 30ep/200ep。原始失败日志/manifests 保留在 `r364_runs/logs/` 与 `runs/R364_TCJD10_*`，attempt1 产物归档。交付 `research/r364_forensics/`（报告+Stage0 verification+脚本）。结果 `1559191a52b9a3a3e42e602467c18c5366403fc0`，交 Brain 裁决。
+
+---
+
+## R365 QMC-GC-JDTAL（R363+TAL，无 cycle）：Stage0 通过；Stage1 P0 四门槛通过 8/10，P3 F_last/覆盖失败 12/20 → 停止
+
+**构建。** 按 Brain R364 裁决（cycle 撤下、保留 TAL），Executor 从已修复 R363 基线 `executor/r363-stage0-fix` HEAD `70e1a2e1` 构建 R365，仅移植 TAL temporal-adjusted negative supervision，明确移除 adapter-refit cycle；新分支 `executor/r365-qmc-gc-jd-tal` HEAD `9d0255a080bb`，未改 R364 历史、未改共享 `safe_cholesky_pgq`。Stage0：targeted 10/10、全量 132/132 OK；配置 `QMC-GC-JDTAL`（joint decision ON、TAL ON、R362 loss off、cycle 字段/函数/D_g 参数全无、lambda_bi=2.95、其他 arms off）；R363 配置未变；Q 状态跨任务扩展/真实标签限定/平衡固定点/旧类负权重衰减均验证；真实 labels 接入两条 adapter 路径，25% 冲突投影保留。cfg `603a1e20b363`。
+
+**Stage1（10ep seed0）。** P0 `R365_TAL10_P0_s0` rc=0 892.9s：A_last 19.16 vs B0 17.53（+1.63）、A_inc 30.653 vs 30.094（+0.559）、F_last 9.18 vs 10.24（−1.06）、终局正向 **8/10**（Task6 +4.4、Task9 +2.3）→ 四门槛全过。P3 `R365_TAL10_P3_s0` rc=0 1824.9s：A_last 8.20 vs 7.42（+0.78）、A_inc 21.016 vs 20.947（+0.069），但 **F_last 14.16 vs 12.78（+1.38）**、终局 **12/20** → 两门槛失败。相对 R363（描述）：P0 A_last 18.96→19.16、F_last 9.23→9.18、覆盖 8/10 不变；P3 A_last 8.37→8.20、F_last 14.08→14.16、覆盖 12/20 不变，TAL 未在本轮关闭 P3 缺口。
+
+**停止。** 未调参、未重引 cycle、未进 30ep/200ep。原始矩阵/日志保留于服务器 `runs/R365_TAL10_*`、`r365_runs/logs/`。交付 `research/r365_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `f32f3a46e706959405bb516dd3e2eb45b7b2ed4c`，交 Brain 裁决。

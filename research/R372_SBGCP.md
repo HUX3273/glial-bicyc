@@ -153,7 +153,7 @@ Verify:
 3. Runner allowlists include this exact candidate for both GLIA_H6_RUN_SEED and PGQ diagnostics.
 4. The custom autograd Function receives both gradients in one backward; no hook-order dependence; KD is unchanged.
 5. SBGCP focused tests pass: conflict-only suppression, aligned-mode preservation, per-sample isolation, degenerate-block rotation invariance, basis-sign invariance, non-expansion, zero-norm identity, invalid-basis fail-closed, and branch-order invariance.
-6. Telemetry records sbgcp_block_count, sbgcp_block_sizes, sbgcp_conflict_fraction, sbgcp_gate_mean, sbgcp_mode_conflict_fraction, and sbgcp_mode_attenuation_mean; list-valued fields survive JSON serialization.
+6. Telemetry records sbgcp_block_count, sbgcp_block_sizes, sbgcp_conflict_fraction, sbgcp_gate_mean, sbgcp_mode_valid_fraction, sbgcp_mode_conflict_fraction, and sbgcp_mode_attenuation_mean; list-valued fields survive JSON serialization.
 7. FROZEN_H6_EFF, official evaluator/metrics, B0 files, and all unrelated source paths are unchanged; source/config manifests are complete.
 
 If any Stage-0 identity, test, or wiring check fails, stop before training and return the exact failure.
@@ -174,7 +174,7 @@ Each protocol independently must pass all four gates:
 
 Report all metric deltas in pp, terminal per-task deltas, exact source commit/hash, run manifests, raw matrices, logs, and diagnostics.
 
-**Required SBGCP analysis:** aggregate per-mode conflict fraction and attenuation by protocol and task; compare P0 vs P3; report block counts/sizes, conflict cosine, gate dose, plastic/KD norms, and confirm KD identity/non-expansion. Distinguish observed correlations from causal claims. Do not infer unlogged mode-level R371 values.
+**Required SBGCP analysis:** aggregate per-mode valid fraction, conflict fraction (conditioned on valid samples), and attenuation by protocol and task; compare P0 vs P3; report block counts/sizes, conflict cosine, gate dose, plastic/KD norms, and confirm KD identity/non-expansion. Distinguish observed correlations from causal claims. Do not infer unlogged mode-level R371 values.
 
 ### Stage 2 — 30ep confirmation
 

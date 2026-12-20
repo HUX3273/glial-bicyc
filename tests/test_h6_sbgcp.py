@@ -1,6 +1,7 @@
 """R372 SBGCP math and autograd tests."""
 from __future__ import annotations
 
+import json
 import unittest
 import torch
 
@@ -44,6 +45,8 @@ class TestSBGCP(unittest.TestCase):
         self.assertEqual(stats["sbgcp_block_count"], 2)
         self.assertAlmostEqual(stats["sbgcp_mode_conflict_fraction"][0], 1.0, places=6)
         self.assertAlmostEqual(stats["sbgcp_mode_conflict_fraction"][1], 0.0, places=6)
+        self.assertEqual(len(stats["sbgcp_mode_attenuation_mean"]), 2)
+        json.dumps(stats)  # diagnostic vectors must remain JSON-serializable
         torch.testing.assert_close(combined, routed + gk)
 
     def test_03_conflict_is_sample_local_not_batch_cancelled(self):
@@ -117,7 +120,17 @@ class TestSBGCP(unittest.TestCase):
         routed, expected, _ = sbgcp_route_gradients(gp, gk, basis, weights, {})
         torch.testing.assert_close(a, expected, atol=1e-5, rtol=1e-5)
 
-    def test_09_invalid_basis_or_weights_fail_closed(self):
+    def test_09_no_conflict_is_identity(self):
+        torch.manual_seed(9)
+        gp = torch.randn(6, 5)
+        basis = torch.eye(5)[:, :3]
+        routed, combined, stats = sbgcp_route_gradients(
+            gp, gp.clone(), basis, torch.tensor([1.0, 0.6, 0.2]), {})
+        torch.testing.assert_close(routed, gp, atol=1e-6, rtol=1e-6)
+        torch.testing.assert_close(combined, 2.0 * gp, atol=1e-6, rtol=1e-6)
+        self.assertEqual(stats["sbgcp_gate_mean"], 0.0)
+
+    def test_10_invalid_basis_or_weights_fail_closed(self):
         f = torch.randn(3, 4, requires_grad=True)
         with self.assertRaises(RuntimeError):
             SplitGradientBlockConflictProtection.apply(

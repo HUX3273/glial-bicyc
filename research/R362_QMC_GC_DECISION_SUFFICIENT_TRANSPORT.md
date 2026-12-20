@@ -57,7 +57,7 @@ Let the old stored class statistics before the current task be
 \[
 \mathcal{G}_c^- = \mathcal{N}(\mu_c^-,\Sigma_c^-),\qquad c\in\mathcal{C}_{old},
 \]
-and let (A_\phi\) be the existing H6 old-to-new adapter map. No new map or network is introduced.
+and let \(A_\phi\) be the existing H6 old-to-new adapter map. No new map or network is introduced.
 
 For each minibatch, sample a uniform subset of at most 8 old classes. From the run-seed-specific QMC-GC normal design, use disjoint node subsets (Z_s) (256 nodes) and (Z_q) (32 nodes):
 \[
@@ -80,7 +80,7 @@ The student precision is reconstructed by the same two-stage covariance processi
 
 ### 3.1 Old-class relative-score preservation
 
-Let \(s^-(x)\in\mathbb{R}^{M}\) be the official normalized Mahalanobis score vector over the sampled old classes, computed from the pre-task means and precision matrices. Let (s^+(A_\phi(x))\) be the same score vector after transporting the sampled Gaussian statistics through (A_\phi).
+Let \(s^-(x)\in\mathbb{R}^{M}\) be the official normalized Mahalanobis score vector over the sampled old classes, computed from the pre-task means and precision matrices. Let \(s^+(A_\phi(x))\) be the same score vector after transporting the sampled Gaussian statistics through \(A_\phi\).
 
 Define \(H=I-\frac1M\mathbf{1}\mathbf{1}^\top\). The centered score vector removes query-wise common offsets; its pairwise differences determine the old-class ranking. The loss is
 \[

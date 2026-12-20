@@ -108,8 +108,11 @@ def boundary_report(appr, t: int, adapter: torch.nn.Module, ctl,
         "k_act": int(os.environ.get("GLIA_LEBT_K", "0") or 0),
         "n_pairs": int(pair_old.shape[0]),
     }
-    z_old = pair_old.float().detach()
-    z_new = pair_new.float().detach()
+    dev = next(adapter.parameters()).device
+    if P_A is not None:
+        P_A = P_A.to(dev)
+    z_old = pair_old.float().detach().to(dev)
+    z_new = pair_new.float().detach().to(dev)
     n = min(int(z_old.shape[0]), 1024)
     zo = z_old[:n]
     zn = z_new[:n]
@@ -150,8 +153,8 @@ def boundary_report(appr, t: int, adapter: torch.nn.Module, ctl,
 
     # Isolated gradient/loss decomposition (RAPG ON only). No live params touched.
     if asp is not None and getattr(asp, "u_flat", None) is not None:
-        u = asp.u_flat.float().detach()
-        v = asp.v_flat.float().detach()
+        u = asp.u_flat.float().detach().to(dev)
+        v = asp.v_flat.float().detach().to(dev)
         m = min(n, int(u.shape[0]))
         if m > 0:
             probe_copy = copy.deepcopy(adapter).eval()

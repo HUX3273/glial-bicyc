@@ -177,7 +177,7 @@ class Appr(LEBTAppr, APGAppr):
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
                 raise RuntimeError(
-                    "C019 requested but disable_apg_routing is inactive in the candidate config")
+                    f"{_variant} requested APG identity but disable_apg_routing is inactive in the candidate config")
             if str(getattr(self, "apg_mode", "")) != "off":
                 raise RuntimeError(
                     f"C019 requires the APG plastic channel to be off, got {self.apg_mode!r}")

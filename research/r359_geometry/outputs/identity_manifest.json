@@ -1,0 +1,99 @@
+{
+ "aborted_attempts": [
+  {
+   "attempt": 1,
+   "preserved": "R359_*_ABORTED_covs_inv, state_attempt1, run_*_attempt1.log",
+   "reason": "covs_inverted None at create_distributions hook"
+  },
+  {
+   "attempt": 2,
+   "preserved": "R359_*_ABORTED_rng_state_capture, state_attempt2, run_*_attempt2.log",
+   "reason": "val_loader iteration consumed torch RNG -> identity mismatch"
+  },
+  {
+   "attempt": 3,
+   "preserved": "R359_*_ABORTED_missing_post, state_attempt3, run_*_attempt3.log",
+   "reason": "post_state missing for LEBT boundaries (fused eval override)"
+  }
+ ],
+ "base_algorithm_commit": "8cdc0575",
+ "ecaf_r_audit": "No ECAF-R run or reusable per-boundary old/new competition metric found in research/ or server runs; R331A exact reprobe uses different metrics (gradient/overlap/chi) and is not equivalent.",
+ "r358_telemetry_overlay": "6efdc24e",
+ "r359_overlay_fixes": [
+  "b34c7a8 initial state capture",
+  "a19bb9f post-state at eval",
+  "bd38831 avoid RNG-consuming val_loader iteration",
+  "aab7719 fused eval hook for LEBT boundaries"
+ ],
+ "r359_state_overlay": "aab771990e33b533eb83f0d698c45cb97be027ca",
+ "reference_identity": {
+  "D-P0-OFF": "f608ddd9a15a",
+  "D-P0-ON": "dfb9ba86fb43",
+  "D-P3-OFF": "3baf28d989dc",
+  "D-P3-ON": "5768ca389a60"
+ },
+ "runs": [
+  {
+   "A_inc": "47.04688095238095",
+   "A_last": "34.23",
+   "F_last": "9.56",
+   "acc_tag": "dfb9ba86fb43",
+   "arm": "ON",
+   "commit": "aab771990e33",
+   "elapsed_sec": 2008.9,
+   "gpu": 1,
+   "protocol": "P0",
+   "rc": 0,
+   "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R359_D-P0-ON/H6-RESET_s0_aab771990e33_f4846639c9f1_D-P0-ON",
+   "state_dir": "/data/hxz/fsccl74_h6_autoresearch/r359_runs/D-P0-ON/state",
+   "tag": "D-P0-ON"
+  },
+  {
+   "A_inc": "47.03386904761905",
+   "A_last": "34.44",
+   "F_last": "9.09",
+   "acc_tag": "f608ddd9a15a",
+   "arm": "OFF",
+   "commit": "aab771990e33",
+   "elapsed_sec": 1681.0,
+   "gpu": 2,
+   "protocol": "P0",
+   "rc": 0,
+   "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R359_D-P0-OFF/H6-RESET_s0_aab771990e33_c161a2f7f5f7_D-P0-OFF",
+   "state_dir": "/data/hxz/fsccl74_h6_autoresearch/r359_runs/D-P0-OFF/state",
+   "tag": "D-P0-OFF"
+  },
+  {
+   "A_inc": "35.410989925279395",
+   "A_last": "22.1",
+   "F_last": "9.37",
+   "acc_tag": "5768ca389a60",
+   "arm": "ON",
+   "commit": "aab771990e33",
+   "elapsed_sec": 3150.1,
+   "gpu": 3,
+   "protocol": "P3",
+   "rc": 0,
+   "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R359_D-P3-ON/H6-RESET_s0_aab771990e33_f4846639c9f1_D-P3-ON",
+   "state_dir": "/data/hxz/fsccl74_h6_autoresearch/r359_runs/D-P3-ON/state",
+   "tag": "D-P3-ON"
+  },
+  {
+   "A_inc": "35.47600789836239",
+   "A_last": "22.13",
+   "F_last": "10.0",
+   "acc_tag": "3baf28d989dc",
+   "arm": "OFF",
+   "commit": "aab771990e33",
+   "elapsed_sec": 3246.1,
+   "gpu": 4,
+   "protocol": "P3",
+   "rc": 0,
+   "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R359_D-P3-OFF/H6-RESET_s0_aab771990e33_c161a2f7f5f7_D-P3-OFF",
+   "state_dir": "/data/hxz/fsccl74_h6_autoresearch/r359_runs/D-P3-OFF/state",
+   "tag": "D-P3-OFF"
+  }
+ ],
+ "source_worktree": "/data/hxz/fsccl74_h6_autoresearch/repo_r359",
+ "state_root": "/data/hxz/fsccl74_h6_autoresearch/r359_runs"
+}

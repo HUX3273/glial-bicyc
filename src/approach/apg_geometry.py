@@ -563,7 +563,7 @@ class SplitGradientConflictProtection(torch.autograd.Function):
             grad_kd = torch.zeros_like(grad_plastic)
         routed_plastic, combined, stats = sgcp_route_gradients(
             grad_plastic, grad_kd, ctx.basis, ctx.weights, ctx.stats)
-        return combined.to(dtype=ctx.feature_dtype), None, None, None
+        return combined, None, None, None
 
 
 # ---------------------------------------------------------------------------
@@ -736,4 +736,4 @@ class SplitGradientBlockConflictProtection(torch.autograd.Function):
             grad_kd = torch.zeros_like(grad_plastic)
         _, combined, stats = sbgcp_route_gradients(
             grad_plastic, grad_kd, ctx.basis, ctx.weights, ctx.stats)
-        return combined, None, None, None
+        return combined.to(dtype=ctx.feature_dtype), None, None, None

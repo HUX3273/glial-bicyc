@@ -564,3 +564,171 @@ class SplitGradientConflictProtection(torch.autograd.Function):
         routed_plastic, combined, stats = sgcp_route_gradients(
             grad_plastic, grad_kd, ctx.basis, ctx.weights, ctx.stats)
         return combined, None, None, None
+
+
+# ---------------------------------------------------------------------------
+# R372: degeneracy-aware spectral-block gradient conflict protection (SBGCP)
+# ---------------------------------------------------------------------------
+
+def _sbgcp_spectral_blocks(weights: torch.Tensor):
+    """Partition nearly-degenerate spectral weights into basis-invariant blocks.
+
+    C003 eigenvectors are individually identifiable only when their spectral
+    values are separated. Within a numerically degenerate eigenspace, arbitrary
+    orthogonal rotations are equally valid; coordinate-wise gates there would
+    depend on the eigensolver's arbitrary basis. We therefore merge weights
+    whose relative gap is below sqrt(float32 machine epsilon), the natural
+    resolution scale of the fp32 spectral calculation.
+    """
+    w = weights.detach().float()
+    if w.ndim != 1 or w.numel() == 0:
+        raise ValueError("SBGCP weights must be a non-empty vector")
+    order = torch.argsort(w, descending=True).tolist()
+    vals = [float(w[j].item()) for j in order]
+    tol = float(torch.finfo(torch.float32).eps ** 0.5)
+    blocks = []
+    current = [order[0]]
+    for pos in range(1, len(order)):
+        prev_v, cur_v = vals[pos - 1], vals[pos]
+        scale = max(1.0, abs(prev_v), abs(cur_v))
+        if abs(prev_v - cur_v) <= tol * scale:
+            current.append(order[pos])
+        else:
+            blocks.append(current)
+            current = [order[pos]]
+    blocks.append(current)
+    return blocks
+
+
+def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
+                          eps: float = 1e-12):
+    """Resolve SGCP conflict independently in identifiable C003 spectral blocks.
+
+    For sample i and spectral block b, let p_ib=U_b^T g_p,i and
+    q_ib=U_b^T g_k,i. Define the block cosine c_ib using the block's mean
+    normalized spectral weight. The plastic block is contracted only when its
+    own cosine is negative:
+        rho_ib = max(0, -c_ib)
+        p'_ib = (I - rho_ib * wbar_b I) p_ib.
+
+    A singleton block is a mode-resolved gate. Numerically degenerate modes
+    share one gate, preserving invariance to arbitrary rotations within their
+    eigenspace. Every contraction eigenvalue lies in [0,1], so the operator is
+    symmetric PSD and non-expansive. The KD gradient is unchanged.
+    """
+    if grad_plastic.ndim != 2 or grad_kd.shape != grad_plastic.shape:
+        raise ValueError("SBGCP gradients must share [B,D] shape")
+    if basis.ndim != 2 or basis.shape[0] != grad_plastic.shape[1]:
+        raise ValueError("SBGCP basis must have shape [D,K]")
+    if weights.ndim != 1 or weights.shape[0] != basis.shape[1]:
+        raise ValueError("SBGCP weights must have shape [K]")
+    if basis.shape[1] < 1 or basis.shape[1] >= basis.shape[0]:
+        raise ValueError("SBGCP basis rank must be in [1,D-1]")
+    if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
+        raise RuntimeError("SBGCP received non-finite basis/weights")
+    if bool((weights < 0).any()):
+        raise RuntimeError("SBGCP weights must be non-negative")
+
+    with torch.no_grad():
+        g_p = grad_plastic.detach().float()
+        g_k = grad_kd.detach().float()
+        u = basis.detach().to(device=g_p.device, dtype=torch.float32)
+        w0 = weights.detach().to(device=g_p.device, dtype=torch.float32)
+        w = (w0 / w0.max().clamp_min(float(eps))).clamp(0.0, 1.0)
+        p = g_p @ u
+        q = g_k @ u
+        attenuation = torch.zeros_like(p)
+        valid_all = torch.zeros((p.shape[0], p.shape[1]), device=p.device,
+                                dtype=torch.bool)
+        conflict_all = torch.zeros_like(valid_all)
+        cosine_values = []
+        gate_values = []
+        blocks = _sbgcp_spectral_blocks(w)
+        block_sizes = []
+
+        for block in blocks:
+            idx = torch.as_tensor(block, device=p.device, dtype=torch.long)
+            wb = w.index_select(0, idx).mean()
+            pb = p.index_select(1, idx)
+            qb = q.index_select(1, idx)
+            # Within a numerically degenerate block, use the common block
+            # weight. It cancels from the cosine but remains in the contraction.
+            np_b = (wb * pb.square().sum(dim=1)).clamp_min(0.0).sqrt()
+            nq_b = (wb * qb.square().sum(dim=1)).clamp_min(0.0).sqrt()
+            dot_b = wb * (pb * qb).sum(dim=1)
+            valid = (np_b >= float(eps)) & (nq_b >= float(eps))
+            cosine = (dot_b / (np_b * nq_b + float(eps))).clamp(-1.0, 1.0)
+            rho = (-cosine).clamp(0.0, 1.0).masked_fill(~valid, 0.0)
+            eff = rho * wb
+            attenuation[:, idx] = eff.unsqueeze(1).expand(-1, len(block))
+            valid_all[:, idx] = valid.unsqueeze(1).expand(-1, len(block))
+            conflict_all[:, idx] = ((cosine < 0) & valid).unsqueeze(1).expand(-1, len(block))
+            if bool(valid.any()):
+                cosine_values.append(cosine[valid])
+                gate_values.append(rho[valid])
+            block_sizes.append(len(block))
+
+        routed = g_p - (p * attenuation) @ u.transpose(0, 1)
+        combined = routed + g_k
+        if stats is not None:
+            valid_count = valid_all.float().sum().clamp_min(1.0)
+            conflict_count = conflict_all.float().sum()
+            stats.update({
+                "sbgcp_conflict_cosine_mean": (
+                    float(torch.cat(cosine_values).mean().item()) if cosine_values else 0.0),
+                "sbgcp_conflict_fraction": float((conflict_count / valid_count).item()),
+                "sbgcp_gate_mean": (
+                    float(torch.cat(gate_values).mean().item()) if gate_values else 0.0),
+                "sbgcp_block_count": int(len(blocks)),
+                "sbgcp_block_sizes": [int(x) for x in block_sizes],
+                "sbgcp_basis_rank": int(basis.shape[1]),
+                "sbgcp_plastic_norm_before": float(g_p.norm().item()),
+                "sbgcp_plastic_norm_after": float(routed.norm().item()),
+                "sbgcp_kd_norm_before": float(g_k.norm().item()),
+                "sbgcp_kd_norm_after": float(g_k.norm().item()),
+                "sbgcp_zero_norm_fraction": float((~valid_all).float().mean().item()),
+                "sbgcp_mode_conflict_fraction": [
+                    float(x) for x in conflict_all.float().mean(dim=0).cpu().tolist()],
+                "sbgcp_mode_attenuation_mean": [
+                    float(x) for x in attenuation.mean(dim=0).cpu().tolist()],
+            })
+    return routed.to(dtype=grad_plastic.dtype), combined.to(dtype=grad_plastic.dtype), stats
+
+
+class SplitGradientBlockConflictProtection(torch.autograd.Function):
+    """Two-view identity forward; atomic plastic/KD backward with SBGCP."""
+
+    @staticmethod
+    def forward(ctx, features, basis, weights, stats):
+        if features.ndim != 2:
+            raise RuntimeError("SBGCP features must be [N,S]")
+        if basis.ndim != 2 or basis.shape[0] != features.shape[1]:
+            raise RuntimeError("SBGCP basis shape does not match feature dimension")
+        k = int(basis.shape[1])
+        if weights.shape != (k,):
+            raise RuntimeError("SBGCP weights shape does not match basis rank")
+        if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
+            raise RuntimeError("SBGCP received non-finite basis/weights")
+        if bool((weights < 0).any()):
+            raise RuntimeError("SBGCP weights must be non-negative")
+        gram = basis.float().t() @ basis.float()
+        eye = torch.eye(k, device=basis.device, dtype=torch.float32)
+        if float((gram - eye).abs().max()) > 1e-3:
+            raise RuntimeError("SBGCP basis must be orthonormal")
+        ctx.feature_shape = tuple(features.shape)
+        ctx.basis = basis.detach().float()
+        ctx.weights = weights.detach().float()
+        ctx.stats = stats
+        ctx.set_materialize_grads(False)
+        return features.view_as(features), features.view_as(features)
+
+    @staticmethod
+    def backward(ctx, grad_plastic, grad_kd):
+        if grad_plastic is None:
+            grad_plastic = torch.zeros(ctx.feature_shape, device=ctx.basis.device,
+                                       dtype=ctx.basis.dtype)
+        if grad_kd is None:
+            grad_kd = torch.zeros_like(grad_plastic)
+        _, combined, stats = sbgcp_route_gradients(
+            grad_plastic, grad_kd, ctx.basis, ctx.weights, ctx.stats)
+        return combined, None, None, None

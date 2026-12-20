@@ -46,10 +46,10 @@ class TestSGCP(unittest.TestCase):
         self.assertAlmostEqual(stats["sgcp_gate_mean"], 1.0, places=5)
 
     def test_04_partial_conflict_is_bounded(self):
-        basis = torch.eye(4)[:, :1]
-        g_p = torch.tensor([[1., 2., 3., 4.]])
+        basis = torch.eye(4)[:, :2]
+        g_p = torch.tensor([[1., 0., 3., 4.]])
         g_k = torch.tensor([[-0.5, 1., 0., 0.]])
-        routed, comb, stats = sgcp_route_gradients(g_p, g_k, basis, torch.ones(1), {})
+        routed, comb, stats = sgcp_route_gradients(g_p, g_k, basis, torch.ones(2), {})
         self.assertGreater(float(routed[0, 0]), 0.0)
         self.assertLess(float(routed[0, 0]), 1.0)
         self.assertLessEqual(stats["sgcp_plastic_norm_after"], stats["sgcp_plastic_norm_before"] + 1e-5)

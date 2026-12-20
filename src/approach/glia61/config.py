@@ -345,6 +345,10 @@ def candidate_h6_config(name: str):
         "QMC-GC-DS": dict(use_continuous_gate=False, use_drift_refresh=False,
                           quadrature_state_mode="qmc_gaussian_closure",
                           use_qmc_decision_transport_loss=True),
+        # R363: optimize the complete old+new Gaussian classifier decision directly.
+        "QMC-GC-JD": dict(use_continuous_gate=False, use_drift_refresh=False,
+                          quadrature_state_mode="qmc_gaussian_closure",
+                          use_qmc_joint_decision_loss=True),
     }
     if key not in table:
         raise ValueError(

@@ -48,7 +48,7 @@ class TestSGCP(unittest.TestCase):
     def test_04_partial_conflict_is_bounded(self):
         basis = torch.eye(4)[:, :1]
         g_p = torch.tensor([[1., 2., 3., 4.]])
-        g_k = torch.tensor([[-0.5, 0., 0., 0.]])
+        g_k = torch.tensor([[-0.5, 1., 0., 0.]])
         routed, comb, stats = sgcp_route_gradients(g_p, g_k, basis, torch.ones(1), {})
         self.assertGreater(float(routed[0, 0]), 0.0)
         self.assertLess(float(routed[0, 0]), 1.0)

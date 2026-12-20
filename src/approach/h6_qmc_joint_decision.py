@@ -201,7 +201,7 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
                             current: CurrentTaskSupport,
                             pgq, group_balance: bool = False
                             ) -> tuple[torch.Tensor | None, dict]:
-    """Full old+new class-balanced Mahalanobis CE through the existing A_g.
+    """Full old+new Mahalanobis CE through the existing A_g.
 
     Every old class participates in the classifier bank on every adapter step.
     Per-class QMC support estimates the transported old Gaussian moments; an
@@ -209,6 +209,8 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
     exact Gaussian statistics of the current task and balanced real feature
     queries.  Both query populations are scored against the same complete
     classifier with the exact normalized-Mahalanobis geometry used at eval.
+    With group_balance=False, preserve R363 per-query mean CE. With True,
+    use 0.5*mean(CE_old)+0.5*mean(CE_current), invariant to group sizes.
     """
     n_old = int(old_means.shape[0])
     n_new = int(current.means.shape[0])

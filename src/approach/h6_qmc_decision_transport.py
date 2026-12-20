@@ -108,8 +108,6 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
     dim = int(old_means.shape[-1])
     if z_new.ndim != 2 or int(z_new.shape[-1]) != dim:
         raise RuntimeError("QMC decision transport received malformed current-task features")
-    if not bool(torch.isfinite(old_means).all().item()):
-        raise RuntimeError("QMC decision transport received non-finite old class means")
     if pgq is None or str(getattr(pgq, "mode", "")) != "qmc_gaussian_closure":
         raise RuntimeError("QMC-GC decision transport requires qmc_gaussian_closure state")
     n_nodes = N_STATS + N_QUERY

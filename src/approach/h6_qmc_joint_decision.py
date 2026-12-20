@@ -1,4 +1,4 @@
-"""Joint old/new decision training for H6 QMC-GC (R363).
+"""Joint old/new decision training for H6 QMC-GC (R363/R364).
 
 The adapter A_g is the only trainable object.  This module makes its objective
 match the classifier that consumes the transported Gaussian state: a single
@@ -321,6 +321,9 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
                             D_g=None,
                             cycle_state=None) -> tuple[torch.Tensor | None, dict]:
     """Full old+new class-balanced Mahalanobis CE through the existing A_g.
+
+    R364 can replace vanilla CE's negative terms with TAL temporal weights and
+    reapply the frozen D_g/A_g cycle during the post-backbone adapter refit.
 
     Every old class participates in the classifier bank on every adapter step.
     Per-class QMC support estimates the transported old Gaussian moments; an

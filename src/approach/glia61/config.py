@@ -349,6 +349,13 @@ def candidate_h6_config(name: str):
         "QMC-GC-JD": dict(use_continuous_gate=False, use_drift_refresh=False,
                           quadrature_state_mode="qmc_gaussian_closure",
                           use_qmc_joint_decision_loss=True),
+        # R366: retain R344 QMC-GC state transport and R363 joint decision,
+        # but make old-query/current-query group influence independent of the
+        # number of classes in each group. No protocol/task switch or schedule.
+        "QMC-GC-GBJD": dict(use_continuous_gate=False, use_drift_refresh=False,
+                            quadrature_state_mode="qmc_gaussian_closure",
+                            use_qmc_joint_decision_loss=True,
+                            use_qmc_joint_decision_group_balance=True),
     }
     if key not in table:
         raise ValueError(
@@ -365,4 +372,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "QMC-GC-DS", "QMC-GC-JD", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-DS", "QMC-GC-JD", "QMC-GC-GBJD", "REF_PROBE"]

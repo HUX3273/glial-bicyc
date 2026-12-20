@@ -288,7 +288,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
     if mode == "off":
         return None
     if str(iusm_env) == "1":
-        raise RuntimeError("PGQ/QMC-GC do not support IUSM checkpoint resume (fail closed)")
+        raise RuntimeError("PGQ/QMC-GC/QMC-GC-DS do not support IUSM checkpoint resume (fail closed)")
     if adaptation_strategy not in ("full", "diag"):
         raise RuntimeError(
             f"PGQ/QMC-GC require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")

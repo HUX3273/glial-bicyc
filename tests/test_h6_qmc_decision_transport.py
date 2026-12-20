@@ -69,10 +69,10 @@ class TestQMCDecisionTransport(unittest.TestCase):
         base = sum((p.square().sum() for p in adapter.parameters()))
         grad_meta = backward_with_decision_budget(
             base, loss, adapter.parameters())
-        self.assertGreater(grad_meta["base_grad_norm"], 0.0)
-        self.assertGreater(grad_meta["decision_grad_norm"], 0.0)
+        self.assertGreater(float(grad_meta["base_grad_norm"]), 0.0)
+        self.assertGreater(float(grad_meta["decision_grad_norm"]), 0.0)
         self.assertAlmostEqual(
-            grad_meta["decision_gradient_fraction"], 0.25, places=7)
+            float(grad_meta["decision_gradient_fraction"]), 0.25, places=7)
         self.assertTrue(all(
             p.grad is not None and torch.isfinite(p.grad).all()
             for p in adapter.parameters()))

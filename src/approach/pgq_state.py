@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
     "QMC-GC": "qmc_gaussian_closure",
     "QMC-GC-C003-C019": "qmc_gaussian_closure",
     "QMC-GC-C003-SGCP": "qmc_gaussian_closure",
+    "QMC-GC-C003-SBGCP": "qmc_gaussian_closure",
 }
 
 # Predeclared numerical tolerances for the whitened quadrature design.

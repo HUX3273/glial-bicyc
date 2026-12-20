@@ -4767,3 +4767,23 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Task6/Task9。** P0 task6 完整轨迹 seed0 [1.0,3.5,−0.3,0.9,−0.2]、seed1 [−1.1,1.4,0.6,−0.2,−1.2]、seed2 [−0.9,0.1,−1.7,−1.5,−3.5]；task8 边界增量三 seed 全负（−3.8/−0.8/−1.8）→ 获取后保留漂移，非首次获取失败或 APG 首激活瞬间。P0 task9 acquisition −2.5/−1.0/−1.7 全负，轨迹小幅回升但仍负 → 获取期弱点。task2/task10 seed 不稳定。
 
 **P0/P3 相同旧类数匹配。** C=20–50 时 P3 acquisition 更差（−3.20/−2.00/−2.47/−5.53 vs P0 +0.50/+0.20/−0.07/−0.33），C=60–90 时 P0 更差；Δ_old 亦非 P0 独有。→ 漂移不是协议无关或单纯 P0 特有，任务粒度/难度与阶段交互。下一步仅作为研究边界：分别检查训练期 `distill_bidirectional()`、任务末 `_adapt_routed()` Gaussian transport、APG 梯度路由，不合并为“LEBT 保护”；未授权改造或 GPU。交付 `research/r361_fixed_queue/`（报告+erratum+6 表+manifest+脚本）。结果 `59cffae1aa739a32e85dba635d7489b2619b0d61`，交 Brain 裁决。
+
+
+---
+
+## R362 Brain implementation — QMC-GC-DS decision-sufficient adapter objective; one candidate prepared, no GPU/training
+
+**Decision.** Continue R344 QMC-GC rather than switch algorithms. R344 30ep three-seed result improves all three canonical aggregate metrics on P0/P3, with terminal coverage P0 6/10 (one task below the current 7/10 gate) and P3 16/20. R344 did not run 200ep. R360 corrected the actual deployed readout to official L2-normalized Mahalanobis (the raw/Ca-gate docstring path is bypassed by `patch_eval_official()`); R361 separated P0 Task6 cumulative retention drift from Task9 acquisition weakness.
+
+**Single mathematical change.** New candidate `QMC-GC-DS` keeps the QMC-GC 10,000-node Gaussian-closure state recursion and all frozen H6 modules. It adds one adapter-only decision-geometry objective:
+- centered relative Mahalanobis-score consistency between old Gaussian teacher support and its (A_g)-transported student support;
+- pairwise old-vs-current-feature score-energy ranking to reduce current-task absorption by old classes;
+- gradients are combined with the existing adapter gradient using a scale-free 1:0.25 norm dose before the unchanged H6 gradient clip.
+
+The support nodes are ephemeral feature-space draws from stored Gaussian sufficient statistics; no old images, replay buffer, task IDs, task-position schedule, class-age weights, protocol-specific constants, new trainable modules, backbone loss, APG/LEBT routing, classifier or QMC-GC state recursion changes. The new covariance/precision path is differentiable and mirrors the deployed normalized Mahalanobis readout.
+
+**Implementation.** Brain-owned branch `brain/r362-qmc-gc-decision-transport`, based on executor head `3d93d26ffcd7c8eab3e79905b1e583b8a482e344`. Added `src/approach/h6_qmc_decision_transport.py`; wired both routed/unrouted adapter paths in `src/approach/bicyc_lebt.py`; registered `QMC-GC-DS` in H6 config, quadrature validation and runner identity; added `tests/test_h6_qmc_decision_transport.py`; full derivation and Executor taskbook in `research/R362_QMC_GC_DECISION_SUFFICIENT_TRANSPORT.md`.
+
+**Literature used (new, non-duplicative):** AdaGauss (NeurIPS 2024) on covariance drift/recency bias; DPCR (ICML 2025) on semantic shift and decision bias; EFCIL-PCDS (CVPR 2026) on intra-/inter-class discriminative structure. They motivate score-aware adaptation, not replacement of H6.
+
+**Status.** No GPU, training, offline mechanism kill-test, or 200ep run. Candidate awaits Executor Stage 0 correctness/identity tests, then current registered 10ep seed-0 P0/P3 gate, then 30ep × 3 seeds only if 10ep passes. 30ep requires all three canonical aggregate gates and ≥70% strictly positive terminal-task margins independently on P0/P3. 200ep requires a later Brain authorization. No performance claim is made.

@@ -132,7 +132,7 @@ Implementation changes on this branch:
 3. Runner run-seed and QMC diagnostic-path wiring.
 4. Unit test that asserts the exact one-field delta from C003, router activation, and fail-closed QMC validation.
 
-No changes to `h6_invariant_ops.py`, `lebt_controller.py`, `bicyc_lebt.py`, QMC mathematics, official metrics, or baseline.
+No changes to `h6_invariant_ops.py`, `bicyc_lebt.py`, QMC mathematics, official metrics, or baseline. `lebt_controller.py` receives only a candidate-specific fail-closed guard so this fused candidate cannot silently fall back to the covariance-only basis.
 
 ## 5. Executor handoff — queue after R367
 
@@ -151,7 +151,7 @@ R367 is already active per the user's instruction. **Do not interrupt it, change
    - runner sets `GLIA_H6_RUN_SEED`, `GLIA_PGQ_DIAG_PATH`, and `GLIA_PGQ_EVAL_DIAG_PATH`;
    - QMC `Z_sha256` matches QMC-GC for the same run seed and S.
 5. Confirm no changes to `FROZEN_H6_EFF`, canonical evaluator, B0, or metric code; clean source tree; complete source/config/run manifests.
-6. Confirm the C003 router is actually active after `lebt_controller.build()` and the QMC path is active at each old-class adapter transport. No silent exception fallback to covariance-only basis is acceptable for this candidate; if the existing router catches and falls back, add a candidate-specific fail-closed guard before training.
+6. Confirm the C003 router is actually active after `lebt_controller.build()` and the QMC path is active at each old-class adapter transport. The candidate-specific fail-closed guard in this branch must raise on a C003 basis failure; covariance-only fallback is prohibited.
 
 Stop and return to Brain if any check fails. No training before Stage 0 passes.
 

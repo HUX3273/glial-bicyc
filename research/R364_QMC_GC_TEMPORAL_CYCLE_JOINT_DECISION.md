@@ -51,43 +51,49 @@ At the first R364 adapter boundary, initialize the old-class state at the balanc
 ### 3.2 TAL update and calibrated negative weight
 
 Use the normalized-negative TAL recurrence with the fixed published CIFAR-100 setting:
-[
-lambda=0.995,qquad r=1,qquad Q_{max}=rac{lambda}{1-lambda}.
-]
-For the current real minibatch, let (p_c=n_c^+/B) be the positive-label fraction for class c. Let (w_c=(Q_c/Q_{max})^r). Update after computing the current batch loss:
-[
-Q_c^{k+1}
-=
-lambdaleft[
-Q_c^k+p_c^k-
-(1-p_c^k)rac{w_c^k}{C-1}
-ight].
-]
+
+```
+lambda = 0.995
+r = 1
+Q_max = lambda / (1 - lambda)
+w_c = (Q_c / Q_max)^r
+```
+
+This is also a sensible shared minibatch-time scale for the two registered protocols. With five adapter epochs and batch size 256, P0 has about 10 × 19 × 5 = 950 adapter updates, while P3 has about 20 × 9 × 5 = 900. The same lambda therefore sees nearly the same total update horizon despite different task granularity; no protocol-specific decay is introduced.
+
+For the current real minibatch, let p_c = n_c_positive / B be the positive-label fraction for class c. Update after computing the current batch loss:
+
+```
+Q_c_next = lambda * (
+    Q_c + p_c - (1 - p_c) * w_c / (C - 1)
+)
+```
+
 This is the normalized-negative Markov update from Temporal-Adjusted Loss; the implementation stores only Q, not the full label history.
 
-For (r=1), the TAL frequency-alignment equation has the closed-form balanced solution:
-[
-rac{Q^*}{Q_{max}}=rac{1}{C+1},
-qquad
-alpha=rac{1}{Q^*/Q_{max}}=C+1.
-]
-Thus the negative logit weight is (alpha w_c). At the balanced fixed point, (alpha w_c=1) for every class, so the objective reduces exactly to vanilla CE. The coefficient is recalculated from the current seen-class count C; it is not tuned per protocol.
+For r = 1, the TAL frequency-alignment equation has the closed-form balanced solution:
+
+```
+Q_star / Q_max = 1 / (C + 1)
+alpha = 1 / (Q_star / Q_max) = C + 1
+```
+
+Thus the negative logit weight is alpha * w_c. At the balanced fixed point, alpha * w_c = 1 for every class, so the objective reduces exactly to vanilla CE. The coefficient is recalculated from the current seen-class count C; it is not tuned per protocol.
 
 ### 3.3 Joint loss
 
-Let (s_{ic}=ell_c(z_i)/T) be R363's temperature-scaled official normalized-Mahalanobis score. For sample i with target y_i:
-[
-L_{mathrm{TCJD}}
-=
-rac{1}{M}sum_i
-left[
-logleft(
-e^{s_{i y_i}}+
-alphasum_{c
-e y_i}w_c e^{s_{ic}}
-ight)-s_{i y_i}
-ight].
+Let s_ic = official_normalized_mahalanobis_score(z_i, c) / T be R363's temperature-scaled score. For sample i with target y_i:
+
+```
+L_TCJD = mean_i [
+    log(
+        exp(s_i,y_i)
+        + alpha * sum_{c != y_i}(w_c * exp(s_i,c))
+    )
+    - s_i,y_i
 ]
+```
+
 Only negative-class terms are reweighted; the true-class positive term is unchanged. Old classes with weak recent real positive reinforcement gradually exert less negative pressure on other queries, while newly reinforced classes retain stronger negative sensitivity. The old QMC queries still train their own class-positive decision term.
 
 The temporal state update uses the real current minibatch labels, not the synthetic QMC query targets. This is the essential adaptation from TAL to R363's mixed real/synthetic support.
@@ -96,15 +102,13 @@ The temporal state update uses the real current minibatch labels, not the synthe
 
 Use the existing trained `distiller_module` as (D_g), freeze its parameters, but keep its input Jacobian live. A remains the only trainable object.
 
-For disjoint old Gaussian QMC query support (x_q^-) and current real query support (z_q^+), add:
-[
-L_{mathrm{cyc}}^{A}
-=
-left|D_g(A_g(x_q^-))-x_q^-ight|_{W_{mathrm{old}}}^{2}
-+
-left|A_g(D_g(z_q^+))-z_q^+ight|_{W_{mathrm{new}}}^{2}.
-]
-When the LEBT spectral cycle bases and weights are available, use the same `U_old/W_cyc` and `U_new/W_cyc_new` operators already used by the backbone cycle. Before router activation, use the original Euclidean BiCyc cycle geometry. The old cycle is evaluated on the disjoint QMC query slice, not the moment-estimation slice; the new cycle uses the balanced current real query bank.
+For disjoint old Gaussian QMC query support x_q_old and current real query support z_q_new, add:
+
+```
+L_cycle =
+    E_old[ || D_g(A_g(x_q_old)) - x_q_old ||^2_Wold ]
+  + E_new[ || A_g(D_g(z_q_new)) - z_q_new ||^2_Wnew ]
+```
 
 The same existing `self.lambda_cycle` coefficient is used. No new cycle hyperparameter is introduced. The frozen D parameters receive no gradients, but gradients flow through D's input to A. The cycle term is added to the adapter's base loss before R363's base-priority gradient projection, so the 25% decision-gradient budget cannot cancel the combined paired-transport-plus-cycle descent direction.
 

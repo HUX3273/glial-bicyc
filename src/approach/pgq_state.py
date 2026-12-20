@@ -294,7 +294,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
             f"PGQ/QMC-GC/QMC-GC-DS require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")
     seed_txt = str(run_seed_env or "").strip()
     if not seed_txt:
-        raise RuntimeError("PGQ/QMC-GC require GLIA_H6_RUN_SEED (run seed) to be set")
+        raise RuntimeError("PGQ/QMC-GC/QMC-GC-DS require GLIA_H6_RUN_SEED (run seed) to be set")
     try:
         run_seed = int(seed_txt)
     except ValueError:

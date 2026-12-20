@@ -89,8 +89,8 @@ class TestSBGCP(unittest.TestCase):
         gp, gk = torch.randn(11, 6), torch.randn(11, 6)
         routed, combined, stats = sbgcp_route_gradients(gp, gk, basis, weights, {})
         self.assertLessEqual(float(routed.norm()), float(gp.norm()) + 1e-5)
-        torch.testing.assert_close(stats["sbgcp_kd_norm_before"],
-                                   stats["sbgcp_kd_norm_after"], atol=1e-7, rtol=0)
+        self.assertAlmostEqual(stats["sbgcp_kd_norm_before"],
+                               stats["sbgcp_kd_norm_after"], places=7)
         torch.testing.assert_close(combined, routed + gk)
         self.assertTrue(torch.isfinite(routed).all())
 

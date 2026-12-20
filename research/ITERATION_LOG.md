@@ -4729,3 +4729,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **H3（交互）。** 结果层协议交互 VERIFIED（P0 新任务 probe +0.56 vs P3 −1.01；A_last/F_last 方向不同），但 ON/OFF 的路由 gap、Rt/Rl、P_A 谱几乎相同 → 交互不在所假设的路由耦合通道，**机制 NOT IDENTIFIABLE**。C：rho_nominal P0 0.305/P3 0.391，rho_actual 0.220/0.272，κ 1.39/1.43（名义约 1.4×实际数量参考，仅为参考量）。D：P0 梯度余弦中位 −0.031（近正交），P3 +0.194（协同）；不足以决定 Pareto-safe。
 
 **裁决。** H1 未确立、H2 证伪、H3 仅结果层交互；不提议新算法、不进入 200ep。交付 `research/r358_s8/`（`R358_S8_DIAGNOSTIC_REPORT.md`、4 脚本、`outputs/` 10 文件含 4 矩阵、A/B/C/D 表、身份/哈希）。结果 `7c457a1480540ee1adee54c9f846e2506981a90d`，交 Brain 裁决。
+
+---
+
+## R359 旧类/新类决策竞争几何诊断：4 个身份一致的 30ep seed0 状态捕获 run；交叉反事实由均值主导；竞争变化存在但不能解释 P0/P3 准确率交互 → 预注册裁决 Result E
+
+**资产核查与补跑。** R358 S8 四 run 无 backbone checkpoint/pre-post Gaussian/precision/Ca/验证特征；ECAF-R 无可严格映射的 per-boundary 竞争指标（R331A 口径不同）→ 按任务书补跑四个 30ep seed0。Base `8cdc0575` + R358 overlay `6efdc24e` + R359 默认关闭状态捕获 overlay（最终 `aab7719`）。三次失败尝试全部保留：`_ABORTED_covs_inv`（create hook 时 covs_inverted 未建）、`_ABORTED_rng_state_capture`（val_loader 迭代消耗 torch RNG → 身份不符）、`_ABORTED_missing_post`（LEBT 边界 post_state 缺失，fused eval override 绕过）。最终四 run `acc_tag` 与 R358 参考逐位一致（P0 ON `dfb9ba86`、P0 OFF `f608ddd9`、P3 ON `5768ca38`、P3 OFF `3baf28d9`），10/20 个边界状态完整。
+
+**同源性与交叉反事实。** ON/OFF backbone 在 0-based 边界 1–5 逐位一致，边界 6 起分叉（与 LEBT/APG onset 一致）→ 仅前 5 边界做 2×2 交叉反事实，后续仅组内位移。均值主导：P0 total −4.83（mean −3.95、cov +0.09、interaction −0.98）；P3 total −5.36（mean −4.54、cov +1.62、interaction −2.44）。协方差谱/精度稳定：P0 trace 436/463、cond 2587/2726、eff rank 28.6/28.3；P3 trace 1040/1032、cond 4504/4588、eff rank 20.1/19.9；precision eig min 0.35–0.39。
+
+**读出分支。** `GLIA_EVAL_HYBRID_EARLY_TASKS=0` 且所有 `class_ca_states=0` → Ca gate 为常数 1，raw=Ca-gated=最终 readout；Pre-LEBT hybrid 组不存在，全部旧类走 raw-gated Mahalanobis。post-onset：P0 ON Δ +4.53 / OFF +6.17，P3 ON −47.39 / OFF −39.73（P3 绝对值受 95:5 类数不对称影响）；配对 ON−OFF Δ 在所有边界为负（P0 均值 −1.49pp、P3 −6.41pp），新样本被旧类预测比例 P0 +1.0pp（0.493→0.503）、P3 +1.6pp（0.608→0.625），per-class 旧类吸收仅 0.8–1.4%。
+
+**准确率连接与裁决。** canonical ON−OFF：P0 A_last −0.21、A_inc +0.013、F_last +0.47（更差）；P3 A_last −0.03、A_inc −0.065、F_last −0.63（更好）。新任务对角线 P0 +0.344、P3 −0.821；Δ竞争 vs 新任务 acc delta Spearman P3 +0.686（一致）、P0 −0.447（不一致）。**预注册裁决 Result E**：竞争几何变化存在且同源边界均值主导，但不能一致解释 P0/P3 准确率交互；Result A 仅在同源均值分量与 P3 局部成立，B/C/D 不选。未改算法、未进 200ep、未提候选。交付 `research/r359_geometry/`（报告 + 10 表 + 3 脚本）。结果 `f35f91f59c64297646197b38d4192211b3fbd409`，交 Brain 裁决。

@@ -219,7 +219,7 @@ def backward_with_decision_budget(base_loss: torch.Tensor,
     if not params:
         raise RuntimeError("QMC-GC decision transport has no trainable adapter parameters")
     base_grads = torch.autograd.grad(
-        base_loss, params, retain_graph=True, allow_unused=True)
+        base_loss, params, retain_graph=False, allow_unused=True)
     decision_grads = torch.autograd.grad(
         decision_loss, params, retain_graph=False, allow_unused=True)
 

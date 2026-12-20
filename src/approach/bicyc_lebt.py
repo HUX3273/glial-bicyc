@@ -717,6 +717,26 @@ class Appr(OfficialAppr):
                          "use_qmc_joint_decision_loss", False))
                 and int(old_means.shape[0]) >= 2):
             _joint_support = build_current_task_support(self, trn_loader, val_loader)
+        _joint_D_g = None
+        _joint_cycle_state = None
+        if (_joint_support is not None and bool(getattr(
+                getattr(self, "_h6_cfg", None), "use_qmc_adapter_cycle", False))):
+            _joint_Dnet = getattr(self, "distiller_module", None)
+            if _joint_Dnet is None:
+                raise RuntimeError("R364 adapter cycle requires the trained distiller_module")
+            _joint_Dnet.eval()
+            for _p in _joint_Dnet.parameters():
+                _p.requires_grad_(False)
+            _joint_D_g = _joint_Dnet
+            _joint_ctl = getattr(self, "_lebt", None)
+            if (_joint_ctl is not None and _joint_ctl.U_old is not None
+                    and _joint_ctl.U_new is not None
+                    and _joint_ctl.W_cyc is not None
+                    and _joint_ctl.W_cyc_new is not None):
+                _joint_cycle_state = (
+                    _joint_ctl.U_old, _joint_ctl.W_cyc,
+                    _joint_ctl.U_new, _joint_ctl.W_cyc_new,
+                )
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -771,8 +791,13 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, adapter, old_means, old_covs, _joint_support, _pgq)
+                        self, adapter, old_means, old_covs, _joint_support, _pgq,
+                        stream_targets=targets, D_g=_joint_D_g,
+                        cycle_state=_joint_cycle_state)
                     if _joint_loss is not None:
+                        _cycle_loss = _joint_meta.pop("_cycle_loss_tensor", None)
+                        if _cycle_loss is not None:
+                            loss = loss + float(self.lambda_cycle) * _cycle_loss
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())
                         self._qjd_last_meta = {**_joint_meta, **_joint_grad_meta}
@@ -781,6 +806,9 @@ class Appr(OfficialAppr):
                                   f"L={float(_joint_meta['joint_decision_loss']):.4g} "
                                   f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
                                   f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
+                                  f"tWold={float(_joint_meta.get('temporal_old_weight_mean', 0.0)):.3g} "
+                                  f"tWnew={float(_joint_meta.get('temporal_new_weight_mean', 0.0)):.3g} "
+                                  f"cyc={float(_joint_meta.get('cycle_loss_value', 0.0)):.3g} "
                                   f"conflict={_joint_grad_meta['gradient_conflict_projected']}",
                                   flush=True)
                 _qds_loss = None
@@ -1271,6 +1299,22 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        _joint_D_g = None
+        _joint_cycle_state = None
+        if (_joint_support is not None and bool(getattr(
+                getattr(self, "_h6_cfg", None), "use_qmc_adapter_cycle", False))):
+            _joint_Dnet = getattr(self, "distiller_module", None)
+            if _joint_Dnet is None:
+                raise RuntimeError("R364 adapter cycle requires the trained distiller_module")
+            _joint_Dnet.eval()
+            for _p in _joint_Dnet.parameters():
+                _p.requires_grad_(False)
+            _joint_D_g = ctl.wrap(_joint_Dnet, "D")
+            if (ctl.U_old is not None and ctl.U_new is not None
+                    and ctl.W_cyc is not None and ctl.W_cyc_new is not None):
+                _joint_cycle_state = (
+                    ctl.U_old, ctl.W_cyc, ctl.U_new, ctl.W_cyc_new
+                )
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1450,8 +1494,13 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, A_g, old_means, old_covs, _joint_support, _pgq)
+                        self, A_g, old_means, old_covs, _joint_support, _pgq,
+                        stream_targets=targets, D_g=_joint_D_g,
+                        cycle_state=_joint_cycle_state)
                     if _joint_loss is not None:
+                        _cycle_loss = _joint_meta.pop("_cycle_loss_tensor", None)
+                        if _cycle_loss is not None:
+                            loss = loss + float(self.lambda_cycle) * _cycle_loss
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())
                         self._qjd_last_meta = {**_joint_meta, **_joint_grad_meta}
@@ -1460,6 +1509,9 @@ class Appr(OfficialAppr):
                                   f"L={float(_joint_meta['joint_decision_loss']):.4g} "
                                   f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
                                   f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
+                                  f"tWold={float(_joint_meta.get('temporal_old_weight_mean', 0.0)):.3g} "
+                                  f"tWnew={float(_joint_meta.get('temporal_new_weight_mean', 0.0)):.3g} "
+                                  f"cyc={float(_joint_meta.get('cycle_loss_value', 0.0)):.3g} "
                                   f"conflict={_joint_grad_meta['gradient_conflict_projected']}",
                                   flush=True)
                 _qds_loss = None

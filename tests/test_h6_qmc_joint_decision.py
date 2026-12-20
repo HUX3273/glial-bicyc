@@ -85,7 +85,7 @@ class TestQMCJointDecision(unittest.TestCase):
         meta = backward_with_conflict_projection(base, decision, [p])
         self.assertTrue(meta["gradient_conflict_projected"])
         self.assertAlmostEqual(float(meta["decision_gradient_fraction"]), 0.25, places=6)
-        g_base = torch.autograd.grad(base, [p], retain_graph=True)[0]
+        g_base = torch.tensor([-1.0, 0.0])
         self.assertGreaterEqual(float(torch.dot(g_base, p.grad)), -1e-7)
         self.assertTrue(torch.isfinite(p.grad).all())
 

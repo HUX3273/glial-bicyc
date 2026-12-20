@@ -66,14 +66,20 @@ class Appr(LEBTAppr, APGAppr):
         else:
             apply_policy()
         raw = str(apg_mode).lower()
-        # C019 (CYCLE-10): identity APG plastic channel.  The frozen H6 runner
-        # passes --apg-mode lebt_apg_transport_aware; for the single-factor
-        # candidate C019 the APG base mode is forced to the structural "off"
-        # path (direct super().train_backbone), so no feature-gradient routing
-        # operator is applied.  LEBT routing is untouched.
-        _c019_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C019"
+        _variant = str(os.environ.get("GLIA_H6_VARIANT", "legacy") or "legacy").strip()
+        # C019 / R367 / R369: identity APG plastic channel. The APG feature-
+        # gradient preconditioner is bypassed, while LEBT transport remains on.
+        # R369 composes this with C003 LEBT discrimination and QMC-GC state
+        # transport; those paths are independently dispatched.
+        _c019_variant = _variant in ("C019", "QMC-GC-C019", "QMC-GC-C003-C019")
+        _odgp_variant = _variant == "QMC-GC-C003-ODGP"
         if _c019_variant:
             raw = "off"
+        elif _odgp_variant:
+            # ODGP uses the existing APG plastic/KD-split loop, but
+            # _route_features replaces the generic APG operator with the
+            # C003-basis overlap-conditioned contraction.
+            raw = "plastic"
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]
             self.fusion_arm = raw
@@ -89,6 +95,18 @@ class Appr(LEBTAppr, APGAppr):
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
 
+        if _odgp_variant:
+            if not self.lebt_mode:
+                raise RuntimeError("QMC-GC-C003-ODGP requires GLIA_VAR=lebt")
+            if self.apg_mode != "plastic":
+                raise RuntimeError(f"ODGP requires APG plastic/KD-split mode, got {self.apg_mode!r}")
+            _cfg = getattr(self, "_h6_cfg", None)
+            _hooks = getattr(self, "_h6_hooks", None)
+            if (_cfg is None or _cfg.spectral_basis_mode != "efm_grad"
+                    or _hooks is None or getattr(_hooks, "router", None) is None
+                    or bool(getattr(_cfg, "disable_apg_routing", False))):
+                raise RuntimeError("ODGP requires active C003 routing and an enabled plastic channel")
+            self.fusion_arm = "lebt_apg_overlap_conditioned_old_discriminative_gradient"
         if raw in _FUSION_TO_BASE and not self.lebt_mode:
             raise RuntimeError(
                 f"{raw} requires GLIA_VAR=lebt; got "
@@ -162,7 +180,6 @@ class Appr(LEBTAppr, APGAppr):
         # CYCLE-01: one opt-in facade for the six native operator groups.
         # 'legacy' -> cfg None -> every hook inert, zero new allocation, so this
         # constructor's behaviour is bit-identical to the pre-wiring tree.
-        _variant = str(os.environ.get("GLIA_H6_VARIANT", "legacy") or "legacy").strip()
         if _variant in ("", "legacy"):
             self._h6_cfg = None
             self._h6_hooks = H6InvariantHooks(None)
@@ -174,13 +191,13 @@ class Appr(LEBTAppr, APGAppr):
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
                 raise RuntimeError(
-                    "C019 requested but disable_apg_routing is inactive in the candidate config")
+                    f"{_variant} requested APG identity but disable_apg_routing is inactive in the candidate config")
             if str(getattr(self, "apg_mode", "")) != "off":
                 raise RuntimeError(
-                    f"C019 requires the APG plastic channel to be off, got {self.apg_mode!r}")
+                    f"{_variant} requires the APG plastic channel to be off, got {self.apg_mode!r}")
             if not bool(getattr(self, "lebt_mode", False)):
-                raise RuntimeError("C019 requires the LEBT transport to remain active")
-            self.fusion_arm = "lebt_apg_c019_apg_off"
+                raise RuntimeError(f"{_variant} requires the LEBT transport to remain active")
+            self.fusion_arm = "lebt_apg_identity_plastic_channel"
 
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.

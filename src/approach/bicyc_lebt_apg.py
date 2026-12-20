@@ -100,13 +100,6 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("QMC-GC-C003-ODGP requires GLIA_VAR=lebt")
             if self.apg_mode != "plastic":
                 raise RuntimeError(f"ODGP requires APG plastic/KD-split mode, got {self.apg_mode!r}")
-            _cfg = getattr(self, "_h6_cfg", None)
-            _hooks = getattr(self, "_h6_hooks", None)
-            if (_cfg is None or _cfg.spectral_basis_mode != "efm_grad"
-                    or _hooks is None or getattr(_hooks, "router", None) is None
-                    or bool(getattr(_cfg, "disable_apg_routing", False))):
-                raise RuntimeError("ODGP requires active C003 routing and an enabled plastic channel")
-            self.fusion_arm = "lebt_apg_overlap_conditioned_old_discriminative_gradient"
         if raw in _FUSION_TO_BASE and not self.lebt_mode:
             raise RuntimeError(
                 f"{raw} requires GLIA_VAR=lebt; got "
@@ -198,6 +191,12 @@ class Appr(LEBTAppr, APGAppr):
             if not bool(getattr(self, "lebt_mode", False)):
                 raise RuntimeError(f"{_variant} requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_identity_plastic_channel"
+        if _odgp_variant:
+            if (self._h6_cfg is None or self._h6_cfg.spectral_basis_mode != "efm_grad"
+                    or self._h6_hooks is None or getattr(self._h6_hooks, "router", None) is None
+                    or bool(getattr(self._h6_cfg, "disable_apg_routing", False))):
+                raise RuntimeError("ODGP requires active C003 routing and an enabled plastic channel")
+            self.fusion_arm = "lebt_apg_overlap_conditioned_old_discriminative_gradient"
 
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.

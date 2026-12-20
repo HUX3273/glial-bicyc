@@ -9,7 +9,6 @@ import numpy as np
 
 import torch
 import torch.nn as nn
-from PIL import Image
 
 from approach.glia61.config import candidate_h6_config
 from approach.h6_qmc_joint_decision import (

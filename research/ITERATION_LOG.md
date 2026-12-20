@@ -4818,6 +4818,16 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R366_GBJD10_*`、`r366_runs/logs/`。交付 `research/r366_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `dbbfffec749dc713f389f4955c9a26c2b727a1e5`，交 Brain 裁决。
 
+---
+
+## R367 QMC-GC-C019 融合：Stage0 通过；Stage1 P0 四门槛全过 9/10，P3 覆盖首次达 14/20 但 F_last 失败（13.58 vs 12.78）→ 停止
+
+**范围。** Brain 分支 `brain/r367-qmc-gc-c019-fusion` PR #52 精确 HEAD `e0387b28`（clean worktree），未合并 PR、未改历史分支、未改共享 QMC/Cholesky。Stage0：相关模块 `test_h6_invariant_ops` 29/29、全量 120/120 OK；QMC-GC→QMC-GC-C019 配置差仅 `disable_apg_routing`，qmc_gaussian_closure 保留，lambda_bi=2.95、margin/probes off；quadrature validation 通过且 fail-closed 拒绝无效 mode/seed；runtime 检测 C019 fusion、require apg_mode=off + LEBT active、fusion_arm=identity plastic channel；runner seed/diag 注入注册；cfg `45a81e6a1c18`。
+
+**Stage1（10ep seed0）。** P0 `R367_FUSION10_P0_s0` rc=0 848.8s：A_last 19.24 vs 17.53（+1.71）、A_inc 30.619 vs 30.094（+0.525）、F_last 8.88 vs 10.24（−1.36）、终局 **9/10** → 四门槛全过。P3 `R367_FUSION10_P3_s0` rc=0 1779.9s：A_last 8.39 vs 7.42（+0.97）、A_inc 21.661 vs 20.947（+0.714）、终局 **14/20**（本系列首次达覆盖门槛），但 **F_last 13.58 vs 12.78（+0.80）** → 失败。相对 JD/TAL/GBJD 系列（描述）：P3 覆盖 12→13→14/20、F_last 14.08/14.16/14.12→13.58；P0 覆盖 8→7→9/10。组合改善覆盖与遗忘，但未清 P3 F_last 注册门槛。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R367_FUSION10_*`、`r367_runs/logs/`。交付 `research/r367_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `992b433d42d7ea91c7352acc72f70f3df55fd211`，交 Brain 裁决。
+
 ## R368 — QMC-GC × C003 discriminative-routing fusion implemented (queued behind R367)
 
 **Research decision.** Compose C003's class-centre discriminative routing with QMC-GC's deterministic Gaussian moment transport. This is distinct from R367 (C019 APG identity × QMC-GC). The 30ep evidence is protocol-complementary: C003 P0 +0.343/+0.073/+0.113 and P3 +0.820/+0.275/−0.177; QMC-GC P0 +0.233/+0.158/−0.137 (but coverage 6/10) and P3 +1.727/+0.823/−0.373 (coverage 16/20). C003's historical SCREEN_PASS is not the current strict aggregate+coverage acceptance verdict.

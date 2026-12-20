@@ -1,0 +1,26 @@
+{
+ "config_delta": [
+  "disable_apg_routing"
+ ],
+ "runner": {
+  "lambda_bi_2.95": true,
+  "margin_off": true,
+  "pgq_diag_path": true,
+  "seed_injection": true,
+  "variant_occurrences": 3
+ },
+ "runtime_wiring": {
+  "c019_variant_detects_fusion": true,
+  "fail_closed_guard": true,
+  "identity_channel": true,
+  "lebt_required": true
+ },
+ "variant_registered": true,
+ "variant_validation": {
+  "N": 10000,
+  "S": 64,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 2,
+  "variant": "QMC-GC-C019"
+ }
+}

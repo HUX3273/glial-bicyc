@@ -47,6 +47,7 @@ from approach.apg_geometry import (
     restrict_to_basis,
     route_gradient,
     SplitGradientConflictProtection,
+    SplitGradientBlockConflictProtection,
 )
 
 
@@ -397,32 +398,35 @@ class Appr(OfficialAppr):
         receive without APG; the view exists only so the diagnostic hook can
         measure that path separately from the routed CE/AC path.
         """
-        # R371 SGCP: one autograd Function returns two identity views and
-        # merges the plastic and KD gradients atomically in its backward.
-        # Conflict is measured as a signed, weighted cosine inside C003's
-        # currently transported old discriminative subspace.
-        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-SGCP":
+        # R371/R372: atomically merge plastic and KD feature gradients.
+        # R371 uses one cosine over the whole C003 subspace; R372 uses
+        # degeneracy-aware spectral-block cosines and preserves aligned blocks.
+        _variant = os.environ.get("GLIA_H6_VARIANT", "").strip()
+        if _variant in ("QMC-GC-C003-SGCP", "QMC-GC-C003-SBGCP"):
             if not features.requires_grad or not bool(getattr(self, "lebt_active", False)):
                 return features, features, {}, {}, []
             ctl = getattr(self, "_lebt", None)
             if ctl is None:
-                raise RuntimeError("SGCP requires the live LEBT controller")
+                raise RuntimeError(f"{_variant} requires the live LEBT controller")
             basis_full = getattr(ctl, "U_old", None)
             energy = getattr(ctl, "_e_old", None)
             if basis_full is None or energy is None:
-                raise RuntimeError("SGCP requires the live C003 old discriminative basis")
+                raise RuntimeError(f"{_variant} requires the live C003 old discriminative basis")
             active = torch.nonzero(energy.detach() > 0, as_tuple=False).flatten()
             k = int(active.numel())
             if k < 1 or k >= int(features.shape[1]):
-                raise RuntimeError(f"SGCP invalid C003 active rank {k}")
+                raise RuntimeError(f"{_variant} invalid C003 active rank {k}")
             basis = basis_full.index_select(1, active).detach().to(
                 device=features.device, dtype=torch.float32)
             weights = energy.index_select(0, active).detach().to(
                 device=features.device, dtype=torch.float32)
             if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
-                raise RuntimeError("SGCP C003 basis/weights are non-finite")
-            stats: Dict[str, float] = {}
-            features_plastic, features_kd = SplitGradientConflictProtection.apply(
+                raise RuntimeError(f"{_variant} C003 basis/weights are non-finite")
+            stats: Dict[str, object] = {}
+            _conflict_fn = (SplitGradientBlockConflictProtection
+                            if _variant == "QMC-GC-C003-SBGCP"
+                            else SplitGradientConflictProtection)
+            features_plastic, features_kd = _conflict_fn.apply(
                 features, basis, weights, stats)
             probe_cls = stats
             probe_kd: Dict[str, float] = {}
@@ -602,8 +606,9 @@ class Appr(OfficialAppr):
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
         }
         for _key, _value in probe_cls.items():
-            if _key.startswith("odgp_") or _key.startswith("sgcp_"):
-                rec[_key] = float(_value)
+            if _key.startswith("odgp_") or _key.startswith("sgcp_") or _key.startswith("sbgcp_"):
+                # SBGCP carries short per-mode vectors as well as scalar summaries.
+                rec[_key] = float(_value) if isinstance(_value, (int, float)) else _value
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0
         else:

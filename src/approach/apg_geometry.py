@@ -563,7 +563,7 @@ class SplitGradientConflictProtection(torch.autograd.Function):
             grad_kd = torch.zeros_like(grad_plastic)
         routed_plastic, combined, stats = sgcp_route_gradients(
             grad_plastic, grad_kd, ctx.basis, ctx.weights, ctx.stats)
-        return combined, None, None, None
+        return combined.to(dtype=ctx.feature_dtype), None, None, None
 
 
 # ---------------------------------------------------------------------------
@@ -628,6 +628,10 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
         raise RuntimeError("SBGCP received non-finite basis/weights")
     if bool((weights < 0).any()):
         raise RuntimeError("SBGCP weights must be non-negative")
+    gram = basis.float().t() @ basis.float()
+    eye = torch.eye(basis.shape[1], device=basis.device, dtype=torch.float32)
+    if float((gram - eye).abs().max()) > 1e-3:
+        raise RuntimeError("SBGCP basis must be orthonormal")
 
     with torch.no_grad():
         g_p = grad_plastic.detach().float()
@@ -716,6 +720,7 @@ class SplitGradientBlockConflictProtection(torch.autograd.Function):
         if float((gram - eye).abs().max()) > 1e-3:
             raise RuntimeError("SBGCP basis must be orthonormal")
         ctx.feature_shape = tuple(features.shape)
+        ctx.feature_dtype = features.dtype
         ctx.basis = basis.detach().float()
         ctx.weights = weights.detach().float()
         ctx.stats = stats

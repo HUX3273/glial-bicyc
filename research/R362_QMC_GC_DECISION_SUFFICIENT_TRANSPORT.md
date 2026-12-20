@@ -80,9 +80,9 @@ The student precision is reconstructed by the same two-stage covariance processi
 
 ### 3.1 Old-class relative-score preservation
 
-Let (s^-(x)\in\mathbb{R}^{M}) be the official normalized Mahalanobis score vector over the sampled old classes, computed from the pre-task means and precision matrices. Let (s^+(A_\phi(x))\) be the same score vector after transporting the sampled Gaussian statistics through (A_\phi).
+Let \(s^-(x)\in\mathbb{R}^{M}\) be the official normalized Mahalanobis score vector over the sampled old classes, computed from the pre-task means and precision matrices. Let (s^+(A_\phi(x))\) be the same score vector after transporting the sampled Gaussian statistics through (A_\phi).
 
-Define (H=I-\frac1M\mathbf{1}\mathbf{1}^\top). The centered score vector removes query-wise common offsets; its pairwise differences determine the old-class ranking. The loss is
+Define \(H=I-\frac1M\mathbf{1}\mathbf{1}^\top\). The centered score vector removes query-wise common offsets; its pairwise differences determine the old-class ranking. The loss is
 \[
 L_{rel}=\mathbb{E}_{x\sim\mathcal{G}_{old}}
 \left[
@@ -96,7 +96,7 @@ This is the R344 §7 future direction—centered relative-score consistency on o
 
 ### 3.2 Old-vs-new acquisition separation
 
-Let (e^+(x)=\max_{c\in\mathcal{C}_{old}}s_c^+(x)), the strongest old-class compatibility under the transported Gaussian bank. For an old Gaussian query (x_o) and a current-task feature (z_n), define
+Let \(e^+(x)=\max_{c\in\mathcal{C}_{old}}s_c^+(x)\), the strongest old-class compatibility under the transported Gaussian bank. For an old Gaussian query \(x_o\) and a current-task feature \(z_n\), define
 \[
 L_{rank}=\mathbb{E}_{x_o,z_n}
 \left[
@@ -105,7 +105,7 @@ L_{rank}=\mathbb{E}_{x_o,z_n}
 \right)
 \right],
 \]
-where (\tau) is the detached global spread of the teacher old-class scores (floored at one score unit).
+where \(\tau\) is the detached global spread of the teacher old-class scores (floored at one score unit).
 
 Minimizing this pairwise ranking loss makes old Gaussian support more compatible with the old-class bank than current-task features. It directly targets the old-vs-new competition that can block acquisition, without requiring a task ID, a task-specific class rule, or a new-class prototype reference in old coordinates. Current-task features are detached; only the existing adapter receives gradients.
 
@@ -117,7 +117,7 @@ The single new objective is
 \[
 L_{DS}=L_{rel}+L_{rank}.
 \]
-The existing adapter loss (L_{base}) (including the original H6 coordinate-pair objective and any frozen default terms) remains intact. Instead of adding incomparable scalar loss units with an arbitrary coefficient, the implementation combines gradients:
+The existing adapter loss \(L_{base}\) (including the original H6 coordinate-pair objective and any frozen default terms) remains intact. Instead of adding incomparable scalar loss units with an arbitrary coefficient, the implementation combines gradients:
 \[
 g_b=\nabla_\phi L_{base},\qquad
 g_d=\nabla_\phi L_{DS},\qquad

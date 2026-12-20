@@ -46,7 +46,7 @@ from approach.apg_geometry import (
     discriminative_basis,
     restrict_to_basis,
     route_gradient,
-    overlap_conditioned_old_subspace_gradient,
+    SplitGradientConflictProtection,
 )
 
 
@@ -337,10 +337,6 @@ class Appr(OfficialAppr):
 
     # ------------------------------------------------------------- routing
     def _current_operator(self) -> np.ndarray:
-        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-ODGP":
-            # ODGP replaces the generic APG matrix; identity here keeps the
-            # APG loop's bookkeeping from implying that its K-derived P is used.
-            return np.eye(self.S, dtype=np.float64)
         if self._apg is None:
             raise RuntimeError("APG operator requested before initialization")
         P = self._apg.operator()
@@ -401,59 +397,36 @@ class Appr(OfficialAppr):
         receive without APG; the view exists only so the diagnostic hook can
         measure that path separately from the routed CE/AC path.
         """
-        # R370 ODGP: the CE/AC plastic channel is contracted only along
-        # C003's currently transported old-class discriminative modes, and
-        # only in proportion to how strongly this batch reuses that subspace.
-        # The LEBT KD path remains an identity view. This branch intentionally
-        # bypasses APG's fixed task/epoch gate: activation is determined by the
-        # observed LEBT basis being available, not by task position.
-        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-ODGP":
+        # R371 SGCP: one autograd Function returns two identity views and
+        # merges the plastic and KD gradients atomically in its backward.
+        # Conflict is measured as a signed, weighted cosine inside C003's
+        # currently transported old discriminative subspace.
+        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-SGCP":
             if not features.requires_grad or not bool(getattr(self, "lebt_active", False)):
                 return features, features, {}, {}, []
             ctl = getattr(self, "_lebt", None)
             if ctl is None:
-                raise RuntimeError("ODGP requires the live LEBT controller")
+                raise RuntimeError("SGCP requires the live LEBT controller")
             basis_full = getattr(ctl, "U_old", None)
             energy = getattr(ctl, "_e_old", None)
             if basis_full is None or energy is None:
-                raise RuntimeError("ODGP requires the live C003 old discriminative basis")
+                raise RuntimeError("SGCP requires the live C003 old discriminative basis")
             active = torch.nonzero(energy.detach() > 0, as_tuple=False).flatten()
             k = int(active.numel())
             if k < 1 or k >= int(features.shape[1]):
-                raise RuntimeError(f"ODGP invalid C003 active rank {k}")
+                raise RuntimeError(f"SGCP invalid C003 active rank {k}")
             basis = basis_full.index_select(1, active).detach().to(
                 device=features.device, dtype=torch.float32)
             weights = energy.index_select(0, active).detach().to(
                 device=features.device, dtype=torch.float32)
             if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
-                raise RuntimeError("ODGP C003 basis/weights are non-finite")
-            if getattr(self, "_rt_task", None) != t:
-                self._rt_task = t
-                self._routed_at_task_start = self._routed_batches
-            self._route_calls += 1
-            self._routed_batches += 1
-            probe_cls: Dict[str, float] = {}
+                raise RuntimeError("SGCP C003 basis/weights are non-finite")
+            stats: Dict[str, float] = {}
+            features_plastic, features_kd = SplitGradientConflictProtection.apply(
+                features, basis, weights, stats)
+            probe_cls = stats
             probe_kd: Dict[str, float] = {}
-            features_cls = features.view_as(features)
-            features_kd = features.view_as(features)
-
-            def _odgp_cls_hook(grad):
-                routed, stats = overlap_conditioned_old_subspace_gradient(
-                    grad, features, basis, weights)
-                probe_cls.update(stats)
-                probe_cls["before"] = stats["odgp_grad_norm_before"]
-                probe_cls["after"] = stats["odgp_grad_norm_after"]
-                return routed
-
-            def _odgp_kd_hook(grad):
-                probe_kd["before"] = float(grad.detach().norm())
-                probe_kd["after"] = float(grad.detach().norm())
-
-            handles = [
-                features_cls.register_hook(_odgp_cls_hook),
-                features_kd.register_hook(_odgp_kd_hook),
-            ]
-            return features_cls, features_kd, probe_cls, probe_kd, handles
+            return features_plastic, features_kd, probe_cls, probe_kd, []
 
         if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
@@ -629,7 +602,7 @@ class Appr(OfficialAppr):
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
         }
         for _key, _value in probe_cls.items():
-            if _key.startswith("odgp_"):
+            if _key.startswith("odgp_") or _key.startswith("sgcp_"):
                 rec[_key] = float(_value)
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0

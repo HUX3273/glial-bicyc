@@ -342,7 +342,7 @@ def main() -> int:
     os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
     os.environ["GLIA_H6_A_RMAR"] = str(args.a_rmar)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-ODGP") or str(args.margin_arm) != "off":
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-SGCP") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
         # never from task index / protocol / class age / future information.
         os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))
@@ -401,7 +401,7 @@ def main() -> int:
         os.environ["GLIA_H6_ASP_DIAG_PATH"] = str(diag_root / f"asp_s{args.seed}.jsonl")
     if str(args.a_rmar) == "on":
         os.environ["GLIA_H6_A_RMAR_DIAG_PATH"] = str(diag_root / f"rmar_s{args.seed}.jsonl")
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-ODGP"):
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-SGCP"):
         os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
         os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
     approach = "bicyc_lebt_apg"

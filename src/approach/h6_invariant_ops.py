@@ -124,6 +124,9 @@ class H6InvariantConfig:
     # Appended last to preserve positional dataclass layout.
     quadrature_state_mode: str = "off"
 
+    # R371: signed gradient conflict protection on the CE/AC plastic path.
+    use_sgcp: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

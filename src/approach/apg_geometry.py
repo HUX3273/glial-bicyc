@@ -478,3 +478,83 @@ def q_stats(q: np.ndarray) -> Dict[str, float]:
         "q_nonzero_fraction": float((q > 1e-6).mean()) if q.size else 0.0,
         "q_saturated_fraction": float((q > 0.99).mean()) if q.size else 0.0,
     }
+
+
+# ---------------------------------------------------------------------------
+# R371: signed gradient conflict protection (SGCP)
+# ---------------------------------------------------------------------------
+
+class SplitGradientConflictProtection(torch.autograd.Function):
+    """Identity forward with a two-view backward that protects old modes.
+
+    ``forward`` returns two numerically identical feature views.  ``backward``
+    receives the plastic (CE/AC) gradient and the LEBT-KD gradient in the same
+    call, so conflict detection never depends on hook order.  Only the plastic
+    gradient's component inside the old C003 discriminative subspace is
+    contracted when the weighted signed cosine with the KD gradient is negative.
+    """
+
+    @staticmethod
+    def forward(ctx, features, basis, weights, stats):
+        if features.ndim != 2:
+            raise RuntimeError("SGCP features must be [N, S]")
+        if basis.ndim != 2 or basis.shape[0] != features.shape[1]:
+            raise RuntimeError("SGCP basis shape does not match feature dimension")
+        k = int(basis.shape[1])
+        if weights.shape != (k,):
+            raise RuntimeError("SGCP weights shape does not match basis rank")
+        if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
+            raise RuntimeError("SGCP received non-finite basis/weights")
+        if bool((weights < 0).any()):
+            raise RuntimeError("SGCP weights must be non-negative")
+        gram = basis.t() @ basis
+        eye = torch.eye(k, device=basis.device, dtype=basis.dtype)
+        if float((gram - eye).abs().max()) > 1e-3:
+            raise RuntimeError("SGCP basis must be orthonormal")
+        ctx.feature_shape = tuple(features.shape)
+        ctx.basis = basis.detach()
+        ctx.weights = weights.detach()
+        ctx.stats = stats
+        ctx.set_materialize_grads(False)
+        return features.view_as(features), features.view_as(features)
+
+    @staticmethod
+    def backward(ctx, grad_plastic, grad_kd):
+        if grad_plastic is None:
+            grad_plastic = torch.zeros(ctx.feature_shape, device=ctx.basis.device, dtype=ctx.basis.dtype)
+        if grad_kd is None:
+            grad_kd = torch.zeros_like(grad_plastic)
+        basis = ctx.basis.to(device=grad_plastic.device, dtype=grad_plastic.dtype)
+        weights = ctx.weights.to(device=grad_plastic.device, dtype=grad_plastic.dtype)
+        w = weights / (weights.max() + 1e-12)
+        w = w.clamp(min=0.0, max=1.0)
+        p = grad_plastic @ basis
+        q = grad_kd @ basis
+        wp = w.unsqueeze(0) * p
+        wq = w.unsqueeze(0) * q
+        norm_p = (wp * p).sum(dim=1).clamp_min(0.0).sqrt()
+        norm_q = (wq * q).sum(dim=1).clamp_min(0.0).sqrt()
+        a = (wp * q).sum(dim=1)
+        b = norm_p * norm_q + 1e-12
+        c = (a / b).clamp(-1.0, 1.0)
+        rho = (-c).clamp(0.0, 1.0)
+        zero = (norm_p < 1e-12) | (norm_q < 1e-12)
+        rho = rho.masked_fill(zero, 0.0)
+        proj = (wp * rho.unsqueeze(1)) @ basis.t()
+        routed_plastic = grad_plastic - proj
+        combined = routed_plastic + grad_kd
+        stats = ctx.stats
+        if stats is not None:
+            valid = ~zero
+            stats.update({
+                "sgcp_conflict_cosine_mean": float(c[valid].mean()) if bool(valid.any()) else 0.0,
+                "sgcp_conflict_fraction": float((valid & (c < 0)).float().mean()) if c.numel() else 0.0,
+                "sgcp_gate_mean": float(rho[valid].mean()) if bool(valid.any()) else 0.0,
+                "sgcp_basis_rank": int(basis.shape[1]),
+                "sgcp_plastic_norm_before": float(grad_plastic.norm()),
+                "sgcp_plastic_norm_after": float(routed_plastic.norm()),
+                "sgcp_kd_norm_before": float(grad_kd.norm()),
+                "sgcp_kd_norm_after": float(grad_kd.norm()),
+                "sgcp_zero_norm_fraction": float(zero.float().mean()) if c.numel() else 0.0,
+            })
+        return combined, None, None, None

@@ -43,6 +43,7 @@ from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
 from approach.h6_invariant_ops import H6InvariantHooks
 from approach.pgq_state import validate_quadrature_config
+from approach import r359_state
 
 
 _FUSION_TO_BASE = {
@@ -247,6 +248,9 @@ class Appr(LEBTAppr, APGAppr):
         rather than the placeholders produced when logits/targets are absent.
         The return value and all accuracy numbers are untouched.
         """
+        # R359: capture post-task state here too (LEBT tasks may bypass the
+        # LEBT-only eval hook in the frozen source path).
+        r359_state.capture_post(self, t, val_loader)
         out = super().eval(t, val_loader)
         _pgq = getattr(self, "_pgq", None)
         if _pgq is not None:

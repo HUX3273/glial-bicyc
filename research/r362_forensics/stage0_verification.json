@@ -1,0 +1,38 @@
+{
+ "gradient_checks": {
+  "adapter_grads_finite": true,
+  "backbone_grad_none": true,
+  "current_features_grad_none": true,
+  "decision_gradient_fraction": 0.25,
+  "old_covs_grad_none": true,
+  "old_means_grad_none": true,
+  "teacher_precision_grad_none": true
+ },
+ "loss_meta": {
+  "enabled": true,
+  "old_new_rank_loss": "tensor(0.4386)",
+  "relative_score_loss": "tensor(0.2301)",
+  "sampled_old_classes": 5,
+  "step": 0,
+  "teacher_score_scale": "tensor(1.)"
+ },
+ "official_score_parity": {
+  "max_abs_diff": 0.0,
+  "shape": [
+   16,
+   5
+  ]
+ },
+ "rng_unchanged": true,
+ "runner_defaults": {
+  "a_support_probes_off": true,
+  "lambda_bi_2.95": true,
+  "margin_arm_off": true
+ },
+ "variant_config": {
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_qmc_decision_transport_loss": true
+ }
+}

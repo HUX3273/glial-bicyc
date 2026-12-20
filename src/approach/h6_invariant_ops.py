@@ -131,6 +131,12 @@ class H6InvariantConfig:
     # R363: full old+new Gaussian Mahalanobis classifier objective for A_g.
     use_qmc_joint_decision_loss: bool = False
 
+    # R364: TAL-style temporal negative-supervision weighting on real stream labels.
+    use_qmc_temporal_adjustment: bool = False
+
+    # R364: reapply the existing frozen D_g/A_g cycle during adapter refitting.
+    use_qmc_adapter_cycle: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

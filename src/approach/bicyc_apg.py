@@ -46,6 +46,7 @@ from approach.apg_geometry import (
     discriminative_basis,
     restrict_to_basis,
     route_gradient,
+    overlap_conditioned_old_subspace_gradient,
 )
 
 
@@ -396,6 +397,58 @@ class Appr(OfficialAppr):
         receive without APG; the view exists only so the diagnostic hook can
         measure that path separately from the routed CE/AC path.
         """
+        # R370 ODGP: the CE/AC plastic channel is contracted only along
+        # C003's currently transported old-class discriminative modes, and
+        # only in proportion to how strongly this batch reuses that subspace.
+        # The LEBT KD path remains an identity view. This branch intentionally
+        # bypasses APG's fixed task/epoch gate: activation is determined by the
+        # observed LEBT basis being available, not by task position.
+        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-ODGP":
+            if not features.requires_grad or not bool(getattr(self, "lebt_active", False)):
+                return features, features, {}, {}, []
+            ctl = getattr(self, "_lebt", None)
+            if ctl is None:
+                raise RuntimeError("ODGP requires the live LEBT controller")
+            basis_full = getattr(ctl, "U_old", None)
+            energy = getattr(ctl, "_e_old", None)
+            if basis_full is None or energy is None:
+                raise RuntimeError("ODGP requires the live C003 old discriminative basis")
+            active = torch.nonzero(energy.detach() > 0, as_tuple=False).flatten()
+            k = int(active.numel())
+            if k < 1 or k >= int(features.shape[1]):
+                raise RuntimeError(f"ODGP invalid C003 active rank {k}")
+            basis = basis_full.index_select(1, active).detach().to(
+                device=features.device, dtype=torch.float32)
+            weights = energy.index_select(0, active).detach().to(
+                device=features.device, dtype=torch.float32)
+            if not torch.isfinite(basis).all() or not torch.isfinite(weights).all():
+                raise RuntimeError("ODGP C003 basis/weights are non-finite")
+            if getattr(self, "_rt_task", None) != t:
+                self._rt_task = t
+                self._routed_at_task_start = self._routed_batches
+            self._route_calls += 1
+            self._routed_batches += 1
+            probe_cls: Dict[str, float] = {}
+            probe_kd: Dict[str, float] = {}
+            features_cls = features.view_as(features)
+            features_kd = features.view_as(features)
+
+            def _odgp_cls_hook(grad):
+                routed, stats = overlap_conditioned_old_subspace_gradient(
+                    grad, features, basis, weights)
+                probe_cls.update(stats)
+                return routed
+
+            def _odgp_kd_hook(grad):
+                probe_kd["before"] = float(grad.detach().norm())
+                probe_kd["after"] = float(grad.detach().norm())
+
+            handles = [
+                features_cls.register_hook(_odgp_cls_hook),
+                features_kd.register_hook(_odgp_kd_hook),
+            ]
+            return features_cls, features_kd, probe_cls, probe_kd, handles
+
         if t == 0 or not features.requires_grad:
             return features, features, {}, {}, []
         if getattr(self, "_rt_task", None) != t:

@@ -674,9 +674,8 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
             attenuation[:, idx] = eta.unsqueeze(1).expand(-1, len(block))
             valid_all[:, idx] = valid.unsqueeze(1).expand(-1, len(block))
             conflict_all[:, idx] = ((cosine < 0) & valid).unsqueeze(1).expand(-1, len(block))
-            if bool(valid.any()):
-                cosine_values.append(cosine[valid])
-                gate_values.append(eta[valid])
+            cosine_values.append(cosine[valid])
+            gate_values.append(eta[valid])
             block_sizes.append(len(block))
 
         routed = g_p - (p * attenuation) @ u.transpose(0, 1)
@@ -684,12 +683,14 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
         if stats is not None:
             valid_count = valid_all.float().sum().clamp_min(1.0)
             conflict_count = conflict_all.float().sum()
+            _cosine_all = torch.cat(cosine_values)
+            _gate_all = torch.cat(gate_values)
             stats.update({
                 "sbgcp_conflict_cosine_mean": (
-                    float(torch.cat(cosine_values).mean().item()) if cosine_values else 0.0),
+                    float(_cosine_all.mean().item()) if _cosine_all.numel() else 0.0),
                 "sbgcp_conflict_fraction": float((conflict_count / valid_count).item()),
                 "sbgcp_gate_mean": (
-                    float(torch.cat(gate_values).mean().item()) if gate_values else 0.0),
+                    float(_gate_all.mean().item()) if _gate_all.numel() else 0.0),
                 "sbgcp_block_count": int(len(blocks)),
                 "sbgcp_block_sizes": [int(x) for x in block_sizes],
                 "sbgcp_basis_rank": int(basis.shape[1]),

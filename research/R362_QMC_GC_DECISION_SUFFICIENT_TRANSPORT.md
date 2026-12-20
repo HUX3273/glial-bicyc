@@ -66,7 +66,7 @@ For each minibatch, sample a uniform subset of at most 8 old classes. Draw 288 d
 X_{c,s}=\mu_c^-+L_c Z_s^\top,\qquad
 X_{c,q}=\mu_c^-+L_c Z_q^\top,\qquad L_cL_c^\top=\Sigma_c^-.
 \]
-The old Gaussian support is ephemeral and exists only inside this adapter step. It is not an image buffer, a persistent particle state, or stored old-feature replay.
+The old Gaussian support is ephemeral and exists only inside this adapter step. It is not an image buffer, a persistent particle state, or stored old-feature replay. The 288-node minibatch subset is a reproducible subsample of the QMC-GC bank, not a separately whitened cubature rule; no standalone quadrature-convergence claim is made for this loss. The original full 10,000-node deterministic design remains the state-write estimator.
 
 Map the support:
 \[

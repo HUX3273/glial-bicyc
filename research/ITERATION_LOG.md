@@ -4865,3 +4865,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R370_ODGP10_P0_s0` rc=0 795.5s：A_last 18.89 vs 17.53（+1.36）、A_inc 30.483 vs 30.094（+0.390）、F_last 8.79 vs 10.24（−1.45）、终局 **8/10** → 四门槛全过。P3 `R370_ODGP10_P3_s0` rc=0 1727.4s：A_last 8.74 vs 7.42（+1.32）、A_inc 21.724 vs 20.947（+0.777）、终局 **14/20** 达标，但 **F_last 13.01 vs 12.78（+0.23）** → 失败。相对 R369：P0 覆盖 7/10→8/10；P3 覆盖 14/20 不变，但 F_last 12.92(+0.14)→13.01(+0.23)，ODGP 未关闭 P3 遗忘缺口。本轮为有效性能结果，区别于旧 HEAD 的接线失败。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R370_ODGP10_*`、`r370_runs/logs/`。交付 `research/r370_forensics/`（最终报告+旧 HEAD 故障记录+Stage0 verification+Stage1 outputs+脚本）。结果 `5a788f171cbc2ab76d7d06380f75abe0d1ee106e`，交 Brain 裁决。
+
+---
+
+## R371 QMC-GC-C003-SGCP：Executor 从 R370 修复 HEAD 实现 SGCP；Stage0 通过；Stage1 P0 四门槛 8/10，P3 F_last 仅 +0.06 失败（覆盖 14/20）→ 停止
+
+**分支与实现。** Brain 未提供 `brain/r371-qmc-gc-c003-sgcp` PR；Executor 从 R370 修复 HEAD `412debe` 在 `executor/r371-qmc-gc-c003-sgcp` 实现，最终 HEAD `91e770d4`，未改 R370 历史/PR #55。QMC-GC+C003+LEBT/KD 保留，ODGP 门控/telemetry/config 移除，C019 APG-off 未混入。`apg_geometry.py` 新增 `SplitGradientConflictProtection` 多输出自定义 autograd Function 与 `sgcp_route_gradients`，single backward 同时接收 plastic(KD) 梯度，逐样本加权 signed cosine 在旧 C003 子空间内检测冲突，仅收缩 plastic 冲突分量；`bicyc_apg.py` 接入两条路径并发出 `sgcp_*` 诊断。Stage0：SGCP 10/10、invariant 29/29、full 130/130 OK；真实 autograd 两 loss backward、分支顺序无关、KD 不变、权重无梯度、fail-closed 均验证；runner seed/diag allowlist 含完整候选字符串，zero-epoch probe 的 env.json 与 pgq diag 文件验证通过；lambda_bi=2.95。
+
+**Stage1（10ep seed0）。** P0 `R371_SGCP10_P0_s0` rc=0：A_last 18.93 vs 17.53（+1.40）、A_inc 30.483 vs 30.094（+0.390）、F_last 8.81 vs 10.24（−1.43）、终局 **8/10** → 四门槛全过。P3 `R371_SGCP10_P3_s0` rc=0：A_last 8.71 vs 7.42（+1.29）、A_inc 21.680 vs 20.947（+0.733）、终局 **14/20** 达标，但 **F_last 12.84 vs 12.78（+0.06）** → 失败。SGCP 诊断：P0 conflict fraction 0.536/gate 0.199/plastic norm 0.0320→0.0318/KD 不变；P3 conflict fraction 0.530/gate 0.239/plastic norm 0.0362→0.0359/KD 不变；zero-norm 0。相对 R369/R370：P3 F_last +0.14→+0.23→+0.06，覆盖 14/20 保持；P0 7/10→8/10→8/10。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志/SGCP 诊断保留于 `runs/R371_SGCP10_*`、`r371_runs/logs/`。交付 `research/r371_forensics/`（报告+Stage0+Stage1 outputs+诊断+脚本）。结果 `ad2e91b919b8cdd485ceabfef78e4481cccd284d`，交 Brain 裁决。

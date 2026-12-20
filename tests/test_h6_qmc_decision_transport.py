@@ -1,6 +1,6 @@
 """R362 tests for QMC-GC decision-sufficient adapter training.
 
-Run: PYTHONPATH=src python -m unittest tests.test_h6_qmc_decision_transport -v
+Run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_h6_qmc_decision_transport.py' -v
 """
 from __future__ import annotations
 

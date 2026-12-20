@@ -16,8 +16,10 @@ from approach.h6_qmc_joint_decision import (
     build_current_task_support,
     qmc_joint_decision_loss,
     backward_with_conflict_projection,
+    _lowrank_old_scores,
 )
 from approach.pgq_state import QuadratureState
+from approach.h6_qmc_decision_transport import _classifier_precision, _official_scores
 
 
 def _spd(dim: int, seed: int) -> torch.Tensor:
@@ -51,13 +53,14 @@ class TestQMCJointDecision(unittest.TestCase):
         new_means = torch.randn(n_new, dim) + 0.4
         new_covs = torch.stack([_spd(dim, 80 + k) for k in range(n_new)])
         new_queries = torch.randn(n_new, 8, dim) + new_means.unsqueeze(1)
+        appr = _Appr(dim, old_means, old_covs)
         current = CurrentTaskSupport(
             means=new_means,
             covs_raw=new_covs,
+            precision=_classifier_precision(appr, new_covs),
             queries=new_queries,
             class_ids=torch.tensor([20, 21]),
         )
-        appr = _Appr(dim, old_means, old_covs)
         pgq = QuadratureState(
             "qmc_gaussian_closure", 512, dim, 3, torch.device("cpu")
         )
@@ -112,7 +115,30 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertEqual(support.class_ids.tolist(), [5, 9])
         self.assertEqual(tuple(support.means.shape), (2, 48))
         self.assertEqual(tuple(support.covs_raw.shape), (2, 48, 48))
+        self.assertEqual(tuple(support.precision.shape), (2, 48, 48))
         self.assertEqual(tuple(support.queries.shape), (2, 8, 48))
+
+
+    def test_woodbury_old_scores_match_dense_official_precision(self):
+        torch.manual_seed(23)
+        dim, n_cls, n_support = 12, 4, 64
+        means = torch.randn(n_cls, dim)
+        raw = torch.randn(n_cls, n_support, dim)
+        centered = raw - raw.mean(dim=1, keepdim=True)
+        queries = torch.randn(19, dim)
+        appr = _Appr(dim, means, torch.stack([_spd(dim, 90 + k) for k in range(n_cls)]))
+
+        covs = torch.bmm(centered.transpose(1, 2), centered) / float(n_support - 1)
+        precision = _classifier_precision(appr, covs)
+        dense = _official_scores(queries, means, precision, True)
+        woodbury = _lowrank_old_scores(appr, queries, means, centered)
+        self.assertLess(float((dense - woodbury).abs().max()), 2e-5)
+
+        appr.adaptation_strategy = "diag"
+        precision_diag = _classifier_precision(appr, covs)
+        dense_diag = _official_scores(queries, means, precision_diag, True)
+        woodbury_diag = _lowrank_old_scores(appr, queries, means, centered)
+        self.assertLess(float((dense_diag - woodbury_diag).abs().max()), 2e-5)
 
     def test_conflict_projection_preserves_base_descent_direction(self):
         p = nn.Parameter(torch.tensor([0.5, 0.5]))

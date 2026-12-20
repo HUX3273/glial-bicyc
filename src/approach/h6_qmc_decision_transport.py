@@ -263,6 +263,8 @@ def backward_with_decision_budget(base_loss: torch.Tensor,
     return {
         "base_grad_norm": base_norm.detach(),
         "decision_grad_norm": decision_norm.detach(),
-        "decision_gradient_fraction": DECISION_GRAD_FRACTION,
+        "decision_gradient_fraction": torch.where(
+            ratio > 0.0, torch.full_like(ratio, DECISION_GRAD_FRACTION),
+            torch.zeros_like(ratio)).detach(),
         "decision_gradient_scale": ratio.detach(),
     }

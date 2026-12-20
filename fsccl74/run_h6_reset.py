@@ -214,7 +214,7 @@ def main() -> int:
                     help="CYCLE-01: H6InvariantConfig candidate id (legacy = all switches "
                          "off, bit-identical to the pre-wiring runner; R341 adds PGQ "
                          "(persistent quadrature state) and QMC-GC (matched control); "
-                         "R362 adds QMC-GC-DS; R363 adds QMC-GC-JD (full-class joint decision training).")
+                         "R362 adds QMC-GC-DS; R363 adds QMC-GC-JD; R364 adds QMC-GC-TCJD (temporal-cycle joint decision).")
     ap.add_argument("--margin-arm", default="off", choices=["off", "M0", "M1", "M2"],
                     help="R351: all-seen decision-margin arm inside the A objective. "
                          "off = bit-identical to QMC-GC/H6.")

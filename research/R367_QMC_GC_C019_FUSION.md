@@ -20,16 +20,16 @@ Other 30ep history is not silently ignored: C002/C003/C004/C006 were screened in
 
 ## 2. Complementarity and mathematical rationale
 
-Let (g_{CE}) denote the backbone feature-gradient contribution from the classification/anti-collapse channel, and (g_{LEBT}) the feature-gradient contribution from LEBT's A/D transport and distillation terms.
+Let `g_CE` denote the backbone feature-gradient contribution from the classification/anti-collapse channel, and `g_LEBT` the feature-gradient contribution from LEBT's A/D transport and distillation terms.
 
 C019 removes APG's plastic-channel preconditioner from the CE channel:
-[
-g_{backbone}^{C019}=g_{CE}+g_{LEBT},
-]
+```
+g_backbone(C019) = g_CE + g_LEBT
+```
 instead of applying APG's feature-space operator to the plastic channel. In the measured H6 configuration, the APG effective operator was approximately
-[
-P_{eff}simeq 0.975I-0.375QQ^T,
-]
+```
+P_eff ≈ 0.975 I − 0.375 Q Qᵀ
+```
 which attenuated CE/anti-collapse updates in the old-class discriminative subspace. C019's purpose is acquisition-side release, not an old-class margin penalty.
 
 QMC-GC independently changes only the task-boundary Gaussian transport estimator. For each stored class Gaussian `(mu_c, Sigma_c)`, it forms a deterministic whitened Sobol-normal design `Z`, maps `X_c = mu_c + Z L_cᵀ` through the task-local adapter `A_g`, and estimates mapped moments from `A_g(X_c)`. It regenerates the quadrature cloud from the stored Gaussian at each boundary (unlike PGQ, which persists the cloud). This is not a new training loss and does not change the optimizer or the adapter objective.

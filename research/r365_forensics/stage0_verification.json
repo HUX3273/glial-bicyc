@@ -1,0 +1,46 @@
+{
+ "candidate_config": {
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_qmc_decision_transport_loss": false,
+  "use_qmc_joint_decision_loss": true,
+  "use_qmc_temporal_adjustment": true
+ },
+ "conflict_projection": {
+  "finite": true,
+  "fraction": 0.25
+ },
+ "cycle_absent": {
+  "no_D_g_param": true,
+  "no_cycle_flag": true,
+  "no_cycle_loss_fn": true
+ },
+ "cycle_field_absent": true,
+ "label_wiring": {
+  "stream_targets_call_count": 2
+ },
+ "r363_config": {
+  "use_qmc_joint_decision_loss": true,
+  "use_qmc_temporal_adjustment": false
+ },
+ "runner_defaults": {
+  "lambda_bi_2.95": true,
+  "margin_arm_off": true,
+  "probes_off": true,
+  "variant_registered": true
+ },
+ "temporal": {
+  "loss_finite": true,
+  "new_weight": 0.0,
+  "old_weight": 1.399999976158142,
+  "q_len": 6
+ },
+ "variant_validation": {
+  "N": 512,
+  "S": 8,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 3,
+  "variant": "QMC-GC-JDTAL"
+ }
+}

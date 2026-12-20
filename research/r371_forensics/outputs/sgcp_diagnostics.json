@@ -1,0 +1,24 @@
+{
+ "P0": {
+  "records": 100,
+  "sgcp_conflict_cosine_mean": -0.035685,
+  "sgcp_conflict_fraction": 0.536016,
+  "sgcp_gate_mean": 0.199323,
+  "sgcp_kd_norm_after": 0.026291,
+  "sgcp_kd_norm_before": 0.026291,
+  "sgcp_plastic_norm_after": 0.03177,
+  "sgcp_plastic_norm_before": 0.03201,
+  "sgcp_zero_norm_fraction": 0.0
+ },
+ "P3": {
+  "records": 300,
+  "sgcp_conflict_cosine_mean": -0.036368,
+  "sgcp_conflict_fraction": 0.53013,
+  "sgcp_gate_mean": 0.238621,
+  "sgcp_kd_norm_after": 0.072181,
+  "sgcp_kd_norm_before": 0.072181,
+  "sgcp_plastic_norm_after": 0.035928,
+  "sgcp_plastic_norm_before": 0.036163,
+  "sgcp_zero_norm_fraction": 0.0
+ }
+}

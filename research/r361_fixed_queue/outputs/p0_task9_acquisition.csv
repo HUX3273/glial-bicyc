@@ -1,0 +1,4 @@
+protocol,seed,transition_task_1based,task_0based,old_task_count,old_classes_before,delta_old_fixed_set_pp,new_acquisition_delta_pp,old_per_task_changes_pp,lebt_first_active,apg_first_active
+P0,0,9,8,8,80,-0.6,-2.5,"[-0.8, -3.1, -3.1, -1.9, -2.0, 1.2, 1.7, 3.2]",False,False
+P0,1,9,8,8,80,-0.3375,-1.0,"[-1.5, -4.8, 0.3, 2.2, -1.6, -0.8, -2.0, 5.5]",False,False
+P0,2,9,8,8,80,-1.3125,-1.7,"[-1.2, -4.9, -2.6, -1.6, -1.3, 0.2, -1.1, 2.0]",False,False

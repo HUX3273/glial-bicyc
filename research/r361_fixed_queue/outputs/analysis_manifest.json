@@ -1,0 +1,7 @@
+{
+ "n_trajectory_rows": 795,
+ "n_transition_rows": 84,
+ "source": "research/r344_stage2/outputs/analysis/canonical_cells_full.json",
+ "definition_delta_old": "mean over j<t of (H6-B0)[t,j]-(H6-B0)[t-1,j]",
+ "definition_new_acq": "(H6-B0)[t,t] at acquisition stage only"
+}

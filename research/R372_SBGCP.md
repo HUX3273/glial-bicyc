@@ -83,6 +83,8 @@ For a singleton block this becomes a continuous, mode-resolved negative cross co
 
 Unlike R371, a positive contribution from another mode cannot cancel this negative contribution, and an aligned mode receives exactly zero attenuation. For a numerically degenerate multi-mode block, the block dot product is used instead of arbitrary coordinate signs.
 
+**Two-mode counterexample.** Take w=(1, 0.5), p=(1,1), q=(-1,1). Then D=1.5. R371 obtains rho=1/3 and attenuates both modes by (1/3, 1/6), so p'=(2/3,5/6): the aligned second mode is unnecessarily shrunk. R372 obtains eta=(2/3,0), so p'=(1/3,1): only the conflicting mode is changed. If instead q=(-1,2), the weighted cross sum is exactly zero, so R371 applies no protection; R372 still assigns eta_1=1/sqrt(4.5)≈0.471 and eta_2=0. These are algebraic counterexamples to scalar cross-mode cancellation, not claims about measured R371 minibatches.
+
 ### 2.3 Bounds and invariances
 
 By Cauchy–Schwarz and w_b ≤ w_j for j ∈ B_b,
@@ -132,6 +134,8 @@ Code changes:
 - tests/test_h6_sbgcp.py: mathematical and autograd invariants.
 
 No changes to QMC-GC estimator mathematics, C003 basis construction, H6 losses, optimizer, clipping order, official B0, FROZEN_H6_EFF, src/official_metrics.py, or canonical evaluator.
+
+**Interpretation limit:** the repository's C003 setting named efm_grad is explicitly documented in its source as a centred stored-class-mean offset proxy, not a classifier-output EFM/Jacobian. SBGCP therefore measures plastic/KD conflict inside that proxy basis at the feature output; it is not a parameter-gradient conflict measurement and does not prove the feature-space cosine predicts old-task loss increase.
 
 ## 4. Executor taskbook
 

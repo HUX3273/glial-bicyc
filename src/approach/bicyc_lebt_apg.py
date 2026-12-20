@@ -72,13 +72,13 @@ class Appr(LEBTAppr, APGAppr):
         # R369 composes this with C003 LEBT discrimination and QMC-GC state
         # transport; those paths are independently dispatched.
         _c019_variant = _variant in ("C019", "QMC-GC-C019", "QMC-GC-C003-C019")
-        _odgp_variant = _variant == "QMC-GC-C003-ODGP"
+        _sgcp_variant = _variant == "QMC-GC-C003-SGCP"
+        _sbgcp_variant = _variant == "QMC-GC-C003-SBGCP"
         if _c019_variant:
             raw = "off"
-        elif _odgp_variant:
-            # ODGP uses the existing APG plastic/KD-split loop, but
-            # _route_features replaces the generic APG operator with the
-            # C003-basis overlap-conditioned contraction.
+        elif _sgcp_variant or _sbgcp_variant:
+            # SGCP/SBGCP merge plastic and KD gradients atomically; SBGCP
+            # resolves conflict independently in identifiable C003 spectral blocks.
             raw = "plastic"
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]
@@ -95,11 +95,11 @@ class Appr(LEBTAppr, APGAppr):
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
 
-        if _odgp_variant:
+        if _sgcp_variant or _sbgcp_variant:
             if not self.lebt_mode:
-                raise RuntimeError("QMC-GC-C003-ODGP requires GLIA_VAR=lebt")
+                raise RuntimeError(f"{_variant} requires GLIA_VAR=lebt")
             if self.apg_mode != "plastic":
-                raise RuntimeError(f"ODGP requires APG plastic/KD-split mode, got {self.apg_mode!r}")
+                raise RuntimeError(f"{_variant} requires APG plastic/KD-split mode, got {self.apg_mode!r}")
         if raw in _FUSION_TO_BASE and not self.lebt_mode:
             raise RuntimeError(
                 f"{raw} requires GLIA_VAR=lebt; got "
@@ -191,12 +191,15 @@ class Appr(LEBTAppr, APGAppr):
             if not bool(getattr(self, "lebt_mode", False)):
                 raise RuntimeError(f"{_variant} requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_identity_plastic_channel"
-        if _odgp_variant:
+        if _sgcp_variant or _sbgcp_variant:
+            _required_flag = "use_sgcp" if _sgcp_variant else "use_sbgcp"
             if (self._h6_cfg is None or self._h6_cfg.spectral_basis_mode != "efm_grad"
                     or self._h6_hooks is None or getattr(self._h6_hooks, "router", None) is None
-                    or bool(getattr(self._h6_cfg, "disable_apg_routing", False))):
-                raise RuntimeError("ODGP requires active C003 routing and an enabled plastic channel")
-            self.fusion_arm = "lebt_apg_overlap_conditioned_old_discriminative_gradient"
+                    or bool(getattr(self._h6_cfg, "disable_apg_routing", False))
+                    or not bool(getattr(self._h6_cfg, _required_flag, False))):
+                raise RuntimeError(f"{_variant} requires its registered C003 routing and plastic channel")
+            self.fusion_arm = ("lebt_apg_spectral_block_gradient_conflict_protection"
+                               if _sbgcp_variant else "lebt_apg_signed_gradient_conflict_protection")
 
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.

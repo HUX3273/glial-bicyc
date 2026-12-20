@@ -4860,3 +4860,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Implementation.** Branch `brain/r370-qmc-gc-c003-odgp-handoff`, based on latest Executor head `ee35f1da61ae4badca5a7cd3d09c558dd0918101` (includes R369 report, manifests and executor result log). R369 source implementation is included unchanged, plus ODGP operator/hook, QMC wiring, config, fail-closed checks, four new tests and derivation/taskbook `research/R370_QMC_GC_C003_ODGP.md`. Candidate ID `QMC-GC-C003-ODGP`; relative to C003 config only QMC closure changes; APG plastic routing is enabled and replaced by ODGP on CE/AC, with KD identity. C016/C017 predictive-Fisher basis is not reused because C017's 30ep evidence was strongly negative.
 
 **Executor handoff.** Stage 0: focused (expected 33 tests) and full CPU tests; verify QMC/C003/APG/LEBT wiring, no fixed task/epoch gate in ODGP, finite overlap/rank/gate telemetry, KD identity and gradient non-expansion. Stage 1: P0/P3 10ep seed0 only, matched B0-H6WEIGHT baselines reused; each protocol independently passes A_last, A_inc, F_last and terminal coverage ≥70% (7/10, 14/20). Only if both pass may 30ep×seeds 0/1/2 run. No 200ep authorized. Brain has not run tests or training.
+
+
+## R372 — SBGCP (Brain implementation; awaiting Executor Stage 0)
+
+- Parent: R371 source HEAD 91e770d405b23bce40eca71f30a82d5a5b7e99e3.
+- Candidate: QMC-GC-C003-SBGCP; preserves QMC-GC + C003 + LEBT/KD and changes only the plastic feature-gradient conflict operator.
+- Replaces R371's single old-subspace cosine gate with per-sample negative cross-contributions over identifiable spectral blocks. Numerically degenerate eigenmodes share a rotation-invariant block gate; each block's normalized negative contribution is bounded by the full weighted norm product. The resulting per-sample operator is PSD, non-expansive, sign-flip invariant, and leaves KD unchanged.
+- R371 committed telemetry is scalar-only; no per-mode gradient coordinates are available in the committed artifact. R372 adds per-mode conflict/attenuation vectors prospectively.
+- Added SBGCP autograd implementation, candidate registration, runner/PGQ allowlists, telemetry serialization, and focused mathematical tests. Brain has not run tests or training.
+- Executor taskbook: research/R372_SBGCP.md. Stage 0 first; then only 10ep seed0 P0/P3. 30ep×3 seeds only if both pass all four registered gates. No 200ep authorization.

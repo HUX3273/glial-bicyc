@@ -42,6 +42,7 @@ class CurrentTaskSupport:
     """Current-task Gaussian bank and balanced real query support."""
     means: torch.Tensor
     covs_raw: torch.Tensor
+    precision: torch.Tensor
     queries: torch.Tensor
     class_ids: torch.Tensor
 
@@ -119,9 +120,14 @@ def build_current_task_support(appr, trn_loader, val_loader) -> CurrentTaskSuppo
         if cuda_rng_states is not None:
             torch.cuda.set_rng_state_all(cuda_rng_states)
 
+    means_tensor = torch.stack(means).detach()
+    covs_tensor = torch.stack(covs_raw).detach()
+    with torch.no_grad():
+        precision_tensor = _classifier_precision(appr, covs_tensor).detach()
     return CurrentTaskSupport(
-        means=torch.stack(means).detach(),
-        covs_raw=torch.stack(covs_raw).detach(),
+        means=means_tensor,
+        covs_raw=covs_tensor,
+        precision=precision_tensor,
         queries=torch.stack(queries).detach(),
         class_ids=class_ids.to(device=appr.device, dtype=torch.long),
     )
@@ -132,6 +138,62 @@ def _map_in_chunks(adapter, x: torch.Tensor, chunk_size: int = 2048) -> torch.Te
     return torch.cat(
         [adapter(part).float() for part in x.split(chunk_size, dim=0)], dim=0
     )
+
+
+def _lowrank_old_scores(appr, queries: torch.Tensor, means: torch.Tensor,
+                         centered_support: torch.Tensor) -> torch.Tensor:
+    """Exact regularized Mahalanobis scores via Woodbury, without D×D inverses.
+
+    The official shrinkage makes the covariance equal to a positive diagonal
+    shell plus the rank-(N-1) sample covariance.  Woodbury reduces each class
+    inverse from D×D to N×N (N=64 here), while retaining gradients through the
+    transported covariance and its precision.
+    """
+    n_cls, n_support, dim = centered_support.shape
+    if n_support < 2:
+        raise RuntimeError("R363 needs at least two moment-support nodes")
+    cov_diag_raw = centered_support.square().sum(dim=1) / float(n_support - 1)
+    diag_mean = cov_diag_raw.mean(dim=-1)
+    alpha = float(getattr(appr, "shrink", 0.0))
+    eps = 1e-8
+    # Exact scalar shell after state-write shrinkage and official eval shrinkage.
+    lam = (
+        alpha * diag_mean + eps
+        + 3.0 * ((1.0 + alpha) * diag_mean + eps)
+        + eps
+    )
+    cov_diag = cov_diag_raw + lam.unsqueeze(-1)
+
+    normalize = bool(getattr(appr, "is_normalization", True))
+    x = F.normalize(queries.float(), p=2, dim=-1) if normalize else queries.float()
+    mu = F.normalize(means.float(), p=2, dim=-1) if normalize else means.float()
+    delta = x.unsqueeze(1) - mu.unsqueeze(0)
+
+    if str(getattr(appr, "adaptation_strategy", "full")) == "diag":
+        if normalize:
+            dist = delta.square().sum(dim=-1)
+        else:
+            dist = (delta.square() / cov_diag.unsqueeze(0)).sum(dim=-1)
+        return -dist.clamp_min(0.0)
+
+    V = centered_support.float().transpose(1, 2) / math.sqrt(float(n_support - 1))
+    eye = torch.eye(n_support, device=V.device, dtype=V.dtype).unsqueeze(0)
+    gram = eye + torch.bmm(V.transpose(1, 2), V) / lam[:, None, None]
+    gram_inv = torch.linalg.inv(gram)
+
+    if normalize:
+        std = torch.sqrt(cov_diag + 1e-12)
+        weighted_delta = delta * std.unsqueeze(0)
+    else:
+        weighted_delta = delta
+
+    base = weighted_delta.square().sum(dim=-1) / lam.unsqueeze(0)
+    projected = torch.einsum("cdn,qcd->qcn", V, weighted_delta)
+    correction = torch.einsum(
+        "qcn,cnm,qcm->qc", projected, gram_inv, projected
+    ) / lam.unsqueeze(0).square()
+    dist = (base - correction).clamp_min(0.0)
+    return -dist
 
 
 def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
@@ -201,32 +263,20 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
 
     mu_old_student = y_stats.mean(dim=1)
     centered = y_stats - mu_old_student.unsqueeze(1)
-    cov_old_student = torch.bmm(
-        centered.transpose(1, 2), centered
-    ) / float(N_STATS - 1)
-    cov_old_student = 0.5 * (
-        cov_old_student + cov_old_student.transpose(1, 2)
-    )
-    if str(getattr(appr, "adaptation_strategy", "full")) == "diag":
-        cov_old_student = torch.diag_embed(
-            torch.diagonal(cov_old_student, dim1=-2, dim2=-1)
-        )
-
-    # The same two-stage covariance processing used by state write + official eval.
-    precision_old_student = _classifier_precision(appr, cov_old_student)
-    precision_new = _classifier_precision(appr, current.covs_raw.detach().float())
-    means_all = torch.cat(
-        (mu_old_student, current.means.detach().float()), dim=0
-    )
-    precision_all = torch.cat((precision_old_student, precision_new), dim=0)
-
+    # Full old-class covariance inverse is evaluated exactly with Woodbury.
+    # The regularized covariance is a scalar diagonal shell plus rank<=63 data.
     old_queries = y_query.reshape(-1, dim)
     new_queries = current.queries.reshape(-1, dim)
     queries = torch.cat((old_queries, new_queries), dim=0)
-    logits = _official_scores(
-        queries, means_all, precision_all,
+    logits_old = _lowrank_old_scores(
+        appr, queries, mu_old_student, centered
+    )
+    logits_new = _official_scores(
+        queries, current.means.detach().float(),
+        current.precision.detach().float(),
         bool(getattr(appr, "is_normalization", True)),
     )
+    logits = torch.cat((logits_old, logits_new), dim=1)
 
     old_targets = torch.arange(n_old, device=device).repeat_interleave(N_OLD_QUERY)
     new_targets = (

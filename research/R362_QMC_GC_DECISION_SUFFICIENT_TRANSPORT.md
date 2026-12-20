@@ -61,7 +61,7 @@ Let the old stored class statistics before the current task be
 \]
 and let \(A_\phi\) be the existing H6 old-to-new adapter map. No new map or network is introduced.
 
-For each minibatch, sample a uniform subset of at most 8 old classes. From the run-seed-specific QMC-GC normal design, use disjoint node subsets (Z_s) (256 nodes) and (Z_q) (32 nodes):
+For each minibatch, sample a uniform subset of at most 8 old classes. Draw 288 distinct nodes from the fixed 10,000-node QMC-GC bank with a private deterministic generator keyed by run seed and global adapter-step count; split them into disjoint \(Z_s\) (256 nodes) and \(Z_q\) (32 nodes):
 \[
 X_{c,s}=\mu_c^-+L_c Z_s^\top,\qquad
 X_{c,q}=\mu_c^-+L_c Z_q^\top,\qquad L_cL_c^\top=\Sigma_c^-.

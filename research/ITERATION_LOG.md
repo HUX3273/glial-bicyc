@@ -4875,3 +4875,9 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R371_SGCP10_P0_s0` rc=0：A_last 18.93 vs 17.53（+1.40）、A_inc 30.483 vs 30.094（+0.390）、F_last 8.81 vs 10.24（−1.43）、终局 **8/10** → 四门槛全过。P3 `R371_SGCP10_P3_s0` rc=0：A_last 8.71 vs 7.42（+1.29）、A_inc 21.680 vs 20.947（+0.733）、终局 **14/20** 达标，但 **F_last 12.84 vs 12.78（+0.06）** → 失败。SGCP 诊断：P0 conflict fraction 0.536/gate 0.199/plastic norm 0.0320→0.0318/KD 不变；P3 conflict fraction 0.530/gate 0.239/plastic norm 0.0362→0.0359/KD 不变；zero-norm 0。相对 R369/R370：P3 F_last +0.14→+0.23→+0.06，覆盖 14/20 保持；P0 7/10→8/10→8/10。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志/SGCP 诊断保留于 `runs/R371_SGCP10_*`、`r371_runs/logs/`。交付 `research/r371_forensics/`（报告+Stage0+Stage1 outputs+诊断+脚本）。结果 `ad2e91b919b8cdd485ceabfef78e4481cccd284d`，交 Brain 裁决。
+
+---
+
+## R371 200ep × 3 seeds 已启动（用户明确覆盖 Stage 1 门槛）
+
+用户在本轮明确选择“R371 200ep×3”，覆盖 R371 Stage 1 未通过 P3 `F_last` 的注册结论；Executor 按此授权启动，不修改算法、不调参、不重跑 B0。候选 HEAD `91e770d405b23bce40eca71f30a82d5a5b7e99e3`，worktree clean。首版 launcher 因 tag 模板生成 `R371_SGCP200_PP0_s0` 双 P 命名，两个 seed0 作业启动约 14s 后已全部终止并把目录/日志归档为 `*_MISTAG_ABORTED`，不作为实验样本；修正 tag 为 `R371_SGCP200_{P0|P3}_s{0,1,2}` 后重新启动。当前并发两路：GPU1 `R371_SGCP200_P0_s0`、GPU2 `R371_SGCP200_P3_s0`，随后自动串行推进 seeds 1/2；全部 6 组 200ep run 的日志与 manifest 将保留在 `r371_runs/logs/` 与 `runs/R371_SGCP200_*`。结果完成后再计算 canonical 指标与 SGCP 诊断。启动脚本 `450e2a4e3123aa38e50c7c4f385cea6172c5199c`，交 Brain 追踪。

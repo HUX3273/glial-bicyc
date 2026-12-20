@@ -389,7 +389,7 @@ class Appr(OfficialAppr):
         features: torch.Tensor,
         t: int,
         P_np: np.ndarray,
-    ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, float], Dict[str, float], List]:
+    ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, object], Dict[str, object], List]:
         """Return (features_cls, features_kd, probe_cls, probe_kd, handles).
 
         B2/B3/B4 use a separate identity view for the distillation path.  A
@@ -449,8 +449,8 @@ class Appr(OfficialAppr):
 
         self._routed_batches += 1
         P = torch.as_tensor(P_np, device=features.device, dtype=features.dtype)
-        probe_cls: Dict[str, float] = {}
-        probe_kd: Dict[str, float] = {}
+        probe_cls: Dict[str, object] = {}
+        probe_kd: Dict[str, object] = {}
         handles = []
 
         if self.apg_mode == "all":
@@ -583,8 +583,8 @@ class Appr(OfficialAppr):
         batch: int,
         q: np.ndarray,
         P_np: np.ndarray,
-        probe_cls: Dict[str, float],
-        probe_kd: Dict[str, float],
+        probe_cls: Dict[str, object],
+        probe_kd: Dict[str, object],
         refreshed_delta: int,
     ) -> dict:
         K = self._apg.K if self._apg is not None else np.zeros((self.S, self.S))

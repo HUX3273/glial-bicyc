@@ -64,48 +64,60 @@ def build_current_task_support(appr, trn_loader, val_loader) -> CurrentTaskSuppo
     transforms = val_loader.dataset.transform
     means, covs_raw, queries = [], [], []
     appr.model.eval()
-    with torch.no_grad():
-        for class_id in class_ids.tolist():
-            mask = (labels == int(class_id)).tolist()
-            if isinstance(dataset.images, list):
-                class_images = list(compress(dataset.images, mask))
-                class_dataset = ClassDirectoryDataset(class_images, transforms)
-            else:
-                class_images = dataset.images[np.asarray(mask, dtype=bool)]
-                class_dataset = ClassMemoryDataset(class_images, transforms)
+    # DataLoader iterator construction can consume the process-global CPU RNG
+    # even with shuffle=False/num_workers=0. Preserve it (and initialized CUDA
+    # RNG streams) so this deterministic statistics pass is behaviorally inert.
+    cpu_rng_state = torch.get_rng_state()
+    cuda_rng_states = (
+        torch.cuda.get_rng_state_all() if torch.cuda.is_initialized() else None
+    )
+    try:
+        with torch.no_grad():
+            for class_id in class_ids.tolist():
+                mask = (labels == int(class_id)).tolist()
+                if isinstance(dataset.images, list):
+                    class_images = list(compress(dataset.images, mask))
+                    class_dataset = ClassDirectoryDataset(class_images, transforms)
+                else:
+                    class_images = dataset.images[np.asarray(mask, dtype=bool)]
+                    class_dataset = ClassMemoryDataset(class_images, transforms)
 
-            loader = DataLoader(
-                class_dataset, batch_size=128,
-                num_workers=int(getattr(trn_loader, "num_workers", 0)),
-                shuffle=False,
-            )
-            feature_chunks = []
-            for images in loader:
-                images = images.to(appr.device, non_blocking=True)
-                feature_chunks.append(appr.model(images).float())
-                feature_chunks.append(appr.model(torch.flip(images, dims=(3,))).float())
-            if not feature_chunks:
-                raise RuntimeError(f"R363 found no images for current class {class_id}")
-            features = torch.cat(feature_chunks, dim=0)
-            if features.shape[0] < 2:
-                raise RuntimeError(f"R363 needs at least two views for class {class_id}")
-            mu = features.mean(dim=0)
-            cov = torch.cov(features.T)
-            cov = 0.5 * (cov + cov.T)
-            if str(getattr(appr, "adaptation_strategy", "full")) == "diag":
-                cov = torch.diag(torch.diagonal(cov))
+                loader = DataLoader(
+                    class_dataset, batch_size=128,
+                    num_workers=int(getattr(trn_loader, "num_workers", 0)),
+                    shuffle=False,
+                )
+                feature_chunks = []
+                for images in loader:
+                    images = images.to(appr.device, non_blocking=True)
+                    feature_chunks.append(appr.model(images).float())
+                    feature_chunks.append(appr.model(torch.flip(images, dims=(3,))).float())
+                if not feature_chunks:
+                    raise RuntimeError(f"R363 found no images for current class {class_id}")
+                features = torch.cat(feature_chunks, dim=0)
+                if features.shape[0] < 2:
+                    raise RuntimeError(f"R363 needs at least two views for class {class_id}")
+                mu = features.mean(dim=0)
+                cov = torch.cov(features.T)
+                cov = 0.5 * (cov + cov.T)
+                if str(getattr(appr, "adaptation_strategy", "full")) == "diag":
+                    cov = torch.diag(torch.diagonal(cov))
 
-            qn = min(N_NEW_QUERY, int(features.shape[0]))
-            qidx = torch.linspace(
-                0, features.shape[0] - 1, steps=qn,
-                device=features.device,
-            ).round().long()
-            q = features.index_select(0, qidx)
-            if qn < N_NEW_QUERY:
-                q = q.repeat((N_NEW_QUERY + qn - 1) // qn, 1)[:N_NEW_QUERY]
-            means.append(mu)
-            covs_raw.append(cov)
-            queries.append(q)
+                qn = min(N_NEW_QUERY, int(features.shape[0]))
+                qidx = torch.linspace(
+                    0, features.shape[0] - 1, steps=qn,
+                    device=features.device,
+                ).round().long()
+                q = features.index_select(0, qidx)
+                if qn < N_NEW_QUERY:
+                    q = q.repeat((N_NEW_QUERY + qn - 1) // qn, 1)[:N_NEW_QUERY]
+                means.append(mu)
+                covs_raw.append(cov)
+                queries.append(q)
+    finally:
+        torch.set_rng_state(cpu_rng_state)
+        if cuda_rng_states is not None:
+            torch.cuda.set_rng_state_all(cuda_rng_states)
 
     return CurrentTaskSupport(
         means=torch.stack(means).detach(),

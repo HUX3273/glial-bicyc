@@ -1,0 +1,32 @@
+{
+ "delta_vs_r369": [
+  "disable_apg_routing"
+ ],
+ "paths": {
+  "c003_router": true,
+  "normal_apg_split": true,
+  "qmc_closure": true
+ },
+ "runner": {
+  "lambda_bi_2.95": true,
+  "margin_off": true,
+  "pgq_diag_path": true,
+  "seed_injection": true,
+  "variant_occurrences": 1
+ },
+ "runtime": {
+  "gate_telemetry": true,
+  "kd_hook_identity": true,
+  "odgp_variant_detected": true,
+  "requires_c003_basis": true,
+  "requires_plastic_split": true
+ },
+ "variant_registered": true,
+ "variant_validation": {
+  "N": 10000,
+  "S": 64,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 2,
+  "variant": "QMC-GC-C003-ODGP"
+ }
+}

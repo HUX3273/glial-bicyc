@@ -59,9 +59,9 @@ N_{\mathrm{transport}}(K,n_c)
 =n_c K(K-1)/2.
 \]
 
-It is 450 in P0 and 950 in P3 (2.11×). Every previously learned class is transported once per subsequent task, so P3 also nearly doubles the number of repeated moment-projection events per class.
+It is 450 in P0 and 950 in P3 (2.11×). This is a real exposure difference, but it must not be promoted directly into a closure-error hypothesis: R340 already established that repeated Gaussian closure divergence grows with hop count, while its Level-3 link to terminal accuracy was **not supported**. R340 used the earlier R330 H6/C016/C017 source identity, so it does not mathematically rule out a new R344-specific interaction; it does make "more Gaussian projections cause the P3/P0 accuracy difference" a low-priority explanation that must not be retested without a new discriminator.
 
-These facts expose a key asymmetry that epoch count hides: **total adaptation steps are similar, but the number, size, and composition of boundary updates differ substantially.**
+These facts expose a key asymmetry that epoch count hides: **total adaptation steps are similar, but the number, size, optimizer resets, and support distribution of boundary-local A fits differ substantially.**
 
 ## 3. APG is another measured protocol interaction (not yet a causal explanation)
 
@@ -140,21 +140,29 @@ L_t e_{c,t-1}
 
 where L_t is a local sensitivity/Lipschitz factor of A_t, epsilon_map is its extrapolation error on old-class support (the adapter is trained on current-task pairs), and epsilon_closure is moment-projection error. This is a diagnostic decomposition, not yet a proved bound for the implemented nonlinear adapter.
 
-### H1 — local transport advantage under finer task increments (rank 1)
+### H1 — boundary-local A-fit granularity and support extrapolation (rank 1)
 
-P3's five-class increments may induce smaller per-boundary representation changes and smaller per-boundary adapter fits. Although P3 performs about twice as many transports, each transport may be more local and therefore more accurate. P0's ten-class increments may produce larger task-local feature shifts and more severe A extrapolation onto old-class support, especially at 30ep when each boundary's A optimizer has 255 rather than 120 steps.
+The candidate mechanism is **not** repeated Gaussian closure by itself, and it is not scalar transport-strength/dose decay. It is the granularity of the task-local A map fit that precedes each transport. At each boundary, A_t is trained on paired current-task features (z_old,z_new), then applied to every old class Gaussian. P0 fits 9 maps with 255 optimizer steps each; P3 fits 19 maps with 120 steps each. The total steps are nearly equal, but the data support, optimization block length, and number of fresh optimizer states differ. This is a different hypothesis from "more transport hops are worse": P3 may have more hops yet smaller local feature changes and better-calibrated maps.
 
-This can explain the sign pattern without claiming it is already proven:
+The mechanism to test is whether P0's larger per-boundary feature/adapter update creates a larger **current-task-to-old-class support extrapolation gap**, while P3's smaller task increments produce a better local approximation to the representation path. The map-fit residual on current-task support and the displacement induced on old Gaussian support must be kept separate; a small current-task loss does not prove accurate old-class transport.
+
+Prior evidence constrains this hypothesis:
+- R356/R355 established the current-task-pair versus old-Gaussian deployment-support mismatch as a plausible failure mode, but RMAR itself caused catastrophic first-onset forgetting and is closed.
+- R330/R340 already measured old-support error and mean/covariance transport diagnostics for the earlier H6/C016/C017 source. They found mixed transport evidence; A-support error was sometimes lower while mean error worsened. Do not repeat the R340 Gaussian-closure analysis or treat closure metrics as a proven accuracy driver.
+- C30 (dose decay) and C31 (transport-strength decay) failed at the formal budget. Do not revive scalar decay/shrinkage under another name.
+- R353 ASP support-pair augmentation failed the P3 F_last screen. Do not revive its probe mechanism.
+
+This can explain the 10→30ep sign pattern only if the boundary-local map quality actually differs:
 - P0: fewer but coarser A fits; at 30ep the H6 no-RAPG advantage over B0 nearly disappears.
-- P3: more but smaller boundary updates; the cumulative local tracking benefit can grow with budget.
+- P3: more but smaller boundary updates; a finer local approximation may preserve an intermediate-budget advantage.
 
-**Falsification:** at matched old-class counts, if P3 does not have smaller per-boundary feature displacement / A transport residual / old-Gaussian moment displacement than P0, or if these quantities do not associate with subsequent old-task accuracy changes, H1 loses support.
+**Falsification:** at matched old-class counts, if P3 does not show smaller normalized current-task feature shift and/or lower old-support extrapolation relative to current-support fit, or if those quantities do not precede the taskwise H6−B0 accuracy changes, H1 loses support. Do not substitute Gaussian closure error alone for these measurements.
 
-### H2 — APG task-index exposure interaction (rank 2)
+### H2 — APG task-index exposure interaction (rank 2, secondary)
 
-The same APG onset start_task=6 leaves 4 active tasks in P0 but 14 in P3. Its potential active batch exposure is 2,040 vs 3,360 at 30ep. This could amplify a P3-specific H6 advantage. It is secondary because the actual route counters are not yet recovered and historical APG-internal interventions were often null.
+The same APG onset start_task=6 leaves 4 active tasks in P0 but 14 in P3. Its potential active batch exposure is 2,040 vs 3,360 at 30ep. This could amplify a P3-specific H6 advantage. It is secondary, not a proposed APG fix: R121 records C28 as NULL for APG onset/count on P0/10ep, and R333 found that disabling APG routing worsened rather than recovered the 200ep accuracy deficit. The existing results make APG a retention-positive part of H6, not the leading explanation for the acquisition-side collapse.
 
-**Falsification:** if raw per-task APG counters show materially lower-than-derived routing, or the stagewise H6−B0 advantage does not change after APG activation / does not covary with actual APG exposure, H2 is downgraded.
+**Falsification:** if raw per-task APG counters show materially lower-than-derived routing, or the stagewise H6−B0 advantage does not change after APG activation / does not covary with actual APG exposure, H2 is downgraded. No APG onset/refresh retuning is authorized.
 
 ### H3 — readout-only explanation (rank 3, currently disfavored)
 
@@ -164,7 +172,20 @@ R351 corrected the telemetry/readout interpretation: canonical acc_tag evaluatio
 
 Accuracy matrices alone cannot distinguish backbone representation loss from transported-prototype or classifier/readout mismatch. At a matched checkpoint, a frozen-feature LP probe and an NMC/oracle-readout counterfactual can help separate these effects. The relevant literature supports the diagnostic logic, but does not prove that H6 has the same mechanism.
 
-## 5. Literature read for this bottleneck (new to this R358 search)
+## 5. Historical constraints that the new analysis must respect
+
+The current question must include the longer budget, not stop at 10→30ep. R332/R333 records show that the H6-RESET family at 200ep had P0 ΔA_last/ΔA_inc = +0.530/+0.218 pp but P3 = −0.303/−0.532 pp against matched B0; the same record notes H6's retention margin was strong while accuracy sat near or below baseline. These 200ep values are important historical context, but their exact source/config identity is not the R344 QMC-GC 30ep control. Do not splice them into a single paired learning curve without an identity audit. The scientific target is therefore a **non-monotonic budget × task-granularity interaction**: P3's H6 advantage rises from 10 to 30ep, then the historical 200ep result suggests it may disappear or reverse.
+
+Other prior results that rule out easy explanations:
+- R340: Gaussian closure divergence increases with hop count, but robust terminal-accuracy relevance was not supported. Closure is not the leading mechanism.
+- C30/C31: scalar transport dose/strength decay failed at the formal budget.
+- R353: A-support probe augmentation failed P3's F_last gate.
+- R355/R356: RMAR was catastrophic at first A-onset and is closed; do not revive it.
+- R332/C018: readout-metric transport failed to improve A_last/A_inc at 200ep.
+- R333/C019: turning APG off worsened A_last/A_inc and gave back retention, so APG-off is not the recovery path.
+- R352 closed the canonical readout-mismatch hypothesis; do not confuse raw telemetry scores with canonical normalized-Mahalanobis evaluation.
+
+## 6. Literature read for this bottleneck (new to this R358 search)
 
 These papers are not being used as plug-in methods. They inform the measurements and the limits of causal interpretation.
 
@@ -177,7 +198,7 @@ These papers are not being used as plug-in methods. They inform the measurements
 7. **Parameter-Efficient Fine-Tuning for Continual Learning: A Neural Tangent Kernel Perspective** — TPAMI 2026 [Liu24b]. Provides a kernel view of within-task versus cross-task interactions, but its main setting is frozen pretrained ViT PEFT, not H6/ResNet. Treat only as a theory analogy; no fixed-order T10/T20 boundary sweep is reported.
 8. **Nearly Optimal Bounds for Cyclic Forgetting** — NeurIPS 2023 [Jeo23]. Studies products of linear-subspace projections under cyclic repetition and bounds forgetting by O(T^2/m). This is a weak mathematical analogy for composed boundary operators, not a theorem about H6's nonlinear Gaussian transport.
 
-## 6. R358 Executor handoff — OFFLINE ONLY
+## 7. R358 Executor handoff — OFFLINE ONLY
 
 ### Objective
 
@@ -205,6 +226,10 @@ For the exact runs listed in research/r357_forensics/collected_diag.json:
 
 Recover the original apg_s*.jsonl, lebt_s*.jsonl, and pgq_s*.jsonl from the recorded run_dir values if they still exist. Preserve the original directories and hashes; copy only into an analysis bundle.
 
+Also reuse, without recomputing or re-claiming their old conclusions:
+- R346 Stage0B P0/P3 10ep seed0 capsules, exact QMC-GC reference identity after verifying config hashes.
+- R330 TALS task-boundary bundles referenced by the R340 manifest (C016/C017/B0, 30ep, three seeds). R340 already completed the closure audit; this handoff only asks for A-map/update-granularity measurements not answered there. Keep this older source provenance separate from R344/R351. The full bundle set is large; extract only the needed verified adapter/router/probe tensors and do not copy unrelated model checkpoints.
+
 **APG extraction**
 - Parse the actual per-task route_calls, routed_batches, routed_per_task, op_refresh_count, op_step, op_refresh_every, P_is_identity, and task-boundary state-reset records where present.
 - Do not use apg_n_batch_events as a route-step count; it is only the number of emitted telemetry records.
@@ -217,19 +242,20 @@ Recover the original apg_s*.jsonl, lebt_s*.jsonl, and pgq_s*.jsonl from the reco
 - Confirm the optimizer is newly constructed per boundary and the exact adapter weights used for warm-start.
 - Distinguish the APG rho from the ASP probe rho and from any other similarly named variable.
 
-### Stage C — reuse the existing R346 10ep boundary capsules
+### Stage C — reuse existing R346 and R330 boundary states
 
-Locate the R346 Stage0B P0/P3 QMC-GC seed0 capsules on the server sidecar. Verify capsule hashes against their manifest before reading them. Do not modify or repackage the originals.
+Locate the R346 Stage0B P0/P3 QMC-GC seed0 capsules on the server sidecar. Verify capsule hashes against their manifest before reading them. Do not modify or repackage the originals. Also use the R330 bundle manifests already verified by R340 to selectively extract the adapter/router/feature-pair tensors needed for the A-map analysis; do not repeat the R340 closure sweep.
 
 For each boundary, where fields exist, measure:
 - current-task feature shift: ||z_new-z_old||, normalized by feature scale;
 - A fit residual on the captured paired current-task support: ||A_t(z_old)-z_new||;
 - adapter displacement from identity / previous task adapter (only if both states are actually present);
-- old Gaussian mean and covariance displacement before versus after transport;
+- old Gaussian mean and covariance displacement before versus after transport, but treat these as descriptive covariates because R340 did not establish closure-to-accuracy causality;
 - class-wise transport displacement and its dependence on class age / number of prior transports;
-- P_A/P_D and U_new/U_old changes across boundaries.
+- P_A/P_D and U_new/U_old changes across boundaries;
+- per-boundary A-map update size and task-local optimization block length, normalized by current-task batch count.
 
-Do not infer a 30ep state trajectory from 10ep capsules. Clearly label the capsule evidence as 10ep-only.
+The R346 capsules are 10ep-only. R330 bundles are 30ep but from the earlier C016/C017 source. Keep both provenance classes separate; neither is a direct state dump of the exact R344 30ep CTRL.
 
 ### Stage D — integrated analysis and falsifiable verdict
 
@@ -237,10 +263,11 @@ Produce research/r358_forensics/R358_OFFLINE_REPORT.md plus machine-readable tab
 
 1. Does the stagewise H6−B0 advantage begin, grow, or disappear around the APG/LEBT activation boundaries?
 2. At matched old-class counts, are P3's per-boundary new-task and old-task deltas different from P0's?
-3. Does P3 show smaller per-boundary A fit residual / feature shift despite more total transport hops?
-4. Does class-age-conditioned transport displacement grow with hop count?
-5. Do APG's actual routed batches and operator refreshes match the source-derived potential exposure?
-6. Which of H1/H2/H4 is supported, weakened, or not identifiable from existing artifacts?
+3. Does P3 show smaller per-boundary feature shift and A-map update size despite more total boundaries?
+4. Is the current-task A fit residual small while the map's old-Gaussian support displacement is large, and does this gap differ by protocol/budget?
+5. Does class-age-conditioned transport displacement add predictive information beyond the R340 closure metrics already audited?
+6. Do APG's actual routed batches and operator refreshes match the source-derived potential exposure?
+7. Which of H1/H2/H4 is supported, weakened, or not identifiable from existing artifacts?
 
 For every conclusion label it VERIFIED, DERIVED, HYPOTHESIS, or NOT_IDENTIFIABLE, and state one falsification condition.
 
@@ -255,9 +282,9 @@ For every conclusion label it VERIFIED, DERIVED, HYPOTHESIS, or NOT_IDENTIFIABLE
 
 Return the offline report, hashes, output tables, exact missing-artifact list, and a ranked falsifiable hypothesis to Brain. Brain will then decide whether one minimal 30ep diagnostic experiment is necessary and specify its exact capture fields before any training is authorized.
 
-## 7. Brain's provisional decision rule after R358
+## 8. Brain's provisional decision rule after R358
 
-- If H1 is supported: design one internal H6 transport-math modification that controls **per-boundary transport displacement from observed feature/adapter shift**, not task index or a fixed epoch schedule. Do not implement until the mathematical form is derived from the measured recurrence and checked against prior failed mechanisms.
+- If H1 is supported: design one internal H6 A-map update modification that addresses **boundary-local map fit / support extrapolation**, not scalar transport-strength or dose decay. Do not implement until the mathematical form is derived from measured A-map and support residuals and explicitly shown to differ from C30/C31, ASP, RMAR and the R340 closure hypothesis.
 - If H2 is supported but H1 is not: do not simply retune APG onset/refresh; first check the R121 nulls and whether the observed dose is actually causally linked. A new APG candidate requires evidence beyond the existing null results.
 - If H4 dominates: do not modify the transport update until a same-checkpoint LP/NMC/mean-covariance counterfactual identifies the failing layer.
 - If none is identifiable: authorize one instrumented 30ep seed0 diagnostic pair P0/P3 only after Brain writes a preregistered capture plan. This is a diagnostic experiment, not a performance candidate and does not authorize 200ep.

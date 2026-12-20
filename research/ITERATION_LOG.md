@@ -4713,3 +4713,19 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage C（A-map 动力学）。** R346 10ep QMC-GC（配置哈希同 `c161a2f7f5f7`，但其 canonical eval 为 pre-R352 readout：A_last 1.48/0.59 vs R351 19.18/8.35 → 仅用于 kinematics，不与准确率配对）：routed 边界 P0/P3 当前任务 fit_rel 0.121/0.180、旧类高斯位移 rel 0.470/0.462、map_old 0.349/0.340；matched C≥20 P3/P0：feature shift 0.92、map_old 0.90、cov 0.91，但 fit_rel 1.33。R330 30ep C016/C017（旧源码 e2e5ef5，与 R344 分开）：routed 3-seed 均值 P0 C016 gauss 1.042/cov 0.358/map_old 0.592；P3 0.597/0.228/0.318；matched C≥20 P3/P0：feature shift 0.56/0.49、map_old 0.60/0.55、gauss 0.68/0.58、cov 0.62/0.59、fit_cur 0.91/0.87、fit_old ~1.0。→ **P3 每边界 A-map/Gaussian 更新显著更小（0.5–0.7×），尽管总 A 预算相同**（H1 的运动学部分 VERIFIED；10ep 仅弱支持）。当前任务 fit 残差 ~0.1 远小于旧高斯位移 0.3–1.0，gap P0 更大（R330 5.2× vs 3.4×；R346 2.7× vs 1.9×）。class-age 位移随 age 递减（描述性），但与 R330 stagewise Δacc 的相关符号跨 arm/protocol 翻转（P0_C016 +0.82、P3_C016 −0.50、P3_C017 +0.64），无一致预测信息（Q5 NOT SUPPORTED）。
 
 **Stage D 裁决。** H1（boundary-local A-map 粒度/支持外推）**部分支持**：运动学差异 VERIFIED，因果链仍为 HYPOTHESIS（无一致 metric→accuracy 相关、10ep 未现更小 fit、缺 R344/R351 精确状态）。H2（APG 固定索引暴露）**暴露混杂 VERIFIED**（实际 2040 vs 3360、204 vs 336 refresh），因果仍 HYPOTHESIS（P0 30ep 同 onset 不增长；R121 C28 NULL、R333 APG-off 更差）。H4（feature vs readout）**NOT_IDENTIFIABLE**（无匹配 checkpoint LP/NMC）。H3 仍被 R352 排除；closure/C30/C31/ASP/RMAR 不复活。未提议任何新 H6 数学/候选。交付 `research/r358_forensics/`（`R358_OFFLINE_REPORT.md`、4 脚本、`outputs/` 18 文件）。结果 `303bc2208d2a454dd3ee53c44d19bf03ab6a28f9`，交 Brain 裁决。
+
+---
+
+## R358 §8 RAPG×LEBT 机制诊断（4 个 30ep seed0 run）：ON 与 R354 参考逐位一致、OFF 与 R344 控制逐位一致；路由 gap 为负 → P_A 过度衰减被证伪；P0/P3 新任务 probe 效应 +0.56/−1.01pp
+
+**执行。** 按多卡并行政策在 GPU0–3 同时启动四个授权单元 D-P0-ON/OFF、D-P3-ON/OFF（30ep seed0、R354 base `8cdc0575` + 默认关闭纯遥测 overlay `6efdc24e`）。仅新增 env-gated 遥测：A 探针跨模型语义、B 裸 MLP/路由输出与谱衰减、C 探针抽样/ρ、D 梯度与损失分解；不改训练数学/优化器/RNG/探针行为。attempt1 因 CPU 特征送入 CUDA adapter 全数 rc=1（已归档 `_ABORTED_device`）；修复后 attempt2 四单元 rc=0。D-P0-ON 在 GPU0 的 acc 与 R354 参考差 28 格（最大 0.7pp，task5 backbone kd 先分歧 ~4e-4）→ 归档 `_ABORTED_gpu0_nondet` 并在 GPU1 重跑，`acc_tag=dfb9ba86fb43` 与 R354 P0 s0 **逐位一致**；D-P3-ON `5768ca389a60` 亦一致；两个 OFF 与 R344 控制 `f608ddd9`/`3baf28d9` 逐位一致 → 遥测无副作用、OFF 无探针激活。
+
+**硬指标（ON−OFF, seed0）。** P0：A_last −0.21、A_inc +0.013、F_last +0.47（更差）、终局 2/10 胜；P3：A_last −0.03、A_inc −0.065、F_last −0.63（更好）、终局 11/20 胜。阶段 probe 效应：P0 pre row −0.026 / post +0.052，P3 pre −0.088 / post −0.057；**新任务对角线 P0 post +0.56pp、P3 post −1.01pp**，旧任务效应近零（−0.028/+0.015）→ 协议交互主要在新任务获取，而非旧任务保持。
+
+**H1（跨模型语义错配）。** 14,400(P0)/30,400(P3) 条探针记录；当前读出用当前任务 trained CE head（局部类空间，映射回全局标签）。R_conflict P0 0.697（0.654–0.775）、P3 0.619（0.383–0.821）；但当前头对扰动图仍正确 70.4%/59.4%，x→x′ 预测仅变 11.8%/9.0%，Δm⁺ −0.067/−0.024（幅度小且非单调）。**冲突 VERIFIED，语义错误因果 NOT ESTABLISHED**；不足以支持方向 A。
+
+**H2（LEBT 路由过度衰减）。** post-LEBT：P0 E_A 1.080 → E_A_g 0.084（gap −0.996），P3 0.894 → 0.208（gap −0.686）；Rt 0.128/0.121、Rl 0.136/0.131；P_A trace ~40.4/41.2、有效秩 63.8/63.7/64；ON/OFF 差异 ≤0.02 MSE。所需 `E_A≪E_A_g` 且高衰减的欠拟合签名**完全反向** → **H2 证伪**，方向 B 无依据。
+
+**H3（交互）。** 结果层协议交互 VERIFIED（P0 新任务 probe +0.56 vs P3 −1.01；A_last/F_last 方向不同），但 ON/OFF 的路由 gap、Rt/Rl、P_A 谱几乎相同 → 交互不在所假设的路由耦合通道，**机制 NOT IDENTIFIABLE**。C：rho_nominal P0 0.305/P3 0.391，rho_actual 0.220/0.272，κ 1.39/1.43（名义约 1.4×实际数量参考，仅为参考量）。D：P0 梯度余弦中位 −0.031（近正交），P3 +0.194（协同）；不足以决定 Pareto-safe。
+
+**裁决。** H1 未确立、H2 证伪、H3 仅结果层交互；不提议新算法、不进入 200ep。交付 `research/r358_s8/`（`R358_S8_DIAGNOSTIC_REPORT.md`、4 脚本、`outputs/` 10 文件含 4 矩阵、A/B/C/D 表、身份/哈希）。结果 `7c457a1480540ee1adee54c9f846e2506981a90d`，交 Brain 裁决。

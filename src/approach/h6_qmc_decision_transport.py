@@ -167,7 +167,8 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
     precision_student = _classifier_precision(appr, cov_student)
 
     # Teacher scores use the already-deployed old classifier state; student
-    # scores use the exact normalized Mahalanobis geometry after A_g transport.
+    # scores use the same normalized Mahalanobis formula after A_g transport,
+    # with moments estimated from the 256-node minibatch support subset.
     mu_teacher = mu_old
     precision_teacher = appr.covs_inverted.detach().float().index_select(0, class_ids)
     xq = x_query.reshape(-1, dim)

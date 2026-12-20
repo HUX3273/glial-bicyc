@@ -4741,3 +4741,17 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **读出分支。** `GLIA_EVAL_HYBRID_EARLY_TASKS=0` 且所有 `class_ca_states=0` → Ca gate 为常数 1，raw=Ca-gated=最终 readout；Pre-LEBT hybrid 组不存在，全部旧类走 raw-gated Mahalanobis。post-onset：P0 ON Δ +4.53 / OFF +6.17，P3 ON −47.39 / OFF −39.73（P3 绝对值受 95:5 类数不对称影响）；配对 ON−OFF Δ 在所有边界为负（P0 均值 −1.49pp、P3 −6.41pp），新样本被旧类预测比例 P0 +1.0pp（0.493→0.503）、P3 +1.6pp（0.608→0.625），per-class 旧类吸收仅 0.8–1.4%。
 
 **准确率连接与裁决。** canonical ON−OFF：P0 A_last −0.21、A_inc +0.013、F_last +0.47（更差）；P3 A_last −0.03、A_inc −0.065、F_last −0.63（更好）。新任务对角线 P0 +0.344、P3 −0.821；Δ竞争 vs 新任务 acc delta Spearman P3 +0.686（一致）、P0 −0.447（不一致）。**预注册裁决 Result E**：竞争几何变化存在且同源边界均值主导，但不能一致解释 P0/P3 准确率交互；Result A 仅在同源均值分量与 P3 局部成立，B/C/D 不选。未改算法、未进 200ep、未提候选。交付 `research/r359_geometry/`（报告 + 10 表 + 3 脚本）。结果 `f35f91f59c64297646197b38d4192211b3fbd409`，交 Brain 裁决。
+
+---
+
+## R360 离线裁决：R359 raw 竞争表非 canonical 读出（patch_eval_official 已确认）；normalized 几何效应近零；P0 task6/9 符号一致失败、task2/10 seed 不稳定 → Outcome 1+2
+
+**范围。** 仅离线；无 GPU/训练/算法改动/RAPG 继续/200ep。Source trace：R344(`56bab2f7`)、R351(`5b8a1513`)、R354(`8cdc0575`)、R359(`aab77199`) 四身份的 runner 均在 `main_incremental.main()` 前调用 `patch_eval_official()`；`lebt_active` 任务实际走 `super(lebt_mod.Appr,self).eval → bicycles.Appr.eval`，`is_normalization=True` 时 L2 归一化 query/mean 后用保存的 `covs_inverted`，无 Ca gate/hybrid。四类 runner 行号 427/433/448/456；`bicyc.py` 源哈希四身份均 `55d7744e…`。120 行 `evaluator_path_audit.csv`。
+
+**R359 更正。** 直接调用官方 evaluator 对照最大差 3.8e-6(TAw)/1.8e-6(tag)，验证数学一致；但 R359 原竞争表用 raw+clamp 距离，非 canonical。raw old-pred P0 0.436/0.425、P3 0.572/0.556；official normalized P0 0.511/0.514、P3 0.679/0.671；预测不一致 24–34%，rank Spearman 0.65–0.71。post-onset paired official ON−OFF old-pred：P0 −0.25pp、P3 +1.06pp。normalized 2×2 同源交叉反事实：P0 total +0.004（mean +0.003/precision +0.004/interaction −0.002），P3 +0.004（+0.004/+0.004/−0.004）——raw 的 −4.83/−5.36 均值主导效应在 canonical 坐标下消失。追加 `R359_ERRATUM.md`，原 R359 文件不改；score gap 单位改为 score units；分母明确化。
+
+**P0 覆盖重建。** R344/R330 三 seed 矩阵重算：aggregate A_last +0.233、A_inc +0.158、F_last −0.137。terminal per-task：task6 −1.63（0/3 正）、task9 −0.93（0/3 正）为符号一致失败；task2 −0.43（1/3 正）、task10 −0.50（1/3 正）seed 不稳定。task6 非即时 LEBT 崩塌：首激活 D_new −0.27，随后逐 stage 漂移为负；APG 首激活 task7 D_new −2.33 但终局 +0.43；task9 在获取时即负。无单一 onset 解释四失败任务。
+
+**feature norm。** 原始 query norm 中位 22.9→P0 27.0/P3 40.1，mean norm P0 15.2→15.9/P3 13.7→21.9；canonical 归一化后幅度不直接入分，post-norm nearest-mean cosine P0 0.709→0.633、P3 0.630→0.641 → 支持“训练/协方差间接效应”，不支持 readout-scale 直接解释。
+
+**裁决 Outcome 1+2**：raw-vs-canonical 不一致确认且 normalized 几何实质不同；normalized readout 无 R359 式任务失败签名，拒绝 raw-scale 解释；主线转向 LEBT/APG onset 与累积状态变化（task6/7 分开、task9 获取失败、task2/10 seed 不稳定）。未授权候选。交付 `research/r360_forensics/`（报告+erratum+14 表+3 脚本）。结果 `909dd74abdeb00c70fd5d2954ed64b638971982f`，交 Brain 裁决。

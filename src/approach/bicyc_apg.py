@@ -31,6 +31,7 @@ import torch
 
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
+from approach import r358_diag
 
 from approach.apg_geometry import (
     APG,
@@ -1077,6 +1078,12 @@ class Appr(OfficialAppr):
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()
+        # R358 telemetry only: preserve the current task's trained CE head for
+        # cross-model semantic checks at the next boundary. No training effect.
+        if r358_diag.enabled():
+            self._r358_head = copy.deepcopy(criterion.head).eval()
+            for _p in self._r358_head.parameters():
+                _p.requires_grad_(False)
 
         self._apg_emit({
             "event": "task_end",

@@ -23,6 +23,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from approach import r358_diag
+
 ENV_FLAG = "GLIA_H6_A_SUPPORT_PROBES"
 ENV_GEOM = "GLIA_H6_ASP_GEOMETRY"
 ENV_DIAG = "GLIA_H6_ASP_DIAG_PATH"
@@ -167,7 +169,7 @@ def _targeted_steps(x, mu_c, old_model, device, steps=N_STEPS):
 class ProbeSupport:
     """Class-balanced probe pool for one task boundary."""
 
-    def __init__(self, u_flat, v_flat, counts, rho, telemetry):
+    def __init__(self, u_flat, v_flat, counts, rho, telemetry, diag_stats=None):
         self.u_flat = u_flat          # (P, S)
         self.v_flat = v_flat          # (P, S)
         self.counts = counts          # (C_v,)
@@ -175,6 +177,9 @@ class ProbeSupport:
         self.rho = float(rho)
         self.telemetry = telemetry
         self.cv = int(counts.shape[0])
+        # R358 pure telemetry: records draws produced by the EXISTING sampling
+        # code. It never changes indices returned or the generator state.
+        self.diag_stats = diag_stats
 
     def sample(self, batch_size, generator):
         # valid classes uniform, probes within class uniform with replacement
@@ -183,7 +188,33 @@ class ProbeSupport:
         cnt = self.counts[cls]
         j = (r * cnt.float()).long().clamp_max(cnt - 1)
         flat = self.offsets[cls] + j
+        if self.diag_stats is not None:
+            try:
+                cc = np.bincount(cls.detach().cpu().numpy(), minlength=self.cv)
+                self.diag_stats["class_counts"] = [
+                    int(a + b) for a, b in zip(self.diag_stats["class_counts"], cc.tolist())]
+                uniq, reps = np.unique(flat.detach().cpu().numpy(), return_counts=True)
+                for u, n in zip(uniq.tolist(), reps.tolist()):
+                    k = str(int(u))
+                    self.diag_stats["probe_counts"][k] = int(
+                        self.diag_stats["probe_counts"].get(k, 0)) + int(n)
+                self.diag_stats["draws"] += int(batch_size)
+            except Exception:
+                pass
         return self.u_flat[flat], self.v_flat[flat]
+
+    def snapshot_diag(self):
+        if self.diag_stats is None:
+            return {}
+        return {
+            "N_t": self.diag_stats.get("N_t", 0),
+            "C_valid": self.cv,
+            "rho": self.rho,
+            "counts": self.counts.detach().cpu().tolist(),
+            "class_counts": list(self.diag_stats.get("class_counts", [])),
+            "probe_counts": dict(self.diag_stats.get("probe_counts", {})),
+            "draws": int(self.diag_stats.get("draws", 0)),
+        }
 
 
 def build_probe_support(appr, t, trn_loader, old_means, device,
@@ -227,6 +258,20 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
     for p in new_model.parameters():
         p.requires_grad_(False)
 
+    # R358 pure telemetry setup (diagnostic-only, default-off).
+    diag = r358_diag.enabled()
+    protocol = str(os.environ.get(r358_diag.ENV_PROTOCOL, "") or "?")
+    head = getattr(appr, "_r358_head", None) if diag else None
+    head_mode = bool(head.training) if head is not None else None
+    head_req = [p.requires_grad for p in head.parameters()] if head is not None else None
+    if head is not None:
+        head.eval()
+        for p in head.parameters():
+            p.requires_grad_(False)
+    labels = getattr(dataset, "labels", None)
+    task_offset = getattr(appr, "task_offset", None)
+    sem_rows_all = []
+
     t0 = time.time()
     try:
         # 1) clean-view old-model features for all current-task images
@@ -261,7 +306,8 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
             total_attempts += len(sel)
 
             # 2) targeted input-gradient steps (3 iterations)
-            x = _to_clean_tensor(images, sel, device).detach()
+            x_clean = _to_clean_tensor(images, sel, device).detach()
+            x = x_clean
             mu_c = mu[c].view(1, S)
             if geom == GEOM_MAHALANOBIS:
                 x = _targeted_steps_maha(x, mu_c, prec[c], old_model, device,
@@ -281,6 +327,55 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
                 n_acc = int(acc.sum().item())
                 accepted_counts.append(n_acc)
                 total_accepted += n_acc
+
+                if diag:
+                    # R358 telemetry A: cross-model semantic consistency.
+                    # Read-only; all model/head calls are no_grad + eval mode.
+                    b = int(u.shape[0])
+                    if geom == GEOM_MAHALANOBIS:
+                        d2 = _maha_dist2_batch(u, mu, prec, is_norm)
+                    else:
+                        zu = F.normalize(u, p=2, dim=-1) if is_norm else u
+                        zm = F.normalize(mu, p=2, dim=-1) if is_norm else mu
+                        d2 = torch.cdist(zu, zm) ** 2
+                    other = d2.clone()
+                    other[:, c] = float("inf")
+                    old_margin = other.min(dim=1).values - d2[:, c]
+                    logits_x = None
+                    logits_xp = None
+                    if head is not None:
+                        logits_x = head(new_model(_normalize(x_clean, device)))
+                        logits_xp = head(new_model(_normalize(x, device)))
+                    off = int(task_offset[t]) if task_offset is not None else 0
+                    pert_norm = (x - x_clean).reshape(b, -1).norm(dim=1)
+                    for i in range(b):
+                        y_gl = int(labels[sel[i]]) if labels is not None else -1
+                        y_loc = y_gl - off
+                        mx = None; mxp = None; px = None; pxp = None
+                        if logits_x is not None and 0 <= y_loc < logits_x.shape[1]:
+                            tmp = logits_x.clone(); tmp[:, y_loc] = -float("inf")
+                            mx = logits_x[:, y_loc] - tmp.max(dim=1).values
+                            px = logits_x.argmax(dim=1) + off
+                            tmp2 = logits_xp.clone(); tmp2[:, y_loc] = -float("inf")
+                            mxp = logits_xp[:, y_loc] - tmp2.max(dim=1).values
+                            pxp = logits_xp.argmax(dim=1) + off
+                        sem_rows_all.append({
+                            "protocol": protocol, "task_index": int(t), "old_class": int(c),
+                            "current_label": y_gl, "local_label": y_loc,
+                            "old_label_offset": off, "head_available": head is not None,
+                            "selected": True, "accepted": bool(acc[i]),
+                            "old_pred_xprime": int(pred[i]),
+                            "new_pred_x": int(px[i]) if px is not None else None,
+                            "new_pred_xprime": int(pxp[i]) if pxp is not None else None,
+                            "old_margin": float(old_margin[i]),
+                            "new_margin_x": float(mx[i]) if mx is not None else None,
+                            "new_margin_xprime": float(mxp[i]) if mxp is not None else None,
+                            "delta_new_margin": (float(mxp[i] - mx[i]) if mx is not None else None),
+                            "perturbation_norm": float(pert_norm[i]),
+                            "accepted_class_count": int(n_acc),
+                            "valid_class": bool(n_acc >= min_accept),
+                        })
+
                 if n_acc >= min_accept:
                     v = new_model(nx)[acc]
                     probes_u.append(u[acc].detach())
@@ -305,10 +400,16 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
             "geometry": geom,
         }
         _emit_diag(telemetry)
+        if diag:
+            r358_diag.sem_records(sem_rows_all)
         print(f"[r353-asp] task {t} geom={geom} C_old={C_old} C_valid={C_v} "
               f"acc={total_accepted}/{total_attempts} rho={rho:.4f} "
               f"gen_sec={telemetry['gen_sec']}", flush=True)
-        return ProbeSupport(u_flat, v_flat, counts, rho, telemetry)
+        diag_stats = None
+        if diag:
+            diag_stats = {"N_t": int(N_t), "draws": 0,
+                          "class_counts": [0] * C_v, "probe_counts": {}}
+        return ProbeSupport(u_flat, v_flat, counts, rho, telemetry, diag_stats=diag_stats)
     finally:
         # ---- restore encoder modes and requires_grad ----------------------
         for p, r in zip(old_model.parameters(), req_old):
@@ -317,6 +418,10 @@ def build_probe_support(appr, t, trn_loader, old_means, device,
             p.requires_grad_(r)
         old_model.train(modes[0])
         new_model.train(modes[1])
+        if head is not None:
+            for p, r in zip(head.parameters(), head_req):
+                p.requires_grad_(r)
+            head.train(head_mode)
 
 
 def _emit_diag(rec):

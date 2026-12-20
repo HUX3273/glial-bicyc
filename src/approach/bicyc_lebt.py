@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import r358_diag
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -715,6 +716,11 @@ class Appr(OfficialAppr):
             _asp = h6_support_probes.build_probe_support(
                 self, t, trn_loader, old_means, self.device, run_seed=_run_seed)
             _asp_gen = h6_support_probes.make_generator(_run_seed, t)
+        diag_pairs_old = None
+        diag_pairs_new = None
+        if r358_diag.enabled():
+            diag_pairs_old = []
+            diag_pairs_new = []
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -723,6 +729,9 @@ class Appr(OfficialAppr):
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
+                    diag_pairs_old.append(z_old.detach().to("cpu").clone())
+                    diag_pairs_new.append(z_new.detach().to("cpu").clone())
                 if _cap is not None and epoch == 0:
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
@@ -793,6 +802,9 @@ class Appr(OfficialAppr):
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
                 })
+        if r358_diag.enabled() and diag_pairs_old:
+            r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
+                                      diag_pairs_old[0], diag_pairs_new[0], _asp)
         return None
 
     # ---------------------------------------------------------------- hook 5
@@ -1253,6 +1265,11 @@ class Appr(OfficialAppr):
             else:
                 st_old = None
                 print("[ecafr] no frozen distiller / P_D -> A support disabled", flush=True)
+        diag_pairs_old = None
+        diag_pairs_new = None
+        if r358_diag.enabled():
+            diag_pairs_old = []
+            diag_pairs_new = []
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -1261,6 +1278,9 @@ class Appr(OfficialAppr):
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
+                    diag_pairs_old.append(z_old.detach().to("cpu").clone())
+                    diag_pairs_new.append(z_new.detach().to("cpu").clone())
                 if _cap is not None and epoch == 0:
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 if sh is not None:
@@ -1549,6 +1569,10 @@ class Appr(OfficialAppr):
                 ctl.transport_drift = ((disp @ ctl.U_new) ** 2).mean(0).sqrt().detach()
             if sh is not None:
                 ctl.shadow["tasks"].append(sh)
+
+        if r358_diag.enabled() and diag_pairs_old:
+            r358_diag.boundary_report(self, t, adapter, ctl,
+                                      diag_pairs_old[0], diag_pairs_new[0], _asp)
 
     @torch.no_grad()
     def _transport_overlap(self, A_g, means, covs, n_per=8):

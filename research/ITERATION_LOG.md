@@ -4827,3 +4827,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R367_FUSION10_P0_s0` rc=0 848.8s：A_last 19.24 vs 17.53（+1.71）、A_inc 30.619 vs 30.094（+0.525）、F_last 8.88 vs 10.24（−1.36）、终局 **9/10** → 四门槛全过。P3 `R367_FUSION10_P3_s0` rc=0 1779.9s：A_last 8.39 vs 7.42（+0.97）、A_inc 21.661 vs 20.947（+0.714）、终局 **14/20**（本系列首次达覆盖门槛），但 **F_last 13.58 vs 12.78（+0.80）** → 失败。相对 JD/TAL/GBJD 系列（描述）：P3 覆盖 12→13→14/20、F_last 14.08/14.16/14.12→13.58；P0 覆盖 8→7→9/10。组合改善覆盖与遗忘，但未清 P3 F_last 注册门槛。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R367_FUSION10_*`、`r367_runs/logs/`。交付 `research/r367_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `992b433d42d7ea91c7352acc72f70f3df55fd211`，交 Brain 裁决。
+
+---
+
+## R368 QMC-GC-C003 融合：分支同步后 Stage0 通过；Stage1 P0 四门槛通过 8/10，P3 F_last +0.23 与覆盖 12/20 失败 → 停止
+
+**分支同步。** PR #53 HEAD `9d34e792`（base `b2587831`），按要求与 executor HEAD `7987b14c` 合并到独立 `executor/r368-synced` HEAD `f8810ceb5`；仅 `ITERATION_LOG.md` 冲突，append-only 保留 R367 结果与 R368 设计两条记录。PR #53 未合并，R367 产物未改。Stage0：focused `tests.test_h6_invariant_ops` 29/29、全量 120/120 OK；C003→QMC-GC-C003 配置差仅 `quadrature_state_mode`，C003 router（efm_grad/adaptive rank/soft mask）保留，QMC Gaussian closure 生效，正常 transport-aware APG 路径保留（disable_apg_routing=False）；quadrature validation 与 fail-closed 通过；runner seed/diag 与 lambda_bi=2.95 验证；官方 evaluator/B0/FROZEN_H6_EFF 未改。
+
+**Stage1（10ep seed0）。** P0 `R368_C00310_P0_s0` rc=0 870.0s：A_last 18.86 vs 17.53（+1.33）、A_inc 30.466 vs 30.094（+0.373）、F_last 8.95 vs 10.24（−1.29）、终局 **8/10** → 四门槛全过。P3 `R368_C00310_P3_s0` rc=0 2030.5s：A_last 8.84 vs 7.42（+1.42）、A_inc 21.803 vs 20.947（+0.856），但 **F_last 13.01 vs 12.78（+0.23）**、终局 **12/20** → 两门槛失败。相对 R367（描述）：P3 F_last 差 +0.80→+0.23 缩小，但覆盖 14/20→12/20；P0 覆盖 9/10→8/10 仍过。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R368_C00310_*`、`r368_runs/logs/`。交付 `research/r368_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `def265f7ac9927b093aab1962848bc526252fb95`，交 Brain 裁决。

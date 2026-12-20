@@ -284,7 +284,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
                 f"variant {variant} requires quadrature_state_mode={VARIANT_TO_MODE[variant]!r}, got {mode!r}")
     elif mode != "off":
         raise RuntimeError(
-            f"quadrature_state_mode={mode!r} is only valid for variants PGQ/QMC-GC, got {variant!r}")
+            f"quadrature_state_mode={mode!r} is only valid for variants PGQ/QMC-GC/QMC-GC-DS, got {variant!r}")
     if mode == "off":
         return None
     if str(iusm_env) == "1":

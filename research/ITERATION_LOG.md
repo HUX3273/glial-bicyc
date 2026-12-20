@@ -4777,3 +4777,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage 1（10ep seed0，candidate cfg `a4ab00ba8fbf`）。** P0 `R362_DS10_P0_s0` rc=0 805.2s：A_last 19.21 vs B0 17.53（+1.68）、A_inc 30.533 vs 30.094（+0.439）、F_last 9.70 vs 10.24（−0.54）、终局正向 **7/10**（Task6 +2.1、Task9 +2.5）→ 四门槛全过。P3 `R362_DS10_P3_s0` rc=0 1929.1s：A_last 8.15 vs 7.42（+0.73）、A_inc 21.356 vs 20.947（+0.409），但 **F_last 16.92 vs 12.78（+4.14）**、终局正向 **10/20**（<14）→ 两门槛失败。baseline 为已存在 R351 B0-H6WEIGHT 10ep seed0（lambda_bi=2.95、class-order hash `88fdb256…`、数据 MD5 匹配），未重跑。
 
 **停止。** 按任务书“任一协议失败即停止、不就地调参”，未启动 30ep seeds 0/1/2，未启 200ep。P0 有收益但 P3 回归，候选不具备进入 30ep 的资格；交 Brain 裁决。原始矩阵/日志/manifests 保留在 `runs/R362_DS10_*` 与 `r362_runs/logs/`。交付 `research/r362_forensics/`（报告 + Stage0 verification + Stage1 results/deltas/manifests + 脚本）。结果 `99087976b63dca0f91388d72555c785357e67d06`，交 Brain。
+
+---
+
+## R363 QMC-GC-JD 10ep screen：Stage0 修复两处实现错误后通过；P0 四门槛通过 8/10，P3 F_last 与覆盖失败 12/20 → 按任务书停止，未进 30ep/200ep
+
+**范围。** Brain 分支 `brain/r363-qmc-gc-joint-decision` PR #49 原 HEAD `d41bad15`；不改算法、不调参。Stage0 发现并修复两处实现错误（均仅正确性）：`e8ce73d4` 补 `import math`（`_lowrank_old_scores` NameError），`70e1a2e1` 在 `pgq_state.VARIANT_TO_MODE` 注册 `QMC-GC-JD`（首次 launch 在 Appr 构造处 fail-closed 拒绝）。失败产物归档 `_ABORTED_*`/`*_attempt1.log`。修复后 targeted 5/5、全量 127/127 OK；QMC-GC-JD 生效且 R362 `use_qmc_decision_transport_loss=False`，lambda_bi=2.95、其他 arms off；`build_current_task_support()` 与官方 `create_distributions()` 的 mean/raw cov 最大差 0.0；Woodbury low-rank 与 dense official precision <2e-5；RNG 不变；梯度只到 adapter（backbone/旧均值/旧协方差/教师精度/当前统计均无梯度），冲突投影决策梯度占比 0.25；两条 adapter 路径均接入，首任务无旧类走原始 backward。运行 cfg `5dd20275e370`。
+
+**Stage1（10ep seed0）。** P0 `R363_JD10_P0_s0` rc=0 845.4s：A_last 18.96 vs B0 17.53（+1.43）、A_inc 30.641 vs 30.094（+0.547）、F_last 9.23 vs 10.24（−1.01）、终局正向 **8/10** → 四门槛全过（Task6 +4.4、Task9 +1.9）。P3 `R363_JD10_P3_s0` rc=0 1838.7s：A_last 8.37 vs 7.42（+0.95）、A_inc 21.138 vs 20.947（+0.190），但 **F_last 14.08 vs 12.78（+1.30）**、终局正向 **12/20**（<14）→ 两门槛失败。相对 R362：P0 7/10→8/10，P3 10/20→12/20、F_last 16.92→14.08（仅描述，不放宽门槛）。baseline 为 R351 B0-H6WEIGHT 10ep seed0，未重跑。
+
+**停止。** P3 未过 Stage1，按任务书不就地调参、不进 30ep seeds 0/1/2、不进 200ep。原始矩阵/日志/manifests 保留在服务器 `runs/R363_JD10_*` 与 `r363_runs/logs/`。交付 `research/r363_forensics/`（报告+Stage0 verification+Stage1 results/deltas/manifests+脚本）。结果 `be712b97d56627d62ecd0ac963f58d52df03e89e`，交 Brain 裁决。

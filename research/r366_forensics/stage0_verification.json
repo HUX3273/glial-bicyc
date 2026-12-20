@@ -1,0 +1,47 @@
+{
+ "candidate_config": {
+  "cycle_absent": true,
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "tal_absent": true,
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_qmc_adapter_cycle": "absent",
+  "use_qmc_decision_transport_loss": false,
+  "use_qmc_joint_decision_group_balance": true,
+  "use_qmc_joint_decision_loss": true,
+  "use_qmc_temporal_adjustment": "absent"
+ },
+ "gradient": {
+  "adapter_finite": true,
+  "fraction": 0.25
+ },
+ "historical_jd_config": {
+  "use_qmc_joint_decision_group_balance": false,
+  "use_qmc_joint_decision_loss": true
+ },
+ "loss_formula": {
+  "abs_diff_vs_half_sum": 0.0,
+  "group_balance": true,
+  "loss": 1.547441005706787,
+  "new": 1.4966861009597778,
+  "old": 1.5981959104537964,
+  "rng_unchanged": true
+ },
+ "path_wiring": {
+  "group_balance_call_count": 2,
+  "group_balance_flag_count": 2
+ },
+ "runner": {
+  "lambda_bi_2.95": true,
+  "margin_off": true,
+  "probes_off": true,
+  "variant_occurrences": 4
+ },
+ "variant_validation": {
+  "N": 512,
+  "S": 8,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 3,
+  "variant": "QMC-GC-GBJD"
+ }
+}

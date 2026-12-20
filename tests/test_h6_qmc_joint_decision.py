@@ -1,4 +1,4 @@
-"""R363 tests for QMC-GC joint old/new decision learning."""
+"""R365 tests for QMC-GC-JDTAL (joint decision + TAL, no adapter cycle)."""
 from __future__ import annotations
 
 import math
@@ -16,6 +16,7 @@ from approach.h6_qmc_joint_decision import (
     build_current_task_support,
     qmc_joint_decision_loss,
     backward_with_conflict_projection,
+    temporal_adjusted_cross_entropy,
     _lowrank_old_scores,
 )
 from approach.pgq_state import QuadratureState
@@ -43,6 +44,14 @@ class TestQMCJointDecision(unittest.TestCase):
         cfg = candidate_h6_config("QMC-GC-JD")
         self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
         self.assertTrue(cfg.use_qmc_joint_decision_loss)
+        self.assertFalse(cfg.use_qmc_decision_transport_loss)
+        self.assertFalse(cfg.use_qmc_temporal_adjustment)
+
+    def test_temporal_variant_registration(self):
+        cfg = candidate_h6_config("QMC-GC-JDTAL")
+        self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertTrue(cfg.use_qmc_joint_decision_loss)
+        self.assertTrue(cfg.use_qmc_temporal_adjustment)
         self.assertFalse(cfg.use_qmc_decision_transport_loss)
 
     def test_full_class_joint_loss_is_finite_and_differentiable(self):
@@ -139,6 +148,93 @@ class TestQMCJointDecision(unittest.TestCase):
         dense_diag = _official_scores(queries, means, precision_diag, True)
         woodbury_diag = _lowrank_old_scores(appr, queries, means, centered)
         self.assertLess(float((dense_diag - woodbury_diag).abs().max()), 2e-5)
+
+
+    def test_temporal_adjustment_recovers_vanilla_ce_at_balanced_fixed_point(self):
+        torch.manual_seed(31)
+        n_old, n_new = 4, 2
+        n_cls = n_old + n_new
+        q_max = 0.995 / (1.0 - 0.995)
+        q_star = q_max / float(n_cls + 1)
+        appr = SimpleNamespace(
+            _qjd_temporal_Q=torch.full((n_cls,), q_star),
+        )
+        logits = torch.randn(18, n_cls)
+        joint_targets = torch.arange(n_cls).repeat_interleave(3)
+        current_ids = torch.tensor([20, 21])
+        stream_targets = torch.tensor([20, 21, 20, 21, 20, 21])
+        loss, meta = temporal_adjusted_cross_entropy(
+            logits, joint_targets, stream_targets, current_ids,
+            n_old, appr, temperature=1.7,
+        )
+        expected = torch.nn.functional.cross_entropy(logits / 1.7, joint_targets)
+        self.assertLess(float((loss - expected).abs()), 1e-6)
+        self.assertAlmostEqual(float(meta["temporal_alpha"]), n_cls + 1.0, places=6)
+
+    def test_temporal_state_protects_absent_old_classes(self):
+        n_old, n_new = 4, 2
+        q_max = 0.995 / (1.0 - 0.995)
+        appr = SimpleNamespace()
+        logits = torch.randn(8, n_old + n_new)
+        joint_targets = torch.tensor([0,0,1,1,2,2,3,3])
+        current_ids = torch.tensor([20, 21])
+        stream_targets = torch.tensor([20,20,20,21,21,21])
+        q_old_initial = q_max / float(n_old + 1)
+        meta = None
+        loss = None
+        for _ in range(100):
+            loss, meta = temporal_adjusted_cross_entropy(
+                logits, joint_targets, stream_targets, current_ids,
+                n_old, appr, temperature=1.0,
+            )
+        q = appr._qjd_temporal_Q
+        self.assertTrue(torch.all(q[:n_old] < q_old_initial))
+        self.assertTrue(torch.all(q[n_old:] > 0))
+        self.assertTrue(torch.isfinite(loss))
+        self.assertLess(float(meta["temporal_old_weight_mean"]),
+                        float(meta["temporal_new_weight_mean"]))
+
+
+
+    def test_temporal_state_ignores_synthetic_joint_query_labels(self):
+        n_old, n_new = 3, 2
+        ids = torch.tensor([30, 31])
+        stream = torch.tensor([30, 31, 30, 31])
+        logits = torch.randn(7, n_old + n_new)
+        targets_a = torch.tensor([0, 0, 1, 1, 2, 3, 4])
+        targets_b = torch.tensor([4, 3, 2, 1, 0, 0, 1])
+        a, b = SimpleNamespace(), SimpleNamespace()
+        temporal_adjusted_cross_entropy(
+            logits, targets_a, stream, ids, n_old, a
+        )
+        temporal_adjusted_cross_entropy(
+            logits, targets_b, stream, ids, n_old, b
+        )
+        self.assertTrue(torch.allclose(a._qjd_temporal_Q, b._qjd_temporal_Q))
+
+    def test_temporal_state_expands_without_resetting_seen_classes(self):
+        n_old, n_new = 4, 2
+        appr = SimpleNamespace()
+        logits = torch.randn(6, n_old + n_new)
+        joint_targets = torch.arange(n_old + n_new)
+        ids = torch.tensor([20, 21])
+        stream = torch.tensor([20, 21, 20, 21])
+        temporal_adjusted_cross_entropy(
+            logits, joint_targets, stream, ids, n_old, appr
+        )
+        first_state = appr._qjd_temporal_Q.clone()
+
+        next_logits = torch.randn(8, n_old + n_new + 2)
+        next_targets = torch.arange(n_old + n_new + 2)[:8]
+        next_ids = torch.tensor([30, 31])
+        next_stream = torch.tensor([30, 31, 30, 31])
+        temporal_adjusted_cross_entropy(
+            next_logits, next_targets, next_stream, next_ids,
+            n_old + n_new, appr
+        )
+        self.assertEqual(appr._qjd_temporal_Q.numel(), n_old + n_new + 2)
+        self.assertTrue(torch.all(appr._qjd_temporal_Q[:n_old + n_new] <= first_state + 1e-6))
+        self.assertTrue(torch.all(appr._qjd_temporal_Q[n_old + n_new:] > 0))
 
     def test_conflict_projection_preserves_base_descent_direction(self):
         p = nn.Parameter(torch.tensor([0.5, 0.5]))

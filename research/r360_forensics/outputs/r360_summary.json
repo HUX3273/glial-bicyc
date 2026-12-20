@@ -1,0 +1,7 @@
+{
+ "n_rows": 56,
+ "n_perclass": 3170,
+ "n_cross": 253,
+ "max_abs_taw_diff": 3.814697265625e-06,
+ "max_abs_tag_diff": 1.7881393432617188e-06
+}

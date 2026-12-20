@@ -1,0 +1,85 @@
+{
+ "base_branch_at_taskbook": "ff8367cdfd46fff59caf7d5e8b7be11aec46f4d9",
+ "erratum_policy": "append-only; new versioned outputs in research/r360_forensics/outputs",
+ "families": [
+  {
+   "budget": 30,
+   "commit": "56bab2f78020",
+   "config": "c161a2f7f5f7",
+   "family": "R344",
+   "main_line": 429,
+   "patch_line": 427
+  },
+  {
+   "budget": 10,
+   "commit": "5b8a1513211a",
+   "config": "c161a2f7f5f7",
+   "family": "R351",
+   "main_line": 435,
+   "patch_line": 433
+  },
+  {
+   "budget": 30,
+   "commit": "8cdc05758d63",
+   "config": "f4846639c9f1",
+   "family": "R354",
+   "main_line": 450,
+   "patch_line": 448
+  },
+  {
+   "budget": 30,
+   "commit": "aab771990e33",
+   "config": "f4846639c9f1/c161a2f7f5f7",
+   "family": "R359",
+   "main_line": 458,
+   "patch_line": 456
+  }
+ ],
+ "matrix_acc_tag_sha256": {
+  "baseline_P0_s0": "0d01103e695ff4b255011e06a89af910125f8b78f1f3aa8f0bb2bde10f262ce1",
+  "baseline_P0_s1": "6811ab24658686038ca621d61b362b88ef1e53ebd5c445f9dfc137ddf782e5d6",
+  "baseline_P0_s2": "b3179ef1c6931a1a5d4ebeed4d1750ef9e3b806faa900624409838b008f237c2",
+  "baseline_P3_s0": "7f1971bc387e8f519b964ab88e09ae4983fb0256e3daacaac24927d621e824f3",
+  "baseline_P3_s1": "458bd470eb0f3c19bdb99ae5c5ea9cacd0b9369667b3544761d957244d4f246b",
+  "baseline_P3_s2": "bfc0266ed807d986010243e9ccb39e3fb318dcc4c9e7f62dff496100321e437e",
+  "candidate_P0_s0": "f608ddd9a15a2c9ef44f8e4684a139476d62ef68e4a80724811cc7ac6e7699f7",
+  "candidate_P0_s1": "91da4ac15a2e22f5ff12eaa79c2c390434e7b7bd459e4b9ba3ccf35759faa997",
+  "candidate_P0_s2": "29901f83919441d5dff8600f6b71f1e29eb7e7ea326beab0bc244466d649d8db",
+  "candidate_P3_s0": "3baf28d989dc23c0ed33027418aa4c2983cdf7a0c0a9e1357557b5054b3260c8",
+  "candidate_P3_s1": "7df7abb82642fbd4485b2fb17cf4faf357edca39ef27bdf5da3e1888ddbe99bc",
+  "candidate_P3_s2": "dbe7299e465bfc32c64abbac9e72cd269de20d30fd5a34426da93001a4791619"
+ },
+ "original_r359_outputs_immutable": true,
+ "r330_canonical": "research/r344_stage2/outputs/analysis/canonical_cells_full.json (B0 rows) / research/r330_evidence",
+ "r344_canonical": "research/r344_stage2/outputs/analysis/canonical_cells_full.json",
+ "r359_reference_hashes": {
+  "D-P0-OFF": "f608ddd9a15a",
+  "D-P0-ON": "dfb9ba86fb43",
+  "D-P3-OFF": "3baf28d989dc",
+  "D-P3-ON": "5768ca389a60"
+ },
+ "r359_state_root": "/data/hxz/fsccl74_h6_autoresearch/r359_runs",
+ "source_hashes": {
+  "56bab2f78020": {
+   "bicyc.py": "55d7744ecf47b6f9",
+   "bicyc_lebt.py": "a300324dc0e2d6e0",
+   "run_h6_reset.py": "a92a017ecd698049"
+  },
+  "5b8a1513211a": {
+   "bicyc.py": "55d7744ecf47b6f9",
+   "bicyc_lebt.py": "b499520b1ecac045",
+   "run_h6_reset.py": "dc1f2740dcbd1912"
+  },
+  "8cdc05758d63": {
+   "bicyc.py": "55d7744ecf47b6f9",
+   "bicyc_lebt.py": "0900b1a086a59f26",
+   "run_h6_reset.py": "66abe018ef13f5ed"
+  },
+  "aab771990e33": {
+   "bicyc.py": "55d7744ecf47b6f9",
+   "bicyc_lebt.py": "158fa9a571e713ea",
+   "run_h6_reset.py": "67c1b8e44fb72409"
+  }
+ },
+ "taskbook_commit": "292ceea4ad3422bf05d34b323e4bb4c20eda63d0"
+}

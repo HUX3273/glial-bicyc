@@ -1446,10 +1446,9 @@ class Appr(OfficialAppr):
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
                 _joint_loss = None
-                if bool(getattr(getattr(self, "_h6_cfg", None),
-                                "use_qmc_joint_decision_loss", False)):
-                    if _joint_support is None:
-                        raise RuntimeError("R363 joint decision support was not initialized")
+                if (bool(getattr(getattr(self, "_h6_cfg", None),
+                                 "use_qmc_joint_decision_loss", False))
+                        and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
                         self, A_g, old_means, old_covs, _joint_support, _pgq)
                     if _joint_loss is not None:

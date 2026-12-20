@@ -699,8 +699,11 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
                 "sbgcp_kd_norm_before": float(g_k.norm().item()),
                 "sbgcp_kd_norm_after": float(g_k.norm().item()),
                 "sbgcp_zero_norm_fraction": float((~valid_all).float().mean().item()),
+                "sbgcp_mode_valid_fraction": [
+                    float(x) for x in valid_all.float().mean(dim=0).cpu().tolist()],
                 "sbgcp_mode_conflict_fraction": [
-                    float(x) for x in conflict_all.float().mean(dim=0).cpu().tolist()],
+                    float(x) for x in (conflict_all.float().sum(dim=0) /
+                                       valid_all.float().sum(dim=0).clamp_min(1.0)).cpu().tolist()],
                 "sbgcp_mode_attenuation_mean": [
                     float(x) for x in attenuation.mean(dim=0).cpu().tolist()],
             })

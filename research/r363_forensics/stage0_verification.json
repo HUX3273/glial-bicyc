@@ -1,0 +1,45 @@
+{
+ "current_support_parity": {
+  "class_ids": [
+   0,
+   1
+  ],
+  "cov_raw_max_abs": 0.0,
+  "mean_max_abs": 0.0,
+  "shape": [
+   2,
+   48
+  ]
+ },
+ "gradient_checks": {
+  "adapter_grads_finite": true,
+  "backbone_grad_none": true,
+  "conflict_projected": false,
+  "decision_gradient_fraction": 0.25,
+  "new_stats_grad_none": true,
+  "old_covs_grad_none": true,
+  "old_means_grad_none": true,
+  "teacher_precision_grad_none": true
+ },
+ "rng_unchanged": true,
+ "runner_defaults": {
+  "a_rmar_off": true,
+  "a_support_probes_off": true,
+  "lambda_bi_2.95": true,
+  "margin_arm_off": true
+ },
+ "variant_config": {
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_qmc_decision_transport_loss": false,
+  "use_qmc_joint_decision_loss": true
+ },
+ "variant_validation": {
+  "N": 512,
+  "S": 8,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 3,
+  "variant": "QMC-GC-JD"
+ }
+}

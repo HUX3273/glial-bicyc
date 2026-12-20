@@ -88,7 +88,7 @@ The official evaluator, B0, `FROZEN_H6_EFF`, `lambda_bi=2.95`, QMC transport est
 
 Run focused and full CPU suites. Expected focused suite: 33 tests (29 existing + 4 R370 tests); report exact count. Then verify dynamically:
 1. `candidate_h6_config("QMC-GC-C003-ODGP")` differs from C003 only by `quadrature_state_mode`; APG routing is not disabled.
-2. QMC-GC mode, N=10000, S=64, full covariance and run-seed/diagnostic wiring are active.
+2. QMC-GC mode, N=10000, S=64 and full covariance are active. **For the exact candidate string `QMC-GC-C003-ODGP`, assert both runner branches explicitly match it:** the `GLIA_H6_RUN_SEED` injection allowlist must set `GLIA_H6_RUN_SEED=str(args.seed)`, and the PGQ diagnostic-path allowlist must set both diagnostic paths. A generic check that the injection code exists is insufficient; verify the candidate-specific membership and inspect the generated `env.json` for the actual run.
 3. C003 router is live with `efm_grad`, adaptive rank 2–12 and soft spectral mask.
 4. APG mode is `plastic`; R370 fusion arm is `lebt_apg_overlap_conditioned_old_discriminative_gradient`; LEBT remains active.
 5. At every eligible LEBT batch, ODGP obtains the live `U_old/_e_old` C003 basis; missing basis while LEBT is active must raise, never silently fall back.

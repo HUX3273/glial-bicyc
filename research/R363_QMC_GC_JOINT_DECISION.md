@@ -52,7 +52,7 @@ Estimate differentiable transported moments:
 hatmu_c=rac1{N_s}sum_nY_{c,n},qquad
 hatSigma_c=rac1{N_s-1}sum_n(Y_{c,n}-hatmu_c)(Y_{c,n}-hatmu_c)^	op.
 ]
-The same two-stage covariance sequence is applied as in the deployed pipeline: state-write shrinkage, evaluation shrinkage (3.0), symmetrization, and `norm_cov` when normalization is enabled. The 64-node training estimate is deliberately regularized by the official shrinkage; the actual state write still uses the unchanged full QMC-GC design.
+The same two-stage covariance sequence is applied as in the deployed pipeline: state-write shrinkage, evaluation shrinkage (3.0), symmetrization, and `norm_cov` when normalization is enabled. The 64-node training estimate is deliberately regularized by the official shrinkage; the actual state write still uses the unchanged full QMC-GC design. The regularized covariance is a scalar diagonal shell plus a rank-at-most-63 sample covariance, so old-class Mahalanobis scores are evaluated by the Woodbury identity using a 64×64 inverse rather than a 512×512 inverse. A focused test compares this low-rank score path against the dense official precision calculation.
 
 ### 2.3 One joint old+new Mahalanobis classifier
 
@@ -137,7 +137,7 @@ State mode: `qmc_gaussian_closure`
 Baseline alignment: `lambda_bi=2.95`.
 
 Files added/changed:
-- `src/approach/h6_qmc_joint_decision.py`: current-task Gaussian support builder, all-old-class QMC moment transport, full old+new Mahalanobis joint CE, and conflict-projected gradient synthesis.
+- `src/approach/h6_qmc_joint_decision.py`: current-task Gaussian support builder (with global RNG preservation), all-old-class QMC moment transport, Woodbury-exact old-class Mahalanobis scores, full old+new joint CE, and conflict-projected gradient synthesis.
 - `src/approach/bicyc_lebt.py`: activates the joint objective in both unrouted and routed QMC-GC adapter paths; builds current-task statistics once per task, not once per minibatch.
 - `src/approach/h6_invariant_ops.py`: adds the candidate config flag.
 - `src/approach/glia61/config.py`: registers `QMC-GC-JD`.

@@ -38,38 +38,38 @@ QMC-GC replaces the random Monte-Carlo cloud used to transport each stored old-c
 ## 2. Source-grounded mathematical coupling
 
 Let the stored old-class Gaussian at boundary t be
-\`\`\`
+```
 X_(c,t) ~ Normal(mu_(c,t), Sigma_(c,t))
 A_t : R^S -> R^S
-\`\`\`
+```
 where A_t is the task-local LEBT adapter trained by the existing H6 procedure.
 
 The exact pushforward moments are
-\`\`\`
+```
 mu*_(c,t+1)    = E[A_t(X_(c,t))]
 Sigma*_(c,t+1) = Cov[A_t(X_(c,t))]
-\`\`\`
+```
 
 QMC-GC approximates these moments using a deterministic whitened Sobol-normal design z_i:
-\`\`\`
+```
 x_(c,i)             = mu_(c,t) + L_(c,t) z_i
 mu_hat_(c,t+1)      = (1/N) sum_i A_t(x_(c,i))
 Sigma_hat_(c,t+1)   = (1/(N-1)) sum_i (A_t(x_(c,i))-mu_hat_c)
                                       (A_t(x_(c,i))-mu_hat_c)^T
-\`\`\`
-The deployed code writes \`means[c]\`, \`covs[c]\`, and \`covs_raw[c]\` from these mapped samples. The same N=10000, S=64, run-seed derivation, covariance processing and adaptation strategy are retained; R368 does not tune them.
+```
+The deployed code writes `means[c]`, `covs[c]`, and `covs_raw[c]` from these mapped samples. The same N=10000, S=64, run-seed derivation, covariance processing and adaptation strategy are retained; R368 does not tune them.
 
 At the next task boundary, C003 constructs the class-centre matrix M whose c-th row is mu_c^T, the centring matrix H = I - 11^T/C_old, and the scatter
-\`\`\`
+```
 G_t = (1/C_old) M^T H M
-\`\`\`
-The real C003 code's \`grad_z = centres - centres.mean(0)\` gives exactly this scatter up to the common 1/C_old scale. C002's one-centre-per-class between-class scatter gives the same matrix because its within-class term is zero. Since eigenvectors, participation ratio and relative spectral weights are invariant to a common positive scalar, the two paths yield the same weighted discriminative projector.
+```
+The real C003 code's `grad_z = centres - centres.mean(0)` gives exactly this scatter up to the common 1/C_old scale. C002's one-centre-per-class between-class scatter gives the same matrix because its within-class term is zero. Since eigenvectors, participation ratio and relative spectral weights are invariant to a common positive scalar, the two paths yield the same weighted discriminative projector.
 
 C003 then builds the old-space weighted projector
-\`\`\`
+```
 P_old = U_old diag(w) U_old^T
 M_A   = alpha I + (1-alpha) P_old
-\`\`\`
+```
 and uses it in the existing LEBT directional operators. The M_D bridge is unchanged.
 
 **The key non-additive coupling:** QMC-GC determines the transported class centres that become the next boundary's M; C003 turns those same centres into the next task's discriminative routing basis. Thus R368 is not merely “two switches turned on.” It tests whether lower-error Gaussian moment transport yields a more stable/useful class-centre scatter, which in turn yields a better LEBT old-space routing projector.
@@ -77,25 +77,25 @@ and uses it in the existing LEBT directional operators. The M_D bridge is unchan
 ### First-order perturbation analysis
 
 Let exact transported centres be mu*_c, QMC errors be e_c = mu_hat_c - mu*_c, and define centred matrices with rows
-\`\`\`
+```
 d_c = mu*_c - mean_c(mu*_c)
 r_c = e_c - mean_c(e_c)
-\`\`\`
+```
 Then the scatter perturbation is exactly
-\`\`\`
+```
 Delta_G = G_hat - G
         = (D^T R + R^T D + R^T R) / C_old
-\`\`\`
+```
 Therefore
-\`\`\`
+```
 ||Delta_G||_2 <= (2 ||D||_2 ||R||_2 + ||R||_2^2) / C_old
-\`\`\`
+```
 A common-mode shift in all class means cancels under centring; class-dependent transport errors are what rotate the discriminative basis.
 
 If the top-k eigengap is gap_k = lambda_k(G) - lambda_(k+1)(G) > 0, Davis-Kahan gives
-\`\`\`
+```
 ||sin Theta(U_hat_k, U_k)||_2 <= ||Delta_G||_2 / gap_k
-\`\`\`
+```
 C003's adaptive rank and soft spectral weights then convert this basis into a weighted projector. This is the mathematical bridge: improving class-dependent moment-estimation error can reduce routing-subspace error, particularly when the discriminative eigengap is not tiny.
 
 **What is and is not proved:** Sobol/QMC can reduce integration error for sufficiently regular, effectively low-dimensional integrands; the GELU adapter is smoother than a hard-threshold map. But a finite deterministic design has bias and no universal improvement guarantee in 64 dimensions. The eigengap can also be small. So the derivation motivates the fusion and its falsifier; it does not prove that QMC-GC always improves the C003 basis. The run must measure actual end-to-end gains.

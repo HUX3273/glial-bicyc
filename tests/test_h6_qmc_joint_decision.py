@@ -197,6 +197,23 @@ class TestQMCJointDecision(unittest.TestCase):
                         float(meta["temporal_new_weight_mean"]))
 
 
+
+    def test_temporal_state_ignores_synthetic_joint_query_labels(self):
+        n_old, n_new = 3, 2
+        ids = torch.tensor([30, 31])
+        stream = torch.tensor([30, 31, 30, 31])
+        logits = torch.randn(7, n_old + n_new)
+        targets_a = torch.tensor([0, 0, 1, 1, 2, 3, 4])
+        targets_b = torch.tensor([4, 3, 2, 1, 0, 0, 1])
+        a, b = SimpleNamespace(), SimpleNamespace()
+        temporal_adjusted_cross_entropy(
+            logits, targets_a, stream, ids, n_old, a
+        )
+        temporal_adjusted_cross_entropy(
+            logits, targets_b, stream, ids, n_old, b
+        )
+        self.assertTrue(torch.allclose(a._qjd_temporal_Q, b._qjd_temporal_Q))
+
     def test_temporal_state_expands_without_resetting_seen_classes(self):
         n_old, n_new = 4, 2
         appr = SimpleNamespace()

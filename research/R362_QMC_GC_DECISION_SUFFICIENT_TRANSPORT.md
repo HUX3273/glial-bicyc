@@ -44,6 +44,8 @@ R360 established that the runner calls `patch_eval_official()` before `main_incr
 
 This correction matters: R362 uses the **actual official normalized Mahalanobis score**, not the old raw-score/Ca-gate assumption. The R360 parity audit reported maximum differences of (3.8\times10^{-6}) (TAw) and (1.8\times10^{-6}) (tag) between the official evaluator and its canonical reconstruction.
 
+A direct R344-source (`56bab2f7`) versus R361-base (`3d93d26f`) comparison also confirmed: `src/approach/pgq_state.py` is byte-identical; `src/approach/glia61/config.py` is byte-identical; and the runner's `patch_eval_official()` implementation is byte-identical. `bicyc_lebt.py` has later R346/R358/R359 capture and diagnostic hooks, plus optional margin/probe hooks, but their environment gates default off; the HarmonicBalance/FRI controller also defaults off (`GLIA_BH=0`). Thus the R344 QMC-GC state mechanism is retained on the R361 base, while Stage 0 still verifies every optional hook is inert in the resolved run configuration. This is why the branch continues the same algorithm instead of importing a different candidate.
+
 R361 then withdrew the invalid cross-stage onset DiD and used fixed task columns. Its task-level findings are consistent with two distinct pressures:
 - P0 Task 6: not a first-acquisition failure and not an immediate LEBT-onset collapse; the negative drift accumulates after acquisition.
 - P0 Task 9: acquisition is already negative in all three seeds.

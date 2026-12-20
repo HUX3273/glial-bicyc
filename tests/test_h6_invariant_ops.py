@@ -21,6 +21,7 @@ from approach.h6_invariant_ops import (
     mahalanobis_predictive_fisher_matrix, readout_metric_from_fisher,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
+from approach.pgq_state import validate_quadrature_config
 
 
 def finite(x):
@@ -600,6 +601,30 @@ class TestH6InvariantOps(unittest.TestCase):
         loss.backward()
         self.assertTrue(bool(torch.isfinite(z_map.grad).all()))
         self.assertGreater(float(z_map.grad.abs().sum()), 0.0)
+
+
+    def test_r367_qmc_gc_c019_is_exact_orthogonal_composition(self):
+        self.assertIn("QMC-GC-C019", candidate_h6_config_ids())
+        qmc = candidate_h6_config("QMC-GC")
+        fused = candidate_h6_config("QMC-GC-C019")
+        self.assertEqual(fused.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertTrue(fused.disable_apg_routing)
+        from dataclasses import asdict
+        qmc_dict, fused_dict = asdict(qmc), asdict(fused)
+        diff = [key for key in qmc_dict if qmc_dict[key] != fused_dict[key]]
+        self.assertEqual(diff, ["disable_apg_routing"])
+        validated = validate_quadrature_config(
+            "QMC-GC-C019", fused.quadrature_state_mode, 10000, 64, "full", "2", "0")
+        self.assertEqual(validated, {
+            "variant": "QMC-GC-C019", "mode": "qmc_gaussian_closure",
+            "N": 10000, "S": 64, "run_seed": 2,
+        })
+        with self.assertRaises(RuntimeError):
+            validate_quadrature_config(
+                "QMC-GC-C019", "off", 10000, 64, "full", "2", "0")
+        with self.assertRaises(RuntimeError):
+            validate_quadrature_config(
+                "QMC-GC-C019", "qmc_gaussian_closure", 10000, 64, "full", "", "0")
 
 
 if __name__ == "__main__":

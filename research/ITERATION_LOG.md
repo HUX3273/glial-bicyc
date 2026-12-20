@@ -4817,3 +4817,12 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R366_GBJD10_P0_s0` rc=0 857.5s：A_last 19.17 vs 17.53（+1.64）、A_inc 30.660 vs 30.094（+0.567）、F_last 9.39 vs 10.24（−0.85）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R366_GBJD10_P3_s0` rc=0 2015.8s：A_last 8.73 vs 7.42（+1.31）、A_inc 21.381 vs 20.947（+0.434），但 **F_last 14.12 vs 12.78（+1.34）**、终局 **13/20**（<14）→ 两门槛失败。相对 R363/R365（描述）：P3 覆盖 12/20→13/20、A_last 8.37/8.20→8.73，但 F_last 仍 ~14.1；group balance 未关闭 P3 缺口；P0 覆盖 8/10→7/10 仍过。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R366_GBJD10_*`、`r366_runs/logs/`。交付 `research/r366_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `dbbfffec749dc713f389f4955c9a26c2b727a1e5`，交 Brain 裁决。
+
+## R367 — QMC-GC × C019 complementary 30ep fusion implemented (awaiting Stage 0)
+
+**Research decision.** R333 C019 is a 30ep ×3 candidate with favourable mean deltas on both protocols: P0 +0.650/+0.159/−0.177 and P3 +1.823/+0.864/−0.330 for A_last/A_inc/F_last. R344 QMC-GC also has favourable three-metric aggregate means on both: P0 +0.233/+0.158/−0.137 and P3 +1.727/+0.823/−0.373; its strict terminal coverage is P0 6/10 (fails current 7/10) and P3 16/20 (passes 14/20). C019's 200ep result failed both accuracy metrics on both protocols, so no long-horizon inference is made. R367 tests the complementary composition, not either parent again.
+
+**Mechanism composition.** C019 removes APG's feature-gradient preconditioner from the CE/anti-collapse plastic channel; QMC-GC independently changes only the deterministic quadrature estimator used to map old Gaussian sufficient statistics through the task-local adapter. No new loss or controller is introduced. Candidate `QMC-GC-C019` differs from QMC-GC by exactly `disable_apg_routing=True`, while retaining `quadrature_state_mode=qmc_gaussian_closure`.
+
+**Implementation.** Brain branch `brain/r367-qmc-gc-c019-fusion`, based on executor HEAD `b2587831d63183e2b0b9ea3e6a747d5dcfca18d7`. Added variant registry, quadrature-mode validation mapping, APG identity dispatch/runtime guard, runner seed/diagnostic wiring, exact-composition unit test, and `research/R367_QMC_GC_C019_FUSION.md` with derivation and staged Executor taskbook. No training run or metric is claimed by Brain. Stage 0 must pass before 10ep seed-0 P0/P3; both protocols must pass all three aggregate metrics and 70% terminal coverage before 30ep ×3. No 200ep authorized.
+

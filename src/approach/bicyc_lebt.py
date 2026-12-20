@@ -771,7 +771,10 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, adapter, old_means, old_covs, _joint_support, _pgq)
+                        self, adapter, old_means, old_covs, _joint_support, _pgq,
+                        group_balance=bool(getattr(
+                            getattr(self, "_h6_cfg", None),
+                            "use_qmc_joint_decision_group_balance", False)))
                     if _joint_loss is not None:
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())
@@ -779,6 +782,9 @@ class Appr(OfficialAppr):
                         if int(_joint_meta["step"]) % 100 == 0:
                             print(f"[qmc-gc-jd] task={int(t)} step={int(_joint_meta['step'])} "
                                   f"L={float(_joint_meta['joint_decision_loss']):.4g} "
+                                  f"Lo={float(_joint_meta['old_group_loss']):.4g} "
+                                  f"Ln={float(_joint_meta['new_group_loss']):.4g} "
+                                  f"gb={bool(_joint_meta['group_balance'])} "
                                   f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
                                   f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
                                   f"conflict={_joint_grad_meta['gradient_conflict_projected']}",
@@ -1450,7 +1456,10 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, A_g, old_means, old_covs, _joint_support, _pgq)
+                        self, A_g, old_means, old_covs, _joint_support, _pgq,
+                        group_balance=bool(getattr(
+                            getattr(self, "_h6_cfg", None),
+                            "use_qmc_joint_decision_group_balance", False)))
                     if _joint_loss is not None:
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())
@@ -1458,6 +1467,9 @@ class Appr(OfficialAppr):
                         if int(_joint_meta["step"]) % 100 == 0:
                             print(f"[qmc-gc-jd] task={int(t)} step={int(_joint_meta['step'])} "
                                   f"L={float(_joint_meta['joint_decision_loss']):.4g} "
+                                  f"Lo={float(_joint_meta['old_group_loss']):.4g} "
+                                  f"Ln={float(_joint_meta['new_group_loss']):.4g} "
+                                  f"gb={bool(_joint_meta['group_balance'])} "
                                   f"old_acc={float(_joint_meta['old_support_accuracy']):.3f} "
                                   f"new_acc={float(_joint_meta['new_support_accuracy']):.3f} "
                                   f"conflict={_joint_grad_meta['gradient_conflict_projected']}",

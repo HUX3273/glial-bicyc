@@ -36,7 +36,8 @@ from scipy.special import ndtri
 MODES = ("off", "persistent", "qmc_gaussian_closure")
 VARIANT_TO_MODE = {"PGQ": "persistent", "QMC-GC": "qmc_gaussian_closure",
                     "QMC-GC-DS": "qmc_gaussian_closure",
-                    "QMC-GC-JD": "qmc_gaussian_closure"}
+                    "QMC-GC-JD": "qmc_gaussian_closure",
+                    "QMC-GC-GBJD": "qmc_gaussian_closure"}
 
 # Predeclared numerical tolerances for the whitened quadrature design.
 DESIGN_MEAN_TOL = 1e-4

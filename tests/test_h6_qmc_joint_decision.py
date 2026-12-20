@@ -44,6 +44,11 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
         self.assertTrue(cfg.use_qmc_joint_decision_loss)
         self.assertFalse(cfg.use_qmc_decision_transport_loss)
+        gb = candidate_h6_config("QMC-GC-GBJD")
+        self.assertEqual(gb.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertTrue(gb.use_qmc_joint_decision_loss)
+        self.assertTrue(gb.use_qmc_joint_decision_group_balance)
+        self.assertFalse(gb.use_qmc_decision_transport_loss)
 
     def test_full_class_joint_loss_is_finite_and_differentiable(self):
         torch.manual_seed(17)
@@ -77,6 +82,9 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertEqual(meta["old_classes"], n_old)
         self.assertEqual(meta["new_classes"], n_new)
         self.assertEqual(meta["query_count"], n_old * 8 + n_new * 8)
+        self.assertFalse(meta["group_balance"])
+        self.assertTrue(torch.isfinite(meta["old_group_loss"]))
+        self.assertTrue(torch.isfinite(meta["new_group_loss"]))
         self.assertEqual(appr._qjd_step, 1)
         self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
 
@@ -84,6 +92,17 @@ class TestQMCJointDecision(unittest.TestCase):
         grads = [p.grad for p in adapter.parameters()]
         self.assertTrue(any(g is not None and g.abs().sum() > 0 for g in grads))
         self.assertTrue(all(g is None or torch.isfinite(g).all() for g in grads))
+
+        # R366: explicit group balancing must average the two group means,
+        # not weight them by their different class counts.
+        appr_gb = _Appr(dim, old_means, old_covs)
+        loss_gb, meta_gb = qmc_joint_decision_loss(
+            appr_gb, adapter, old_means, old_covs, current, pgq,
+            group_balance=True)
+        self.assertTrue(meta_gb["group_balance"])
+        expected = 0.5 * (meta_gb["old_group_loss"] + meta_gb["new_group_loss"])
+        self.assertTrue(torch.allclose(loss_gb.detach(), expected, atol=1e-7, rtol=1e-6))
+        self.assertTrue(torch.isfinite(loss_gb))
 
 
     def test_current_task_support_is_balanced_and_rng_neutral(self):

@@ -199,8 +199,9 @@ def _lowrank_old_scores(appr, queries: torch.Tensor, means: torch.Tensor,
 def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
                             old_covs: torch.Tensor,
                             current: CurrentTaskSupport,
-                            pgq) -> tuple[torch.Tensor | None, dict]:
-    """Full old+new class-balanced Mahalanobis CE through the existing A_g.
+                            pgq, group_balance: bool = False
+                            ) -> tuple[torch.Tensor | None, dict]:
+    """Full old+new Mahalanobis CE through the existing A_g.
 
     Every old class participates in the classifier bank on every adapter step.
     Per-class QMC support estimates the transported old Gaussian moments; an
@@ -208,6 +209,8 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
     exact Gaussian statistics of the current task and balanced real feature
     queries.  Both query populations are scored against the same complete
     classifier with the exact normalized-Mahalanobis geometry used at eval.
+    With group_balance=False, preserve R363 per-query mean CE. With True,
+    use 0.5*mean(CE_old)+0.5*mean(CE_current), invariant to group sizes.
     """
     n_old = int(old_means.shape[0])
     n_new = int(current.means.shape[0])
@@ -289,7 +292,26 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
 
     # Dimensionless temperature from the actual all-class score spread.
     temperature = logits.detach().std(dim=1, unbiased=False).median().clamp_min(1.0)
-    loss = F.cross_entropy(logits / temperature, targets)
+    scaled_logits = logits / temperature
+    if group_balance:
+        # Equal group influence: each side contributes half, irrespective of
+        # how many old vs current classes the protocol places in this task.
+        # Each class remains equally weighted within its own group.
+        old_count = n_old * N_OLD_QUERY
+        old_per_query = F.cross_entropy(
+            scaled_logits[:old_count], old_targets, reduction="none")
+        new_per_query = F.cross_entropy(
+            scaled_logits[old_count:], new_targets, reduction="none")
+        loss_old = old_per_query.mean()
+        loss_new = new_per_query.mean()
+        loss = 0.5 * (loss_old + loss_new)
+    else:
+        # Preserve R363's exact per-class weighting for the historical variant.
+        loss = F.cross_entropy(scaled_logits, targets)
+        loss_old = F.cross_entropy(
+            scaled_logits[:n_old * N_OLD_QUERY], old_targets)
+        loss_new = F.cross_entropy(
+            scaled_logits[n_old * N_OLD_QUERY:], new_targets)
     if not bool(torch.isfinite(loss).item()):
         raise RuntimeError("R363 joint decision loss is non-finite")
 
@@ -305,6 +327,9 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
         "query_count": int(targets.numel()),
         "temperature": temperature.detach(),
         "joint_decision_loss": loss.detach(),
+        "old_group_loss": loss_old.detach(),
+        "new_group_loss": loss_new.detach(),
+        "group_balance": bool(group_balance),
         "old_support_accuracy": old_acc.detach(),
         "new_support_accuracy": new_acc.detach(),
     }

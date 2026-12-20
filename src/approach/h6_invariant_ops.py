@@ -131,6 +131,11 @@ class H6InvariantConfig:
     # R363: full old+new Gaussian Mahalanobis classifier objective for A_g.
     use_qmc_joint_decision_loss: bool = False
 
+    # R366: equalize the old-query and current-query groups in the joint CE,
+    # rather than allowing their relative contribution to scale with the
+    # protocol's old/new class-count ratio.
+    use_qmc_joint_decision_group_balance: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

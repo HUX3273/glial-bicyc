@@ -605,16 +605,19 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
     """Resolve SGCP conflict independently in identifiable C003 spectral blocks.
 
     For sample i and spectral block b, let p_ib=U_b^T g_p,i and
-    q_ib=U_b^T g_k,i. Define the block cosine c_ib using the block's mean
-    normalized spectral weight. The plastic block is contracted only when its
-    own cosine is negative:
-        rho_ib = max(0, -c_ib)
-        p'_ib = (I - rho_ib * wbar_b I) p_ib.
+    q_ib=U_b^T g_k,i. Let D_i=||sqrt(W)p_i|| ||sqrt(W)q_i||. The block's
+    negative cross contribution is
+        eta_ib = max(0, -w_b <p_ib,q_ib>) / (D_i + eps),
+    where w_b is the minimum normalized weight in the block. Then
+        p'_ib = (1 - eta_ib) p_ib.
 
-    A singleton block is a mode-resolved gate. Numerically degenerate modes
-    share one gate, preserving invariance to arbitrary rotations within their
-    eigenspace. Every contraction eigenvalue lies in [0,1], so the operator is
-    symmetric PSD and non-expansive. The KD gradient is unchanged.
+    This is a non-cancelling decomposition of SGCP's signed cross term:
+    positive blocks cannot cancel a negative block, while the common global
+    denominator keeps every eta in [0,1] and the sum of block doses <= 1.
+    A singleton block is mode-resolved. Numerically degenerate modes share one
+    gate, preserving invariance to arbitrary rotations within their eigenspace.
+    Every contraction eigenvalue lies in [0,1], so the operator is symmetric
+    PSD and non-expansive. The KD gradient is unchanged.
     """
     if grad_plastic.ndim != 2 or grad_kd.shape != grad_plastic.shape:
         raise ValueError("SBGCP gradients must share [B,D] shape")
@@ -641,6 +644,9 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
         w = (w0 / w0.max().clamp_min(float(eps))).clamp(0.0, 1.0)
         p = g_p @ u
         q = g_k @ u
+        norm_p_global = (w.unsqueeze(0) * p.square()).sum(dim=1).clamp_min(0.0).sqrt()
+        norm_q_global = (w.unsqueeze(0) * q.square()).sum(dim=1).clamp_min(0.0).sqrt()
+        global_denom = norm_p_global * norm_q_global + float(eps)
         attenuation = torch.zeros_like(p)
         valid_all = torch.zeros((p.shape[0], p.shape[1]), device=p.device,
                                 dtype=torch.bool)
@@ -652,7 +658,9 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
 
         for block in blocks:
             idx = torch.as_tensor(block, device=p.device, dtype=torch.long)
-            wb = w.index_select(0, idx).mean()
+            # The minimum block weight is rotation-invariant and conservative:
+            # it guarantees the normalized negative block contribution is <= 1.
+            wb = w.index_select(0, idx).min()
             pb = p.index_select(1, idx)
             qb = q.index_select(1, idx)
             # Within a numerically degenerate block, use the common block
@@ -662,14 +670,14 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
             dot_b = wb * (pb * qb).sum(dim=1)
             valid = (np_b >= float(eps)) & (nq_b >= float(eps))
             cosine = (dot_b / (np_b * nq_b + float(eps))).clamp(-1.0, 1.0)
-            rho = (-cosine).clamp(0.0, 1.0).masked_fill(~valid, 0.0)
-            eff = rho * wb
-            attenuation[:, idx] = eff.unsqueeze(1).expand(-1, len(block))
+            eta = ((-dot_b).clamp_min(0.0) / global_denom).clamp(0.0, 1.0)
+            eta = eta.masked_fill(~valid, 0.0)
+            attenuation[:, idx] = eta.unsqueeze(1).expand(-1, len(block))
             valid_all[:, idx] = valid.unsqueeze(1).expand(-1, len(block))
             conflict_all[:, idx] = ((cosine < 0) & valid).unsqueeze(1).expand(-1, len(block))
             if bool(valid.any()):
                 cosine_values.append(cosine[valid])
-                gate_values.append(rho[valid])
+                gate_values.append(eta[valid])
             block_sizes.append(len(block))
 
         routed = g_p - (p * attenuation) @ u.transpose(0, 1)

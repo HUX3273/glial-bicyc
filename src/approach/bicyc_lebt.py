@@ -766,8 +766,8 @@ class Appr(OfficialAppr):
                         self._qds_last_meta = {**_qds_meta, **_qds_grad_meta}
                         if int(_qds_meta["step"]) % 100 == 0:
                             print(f"[qmc-gc-ds] task={int(t)} step={int(_qds_meta['step'])} "
-                                  f"Lrel={_qds_meta['relative_score_loss']:.4g} "
-                                  f"Lrank={_qds_meta['old_new_rank_loss']:.4g} "
+                                  f"Lrel={float(_qds_meta['relative_score_loss']):.4g} "
+                                  f"Lrank={float(_qds_meta['old_new_rank_loss']):.4g} "
                                   f"gfrac={_qds_grad_meta['decision_gradient_fraction']:.2f}",
                                   flush=True)
                 if _qds_loss is None:

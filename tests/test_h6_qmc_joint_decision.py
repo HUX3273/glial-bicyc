@@ -181,12 +181,15 @@ class TestQMCJointDecision(unittest.TestCase):
         joint_targets = torch.tensor([0,0,1,1,2,2,3,3])
         current_ids = torch.tensor([20, 21])
         stream_targets = torch.tensor([20,20,20,21,21,21])
-        loss, meta = temporal_adjusted_cross_entropy(
-            logits, joint_targets, stream_targets, current_ids,
-            n_old, appr, temperature=1.0,
-        )
-        q = appr._qjd_temporal_Q
         q_old_initial = q_max / float(n_old + 1)
+        meta = None
+        loss = None
+        for _ in range(100):
+            loss, meta = temporal_adjusted_cross_entropy(
+                logits, joint_targets, stream_targets, current_ids,
+                n_old, appr, temperature=1.0,
+            )
+        q = appr._qjd_temporal_Q
         self.assertTrue(torch.all(q[:n_old] < q_old_initial))
         self.assertTrue(torch.all(q[n_old:] > 0))
         self.assertTrue(torch.isfinite(loss))

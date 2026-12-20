@@ -313,6 +313,26 @@ def _qmc_cycle_loss(A_g, D_g, old_queries: torch.Tensor,
     return l_old + l_new
 
 
+def _safe_old_cholesky(cov: torch.Tensor):
+    """Cholesky for ephemeral old-Gaussian support with relative eigenvalue floor.
+
+    The shared QMC helper uses an absolute 1e-6 floor; after several transported
+    boundaries an old covariance can become numerically near-singular and that
+    floor is too small relative to its largest eigenvalue.  This local fallback
+    only affects synthetic support generation, not stored classifier statistics.
+    """
+    try:
+        return safe_cholesky_pgq(cov)
+    except RuntimeError:
+        c = 0.5 * (cov.detach().float() + cov.detach().float().t())
+        ev, V = torch.linalg.eigh(c)
+        floor = max(1e-6, 1e-6 * float(ev.abs().max()))
+        ev = ev.clamp_min(floor)
+        c_spd = (V * ev) @ V.t()
+        L = torch.linalg.cholesky(0.5 * (c_spd + c_spd.t()))
+        return L, floor, True
+
+
 def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
                             old_covs: torch.Tensor,
                             current: CurrentTaskSupport,
@@ -376,7 +396,7 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
     # All old classes are included; no random class-subset approximation.
     x_by_class = []
     for c in range(n_old):
-        chol, _jitter, _fallback = safe_cholesky_pgq(cov_old[c])
+        chol, _jitter, _fallback = _safe_old_cholesky(cov_old[c])
         x_by_class.append(mu_old[c].unsqueeze(0) + z_design @ chol.T)
     x_support = torch.stack(x_by_class, dim=0)
     x_query = x_support[:, N_STATS:, :]

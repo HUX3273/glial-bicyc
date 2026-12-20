@@ -4881,3 +4881,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 ## R371 200ep × 3 seeds 已启动（用户明确覆盖 Stage 1 门槛）
 
 用户在本轮明确选择“R371 200ep×3”，覆盖 R371 Stage 1 未通过 P3 `F_last` 的注册结论；Executor 按此授权启动，不修改算法、不调参、不重跑 B0。候选 HEAD `91e770d405b23bce40eca71f30a82d5a5b7e99e3`，worktree clean。首版 launcher 因 tag 模板生成 `R371_SGCP200_PP0_s0` 双 P 命名，两个 seed0 作业启动约 14s 后已全部终止并把目录/日志归档为 `*_MISTAG_ABORTED`，不作为实验样本；修正 tag 为 `R371_SGCP200_{P0|P3}_s{0,1,2}` 后重新启动。当前并发两路：GPU1 `R371_SGCP200_P0_s0`、GPU2 `R371_SGCP200_P3_s0`，随后自动串行推进 seeds 1/2；全部 6 组 200ep run 的日志与 manifest 将保留在 `r371_runs/logs/` 与 `runs/R371_SGCP200_*`。结果完成后再计算 canonical 指标与 SGCP 诊断。启动脚本 `450e2a4e3123aa38e50c7c4f385cea6172c5199c`，交 Brain 追踪。
+
+---
+
+## R372 QMC-GC-C003-SBGCP：Stage0 通过；首轮 P0 GPU0 CUDA 故障归档并在 GPU3 重跑；有效 Stage1 P0 四门槛 8/10，P3 F_last +0.41 与覆盖 13/20 失败 → 停止
+
+**范围。** Brain 分支 `brain/r372-qmc-gc-c003-sbgcp` PR #54→#56 精确 HEAD `2b82329`（parent `91e770d4`），PR Draft 未合并。Stage0：focused `test_h6_sbgcp + test_h6_sgcp + test_h6_invariant_ops` 49/49、full 140/140 OK；config use_sbgcp=True/use_sgcp=False，C003 router/QMC closure/LEBT/plastic-KD 双路径、single custom backward、谱块/对齐保留/非扩张/逐样本/零范数/fail-closed/旋转不变与逐模式遥测均验证；runner seed/diag allowlist 完整候选字符串，zero-epoch env.json 与 pgq diag 通过；FROZEN_H6_EFF/official evaluator/B0 未改。
+
+**运行期事件。** 首轮 P0 放在 GPU0，约158s 后 `CUDA error: illegal instruction was encountered`（torch.cov，rc=1），日志/manifest/run dir 归档为 `*_GPU0_CUDA_ERROR`，不计性能样本；P0 在 GPU3 重跑成功，P3 首轮在 GPU3 成功。R371 200ep×3 seeds 并发占用 GPU1/GPU2，未受影响。
+
+**Stage1（10ep seed0 有效 run）。** P0 A_last 18.96 vs 17.53（+1.43）、A_inc 30.498 vs 30.094（+0.405）、F_last 8.76 vs 10.24（−1.48）、终局 **8/10** → 四门槛全过。P3 A_last 8.62 vs 7.42（+1.20）、A_inc 21.737 vs 20.947（+0.790），但 **F_last 13.19 vs 12.78（+0.41）**、终局 **13/20** → 两门槛失败。SBGCP 诊断：P0 conflict 0.517/gate 0.062/blocks 6.0/plastic 0.0320→0.0318；P3 conflict 0.515/gate 0.095/blocks 3.93/plastic 0.0361→0.0359；KD 不变、zero-norm 0，逐模式冲突 ~0.50–0.53、attenuation P0 0.099→0.020 / P3 0.113→0.062。谱块算子确实激活且非扩张，但未清 P3 门槛。
+
+**停止。** 未调参、未进 30ep/200ep。交付 `research/r372_forensics/`（报告+Stage0 verification+Stage1 outputs+逐模式诊断+脚本）。结果 `7da3b274b9d23231f69f1afa0711ad6f59ff56a0`，交 Brain 裁决。

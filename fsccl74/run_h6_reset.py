@@ -214,7 +214,7 @@ def main() -> int:
                     help="CYCLE-01: H6InvariantConfig candidate id (legacy = all switches "
                          "off, bit-identical to the pre-wiring runner; R341 adds PGQ "
                          "(persistent quadrature state) and QMC-GC (matched control); "
-                         "R362 adds QMC-GC-DS (decision-sufficient adapter training).")
+                         "R362 adds QMC-GC-DS; R363 adds QMC-GC-JD (full-class joint decision training).")
     ap.add_argument("--margin-arm", default="off", choices=["off", "M0", "M1", "M2"],
                     help="R351: all-seen decision-margin arm inside the A objective. "
                          "off = bit-identical to QMC-GC/H6.")
@@ -343,7 +343,7 @@ def main() -> int:
     os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
     os.environ["GLIA_H6_A_RMAR"] = str(args.a_rmar)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS") or str(args.margin_arm) != "off":
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS", "QMC-GC-JD") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
         # never from task index / protocol / class age / future information.
         os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))
@@ -402,7 +402,7 @@ def main() -> int:
         os.environ["GLIA_H6_ASP_DIAG_PATH"] = str(diag_root / f"asp_s{args.seed}.jsonl")
     if str(args.a_rmar) == "on":
         os.environ["GLIA_H6_A_RMAR_DIAG_PATH"] = str(diag_root / f"rmar_s{args.seed}.jsonl")
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS"):
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS", "QMC-GC-JD"):
         os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
         os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
     approach = "bicyc_lebt_apg"
@@ -510,7 +510,7 @@ def main() -> int:
         "iusm_state_dir": str(run_dir / "iusm_states") if iusm else "",
         "iusm_audit": audit,
     }
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS"):
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-DS", "QMC-GC-JD"):
         identity["quadrature_state_mode"] = (
             "persistent" if _r341_variant == "PGQ" else "qmc_gaussian_closure")
         identity["quadrature_run_seed"] = int(args.seed)

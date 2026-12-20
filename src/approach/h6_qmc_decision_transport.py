@@ -94,10 +94,11 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
     """Return the decision-geometry loss for one adapter minibatch.
 
     Eight old classes are sampled uniformly (or all if fewer exist).  For each
-    class, 256 QMC nodes estimate the transported Gaussian and 32 disjoint
-    nodes act as queries.  Node/class selection uses a private deterministic
-    generator keyed only by run seed and a monotonically increasing step
-    counter; it never advances the model/data RNG.
+    class, 256 nodes subsampled from the fixed 10,000-node QMC-GC bank estimate
+    the transported Gaussian and 32 disjoint bank nodes act as queries.
+    Node/class selection uses a private deterministic generator keyed only by
+    run seed and a monotonically increasing step counter; it never advances
+    the model/data RNG.
     """
     n_old = int(old_means.shape[0])
     if n_old < 2:

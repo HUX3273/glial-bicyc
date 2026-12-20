@@ -1,0 +1,33 @@
+{
+ "delta_vs_c003": [
+  "disable_apg_routing",
+  "quadrature_state_mode"
+ ],
+ "fail_closed_mode": true,
+ "paths": {
+  "apg_identity": true,
+  "c003_router": true,
+  "qmc_closure": true
+ },
+ "runner": {
+  "lambda_bi_2.95": true,
+  "margin_off": true,
+  "pgq_diag_path": true,
+  "seed_injection": true,
+  "variant_occurrences": 2
+ },
+ "runtime": {
+  "c019_detects_triple": true,
+  "fail_closed_guard": true,
+  "identity_channel": true,
+  "lebt_required": true
+ },
+ "variant_registered": true,
+ "variant_validation": {
+  "N": 10000,
+  "S": 64,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 2,
+  "variant": "QMC-GC-C003-C019"
+ }
+}

@@ -68,10 +68,31 @@ def capture_pre(appr, t: int, trn_loader, val_loader) -> None:
         torch.save({k: v.detach().cpu() for k, v in appr.model.state_dict().items()},
                    os.path.join(d, "backbone.pt"))
         feats, labels = [], []
-        for images, target in val_loader:
-            z = appr.model(images.to(appr.device, non_blocking=True))
-            feats.append(z.detach().cpu())
-            labels.append(target.detach().cpu())
+        # Do NOT iterate val_loader: creating a DataLoader iterator with
+        # num_workers>0 consumes the global torch RNG (worker seeding) and
+        # would shift training RNG in later tasks. Access the deterministic
+        # validation dataset directly with its exact deterministic transform.
+        ds = val_loader.dataset
+        arr = getattr(ds, "images", None)
+        labs = getattr(ds, "labels", None)
+        transform = getattr(ds, "transform", None)
+        if arr is not None and labs is not None and transform is not None:
+            from PIL import Image
+            n_val = len(arr)
+            for start in range(0, n_val, 256):
+                end = min(start + 256, n_val)
+                xs = []
+                for i in range(start, end):
+                    item = arr[i]
+                    if isinstance(item, str):
+                        im = Image.open(item).convert("RGB")
+                    else:
+                        im = Image.fromarray(item)
+                    xs.append(transform(im))
+                xb = torch.stack(xs).to(appr.device, non_blocking=True)
+                z = appr.model(xb)
+                feats.append(z.detach().cpu())
+                labels.append(torch.as_tensor(labs[start:end], dtype=torch.long))
         torch.save({
             "z": torch.cat(feats, 0) if feats else torch.empty(0, int(appr.S)),
             "y": torch.cat(labels, 0) if labels else torch.empty(0, dtype=torch.long),

@@ -1,0 +1,9 @@
+run_key,protocol,budget_ep,seed,num_tasks,classes_per_task,apg_start_task_0based,apg_active_tasks,apg_active_task_fraction,batches_per_task,apg_potential_routed_batches,apg_nominal_total_batches,apg_potential_routed_fraction_nominal,apg_refresh_every_batches,expected_refreshes_per_active_task_floor,expected_active_operator_refreshes_floor,apg_rho,apg_alpha,apg_horizon_tasks,apg_refresh_mode,apg_diag_event_records_not_route_steps,adapter_epochs_per_boundary,backbone_batches_per_epoch,adapter_steps_per_boundary,adapter_boundaries,adapter_total_steps_nominal,optimizer_reinitializations_nominal,gaussian_class_transport_ops,mean_transport_hops_per_class
+R351_ctrl10_P0_s0,P0,10,0,10,10,6,4,0.4,170,680,1700,0.4,10,17,68,0.9941349142231108,2.9325428884445754,1.0,fixed,200,5,17,85,9,765,9,450,4.5
+R344_ctrl30_P0_s0,P0,30,0,10,10,6,4,0.4,510,2040,5100,0.4,10,51,204,0.998041136768023,0.9794316159885121,1.0,fixed,600,15,17,255,9,2295,9,450,4.5
+R344_ctrl30_P0_s1,P0,30,1,10,10,6,4,0.4,510,2040,5100,0.4,10,51,204,0.998041136768023,0.9794316159885121,1.0,fixed,600,15,17,255,9,2295,9,450,4.5
+R344_ctrl30_P0_s2,P0,30,2,10,10,6,4,0.4,510,2040,5100,0.4,10,51,204,0.998041136768023,0.9794316159885121,1.0,fixed,600,15,17,255,9,2295,9,450,4.5
+R351_ctrl10_P3_s0,P3,10,0,20,5,6,14,0.7,80,1120,1600,0.7,10,8,112,0.9875778004938814,6.2110997530592735,1.0,fixed,400,5,8,40,19,760,19,950,9.5
+R344_ctrl30_P3_s0,P3,30,0,20,5,6,14,0.7,240,3360,4800,0.7,10,24,336,0.9958420018451101,2.0789990774449634,1.0,fixed,1200,15,8,120,19,2280,19,950,9.5
+R344_ctrl30_P3_s1,P3,30,1,20,5,6,14,0.7,240,3360,4800,0.7,10,24,336,0.9958420018451101,2.0789990774449634,1.0,fixed,1200,15,8,120,19,2280,19,950,9.5
+R344_ctrl30_P3_s2,P3,30,2,20,5,6,14,0.7,240,3360,4800,0.7,10,24,336,0.9958420018451101,2.0789990774449634,1.0,fixed,1200,15,8,120,19,2280,19,950,9.5

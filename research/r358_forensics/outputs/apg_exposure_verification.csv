@@ -1,0 +1,9 @@
+run,protocol,stage_ep,seed,apg_start_task_0based,apg_first_active_task_0based,apg_last_active_task_0based,apg_active_task_count,derived_potential_routed_batches,actual_routed_batches_total,match,op_refresh_count_total,op_step_total,lebt_start_task,lebt_onset,apg_onset
+R344_ctrl30_P0_s0,P0,10,0,6,6,9,4,2040,2040,True,669,6690,5,fixed,fixed
+R344_ctrl30_P0_s1,P0,10,1,6,6,9,4,2040,2040,True,669,6690,5,fixed,fixed
+R344_ctrl30_P0_s2,P0,10,2,6,6,9,4,2040,2040,True,669,6690,5,fixed,fixed
+R344_ctrl30_P3_s0,P3,10,0,6,6,19,14,3360,3360,True,561,5610,5,fixed,fixed
+R344_ctrl30_P3_s1,P3,10,1,6,6,19,14,3360,3360,True,561,5610,5,fixed,fixed
+R344_ctrl30_P3_s2,P3,10,2,6,6,19,14,3360,3360,True,561,5610,5,fixed,fixed
+R351_ctrl10_P0_s0,P0,10,0,6,6,9,4,680,680,True,223,2230,5,fixed,fixed
+R351_ctrl10_P3_s0,P3,10,0,6,6,19,14,1120,1120,True,187,1870,5,fixed,fixed

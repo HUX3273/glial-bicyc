@@ -23,7 +23,6 @@ silently dominate because its scalar units differ from feature MSE.
 from __future__ import annotations
 
 import hashlib
-import math
 from typing import Iterable
 
 import torch
@@ -83,8 +82,6 @@ def _classifier_precision(appr, cov_state: torch.Tensor) -> torch.Tensor:
         std = torch.sqrt(diag + 1e-12)
         cov = cov / (std.unsqueeze(-1) * std.unsqueeze(-2) + 1e-12)
 
-    if not bool(torch.isfinite(cov).all().item()):
-        raise RuntimeError("QMC decision transport produced non-finite classifier covariance")
     precision = torch.linalg.inv(cov)
     if not bool(torch.isfinite(precision).all().item()):
         raise RuntimeError("QMC decision transport produced non-finite classifier precision")
@@ -198,9 +195,9 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
         "enabled": True,
         "step": step,
         "sampled_old_classes": n_cls,
-        "relative_score_loss": float(loss_relative.detach()),
-        "old_new_rank_loss": float(loss_old_new.detach()),
-        "teacher_score_scale": float(rank_scale.detach()),
+        "relative_score_loss": loss_relative.detach(),
+        "old_new_rank_loss": loss_old_new.detach(),
+        "teacher_score_scale": rank_scale.detach(),
     }
     return loss, meta
 
@@ -224,25 +221,22 @@ def backward_with_decision_budget(base_loss: torch.Tensor,
         decision_loss, params, retain_graph=False, allow_unused=True)
 
     def _norm(grads):
-        sq = None
+        sq = torch.zeros((), device=params[0].device, dtype=torch.float32)
         for grad in grads:
-            if grad is None:
-                continue
-            term = grad.detach().float().square().sum()
-            sq = term if sq is None else sq + term
-        if sq is None:
-            return 0.0
-        return float(torch.sqrt(sq).item())
+            if grad is not None:
+                sq = sq + grad.detach().float().square().sum()
+        return torch.sqrt(sq)
 
     base_norm = _norm(base_grads)
     decision_norm = _norm(decision_grads)
-    if not math.isfinite(base_norm) or not math.isfinite(decision_norm):
+    if not bool(torch.isfinite(torch.stack((base_norm, decision_norm))).all().item()):
         raise RuntimeError("non-finite gradient norm in QMC-GC decision transport")
-    if decision_norm <= 1e-12 or base_norm <= 1e-12:
-        ratio = 0.0
-    else:
-        ratio = DECISION_GRAD_FRACTION * base_norm / decision_norm
-    if not math.isfinite(ratio):
+    ratio = torch.where(
+        (decision_norm > 1e-12) & (base_norm > 1e-12),
+        DECISION_GRAD_FRACTION * base_norm / (decision_norm + 1e-12),
+        torch.zeros_like(base_norm),
+    )
+    if not bool(torch.isfinite(ratio).all().item()):
         raise RuntimeError("non-finite decision-gradient dose")
 
     for parameter, g_base, g_decision in zip(params, base_grads, decision_grads):
@@ -253,12 +247,12 @@ def backward_with_decision_budget(base_loss: torch.Tensor,
         if g_base is not None:
             grad.add_(g_base)
         if g_decision is not None and ratio > 0.0:
-            grad.add_(g_decision, alpha=ratio)
+            grad.add_(g_decision * ratio)
         parameter.grad = grad
 
     return {
-        "base_grad_norm": base_norm,
-        "decision_grad_norm": decision_norm,
-        "decision_gradient_fraction": DECISION_GRAD_FRACTION if ratio > 0.0 else 0.0,
-        "decision_gradient_scale": ratio,
+        "base_grad_norm": base_norm.detach(),
+        "decision_grad_norm": decision_norm.detach(),
+        "decision_gradient_fraction": DECISION_GRAD_FRACTION,
+        "decision_gradient_scale": ratio.detach(),
     }

@@ -246,7 +246,7 @@ def backward_with_decision_budget(base_loss: torch.Tensor,
         grad = torch.zeros_like(parameter)
         if g_base is not None:
             grad.add_(g_base)
-        if g_decision is not None and ratio > 0.0:
+        if g_decision is not None:
             grad.add_(g_decision * ratio)
         parameter.grad = grad
 

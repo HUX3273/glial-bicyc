@@ -4837,3 +4837,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R368_C00310_P0_s0` rc=0 870.0s：A_last 18.86 vs 17.53（+1.33）、A_inc 30.466 vs 30.094（+0.373）、F_last 8.95 vs 10.24（−1.29）、终局 **8/10** → 四门槛全过。P3 `R368_C00310_P3_s0` rc=0 2030.5s：A_last 8.84 vs 7.42（+1.42）、A_inc 21.803 vs 20.947（+0.856），但 **F_last 13.01 vs 12.78（+0.23）**、终局 **12/20** → 两门槛失败。相对 R367（描述）：P3 F_last 差 +0.80→+0.23 缩小，但覆盖 14/20→12/20；P0 覆盖 9/10→8/10 仍过。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R368_C00310_*`、`r368_runs/logs/`。交付 `research/r368_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `def265f7ac9927b093aab1962848bc526252fb95`，交 Brain 裁决。
+
+---
+
+## R369 QMC-GC-C003-C019 三通路融合：Stage0 通过；Stage1 P0 四门槛通过 7/10，P3 覆盖 14/20 但 F_last +0.14 失败 → 停止
+
+**范围。** Brain 分支 `brain/r369-qmc-gc-c003-c019-triple-fusion` PR #54 精确 HEAD `aa3aec32`（clean worktree，base `557af114`），PR 保持 Draft 未合并。Stage0：focused `tests.test_h6_invariant_ops` 29/29、全量 120/120 OK；C003→QMC-GC-C003-C019 配置差恰为 `quadrature_state_mode` + `disable_apg_routing`；C003 router（efm_grad/adaptive rank/soft mask）、QMC Gaussian closure、C019 APG identity 三路径同时生效且 LEBT 保留；quadrature validation 与 fail-closed 通过；runtime fail-closed guard + identity plastic channel + runner seed/diag + lambda_bi=2.95 验证；官方 evaluator/B0/FROZEN_H6_EFF 未改。
+
+**Stage1（10ep seed0）。** P0 `R369_TRIPLE10_P0_s0` rc=0 808.4s：A_last 18.91 vs 17.53（+1.38）、A_inc 30.524 vs 30.094（+0.430）、F_last 8.94 vs 10.24（−1.30）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R369_TRIPLE10_P3_s0` rc=0 1938.4s：A_last 8.99 vs 7.42（+1.57）、A_inc 21.827 vs 20.947（+0.879）、终局 **14/20** 达标，但 **F_last 12.92 vs 12.78（+0.14）** → 失败。相对 R367/R368（描述）：P3 F_last gap 13.58(+0.80)→13.01(+0.23)→12.92(+0.14)，覆盖 14/20→12/20→14/20；P0 覆盖 9/10→8/10→7/10 全过。三通路组合缩小 P3 遗忘缺口但未清硬门槛。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R369_TRIPLE10_*`、`r369_runs/logs/`。交付 `research/r369_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `5ab6d89beb61f85c823d9a6789aa7f9a62daa39e`，交 Brain 裁决。

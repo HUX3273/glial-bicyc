@@ -102,6 +102,14 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
     n_old = int(old_means.shape[0])
     if n_old < 2:
         return None, {"enabled": False, "reason": "fewer_than_two_old_classes"}
+    if old_means.ndim != 2 or old_covs.shape != (
+            n_old, int(old_means.shape[-1]), int(old_means.shape[-1])):
+        raise RuntimeError("QMC decision transport received malformed old Gaussian statistics")
+    dim = int(old_means.shape[-1])
+    if z_new.ndim != 2 or int(z_new.shape[-1]) != dim:
+        raise RuntimeError("QMC decision transport received malformed current-task features")
+    if not bool(torch.isfinite(old_means).all().item()):
+        raise RuntimeError("QMC decision transport received non-finite old class means")
     if pgq is None or str(getattr(pgq, "mode", "")) != "qmc_gaussian_closure":
         raise RuntimeError("QMC-GC decision transport requires qmc_gaussian_closure state")
     n_nodes = N_STATS + N_QUERY
@@ -109,6 +117,10 @@ def qmc_decision_transport_loss(appr, A_g, old_means: torch.Tensor,
         raise RuntimeError(f"QMC design has fewer than {n_nodes} nodes")
     if getattr(appr, "covs_inverted", None) is None:
         raise RuntimeError("official old-class precision matrices are unavailable")
+    if int(getattr(pgq, "S", -1)) != dim:
+        raise RuntimeError("QMC design feature dimension does not match old Gaussian dimension")
+    if tuple(appr.covs_inverted.shape) != tuple(old_covs.shape):
+        raise RuntimeError("official old-class precision shape does not match stored Gaussian state")
 
     step = int(getattr(appr, "_qds_step", 0))
     appr._qds_step = step + 1

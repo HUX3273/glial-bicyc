@@ -42,7 +42,7 @@ D_i=
 
 A basis vector is individually identifiable only when its spectral value is separated from neighboring values. Inside an exactly degenerate eigenspace, any orthogonal rotation is an equally valid eigenbasis; a coordinate-wise gate there would depend on the eigensolver's arbitrary basis.
 
-Sort normalized weights in descending order and group adjacent weights when their relative gap is no larger than sqrt(float32 machine epsilon). This is a numerical-resolution rule, not a tuned hyperparameter. For block B_b, define the conservative common weight
+Sort normalized weights in descending order and group adjacent normalized weights when their absolute gap is no larger than sqrt(float32 machine epsilon). This is a numerical-resolution rule, not a tuned hyperparameter. For block B_b, define the conservative common weight
 
 \[
 w_b=\min_{j\in B_b}w_j.

@@ -54,6 +54,10 @@ from approach.bicyc import Appr as OfficialAppr
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
 from approach.pgq_state import cloud_shape_stats
+from approach.h6_qmc_decision_transport import (
+    qmc_decision_transport_loss,
+    backward_with_decision_budget,
+)
 from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
@@ -649,8 +653,9 @@ class Appr(OfficialAppr):
         _pgq = getattr(self, "_pgq", None)
         if _pgq is not None:
             # Before router onset H6 uses the unwrapped official adapter path;
-            # PGQ/QMC-GC must still persist the cloud there, so an H6-local
-            # copy of the official state write is used (B0 is untouched).
+            # PGQ/QMC-GC/QMC-GC-DS keep the H6-local quadrature state before
+            # router onset, so use an H6-local copy of the official state write.
+            # The official B0 path is untouched.
             if not (self.lebt_active and self.adaptation_strategy != "none"):
                 out = self._adapt_unrouted_quadrature(t, trn_loader, val_loader)
             else:
@@ -751,7 +756,23 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                loss.backward()
+                _qds_loss = None
+                if bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_qmc_decision_transport_loss", False)):
+                    _qds_loss, _qds_meta = qmc_decision_transport_loss(
+                        self, adapter, old_means, old_covs, z_new, _pgq)
+                    if _qds_loss is not None:
+                        _qds_grad_meta = backward_with_decision_budget(
+                            loss, _qds_loss, adapter.parameters())
+                        self._qds_last_meta = {**_qds_meta, **_qds_grad_meta}
+                        if int(_qds_meta["step"]) % 100 == 0:
+                            print(f"[qmc-gc-ds] task={int(t)} step={int(_qds_meta['step'])} "
+                                  f"Lrel={float(_qds_meta['relative_score_loss']):.4g} "
+                                  f"Lrank={float(_qds_meta['old_new_rank_loss']):.4g} "
+                                  f"gfrac={_qds_grad_meta['decision_gradient_fraction']:.2f}",
+                                  flush=True)
+                if _qds_loss is None:
+                    loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
@@ -1392,7 +1413,23 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                loss.backward()
+                _qds_loss = None
+                if bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_qmc_decision_transport_loss", False)):
+                    _qds_loss, _qds_meta = qmc_decision_transport_loss(
+                        self, A_g, old_means, old_covs, z_new, _pgq)
+                    if _qds_loss is not None:
+                        _qds_grad_meta = backward_with_decision_budget(
+                            loss, _qds_loss, adapter.parameters())
+                        self._qds_last_meta = {**_qds_meta, **_qds_grad_meta}
+                        if int(_qds_meta["step"]) % 100 == 0:
+                            print(f"[qmc-gc-ds] task={int(t)} step={int(_qds_meta['step'])} "
+                                  f"Lrel={float(_qds_meta['relative_score_loss']):.4g} "
+                                  f"Lrank={float(_qds_meta['old_new_rank_loss']):.4g} "
+                                  f"gfrac={_qds_grad_meta['decision_gradient_fraction']:.2f}",
+                                  flush=True)
+                if _qds_loss is None:
+                    loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()

@@ -34,7 +34,8 @@ from scipy.stats import qmc
 from scipy.special import ndtri
 
 MODES = ("off", "persistent", "qmc_gaussian_closure")
-VARIANT_TO_MODE = {"PGQ": "persistent", "QMC-GC": "qmc_gaussian_closure"}
+VARIANT_TO_MODE = {"PGQ": "persistent", "QMC-GC": "qmc_gaussian_closure",
+                    "QMC-GC-DS": "qmc_gaussian_closure"}
 
 # Predeclared numerical tolerances for the whitened quadrature design.
 DESIGN_MEAN_TOL = 1e-4
@@ -283,17 +284,17 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
                 f"variant {variant} requires quadrature_state_mode={VARIANT_TO_MODE[variant]!r}, got {mode!r}")
     elif mode != "off":
         raise RuntimeError(
-            f"quadrature_state_mode={mode!r} is only valid for variants PGQ/QMC-GC, got {variant!r}")
+            f"quadrature_state_mode={mode!r} is only valid for variants PGQ/QMC-GC/QMC-GC-DS, got {variant!r}")
     if mode == "off":
         return None
     if str(iusm_env) == "1":
-        raise RuntimeError("PGQ/QMC-GC do not support IUSM checkpoint resume (fail closed)")
+        raise RuntimeError("PGQ/QMC-GC/QMC-GC-DS do not support IUSM checkpoint resume (fail closed)")
     if adaptation_strategy not in ("full", "diag"):
         raise RuntimeError(
-            f"PGQ/QMC-GC require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")
+            f"PGQ/QMC-GC/QMC-GC-DS require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")
     seed_txt = str(run_seed_env or "").strip()
     if not seed_txt:
-        raise RuntimeError("PGQ/QMC-GC require GLIA_H6_RUN_SEED (run seed) to be set")
+        raise RuntimeError("PGQ/QMC-GC/QMC-GC-DS require GLIA_H6_RUN_SEED (run seed) to be set")
     try:
         run_seed = int(seed_txt)
     except ValueError:
@@ -304,7 +305,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
 
 
 class QuadratureState:
-    """Per-run quadrature state for PGQ (persistent) or QMC-GC (control)."""
+    """Per-run quadrature state for PGQ (persistent) or QMC-GC/DS (closure)."""
 
     def __init__(self, mode: str, N: int, S: int, run_seed: int, device,
                  diag_path: str = "", eval_diag_path: str = ""):

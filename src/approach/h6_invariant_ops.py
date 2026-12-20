@@ -124,6 +124,10 @@ class H6InvariantConfig:
     # Appended last to preserve positional dataclass layout.
     quadrature_state_mode: str = "off"
 
+    # R362: optimize the QMC-GC adapter in the deployed Mahalanobis decision
+    # geometry, using ephemeral support from stored old-class Gaussians.
+    use_qmc_decision_transport_loss: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

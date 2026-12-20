@@ -184,7 +184,7 @@ class Appr(LEBTAppr, APGAppr):
 
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.
-        # It is created for the two registered variants and is strictly off for
+        # It is created for the registered PGQ/QMC-GC/QMC-GC-DS variants and is strictly off for
         # every legacy/candidate path (zero new allocations on those paths).
         self._pgq = None
         self._pgq_stage_eval_active = False

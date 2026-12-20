@@ -89,7 +89,7 @@ sum_{j=1}^{C_o+C_n}
 ]
 The dimensionless temperature (	au) is the median per-query standard deviation of the complete class-score vector, detached and floored at one Mahalanobis score unit. This makes the soft objective numerically scale-aware without a protocol- or task-specific temperature.
 
-This directly optimizes the evaluator's old-vs-old, new-vs-old, and new-vs-new competition in a single objective. It replaces R362's separate old-relative-score and unlabelled old/new energy-ranking terms. Old support is ephemeral and generated from stored Gaussian sufficient statistics; no old images, labels, or persistent replay are introduced.
+This directly optimizes the evaluator's old-vs-old and bidirectional old/new competition in a single objective. New-vs-new scores remain present as fixed context from the current-task Gaussian bank; (A_g) does not update the current backbone or new-class statistics. It replaces R362's separate old-relative-score and unlabelled old/new energy-ranking terms. Old support is ephemeral and generated from stored Gaussian sufficient statistics; no old images, labels, or persistent replay are introduced.
 
 ### 2.4 Conflict-projected gradient synthesis
 

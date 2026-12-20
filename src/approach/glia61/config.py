@@ -338,6 +338,14 @@ def candidate_h6_config(name: str):
         # but regenerates the cloud from the stored Gaussian at every boundary.
         "QMC-GC": dict(use_continuous_gate=False, use_drift_refresh=False,
                        quadrature_state_mode="qmc_gaussian_closure"),
+        # R368: compose C003 class-centre discriminative routing with QMC-GC
+        # deterministic Gaussian state transport.  Relative to C003, only the
+        # old-Gaussian transport estimator is changed.
+        "QMC-GC-C003": dict(use_continuous_gate=False, use_drift_refresh=False,
+                            spectral_basis_mode="efm_grad",
+                            use_adaptive_rank=True, min_rank=2, max_rank=12,
+                            use_soft_spectral_mask=True,
+                            quadrature_state_mode="qmc_gaussian_closure"),
     }
     if key not in table:
         raise ValueError(
@@ -354,4 +362,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-C003", "REF_PROBE"]

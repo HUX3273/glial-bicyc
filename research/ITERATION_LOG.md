@@ -4817,3 +4817,16 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R366_GBJD10_P0_s0` rc=0 857.5s：A_last 19.17 vs 17.53（+1.64）、A_inc 30.660 vs 30.094（+0.567）、F_last 9.39 vs 10.24（−0.85）、终局 **7/10**（恰达门槛）→ 四门槛全过。P3 `R366_GBJD10_P3_s0` rc=0 2015.8s：A_last 8.73 vs 7.42（+1.31）、A_inc 21.381 vs 20.947（+0.434），但 **F_last 14.12 vs 12.78（+1.34）**、终局 **13/20**（<14）→ 两门槛失败。相对 R363/R365（描述）：P3 覆盖 12/20→13/20、A_last 8.37/8.20→8.73，但 F_last 仍 ~14.1；group balance 未关闭 P3 缺口；P0 覆盖 8/10→7/10 仍过。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R366_GBJD10_*`、`r366_runs/logs/`。交付 `research/r366_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `dbbfffec749dc713f389f4955c9a26c2b727a1e5`，交 Brain 裁决。
+
+## R368 — QMC-GC × C003 discriminative-routing fusion implemented (queued behind R367)
+
+**Research decision.** Compose C003's class-centre discriminative routing with QMC-GC's deterministic Gaussian moment transport. This is distinct from R367 (C019 APG identity × QMC-GC). The 30ep evidence is protocol-complementary: C003 P0 +0.343/+0.073/+0.113 and P3 +0.820/+0.275/−0.177; QMC-GC P0 +0.233/+0.158/−0.137 (but coverage 6/10) and P3 +1.727/+0.823/−0.373 (coverage 16/20). C003's historical SCREEN_PASS is not the current strict aggregate+coverage acceptance verdict.
+
+**Important non-duplication finding.** C003's `efm_grad` is not true classifier-output EFM: `lebt_controller.build()` forms `grad_z = centres - centres.mean(0)`. The existing test verifies that C003's weighted projector equals C002's one-centre-per-class `class_centered_sb` projector. C002 and C003 are therefore equivalent in this source construction; do not stack both.
+
+**Mathematical coupling.** QMC-GC maps each stored class Gaussian through the task-local adapter and writes transported `means`, `covs`, and `covs_raw`. At the next task boundary C003 builds the centred class-mean scatter (G=C_o^{-1}M^T H M), eigenspace and soft spectral weights from those transported centres, then uses the weighted projector in LEBT's (M_A/M_D) routing. The perturbation identity `ΔG=(DᵀR+RᵀD+RᵀR)/C_o` shows common-mode mean error cancels and class-dependent transport error controls basis rotation; Davis–Kahan bounds the subspace error by `||ΔG||/eigengap`. This motivates a state-estimator → discriminative-router composition, but QMC finite-design bias and small eigengaps mean the benefit remains falsifiable, not guaranteed.
+
+**Implementation.** Branch `brain/r368-qmc-gc-c003-discriminative-routing`, based on executor HEAD `b2587831d63183e2b0b9ea3e6a747d5dcfca18d7`. Added `QMC-GC-C003` registry entry (exact C003 config plus QMC mode), QMC validation mapping, runner seed/diagnostic wiring, exact-composition test, and candidate-specific fail-closed behavior if the C003 router falls back to covariance-only basis. APG remains on its normal transport-aware path; no C019 APG-off switch, no new loss, no QMC math changes. Design and Executor taskbook: `research/R368_QMC_GC_C003_FUSION.md`.
+
+**Execution order.** R367 is active per user instruction. R368 is isolated and must not alter R367's branch/worktree or compete for its GPU allocation. Queue Stage 0 and then 10ep P0/P3 seed0 only after R367 releases the active GPU pool. Stage 1 must pass all three canonical aggregate directions and strict 70% terminal coverage on both protocols before 30ep ×3. No 200ep authorized.
+

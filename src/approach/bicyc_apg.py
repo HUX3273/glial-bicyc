@@ -337,6 +337,10 @@ class Appr(OfficialAppr):
 
     # ------------------------------------------------------------- routing
     def _current_operator(self) -> np.ndarray:
+        if os.environ.get("GLIA_H6_VARIANT", "").strip() == "QMC-GC-C003-ODGP":
+            # ODGP replaces the generic APG matrix; identity here keeps the
+            # APG loop's bookkeeping from implying that its K-derived P is used.
+            return np.eye(self.S, dtype=np.float64)
         if self._apg is None:
             raise RuntimeError("APG operator requested before initialization")
         P = self._apg.operator()
@@ -437,6 +441,8 @@ class Appr(OfficialAppr):
                 routed, stats = overlap_conditioned_old_subspace_gradient(
                     grad, features, basis, weights)
                 probe_cls.update(stats)
+                probe_cls["before"] = stats["odgp_grad_norm_before"]
+                probe_cls["after"] = stats["odgp_grad_norm_after"]
                 return routed
 
             def _odgp_kd_hook(grad):
@@ -622,6 +628,9 @@ class Appr(OfficialAppr):
             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
         }
+        for _key, _value in probe_cls.items():
+            if _key.startswith("odgp_"):
+                rec[_key] = float(_value)
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0
         else:

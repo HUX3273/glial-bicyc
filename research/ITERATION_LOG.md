@@ -4787,3 +4787,24 @@ The support nodes are ephemeral feature-space draws from stored Gaussian suffici
 **Literature used (new, non-duplicative):** AdaGauss (NeurIPS 2024) on covariance drift/recency bias; DPCR (ICML 2025) on semantic shift and decision bias; EFCIL-PCDS (CVPR 2026) on intra-/inter-class discriminative structure. They motivate score-aware adaptation, not replacement of H6.
 
 **Status.** No GPU, training, offline mechanism kill-test, or 200ep run. Candidate awaits Executor Stage 0 correctness/identity tests, then current registered 10ep seed-0 P0/P3 gate, then 30ep × 3 seeds only if 10ep passes. 30ep requires all three canonical aggregate gates and ≥70% strictly positive terminal-task margins independently on P0/P3. 200ep requires a later Brain authorization. No performance claim is made.
+
+
+---
+
+## R363 Brain implementation — QMC-GC-JD full-class joint Gaussian decision training; implementation prepared, no GPU/training
+
+**Decision.** Continue the R344 QMC-GC/H6 line. R362 QMC-GC-DS passed P0 10ep seed0 but failed P3 (A_last +0.73pp, A_inc +0.409pp, F_last +4.14pp; terminal coverage 10/20). Do not tune R362 in place or require offline forensic work before the next algorithm. The design correction is to train the adapter against the actual complete old+new classifier, not local eight-old-class score preservation plus an unlabelled old/new energy ranking surrogate.
+
+**Joint decision objective.** New candidate `QMC-GC-JD` uses:
+- all old classes on every adapter step, with ephemeral QMC support from their stored Gaussian sufficient statistics; 64 nodes/class estimate differentiable transported moments and 8 disjoint nodes/class provide old queries;
+- exact current-task Gaussian means/raw covariances computed with the same validation transform, original+horizontal-flip feature pass, and covariance estimator as official `create_distributions()`; eight balanced real feature queries/class are retained;
+- one complete old+new normalized-Mahalanobis score bank, with class-balanced cross-entropy on both old synthetic queries and current real queries, so old-vs-old, new-vs-old and new-vs-new competition are optimized jointly;
+- base-priority gradient conflict projection: when the decision gradient conflicts with the existing H6 adapter gradient, remove its component along the base gradient, then dose the remaining decision gradient to 25% of the base norm. This preserves the base objective's first-order descent direction.
+
+No old images/labels, persistent replay, task ID, task-position schedule, protocol-specific parameter, new trainable module, backbone loss, classifier change, evaluator change, or QMC-GC state-recursion change is introduced. Current-task labels are read only from the current training dataset to form its class-conditional Gaussian bank.
+
+**Literature inspiration.** LDKA (ICML 2026, PMLR 306) studies low-margin regions and second-order margin sensitivity in class-incremental semantic segmentation. R363 transfers only the principle of optimizing the actual ground-truth-versus-strongest-competitor decision; it does not import segmentation-specific modules or treat that benchmark as direct evidence.
+
+**Implementation.** Branch `brain/r363-qmc-gc-joint-decision`, parent R362 Brain HEAD `117a722c2a9de29a10d0d6d4fce9a71b251d11c9`. Added `src/approach/h6_qmc_joint_decision.py`, registered `QMC-GC-JD` in H6 config, wired both routed/unrouted adapter paths, registered runner QMC seed/state identity, added focused tests, and documented the derivation/taskbook in `research/R363_QMC_GC_JOINT_DECISION.md`. PR #48 remains unmerged; R363 is a separate candidate and does not imply merging R362.
+
+**Status.** No Executor test, GPU, training, or 200ep run has started. Executor is now needed for Stage 0 correctness/identity tests and current-statistics parity with official `create_distributions()`. Only after Stage 0 passes should it run the registered 10ep seed-0 P0/P3 screen. The unchanged promotion ladder is 10ep → 30ep × seeds 0/1/2 if both protocols pass → 200ep only after explicit Brain authorization. No performance claim is made.

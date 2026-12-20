@@ -291,7 +291,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
         raise RuntimeError("PGQ/QMC-GC/QMC-GC-DS do not support IUSM checkpoint resume (fail closed)")
     if adaptation_strategy not in ("full", "diag"):
         raise RuntimeError(
-            f"PGQ/QMC-GC require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")
+            f"PGQ/QMC-GC/QMC-GC-DS require adaptation_strategy in ('full','diag'), got {adaptation_strategy!r}")
     seed_txt = str(run_seed_env or "").strip()
     if not seed_txt:
         raise RuntimeError("PGQ/QMC-GC require GLIA_H6_RUN_SEED (run seed) to be set")

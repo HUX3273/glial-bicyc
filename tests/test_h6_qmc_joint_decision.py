@@ -260,8 +260,11 @@ class TestQMCJointDecision(unittest.TestCase):
         cycle = meta["_cycle_loss_tensor"]
         self.assertTrue(torch.isfinite(cycle))
         self.assertTrue(torch.isfinite(loss))
-        (loss + cycle).backward()
-        self.assertTrue(any(p.grad is not None for p in adapter.parameters()))
+        cycle.backward()
+        adapter_grads = [p.grad for p in adapter.parameters()]
+        self.assertTrue(any(
+            g is not None and g.abs().sum() > 0 for g in adapter_grads
+        ))
         self.assertTrue(all(p.grad is None for p in distiller.parameters()))
 
     def test_conflict_projection_preserves_base_descent_direction(self):

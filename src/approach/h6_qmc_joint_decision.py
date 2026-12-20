@@ -1,4 +1,4 @@
-"""Joint old/new decision training for H6 QMC-GC (R363).
+"""Joint old/new decision training for H6 QMC-GC (R363/R364).
 
 The adapter A_g is the only trainable object.  This module makes its objective
 match the classifier that consumes the transported Gaussian state: a single
@@ -196,11 +196,134 @@ def _lowrank_old_scores(appr, queries: torch.Tensor, means: torch.Tensor,
     return -dist
 
 
+
+TEMPORAL_LAMBDA = 0.995
+TEMPORAL_R = 1.0
+
+
+def temporal_adjusted_cross_entropy(
+    logits: torch.Tensor,
+    joint_targets: torch.Tensor,
+    stream_targets: torch.Tensor,
+    current_class_ids: torch.Tensor,
+    n_old: int,
+    appr,
+    temperature: torch.Tensor | float = 1.0,
+) -> tuple[torch.Tensor, dict]:
+    """TAL-style negative-supervision calibration for the joint Gaussian bank.
+
+    Only *real current-task labels* update temporal positive support. Synthetic
+    QMC old-class queries remain positive examples in the joint CE, but do not
+    reset an old class's real-data exposure age. The Q state is aligned to the
+    classifier bank: stored old classes first, then sorted current class IDs.
+    """
+    n_classes = int(logits.shape[1])
+    n_new = int(current_class_ids.numel())
+    if n_classes != n_old + n_new:
+        raise RuntimeError("R364 temporal state/classifier size mismatch")
+    if n_classes < 2:
+        raise RuntimeError("R364 temporal adjustment requires at least two classes")
+
+    device, dtype = logits.device, logits.dtype
+    lam = float(TEMPORAL_LAMBDA)
+    q_max = lam / (1.0 - lam)
+    q = getattr(appr, "_qjd_temporal_Q", None)
+    if q is None:
+        # Balanced steady state of the immediately preceding class set.
+        # For r=1 and normalized negative counts, Q*/Qmax = 1/(C_old+1).
+        q_old = torch.full(
+            (n_old,), q_max / float(n_old + 1), device=device, dtype=dtype
+        )
+        q = torch.cat((q_old, torch.zeros(n_new, device=device, dtype=dtype)))
+    else:
+        q = q.detach().to(device=device, dtype=dtype).reshape(-1)
+        if q.numel() == n_old:
+            q = torch.cat((q, torch.zeros(n_new, device=device, dtype=dtype)))
+        elif q.numel() != n_classes:
+            raise RuntimeError(
+                f"R364 temporal Q length {q.numel()} does not match old/new "
+                f"class counts {n_old}+{n_new}"
+            )
+
+    q_used = q.clamp(min=0.0, max=q_max)
+    w = (q_used / q_max).clamp(min=0.0, max=1.0).pow(TEMPORAL_R)
+    # Closed-form TAL frequency calibration for r=1 and normalized negatives:
+    # x* = 1/(C+1), hence alpha = 1/x* = C+1. At the balanced fixed point,
+    # every negative logit receives unit weight and the loss is exactly CE.
+    alpha = float(n_classes + 1)
+    neg_weight = alpha * w
+
+    temp = torch.as_tensor(temperature, device=device, dtype=dtype).clamp_min(1e-8)
+    scaled_logits = logits / temp
+    adjusted = scaled_logits + torch.log(neg_weight.clamp_min(1e-12)).unsqueeze(0)
+    target_col = joint_targets.reshape(-1, 1)
+    target_logits = scaled_logits.gather(1, target_col)
+    adjusted = adjusted.scatter(1, target_col, target_logits)
+    loss = (torch.logsumexp(adjusted, dim=1) - target_logits.squeeze(1)).mean()
+
+    # Map the real current batch labels to the appended new-class bank. The
+    # synthetic old QMC query labels are intentionally excluded from this update.
+    stream_targets = stream_targets.to(device=device, dtype=torch.long).reshape(-1)
+    current_class_ids = current_class_ids.to(device=device, dtype=torch.long)
+    local = torch.searchsorted(current_class_ids, stream_targets)
+    if bool((local >= n_new).any().item()):
+        raise RuntimeError("R364 stream batch contains a label outside current classes")
+    if not bool((current_class_ids.index_select(0, local) == stream_targets).all().item()):
+        raise RuntimeError("R364 stream labels do not match current class support")
+    bank_stream_targets = n_old + local
+    counts = torch.bincount(bank_stream_targets, minlength=n_classes).to(dtype=dtype)
+    positive_fraction = counts / float(max(1, bank_stream_targets.numel()))
+    negative_fraction = 1.0 - positive_fraction
+    q_next = lam * (
+        q_used + positive_fraction
+        - negative_fraction * w / float(n_classes - 1)
+    )
+    q_next = q_next.clamp(min=0.0, max=q_max).detach()
+    appr._qjd_temporal_Q = q_next
+
+    meta = {
+        "temporal_alpha": alpha,
+        "temporal_q_min": q_used.min().detach(),
+        "temporal_q_max": q_used.max().detach(),
+        "temporal_weight_min": neg_weight.min().detach(),
+        "temporal_weight_max": neg_weight.max().detach(),
+        "temporal_old_weight_mean": neg_weight[:n_old].mean().detach(),
+        "temporal_new_weight_mean": neg_weight[n_old:].mean().detach(),
+    }
+    return loss, meta
+
+
+def _qmc_cycle_loss(A_g, D_g, old_queries: torch.Tensor,
+                    new_queries: torch.Tensor, cycle_state=None) -> torch.Tensor:
+    """Bidirectional A/D cycle on old Gaussian and current real query support."""
+    old_input = old_queries.reshape(-1, old_queries.shape[-1]).detach()
+    new_input = new_queries.reshape(-1, new_queries.shape[-1]).detach()
+    old_reconstruction = D_g(_map_in_chunks(A_g, old_input, chunk_size=2048))
+    new_reconstruction = _map_in_chunks(A_g, D_g(new_input), chunk_size=2048)
+    r_old = old_reconstruction - old_input
+    r_new = new_reconstruction - new_input
+    if cycle_state is not None:
+        U_old, W_old, U_new, W_new = cycle_state
+        l_old = (((r_old @ U_old) ** 2) * W_old).mean()
+        l_new = (((r_new @ U_new) ** 2) * W_new).mean()
+    else:
+        # Dimensionless fallback for the pre-router path.
+        l_old = F.mse_loss(r_old, torch.zeros_like(r_old))
+        l_new = F.mse_loss(r_new, torch.zeros_like(r_new))
+    return l_old + l_new
+
+
 def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
                             old_covs: torch.Tensor,
                             current: CurrentTaskSupport,
-                            pgq) -> tuple[torch.Tensor | None, dict]:
+                            pgq,
+                            stream_targets: torch.Tensor | None = None,
+                            D_g=None,
+                            cycle_state=None) -> tuple[torch.Tensor | None, dict]:
     """Full old+new class-balanced Mahalanobis CE through the existing A_g.
+
+    R364 can replace vanilla CE's negative terms with TAL temporal weights and
+    reapply the frozen D_g/A_g cycle during the post-backbone adapter refit.
 
     Every old class participates in the classifier bank on every adapter step.
     Per-class QMC support estimates the transported old Gaussian moments; an
@@ -289,9 +412,29 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
 
     # Dimensionless temperature from the actual all-class score spread.
     temperature = logits.detach().std(dim=1, unbiased=False).median().clamp_min(1.0)
-    loss = F.cross_entropy(logits / temperature, targets)
+    cfg = getattr(appr, "_h6_cfg", None)
+    if bool(getattr(cfg, "use_qmc_temporal_adjustment", False)):
+        if stream_targets is None:
+            raise RuntimeError("R364 temporal adjustment requires real current-batch labels")
+        loss, temporal_meta = temporal_adjusted_cross_entropy(
+            logits, targets, stream_targets, current.class_ids, n_old, appr,
+            temperature=temperature,
+        )
+    else:
+        loss = F.cross_entropy(logits / temperature, targets)
+        temporal_meta = {}
     if not bool(torch.isfinite(loss).item()):
-        raise RuntimeError("R363 joint decision loss is non-finite")
+        raise RuntimeError("R363/R364 joint decision loss is non-finite")
+
+    cycle_loss = None
+    if bool(getattr(cfg, "use_qmc_adapter_cycle", False)):
+        if D_g is None:
+            raise RuntimeError("R364 adapter cycle requires the frozen D_g distiller")
+        cycle_loss = _qmc_cycle_loss(
+            A_g, D_g, x_query, current.queries, cycle_state=cycle_state
+        )
+        if not bool(torch.isfinite(cycle_loss).item()):
+            raise RuntimeError("R364 bidirectional adapter cycle is non-finite")
 
     with torch.no_grad():
         predictions = logits.argmax(dim=1)
@@ -307,7 +450,11 @@ def qmc_joint_decision_loss(appr, A_g, old_means: torch.Tensor,
         "joint_decision_loss": loss.detach(),
         "old_support_accuracy": old_acc.detach(),
         "new_support_accuracy": new_acc.detach(),
+        **temporal_meta,
     }
+    if cycle_loss is not None:
+        meta["cycle_loss_value"] = cycle_loss.detach()
+        meta["_cycle_loss_tensor"] = cycle_loss
     return loss, meta
 
 

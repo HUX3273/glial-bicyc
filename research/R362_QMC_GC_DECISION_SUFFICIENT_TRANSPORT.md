@@ -162,8 +162,8 @@ No source changes were made to the executor branch. No GPU or training process h
 
 1. Check out `brain/r362-qmc-gc-decision-transport` at the exact PR/branch commit; require a clean worktree.
 2. Run:
-   - `PYTHONPATH=src python -m unittest tests.test_h6_qmc_decision_transport -v`
-   - `PYTHONPATH=src python -m unittest tests.test_r341_pgq tests.test_h6_invariant_ops tests.test_official_metrics -v`
+   - `PYTHONPATH=src python -m unittest discover -s tests -p 'test_h6_qmc_decision_transport.py' -v`
+   - `PYTHONPATH=src python -m unittest discover -s tests -v` (the existing lightweight suite, including PGQ, H6 config, and official-metric tests).
    - the existing lightweight source/runner identity checks.
 3. Verify effective candidate identity is exactly `h6_variant=QMC-GC-DS`, `quadrature_state_mode=qmc_gaussian_closure`, `lambda_bi=2.95`, IUSM off, and all margin/ASP/RMAR/C020-C023 knobs off.
 4. Confirm the new loss is invoked only in adapter training, and both routed and unrouted branches use the same (A_g). Confirm no new global RNG consumption and no gradient reaches the backbone or old stored statistics.

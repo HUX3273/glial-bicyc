@@ -22,6 +22,7 @@ from approach.h6_invariant_ops import (
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 from approach.pgq_state import validate_quadrature_config
+from approach.apg_geometry import overlap_conditioned_old_subspace_gradient
 
 
 def finite(x):
@@ -59,6 +60,76 @@ class TestH6InvariantOps(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             validate_quadrature_config(
                 name, "qmc_gaussian_closure", 10000, 64, "full", "", "0")
+
+    def test_r370_odgp_is_qmc_c003_with_adaptive_plastic_channel(self):
+        from dataclasses import asdict
+        name = "QMC-GC-C003-ODGP"
+        self.assertIn(name, candidate_h6_config_ids())
+        c003 = candidate_h6_config("C003")
+        fused = candidate_h6_config(name)
+        before, after = asdict(c003), asdict(fused)
+        changed = [key for key in before if before[key] != after[key]]
+        self.assertEqual(changed, ["quadrature_state_mode"])
+        self.assertFalse(fused.disable_apg_routing)
+        self.assertEqual(fused.spectral_basis_mode, "efm_grad")
+        self.assertTrue(fused.use_adaptive_rank)
+        self.assertEqual((fused.min_rank, fused.max_rank), (2, 12))
+        self.assertTrue(fused.use_soft_spectral_mask)
+        self.assertEqual(fused.quadrature_state_mode, "qmc_gaussian_closure")
+        hooks = H6InvariantHooks(fused)
+        self.assertIsNotNone(hooks.router)
+        validated = validate_quadrature_config(
+            name, fused.quadrature_state_mode, 10000, 64, "full", "1", "0")
+        self.assertEqual(validated["mode"], "qmc_gaussian_closure")
+        self.assertEqual(validated["run_seed"], 1)
+        with self.assertRaises(RuntimeError):
+            validate_quadrature_config(name, "off", 10000, 64, "full", "1", "0")
+
+    def test_r370_odgp_is_identity_at_isotropic_overlap_floor(self):
+        # Four-dimensional, rank-one old basis. Symmetric +/- axis probes
+        # give exactly 1/4 of centred energy in that direction.
+        features = torch.tensor([
+            [1., 0., 0., 0.], [-1., 0., 0., 0.],
+            [0., 1., 0., 0.], [0., -1., 0., 0.],
+            [0., 0., 1., 0.], [0., 0., -1., 0.],
+            [0., 0., 0., 1.], [0., 0., 0., -1.],
+        ])
+        grad = torch.randn_like(features)
+        basis = torch.tensor([[1.], [0.], [0.], [0.]])
+        routed, stats = overlap_conditioned_old_subspace_gradient(
+            grad, features, basis, torch.ones(1))
+        torch.testing.assert_close(routed, grad, atol=1e-6, rtol=1e-6)
+        self.assertAlmostEqual(stats["odgp_overlap_share"], 0.25, places=6)
+        self.assertAlmostEqual(stats["odgp_protection_gate"], 0.0, places=6)
+
+    def test_r370_odgp_protects_reused_old_mode_without_gradient_amplification(self):
+        features = torch.tensor([
+            [1., 0., 0., 0.], [-1., 0., 0., 0.],
+            [2., 0., 0., 0.], [-2., 0., 0., 0.],
+        ])
+        grad = torch.tensor([
+            [1., 2., 3., 4.], [1., 2., 3., 4.],
+            [1., 2., 3., 4.], [1., 2., 3., 4.],
+        ])
+        basis = torch.tensor([[1.], [0.], [0.], [0.]])
+        routed, stats = overlap_conditioned_old_subspace_gradient(
+            grad, features, basis, torch.ones(1))
+        self.assertAlmostEqual(stats["odgp_protection_gate"], 1.0, places=6)
+        torch.testing.assert_close(routed[:, 0], torch.zeros(4), atol=1e-6, rtol=1e-6)
+        torch.testing.assert_close(routed[:, 1:], grad[:, 1:], atol=1e-6, rtol=1e-6)
+        self.assertLessEqual(stats["odgp_grad_norm_after"], stats["odgp_grad_norm_before"] + 1e-6)
+
+    def test_r370_odgp_soft_weights_bound_contraction(self):
+        features = torch.tensor([
+            [1., 0., 0., 0.], [-1., 0., 0., 0.],
+            [2., 0., 0., 0.], [-2., 0., 0., 0.],
+        ])
+        grad = torch.ones_like(features)
+        basis = torch.tensor([[1., 0.], [0., 1.], [0., 0.], [0., 0.]])
+        routed, stats = overlap_conditioned_old_subspace_gradient(
+            grad, features, basis, torch.tensor([0.5, 1.0]))
+        self.assertTrue(torch.isfinite(routed).all())
+        self.assertLessEqual(stats["odgp_grad_norm_after"], stats["odgp_grad_norm_before"] + 1e-6)
 
     def setUp(self):
         torch.manual_seed(0)

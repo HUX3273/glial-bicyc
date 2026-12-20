@@ -93,6 +93,17 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertTrue(any(g is not None and g.abs().sum() > 0 for g in grads))
         self.assertTrue(all(g is None or torch.isfinite(g).all() for g in grads))
 
+        # R366: explicit group balancing must average the two group means,
+        # not weight them by their different class counts.
+        appr_gb = _Appr(dim, old_means, old_covs)
+        loss_gb, meta_gb = qmc_joint_decision_loss(
+            appr_gb, adapter, old_means, old_covs, current, pgq,
+            group_balance=True)
+        self.assertTrue(meta_gb["group_balance"])
+        expected = 0.5 * (meta_gb["old_group_loss"] + meta_gb["new_group_loss"])
+        self.assertTrue(torch.allclose(loss_gb.detach(), expected, atol=1e-7, rtol=1e-6))
+        self.assertTrue(torch.isfinite(loss_gb))
+
 
     def test_current_task_support_is_balanced_and_rng_neutral(self):
         class _Images:

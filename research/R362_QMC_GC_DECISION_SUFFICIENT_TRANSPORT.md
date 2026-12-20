@@ -54,28 +54,28 @@ This is why the proposed loss has both an old-decision preservation term and an 
 ## 3. Mathematical design
 
 Let the old stored class statistics before the current task be
-[
+\[
 \mathcal{G}_c^- = \mathcal{N}(\mu_c^-,\Sigma_c^-),\qquad c\in\mathcal{C}_{old},
-]
+\]
 and let (A_\phi\) be the existing H6 old-to-new adapter map. No new map or network is introduced.
 
 For each minibatch, sample a uniform subset of at most 8 old classes. From the run-seed-specific QMC-GC normal design, use disjoint node subsets (Z_s) (256 nodes) and (Z_q) (32 nodes):
-[
+\[
 X_{c,s}=\mu_c^-+L_c Z_s^\top,\qquad
 X_{c,q}=\mu_c^-+L_c Z_q^\top,\qquad L_cL_c^\top=\Sigma_c^-.
-]
+\]
 The old Gaussian support is ephemeral and exists only inside this adapter step. It is not an image buffer, a persistent particle state, or stored old-feature replay.
 
 Map the support:
-[
+\[
 Y_{c,s}=A_\phi(X_{c,s}),\qquad Y_{c,q}=A_\phi(X_{c,q}).
-]
+\]
 Estimate differentiable transported moments from (Y_{c,s}):
-[
+\[
 \widehat\mu_c=\frac1{N_s}\sum_nY_{c,s,n},\qquad
 \widehat\Sigma_c=\frac1{N_s-1}\sum_n
 (Y_{c,s,n}-\widehat\mu_c)(Y_{c,s,n}-\widehat\mu_c)^\top.
-]
+\]
 The student precision is reconstructed by the same two-stage covariance processing used by the deployed classifier: the existing state-write shrinkage, then the official evaluation shrinkage (3.0), symmetrization, and (norm\_cov) when normalization is enabled. Unlike the base helper functions, the new training copy is differentiable through the covariance and matrix inverse.
 
 ### 3.1 Old-class relative-score preservation
@@ -83,13 +83,13 @@ The student precision is reconstructed by the same two-stage covariance processi
 Let (s^-(x)\in\mathbb{R}^{M}) be the official normalized Mahalanobis score vector over the sampled old classes, computed from the pre-task means and precision matrices. Let (s^+(A_\phi(x))\) be the same score vector after transporting the sampled Gaussian statistics through (A_\phi).
 
 Define (H=I-\frac1M\mathbf{1}\mathbf{1}^\top). The centered score vector removes query-wise common offsets; its pairwise differences determine the old-class ranking. The loss is
-[
+\[
 L_{rel}=\mathbb{E}_{x\sim\mathcal{G}_{old}}
 \left[
 \frac{\|H(s^+(A_\phi(x))-s^-(x))\|_2^2}
 {\operatorname{RMS}(Hs^-(x))^2+\epsilon}
 \right].
-]
+\]
 The implementation uses the teacher score spread per query with a numerical floor of one Mahalanobis score unit. This makes the loss insensitive to global score units while preventing near-flat teacher score vectors from exploding the gradient.
 
 This is the R344 §7 future direction—centered relative-score consistency on old Gaussian support—now grounded in the corrected R360 deployed-readout path. It preserves the teacher's *relative old-class decisions*, not necessarily the unknown true old labels. It is not claimed to be a uniform argmax guarantee: the guarantee would require a pointwise score-error bound below half the teacher top-two margin, which the minibatch mean-square objective does not establish.
@@ -97,15 +97,15 @@ This is the R344 §7 future direction—centered relative-score consistency on o
 ### 3.2 Old-vs-new acquisition separation
 
 Let (e^+(x)=\max_{c\in\mathcal{C}_{old}}s_c^+(x)), the strongest old-class compatibility under the transported Gaussian bank. For an old Gaussian query (x_o) and a current-task feature (z_n), define
-[
+\[
 L_{rank}=\mathbb{E}_{x_o,z_n}
 \left[
 \operatorname{softplus}\left(
 \frac{e^+(z_n)-e^+(A_\phi(x_o))}{\tau}
 \right)
 \right],
-]
-where (	au) is the detached global spread of the teacher old-class scores (floored at one score unit).
+\]
+where (\tau) is the detached global spread of the teacher old-class scores (floored at one score unit).
 
 Minimizing this pairwise ranking loss makes old Gaussian support more compatible with the old-class bank than current-task features. It directly targets the old-vs-new competition that can block acquisition, without requiring a task ID, a task-specific class rule, or a new-class prototype reference in old coordinates. Current-task features are detached; only the existing adapter receives gradients.
 
@@ -114,17 +114,17 @@ This is deliberately a **binary old-vs-new boundary surrogate**, not a substitut
 ### 3.3 One decision-geometry objective and gradient dose
 
 The single new objective is
-[
+\[
 L_{DS}=L_{rel}+L_{rank}.
-]
+\]
 The existing adapter loss (L_{base}) (including the original H6 coordinate-pair objective and any frozen default terms) remains intact. Instead of adding incomparable scalar loss units with an arbitrary coefficient, the implementation combines gradients:
-[
+\[
 g_b=\nabla_\phi L_{base},\qquad
 g_d=\nabla_\phi L_{DS},\qquad
 \alpha=0.25\frac{\|g_b\|_2}{\|g_d\|_2+\epsilon},
 \qquad
 g_{update}=g_b+\alpha g_d.
-]
+\]
 Thus the new decision gradient has 25% of the existing adapter-gradient norm before the existing H6 gradient clip. This is a fixed global dose, not a protocol/task-dependent schedule. The original optimizer, learning rate, gradient clipping, adapter architecture, backbone loss, APG, LEBT routing, and QMC-GC moment write remain unchanged.
 
 ## 4. Why this is the best next modification

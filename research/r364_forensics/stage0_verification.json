@@ -1,0 +1,50 @@
+{
+ "candidate_config": {
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_qmc_adapter_cycle": true,
+  "use_qmc_decision_transport_loss": false,
+  "use_qmc_joint_decision_loss": true,
+  "use_qmc_temporal_adjustment": true
+ },
+ "conflict_projection": {
+  "fraction": 0.25,
+  "grad_finite": true,
+  "projected": true
+ },
+ "cycle_gradient": {
+  "A_grad_nonzero": true,
+  "A_grads_finite": true,
+  "D_grad_none": true,
+  "cycle_finite": true
+ },
+ "integration": {
+  "cycle_state_occurrences": 6,
+  "joint_loss_occurrences": 7,
+  "use_qmc_adapter_cycle_occurrences": 2
+ },
+ "r363_config_unchanged": {
+  "use_qmc_adapter_cycle": false,
+  "use_qmc_joint_decision_loss": true,
+  "use_qmc_temporal_adjustment": false
+ },
+ "runner_defaults": {
+  "lambda_bi_2.95": true,
+  "margin_arm_off": true,
+  "probes_off": true
+ },
+ "temporal_fixed_point": {
+  "loss_finite": true,
+  "new_weight": 0.0,
+  "old_weight": 1.399999976158142,
+  "q_len": 6
+ },
+ "variant_validation": {
+  "N": 512,
+  "S": 8,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 3,
+  "variant": "QMC-GC-TCJD"
+ }
+}

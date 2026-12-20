@@ -305,7 +305,7 @@ def validate_quadrature_config(variant: str, mode: str, N: int, S: int,
 
 
 class QuadratureState:
-    """Per-run quadrature state for PGQ (persistent) or QMC-GC (control)."""
+    """Per-run quadrature state for PGQ (persistent) or QMC-GC/DS (closure)."""
 
     def __init__(self, mode: str, N: int, S: int, run_seed: int, device,
                  diag_path: str = "", eval_diag_path: str = ""):

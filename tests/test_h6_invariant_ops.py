@@ -21,6 +21,7 @@ from approach.h6_invariant_ops import (
     mahalanobis_predictive_fisher_matrix, readout_metric_from_fisher,
 )
 from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
+from approach.pgq_state import validate_quadrature_config
 
 
 def finite(x):
@@ -30,6 +31,35 @@ def finite(x):
 
 
 class TestH6InvariantOps(unittest.TestCase):
+    def test_r369_triple_fusion_composes_qmc_c003_and_c019(self):
+        from dataclasses import asdict
+        name = "QMC-GC-C003-C019"
+        self.assertIn(name, candidate_h6_config_ids())
+        c003 = candidate_h6_config("C003")
+        fused = candidate_h6_config(name)
+        before, after = asdict(c003), asdict(fused)
+        changed = [key for key in before if before[key] != after[key]]
+        self.assertEqual(changed, ["disable_apg_routing", "quadrature_state_mode"])
+        self.assertEqual(fused.spectral_basis_mode, "efm_grad")
+        self.assertTrue(fused.use_adaptive_rank)
+        self.assertEqual((fused.min_rank, fused.max_rank), (2, 12))
+        self.assertTrue(fused.use_soft_spectral_mask)
+        self.assertTrue(fused.disable_apg_routing)
+        self.assertEqual(fused.quadrature_state_mode, "qmc_gaussian_closure")
+        hooks = H6InvariantHooks(fused)
+        self.assertIsNotNone(hooks.router)
+        validated = validate_quadrature_config(
+            name, fused.quadrature_state_mode, 10000, 64, "full", "2", "0")
+        self.assertEqual(validated, {
+            "variant": name, "mode": "qmc_gaussian_closure",
+            "N": 10000, "S": 64, "run_seed": 2,
+        })
+        with self.assertRaises(RuntimeError):
+            validate_quadrature_config(name, "off", 10000, 64, "full", "2", "0")
+        with self.assertRaises(RuntimeError):
+            validate_quadrature_config(
+                name, "qmc_gaussian_closure", 10000, 64, "full", "", "0")
+
     def setUp(self):
         torch.manual_seed(0)
         self.z = torch.randn(32, 16)

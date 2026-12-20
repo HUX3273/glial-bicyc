@@ -4837,3 +4837,18 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R368_C00310_P0_s0` rc=0 870.0s：A_last 18.86 vs 17.53（+1.33）、A_inc 30.466 vs 30.094（+0.373）、F_last 8.95 vs 10.24（−1.29）、终局 **8/10** → 四门槛全过。P3 `R368_C00310_P3_s0` rc=0 2030.5s：A_last 8.84 vs 7.42（+1.42）、A_inc 21.803 vs 20.947（+0.856），但 **F_last 13.01 vs 12.78（+0.23）**、终局 **12/20** → 两门槛失败。相对 R367（描述）：P3 F_last 差 +0.80→+0.23 缩小，但覆盖 14/20→12/20；P0 覆盖 9/10→8/10 仍过。
 
 **停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R368_C00310_*`、`r368_runs/logs/`。交付 `research/r368_forensics/`（报告+Stage0 verification+Stage1 outputs+脚本）。结果 `def265f7ac9927b093aab1962848bc526252fb95`，交 Brain 裁决。
+
+
+---
+
+## R369 — QMC-GC × C003 × C019 coordinated H6 fusion implemented; awaiting Executor validation
+
+**Research decision.** R369 composes three H6-internal paths in one candidate: (1) QMC-GC deterministic Gaussian moment transport; (2) C003 class-centre discriminative LEBT routing built from the transported old-class means; (3) C019 APG identity plastic channel, removing the APG feature-gradient preconditioner while keeping LEBT active. This targets the estimator → memory-routing → plasticity interaction rather than adding another auxiliary loss. Parent gains are not assumed additive.
+
+**Evidence motivating the bet.** R367 QMC-GC-C019 10ep/s0: P0 Δ(+1.71,+0.525,−1.36), coverage 9/10; P3 Δ(+0.97,+0.714,+0.80), coverage 14/20. R368 QMC-GC-C003 10ep/s0: P0 Δ(+1.33,+0.373,−1.29), coverage 8/10; P3 Δ(+1.42,+0.856,+0.23), coverage 12/20. At 30ep×3, C003 and QMC-GC each showed favourable aggregate P3 directions; C019 showed favourable 30ep aggregate directions on both protocols, but its 200ep accuracy did not persist. R369 tests whether C019's acquisition/coverage tendency and C003's LEBT retention tendency coexist when coupled through QMC-GC's transported Gaussian state. This is a falsifiable empirical bet, not a claim of linear additivity.
+
+**Mathematical composition.** QMC-GC maps each stored class Gaussian through the task-local adapter and writes transported moments. C003 forms (G_t=C_o^{-1}M_t^THM_t) from those transported class centres, then builds the established adaptive-rank/soft-mask LEBT projector. C019 changes only the APG plastic-channel feature-gradient operator from (P_{APG}g_{CE}) to (Ig_{CE}); LEBT A/D transport remains active. The three paths interact through the evolving encoder and transported class state, but no new loss, trainable module, task-index rule, future information, replay, or protocol-specific parameter is introduced.
+
+**Implementation.** Branch `brain/r369-qmc-gc-c003-c019-triple-fusion`, based on latest Executor head `557af114b10f9636f6f6b758d2a480c0b8b3f5b6`. Candidate `QMC-GC-C003-C019`; relative to C003, exactly two config fields change: `disable_apg_routing=True` and `quadrature_state_mode=qmc_gaussian_closure`. Updated candidate registry/CLI IDs, QMC variant validation, APG identity dispatch and runtime guards, runner run-seed/diagnostic wiring, C003 fail-closed routing, and exact-composition tests. Added `research/R369_QMC_GC_C003_C019_TRIPLE_FUSION.md` with derivation and Executor taskbook. Official evaluator, B0, `FROZEN_H6_EFF`, QMC mathematics, and Cholesky policy unchanged.
+
+**Validation status.** Brain has not run tests or training. Executor must run Stage 0 focused/full CPU tests and dynamic runtime identity checks, then the 10ep seed-0 P0/P3 screen. Each protocol must independently pass A_last, A_inc, F_last and 70% terminal coverage. Only if both pass may 30ep×seeds 0/1/2 proceed. No 200ep is authorized. PR remains draft/unmerged.

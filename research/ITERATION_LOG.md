@@ -4767,3 +4767,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Task6/Task9。** P0 task6 完整轨迹 seed0 [1.0,3.5,−0.3,0.9,−0.2]、seed1 [−1.1,1.4,0.6,−0.2,−1.2]、seed2 [−0.9,0.1,−1.7,−1.5,−3.5]；task8 边界增量三 seed 全负（−3.8/−0.8/−1.8）→ 获取后保留漂移，非首次获取失败或 APG 首激活瞬间。P0 task9 acquisition −2.5/−1.0/−1.7 全负，轨迹小幅回升但仍负 → 获取期弱点。task2/task10 seed 不稳定。
 
 **P0/P3 相同旧类数匹配。** C=20–50 时 P3 acquisition 更差（−3.20/−2.00/−2.47/−5.53 vs P0 +0.50/+0.20/−0.07/−0.33），C=60–90 时 P0 更差；Δ_old 亦非 P0 独有。→ 漂移不是协议无关或单纯 P0 特有，任务粒度/难度与阶段交互。下一步仅作为研究边界：分别检查训练期 `distill_bidirectional()`、任务末 `_adapt_routed()` Gaussian transport、APG 梯度路由，不合并为“LEBT 保护”；未授权改造或 GPU。交付 `research/r361_fixed_queue/`（报告+erratum+6 表+manifest+脚本）。结果 `59cffae1aa739a32e85dba635d7489b2619b0d61`，交 Brain 裁决。
+
+---
+
+## R362 QMC-GC-DS 10ep screen：Stage 0 全部通过；P0 四门槛通过且 7/10，P3 F_last 与覆盖失败（10/20）→ 按任务书停止，未进 30ep/200ep
+
+**范围。** 验证 Brain 分支 `brain/r362-qmc-gc-decision-transport` 精确 HEAD `117a722c`（PR #48，clean worktree），不改算法、不调参、不继续 RAPG。Stage 0：目标单测 3/3 OK、全量 122/122 OK；candidate config `QMC-GC-DS`（qmc_gaussian_closure、decision loss on、continuous gate/drift refresh off），runner 默认 lambda_bi=2.95 / margin-arm off / probes off / rmar off；新目标仅在两处 adapter 训练路径生效，`backward_with_decision_budget` 决策梯度占比 0.25，梯度只到 adapter（backbone/旧均值/旧协方差/教师精度/当前特征均无梯度），私有 QMC generator 不改全局 RNG，`_official_scores()` 与官方归一化 Mahalanobis 差 0.0。一次启动因 Stage 0 scratch 使 worktree dirty 立即失败并归档 `_ABORTED_dirty_tree`，清理后同 HEAD 重跑。
+
+**Stage 1（10ep seed0，candidate cfg `a4ab00ba8fbf`）。** P0 `R362_DS10_P0_s0` rc=0 805.2s：A_last 19.21 vs B0 17.53（+1.68）、A_inc 30.533 vs 30.094（+0.439）、F_last 9.70 vs 10.24（−0.54）、终局正向 **7/10**（Task6 +2.1、Task9 +2.5）→ 四门槛全过。P3 `R362_DS10_P3_s0` rc=0 1929.1s：A_last 8.15 vs 7.42（+0.73）、A_inc 21.356 vs 20.947（+0.409），但 **F_last 16.92 vs 12.78（+4.14）**、终局正向 **10/20**（<14）→ 两门槛失败。baseline 为已存在 R351 B0-H6WEIGHT 10ep seed0（lambda_bi=2.95、class-order hash `88fdb256…`、数据 MD5 匹配），未重跑。
+
+**停止。** 按任务书“任一协议失败即停止、不就地调参”，未启动 30ep seeds 0/1/2，未启 200ep。P0 有收益但 P3 回归，候选不具备进入 30ep 的资格；交 Brain 裁决。原始矩阵/日志/manifests 保留在 `runs/R362_DS10_*` 与 `r362_runs/logs/`。交付 `research/r362_forensics/`（报告 + Stage0 verification + Stage1 results/deltas/manifests + 脚本）。结果 `99087976b63dca0f91388d72555c785357e67d06`，交 Brain。

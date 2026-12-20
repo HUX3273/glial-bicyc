@@ -401,7 +401,7 @@ def main() -> int:
         os.environ["GLIA_H6_ASP_DIAG_PATH"] = str(diag_root / f"asp_s{args.seed}.jsonl")
     if str(args.a_rmar) == "on":
         os.environ["GLIA_H6_A_RMAR_DIAG_PATH"] = str(diag_root / f"rmar_s{args.seed}.jsonl")
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019"):
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003-C019", "QMC-GC-C003-ODGP"):
         os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
         os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
     approach = "bicyc_lebt_apg"

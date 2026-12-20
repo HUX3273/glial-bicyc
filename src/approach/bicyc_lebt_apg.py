@@ -182,7 +182,7 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError(
                     f"{_variant} requires the APG plastic channel to be off, got {self.apg_mode!r}")
             if not bool(getattr(self, "lebt_mode", False)):
-                raise RuntimeError("C019 requires the LEBT transport to remain active")
+                raise RuntimeError(f"{_variant} requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_identity_plastic_channel"
 
         # ---- R341 PGQ / QMC-GC --------------------------------------------

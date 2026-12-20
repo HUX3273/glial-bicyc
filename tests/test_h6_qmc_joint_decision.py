@@ -44,6 +44,11 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
         self.assertTrue(cfg.use_qmc_joint_decision_loss)
         self.assertFalse(cfg.use_qmc_decision_transport_loss)
+        gb = candidate_h6_config("QMC-GC-GBJD")
+        self.assertEqual(gb.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertTrue(gb.use_qmc_joint_decision_loss)
+        self.assertTrue(gb.use_qmc_joint_decision_group_balance)
+        self.assertFalse(gb.use_qmc_decision_transport_loss)
 
     def test_full_class_joint_loss_is_finite_and_differentiable(self):
         torch.manual_seed(17)
@@ -77,6 +82,9 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertEqual(meta["old_classes"], n_old)
         self.assertEqual(meta["new_classes"], n_new)
         self.assertEqual(meta["query_count"], n_old * 8 + n_new * 8)
+        self.assertFalse(meta["group_balance"])
+        self.assertTrue(torch.isfinite(meta["old_group_loss"]))
+        self.assertTrue(torch.isfinite(meta["new_group_loss"]))
         self.assertEqual(appr._qjd_step, 1)
         self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
 

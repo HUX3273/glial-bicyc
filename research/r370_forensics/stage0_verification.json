@@ -2,17 +2,26 @@
  "delta_vs_r369": [
   "disable_apg_routing"
  ],
+ "diag_files_exist": {
+  "pgq_eval_s0.jsonl": true,
+  "pgq_s0.jsonl": true
+ },
+ "env_json": {
+  "GLIA_H6_RUN_SEED": "0",
+  "GLIA_H6_VARIANT": "QMC-GC-C003-ODGP"
+ },
  "paths": {
   "c003_router": true,
   "normal_apg_split": true,
   "qmc_closure": true
  },
- "runner": {
+ "runner_allowlists": {
+  "candidate_in_diag": true,
+  "candidate_in_seed": true,
+  "diag_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C003-C019\", \"QMC-GC-C003-ODGP\"):",
   "lambda_bi_2.95": true,
   "margin_off": true,
-  "pgq_diag_path": true,
-  "seed_injection": true,
-  "variant_occurrences": 1
+  "seed_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C003-C019\", \"QMC-GC-C003-ODGP\") or str(args.margin_arm) != \"off\":"
  },
  "runtime": {
   "gate_telemetry": true,

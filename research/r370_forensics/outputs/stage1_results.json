@@ -1,0 +1,242 @@
+[
+ {
+  "B0_metrics": {
+   "A_inc": 30.093686507936503,
+   "A_last": 17.53,
+   "F_last": 10.24,
+   "P_w": null
+  },
+  "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R370_ODGP10_P0_s0/H6-RESET_s0_412debea62a3_1570911ff264_R370_ODGP10_P0_s0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s0/results/acc_tag-2026-12-21-00-04-27.txt",
+  "all_gates_pass": true,
+  "candidate_metrics": {
+   "A_inc": 30.48319047619047,
+   "A_last": 18.89,
+   "F_last": 8.79,
+   "P_w": null
+  },
+  "gates": {
+   "A_inc": true,
+   "A_last": true,
+   "F_last": true,
+   "coverage": true
+  },
+  "per_task": [
+   {
+    "B0": 30.9,
+    "candidate": 33.900000000000006,
+    "delta": 3.000000000000007,
+    "task_1based": 1
+   },
+   {
+    "B0": 9.6,
+    "candidate": 10.5,
+    "delta": 0.9000000000000004,
+    "task_1based": 2
+   },
+   {
+    "B0": 18.9,
+    "candidate": 22.6,
+    "delta": 3.700000000000003,
+    "task_1based": 3
+   },
+   {
+    "B0": 8.7,
+    "candidate": 9.4,
+    "delta": 0.7000000000000011,
+    "task_1based": 4
+   },
+   {
+    "B0": 27.400000000000002,
+    "candidate": 29.7,
+    "delta": 2.299999999999997,
+    "task_1based": 5
+   },
+   {
+    "B0": 14.499999999999998,
+    "candidate": 14.2,
+    "delta": -0.29999999999999893,
+    "task_1based": 6
+   },
+   {
+    "B0": 14.7,
+    "candidate": 20.200000000000003,
+    "delta": 5.5000000000000036,
+    "task_1based": 7
+   },
+   {
+    "B0": 19.5,
+    "candidate": 19.900000000000002,
+    "delta": 0.40000000000000213,
+    "task_1based": 8
+   },
+   {
+    "B0": 14.299999999999999,
+    "candidate": 14.499999999999998,
+    "delta": 0.1999999999999993,
+    "task_1based": 9
+   },
+   {
+    "B0": 16.8,
+    "candidate": 14.000000000000002,
+    "delta": -2.799999999999999,
+    "task_1based": 10
+   }
+  ],
+  "positive_tasks": 8,
+  "protocol": "P0",
+  "rc": 0,
+  "required_tasks": 7,
+  "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R370_ODGP10_P0_s0/H6-RESET_s0_412debea62a3_1570911ff264_R370_ODGP10_P0_s0",
+  "tag": "R370_ODGP10_P0_s0"
+ },
+ {
+  "B0_metrics": {
+   "A_inc": 20.94738622952555,
+   "A_last": 7.42,
+   "F_last": 12.78,
+   "P_w": null
+  },
+  "acc_tag_path": "/data/hxz/fsccl74_h6_autoresearch/runs/R370_ODGP10_P3_s0/H6-RESET_s0_412debea62a3_1570911ff264_R370_ODGP10_P3_s0/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P3_s0/results/acc_tag-2026-12-21-00-04-27.txt",
+  "all_gates_pass": false,
+  "candidate_metrics": {
+   "A_inc": 21.723945383735632,
+   "A_last": 8.74,
+   "F_last": 13.010000000000002,
+   "P_w": null
+  },
+  "gates": {
+   "A_inc": true,
+   "A_last": true,
+   "F_last": false,
+   "coverage": true
+  },
+  "per_task": [
+   {
+    "B0": 17.8,
+    "candidate": 16.8,
+    "delta": -1.0,
+    "task_1based": 1
+   },
+   {
+    "B0": 7.199999999999999,
+    "candidate": 9.4,
+    "delta": 2.200000000000001,
+    "task_1based": 2
+   },
+   {
+    "B0": 3.8,
+    "candidate": 2.8000000000000003,
+    "delta": -0.9999999999999996,
+    "task_1based": 3
+   },
+   {
+    "B0": 2.4,
+    "candidate": 3.5999999999999996,
+    "delta": 1.1999999999999997,
+    "task_1based": 4
+   },
+   {
+    "B0": 1.6,
+    "candidate": 5.4,
+    "delta": 3.8000000000000003,
+    "task_1based": 5
+   },
+   {
+    "B0": 7.000000000000001,
+    "candidate": 8.6,
+    "delta": 1.5999999999999988,
+    "task_1based": 6
+   },
+   {
+    "B0": 3.8,
+    "candidate": 10.2,
+    "delta": 6.3999999999999995,
+    "task_1based": 7
+   },
+   {
+    "B0": 1.7999999999999998,
+    "candidate": 3.0,
+    "delta": 1.2000000000000002,
+    "task_1based": 8
+   },
+   {
+    "B0": 7.3999999999999995,
+    "candidate": 5.6000000000000005,
+    "delta": -1.799999999999999,
+    "task_1based": 9
+   },
+   {
+    "B0": 15.6,
+    "candidate": 18.2,
+    "delta": 2.5999999999999996,
+    "task_1based": 10
+   },
+   {
+    "B0": 14.2,
+    "candidate": 14.799999999999999,
+    "delta": 0.5999999999999996,
+    "task_1based": 11
+   },
+   {
+    "B0": 2.1999999999999997,
+    "candidate": 2.8000000000000003,
+    "delta": 0.6000000000000005,
+    "task_1based": 12
+   },
+   {
+    "B0": 4.3999999999999995,
+    "candidate": 12.6,
+    "delta": 8.2,
+    "task_1based": 13
+   },
+   {
+    "B0": 10.0,
+    "candidate": 7.199999999999999,
+    "delta": -2.8000000000000007,
+    "task_1based": 14
+   },
+   {
+    "B0": 8.6,
+    "candidate": 5.0,
+    "delta": -3.5999999999999996,
+    "task_1based": 15
+   },
+   {
+    "B0": 6.4,
+    "candidate": 8.6,
+    "delta": 2.1999999999999993,
+    "task_1based": 16
+   },
+   {
+    "B0": 7.3999999999999995,
+    "candidate": 10.0,
+    "delta": 2.6000000000000005,
+    "task_1based": 17
+   },
+   {
+    "B0": 3.4000000000000004,
+    "candidate": 6.4,
+    "delta": 3.0,
+    "task_1based": 18
+   },
+   {
+    "B0": 11.0,
+    "candidate": 12.2,
+    "delta": 1.1999999999999993,
+    "task_1based": 19
+   },
+   {
+    "B0": 12.4,
+    "candidate": 11.600000000000001,
+    "delta": -0.7999999999999989,
+    "task_1based": 20
+   }
+  ],
+  "positive_tasks": 14,
+  "protocol": "P3",
+  "rc": 0,
+  "required_tasks": 14,
+  "run_dir": "/data/hxz/fsccl74_h6_autoresearch/runs/R370_ODGP10_P3_s0/H6-RESET_s0_412debea62a3_1570911ff264_R370_ODGP10_P3_s0",
+  "tag": "R370_ODGP10_P3_s0"
+ }
+]

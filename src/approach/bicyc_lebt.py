@@ -818,6 +818,7 @@ class Appr(OfficialAppr):
         `_official_history`, so both can be reported without redefining what
         `aia` / `last` have always meant.
         """
+        r359_state.capture_post(self, t, val_loader)
         if not self.lebt_active or self.lebt_scope == "train":
             # C27: "train" keeps the routed distillation and the statistical transport
             # but reads out with the official classifier, completing the 3-way
@@ -848,7 +849,6 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
-        r359_state.capture_post(self, t, val_loader)
         # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
         # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
         # create_distributions has already appended this task's new means/covs;

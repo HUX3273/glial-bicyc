@@ -104,6 +104,8 @@ def capture_post(appr, t: int, val_loader) -> None:
     if not enabled():
         return
     d = _boundary_dir(int(t))
+    if os.path.isfile(os.path.join(d, "post_state.pt")):
+        return
     old_n = int(getattr(appr, "task_offset", [0] * (int(t) + 1))[int(t)])
     n = int(appr.means.shape[0])
     torch.save({

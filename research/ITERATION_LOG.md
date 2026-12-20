@@ -4787,3 +4787,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0）。** P0 `R363_JD10_P0_s0` rc=0 845.4s：A_last 18.96 vs B0 17.53（+1.43）、A_inc 30.641 vs 30.094（+0.547）、F_last 9.23 vs 10.24（−1.01）、终局正向 **8/10** → 四门槛全过（Task6 +4.4、Task9 +1.9）。P3 `R363_JD10_P3_s0` rc=0 1838.7s：A_last 8.37 vs 7.42（+0.95）、A_inc 21.138 vs 20.947（+0.190），但 **F_last 14.08 vs 12.78（+1.30）**、终局正向 **12/20**（<14）→ 两门槛失败。相对 R362：P0 7/10→8/10，P3 10/20→12/20、F_last 16.92→14.08（仅描述，不放宽门槛）。baseline 为 R351 B0-H6WEIGHT 10ep seed0，未重跑。
 
 **停止。** P3 未过 Stage1，按任务书不就地调参、不进 30ep seeds 0/1/2、不进 200ep。原始矩阵/日志/manifests 保留在服务器 `runs/R363_JD10_*` 与 `r363_runs/logs/`。交付 `research/r363_forensics/`（报告+Stage0 verification+Stage1 results/deltas/manifests+脚本）。结果 `be712b97d56627d62ecd0ac963f58d52df03e89e`，交 Brain 裁决。
+
+---
+
+## R364 QMC-GC-TCJD：Stage0 修正后通过；Stage1 在 APG 首激活边界因共享 QMC 状态递归 Cholesky 非正定崩溃，无 canonical 指标，停止
+
+**范围。** Brain 分支 `brain/r364-qmc-gc-temporal-cycle-jd` PR #50 原 HEAD `a0f0b07`；不改算法、不调参。Stage0 定向 11/11、全量 133/133 OK。配置 `QMC-GC-TCJD`：qmc_gaussian_closure + joint decision + temporal adjustment + adapter cycle 全开，R362 loss off，lambda_bi=2.95，其他 arms off；R363 config 未变（temporal/cycle off）。Temporal：Q 跨任务扩展不重置、只读真实标签、合成 query 不影响 Q、平衡固定点有限、旧类负权重衰减/新类恢复。Cycle：D_g 冻结、梯度只到 A_g、两路径均接入、cycle 进入 base loss 后 25% 冲突投影仍正确。Stage0 正确性修复 `5e778e4d8`：为临时旧 Gaussian support 生成加相对特征值 Cholesky floor（不改存储统计/评估器）；原 HEAD 首次运行在该处 NameError/LinAlgError 失败并归档。
+
+**Stage1 失败。** 修复后两个 10ep seed0 run 在 0-based task6（APG 首激活边界）task-boundary QMC state write 处崩溃：`pgq_state.map_class -> cloud_from_gaussian -> safe_cholesky_pgq -> torch.linalg.cholesky`，leading minor order 42 非正定。失败前遥测：P0 `task=6 step=500 cyc=14.6 conflict=True`（cycle 从 task2–4 的 ~2.5–4.8 增长），P3 `task=6 step=200 cyc=1.89e+03 conflict=False`（task3 ~8.49）。无 canonical 矩阵、无 70% 覆盖评估。判断为候选算法/运行期不稳定（adapter-refit cycle 使 transported old Gaussian 近奇异，共享 QMC 递归无法分解），不是单测错误；修改共享 `safe_cholesky_pgq` 或 cycle dose 属未授权算法改动，停止。
+
+**停止。** 未调参、未修改共享 QMC 状态递归、未进 30ep/200ep。原始失败日志/manifests 保留在 `r364_runs/logs/` 与 `runs/R364_TCJD10_*`，attempt1 产物归档。交付 `research/r364_forensics/`（报告+Stage0 verification+脚本）。结果 `1559191a52b9a3a3e42e602467c18c5366403fc0`，交 Brain 裁决。

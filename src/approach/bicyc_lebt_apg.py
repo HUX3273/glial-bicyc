@@ -72,8 +72,14 @@ class Appr(LEBTAppr, APGAppr):
         # R369 composes this with C003 LEBT discrimination and QMC-GC state
         # transport; those paths are independently dispatched.
         _c019_variant = _variant in ("C019", "QMC-GC-C019", "QMC-GC-C003-C019")
+        _odgp_variant = _variant == "QMC-GC-C003-ODGP"
         if _c019_variant:
             raw = "off"
+        elif _odgp_variant:
+            # ODGP uses the existing APG plastic/KD-split loop, but
+            # _route_features replaces the generic APG operator with the
+            # C003-basis overlap-conditioned contraction.
+            raw = "plastic"
         if raw in _FUSION_TO_BASE:
             base_mode = _FUSION_TO_BASE[raw]
             self.fusion_arm = raw
@@ -89,6 +95,12 @@ class Appr(LEBTAppr, APGAppr):
 
         super().__init__(*args, apg_mode=base_mode, **kwargs)
 
+        if _odgp_variant:
+            if not self.lebt_mode:
+                raise RuntimeError("QMC-GC-C003-ODGP requires GLIA_VAR=lebt")
+            if self.apg_mode != "plastic":
+                raise RuntimeError(f"ODGP requires APG plastic/KD-split mode, got {self.apg_mode!r}")
+            self.fusion_arm = "lebt_apg_overlap_conditioned_old_discriminative_gradient"
         if raw in _FUSION_TO_BASE and not self.lebt_mode:
             raise RuntimeError(
                 f"{raw} requires GLIA_VAR=lebt; got "

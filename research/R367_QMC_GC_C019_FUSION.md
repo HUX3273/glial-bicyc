@@ -32,7 +32,7 @@ P_{eff}simeq 0.975I-0.375QQ^T,
 ]
 which attenuated CE/anti-collapse updates in the old-class discriminative subspace. C019's purpose is acquisition-side release, not an old-class margin penalty.
 
-QMC-GC independently changes only the task-boundary Gaussian transport estimator. For each stored class Gaussian ((mu_c,Sigma_c)), it forms a deterministic whitened Sobol-normal design (Z), maps (X_c=mu_c+ZL_c^T) through the task-local adapter (A_g), and estimates mapped moments from (A_g(X_c)). It regenerates the quadrature cloud from the stored Gaussian at each boundary (unlike PGQ, which persists the cloud). This is not a new training loss and does not change the optimizer or the adapter objective.
+QMC-GC independently changes only the task-boundary Gaussian transport estimator. For each stored class Gaussian `(mu_c, Sigma_c)`, it forms a deterministic whitened Sobol-normal design `Z`, maps `X_c = mu_c + Z L_cᵀ` through the task-local adapter `A_g`, and estimates mapped moments from `A_g(X_c)`. It regenerates the quadrature cloud from the stored Gaussian at each boundary (unlike PGQ, which persists the cloud). This is not a new training loss and does not change the optimizer or the adapter objective.
 
 The composition therefore pairs:
 - **plastic-channel release** (C019) in the backbone CE/anti-collapse gradient path;

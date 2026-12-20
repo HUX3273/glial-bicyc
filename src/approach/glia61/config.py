@@ -338,6 +338,13 @@ def candidate_h6_config(name: str):
         # but regenerates the cloud from the stored Gaussian at every boundary.
         "QMC-GC": dict(use_continuous_gate=False, use_drift_refresh=False,
                        quadrature_state_mode="qmc_gaussian_closure"),
+        # R362: retain the QMC-GC Gaussian-closure state recursion, but train
+        # its existing old->new adapter against the official Mahalanobis
+        # decision geometry on ephemeral Gaussian support. No new module or
+        # replay buffer; only this one adapter objective is enabled.
+        "QMC-GC-DS": dict(use_continuous_gate=False, use_drift_refresh=False,
+                          quadrature_state_mode="qmc_gaussian_closure",
+                          use_qmc_decision_transport_loss=True),
     }
     if key not in table:
         raise ValueError(
@@ -354,4 +361,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-DS", "REF_PROBE"]

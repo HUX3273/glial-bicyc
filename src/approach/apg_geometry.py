@@ -663,8 +663,8 @@ def sbgcp_route_gradients(grad_plastic, grad_kd, basis, weights, stats=None,
             wb = w.index_select(0, idx).min()
             pb = p.index_select(1, idx)
             qb = q.index_select(1, idx)
-            # Within a numerically degenerate block, use the common block
-            # weight. It cancels from the cosine but remains in the contraction.
+            # Within a numerically degenerate block, the minimum weight is
+            # common under rotations and keeps the block contribution conservative.
             np_b = (wb * pb.square().sum(dim=1)).clamp_min(0.0).sqrt()
             nq_b = (wb * qb.square().sum(dim=1)).clamp_min(0.0).sqrt()
             dot_b = wb * (pb * qb).sum(dim=1)

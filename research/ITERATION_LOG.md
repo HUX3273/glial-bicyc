@@ -4855,3 +4855,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **范围。** Brain 分支 `brain/r370-qmc-gc-c003-odgp-handoff` PR #55 精确 HEAD `a9f4c3cb`（clean worktree，base `ee35f1da`），PR Draft 未合并。focused `tests.test_h6_invariant_ops` 33/33、全量 124/124 OK；config 相对 R369 仅差 `disable_apg_routing`（True→False），C003 router/QMC closure/正常 APG plastic-KD split 路径与 ODGP fail-closed/runtime 检查均在源码中。但 Executor Stage0 静态检查不足：只验证 runner 含 seed 注入代码，未验证 ODGP 属于触发注入的 variant tuple。runner line345 tuple 为 `("PGQ","QMC-GC","QMC-GC-C003-C019")`，遗漏 `QMC-GC-C003-ODGP`；line404 诊断路径 tuple 已包含 ODGP。
 
 **Stage1 尝试立即失败。** P0/P3 两个 10ep seed0 run 约 8s rc=1：`bicyc_lebt_apg.py:210 Appr.__init__ -> pgq_state.py:301 validate_quadrature_config`，`RuntimeError: PGQ/QMC-GC require GLIA_H6_RUN_SEED (run seed) to be set`。无 canonical 矩阵、无 70% 覆盖评估。按任务书“任何关键检查失败停止并报告 Brain”，不修 runner tuple、不调参、不共享 QMC/Cholesky 改动，未进 30ep/200ep。报告与失败日志保留于 `research/r370_forensics/` 与 `r370_runs/logs/`。结果 `9db462a587be5a7a63d8ad7259869bda1f513656`，交 Brain 裁决。
+
+---
+
+## R370 修复 HEAD 重跑：Stage0 通过；Stage1 P0 四门槛通过 8/10，P3 覆盖 14/20 但 F_last +0.23 失败 → 停止
+
+**接线修复复核。** 使用 PR #55 修复后 HEAD `412debe`（非旧 HEAD `a9f4c3cb`），旧失败 run 与报告归档为故障记录、不计性能样本。Stage0：focused 33/33、全量 124/124 OK；候选身份级验证：runner seed 注入与 diag 路径两个 allowlist 均含 `QMC-GC-C003-ODGP`；zero-epoch identity probe 生成 `env.json` 含 `GLIA_H6_RUN_SEED=0` 与 `GLIA_H6_VARIANT=QMC-GC-C003-ODGP`，并实际生成 `diag/pgq_s0.jsonl` 与 `pgq_eval_s0.jsonl`。ODGP/C003/QMC/正常 APG plastic-KD split 路径与 fail-closed 均通过；未改算法、Cholesky、C003 basis 或 ODGP 公式。
+
+**Stage1（10ep seed0）。** P0 `R370_ODGP10_P0_s0` rc=0 795.5s：A_last 18.89 vs 17.53（+1.36）、A_inc 30.483 vs 30.094（+0.390）、F_last 8.79 vs 10.24（−1.45）、终局 **8/10** → 四门槛全过。P3 `R370_ODGP10_P3_s0` rc=0 1727.4s：A_last 8.74 vs 7.42（+1.32）、A_inc 21.724 vs 20.947（+0.777）、终局 **14/20** 达标，但 **F_last 13.01 vs 12.78（+0.23）** → 失败。相对 R369：P0 覆盖 7/10→8/10；P3 覆盖 14/20 不变，但 F_last 12.92(+0.14)→13.01(+0.23)，ODGP 未关闭 P3 遗忘缺口。本轮为有效性能结果，区别于旧 HEAD 的接线失败。
+
+**停止。** 未调参、未进 30ep/200ep。原始矩阵/日志保留于 `runs/R370_ODGP10_*`、`r370_runs/logs/`。交付 `research/r370_forensics/`（最终报告+旧 HEAD 故障记录+Stage0 verification+Stage1 outputs+脚本）。结果 `5a788f171cbc2ab76d7d06380f75abe0d1ee106e`，交 Brain 裁决。

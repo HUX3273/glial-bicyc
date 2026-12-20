@@ -196,6 +196,31 @@ class TestQMCJointDecision(unittest.TestCase):
         self.assertLess(float(meta["temporal_old_weight_mean"]),
                         float(meta["temporal_new_weight_mean"]))
 
+
+    def test_temporal_state_expands_without_resetting_seen_classes(self):
+        n_old, n_new = 4, 2
+        appr = SimpleNamespace()
+        logits = torch.randn(6, n_old + n_new)
+        joint_targets = torch.arange(n_old + n_new)
+        ids = torch.tensor([20, 21])
+        stream = torch.tensor([20, 21, 20, 21])
+        temporal_adjusted_cross_entropy(
+            logits, joint_targets, stream, ids, n_old, appr
+        )
+        first_state = appr._qjd_temporal_Q.clone()
+
+        next_logits = torch.randn(8, n_old + n_new + 2)
+        next_targets = torch.arange(n_old + n_new + 2)[:8]
+        next_ids = torch.tensor([30, 31])
+        next_stream = torch.tensor([30, 31, 30, 31])
+        temporal_adjusted_cross_entropy(
+            next_logits, next_targets, next_stream, next_ids,
+            n_old + n_new, appr
+        )
+        self.assertEqual(appr._qjd_temporal_Q.numel(), n_old + n_new + 2)
+        self.assertTrue(torch.all(appr._qjd_temporal_Q[:n_old + n_new] <= first_state + 1e-6))
+        self.assertTrue(torch.all(appr._qjd_temporal_Q[n_old + n_new:] > 0))
+
     def test_qmc_joint_loss_returns_finite_bidirectional_cycle(self):
         torch.manual_seed(43)
         dim, n_old, n_new = 8, 5, 2

@@ -771,7 +771,10 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, adapter, old_means, old_covs, _joint_support, _pgq)
+                        self, adapter, old_means, old_covs, _joint_support, _pgq,
+                        group_balance=bool(getattr(
+                            getattr(self, "_h6_cfg", None),
+                            "use_qmc_joint_decision_group_balance", False)))
                     if _joint_loss is not None:
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())
@@ -1450,7 +1453,10 @@ class Appr(OfficialAppr):
                                  "use_qmc_joint_decision_loss", False))
                         and _joint_support is not None):
                     _joint_loss, _joint_meta = qmc_joint_decision_loss(
-                        self, A_g, old_means, old_covs, _joint_support, _pgq)
+                        self, A_g, old_means, old_covs, _joint_support, _pgq,
+                        group_balance=bool(getattr(
+                            getattr(self, "_h6_cfg", None),
+                            "use_qmc_joint_decision_group_balance", False)))
                     if _joint_loss is not None:
                         _joint_grad_meta = backward_with_conflict_projection(
                             loss, _joint_loss, adapter.parameters())

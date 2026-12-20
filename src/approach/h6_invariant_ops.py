@@ -128,6 +128,9 @@ class H6InvariantConfig:
     # geometry, using ephemeral support from stored old-class Gaussians.
     use_qmc_decision_transport_loss: bool = False
 
+    # R363: full old+new Gaussian Mahalanobis classifier objective for A_g.
+    use_qmc_joint_decision_loss: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -349,6 +349,12 @@ def candidate_h6_config(name: str):
         "QMC-GC-JD": dict(use_continuous_gate=False, use_drift_refresh=False,
                           quadrature_state_mode="qmc_gaussian_closure",
                           use_qmc_joint_decision_loss=True),
+        # R364: temporally calibrated joint decisions + cycle-constrained adapter refit.
+        "QMC-GC-TCJD": dict(use_continuous_gate=False, use_drift_refresh=False,
+                            quadrature_state_mode="qmc_gaussian_closure",
+                            use_qmc_joint_decision_loss=True,
+                            use_qmc_temporal_adjustment=True,
+                            use_qmc_adapter_cycle=True),
     }
     if key not in table:
         raise ValueError(

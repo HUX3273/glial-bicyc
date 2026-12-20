@@ -4852,3 +4852,29 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Implementation.** Branch `brain/r369-qmc-gc-c003-c019-triple-fusion`, based on latest Executor head `557af114b10f9636f6f6b758d2a480c0b8b3f5b6`. Candidate `QMC-GC-C003-C019`; relative to C003, exactly two config fields change: `disable_apg_routing=True` and `quadrature_state_mode=qmc_gaussian_closure`. Updated candidate registry/CLI IDs, QMC variant validation, APG identity dispatch and runtime guards, runner run-seed/diagnostic wiring, C003 fail-closed routing, and exact-composition tests. Added `research/R369_QMC_GC_C003_C019_TRIPLE_FUSION.md` with derivation and Executor taskbook. Official evaluator, B0, `FROZEN_H6_EFF`, QMC mathematics, and Cholesky policy unchanged.
 
 **Validation status.** Brain has not run tests or training. Executor must run Stage 0 focused/full CPU tests and dynamic runtime identity checks, then the 10ep seed-0 P0/P3 screen. Each protocol must independently pass A_last, A_inc, F_last and 70% terminal coverage. Only if both pass may 30ep×seeds 0/1/2 proceed. No 200ep is authorized. PR remains draft/unmerged.
+
+
+---
+
+## R369 — triple fusion Stage 0 PASS; Stage 1 P0 PASS / P3 narrowly misses F_last
+
+Executor report synced at `executor/h6-autoresearch` (result commit `5ab6d89b`, log `ee35f1da`). Candidate source identity: PR #54 HEAD `aa3aec3279a61031cbc8e90cf5070d87e73d92f6`, clean worktree, base `557af114`; Stage 0 focused 29/29 and full 120/120. Three paths active: QMC-GC Gaussian closure, C003 transported class-centre LEBT router, C019 APG identity plastic channel with LEBT retained.
+
+10ep seed0 canonical results:
+- P0: 18.91 / 30.524 / 8.94 vs B0 17.53 / 30.094 / 10.24; deltas +1.38 / +0.430 / −1.30; terminal positive 7/10. All four gates pass, coverage exactly at threshold.
+- P3: 8.99 / 21.827 / 12.92 vs B0 7.42 / 20.947 / 12.78; deltas +1.57 / +0.879 / +0.14; terminal positive 14/20. A_last, A_inc and coverage pass; F_last fails by +0.14pp.
+- Stop honored: no 30ep/200ep, no tuning. Full report and outputs under `research/r369_forensics/`.
+
+R369 is a strong empirical parent but **not a registered pass**. The next bet should preserve its QMC-GC/C003 core and replace only the globally identity plastic channel with selective protection of the old discriminative modes.
+
+## R370 — QMC-GC × C003 × overlap-conditioned discriminative gradient protection (ODGP) implemented; awaiting Executor
+
+**Research hypothesis.** R369 has large acquisition gains and P3 F_last misses by only +0.14pp. Restore neither the global APG operator nor an unconditional projection. Instead, use C003's existing transported old-class discriminative basis (U_k) and soft spectral weights (w) to contract only CE/anti-collapse gradients in old modes that the current minibatch actively reuses.
+
+**Mechanism.** For centred current-batch features (Z_c), reuse share (r=|Z_cU_k|_F^2/(|Z_c|_F^2+epsilon)). Remove the isotropic chance-overlap floor (k/S): (ho=operatorname{clip}_{[0,1]}((r-k/S)/(1-k/S))). With (	ilde w=w/max w), the plastic-channel backward operator is (Q=I-ho U_koperatorname{diag}(	ilde w)U_k^T). LEBT KD/transport remains identity with respect to this new operator. Since (U_k) is orthonormal and (0leho,	ilde wle1), Q is symmetric PSD with eigenvalues in [0,1]; it cannot amplify gradients. At isotropic overlap or below, (ho=0), so the path is exactly R369's identity plastic channel. The gate is based only on current-batch features and existing old Gaussian-derived state; no task/epoch schedule, new loss, replay, future information or tunable coefficient.
+
+**Avoided repetition.** R370 does not use the C016/C017 predictive-Fisher basis; C017's 30ep P0/P3 evidence was strongly negative. It retains C003's class-centre basis and modifies only the CE/AC plastic-gradient path. It is not a global APG reactivation: APG's fixed task/epoch gate and generic activity operator are bypassed for this candidate; ODGP is active only when the live LEBT basis is available.
+
+**Implementation.** Branch `brain/r370-qmc-gc-c003-overlap-conditioned-plasticity`, based on R369 source HEAD `aa3aec3279a61031cbc8e90cf5070d87e73d92f6`. Candidate `QMC-GC-C003-ODGP`; relative to C003 config only `quadrature_state_mode=qmc_gaussian_closure` changes, while APG plastic routing remains enabled. Added pure operator `overlap_conditioned_old_subspace_gradient`, CE-only gradient hook with KD identity view, fail-closed live C003 basis checks, QMC run-seed/diagnostic wiring, four mathematical/config tests, and `research/R370_QMC_GC_C003_ODGP.md` with derivation and Executor taskbook. Official evaluator, B0, `FROZEN_H6_EFF`, `lambda_bi=2.95`, QMC estimator and C003 LEBT path unchanged.
+
+**Executor authorization boundary.** Stage 0 focused/full CPU tests and runtime identity/invariant checks first. If passed, Stage 1 P0/P3 10ep seed0. Each protocol must independently pass A_last, A_inc, F_last and 70% terminal coverage. Only if both pass may 30ep×seeds 0/1/2 proceed. No 200ep is authorized. No tests or GPU training have been run by Brain; PR must remain Draft/unmerged.

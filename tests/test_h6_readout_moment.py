@@ -1,0 +1,71 @@
+import unittest
+
+import torch
+
+from approach.h6_readout_moment import readout_moment_transport_loss
+
+
+class ReadoutMomentTransportTests(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(17)
+
+    def test_exact_coordinate_mse_decomposition_reference(self):
+        x = torch.randn(32, 64)
+        y = x + 0.2 * torch.randn_like(x)
+        _, stats = readout_moment_transport_loss(x, y)
+        self.assertAlmostEqual(
+            stats["r375_ang_ref"] + stats["r375_rad_ref"],
+            stats["r375_mse_ref"], places=6)
+
+    def test_finite_nonzero_gradients_to_mapped_features(self):
+        x = torch.randn(24, 64)
+        y = (x + 0.3 * torch.randn_like(x)).requires_grad_(True)
+        loss, stats = readout_moment_transport_loss(x, y)
+        loss.backward()
+        self.assertTrue(torch.isfinite(loss))
+        self.assertIsNotNone(y.grad)
+        self.assertTrue(torch.isfinite(y.grad).all())
+        self.assertGreater(float(y.grad.norm()), 0.0)
+        self.assertTrue(stats["r375_active"])
+
+    def test_radial_moment_objective_is_permutation_invariant(self):
+        x = torch.randn(32, 64)
+        radii = torch.linalg.vector_norm(x, dim=1)
+        directions = torch.nn.functional.normalize(x, dim=1)
+        perm = torch.arange(x.shape[0] - 1, -1, -1)
+        y = directions * radii[perm].unsqueeze(1)
+        _, stats = readout_moment_transport_loss(x, y)
+        self.assertLess(stats["r375_rad_raw"], 1e-10)
+        self.assertGreater(stats["r375_rad_ref"], 0.0)
+
+    def test_rotation_changes_angle_and_has_finite_gradient(self):
+        x = torch.randn(16, 64)
+        y = torch.roll(x, shifts=1, dims=1).requires_grad_(True)
+        loss, stats = readout_moment_transport_loss(x, y)
+        loss.backward()
+        self.assertGreater(stats["r375_ang_raw"], 0.0)
+        self.assertTrue(torch.isfinite(y.grad).all())
+
+    def test_rejects_bad_shapes_and_nonfinite_values(self):
+        with self.assertRaises(ValueError):
+            readout_moment_transport_loss(torch.randn(4, 8), torch.randn(4, 7))
+        bad = torch.randn(4, 8)
+        bad[0, 0] = float("nan")
+        with self.assertRaises(RuntimeError):
+            readout_moment_transport_loss(torch.randn(4, 8), bad)
+
+    def test_detached_dose_state_and_bounded_scale(self):
+        x = torch.randn(16, 64)
+        y = (x + 0.1 * torch.randn_like(x)).requires_grad_(True)
+        state = {"angular": {}, "radial": {}}
+        loss1, s1 = readout_moment_transport_loss(x, y, state)
+        loss2, s2 = readout_moment_transport_loss(x, y * 1.01, state)
+        self.assertTrue(torch.isfinite(loss1) and torch.isfinite(loss2))
+        self.assertLessEqual(s1["r375_ang_scale"], 1e4)
+        self.assertLessEqual(s2["r375_rad_scale"], 1e4)
+        self.assertIn("value", state["angular"])
+        self.assertIn("reference", state["radial"])
+
+
+if __name__ == "__main__":
+    unittest.main()

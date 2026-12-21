@@ -19,6 +19,18 @@ Historical long-budget runs show that aggregate accuracy/forgetting can conceal 
 
 These observations motivate, but do not prove, the hypothesis that long-horizon task imbalance is partly caused by cumulative distortion of old-class decision margins that is not visible to global feature MSE, global radial moments, or prototype pairwise Euclidean distances.
 
+Quantitative anchors retained from the historical result ledger:
+
+| Historical result | Protocol/budget | Delta A_last | Delta A_inc | Delta F_last | Interpretation |
+|---|---|---:|---:|---:|---|
+| C019 | P0, 200ep | -0.077pp | -0.070pp | -1.853pp | Forgetting improves while both accuracy metrics decline. |
+| C019 | P3, 200ep | -0.387pp | -0.454pp | -3.697pp | Same retention/acquisition tradeoff, stronger on T20. |
+| C004 | P0, 200ep | +0.720pp | +0.109pp | -2.910pp | A long-budget gain is possible, but cross-protocol generalization was not established. |
+| R353 | P3, 10ep | 12/20 tasks above control; task deltas -4.0 to +10.4pp | Aggregate metrics improved | — | Task-level nonuniformity is visible before long training. |
+| R344 | P0/P3, 30ep | 6/10 and 16/20 tasks above control | Aggregate gains +0.233pp and +1.727pp in A_last | — | Task-level balance differs by protocol and candidate. |
+
+The C019 identity also follows the canonical metric decomposition: an F_last improvement can coexist with lower A_last when the best historical peak (P_w) has fallen. It is therefore unsafe to interpret a lower F_last alone as better long-horizon retention. These numbers are evidence of the performance pattern, not evidence that margin drift caused it.
+
 ## 2. Why the previous LBMT sketch was revised
 
 Training has no old-image replay. Therefore it cannot compute empirical old-task margin distributions. R376 uses only old-class sufficient statistics already available before each new task: `means`, `covs_inverted`, and the exact normalized/unnormalized Mahalanobis score convention. It does not fabricate old samples or claim that prototype margins equal empirical task accuracy.

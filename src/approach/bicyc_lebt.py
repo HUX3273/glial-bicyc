@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import h6_adapter_schedule
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -700,6 +701,10 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _continuous_adapter_schedule = os.environ.get("GLIA_H6_VARIANT", "").strip() == "H6-AR"
+        if _continuous_adapter_schedule:
+            h6_adapter_schedule.restore_scheduler_state(
+                lr_scheduler, getattr(self, "_h6_adapter_scheduler_state", None))
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         if _cap is not None:
@@ -755,6 +760,9 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _continuous_adapter_schedule:
+                self._h6_adapter_scheduler_state = h6_adapter_schedule.capture_scheduler_state(
+                    lr_scheduler)
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
         if _cap is not None:
@@ -804,6 +812,9 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
+                    "adapter_schedule_continuous": bool(_continuous_adapter_schedule),
+                    "adapter_schedule_epoch": int(lr_scheduler.last_epoch),
+                    "adapter_schedule_lr": float(lr_scheduler.get_last_lr()[0]),
                 })
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
@@ -1196,6 +1207,10 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[LEBT adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _continuous_adapter_schedule = os.environ.get("GLIA_H6_VARIANT", "").strip() == "H6-AR"
+        if _continuous_adapter_schedule:
+            h6_adapter_schedule.restore_scheduler_state(
+                lr_scheduler, getattr(self, "_h6_adapter_scheduler_state", None))
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         old_means = self.means.clone()
@@ -1396,6 +1411,9 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _continuous_adapter_schedule:
+                self._h6_adapter_scheduler_state = h6_adapter_schedule.capture_scheduler_state(
+                    lr_scheduler)
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
                 ctl._sh_acc = torch.zeros_like(ctl._sh_acc)
@@ -1544,6 +1562,9 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
+                    "adapter_schedule_continuous": bool(_continuous_adapter_schedule),
+                    "adapter_schedule_epoch": int(lr_scheduler.last_epoch),
+                    "adapter_schedule_lr": float(lr_scheduler.get_last_lr()[0]),
                 })
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:

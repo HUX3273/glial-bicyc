@@ -1,0 +1,112 @@
+[seed 1] data ready 10.1s
+[seed 1 task 1] ckpt 5 ready 4.1s
+[seed 1 task 1] ckpt 10 ready 5.3s
+[seed 1 task 1] ckpt 20 ready 6.6s
+[seed 1 task 1] ckpt 50 ready 7.9s
+[seed 1 task 1] ckpt 100 ready 9.3s
+[seed 1 task 1] ckpt 200 ready 10.6s
+[seed 1 task 1] event s1_t1_5_10 old=-0.0167(-1) new=+0.0350(1) valid=1
+[seed 1 task 1] event s1_t1_10_20 old=-0.0125(-1) new=+0.0300(1) valid=1
+[seed 1 task 1] event s1_t1_20_50 old=-0.0108(-1) new=+0.0498(1) valid=1
+[seed 1 task 1] event s1_t1_50_100 old=+0.0010(0) new=+0.0175(1) valid=0
+[seed 1 task 1] event s1_t1_100_200 old=-0.0038(-1) new=+0.0011(0) valid=0
+[seed 1 task 2] ckpt 5 ready 1.4s
+[seed 1 task 2] ckpt 10 ready 2.8s
+[seed 1 task 2] ckpt 20 ready 4.1s
+[seed 1 task 2] ckpt 50 ready 5.4s
+[seed 1 task 2] ckpt 100 ready 6.8s
+[seed 1 task 2] ckpt 200 ready 8.2s
+[seed 1 task 2] event s1_t2_5_10 old=-0.0251(-1) new=+0.0021(0) valid=0
+[seed 1 task 2] event s1_t2_10_20 old=-0.0193(-1) new=-0.0002(0) valid=0
+[seed 1 task 2] event s1_t2_20_50 old=+0.0032(0) new=+0.0351(1) valid=0
+[seed 1 task 2] event s1_t2_50_100 old=+0.0034(1) new=+0.0175(1) valid=1
+[seed 1 task 2] event s1_t2_100_200 old=+0.0016(1) new=+0.0008(1) valid=1
+[seed 1 task 3] ckpt 5 ready 1.6s
+[seed 1 task 3] ckpt 10 ready 3.1s
+[seed 1 task 3] ckpt 20 ready 4.5s
+[seed 1 task 3] ckpt 50 ready 5.9s
+[seed 1 task 3] ckpt 100 ready 7.3s
+[seed 1 task 3] ckpt 200 ready 8.8s
+[seed 1 task 3] event s1_t3_5_10 old=-0.0168(-1) new=+0.0038(1) valid=1
+[seed 1 task 3] event s1_t3_10_20 old=-0.0153(-1) new=+0.0020(0) valid=0
+[seed 1 task 3] event s1_t3_20_50 old=-0.0009(0) new=+0.0283(1) valid=0
+[seed 1 task 3] event s1_t3_50_100 old=-0.0012(0) new=+0.0118(1) valid=0
+[seed 1 task 3] event s1_t3_100_200 old=+0.0008(1) new=+0.0017(1) valid=1
+[seed 1 task 4] ckpt 5 ready 1.5s
+[seed 1 task 4] ckpt 10 ready 3.1s
+[seed 1 task 4] ckpt 20 ready 4.6s
+[seed 1 task 4] ckpt 50 ready 6.1s
+[seed 1 task 4] ckpt 100 ready 7.5s
+[seed 1 task 4] ckpt 200 ready 9.2s
+[seed 1 task 4] event s1_t4_5_10 old=-0.0098(-1) new=-0.0090(-1) valid=1
+[seed 1 task 4] event s1_t4_10_20 old=-0.0085(-1) new=-0.0073(-1) valid=1
+[seed 1 task 4] event s1_t4_20_50 old=+0.0023(1) new=+0.0343(1) valid=1
+[seed 1 task 4] event s1_t4_50_100 old=+0.0027(1) new=+0.0082(1) valid=1
+[seed 1 task 4] event s1_t4_100_200 old=+0.0001(0) new=+0.0010(1) valid=0
+[seed 1 task 5] ckpt 5 ready 1.5s
+[seed 1 task 5] ckpt 10 ready 3.1s
+[seed 1 task 5] ckpt 20 ready 4.6s
+[seed 1 task 5] ckpt 50 ready 6.1s
+[seed 1 task 5] ckpt 100 ready 7.6s
+[seed 1 task 5] ckpt 200 ready 9.3s
+[seed 1 task 5] event s1_t5_5_10 old=-0.0097(-1) new=+0.0144(1) valid=1
+[seed 1 task 5] event s1_t5_10_20 old=-0.0090(-1) new=+0.0154(1) valid=1
+[seed 1 task 5] event s1_t5_20_50 old=-0.0089(-1) new=+0.0210(1) valid=1
+[seed 1 task 5] event s1_t5_50_100 old=+0.0019(1) new=+0.0114(1) valid=1
+[seed 1 task 5] event s1_t5_100_200 old=+0.0001(0) new=+0.0001(0) valid=0
+[seed 1 task 6] ckpt 5 ready 1.6s
+[seed 1 task 6] ckpt 10 ready 3.1s
+[seed 1 task 6] ckpt 20 ready 4.8s
+[seed 1 task 6] ckpt 50 ready 6.4s
+[seed 1 task 6] ckpt 100 ready 7.9s
+[seed 1 task 6] ckpt 200 ready 9.7s
+[seed 1 task 6] event s1_t6_5_10 old=-0.0131(-1) new=+0.0250(1) valid=1
+[seed 1 task 6] event s1_t6_10_20 old=-0.0082(-1) new=+0.0255(1) valid=1
+[seed 1 task 6] event s1_t6_20_50 old=-0.0148(-1) new=+0.0324(1) valid=1
+[seed 1 task 6] event s1_t6_50_100 old=+0.0009(1) new=+0.0155(1) valid=1
+[seed 1 task 6] event s1_t6_100_200 old=-0.0006(-1) new=+0.0001(0) valid=0
+[seed 1 task 7] ckpt 5 ready 1.6s
+[seed 1 task 7] ckpt 10 ready 3.2s
+[seed 1 task 7] ckpt 20 ready 4.9s
+[seed 1 task 7] ckpt 50 ready 6.4s
+[seed 1 task 7] ckpt 100 ready 8.0s
+[seed 1 task 7] ckpt 200 ready 9.8s
+[seed 1 task 7] event s1_t7_5_10 old=-0.0124(-1) new=+0.0218(1) valid=1
+[seed 1 task 7] event s1_t7_10_20 old=-0.0266(-1) new=+0.0055(1) valid=1
+[seed 1 task 7] event s1_t7_20_50 old=-0.0213(-1) new=+0.0143(1) valid=1
+[seed 1 task 7] event s1_t7_50_100 old=-0.0074(-1) new=+0.0030(1) valid=1
+[seed 1 task 7] event s1_t7_100_200 old=-0.0020(-1) new=-0.0011(-1) valid=1
+[seed 1 task 8] ckpt 5 ready 1.7s
+[seed 1 task 8] ckpt 10 ready 3.3s
+[seed 1 task 8] ckpt 20 ready 5.0s
+[seed 1 task 8] ckpt 50 ready 6.6s
+[seed 1 task 8] ckpt 100 ready 8.2s
+[seed 1 task 8] ckpt 200 ready 10.0s
+[seed 1 task 8] event s1_t8_5_10 old=-0.0214(-1) new=+0.0293(1) valid=1
+[seed 1 task 8] event s1_t8_10_20 old=-0.0247(-1) new=+0.0344(1) valid=1
+[seed 1 task 8] event s1_t8_20_50 old=-0.0289(-1) new=+0.0236(1) valid=1
+[seed 1 task 8] event s1_t8_50_100 old=+0.0003(0) new=+0.0039(1) valid=0
+[seed 1 task 8] event s1_t8_100_200 old=-0.0030(-1) new=-0.0013(-1) valid=1
+[seed 1 task 9] ckpt 5 ready 1.7s
+[seed 1 task 9] ckpt 10 ready 3.4s
+[seed 1 task 9] ckpt 20 ready 5.2s
+[seed 1 task 9] ckpt 50 ready 6.9s
+[seed 1 task 9] ckpt 100 ready 8.6s
+[seed 1 task 9] ckpt 200 ready 10.6s
+[seed 1 task 9] event s1_t9_5_10 old=-0.0191(-1) new=+0.0184(1) valid=1
+[seed 1 task 9] event s1_t9_10_20 old=-0.0293(-1) new=+0.0071(1) valid=1
+[seed 1 task 9] event s1_t9_20_50 old=-0.0368(-1) new=-0.0053(-1) valid=1
+[seed 1 task 9] event s1_t9_50_100 old=-0.0043(-1) new=+0.0020(0) valid=0
+[seed 1 task 9] event s1_t9_100_200 old=-0.0017(-1) new=-0.0019(-1) valid=1
+{
+  "seed": 1,
+  "n_events": 45,
+  "n_valid": 32,
+  "n_dominated": 6,
+  "n_uncertain": 13,
+  "seconds": 115.7558319568634,
+  "torch": "1.12.1+cu102",
+  "cuda_available": true,
+  "device": "cuda",
+  "python": "3.10.20"
+}

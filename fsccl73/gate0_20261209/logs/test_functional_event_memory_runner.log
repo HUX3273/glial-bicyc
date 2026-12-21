@@ -1,0 +1,8 @@
+PASS test_action_conditioning
+PASS test_capacity_and_memory_bytes
+PASS test_empty_memory_is_exact_identity
+PASS test_labels_must_be_signed
+PASS test_only_jointly_harmful_events_are_admitted
+PASS test_operator_is_symmetric_psd_contraction
+PASS test_state_conditioning
+UNIT_TEST_SUMMARY {"module": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/tests/test_functional_event_memory.py", "n_tests": 7, "n_failed": 0, "results": [{"test": "test_action_conditioning", "status": "PASS"}, {"test": "test_capacity_and_memory_bytes", "status": "PASS"}, {"test": "test_empty_memory_is_exact_identity", "status": "PASS"}, {"test": "test_labels_must_be_signed", "status": "PASS"}, {"test": "test_only_jointly_harmful_events_are_admitted", "status": "PASS"}, {"test": "test_operator_is_symmetric_psd_contraction", "status": "PASS"}, {"test": "test_state_conditioning", "status": "PASS"}]}

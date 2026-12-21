@@ -1,0 +1,98 @@
+{
+  "seed0": {
+    "n_valid_training_events": 68,
+    "size": 68,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1935,
+    "n_dominated": 13
+  },
+  "seed1": {
+    "n_valid_training_events": 71,
+    "size": 71,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1853,
+    "n_dominated": 13
+  },
+  "seed2": {
+    "n_valid_training_events": 67,
+    "size": 67,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1963,
+    "n_dominated": 12
+  },
+  "task1": {
+    "n_valid_training_events": 94,
+    "size": 94,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1399,
+    "n_dominated": 19
+  },
+  "task2": {
+    "n_valid_training_events": 92,
+    "size": 92,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1430,
+    "n_dominated": 19
+  },
+  "task3": {
+    "n_valid_training_events": 94,
+    "size": 94,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1399,
+    "n_dominated": 19
+  },
+  "task4": {
+    "n_valid_training_events": 91,
+    "size": 91,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1445,
+    "n_dominated": 12
+  },
+  "task5": {
+    "n_valid_training_events": 91,
+    "size": 91,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1445,
+    "n_dominated": 19
+  },
+  "task6": {
+    "n_valid_training_events": 90,
+    "size": 90,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1462,
+    "n_dominated": 18
+  },
+  "task7": {
+    "n_valid_training_events": 89,
+    "size": 89,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1478,
+    "n_dominated": 17
+  },
+  "task8": {
+    "n_valid_training_events": 92,
+    "size": 92,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1430,
+    "n_dominated": 18
+  },
+  "task9": {
+    "n_valid_training_events": 91,
+    "size": 91,
+    "bytes": 131584,
+    "capacity": 256,
+    "bytes_per_event": 1445,
+    "n_dominated": 11
+  }
+}

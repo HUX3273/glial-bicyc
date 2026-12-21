@@ -1,0 +1,133 @@
+PASS T3 step 0 P shape  (64, 64)
+PASS T3 step 0 K symmetric
+PASS T3 step 0 P symmetric
+PASS T3 step 0 K PSD
+PASS T3 step 0 P PSD
+PASS T3 step 0 finite
+PASS T3 step 10 P shape  (64, 64)
+PASS T3 step 10 K symmetric
+PASS T3 step 10 P symmetric
+PASS T3 step 10 K PSD
+PASS T3 step 10 P PSD
+PASS T3 step 10 finite
+PASS T3 step 20 P shape  (64, 64)
+PASS T3 step 20 K symmetric
+PASS T3 step 20 P symmetric
+PASS T3 step 20 K PSD
+PASS T3 step 20 P PSD
+PASS T3 step 20 finite
+PASS T3 step 30 P shape  (64, 64)
+PASS T3 step 30 K symmetric
+PASS T3 step 30 P symmetric
+PASS T3 step 30 K PSD
+PASS T3 step 30 P PSD
+PASS T3 step 30 finite
+PASS T3 step 40 P shape  (64, 64)
+PASS T3 step 40 K symmetric
+PASS T3 step 40 P symmetric
+PASS T3 step 40 K PSD
+PASS T3 step 40 P PSD
+PASS T3 step 40 finite
+PASS T3 step 50 P shape  (64, 64)
+PASS T3 step 50 K symmetric
+PASS T3 step 50 P symmetric
+PASS T3 step 50 K PSD
+PASS T3 step 50 P PSD
+PASS T3 step 50 finite
+PASS T3 step 60 P shape  (64, 64)
+PASS T3 step 60 K symmetric
+PASS T3 step 60 P symmetric
+PASS T3 step 60 K PSD
+PASS T3 step 60 P PSD
+PASS T3 step 60 finite
+PASS T3 step 70 P shape  (64, 64)
+PASS T3 step 70 K symmetric
+PASS T3 step 70 P symmetric
+PASS T3 step 70 K PSD
+PASS T3 step 70 P PSD
+PASS T3 step 70 finite
+PASS T3 step 80 P shape  (64, 64)
+PASS T3 step 80 K symmetric
+PASS T3 step 80 P symmetric
+PASS T3 step 80 K PSD
+PASS T3 step 80 P PSD
+PASS T3 step 80 finite
+PASS T3 step 90 P shape  (64, 64)
+PASS T3 step 90 K symmetric
+PASS T3 step 90 P symmetric
+PASS T3 step 90 K PSD
+PASS T3 step 90 P PSD
+PASS T3 step 90 finite
+PASS T3 step 100 P shape  (64, 64)
+PASS T3 step 100 K symmetric
+PASS T3 step 100 P symmetric
+PASS T3 step 100 K PSD
+PASS T3 step 100 P PSD
+PASS T3 step 100 finite
+PASS T3 step 110 P shape  (64, 64)
+PASS T3 step 110 K symmetric
+PASS T3 step 110 P symmetric
+PASS T3 step 110 K PSD
+PASS T3 step 110 P PSD
+PASS T3 step 110 finite
+PASS T3 P not identity
+PASS T3 K nonzero  trace=3.8959e+02
+PASS T3 refresh happened  12
+PASS T3 stats keys
+PASS test_apg_invariants
+PASS T9 off mode calls official super()
+PASS T9 off mode forwards all arguments
+PASS test_b0_dispatch_is_super
+PASS T7 shuffled preserves eigenvalues  max=1.85e-13
+PASS T7 shuffled is orthogonal similarity
+PASS T7 permutation fixed per seed
+PASS T7 isotropic diagonal
+PASS T7 isotropic Frobenius matched  264.109530 vs 264.109530
+PASS T7 local RNG does not consume global numpy RNG
+PASS T7 local RNG does not consume global torch RNG
+PASS test_controls
+PASS T2 q shape  (8,)
+PASS T2 q finite
+PASS T2 q nonnegative
+PASS T2 reset_fast clears e
+PASS T2 reset_fast clears h_prev
+PASS T2 reset_fast keeps slow c
+PASS test_event_capture
+PASS T4 single route equals g @ P.T  max=0.00e+00
+PASS T4 B1 = P(g_CE + g_D + g_AC)  max=2.84e-14
+PASS T4 B2 = P(g_CE + g_AC) + g_D  max=0.00e+00
+PASS test_gradient_equations
+PASS T5 head parameter grad unchanged  max=0.00e+00
+PASS T5 distiller parameter grad unchanged  max=0.00e+00
+PASS T5 adapter parameter grad unchanged  max=0.00e+00
+PASS test_parameter_grads_untouched
+FAIL test_plugin_route_method
+Traceback (most recent call last):
+  File "/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/run_unit_tests.py", line 38, in main
+    fn()
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py", line 238, in test_plugin_route_method
+    grad_all, pc_all, pk_all = run("all")
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py", line 231, in run
+    fc, fk, pc, pk, handles = obj._route_features(xx, 1, P_np)
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/bicyc_apg.py", line 257, in _route_features
+    if t < self.apg_start_task or t > self.apg_end_task:
+AttributeError: 'Appr' object has no attribute 'apg_start_task'
+
+PASS T8 task boundary resets e/h_prev only
+PASS T8 K persists across boundary
+PASS T8 q_nonzero_fraction
+PASS T8 q_saturated_fraction
+PASS test_task_boundary_and_stats
+PASS T1 top_k 12D -> 8  got 8
+PASS T1 top_k 64D -> 43 (2/3 coverage)  got 43
+PASS T1 top_k clamps to dim  got 1
+PASS T1 rho at 3.8k batches  rho=0.999736876728265
+PASS T1 R059 gain preserved  gain=500.000000
+PASS T1 alpha positive  alpha=0.13156164
+PASS T1 R1-S rho at 570 batches  rho30=0.998247152070577
+PASS T1 R1-S alpha at 570 batches  alpha30=0.876423964711325
+PASS T1 R1-S gain preserved  gain30=500.000000
+PASS T1 horizon scales with tasks  rho=0.99501248
+PASS T1 gain invariant at short horizon
+PASS test_top_k_and_time_scale
+UNIT_TEST_SUMMARY {"module": "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py", "n_tests": 9, "n_failed": 1, "results": [{"test": "test_apg_invariants", "status": "PASS"}, {"test": "test_b0_dispatch_is_super", "status": "PASS"}, {"test": "test_controls", "status": "PASS"}, {"test": "test_event_capture", "status": "PASS"}, {"test": "test_gradient_equations", "status": "PASS"}, {"test": "test_parameter_grads_untouched", "status": "PASS"}, {"test": "test_plugin_route_method", "status": "FAIL", "traceback": "Traceback (most recent call last):\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/analysis_fsccl73_pdfem_gate0_20261209/code/run_unit_tests.py\", line 38, in main\n    fn()\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py\", line 238, in test_plugin_route_method\n    grad_all, pc_all, pk_all = run(\"all\")\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_apg_geometry.py\", line 231, in run\n    fc, fk, pc, pk, handles = obj._route_features(xx, 1, P_np)\n  File \"/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/bicyc_apg.py\", line 257, in _route_features\n    if t < self.apg_start_task or t > self.apg_end_task:\nAttributeError: 'Appr' object has no attribute 'apg_start_task'\n"}, {"test": "test_task_boundary_and_stats", "status": "PASS"}, {"test": "test_top_k_and_time_scale", "status": "PASS"}]}

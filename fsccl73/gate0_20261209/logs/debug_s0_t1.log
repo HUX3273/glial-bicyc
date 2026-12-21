@@ -1,0 +1,24 @@
+[seed 0] data ready 9.6s
+[seed 0 task 1] ckpt 5 ready 3.7s
+[seed 0 task 1] ckpt 10 ready 4.9s
+[seed 0 task 1] ckpt 20 ready 6.2s
+[seed 0 task 1] ckpt 50 ready 7.4s
+[seed 0 task 1] ckpt 100 ready 8.6s
+[seed 0 task 1] ckpt 200 ready 9.9s
+[seed 0 task 1] event s0_t1_5_10 old=-0.0184(-1) new=+0.0361(1) valid=1
+[seed 0 task 1] event s0_t1_10_20 old=-0.0229(-1) new=+0.0304(1) valid=1
+[seed 0 task 1] event s0_t1_20_50 old=+0.0035(0) new=+0.0479(1) valid=0
+[seed 0 task 1] event s0_t1_50_100 old=+0.0020(0) new=+0.0123(1) valid=0
+[seed 0 task 1] event s0_t1_100_200 old=-0.0014(-1) new=+0.0012(1) valid=1
+{
+  "seed": 0,
+  "n_events": 5,
+  "n_valid": 3,
+  "n_dominated": 0,
+  "n_uncertain": 2,
+  "seconds": 19.806402444839478,
+  "torch": "1.12.1+cu102",
+  "cuda_available": true,
+  "device": "cuda",
+  "python": "3.10.20"
+}

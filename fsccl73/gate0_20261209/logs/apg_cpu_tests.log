@@ -1,0 +1,30 @@
+=== src/approach/test_apg_geometry.py
+    from approach.bicyc import Appr as OfficialAppr
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/bicyc.py", line 12, in <module>
+    from .mvgb import ClassMemoryDataset, ClassDirectoryDataset
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/mvgb.py", line 9, in <module>
+    from PIL import Image
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/PIL/Image.py", line 97, in <module>
+    from . import _imaging as core
+ImportError: /usr/lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by /home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/PIL/../../.././libLerc.so.4)
+exit=1
+=== src/approach/test_controller_routing.py
+    sys.exit(main())
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/test_controller_routing.py", line 95, in main
+    LEBTController.glial_step(ctrl, z)
+  File "/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torch/autograd/grad_mode.py", line 27, in decorate_context
+    return func(*args, **kwargs)
+  File "/data/hxz/official_repro/BiCyc_official30_v1/autoresearch/glial-bicyc-fsccl73/src/approach/lebt_controller.py", line 2045, in glial_step
+    if self.ecaf:
+AttributeError: 'types.SimpleNamespace' object has no attribute 'ecaf'
+exit=1
+=== src/approach/test_glial_mask.py
+PASS 5 dL/dlambda != 0  grad=-6.965237e-02
+PASS C match same subspace  sum dC=5.2000 r_max=1.000
+PASS C reject orthogonal  orth=0.0000 vs same=5.2000
+
+stat A: {'A_n_steps': 12, 'A_pool': 0.0, 'A_sum_c': 3.55, 'A_max_c': 1.55, 'A_n_active_c': 5, 'A_losers': 689, 'A_alloc_over_request': 0.0223, 'dM_n_changed_mean': 5.0, 'dM_n_changed_max': 5, 'dM_mean': 0.008303, 'dM_max': 0.204916, 'dM_steps': 1}
+stat C: {'C_n_formed': 1, 'C_bank': 1, 'C_n_match': 1, 'C_r_max': 1.0, 'C_h_mean': 0.0406, 'C_h_max': 0.65}
+
+RESULT: ALL PASS
+exit=0

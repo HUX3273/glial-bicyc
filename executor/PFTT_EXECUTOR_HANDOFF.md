@@ -1,6 +1,6 @@
 # Executor Task Book — PFTT Mechanism Validation
 
-**Status:** Implementation/diagnostic only. No CIFAR training authorized until Brain reviews Gate 0.  
+**Status:** SUPERSEDED. Do not implement or execute this task book. The AFCS branch contains the revised research proposal and current Executor handoff.  
 **Branch:** `brain/pftt-functional-tangent-transport`  
 **Algorithm spec:** `research/PFTT_ALGORITHM_PROPOSAL.md`
 

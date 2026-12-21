@@ -4915,3 +4915,9 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage2（30ep×3 seeds，18 格）。** 三臂 18 格全部完成；B_P0_s0（GPU1）与 C_P0_s0（GPU0）因 CUDA illegal instruction 失败，日志/manifest/run dir 归档 `*_CUDA_ERROR` 并分别在 GPU6/GPU7 重跑 rc=0。均值差（candidate−B0）：P0 A_last A/B/C −0.083/+0.033/−0.063，A_inc +0.131/+0.177/+0.146，F_last +0.400/+0.530/+0.490，覆盖 A 4/4/5、B 4/6/7、C 4/5/7；P3 A_last +1.123/+1.193/+1.210，A_inc +0.508/+0.614/+0.598，F_last −0.107/−0.057/−0.160，覆盖 A 12/13/12、B 13/13/13、C 13/13/12。30ep 三臂尚未出现明显路由分化；B 的 diagonal/peak 在两协议上均略优于 A/C，但幅度小。
 
 **Stage3。** 已启动 A/B 两臂 × P0/P3 × seeds 0/1/2 共 12 个 200ep 新 run（GPU0–5），C 臂复用 R371 已完成 6 组 200ep。结果完成后再做三臂正式归因。脚本与记录 `e031aa79c5719435af86778dd8df38f43b706169`，交 Brain 追踪。
+
+---
+
+## R374 最终回报：Stage0/1/2 完成；Stage3 200ep 按用户指令停止，部分产物归档，不作三臂 200ep 归因
+
+用户明确要求“不要跑200ep，太耗费时间了”。Executor 立即终止 12 个 A/B 200ep run 及 driver，服务器无残留 `R374_200ep_*` 训练进程，部分目录与日志归档为 `*_USER_STOPPED`；C 臂仍复用 R371 已完成 6 组 200ep，但不与新 A/B 做三臂 200ep 对比。最终报告 `research/r374_forensics/R374_EXECUTOR_REPORT.md` 汇总 Stage0 身份/测试、Stage1 复用、Stage2 18 格 30ep 三臂结果：30ep 三臂尚未明显分化，B（identity）在 diagonal/peak 上略优于 A/C，C 的 P3 F_last 均值 −0.160 略优但为小幅 gap compression；不下最终机制裁决。两项 30ep 硬件 CUDA illegal instruction 故障已归档并在 GPU6/GPU7 重跑成功。结果 `99d1dff2890153a3daca12fd1e6be1d6c1e5f208`，交 Brain。

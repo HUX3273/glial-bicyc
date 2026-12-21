@@ -106,6 +106,75 @@ def archive_inner_run():
     return False
 
 
+def start_inner_controller(cand):
+    """Spawn the skill controller as a live child of this persistent lifecycle process.
+
+    The skill's own `launch` detaches the controller; in this Windows harness
+    that detached process can vanish right after starting a worker.  The
+    controller only needs runtime.json to name its PID within 5 s, which we
+    write here as the launcher.  Being a non-detached child of the (long-lived)
+    lifecycle background task keeps it alive for the whole run.
+    """
+    log_path = LOGS / "inner_controller_stdout.log"
+    logf = open(log_path, "ab")
+    flags = NO_WINDOW | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+    proc = subprocess.Popen(
+        [PY, str(SKILL_CLI), "_controller", "--repo", str(ROOT)],
+        cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=logf, stderr=subprocess.STDOUT,
+        creationflags=flags, close_fds=True,
+    )
+    rt_path = ROOT / "autoresearch-results" / "runtime.json"
+    rt = {}
+    if rt_path.is_file():
+        try:
+            rt = json.loads(rt_path.read_text(encoding="utf-8"))
+        except Exception:
+            rt = {}
+    rt.update({
+        "run_id": cand.get("run_id"), "controller_pid": proc.pid, "child_pid": None,
+        "state": "running", "started_at": rt.get("started_at") or utc(), "updated_at": utc(),
+    })
+    C.write_json_atomic(rt_path, rt)
+    log("spawned inner controller pid=%s for %s" % (proc.pid, cand.get("id")))
+    return proc
+
+
+def ensure_inner_controller(state, cand):
+    """Keep the inner codex-autoresearch controller alive for an active run."""
+    st = skill_status()
+    if not st or st.get("status") != "active":
+        return st
+    rt = st.get("runtime") or {}
+    if rt.get("controller_alive"):
+        return st
+    if rt.get("child_alive"):
+        return st  # a worker is still running; respawn only after it exits
+    start_inner_controller(cand)
+    time.sleep(3)
+    st2 = skill_status() or {}
+    if not (st2.get("runtime") or {}).get("controller_alive"):
+        raise RuntimeError("inner controller did not stay alive after respawn")
+    return st2
+
+
+def force_kill_worker():
+    """Terminate a recorded orphan worker tree and restore a clean tracked tree."""
+    st = skill_status() or {}
+    rt = st.get("runtime") or {}
+    pid = rt.get("child_pid")
+    if pid and rt.get("child_alive"):
+        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+        time.sleep(3)
+    # Drop any uncommitted edits of the killed worker (ignored dirs are kept).
+    try:
+        if C.git("status", "--porcelain").strip():
+            C.git("reset", "--hard", "HEAD", check=False)
+            C.git("clean", "-fd", check=False)
+    except Exception as exc:  # noqa: BLE001
+        log("force_kill_worker cleanup warning: %s" % exc)
+
+
 def has_unarchived_artifacts():
     res = ROOT / "autoresearch-results"
     if not res.exists():
@@ -281,6 +350,11 @@ def launch_stage10(state, cand):
         state["best_checkpoint"]["search_score"] = float(payload["baseline"])
     save_state(state)
     log("candidate %s run_id=%s baseline=%s status=%s" % (cid, cand["run_id"], cand.get("baseline_metric"), payload.get("status")))
+    if payload.get("status") == "active":
+        try:
+            ensure_inner_controller(state, cand)
+        except Exception as exc:  # noqa: BLE001
+            log("controller supervision warning after launch: %s" % exc)
 
 
 def stage10_gate_artifact(sha):
@@ -345,21 +419,51 @@ def poll_stage10(state, cand):
     save_state(state)
 
     st = skill_status()
+    if not promote and st and st.get("status") == "active":
+        st = ensure_inner_controller(state, cand)
     if promote:
         if st and st.get("status") == "active":
-            log("trial %s passed 10ep gate; requesting stop of inner run" % promote[:12])
-            run_skill(["stop"], timeout=120)
-            deadline = time.time() + 3 * 3600
-            while time.time() < deadline:
-                time.sleep(20)
-                st = skill_status()
-                if st is None:
-                    continue
-                rt = st.get("runtime") or {}
-                if st.get("status") not in ("active",) and not rt.get("controller_alive") and not rt.get("child_alive"):
-                    break
+            rt = st.get("runtime") or {}
+            if rt.get("controller_alive"):
+                log("trial %s passed 10ep gate; requesting stop of inner run" % promote[:12])
+                run_skill(["stop"], timeout=120)
+                deadline = time.time() + 3 * 3600
+                while time.time() < deadline:
+                    time.sleep(20)
+                    st = skill_status()
+                    if st is None:
+                        continue
+                    rt = st.get("runtime") or {}
+                    if st.get("status") not in ("active",) and not rt.get("controller_alive") and not rt.get("child_alive"):
+                        break
+                else:
+                    raise RuntimeError("inner run did not stop within 3h after promotion")
             else:
-                raise RuntimeError("inner run did not stop within 3h after promotion")
+                # Controller is gone.  If a worker is still alive, give it a
+                # chance to finish its current experiment and exit; otherwise
+                # force-terminate it and clean the tree so the run can be
+                # closed through the skill CLI as an orphaned active run.
+                log("trial %s passed 10ep gate (controller absent); waiting for worker" % promote[:12])
+                deadline = time.time() + 900
+                while time.time() < deadline:
+                    stx = skill_status() or {}
+                    rtx = stx.get("runtime") or {}
+                    if not rtx.get("child_alive") or stx.get("status") != "active":
+                        break
+                    time.sleep(5)
+                stx = skill_status() or {}
+                rtx = stx.get("runtime") or {}
+                if rtx.get("child_alive"):
+                    log("worker still alive after 900s; terminating orphan worker tree")
+                    force_kill_worker()
+                rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
+                if rc_stop != 0:
+                    log("orphan stop failed rc=%s err=%s; cleaning tree and retrying" % (rc_stop, err_stop.strip()[-300:]))
+                    force_kill_worker()
+                    rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
+                    if rc_stop != 0:
+                        raise RuntimeError("cannot stop orphaned inner run: %s" % (err_stop.strip()[-300:] or out_stop.strip()[-300:]))
+                st = skill_status() or {}
         else:
             st = skill_status()
         # wait for any residual worker to disappear

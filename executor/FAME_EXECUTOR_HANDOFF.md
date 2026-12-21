@@ -42,7 +42,7 @@ Implement global top-(k) absolute-value sparsification:
 \tilde a_i=\operatorname{TopK}_k(a_i),\qquad
 \epsilon_i=\|a_i-\tilde a_i\|_2.
 \]
-Store only sparse indices/values, (b_i=m_i-\tilde a_i^\top\theta_i), (\epsilon_i), (d_i=0), and declared (\kappa_i). The residual norm must be computed from the full transient gradient before it is discarded.
+Store only sparse indices/values, (b_i=m_i-\tilde a_i^\top\theta_i), (\epsilon_i), (d_i=0), and declared (\kappa_i). The residual norm must be computed against the final stored fp16 sparse vector, so it includes dropped coordinates and quantization error.
 
 ### C. Path-length lower bound
 

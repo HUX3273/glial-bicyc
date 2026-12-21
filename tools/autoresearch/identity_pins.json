@@ -3,10 +3,10 @@
   "fsccl74/run_b0_official.py": "b593ef197c17738ce021f0388b5a3b62f92803b068e0054e35e687a8b38282f9",
   "src/datasets/dataset_config.py": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501",
   "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4",
-  "tools/autoresearch/WORKER_GUIDE.md": "d82e52c78ed116271302e8a3348d9c2b4991180d6660510ec91bf274b85f40e1",
-  "tools/autoresearch/h6_common.py": "0719c3e59a5f92e83689e3a955901e8e80cee638f04cd269d4f092fd36284d89",
-  "tools/autoresearch/h6_guard.py": "9b27953be2456e23371e307648a66dce8c7e9921249b0abff780f91a4176a8eb",
-  "tools/autoresearch/h6_verify.py": "5d7665ed91d1b1758dadc8ffefa08b989c010fcc621786d3304fe560ad6a15e9",
+  "tools/autoresearch/WORKER_GUIDE.md": "993174ebfdd84f76a649f0577a9fc77aa13d24b3755c50a8b35730199adb1bee",
+  "tools/autoresearch/h6_common.py": "14268b8e872ac9736aac85d3e274103d220266054f3fe4820d168f98265184f7",
+  "tools/autoresearch/h6_guard.py": "48d5d7ee0ed3d69be4788de326e4d228ea4012f7706341a1f2a8ee3a1f3c5268",
+  "tools/autoresearch/h6_verify.py": "6c9a9a774b4d43d5471a29dce86f62cba7d1fe49b78a329a727145b1dd1e1cd7",
   "tools/autoresearch/reference/b0_10ep.json": "221b2084f13410f4251e7de9785c42c413bb3b37e7a1cd15e5c4dd64f3e80a00",
   "tools/autoresearch/reference/b0_200ep.json": "4875d78c64d7af2d3574fdbf62ead4b1664f9318e5d9bc31c853130aef89a243",
   "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
@@ -14,7 +14,7 @@
   "tools/autoresearch/stage_config.json": "40a5e255456322dc179727ce8883f6fb37edf8e5873adbaf8dfa21b28df905b0",
   "tools/autoresearch/stage_validate.py": "2c36bcb888e34e8ef0f7edca472816b7935df378ac86608a23b5687394faf90a"
  },
- "generated_utc": "2026-12-21T13:04:54Z",
+ "generated_utc": "2026-12-21T13:06:24Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial",
  "schema_version": 1

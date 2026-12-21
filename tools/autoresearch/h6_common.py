@@ -152,7 +152,6 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
         SSH_BASE + [cmd],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        bufsize=1,
     )
     chunks = []
     err = b""
@@ -196,6 +195,8 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
         and "vulnerable" not in line and "openssh.com" not in line
     ).strip()
     if log_path is not None:
+        import pathlib as _pl
+        _pl.Path(log_path).parent.mkdir(parents=True, exist_ok=True)
         with open(log_path, "a", encoding="utf-8", errors="replace") as fh:
             fh.write("\n--- remote command: %s\n" % cmd)
             fh.write(out)

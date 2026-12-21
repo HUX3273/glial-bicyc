@@ -288,7 +288,7 @@ def launch_stage10(state, cand):
 
 
 def stage10_gate_artifact(sha):
-    p = ROOT / "autoresearch-results" / "h6_verify" / sha[:12] / "result.json"
+    p = ROOT / "autoresearch-lifecycle" / "verify" / sha[:12] / "result.json"
     if not p.is_file():
         return None
     try:
@@ -381,7 +381,7 @@ def poll_stage10(state, cand):
             "gate_pass": True, "search_score": res.get("search_score"),
             "deltas": {p: res.get("protocols", {}).get(p, {}).get("signed_deltas") for p in ("P0", "P3")},
             "coverage": {p: res.get("protocols", {}).get(p, {}).get("terminal_coverage_count") for p in ("P0", "P3")},
-            "artifact": str(ROOT / "autoresearch-results" / "h6_verify" / promote[:12] / "result.json"),
+            "artifact": str(ROOT / "autoresearch-lifecycle" / "verify" / promote[:12] / "result.json"),
         }
         if res.get("search_score") is not None and res["search_score"] > state["best_checkpoint"].get("search_score", -1e9):
             state["best_checkpoint"] = {"sha": promote, "search_score": res["search_score"],

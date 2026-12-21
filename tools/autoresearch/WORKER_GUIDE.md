@@ -65,7 +65,7 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   exact commit to the server bare repo, creates a clean worktree, runs
   P0 s0 and P3 s0 for 10 epochs on free 2080 Ti cards (about 35 min), recomputes
   canonical metrics, compares with B0. It exits 0 whenever measurement works.
-  Artifacts: `autoresearch-results/h6_verify/<sha>/result.json`.
+  Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json`.
 * **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`, only on score
   improvement): protected-file identity pins, change-scope check, forbidden
   pattern scan (task_id / task_position / old_images / exemplar_memory /

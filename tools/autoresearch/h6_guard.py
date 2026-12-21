@@ -77,7 +77,7 @@ def main():
         print("[h6_guard] %-28s %s %s" % (name, "PASS" if ok else "FAIL", detail), flush=True)
         return bool(ok)
 
-    art_dir = C.ROOT / "autoresearch-results" / "h6_verify" / head[:12]
+    art_dir = C.ROOT / "autoresearch-lifecycle" / "verify" / head[:12]
     rpath = art_dir / "result.json"
     result = None
     if rpath.is_file():

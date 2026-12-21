@@ -131,7 +131,7 @@ the recorded `A_last/A_inc/F_last` to < 1e-6. No baseline was rerun.
   free 2080 Ti cards, reuses completed cells idempotently). Recomputes
   canonical metrics from raw matrices, compares with matched B0, emits
   `search_score` = mean of the 6 signed deltas as the last stdout line JSON.
-  Artifacts: `autoresearch-results/h6_verify/<sha>/result.json`.
+  Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json`.
 * **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`): identity pins,
   mutable-scope check, forbidden-pattern scan on the diff, per-run frozen-base
   hash / `H6-AR` runtime variant / QMC+LEBT+APG diagnostics active, canonical

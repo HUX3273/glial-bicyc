@@ -36,7 +36,7 @@ fixed candidate limit; a failed candidate never ends the research.
   over raw `acc_tag` matrices; `search_score` = mean of the 6 signed deltas
   (`d_A_last`, `d_A_inc`, `d_F_last = B0_F − cand_F`); used only for ranking
   and keep/revert. Full 6-cell results, matrices, per-task terminal deltas and
-  provenance are stored under `autoresearch-results/h6_verify/<sha>/`.
+  provenance are stored under `autoresearch-lifecycle/verify/<sha>/`.
 * **Guard** (`tools/autoresearch/h6_guard.py`): identity pins, scope,
   forbidden-pattern scan, frozen-base hash, runtime variant, mechanism
   activation diagnostics, canonical consistency, full CPU unit tests. A poor
@@ -109,5 +109,5 @@ candidate are allowed when their roles are complementary.
   `reports/Cxxx.md`, `validation/Cxxx/stage{30,200}/result.json`, server run
   directories under `/data/hxz/fsccl74_h6_autoresearch/ar_runs/<sha>/`.
 * Repository: `research/h6_autoresearch/` (audit, ledger, candidate cards),
-  `tools/autoresearch/` (immutable harness), `autoresearch-results/h6_verify/`
+  `tools/autoresearch/` (immutable harness), `autoresearch-lifecycle/verify/`
   (per-trial 6-cell artifacts, git-ignored).

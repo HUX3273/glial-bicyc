@@ -13,7 +13,7 @@ through tools/autoresearch/remote_runner.py.  Canonical metrics are recomputed
 from the raw task-level acc_tag matrices with src/official_metrics.py and
 compared with the protocol/budget/seed-matched official B0-H6WEIGHT reference
 stored in tools/autoresearch/reference/.  Full artifacts are written under
-the git-ignored autoresearch-results/h6_verify/<sha>/ directory.
+the git-ignored autoresearch-lifecycle/verify/<sha>/ directory.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def main():
     print("[h6_verify] head=%s branch=%s manifest=%s n_files=%d" % (
         head, branch, manifest["manifest_sha256"][:16], manifest["n_files"]), flush=True)
 
-    art_dir = C.ROOT / "autoresearch-results" / "h6_verify" / head[:12]
+    art_dir = C.ROOT / "autoresearch-lifecycle" / "verify" / head[:12]
     art_dir.mkdir(parents=True, exist_ok=True)
     result_path = art_dir / "result.json"
 

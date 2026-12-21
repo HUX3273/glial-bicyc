@@ -57,7 +57,6 @@ from approach.pgq_state import cloud_shape_stats
 from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
-from approach import h6_gaussian_support_fit
 from approach import h6_adapter_metric
 from approach import r358_diag
 from approach import r359_state
@@ -703,20 +702,6 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
-        _gauss_support = None
-        _support_weight = 0.0
-        _support_loss_sum = 0.0
-        _support_steps = 0
-        _support_loss_first = None
-        _support_loss_last = None
-        if (_pgq is not None
-                and getattr(_pgq, "mode", "") == "qmc_gaussian_closure"
-                and old_means.shape[0] > 0):
-            _gauss_support = h6_gaussian_support_fit.GaussianSupportPairStream(
-                _pgq, old_means, old_covs)
-            _n_current = h6_gaussian_support_fit.current_class_count(trn_loader.dataset)
-            _support_weight = h6_gaussian_support_fit.class_mass_weight(
-                old_means.shape[0], _n_current)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -766,16 +751,6 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                if _gauss_support is not None:
-                    L_support = _gauss_support.loss(adapter, images.size(0))
-                    support_scale = z_new.detach().var(unbiased=False).clamp_min(1e-8)
-                    loss = loss + _support_weight * support_scale * L_support
-                    _support_value = float(L_support.detach())
-                    if _support_loss_first is None:
-                        _support_loss_first = _support_value
-                    _support_loss_last = _support_value
-                    _support_loss_sum += _support_value
-                    _support_steps += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -829,12 +804,6 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
-                    "support_affine_active": bool(_gauss_support is not None),
-                    "support_affine_weight": float(_support_weight),
-                    "support_affine_loss_mean": float(_support_loss_sum / max(_support_steps, 1)),
-                    "support_affine_loss_first": _support_loss_first,
-                    "support_affine_loss_last": _support_loss_last,
-                    "support_affine_steps": int(_support_steps),
                 })
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
@@ -1249,20 +1218,6 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
-        _gauss_support = None
-        _support_weight = 0.0
-        _support_loss_sum = 0.0
-        _support_steps = 0
-        _support_loss_first = None
-        _support_loss_last = None
-        if (_pgq is not None
-                and getattr(_pgq, "mode", "") == "qmc_gaussian_closure"
-                and old_n > 0):
-            _gauss_support = h6_gaussian_support_fit.GaussianSupportPairStream(
-                _pgq, old_means[:old_n], old_covs[:old_n])
-            _n_current = h6_gaussian_support_fit.current_class_count(trn_loader.dataset)
-            _support_weight = h6_gaussian_support_fit.class_mass_weight(
-                old_n, _n_current)
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1437,16 +1392,6 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
-                if _gauss_support is not None:
-                    L_support = _gauss_support.loss(A_g, images.size(0))
-                    support_scale = z_new.detach().var(unbiased=False).clamp_min(1e-8)
-                    loss = loss + _support_weight * support_scale * L_support
-                    _support_value = float(L_support.detach())
-                    if _support_loss_first is None:
-                        _support_loss_first = _support_value
-                    _support_loss_last = _support_value
-                    _support_loss_sum += _support_value
-                    _support_steps += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -1599,12 +1544,6 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
-                    "support_affine_active": bool(_gauss_support is not None),
-                    "support_affine_weight": float(_support_weight),
-                    "support_affine_loss_mean": float(_support_loss_sum / max(_support_steps, 1)),
-                    "support_affine_loss_first": _support_loss_first,
-                    "support_affine_loss_last": _support_loss_last,
-                    "support_affine_steps": int(_support_steps),
                 })
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:

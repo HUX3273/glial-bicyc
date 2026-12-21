@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import h6_gaussian_cycle
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -78,6 +79,25 @@ def ca_protect_gate(dists, ca_states, beta=0.08):
     span = (c_max - c_min) if (c_max - c_min) > 1e-8 else None
     norm_ca = ((ca_states - c_min) / span) if span is not None else torch.zeros_like(ca_states)
     return (1.0 - beta * norm_ca).clamp(min=0.5, max=1.0).unsqueeze(0)
+
+
+def _h6_ar_support_cycle_context(appr, old_means, old_covs, projector=None):
+    """Build the robust Gaussian-support cycle used only by H6-AR."""
+    if str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR":
+        return None
+    if not h6_gaussian_cycle.has_gaussian_support(old_means, old_covs):
+        return None
+    distiller = getattr(appr, "distiller_module", None)
+    if distiller is None:
+        raise RuntimeError("H6-AR support-cycle fitting requires the current frozen distiller")
+    distiller.eval()
+    for parameter in distiller.parameters():
+        parameter.requires_grad_(False)
+    seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+    stats = gauss_stats(old_means, old_covs)
+    generator = h6_gaussian_cycle.make_support_generator(seed, old_means.device)
+    return {"distiller": distiller, "stats": stats, "generator": generator,
+            "projector": projector}
 
 
 class HarmonicBalance:
@@ -702,6 +722,9 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _support_cycle = _h6_ar_support_cycle_context(self, old_means, old_covs)
+        _support_cycle_sum = 0.0
+        _support_cycle_batches = 0
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -745,6 +768,13 @@ class Appr(OfficialAppr):
                     loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
                 else:
                     loss = loss_cur
+                if _support_cycle is not None:
+                    _cycle = h6_gaussian_cycle.gaussian_support_cycle_loss(
+                        adapter, _support_cycle["distiller"], _support_cycle["stats"],
+                        _support_cycle["generator"])
+                    loss = loss + float(self.lambda_cycle) * _cycle
+                    _support_cycle_sum += float(_cycle.detach())
+                    _support_cycle_batches += 1
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
@@ -757,6 +787,11 @@ class Appr(OfficialAppr):
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _support_cycle is not None:
+            _mean_cycle = _support_cycle_sum / max(1, _support_cycle_batches)
+            print(f"[h6-ar-support-cycle] route=unrouted classes={old_means.shape[0]} "
+                  f"batches={_support_cycle_batches} mean_loss={_mean_cycle:.6g} "
+                  f"weight={float(self.lambda_cycle):.6g}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1200,6 +1235,9 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _support_cycle = _h6_ar_support_cycle_context(self, old_means, old_covs, ctl.P_D)
+        _support_cycle_sum = 0.0
+        _support_cycle_batches = 0
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -1311,6 +1349,13 @@ class Appr(OfficialAppr):
                     loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
                 else:
                     loss = loss_cur
+                if _support_cycle is not None:
+                    _cycle = h6_gaussian_cycle.gaussian_support_cycle_loss(
+                        A_g, _support_cycle["distiller"], _support_cycle["stats"],
+                        _support_cycle["generator"], _support_cycle["projector"])
+                    loss = loss + float(self.lambda_cycle) * _cycle
+                    _support_cycle_sum += float(_cycle.detach())
+                    _support_cycle_batches += 1
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:
@@ -1402,6 +1447,11 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _support_cycle is not None:
+            _mean_cycle = _support_cycle_sum / max(1, _support_cycle_batches)
+            print(f"[h6-ar-support-cycle] route=LEBT classes={old_means.shape[0]} "
+                  f"batches={_support_cycle_batches} mean_loss={_mean_cycle:.6g} "
+                  f"weight={float(self.lambda_cycle):.6g}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

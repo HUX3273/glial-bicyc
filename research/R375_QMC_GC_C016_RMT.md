@@ -137,11 +137,11 @@ Run only:
 - P0, seed0, 10ep/task;
 - P3, seed0, 10ep/task.
 
-Reuse exact protocol/budget/seed-matched B0-H6WEIGHT baselines. Do not rerun B0. This is a screen, not promotion proof: inspect canonical A_last/A_inc/F_last, terminal coverage, and taskwise deltas. Do not reject solely on 10ep F_last direction; reject only implementation failure, numerical collapse, catastrophic accuracy regression, or a clear protocol transfer.
+Reuse exact protocol/budget/seed-matched B0-H6WEIGHT baselines. Do not rerun B0. This is a screen, not promotion proof. Continue to Stage 2 if the implementation is live/finite and neither protocol shows a catastrophic collapse (both ΔA_last and ΔA_inc below −2pp). Do not gate on 10ep F_last, task coverage, or small metric sign changes; record them as context only. The point is to avoid spending time on a broken candidate, not to demand a premature win.
 
 ### Stage 2 — 30ep × 3 seeds
 
-If Stage 1 is numerically healthy and has a credible accuracy-side signal without catastrophic protocol transfer, run P0/P3 × seeds 0/1/2 at 30ep/task (six runs). Reuse exact matched B0-H6WEIGHT 30ep baselines. This is the main candidate decision budget; no 200ep is authorized or required in this taskbook.
+If Stage 1 passes the no-collapse screen, run P0/P3 × seeds 0/1/2 at 30ep/task (six runs). Reuse exact matched B0-H6WEIGHT 30ep baselines. This is the main candidate decision budget; no 200ep is authorized or required in this taskbook.
 
 Report canonical `A_last`, `A_inc`, `F_last`, `P_w), paired seed deltas, 80%-coverage (P0 8/10, P3 16/20), per-task diagonal/terminal margins, and the identity:
 [

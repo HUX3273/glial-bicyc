@@ -4,6 +4,9 @@ import unittest
 import torch
 from torch import nn
 
+from approach.glia61.config import candidate_h6_config
+from approach.pgq_state import validate_quadrature_config
+
 from approach.h6_margin_transport import (
     build_margin_reference,
     balanced_readout_margin_cycle_loss,
@@ -17,6 +20,18 @@ class BalancedReadoutMarginTests(unittest.TestCase):
         raw = torch.randn(8, 6, 6)
         self.precision = raw @ raw.transpose(1, 2) + 0.5 * torch.eye(6)
         self.reference = build_margin_reference(self.means, self.precision)
+
+    def test_candidate_registry_and_qmc_identity(self):
+        cfg = candidate_h6_config("QMC-GC-C016-RMT-LBMT")
+        self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertEqual(cfg.spectral_basis_mode, "mahalanobis_predictive_fisher")
+        self.assertTrue(cfg.use_readout_moment_transport)
+        self.assertTrue(cfg.use_long_horizon_margin_transport)
+        self.assertFalse(cfg.disable_apg_routing)
+        ident = validate_quadrature_config(
+            "QMC-GC-C016-RMT-LBMT", "qmc_gaussian_closure", 10000, 64,
+            "full", "2", "0")
+        self.assertEqual(ident["run_seed"], 2)
 
     def test_identity_cycle_has_zero_margin_error(self):
         ident = nn.Identity()

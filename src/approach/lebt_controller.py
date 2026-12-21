@@ -1911,6 +1911,14 @@ class LEBTController(torch.nn.Module):
         stats["ang"] = stats["ang_raw"]
         return ang, stats
 
+    def readout_moment_transport_loss(self, z_ref, z_map):
+        """R375: readout-aligned angle + batch radial-moment D anchor."""
+        if not getattr(self, "_readout_moment_transport", False):
+            raise RuntimeError("R375 readout-moment transport requested while inactive")
+        if getattr(self, "_rmt_state", None) is None:
+            raise RuntimeError("R375 dose state was not initialized by build()")
+        return readout_moment_transport_loss(z_ref, z_map, self._rmt_state)
+
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
 

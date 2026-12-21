@@ -128,6 +128,9 @@ class H6InvariantConfig:
     # readout-aligned angular + distributional radial-moment objective.
     use_readout_moment_transport: bool = False
 
+    # R376: preserve old-class Mahalanobis decision margins over the live A->D cycle.
+    use_long_horizon_margin_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

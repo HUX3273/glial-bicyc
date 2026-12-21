@@ -25,6 +25,9 @@ import torch
 import torch.nn.functional as F
 
 from approach.h6_readout_moment import readout_moment_transport_loss
+from approach.h6_margin_transport import (
+    build_margin_reference, balanced_readout_margin_cycle_loss,
+)
 
 from .glial_mask import build_from_env as _build_glial
 
@@ -790,7 +793,8 @@ class LEBTController(torch.nn.Module):
         # to protect at this task. Recorded because the protected class count
         # differs 2x between P0 (50) and P3 (25) at the same absolute onset index.
         self.n_old = int(n_old)
-        _r375_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _r375_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in (
+            "QMC-GC-C016-RMT", "QMC-GC-C016-RMT-LBMT")
         if t == 0 or n_old == 0:
             return False
         if appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
@@ -1124,7 +1128,8 @@ class LEBTController(torch.nn.Module):
         # R375: exact readout Fisher basis + angular transport with distributional
         # radial moment preservation.  The candidate is deliberately fail-closed:
         # no silent fallback to C003 proxy, coordinate MSE, or C022 angle-only loss.
-        _rmt_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _rmt_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in (
+            "QMC-GC-C016-RMT", "QMC-GC-C016-RMT-LBMT")
         _rmt_on = bool(_c022_cfg is not None
                        and getattr(_c022_cfg, "use_readout_moment_transport", False))
         if _rmt_variant and not _rmt_on:
@@ -1139,6 +1144,32 @@ class LEBTController(torch.nn.Module):
         self._readout_moment_transport = _rmt_on
         self._rmt_state = {"angular": {}, "radial": {}} if _rmt_on else None
         self._rmt_probe = {} if _rmt_on else None
+        # R376: old-readout margin references are frozen from sufficient statistics
+        # before the task starts; only the live A_g -> D_g cycle receives gradients.
+        _lbmt_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT-LBMT"
+        _lbmt_on = bool(_c022_cfg is not None and getattr(
+            _c022_cfg, "use_long_horizon_margin_transport", False))
+        if _lbmt_variant and not _lbmt_on:
+            raise RuntimeError("R376 requested but long-horizon margin transport is inactive")
+        if _lbmt_on and not _rmt_on:
+            raise RuntimeError("R376 requires the R375 readout-moment transport foundation")
+        self._lbmt_active = _lbmt_on
+        self._lbmt_reference = None
+        self._lbmt_state = {} if _lbmt_on else None
+        self._lbmt_probe = {} if _lbmt_on else None
+        if _lbmt_on:
+            if getattr(appr, "classifier", "bayes") != "bayes":
+                raise RuntimeError("R376 requires the official Mahalanobis readout")
+            _lbmt_precision = getattr(appr, "covs_inverted", None)
+            if _lbmt_precision is None or int(_lbmt_precision.shape[0]) < n_old:
+                raise RuntimeError("R376 requires official precision matrices for every old class")
+            self._lbmt_reference = build_margin_reference(
+                appr.means[:n_old].detach().float(),
+                _lbmt_precision[:n_old].detach().float(),
+                normalize=bool(getattr(appr, "is_normalization", False)),
+            )
+            if int(self._lbmt_reference["n_classes"]) != int(n_old):
+                raise RuntimeError("R376 margin reference does not cover every old class")
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1192,6 +1223,11 @@ class LEBTController(torch.nn.Module):
             "c022_angular_target": bool(_c022_on),
             "c023_angular_dose_matched": bool(self._angular_dose_matched),
             "r375_readout_moment_transport": bool(self._readout_moment_transport),
+            "lbmt_readout_margin_transport": bool(self._lbmt_active),
+            "lbmt_n_classes": (int(self._lbmt_reference["n_classes"])
+                               if self._lbmt_reference is not None else None),
+            "lbmt_n_competitors": (int(self._lbmt_reference["neighbor_idx"].shape[1])
+                                   if self._lbmt_reference is not None else None),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -1930,6 +1966,19 @@ class LEBTController(torch.nn.Module):
                 self._rmt_probe.setdefault(key, []).append(float(value))
         return loss, stats
 
+    def long_horizon_margin_transport_loss(self, A_g, D_g, dose_reference):
+        """R376: class-balanced old-readout margin preservation on the live A->D cycle."""
+        if not getattr(self, "_lbmt_active", False):
+            raise RuntimeError("R376 margin transport requested while inactive")
+        if self._lbmt_reference is None or self._lbmt_state is None:
+            raise RuntimeError("R376 frozen margin reference/state was not initialized")
+        loss, stats = balanced_readout_margin_cycle_loss(
+            A_g, D_g, self._lbmt_reference, self._lbmt_state, dose_reference.detach())
+        for key, value in stats.items():
+            if isinstance(value, (int, float)):
+                self._lbmt_probe.setdefault(key, []).append(float(value))
+        return loss, stats
+
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
 
@@ -2328,7 +2377,9 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched", "r375_readout_moment_transport"):
+                    "c023_angular_dose_matched", "r375_readout_moment_transport",
+                    "lbmt_readout_margin_transport", "lbmt_n_classes",
+                    "lbmt_n_competitors"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
@@ -2390,7 +2441,8 @@ class LEBTController(torch.nn.Module):
             rec["c022_diag_complete"] = False
         # R375 fail-closed evidence: the exact Fisher basis and the new
         # angular/radial-moment objective must both be live on every eligible task.
-        _r375_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _r375_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() in (
+            "QMC-GC-C016-RMT", "QMC-GC-C016-RMT-LBMT")
         _r375_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
         if _r375_req and _r375_elig:
             if rec.get("r375_readout_moment_transport") is not True:
@@ -2413,6 +2465,31 @@ class LEBTController(torch.nn.Module):
             }
         else:
             rec["r375_diag_complete"] = False
+        # R376 fail-closed evidence: every old class must have a frozen nearest-
+        # competitor margin reference and a finite live A->D margin objective.
+        _lbmt_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT-LBMT"
+        _lbmt_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _lbmt_req and _lbmt_elig:
+            if rec.get("lbmt_readout_margin_transport") is not True:
+                raise RuntimeError("R376 eligible build did not activate margin transport")
+            if int(rec.get("lbmt_n_classes") or -1) != int(basis_record.get("n_old", 0) or 0):
+                raise RuntimeError("R376 margin reference does not cover all old classes")
+            _plbmt = getattr(self, "_lbmt_probe", None) or {}
+            _required_lbmt = ("lbmt_raw", "lbmt_scaled", "lbmt_scale",
+                              "lbmt_class_loss_mean", "lbmt_class_loss_std",
+                              "lbmt_class_loss_max", "lbmt_margin_abs_error")
+            for _key in _required_lbmt:
+                _vals = _plbmt.get(_key, [])
+                if not _vals or not all(math.isfinite(float(v)) for v in _vals):
+                    raise RuntimeError(f"R376 live margin probe {_key} is missing/non-finite")
+            rec["lbmt_diag_complete"] = True
+            rec["lbmt_loss_scale"] = {
+                k: {"n": len(_plbmt[k]), "mean": round(float(np.mean(_plbmt[k])), 6),
+                    "last": round(float(_plbmt[k][-1]), 6)}
+                for k in _required_lbmt
+            }
+        else:
+            rec["lbmt_diag_complete"] = False
         _p022 = getattr(self, "_ecafr_probe", None) or {}
         _p022 = {k: v for k, v in _p022.items() if k.startswith("c022_") and v}
         if _p022:

@@ -1082,6 +1082,12 @@ class Appr(OfficialAppr):
                 # radial calibration.  This keeps the old teacher's batch radius
                 # moments without pinning each current sample to its old radius.
                 L_new2old, _rmt = ctl.readout_moment_transport_loss(z_old, z_old_hat)
+                if getattr(ctl, "_lbmt_active", False):
+                    _lbmt, _lbmt_stats = ctl.long_horizon_margin_transport_loss(
+                        A_g, D_g, L_new2old.detach())
+                    # Match the LBMT scalar dose to RMT, then average the two terms:
+                    # the total D-anchor scale stays comparable to the R375 reference.
+                    L_new2old = 0.5 * (L_new2old + _lbmt)
                 for _key, _value in _rmt.items():
                     if isinstance(_value, (int, float)):
                         ctl.probe(_key, float(_value))

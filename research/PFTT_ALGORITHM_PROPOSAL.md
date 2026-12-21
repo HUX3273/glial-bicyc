@@ -289,7 +289,14 @@ The initial full-text review establishes these important boundaries:
 - Loss of Plasticity in Deep Continual Learning (Dohare et al., Nature 2024): plasticity loss is distinct from forgetting; continual backprop restores plasticity but does not itself preserve old functions.
 - Measuring Representational Shifts in Continual Learning (Kim et al., ICML 2025): representation discrepancy is an offline diagnostic, not an online functional memory algorithm.
 
-The Undermind deep search for additional 2023–2026 prior art is running and must be reviewed before public submission or any strong novelty statement.
+- Heckel, *Provable Continual Learning via Sketched Jacobian Approximations* (arXiv:2112.05095v1, 2021): random left-sketches of task Jacobians are stored and used as quadratic regularizers. It does **not** transport historical Jacobians; its neural-network theory assumes a fixed NTK/Jacobian regime. This is direct prior art for sketched Jacobian memory, not for pathwise transport.
+- Hidekel & Raviv, *Catastrophic Forgetting is Low-Rank: A Function-Space Theory for Continual Adaptation* (2026 preprint): derives a low-rank vulnerable output subspace for forgetting and proposes spectral regularization on its modes. It explicitly identifies online tracking of the vulnerable subspace under evolving representations as an open extension. PFTT's potential contribution is a concrete local secant-transport rule, but this is also the closest conceptual prior art and sharply narrows the novelty claim.
+- Titsias et al., *Functional Regularisation for Continual Learning with Gaussian Processes* (2019): stores inducing inputs and function posteriors per task; it is not fixed-memory and retains old input locations.
+- Knoblauch et al., *Optimal Continual Learning has Perfect Memory and is NP-hard* (ICML 2020): exact optimality is conditional and can require solving hard feasible-set intersections; it is not a universal impossibility theorem for every rehearsal-free neural learner.
+
+**Novelty boundary after full-text review:** PFTT must not claim novelty for Jacobian sketches, low-rank vulnerable modes, or function-space regularization. The only candidate novelty is an online pre/post-Jacobian secant transport of a historical functional tangent frame, with a residual-weighted envelope and fixed-rank compression. This is an algorithmic extension to the online-tracking gap noted by Hidekel & Raviv, not an entirely unrelated invention. Whether it is useful depends on whether current-stream Jacobian secants predict old-support tangent rotation; the synthetic and offline diagnostics in the Executor task book are mandatory.
+
+The Undermind deep search for additional 2023–2026 prior art is still running. Its results must be reviewed before public submission or any strong novelty statement.
 
 ## 9. Implementation scope
 

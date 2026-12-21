@@ -27,6 +27,27 @@ class TestR374APGControl(unittest.TestCase):
         self.assertFalse(control.use_sgcp)
         self.assertFalse(control.disable_apg_routing)
 
+    def test_three_arms_share_qmc_c003_but_change_only_plastic_path(self):
+        native = candidate_h6_config("QMC-GC-C003-APG")
+        identity = candidate_h6_config("QMC-GC-C003-C019")
+        sgcp = candidate_h6_config("QMC-GC-C003-SGCP")
+
+        for cfg in (native, identity, sgcp):
+            self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
+            self.assertEqual(cfg.spectral_basis_mode, "efm_grad")
+            self.assertTrue(cfg.use_adaptive_rank)
+            self.assertEqual((cfg.min_rank, cfg.max_rank), (2, 12))
+            self.assertTrue(cfg.use_soft_spectral_mask)
+            self.assertFalse(cfg.use_continuous_gate)
+            self.assertFalse(cfg.use_drift_refresh)
+
+        self.assertFalse(native.use_sgcp)
+        self.assertFalse(native.disable_apg_routing)
+        self.assertFalse(identity.use_sgcp)
+        self.assertTrue(identity.disable_apg_routing)
+        self.assertTrue(sgcp.use_sgcp)
+        self.assertFalse(sgcp.disable_apg_routing)
+
     def test_qmc_seed_validation_and_mode_are_registered(self):
         name = "QMC-GC-C003-APG"
         result = validate_quadrature_config(

@@ -40,6 +40,7 @@ REPORTS = LIFECYCLE / "reports"
 LEDGER = LIFECYCLE / "LEDGER.md"
 SKILL_CLI = pathlib.Path(os.path.expanduser("~")) / ".agents" / "skills" / "codex-autoresearch" / "scripts" / "autoresearch.py"
 PY = sys.executable
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 
 
 def utc():
@@ -76,7 +77,8 @@ def guard_command():
 
 def run_skill(args, timeout=180):
     cmd = [PY, str(SKILL_CLI)] + list(args) + ["--repo", str(ROOT)]
-    proc = subprocess.run(cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    proc = subprocess.run(cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
+                          creationflags=NO_WINDOW)
     out = proc.stdout.decode("utf-8", "replace")
     err = proc.stderr.decode("utf-8", "replace")
     return proc.returncode, out, err
@@ -241,7 +243,20 @@ def launch_stage10(state, cand):
     rc, out, err = run_skill(args, timeout=7200)
     if rc != 0:
         cand["launch_attempts"] = cand.get("launch_attempts", 0) + 1
-        log("launch failed rc=%s out=%s err=%s" % (rc, out.strip()[-800:], err.strip()[-800:]))
+        state["consecutive_launch_failures"] = state.get("consecutive_launch_failures", 0) + 1
+        log("launch failed rc=%s (consecutive=%s) out=%s err=%s" % (
+            rc, state["consecutive_launch_failures"], out.strip()[-800:], err.strip()[-800:]))
+        if state["consecutive_launch_failures"] >= 3:
+            # Repeated launch failure is an infrastructure fault, not an
+            # algorithm failure: stop the controller cleanly instead of
+            # spinning and spawning processes.
+            state["status"] = "BLOCKED"
+            state["blocked_reason"] = "launch_failed x%d: %s" % (
+                state["consecutive_launch_failures"], err.strip()[-400:] or out.strip()[-400:])
+            cand["failure_reason"] = state["blocked_reason"]
+            log("INFRA BLOCKED: %s" % state["blocked_reason"])
+            save_state(state)
+            return
         if cand["launch_attempts"] >= 3:
             cand["status"] = "stage10_failed"
             cand["failure_reason"] = "launch_failed: %s" % (err.strip()[-400:] or out.strip()[-400:])
@@ -249,8 +264,10 @@ def launch_stage10(state, cand):
             state["current_candidate"] = None
         else:
             cand["status"] = "new"
+            time.sleep(min(60, 10 * cand["launch_attempts"]))
         save_state(state)
         return
+    state["consecutive_launch_failures"] = 0
     try:
         payload = json.loads(out)
     except Exception:
@@ -442,7 +459,7 @@ def run_validation(state, cand, stage):
     with open(log_path, "a", encoding="utf-8") as lf:
         lf.write("\n=== %s start %s ===\n" % (utc(), " ".join(cmd)))
         lf.flush()
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
         rc = proc.wait()
     log("%s validation subprocess rc=%s" % (stage, rc))
     res_path = LIFECYCLE / "validation" / cid / stage / "result.json"
@@ -585,9 +602,10 @@ def main():
     log("lifecycle controller start pid=%s status=%s" % (os.getpid(), state["status"]))
 
     while True:
-        if state["status"] in ("ACCEPTED",):
-            log("research ACCEPTED; controller exits")
+        if state["status"] in ("ACCEPTED", "BLOCKED"):
+            log("controller exits with status %s" % state["status"])
             return 0
+        had_error = False
         try:
             cid = state.get("current_candidate")
             if not cid:
@@ -618,8 +636,28 @@ def main():
             else:
                 raise RuntimeError("unknown candidate status %r" % st)
         except Exception as exc:  # noqa: BLE001
-            log("CONTROLLER EXCEPTION: %s\n%s" % (exc, traceback.format_exc()[-2000:]))
-        time.sleep(10)
+            had_error = True
+            state["consecutive_errors"] = state.get("consecutive_errors", 0) + 1
+            log("CONTROLLER EXCEPTION #%d: %s\n%s" % (
+                state["consecutive_errors"], exc, traceback.format_exc()[-1500:]))
+            try:
+                save_state(state)
+            except Exception:
+                pass
+            if state["consecutive_errors"] >= 12:
+                state["status"] = "BLOCKED"
+                state["blocked_reason"] = "controller exception loop: %s" % exc
+                log("INFRA BLOCKED after repeated exceptions: %s" % exc)
+                try:
+                    save_state(state)
+                except Exception:
+                    pass
+                return 2
+        if not had_error:
+            state["consecutive_errors"] = 0
+            time.sleep(10)
+        else:
+            time.sleep(min(60, 10 * (2 ** min(state["consecutive_errors"] - 1, 3))))
 
 
 if __name__ == "__main__":

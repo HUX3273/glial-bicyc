@@ -15,6 +15,7 @@ import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 TOOLS = ROOT / "tools" / "autoresearch"
 REFERENCE = TOOLS / "reference"
 CFG = json.loads((TOOLS / "stage_config.json").read_text(encoding="utf-8"))
@@ -68,6 +69,7 @@ def git(*args, cwd=None, check=True, timeout=1800):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,
+            creationflags=NO_WINDOW,
         )
         last_out = proc.stdout.decode("utf-8", "replace")
         last_err = proc.stderr.decode("utf-8", "replace")
@@ -141,6 +143,7 @@ def ssh_run(cmd: str, timeout=180, check=True):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         timeout=timeout,
+        creationflags=NO_WINDOW,
     )
     out = proc.stdout.decode("utf-8", "replace")
     err = proc.stderr.decode("utf-8", "replace")
@@ -161,6 +164,7 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
         SSH_BASE + [cmd],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        creationflags=NO_WINDOW,
     )
     chunks = []
     err = b""

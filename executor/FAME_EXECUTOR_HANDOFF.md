@@ -106,7 +106,7 @@ Use:
 - a small two-layer tanh MLP with known/validated curvature bounds;
 - an imbalanced stream where early examples have small margins and later examples have larger margins.
 
-The test harness may retain all old samples for offline evaluation only. FAMe must never receive them again after acquisition.
+The test harness may retain all old samples for offline evaluation only. FAMe must never receive them again after acquisition. For class-incremental tests, instantiate all output coordinates from the beginning and include unseen-class logits in old-example margins; do not reveal future sample order or future inputs.
 
 Compare at matched memory:
 1. plain SGD;

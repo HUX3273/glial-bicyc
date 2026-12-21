@@ -1,6 +1,6 @@
 # PFTT: Pathwise Functional Tangent Transport for Rehearsal-Free Continual Learning
 
-**Status:** Brain proposal / pre-experiment. No training is authorized by this document.  
+**Status:** SUPERSEDED exploratory proposal. Do not implement or train from this branch. The later full-text review of IGFA and sketched structural regularization showed closer prior art than the initial search exposed; see the AFCS branch for the revised selected proposal. PFTT's current-minibatch Jacobian transport also does not by itself establish old-support transportability.  
 **Branch:** `brain/pftt-functional-tangent-transport`  
 **Parent snapshot:** `executor/r376-stage0-fix`  
 **Research scope:** generic neural continual learning; no BiCyc/H6 dependency.

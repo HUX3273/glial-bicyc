@@ -1,6 +1,6 @@
 # AFCS: Affine Functional Constraint Sketch for Task-Free Rehearsal-Free Continual Learning
 
-**Status:** Selected Brain proposal; implementation-only gate. No benchmark training is authorized until Stage 0 is reviewed.  
+**Status:** SUPERSEDED as the lead novelty candidate; retain only as a required synthetic baseline for FAMe. No benchmark training is authorized.  
 **Branch:** `brain/afcs-taskfree-affine-functional-memory`  
 **Parent snapshot:** `executor/r376-stage0-fix`  
 **Algorithm base:** generic neural predictor; no BiCyc/H6 dependency.
@@ -319,8 +319,8 @@ AFCS is worth advancing only if:
 
 A result that only improves aggregate affine energy but worsens old-task accuracy is not a successful continual-learning result.
 
-## 10. Implementation decision
+## 10. Research decision
 
-Proceed to **implementation and mathematical correctness tests only**. Do not launch CIFAR-100 or any long-horizon benchmark yet.
+AFCS is retained as a comparator, not the selected novelty claim. The prior-art review established that OGD, SketchOGD and Sketched Structural Regularization already cover much of its gradient/Jacobian sketching and fixed-memory foundation. The affine intercept and non-increase energy constraint are real mathematical distinctions, but they are not yet a sufficiently strong novelty case by themselves.
 
-The Executor handoff is in `executor/AFCS_EXECUTOR_HANDOFF.md`.
+The next candidate is FAMe, documented in `research/FAME_ALGORITHM_PROPOSAL.md`. AFCS should be implemented only as a small synthetic comparator if needed; do not spend benchmark budget on it.

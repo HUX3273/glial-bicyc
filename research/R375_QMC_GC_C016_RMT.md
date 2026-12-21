@@ -1,7 +1,7 @@
 # R375 — QMC-GC-C016-RMT: readout-aligned moment transport
 
 **Branch:** `brain/r375-qmc-gc-c016-radial-moment-transport`  
-**Current source HEAD:** `ec171e3776b08060f08c7b625975267d586301c3`  
+**Algorithm implementation checkpoint:** `ec171e3776b08060f08c7b625975267d586301c3` (subsequent commits add task-local telemetry, tests and wording fixes; use the PR head SHA as the final execution identity)  
 **Base:** `executor/h6-autoresearch` at R374 final report commit `a957776de15ec069ed71364f390dd3b782b725fe`  
 **Candidate ID:** `QMC-GC-C016-RMT`  
 **Status:** Brain implementation complete; not yet tested or trained by Executor.  

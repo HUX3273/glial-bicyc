@@ -1,0 +1,22 @@
+test_01_margin_semantics (tests.test_fame_margin.TestFameMargin) ... ok
+test_02_dense_gradient_finite_difference (tests.test_fame_margin.TestFameMargin) ... ok
+test_03_sparse_residual_identity (tests.test_fame_margin.TestFameMargin) ... ok
+test_04_anchor_identity (tests.test_fame_margin.TestFameMargin) ... ok
+test_05_linear_lower_bound_never_exceeds_affine (tests.test_fame_margin.TestFameMargin) ... ok
+test_06_nonlinear_taylor_bound_valid (tests.test_fame_margin.TestFameMargin) ... ok
+test_14_nonfinite_kappa_rejected (tests.test_fame_margin.TestFameMargin) ... ok
+test_07_dense_vs_conic_solver (tests.test_fame_solver.TestFameSolver) ... ok
+test_08_feasibility_every_applied_update (tests.test_fame_solver.TestFameSolver) ... ok
+test_09_descent_and_variational_inequality (tests.test_fame_solver.TestFameSolver) ... ok
+test_10_zero_update_feasibility (tests.test_fame_solver.TestFameSolver) ... ok
+test_11_dual_selection_determinism (tests.test_fame_solver.TestFameSolver) ... ok
+test_14_numerical_edges (tests.test_fame_solver.TestFameSolver) ... ok
+test_12_fixed_memory_observations (tests.test_fame_learner.TestFameLearner) ... ok
+test_13_no_hidden_data (tests.test_fame_learner.TestFameLearner) ... ok
+test_14_negative_margin_not_acquired (tests.test_fame_learner.TestFameLearner) ... ok
+test_memory_serialization_shapes (tests.test_fame_learner.TestFameLearner) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 18.658s
+
+OK

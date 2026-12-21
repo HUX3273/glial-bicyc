@@ -1,0 +1,196 @@
+{
+ "K": 16,
+ "c": 4,
+ "d": 8,
+ "eta": 0.1,
+ "final_eval": {
+  "avg_old_acc": 0.5,
+  "lower_decile_mean_margin": -3.429201126098633,
+  "mean_margin": -0.21735858917236328,
+  "n_seen_train": 48,
+  "old_task_acc": {
+   "0": 0.0,
+   "1": 1.0
+  },
+  "p10_margin": -3.3020798444747923,
+  "per_class": {
+   "0": {
+    "margin_mean": -3.121535539627075,
+    "margin_min": -3.467808723449707
+   },
+   "1": {
+    "margin_mean": -3.127821683883667,
+    "margin_min": -3.519829750061035
+   },
+   "2": {
+    "margin_mean": 2.722665786743164,
+    "margin_min": 1.6906778812408447
+   },
+   "3": {
+    "margin_mean": 2.657257318496704,
+    "margin_min": 2.0359723567962646
+   }
+  },
+  "per_task_margins": {
+   "0": {
+    "mean": -3.124678611755371,
+    "n": 24,
+    "p10": -3.3980040311813355,
+    "worst": -3.519829750061035
+   },
+   "1": {
+    "mean": 2.6899616718292236,
+    "n": 24,
+    "p10": 2.4133581638336183,
+    "worst": 1.6906778812408447
+   }
+  },
+  "worst_margin": -3.519829750061035,
+  "worst_task_acc": 0.0
+ },
+ "h": 0,
+ "k": 8,
+ "kind": "conflict",
+ "memory": {
+  "active_bytes": 0,
+  "harness_audit_bytes": 0,
+  "state_bytes_fixed": 0,
+  "transient_gradient_bytes_f64": 288
+ },
+ "method": "sgd",
+ "n_steps": 48,
+ "p": 36,
+ "scenario": "linear_conflict",
+ "seed": 0,
+ "step_diag_summary": {
+  "loss_after": {
+   "max": 2.031500816345215,
+   "mean": 0.2775511111443241,
+   "min": 0.05045267194509506,
+   "p10": 0.06861963346600533
+  },
+  "loss_before": {
+   "max": 3.593325138092041,
+   "mean": 0.4732404681077848,
+   "min": 0.05620519444346428,
+   "p10": 0.07618767544627189
+  },
+  "n_steps": 48,
+  "plasticity_ratio": {
+   "fraction_below_0.5": 0.0,
+   "max": 1.0,
+   "mean": 1.0,
+   "min": 1.0,
+   "p10": 1.0
+  },
+  "solver_fallbacks": 0,
+  "solver_time": {
+   "max": 0.0,
+   "mean": 0.0,
+   "min": 0.0,
+   "p10": 0.0
+  },
+  "status_counts": {
+   "sgd": 48
+  },
+  "u0_norm": {
+   "max": 0.4057182234861575,
+   "mean": 0.107609535696905,
+   "min": 0.02463344361875034,
+   "p10": 0.027988452329123135
+  },
+  "u_norm": {
+   "max": 0.4057182234861575,
+   "mean": 0.107609535696905,
+   "min": 0.02463344361875034,
+   "p10": 0.027988452329123135
+  }
+ },
+ "task_metrics": [
+  {
+   "after_step": 24,
+   "avg_old_acc": 1.0,
+   "current_task_acc": 1.0,
+   "lower_decile_mean_margin": 2.2644665241241455,
+   "mean_margin": 2.7624902725219727,
+   "n_facets": 0,
+   "n_seen_train": 24,
+   "old_task_acc": {
+    "0": 1.0
+   },
+   "p10_margin": 2.425054430961609,
+   "per_class": {
+    "0": {
+     "margin_mean": 2.792067766189575,
+     "margin_min": 2.3905394077301025
+    },
+    "1": {
+     "margin_mean": 2.732912302017212,
+     "margin_min": 2.001129150390625
+    }
+   },
+   "per_task_margins": {
+    "0": {
+     "mean": 2.7624902725219727,
+     "n": 24,
+     "p10": 2.425054430961609,
+     "worst": 2.001129150390625
+    }
+   },
+   "task": 0,
+   "worst_margin": 2.001129150390625,
+   "worst_task_acc": 1.0
+  },
+  {
+   "after_step": 48,
+   "avg_old_acc": 0.5,
+   "current_task_acc": 1.0,
+   "lower_decile_mean_margin": -3.429201126098633,
+   "mean_margin": -0.21735858917236328,
+   "n_facets": 0,
+   "n_seen_train": 48,
+   "old_task_acc": {
+    "0": 0.0,
+    "1": 1.0
+   },
+   "p10_margin": -3.3020798444747923,
+   "per_class": {
+    "0": {
+     "margin_mean": -3.121535539627075,
+     "margin_min": -3.467808723449707
+    },
+    "1": {
+     "margin_mean": -3.127821683883667,
+     "margin_min": -3.519829750061035
+    },
+    "2": {
+     "margin_mean": 2.722665786743164,
+     "margin_min": 1.6906778812408447
+    },
+    "3": {
+     "margin_mean": 2.657257318496704,
+     "margin_min": 2.0359723567962646
+    }
+   },
+   "per_task_margins": {
+    "0": {
+     "mean": -3.124678611755371,
+     "n": 24,
+     "p10": -3.3980040311813355,
+     "worst": -3.519829750061035
+    },
+    "1": {
+     "mean": 2.6899616718292236,
+     "n": 24,
+     "p10": 2.4133581638336183,
+     "worst": 1.6906778812408447
+    }
+   },
+   "task": 1,
+   "worst_margin": -3.519829750061035,
+   "worst_task_acc": 0.0
+  }
+ ],
+ "tau": 1.0,
+ "wall_sec": 0.0253
+}

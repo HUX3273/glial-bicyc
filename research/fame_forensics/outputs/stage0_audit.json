@@ -1,0 +1,109 @@
+{
+ "environment": {
+  "cuda_available": true,
+  "cuda_device_count": 8,
+  "device": "cpu",
+  "numpy": "1.26.4",
+  "platform": "Linux-5.4.0-47-generic-x86_64-with-glibc2.27",
+  "precision": "float32 (facets: fp16 sparse values, fp32 scalars; tests use float64 models)",
+  "python": "3.10.20",
+  "torch": "1.12.1+cu102"
+ },
+ "fame_imports": {
+  "__init__.py": [
+   ".baselines",
+   ".learner",
+   ".margin",
+   ".solver"
+  ],
+  "baselines.py": [
+   ".learner",
+   ".margin",
+   "__future__",
+   "numpy",
+   "struct",
+   "torch",
+   "typing"
+  ],
+  "learner.py": [
+   ".margin",
+   ".solver",
+   "__future__",
+   "dataclasses",
+   "numpy",
+   "struct",
+   "time",
+   "torch",
+   "typing"
+  ],
+  "margin.py": [
+   "__future__",
+   "dataclasses",
+   "numpy",
+   "struct",
+   "torch",
+   "typing"
+  ],
+  "solver.py": [
+   "__future__",
+   "cvxpy",
+   "numpy",
+   "scipy",
+   "typing"
+  ],
+  "synthetic.py": [
+   ".baselines",
+   ".learner",
+   ".margin",
+   "__future__",
+   "copy",
+   "dataclasses",
+   "json",
+   "math",
+   "numpy",
+   "os",
+   "time",
+   "torch",
+   "typing"
+  ]
+ },
+ "forbidden_imports_found": [],
+ "margin_observable": {
+  "eligibility": "acquired margin m_tau >= 0 at post-update theta",
+  "formula": "m_tau = z_y - tau*logsumexp_{c!=y}(z_c/tau)",
+  "output_space": "fixed known label universe C from initialization; unseen-class logits included",
+  "tau_default": 1.0
+ },
+ "module_origin": {
+  "baselines": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/baselines.py",
+  "fame": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/__init__.py",
+  "learner": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/learner.py",
+  "margin": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/margin.py",
+  "solver": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/solver.py",
+  "synthetic": "/data/hxz/fsccl74_h6_autoresearch/repo_fame/fame/synthetic.py"
+ },
+ "repo": {
+  "branch": "HEAD",
+  "head": "1e82b8b462b435378cb8caecc22258448ced323b",
+  "status_porcelain": ""
+ },
+ "source_manifest": {
+  "files": {
+   "fame/__init__.py": "a5e881a1d6e1a7939c3e6e34d7e566e4185c9491ee63134e4c0a734b2de82216",
+   "fame/baselines.py": "b3bf4a78ea94225cf4760290c4860eae8c65e5930a75752a0a3d4e6673c43658",
+   "fame/learner.py": "2efcb08c9eb2051f669788e2dbb737f5d00243daecf4569ff7b40d8209948753",
+   "fame/margin.py": "d7f2ff710b08389a31963a4ab01d659d6b998e0bf75e29d8347787eeb6ad5048",
+   "fame/solver.py": "cffb83bda0e444000dfe04dd045deec5c2edcb175d362bc95cde7a78bd15cd81",
+   "fame/synthetic.py": "dfce6f69b4ad2189bd6cb4afea62392f4df2dfa8fd9f161d58031a451f1860bb",
+   "research/fame_forensics/run_fame_active_set.py": "15f8e85d1e42cff071969b38d54425c9732ad14b762075c435cea6ff1c0599c2",
+   "research/fame_forensics/run_fame_sweeps.py": "3bed8c5f452a7918428dfeb4e6ede4402cb46a3a7ecba79eebb6f62448094c49",
+   "research/fame_forensics/run_fame_synthetic.py": "a222b616e97fd107df631acb5f6041c796bd4f114747ba33665d95d74326b88c",
+   "research/fame_forensics/stage0_audit.py": "9c69239e6a5ec14444c7e3f33325a97acb5ee0ae438b665033f402c465bc36fa",
+   "tests/test_fame_learner.py": "d2ba4accd2e34eb0e0e37f7d605d8142369301cf46f5ec83d8d8a8c8ef9a7ae7",
+   "tests/test_fame_margin.py": "c0a889fb1e3c93fa83075726f607a8092e01816f1287cbe560878a1f6aaf6fef",
+   "tests/test_fame_solver.py": "60f108d3b18316eaa45a6b94aa0a29032380b6b8cb5df6dbfd4bdcd8fa8cee25"
+  },
+  "manifest_sha256": "53b5e1cd738dc5ea788f30827ed9eb1d790d78e2d85c0c9d6e27267316b8e143",
+  "n_files": 13
+ }
+}

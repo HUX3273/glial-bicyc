@@ -1,0 +1,196 @@
+{
+ "K": 16,
+ "c": 4,
+ "d": 8,
+ "eta": 0.1,
+ "final_eval": {
+  "avg_old_acc": 0.5,
+  "lower_decile_mean_margin": -3.6102542877197266,
+  "mean_margin": -0.26629874110221863,
+  "n_seen_train": 48,
+  "old_task_acc": {
+   "0": 0.0,
+   "1": 1.0
+  },
+  "p10_margin": -3.3980024337768553,
+  "per_class": {
+   "0": {
+    "margin_mean": -3.193993330001831,
+    "margin_min": -3.850412368774414
+   },
+   "1": {
+    "margin_mean": -3.1735095977783203,
+    "margin_min": -3.5700972080230713
+   },
+   "2": {
+    "margin_mean": 2.5815775394439697,
+    "margin_min": 2.1245951652526855
+   },
+   "3": {
+    "margin_mean": 2.720730781555176,
+    "margin_min": 2.1172876358032227
+   }
+  },
+  "per_task_margins": {
+   "0": {
+    "mean": -3.1837518215179443,
+    "n": 24,
+    "p10": -3.559038996696472,
+    "worst": -3.850412368774414
+   },
+   "1": {
+    "mean": 2.651154041290283,
+    "n": 24,
+    "p10": 2.1586296796798705,
+    "worst": 2.1172876358032227
+   }
+  },
+  "worst_margin": -3.850412368774414,
+  "worst_task_acc": 0.0
+ },
+ "h": 0,
+ "k": 8,
+ "kind": "conflict",
+ "memory": {
+  "active_bytes": 0,
+  "harness_audit_bytes": 0,
+  "state_bytes_fixed": 0,
+  "transient_gradient_bytes_f64": 288
+ },
+ "method": "sgd",
+ "n_steps": 48,
+ "p": 36,
+ "scenario": "linear_conflict",
+ "seed": 1,
+ "step_diag_summary": {
+  "loss_after": {
+   "max": 2.1460325717926025,
+   "mean": 0.3116536462524285,
+   "min": 0.056733474135398865,
+   "p10": 0.06781679466366768
+  },
+  "loss_before": {
+   "max": 4.177138328552246,
+   "mean": 0.5449370803156247,
+   "min": 0.06239430978894234,
+   "p10": 0.07596276551485062
+  },
+  "n_steps": 48,
+  "plasticity_ratio": {
+   "fraction_below_0.5": 0.0,
+   "max": 1.0,
+   "mean": 1.0,
+   "min": 1.0,
+   "p10": 1.0
+  },
+  "solver_fallbacks": 0,
+  "solver_time": {
+   "max": 0.0,
+   "mean": 0.0,
+   "min": 0.0,
+   "p10": 0.0
+  },
+  "status_counts": {
+   "sgd": 48
+  },
+  "u0_norm": {
+   "max": 0.4702894653895915,
+   "mean": 0.11764828218321789,
+   "min": 0.024357481233665636,
+   "p10": 0.027721543304449064
+  },
+  "u_norm": {
+   "max": 0.4702894653895915,
+   "mean": 0.11764828218321789,
+   "min": 0.024357481233665636,
+   "p10": 0.027721543304449064
+  }
+ },
+ "task_metrics": [
+  {
+   "after_step": 24,
+   "avg_old_acc": 1.0,
+   "current_task_acc": 1.0,
+   "lower_decile_mean_margin": 1.9747322797775269,
+   "mean_margin": 2.503613233566284,
+   "n_facets": 0,
+   "n_seen_train": 24,
+   "old_task_acc": {
+    "0": 1.0
+   },
+   "p10_margin": 2.1802278757095337,
+   "per_class": {
+    "0": {
+     "margin_mean": 2.573063850402832,
+     "margin_min": 1.9426743984222412
+    },
+    "1": {
+     "margin_mean": 2.4341628551483154,
+     "margin_min": 1.8300166130065918
+    }
+   },
+   "per_task_margins": {
+    "0": {
+     "mean": 2.503613233566284,
+     "n": 24,
+     "p10": 2.1802278757095337,
+     "worst": 1.8300166130065918
+    }
+   },
+   "task": 0,
+   "worst_margin": 1.8300166130065918,
+   "worst_task_acc": 1.0
+  },
+  {
+   "after_step": 48,
+   "avg_old_acc": 0.5,
+   "current_task_acc": 1.0,
+   "lower_decile_mean_margin": -3.6102542877197266,
+   "mean_margin": -0.26629874110221863,
+   "n_facets": 0,
+   "n_seen_train": 48,
+   "old_task_acc": {
+    "0": 0.0,
+    "1": 1.0
+   },
+   "p10_margin": -3.3980024337768553,
+   "per_class": {
+    "0": {
+     "margin_mean": -3.193993330001831,
+     "margin_min": -3.850412368774414
+    },
+    "1": {
+     "margin_mean": -3.1735095977783203,
+     "margin_min": -3.5700972080230713
+    },
+    "2": {
+     "margin_mean": 2.5815775394439697,
+     "margin_min": 2.1245951652526855
+    },
+    "3": {
+     "margin_mean": 2.720730781555176,
+     "margin_min": 2.1172876358032227
+    }
+   },
+   "per_task_margins": {
+    "0": {
+     "mean": -3.1837518215179443,
+     "n": 24,
+     "p10": -3.559038996696472,
+     "worst": -3.850412368774414
+    },
+    "1": {
+     "mean": 2.651154041290283,
+     "n": 24,
+     "p10": 2.1586296796798705,
+     "worst": 2.1172876358032227
+    }
+   },
+   "task": 1,
+   "worst_margin": -3.850412368774414,
+   "worst_task_acc": 0.0
+  }
+ ],
+ "tau": 1.0,
+ "wall_sec": 0.0276
+}

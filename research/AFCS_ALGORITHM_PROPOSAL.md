@@ -59,7 +59,7 @@ The local first-order condition for preserving the acquired behavior is
 J_i(\theta-\theta_i)\approx0.
 \]
 
-This is an **affine constraint**. It has both a linear part \(J_i\) and an anchor \(-J_i\theta_i\). A plain Jacobian row-space or Fisher matrix loses the per-observation affine anchor structure. AFCS stores the pair in a single augmented row:
+This is an **affine constraint**. It has both a linear part \(J_i\) and an anchor \(-J_i\theta_i\). A plain Jacobian row-space or Fisher matrix loses the per-minibatch affine anchor structure. AFCS stores the pair in a single augmented row:
 \[
 m_i^\top=
 \begin{bmatrix}
@@ -263,7 +263,7 @@ With an exact sketch (or rank sufficient to retain the full row space), \(\Delta
 | Method | Stored state | Update constraint | Difference from AFCS |
 |---|---|---|---|
 | EWC / SI / MAS / EWC-DR | Parameter importance and parameter anchor | Penalize weighted parameter displacement | AFCS stores output-Jacobian affine constraints, not per-parameter importance |
-| RSJ (Heckel) | Randomly sketched Jacobian per task | Quadratic Jacobian regularizer | AFCS uses one global task-free sketch with per-observation affine anchors and a constrained projection update |
+| RSJ (Heckel) | Randomly sketched Jacobian per task | Quadratic Jacobian regularizer | AFCS uses one global task-free sketch with per-minibatch affine anchors and a constrained projection update |
 | Sketched Structural Regularization (Li et al., 2021) | CountSketch of task Jacobian rows; online combination with one current parameter anchor | Importance-style quadratic penalty | AFCS retains the affine intercept \(-D_i\theta_i\) for each observation inside the shared sketch; it does not recenter all historical constraints at the latest parameter vector |
 | OGD / SketchOGD | Historical output-gradient span/sketch | Project updates away from that span | AFCS sketches affine constraints, including anchor offsets, and controls their aggregate residual energy |
 | GPM / QGPM | Activation/gradient subspace; quantized basis in QGPM | Orthogonal projection | AFCS is not a feature-subspace memory or basis quantizer; its state is an augmented affine constraint matrix |
@@ -280,7 +280,7 @@ The comparison is deliberately narrow. AFCS does not claim that its individual i
 
 The full-text review identified these critical comparisons:
 
-1. **Heckel, “Provable Continual Learning via Sketched Jacobian Approximations” (2021).** RSJ stores task-indexed random left-sketches \(K_T=S_TJ_T\) and regularizes later parameter updates with their quadratic forms. Its linear-model results are strong; its neural guarantee uses an NTK/fixed-Jacobian regime. It does not describe one task-free global FD sketch of per-observation affine constraints with the QCQP update above.
+1. **Heckel, “Provable Continual Learning via Sketched Jacobian Approximations” (2021).** RSJ stores task-indexed random left-sketches \(K_T=S_TJ_T\) and regularizes later parameter updates with their quadratic forms. Its linear-model results are strong; its neural guarantee uses an NTK/fixed-Jacobian regime. It does not describe one task-free global FD sketch of per-minibatch affine constraints with the QCQP update above.
 2. **Li et al., “Lifelong Learning with Sketched Structural Regularization” (2021).** This is closer than ordinary EWC: it CountSketches per-example Jacobian rows and combines sketches online, but its online penalty uses one current parameter anchor and task-boundary importance construction. AFCS's proposed distinction is retaining each observation's affine intercept in the common sketch, so historical constraints are not silently recentered at the latest model.
 3. **IGFA, “Interference and Retention in Continual Learning” (2026 preprint).** It tracks an occupied low-rank subspace online using current second moments/Gauss–Newton curvature, and includes threshold-free functional gates. This is the closest recent geometric method. Its reported method includes task-specific bases/gates and held-out micro-cache gradients; AFCS proposes a single global affine constraint sketch and does not use task-wise gates or old-data caches.
 4. **Hidekel & Raviv, “Catastrophic Forgetting is Low-Rank: A Function-Space Theory for Continual Adaptation” (2026 preprint).** It identifies low-rank vulnerable output modes and proposes spectral regularization. It retains task probes/eigenspaces and does not give the AFCS task-free affine-sketch recurrence.

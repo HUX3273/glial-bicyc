@@ -98,10 +98,18 @@ def main():
             bad.append("%s: %s != %s" % (rel, actual[:12], expected[:12]))
     check("identity_pins", not bad, "; ".join(bad) if bad else "%d files pinned" % len(pins["files"]))
 
-    # 2) change scope + forbidden-pattern scan
+    # 2) change scope + forbidden-pattern scan.
+    # During baseline verification (skill init, before run.json exists) HEAD is
+    # the foundation/setup commit, whose parent legitimately contains harness
+    # files outside the worker scope; the scope check therefore only applies
+    # to trial commits of an active run.
+    baseline_mode = not (C.ROOT / "autoresearch-results" / "run.json").is_file()
     names = changed_paths(head)
-    outside = [n for n in names if not any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in MUTABLE_PREFIXES)]
-    check("scope_paths", not outside, "changed=%d outside=%s" % (len(names), outside[:5]))
+    if baseline_mode:
+        check("scope_paths", True, "baseline commit (scope check applies to trial commits only)")
+    else:
+        outside = [n for n in names if not any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in MUTABLE_PREFIXES)]
+        check("scope_paths", not outside, "changed=%d outside=%s" % (len(names), outside[:5]))
     hits = scan_diff(head)
     check("forbidden_scan", not hits, json.dumps(hits[:4]))
 

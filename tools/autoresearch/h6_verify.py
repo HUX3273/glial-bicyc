@@ -62,34 +62,75 @@ def main():
     art_dir.mkdir(parents=True, exist_ok=True)
     result_path = art_dir / "result.json"
 
-    # Idempotent baseline reuse: verify is a pure function of (commit, stage,
-    # variant).  A cached ok artifact for the exact same commit and source
-    # manifest is returned unchanged (used when a new candidate branches from
-    # an already-measured checkpoint).  New trial commits always measure fresh.
-    if result_path.is_file():
-        try:
-            cached = json.loads(result_path.read_text(encoding="utf-8"))
-        except Exception:
-            cached = None
-        if (cached and cached.get("ok") and cached.get("head") == head
-                and cached.get("manifest_sha256") == manifest["manifest_sha256"]
-                and cached.get("variant") == args.variant and cached.get("stage") == STAGE):
-            print("[h6_verify] reusing cached artifact for %s" % head[:12], flush=True)
-            for proto in ("P0", "P3"):
-                po = cached["protocols"][proto]
-                cm = po["candidate_metrics"]
-                sd = po["signed_deltas"]
-                print("[h6_verify] %s s0 A_last=%.3f (d=%+.3f) A_inc=%.3f (d=%+.3f) F_last=%.3f (d=%+.3f) coverage=%d/%d" % (
-                    proto, cm["A_last"], sd["d_A_last"], cm["A_inc"], sd["d_A_inc"], cm["F_last"], sd["d_F_last"],
-                    po["terminal_coverage_count"], C.CFG["protocols"][proto]["num_tasks"]), flush=True)
-            final = {
-                "search_score": round(cached["search_score"], 6),
-                "gate_pass": bool(cached.get("gate_pass_10ep")),
-                "P0": {k: round(cached["protocols"]["P0"]["signed_deltas"][k], 4) for k in ("d_A_last", "d_A_inc", "d_F_last")},
-                "P3": {k: round(cached["protocols"]["P3"]["signed_deltas"][k], 4) for k in ("d_A_last", "d_A_inc", "d_F_last")},
+    # Idempotent reuse: verify is a pure function of (algorithm source
+    # manifest, stage, variant).  A cached ok artifact for the same commit OR
+    # for another commit whose measured source manifest is byte-identical
+    # (e.g. a harness-only commit) is reused.  Provenance of the actual
+    # measured commit is preserved in the artifact.
+    def _cache_candidate():
+        if result_path.is_file():
+            try:
+                cached0 = json.loads(result_path.read_text(encoding="utf-8"))
+            except Exception:
+                cached0 = None
+            if (cached0 and cached0.get("ok") and cached0.get("head") == head
+                    and cached0.get("manifest_sha256") == manifest["manifest_sha256"]
+                    and cached0.get("variant") == args.variant and cached0.get("stage") == STAGE):
+                return cached0, False
+        base = C.ROOT / "autoresearch-lifecycle" / "verify"
+        if base.is_dir():
+            for d in sorted(base.iterdir()):
+                p = d / "result.json"
+                if not p.is_file() or p == result_path:
+                    continue
+                try:
+                    c = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if (c.get("ok") and c.get("manifest_sha256") == manifest["manifest_sha256"]
+                        and c.get("variant") == args.variant and c.get("stage") == STAGE
+                        and c.get("head") != head):
+                    return c, True
+        return None, False
+
+    cached, from_other_head = _cache_candidate()
+    if cached is not None:
+        if from_other_head:
+            measured_head = cached.get("head")
+            reused = json.loads(json.dumps(cached))
+            reused["head"] = head
+            reused["branch"] = branch
+            reused["measured_utc_original"] = cached.get("measured_utc")
+            reused["measured_utc"] = C.utc_now()
+            reused["provenance"] = {
+                "measured_head": measured_head,
+                "reused_for_head": head,
+                "reason": "identical algorithm source manifest; harness-only commit difference",
+                "source_manifest_sha256": manifest["manifest_sha256"],
             }
-            print(json.dumps(final, separators=(",", ":"), sort_keys=True), flush=True)
-            return 0
+            C.write_json_atomic(result_path, reused)
+            cached = reused
+            print("[h6_verify] reused measurement from %s for identical source manifest (measured_head=%s)" % (
+                head[:12], str(measured_head)[:12]), flush=True)
+        else:
+            print("[h6_verify] reusing cached artifact for %s" % head[:12], flush=True)
+        for proto in ("P0", "P3"):
+            po = cached["protocols"][proto]
+            cm = po["candidate_metrics"]
+            sd = po["signed_deltas"]
+            print("[h6_verify] %s s0 A_last=%.3f (d=%+.3f) A_inc=%.3f (d=%+.3f) F_last=%.3f (d=%+.3f) coverage=%d/%d" % (
+                proto, cm["A_last"], sd["d_A_last"], cm["A_inc"], sd["d_A_inc"], cm["F_last"], sd["d_F_last"],
+                po["terminal_coverage_count"], C.CFG["protocols"][proto]["num_tasks"]), flush=True)
+        final = {
+            "search_score": round(cached["search_score"], 6),
+            "gate_pass": bool(cached.get("gate_pass_10ep")),
+            "P0": {k: round(cached["protocols"]["P0"]["signed_deltas"][k], 4) for k in ("d_A_last", "d_A_inc", "d_F_last")},
+            "P3": {k: round(cached["protocols"]["P3"]["signed_deltas"][k], 4) for k in ("d_A_last", "d_A_inc", "d_F_last")},
+        }
+        print("[h6_verify] search_score=%.6f gate_pass=%s artifact=%s" % (
+            cached["search_score"], cached.get("gate_pass_10ep"), result_path), flush=True)
+        print(json.dumps(final, separators=(",", ":"), sort_keys=True), flush=True)
+        return 0
 
     # 1) Sync the exact commit to the server and materialize a clean worktree.
     wt = C.sync_worktree(head)

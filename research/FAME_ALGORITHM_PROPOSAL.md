@@ -41,7 +41,7 @@ FAMe is a test of the support-facet hypothesis: a small set of fragile historica
 
 ## 2. Problem setting and exact boundary
 
-At time (t), the learner receives only the current minibatch (B_t) and updates a predictor (z_\theta(x)\in\mathbb R^C). The first implementation assumes a fixed output label space. The method interface receives no task identifier, task position, boundary flag, future information, or old dataloader.
+At time (t), the learner receives only the current minibatch (B_t) and updates a predictor (z_\theta(x)\in\mathbb R^C). The first implementation assumes a fixed, known output vocabulary of size C, as in CIFAR-100. All C output coordinates exist from initialization, including classes whose labels have not yet appeared; their logits are included in every margin. The method does not know the order or content of future data and receives no task identifier, task position, boundary flag, or old dataloader. If the label universe itself is genuinely open-ended and future output coordinates do not yet exist, old-vs-new-class margins cannot be protected after old inputs disappear; that is outside the first setting.
 
 “Rehearsal-free” means no old examples are retained or revisited. “Data-free with respect to the past” means no old dataset is accessible after its stream position has passed. Current examples are available transiently for ordinary training and for computing their own margin gradients.
 
@@ -269,7 +269,7 @@ No guarantee is made for:
 - arbitrary nonlinear networks without a valid Hessian bound;
 - adversarial streams requiring more than (K) independent decision facets.
 
-For class-incremental learning with a growing output space, an old sample's future-class logits cannot be constrained after its input has disappeared. The first benchmark must therefore use a fixed output label space. A future class-incremental extension requires a separate argument; do not silently claim old-vs-future-class protection.
+For class-incremental learning with a fixed known label universe, future-class logits are included in the margin from the beginning, even before those classes are observed. If the label universe itself grows and new output coordinates are created later, old-vs-new-class protection is impossible without additional assumptions or old-input information. Do not claim support for open-world class discovery.
 
 ## 7. Prior-art boundary
 

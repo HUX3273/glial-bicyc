@@ -127,7 +127,7 @@ On the exact HEAD above:
 4. Verify candidate config has QMC-GC closure, predictive-Fisher basis, adaptive rank/soft mask, RMT on, APG routing on, SGCP off; verify no other candidate-only objective is active.
 5. Run one zero-epoch identity probe for P0 seed0. Confirm `GLIA_H6_VARIANT=QMC-GC-C016-RMT`, `GLIA_H6_RUN_SEED=0`, `lambda_bi=2.95`, and both `pgq_s0.jsonl` and `pgq_eval_s0.jsonl` are created.
 6. Verify the eligible task build records `old_basis_src=mahalanobis_predictive_fisher`, `r375_readout_moment_transport=true`; after one real training batch, `r375_diag_complete=true` and all required loss/dose probes are finite.
-7. Confirm the new D objective receives gradients only through the existing distiller parameters; it must not update the old teacher, backbone through the detached target, QMC cloud, or stored Gaussian state.
+7. Confirm gradients flow through the existing routed D_g map to the distiller and current feature path exactly as the frozen D anchor does; the old-model target is detached and receives no gradient, and neither the QMC cloud nor stored Gaussian state is updated.
 
 Stage 0 failure stops the candidate; do not launch training with a silent fallback.
 

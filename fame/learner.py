@@ -26,6 +26,8 @@ class FAMeConfig:
     kappa: float = 0.0
     tol: float = 1e-6
     dual_tol: float = 1e-12
+    selector: str = "dual"
+    selector_seed: int = 0
 
 
 def _theta_vec(model) -> np.ndarray:
@@ -156,6 +158,28 @@ class FAMeLearner:
             return float(self.kappa_fn(x, y, self.model, theta, margin))
         return float(self.cfg.kappa)
 
+    def _select_pool(self, pool: List[Facet], mu: np.ndarray, theta: np.ndarray) -> List[int]:
+        K = int(self.cfg.K)
+        rule = str(getattr(self.cfg, "selector", "dual"))
+        if rule == "dual":
+            return select_active_indices(pool, mu, theta, self.cfg.eps0, K, self.cfg.dual_tol)
+        m = len(pool)
+        if K >= m:
+            return list(range(m))
+        if rule == "recent":
+            return sorted(range(m - K, m))
+        if rule in ("smallest", "smallest_slack", "smallest_margin"):
+            lower = facet_lower_bounds(pool, theta)
+            rho = np.array([float(lower[i]) / max(pool[i].norm_const(self.cfg.eps0), 1e-12)
+                            for i in range(m)])
+            chosen = sorted(range(m), key=lambda i: (float(rho[i]), i))[:K]
+            return sorted(chosen)
+        if rule == "random":
+            rs = np.random.RandomState(int(self.cfg.selector_seed) + 7919 * int(self.steps) + 13)
+            chosen = rs.permutation(m)[:K].tolist()
+            return sorted(int(i) for i in chosen)
+        raise ValueError(f"unknown FAMe selector {rule!r}")
+
     def step(self, x: torch.Tensor, y, loss_fn: Optional[Callable] = None) -> Dict:
         """Process one minibatch (usually one sample) and return diagnostics."""
         loss_fn = loss_fn or self.loss_fn
@@ -228,9 +252,7 @@ class FAMeLearner:
                                      eps0=self.cfg.eps0)
             solver_time += time.perf_counter() - _tp0
             mu = np.asarray(probe["mu"], dtype=np.float64)
-            chosen = select_active_indices(pool, mu, theta1, self.cfg.eps0,
-                                           int(self.cfg.K), self.cfg.dual_tol)
-            chosen_set = set(chosen)
+            chosen = self._select_pool(pool, mu, theta1)
             n_evicted = len(pool) - len(chosen)
             self.n_evicted_total += n_evicted
             probe_info.update({

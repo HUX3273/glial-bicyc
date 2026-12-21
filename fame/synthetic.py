@@ -242,9 +242,12 @@ def make_method(sc: Scenario, method: str, seed: int = 0):
         elif method == "fame_dense" and sc.kappa_mode == "mlp_certified":
             kf = _mlp_kappa_factory(sc.tau, sc.kappa_R)
         return FAMeLearner(model, cfg, loss_fn=loss_fn, kappa_fn=kf)
-    if method in ("fame_sparse", "fame_sparse_k0"):
+    if method in ("fame_sparse", "fame_sparse_k0") or method.startswith("fame_sparse_k0_sel_"):
+        selector = "dual"
+        if method.startswith("fame_sparse_k0_sel_"):
+            selector = method[len("fame_sparse_k0_sel_"):]
         cfg = FAMeConfig(tau=sc.tau, K=sc.K, k=sc.k, eta=sc.eta, dense=False,
-                         eps0=1e-8, kappa=0.0)
+                         eps0=1e-8, kappa=0.0, selector=selector, selector_seed=seed)
         kf = None
         if method == "fame_sparse" and sc.kappa_mode == "linear_analytic":
             kf = _linear_kappa_factory(sc.tau)

@@ -55,7 +55,7 @@ Paper: [arXiv:2606.18024](https://doi.org/10.48550/arXiv.2606.18024).
 
 ### 1.5 PDCL — Elenter et al. (2023)
 
-Paper: [Primal-Dual Continual Learning: Stability and Plasticity through Lagrange Multipliers](https://arxiv.org/abs/2309.02912) (verify exact bibliographic metadata before citation).
+Paper: [Primal-Dual Continual Learning: Stability and Plasticity through Lagrange Multipliers](https://arxiv.org/abs/2310.00154) (verify exact bibliographic metadata before citation).
 
 - Formulates past-task risks as constraints and updates task/sample dual variables.
 - Uses replay-buffer samples to evaluate past constraints and allocates buffer memory by dual sensitivity.

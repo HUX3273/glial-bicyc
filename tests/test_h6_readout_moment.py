@@ -47,6 +47,15 @@ class ReadoutMomentTransportTests(unittest.TestCase):
         self.assertGreater(float(y.grad.norm()), 0.0)
         self.assertTrue(stats["r375_active"])
 
+    def test_teacher_target_is_detached(self):
+        x = torch.randn(20, 64, requires_grad=True)
+        y = (x.detach() + 0.2 * torch.randn_like(x)).requires_grad_(True)
+        loss, _ = readout_moment_transport_loss(x, y)
+        loss.backward()
+        self.assertIsNone(x.grad)
+        self.assertIsNotNone(y.grad)
+        self.assertTrue(torch.isfinite(y.grad).all())
+
     def test_radial_moment_objective_is_permutation_invariant(self):
         x = torch.randn(32, 64)
         radii = torch.linalg.vector_norm(x, dim=1)

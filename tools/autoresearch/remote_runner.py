@@ -261,7 +261,7 @@ def run_job(job, gpu, args, variant):
                 and cell.get("remote_commit") == sha
             )
             if ok:
-                cell.update({"rc": 0, "elapsed_sec": elapsed, "gpu": gpu, "attempt": attempt,
+                cell.update({"ok": True, "rc": 0, "elapsed_sec": elapsed, "gpu": gpu, "attempt": attempt,
                              "timed_out": False})
                 # Persist the completed attempt marker for idempotent reuse.
                 write_json_atomic(os.path.join(cell_dir, "attempt%d_result.json" % attempt), cell)

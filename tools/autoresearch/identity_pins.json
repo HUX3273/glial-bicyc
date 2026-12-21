@@ -10,11 +10,11 @@
   "tools/autoresearch/reference/b0_10ep.json": "221b2084f13410f4251e7de9785c42c413bb3b37e7a1cd15e5c4dd64f3e80a00",
   "tools/autoresearch/reference/b0_200ep.json": "4875d78c64d7af2d3574fdbf62ead4b1664f9318e5d9bc31c853130aef89a243",
   "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
-  "tools/autoresearch/remote_runner.py": "e50b61f12a2fe659886f7720ee9000c0f5baca556b57625e5dc22f462402fc08",
+  "tools/autoresearch/remote_runner.py": "2a0f070f9e2a0d7bf93662a79b573652c6d0beb900d3f94df04f9af1e9a6f249",
   "tools/autoresearch/stage_config.json": "40a5e255456322dc179727ce8883f6fb37edf8e5873adbaf8dfa21b28df905b0",
   "tools/autoresearch/stage_validate.py": "2c36bcb888e34e8ef0f7edca472816b7935df378ac86608a23b5687394faf90a"
  },
- "generated_utc": "2026-12-21T13:07:20Z",
+ "generated_utc": "2026-12-21T13:07:42Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial",
  "schema_version": 1

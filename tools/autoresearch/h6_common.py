@@ -48,6 +48,12 @@ def sha256_file(path) -> str:
     return h.hexdigest()
 
 
+def sha256_text_normalized(path) -> str:
+    """sha256 of a text file with CRLF normalized to LF (line-ending safe pins)."""
+    data = pathlib.Path(path).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 # --------------------------------------------------------------------------
 # Local git helpers
 # --------------------------------------------------------------------------

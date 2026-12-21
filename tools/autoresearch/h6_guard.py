@@ -93,7 +93,7 @@ def main():
     bad = []
     for rel, expected in sorted(pins["files"].items()):
         p = C.ROOT / rel
-        actual = C.sha256_file(p) if p.is_file() else "<missing>"
+        actual = C.sha256_text_normalized(p) if p.is_file() else "<missing>"
         if actual != expected:
             bad.append("%s: %s != %s" % (rel, actual[:12], expected[:12]))
     check("identity_pins", not bad, "; ".join(bad) if bad else "%d files pinned" % len(pins["files"]))

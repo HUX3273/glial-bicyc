@@ -34,7 +34,8 @@ from scipy.stats import qmc
 from scipy.special import ndtri
 
 MODES = ("off", "persistent", "qmc_gaussian_closure")
-VARIANT_TO_MODE = {"PGQ": "persistent", "QMC-GC": "qmc_gaussian_closure"}
+VARIANT_TO_MODE = {"PGQ": "persistent", "QMC-GC": "qmc_gaussian_closure",
+                   "QMC-GC-C016-RMT": "qmc_gaussian_closure"}
 
 # Predeclared numerical tolerances for the whitened quadrature design.
 DESIGN_MEAN_TOL = 1e-4

@@ -24,6 +24,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from approach.h6_readout_moment import readout_moment_transport_loss
+
 from .glial_mask import build_from_env as _build_glial
 
 
@@ -788,7 +790,12 @@ class LEBTController(torch.nn.Module):
         # to protect at this task. Recorded because the protected class count
         # differs 2x between P0 (50) and P3 (25) at the same absolute onset index.
         self.n_old = int(n_old)
-        if t == 0 or n_old == 0 or appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
+        _r375_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        if t == 0 or n_old == 0:
+            return False
+        if appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
+            if _r375_requested:
+                raise RuntimeError("R375 requires stored old-class raw covariance for predictive-Fisher routing")
             return False
         # --- old-space structure from stored engrams (exemplar-free) ---
         Sig = appr.covs_raw[:n_old].mean(0)
@@ -1114,6 +1121,24 @@ class LEBTController(torch.nn.Module):
         self._angular_transport = _c022_on
         self._angular_dose_matched = bool(_c022_on
                                           and getattr(_c022_cfg, "angular_transport_dose_matched", False))
+        # R375: exact readout Fisher basis + angular transport with distributional
+        # radial moment preservation.  The candidate is deliberately fail-closed:
+        # no silent fallback to C003 proxy, coordinate MSE, or C022 angle-only loss.
+        _rmt_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _rmt_on = bool(_c022_cfg is not None
+                       and getattr(_c022_cfg, "use_readout_moment_transport", False))
+        if _rmt_variant and not _rmt_on:
+            raise RuntimeError("R375 requested but readout-moment transport is inactive")
+        if _rmt_on:
+            if getattr(_c022_cfg, "spectral_basis_mode", "") != "mahalanobis_predictive_fisher":
+                raise RuntimeError("R375 requires the exact Mahalanobis predictive-Fisher basis")
+            if getattr(_c022_cfg, "quadrature_state_mode", "") != "qmc_gaussian_closure":
+                raise RuntimeError("R375 requires QMC-GC Gaussian closure")
+            if bool(getattr(_c022_cfg, "disable_apg_routing", False)):
+                raise RuntimeError("R375 preserves native H6 APG routing")
+        self._readout_moment_transport = _rmt_on
+        self._rmt_state = {"angular": {}, "radial": {}} if _rmt_on else None
+        self._rmt_probe = {} if _rmt_on else None
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1166,6 +1191,7 @@ class LEBTController(torch.nn.Module):
                                      if self._posterior_transport is not None else None),
             "c022_angular_target": bool(_c022_on),
             "c023_angular_dose_matched": bool(self._angular_dose_matched),
+            "r375_readout_moment_transport": bool(self._readout_moment_transport),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -1892,6 +1918,18 @@ class LEBTController(torch.nn.Module):
         stats["ang"] = stats["ang_raw"]
         return ang, stats
 
+    def readout_moment_transport_loss(self, z_ref, z_map):
+        """R375: readout-aligned angle + batch radial-moment D anchor."""
+        if not getattr(self, "_readout_moment_transport", False):
+            raise RuntimeError("R375 readout-moment transport requested while inactive")
+        if getattr(self, "_rmt_state", None) is None:
+            raise RuntimeError("R375 dose state was not initialized by build()")
+        loss, stats = readout_moment_transport_loss(z_ref, z_map, self._rmt_state)
+        for key, value in stats.items():
+            if isinstance(value, (int, float)):
+                self._rmt_probe.setdefault(key, []).append(float(value))
+        return loss, stats
+
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
 
@@ -2290,7 +2328,7 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched"):
+                    "c023_angular_dose_matched", "r375_readout_moment_transport"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
@@ -2350,6 +2388,31 @@ class LEBTController(torch.nn.Module):
             rec["c022_diag_complete"] = True
         else:
             rec["c022_diag_complete"] = False
+        # R375 fail-closed evidence: the exact Fisher basis and the new
+        # angular/radial-moment objective must both be live on every eligible task.
+        _r375_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _r375_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _r375_req and _r375_elig:
+            if rec.get("r375_readout_moment_transport") is not True:
+                raise RuntimeError("R375 eligible build did not activate readout-moment transport")
+            if rec.get("old_basis_src") != "mahalanobis_predictive_fisher":
+                raise RuntimeError("R375 eligible build did not use predictive-Fisher old basis")
+            _p375 = getattr(self, "_rmt_probe", None) or {}
+            _required_r375 = ("r375_ang_raw", "r375_ang_ref", "r375_ang_scale",
+                              "r375_rad_raw", "r375_rad_ref", "r375_rad_scale",
+                              "r375_mse_ref", "r375_loss")
+            for _key in _required_r375:
+                _vals = _p375.get(_key, [])
+                if not _vals or not all(math.isfinite(float(v)) for v in _vals):
+                    raise RuntimeError(f"R375 live loss probe {_key} is missing/non-finite")
+            rec["r375_diag_complete"] = True
+            rec["r375_loss_scale"] = {
+                k: {"n": len(_p375[k]), "mean": round(float(np.mean(_p375[k])), 6),
+                    "last": round(float(_p375[k][-1]), 6)}
+                for k in _required_r375
+            }
+        else:
+            rec["r375_diag_complete"] = False
         _p022 = getattr(self, "_ecafr_probe", None) or {}
         _p022 = {k: v for k, v in _p022.items() if k.startswith("c022_") and v}
         if _p022:

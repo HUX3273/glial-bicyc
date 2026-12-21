@@ -1185,6 +1185,7 @@ class LEBTController(torch.nn.Module):
                                      if self._posterior_transport is not None else None),
             "c022_angular_target": bool(_c022_on),
             "c023_angular_dose_matched": bool(self._angular_dose_matched),
+            "r375_readout_moment_transport": bool(self._readout_moment_transport),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
@@ -2317,7 +2318,7 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched"):
+                    "c023_angular_dose_matched", "r375_readout_moment_transport"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.

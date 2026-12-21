@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -666,6 +667,45 @@ class Appr(OfficialAppr):
                                    apply=bool(self.lebt_active))
         return out
 
+    def _h6_affine_support_teacher(self, trn_loader, old_means):
+        """Fit an exemplar-free affine teacher for H6-AR's old class centres.
+
+        The teacher is estimated from current-task ``old_model -> model`` pairs.
+        It is used only as a weak extrapolation anchor while fitting A; it never
+        changes the stored Gaussian state or the official evaluation path.
+        """
+        if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR"
+                or old_means is None or old_means.ndim != 2 or old_means.shape[0] == 0):
+            return None
+        dataset = trn_loader.dataset
+        n_pairs = int(len(dataset))
+        if n_pairs < 2:
+            return None
+        pair_loader = torch.utils.data.DataLoader(
+            dataset,
+            batch_size=trn_loader.batch_size,
+            num_workers=trn_loader.num_workers,
+            shuffle=False,
+            drop_last=False,
+        )
+        source, target = [], []
+        with torch.no_grad():
+            for images, _ in pair_loader:
+                images = images.to(self.device, non_blocking=True)
+                source.append(self.old_model(images).detach().float().cpu())
+                target.append(self.model(images).detach().float().cpu())
+        if not source:
+            return None
+        weight, bias = h6_affine_support.fit_ridge_affine(
+            torch.cat(source, dim=0), torch.cat(target, dim=0))
+        weight = weight.to(device=self.device, dtype=old_means.dtype)
+        bias = bias.to(device=self.device, dtype=old_means.dtype)
+        loss_weight = h6_affine_support.support_observation_weight(
+            int(old_means.shape[0]), n_pairs)
+        print(f"[h6-affine-support] pairs={n_pairs} centres={old_means.shape[0]} "
+              f"weight={loss_weight:.6g}", flush=True)
+        return weight, bias, loss_weight
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -702,6 +742,7 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -745,6 +786,10 @@ class Appr(OfficialAppr):
                     loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
                 else:
                     loss = loss_cur
+                if _affine_support is not None:
+                    _w_aff, _b_aff, _support_weight = _affine_support
+                    loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
+                        adapter, old_means, _w_aff, _b_aff)
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
@@ -1203,6 +1248,7 @@ class Appr(OfficialAppr):
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
+        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1311,6 +1357,10 @@ class Appr(OfficialAppr):
                     loss = (1.0 - _asp.rho) * loss_cur + _asp.rho * loss_probe
                 else:
                     loss = loss_cur
+                if _affine_support is not None:
+                    _w_aff, _b_aff, _support_weight = _affine_support
+                    loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
+                        A_g, old_means, _w_aff, _b_aff)
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:

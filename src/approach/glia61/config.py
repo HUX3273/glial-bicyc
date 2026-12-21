@@ -347,6 +347,15 @@ def candidate_h6_config(name: str):
             use_soft_spectral_mask=True,
             quadrature_state_mode="qmc_gaussian_closure",
             use_readout_moment_transport=True),
+        # R376: R375 foundation + class-balanced official-readout margin cycle.
+        "QMC-GC-C016-RMT-LBMT": dict(
+            use_continuous_gate=False, use_drift_refresh=False,
+            spectral_basis_mode="mahalanobis_predictive_fisher",
+            use_adaptive_rank=True, min_rank=2, max_rank=12,
+            use_soft_spectral_mask=True,
+            quadrature_state_mode="qmc_gaussian_closure",
+            use_readout_moment_transport=True,
+            use_long_horizon_margin_transport=True),
     }
     if key not in table:
         raise ValueError(

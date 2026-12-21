@@ -790,7 +790,12 @@ class LEBTController(torch.nn.Module):
         # to protect at this task. Recorded because the protected class count
         # differs 2x between P0 (50) and P3 (25) at the same absolute onset index.
         self.n_old = int(n_old)
-        if t == 0 or n_old == 0 or appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
+        _r375_requested = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        if t == 0 or n_old == 0:
+            return False
+        if appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
+            if _r375_requested:
+                raise RuntimeError("R375 requires stored old-class raw covariance for predictive-Fisher routing")
             return False
         # --- old-space structure from stored engrams (exemplar-free) ---
         Sig = appr.covs_raw[:n_old].mean(0)

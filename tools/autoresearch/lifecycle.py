@@ -86,9 +86,12 @@ def skill_status():
     rc, out, err = run_skill(["status"], timeout=120)
     if rc == 0:
         try:
-            return json.loads(out)
+            payload = json.loads(out)
         except Exception:
             return None
+        if isinstance(payload, dict) and payload.get("status") == "not_initialized":
+            return None
+        return payload
     return None
 
 

@@ -58,18 +58,27 @@ def sha256_text_normalized(path) -> str:
 # Local git helpers
 # --------------------------------------------------------------------------
 def git(*args, cwd=None, check=True, timeout=1800):
-    proc = subprocess.run(
-        ["git"] + list(args),
-        cwd=str(cwd or ROOT),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        timeout=timeout,
-    )
-    out = proc.stdout.decode("utf-8", "replace")
-    err = proc.stderr.decode("utf-8", "replace")
-    if check and proc.returncode != 0:
-        raise RuntimeError("git %s failed (%s): %s" % (" ".join(args), proc.returncode, err.strip()))
-    return out
+    last_out = ""
+    last_err = ""
+    last_rc = None
+    for attempt in range(4):
+        proc = subprocess.run(
+            ["git"] + list(args),
+            cwd=str(cwd or ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+        )
+        last_out = proc.stdout.decode("utf-8", "replace")
+        last_err = proc.stderr.decode("utf-8", "replace")
+        last_rc = proc.returncode
+        if last_rc == 0:
+            return last_out
+        # Transient index.lock / sharing violations on Windows (rc 5 or 128)
+        time.sleep(0.5 * (attempt + 1))
+    if check:
+        raise RuntimeError("git %s failed (%s): %s" % (" ".join(args), last_rc, last_err.strip()))
+    return last_out
 
 
 def git_head(repo=None) -> str:

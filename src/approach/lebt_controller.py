@@ -842,8 +842,14 @@ class LEBTController(torch.nn.Module):
             except Exception as _h6e:              # diagnostics must never break legacy candidates
                 _disc = None
                 print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
-                if _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
-                    raise RuntimeError("C016 predictive-Fisher basis failed closed") from _h6e
+                if (_cfg.spectral_basis_mode == "mahalanobis_predictive_fisher"
+                        or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR")):
+                    raise RuntimeError(
+                        f"{os.environ.get('GLIA_H6_VARIANT', 'candidate')} discriminative basis failed closed"
+                    ) from _h6e
+        if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR"):
+            raise RuntimeError(
+                f"{os.environ.get('GLIA_H6_VARIANT')} requires the C003 class-centre routing basis; refusing covariance fallback")
         if _disc is not None:
             U_old, e_old = _disc[0], _disc[1]
             _basis_src = _cfg.spectral_basis_mode

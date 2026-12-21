@@ -1,0 +1,157 @@
+# H6 Continuous Autoresearch — Worker Guide
+
+You are one iteration worker inside the **H6 continuous autoresearch** loop.
+Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
+`autoresearch-lifecycle/reports/` before doing anything.
+
+## 1. What the system is
+
+* **Inner loop (you):** codex-autoresearch. One iteration = one coherent,
+  falsifiable hypothesis, implemented in the approved scope, then finalized
+  with `finish`. The control script commits your change, runs **Verify**
+  (real 10ep screen), and if `search_score` improves runs **Guard**. It keeps
+  or reverts the trial and appends the event. Never commit, revert, or edit
+  `autoresearch-results/` yourself.
+* **Outer loop (already running separately):** the Candidate Lifecycle
+  Controller (`tools/autoresearch/lifecycle.py`). It watches finished trials.
+  When a trial satisfies the frozen **10ep promotion gate** it stops this run,
+  archives it, and validates the candidate at 30ep then 200ep (6 cells each:
+  P0/P3 x seeds 0,1,2). If 30ep or 200ep fails it records the failure and
+  starts the next candidate. **Only a candidate passing the 200ep gate is
+  RESEARCH_ACCEPTED.** Do not try to manage stages yourself.
+
+## 2. The candidate arm
+
+* The measured arm is the single stable runner variant **`H6-AR`**
+  (`--h6-variant H6-AR`). Verify always runs this variant at 10ep, seed 0,
+  protocols P0 and P3.
+* At the foundation commit, `H6-AR` is bit-identical in configuration to the
+  clean composition **QMC-GC Gaussian state closure + C003 class-centre
+  discriminative LEBT basis + native H6 APG ON**. It is registered in
+  `src/approach/glia61/config.py`, `src/approach/pgq_state.py`,
+  `src/approach/lebt_controller.py` (fail-closed C003 basis) and
+  `fsccl74/run_h6_reset.py` (seed/diag allowlists).
+* Evolve `H6-AR` and the code paths it activates. Do not rename it, do not
+  disable the fail-closed basis check, and do not switch to another variant
+  name. If you add a mechanism, wire it behind the `H6-AR` entry or directly
+  into the H6 internals it uses.
+
+## 3. Registered protocols and metrics (ground truth)
+
+* Registered acceptance protocols are exactly **P0** (T10: 10 tasks x 10
+  classes) and **P3** (T20: 20 tasks x 5 classes). There are **no P1/P2**
+  protocols in this repository (labels withdrawn in R144). Never invent them.
+* Canonical evaluator: `src/official_metrics.py` over the raw task-level
+  `acc_tag` matrix. Metrics: `A_last` (higher), `A_inc` (higher), `F_last`
+  (lower). `F_last = P_w - A_last` identically; report `P_w` context too.
+* Official baseline: protocol/budget/seed-matched **B0-H6WEIGHT**
+  (`lambda_bi=2.95`) stored in `tools/autoresearch/reference/b0_{10ep,30ep,200ep}.json`.
+  Never modify it, the evaluator, the datasets, the splits, or the runner's
+  frozen argv.
+* `search_score` (used only for search ranking / keep-vs-revert) =
+  mean of the 6 signed deltas over P0,P3 x {d_A_last, d_A_inc, d_F_last}
+  where `d_F_last = F_last(B0) - F_last(candidate)` so all point the same way.
+* **10ep promotion gate (frozen EXPERIMENT_PROTOCOL 9.2):** all 3 metrics
+  strictly beat matched B0 on BOTH P0 and P3 (seed 0), AND terminal per-task
+  accuracy is strictly positive on >=70% of tasks on both protocols
+  (P0 >=7/10, P3 >=14/20). A trial that passes this gate is promoted even if
+  the inner loop happened to discard it on score.
+* 30ep/200ep gates use paired 3-seed means with the same structure
+  (sections 9.3 / 9.4).
+
+## 4. What Verify and Guard do
+
+* **Verify** (`tools/autoresearch/h6_verify.py --stage 10ep`): pushes your
+  exact commit to the server bare repo, creates a clean worktree, runs
+  P0 s0 and P3 s0 for 10 epochs on free 2080 Ti cards (about 35 min), recomputes
+  canonical metrics, compares with B0. It exits 0 whenever measurement works.
+  Artifacts: `autoresearch-results/h6_verify/<sha>/result.json`.
+* **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`, only on score
+  improvement): protected-file identity pins, change-scope check, forbidden
+  pattern scan (task_id / task_position / old_images / exemplar_memory /
+  TinyImageNet / protocol-literal branches), per-run frozen-base hash +
+  `H6-AR` runtime variant + QMC/LEBT/APG diagnostics active, canonical-metric
+  consistency, and the full CPU unit-test suite on the server worktree.
+  A broken test or inactive mechanism fails Guard; a merely low score is a
+  normal discard, not a Guard failure.
+
+## 5. Scope (enforced by `finish`)
+
+Allowed to change:
+`src/approach/**`, `fsccl74/run_h6_reset.py`, `tests/**`,
+`research/h6_autoresearch/**`.
+
+Never touch (out of scope and identity-pinned): `tools/**`, `src/official_metrics.py`,
+`src/datasets/**`, `fsccl74/run_b0_official.py`, `autoresearch-results/**`,
+`autoresearch-lifecycle/**`, `.gitignore`, `AGENTS.md`.
+
+## 6. Hard scientific boundaries
+
+* H6 remains the algorithm; no external learner/controller, no FAMe.
+* No old-image replay or exemplar memory; use only current-task data and
+  already-available Gaussian sufficient statistics (training-time only;
+  offline held-out diagnostics must never enter learner state or the loss).
+* No task ID, task position, fixed epoch/task-index schedules, or future
+  information. No protocol-specific branching or manual per-protocol settings
+  (no `if P0`, no `num_tasks == 10`).
+* Do not change the dataset, splits, data order, evaluation semantics, or
+  the runner's frozen arguments.
+* One coherent hypothesis per iteration, but it MAY include several
+  mathematically coordinated edits if you state their roles and how they
+  depend on each other. Avoid unfalsifiable parameter sweeps; justify every
+  constant from the math or an inherited control. Prefer structural
+  mechanisms over magic numbers.
+* Build on the observed bottleneck: long-horizon degradation, boundary-local
+  A-map dynamics (R358), support extrapolation of A fitted on current-task
+  pairs to old-Gaussian support, repeated Gaussian transport/moment closure,
+  C003 basis geometry. Known negatives: R371 SGCP (200ep loses A_last/A_inc),
+  R376 LBMT (worse 30ep), R369/R370 10ep near-misses that did not close
+  P3 F_last, R353 pixel probes, R355/R356 RMAR, C016/C017 Fisher bases.
+  Re-proposing a failed mechanism requires a materially new argument.
+
+## 7. Iteration protocol
+
+1. Read history: `autoresearch-lifecycle/LEDGER.md`, `autoresearch-lifecycle/reports/*.md`,
+   `research/h6_autoresearch/`, and earlier verify artifacts you can find.
+   Use the control script for the authoritative inner history (the command is
+   in your prompt); do not repeat a discarded idea without new evidence.
+2. State the causal hypothesis, the exact H6 code path (function names),
+   the math (variables, objective/update, expected direction), the falsifier,
+   and the ablation that isolates it. Write/refresh a candidate card under
+   `research/h6_autoresearch/candidate_cards/`.
+3. Implement it inside the allowed scope. Keep it self-contained, finite and
+   reversible. Add or update CPU tests under `tests/` if you add logic.
+4. Sanity-check syntax locally (`python -m py_compile <files>`); local Python
+   has no torch/numpy, so do not try to run the torch test suite locally and
+   **do not launch GPU training yourself** — Verify runs the real experiment.
+5. Stop any helper processes you started; leave no untracked junk in the repo.
+6. Run `finish` exactly once with a precise description of the change and
+   hypothesis (it becomes the ledger entry). Then exit immediately.
+7. Only if no experiment is possible without external help, leave the repo
+   clean and use `block` with the precise reason. A failed idea is never a
+   blocker — it is recorded as a discard and the next iteration continues.
+
+## 8. Useful commands
+
+```
+# status / history of the inner run (use the python path printed in your prompt)
+<control> status --repo <repo>
+<control> history --repo <repo>
+<control> finish --repo <repo> --description "<hypothesis + change>"
+```
+
+## 9. Telemetry available in the run directory
+
+Every run dir under `.../ar_runs/<sha>/10ep/<cell>/attemptN/...` contains
+`summary.json` (full matrix + canonical metrics), `run_record.json`
+(commit, source manifest sha, status), `identity_audit.json`,
+`env.json`, `effective_config.json`, and `diag/` JSONL produced by the
+existing QMC/LEBT/APG hooks (`pgq_s0.jsonl`, `pgq_eval_s0.jsonl`,
+`lebt_s0.jsonl`, `apg_s0.jsonl`). Do not delete them.
+
+## 10. Reporting quality
+
+The description passed to `finish` should let the next worker learn:
+what was attempted, why, which functions changed, what was expected and
+what was observed (keep/discard, score, gate). Failed experiments must
+produce knowledge, not silence.

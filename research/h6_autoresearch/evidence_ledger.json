@@ -1,0 +1,385 @@
+{
+ "b0_reference": {
+  "arm": "B0-H6WEIGHT",
+  "canonical_verification": "all 14 cells recomputed with src/official_metrics.py; stored vs recomputed A_last/A_inc/F_last agree < 1e-6",
+  "files": {
+   "10ep": "tools/autoresearch/reference/b0_10ep.json",
+   "200ep": "tools/autoresearch/reference/b0_200ep.json",
+   "30ep": "tools/autoresearch/reference/b0_30ep.json"
+  },
+  "lambda_bi": 2.95
+ },
+ "branch": "executor/h6-continuous",
+ "entries": [
+  {
+   "brain_ref": "origin/brain/r344-qmc-gc-deterministic-transport d27b452",
+   "evidence": {
+    "30ep_3seeds_deltas": {
+     "P0": [
+      0.233,
+      0.158,
+      -0.137
+     ],
+     "P3": [
+      1.727,
+      0.823,
+      -0.373
+     ]
+    },
+    "source": "research/H6_AUTORESEARCH_FOUNDATION.md; research/R344_QMC_GC_DETERMINISTIC_TRANSPORT_CANDIDATE.md"
+   },
+   "mechanism": "QMC-GC Gaussian state closure",
+   "round": "R344",
+   "variant": "QMC-GC",
+   "verdict": "reusable_state_base_not_sufficient_alone"
+  },
+  {
+   "brain_ref": "origin/brain/r358-h6-boundary-dynamics e11cae2",
+   "evidence": {
+    "30ep": {
+     "P0": {
+      "APG_routed_batches": 2040,
+      "A_steps_per_boundary": 255,
+      "A_steps_total": 2295,
+      "boundaries": 9,
+      "transport_ops": 450
+     },
+     "P3": {
+      "APG_routed_batches": 3360,
+      "A_steps_per_boundary": 120,
+      "A_steps_total": 2280,
+      "boundaries": 19,
+      "transport_ops": 950
+     }
+    },
+    "source": "research/r358_forensics/R358_OFFLINE_REPORT.md"
+   },
+   "mechanism": "boundary-dynamics forensics (diagnostic)",
+   "round": "R358",
+   "verdict": "measured_protocol_difference_not_causal_proof_H1_plausible"
+  },
+  {
+   "brain_ref": "brain/r367-qmc-gc-c019-fusion e0387b2",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "9/10",
+      "deltas": [
+       1.71,
+       0.525,
+       1.36
+      ],
+      "gate": true
+     },
+     "P3": {
+      "coverage": "14/20",
+      "deltas": [
+       0.97,
+       0.714,
+       -0.8
+      ],
+      "gate": false
+     }
+    }
+   },
+   "executor_commit": "992b433",
+   "mechanism": "QMC-GC + C019 APG identity",
+   "round": "R367",
+   "variant": "QMC-GC-C019",
+   "verdict": "negative_P3_F_last"
+  },
+  {
+   "brain_ref": "brain/r368-qmc-gc-c003-discriminative-routing 9d34e79",
+   "code_ref": "origin/executor/r368-synced 0d67e56",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "8/10",
+      "deltas": [
+       1.33,
+       0.372,
+       1.29
+      ],
+      "gate": true,
+      "metrics": [
+       18.86,
+       30.466182539682542,
+       8.95
+      ]
+     },
+     "P3": {
+      "coverage": "12/20",
+      "deltas": [
+       1.42,
+       0.856,
+       -0.23
+      ],
+      "gate": false,
+      "metrics": [
+       8.84,
+       21.803187553201873,
+       13.01
+      ]
+     }
+    },
+    "search_score_10ep": 0.8397,
+    "server_run_dirs": [
+     "/data/hxz/fsccl74_h6_autoresearch/runs/R368_C00310_P0_s0",
+     "/data/hxz/fsccl74_h6_autoresearch/runs/R368_C00310_P3_s0"
+    ]
+   },
+   "mechanism": "QMC-GC + C003 + native APG ON",
+   "round": "R368",
+   "source_manifest_sha256_10ep_runs": "07fabd1457bd6ca1",
+   "variant": "QMC-GC-C003",
+   "verdict": "selected_foundation"
+  },
+  {
+   "brain_ref": "brain/r369-qmc-gc-c003-c019-triple-fusion aa3aec3 (PR #54)",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "7/10",
+      "deltas": [
+       1.38,
+       0.43,
+       1.3
+      ],
+      "gate": true
+     },
+     "P3": {
+      "coverage": "14/20",
+      "deltas": [
+       1.57,
+       0.879,
+       -0.14
+      ],
+      "gate": false
+     }
+    }
+   },
+   "executor_commit": "5ab6d89",
+   "mechanism": "QMC-GC + C003 + C019 (APG off)",
+   "round": "R369",
+   "variant": "QMC-GC-C003-C019",
+   "verdict": "APG_off_ablation_control"
+  },
+  {
+   "brain_ref": "brain/r370-qmc-gc-c003-odgp-handoff 412debe (PR #55)",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "8/10",
+      "deltas": [
+       1.36,
+       0.39,
+       1.45
+      ],
+      "gate": true
+     },
+     "P3": {
+      "coverage": "14/20",
+      "deltas": [
+       1.32,
+       0.777,
+       -0.23
+      ],
+      "gate": false
+     }
+    }
+   },
+   "executor_commits": [
+    "9db462a (stage0 identity failure)",
+    "5a788f1 (fixed HEAD)"
+   ],
+   "mechanism": "QMC-GC + C003 + ODGP",
+   "round": "R370",
+   "variant": "QMC-GC-C003-ODGP",
+   "verdict": "negative_or_neutral_plastic_gradient_comparator"
+  },
+  {
+   "code_ref": "executor/r371-qmc-gc-c003-sgcp 91e770d",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "8/10",
+      "deltas": [
+       1.4,
+       0.39,
+       1.43
+      ],
+      "gate": true
+     },
+     "P3": {
+      "coverage": "14/20",
+      "deltas": [
+       1.29,
+       0.733,
+       -0.06
+      ],
+      "gate": false
+     }
+    },
+    "200ep_3seeds_mean_delta": {
+     "P0": {
+      "A_inc": -0.199,
+      "A_last": -1.247,
+      "F_last": -1.13,
+      "coverage_counts": [
+       4,
+       2,
+       5
+      ]
+     },
+     "P3": {
+      "A_inc": -0.767,
+      "A_last": -0.22,
+      "F_last": -5.367,
+      "coverage_counts": [
+       10,
+       11,
+       9
+      ]
+     }
+    }
+   },
+   "mechanism": "QMC-GC + C003 + SGCP",
+   "round": "R371",
+   "variant": "QMC-GC-C003-SGCP",
+   "verdict": "decisive_negative_F_gap_compression_only"
+  },
+  {
+   "brain_ref": "brain/r372-qmc-gc-c003-sbgcp 2b82329 (PR #56)",
+   "evidence": {
+    "10ep_s0": {
+     "P0": {
+      "coverage": "8/10",
+      "deltas": [
+       1.43,
+       0.405,
+       1.48
+      ],
+      "gate": true
+     },
+     "P3": {
+      "coverage": "13/20",
+      "deltas": [
+       1.2,
+       0.79,
+       -0.41
+      ],
+      "gate": false
+     }
+    }
+   },
+   "executor_commit": "7da3b27",
+   "mechanism": "QMC-GC + C003 + SBGCP",
+   "round": "R372",
+   "variant": "QMC-GC-C003-SBGCP",
+   "verdict": "negative"
+  },
+  {
+   "brain_ref": "brain/r374-apg-route-causal-control 2c410eb (PR #58, parent 91e770d R371 lineage)",
+   "evidence": {
+    "30ep_3seeds_mean_delta_A_native_APG": {
+     "P0": {
+      "A_inc": 0.1313,
+      "A_last": -0.0833,
+      "F_last": 0.4,
+      "coverage": [
+       4,
+       4,
+       5
+      ]
+     },
+     "P3": {
+      "A_inc": 0.5082,
+      "A_last": 1.1233,
+      "F_last": -0.1067,
+      "coverage": [
+       12,
+       13,
+       12
+      ]
+     }
+    },
+    "stage1_reused": [
+     "R368 QMC-GC-C003",
+     "R369 QMC-GC-C003-C019",
+     "R371 QMC-GC-C003-SGCP"
+    ],
+    "stage3_200ep": "user-cancelled"
+   },
+   "mechanism": "three-arm APG route causal control (A native APG / B C019 identity / C SGCP)",
+   "round": "R374",
+   "verdict": "arms_not_differentiated_at_30ep; PR58_ancestry_includes_SGCP"
+  },
+  {
+   "brain_ref": "brain/r376-qmc-gc-lbmt-readout-margin-balance a96bfcb (PR #60)",
+   "evidence": {
+    "10ep_s0": {
+     "P0": [
+      17.85,
+      30.255,
+      10.46
+     ],
+     "P3": [
+      7.21,
+      20.277,
+      14.47
+     ],
+     "reused_b0": "B0-H6WEIGHT"
+    },
+    "30ep_3seeds_mean_delta": {
+     "P0": {
+      "A_inc": -0.033,
+      "A_last": -1.1,
+      "F_last": 2.807,
+      "coverage": [
+       4,
+       6,
+       6
+      ]
+     },
+     "P3": {
+      "A_inc": -1.549,
+      "A_last": -2.28,
+      "F_last": 2.987,
+      "coverage": [
+       8,
+       10,
+       8
+      ]
+     }
+    }
+   },
+   "executor_commit": "ad13737",
+   "mechanism": "QMC-GC + C016 + RMT + LBMT",
+   "round": "R376",
+   "variant": "C016+LBMT",
+   "verdict": "negative_falsified"
+  }
+ ],
+ "foundation_parent": "3b9f0a90e9acd5fca0b45a95dccb5cefc99d73a8",
+ "foundation_reconstruction": {
+  "base": "PR #63 head 3b9f0a9",
+  "files": [
+   "fsccl74/run_h6_reset.py",
+   "src/approach/glia61/config.py",
+   "src/approach/lebt_controller.py",
+   "src/approach/pgq_state.py",
+   "tests/test_h6_invariant_ops.py"
+  ],
+  "h6_ar_equals": "QMC-GC-C003 config (verified by tests/test_h6_ar_foundation.py)",
+  "registered_candidate_variant": "H6-AR",
+  "source_files_from": "origin/executor/r368-synced 0d67e56",
+  "why_not_pr58_arm_A": "PR #58 parent 91e770d is R371 SGCP lineage; SGCP code present and fail-closed guard weakened; arm A relies on use_sgcp=False. R368 tree is the clean identity of the verified 10ep cells."
+ },
+ "generated_utc": "2026-12-21T13:04:28Z",
+ "protocol_note": "P0=T10 (10x10), P3=T20 (20x5). P1/P2 labels withdrawn by R144; P4 withdrawn. Acceptance set {P0,P3}.",
+ "protocols_registered": [
+  "P0",
+  "P3"
+ ],
+ "schema_version": 1
+}

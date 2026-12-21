@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""H6 correctness guard for codex-autoresearch.
+
+Runs only after verify reports an improved search_score.  It protects code and
+evaluation identity, mechanism activation, numerical validity and unit-test
+health.  A merely poor metric is NOT a guard failure; discarded hypotheses are
+normal research outcomes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import h6_common as C  # noqa: E402
+
+STAGE = "10ep"
+FORBIDDEN_PATTERNS = [
+    ("task_id", re.compile(r"\btask_id\b")),
+    ("task_position", re.compile(r"\btask_position\b")),
+    ("old_images", re.compile(r"\bold_images?\b")),
+    ("exemplar_memory", re.compile(r"\bexemplar_memory\b")),
+    ("tiny_imagenet", re.compile(r"\b(TinyImageNet|tiny_imagenet)\b")),
+    ("task_count_protocol_branch", re.compile(r"\bnum_tasks\s*==\s*(10|20)\b")),
+    ("protocol_literal_branch", re.compile(r"(==|!=)\s*[\"']P[03][\"']|[\"']P[03][\"']\s*(==|!=)")),
+]
+MUTABLE_PREFIXES = tuple(C.CFG["mutable_scope"])
+
+
+def fail(msg: str, code: int = 1):
+    print("[h6_guard] FAIL: " + msg, flush=True)
+    raise SystemExit(code)
+
+
+def scan_diff(head: str):
+    diff = C.git("diff", "--unified=0", "HEAD~1", "HEAD", "--", "src/approach", "fsccl74")
+    hits = []
+    cur_file = ""
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            cur_file = line[6:].strip()
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        added = line[1:]
+        stripped = added.lstrip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        for name, rx in FORBIDDEN_PATTERNS:
+            if rx.search(added):
+                hits.append({"file": cur_file, "pattern": name, "line": added[:200]})
+    return hits
+
+
+def changed_paths(head: str):
+    out = C.git("diff", "--name-only", "HEAD~1", "HEAD")
+    return [p.strip() for p in out.splitlines() if p.strip()]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", default=STAGE, choices=[STAGE])
+    args = ap.parse_args()
+    t0 = time.time()
+    head = C.git_head()
+    checks = []
+
+    def check(name, ok, detail=""):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+        print("[h6_guard] %-28s %s %s" % (name, "PASS" if ok else "FAIL", detail), flush=True)
+        return bool(ok)
+
+    art_dir = C.ROOT / "autoresearch-results" / "h6_verify" / head[:12]
+    rpath = art_dir / "result.json"
+    result = None
+    if rpath.is_file():
+        result = json.loads(rpath.read_text(encoding="utf-8"))
+    ok_all = check("verify_artifact", bool(result and result.get("ok") and result.get("head") == head),
+                   str(rpath))
+    if not ok_all:
+        fail("verify artifact missing or mismatched for HEAD %s" % head)
+
+    # 1) protected identity pins
+    pins_path = C.TOOLS / "identity_pins.json"
+    pins = json.loads(pins_path.read_text(encoding="utf-8"))
+    bad = []
+    for rel, expected in sorted(pins["files"].items()):
+        p = C.ROOT / rel
+        actual = C.sha256_file(p) if p.is_file() else "<missing>"
+        if actual != expected:
+            bad.append("%s: %s != %s" % (rel, actual[:12], expected[:12]))
+    check("identity_pins", not bad, "; ".join(bad) if bad else "%d files pinned" % len(pins["files"]))
+
+    # 2) change scope + forbidden-pattern scan
+    names = changed_paths(head)
+    outside = [n for n in names if not any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in MUTABLE_PREFIXES)]
+    check("scope_paths", not outside, "changed=%d outside=%s" % (len(names), outside[:5]))
+    hits = scan_diff(head)
+    check("forbidden_scan", not hits, json.dumps(hits[:4]))
+
+    # 3) per-protocol identity / activation / result validity
+    ok_proto = True
+    detail = []
+    for proto in ("P0", "P3"):
+        po = (result.get("protocols") or {}).get(proto)
+        if not po:
+            ok_proto = False
+            detail.append("%s missing" % proto)
+            continue
+        ident = po.get("identity_audit_subset") or {}
+        if ident.get("frozen_base_hash") != C.CFG["frozen_base_hash"]:
+            ok_proto = False
+            detail.append("%s frozen_base_hash mismatch" % proto)
+        cand_keys = ident.get("candidate_keys") or {}
+        if cand_keys.get("GLIA_H6_VARIANT") != result.get("variant"):
+            ok_proto = False
+            detail.append("%s variant key %r" % (proto, cand_keys.get("GLIA_H6_VARIANT")))
+        counts = po.get("diag_counts") or {}
+        if not all(int(counts.get(k, 0)) > 0 for k in ("pgq", "pgq_eval", "lebt", "apg")):
+            ok_proto = False
+            detail.append("%s inactive diag %s" % (proto, counts))
+        m = po["candidate_metrics"]
+        cc = C.protocol_class_counts(proto)
+        try:
+            canon = C.official_metrics(po["matrix"], cc)
+        except Exception as exc:  # noqa: BLE001
+            ok_proto = False
+            detail.append("%s canonical error %r" % (proto, exc))
+            continue
+        if any(abs(float(canon[k]) - float(m[k])) > 2e-3 for k in ("A_last", "A_inc", "F_last")):
+            ok_proto = False
+            detail.append("%s metric mismatch" % proto)
+    check("protocol_identity_activation", ok_proto, "; ".join(detail) if detail else "P0,P3 ok")
+
+    # 4) CPU test suite on the server worktree (the exact synced source)
+    wt = result.get("worktree")
+    test_cmd = (
+        "cd {wt} && PYTHONPATH=src LD_LIBRARY_PATH={lib}:$LD_LIBRARY_PATH {py} -m unittest discover -s tests"
+    ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python())
+    rc, out, err = C.ssh_run_stream(test_cmd, timeout=2400, log_path=str(art_dir / "guard_tests.log"), prefix="[tests]")
+    tail = (out.strip().splitlines() or [""])[-1]
+    check("unit_tests", rc == 0, "rc=%s %s" % (rc, tail[-160:]))
+
+    ok_all = all(c["ok"] for c in checks)
+    summary = {"guard": "pass" if ok_all else "fail", "head": head, "checks": checks,
+               "elapsed_sec": round(time.time() - t0, 1)}
+    C.write_json_atomic(art_dir / "guard.json", summary)
+    print(json.dumps({"guard": summary["guard"], "failed": [c["name"] for c in checks if not c["ok"]]},
+                     separators=(",", ":"), sort_keys=True), flush=True)
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

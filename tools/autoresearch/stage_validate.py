@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Deterministic 30ep / 200ep validation for a promoted H6 candidate.
+
+Given a committed candidate SHA, runs all registered cells
+(P0, P3) x (seeds 0,1,2) at the chosen budget on the GPU server, recomputes
+canonical metrics from the raw matrices, pairs them with the matched official
+B0-H6WEIGHT reference cells, and evaluates the frozen promotion gate
+(research/EXPERIMENT_PROTOCOL.md sections 9.3 / 9.4).
+
+Exit 0 whenever measurement completed (gate may be false); non-zero only on
+measurement / identity faults.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import pathlib
+import statistics
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import h6_common as C  # noqa: E402
+
+PROTOCOLS = ("P0", "P3")
+SEEDS = (0, 1, 2)
+
+
+def fail(msg: str):
+    print("[stage_validate] ERROR: " + msg, flush=True)
+    raise SystemExit(2)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--candidate", required=True)
+    ap.add_argument("--candidate-id", required=True)
+    ap.add_argument("--stage", required=True, choices=["30ep", "200ep"])
+    ap.add_argument("--variant", default=C.CFG["candidate_variant"])
+    args = ap.parse_args()
+
+    t0 = time.time()
+    sha = args.candidate
+    stage = args.stage
+    epochs = C.CFG["stages"][stage]["epochs"]
+    out_dir = C.ROOT / "autoresearch-lifecycle" / "validation" / args.candidate_id / stage
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result_path = out_dir / "result.json"
+    # Verify the object exists and is a commit in this repository.
+    try:
+        C.git("cat-file", "-e", sha + "^{commit}")
+    except Exception as exc:  # noqa: BLE001
+        fail("candidate commit %s not found: %r" % (sha, exc))
+    short = sha[:12]
+    print("[stage_validate] %s %s candidate=%s epoch=%d" % (args.candidate_id, stage, short, epochs), flush=True)
+
+    wt = C.sync_worktree(sha)
+    remote_out = "%s/%s/validate_%s_summary.json" % (C.SERVER["run_root"], short, stage)
+    C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
+    cmd = (
+        "cd {wt} && LD_LIBRARY_PATH={lib}:$LD_LIBRARY_PATH {py} tools/autoresearch/remote_runner.py "
+        "--stage {stage} --variant {variant} --out {out} --protocols P0,P3 --seeds 0,1,2 "
+        "--gpu-wait-seconds 604800"
+    ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage, variant=args.variant, out=remote_out)
+    rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
+    if rc != 0:
+        fail("remote validation stage exited %s; see %s" % (rc, out_dir / "remote.log"))
+    remote = C.fetch_remote_json(remote_out)
+    cells = {(c["protocol"], int(c["seed"])): c for c in remote.get("cells", [])}
+    missing = [(p, s) for p in PROTOCOLS for s in SEEDS if (p, s) not in cells]
+    if missing:
+        fail("missing cells %s (failed=%s)" % (missing, json.dumps(remote.get("failed"))))
+
+    # Local manifest check against the server worktree HEAD (not the current checkout).
+    local_wt_manifest = None
+    remote_manifest = remote.get("manifest_sha256")
+    if remote.get("sha") != sha:
+        fail("remote runner sha mismatch: %s vs %s" % (remote.get("sha"), sha))
+
+    b0 = C.load_b0_reference(stage)
+    protocols_out = {}
+    overall_ok = True
+    for proto in PROTOCOLS:
+        cc = C.protocol_class_counts(proto)
+        k = C.CFG["protocols"][proto]["num_tasks"]
+        per_seed = []
+        for seed in SEEDS:
+            cell = cells[(proto, seed)]
+            if not cell.get("ok"):
+                fail("cell %s s%d not ok" % (proto, seed))
+            if cell.get("variant") != args.variant:
+                fail("cell %s s%d wrong variant %r" % (proto, seed, cell.get("variant")))
+            if cell.get("source_manifest_sha256") != remote_manifest:
+                fail("cell %s s%d manifest mismatch" % (proto, seed))
+            if cell.get("remote_commit") != sha:
+                fail("cell %s s%d commit mismatch" % (proto, seed))
+            canon = C.official_metrics(cell["matrix"], cc)
+            sm = cell["metrics"]
+            if any(abs(float(canon[m]) - float(sm[m])) > 2e-3 for m in ("A_last", "A_inc", "F_last")):
+                fail("cell %s s%d canonical mismatch" % (proto, seed))
+            if not all(math.isfinite(float(v)) for row in cell["matrix"] for v in row):
+                fail("cell %s s%d non-finite matrix" % (proto, seed))
+            b0_cell = b0[proto][str(seed)]
+            b0_metrics = {m: float(b0_cell[m]) for m in ("A_last", "A_inc", "F_last")}
+            cand = {m: float(canon[m]) for m in ("A_last", "A_inc", "F_last")}
+            deltas = {
+                "d_A_last": cand["A_last"] - b0_metrics["A_last"],
+                "d_A_inc": cand["A_inc"] - b0_metrics["A_inc"],
+                "d_F_last": b0_metrics["F_last"] - cand["F_last"],
+            }
+            term = [float(a) - float(b) for a, b in zip(cell["matrix"][-1], b0_cell["matrix"][-1])]
+            per_seed.append({
+                "seed": seed, "candidate_metrics": cand, "b0_metrics": b0_metrics,
+                "signed_deltas": deltas, "terminal_deltas": term,
+                "coverage_count": sum(1 for d in term if d > 0.0),
+                "matrix": cell["matrix"], "run_dir": cell.get("run_dir"),
+                "diag_counts": cell.get("diag_counts"),
+                "identity_audit_subset": cell.get("identity_audit_subset"),
+            })
+        mean_cand = {m: statistics.mean(x["candidate_metrics"][m] for x in per_seed)
+                     for m in ("A_last", "A_inc", "F_last")}
+        mean_deltas = {d: statistics.mean(x["signed_deltas"][d] for x in per_seed)
+                       for d in ("d_A_last", "d_A_inc", "d_F_last")}
+        term_mean = [statistics.mean(x["terminal_deltas"][i] for x in per_seed) for i in range(k)]
+        cov_count = sum(1 for d in term_mean if d > 0.0)
+        required = C.CFG["coverage_required"][proto]
+        metrics_pass = all(v > 0.0 for v in mean_deltas.values())
+        coverage_pass = cov_count >= required
+        gate = metrics_pass and coverage_pass
+        overall_ok = overall_ok and gate
+        protocols_out[proto] = {
+            "per_seed": per_seed,
+            "mean_candidate_metrics": mean_cand,
+            "mean_signed_deltas": mean_deltas,
+            "mean_terminal_deltas": term_mean,
+            "terminal_coverage_count": cov_count,
+            "terminal_coverage_required": required,
+            "terminal_coverage": cov_count / float(k),
+            "per_seed_coverage_counts": [x["coverage_count"] for x in per_seed],
+            "metrics_pass": metrics_pass,
+            "coverage_pass": coverage_pass,
+            "gate_pass": gate,
+            "std_deltas": {
+                d: statistics.pstdev([x["signed_deltas"][d] for x in per_seed]) if len(per_seed) > 1 else 0.0
+                for d in ("d_A_last", "d_A_inc", "d_F_last")
+            },
+        }
+
+    result = {
+        "schema_version": 1,
+        "ok": True,
+        "stage": stage,
+        "candidate_id": args.candidate_id,
+        "candidate_sha": sha,
+        "variant": args.variant,
+        "manifest_sha256": remote_manifest,
+        "worktree": wt,
+        "epochs": epochs,
+        "protocols": protocols_out,
+        "gate_pass": overall_ok,
+        "gate_rule": "experiment_protocol_9.4" if stage == "200ep" else "experiment_protocol_9.3",
+        "measured_utc": C.utc_now(),
+        "elapsed_sec": round(time.time() - t0, 1),
+    }
+    C.write_json_atomic(result_path, result)
+    for proto in PROTOCOLS:
+        po = protocols_out[proto]
+        md = po["mean_signed_deltas"]
+        print("[stage_validate] %s %s mean deltas A_last=%+.3f A_inc=%+.3f F_last=%+.3f coverage=%d/%d gate=%s" % (
+            args.candidate_id, proto, md["d_A_last"], md["d_A_inc"], md["d_F_last"],
+            po["terminal_coverage_count"], C.CFG["protocols"][proto]["num_tasks"], po["gate_pass"]), flush=True)
+    print(json.dumps({"gate_pass": bool(overall_ok), "stage": stage, "candidate": args.candidate_id,
+                      "artifact": str(result_path)}, separators=(",", ":"), sort_keys=True), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

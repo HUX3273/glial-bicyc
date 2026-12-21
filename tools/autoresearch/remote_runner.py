@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Remote stage runner for the H6 continuous autoresearch harness.
+
+Runs on the GPU server inside a clean worktree of the candidate commit.
+Schedules the required (protocol, seed) training cells on free GPUs, one
+process per GPU, serialising the whole stage with a file lock so two stages
+never contend for the same cards.  Writes a JSON summary consumed by the
+local verify / stage-validate scripts.
+
+The runner never edits tracked files: all outputs go under the configured
+run root.  Completed cells are reused by deterministic (sha, stage, cell)
+paths, which makes the whole stage idempotent and resumable.
+"""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import glob
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+RUNNER = os.path.join(REPO, "fsccl74", "run_h6_reset.py")
+
+SERVER = {
+    "base": "/data/hxz/fsccl74_h6_autoresearch",
+    "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
+    "lock": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/.gpu_scheduler.lock",
+    "python": "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+    "env_lib": "/home/hxz/miniconda3/envs/jittor_env/lib",
+}
+
+STAGES = {
+    "10ep": {"epochs": 10, "seeds": [0], "protocols": ["P0", "P3"], "job_timeout": 3600},
+    "30ep": {"epochs": 30, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "job_timeout": 7200},
+    "200ep": {"epochs": 200, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "job_timeout": 43200},
+}
+
+
+def utc():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def write_json_atomic(path, payload):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1, sort_keys=True, ensure_ascii=False)
+        fh.write("\n")
+    os.replace(tmp, path)
+
+
+def git_out(*args):
+    proc = subprocess.Popen(["git"] + list(args), cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    out, err = proc.communicate()
+    if proc.returncode != 0:
+        raise RuntimeError("git %s failed: %s" % (" ".join(args), err.decode("utf-8", "replace")))
+    return out.decode("utf-8", "replace").strip()
+
+
+def source_manifest_sha():
+    import hashlib
+    raw = git_out("ls-files", "src", "fsccl74", "fsccl61/pipeline")
+    files = {}
+    for rel in [line.strip() for line in raw.splitlines() if line.strip()]:
+        p = os.path.join(REPO, rel)
+        if os.path.isfile(p):
+            h = hashlib.sha256()
+            with open(p, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            files[rel] = h.hexdigest()
+    payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest(), len(files)
+
+
+def read_gpus():
+    out = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits"],
+        universal_newlines=True,
+    )
+    rows = []
+    for line in out.strip().splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 2:
+            try:
+                rows.append((int(parts[0]), int(float(parts[1]))))
+            except ValueError:
+                pass
+    return rows
+
+
+def free_gpus(stage, free_mib):
+    rows = read_gpus()
+    by_idx = dict(rows)
+    # Prefer stable cards first; gpu0 is known to be flaky for long jobs and is
+    # only used for short stages when nothing else is free.
+    order = [2, 3, 4, 5, 6, 7, 1]
+    if stage != "200ep":
+        order.append(0)
+    return [i for i in order if by_idx.get(i, 10 ** 9) <= free_mib]
+
+
+def wait_for_gpus(stage, free_mib, want, wait_seconds):
+    deadline = time.time() + wait_seconds
+    last_log = 0.0
+    while True:
+        gpus = free_gpus(stage, free_mib)
+        if len(gpus) >= want:
+            return gpus
+        now = time.time()
+        if now > deadline:
+            raise RuntimeError(
+                "no free GPUs: need %d, have %d (%s) after waiting %ss"
+                % (want, len(gpus), free_gpus(stage, free_mib), wait_seconds)
+            )
+        if now - last_log > 60:
+            print("[remote_runner] waiting for %d free GPUs (currently %s)" % (want, gpus), flush=True)
+            last_log = now
+        time.sleep(15)
+
+
+def diag_counts(run_dir, seed):
+    counts = {}
+    diag = os.path.join(run_dir, "diag")
+    for prefix in ("pgq", "pgq_eval", "lebt", "apg"):
+        path = os.path.join(diag, "%s_s%s.jsonl" % (prefix, seed))
+        n = 0
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if line.strip():
+                        n += 1
+        counts[prefix] = n
+    return counts
+
+
+def extract_cell(run_root_attempt, proto, seed, variant, manifest_sha, reused):
+    summaries = sorted(glob.glob(os.path.join(run_root_attempt, "*", "summary.json")))
+    if not summaries:
+        raise RuntimeError("no summary.json under %s" % run_root_attempt)
+    summary_path = summaries[-1]
+    run_dir = os.path.dirname(summary_path)
+    record_path = os.path.join(run_dir, "run_record.json")
+    summary = load_json(summary_path)
+    record = load_json(record_path)
+    env_path = os.path.join(run_dir, "env.json")
+    env_glia = load_json(env_path) if os.path.isfile(env_path) else {}
+    ident = {}
+    ident_path = os.path.join(run_dir, "identity_audit.json")
+    if os.path.isfile(ident_path):
+        ident = load_json(ident_path)
+    matrix = summary.get("matrix")
+    if not matrix:
+        raise RuntimeError("summary has no matrix: %s" % summary_path)
+    return {
+        "protocol": proto,
+        "seed": int(seed),
+        "ok": True,
+        "reused": bool(reused),
+        "run_dir": run_dir,
+        "summary_path": summary_path,
+        "record_path": record_path,
+        "status": record.get("status"),
+        "commit": record.get("commit"),
+        "remote_commit": git_out("rev-parse", "HEAD"),
+        "source_manifest_sha256": record.get("source_manifest_sha256"),
+        "source_manifest_n_files": record.get("source_manifest_n_files"),
+        "variant": env_glia.get("GLIA_H6_VARIANT"),
+        "expected_manifest_sha256": manifest_sha,
+        "expected_variant": variant,
+        "base_config_hash": summary.get("base_config_hash"),
+        "config_hash": summary.get("config_hash"),
+        "acc_tag": summary.get("acc_tag"),
+        "acc_tag_sha256": summary.get("acc_tag_sha256"),
+        "metrics": {
+            "A_last": summary.get("A_last"),
+            "A_inc": summary.get("A_inc"),
+            "F_last": summary.get("F_last"),
+        },
+        "num_tasks": summary.get("num_tasks"),
+        "nc_first_task": summary.get("nc_first_task"),
+        "lambda_bi": summary.get("lambda_bi"),
+        "metric_definition_version": summary.get("metric_definition_version"),
+        "matrix": matrix,
+        "diag_counts": diag_counts(run_dir, seed),
+        "identity_audit_subset": {
+            "frozen_base_hash": ident.get("frozen_base_hash"),
+            "candidate_keys": ident.get("candidate_keys"),
+        },
+    }
+
+
+def run_job(job, gpu, args, variant):
+    proto, seed, attempt = job["protocol"], job["seed"], job["attempt"]
+    sha = job["sha"]
+    cell_dir = job["cell_dir"]
+    run_root_attempt = os.path.join(cell_dir, "attempt%d" % attempt)
+    log_path = os.path.join(cell_dir, "attempt%d.log" % attempt)
+    os.makedirs(cell_dir, exist_ok=True)
+    tag = "AR%s_%s_%s_s%d" % (args.stage, sha[:7], proto, seed)
+    cmd = [
+        SERVER["python"], RUNNER,
+        "--arm", "H6-RESET",
+        "--lossnorm", "off",
+        "--h6-variant", variant,
+        "--margin-arm", "off",
+        "--nepochs", str(job["epochs"]),
+        "--seed", str(seed),
+        "--protocol", proto,
+        "--tag", tag,
+        "--gpu", str(gpu),
+        "--run-root", run_root_attempt,
+    ]
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = SERVER["env_lib"] + ":" + env.get("LD_LIBRARY_PATH", "")
+    env["OMP_NUM_THREADS"] = "4"
+    env["MKL_NUM_THREADS"] = "4"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUNBUFFERED"] = "1"
+    started = time.time()
+    print("[remote_runner] START %s %s s%d gpu=%d attempt=%d" % (args.stage, proto, seed, gpu, attempt), flush=True)
+    rc = None
+    timed_out = False
+    with open(log_path, "w", encoding="utf-8", errors="replace") as lf:
+        proc = subprocess.Popen(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT, env=env, preexec_fn=os.setsid)
+        try:
+            rc = proc.wait(timeout=args.job_timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except Exception:
+                pass
+            proc.wait()
+            rc = -9
+    elapsed = round(time.time() - started, 1)
+    print("[remote_runner] END %s %s s%d gpu=%d rc=%s elapsed=%ss" % (args.stage, proto, seed, gpu, rc, elapsed), flush=True)
+    result = {"ok": False, "rc": rc, "timed_out": timed_out, "elapsed_sec": elapsed, "gpu": gpu,
+              "run_root_attempt": run_root_attempt, "log": log_path}
+    if rc == 0:
+        try:
+            manifest_sha, _ = source_manifest_sha()
+            cell = extract_cell(run_root_attempt, proto, seed, variant, manifest_sha, reused=False)
+            ok = (
+                cell.get("status") == "COMPLETED"
+                and cell.get("variant") == variant
+                and cell.get("source_manifest_sha256") == manifest_sha
+                and cell.get("remote_commit") == sha
+            )
+            if ok:
+                cell.update({"rc": 0, "elapsed_sec": elapsed, "gpu": gpu, "attempt": attempt,
+                             "timed_out": False})
+                # Persist the completed attempt marker for idempotent reuse.
+                write_json_atomic(os.path.join(cell_dir, "attempt%d_result.json" % attempt), cell)
+                result["cell"] = cell
+                result["ok"] = True
+            else:
+                result["error"] = "identity mismatch on completed run"
+        except Exception as exc:  # noqa: BLE001
+            result["error"] = "extract failed: %r" % (exc,)
+    else:
+        result["error"] = "runner rc=%s timed_out=%s log=%s" % (rc, timed_out, log_path)
+    return result
+
+
+def find_reusable(cell_dir, manifest_sha, variant):
+    for path in sorted(glob.glob(os.path.join(cell_dir, "attempt*_result.json"))):
+        try:
+            cell = load_json(path)
+        except Exception:
+            continue
+        if (cell.get("ok") and cell.get("variant") == variant
+                and cell.get("source_manifest_sha256") == manifest_sha):
+            cell = dict(cell)
+            cell["reused"] = True
+            return cell
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", required=True, choices=sorted(STAGES))
+    ap.add_argument("--variant", default="H6-AR")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--protocols", default="")
+    ap.add_argument("--seeds", default="")
+    ap.add_argument("--gpu-free-mib", type=int, default=800)
+    ap.add_argument("--gpu-wait-seconds", type=int, default=86400)
+    ap.add_argument("--job-timeout", type=int, default=0)
+    ap.add_argument("--max-attempts", type=int, default=2)
+    ap.add_argument("--max-concurrent", type=int, default=6)
+    args = ap.parse_args()
+
+    stage_cfg = STAGES[args.stage]
+    if args.job_timeout <= 0:
+        args.job_timeout = stage_cfg["job_timeout"]
+    protocols = [p.strip() for p in (args.protocols.split(",") if args.protocols else stage_cfg["protocols"]) if p.strip()]
+    seeds = [int(s) for s in (args.seeds.split(",") if args.seeds else [str(x) for x in stage_cfg["seeds"]]) if s.strip() != ""]
+    sha = git_out("rev-parse", "HEAD")
+    dirty = git_out("status", "--porcelain")
+    if dirty:
+        raise RuntimeError("remote worktree is dirty: %s" % dirty[:400])
+    manifest_sha, n_files = source_manifest_sha()
+
+    os.makedirs(SERVER["run_root"], exist_ok=True)
+    lock_fh = open(SERVER["lock"], "a+")
+    fcntl.flock(lock_fh, fcntl.LOCK_EX)
+
+    payload = {
+        "schema_version": 1,
+        "stage": args.stage,
+        "variant": args.variant,
+        "epochs": stage_cfg["epochs"],
+        "sha": sha,
+        "manifest_sha256": manifest_sha,
+        "manifest_n_files": n_files,
+        "worktree": REPO,
+        "started_utc": utc(),
+        "cells": [],
+        "planned": [{"protocol": p, "seed": s} for p in protocols for s in seeds],
+    }
+    write_json_atomic(args.out, payload)
+
+    cells = []
+    pending = []
+    for proto in protocols:
+        for seed in seeds:
+            cell_dir = os.path.join(SERVER["run_root"], sha[:12], args.stage, "%s_s%d" % (proto, seed))
+            os.makedirs(cell_dir, exist_ok=True)
+            reuse = find_reusable(cell_dir, manifest_sha, args.variant)
+            if reuse is not None:
+                print("[remote_runner] REUSE %s %s s%d" % (args.stage, proto, seed), flush=True)
+                cells.append(reuse)
+            else:
+                attempts = len(glob.glob(os.path.join(cell_dir, "attempt*")))
+                pending.append({"protocol": proto, "seed": seed, "cell_dir": cell_dir, "attempt": attempts + 1,
+                                "sha": sha, "epochs": stage_cfg["epochs"]})
+    payload["cells"] = cells
+    write_json_atomic(args.out, payload)
+
+    if pending:
+        gpus = wait_for_gpus(args.stage, args.gpu_free_mib, 1, args.gpu_wait_seconds)
+        n_workers = max(1, min(len(gpus), len(pending), args.max_concurrent))
+        gpu_queue = list(gpus[:n_workers])
+        q_lock = threading.Lock()
+        results_lock = threading.Lock()
+        retry_queue = []
+
+        def worker(job):
+            gpu = None
+            with q_lock:
+                if gpu_queue:
+                    gpu = gpu_queue.pop(0)
+            if gpu is None:
+                with q_lock:
+                    retry_queue.append(job)
+                return
+            try:
+                res = run_job(job, gpu, args, args.variant)
+            finally:
+                with q_lock:
+                    gpu_queue.append(gpu)
+            if res.get("ok"):
+                with results_lock:
+                    cells.append(res["cell"])
+                    payload["cells"] = cells
+                    write_json_atomic(args.out, payload)
+            else:
+                print("[remote_runner] FAILED %s s%d: %s" % (job["protocol"], job["seed"], res.get("error")), flush=True)
+                if job["attempt"] < args.max_attempts:
+                    nxt = dict(job)
+                    nxt["attempt"] = job["attempt"] + 1
+                    with q_lock:
+                        retry_queue.append(nxt)
+                else:
+                    with results_lock:
+                        payload.setdefault("failed", []).append({
+                            "protocol": job["protocol"], "seed": job["seed"],
+                            "attempt": job["attempt"], "error": res.get("error"), "log": res.get("log"),
+                        })
+                        write_json_atomic(args.out, payload)
+
+        # Round-based scheduling: every concurrently free GPU takes one job.
+        work = list(pending)
+        guard = 0
+        while work or retry_queue:
+            guard += 1
+            if guard > 1000:
+                raise RuntimeError("scheduler loop guard exceeded")
+            with q_lock:
+                batch = work[:n_workers]
+                work = work[n_workers:]
+            threads = [threading.Thread(target=worker, args=(job,)) for job in batch]
+            for th in threads:
+                th.start()
+            for th in threads:
+                th.join()
+            with q_lock:
+                if retry_queue:
+                    work = retry_queue + work
+                    retry_queue = []
+            # If more jobs remain but all GPUs were busy with a single batch,
+            # wait briefly for the cards to free up between rounds.
+            if work or retry_queue or any(True for _ in []):
+                pass
+            if (work or retry_queue) and guard > 1:
+                # Ensure at least one GPU is free before the next round; the
+                # worker functions returned their GPU only after process exit.
+                pass
+            if work or retry_queue:
+                # If the previous round produced no usable GPU (e.g. job
+                # requeued without running), wait for one to become free.
+                with q_lock:
+                    have = len(gpu_queue)
+                if have == 0:
+                    fresh = wait_for_gpus(args.stage, args.gpu_free_mib, 1, args.gpu_wait_seconds)
+                    with q_lock:
+                        gpu_queue.extend(fresh[:max(1, n_workers - len(gpu_queue))])
+        payload.pop("planned", None)
+
+    payload["finished_utc"] = utc()
+    payload["ok"] = (len(cells) == len(protocols) * len(seeds)) and not payload.get("failed")
+    write_json_atomic(args.out, payload)
+    print("[remote_runner] DONE ok=%s cells=%d/%d" % (payload["ok"], len(cells), len(protocols) * len(seeds)), flush=True)
+    return 0 if payload["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

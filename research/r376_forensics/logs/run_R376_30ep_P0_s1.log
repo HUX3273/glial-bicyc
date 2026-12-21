@@ -1,0 +1,753 @@
+============================================================================================================
+Arguments =
+	approach: bicyc_lebt_apg
+	batch_size: 256
+	clipping: 1.0
+	datasets: ['cifar100_icarl']
+	eval_on_train: False
+	exp_name: T05_AR_FSCCL74_H6-RESET_P0_s1
+	extra_aug: 
+	fix_bn: False
+	gpu: 0
+	gridsearch_tasks: -1
+	keep_existing_head: False
+	last_layer_analysis: False
+	log: ['disk']
+	lr: 0.1
+	lr_factor: 3
+	lr_min: 0.0001
+	lr_patience: 5
+	momentum: 0.9
+	multi_softmax: False
+	nc_first_task: 10
+	nepochs: 30
+	network: resnet18
+	no_cudnn_deterministic: False
+	num_tasks: 10
+	num_workers: 4
+	pin_memory: False
+	pretrained: False
+	results_path: /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1
+	save_models: False
+	seed: 1
+	stop_at_task: 0
+	use_test_as_val: False
+	use_valid_only: False
+	warmup_lr_factor: 1.0
+	warmup_nepochs: 0
+	weight_decay: 0.0005
+============================================================================================================
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and will be removed in 0.15, please use 'weights' instead.
+  warnings.warn(
+/home/hxz/miniconda3/envs/jittor_env/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and will be removed in 0.15. The current behavior is equivalent to passing `weights=None`.
+  warnings.warn(msg)
+Approach arguments =
+	DA_lr: 0.0
+	DA_wd: 0.0
+	N: 10000
+	S: 64
+	adaptation_strategy: full
+	alpha: 1.0
+	apg_beta: 1.0
+	apg_diag_path: /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/diag/apg_s1.jsonl
+	apg_horizon_tasks: 1.0
+	apg_mode: lebt_apg_transport_aware
+	apg_seed: 1
+	apg_stage: AR10
+	beta: 1.0
+	classifier: bayes
+	criterion: ce
+	distillation: projected_bi
+	fp_use_grad_norm: False
+	lamb: 1.0
+	lambda_bi: 2.95
+	lambda_cycle: 2.0
+	lambda_fp_ce: 0.0
+	lambda_fp_gn: 0.0
+	lambda_pair: 0.05
+	lr_adapter: 0.01
+	lr_backbone: 0.01
+	multiplier: 32
+	nnet: resnet18
+	normalize: True
+	pair_preserve: True
+	pretrained_net: False
+	rho_ce: 0.0
+	rotation: True
+	shrink: 0.0
+	use_224: False
+============================================================================================================
+Files already downloaded and verified
+Files already downloaded and verified
+[(0, 10), (1, 10), (2, 10), (3, 10), (4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10)]
+************************************************************************************************************
+Task  0
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.6005 | kd 0.0000 | acc 9.76
+Epoch 001 | loss 3.0708 | kd 0.0000 | acc 18.76
+Epoch 002 | loss 2.8139 | kd 0.0000 | acc 24.87
+Epoch 003 | loss 2.7153 | kd 0.0000 | acc 26.85
+Epoch 004 | loss 2.5292 | kd 0.0000 | acc 31.34
+Epoch 005 | loss 2.4382 | kd 0.0000 | acc 33.68
+Epoch 006 | loss 2.2948 | kd 0.0000 | acc 36.70
+Epoch 007 | loss 2.2029 | kd 0.0000 | acc 39.88
+Epoch 008 | loss 2.0956 | kd 0.0000 | acc 41.61
+Epoch 009 | loss 1.8263 | kd 0.0000 | acc 48.52
+Epoch 010 | loss 1.7042 | kd 0.0000 | acc 51.23
+Epoch 011 | loss 1.6888 | kd 0.0000 | acc 51.56
+Epoch 012 | loss 1.6585 | kd 0.0000 | acc 52.49
+Epoch 013 | loss 1.6333 | kd 0.0000 | acc 53.30
+Epoch 014 | loss 1.5833 | kd 0.0000 | acc 54.58
+Epoch 015 | loss 1.5877 | kd 0.0000 | acc 54.34
+Epoch 016 | loss 1.5129 | kd 0.0000 | acc 56.24
+Epoch 017 | loss 1.5102 | kd 0.0000 | acc 56.27
+Epoch 018 | loss 1.5019 | kd 0.0000 | acc 56.62
+Epoch 019 | loss 1.4702 | kd 0.0000 | acc 57.03
+Epoch 020 | loss 1.4793 | kd 0.0000 | acc 57.13
+Epoch 021 | loss 1.4784 | kd 0.0000 | acc 57.28
+Epoch 022 | loss 1.4567 | kd 0.0000 | acc 57.00
+Epoch 023 | loss 1.4642 | kd 0.0000 | acc 57.51
+Epoch 024 | loss 1.4630 | kd 0.0000 | acc 57.75
+Epoch 025 | loss 1.4548 | kd 0.0000 | acc 57.40
+Epoch 026 | loss 1.4469 | kd 0.0000 | acc 58.16
+Epoch 027 | loss 1.4742 | kd 0.0000 | acc 57.40
+Epoch 028 | loss 1.4354 | kd 0.0000 | acc 58.96
+Epoch 029 | loss 1.4461 | kd 0.0000 | acc 57.68
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 87.7%, forg=  0.0%| TAg acc= 87.7%, forg=  0.0% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 84.5%, forg=  0.0%| TAg acc= 84.5%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  1
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.4692 | kd 30.0740 | acc 17.07
+Epoch 001 | loss 2.0561 | kd 19.2853 | acc 27.57
+Epoch 002 | loss 1.8207 | kd 12.2577 | acc 36.86
+Epoch 003 | loss 1.7099 | kd 8.3218 | acc 40.72
+Epoch 004 | loss 1.6145 | kd 6.1199 | acc 44.00
+Epoch 005 | loss 1.5441 | kd 4.8511 | acc 46.92
+Epoch 006 | loss 1.5361 | kd 4.0178 | acc 47.06
+Epoch 007 | loss 1.5096 | kd 3.4787 | acc 48.00
+Epoch 008 | loss 1.4733 | kd 3.0122 | acc 49.47
+Epoch 009 | loss 1.4648 | kd 2.8063 | acc 49.26
+Epoch 010 | loss 1.4554 | kd 2.7356 | acc 50.62
+Epoch 011 | loss 1.4387 | kd 2.6792 | acc 51.70
+Epoch 012 | loss 1.4557 | kd 2.6501 | acc 49.49
+Epoch 013 | loss 1.4608 | kd 2.6185 | acc 49.82
+Epoch 014 | loss 1.4563 | kd 2.5797 | acc 49.70
+Epoch 015 | loss 1.4335 | kd 2.5468 | acc 51.15
+Epoch 016 | loss 1.4387 | kd 2.5349 | acc 49.45
+Epoch 017 | loss 1.4455 | kd 2.5160 | acc 49.93
+Epoch 018 | loss 1.4405 | kd 2.5014 | acc 50.07
+Epoch 019 | loss 1.4089 | kd 2.5110 | acc 51.47
+Epoch 020 | loss 1.4437 | kd 2.4819 | acc 50.55
+Epoch 021 | loss 1.4322 | kd 2.4603 | acc 50.64
+Epoch 022 | loss 1.4296 | kd 2.4647 | acc 51.22
+Epoch 023 | loss 1.4054 | kd 2.4533 | acc 52.64
+Epoch 024 | loss 1.4266 | kd 2.4767 | acc 51.31
+Epoch 025 | loss 1.4362 | kd 2.4697 | acc 50.71
+Epoch 026 | loss 1.4416 | kd 2.4714 | acc 51.19
+Epoch 027 | loss 1.4269 | kd 2.4492 | acc 51.56
+Epoch 028 | loss 1.4361 | kd 2.4405 | acc 50.55
+Epoch 029 | loss 1.4413 | kd 2.4451 | acc 49.89
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 87.0%, forg=  0.7%| TAg acc= 80.9%, forg=  6.8% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 83.7%, forg=  0.8%| TAg acc= 77.2%, forg=  7.3% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 60.9%, forg=  0.0%| TAg acc= 44.7%, forg=  0.0% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 59.0%, forg=  0.0%| TAg acc= 43.0%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  2
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.6341 | kd 36.1620 | acc 14.25
+Epoch 001 | loss 2.1010 | kd 24.7968 | acc 27.27
+Epoch 002 | loss 1.7294 | kd 16.3147 | acc 40.44
+Epoch 003 | loss 1.5436 | kd 10.6818 | acc 46.67
+Epoch 004 | loss 1.4361 | kd 7.3486 | acc 50.41
+Epoch 005 | loss 1.3609 | kd 5.4767 | acc 52.94
+Epoch 006 | loss 1.3200 | kd 4.3142 | acc 54.18
+Epoch 007 | loss 1.2760 | kd 3.5083 | acc 55.84
+Epoch 008 | loss 1.2593 | kd 2.9290 | acc 56.41
+Epoch 009 | loss 1.2350 | kd 2.6669 | acc 58.04
+Epoch 010 | loss 1.2053 | kd 2.5971 | acc 58.66
+Epoch 011 | loss 1.2399 | kd 2.5774 | acc 57.56
+Epoch 012 | loss 1.2340 | kd 2.5316 | acc 57.93
+Epoch 013 | loss 1.2248 | kd 2.4741 | acc 58.36
+Epoch 014 | loss 1.2220 | kd 2.4302 | acc 57.95
+Epoch 015 | loss 1.2087 | kd 2.3987 | acc 58.16
+Epoch 016 | loss 1.2083 | kd 2.3825 | acc 58.94
+Epoch 017 | loss 1.2247 | kd 2.3599 | acc 57.49
+Epoch 018 | loss 1.2003 | kd 2.3267 | acc 58.78
+Epoch 019 | loss 1.1912 | kd 2.3046 | acc 59.97
+Epoch 020 | loss 1.2042 | kd 2.3515 | acc 58.48
+Epoch 021 | loss 1.2387 | kd 2.3541 | acc 58.27
+Epoch 022 | loss 1.2151 | kd 2.3138 | acc 58.92
+Epoch 023 | loss 1.1979 | kd 2.3099 | acc 59.21
+Epoch 024 | loss 1.2082 | kd 2.2958 | acc 58.20
+Epoch 025 | loss 1.1818 | kd 2.2973 | acc 59.54
+Epoch 026 | loss 1.1901 | kd 2.2883 | acc 59.95
+Epoch 027 | loss 1.1911 | kd 2.2809 | acc 59.58
+Epoch 028 | loss 1.2143 | kd 2.2882 | acc 57.95
+Epoch 029 | loss 1.2022 | kd 2.3153 | acc 59.63
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 86.9%, forg=  0.8%| TAg acc= 75.8%, forg= 11.9% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 83.9%, forg=  0.6%| TAg acc= 71.7%, forg= 12.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 64.0%, forg= -3.0%| TAg acc= 41.2%, forg=  3.4% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 60.0%, forg= -1.0%| TAg acc= 38.6%, forg=  4.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 71.5%, forg=  0.0%| TAg acc= 51.1%, forg=  0.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 68.7%, forg=  0.0%| TAg acc= 49.5%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  3
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.9044 | kd 45.9176 | acc 11.49
+Epoch 001 | loss 2.3317 | kd 29.8152 | acc 21.19
+Epoch 002 | loss 1.9099 | kd 19.5429 | acc 32.81
+Epoch 003 | loss 1.6763 | kd 12.3773 | acc 40.72
+Epoch 004 | loss 1.5676 | kd 8.3227 | acc 44.23
+Epoch 005 | loss 1.4772 | kd 5.8971 | acc 47.56
+Epoch 006 | loss 1.4095 | kd 4.3488 | acc 50.39
+Epoch 007 | loss 1.3636 | kd 3.4331 | acc 51.33
+Epoch 008 | loss 1.3119 | kd 2.9018 | acc 53.54
+Epoch 009 | loss 1.3092 | kd 2.5876 | acc 53.54
+Epoch 010 | loss 1.2939 | kd 2.5033 | acc 54.55
+Epoch 011 | loss 1.3129 | kd 2.4785 | acc 53.68
+Epoch 012 | loss 1.2888 | kd 2.4476 | acc 53.68
+Epoch 013 | loss 1.2745 | kd 2.3941 | acc 55.63
+Epoch 014 | loss 1.2818 | kd 2.3713 | acc 55.38
+Epoch 015 | loss 1.2878 | kd 2.3394 | acc 54.46
+Epoch 016 | loss 1.2600 | kd 2.3043 | acc 55.08
+Epoch 017 | loss 1.2925 | kd 2.2782 | acc 53.49
+Epoch 018 | loss 1.2767 | kd 2.2372 | acc 54.50
+Epoch 019 | loss 1.2928 | kd 2.2793 | acc 54.18
+Epoch 020 | loss 1.2752 | kd 2.2354 | acc 54.53
+Epoch 021 | loss 1.2807 | kd 2.2479 | acc 54.09
+Epoch 022 | loss 1.2768 | kd 2.2610 | acc 54.57
+Epoch 023 | loss 1.2887 | kd 2.2588 | acc 54.27
+Epoch 024 | loss 1.2914 | kd 2.2389 | acc 54.43
+Epoch 025 | loss 1.2937 | kd 2.2401 | acc 54.83
+Epoch 026 | loss 1.2957 | kd 2.2092 | acc 53.84
+Epoch 027 | loss 1.2855 | kd 2.2259 | acc 54.73
+Epoch 028 | loss 1.2908 | kd 2.2256 | acc 53.88
+Epoch 029 | loss 1.2927 | kd 2.2586 | acc 54.50
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 86.6%, forg=  1.1%| TAg acc= 72.6%, forg= 15.1% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 83.5%, forg=  1.0%| TAg acc= 68.2%, forg= 16.3% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 63.8%, forg=  0.1%| TAg acc= 37.8%, forg=  6.8% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 60.6%, forg= -0.6%| TAg acc= 35.5%, forg=  7.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 72.6%, forg= -1.1%| TAg acc= 48.4%, forg=  2.8% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 71.2%, forg= -2.5%| TAg acc= 47.3%, forg=  2.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 69.3%, forg=  0.0%| TAg acc= 39.6%, forg=  0.0% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 65.8%, forg=  0.0%| TAg acc= 34.8%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  4
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 2.9297 | kd 56.3518 | acc 15.35
+Epoch 001 | loss 2.2159 | kd 36.6844 | acc 28.26
+Epoch 002 | loss 1.7115 | kd 23.0491 | acc 42.12
+Epoch 003 | loss 1.4204 | kd 14.5502 | acc 51.84
+Epoch 004 | loss 1.2770 | kd 9.3707 | acc 57.40
+Epoch 005 | loss 1.1853 | kd 6.3376 | acc 60.18
+Epoch 006 | loss 1.1164 | kd 4.6086 | acc 62.59
+Epoch 007 | loss 1.0823 | kd 3.6193 | acc 63.67
+Epoch 008 | loss 1.0617 | kd 3.0980 | acc 64.36
+Epoch 009 | loss 1.0292 | kd 2.7632 | acc 65.81
+Epoch 010 | loss 1.0211 | kd 2.6966 | acc 65.76
+Epoch 011 | loss 1.0168 | kd 2.6375 | acc 66.06
+Epoch 012 | loss 1.0107 | kd 2.6044 | acc 66.54
+Epoch 013 | loss 0.9951 | kd 2.5509 | acc 66.93
+Epoch 014 | loss 1.0105 | kd 2.5367 | acc 65.81
+Epoch 015 | loss 0.9966 | kd 2.4941 | acc 66.77
+Epoch 016 | loss 1.0111 | kd 2.4344 | acc 66.54
+Epoch 017 | loss 1.0004 | kd 2.4189 | acc 66.31
+Epoch 018 | loss 1.0031 | kd 2.4290 | acc 65.97
+Epoch 019 | loss 0.9909 | kd 2.4069 | acc 66.75
+Epoch 020 | loss 1.0024 | kd 2.3906 | acc 66.87
+Epoch 021 | loss 0.9936 | kd 2.4128 | acc 67.03
+Epoch 022 | loss 0.9816 | kd 2.4016 | acc 67.46
+Epoch 023 | loss 1.0099 | kd 2.3838 | acc 66.04
+Epoch 024 | loss 0.9990 | kd 2.4014 | acc 66.73
+Epoch 025 | loss 0.9908 | kd 2.3885 | acc 66.87
+Epoch 026 | loss 1.0025 | kd 2.4011 | acc 66.52
+Epoch 027 | loss 1.0110 | kd 2.3696 | acc 66.50
+Epoch 028 | loss 0.9826 | kd 2.3988 | acc 67.72
+Epoch 029 | loss 1.0042 | kd 2.3541 | acc 66.41
+### Adapting prototypes ###
+[adapt_distributions] Warm-start adapter from backbone training.
+[adapt_distributions] epoch 009
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 86.4%, forg=  1.3%| TAg acc= 68.0%, forg= 19.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 83.2%, forg=  1.3%| TAg acc= 64.0%, forg= 20.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 64.1%, forg= -0.2%| TAg acc= 35.0%, forg=  9.6% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 59.4%, forg=  1.2%| TAg acc= 32.1%, forg= 10.9% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 72.8%, forg= -0.2%| TAg acc= 45.6%, forg=  5.6% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 71.1%, forg=  0.1%| TAg acc= 42.2%, forg=  7.3% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 70.4%, forg= -1.1%| TAg acc= 34.4%, forg=  5.2% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 67.0%, forg= -1.2%| TAg acc= 30.1%, forg=  4.7% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 80.3%, forg=  0.0%| TAg acc= 56.2%, forg=  0.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 79.5%, forg=  0.0%| TAg acc= 53.5%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  5
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.2137 | kd 40.0870 | acc 13.49
+Epoch 001 | loss 2.4682 | kd 28.2327 | acc 23.92
+Epoch 002 | loss 1.8259 | kd 16.0962 | acc 37.94
+Epoch 003 | loss 1.5289 | kd 9.5538 | acc 45.40
+Epoch 004 | loss 1.3966 | kd 6.1003 | acc 48.94
+Epoch 005 | loss 1.2941 | kd 4.1898 | acc 52.55
+Epoch 006 | loss 1.2635 | kd 3.0920 | acc 54.53
+Epoch 007 | loss 1.2175 | kd 2.4445 | acc 55.47
+Epoch 008 | loss 1.1717 | kd 2.0656 | acc 57.93
+Epoch 009 | loss 1.1589 | kd 1.8696 | acc 58.80
+Epoch 010 | loss 1.1521 | kd 1.8129 | acc 58.36
+Epoch 011 | loss 1.1638 | kd 1.7815 | acc 59.15
+Epoch 012 | loss 1.1479 | kd 1.7497 | acc 57.93
+Epoch 013 | loss 1.1515 | kd 1.7190 | acc 58.78
+Epoch 014 | loss 1.1440 | kd 1.7146 | acc 58.71
+Epoch 015 | loss 1.1503 | kd 1.6941 | acc 59.05
+Epoch 016 | loss 1.1212 | kd 1.6675 | acc 59.01
+Epoch 017 | loss 1.1689 | kd 1.6606 | acc 58.13
+Epoch 018 | loss 1.1295 | kd 1.6267 | acc 59.88
+Epoch 019 | loss 1.1291 | kd 1.6426 | acc 59.38
+Epoch 020 | loss 1.1357 | kd 1.6248 | acc 59.72
+Epoch 021 | loss 1.1157 | kd 1.6147 | acc 59.58
+Epoch 022 | loss 1.1281 | kd 1.6404 | acc 59.12
+Epoch 023 | loss 1.1670 | kd 1.6523 | acc 58.00
+Epoch 024 | loss 1.1564 | kd 1.6523 | acc 57.63
+Epoch 025 | loss 1.1301 | kd 1.6854 | acc 58.75
+Epoch 026 | loss 1.1263 | kd 1.6937 | acc 60.50
+Epoch 027 | loss 1.1362 | kd 1.6715 | acc 58.59
+Epoch 028 | loss 1.1616 | kd 1.6718 | acc 58.09
+Epoch 029 | loss 1.1329 | kd 1.6667 | acc 59.60
+### Adapting prototypes ###
+[LEBT adapt_distributions] Warm-start adapter from backbone training.
+[LEBT adapt_distributions] epoch 009
+[ecafr] covs_raw transported with means/covs (50 old classes)
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 85.7%, forg=  2.0%| TAg acc= 61.0%, forg= 26.7% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 83.4%, forg=  1.1%| TAg acc= 57.2%, forg= 27.3% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 63.9%, forg=  0.2%| TAg acc= 31.9%, forg= 12.8% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 58.9%, forg=  1.7%| TAg acc= 28.4%, forg= 14.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 72.0%, forg=  0.8%| TAg acc= 42.4%, forg=  8.8% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 70.1%, forg=  1.1%| TAg acc= 40.0%, forg=  9.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 69.3%, forg=  1.0%| TAg acc= 31.8%, forg=  7.8% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 66.6%, forg=  0.4%| TAg acc= 29.2%, forg=  5.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 79.1%, forg=  1.2%| TAg acc= 52.0%, forg=  4.3% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 78.3%, forg=  1.2%| TAg acc= 49.9%, forg=  3.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  5 : loss=0.000 | TAw acc= 71.2%, forg=  0.0%| TAg acc= 43.8%, forg=  0.0% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 67.3%, forg=  0.0%| TAg acc= 39.4%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  6
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.1345 | kd 56.2590 | acc 11.56
+Epoch 001 | loss 2.5364 | kd 32.9817 | acc 19.78
+Epoch 002 | loss 1.9795 | kd 17.0428 | acc 34.01
+Epoch 003 | loss 1.6364 | kd 10.0993 | acc 43.98
+Epoch 004 | loss 1.4575 | kd 6.4367 | acc 50.21
+Epoch 005 | loss 1.3666 | kd 4.3247 | acc 52.67
+Epoch 006 | loss 1.3056 | kd 3.2087 | acc 54.83
+Epoch 007 | loss 1.2603 | kd 2.5504 | acc 56.39
+Epoch 008 | loss 1.2347 | kd 2.1753 | acc 57.35
+Epoch 009 | loss 1.2245 | kd 1.9561 | acc 58.78
+Epoch 010 | loss 1.1999 | kd 1.8776 | acc 59.54
+Epoch 011 | loss 1.2120 | kd 1.8821 | acc 57.67
+Epoch 012 | loss 1.2082 | kd 1.8485 | acc 58.71
+Epoch 013 | loss 1.2092 | kd 1.7874 | acc 59.01
+Epoch 014 | loss 1.2016 | kd 1.7961 | acc 58.69
+Epoch 015 | loss 1.1926 | kd 1.7640 | acc 58.80
+Epoch 016 | loss 1.1722 | kd 1.7251 | acc 60.16
+Epoch 017 | loss 1.1919 | kd 1.7155 | acc 59.24
+Epoch 018 | loss 1.1663 | kd 1.7153 | acc 59.40
+Epoch 019 | loss 1.1975 | kd 1.7071 | acc 59.12
+Epoch 020 | loss 1.1662 | kd 1.7150 | acc 59.63
+Epoch 021 | loss 1.1907 | kd 1.7166 | acc 59.35
+Epoch 022 | loss 1.1995 | kd 1.7105 | acc 58.66
+Epoch 023 | loss 1.2048 | kd 1.7266 | acc 58.50
+Epoch 024 | loss 1.1794 | kd 1.7273 | acc 59.90
+Epoch 025 | loss 1.2109 | kd 1.7088 | acc 58.27
+Epoch 026 | loss 1.1707 | kd 1.7777 | acc 59.51
+Epoch 027 | loss 1.1848 | kd 1.7501 | acc 60.06
+Epoch 028 | loss 1.1819 | kd 1.7719 | acc 60.00
+Epoch 029 | loss 1.1827 | kd 1.7400 | acc 59.31
+### Adapting prototypes ###
+[LEBT adapt_distributions] Warm-start adapter from backbone training.
+[LEBT adapt_distributions] epoch 009
+[ecafr] covs_raw transported with means/covs (60 old classes)
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 84.9%, forg=  2.8%| TAg acc= 55.6%, forg= 32.1% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 81.9%, forg=  2.6%| TAg acc= 51.3%, forg= 33.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 62.8%, forg=  1.3%| TAg acc= 27.8%, forg= 16.8% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 58.3%, forg=  2.3%| TAg acc= 26.4%, forg= 16.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 72.4%, forg=  0.4%| TAg acc= 40.4%, forg= 10.7% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 70.0%, forg=  1.2%| TAg acc= 39.8%, forg=  9.7% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 69.5%, forg=  0.9%| TAg acc= 30.1%, forg=  9.5% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 65.7%, forg=  1.3%| TAg acc= 26.7%, forg=  8.1% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 79.5%, forg=  0.8%| TAg acc= 47.9%, forg=  8.4% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 78.8%, forg=  0.7%| TAg acc= 46.1%, forg=  7.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  5 : loss=0.000 | TAw acc= 71.3%, forg= -0.1%| TAg acc= 43.4%, forg=  0.4% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 68.2%, forg= -0.9%| TAg acc= 38.1%, forg=  1.3% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  6 : loss=0.000 | TAw acc= 71.6%, forg=  0.0%| TAg acc= 49.1%, forg=  0.0% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 69.8%, forg=  0.0%| TAg acc= 47.7%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  7
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 3.4547 | kd 78.5705 | acc 9.70
+Epoch 001 | loss 2.6685 | kd 39.6127 | acc 18.06
+Epoch 002 | loss 1.8980 | kd 20.3228 | acc 36.28
+Epoch 003 | loss 1.5123 | kd 11.9281 | acc 47.89
+Epoch 004 | loss 1.3780 | kd 7.3253 | acc 52.39
+Epoch 005 | loss 1.2660 | kd 4.9450 | acc 55.47
+Epoch 006 | loss 1.2311 | kd 3.6672 | acc 56.94
+Epoch 007 | loss 1.2009 | kd 2.9404 | acc 57.47
+Epoch 008 | loss 1.1794 | kd 2.4552 | acc 58.85
+Epoch 009 | loss 1.1483 | kd 2.2094 | acc 60.27
+Epoch 010 | loss 1.1490 | kd 2.1360 | acc 60.25
+Epoch 011 | loss 1.1224 | kd 2.0992 | acc 60.80
+Epoch 012 | loss 1.1291 | kd 2.0430 | acc 60.73
+Epoch 013 | loss 1.1285 | kd 2.0989 | acc 61.08
+Epoch 014 | loss 1.1399 | kd 2.0146 | acc 59.49
+Epoch 015 | loss 1.1237 | kd 1.9547 | acc 61.58
+Epoch 016 | loss 1.1136 | kd 1.9502 | acc 60.75
+Epoch 017 | loss 1.1274 | kd 1.9564 | acc 61.31
+Epoch 018 | loss 1.1104 | kd 1.9174 | acc 61.42
+Epoch 019 | loss 1.1201 | kd 1.9412 | acc 60.62
+Epoch 020 | loss 1.1219 | kd 1.9176 | acc 61.24
+Epoch 021 | loss 1.1293 | kd 1.9427 | acc 61.28
+Epoch 022 | loss 1.1078 | kd 1.9273 | acc 61.44
+Epoch 023 | loss 1.1204 | kd 1.9263 | acc 61.19
+Epoch 024 | loss 1.1179 | kd 1.9823 | acc 62.09
+Epoch 025 | loss 1.1177 | kd 1.9318 | acc 61.67
+Epoch 026 | loss 1.1405 | kd 1.9838 | acc 59.95
+Epoch 027 | loss 1.1231 | kd 1.9031 | acc 60.75
+Epoch 028 | loss 1.1307 | kd 1.9924 | acc 60.11
+Epoch 029 | loss 1.1279 | kd 1.9707 | acc 60.78
+### Adapting prototypes ###
+[LEBT adapt_distributions] Warm-start adapter from backbone training.
+[LEBT adapt_distributions] epoch 009
+[ecafr] covs_raw transported with means/covs (70 old classes)
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 84.1%, forg=  3.6%| TAg acc= 50.5%, forg= 37.2% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 80.7%, forg=  3.8%| TAg acc= 46.5%, forg= 38.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 62.3%, forg=  1.8%| TAg acc= 24.2%, forg= 20.5% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 59.0%, forg=  1.6%| TAg acc= 24.4%, forg= 18.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 71.9%, forg=  0.9%| TAg acc= 38.2%, forg= 13.0% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 68.8%, forg=  2.4%| TAg acc= 38.3%, forg= 11.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 68.9%, forg=  1.4%| TAg acc= 28.2%, forg= 11.4% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 66.5%, forg=  0.5%| TAg acc= 25.0%, forg=  9.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 79.8%, forg=  0.5%| TAg acc= 46.8%, forg=  9.5% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 78.3%, forg=  1.2%| TAg acc= 46.4%, forg=  7.1% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  5 : loss=0.000 | TAw acc= 71.0%, forg=  0.3%| TAg acc= 39.5%, forg=  4.3% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 68.4%, forg= -0.2%| TAg acc= 34.2%, forg=  5.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  6 : loss=0.000 | TAw acc= 71.5%, forg=  0.1%| TAg acc= 46.8%, forg=  2.3% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 69.7%, forg=  0.1%| TAg acc= 46.6%, forg=  1.1% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  7 : loss=0.000 | TAw acc= 74.3%, forg=  0.0%| TAg acc= 40.5%, forg=  0.0% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 70.8%, forg=  0.0%| TAg acc= 38.4%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  8
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 4.1069 | kd 98.0216 | acc 8.71
+Epoch 001 | loss 3.2535 | kd 44.9553 | acc 14.15
+Epoch 002 | loss 2.2884 | kd 22.4041 | acc 26.72
+Epoch 003 | loss 1.8391 | kd 13.1083 | acc 38.99
+Epoch 004 | loss 1.6422 | kd 8.2893 | acc 43.80
+Epoch 005 | loss 1.4851 | kd 5.6151 | acc 49.08
+Epoch 006 | loss 1.3999 | kd 4.2228 | acc 51.47
+Epoch 007 | loss 1.3714 | kd 3.4541 | acc 51.19
+Epoch 008 | loss 1.3196 | kd 2.9006 | acc 54.11
+Epoch 009 | loss 1.3127 | kd 2.6389 | acc 54.48
+Epoch 010 | loss 1.2887 | kd 2.5061 | acc 55.17
+Epoch 011 | loss 1.2857 | kd 2.5164 | acc 55.31
+Epoch 012 | loss 1.2694 | kd 2.4505 | acc 56.09
+Epoch 013 | loss 1.2972 | kd 2.3984 | acc 55.15
+Epoch 014 | loss 1.2904 | kd 2.3640 | acc 55.49
+Epoch 015 | loss 1.2732 | kd 2.3159 | acc 54.96
+Epoch 016 | loss 1.2675 | kd 2.3365 | acc 55.56
+Epoch 017 | loss 1.2534 | kd 2.2399 | acc 56.39
+Epoch 018 | loss 1.2606 | kd 2.2558 | acc 55.91
+Epoch 019 | loss 1.2567 | kd 2.2329 | acc 56.62
+Epoch 020 | loss 1.2575 | kd 2.2685 | acc 56.55
+Epoch 021 | loss 1.2688 | kd 2.2544 | acc 55.15
+Epoch 022 | loss 1.2336 | kd 2.2733 | acc 57.31
+Epoch 023 | loss 1.2620 | kd 2.2555 | acc 56.46
+Epoch 024 | loss 1.2510 | kd 2.2796 | acc 56.14
+Epoch 025 | loss 1.2761 | kd 2.2913 | acc 55.72
+Epoch 026 | loss 1.2606 | kd 2.2816 | acc 56.09
+Epoch 027 | loss 1.2669 | kd 2.2759 | acc 55.68
+Epoch 028 | loss 1.2582 | kd 2.3434 | acc 56.39
+Epoch 029 | loss 1.2600 | kd 2.3186 | acc 56.14
+### Adapting prototypes ###
+[LEBT adapt_distributions] Warm-start adapter from backbone training.
+[LEBT adapt_distributions] epoch 009
+[ecafr] covs_raw transported with means/covs (80 old classes)
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 82.7%, forg=  5.0%| TAg acc= 45.4%, forg= 42.3% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 79.3%, forg=  5.2%| TAg acc= 41.8%, forg= 42.7% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 62.1%, forg=  2.0%| TAg acc= 21.3%, forg= 23.4% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 59.8%, forg=  0.8%| TAg acc= 19.4%, forg= 23.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 71.5%, forg=  1.3%| TAg acc= 34.3%, forg= 16.8% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 69.0%, forg=  2.2%| TAg acc= 34.1%, forg= 15.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 68.6%, forg=  1.7%| TAg acc= 27.4%, forg= 12.2% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 67.0%, forg=  0.0%| TAg acc= 26.2%, forg=  8.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 79.3%, forg=  1.0%| TAg acc= 44.2%, forg= 12.0% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 77.5%, forg=  2.0%| TAg acc= 43.4%, forg= 10.1% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  5 : loss=0.000 | TAw acc= 70.8%, forg=  0.5%| TAg acc= 38.9%, forg=  4.9% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 68.7%, forg= -0.3%| TAg acc= 33.9%, forg=  5.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  6 : loss=0.000 | TAw acc= 71.8%, forg= -0.2%| TAg acc= 43.4%, forg=  5.7% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 70.0%, forg= -0.2%| TAg acc= 42.8%, forg=  4.9% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  7 : loss=0.000 | TAw acc= 74.3%, forg= -0.0%| TAg acc= 40.3%, forg=  0.2% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 71.2%, forg= -0.4%| TAg acc= 37.7%, forg=  0.7% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  8 : loss=0.000 | TAw acc= 72.3%, forg=  0.0%| TAg acc= 41.4%, forg=  0.0% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 71.6%, forg=  0.0%| TAg acc= 40.2%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+************************************************************************************************************
+Task  9
+************************************************************************************************************
+### Training backbone ###
+Epoch 000 | loss 4.6415 | kd 134.2485 | acc 7.51
+Epoch 001 | loss 3.3813 | kd 59.1236 | acc 10.64
+Epoch 002 | loss 2.5740 | kd 29.5752 | acc 20.84
+Epoch 003 | loss 2.0571 | kd 16.7255 | acc 30.45
+Epoch 004 | loss 1.7740 | kd 10.3138 | acc 38.10
+Epoch 005 | loss 1.6102 | kd 6.9542 | acc 44.32
+Epoch 006 | loss 1.5309 | kd 5.2949 | acc 47.20
+Epoch 007 | loss 1.4714 | kd 4.2676 | acc 47.98
+Epoch 008 | loss 1.4214 | kd 3.5955 | acc 50.90
+Epoch 009 | loss 1.3800 | kd 3.2796 | acc 52.67
+Epoch 010 | loss 1.3843 | kd 3.1307 | acc 52.16
+Epoch 011 | loss 1.3989 | kd 3.1150 | acc 50.90
+Epoch 012 | loss 1.4082 | kd 3.1158 | acc 51.36
+Epoch 013 | loss 1.3708 | kd 2.9992 | acc 52.14
+Epoch 014 | loss 1.3731 | kd 2.9555 | acc 51.98
+Epoch 015 | loss 1.3788 | kd 2.9961 | acc 51.68
+Epoch 016 | loss 1.3578 | kd 2.8491 | acc 53.29
+Epoch 017 | loss 1.3367 | kd 2.7741 | acc 53.03
+Epoch 018 | loss 1.3492 | kd 2.8151 | acc 52.67
+Epoch 019 | loss 1.3450 | kd 2.8590 | acc 52.76
+Epoch 020 | loss 1.3436 | kd 2.8613 | acc 52.30
+Epoch 021 | loss 1.3652 | kd 2.8033 | acc 51.98
+Epoch 022 | loss 1.3549 | kd 2.8595 | acc 52.94
+Epoch 023 | loss 1.3616 | kd 2.7918 | acc 51.65
+Epoch 024 | loss 1.3576 | kd 2.8573 | acc 52.23
+Epoch 025 | loss 1.3520 | kd 2.8419 | acc 52.78
+Epoch 026 | loss 1.3645 | kd 2.8906 | acc 52.48
+Epoch 027 | loss 1.3576 | kd 2.8376 | acc 53.03
+Epoch 028 | loss 1.3557 | kd 2.8688 | acc 52.21
+Epoch 029 | loss 1.3441 | kd 2.9006 | acc 52.87
+### Adapting prototypes ###
+[LEBT adapt_distributions] Warm-start adapter from backbone training.
+[LEBT adapt_distributions] epoch 009
+[ecafr] covs_raw transported with means/covs (90 old classes)
+### Creating new prototypes ###
+------------------------------------------------------------------------------------------------------------
+>>> Train on task  0 : loss=0.000 | TAw acc= 81.8%, forg=  5.9%| TAg acc= 41.2%, forg= 46.5% <<<
+>>> Test on task  0 : loss=0.000 | TAw acc= 80.1%, forg=  4.4%| TAg acc= 38.7%, forg= 45.8% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  1 : loss=0.000 | TAw acc= 62.0%, forg=  2.1%| TAg acc= 20.0%, forg= 24.7% <<<
+>>> Test on task  1 : loss=0.000 | TAw acc= 59.5%, forg=  1.1%| TAg acc= 17.5%, forg= 25.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  2 : loss=0.000 | TAw acc= 71.1%, forg=  1.7%| TAg acc= 33.0%, forg= 18.1% <<<
+>>> Test on task  2 : loss=0.000 | TAw acc= 69.8%, forg=  1.4%| TAg acc= 32.3%, forg= 17.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  3 : loss=0.000 | TAw acc= 68.5%, forg=  1.8%| TAg acc= 25.7%, forg= 13.8% <<<
+>>> Test on task  3 : loss=0.000 | TAw acc= 67.0%, forg=  0.0%| TAg acc= 24.3%, forg= 10.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  4 : loss=0.000 | TAw acc= 79.2%, forg=  1.1%| TAg acc= 42.4%, forg= 13.9% <<<
+>>> Test on task  4 : loss=0.000 | TAw acc= 77.1%, forg=  2.4%| TAg acc= 43.1%, forg= 10.4% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  5 : loss=0.000 | TAw acc= 70.1%, forg=  1.2%| TAg acc= 36.7%, forg=  7.1% <<<
+>>> Test on task  5 : loss=0.000 | TAw acc= 69.1%, forg= -0.4%| TAg acc= 31.2%, forg=  8.2% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  6 : loss=0.000 | TAw acc= 71.3%, forg=  0.5%| TAg acc= 42.3%, forg=  6.8% <<<
+>>> Test on task  6 : loss=0.000 | TAw acc= 69.7%, forg=  0.3%| TAg acc= 41.2%, forg=  6.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  7 : loss=0.000 | TAw acc= 74.1%, forg=  0.3%| TAg acc= 38.9%, forg=  1.6% <<<
+>>> Test on task  7 : loss=0.000 | TAw acc= 70.4%, forg=  0.8%| TAg acc= 35.8%, forg=  2.6% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  8 : loss=0.000 | TAw acc= 71.6%, forg=  0.6%| TAg acc= 40.4%, forg=  1.0% <<<
+>>> Test on task  8 : loss=0.000 | TAw acc= 70.8%, forg=  0.8%| TAg acc= 38.7%, forg=  1.5% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+>>> Train on task  9 : loss=0.000 | TAw acc= 67.2%, forg=  0.0%| TAg acc= 34.8%, forg=  0.0% <<<
+>>> Test on task  9 : loss=0.000 | TAw acc= 65.9%, forg=  0.0%| TAg acc= 32.9%, forg=  0.0% <<<
+Save at /data/hxz/fsccl74_h6_autoresearch/runs/R376_30ep_P0_s1/H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1/cifar100_icarl_bicyc_lebt_apg_T05_AR_FSCCL74_H6-RESET_P0_s1
+Train:
+************************************************************************************************************
+TAw Acc
+	 87.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 87.7% 
+	 87.0%  60.9%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 73.9% 
+	 86.9%  64.0%  71.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 74.1% 
+	 86.6%  63.8%  72.6%  69.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 73.1% 
+	 86.4%  64.1%  72.8%  70.4%  80.3%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 74.8% 
+	 85.7%  63.9%  72.0%  69.3%  79.1%  71.2%   0.0%   0.0%   0.0%   0.0% 	Avg.: 73.5% 
+	 84.9%  62.8%  72.4%  69.5%  79.5%  71.3%  71.6%   0.0%   0.0%   0.0% 	Avg.: 73.1% 
+	 84.1%  62.3%  71.9%  68.9%  79.8%  71.0%  71.5%  74.3%   0.0%   0.0% 	Avg.: 73.0% 
+	 82.7%  62.1%  71.5%  68.6%  79.3%  70.8%  71.8%  74.3%  72.3%   0.0% 	Avg.: 72.6% 
+	 81.8%  62.0%  71.1%  68.5%  79.2%  70.1%  71.3%  74.1%  71.6%  67.2% 	Avg.: 71.7% 
+Average incremental: 74.8% 
+************************************************************************************************************
+TAg Acc
+	 87.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 87.7% 
+	 80.9%  44.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 62.8% 
+	 75.8%  41.2%  51.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 56.1% 
+	 72.6%  37.8%  48.4%  39.6%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 49.6% 
+	 68.0%  35.0%  45.6%  34.4%  56.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 47.8% 
+	 61.0%  31.9%  42.4%  31.8%  52.0%  43.8%   0.0%   0.0%   0.0%   0.0% 	Avg.: 43.8% 
+	 55.6%  27.8%  40.4%  30.1%  47.9%  43.4%  49.1%   0.0%   0.0%   0.0% 	Avg.: 42.0% 
+	 50.5%  24.2%  38.2%  28.2%  46.8%  39.5%  46.8%  40.5%   0.0%   0.0% 	Avg.: 39.3% 
+	 45.4%  21.3%  34.3%  27.4%  44.2%  38.9%  43.4%  40.3%  41.4%   0.0% 	Avg.: 37.4% 
+	 41.2%  20.0%  33.0%  25.7%  42.4%  36.7%  42.3%  38.9%  40.4%  34.8% 	Avg.: 35.5% 
+Average incremental: 50.2% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 35.5% 
+	  0.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.7% 
+	  0.8%  -3.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -1.1% 
+	  1.1%   0.1%  -1.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.0% 
+	  1.3%  -0.2%  -0.2%  -1.1%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.0% 
+	  2.0%   0.2%   0.8%   1.0%   1.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.1% 
+	  2.8%   1.3%   0.4%   0.9%   0.8%  -0.1%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.0% 
+	  3.6%   1.8%   0.9%   1.4%   0.5%   0.3%   0.1%   0.0%   0.0%   0.0% 	Avg.:  1.2% 
+	  5.0%   2.0%   1.3%   1.7%   1.0%   0.5%  -0.2%  -0.0%   0.0%   0.0% 	Avg.:  1.4% 
+	  5.9%   2.1%   1.7%   1.8%   1.1%   1.2%   0.5%   0.3%   0.6%   0.0% 	Avg.:  1.7% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.7% 
+	  6.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  6.8% 
+	 11.9%   3.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  7.6% 
+	 15.1%   6.8%   2.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.2% 
+	 19.7%   9.6%   5.6%   5.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.0% 
+	 26.7%  12.8%   8.8%   7.8%   4.3%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 12.0% 
+	 32.1%  16.8%  10.7%   9.5%   8.4%   0.4%   0.0%   0.0%   0.0%   0.0% 	Avg.: 13.0% 
+	 37.2%  20.5%  13.0%  11.4%   9.5%   4.3%   2.3%   0.0%   0.0%   0.0% 	Avg.: 14.0% 
+	 42.3%  23.4%  16.8%  12.2%  12.0%   4.9%   5.7%   0.2%   0.0%   0.0% 	Avg.: 14.7% 
+	 46.5%  24.7%  18.1%  13.8%  13.9%   7.1%   6.8%   1.6%   1.0%   0.0% 	Avg.: 14.8% 
+************************************************************************************************************
+TAw plasticity: 70.95%
+TAg plasticity: 44.59%
+************************************************************************************************************
+Test:
+************************************************************************************************************
+TAw Acc
+	 84.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 84.5% 
+	 83.7%  59.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 71.3% 
+	 83.9%  60.0%  68.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 70.9% 
+	 83.5%  60.6%  71.2%  65.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 70.3% 
+	 83.2%  59.4%  71.1%  67.0%  79.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 72.0% 
+	 83.4%  58.9%  70.1%  66.6%  78.3%  67.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 70.8% 
+	 81.9%  58.3%  70.0%  65.7%  78.8%  68.2%  69.8%   0.0%   0.0%   0.0% 	Avg.: 70.4% 
+	 80.7%  59.0%  68.8%  66.5%  78.3%  68.4%  69.7%  70.8%   0.0%   0.0% 	Avg.: 70.3% 
+	 79.3%  59.8%  69.0%  67.0%  77.5%  68.7%  70.0%  71.2%  71.6%   0.0% 	Avg.: 70.5% 
+	 80.1%  59.5%  69.8%  67.0%  77.1%  69.1%  69.7%  70.4%  70.8%  65.9% 	Avg.: 69.9% 
+Average incremental: 72.1% 
+************************************************************************************************************
+TAg Acc
+	 84.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 84.5% 
+	 77.2%  43.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 60.1% 
+	 71.7%  38.6%  49.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 53.3% 
+	 68.2%  35.5%  47.3%  34.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 46.4% 
+	 64.0%  32.1%  42.2%  30.1%  53.5%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 44.4% 
+	 57.2%  28.4%  40.0%  29.2%  49.9%  39.4%   0.0%   0.0%   0.0%   0.0% 	Avg.: 40.7% 
+	 51.3%  26.4%  39.8%  26.7%  46.1%  38.1%  47.7%   0.0%   0.0%   0.0% 	Avg.: 39.4% 
+	 46.5%  24.4%  38.3%  25.0%  46.4%  34.2%  46.6%  38.4%   0.0%   0.0% 	Avg.: 37.5% 
+	 41.8%  19.4%  34.1%  26.2%  43.4%  33.9%  42.8%  37.7%  40.2%   0.0% 	Avg.: 35.5% 
+	 38.7%  17.5%  32.3%  24.3%  43.1%  31.2%  41.2%  35.8%  38.7%  32.9% 	Avg.: 33.6% 
+Average incremental: 47.5% 
+************************************************************************************************************
+TAw Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 33.6% 
+	  0.8%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.8% 
+	  0.6%  -1.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.2% 
+	  1.0%  -0.6%  -2.5%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: -0.7% 
+	  1.3%   1.2%   0.1%  -1.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  0.3% 
+	  1.1%   1.7%   1.1%   0.4%   1.2%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.1% 
+	  2.6%   2.3%   1.2%   1.3%   0.7%  -0.9%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.2% 
+	  3.8%   1.6%   2.4%   0.5%   1.2%  -0.2%   0.1%   0.0%   0.0%   0.0% 	Avg.:  1.3% 
+	  5.2%   0.8%   2.2%   0.0%   2.0%  -0.3%  -0.2%  -0.4%   0.0%   0.0% 	Avg.:  1.2% 
+	  4.4%   1.1%   1.4%   0.0%   2.4%  -0.4%   0.3%   0.8%   0.8%   0.0% 	Avg.:  1.2% 
+************************************************************************************************************
+TAg Forg
+	  0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  1.2% 
+	  7.3%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  7.3% 
+	 12.8%   4.4%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.6% 
+	 16.3%   7.5%   2.2%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.:  8.7% 
+	 20.5%  10.9%   7.3%   4.7%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 10.9% 
+	 27.3%  14.6%   9.5%   5.6%   3.6%   0.0%   0.0%   0.0%   0.0%   0.0% 	Avg.: 12.1% 
+	 33.2%  16.6%   9.7%   8.1%   7.4%   1.3%   0.0%   0.0%   0.0%   0.0% 	Avg.: 12.7% 
+	 38.0%  18.6%  11.2%   9.8%   7.1%   5.2%   1.1%   0.0%   0.0%   0.0% 	Avg.: 13.0% 
+	 42.7%  23.6%  15.4%   8.6%  10.1%   5.5%   4.9%   0.7%   0.0%   0.0% 	Avg.: 13.9% 
+	 45.8%  25.5%  17.2%  10.5%  10.4%   8.2%   6.5%   2.6%   1.5%   0.0% 	Avg.: 14.2% 
+************************************************************************************************************
+TAw plasticity: 68.71%
+TAg plasticity: 42.16%
+************************************************************************************************************
+[Elapsed time = 0.6 h]
+Done!
+[FSCCL74_IDENTITY_WARN] recorded run_config_hash != recomputation {"recorded": "6f27919efd81f4a9", "recomputed": "63aa763b2ac2a820", "candidates": {"GLIA_H6_VARIANT": "QMC-GC-C016-RMT-LBMT"}}
+[FSCCL74_RUNNER] {"arm": "H6-RESET", "seed": 1, "run_id": "H6-RESET_s1_ad137371a1f3_6f27919efd81_R376_30ep_P0_s1", "A_last": 33.57, "A_inc": 47.53678571428571, "F_last": 12.82, "iusm_saves": 0, "iusm_restores": 0}

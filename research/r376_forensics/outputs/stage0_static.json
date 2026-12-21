@@ -1,0 +1,144 @@
+{
+ "candidate_registered": true,
+ "changed_files_vs_r375": [
+  "fsccl74/run_h6_reset.py",
+  "research/R376_QMC_GC_LBMT.md",
+  "src/approach/bicyc_lebt.py",
+  "src/approach/glia61/config.py",
+  "src/approach/h6_invariant_ops.py",
+  "src/approach/h6_margin_transport.py",
+  "src/approach/lebt_controller.py",
+  "src/approach/pgq_state.py",
+  "tests/test_h6_margin_transport.py"
+ ],
+ "config": {
+  "disable_apg_routing": false,
+  "max_rank": 12,
+  "min_rank": 2,
+  "quadrature_state_mode": "qmc_gaussian_closure",
+  "spectral_basis_mode": "mahalanobis_predictive_fisher",
+  "use_adaptive_rank": true,
+  "use_continuous_gate": false,
+  "use_drift_refresh": false,
+  "use_long_horizon_margin_transport": true,
+  "use_qmc_decision_transport_loss": false,
+  "use_qmc_joint_decision_loss": false,
+  "use_readout_moment_transport": true,
+  "use_sbgcp": false,
+  "use_sgcp": false,
+  "use_soft_spectral_mask": true
+ },
+ "config_diff_vs_r375": [
+  "use_long_horizon_margin_transport"
+ ],
+ "dose_cap_unit": {
+  "capped_at_1e4": true,
+  "scale": 10000.0
+ },
+ "dose_ema": {
+  "finite": true,
+  "n_probe_batches": 2,
+  "scale_2": 5.935711030791569,
+  "scaled_2": 3.0
+ },
+ "dose_match": {
+  "cap_respected": true,
+  "expected_first_scale": 5.935711030791569,
+  "raw": 0.5054154396057129,
+  "raw_equals_mean_plus_var": true,
+  "scale": 5.935711030791569,
+  "scaled": 3.0,
+  "scaled_matches_raw_times_scale": true,
+  "scaled_near_reference": true
+ },
+ "evaluator_untouched": true,
+ "gradient_checks": {
+  "adapter_grad_norm": 5.74592112652091,
+  "adapter_grads_all_present_finite": true,
+  "distiller_grad_norm": 6.543319173510261,
+  "distiller_grads_all_present_finite": true,
+  "old_means_grad_none": true,
+  "old_precision_grad_none": true,
+  "reference_tensors_leaf_false": true
+ },
+ "identity_zero": {
+  "class_loss_max": 6.799558254633317e-15,
+  "loss": 2.1970404662230436e-11
+ },
+ "loss_is_finite": true,
+ "loss_stats": {
+  "lbmt_active": true,
+  "lbmt_class_loss_max": 0.9034485816955566,
+  "lbmt_class_loss_mean": 0.4402318000793457,
+  "lbmt_class_loss_std": 0.25531092286109924,
+  "lbmt_margin_abs_error": 0.8758578896522522,
+  "lbmt_n_classes": 12,
+  "lbmt_n_competitors": 4,
+  "lbmt_raw": 0.5054154396057129,
+  "lbmt_scale": 5.935711030791569,
+  "lbmt_scaled": 3.0
+ },
+ "reference": {
+  "all_classes_covered": true,
+  "expected_competitors": 4,
+  "margin_ref_finite": true,
+  "margin_ref_requires_grad": false,
+  "margin_scale_min": 0.9126102328300476,
+  "means_requires_grad": false,
+  "n_classes": 12,
+  "n_competitors": 4,
+  "neighbor_idx_grad_fn": false,
+  "no_duplicate_competitor": true,
+  "no_self_competitor": true,
+  "normalize": true,
+  "precision_requires_grad": false
+ },
+ "repo": {
+  "base_brain_head": "a96bfcb7a1f7fde28a7800100fad6abb2df226dc",
+  "fix_commit": "ad137371a1f37a85d02e3715cf90184cb2f39c4d",
+  "head": "ad137371a1f37a85d02e3715cf90184cb2f39c4d",
+  "log": [
+   "ad137371 R376 Stage 0 fix: close candidate_h6_config_ids list literal",
+   "a96bfcb7 R376: make Executor identity probe and validation boundary explicit",
+   "e30f1d4a R376: record quantitative long-horizon evidence anchors"
+  ],
+  "status_porcelain": ""
+ },
+ "runner_allowlists": {
+  "diag_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C016-RMT\", \"QMC-GC-C016-RMT-LBMT\"):",
+  "lambda_bi_2.95": true,
+  "seed_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C016-RMT\", \"QMC-GC-C016-RMT-LBMT\") or str(args.margin_arm) != \"off\":",
+  "variant_in_diag": true,
+  "variant_in_seed": true
+ },
+ "source_contract": {
+  "d_anchor_half_average": true,
+  "dose_reference_detached": true,
+  "fail_closed_live_probe": true,
+  "fail_closed_reference_coverage": true,
+  "lbmt_call_site": true,
+  "margin_module_defs": [
+   "_dose_match",
+   "_scores",
+   "balanced_readout_margin_cycle_loss",
+   "build_margin_reference"
+  ],
+  "margin_module_imports": [
+   "__future__",
+   "torch",
+   "torch.nn.functional",
+   "typing"
+  ],
+  "no_replay_or_images": true,
+  "official_readout_untouched": true,
+  "probe_reset_per_build": true
+ },
+ "stats_all_finite": true,
+ "variant_validation": {
+  "N": 512,
+  "S": 8,
+  "mode": "qmc_gaussian_closure",
+  "run_seed": 2,
+  "variant": "QMC-GC-C016-RMT-LBMT"
+ }
+}

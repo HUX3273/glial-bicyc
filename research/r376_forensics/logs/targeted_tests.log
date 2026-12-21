@@ -1,0 +1,52 @@
+test_candidate_registry_and_qmc_identity (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_class_permutation_equivariance (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_class_specific_distortion_is_detected (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_gradients_flow_through_both_maps (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_identity_cycle_has_zero_margin_error (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_reference_has_no_self_competitors (tests.test_h6_margin_transport.BalancedReadoutMarginTests) ... ok
+test_candidate_is_qmc_fisher_rmt_with_native_apg (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_detached_dose_state_and_bounded_scale (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_exact_coordinate_mse_decomposition_reference (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_finite_nonzero_gradients_to_mapped_features (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_qmc_gc_candidate_seed_identity_is_registered (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_radial_moment_objective_is_permutation_invariant (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_rejects_bad_shapes_and_nonfinite_values (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_rotation_changes_angle_and_has_finite_gradient (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_teacher_target_is_detached (tests.test_h6_readout_moment.ReadoutMomentTransportTests) ... ok
+test_all_on_finite_for_every_old_class_count_fp32_and_fp16 (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_backward_through_isometry_loss_is_finite (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c016_is_registered_as_a_single_factor_basis_replacement (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c018_is_registered_as_a_single_factor_metric_replacement (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c019_is_registered_as_apg_routing_off_single_factor (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c020_is_registered_as_a_single_factor_target_replacement (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c020_posterior_scores_and_kl_properties (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c021_differs_from_c020_by_exactly_the_dose_field (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c021_dose_matching_scale_properties (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c022_angular_loss_properties (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c022_is_registered_as_a_single_factor_geometry_replacement (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c023_differs_from_c022_by_exactly_the_dose_field (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_c023_dose_matching_restores_mse_units (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_cycle03_discriminative_basis_shape_and_orthonormal (tests.test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-03: full discriminative basis keeps D x D shape and orthonormality. ... ok
+test_cycle03_legacy_facade_is_fully_inert (tests.test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-03 gate: legacy hooks must return None everywhere (bit-identity). ... ok
+test_cycle04_gate2_operator_cond_uses_full_sequential_map (tests.test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-04 Gate2 fix: kappa of the composed SxS A/D map, not first-layer dims. ... ok
+test_cycle04_gate2_recency_gap_on_old_class_samples (tests.test_h6_invariant_ops.TestH6InvariantOps)
+CYCLE-04 Gate2 fix: non-zero recency gap when old-class logits/targets given. ... ok
+test_default_gate_is_the_legacy_index_rule (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_default_lambda_and_old_k (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_default_refresh_matches_legacy_epoch_modulo (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_effective_rank_and_eigh_are_finite (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_l2_normalized_predictive_fisher_matches_autograd_and_scale_law (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_hook_returns_full_orthonormal_basis (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_is_psd_permutation_and_scale_invariant (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_rejects_mismatched_stats (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_mahalanobis_predictive_fisher_rejects_non_positive_precision (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_readout_metric_properties (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+test_readout_metric_rejects_invalid_fisher (tests.test_h6_invariant_ops.TestH6InvariantOps) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.438s
+
+OK

@@ -1,0 +1,88 @@
+{
+ "arm_differences": {
+  "A_vs_B": [
+   "disable_apg_routing"
+  ],
+  "A_vs_C": [
+   "use_sgcp"
+  ],
+  "B_vs_C": [
+   "disable_apg_routing",
+   "use_sgcp"
+  ]
+ },
+ "arms_registered": {
+  "QMC-GC-C003-APG": true,
+  "QMC-GC-C003-C019": true,
+  "QMC-GC-C003-SGCP": true
+ },
+ "configs": {
+  "A": {
+   "disable_apg_routing": false,
+   "quadrature_state_mode": "qmc_gaussian_closure",
+   "spectral_basis_mode": "efm_grad",
+   "use_adaptive_rank": true,
+   "use_sgcp": false,
+   "use_soft_spectral_mask": true
+  },
+  "B": {
+   "disable_apg_routing": true,
+   "quadrature_state_mode": "qmc_gaussian_closure",
+   "spectral_basis_mode": "efm_grad",
+   "use_adaptive_rank": true,
+   "use_sgcp": false,
+   "use_soft_spectral_mask": true
+  },
+  "C": {
+   "disable_apg_routing": false,
+   "quadrature_state_mode": "qmc_gaussian_closure",
+   "spectral_basis_mode": "efm_grad",
+   "use_adaptive_rank": true,
+   "use_sgcp": true,
+   "use_soft_spectral_mask": true
+  }
+ },
+ "diag_files_exist": {
+  "pgq_eval_s0.jsonl": true,
+  "pgq_s0.jsonl": true
+ },
+ "env_json": {
+  "GLIA_H6_RUN_SEED": "0",
+  "GLIA_H6_VARIANT": "QMC-GC-C003-APG"
+ },
+ "native_apg_path": {
+  "current_operator_not_hijacked": true,
+  "no_apg_override_in_lebt": true,
+  "route_features_generic": true
+ },
+ "runner_allowlists": {
+  "A_in_diag": true,
+  "A_in_seed": true,
+  "diag_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C003-APG\", \"QMC-GC-C003-C019\", \"QMC-GC-C003-SGCP\"):",
+  "lambda_bi_2.95": true,
+  "seed_line": "if _r341_variant in (\"PGQ\", \"QMC-GC\", \"QMC-GC-C003-APG\", \"QMC-GC-C003-C019\", \"QMC-GC-C003-SGCP\") or str(args.margin_arm) != \"off\":"
+ },
+ "validation": {
+  "QMC-GC-C003-APG": {
+   "N": 10000,
+   "S": 64,
+   "mode": "qmc_gaussian_closure",
+   "run_seed": 2,
+   "variant": "QMC-GC-C003-APG"
+  },
+  "QMC-GC-C003-C019": {
+   "N": 10000,
+   "S": 64,
+   "mode": "qmc_gaussian_closure",
+   "run_seed": 2,
+   "variant": "QMC-GC-C003-C019"
+  },
+  "QMC-GC-C003-SGCP": {
+   "N": 10000,
+   "S": 64,
+   "mode": "qmc_gaussian_closure",
+   "run_seed": 2,
+   "variant": "QMC-GC-C003-SGCP"
+  }
+ }
+}

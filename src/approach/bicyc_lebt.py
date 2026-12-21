@@ -1079,7 +1079,7 @@ class Appr(OfficialAppr):
                     ctl.probe("c020_dose", _pst["dose"])
             elif _w is None and getattr(ctl, "_readout_moment_transport", False):
                 # R375: readout-aligned tangent transport plus distributional
-                # radial calibration.  This keeps the old Gaussian radius
+                # radial calibration.  This keeps the old teacher's batch radius
                 # moments without pinning each current sample to its old radius.
                 L_new2old, _rmt = ctl.readout_moment_transport_loss(z_old, z_old_hat)
                 for _key, _value in _rmt.items():

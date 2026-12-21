@@ -91,7 +91,7 @@ This is a sample-specific local decision constraint. It is not a Fisher score, a
 Storing (a_i\in\mathbb R^p) for every retained facet would cost (O(Kp)), which is too large for many models. FAMe therefore stores a sparse approximation:
 
 \[
-\tilde a_i=\operatorname{TopK}_k(a_i),
+\tilde a_i=Q_{16}(\operatorname{TopK}_k(a_i)),
 \qquad
 \epsilon_i=\|a_i-\tilde a_i\|_2.
 \]

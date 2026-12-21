@@ -24,7 +24,7 @@ This is deliberately different from:
 
 The proposed algorithm is task-free at the method interface: it consumes the next minibatch only. It does not read task IDs, task positions, task-boundary flags, future information, old dataloaders, or old-task validation samples. Its persistent AFCS state is fixed-rank and therefore independent of the number of observed samples/tasks for fixed model size and rank. The memory still scales as \(O(\ell p)\) in model parameter count \(p\) and sketch rank \(\ell\).
 
-Novelty is provisional. The inspected literature contains close components—sketched Jacobian regularization, online curvature tracking, and primal-dual constrained learning—but I found no exact match for the full combination of **per-observation affine Jacobian anchors + one global task-free streaming sketch + a non-increase constrained parameter update**. This requires a final prior-art audit before any publication claim.
+Novelty is provisional. The inspected literature contains close components—sketched Jacobian regularization, online curvature tracking, and primal-dual constrained learning—but I found no exact match for the full combination of **per-minibatch affine Jacobian anchors + one global task-free streaming sketch + a non-increase constrained parameter update**. This requires a final prior-art audit before any publication claim.
 
 ## 1. Why this is the selected direction
 
@@ -71,7 +71,7 @@ where \(D_i\) is a compressed output-Jacobian sketch. For \(z=[\theta;1]\),
 m_i^\top z=D_i(\theta-\theta_i).
 \]
 
-The method therefore approximates the intersection of all observed local function-preservation constraints with a single evolving affine sketch.
+The method therefore approximates the intersection of all observed local minibatch function-preservation constraints with a single evolving affine sketch.
 
 ## 2. Problem and observable definition
 
@@ -102,6 +102,8 @@ Let \(\Omega_t\in\mathbb R^{m_t\times s}\) be a normalized random output sketch.
 D_t=\Omega_t^\top J_t(\theta_t)\in\mathbb R^{s\times p}.
 \]
 The full Jacobian is never materialized. \(D_t\) can be computed by \(s\) vector-Jacobian products. Use a fresh, reproducibly seeded Rademacher sketch initially; compare Gaussian sketching only as an ablation.
+
+Because the output sketch acts on the *stacked minibatch output coordinates*, each row of D is a random linear combination across examples and output dimensions in that minibatch. The first reference implementation must also include a samplewise variant on tiny synthetic problems, so the effect of cross-example mixing is measurable. The scalable benchmark variant may use batchwise sketches, but it must not be described as preserving every individual example exactly; its approximation error is part of the hypothesis.
 
 The current minibatch is first trained under the old AFCS constraints. **After** its update, evaluate the Jacobian at the updated parameters \(\theta_{t+1}\), compute \(D_t\), and append the affine rows
 \[
@@ -287,7 +289,7 @@ The full-text review identified these critical comparisons:
 7. **PMF-CL (2026 preprint).** It gives fixed \(O(d^2)\) state for quadratic regression/QUB tasks. It does not establish the corresponding recurrence for deep nonlinear class-incremental networks.
 
 The candidate novelty is therefore exactly:
-> **A task-free, single-state, fixed-rank sketch of per-observation affine Jacobian constraints, with an online nearest-gradient constrained update that controls the aggregate historical affine residual.**
+> **A task-free, single-state, fixed-rank sketch of per-minibatch affine Jacobian constraints, with an online nearest-gradient constrained update that controls the aggregate historical affine residual.**
 
 This is a precise proposal, not a verified first. Before any paper submission, search the full related-work graph for affine constraint sketches, sketch-based constrained optimization, and online functional feasible-set compression.
 

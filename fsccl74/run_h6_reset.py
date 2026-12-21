@@ -509,7 +509,7 @@ def main() -> int:
         "iusm_state_dir": str(run_dir / "iusm_states") if iusm else "",
         "iusm_audit": audit,
     }
-    if _r341_variant in ("PGQ", "QMC-GC"):
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C016-RMT"):
         identity["quadrature_state_mode"] = (
             "persistent" if _r341_variant == "PGQ" else "qmc_gaussian_closure")
         identity["quadrature_run_seed"] = int(args.seed)

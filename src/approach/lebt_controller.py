@@ -24,6 +24,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from approach.h6_readout_moment import readout_moment_transport_loss
+
 from .glial_mask import build_from_env as _build_glial
 
 
@@ -1114,6 +1116,23 @@ class LEBTController(torch.nn.Module):
         self._angular_transport = _c022_on
         self._angular_dose_matched = bool(_c022_on
                                           and getattr(_c022_cfg, "angular_transport_dose_matched", False))
+        # R375: exact readout Fisher basis + angular transport with distributional
+        # radial moment preservation.  The candidate is deliberately fail-closed:
+        # no silent fallback to C003 proxy, coordinate MSE, or C022 angle-only loss.
+        _rmt_variant = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _rmt_on = bool(_c022_cfg is not None
+                       and getattr(_c022_cfg, "use_readout_moment_transport", False))
+        if _rmt_variant and not _rmt_on:
+            raise RuntimeError("R375 requested but readout-moment transport is inactive")
+        if _rmt_on:
+            if getattr(_c022_cfg, "spectral_basis_mode", "") != "mahalanobis_predictive_fisher":
+                raise RuntimeError("R375 requires the exact Mahalanobis predictive-Fisher basis")
+            if getattr(_c022_cfg, "quadrature_state_mode", "") != "qmc_gaussian_closure":
+                raise RuntimeError("R375 requires QMC-GC Gaussian closure")
+            if bool(getattr(_c022_cfg, "disable_apg_routing", False)):
+                raise RuntimeError("R375 preserves native H6 APG routing")
+        self._readout_moment_transport = _rmt_on
+        self._rmt_state = {"angular": {}, "radial": {}} if _rmt_on else None
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.

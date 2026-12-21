@@ -6,8 +6,6 @@ the support of those paired observations.
 """
 from __future__ import annotations
 
-import math
-
 import torch
 import torch.nn.functional as F
 
@@ -65,38 +63,3 @@ def support_observation_weight(n_centres: int, n_pairs: int) -> float:
     if n_centres < 0 or n_pairs < 1:
         raise ValueError("counts must have n_centres >= 0 and n_pairs >= 1")
     return float(n_centres) / float(n_pairs)
-
-
-def affine_covariance_blend(mapped_covariance: torch.Tensor,
-                            source_covariance: torch.Tensor,
-                            weight: torch.Tensor,
-                            support_weight: float) -> torch.Tensor:
-    """Blend QMC transport covariance with the paired-data affine prediction.
-
-    For row-vector features ``y = x @ weight + bias``, the affine covariance
-    prediction is ``weight.T @ source_covariance @ weight``.  ``support_weight``
-    is the stored-centre/current-pair count ratio; normalising it gives the
-    convex weight for one affine support observation per old class centre.
-    """
-    mapped = torch.as_tensor(mapped_covariance)
-    if mapped.ndim != 2 or mapped.shape[0] != mapped.shape[1]:
-        raise ValueError("mapped covariance must be square")
-    if not mapped.is_floating_point():
-        raise ValueError("covariances must use a floating-point dtype")
-    source = torch.as_tensor(source_covariance, device=mapped.device, dtype=mapped.dtype)
-    affine_weight = torch.as_tensor(weight, device=mapped.device, dtype=mapped.dtype)
-    if source.shape != mapped.shape or affine_weight.shape != mapped.shape:
-        raise ValueError("source covariance and affine weight must match mapped covariance")
-    if (not torch.isfinite(mapped).all() or not torch.isfinite(source).all()
-            or not torch.isfinite(affine_weight).all()):
-        raise ValueError("covariance blend inputs must be finite")
-    ratio = float(support_weight)
-    if not math.isfinite(ratio) or ratio < 0.0:
-        raise ValueError("support_weight must be finite and non-negative")
-
-    mapped = 0.5 * (mapped + mapped.transpose(0, 1))
-    affine_covariance = affine_weight.transpose(0, 1) @ source @ affine_weight
-    affine_covariance = 0.5 * (affine_covariance + affine_covariance.transpose(0, 1))
-    alpha = ratio / (1.0 + ratio)
-    blended = (1.0 - alpha) * mapped + alpha * affine_covariance
-    return 0.5 * (blended + blended.transpose(0, 1))

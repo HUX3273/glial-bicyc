@@ -835,12 +835,6 @@ class Appr(OfficialAppr):
                     cov_new = self.shrink_cov(cov_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
-                    if _affine_support is not None:
-                        _w_aff, _b_aff, _support_weight = _affine_support
-                        cov_new = h6_affine_support.affine_covariance_blend(
-                            cov_new, old_covs[c], _w_aff, _support_weight)
-                        if self.adaptation_strategy == "diag":
-                            cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
@@ -1543,12 +1537,6 @@ class Appr(OfficialAppr):
                             _shrunk_cov = None
                     if _shrunk_cov is not None:
                         cov_new = _shrunk_cov
-                    if _affine_support is not None:
-                        _w_aff, _b_aff, _support_weight = _affine_support
-                        cov_new = h6_affine_support.affine_covariance_blend(
-                            cov_new, old_covs[c], _w_aff, _support_weight)
-                        if self.adaptation_strategy == "diag":
-                            cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
                     # hop counter is a general per-class age signal (used by C004's

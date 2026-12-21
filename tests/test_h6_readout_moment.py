@@ -3,11 +3,22 @@ import unittest
 import torch
 
 from approach.h6_readout_moment import readout_moment_transport_loss
+from approach.glia61.config import candidate_h6_config
 
 
 class ReadoutMomentTransportTests(unittest.TestCase):
     def setUp(self):
         torch.manual_seed(17)
+
+    def test_candidate_is_qmc_fisher_rmt_with_native_apg(self):
+        cfg = candidate_h6_config("QMC-GC-C016-RMT")
+        self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
+        self.assertEqual(cfg.spectral_basis_mode, "mahalanobis_predictive_fisher")
+        self.assertTrue(cfg.use_adaptive_rank)
+        self.assertTrue(cfg.use_soft_spectral_mask)
+        self.assertTrue(cfg.use_readout_moment_transport)
+        self.assertFalse(cfg.disable_apg_routing)
+        self.assertFalse(getattr(cfg, "use_sgcp", False))
 
     def test_exact_coordinate_mse_decomposition_reference(self):
         x = torch.randn(32, 64)

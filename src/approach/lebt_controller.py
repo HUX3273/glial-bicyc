@@ -2465,6 +2465,31 @@ class LEBTController(torch.nn.Module):
             }
         else:
             rec["r375_diag_complete"] = False
+        # R376 fail-closed evidence: every old class must have a frozen nearest-
+        # competitor margin reference and a finite live A->D margin objective.
+        _lbmt_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT-LBMT"
+        _lbmt_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _lbmt_req and _lbmt_elig:
+            if rec.get("lbmt_readout_margin_transport") is not True:
+                raise RuntimeError("R376 eligible build did not activate margin transport")
+            if int(rec.get("lbmt_n_classes") or -1) != int(basis_record.get("n_old", 0) or 0):
+                raise RuntimeError("R376 margin reference does not cover all old classes")
+            _plbmt = getattr(self, "_lbmt_probe", None) or {}
+            _required_lbmt = ("lbmt_raw", "lbmt_scaled", "lbmt_scale",
+                              "lbmt_class_loss_mean", "lbmt_class_loss_std",
+                              "lbmt_class_loss_max", "lbmt_margin_abs_error")
+            for _key in _required_lbmt:
+                _vals = _plbmt.get(_key, [])
+                if not _vals or not all(math.isfinite(float(v)) for v in _vals):
+                    raise RuntimeError(f"R376 live margin probe {_key} is missing/non-finite")
+            rec["lbmt_diag_complete"] = True
+            rec["lbmt_loss_scale"] = {
+                k: {"n": len(_plbmt[k]), "mean": round(float(np.mean(_plbmt[k])), 6),
+                    "last": round(float(_plbmt[k][-1]), 6)}
+                for k in _required_lbmt
+            }
+        else:
+            rec["lbmt_diag_complete"] = False
         _p022 = getattr(self, "_ecafr_probe", None) or {}
         _p022 = {k: v for k, v in _p022.items() if k.startswith("c022_") and v}
         if _p022:

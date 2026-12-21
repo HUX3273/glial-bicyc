@@ -2378,6 +2378,31 @@ class LEBTController(torch.nn.Module):
             rec["c022_diag_complete"] = True
         else:
             rec["c022_diag_complete"] = False
+        # R375 fail-closed evidence: the exact Fisher basis and the new
+        # angular/radial-moment objective must both be live on every eligible task.
+        _r375_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "QMC-GC-C016-RMT"
+        _r375_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _r375_req and _r375_elig:
+            if rec.get("r375_readout_moment_transport") is not True:
+                raise RuntimeError("R375 eligible build did not activate readout-moment transport")
+            if rec.get("old_basis_src") != "mahalanobis_predictive_fisher":
+                raise RuntimeError("R375 eligible build did not use predictive-Fisher old basis")
+            _p375 = getattr(self, "_ecafr_probe", None) or {}
+            _required_r375 = ("r375_ang_raw", "r375_ang_ref", "r375_ang_scale",
+                              "r375_rad_raw", "r375_rad_ref", "r375_rad_scale",
+                              "r375_mse_ref", "r375_loss")
+            for _key in _required_r375:
+                _vals = _p375.get(_key, [])
+                if not _vals or not all(math.isfinite(float(v)) for v in _vals):
+                    raise RuntimeError(f"R375 live loss probe {_key} is missing/non-finite")
+            rec["r375_diag_complete"] = True
+            rec["r375_loss_scale"] = {
+                k: {"n": len(_p375[k]), "mean": round(float(np.mean(_p375[k])), 6),
+                    "last": round(float(_p375[k][-1]), 6)}
+                for k in _required_r375
+            }
+        else:
+            rec["r375_diag_complete"] = False
         _p022 = getattr(self, "_ecafr_probe", None) or {}
         _p022 = {k: v for k, v in _p022.items() if k.startswith("c022_") and v}
         if _p022:

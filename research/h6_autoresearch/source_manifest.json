@@ -53,8 +53,9 @@
   "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4",
   "src/utils.py": "7903b2c9cc38d6fa8bf0f4675c252cce57322c4aa8bb9015b0d97adad79252f3"
  },
+ "foundation_commit": "the HEAD commit that introduces this file (see git log -1 -- research/h6_autoresearch/source_manifest.json)",
  "generated_utc": "2026-12-21T13:04:28Z",
  "manifest_sha256": "83be7410f66c28aa948e3de2d4c224950efda83cab62aeb2c1c0eb8e891c2431",
  "n_files": 51,
- "note": "Working-tree source manifest at foundation construction; the commit SHA is recorded after committing."
+ "note": "Source manifest (src, fsccl74, fsccl61/pipeline; runner-identical algorithm) of the foundation working tree. This file is added by the foundation commit itself; the lifecycle state records its SHA as foundation_sha."
 }

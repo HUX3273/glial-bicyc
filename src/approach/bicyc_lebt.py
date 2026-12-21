@@ -1077,6 +1077,14 @@ class Appr(OfficialAppr):
                 if "scale" in _pst:
                     ctl.probe("c020_scale", _pst["scale"])
                     ctl.probe("c020_dose", _pst["dose"])
+            elif _w is None and getattr(ctl, "_readout_moment_transport", False):
+                # R375: readout-aligned tangent transport plus distributional
+                # radial calibration.  This keeps the old Gaussian radius
+                # moments without pinning each current sample to its old radius.
+                L_new2old, _rmt = ctl.readout_moment_transport_loss(z_old, z_old_hat)
+                for _key, _value in _rmt.items():
+                    if isinstance(_value, (int, float)):
+                        ctl.probe(_key, float(_value))
             elif _w is None and getattr(ctl, "_angular_transport", False):
                 # C022: the D-direction anchor measured on L2-normalised features,
                 # i.e. in the geometry the official Bayes readout consumes.  Same

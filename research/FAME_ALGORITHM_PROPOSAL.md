@@ -96,7 +96,7 @@ Storing (a_i\in\mathbb R^p) for every retained facet would cost (O(Kp)), which i
 \epsilon_i=\|a_i-\tilde a_i\|_2.
 \]
 
-The top-(k) indices and values are retained; the full gradient is discarded. The scalar (\epsilon_i) is computed from the exact residual before discarding it. The affine intercept is then
+The top-(k) indices and fp16 values are retained; the full gradient is discarded. The scalar (\epsilon_i) is computed against the final stored vector, so it includes both dropped coordinates and fp16 quantization error. The affine intercept is then
 
 \[
 b_i=m_i-\tilde a_i^\top\theta_i.

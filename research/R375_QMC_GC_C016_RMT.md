@@ -1,7 +1,7 @@
 # R375 — QMC-GC-C016-RMT: readout-aligned moment transport
 
 **Branch:** `brain/r375-qmc-gc-c016-radial-moment-transport`  
-**Current source HEAD:** `a778496d9e8e783f164aa87835c2746c11802401`  
+**Current source HEAD:** `ec171e3776b08060f08c7b625975267d586301c3`  
 **Base:** `executor/h6-autoresearch` at R374 final report commit `a957776de15ec069ed71364f390dd3b782b725fe`  
 **Candidate ID:** `QMC-GC-C016-RMT`  
 **Status:** Brain implementation complete; not yet tested or trained by Executor.  
@@ -111,7 +111,7 @@ These are design hypotheses, not claimed results. The first experiment should ju
 - Registered the candidate in `pgq_state.VARIANT_TO_MODE` and the runner's QMC seed/diagnostic allowlists.
 - Wired the objective into the existing H6 `_distill_routed` D-anchor selection.
 - Added fail-closed runtime checks for candidate activation, predictive-Fisher basis, QMC-GC state mode, and native APG retention.
-- Added per-task RMT activation and finite-loss/dose telemetry.
+- Added per-task RMT activation and finite-loss/dose telemetry; task-local probes are reset at each eligible build and fail closed if any required objective/dose field is missing.
 - Added `tests/test_h6_readout_moment.py` with geometry, dose, gradient, config and QMC identity tests.
 
 No tests were executed by Brain. No training or GPU experiment was run.

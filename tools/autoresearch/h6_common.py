@@ -96,14 +96,29 @@ def repo_clean(repo=None) -> bool:
 
 
 def source_manifest(repo=None):
-    """Mirror fsccl74/run_h6_reset.py source_manifest() exactly."""
+    """Mirror fsccl74/run_h6_reset.py source_manifest() exactly.
+
+    The runner on the Linux server hashes the checked-out working-tree bytes.
+    On this Windows checkout core.autocrlf may materialise some text files with
+    CRLF, which would change those hashes.  We therefore hash the Git blob
+    bytes (the exact bytes the server checks out), not the Windows worktree.
+    """
     repo = pathlib.Path(repo or ROOT)
-    raw = git("ls-files", "src", "fsccl74", "fsccl61/pipeline", cwd=repo)
+    raw = git("ls-files", "-s", "src", "fsccl74", "fsccl61/pipeline", cwd=repo)
     files = {}
-    for rel in [line.strip() for line in raw.splitlines() if line.strip()]:
-        p = repo / rel
-        if p.is_file():
-            files[rel] = sha256_file(p)
+    for line in raw.splitlines():
+        if "\t" not in line:
+            continue
+        meta, rel = line.split("\t", 1)
+        parts = meta.split()
+        if len(parts) < 3:
+            continue
+        blob = subprocess.run(
+            ["git", "cat-file", "blob", parts[1]],
+            cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
+        )
+        if blob.returncode == 0:
+            files[rel] = hashlib.sha256(blob.stdout).hexdigest()
     payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return {
         "files": files,

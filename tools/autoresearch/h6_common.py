@@ -146,7 +146,7 @@ def ssh_run(cmd: str, timeout=180, check=True):
     return proc.returncode, out, err
 
 
-def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote]"):
+def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote]", quiet: bool = False):
     """Run a remote command, echo stdout lines, return (rc, stdout, stderr)."""
     proc = subprocess.Popen(
         SSH_BASE + [cmd],
@@ -173,7 +173,7 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
                 break
             text = line.decode("utf-8", "replace").rstrip("\r\n")
             chunks.append(line)
-            if text.strip():
+            if text.strip() and not quiet:
                 print("%s %s" % (prefix, text), flush=True)
             if deadline is not None and time.time() > deadline:
                 proc.kill()
@@ -229,14 +229,21 @@ def sync_worktree(sha: str, timeout=2400) -> str:
     url = "ssh://%s%s" % (SERVER["host"], SERVER["bare_repo"])
     git("push", "--quiet", url, "+%s:refs/heads/ar-verify" % sha, timeout=timeout)
     wt = worktree_path(sha)
-    cmd = (
-        "rm -rf {wt} && git clone -q --shared --no-checkout {bare} {wt} && "
-        "git -C {wt} checkout -q {sha} && git -C {wt} rev-parse HEAD"
-    ).format(wt=wt, bare=SERVER["bare_repo"], sha=sha)
-    rc, out, err = ssh_run(cmd, timeout=600)
-    got = out.strip().splitlines()[-1].strip() if out.strip() else ""
-    if got != sha:
-        raise RuntimeError("remote worktree HEAD mismatch: expected %s got %s (%s)" % (sha, got, err[:500]))
+    check = (
+        "if [ -d {wt}/.git ] && [ \"$(git -C {wt} rev-parse HEAD 2>/dev/null)\" = \"{sha}\" ] && "
+        "[ -z \"$(git -C {wt} status --porcelain 2>/dev/null)\" ]; then echo REUSE; else echo REBUILD; fi"
+    ).format(wt=wt, sha=sha)
+    rc, out, err = ssh_run(check, timeout=60)
+    state = out.strip().splitlines()[-1].strip() if out.strip() else ""
+    if state != "REUSE":
+        cmd = (
+            "rm -rf {wt} && git clone -q --shared --no-checkout {bare} {wt} && "
+            "git -C {wt} checkout -q {sha} && git -C {wt} rev-parse HEAD"
+        ).format(wt=wt, bare=SERVER["bare_repo"], sha=sha)
+        rc, out, err = ssh_run(cmd, timeout=600)
+        got = out.strip().splitlines()[-1].strip() if out.strip() else ""
+        if got != sha:
+            raise RuntimeError("remote worktree HEAD mismatch: expected %s got %s (%s)" % (sha, got, err[:500]))
     return wt
 
 

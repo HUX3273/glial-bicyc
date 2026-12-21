@@ -144,7 +144,7 @@ def main():
     test_cmd = (
         "cd {wt} && PYTHONPATH=src LD_LIBRARY_PATH={lib}:$LD_LIBRARY_PATH {py} -m unittest discover -s tests"
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python())
-    rc, out, err = C.ssh_run_stream(test_cmd, timeout=2400, log_path=str(art_dir / "guard_tests.log"), prefix="[tests]")
+    rc, out, err = C.ssh_run_stream(test_cmd, timeout=2400, log_path=str(art_dir / "guard_tests.log"), prefix="[tests]", quiet=True)
     tail = (out.strip().splitlines() or [""])[-1]
     check("unit_tests", rc == 0, "rc=%s %s" % (rc, tail[-160:]))
 

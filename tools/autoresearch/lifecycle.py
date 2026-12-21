@@ -188,30 +188,6 @@ def initial_hypothesis(state):
     return "Next mechanism from the failure analysis of the previous candidate"
 
 
-def create_next_candidate(state):
-    cid = "C%03d" % state["next_index"]
-    state["next_index"] += 1
-    parent = state["best_checkpoint"]
-    cand = {
-        "id": cid,
-        "parent_sha": parent["sha"],
-        "parent_candidate": parent.get("candidate_id", "foundation"),
-        "hypothesis": initial_hypothesis(state),
-        "status": "new",
-        "branch": "ar/%s-10ep" % cid,
-        "trials_seen": [],
-        "trials": [],
-        "launch_attempts": 0,
-        "created_at": utc(),
-        "updated_at": utc(),
-    }
-    state["candidates"][cid] = cand
-    state["current_candidate"] = cid
-    save_state(state)
-    log("created candidate %s parent=%s" % (cid, cand["parent_sha"][:12]))
-    return cand
-
-
 def checkout_candidate_branch(cand):
     if C.git("status", "--porcelain").strip():
         raise RuntimeError("working tree is not clean; cannot switch to candidate branch")
@@ -425,13 +401,14 @@ def pick_next_from_failure(state):
     if prev is not None:
         prev_failure = (prev.get("failure_context") or prev.get("failure_reason") or "")
         prev_failure = "Previous candidate %s ended %s. " % (prev_id, prev.get("status")) + prev_failure
+    hypothesis = initial_hypothesis(state)
     state["next_index"] += 1
     parent = state["best_checkpoint"]
     cand = {
         "id": cid,
         "parent_sha": parent["sha"],
         "parent_candidate": parent.get("candidate_id", "foundation"),
-        "hypothesis": initial_hypothesis(state),
+        "hypothesis": hypothesis,
         "status": "new",
         "branch": "ar/%s-10ep" % cid,
         "trials_seen": [],

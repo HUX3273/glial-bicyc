@@ -4,6 +4,7 @@ import torch
 
 from approach.h6_readout_moment import readout_moment_transport_loss
 from approach.glia61.config import candidate_h6_config
+from approach.pgq_state import validate_quadrature_config
 
 
 class ReadoutMomentTransportTests(unittest.TestCase):
@@ -19,6 +20,13 @@ class ReadoutMomentTransportTests(unittest.TestCase):
         self.assertTrue(cfg.use_readout_moment_transport)
         self.assertFalse(cfg.disable_apg_routing)
         self.assertFalse(getattr(cfg, "use_sgcp", False))
+
+    def test_qmc_gc_candidate_seed_identity_is_registered(self):
+        ident = validate_quadrature_config(
+            "QMC-GC-C016-RMT", "qmc_gaussian_closure", 10000, 64,
+            "full", "2", "0")
+        self.assertEqual(ident["run_seed"], 2)
+        self.assertEqual(ident["mode"], "qmc_gaussian_closure")
 
     def test_exact_coordinate_mse_decomposition_reference(self):
         x = torch.randn(32, 64)

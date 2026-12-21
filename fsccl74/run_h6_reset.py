@@ -342,7 +342,7 @@ def main() -> int:
     os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
     os.environ["GLIA_H6_A_RMAR"] = str(args.a_rmar)
     _r341_variant = str(args.h6_variant).strip() or "legacy"
-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C016-RMT") or str(args.margin_arm) != "off":
+    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C016-RMT", "QMC-GC-C016-RMT-LBMT") or str(args.margin_arm) != "off":
         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
         # never from task index / protocol / class age / future information.
         os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))

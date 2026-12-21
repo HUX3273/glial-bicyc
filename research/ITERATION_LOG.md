@@ -4893,3 +4893,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Stage1（10ep seed0 有效 run）。** P0 A_last 18.96 vs 17.53（+1.43）、A_inc 30.498 vs 30.094（+0.405）、F_last 8.76 vs 10.24（−1.48）、终局 **8/10** → 四门槛全过。P3 A_last 8.62 vs 7.42（+1.20）、A_inc 21.737 vs 20.947（+0.790），但 **F_last 13.19 vs 12.78（+0.41）**、终局 **13/20** → 两门槛失败。SBGCP 诊断：P0 conflict 0.517/gate 0.062/blocks 6.0/plastic 0.0320→0.0318；P3 conflict 0.515/gate 0.095/blocks 3.93/plastic 0.0361→0.0359；KD 不变、zero-norm 0，逐模式冲突 ~0.50–0.53、attenuation P0 0.099→0.020 / P3 0.113→0.062。谱块算子确实激活且非扩张，但未清 P3 门槛。
 
 **停止。** 未调参、未进 30ep/200ep。交付 `research/r372_forensics/`（报告+Stage0 verification+Stage1 outputs+逐模式诊断+脚本）。结果 `7da3b274b9d23231f69f1afa0711ad6f59ff56a0`，交 Brain 裁决。
+
+---
+
+## R371 200ep × 3 seeds 完成：P0/P3 在 A_last/A_inc 与覆盖率均未通过；F_last 明显改善但属于 gap compression，正式预算下无准确率收益
+
+**授权与执行。** 用户明确选择 R371 200ep×3 覆盖 Stage1 失败结论；6 组全部 rc=0，候选 HEAD `91e770d4`，未调参/未重跑 B0。两个误 tag 14s 作业归档 `*_MISTAG_ABORTED`。配对基线：P0 `B0H6W_200ep_20261213`、P3 `ALIGNED200_P3_20261214`，canonical `acc_tag` 矩阵经 `official_metrics.py` 计算。
+
+**结果（candidate−B0）。** P0 seeds 0/1/2：A_last −1.55/−1.42/−0.77（mean −1.247±0.418）、A_inc −0.206/−0.183/−0.207（mean −0.199±0.014）、F_last −0.88/−0.79/−1.72（mean −1.130±0.513），终局正向 4/2/5（均<7）。P3：A_last −0.10/+0.31/−0.87（mean −0.220±0.599）、A_inc −0.916/−0.634/−0.749（mean −0.767±0.142）、F_last −4.82/−6.03/−5.25（mean −5.367±0.613），终局 10/11/9（均<14）。10ep 的 P3 F_last +0.06 窄缺口未转化为 200ep 收益；正式预算下两协议准确率均失败，只有 F gap 压缩。
+
+**SGCP 诊断。** P0 conflict 0.647/0.661/0.655、gate 0.290/0.290/0.286、plastic 0.0252→0.0241；P3 conflict 0.619/0.611/0.622、gate 0.247/0.240/0.246、plastic 0.0206→0.0193；KD 不变、zero-norm 0。算子强激活但未避免准确率损失。全部矩阵/日志/manifests/诊断保留于 `research/r371_forensics/outputs/` 与服务器 `runs/R371_SGCP200_*`。结果 `5ea2bf8627c63bb75238c369147c6c0993e5b6b1`，交 Brain 裁决。

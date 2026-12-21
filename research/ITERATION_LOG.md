@@ -4903,3 +4903,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **结果（candidate−B0）。** P0 seeds 0/1/2：A_last −1.55/−1.42/−0.77（mean −1.247±0.418）、A_inc −0.206/−0.183/−0.207（mean −0.199±0.014）、F_last −0.88/−0.79/−1.72（mean −1.130±0.513），终局正向 4/2/5（均<7）。P3：A_last −0.10/+0.31/−0.87（mean −0.220±0.599）、A_inc −0.916/−0.634/−0.749（mean −0.767±0.142）、F_last −4.82/−6.03/−5.25（mean −5.367±0.613），终局 10/11/9（均<14）。10ep 的 P3 F_last +0.06 窄缺口未转化为 200ep 收益；正式预算下两协议准确率均失败，只有 F gap 压缩。
 
 **SGCP 诊断。** P0 conflict 0.647/0.661/0.655、gate 0.290/0.290/0.286、plastic 0.0252→0.0241；P3 conflict 0.619/0.611/0.622、gate 0.247/0.240/0.246、plastic 0.0206→0.0193；KD 不变、zero-norm 0。算子强激活但未避免准确率损失。全部矩阵/日志/manifests/诊断保留于 `research/r371_forensics/outputs/` 与服务器 `runs/R371_SGCP200_*`。结果 `5ea2bf8627c63bb75238c369147c6c0993e5b6b1`，交 Brain 裁决。
+
+---
+
+## R374 三臂因果实验：Stage0/1/2 完成，Stage3 已启动
+
+**Stage0。** PR #58 HEAD `2c410eb6`，clean worktree；focused（r374_apg_control + h6_sgcp + h6_invariant_ops）44/44、full 135/135 OK；三臂注册与配置隔离验证 A=QMC-GC-C003-APG（原生 APG）、B=QMC-GC-C019（identity）、C=QMC-GC-SGCP；A 臂 `_current_operator`/`_route_features` 无候选劫持，保留原生 APG 路径；runner seed/diag allowlist + zero-epoch env.json + pgq diag 通过。
+
+**Stage1 复用。** A 复用 R368 QMC-GC-C003 10ep，B 复用 R369 QMC-GC-C003-C019，C 复用 R371 QMC-GC-C003-SGCP；配置交叉核验显示 A 与 R368 原臂仅在新增 `use_sgcp=False` 字段上不同，B/C 与 R374 注册完全一致。10ep P0 三臂 A_last 18.86/18.91/18.93，P3 8.84/8.99/8.71；P3 覆盖 12/14/14。
+
+**Stage2（30ep×3 seeds，18 格）。** 三臂 18 格全部完成；B_P0_s0（GPU1）与 C_P0_s0（GPU0）因 CUDA illegal instruction 失败，日志/manifest/run dir 归档 `*_CUDA_ERROR` 并分别在 GPU6/GPU7 重跑 rc=0。均值差（candidate−B0）：P0 A_last A/B/C −0.083/+0.033/−0.063，A_inc +0.131/+0.177/+0.146，F_last +0.400/+0.530/+0.490，覆盖 A 4/4/5、B 4/6/7、C 4/5/7；P3 A_last +1.123/+1.193/+1.210，A_inc +0.508/+0.614/+0.598，F_last −0.107/−0.057/−0.160，覆盖 A 12/13/12、B 13/13/13、C 13/13/12。30ep 三臂尚未出现明显路由分化；B 的 diagonal/peak 在两协议上均略优于 A/C，但幅度小。
+
+**Stage3。** 已启动 A/B 两臂 × P0/P3 × seeds 0/1/2 共 12 个 200ep 新 run（GPU0–5），C 臂复用 R371 已完成 6 组 200ep。结果完成后再做三臂正式归因。脚本与记录 `e031aa79c5719435af86778dd8df38f43b706169`，交 Brain 追踪。

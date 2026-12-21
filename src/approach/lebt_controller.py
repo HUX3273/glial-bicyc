@@ -1133,6 +1133,7 @@ class LEBTController(torch.nn.Module):
                 raise RuntimeError("R375 preserves native H6 APG routing")
         self._readout_moment_transport = _rmt_on
         self._rmt_state = {"angular": {}, "radial": {}} if _rmt_on else None
+        self._rmt_probe = {} if _rmt_on else None
         # ECAF: freeze the build-time D router as the capture floor, then (re)create
         # the class-level glial state for THIS task. Capture is per-engram, so the
         # state must be sized to the old classes only and start from zero.
@@ -1918,7 +1919,11 @@ class LEBTController(torch.nn.Module):
             raise RuntimeError("R375 readout-moment transport requested while inactive")
         if getattr(self, "_rmt_state", None) is None:
             raise RuntimeError("R375 dose state was not initialized by build()")
-        return readout_moment_transport_loss(z_ref, z_map, self._rmt_state)
+        loss, stats = readout_moment_transport_loss(z_ref, z_map, self._rmt_state)
+        for key, value in stats.items():
+            if isinstance(value, (int, float)):
+                self._rmt_probe.setdefault(key, []).append(float(value))
+        return loss, stats
 
     def ecafr_engram_loss(self, A_g, d_routed, st, w):
         """Engram-supported A training (Brain §2 mechanism 2).
@@ -2387,7 +2392,7 @@ class LEBTController(torch.nn.Module):
                 raise RuntimeError("R375 eligible build did not activate readout-moment transport")
             if rec.get("old_basis_src") != "mahalanobis_predictive_fisher":
                 raise RuntimeError("R375 eligible build did not use predictive-Fisher old basis")
-            _p375 = getattr(self, "_ecafr_probe", None) or {}
+            _p375 = getattr(self, "_rmt_probe", None) or {}
             _required_r375 = ("r375_ang_raw", "r375_ang_ref", "r375_ang_scale",
                               "r375_rad_raw", "r375_rad_ref", "r375_rad_scale",
                               "r375_mse_ref", "r375_loss")

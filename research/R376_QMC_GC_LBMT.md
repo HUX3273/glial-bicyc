@@ -114,10 +114,12 @@ No posterior KL, new trainable module, replay, controller, task-index schedule, 
    PYTHONPATH=src python -m unittest discover -s tests -v
    ```
 3. Verify candidate config: QMC-GC, C016 predictive Fisher, adaptive rank 2–12/soft mask, RMT on, LBMT on, native APG on, SGCP off.
-4. Run zero-epoch P0 seed0 identity probe. Confirm variant, run seed, `lambda_bi=2.95`, QMC identity and output artifacts.
-5. On a real eligible batch, verify frozen references contain all old classes, every class has (K=\min(4,C-1)) competitors, `lbmt_active=true`, finite margin loss/dose/dispersion, and task-local diagnostics reset correctly.
+4. Run the zero-epoch identity probe (adapt `--gpu` and `--run-root` to the Executor's available device/storage):
+   `python fsccl74/run_h6_reset.py --arm H6-RESET --seed 0 --gpu 1 --protocol P0 --nepochs 0 --h6-variant QMC-GC-C016-RMT-LBMT --run-root <unique-r376-stage0-root>`
+   Confirm variant, run seed, `lambda_bi=2.95`, QMC identity and output artifacts. This verifies runner identity only; it does not claim the LBMT path was exercised.
+5. Stage 1's first eligible incremental-task batch must verify that frozen references cover all old classes, every class has (K=\min(4,C-1)) competitors, `lbmt_active=true`, and margin loss/dose/dispersion are finite. Confirm task-local diagnostics reset correctly.
 6. Verify gradients reach both existing adapter maps through (D_g(A_g(\mu))); no gradient reaches means, precision matrices, or competitor selection. Confirm no replay/image access and no change to evaluator/readout.
-7. Check RMT and LBMT scalar dose telemetry: the combined D-anchor should remain on the RMT reference scale; no non-finite or cap-saturated scale is allowed.
+7. Check RMT and LBMT scalar dose telemetry: the combined D-anchor should remain on the RMT reference scale; persistent non-finite or cap-saturated scaling is a stop condition.
 
 Stage 0 failure stops; no training.
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:33:59Z
+Generated (snapshot): 2026-12-22T14:34:46Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:33:59Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:33:38Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-22T14:34:28Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `403d33fb684d` |
+| last_verified_live_commit (previous) | `8ec877608136` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,22 +83,22 @@ Generated (snapshot): 2026-12-22T14:33:59Z
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1405)
+## Latest events (last 12 of 1429)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1394 | 2026-12-22T14:30:15Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
-| 1395 | 2026-12-22T14:30:15Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
-| 1396 | 2026-12-22T14:30:15Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
-| 1397 | 2026-12-22T14:30:15Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
-| 1398 | 2026-12-22T14:30:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1399 | 2026-12-22T14:30:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1400 | 2026-12-22T14:31:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1401 | 2026-12-22T14:32:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1402 | 2026-12-22T14:33:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1403 | 2026-12-22T14:33:21Z | EVIDENCE_SYNC_PENDING | C900 | 10ep | None | SYNC_PENDING |
-| 1404 | 2026-12-22T14:33:21Z | EVIDENCE_ARCHIVED | C900 | 10ep | None | ARCHIVED |
-| 1405 | 2026-12-22T14:33:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1418 | 2026-12-22T14:34:34Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
+| 1419 | 2026-12-22T14:34:34Z | CELL_FAILED | C900 | 30ep | P0_s0 | FAILED_INFRA |
+| 1420 | 2026-12-22T14:34:34Z | CELL_RETRYING | C900 | 30ep | P0_s0 | RETRYING |
+| 1421 | 2026-12-22T14:34:34Z | CELL_FAILED | C900 | 30ep | P3_s0 | FAILED_INFRA |
+| 1422 | 2026-12-22T14:34:34Z | CELL_RETRYING | C900 | 30ep | P3_s0 | RETRYING |
+| 1423 | 2026-12-22T14:34:34Z | CELL_QUEUED | C900 | 30ep | P0_s0 | QUEUED |
+| 1424 | 2026-12-22T14:34:34Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
+| 1425 | 2026-12-22T14:34:34Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
+| 1426 | 2026-12-22T14:34:34Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
+| 1427 | 2026-12-22T14:34:34Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
+| 1428 | 2026-12-22T14:34:34Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
+| 1429 | 2026-12-22T14:34:34Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
 
 ## Next planned transition / notes
 

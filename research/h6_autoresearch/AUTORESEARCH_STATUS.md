@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T13:22:17Z
+Generated (snapshot): 2026-12-22T13:22:32Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-22T13:22:17Z
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **RUNNING_30EP** |
 | heartbeat_utc | 2026-12-22T13:22:02Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b4f34d098a9b` |
+| last_verified_live_commit (previous) | `2a4613ad8169` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,13 +30,20 @@ Generated (snapshot): 2026-12-22T13:22:17Z
 | candidate_code_sha | `ef8aefd15798877573367f492ba99365395a65df` |
 | direction / hypothesis | lebt_basis_geometry / Whitening the stored class-centre between-class scatter by stored within-class covariance yields a stable, information-bearing old-space discriminative basis; c |
 | current_stage | 30ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-22T13:22:06Z", "candidate": "C007", "decision_id": "D0010", "evidence_commit": "92bcdb93f966185883f8c0eb2f944fdd38c2bfa8", "gate_pass": true, "gate_policy": "v2", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4398095238095294, "P0.d_A_last": 1.3900000000000006, "P0.d_F_last": 1.7200000000000006, "P3.d_A_inc": 0.9117752899834954, "P3.d_A_last": 1.6799999999999997, "P3.d_F_last": 0.33999999999999986}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `92bcdb93f966` |
+
+### Cells (30ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -73,15 +80,10 @@ Generated (snapshot): 2026-12-22T13:22:17Z
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 
-## Latest events (last 12 of 75)
+## Latest events (last 12 of 80)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 64 | 2026-12-22T13:21:43Z | EVIDENCE_GENERATING | C007 | 10ep | None | GENERATING |
-| 65 | 2026-12-22T13:21:43Z | EVIDENCE_LOCAL_VALIDATED | C007 | 10ep | None | LOCAL_VALIDATED |
-| 66 | 2026-12-22T13:22:06Z | EVIDENCE_REMOTE_VERIFIED | C007 | 10ep | None | REMOTE_VERIFIED |
-| 67 | 2026-12-22T13:22:06Z | EVIDENCE_ARCHIVED | C007 | 10ep | None | ARCHIVED |
-| 68 | 2026-12-22T13:22:06Z | STATE_TRANSITION | C007 | 10ep | None | EVALUATING_10EP_GATE |
 | 69 | 2026-12-22T13:22:06Z | CELL_ARCHIVED | C007 | 10ep | P0_s0 | ARCHIVED |
 | 70 | 2026-12-22T13:22:06Z | CELL_ARCHIVED | C007 | 10ep | P3_s0 | ARCHIVED |
 | 71 | 2026-12-22T13:22:06Z | GATE_EVALUATED | C007 | 10ep | None | STAGE_PASSED |
@@ -89,6 +91,11 @@ Generated (snapshot): 2026-12-22T13:22:17Z
 | 73 | 2026-12-22T13:22:06Z | GATE_PASSED | C007 | 10ep | None | STAGE_PASSED |
 | 74 | 2026-12-22T13:22:06Z | STATE_TRANSITION | C007 | 10ep | None | RUNNING_30EP |
 | 75 | 2026-12-22T13:22:06Z | CANDIDATE_PROMOTED | C007 | 10ep | None | STAGE_PASSED |
+| 76 | 2026-12-22T13:22:32Z | STAGE_STARTED | C007 | 30ep | None | RUNNING |
+| 77 | 2026-12-22T13:22:32Z | CELL_QUEUED | C007 | 30ep | P0_s0 | QUEUED |
+| 78 | 2026-12-22T13:22:32Z | CELL_STARTED | C007 | 30ep | P0_s0 | RUNNING |
+| 79 | 2026-12-22T13:22:32Z | CELL_QUEUED | C007 | 30ep | P3_s0 | QUEUED |
+| 80 | 2026-12-22T13:22:32Z | CELL_STARTED | C007 | 30ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

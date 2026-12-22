@@ -21,7 +21,7 @@
     "stage": "10ep",
     "state": "NOT_STARTED",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T10:49:34Z"
+    "updated_utc": "2026-12-22T10:52:20Z"
    },
    "P3_s0": {
     "attempt": 0,
@@ -33,7 +33,7 @@
     "stage": "10ep",
     "state": "NOT_STARTED",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T10:49:34Z"
+    "updated_utc": "2026-12-22T10:52:20Z"
    }
   }
  },
@@ -43,36 +43,19 @@
  "current_candidate": "C006",
  "current_cell_status": "NOT_STARTED",
  "current_error": null,
- "current_protocol": "P3",
- "current_seed": 0,
+ "current_protocol": null,
+ "current_seed": null,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
  "heartbeat_utc": null,
- "last_stage_gate": {
-  "at": "2026-12-22T10:49:35Z",
-  "candidate": "C005",
-  "decision_id": "D0009",
-  "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
-  "gate_pass": false,
-  "gate_policy": "v2",
-  "stage": "30ep",
-  "vector": {
-   "P0.d_A_inc": 0.022277777777777175,
-   "P0.d_A_last": -0.28999999999999915,
-   "P0.d_F_last": -0.589999999999999,
-   "P3.d_A_inc": 0.3578505601510713,
-   "P3.d_A_last": 0.9599999999999991,
-   "P3.d_F_last": 0.03500000000000014
-  },
-  "verdict": "ALGORITHM_GATE_FAILED"
- },
- "last_updated_utc": "2026-12-22T10:49:35Z",
- "last_verified_evidence_commit": null,
- "last_verified_live_commit": null,
- "last_verified_sync_commit": null,
+ "last_stage_gate": null,
+ "last_updated_utc": "2026-12-22T10:52:21Z",
+ "last_verified_evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
+ "last_verified_live_commit": "36c1449923a8c32587f4127cfadb0ccf455b3af9",
+ "last_verified_sync_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
  "live_sync_error": null,
  "live_sync_pending": false,
- "live_sync_status": "NOT_PUBLISHED",
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "foundation+repair",

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T10:49:35Z
+Generated (snapshot): 2026-12-22T10:52:20Z
 
 ## Controller
 
@@ -16,8 +16,8 @@ Generated (snapshot): 2026-12-22T10:49:35Z
 | heartbeat_utc | None |
 | heartbeat freshness | **MISSING** (age n/a s, stale after 900 s) |
 | process_alive (as of heartbeat) | False |
-| live_sync_status | NOT_PUBLISHED |
-| last_verified_live_commit (previous) | `None` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `36c1449923a8` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,13 +30,13 @@ Generated (snapshot): 2026-12-22T10:49:35Z
 | candidate_code_sha | `None` |
 | direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
+| current_protocol / seed | None / None |
 | cells completed / total | **0 / 2** |
 | current_cell_status | NOT_STARTED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-22T10:49:35Z", "candidate": "C005", "decision_id": "D0009", "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137", "gate_pass": false, "gate_policy": "v2", "stage": "30ep", "vector": {"P0.d_A_inc": 0.022277777777777175, "P0.d_A_last": -0.28999999999999915, "P0.d_F_last": -0.589999999999999, "P3.d_A_inc": 0.3578505601510713, "P3.d_A_last": 0.9599999999999991, "P3.d_F_last": 0.03500000000000014}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| last_stage_gate | `null` |
 | evidence_sync_status | **NOT_CREATED** |
-| last_verified_evidence_commit | `None` |
+| last_verified_evidence_commit | `7ba6945644a3` |
 
 ### Cells (10ep)
 

@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""H6 multi-protocol / two-seed 10ep search verify for codex-autoresearch.
+"""H6 multi-protocol / stage-dependent-seed 10ep verify for Executor-native autoresearch (formerly codex-autoresearch).
 
-Seed policy (effective 2026-12-22, supersedes the earlier 3-seed protocol):
-every budget (10ep / 30ep / 200ep) uses ONLY seeds 0 and 1.  Seed 2 is
-prohibited.  Candidate and official B0 are paired on the same
-(protocol, budget, seed).
+Seed policy v3 (stage-dependent, effective 2026-12-22, supersedes the
+uniform 2-seed rule): 10ep and 30ep run seed 0 ONLY; 200ep runs seeds 0 and 1.
+Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere.
+Candidate and official B0 are paired on the same (protocol, budget, seed).
 
-Measurement: H6-AR candidate arm at 10 epochs on the two repository-registered
-protocols P0 (T10) and P3 (T20) and seeds 0,1 (4 training cells), executed on
-the GPU server through tools/autoresearch/remote_runner.py.  Canonical metrics
-are recomputed from the raw task-level acc_tag matrices with
-src/official_metrics.py and compared with the protocol/budget/seed-matched
-official B0-H6WEIGHT reference in tools/autoresearch/reference/.
+Measurement: H6-AR candidate arm at 10 epochs (screening) on P0 (T10) and
+P3 (T20) with seed 0 only (2 training cells), executed on the GPU server
+through tools/autoresearch/remote_runner.py.  Canonical metrics are
+recomputed from the raw task-level acc_tag matrices with src/official_metrics.py
+and compared with the matched official B0-H6WEIGHT reference cells.
 
 Contract: exit 0 whenever measurement succeeds; the final non-empty stdout
 line is a JSON object with a finite ``search_score`` field.
@@ -64,9 +63,10 @@ def summary_lines(result):
                 cm["F_last"], sd["d_F_last"], ps["terminal_coverage_count"],
                 C.CFG["protocols"][proto]["num_tasks"]))
         md = po["mean_signed_deltas"]
-        out.append("[h6_verify] %s mean(2 seeds) d_A_last=%+.4f d_A_inc=%+.4f d_F_last=%+.4f coverage=%d/%d pass=%s" % (
-            proto, md["d_A_last"], md["d_A_inc"], md["d_F_last"], po["terminal_coverage_count"],
-            C.CFG["coverage_required"][proto], po["metrics_pass"] and po["coverage_pass"]))
+        out.append("[h6_verify] %s mean(%d seeds) d_A_last=%+.4f d_A_inc=%+.4f d_F_last=%+.4f coverage=%d/%d pass=%s" % (
+            proto, len(po.get("seeds") or []), md["d_A_last"], md["d_A_inc"], md["d_F_last"],
+            po["terminal_coverage_count"], C.CFG["coverage_required"][proto],
+            po["metrics_pass"] and po["coverage_pass"]))
     return out
 
 
@@ -108,10 +108,57 @@ def write_report(result_path, result, head):
         cfg_path = C.TOOLS / "stage_config.json"
         meta["config_sha256"] = C.sha256_text_normalized(cfg_path) if cfg_path.is_file() else "n/a"
         meta["result_sha256"] = C.sha256_text_normalized(result_path) if pathlib.Path(result_path).is_file() else "n/a"
-        rep = R.format_two_seed_report("H6 10ep two-seed screening — %s" % head[:12], result, meta)
+        scope = "single-seed screening" if len(result.get("seeds") or []) == 1 else "two-seed validation"
+        rep = R.format_stage_report("H6 10ep %s — %s" % (scope, head[:12]), result, meta)
         pathlib.Path(result_path).with_name("report.md").write_text(rep, encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         print("[h6_verify] report warning: %r" % (exc,), flush=True)
+
+
+def project_cached_seeds(cached, required_seeds):
+    """Derive a stage-policy artifact by selecting the required seeds from a
+    superset cached measurement (e.g. seed 0 from a historical 2-seed run).
+    No measurements are invented or retrained; raw per-seed entries are copied.
+    """
+    import copy as _copy
+    if list(cached.get("seeds") or []) == list(required_seeds):
+        return _copy.deepcopy(cached)
+    orig_seeds = [int(x) for x in cached.get("seeds") or []]
+    if not set(required_seeds).issubset(set(orig_seeds)):
+        return None
+    out = _copy.deepcopy(cached)
+    out["seeds"] = [int(x) for x in required_seeds]
+    out["derived_from_seed_policy"] = {
+        "original_seeds": orig_seeds, "derived_seeds": [int(x) for x in required_seeds],
+        "measured_head": cached.get("head"),
+        "provenance": cached.get("provenance"),
+        "note": "Filtered from a cached superset measurement; no retraining, no invented measurements.",
+    }
+    for proto in PROTOCOLS:
+        po = out["protocols"][proto]
+        per = [x for x in (po.get("per_seed") or []) if int(x.get("seed")) in required_seeds]
+        per.sort(key=lambda x: int(x.get("seed")))
+        if [int(x.get("seed")) for x in per] != [int(x) for x in required_seeds]:
+            return None
+        po["seeds"] = [int(x) for x in required_seeds]
+        po["per_seed"] = per
+        po["mean_candidate_metrics"] = {m: statistics.mean(x["candidate_metrics"][m] for x in per)
+                                        for m in METRICS}
+        po["mean_signed_deltas"] = {d: statistics.mean(x["signed_deltas"][d] for x in per)
+                                    for d in DELTA_KEYS}
+        k = C.CFG["protocols"][proto]["num_tasks"]
+        term_mean = [statistics.mean(x["terminal_deltas"][i] for x in per) for i in range(k)]
+        cov = sum(1 for d in term_mean if d > 0.0)
+        req = C.CFG["coverage_required"][proto]
+        po["mean_terminal_deltas"] = term_mean
+        po["terminal_coverage_count"] = cov
+        po["terminal_coverage_required"] = req
+        po["terminal_coverage"] = cov / float(k)
+        po["per_seed_coverage_counts"] = [x["terminal_coverage_count"] for x in per]
+        po["metrics_pass"] = all(v > 0.0 for v in po["mean_signed_deltas"].values())
+        po["coverage_pass"] = cov >= req
+        po["gate_pass"] = po["metrics_pass"] and po["coverage_pass"]
+    return out
 
 
 def main():
@@ -121,9 +168,12 @@ def main():
     args = ap.parse_args()
 
     t0 = time.time()
+    ok_pol, pol_errs = R.validate_seed_policy(C.CFG)
+    if not ok_pol:
+        fail("stage seed policy config invalid: %s" % "; ".join(pol_errs))
     seeds = seeds_for_stage(STAGE)
-    if seeds != [0, 1]:
-        fail("seed policy violated: stage %s seeds=%s (must be [0,1])" % (STAGE, seeds))
+    if seeds != [0]:
+        fail("seed policy violated: stage %s seeds=%s (v3 requires [0])" % (STAGE, seeds))
     head = C.git_head()
     branch = C.git_branch()
     if not C.repo_clean():
@@ -145,8 +195,9 @@ def main():
                 cached0 = json.loads(result_path.read_text(encoding="utf-8"))
             except Exception:
                 cached0 = None
-            if (cached0 and cached0.get("ok") and cached0.get("schema_version") in (2, 3)
-                    and cached0.get("head") == head and cached0.get("seeds") == seeds
+            if (cached0 and cached0.get("ok") and cached0.get("schema_version") in (2, 3, 4)
+                    and cached0.get("head") == head
+                    and set(seeds).issubset(set(int(x) for x in (cached0.get("seeds") or [])))
                     and cached0.get("manifest_sha256") == manifest["manifest_sha256"]
                     and cached0.get("variant") == args.variant and cached0.get("stage") == STAGE):
                 return cached0, False
@@ -160,7 +211,8 @@ def main():
                     c = json.loads(p.read_text(encoding="utf-8"))
                 except Exception:
                     continue
-                if (c.get("ok") and c.get("schema_version") in (2, 3) and c.get("seeds") == seeds
+                if (c.get("ok") and c.get("schema_version") in (2, 3, 4)
+                        and set(seeds).issubset(set(int(x) for x in (c.get("seeds") or [])))
                         and c.get("manifest_sha256") == manifest["manifest_sha256"]
                         and c.get("variant") == args.variant and c.get("stage") == STAGE
                         and c.get("head") != head):
@@ -186,7 +238,16 @@ def main():
                 head[:12], str(measured_head)[:12]), flush=True)
         else:
             print("[h6_verify] reusing cached artifact for %s" % head[:12], flush=True)
-        cached["schema_version"] = 3
+        projected = project_cached_seeds(cached, seeds)
+        if projected is None:
+            fail("cached artifact cannot satisfy stage seed set %r" % (seeds,))
+        if list(projected.get("seeds") or []) != list(seeds):
+            print("[h6_verify] projected cached measurement seeds %r -> %r (no retraining)" % (
+                cached.get("seeds"), seeds), flush=True)
+        cached = projected
+        cached["schema_version"] = 4
+        cached["seed_policy_version"] = "v3_stage_dependent"
+        cached["evidence_scope"] = "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation"
         apply_v2_gate(cached)
         C.write_json_atomic(result_path, cached)
         write_report(result_path, cached, head)
@@ -296,7 +357,9 @@ def main():
         fail("non-finite search_score")
 
     result = {
-        "schema_version": 3, "ok": True, "stage": STAGE, "variant": args.variant,
+        "schema_version": 4, "ok": True, "stage": STAGE, "variant": args.variant,
+        "seed_policy_version": "v3_stage_dependent",
+        "evidence_scope": "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation",
         "seeds": seeds, "head": head, "branch": branch,
         "manifest_sha256": manifest["manifest_sha256"], "manifest_n_files": manifest["n_files"],
         "worktree": wt,

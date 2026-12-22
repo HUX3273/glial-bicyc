@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "candidate_variant": "H6-AR",
   "registered_protocols": [
     "P0",
@@ -54,27 +54,25 @@
     "10ep": {
       "epochs": 10,
       "seeds": [
-        0,
-        1
+        0
       ],
       "protocols": [
         "P0",
         "P3"
       ],
-      "rule": "v2_screening: integrity OK AND no catastrophic degradation AND at least 1 of 6 protocol-metric 2-seed-mean deltas > 0",
+      "rule": "v2_screening_v3seed0: integrity OK AND no catastrophic degradation AND at least 1 of 6 P0/P3 seed0 mean signed deltas > 0 (single-seed screening evidence)",
       "job_timeout_seconds": 3600
     },
     "30ep": {
       "epochs": 30,
       "seeds": [
-        0,
-        1
+        0
       ],
       "protocols": [
         "P0",
         "P3"
       ],
-      "rule": "v2_confirmation: integrity OK AND no catastrophic degradation AND at least 4 of 6 mean deltas > 0 AND mean terminal coverage >= 50% on both P0 and P3",
+      "rule": "v2_confirmation_v3seed0: integrity OK AND no catastrophic degradation AND at least 4 of 6 P0/P3 seed0 mean deltas > 0 AND mean terminal coverage >= 50% on P0 and P3 (single-seed confirmation evidence)",
       "job_timeout_seconds": 7200
     },
     "200ep": {
@@ -87,7 +85,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v2_final_acceptance: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed-mean signed deltas strictly > 0",
+      "rule": "v2_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0",
       "job_timeout_seconds": 43200
     }
   },
@@ -103,7 +101,6 @@
   },
   "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
   "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
-  "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
   "server": {
     "host": "hxz@10.108.12.142",
     "base": "/data/hxz/fsccl74_h6_autoresearch",
@@ -128,7 +125,11 @@
     "tools/autoresearch/reference/b0_10ep.json",
     "tools/autoresearch/reference/b0_30ep.json",
     "tools/autoresearch/reference/b0_200ep.json",
-    "tools/autoresearch/h6_rules.py"
+    "tools/autoresearch/h6_rules.py",
+    "tools/autoresearch/evidence_sync.py",
+    "tools/autoresearch/state_machine.py",
+    "tools/autoresearch/native_agent.py",
+    "tools/autoresearch/research_memory.py"
   ],
   "mutable_scope": [
     "src/approach",
@@ -138,15 +139,24 @@
   ],
   "seed_policy": {
     "effective": "2026-12-22",
-    "seeds": [
-      0,
-      1
-    ],
+    "version": "v3_stage_dependent",
+    "by_stage": {
+      "10ep": [
+        0
+      ],
+      "30ep": [
+        0
+      ],
+      "200ep": [
+        0,
+        1
+      ]
+    },
     "prohibited": [
       2,
       3
     ],
-    "note": "All budgets (10ep/30ep/200ep/any future budget) use exactly seeds 0 and 1. seed=2, seed=3 and any 3-seed experiment are prohibited. Candidate and official B0 are paired on (protocol,budget,seed). Supersedes the earlier 3-seed EXPERIMENT_PROTOCOL 9.x rule."
+    "note": "Supersedes the 2026-12-22 uniform two-seed 10/30/200 policy. 10ep/30ep: seed 0 only; 200ep: seeds 0 and 1 paired with matched official B0. Seed 1 must not run at 10ep/30ep. Seed 2/3 prohibited at every budget."
   },
   "gate_policy_version": "v2",
   "gates": {
@@ -203,7 +213,8 @@
       "C001_30ep_P0_A_last": -0.233,
       "R376_30ep_P0_A_last": -1.1,
       "R371_200ep_P0_A_last": -1.247
-    }
+    },
+    "seed_policy_note": "Thresholds (catastrophic margins and coverage floors) retained from the v2 repair; 10ep/30ep now evaluate them on seed0-only evidence and reports must call that single-seed screening/confirmation, not cross-seed robustness."
   },
   "checkpoint_policy": {
     "max_protocol_regression_pp": 1.0,
@@ -220,5 +231,131 @@
     ],
     "retire_after_attempts": 12,
     "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED"
+  },
+  "stage_seed_policy_version": "v3_stage_dependent",
+  "stage_seed_policy": {
+    "version": "v3_stage_dependent",
+    "effective": "2026-12-22",
+    "seeds_by_stage": {
+      "10ep": [
+        0
+      ],
+      "30ep": [
+        0
+      ],
+      "200ep": [
+        0,
+        1
+      ]
+    },
+    "prohibited_seeds": [
+      2,
+      3
+    ],
+    "note": "10ep and 30ep run seed 0 ONLY (P0,P3 = 2 cells). 200ep runs seeds 0 and 1 (P0,P3 = 4 cells). Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere. Historical two-seed 10ep/30ep results (C001-C005) stay under their original policy and are not reinterpreted."
+  },
+  "evidence_policy": {
+    "version": "v1",
+    "branch": "autoresearch-evidence",
+    "root": "research/h6_autoresearch/candidates",
+    "mandatory_stages": [
+      "10ep",
+      "30ep",
+      "200ep"
+    ],
+    "require_remote_readback": true,
+    "sync_pending_status": "SYNC_PENDING",
+    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING."
+  },
+  "live_policy": {
+    "version": "v1",
+    "branch": "autoresearch-live",
+    "root": "research/h6_autoresearch",
+    "files": {
+      "current_state": "LIVE/CURRENT_STATE.json",
+      "heartbeat": "LIVE/HEARTBEAT.json",
+      "event_log": "LIVE/EVENT_LOG.jsonl",
+      "current_candidate": "LIVE/CURRENT_CANDIDATE.md",
+      "dashboard": "AUTORESEARCH_STATUS.md",
+      "candidate_cards": "candidate_cards/<candidate>.md",
+      "experiments": "experiments/<candidate>/<stage>/",
+      "decisions": "decisions/candidate_gate_decisions.jsonl",
+      "final_acceptance": "decisions/final_acceptance.json"
+    },
+    "heartbeat_write_seconds": 30,
+    "heartbeat_publish_seconds": 300,
+    "heartbeat_stale_seconds": 900,
+    "sync_retry_seconds": 30,
+    "require_remote_readback": true,
+    "single_writer": true,
+    "control_file": "autoresearch-lifecycle/brain_control.json",
+    "brain_control_defaults": {
+      "hold_requested": false,
+      "stop_requested": false
+    },
+    "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 5 minutes; age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
+  },
+  "policy_version": "v4_executor_native_enm1",
+  "native_agent": {
+    "kind": "codebuddy-cli",
+    "bin": "",
+    "node_bin": "",
+    "model": "",
+    "timeout_seconds": 7200,
+    "postmortem_timeout_seconds": 1800,
+    "max_turns": 120,
+    "permission_mode": "bypassPermissions",
+    "dangerously_skip_permissions": true,
+    "setting_sources": "project,local",
+    "strict_mcp": true,
+    "add_dir": true,
+    "output_format": "json",
+    "structured_output": true,
+    "extra_args": [],
+    "auth_error_markers": [
+      "Authentication required",
+      "Please use /login",
+      "authentication failed",
+      "AuthenticationRequiredError",
+      "API key not configured",
+      "not logged in"
+    ],
+    "rule": "Executor-native research uses the in-app Agent session by default (ENM-2): Controller writes a structured task to autoresearch-lifecycle/agents/tasks, a scheduled Agent session claims it and submits a validated structured output, Controller independently commits and runs experiments. CLI mode remains available for unattended hosts that expose a compatible headless CLI.",
+    "config_dir": "C:/Users/13219/.h6-autoresearch-codebuddy",
+    "auth_file_path": "",
+    "auth_env_strip": [
+      "CODEBUDDY_API_KEY_HELPER_DISABLED",
+      "CODEBUDDY_API_KEY_DISABLED"
+    ],
+    "agent_mode": "session",
+    "session_task_ttl_seconds": 3600
+  },
+  "agent_policy": {
+    "max_attempts_before_pause": 12,
+    "backoff_seconds": [
+      60,
+      300,
+      600,
+      900
+    ],
+    "blocking_kinds": [
+      "AGENT_NOT_FOUND",
+      "AGENT_AUTH_REQUIRED"
+    ],
+    "rule": "Agent infra/timeout/invalid-output failures retry the SAME candidate with backoff (or pause safely on missing binary/auth); only a Controller-verified completed experiment artifact can produce an algorithm gate verdict. Agent self-reported success is never trusted."
+  },
+  "research_memory": {
+    "dir": "autoresearch-lifecycle/memory",
+    "branch": "autoresearch-memory",
+    "root": "research/h6_autoresearch",
+    "files": [
+      "RESEARCH_CONSTITUTION.md",
+      "H6_CURRENT_ARCHITECTURE.md",
+      "RESEARCH_KNOWLEDGE.md",
+      "CANDIDATE_HISTORY.md"
+    ],
+    "sync_enabled": true,
+    "require_remote_readback": true,
+    "rule": "Persistent scientific memory is loaded into every native agent invocation; postmortem outputs append validated knowledge increments and the snapshot is published with remote read-back to autoresearch-memory."
   }
 }

@@ -13,7 +13,41 @@ from statistics import mean, pstdev
 PROTOCOLS = ("P0", "P3")
 METRICS = ("A_last", "A_inc", "F_last")
 DELTA_KEYS = ("d_A_last", "d_A_inc", "d_F_last")
-SEEDS = (0, 1)
+SEEDS = (0, 1)  # only seeds that may ever exist; stage-specific subset comes from stage_config
+
+
+def seed_policy_for_stage(stage, cfg=None):
+    """Authoritative stage -> required seed list from stage_config.json."""
+    cfg = get_cfg(cfg)
+    try:
+        seeds = [int(x) for x in cfg["stages"][stage]["seeds"]]
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("stage_config missing seeds for stage %r: %r" % (stage, exc))
+    return seeds
+
+
+def validate_seed_policy(cfg=None):
+    """Check the stage-dependent policy is unambiguous. Returns (ok, errors)."""
+    cfg = get_cfg(cfg)
+    want = {"10ep": [0], "30ep": [0], "200ep": [0, 1]}
+    errs = []
+    for st, expected in want.items():
+        try:
+            got = [int(x) for x in cfg["stages"][st]["seeds"]]
+        except Exception as exc:  # noqa: BLE001
+            errs.append("%s seeds missing: %r" % (st, exc))
+            continue
+        if got != expected:
+            errs.append("%s seeds=%r expected=%r" % (st, got, expected))
+    pol = cfg.get("stage_seed_policy") or {}
+    if pol.get("seeds_by_stage") and {k: list(v) for k, v in pol["seeds_by_stage"].items()} != want:
+        errs.append("stage_seed_policy.seeds_by_stage mismatch: %r" % (pol.get("seeds_by_stage"),))
+    if 2 in (pol.get("prohibited_seeds") or []) or 2 not in (pol.get("prohibited_seeds") or [2]):
+        pass
+    for st in ("10ep", "30ep"):
+        if 1 in (pol.get("seeds_by_stage") or {}).get(st, []):
+            errs.append("%s illegally allows seed 1" % st)
+    return (not errs), errs
 
 # Failure / status vocabulary (Stage 2 of the reliability repair).
 ALGORITHM_GATE_FAILED = "ALGORITHM_GATE_FAILED"
@@ -80,14 +114,20 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
         out["verdict"] = IDENTITY_INVALID
         out["reasons"].append("variant mismatch: %r != %r" % (result.get("variant"), cfg["candidate_variant"]))
         return out
-    seeds = list(result.get("seeds") or [])
-    if any(int(s) not in SEEDS for s in seeds):
+    seeds = [int(s) for s in (result.get("seeds") or [])]
+    expected_seeds = [0, 1] if policy == "legacy_v1" else seed_policy_for_stage(stage, cfg)
+    prohibited_cfg = set(int(x) for x in (cfg.get("stage_seed_policy") or {}).get("prohibited_seeds", [2, 3]))
+    if any(s not in SEEDS or s in prohibited_cfg for s in seeds):
         out["verdict"] = IDENTITY_INVALID
-        out["reasons"].append("seed policy violated: %r (prohibited seed outside [0,1])" % (seeds,))
+        out["reasons"].append("seed policy violated: prohibited seed in %r" % (seeds,))
         return out
-    if seeds != list(SEEDS):
+    if any(s not in expected_seeds for s in seeds):
+        out["verdict"] = IDENTITY_INVALID
+        out["reasons"].append("seed policy violated for stage %s: got %r, allowed %r" % (stage, seeds, expected_seeds))
+        return out
+    if seeds != expected_seeds:
         out["verdict"] = EXPERIMENT_INCOMPLETE
-        out["reasons"].append("incomplete seed set: %r (must be [0,1])" % (seeds,))
+        out["reasons"].append("incomplete seed set: %r (stage %s requires %r)" % (seeds, stage, expected_seeds))
         return out
     protocols = result.get("protocols") or {}
     if sorted(protocols.keys()) != sorted(PROTOCOLS):
@@ -99,9 +139,9 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
         po = protocols.get(proto) or {}
         per = po.get("per_seed") or []
         got_seeds = sorted(int(x.get("seed")) for x in per if isinstance(x.get("seed"), int))
-        if got_seeds != list(SEEDS):
+        if got_seeds != expected_seeds:
             out["verdict"] = EXPERIMENT_INCOMPLETE
-            out["reasons"].append("%s per-seed entries %r != %r" % (proto, got_seeds, list(SEEDS)))
+            out["reasons"].append("%s per-seed entries %r != %r" % (proto, got_seeds, expected_seeds))
             return out
         k = int(cfg["protocols"][proto]["num_tasks"])
         for ps in per:
@@ -301,8 +341,8 @@ def per_seed_report_rows(result):
     return rows
 
 
-def format_two_seed_report(title, result, meta=None):
-    """Human-readable two-seed report with the required statistical caveat."""
+def format_stage_report(title, result, meta=None):
+    """Human-readable stage report with stage-appropriate seed-evidence caveat."""
     meta = meta or {}
     lines = ["# %s" % title, ""]
     lines.append("- stage: `%s`  variant: `%s`  seeds: `%s`" % (
@@ -348,7 +388,8 @@ def format_two_seed_report(title, result, meta=None):
             consistent[d] = ("same_positive" if vals and all(v > 0 for v in vals)
                              else "same_negative" if vals and all(v < 0 for v in vals)
                              else "mixed")
-        lines.append("| 2-seed mean delta | mean | %+.3f | %+.3f | %+.3f | %s |" % (
+        lines.append("| %d-seed mean delta | mean | %+.3f | %+.3f | %+.3f | %s |" % (
+            len(result.get("seeds") or []),
             md.get("d_A_last", float("nan")), md.get("d_A_inc", float("nan")),
             md.get("d_F_last", float("nan")),
             "%s/%s" % (po.get("terminal_coverage_count", 0), k or "?")))
@@ -358,13 +399,28 @@ def format_two_seed_report(title, result, meta=None):
         lines.append("- per-seed terminal coverage: %s" % (po.get("per_seed_coverage_counts"),))
         lines.append("")
     lines.append("## Statistical caveat")
-    lines.append("Two seeds (0 and 1) satisfy the pre-registered engineering acceptance rule.")
-    lines.append("They do **not** by themselves establish statistical significance or")
-    lines.append("robustness across the full random-seed distribution; both individual")
-    lines.append("seeds, paired deltas and complete acc_tag matrices are reported so the")
-    lines.append("evidence can be audited without hiding single-seed regressions.")
+    seeds_used = list(result.get("seeds") or [])
+    if len(seeds_used) == 1:
+        lines.append("Single-seed evidence (seed %s only). Under the stage-dependent seed policy," % (
+            seeds_used[0],))
+        lines.append("10ep and 30ep are screening/confirmation stages run on seed 0 only; seed 1")
+        lines.append("is not run at these stages and this result is **not** cross-seed robustness")
+        lines.append("or statistical-significance evidence. The paired deltas and complete")
+        lines.append("acc_tag matrices are provided for audit and the mechanism interpretation")
+        lines.append("must remain conditional on the single seed.")
+    else:
+        lines.append("Two seeds (%s) satisfy the pre-registered stage-200 engineering acceptance rule." % (
+            ", ".join(str(x) for x in seeds_used),))
+        lines.append("They do **not** by themselves establish broad statistical significance or")
+        lines.append("robustness across the full random-seed distribution; every individual")
+        lines.append("seed, paired delta and complete acc_tag matrix is reported so the evidence")
+        lines.append("can be audited without hiding single-seed regressions.")
     lines.append("")
     return "\n".join(lines)
+
+
+def format_two_seed_report(title, result, meta=None):
+    return format_stage_report(title, result, meta)
 
 
 def evaluate_mechanism_evidence(spec, cells):

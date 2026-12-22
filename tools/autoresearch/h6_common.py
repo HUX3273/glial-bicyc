@@ -130,6 +130,31 @@ def repo_clean(repo=None) -> bool:
     return git("status", "--porcelain", cwd=repo).strip() == ""
 
 
+def source_manifest_commit(sha: str, repo=None):
+    """Source manifest of an arbitrary commit (files: src, fsccl74, fsccl61/pipeline).
+
+    Hashes the git blob bytes at that commit, so identity checks do not depend
+    on (or disturb) the checked-out working tree.
+    """
+    repo = repo or ROOT
+    raw = git("ls-tree", "-r", sha, "--", "src", "fsccl74", "fsccl61/pipeline", cwd=repo)
+    files = {}
+    for line in raw.splitlines():
+        if "\t" not in line:
+            continue
+        meta, rel = line.split("\t", 1)
+        parts = meta.split()
+        if len(parts) < 3 or parts[1] != "blob":
+            continue
+        blob = subprocess.run(["git", "cat-file", "blob", parts[2]], cwd=str(repo),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
+        if blob.returncode == 0:
+            files[rel] = hashlib.sha256(blob.stdout).hexdigest()
+    payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"files": files, "n_files": len(files),
+            "manifest_sha256": hashlib.sha256(payload).hexdigest(), "commit": sha}
+
+
 def source_manifest(repo=None):
     """Mirror fsccl74/run_h6_reset.py source_manifest() exactly.
 

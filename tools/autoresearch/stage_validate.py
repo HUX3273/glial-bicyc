@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Deterministic 30ep / 200ep validation for a promoted H6 candidate.
 
-Given a committed candidate SHA, runs all registered cells
-(P0, P3) x (seeds 0,1) = 4 training cells at the chosen budget on the GPU
-server (2-seed policy, effective 2026-12-22: seeds 0 and 1 ONLY; seed 2 and
-any 3-seed run are prohibited), recomputes canonical metrics from the raw
-matrices, pairs them with the matched official B0-H6WEIGHT reference cells,
-and evaluates the 2-seed promotion gate (2-seed paired mean delta > 0 for
-A_last, A_inc, F_last and mean terminal per-task coverage >= 70% on each of
-P0 and P3).
+Stage-dependent seed policy v3 (effective 2026-12-22):
+  * 30ep confirmation: P0/P3 x seed 0 ONLY = 2 training cells.
+  * 200ep final validation: P0/P3 x seeds 0 and 1 = 4 training cells.
+  * seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere.
+Runs the required cells at the chosen budget on the GPU server, recomputes
+canonical metrics from raw acc_tag matrices, pairs them with the matched
+official B0-H6WEIGHT cells, and evaluates the stage gate (v2 structure over
+the stage's actual seed set).
 
 Exit 0 whenever measurement completed (gate may be false); non-zero only on
 measurement / identity faults.
@@ -30,8 +30,7 @@ if str(HERE) not in sys.path:
 import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
 
-PROTOCOLS = ("P0", "P3")
-SEEDS = (0, 1)  # 2-seed policy: seed 2 prohibited
+PROTOCOLS = ("P0", "P3")  # stage-specific seeds come from stage_config.json
 FAIL_CTX = {"path": None, "stage": None, "candidate_id": None, "candidate_sha": None}
 
 
@@ -62,8 +61,14 @@ def main():
     t0 = time.time()
     sha = args.candidate
     stage = args.stage
-    if list(C.CFG["stages"][stage]["seeds"]) != [0, 1]:
-        fail("seed policy violated in stage_config for %s" % stage)
+    ok_pol, pol_errs = R.validate_seed_policy(C.CFG)
+    if not ok_pol:
+        fail("stage seed policy config invalid: %s" % "; ".join(pol_errs))
+    SEEDS = [int(x) for x in C.CFG["stages"][stage]["seeds"]]
+    expected_by_stage = {"30ep": [0], "200ep": [0, 1]}
+    if SEEDS != expected_by_stage[stage]:
+        fail("seed policy violated for %s: config seeds=%s expected=%s" % (
+            stage, SEEDS, expected_by_stage[stage]))
     epochs = C.CFG["stages"][stage]["epochs"]
     out_dir = C.ROOT / "autoresearch-lifecycle" / "validation" / args.candidate_id / stage
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -83,9 +88,10 @@ def main():
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
     cmd = (
         "cd {wt} && LD_LIBRARY_PATH={lib}:$LD_LIBRARY_PATH {py} tools/autoresearch/remote_runner.py "
-        "--stage {stage} --variant {variant} --out {out} --protocols P0,P3 --seeds 0,1 "
+        "--stage {stage} --variant {variant} --out {out} --protocols P0,P3 --seeds {seeds} "
         "--gpu-wait-seconds 604800"
-    ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage, variant=args.variant, out=remote_out)
+    ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage,
+             variant=args.variant, out=remote_out, seeds=",".join(str(s) for s in SEEDS))
     rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
     if rc != 0:
         fail("remote validation stage exited %s; see %s" % (rc, out_dir / "remote.log"),
@@ -99,6 +105,10 @@ def main():
     if missing:
         fail("missing cells %s (failed=%s)" % (missing, json.dumps(remote.get("failed"))),
              failure_class=R.EXPERIMENT_INCOMPLETE)
+    extra = [(p, s) for (p, s) in cells if p not in PROTOCOLS or int(s) not in SEEDS]
+    if extra:
+        fail("unexpected cells violate stage seed/protocol policy: %s" % extra,
+             failure_class=R.IDENTITY_INVALID)
 
     # Local manifest check against the server worktree HEAD (not the current checkout).
     local_wt_manifest = None
@@ -183,7 +193,9 @@ def main():
         "candidate_id": args.candidate_id,
         "candidate_sha": sha,
         "variant": args.variant,
-        "seeds": [0, 1],
+        "seeds": SEEDS,
+        "seed_policy_version": "v3_stage_dependent",
+        "evidence_scope": "single_seed_confirmation" if len(SEEDS) == 1 else "two_seed_confirmation",
         "manifest_sha256": remote_manifest,
         "worktree": wt,
         "epochs": epochs,
@@ -205,7 +217,9 @@ def main():
         meta = {"sha": sha, "branch": "", "manifest_sha256": remote_manifest,
                 "config_sha256": result["config_sha256"],
                 "result_sha256": C.sha256_text_normalized(result_path)}
-        rep = R.format_two_seed_report("H6 %s two-seed validation — %s" % (stage, sha[:12]), result, meta)
+        rep = R.format_stage_report(
+            "H6 %s %s — %s" % (stage, "single-seed confirmation" if len(SEEDS) == 1 else "two-seed validation", sha[:12]),
+            result, meta)
         (out_dir / "report.md").write_text(rep, encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         print("[stage_validate] report warning: %r" % (exc,), flush=True)

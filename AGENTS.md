@@ -6,6 +6,8 @@ Candidate Lifecycle Controller. Do not use it for unrelated edits.
 Before any action read:
 
 1. `tools/autoresearch/WORKER_GUIDE.md` — the full worker contract.
+   `research/h6_autoresearch/RESEARCH_DIRECTIONS.md` — the multi-mechanism
+   portfolio and your candidate's assigned primary direction.
 2. `autoresearch-lifecycle/LEDGER.md` and `autoresearch-lifecycle/reports/` —
    candidate history, failure analyses and previous trial results (git-ignored,
    always present on disk).

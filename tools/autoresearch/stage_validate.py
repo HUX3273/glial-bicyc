@@ -2,10 +2,13 @@
 """Deterministic 30ep / 200ep validation for a promoted H6 candidate.
 
 Given a committed candidate SHA, runs all registered cells
-(P0, P3) x (seeds 0,1,2) at the chosen budget on the GPU server, recomputes
-canonical metrics from the raw matrices, pairs them with the matched official
-B0-H6WEIGHT reference cells, and evaluates the frozen promotion gate
-(research/EXPERIMENT_PROTOCOL.md sections 9.3 / 9.4).
+(P0, P3) x (seeds 0,1) = 4 training cells at the chosen budget on the GPU
+server (2-seed policy, effective 2026-12-22: seeds 0 and 1 ONLY; seed 2 and
+any 3-seed run are prohibited), recomputes canonical metrics from the raw
+matrices, pairs them with the matched official B0-H6WEIGHT reference cells,
+and evaluates the 2-seed promotion gate (2-seed paired mean delta > 0 for
+A_last, A_inc, F_last and mean terminal per-task coverage >= 70% on each of
+P0 and P3).
 
 Exit 0 whenever measurement completed (gate may be false); non-zero only on
 measurement / identity faults.

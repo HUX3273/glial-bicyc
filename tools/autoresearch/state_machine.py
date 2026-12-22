@@ -446,12 +446,36 @@ class LiveState:
                 cand = state["candidates"].get(cand_id)
                 if isinstance(cand, dict):
                     self._project_candidate(cand)
+                    # current candidate's own evidence state for its stage
+                    cur_stage = self._current.get("current_stage")
+                    cur_ev = ((((state or {}).get("evidence_archive") or {}).get(cand_id) or {})
+                              .get(cur_stage)) if cur_stage else None
+                    if isinstance(cur_ev, dict):
+                        if cur_ev.get("ok") and cur_ev.get("remote_verified"):
+                            self._current["evidence_sync_status"] = "ARCHIVED"
+                            self._current["last_verified_evidence_commit"] = cur_ev.get("remote_commit")
+                            self._current["last_verified_sync_commit"] = cur_ev.get("remote_commit")
+                        elif cur_ev.get("status") == "SYNC_PENDING":
+                            self._current["evidence_sync_status"] = "SYNC_PENDING"
+                    else:
+                        self._current["evidence_sync_status"] = "NOT_CREATED"
             else:
                 self._current["total_cells"] = 0
                 self._current["completed_cells"] = 0
                 self._current["cells"] = {}
                 self._current["last_stage_gate"] = self._last_gate_from_state(state)
                 self._sync_evidence_summary_from_state(state)
+            # global latest verified evidence pointer (independent of current candidate)
+            latest = None
+            for _cid in sorted((state or {}).get("evidence_archive") or {}):
+                for _stage, _rec in sorted(((state.get("evidence_archive") or {}).get(_cid) or {}).items()):
+                    if isinstance(_rec, dict) and _rec.get("ok") and _rec.get("remote_verified"):
+                        when = str(_rec.get("updated_utc") or "")
+                        if latest is None or when >= latest[0]:
+                            latest = (when, _cid, _stage, _rec)
+            if latest:
+                self._current["last_verified_evidence_commit"] = latest[3].get("remote_commit")
+                self._current["last_verified_sync_commit"] = latest[3].get("remote_commit")
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
             return self._current
@@ -528,8 +552,12 @@ class LiveState:
             self._current["current_cell_status"] = running[1].get("state")
         elif active:
             last = sorted(active.values(), key=lambda c: str(c.get("updated_utc", "")))[-1]
-            self._current["current_protocol"] = last.get("protocol")
-            self._current["current_seed"] = last.get("seed")
+            if last.get("state") in ("NOT_STARTED",):
+                self._current["current_protocol"] = None
+                self._current["current_seed"] = None
+            else:
+                self._current["current_protocol"] = last.get("protocol")
+                self._current["current_seed"] = last.get("seed")
             self._current["current_cell_status"] = last.get("state")
         else:
             self._current["current_protocol"] = None

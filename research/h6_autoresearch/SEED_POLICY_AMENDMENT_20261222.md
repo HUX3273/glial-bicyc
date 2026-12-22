@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-22, later same day):** The uniform two-seed 10ep/30ep policy below is replaced by stage-dependent policy v3 (10ep seed0, 30ep seed0, 200ep seeds0/1). Kept as historical record; do not execute the uniform rule.
+
 # Seed Policy Amendment — 2026-12-22
 
 Effective immediately and with precedence over the earlier H6 continuous

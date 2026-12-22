@@ -25,11 +25,11 @@ import h6_rules as R
 import lifecycle as L
 
 
-def _proto_block(tasks, deltas, cov):
+def _proto_block(tasks, deltas, cov, seeds=None):
     n = tasks
     matrix = [[0.0] * n for _ in range(n)]
     per = []
-    for seed in (0, 1):
+    for seed in (seeds or (0,)):
         per.append({
             "seed": seed,
             "matrix": matrix,
@@ -51,12 +51,14 @@ def _proto_block(tasks, deltas, cov):
     }
 
 
-def make_result(stage, p0_d, p0_cov, p3_d, p3_cov, variant=None, ok=True, seeds=(0, 1)):
+def make_result(stage, p0_d, p0_cov, p3_d, p3_cov, variant=None, ok=True, seeds=None):
+    if seeds is None:
+        seeds = (0, 1) if stage == "200ep" else (0,)
     res = {
         "ok": ok, "stage": stage, "variant": variant or C.CFG["candidate_variant"],
         "seeds": list(seeds), "protocols": {
-            "P0": _proto_block(10, p0_d, p0_cov),
-            "P3": _proto_block(20, p3_d, p3_cov),
+            "P0": _proto_block(10, p0_d, p0_cov, seeds),
+            "P3": _proto_block(20, p3_d, p3_cov, seeds),
         },
         "search_score": 0.0, "head": "0" * 40,
     }
@@ -116,10 +118,16 @@ class TestStagedGates(unittest.TestCase):
                           {"d_A_last": -0.2, "d_A_inc": 1, "d_F_last": 1}, 20)
         self.assertEqual(gate("200ep", res)["verdict"], R.ALGORITHM_GATE_FAILED)
 
-    def test_missing_seed_incomplete(self):
-        res = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
-                          {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0,))
-        self.assertEqual(gate("10ep", res)["verdict"], R.EXPERIMENT_INCOMPLETE)
+    def test_missing_seed_incomplete_and_prohibited_seed_invalid(self):
+        res200 = make_result("200ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
+                             {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0,))
+        self.assertEqual(gate("200ep", res200)["verdict"], R.EXPERIMENT_INCOMPLETE)
+        bad10 = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
+                            {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0, 1))
+        self.assertEqual(gate("10ep", bad10)["verdict"], R.IDENTITY_INVALID)
+        bad30 = make_result("30ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
+                            {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0, 1))
+        self.assertEqual(gate("30ep", bad30)["verdict"], R.IDENTITY_INVALID)
 
     def test_missing_protocol_incomplete(self):
         res = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
@@ -146,13 +154,15 @@ class TestStagedGates(unittest.TestCase):
 
     def test_legacy_policy_computes_strict_gate_directly(self):
         ok = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
-                         {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
+                         {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0, 1))
         ok["gate_pass_10ep"] = False  # flag must be ignored for legacy candidates
         self.assertEqual(gate("10ep", ok, policy="legacy_v1")["verdict"], R.STAGE_PASSED)
         lowcov = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 6,
-                             {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
+                             {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16, seeds=(0, 1))
         self.assertEqual(gate("10ep", lowcov, policy="legacy_v1")["verdict"], R.ALGORITHM_GATE_FAILED)
-        self.assertEqual(gate("10ep", lowcov, policy="v2")["verdict"], R.STAGE_PASSED)
+        lowcov_v2 = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 6,
+                                {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
+        self.assertEqual(gate("10ep", lowcov_v2, policy="v2")["verdict"], R.STAGE_PASSED)
 
     def test_goal_template_formats_without_key_error(self):
         d = {"id": "A", "key": "a_map_continuity", "name": "n", "hypothesis": "h",
@@ -259,9 +269,9 @@ class TestMechanismEvidence(unittest.TestCase):
 
 
 class TestReportAndConfig(unittest.TestCase):
-    def test_config_is_2seed_p0_p3_with_v2_gates(self):
-        self.assertEqual(C.CFG["stages"]["10ep"]["seeds"], [0, 1])
-        self.assertEqual(C.CFG["stages"]["30ep"]["seeds"], [0, 1])
+    def test_config_is_stage_dependent_p0_p3_with_v2_gates(self):
+        self.assertEqual(C.CFG["stages"]["10ep"]["seeds"], [0])
+        self.assertEqual(C.CFG["stages"]["30ep"]["seeds"], [0])
         self.assertEqual(C.CFG["stages"]["200ep"]["seeds"], [0, 1])
         self.assertEqual(sorted(C.CFG["registered_protocols"]), ["P0", "P3"])
         for st in ("10ep", "30ep", "200ep"):
@@ -269,14 +279,20 @@ class TestReportAndConfig(unittest.TestCase):
         self.assertTrue(C.CFG["gates"]["200ep"]["require_all_metrics_positive"])
 
     def test_report_contains_required_sections_and_caveat(self):
-        res = make_result("10ep", {"d_A_last": 0.5, "d_A_inc": 0.2, "d_F_last": 0.3}, 8,
+        res = make_result("200ep", {"d_A_last": 0.5, "d_A_inc": 0.2, "d_F_last": 0.3}, 8,
                           {"d_A_last": 0.4, "d_A_inc": 0.1, "d_F_last": 0.2}, 15)
         res["gate_verdict"] = R.STAGE_PASSED
         res["candidate_sha"] = "d" * 40
-        txt = R.format_two_seed_report("t", res, {"sha": "d" * 40, "config_sha256": "x", "result_sha256": "y"})
+        txt = R.format_stage_report("t", res, {"sha": "d" * 40, "config_sha256": "x", "result_sha256": "y"})
         for needle in ("B0-H6WEIGHT", "Candidate", "Paired delta", "seed-direction consistency",
-                       "Statistical caveat", "config sha256", "result sha256"):
+                       "Statistical caveat", "config sha256", "result sha256", "Two seeds"):
             self.assertIn(needle, txt)
+        single = make_result("10ep", {"d_A_last": 0.5, "d_A_inc": 0.2, "d_F_last": 0.3}, 8,
+                             {"d_A_last": 0.4, "d_A_inc": 0.1, "d_F_last": 0.2}, 15)
+        single["gate_verdict"] = R.STAGE_PASSED
+        stxt = R.format_stage_report("t", single, {"sha": "d" * 40})
+        self.assertIn("Single-seed evidence", stxt)
+        self.assertNotIn("Two seeds (0, 1)", stxt)
 
 
 class TestSimulatedLifecycle(unittest.TestCase):
@@ -289,7 +305,7 @@ class TestSimulatedLifecycle(unittest.TestCase):
         cand = state["candidates"]["C900"]
         calls = {"n": 0}
         valid = {"ok": True, "stage": "30ep", "candidate_sha": "e" * 40,
-                 "variant": C.CFG["candidate_variant"], "seeds": [0, 1], "protocols": {}}
+                 "variant": C.CFG["candidate_variant"], "seeds": [0], "protocols": {}}
 
         def fake_run(state_, cand_, stage):
             calls["n"] += 1
@@ -304,6 +320,8 @@ class TestSimulatedLifecycle(unittest.TestCase):
              mock.patch.object(L, "write_candidate_report"), \
              mock.patch.object(L, "log_event"), \
              mock.patch.object(L.time, "sleep", lambda s: None), \
+             mock.patch.object(L, "sync_stage_evidence_blocking",
+                               return_value={"ok": True, "status": "SYNCED", "remote_verified": True}), \
              mock.patch.object(L.R, "evaluate_gate", return_value=fake_gate), \
              mock.patch.object(L, "summarize_validation", return_value={"gate_pass": True, "score": 1.0,
                                                                          "delta": {}, "coverage": {}}):

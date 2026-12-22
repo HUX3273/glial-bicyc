@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Outer candidate lifecycle controller for H6 continuous autoresearch.
 
-Seed policy (2-seed amendment, effective 2026-12-22): every budget uses
-seeds 0 and 1 ONLY.  seed 2, seed 3 and any 3-seed experiment are prohibited.
-See research/h6_autoresearch/SEED_POLICY_AMENDMENT_20261222.md.
+Seed policy v3 (stage-dependent, effective 2026-12-22; supersedes the uniform
+two-seed rule): 10ep = seed 0 only; 30ep = seed 0 only; 200ep = seeds 0 and 1.
+Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere.  See
+stage_config.json (stage_seed_policy) as the single source of truth.
 
 Inner loop  : codex-autoresearch (Git experiments, verify/guard, keep/revert)
-              on one candidate development branch, 10ep screen on seeds 0 and 1
-              over the registered protocols P0 and P3 (4 training cells).
+              on one candidate development branch, 10ep screen on seed 0 only
+              over registered protocols P0 and P3 (2 training cells).
 Outer loop  : this controller.  For every candidate Cxxx:
-                10ep screen (codex-autoresearch background run)
-                  -> promote when a finished trial satisfies the 2-seed 10ep
-                     gate (2-seed mean delta > 0 for A_last, A_inc, F_last and
-                     mean terminal per-task coverage >= 70%, on P0 and P3)
-                30ep validation (P0/P3 x seeds 0,1, 4 cells; same 2-seed gate)
-                200ep validation (P0/P3 x seeds 0,1, 4 cells; same gate ->
-                     2 protocols x 3 metrics = 6 acceptance conditions)
+                10ep screen (codex-autoresearch background run, seed 0)
+                  -> promote when a finished trial satisfies the v2 screening
+                     gate on seed0 P0/P3 (integrity + non-catastrophic +
+                     positive signal)
+                30ep confirmation (P0/P3 x seed 0, 2 cells; single-seed)
+                200ep validation (P0/P3 x seeds 0,1, 4 cells; two-seed mean ->
+                     2 protocols x 3 metrics = 6 strict acceptance conditions)
+Every completed/failed stage exports a verified GitHub evidence bundle before
+the lifecycle may advance (evidence_sync.py; SYNC_PENDING on failure).
                   -> RESEARCH_ACCEPTED if all pass; otherwise archive the
                      candidate, record the failure analysis, start Cxxx+1.
 
@@ -50,6 +53,7 @@ if str(HERE) not in sys.path:
 
 import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
+import evidence_sync as E  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -456,10 +460,14 @@ def refresh_cfg():
     """
     try:
         cfg = json.loads((HERE / "stage_config.json").read_text(encoding="utf-8"))
-        C.CFG.clear()
-        C.CFG.update(cfg)
     except Exception as exc:  # noqa: BLE001
         log("config refresh warning: %r" % (exc,))
+        return
+    C.CFG.clear()
+    C.CFG.update(cfg)
+    ok_pol, pol_errs = R.validate_seed_policy(C.CFG)
+    if not ok_pol:
+        raise RuntimeError("stage seed policy config invalid: %s" % "; ".join(pol_errs))
 
 
 def _heartbeat_loop(state):
@@ -651,16 +659,18 @@ GOAL_TEMPLATE = (
     "Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose "
     "mathematical roles complement each other; keep changes in the approved scope; then call finish exactly "
     "once with a precise description. The verify command runs a real 10ep screening on the GPU server with "
-    "2 seeds: P0/P3 x seeds 0,1 = 4 training cells (about 45 minutes in total) and guard checks "
-    "identity/activation/tests; do NOT launch training yourself. HARD SEED POLICY: only seeds 0 and 1 "
-    "exist; seed 2 or any 3-seed run is prohibited. "
-    "Promotion to 30ep uses the v2 staged gate (10ep = screening, not strict 6-metric victory): the trial "
-    "must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (2-seed mean "
+    "seed 0 ONLY: P0/P3 x seed 0 = 2 training cells (about 25 minutes in total) and guard checks "
+    "identity/activation/tests; do NOT launch training yourself. HARD STAGE-DEPENDENT SEED POLICY: "
+    "10ep and 30ep use seed 0 only; 200ep uses seeds 0 and 1; seed 1 is prohibited at 10ep/30ep; "
+    "seed 2/3 are prohibited everywhere. "
+    "Promotion to 30ep uses the v2 staged gate on seed0 evidence (10ep = screening, not strict 6-metric victory): the trial "
+    "must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (seed0 mean "
     "delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last or terminal coverage below 40% on either P0 "
-    "or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric 2-seed mean "
+    "or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric seed0 mean "
     "deltas > 0). Minor single-metric negative differences do not eliminate a candidate. 30ep is "
-    "confirmation (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); 200ep is strict "
-    "final acceptance (all six mean deltas strictly > 0). Single-seed results always remain in the artifact. "
+    "confirmation on seed 0 only (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); "
+    "200ep is strict final acceptance on the two-seed (0,1) mean (all six mean deltas strictly > 0). "
+    "Single-seed results are screening evidence and must never be described as cross-seed robustness. "
     "Mechanism evidence is required: add an HTML comment block in your candidate card "
     "<!-- H6_MECHANISM_EVIDENCE {{\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
     "\"effect_counters\":{{\"<counter_in_diag>\":1}},\"falsifier\":\"...\"}} --> so guard can distinguish "
@@ -834,10 +844,12 @@ def prepromotion_guard(cand, sha, res):
                  "head=%s sha=%s" % (res.get("head"), sha))
     ok = ok and add_ok
     cfg = C.CFG
+    req_seeds = R.seed_policy_for_stage("10ep", cfg)
     add_ok = add("stage_variant_seeds",
                  res.get("stage") == "10ep" and res.get("variant") == cfg.get("candidate_variant")
-                 and list(res.get("seeds") or []) == [0, 1],
-                 "stage=%s variant=%s seeds=%s" % (res.get("stage"), res.get("variant"), res.get("seeds")))
+                 and [int(x) for x in (res.get("seeds") or [])] == req_seeds,
+                 "stage=%s variant=%s seeds=%s required=%s" % (
+                     res.get("stage"), res.get("variant"), res.get("seeds"), req_seeds))
     ok = ok and add_ok
     add_ok = add("protocols", sorted((res.get("protocols") or {}).keys()) == ["P0", "P3"],
                  sorted((res.get("protocols") or {}).keys()))
@@ -920,6 +932,53 @@ def prepromotion_guard(cand, sha, res):
     except Exception:
         pass
     return ok, checks
+
+
+def sync_stage_evidence(state, cand, stage, res=None, failure=None,
+                        report_path=None, meta_extra=None):
+    """Export + push + remote-verify the stage evidence bundle (never advances silently)."""
+    meta = {
+        "parent_sha": cand.get("parent_sha"),
+        "source_artifact": (str(LIFECYCLE / "verify" / (cand.get("candidate_sha") or "")[:12] / "result.json")
+                            if stage == "10ep" else
+                            str(LIFECYCLE / "validation" / cand["id"] / stage / "result.json")),
+        "label": "historical" if cand.get("gate_policy") == "legacy_v1" else "stage_bundle",
+    }
+    if meta_extra:
+        meta.update(meta_extra)
+    rec = E.sync_stage_bundle(cand["id"], stage, result=res if res is not None else None,
+                              cand=cand, failure=failure, report_path=report_path, meta=meta)
+    state.setdefault("evidence_archive", {}).setdefault(cand["id"], {})[stage] = rec
+    log_event(state, "evidence_sync", candidate_id=cand["id"], stage=stage,
+              event_result=rec.get("status"), remote_commit=rec.get("remote_commit"),
+              remote_verified=rec.get("remote_verified"), error=rec.get("error"))
+    save_state(state)
+    if rec.get("ok"):
+        log("evidence synced %s %s -> %s@%s verified=%s" % (
+            cand["id"], stage, rec.get("branch"), str(rec.get("remote_commit"))[:12],
+            rec.get("remote_verified")))
+    else:
+        log("evidence sync %s %s status=%s error=%s" % (
+            cand["id"], stage, rec.get("status"), rec.get("error")))
+    return rec
+
+
+def sync_stage_evidence_blocking(state, cand, stage, res=None, failure=None, report_path=None, meta_extra=None):
+    """Retry SYNC_PENDING with persisted status/heartbeat until verified."""
+    attempt = 0
+    while True:
+        rec = sync_stage_evidence(state, cand, stage, res=res, failure=failure,
+                                  report_path=report_path, meta_extra=meta_extra)
+        if rec.get("ok"):
+            return rec
+        attempt += 1
+        cand["stage_status"] = "SYNC_PENDING"
+        cand["evidence_sync_pending"] = {"stage": stage, "attempt": attempt, "error": rec.get("error")}
+        save_state(state)
+        write_heartbeat(state)
+        log("evidence sync pending for %s %s (attempt %d): %s" % (
+            cand["id"], stage, attempt, rec.get("error")))
+        time.sleep(60)
 
 
 def evaluation_policy(cand, stage):
@@ -1092,6 +1151,17 @@ def poll_stage10(state, cand):
             "coverage": {p: res.get("protocols", {}).get(p, {}).get("terminal_coverage_count") for p in ("P0", "P3")},
             "artifact": str(ROOT / "autoresearch-lifecycle" / "verify" / promote[:12] / "result.json"),
         }
+        report_p = LIFECYCLE / "verify" / promote[:12] / "report.md"
+        ev = sync_stage_evidence(state, cand, "10ep", res=res if res else None,
+                                 report_path=str(report_p) if report_p.is_file() else None)
+        if not ev.get("ok"):
+            cand["status"] = "stage10_sync_pending"
+            cand["stage_status"] = "SYNC_PENDING"
+            cand["pending_evidence_stage"] = "10ep"
+            cand["updated_at"] = utc()
+            save_state(state)
+            write_candidate_report(cand)
+            return
         cand["status"] = "stage30_running"
         cand["stage_status"] = "30ep_confirmation"
         cand["updated_at"] = utc()
@@ -1127,6 +1197,14 @@ def poll_stage10(state, cand):
             return
         archive_inner_run()
         verdicts = ["%s:%s" % (str(t.get("trial_commit"))[:10], t.get("gate_verdict")) for t in evaluated[-4:]]
+        last_res = stage10_gate_artifact(evaluated[-1].get("trial_commit")) if evaluated else None
+        if last_res is not None:
+            cand["candidate_sha"] = evaluated[-1].get("trial_commit")
+        sync_stage_evidence_blocking(
+            state, cand, "10ep", res=last_res,
+            report_path=str(LIFECYCLE / "verify" / (cand.get("candidate_sha") or "")[:12] / "report.md"),
+            meta_extra={"label": "stage_failed",
+                        "notes": {"failure_reason": "10ep screening: no trial passed v2 gate", "verdicts": verdicts}})
         cand["status"] = "stage10_failed"
         cand["stage_status"] = R.ALGORITHM_GATE_FAILED
         cand["failure_reason"] = "10ep screening: no trial passed v2 gate (%s)" % ", ".join(verdicts)
@@ -1341,9 +1419,18 @@ def validate_loop(state, cand, stage):
     summary.update({
         "gate_verdict": gi["verdict"], "gate_reasons": gi["reasons"],
         "gate_policy": policy, "vector": gi.get("vector") or {},
+        "seeds": res.get("seeds"), "evidence_scope": res.get("evidence_scope"),
         "artifact": str(LIFECYCLE / "validation" / cand["id"] / stage / "result.json"),
     })
     key = "stage30" if stage == "30ep" else "stage200"
+    report_p = LIFECYCLE / "validation" / cand["id"] / stage / "report.md"
+    sync_stage_evidence_blocking(
+        state, cand, stage, res=res,
+        report_path=str(report_p) if report_p.is_file() else None,
+        meta_extra={"label": "stage_passed" if gi["verdict"] == R.STAGE_PASSED else "stage_failed",
+                    "notes": {"gate_verdict": gi["verdict"], "gate_reasons": gi["reasons"]}})
+    cand.pop("evidence_sync_pending", None)
+    cand["stage_status"] = gi["verdict"]
     cand["%s_summary" % key] = summary
     cand["stage_status"] = gi["verdict"]
     cand["updated_at"] = utc()
@@ -1469,6 +1556,26 @@ def main():
                     save_state(state)
                 else:
                     poll_stage10(state, cand)
+            elif st == "stage10_sync_pending":
+                sha = cand.get("candidate_sha")
+                res_p = stage10_gate_artifact(sha) if sha else None
+                rep = LIFECYCLE / "verify" / str(sha)[:12] / "report.md"
+                rec = sync_stage_evidence(state, cand, "10ep", res=res_p,
+                                          report_path=str(rep) if rep.is_file() else None)
+                if rec.get("ok"):
+                    cand["status"] = "stage30_running"
+                    cand["stage_status"] = "30ep_confirmation"
+                    cand.pop("pending_evidence_stage", None)
+                    cand["updated_at"] = utc()
+                    save_state(state)
+                    write_candidate_report(cand)
+                    log_event(state, "candidate_promoted", candidate_id=cand["id"], code_sha=sha,
+                              stage="10ep", event_result="STAGE_PASSED", vector=cand.get("stage10_summary", {}).get("vector"))
+                    log("candidate %s evidence verified; promoted at %s -> stage30" % (cand["id"], str(sha)[:12]))
+                else:
+                    save_state(state)
+                    log("candidate %s 10ep evidence SYNC_PENDING; will retry" % cand["id"])
+                    time.sleep(60)
             elif st == "stage10_infra_retry":
                 attempts = int(cand.get("infra_retry_count", 0) or 0)
                 delay = [60, 300, 600, 900][min(max(attempts - 1, 0), 3)]

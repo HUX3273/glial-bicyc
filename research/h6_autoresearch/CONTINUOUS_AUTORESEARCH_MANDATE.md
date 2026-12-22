@@ -1,3 +1,15 @@
+> **2026-12-22 POLICY v3 (supersedes seed wording below):** Stage-dependent
+> seed budget — 10ep: seed 0 only (P0/P3 = 2 cells); 30ep: seed 0 only
+> (2 cells); 200ep: seeds 0 and 1 (4 cells). Seed 1 is prohibited at
+> 10ep/30ep; seed 2/3 prohibited everywhere. Every completed or failed stage
+> exports a complete evidence bundle to GitHub branch `autoresearch-evidence`
+> and must pass remote read-back verification before the lifecycle advances
+> (`SYNC_PENDING` + retry otherwise). See
+> `STAGE_SEED_AND_EVIDENCE_POLICY_V3_20261222.md`. Historical two-seed
+> 10ep/30ep results (C001-C005) remain under their original policy and are
+> not reinterpreted; C005 30ep recovered evidence is published under the
+> historical label.
+
 # H6 Continuous Autoresearch — Execution Mandate (formal)
 
 Adopted 2026-12-21 on `executor/h6-continuous` as the persistent execution

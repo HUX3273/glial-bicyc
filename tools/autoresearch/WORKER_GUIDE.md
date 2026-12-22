@@ -15,9 +15,10 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 * **Outer loop (already running separately):** the Candidate Lifecycle
   Controller (`tools/autoresearch/lifecycle.py`). It watches finished trials.
   When a trial satisfies the frozen **10ep promotion gate** it stops this run,
-  archives it, and validates the candidate at 30ep then 200ep (4 cells each:
-  P0/P3 x seeds 0,1). Hard seed policy: ONLY seeds 0 and 1 are allowed at
-  every budget; seed 2, seed 3 and any 3-seed run are prohibited. If 30ep or
+  archives it, and validates the candidate at 30ep then 200ep. Stage-dependent
+  seed policy v3: 10ep = seed 0 only (P0/P3 = 2 cells); 30ep = seed 0 only
+  (2 cells); 200ep = seeds 0 and 1 (4 cells). Seed 1 is prohibited at
+  10ep/30ep; seed 2, seed 3 and any other seed are prohibited everywhere. If 30ep or
   200ep fails it records the failure and
   starts the next candidate. **Only a candidate passing the 200ep gate is
   RESEARCH_ACCEPTED.** Do not try to manage stages yourself.
@@ -34,8 +35,8 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   candidate card. Stay inside it unless new evidence justifies a pivot, and
   never fall back to re-parameterising the affine anchor by default.
 * The measured arm is the single stable runner variant **`H6-AR`**
-  (`--h6-variant H6-AR`). Verify always runs this variant at 10ep, seeds 0 and 1,
-  protocols P0 and P3 (4 training cells).
+  (`--h6-variant H6-AR`). Verify always runs this variant at 10ep with seed 0
+  ONLY, protocols P0 and P3 (2 training cells).
 * At the foundation commit, `H6-AR` is bit-identical in configuration to the
   clean composition **QMC-GC Gaussian state closure + C003 class-centre
   discriminative LEBT basis + native H6 APG ON**. It is registered in
@@ -60,25 +61,28 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   Never modify it, the evaluator, the datasets, the splits, or the runner's
   frozen argv.
 * `search_score` (used only for search ranking / keep-vs-revert) =
-  mean of the 12 signed deltas over P0,P3 x seeds 0,1 x {d_A_last, d_A_inc,
-  d_F_last} where `d_F_last = F_last(B0) - F_last(candidate)` so all point
-  the same way. Both per-seed and 2-seed-mean values are always kept.
-* **v2 staged gates (reliability repair, 2026-12-22; `stage_config.json` `gates` is the single source of truth):**
-  - **10ep screening:** integrity OK + NOT catastrophic (2-seed mean delta
+  mean of signed deltas over the stage's actual seed set (10ep/30ep: seed 0
+  only -> 6 deltas; 200ep: seeds 0,1 -> 12 deltas) x P0,P3 x {d_A_last,
+  d_A_inc, d_F_last} where `d_F_last = F_last(B0) - F_last(candidate)` so all
+  point the same way. Both per-seed and stage-mean values are always kept.
+* **v2 staged gates with stage-dependent seeds (v3, 2026-12-22; `stage_config.json` is the single source of truth):**
+  - **10ep screening (seed 0 only; single-seed screening evidence):** integrity OK + NOT catastrophic (seed0 mean delta
     not below -3.0 pp A_last / -1.5 pp A_inc / -3.0 pp F_last, terminal
     coverage not below 40% on either P0 or P3) + positive signal (at least
     1 of the 6 protocol-metric mean deltas > 0). A single slight negative
     metric is NOT an elimination reason; a clean, non-catastrophic candidate
     with a credible mechanism/positive signal advances to 30ep even if the
     inner loop discarded it on search_score.
-  - **30ep confirmation:** integrity OK + no catastrophic degradation +
-    at least 4 of 6 mean deltas > 0 + mean terminal coverage >=50% on both
-    P0 and P3.
-  - **200ep final acceptance:** integrity OK + ALL SIX (P0/P3 x A_last,
-    A_inc, F_last) 2-seed-mean signed deltas strictly > 0. Coverage and
-    per-seed spread are reported diagnostics; both individual seeds must be
-    reported and no statistical-significance claim beyond the pre-registered
-    two-seed rule is allowed.
+  - **30ep confirmation (seed 0 only; single-seed confirmation evidence):**
+    integrity OK + no catastrophic degradation + at least 4 of 6 seed0 mean
+    deltas > 0 + mean terminal coverage >=50% on both P0 and P3. Seed 1 is
+    NOT run and NOT required at 30ep.
+  - **200ep final acceptance (seeds 0 and 1):** integrity OK + ALL SIX
+    (P0/P3 x A_last, A_inc, F_last) 2-seed-mean signed deltas strictly > 0.
+    Both individual seeds must be reported; two seeds are an engineering
+    acceptance rule, not broad statistical significance or cross-seed
+    robustness. 10ep/30ep single-seed results must be described as
+    screening/confirmation evidence only, never as seed-robustness evidence.
   Legacy candidates whose 10ep run started before this repair (C001-C004)
   keep the legacy strict rule for that already-started stage only.
 
@@ -86,10 +90,15 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 
 * **Verify** (`tools/autoresearch/h6_verify.py --stage 10ep`): pushes your
   exact commit to the server bare repo, creates a clean worktree, runs
-  P0/P3 x seeds 0 and 1 (4 cells) for 10 epochs on free 2080 Ti cards
-  (about 45 min), recomputes
+  P0/P3 x seed 0 (2 cells) for 10 epochs on free 2080 Ti cards
+  (about 25 min), recomputes
   canonical metrics, compares with B0. It exits 0 whenever measurement works.
-  Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json`.
+  Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json` + `report.md`.
+  Every stage end (pass or fail) is exported to the verified GitHub evidence
+  branch (`autoresearch-evidence`, path `research/h6_autoresearch/candidates/
+  <Cxxx>/<stage>/`) with result/report/manifest/per-seed metrics, raw matrices,
+  paired B0 references and diagnostics; lifecycle cannot advance until the
+  remote read-back verifies (otherwise `SYNC_PENDING` + retry).
 * **Verify** now emits a v2 gate verdict (`gate_verdict`, `gate_reasons`,
   6-dim vector, two-seed report `report.md`); `search_score` remains ranking
   only and never selects the next candidate base.

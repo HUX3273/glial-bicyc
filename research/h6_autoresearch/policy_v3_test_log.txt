@@ -1,0 +1,16 @@
+.D:\Desktop\H6 generalization\glial-bicyc\autoresearch-lifecycle\policy_wt\tools\autoresearch\evidence_sync.py:63: ResourceWarning: unclosed file <_io.TextIOWrapper name='D:\\Desktop\\H6 generalization\\github token  4agent.txt' mode='r' encoding='utf-8-sig'>
+  tok = open(cand, "r", encoding="utf-8-sig").read().strip()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............
+----------------------------------------------------------------------
+Ran 14 tests in 40.041s
+
+OK
+.........[2026-12-22T10:22:39Z] 30ep validation C900 attempt=1 failure_class=INFRA_RETRYING
+[2026-12-22T10:22:39Z] 30ep validation C900 attempt=2 failure_class=INFRA_RETRYING
+[2026-12-22T10:22:39Z] candidate C900 passed 30ep -> stage200
+.....................
+----------------------------------------------------------------------
+Ran 30 tests in 0.225s
+
+OK

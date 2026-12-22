@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "candidate_variant": "H6-AR",
   "registered_protocols": [
     "P0",
@@ -54,27 +54,25 @@
     "10ep": {
       "epochs": 10,
       "seeds": [
-        0,
-        1
+        0
       ],
       "protocols": [
         "P0",
         "P3"
       ],
-      "rule": "v2_screening: integrity OK AND no catastrophic degradation AND at least 1 of 6 protocol-metric 2-seed-mean deltas > 0",
+      "rule": "v2_screening_v3seed0: integrity OK AND no catastrophic degradation AND at least 1 of 6 P0/P3 seed0 mean signed deltas > 0 (single-seed screening evidence)",
       "job_timeout_seconds": 3600
     },
     "30ep": {
       "epochs": 30,
       "seeds": [
-        0,
-        1
+        0
       ],
       "protocols": [
         "P0",
         "P3"
       ],
-      "rule": "v2_confirmation: integrity OK AND no catastrophic degradation AND at least 4 of 6 mean deltas > 0 AND mean terminal coverage >= 50% on both P0 and P3",
+      "rule": "v2_confirmation_v3seed0: integrity OK AND no catastrophic degradation AND at least 4 of 6 P0/P3 seed0 mean deltas > 0 AND mean terminal coverage >= 50% on P0 and P3 (single-seed confirmation evidence)",
       "job_timeout_seconds": 7200
     },
     "200ep": {
@@ -87,7 +85,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v2_final_acceptance: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed-mean signed deltas strictly > 0",
+      "rule": "v2_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0",
       "job_timeout_seconds": 43200
     }
   },
@@ -128,7 +126,8 @@
     "tools/autoresearch/reference/b0_10ep.json",
     "tools/autoresearch/reference/b0_30ep.json",
     "tools/autoresearch/reference/b0_200ep.json",
-    "tools/autoresearch/h6_rules.py"
+    "tools/autoresearch/h6_rules.py",
+    "tools/autoresearch/evidence_sync.py"
   ],
   "mutable_scope": [
     "src/approach",
@@ -138,15 +137,24 @@
   ],
   "seed_policy": {
     "effective": "2026-12-22",
-    "seeds": [
-      0,
-      1
-    ],
+    "version": "v3_stage_dependent",
+    "by_stage": {
+      "10ep": [
+        0
+      ],
+      "30ep": [
+        0
+      ],
+      "200ep": [
+        0,
+        1
+      ]
+    },
     "prohibited": [
       2,
       3
     ],
-    "note": "All budgets (10ep/30ep/200ep/any future budget) use exactly seeds 0 and 1. seed=2, seed=3 and any 3-seed experiment are prohibited. Candidate and official B0 are paired on (protocol,budget,seed). Supersedes the earlier 3-seed EXPERIMENT_PROTOCOL 9.x rule."
+    "note": "Supersedes the 2026-12-22 uniform two-seed 10/30/200 policy. 10ep/30ep: seed 0 only; 200ep: seeds 0 and 1 paired with matched official B0. Seed 1 must not run at 10ep/30ep. Seed 2/3 prohibited at every budget."
   },
   "gate_policy_version": "v2",
   "gates": {
@@ -203,7 +211,8 @@
       "C001_30ep_P0_A_last": -0.233,
       "R376_30ep_P0_A_last": -1.1,
       "R371_200ep_P0_A_last": -1.247
-    }
+    },
+    "seed_policy_note": "Thresholds (catastrophic margins and coverage floors) retained from the v2 repair; 10ep/30ep now evaluate them on seed0-only evidence and reports must call that single-seed screening/confirmation, not cross-seed robustness."
   },
   "checkpoint_policy": {
     "max_protocol_regression_pp": 1.0,
@@ -220,5 +229,40 @@
     ],
     "retire_after_attempts": 12,
     "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED"
+  },
+  "stage_seed_policy_version": "v3_stage_dependent",
+  "stage_seed_policy": {
+    "version": "v3_stage_dependent",
+    "effective": "2026-12-22",
+    "seeds_by_stage": {
+      "10ep": [
+        0
+      ],
+      "30ep": [
+        0
+      ],
+      "200ep": [
+        0,
+        1
+      ]
+    },
+    "prohibited_seeds": [
+      2,
+      3
+    ],
+    "note": "10ep and 30ep run seed 0 ONLY (P0,P3 = 2 cells). 200ep runs seeds 0 and 1 (P0,P3 = 4 cells). Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere. Historical two-seed 10ep/30ep results (C001-C005) stay under their original policy and are not reinterpreted."
+  },
+  "evidence_policy": {
+    "version": "v1",
+    "branch": "autoresearch-evidence",
+    "root": "research/h6_autoresearch/candidates",
+    "mandatory_stages": [
+      "10ep",
+      "30ep",
+      "200ep"
+    ],
+    "require_remote_readback": true,
+    "sync_pending_status": "SYNC_PENDING",
+    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING."
   }
 }

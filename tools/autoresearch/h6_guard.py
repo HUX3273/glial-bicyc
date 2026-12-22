@@ -139,10 +139,10 @@ def main():
     # 3) per-protocol / per-seed identity, activation and result validity
     ok_proto = True
     detail = []
-    seeds_cfg = list(C.CFG["stages"]["10ep"]["seeds"])
-    if seeds_cfg != [0, 1] or result.get("seeds") != seeds_cfg:
+    seeds_cfg = R.seed_policy_for_stage("10ep", C.CFG)
+    if seeds_cfg != [0] or [int(x) for x in (result.get("seeds") or [])] != seeds_cfg:
         ok_proto = False
-        detail.append("seed policy mismatch: result=%r cfg=%r" % (result.get("seeds"), seeds_cfg))
+        detail.append("seed policy mismatch: result=%r cfg=%r (10ep requires [0])" % (result.get("seeds"), seeds_cfg))
     for proto in ("P0", "P3"):
         po = (result.get("protocols") or {}).get(proto)
         if not po:

@@ -60,7 +60,8 @@ def _load_token():
     for cand in candidates:
         try:
             if cand and os.path.isfile(cand):
-                tok = open(cand, "r", encoding="utf-8-sig").read().strip()
+                with open(cand, "r", encoding="utf-8-sig") as fh:
+                    tok = fh.read().strip()
                 if tok:
                     return tok
         except Exception:
@@ -460,17 +461,30 @@ def _push_and_verify(repo, commit, branch, full_files, remote_url=None, token=No
 
 def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,
                       report_path=None, meta=None, remote_url=None, branch=None,
-                      repo=None, verify=True, write_local=True):
+                      repo=None, verify=True, write_local=True, on_progress=None):
     """Build + validate + commit to evidence branch + push + remote read-back.
 
     Returns a sync record; ok=False/status=SYNC_PENDING on any failure, with
     local bundle preserved under autoresearch-lifecycle/evidence/<cid>/<stage>/.
+    ``on_progress(state_name, info)`` is called at the real ordering steps
+    (GENERATING -> LOCAL_VALIDATED -> REMOTE_VERIFIED/PUSHED -> SYNC_PENDING)
+    so the live state machine can record evidence states truthfully.
     """
     repo = pathlib.Path(repo or C.ROOT)
     meta = dict(meta or {})
     ecfg = _evidence_config()
     branch = branch or ecfg["branch"]
     out_root = repo / "autoresearch-lifecycle" / "evidence" / candidate_id / stage
+
+    def _notify(state_name, info=None):
+        if on_progress is None:
+            return
+        try:
+            on_progress(state_name, info or {})
+        except Exception:  # noqa: BLE001
+            pass
+
+    _notify("GENERATING", {"bundle_root": "%s/%s/%s/" % (ecfg["root"], candidate_id, stage)})
     try:
         if result is not None:
             files = bundle_from_result(candidate_id, stage, result,
@@ -481,6 +495,7 @@ def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,
         errs = validate_bundle(files)
         if errs:
             raise RuntimeError("bundle validation failed: %s" % "; ".join(errs[:12]))
+        _notify("LOCAL_VALIDATED", {"file_count": len(files), "validation_errors": []})
         # Local audit copy (git-ignored runtime area, never the worktree).
         if write_local:
             for rel, data in files.items():
@@ -495,6 +510,12 @@ def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,
         commit, old = _make_commit(repo, branch, full, msg)
         res = _push_and_verify(repo, commit, branch, full,
                                remote_url=remote_url, verify=bool(verify and ecfg["require_remote_readback"]))
+        if res.get("ok"):
+            _notify("REMOTE_VERIFIED" if res.get("remote_verified") else "PUSHED",
+                    {"commit": res.get("remote_commit") or commit, "file_count": len(files),
+                     "remote_verified": bool(res.get("remote_verified"))})
+        else:
+            _notify("SYNC_PENDING", {"commit": commit, "error": res.get("error")})
         record = {
             "candidate_id": candidate_id, "stage": stage, "updated_utc": utc(),
             "ok": bool(res.get("ok")), "status": res.get("status", "SYNC_PENDING"),
@@ -514,6 +535,7 @@ def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,
                 json.dumps(record, indent=1, sort_keys=True), encoding="utf-8")
         return record
     except Exception as exc:  # noqa: BLE001
+        _notify("SYNC_PENDING", {"error": _redact(str(exc))})
         record = {
             "candidate_id": candidate_id, "stage": stage, "updated_utc": utc(),
             "ok": False, "status": "SYNC_PENDING", "branch": branch,

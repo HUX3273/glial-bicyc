@@ -127,7 +127,8 @@
     "tools/autoresearch/reference/b0_30ep.json",
     "tools/autoresearch/reference/b0_200ep.json",
     "tools/autoresearch/h6_rules.py",
-    "tools/autoresearch/evidence_sync.py"
+    "tools/autoresearch/evidence_sync.py",
+    "tools/autoresearch/state_machine.py"
   ],
   "mutable_scope": [
     "src/approach",
@@ -264,5 +265,33 @@
     "require_remote_readback": true,
     "sync_pending_status": "SYNC_PENDING",
     "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING."
+  },
+  "live_policy": {
+    "version": "v1",
+    "branch": "autoresearch-live",
+    "root": "research/h6_autoresearch",
+    "files": {
+      "current_state": "LIVE/CURRENT_STATE.json",
+      "heartbeat": "LIVE/HEARTBEAT.json",
+      "event_log": "LIVE/EVENT_LOG.jsonl",
+      "current_candidate": "LIVE/CURRENT_CANDIDATE.md",
+      "dashboard": "AUTORESEARCH_STATUS.md",
+      "candidate_cards": "candidate_cards/<candidate>.md",
+      "experiments": "experiments/<candidate>/<stage>/",
+      "decisions": "decisions/candidate_gate_decisions.jsonl",
+      "final_acceptance": "decisions/final_acceptance.json"
+    },
+    "heartbeat_write_seconds": 30,
+    "heartbeat_publish_seconds": 300,
+    "heartbeat_stale_seconds": 900,
+    "sync_retry_seconds": 30,
+    "require_remote_readback": true,
+    "single_writer": true,
+    "control_file": "autoresearch-lifecycle/brain_control.json",
+    "brain_control_defaults": {
+      "hold_requested": false,
+      "stop_requested": false
+    },
+    "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 5 minutes; age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
   }
 }

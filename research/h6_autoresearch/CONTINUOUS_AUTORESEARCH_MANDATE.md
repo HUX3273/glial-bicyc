@@ -138,3 +138,19 @@ candidate are allowed when their roles are complementary.
 * Repository: `research/h6_autoresearch/` (audit, ledger, candidate cards),
   `tools/autoresearch/` (immutable harness), `autoresearch-lifecycle/verify/`
   (per-trial 6-cell artifacts, git-ignored).
+
+## 7. Observability and synchronization policy
+
+Policy v4 (`AUTORESEARCH_STATE_MACHINE_POLICY_V4_20261222.md`,
+`tools/autoresearch/state_machine.py`) makes controller, experiment-cell and
+evidence states explicit and observable through GitHub branch
+`autoresearch-live` (`LIVE/CURRENT_STATE.json`, `LIVE/HEARTBEAT.json`,
+`LIVE/EVENT_LOG.jsonl`, `LIVE/CURRENT_CANDIDATE.md`, `AUTORESEARCH_STATUS.md`,
+`candidate_cards/`, `experiments/`, `decisions/`). Every event is appended and
+pushed as it happens; the heartbeat is refreshed only by the live controller and
+is `STALE` after 15 minutes. Immutable evidence remains on
+`autoresearch-evidence`; no stage promotion, acceptance, or next-candidate
+creation may occur before that stage's evidence is remotely verified. Brain
+control is a simple polled local `autoresearch-lifecycle/brain_control.json`
+(`hold_requested`, `stop_requested`, both default false). C005 10ep/30ep
+historical recovery stays read-only (no rerun).

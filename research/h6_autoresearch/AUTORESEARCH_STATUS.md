@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:17:19Z
+Generated (snapshot): 2026-12-22T14:17:38Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-22T14:17:19Z
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
 | heartbeat_utc | 2026-12-22T14:16:53Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 46 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `6e21abf54912` |
+| last_verified_live_commit (previous) | `931c227b5474` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -82,22 +82,22 @@ Generated (snapshot): 2026-12-22T14:17:19Z
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 
-## Latest events (last 12 of 1227)
+## Latest events (last 12 of 1278)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1216 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1217 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1218 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1219 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1220 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1221 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1222 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1223 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1224 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1225 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1226 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1227 | 2026-12-22T14:17:02Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1267 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1268 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1269 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1270 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1271 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1272 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1273 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1274 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1275 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1276 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1277 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 1278 | 2026-12-22T14:17:39Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 
 ## Next planned transition / notes
 

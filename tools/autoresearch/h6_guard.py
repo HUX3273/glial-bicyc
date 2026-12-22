@@ -20,6 +20,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import h6_common as C  # noqa: E402
+import h6_rules as R  # noqa: E402
 
 STAGE = "10ep"
 FORBIDDEN_PATTERNS = [
@@ -62,6 +63,28 @@ def scan_diff(head: str):
 def changed_paths(head: str):
     out = C.git("diff", "--name-only", "HEAD~1", "HEAD")
     return [p.strip() for p in out.splitlines() if p.strip()]
+
+
+def load_mechanism_spec(head: str):
+    """Read the H6_MECHANISM_EVIDENCE JSON block from candidate cards in the diff."""
+    out = C.git("diff", "--name-only", "HEAD~1", "HEAD")
+    cards = [p.strip() for p in out.splitlines() if p.strip().startswith("research/h6_autoresearch/candidate_cards/") and p.strip().endswith(".md")]
+    specs = []
+    for rel in cards:
+        try:
+            text = C.git("show", "%s:%s" % (head, rel))
+        except Exception:
+            continue
+        m = re.search(r"<!--\s*H6_MECHANISM_EVIDENCE\s*(\{.*?\})\s*-->", text, re.S)
+        if not m:
+            continue
+        try:
+            specs.append((rel, json.loads(m.group(1))))
+        except Exception as exc:  # noqa: BLE001
+            specs.append((rel, {"__parse_error__": str(exc)}))
+    if not specs:
+        return None, []
+    return specs[-1][1], specs
 
 
 def main():
@@ -158,6 +181,28 @@ def main():
                 ok_proto = False
                 detail.append("%s s%s metric mismatch" % (proto, seed))
     check("protocol_identity_activation", ok_proto, "; ".join(detail) if detail else "P0,P3 ok")
+
+    # 3b) algorithm-change presence (a pure docs/tools edit is never a candidate)
+    src_changes = [n for n in names if n.startswith("src/approach/")]
+    if baseline_mode:
+        check("algorithm_change_present", True, "baseline commit (no candidate mechanism required)")
+    else:
+        check("algorithm_change_present", bool(src_changes),
+              "%d src/approach files changed: %s" % (len(src_changes), src_changes[:5]))
+
+    # 3c) mechanism-effect evidence: declared counters must be non-zero on all cells
+    spec, all_specs = load_mechanism_spec(head)
+    malformed = [p for p, sp in all_specs if isinstance(sp, dict) and sp.get("__parse_error__")]
+    cells = []
+    for proto in ("P0", "P3"):
+        po = (result.get("protocols") or {}).get(proto) or {}
+        for ps in po.get("per_seed") or []:
+            cells.append({"label": "%s s%s" % (proto, ps.get("seed")), "diag_counts": ps.get("diag_counts") or {}})
+    mech_ok, mech_detail = R.evaluate_mechanism_evidence(spec, cells)
+    if malformed:
+        mech_ok = False
+        mech_detail.append("malformed spec block in %s" % malformed)
+    check("mechanism_effect_evidence", mech_ok, "; ".join(str(x) for x in mech_detail)[:800])
 
     # 4) CPU test suite on the server worktree (the exact synced source)
     wt = result.get("worktree")

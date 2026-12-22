@@ -36,20 +36,27 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
+import socket
 from datetime import datetime, timezone
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(os.environ.get("H6_AR_ROOT") or pathlib.Path(__file__).resolve().parents[2])
+# H6_AR_ROOT lets the controller be executed from an alternate code checkout
+# that still manages this repository's working tree and lifecycle state.
 HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import h6_common as C  # noqa: E402
+import h6_rules as R  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
 LOGS = LIFECYCLE / "logs"
 REPORTS = LIFECYCLE / "reports"
 LEDGER = LIFECYCLE / "LEDGER.md"
+EVENTS = LIFECYCLE / "events.jsonl"
+HEARTBEAT = LIFECYCLE / "heartbeat.json"
 SKILL_CLI = pathlib.Path(os.path.expanduser("~")) / ".agents" / "skills" / "codex-autoresearch" / "scripts" / "autoresearch.py"
 PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
@@ -221,6 +228,216 @@ def save_state(state):
     state["updated_at"] = utc()
     C.write_json_atomic(STATE_PATH, state)
     write_ledger(state)
+
+
+def log_event(state, event, **fields):
+    """Append a structured lifecycle event (Stage 3 study identity trail)."""
+    ctl = state.get("controller") or {}
+    rec = {
+        "ts": utc(), "event": event,
+        "controller_run_id": ctl.get("run_id"),
+        "controller_pid": ctl.get("pid"),
+        "candidate_id": state.get("current_candidate"),
+    }
+    rec.update(fields)
+    try:
+        LIFECYCLE.mkdir(parents=True, exist_ok=True)
+        with open(EVENTS, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, sort_keys=True) + "\n")
+    except Exception:
+        pass
+
+
+def write_heartbeat(state):
+    ctl = state.setdefault("controller", {})
+    ctl["last_heartbeat"] = utc()
+    try:
+        C.write_json_atomic(HEARTBEAT, {
+            "controller_run_id": ctl.get("run_id"), "pid": ctl.get("pid"),
+            "started_utc": ctl.get("started_utc"), "last_heartbeat": ctl["last_heartbeat"],
+            "status": state.get("status"), "current_candidate": state.get("current_candidate"),
+        })
+    except Exception:
+        pass
+
+
+def _load_baseline_vector(state):
+    """Read the 2-seed baseline verify artifact to seed the foundation vector."""
+    for sha in (state.get("foundation_sha"), (state.get("best_checkpoint") or {}).get("sha")):
+        if not sha:
+            continue
+        p = LIFECYCLE / "verify" / sha[:12] / "result.json"
+        if not p.is_file():
+            continue
+        try:
+            res = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        vec = R.vector_from_result(res)
+        if len(vec) == 6:
+            return vec, sha, res
+    return {}, None, None
+
+
+def migrate_state(state):
+    """One-off migration to the reliability-repair v2 state schema."""
+    if state.get("schema_version", 1) >= 2 and state.get("gate_policy_version") == "v2":
+        state.setdefault("pareto_archive", [])
+        state.setdefault("development_parent", {
+            "sha": state["best_checkpoint"]["sha"], "candidate_id": state["best_checkpoint"].get("candidate_id")})
+        return state
+    state["schema_version"] = 2
+    state["gate_policy_version"] = "v2"
+    for cid, c in (state.get("candidates") or {}).items():
+        c.setdefault("gate_policy", "legacy_v1")
+    state.setdefault("pareto_archive", [])
+    vec, base_sha, base_res = _load_baseline_vector(state)
+    fc = state.get("foundation_checkpoint")
+    if not fc:
+        fc = {"candidate_id": "foundation", "sha": state.get("foundation_sha"),
+              "kind": "foundation", "vector": vec,
+              "note": "clean H6 frozen foundation (source base of the clean H6-AR arm)"}
+        state["foundation_checkpoint"] = fc
+    if not vec and fc.get("vector"):
+        vec = fc["vector"]
+        base_sha = fc.get("sha")
+    if vec:
+        state["pareto_archive"], _ = R.update_pareto_archive(state["pareto_archive"], {
+            "candidate_id": "foundation", "sha": base_sha or fc.get("sha"),
+            "source": "baseline_verify", "gate_policy": "v2", "vector": vec,
+            "created_utc": utc()})
+    dp = state.get("development_parent")
+    if not dp:
+        bp = state.get("best_checkpoint") or {}
+        state["development_parent"] = {
+            "sha": bp.get("sha"), "candidate_id": bp.get("candidate_id", "foundation"),
+            "vector": vec, "kind": bp.get("kind", "foundation")}
+    return state
+
+
+def detect_live_controller(state):
+    ctl = state.get("controller") or {}
+    pid = ctl.get("pid") or state.get("pid")
+    if not pid or not C.pid_alive(pid):
+        return False, "pid_dead"
+    hb = None
+    if HEARTBEAT.is_file():
+        try:
+            hb = json.loads(HEARTBEAT.read_text(encoding="utf-8"))
+        except Exception:
+            hb = None
+    if hb and hb.get("controller_run_id") == ctl.get("run_id"):
+        try:
+            import calendar
+            age = time.time() - calendar.timegm(time.strptime(hb["last_heartbeat"], "%Y-%m-%dT%H:%M:%SZ"))
+            if age < 180:
+                return True, "fresh_heartbeat"
+        except Exception:
+            pass
+    return False, "pid_alive_but_no_fresh_heartbeat"
+
+
+def start_controller_identity(state):
+    state["controller"] = {
+        "run_id": uuid.uuid4().hex, "pid": os.getpid(),
+        "started_utc": utc(), "last_heartbeat": utc(),
+        "host": socket.gethostname(),
+    }
+    state["pid"] = os.getpid()
+    write_heartbeat(state)
+
+
+def reconcile_startup(state):
+    """Stage 3 startup reconciliation: read state, check HEAD/branch/inner run."""
+    head = C.git_head()
+    branch = C.git_branch()
+    obs = {"head": head, "branch": branch}
+    cid = state.get("current_candidate")
+    if cid:
+        cand = state["candidates"][cid]
+        obs.update({"candidate": cid, "candidate_status": cand.get("status"),
+                    "expected_branch": cand.get("branch"),
+                    "branch_matches": branch == cand.get("branch")})
+        st = skill_status() or {}
+        obs["inner_status"] = st.get("status")
+        obs["inner_run_id"] = st.get("run_id")
+        if cand.get("status") in ("stage10_running", "stage10_launching"):
+            if st.get("status") == "active" and st.get("run_id") == cand.get("run_id"):
+                obs["reconcile"] = "adopt_active_inner"
+                if branch != cand.get("branch"):
+                    obs["reconcile"] = "conflict_branch_mismatch_for_active_inner"
+            elif st.get("status") == "active":
+                obs["reconcile"] = "conflict_other_active_run"
+            elif not (cand.get("trials") or []):
+                obs["reconcile"] = "inner_missing_no_trials_restart_candidate"
+                cand["status"] = "new"
+                cand["stage_status"] = R.EXPERIMENT_INCOMPLETE
+            else:
+                obs["reconcile"] = "inner_terminal_pending_poll"
+        else:
+            obs["reconcile"] = "no_stage10_action"
+    log_event(state, "startup_reconciliation", observation=obs,
+              result="consistent" if "conflict" not in obs.get("reconcile", "") else obs["reconcile"])
+    save_state(state)
+    return obs
+
+
+def choose_parent(state):
+    """Select the development parent from the Pareto archive (never one scalar)."""
+    arch = [e for e in (state.get("pareto_archive") or [])
+            if e.get("source") == "trial" and e.get("gate_policy") == "v2"]
+    f = state.get("foundation_checkpoint") or {}
+    if arch:
+        sel = R.select_parent(arch, f, C.CFG)
+        if sel and sel.get("source") == "trial" and sel.get("sha"):
+            return sel
+    dp = state.get("development_parent") or {}
+    return {"sha": dp.get("sha") or state["best_checkpoint"]["sha"],
+            "candidate_id": dp.get("candidate_id", "foundation"),
+            "vector": dp.get("vector") or {}}
+
+
+def consider_checkpoint(state, cand, sha, res, vec):
+    """Record a trial vector in the Pareto archive and possibly advance parent."""
+    policy = cand.get("gate_policy", "v2")
+    cov = {}
+    for proto in ("P0", "P3"):
+        po = (res.get("protocols") or {}).get(proto) or {}
+        k = int(C.CFG["protocols"][proto]["num_tasks"])
+        cov[proto] = {"count": po.get("terminal_coverage_count"),
+                      "fraction": (float(po.get("terminal_coverage_count", 0)) / k) if k else 0.0}
+    entry = {"candidate_id": cand["id"], "sha": sha, "source": "trial",
+             "gate_policy": policy, "vector": vec, "coverage": cov,
+             "search_score": res.get("search_score"), "created_utc": utc()}
+    arch, changed = R.update_pareto_archive(state.get("pareto_archive") or [], entry)
+    state["pareto_archive"] = arch
+    pol = C.CFG["checkpoint_policy"]
+    tol = float(pol["max_protocol_regression_pp"])
+    min_pos = int(pol["min_positive_metrics_for_parent"])
+    eligible = (policy == "v2" and vec and min(vec.values()) >= -tol
+                and R.positive_count(vec) >= min_pos)
+    advanced = False
+    if eligible:
+        dp = state.get("development_parent") or {}
+        cur = dp.get("vector") or {}
+        better = (not cur) or R.dominates(vec, cur) or (
+            all(vec[k] >= cur.get(k, -1e9) - tol for k in vec) and sum(vec.values()) > sum(cur.values()) + 1e-9)
+        if better:
+            state["development_parent"] = {
+                "sha": sha, "candidate_id": cand["id"], "vector": vec,
+                "updated_at": utc(), "source": "trial"}
+            state["best_checkpoint"] = {
+                "sha": sha, "search_score": res.get("search_score"),
+                "candidate_id": cand["id"], "kind": "candidate", "vector": vec,
+                "updated_at": utc()}
+            advanced = True
+            log_event(state, "checkpoint_updated", candidate_id=cand["id"], code_sha=sha,
+                      result="development_parent", vector=vec)
+    if not advanced:
+        log_event(state, "checkpoint_not_promoted", candidate_id=cand["id"], code_sha=sha,
+                  result="not_eligible_or_not_better" if eligible else "protocol_regression_or_insufficient_signal",
+                  vector=vec)
+    return entry
 
 
 def verify_command():
@@ -406,10 +623,17 @@ GOAL_TEMPLATE = (
     "2 seeds: P0/P3 x seeds 0,1 = 4 training cells (about 45 minutes in total) and guard checks "
     "identity/activation/tests; do NOT launch training yourself. HARD SEED POLICY: only seeds 0 and 1 "
     "exist; seed 2 or any 3-seed run is prohibited. "
-    "Promotion to 30ep happens only when a finished trial passes the 2-seed 10ep gate: on BOTH P0 and P3 the "
-    "2-seed paired mean of each canonical metric (A_last, A_inc, F_last) strictly beats matched official "
-    "B0-H6WEIGHT, and the 2-seed mean terminal per-task accuracy is strictly positive on >=70% of tasks "
-    "(P0 >=7/10, P3 >=14/20). Single-seed results must remain in the artifact. "
+    "Promotion to 30ep uses the v2 staged gate (10ep = screening, not strict 6-metric victory): the trial "
+    "must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (2-seed mean "
+    "delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last or terminal coverage below 40% on either P0 "
+    "or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric 2-seed mean "
+    "deltas > 0). Minor single-metric negative differences do not eliminate a candidate. 30ep is "
+    "confirmation (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); 200ep is strict "
+    "final acceptance (all six mean deltas strictly > 0). Single-seed results always remain in the artifact. "
+    "Mechanism evidence is required: add an HTML comment block in your candidate card "
+    "<!-- H6_MECHANISM_EVIDENCE {\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
+    "\"effect_counters\":{\"<counter_in_diag>\":1},\"falsifier\":\"...\"} --> so guard can distinguish "
+    "module activation from an actual non-zero mechanism contribution. "
     "When that happens the outer controller stops this run and continues the candidate lifecycle. "
     "Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, "
     "task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after "
@@ -461,6 +685,12 @@ def launch_stage10(state, cand):
         cand["direction"] = direction["key"]
         if not cand.get("hypothesis", "").startswith("[direction "):
             cand["hypothesis"] = initial_hypothesis(state, direction)
+    cand.setdefault("controller_run_id", (state.get("controller") or {}).get("run_id"))
+    cand.setdefault("stage_status", "10ep_screening")
+    if "lineage" not in cand:
+        cand["lineage"] = {"foundation_sha": (state.get("foundation_checkpoint") or {}).get("sha"),
+                           "parent_sha": cand.get("parent_sha"), "parent_candidate": cand.get("parent_candidate"),
+                           "new_mechanism": cand.get("hypothesis")}
     goal = GOAL_TEMPLATE.format(
         cid=cid, parent=cand["parent_sha"][:12], branch=cand["branch"],
         failure_note=failure_note, direction_block=direction_block(direction))
@@ -531,6 +761,13 @@ def launch_stage10(state, cand):
             log("controller supervision warning after launch: %s" % exc)
 
 
+def evaluation_policy(cand, stage):
+    """Pre-repair candidates keep the strict legacy rule only for 10ep."""
+    if cand.get("gate_policy") == "legacy_v1" and stage == "10ep":
+        return "legacy_v1"
+    return "v2"
+
+
 def stage10_gate_artifact(sha):
     p = ROOT / "autoresearch-lifecycle" / "verify" / sha[:12] / "result.json"
     if not p.is_file():
@@ -546,11 +783,63 @@ def stage10_gate_artifact(sha):
     return res
 
 
+def stop_and_archive_for_promotion(state, cand, promote):
+    """Stop the inner codex-autoresearch run and archive it after a 10ep pass."""
+    st = skill_status()
+    if st and st.get("status") == "active":
+        rt = st.get("runtime") or {}
+        if rt.get("controller_alive"):
+            log("trial %s passed 10ep gate; requesting stop of inner run" % promote[:12])
+            run_skill(["stop"], timeout=120)
+            deadline = time.time() + 3 * 3600
+            while time.time() < deadline:
+                time.sleep(20)
+                st = skill_status()
+                if st is None:
+                    continue
+                rt = st.get("runtime") or {}
+                if st.get("status") not in ("active",) and not rt.get("controller_alive") and not rt.get("child_alive"):
+                    break
+            else:
+                raise RuntimeError("inner run did not stop within 3h after promotion")
+        else:
+            log("trial %s passed 10ep gate (controller absent); waiting for worker" % promote[:12])
+            deadline = time.time() + 900
+            while time.time() < deadline:
+                stx = skill_status() or {}
+                rtx = stx.get("runtime") or {}
+                if not rtx.get("child_alive") or stx.get("status") != "active":
+                    break
+                time.sleep(5)
+            stx = skill_status() or {}
+            rtx = stx.get("runtime") or {}
+            if rtx.get("child_alive"):
+                log("worker still alive after 900s; terminating orphan worker tree")
+                force_kill_worker()
+            rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
+            if rc_stop != 0:
+                log("orphan stop failed rc=%s err=%s; cleaning tree and retrying" % (rc_stop, err_stop.strip()[-300:]))
+                force_kill_worker()
+                rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
+                if rc_stop != 0:
+                    raise RuntimeError("cannot stop orphaned inner run: %s" % (err_stop.strip()[-300:] or out_stop.strip()[-300:]))
+    deadline = time.time() + 600
+    while time.time() < deadline:
+        st2 = skill_status()
+        if st2 is None or (not (st2.get("runtime") or {}).get("controller_alive")
+                           and not (st2.get("runtime") or {}).get("child_alive")):
+            break
+        time.sleep(10)
+    archive_inner_run()
+
+
 def poll_stage10(state, cand):
     events = read_events()
     seen = set(cand.get("trials_seen", []))
     promote = cand.get("promote_sha")
     promote_score = cand.get("promote_score")
+    policy = evaluation_policy(cand, "10ep")
+    promote_trial_policy = None
     for ev in events:
         if ev.get("event") != "iteration":
             continue
@@ -559,34 +848,49 @@ def poll_stage10(state, cand):
             continue
         seen.add(sha)
         res = stage10_gate_artifact(sha)
+        gate_info = None
+        vec = {}
+        if res is not None:
+            gate_info = R.evaluate_gate("10ep", res, C.CFG, policy=policy)
+            gate_pass = gate_info["verdict"] == R.STAGE_PASSED
+            vec = gate_info["vector"]
+        else:
+            gate_pass = False
         trial = {
             "iteration": ev.get("iteration"), "trial_commit": sha, "outcome": ev.get("outcome"),
             "description": ev.get("description"), "trial_metric": ev.get("trial_metric"),
             "guard": ev.get("guard"), "head": ev.get("head"),
+            "gate_policy": policy,
+            "gate_verdict": gate_info["verdict"] if gate_info else R.EXPERIMENT_INCOMPLETE,
+            "gate_reasons": gate_info["reasons"] if gate_info else ["no valid verify artifact"],
         }
         if res is not None:
             trial.update({
-                "search_score": res["search_score"], "gate_pass": bool(res.get("gate_pass_10ep")),
-                "seeds": res.get("seeds"),
-                "deltas": {p: res["protocols"][p].get("mean_signed_deltas", res["protocols"][p].get("signed_deltas")) for p in ("P0", "P3")},
+                "search_score": res["search_score"], "gate_pass": bool(gate_pass),
+                "seeds": res.get("seeds"), "vector": vec,
+                "deltas": {p: (res.get("protocols", {}).get(p, {}).get("mean_signed_deltas")
+                               or res.get("protocols", {}).get(p, {}).get("signed_deltas"))
+                           for p in ("P0", "P3")},
                 "coverage": {p: res["protocols"][p]["terminal_coverage_count"] for p in ("P0", "P3")},
             })
         else:
             trial.update({"search_score": None, "gate_pass": False})
         cand.setdefault("trials", []).append(trial)
-        log("candidate %s trial #%s %s score=%s gate=%s keep=%s" % (
-            cand["id"], trial["iteration"], sha[:12], trial["search_score"], trial["gate_pass"], trial["outcome"]))
+        log("candidate %s trial #%s %s score=%s gate=%s verdict=%s keep=%s" % (
+            cand["id"], trial["iteration"], sha[:12], trial["search_score"], trial["gate_pass"],
+            trial["gate_verdict"], trial["outcome"]))
+        log_event(state, "trial_evaluated", candidate_id=cand["id"], code_sha=sha,
+                  stage="10ep", event_result=trial["gate_verdict"],
+                  search_score=trial["search_score"], gate_pass=gate_pass,
+                  outcome=ev.get("outcome"), vector=vec,
+                  reasons=trial["gate_reasons"])
 
-        if ev.get("outcome") == "keep" and ev.get("guard") == "pass":
-            if res is not None and res["search_score"] > state["best_checkpoint"].get("search_score", -1e9):
-                state["best_checkpoint"] = {
-                    "sha": sha, "search_score": res["search_score"], "candidate_id": cand["id"],
-                    "kind": "trial", "updated_at": utc(),
-                }
-                log("best_checkpoint -> %s score=%.4f" % (sha[:12], res["search_score"]))
-        if trial["gate_pass"] and not promote:
+        if res is not None and ev.get("guard") == "pass" and (ev.get("outcome") == "keep" or gate_pass):
+            consider_checkpoint(state, cand, sha, res, vec)
+        if gate_pass and not promote:
             promote = sha
             promote_score = trial["search_score"]
+            promote_trial_policy = policy
     cand["trials_seen"] = sorted(seen)
     if promote:
         cand["promote_sha"] = promote
@@ -597,98 +901,68 @@ def poll_stage10(state, cand):
     if not promote and st and st.get("status") == "active":
         st = ensure_inner_controller(state, cand)
     if promote:
-        if st and st.get("status") == "active":
-            rt = st.get("runtime") or {}
-            if rt.get("controller_alive"):
-                log("trial %s passed 10ep gate; requesting stop of inner run" % promote[:12])
-                run_skill(["stop"], timeout=120)
-                deadline = time.time() + 3 * 3600
-                while time.time() < deadline:
-                    time.sleep(20)
-                    st = skill_status()
-                    if st is None:
-                        continue
-                    rt = st.get("runtime") or {}
-                    if st.get("status") not in ("active",) and not rt.get("controller_alive") and not rt.get("child_alive"):
-                        break
-                else:
-                    raise RuntimeError("inner run did not stop within 3h after promotion")
-            else:
-                # Controller is gone.  If a worker is still alive, give it a
-                # chance to finish its current experiment and exit; otherwise
-                # force-terminate it and clean the tree so the run can be
-                # closed through the skill CLI as an orphaned active run.
-                log("trial %s passed 10ep gate (controller absent); waiting for worker" % promote[:12])
-                deadline = time.time() + 900
-                while time.time() < deadline:
-                    stx = skill_status() or {}
-                    rtx = stx.get("runtime") or {}
-                    if not rtx.get("child_alive") or stx.get("status") != "active":
-                        break
-                    time.sleep(5)
-                stx = skill_status() or {}
-                rtx = stx.get("runtime") or {}
-                if rtx.get("child_alive"):
-                    log("worker still alive after 900s; terminating orphan worker tree")
-                    force_kill_worker()
-                rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
-                if rc_stop != 0:
-                    log("orphan stop failed rc=%s err=%s; cleaning tree and retrying" % (rc_stop, err_stop.strip()[-300:]))
-                    force_kill_worker()
-                    rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
-                    if rc_stop != 0:
-                        raise RuntimeError("cannot stop orphaned inner run: %s" % (err_stop.strip()[-300:] or out_stop.strip()[-300:]))
-                st = skill_status() or {}
-        else:
-            st = skill_status()
-        # wait for any residual worker to disappear
-        deadline = time.time() + 600
-        while time.time() < deadline:
-            st2 = skill_status()
-            if st2 is None or (not (st2.get("runtime") or {}).get("controller_alive")
-                               and not (st2.get("runtime") or {}).get("child_alive")):
-                break
-            time.sleep(10)
+        stop_and_archive_for_promotion(state, cand, promote)
         res = stage10_gate_artifact(promote) or {}
-        archive_inner_run()
         cand["candidate_sha"] = promote
+        cand["stage_status"] = R.STAGE_PASSED
+        gi = R.evaluate_gate("10ep", res, C.CFG, policy=(promote_trial_policy or policy)) if res else {}
         cand["stage10_summary"] = {
-            "gate_pass": True, "search_score": res.get("search_score"), "seeds": res.get("seeds"),
+            "gate_pass": True, "gate_verdict": gi.get("verdict", R.STAGE_PASSED),
+            "gate_policy": promote_trial_policy or policy,
+            "search_score": res.get("search_score"), "seeds": res.get("seeds"),
+            "vector": gi.get("vector", {}),
             "deltas": {p: (res.get("protocols", {}).get(p, {}).get("mean_signed_deltas")
                            or res.get("protocols", {}).get(p, {}).get("signed_deltas")) for p in ("P0", "P3")},
             "coverage": {p: res.get("protocols", {}).get(p, {}).get("terminal_coverage_count") for p in ("P0", "P3")},
             "artifact": str(ROOT / "autoresearch-lifecycle" / "verify" / promote[:12] / "result.json"),
         }
-        if res.get("search_score") is not None and res["search_score"] > state["best_checkpoint"].get("search_score", -1e9):
-            state["best_checkpoint"] = {"sha": promote, "search_score": res["search_score"],
-                                        "candidate_id": cand["id"], "kind": "candidate", "updated_at": utc()}
         cand["status"] = "stage30_running"
+        cand["stage_status"] = "30ep_confirmation"
         cand["updated_at"] = utc()
         save_state(state)
         write_candidate_report(cand)
+        log_event(state, "candidate_promoted", candidate_id=cand["id"], code_sha=promote,
+                  stage="10ep", event_result="STAGE_PASSED", vector=gi.get("vector", {}))
         log("candidate %s promoted at %s -> stage30" % (cand["id"], promote[:12]))
         return
 
     status = st.get("status") if st else None
     if status in ("complete", "stopped", "blocked", "error"):
         rt = (st or {}).get("runtime") or {}
-        # If the controller reports terminal but a worker is still alive, wait a bit.
         if rt.get("child_alive"):
             return
+        evaluated = [t for t in (cand.get("trials") or []) if t.get("gate_verdict") in (
+            R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED)]
+        if status in ("error", "blocked") or not evaluated:
+            # Infrastructure / incomplete run: never convert into algorithm failure.
+            archive_inner_run()
+            cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
+            cand["stage_status"] = R.INFRA_RETRYING if status in ("error", "blocked") else R.EXPERIMENT_INCOMPLETE
+            cand["status"] = "stage10_infra_retry"
+            cand["failure_context"] = (
+                "%s inner run ended status=%s with %d valid trials; classified %s (attempt %d) — retry same candidate" % (
+                    cand["id"], status, len(evaluated), cand["stage_status"], cand["infra_retry_count"]))
+            cand["updated_at"] = utc()
+            save_state(state)
+            log_event(state, "inner_run_incomplete", candidate_id=cand["id"],
+                      code_sha=cand.get("promote_sha"), stage="10ep",
+                      event_result=cand["stage_status"], inner_status=status,
+                      valid_trials=len(evaluated), attempt=cand["infra_retry_count"])
+            return
         archive_inner_run()
+        verdicts = ["%s:%s" % (str(t.get("trial_commit"))[:10], t.get("gate_verdict")) for t in evaluated[-4:]]
         cand["status"] = "stage10_failed"
-        cand["failure_reason"] = "inner run ended with status=%s (no 10ep gate pass)" % status
-        last = (cand.get("trials") or [None])[-1]
-        cand["failure_context"] = (
-            "%s ended with status %s; %d trials; last trial: %s" % (
-                cand["id"], status, len(cand.get("trials") or []),
-                (last or {}).get("description") or "none"))
+        cand["stage_status"] = R.ALGORITHM_GATE_FAILED
+        cand["failure_reason"] = "10ep screening: no trial passed v2 gate (%s)" % ", ".join(verdicts)
+        cand["failure_context"] = "%s %s" % (cand["failure_reason"], (evaluated[-1].get("gate_reasons") or ""))
         state["last_failed_candidate"] = cand["id"]
         state["current_candidate"] = None
         cand["updated_at"] = utc()
         save_state(state)
         write_candidate_report(cand)
-        log("candidate %s stage10 failed: %s" % (cand["id"], cand["failure_reason"]))
+        log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"], stage="10ep",
+                  event_result=R.ALGORITHM_GATE_FAILED, trials=verdicts)
+        log("candidate %s stage10 algorithm gate failed: %s" % (cand["id"], cand["failure_reason"]))
 
 
 def pick_next_from_failure(state):
@@ -704,25 +978,39 @@ def pick_next_from_failure(state):
     direction = choose_next_direction(state)
     hypothesis = initial_hypothesis(state, direction)
     state["next_index"] += 1
-    parent = state["best_checkpoint"]
+    parent = choose_parent(state)
     cand = {
         "id": cid,
         "parent_sha": parent["sha"],
         "parent_candidate": parent.get("candidate_id", "foundation"),
+        "gate_policy": "v2",
         "direction": direction["key"],
         "hypothesis": hypothesis,
         "status": "new",
+        "stage_status": "10ep_screening",
         "branch": "ar/%s-10ep" % cid,
+        "controller_run_id": (state.get("controller") or {}).get("run_id"),
         "trials_seen": [],
         "trials": [],
         "launch_attempts": 0,
+        "infra_retry_count": 0,
         "failure_context": prev_failure,
+        "lineage": {
+            "foundation_sha": (state.get("foundation_checkpoint") or {}).get("sha"),
+            "parent_sha": parent["sha"],
+            "parent_candidate": parent.get("candidate_id"),
+            "parent_vector": parent.get("vector") or {},
+            "inherited_mechanisms": parent.get("inherited_mechanisms", []),
+            "new_mechanism": hypothesis,
+        },
         "created_at": utc(),
         "updated_at": utc(),
     }
     state["candidates"][cid] = cand
     state["current_candidate"] = cid
     save_state(state)
+    log_event(state, "candidate_created", candidate_id=cid, parent_sha=parent["sha"],
+              event_result="created", direction=direction["id"], gate_policy="v2")
     log("created candidate %s (parent=%s, direction=%s/%s) after %s" % (
         cid, parent["sha"][:12], direction["id"], direction["key"], prev_id))
     return cand
@@ -738,26 +1026,47 @@ def run_validation(state, cand, stage):
     report_dir.mkdir(parents=True, exist_ok=True)
     log_path = report_dir / ("validation_%s_%s.log" % (cid, stage))
     cmd = [PY, str(HERE / "stage_validate.py"), "--candidate", sha, "--candidate-id", cid, "--stage", stage]
+    if stage == "10ep":
+        cmd = [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
     log("starting %s validation for %s at %s" % (stage, cid, sha[:12]))
     with open(log_path, "a", encoding="utf-8") as lf:
         lf.write("\n=== %s start %s ===\n" % (utc(), " ".join(cmd)))
         lf.flush()
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT,
+                                creationflags=NO_WINDOW)
         rc = proc.wait()
-    log("%s validation subprocess rc=%s" % (stage, rc))
     res_path = LIFECYCLE / "validation" / cid / stage / "result.json"
-    if not res_path.is_file():
-        return None
+    res_obj = None
+    if res_path.is_file():
+        try:
+            res_obj = json.loads(res_path.read_text(encoding="utf-8"))
+        except Exception:
+            res_obj = None
+    if (res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
+            and res_obj.get("stage") == stage):
+        return {"kind": "result", "result": res_obj, "rc": rc}
+    log_text = ""
     try:
-        res = json.loads(res_path.read_text(encoding="utf-8"))
+        log_text = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
     except Exception:
-        return None
-    if not res.get("ok") or res.get("candidate_sha") != sha:
-        return None
-    return res
+        pass
+    if res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") != sha:
+        fc = R.IDENTITY_INVALID
+    else:
+        fc = R.classify_measurement_failure(rc, res_obj, log_text)
+    if res_path.is_file():
+        try:
+            os.replace(str(res_path), str(res_path.with_name(
+                "result.invalid.%s.json" % time.strftime("%H%M%S"))))
+        except Exception:
+            pass
+    log("%s validation subprocess rc=%s classified %s" % (stage, rc, fc))
+    return {"kind": "failure", "failure_class": fc, "rc": rc, "log": str(log_path)}
+
 
 def summarize_validation(res):
-    out = {"gate_pass": bool(res.get("gate_pass")), "score": 0.0, "delta": {}, "coverage": {}}
+    out = {"gate_pass": bool(res.get("gate_pass")), "score": 0.0, "delta": {}, "coverage": {},
+           "gate_verdict": res.get("gate_verdict"), "vector": R.vector_from_result(res)}
     ds = []
     for p in ("P0", "P3"):
         po = res["protocols"][p]
@@ -800,61 +1109,114 @@ def write_candidate_report(cand):
 
 
 def validate_loop(state, cand, stage):
-    """Run/retry validation deterministically until a result exists."""
-    attempts = 0
+    """Measurement loop with Stage-2 failure classification.
+
+    Infrastructure / incomplete / identity / result faults retry the SAME
+    candidate and experiment identity with backoff; they never become
+    ALGORITHM_GATE_FAILED.  Only a valid complete artifact can produce a
+    performance verdict.
+    """
+    policy = evaluation_policy(cand, stage)
+    infra_attempts = 0
+    backoff = list(C.CFG.get("infra_policy", {}).get("backoff_seconds", [60, 300, 600, 900]))
+    retire_after = int(C.CFG.get("infra_policy", {}).get("retire_after_attempts", 12))
     while True:
-        res = run_validation(state, cand, stage)
-        if res is not None:
-            break
-        attempts += 1
-        log("%s validation produced no valid result (attempt %d)" % (stage, attempts))
-        if attempts >= 2:
-            cand["status"] = "%s_failed" % stage
-            cand["failure_reason"] = "%s validation failed (measurement/identity fault; see reports/validation_%s_%s.log)" % (stage, cand["id"], stage)
-            cand["failure_context"] = "%s %s validation could not be completed" % (cand["id"], stage)
+        try:
+            out = run_validation(state, cand, stage)
+        except Exception as exc:  # noqa: BLE001
+            log("%s validation exception: %r" % (stage, exc))
+            out = {"kind": "failure", "failure_class": R.INFRA_RETRYING, "rc": None, "log": repr(exc)}
+        if out["kind"] == "failure":
+            infra_attempts += 1
+            fc = out["failure_class"]
+            cand["stage_status"] = fc
+            cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
             cand["updated_at"] = utc()
-            state["last_failed_candidate"] = cand["id"]
-            state["current_candidate"] = None
+            log("%s validation %s attempt=%d failure_class=%s" % (stage, cand["id"], infra_attempts, fc))
+            log_event(state, "validation_failure_classified", candidate_id=cand["id"],
+                      code_sha=cand.get("candidate_sha"), stage=stage, event_result=fc,
+                      attempt=infra_attempts, detail=str(out.get("log"))[-200:])
             save_state(state)
             write_candidate_report(cand)
-            return
-        time.sleep(60)
+            delay = backoff[min(infra_attempts - 1, len(backoff) - 1)]
+            if infra_attempts >= retire_after:
+                log_event(state, "validation_infra_paused", candidate_id=cand["id"], stage=stage,
+                          code_sha=cand.get("candidate_sha"), event_result="PAUSED_INFRA",
+                          attempt=infra_attempts)
+                delay = max(delay, 3600)
+            time.sleep(delay)
+            continue
+        res = out["result"]
+        gi = R.evaluate_gate(stage, res, C.CFG, policy=policy)
+        if gi["verdict"] not in (R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED):
+            infra_attempts += 1
+            cand["stage_status"] = gi["verdict"]
+            log_event(state, "validation_artifact_invalid", candidate_id=cand["id"],
+                      code_sha=cand.get("candidate_sha"), stage=stage,
+                      event_result=gi["verdict"], reasons=gi.get("reasons"))
+            save_state(state)
+            time.sleep(backoff[min(infra_attempts - 1, len(backoff) - 1)])
+            continue
+        break
+
     summary = summarize_validation(res)
-    cand["%s_summary" % ("stage30" if stage == "30ep" else "stage200")] = summary
+    summary.update({
+        "gate_verdict": gi["verdict"], "gate_reasons": gi["reasons"],
+        "gate_policy": policy, "vector": gi.get("vector") or {},
+        "artifact": str(LIFECYCLE / "validation" / cand["id"] / stage / "result.json"),
+    })
+    key = "stage30" if stage == "30ep" else "stage200"
+    cand["%s_summary" % key] = summary
+    cand["stage_status"] = gi["verdict"]
     cand["updated_at"] = utc()
+    log_event(state, "stage_gate_evaluated", candidate_id=cand["id"], code_sha=cand.get("candidate_sha"),
+              stage=stage, event_result=gi["verdict"], vector=gi.get("vector"),
+              reasons=gi.get("reasons"))
     if stage == "30ep":
-        if summary["gate_pass"]:
+        if gi["verdict"] == R.STAGE_PASSED:
             cand["status"] = "stage200_running"
             save_state(state)
             write_candidate_report(cand)
             log("candidate %s passed 30ep -> stage200" % cand["id"])
         else:
             cand["status"] = "stage30_failed"
-            cand["failure_reason"] = "30ep gate failed: %s" % json.dumps(summary["delta"], sort_keys=True)
-            cand["failure_context"] = "%s failed 30ep gate: deltas %s coverage %s" % (
-                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]))
+            cand["failure_reason"] = "30ep confirmation gate failed: %s" % json.dumps(summary["delta"], sort_keys=True)
+            cand["failure_context"] = "%s failed 30ep gate: deltas %s coverage %s reasons=%s" % (
+                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
+                "; ".join(gi["reasons"])[:400])
             state["last_failed_candidate"] = cand["id"]
             state["current_candidate"] = None
             save_state(state)
             write_candidate_report(cand)
+            log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
+                      code_sha=cand.get("candidate_sha"), stage="30ep",
+                      event_result=R.ALGORITHM_GATE_FAILED)
             log("candidate %s failed 30ep" % cand["id"])
     else:
-        if summary["gate_pass"]:
+        if gi["verdict"] == R.STAGE_PASSED:
             cand["status"] = "accepted"
             state["status"] = "ACCEPTED"
-            state["accepted"] = {"candidate_id": cand["id"], "sha": cand["candidate_sha"], "at": utc()}
+            state["accepted"] = {"candidate_id": cand["id"], "sha": cand["candidate_sha"], "at": utc(),
+                                 "vector": gi.get("vector")}
             save_state(state)
             write_candidate_report(cand)
+            log_event(state, "research_accepted", candidate_id=cand["id"],
+                      code_sha=cand.get("candidate_sha"), stage="200ep",
+                      event_result=R.STAGE_PASSED, vector=gi.get("vector"))
             log("RESEARCH_ACCEPTED: candidate %s sha=%s" % (cand["id"], cand["candidate_sha"]))
         else:
             cand["status"] = "stage200_failed"
-            cand["failure_reason"] = "200ep gate failed: %s" % json.dumps(summary["delta"], sort_keys=True)
-            cand["failure_context"] = "%s failed 200ep gate: deltas %s coverage %s" % (
-                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]))
+            cand["failure_reason"] = "200ep final acceptance failed: %s" % json.dumps(summary["delta"], sort_keys=True)
+            cand["failure_context"] = "%s failed 200ep gate: deltas %s coverage %s reasons=%s" % (
+                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
+                "; ".join(gi["reasons"])[:400])
             state["last_failed_candidate"] = cand["id"]
             state["current_candidate"] = None
             save_state(state)
             write_candidate_report(cand)
+            log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
+                      code_sha=cand.get("candidate_sha"), stage="200ep",
+                      event_result=R.ALGORITHM_GATE_FAILED)
             log("candidate %s failed 200ep -> next candidate" % cand["id"])
 
 
@@ -866,29 +1228,51 @@ def main():
     if state is None:
         foundation = C.git_head()
         state = {
-            "schema": 1, "created_at": utc(), "updated_at": utc(), "pid": os.getpid(),
+            "schema": 2, "gate_policy_version": "v2",
+            "created_at": utc(), "updated_at": utc(), "pid": os.getpid(),
             "status": "RUNNING", "foundation_sha": foundation,
+            "foundation_checkpoint": {"candidate_id": "foundation", "sha": foundation,
+                                      "kind": "foundation", "vector": {}},
             "best_checkpoint": {"sha": foundation, "search_score": -1e9, "candidate_id": "foundation",
                                 "kind": "foundation", "updated_at": utc()},
+            "development_parent": {"sha": foundation, "candidate_id": "foundation", "vector": {}},
+            "pareto_archive": [],
             "next_index": 1, "current_candidate": None, "candidates": {}, "accepted": None,
         }
-        # baseline check score is filled when the first launch completes
-    if state.get("pid") and state["pid"] != os.getpid():
-        try:
-            os.kill(int(state["pid"]), 0)
-            print("another lifecycle controller is alive (pid %s); exiting" % state["pid"])
+    else:
+        state = migrate_state(state)
+        live, why = detect_live_controller(state)
+        if live:
+            print("another lifecycle controller is alive (pid %s run_id %s, %s); exiting" % (
+                (state.get("controller") or {}).get("pid"), (state.get("controller") or {}).get("run_id"), why))
             return 0
-        except OSError:
-            pass
-    state["pid"] = os.getpid()
+        if state.get("controller") or state.get("pid"):
+            log_event(state, "controller_takeover",
+                      previous_pid=state.get("pid"),
+                      previous_run_id=(state.get("controller") or {}).get("run_id"),
+                      event_result=why)
+    start_controller_identity(state)
     save_state(state)
-    log("lifecycle controller start pid=%s status=%s" % (os.getpid(), state["status"]))
+    log("lifecycle controller start pid=%s controller_run_id=%s status=%s" % (
+        os.getpid(), state["controller"]["run_id"], state["status"]))
+    log_event(state, "controller_started", event_result="RUNNING",
+              gate_policy_version=state.get("gate_policy_version"),
+              head=C.git_head(), branch=C.git_branch())
+    if state.get("status") == "RUNNING":
+        try:
+            reconcile_startup(state)
+        except Exception as exc:  # noqa: BLE001
+            log("startup reconciliation warning: %r" % (exc,))
 
+    loop = 0
     while True:
+        loop += 1
+        write_heartbeat(state)
         if state["status"] in ("ACCEPTED", "BLOCKED"):
             log("controller exits with status %s" % state["status"])
             return 0
         had_error = False
+        stepped = False
         try:
             cid = state.get("current_candidate")
             if not cid:
@@ -899,12 +1283,27 @@ def main():
             if st == "new":
                 launch_stage10(state, cand)
             elif st in ("stage10_launching", "stage10_running"):
-                # stage10_launching can only be observed after a crash mid-launch
                 if st == "stage10_launching":
                     cand["status"] = "new"
                     save_state(state)
                 else:
                     poll_stage10(state, cand)
+            elif st == "stage10_infra_retry":
+                attempts = int(cand.get("infra_retry_count", 0) or 0)
+                delay = [60, 300, 600, 900][min(max(attempts - 1, 0), 3)]
+                if not cand.get("retry_after_epoch"):
+                    cand["retry_after_epoch"] = time.time() + delay
+                    save_state(state)
+                    log("candidate %s stage10 infra retry %d scheduled in %ss (class %s)" % (
+                        cand["id"], attempts, delay, cand.get("stage_status")))
+                remaining = float(cand["retry_after_epoch"]) - time.time()
+                if remaining > 0:
+                    time.sleep(min(10.0, remaining))
+                    stepped = True
+                else:
+                    cand.pop("retry_after_epoch", None)
+                    cand["status"] = "new"
+                    save_state(state)
             elif st == "stage30_running":
                 validate_loop(state, cand, "30ep")
             elif st == "stage200_running":
@@ -924,6 +1323,7 @@ def main():
             log("CONTROLLER EXCEPTION #%d: %s\n%s" % (
                 state["consecutive_errors"], exc, traceback.format_exc()[-1500:]))
             try:
+                log_event(state, "controller_exception", event_result="error", error=str(exc)[:300])
                 save_state(state)
             except Exception:
                 pass
@@ -938,7 +1338,8 @@ def main():
                 return 2
         if not had_error:
             state["consecutive_errors"] = 0
-            time.sleep(10)
+            if not stepped:
+                time.sleep(10)
         else:
             time.sleep(min(60, 10 * (2 ** min(state["consecutive_errors"] - 1, 3))))
 

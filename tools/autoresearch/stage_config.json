@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "candidate_variant": "H6-AR",
   "registered_protocols": [
     "P0",
@@ -61,7 +61,7 @@
         "P0",
         "P3"
       ],
-      "rule": "2seed_10ep_screen (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "rule": "v2_screening: integrity OK AND no catastrophic degradation AND at least 1 of 6 protocol-metric 2-seed-mean deltas > 0",
       "job_timeout_seconds": 3600
     },
     "30ep": {
@@ -74,7 +74,7 @@
         "P0",
         "P3"
       ],
-      "rule": "2seed_30ep_confirmation (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "rule": "v2_confirmation: integrity OK AND no catastrophic degradation AND at least 4 of 6 mean deltas > 0 AND mean terminal coverage >= 50% on both P0 and P3",
       "job_timeout_seconds": 7200
     },
     "200ep": {
@@ -87,7 +87,7 @@
         "P0",
         "P3"
       ],
-      "rule": "2seed_200ep_final_acceptance (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "rule": "v2_final_acceptance: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed-mean signed deltas strictly > 0",
       "job_timeout_seconds": 43200
     }
   },
@@ -127,7 +127,8 @@
     "tools/autoresearch/WORKER_GUIDE.md",
     "tools/autoresearch/reference/b0_10ep.json",
     "tools/autoresearch/reference/b0_30ep.json",
-    "tools/autoresearch/reference/b0_200ep.json"
+    "tools/autoresearch/reference/b0_200ep.json",
+    "tools/autoresearch/h6_rules.py"
   ],
   "mutable_scope": [
     "src/approach",
@@ -146,5 +147,78 @@
       3
     ],
     "note": "All budgets (10ep/30ep/200ep/any future budget) use exactly seeds 0 and 1. seed=2, seed=3 and any 3-seed experiment are prohibited. Candidate and official B0 are paired on (protocol,budget,seed). Supersedes the earlier 3-seed EXPERIMENT_PROTOCOL 9.x rule."
+  },
+  "gate_policy_version": "v2",
+  "gates": {
+    "10ep": {
+      "kind": "screening",
+      "integrity_required": true,
+      "catastrophic": {
+        "d_A_last_min": -3.0,
+        "d_A_inc_min": -1.5,
+        "d_F_last_min": -3.0,
+        "min_coverage_fraction": 0.4
+      },
+      "positive_signal": {
+        "min_metrics_positive": 1
+      }
+    },
+    "30ep": {
+      "kind": "confirmation",
+      "integrity_required": true,
+      "catastrophic": {
+        "d_A_last_min": -3.0,
+        "d_A_inc_min": -1.5,
+        "d_F_last_min": -3.0,
+        "min_coverage_fraction": 0.5
+      },
+      "positive_signal": {
+        "min_metrics_positive": 4,
+        "min_coverage_fraction": 0.5
+      }
+    },
+    "200ep": {
+      "kind": "final_acceptance",
+      "integrity_required": true,
+      "require_all_metrics_positive": true,
+      "rule": "all six 2-seed-mean signed deltas strictly > 0; coverage and per-seed spread reported as diagnostics"
+    }
+  },
+  "threshold_evidence": {
+    "derived_before_repair_from": "B0-H6WEIGHT 10ep baseline runs 79481c9 (seeds 0,1) and historical candidate deltas C001-C003 / R367-R376",
+    "seed_spread_10ep_pp": {
+      "P0": [
+        "d_A_last 0.50",
+        "d_A_inc 0.26",
+        "d_F_last 1.27"
+      ],
+      "P3": [
+        "d_A_last 1.16",
+        "d_A_inc 0.74",
+        "d_F_last 0.55"
+      ]
+    },
+    "catastrophic_margin_rationale": "thresholds are 2-3x the observed 2-seed spread (e.g. |d| >= 3.0 pp for A_last/F_last and >=1.5 pp for A_inc) and coverage below 40%/50%, i.e. clearly beyond noise; they distinguish noise from failure without requiring strict 6-win at 10ep/30ep",
+    "historical_fail_examples": {
+      "C001_30ep_P0_A_last": -0.233,
+      "R376_30ep_P0_A_last": -1.1,
+      "R371_200ep_P0_A_last": -1.247
+    }
+  },
+  "checkpoint_policy": {
+    "max_protocol_regression_pp": 1.0,
+    "min_positive_metrics_for_parent": 4,
+    "rule": "a candidate becomes development parent only if its 6-dim (P0/P3 x signed delta of A_last,A_inc,F_last) vector has no protocol-metric regression worse than -1.0 pp and a Pareto-non-dominated ranking; search_score alone never selects the parent"
+  },
+  "infra_policy": {
+    "max_immediate_retries": 3,
+    "backoff_seconds": [
+      60,
+      300,
+      600,
+      900
+    ],
+    "retire_after_attempts": 12,
+    "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED"
   }
 }

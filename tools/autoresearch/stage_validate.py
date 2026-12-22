@@ -28,13 +28,25 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import h6_common as C  # noqa: E402
+import h6_rules as R  # noqa: E402
 
 PROTOCOLS = ("P0", "P3")
 SEEDS = (0, 1)  # 2-seed policy: seed 2 prohibited
+FAIL_CTX = {"path": None, "stage": None, "candidate_id": None, "candidate_sha": None}
 
 
-def fail(msg: str):
-    print("[stage_validate] ERROR: " + msg, flush=True)
+def fail(msg: str, failure_class: str = R.EXPERIMENT_INCOMPLETE):
+    print("[stage_validate] ERROR (%s): %s" % (failure_class, msg), flush=True)
+    p = FAIL_CTX.get("path")
+    if p is not None:
+        try:
+            C.write_json_atomic(p, {
+                "ok": False, "failure_class": failure_class, "error": msg,
+                "stage": FAIL_CTX.get("stage"), "candidate_id": FAIL_CTX.get("candidate_id"),
+                "candidate_sha": FAIL_CTX.get("candidate_sha"), "measured_utc": C.utc_now(),
+            })
+        except Exception as exc:  # noqa: BLE001
+            print("[stage_validate] could not write failure artifact: %r" % (exc,), flush=True)
     raise SystemExit(2)
 
 
@@ -55,6 +67,8 @@ def main():
     out_dir = C.ROOT / "autoresearch-lifecycle" / "validation" / args.candidate_id / stage
     out_dir.mkdir(parents=True, exist_ok=True)
     result_path = out_dir / "result.json"
+    FAIL_CTX.update({"path": result_path, "stage": stage, "candidate_id": args.candidate_id,
+                     "candidate_sha": sha})
     # Verify the object exists and is a commit in this repository.
     try:
         C.git("cat-file", "-e", sha + "^{commit}")
@@ -73,18 +87,24 @@ def main():
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage, variant=args.variant, out=remote_out)
     rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
     if rc != 0:
-        fail("remote validation stage exited %s; see %s" % (rc, out_dir / "remote.log"))
-    remote = C.fetch_remote_json(remote_out)
+        fail("remote validation stage exited %s; see %s" % (rc, out_dir / "remote.log"),
+             failure_class=R.INFRA_RETRYING)
+    try:
+        remote = C.fetch_remote_json(remote_out)
+    except Exception as exc:  # noqa: BLE001
+        fail("cannot fetch remote summary: %r" % (exc,), failure_class=R.INFRA_RETRYING)
     cells = {(c["protocol"], int(c["seed"])): c for c in remote.get("cells", [])}
     missing = [(p, s) for p in PROTOCOLS for s in SEEDS if (p, s) not in cells]
     if missing:
-        fail("missing cells %s (failed=%s)" % (missing, json.dumps(remote.get("failed"))))
+        fail("missing cells %s (failed=%s)" % (missing, json.dumps(remote.get("failed"))),
+             failure_class=R.EXPERIMENT_INCOMPLETE)
 
     # Local manifest check against the server worktree HEAD (not the current checkout).
     local_wt_manifest = None
     remote_manifest = remote.get("manifest_sha256")
     if remote.get("sha") != sha:
-        fail("remote runner sha mismatch: %s vs %s" % (remote.get("sha"), sha))
+        fail("remote runner sha mismatch: %s vs %s" % (remote.get("sha"), sha),
+             failure_class=R.IDENTITY_INVALID)
 
     b0 = C.load_b0_reference(stage)
     protocols_out = {}
@@ -96,19 +116,20 @@ def main():
         for seed in SEEDS:
             cell = cells[(proto, seed)]
             if not cell.get("ok"):
-                fail("cell %s s%d not ok" % (proto, seed))
+                fail("cell %s s%d not ok" % (proto, seed), failure_class=R.EXPERIMENT_INCOMPLETE)
             if cell.get("variant") != args.variant:
-                fail("cell %s s%d wrong variant %r" % (proto, seed, cell.get("variant")))
+                fail("cell %s s%d wrong variant %r" % (proto, seed, cell.get("variant")),
+                     failure_class=R.IDENTITY_INVALID)
             if cell.get("source_manifest_sha256") != remote_manifest:
-                fail("cell %s s%d manifest mismatch" % (proto, seed))
+                fail("cell %s s%d manifest mismatch" % (proto, seed), failure_class=R.IDENTITY_INVALID)
             if cell.get("remote_commit") != sha:
-                fail("cell %s s%d commit mismatch" % (proto, seed))
+                fail("cell %s s%d commit mismatch" % (proto, seed), failure_class=R.IDENTITY_INVALID)
             canon = C.official_metrics(cell["matrix"], cc)
             sm = cell["metrics"]
             if any(abs(float(canon[m]) - float(sm[m])) > 2e-3 for m in ("A_last", "A_inc", "F_last")):
-                fail("cell %s s%d canonical mismatch" % (proto, seed))
+                fail("cell %s s%d canonical mismatch" % (proto, seed), failure_class=R.RESULT_INVALID)
             if not all(math.isfinite(float(v)) for row in cell["matrix"] for v in row):
-                fail("cell %s s%d non-finite matrix" % (proto, seed))
+                fail("cell %s s%d non-finite matrix" % (proto, seed), failure_class=R.RESULT_INVALID)
             b0_cell = b0[proto][str(seed)]
             b0_metrics = {m: float(b0_cell[m]) for m in ("A_last", "A_inc", "F_last")}
             cand = {m: float(canon[m]) for m in ("A_last", "A_inc", "F_last")}
@@ -136,7 +157,6 @@ def main():
         metrics_pass = all(v > 0.0 for v in mean_deltas.values())
         coverage_pass = cov_count >= required
         gate = metrics_pass and coverage_pass
-        overall_ok = overall_ok and gate
         protocols_out[proto] = {
             "per_seed": per_seed,
             "mean_candidate_metrics": mean_cand,
@@ -167,19 +187,35 @@ def main():
         "worktree": wt,
         "epochs": epochs,
         "protocols": protocols_out,
-        "gate_pass": overall_ok,
-        "gate_rule": ("2-seed amendment: 3 metrics 2-seed mean > matched B0 and mean terminal coverage >=70% on P0 and P3 (%s)" % stage),
         "measured_utc": C.utc_now(),
         "elapsed_sec": round(time.time() - t0, 1),
     }
+    verdict = R.evaluate_gate(stage, result, C.CFG, policy="v2")
+    result["gate_verdict"] = verdict["verdict"]
+    result["gate_reasons"] = verdict["reasons"]
+    result["gate_policy_version"] = "v2"
+    result["gate_pass"] = verdict["verdict"] == R.STAGE_PASSED
+    result["vector"] = verdict["vector"]
+    result["gate_rule"] = C.CFG["stages"][stage]["rule"]
+    result["config_sha256"] = C.sha256_text_normalized(C.TOOLS / "stage_config.json")
+    overall_ok = bool(result["gate_pass"])
     C.write_json_atomic(result_path, result)
+    try:
+        meta = {"sha": sha, "branch": "", "manifest_sha256": remote_manifest,
+                "config_sha256": result["config_sha256"],
+                "result_sha256": C.sha256_text_normalized(result_path)}
+        rep = R.format_two_seed_report("H6 %s two-seed validation — %s" % (stage, sha[:12]), result, meta)
+        (out_dir / "report.md").write_text(rep, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print("[stage_validate] report warning: %r" % (exc,), flush=True)
     for proto in PROTOCOLS:
         po = protocols_out[proto]
         md = po["mean_signed_deltas"]
         print("[stage_validate] %s %s mean deltas A_last=%+.3f A_inc=%+.3f F_last=%+.3f coverage=%d/%d gate=%s" % (
             args.candidate_id, proto, md["d_A_last"], md["d_A_inc"], md["d_F_last"],
             po["terminal_coverage_count"], C.CFG["protocols"][proto]["num_tasks"], po["gate_pass"]), flush=True)
-    print(json.dumps({"gate_pass": bool(overall_ok), "stage": stage, "candidate": args.candidate_id,
+    print(json.dumps({"gate_pass": bool(overall_ok), "gate_verdict": result.get("gate_verdict"),
+                      "stage": stage, "candidate": args.candidate_id,
                       "artifact": str(result_path)}, separators=(",", ":"), sort_keys=True), flush=True)
     return 0
 

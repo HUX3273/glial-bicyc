@@ -31,6 +31,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import h6_common as C  # noqa: E402
+import h6_rules as R  # noqa: E402
 
 STAGE = "10ep"
 PROTOCOLS = ("P0", "P3")
@@ -73,9 +74,44 @@ def final_payload(result):
     return {
         "search_score": round(result["search_score"], 6),
         "gate_pass": bool(result.get("gate_pass_10ep")),
+        "gate_verdict": result.get("gate_verdict"),
         "P0": {k: round(result["protocols"]["P0"]["mean_signed_deltas"][k], 4) for k in DELTA_KEYS},
         "P3": {k: round(result["protocols"]["P3"]["mean_signed_deltas"][k], 4) for k in DELTA_KEYS},
     }
+
+
+def apply_v2_gate(result):
+    """Attach the Stage-1 v2 screening verdict + per-seed consistency + report."""
+    verdict = R.evaluate_gate(STAGE, result, C.CFG, policy="v2")
+    result["gate_verdict"] = verdict["verdict"]
+    result["gate_reasons"] = verdict["reasons"]
+    result["gate_policy_version"] = "v2"
+    result["gate_pass_10ep"] = verdict["verdict"] == R.STAGE_PASSED
+    result["vector"] = verdict["vector"]
+    for proto in PROTOCOLS:
+        po = result["protocols"][proto]
+        per = po.get("per_seed") or []
+        cons = {}
+        for d in DELTA_KEYS:
+            vals = [float(x["signed_deltas"][d]) for x in per]
+            cons[d] = ("same_positive" if all(v > 0 for v in vals)
+                       else "same_negative" if all(v < 0 for v in vals) else "mixed")
+        po["seed_direction_consistency"] = cons
+    result["gate_rule"] = C.CFG["stages"][STAGE]["rule"]
+    return result
+
+
+def write_report(result_path, result, head):
+    try:
+        meta = {"sha": head, "branch": result.get("branch"),
+                "manifest_sha256": result.get("manifest_sha256")}
+        cfg_path = C.TOOLS / "stage_config.json"
+        meta["config_sha256"] = C.sha256_text_normalized(cfg_path) if cfg_path.is_file() else "n/a"
+        meta["result_sha256"] = C.sha256_text_normalized(result_path) if pathlib.Path(result_path).is_file() else "n/a"
+        rep = R.format_two_seed_report("H6 10ep two-seed screening — %s" % head[:12], result, meta)
+        pathlib.Path(result_path).with_name("report.md").write_text(rep, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print("[h6_verify] report warning: %r" % (exc,), flush=True)
 
 
 def main():
@@ -109,7 +145,7 @@ def main():
                 cached0 = json.loads(result_path.read_text(encoding="utf-8"))
             except Exception:
                 cached0 = None
-            if (cached0 and cached0.get("ok") and cached0.get("schema_version") == 2
+            if (cached0 and cached0.get("ok") and cached0.get("schema_version") in (2, 3)
                     and cached0.get("head") == head and cached0.get("seeds") == seeds
                     and cached0.get("manifest_sha256") == manifest["manifest_sha256"]
                     and cached0.get("variant") == args.variant and cached0.get("stage") == STAGE):
@@ -124,7 +160,7 @@ def main():
                     c = json.loads(p.read_text(encoding="utf-8"))
                 except Exception:
                     continue
-                if (c.get("ok") and c.get("schema_version") == 2 and c.get("seeds") == seeds
+                if (c.get("ok") and c.get("schema_version") in (2, 3) and c.get("seeds") == seeds
                         and c.get("manifest_sha256") == manifest["manifest_sha256"]
                         and c.get("variant") == args.variant and c.get("stage") == STAGE
                         and c.get("head") != head):
@@ -145,12 +181,15 @@ def main():
                 "reason": "identical algorithm source manifest; harness-only commit difference",
                 "source_manifest_sha256": manifest["manifest_sha256"],
             }
-            C.write_json_atomic(result_path, reused)
             cached = reused
             print("[h6_verify] reused measurement from %s (measured_head=%s), identical source manifest" % (
                 head[:12], str(measured_head)[:12]), flush=True)
         else:
             print("[h6_verify] reusing cached artifact for %s" % head[:12], flush=True)
+        cached["schema_version"] = 3
+        apply_v2_gate(cached)
+        C.write_json_atomic(result_path, cached)
+        write_report(result_path, cached, head)
         for line in summary_lines(cached):
             print(line, flush=True)
         print("[h6_verify] search_score=%.6f gate_pass=%s artifact=%s" % (
@@ -255,24 +294,26 @@ def main():
     search_score = sum(all_signed) / float(len(all_signed))
     if not math.isfinite(search_score):
         fail("non-finite search_score")
-    gate_pass = all(protocols_out[p]["gate_pass"] for p in PROTOCOLS)
 
     result = {
-        "schema_version": 2, "ok": True, "stage": STAGE, "variant": args.variant,
+        "schema_version": 3, "ok": True, "stage": STAGE, "variant": args.variant,
         "seeds": seeds, "head": head, "branch": branch,
         "manifest_sha256": manifest["manifest_sha256"], "manifest_n_files": manifest["n_files"],
         "worktree": wt,
         "remote_run": {"run_root": C.SERVER["run_root"], "started_utc": remote.get("started_utc"),
                        "finished_utc": remote.get("finished_utc")},
-        "protocols": protocols_out, "search_score": search_score, "gate_pass_10ep": gate_pass,
-        "gate_rule": "2-seed amendment: all three 2-seed-mean metrics strictly > matched B0 and mean paired terminal coverage >= 70% on both P0 and P3",
+        "protocols": protocols_out, "search_score": search_score,
         "measured_utc": C.utc_now(), "elapsed_sec": round(time.time() - t0, 1),
     }
+    apply_v2_gate(result)
     C.write_json_atomic(result_path, result)
+    write_report(result_path, result, head)
+    gate_pass = bool(result["gate_pass_10ep"])
 
     for line in summary_lines(result):
         print(line, flush=True)
-    print("[h6_verify] search_score=%.6f gate_pass=%s artifact=%s" % (search_score, gate_pass, result_path), flush=True)
+    print("[h6_verify] search_score=%.6f gate_pass=%s gate_verdict=%s artifact=%s" % (
+        search_score, gate_pass, result.get("gate_verdict"), result_path), flush=True)
     print(json.dumps(final_payload(result), separators=(",", ":"), sort_keys=True), flush=True)
     return 0
 

@@ -1,6 +1,6 @@
 # H6 Autoresearch — Executor-native Migration (ENM-1) Report
 
-Date: 2026-12-22 · Branch: `executor/enm-1` · Base: `ar/base@57f826f763d6a48c18a377cb2b3a42a7fd0bc6eb`
+Date: 2026-12-22 · Branch: `executor/enm-1@1247a753f1dcbb79543db622adef2a20d77327f1` · Merged into `ar/base@4d3a216349584325f0ea3376143d8fd63c95a666` (PR #70) · Base before migration: `ar/base@57f826f763d6a48c18a377cb2b3a42a7fd0bc6eb`
 
 ## 0. Executive summary
 
@@ -140,7 +140,11 @@ Synthetic CPU-only fixtures (no GPU, no network, no real model call) in `tests/t
 12. Algorithm failure → evidence archive → postmortem knowledge increment → next candidate.
 13. Final acceptance enforcement: only all six positive + remotely verified evidence can emit SUCCESS.
 
-(Exact pass counts and commit SHAs are recorded in the final section after the test run and merge.)
+**Final test result (2026-12-22 11:40 UTC):** `python -m unittest tests.test_h6_native_agent tests.test_h6_state_machine tests.test_h6_autoresearch_reliability tests.test_h6_policy_v3` → **Ran 86 tests in 287.778s — OK** (18 ENM-1 + 24 v4 state machine + 30 reliability + 14 policy v3). Synthetic CPU fixtures only; no GPU experiment, no network, no real model call.
+
+### Exact changed files (PR #70, commit `1247a753f1dc`)
+- Added: `tools/autoresearch/native_agent.py`, `tools/autoresearch/research_memory.py`, `tests/fake_native_agent.py`, `tests/test_h6_native_agent.py`, `research/h6_autoresearch/ENM1_MIGRATION_REPORT_20261222.md`.
+- Modified: `tools/autoresearch/lifecycle.py`, `tools/autoresearch/stage_config.json`, `tools/autoresearch/identity_pins.json`, `tools/autoresearch/h6_guard.py` (docstring), `tools/autoresearch/h6_verify.py` (docstring), `tools/autoresearch/WORKER_GUIDE.md`, `AGENTS.md`, `research/h6_autoresearch/CONTINUOUS_AUTORESEARCH_MANDATE.md`.
 
 ---
 

@@ -480,6 +480,15 @@ class LiveState:
             # candidate is paused and has no summaries yet)
             g_all = self._last_gate_from_state(state)
             if g_all:
+                # enrich with the recorded decision (evidence commit, canonical verdict/reasons)
+                for d in _read_jsonl(self.decisions_path):
+                    if (d.get("candidate_id") == g_all.get("candidate")
+                            and d.get("stage") == g_all.get("stage")):
+                        g_all["evidence_commit"] = (d.get("evidence_sync") or {}).get("commit")
+                        g_all["verdict"] = d.get("verdict") or g_all.get("verdict")
+                        g_all["gate_pass"] = d.get("gate_pass")
+                        g_all["decision_id"] = d.get("decision_id")
+                        g_all["reasons"] = (d.get("reasons") or [])[:4]
                 self._current["last_stage_gate"] = g_all
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
@@ -585,7 +594,9 @@ class LiveState:
                         "gate_pass": bool(s.get("gate_pass")), "at": at,
                         "gate_policy": s.get("gate_policy"), "vector": s.get("vector") or {},
                         "evidence_commit": ((self._publish_state.get("evidence") or {}).get(cid) or {}).get(stage)}
-                if best is None or str(at) > str(best.get("at")):
+                key = (str(at), {"10ep": 1, "30ep": 2, "200ep": 3}.get(stage, 0))
+                bkey = (str(best.get("at")), {"10ep": 1, "30ep": 2, "200ep": 3}.get(best.get("stage"), 0)) if best else None
+                if best is None or key > bkey:
                     best = gate
         return best
 

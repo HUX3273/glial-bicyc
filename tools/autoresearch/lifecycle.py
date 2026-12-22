@@ -393,7 +393,8 @@ def poll_stage10(state, cand):
         if res is not None:
             trial.update({
                 "search_score": res["search_score"], "gate_pass": bool(res.get("gate_pass_10ep")),
-                "deltas": {p: res["protocols"][p]["signed_deltas"] for p in ("P0", "P3")},
+                "seeds": res.get("seeds"),
+                "deltas": {p: res["protocols"][p].get("mean_signed_deltas", res["protocols"][p].get("signed_deltas")) for p in ("P0", "P3")},
                 "coverage": {p: res["protocols"][p]["terminal_coverage_count"] for p in ("P0", "P3")},
             })
         else:
@@ -478,8 +479,9 @@ def poll_stage10(state, cand):
         archive_inner_run()
         cand["candidate_sha"] = promote
         cand["stage10_summary"] = {
-            "gate_pass": True, "search_score": res.get("search_score"),
-            "deltas": {p: res.get("protocols", {}).get(p, {}).get("signed_deltas") for p in ("P0", "P3")},
+            "gate_pass": True, "search_score": res.get("search_score"), "seeds": res.get("seeds"),
+            "deltas": {p: (res.get("protocols", {}).get(p, {}).get("mean_signed_deltas")
+                           or res.get("protocols", {}).get(p, {}).get("signed_deltas")) for p in ("P0", "P3")},
             "coverage": {p: res.get("protocols", {}).get(p, {}).get("terminal_coverage_count") for p in ("P0", "P3")},
             "artifact": str(ROOT / "autoresearch-lifecycle" / "verify" / promote[:12] / "result.json"),
         }

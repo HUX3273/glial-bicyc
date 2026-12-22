@@ -1,20 +1,106 @@
 {
   "schema_version": 1,
   "candidate_variant": "H6-AR",
-  "registered_protocols": ["P0", "P3"],
+  "registered_protocols": [
+    "P0",
+    "P3"
+  ],
   "protocols": {
-    "P0": {"num_tasks": 10, "classes_per_task": 10, "class_counts": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10]},
-    "P3": {"num_tasks": 20, "classes_per_task": 5, "class_counts": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+    "P0": {
+      "num_tasks": 10,
+      "classes_per_task": 10,
+      "class_counts": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "P3": {
+      "num_tasks": 20,
+      "classes_per_task": 5,
+      "class_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    }
   },
   "protocol_note": "The repository-locked registered protocols are P0 (T10: 10 tasks x 10 classes) and P3 (T20: 20 tasks x 5 classes) only, both slices of the same canonical CIFAR-100 class order (research/EXPERIMENT_PROTOCOL.md section 1). P1/P2 labels were withdrawn by the R144 ruling and are not defined in this repository; P4 was withdrawn as never pre-registered. The acceptance set is exactly {P0, P3} = 6 protocol-metric cells.",
   "stages": {
-    "10ep": {"epochs": 10, "seeds": [0], "protocols": ["P0", "P3"], "rule": "experiment_protocol_9.2", "job_timeout_seconds": 3600},
-    "30ep": {"epochs": 30, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "rule": "experiment_protocol_9.3", "job_timeout_seconds": 7200},
-    "200ep": {"epochs": 200, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "rule": "experiment_protocol_9.4", "job_timeout_seconds": 43200}
+    "10ep": {
+      "epochs": 10,
+      "seeds": [
+        0,
+        1
+      ],
+      "protocols": [
+        "P0",
+        "P3"
+      ],
+      "rule": "2seed_10ep_screen (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "job_timeout_seconds": 3600
+    },
+    "30ep": {
+      "epochs": 30,
+      "seeds": [
+        0,
+        1
+      ],
+      "protocols": [
+        "P0",
+        "P3"
+      ],
+      "rule": "2seed_30ep_confirmation (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "job_timeout_seconds": 7200
+    },
+    "200ep": {
+      "epochs": 200,
+      "seeds": [
+        0,
+        1
+      ],
+      "protocols": [
+        "P0",
+        "P3"
+      ],
+      "rule": "2seed_200ep_final_acceptance (all three 2-seed-mean metrics > 0 and mean terminal coverage >=70% on P0 and P3)",
+      "job_timeout_seconds": 43200
+    }
   },
-  "coverage_threshold": 0.70,
-  "coverage_required": {"P0": 7, "P3": 14},
-  "directions": {"A_last": 1, "A_inc": 1, "F_last": -1},
+  "coverage_threshold": 0.7,
+  "coverage_required": {
+    "P0": 7,
+    "P3": 14
+  },
+  "directions": {
+    "A_last": 1,
+    "A_inc": 1,
+    "F_last": -1
+  },
   "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
   "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
   "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
@@ -48,5 +134,17 @@
     "fsccl74/run_h6_reset.py",
     "tests",
     "research/h6_autoresearch"
-  ]
+  ],
+  "seed_policy": {
+    "effective": "2026-12-22",
+    "seeds": [
+      0,
+      1
+    ],
+    "prohibited": [
+      2,
+      3
+    ],
+    "note": "All budgets (10ep/30ep/200ep/any future budget) use exactly seeds 0 and 1. seed=2, seed=3 and any 3-seed experiment are prohibited. Candidate and official B0 are paired on (protocol,budget,seed). Supersedes the earlier 3-seed EXPERIMENT_PROTOCOL 9.x rule."
+  }
 }

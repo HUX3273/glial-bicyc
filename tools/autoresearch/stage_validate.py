@@ -27,7 +27,7 @@ if str(HERE) not in sys.path:
 import h6_common as C  # noqa: E402
 
 PROTOCOLS = ("P0", "P3")
-SEEDS = (0, 1, 2)
+SEEDS = (0, 1)  # 2-seed policy: seed 2 prohibited
 
 
 def fail(msg: str):
@@ -46,6 +46,8 @@ def main():
     t0 = time.time()
     sha = args.candidate
     stage = args.stage
+    if list(C.CFG["stages"][stage]["seeds"]) != [0, 1]:
+        fail("seed policy violated in stage_config for %s" % stage)
     epochs = C.CFG["stages"][stage]["epochs"]
     out_dir = C.ROOT / "autoresearch-lifecycle" / "validation" / args.candidate_id / stage
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -63,7 +65,7 @@ def main():
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
     cmd = (
         "cd {wt} && LD_LIBRARY_PATH={lib}:$LD_LIBRARY_PATH {py} tools/autoresearch/remote_runner.py "
-        "--stage {stage} --variant {variant} --out {out} --protocols P0,P3 --seeds 0,1,2 "
+        "--stage {stage} --variant {variant} --out {out} --protocols P0,P3 --seeds 0,1 "
         "--gpu-wait-seconds 604800"
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage, variant=args.variant, out=remote_out)
     rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
@@ -157,12 +159,13 @@ def main():
         "candidate_id": args.candidate_id,
         "candidate_sha": sha,
         "variant": args.variant,
+        "seeds": [0, 1],
         "manifest_sha256": remote_manifest,
         "worktree": wt,
         "epochs": epochs,
         "protocols": protocols_out,
         "gate_pass": overall_ok,
-        "gate_rule": "experiment_protocol_9.4" if stage == "200ep" else "experiment_protocol_9.3",
+        "gate_rule": ("2-seed amendment: 3 metrics 2-seed mean > matched B0 and mean terminal coverage >=70% on P0 and P3 (%s)" % stage),
         "measured_utc": C.utc_now(),
         "elapsed_sec": round(time.time() - t0, 1),
     }

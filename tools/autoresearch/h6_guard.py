@@ -113,38 +113,50 @@ def main():
     hits = scan_diff(head)
     check("forbidden_scan", not hits, json.dumps(hits[:4]))
 
-    # 3) per-protocol identity / activation / result validity
+    # 3) per-protocol / per-seed identity, activation and result validity
     ok_proto = True
     detail = []
+    seeds_cfg = list(C.CFG["stages"]["10ep"]["seeds"])
+    if seeds_cfg != [0, 1] or result.get("seeds") != seeds_cfg:
+        ok_proto = False
+        detail.append("seed policy mismatch: result=%r cfg=%r" % (result.get("seeds"), seeds_cfg))
     for proto in ("P0", "P3"):
         po = (result.get("protocols") or {}).get(proto)
         if not po:
             ok_proto = False
             detail.append("%s missing" % proto)
             continue
-        ident = po.get("identity_audit_subset") or {}
-        if ident.get("frozen_base_hash") != C.CFG["frozen_base_hash"]:
-            ok_proto = False
-            detail.append("%s frozen_base_hash mismatch" % proto)
-        cand_keys = ident.get("candidate_keys") or {}
-        if cand_keys.get("GLIA_H6_VARIANT") != result.get("variant"):
-            ok_proto = False
-            detail.append("%s variant key %r" % (proto, cand_keys.get("GLIA_H6_VARIANT")))
-        counts = po.get("diag_counts") or {}
-        if not all(int(counts.get(k, 0)) > 0 for k in ("pgq", "pgq_eval", "lebt", "apg")):
-            ok_proto = False
-            detail.append("%s inactive diag %s" % (proto, counts))
-        m = po["candidate_metrics"]
         cc = C.protocol_class_counts(proto)
-        try:
-            canon = C.official_metrics(po["matrix"], cc)
-        except Exception as exc:  # noqa: BLE001
+        per = po.get("per_seed") or []
+        got_seeds = sorted(int(x.get("seed")) for x in per)
+        if got_seeds != sorted(seeds_cfg):
             ok_proto = False
-            detail.append("%s canonical error %r" % (proto, exc))
+            detail.append("%s per_seed seeds %r != %r" % (proto, got_seeds, seeds_cfg))
             continue
-        if any(abs(float(canon[k]) - float(m[k])) > 2e-3 for k in ("A_last", "A_inc", "F_last")):
-            ok_proto = False
-            detail.append("%s metric mismatch" % proto)
+        for ps in per:
+            seed = ps.get("seed")
+            ident = ps.get("identity_audit_subset") or {}
+            if ident.get("frozen_base_hash") != C.CFG["frozen_base_hash"]:
+                ok_proto = False
+                detail.append("%s s%s frozen_base_hash mismatch" % (proto, seed))
+            cand_keys = ident.get("candidate_keys") or {}
+            if cand_keys.get("GLIA_H6_VARIANT") != result.get("variant"):
+                ok_proto = False
+                detail.append("%s s%s variant key %r" % (proto, seed, cand_keys.get("GLIA_H6_VARIANT")))
+            counts = ps.get("diag_counts") or {}
+            if not all(int(counts.get(k, 0)) > 0 for k in ("pgq", "pgq_eval", "lebt", "apg")):
+                ok_proto = False
+                detail.append("%s s%s inactive diag %s" % (proto, seed, counts))
+            m = ps.get("candidate_metrics") or {}
+            try:
+                canon = C.official_metrics(ps["matrix"], cc)
+            except Exception as exc:  # noqa: BLE001
+                ok_proto = False
+                detail.append("%s s%s canonical error %r" % (proto, seed, exc))
+                continue
+            if any(abs(float(canon[k]) - float(m.get(k, float("nan")))) > 2e-3 for k in ("A_last", "A_inc", "F_last")):
+                ok_proto = False
+                detail.append("%s s%s metric mismatch" % (proto, seed))
     check("protocol_identity_activation", ok_proto, "; ".join(detail) if detail else "P0,P3 ok")
 
     # 4) CPU test suite on the server worktree (the exact synced source)

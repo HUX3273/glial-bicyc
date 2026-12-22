@@ -16,7 +16,7 @@
   "candidate_id": "foundation+repair",
   "kind": "repaired_base",
   "search_score": 0.798412,
-  "sha": "cfe3886d6e713146ed96093ac176d639573839ac",
+  "sha": "5aca234927e9400717559ca521a4919d3278db99",
   "vector": {
    "P0.d_A_inc": 0.3119285714285738,
    "P0.d_A_last": 1.1400000000000006,
@@ -26,7 +26,6 @@
    "P3.d_F_last": 0.6150000000000002
   }
  },
- "blocked_reason": "controller exception loop: 'gates'",
  "candidates": {
   "C001": {
    "baseline_metric": 0.839716,
@@ -548,7 +547,7 @@
    "trials_seen": []
   }
  },
- "consecutive_errors": 12,
+ "consecutive_errors": 0,
  "consecutive_launch_failures": 0,
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
@@ -561,15 +560,15 @@
  "created_at": "2026-12-21T14:25:18Z",
  "current_candidate": "C005",
  "deployment": {
-  "deployed_utc": "2026-12-22T04:52:47Z",
+  "deployed_utc": "2026-12-22T07:22:01Z",
   "note": "v2 fix deployed; C004 recovered valid legacy trial 7290861 and promoted to 30ep under legacy strict gate; C005 uses v2",
-  "repaired_base_sha": "cfe3886d6e713146ed96093ac176d639573839ac"
+  "repaired_base_sha": "5aca234927e9400717559ca521a4919d3278db99"
  },
  "development_parent": {
   "candidate_id": "foundation+repair",
   "kind": "repaired_base_with_anchor",
-  "sha": "cfe3886d6e713146ed96093ac176d639573839ac",
-  "source": "repair_fix_deploy",
+  "sha": "5aca234927e9400717559ca521a4919d3278db99",
+  "source": "repair_fix_deploy3",
   "vector": {
    "P0.d_A_inc": 0.3119285714285738,
    "P0.d_A_last": 1.1400000000000006,
@@ -631,7 +630,7 @@
    }
   }
  ],
- "pid": 47196,
+ "pid": null,
  "schema": 1,
  "schema_version": 2,
  "seed_policy": {
@@ -646,5 +645,5 @@
    1
   ]
  },
- "status": "BLOCKED"
+ "status": "RUNNING"
 }

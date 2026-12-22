@@ -1,0 +1,10 @@
+{
+ "metrics": {
+  "A_inc": 30.252777777777776,
+  "A_last": 17.83,
+  "F_last": 10.04
+ },
+ "protocol": "P0",
+ "seed": 1,
+ "source": "result_artifact"
+}

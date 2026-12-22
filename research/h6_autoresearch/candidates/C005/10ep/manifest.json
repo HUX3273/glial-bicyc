@@ -8,7 +8,7 @@
  "code_sha": "b5fbe4b52064a20b081bfd24b495bf7666c7d00d",
  "code_source_manifest_n_files": 53,
  "code_source_manifest_sha256": "63d0929dd163918b8bfc8c872e374366731270801bfa834fbcba0de926839f4e",
- "created_utc": "2026-12-22T10:19:36Z",
+ "created_utc": "2026-12-22T10:20:14Z",
  "epochs": 10,
  "evaluator": {
   "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
@@ -25,7 +25,7 @@
  "gate_rule": "v2_screening: integrity OK AND no catastrophic degradation AND at least 1 of 6 protocol-metric 2-seed-mean deltas > 0",
  "gate_verdict": "STAGE_PASSED",
  "historical_seed_policy": "two_seed_v2",
- "notes": "Recovered read-only from existing archived server/local artifacts; no C005 experiment rerun, no value reconstructed from summaries.",
+ "notes": "Recovered read-only from archived server/local artifacts; no C005 rerun; no value reconstructed from summaries.",
  "parent_sha": "cfe3886d6e713146ed96093ac176d639573839ac",
  "protocols": [
   "P0",

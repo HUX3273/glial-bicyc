@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:41:59Z
+Generated (snapshot): 2026-12-22T12:42:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T12:41:59Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T12:41:34Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-22T12:42:19Z |
+| heartbeat freshness | **FRESH** (age 31 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `03e85e45aeee` |
+| last_verified_live_commit (previous) | `86c6fa1e4083` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-22T12:41:59Z
 |---|---|
 | current_candidate | **C007** |
 | parent_candidate | foundation+repair |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `ef8aefd15798877573367f492ba99365395a65df` |
+| direction / hypothesis | lebt_basis_geometry / Whitening the stored class-centre between-class scatter by stored within-class covariance yields a stable, information-bearing old-space discriminative basis; c |
 | current_stage | 10ep |
 | current_protocol / seed | None / None |
 | cells completed / total | **0 / 2** |
@@ -48,7 +48,7 @@ Generated (snapshot): 2026-12-22T12:41:59Z
 | C004 | affine_support_anchor | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.0034623015873052054, "d_A_last": -0.30 |
 | C005 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.022277777777777175, "d_A_last": -0.289 |
 | C006 | transport_composition | paused_policy_update | - | - | - |  |
-| C007 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C007 | lebt_basis_geometry | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -71,13 +71,10 @@ Generated (snapshot): 2026-12-22T12:41:59Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 48)
+## Latest events (last 12 of 51)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 37 | 2026-12-22T12:34:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 38 | 2026-12-22T12:34:44Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 39 | 2026-12-22T12:35:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 40 | 2026-12-22T12:36:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 41 | 2026-12-22T12:36:44Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 42 | 2026-12-22T12:37:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
@@ -87,6 +84,9 @@ Generated (snapshot): 2026-12-22T12:41:59Z
 | 46 | 2026-12-22T12:40:20Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 47 | 2026-12-22T12:41:19Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 48 | 2026-12-22T12:41:59Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
+| 49 | 2026-12-22T12:42:39Z | AGENT_OUTPUT_RECEIVED | C007 | 10ep | None | structured_output |
+| 50 | 2026-12-22T12:42:39Z | AGENT_OUTPUT_RECEIVED | C007 | 10ep | None | structured_output |
+| 51 | 2026-12-22T12:42:40Z | CANDIDATE_CODE_COMMITTED | C007 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

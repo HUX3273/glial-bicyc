@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:27:59Z
+Generated (snapshot): 2026-12-22T14:28:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:27:59Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:27:28Z |
+| heartbeat_utc | 2026-12-22T14:28:14Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `9ca6f8047289` |
+| last_verified_live_commit (previous) | `695b604240af` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,11 +83,10 @@ Generated (snapshot): 2026-12-22T14:27:59Z
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 
-## Latest events (last 12 of 1344)
+## Latest events (last 12 of 1345)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1333 | 2026-12-22T14:19:45Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1334 | 2026-12-22T14:20:25Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1335 | 2026-12-22T14:21:05Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1336 | 2026-12-22T14:21:45Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
@@ -99,6 +98,7 @@ Generated (snapshot): 2026-12-22T14:27:59Z
 | 1342 | 2026-12-22T14:26:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1343 | 2026-12-22T14:26:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1344 | 2026-12-22T14:27:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1345 | 2026-12-22T14:28:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

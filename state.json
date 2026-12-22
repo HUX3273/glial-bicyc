@@ -370,8 +370,8 @@
    "controller_run_id": "eddc3157285b460ca67c6720d7601baa",
    "created_at": "2026-12-22T02:33:04Z",
    "direction": "affine_support_anchor",
-   "failure_context": "C004 inner run ended status=error with 0 valid trials; classified INFRA_RETRYING (attempt 1) \u2014 retry same candidate",
-   "failure_reason": null,
+   "failure_context": "C004 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.0034623015873052054, \"d_A_last\": -0.3000000000000007, \"d_F_last\": -0.6399999999999979}, \"P3\": {\"d_A_inc\": 0.3721865556184518, \"d_A_last\": 0.8550000000000004, \"d_F_last\": 0.09499999999999975}} coverage {\"P0\": \"5/10\", \"P3\": \"13/20\"} reasons=P0.d_A_last; P0.d_F_last; coverage P0=0.50 < 0.70; coverage P3=0.65 < 0.70",
+   "failure_reason": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 0.0034623015873052054, \"d_A_last\": -0.3000000000000007, \"d_F_last\": -0.6399999999999979}, \"P3\": {\"d_A_inc\": 0.3721865556184518, \"d_A_last\": 0.8550000000000004, \"d_F_last\": 0.09499999999999975}}",
    "gate_policy": "legacy_v1",
    "hypothesis": "[direction B] Re-evaluate the C003 covariance-aware affine anchor lead under 2-seed (0,1) policy on retained C001 ridge-affine base",
    "id": "C004",
@@ -424,8 +424,45 @@
      "P3.d_F_last": 0.8399999999999999
     }
    },
-   "stage_status": "STAGE_PASSED",
-   "status": "stage30_running",
+   "stage30_summary": {
+    "artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\validation\\C004\\30ep\\result.json",
+    "coverage": {
+     "P0": "5/10",
+     "P3": "13/20"
+    },
+    "delta": {
+     "P0": {
+      "d_A_inc": 0.0034623015873052054,
+      "d_A_last": -0.3000000000000007,
+      "d_F_last": -0.6399999999999979
+     },
+     "P3": {
+      "d_A_inc": 0.3721865556184518,
+      "d_A_last": 0.8550000000000004,
+      "d_F_last": 0.09499999999999975
+     }
+    },
+    "gate_pass": false,
+    "gate_policy": "legacy_v1",
+    "gate_reasons": [
+     "P0.d_A_last",
+     "P0.d_F_last",
+     "coverage P0=0.50 < 0.70",
+     "coverage P3=0.65 < 0.70"
+    ],
+    "gate_verdict": "ALGORITHM_GATE_FAILED",
+    "score": 0.0642748095342931,
+    "vector": {
+     "P0.d_A_inc": 0.0034623015873052054,
+     "P0.d_A_last": -0.3000000000000007,
+     "P0.d_F_last": -0.6399999999999979,
+     "P3.d_A_inc": 0.3721865556184518,
+     "P3.d_A_last": 0.8550000000000004,
+     "P3.d_F_last": 0.09499999999999975
+    }
+   },
+   "stage_status": "ALGORITHM_GATE_FAILED",
+   "status": "stage30_failed",
    "trials": [
     {
      "coverage": {
@@ -480,13 +517,13 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T04:52:52Z",
+  "last_heartbeat": "2026-12-22T04:52:53Z",
   "pid": 47196,
   "run_id": "fe6b87fc6c5f46c4899fa1dc465878bc",
   "started_utc": "2026-12-22T04:52:52Z"
  },
  "created_at": "2026-12-21T14:25:18Z",
- "current_candidate": "C004",
+ "current_candidate": null,
  "deployment": {
   "deployed_utc": "2026-12-22T04:52:47Z",
   "note": "v2 fix deployed; C004 recovered valid legacy trial 7290861 and promoted to 30ep under legacy strict gate; C005 uses v2",
@@ -515,7 +552,7 @@
  },
  "foundation_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
  "gate_policy_version": "v2",
- "last_failed_candidate": "C003",
+ "last_failed_candidate": "C004",
  "next_index": 5,
  "pareto_archive": [
   {

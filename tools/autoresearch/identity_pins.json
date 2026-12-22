@@ -8,15 +8,15 @@
   "tools/autoresearch/h6_guard.py": "44d4bd7917844fbb43e4d550c1c3016973a7aca5404e60e3184e0a8056fd46b8",
   "tools/autoresearch/h6_rules.py": "0ee3a371a96c290d4974235f97c8415782a174c59a0bbd294587b50b08dd775e",
   "tools/autoresearch/h6_verify.py": "8e88116cf14b8a7859302ab31f8454e8a6dc8474dcee9408834fa3c3919104fa",
-  "tools/autoresearch/lifecycle.py": "252e6211bf161f6be3c81ce402e8d4b10502ea83832bdb4addf98e461772c18e",
+  "tools/autoresearch/lifecycle.py": "40af9ac44910a11d90b148aa688520ade3d796b753acdcfb27c9c4d03344c719",
   "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",
   "tools/autoresearch/reference/b0_200ep.json": "4875d78c64d7af2d3574fdbf62ead4b1664f9318e5d9bc31c853130aef89a243",
   "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
   "tools/autoresearch/remote_runner.py": "aa7371da466e1e8334174f89ea41d258d3178bb230b1616e489774209bdffd40",
   "tools/autoresearch/stage_config.json": "220343fe8877e3185134da8a73050c76842b91e8cf34e018d3a25feaf652f138",
-  "tools/autoresearch/stage_validate.py": "d134cc9e937b6fe34804456cbbbdd5862ceba76253f65a8aba88aa078a9cc906"
+  "tools/autoresearch/stage_validate.py": "49685a3d607be88f7be961fd49d588dc5319e156ce5de4ee962bd52170a79edc"
  },
- "generated_utc": "2026-12-22T04:51:06Z",
+ "generated_utc": "2026-12-22T04:52:32Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-22 for 2-seed policy + multi-mechanism directions.",
  "schema_version": 1

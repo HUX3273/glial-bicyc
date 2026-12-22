@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--candidate-id", required=True)
     ap.add_argument("--stage", required=True, choices=["30ep", "200ep"])
     ap.add_argument("--variant", default=C.CFG["candidate_variant"])
+    ap.add_argument("--gate-policy", default="v2", choices=["v2", "legacy_v1"])
     args = ap.parse_args()
 
     t0 = time.time()
@@ -190,10 +191,10 @@ def main():
         "measured_utc": C.utc_now(),
         "elapsed_sec": round(time.time() - t0, 1),
     }
-    verdict = R.evaluate_gate(stage, result, C.CFG, policy="v2")
+    verdict = R.evaluate_gate(stage, result, C.CFG, policy=args.gate_policy)
     result["gate_verdict"] = verdict["verdict"]
     result["gate_reasons"] = verdict["reasons"]
-    result["gate_policy_version"] = "v2"
+    result["gate_policy_version"] = args.gate_policy
     result["gate_pass"] = verdict["verdict"] == R.STAGE_PASSED
     result["vector"] = verdict["vector"]
     result["gate_rule"] = C.CFG["stages"][stage]["rule"]

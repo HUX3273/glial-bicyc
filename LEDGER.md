@@ -1,6 +1,6 @@
 # H6 Continuous Autoresearch — Candidate Ledger
 
-Updated: 2026-12-22T02:34:57Z
+Updated: 2026-12-22T03:12:01Z
 
 Research status: **RUNNING**   Current candidate: **C004**   Best checkpoint: `cd6f0b3d8a16` (1.0803)
 
@@ -9,6 +9,6 @@ Research status: **RUNNING**   Current candidate: **C004**   Best checkpoint: `c
 | C001 | `025f153e1a89` | Boundary-local A-map dynamics and support-extrapolation-awar | PASS (score 1.080) | FAIL (score 0.086) | - | stage30_failed |
 | C002 | `6d0fef9634f0` | Next mechanism from the failure analysis of the previous can | PASS (score 0.985) | FAIL (score 0.138) | - | stage30_failed |
 | C003 | `6d0fef9634f0` | Next mechanism from the failure analysis of the previous can | PASS (score 1.067) | - | - | superseded |
-| C004 | `cd6f0b3d8a16` | Re-evaluate the C003 covariance-aware affine anchor lead und | - | - | - | stage10_launching |
+| C004 | `cd6f0b3d8a16` | Re-evaluate the C003 covariance-aware affine anchor lead und | - | - | - | new |
 
 Failure modes / useful knowledge are recorded in `autoresearch-lifecycle/reports/`.

@@ -1,9 +1,17 @@
-# Candidate C008
+# Candidate C900
 
-- status: `agent_waiting`  stage_status: `agent_task_queued`
-- direction: `apg_long_horizon`  gate_policy: `v2`
-- parent: `C007` (C008)  parent_sha: `ef8aefd15798`
-- branch: `ar/C008-10ep`  candidate_code_sha: `None`
-- hypothesis: [direction E] APG long-horizon readout exposure and interaction with the A-map
-- created_utc: 2026-12-22T14:19:18Z  updated_utc: 2026-12-22T14:19:19Z
+- status: `stage200_running`  stage_status: `STAGE_PASSED`
+- direction: `None`  gate_policy: `v2`
+- parent: `None` (C900)  parent_sha: `None`
+- branch: `None`  candidate_code_sha: `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`
+- hypothesis: 
+- created_utc: None  updated_utc: 2026-12-22T14:30:01Z
+
+## 30ep cells
+| cell | protocol | seed | state | attempt | sha |
+|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 3 | `` |
+| P3_s0 | P3 | 0 | RUNNING | 3 | `` |
+
+- gate_verdict: **STAGE_PASSED**  pass: True  score: 1.0000
 

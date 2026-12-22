@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:29:19Z
+Generated (snapshot): 2026-12-22T14:30:03Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:29:19Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:29:01Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-22T14:29:47Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7ec8324a257b` |
+| last_verified_live_commit (previous) | `786ee02d94c9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -72,7 +72,6 @@ Generated (snapshot): 2026-12-22T14:29:19Z
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0002 | 2026-12-22T10:49:34Z | C001 | 30ep | ALGORITHM_GATE_FAILED | None | `None` |
 | D0003 | 2026-12-22T10:49:34Z | C002 | 10ep | STAGE_PASSED | None | `None` |
 | D0004 | 2026-12-22T10:49:34Z | C002 | 30ep | ALGORITHM_GATE_FAILED | None | `None` |
 | D0005 | 2026-12-22T10:49:34Z | C003 | 10ep | STAGE_PASSED | None | `None` |
@@ -82,23 +81,24 @@ Generated (snapshot): 2026-12-22T14:29:19Z
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
+| D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1346)
+## Latest events (last 12 of 1373)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1335 | 2026-12-22T14:21:05Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1336 | 2026-12-22T14:21:45Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1337 | 2026-12-22T14:22:25Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1338 | 2026-12-22T14:23:21Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1339 | 2026-12-22T14:24:01Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1340 | 2026-12-22T14:24:41Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1341 | 2026-12-22T14:25:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1342 | 2026-12-22T14:26:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1343 | 2026-12-22T14:26:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1344 | 2026-12-22T14:27:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1345 | 2026-12-22T14:28:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
-| 1346 | 2026-12-22T14:29:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1362 | 2026-12-22T14:30:01Z | CELL_FAILED | C900 | 30ep | P3_s0 | FAILED_INFRA |
+| 1363 | 2026-12-22T14:30:01Z | CELL_RETRYING | C900 | 30ep | P3_s0 | RETRYING |
+| 1364 | 2026-12-22T14:30:01Z | CELL_QUEUED | C900 | 30ep | P0_s0 | QUEUED |
+| 1365 | 2026-12-22T14:30:01Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
+| 1366 | 2026-12-22T14:30:01Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
+| 1367 | 2026-12-22T14:30:01Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
+| 1368 | 2026-12-22T14:30:01Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
+| 1369 | 2026-12-22T14:30:01Z | GATE_EVALUATED | C900 | 30ep | None | STAGE_PASSED |
+| 1370 | 2026-12-22T14:30:01Z | DECISION_RECORDED | C900 | 30ep | None | STAGE_PASSED |
+| 1371 | 2026-12-22T14:30:01Z | GATE_PASSED | C900 | 30ep | None | STAGE_PASSED |
+| 1372 | 2026-12-22T14:30:01Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
+| 1373 | 2026-12-22T14:30:01Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
 
 ## Next planned transition / notes
 

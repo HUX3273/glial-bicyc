@@ -388,7 +388,7 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T04:28:53Z",
+  "last_heartbeat": "2026-12-22T04:29:16Z",
   "pid": 8096,
   "run_id": "eddc3157285b460ca67c6720d7601baa",
   "started_utc": "2026-12-22T04:26:11Z"

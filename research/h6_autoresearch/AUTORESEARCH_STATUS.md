@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:10:34Z
+Generated (snapshot): 2026-12-22T14:10:50Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:10:34Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:09:39Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-22T14:10:30Z |
+| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b51e16e5878a` |
+| last_verified_live_commit (previous) | `d1cf2cf269c3` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000000000000455, "d_F_last": -0.41000000000000014}, "P3": {"d_A_inc": 0.293500478451719, "d_A_last": 1.3099999999999987, "d_F_last": 0.33999999999999986}} |
 
@@ -81,22 +81,22 @@ Generated (snapshot): 2026-12-22T14:10:34Z
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 
-## Latest events (last 12 of 480)
+## Latest events (last 12 of 534)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 469 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 470 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 471 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 472 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 473 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 474 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 475 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 476 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 477 | 2026-12-22T14:10:17Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 478 | 2026-12-22T14:10:18Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 479 | 2026-12-22T14:10:18Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 480 | 2026-12-22T14:10:18Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 523 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 524 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 525 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 526 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 527 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 528 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 529 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 530 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 531 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 532 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 533 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
+| 534 | 2026-12-22T14:10:35Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -5,16 +5,16 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:32:59Z
+Generated (snapshot): 2026-12-22T12:33:14Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
+| controller_status | **IDLE** |
 | heartbeat_utc | 2026-12-22T12:32:57Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
 | last_verified_live_commit (previous) | `0c5f57393dee` |
@@ -31,11 +31,11 @@ Generated (snapshot): 2026-12-22T12:32:59Z
 | direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
 | current_stage | 10ep |
 | current_protocol / seed | None / None |
-| cells completed / total | **0 / 2** |
+| cells completed / total | **0 / 0** |
 | current_cell_status | None |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-22T08:17:21Z", "candidate": "C005", "decision_id": "D0009", "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137", "gate_pass": false, "gate_policy": "v2", "reasons": ["catastrophic coverage P0=0.40 < 0.50", "P0 coverage 0.40 < 0.50"], "stage": "30ep", "vector": {"P0.d_A_inc": 0.022277777777777175, "P0.d_A_last": -0.28999999999999915, "P0.d_F_last": -0.589999999999999, "P3.d_A_inc": 0.3578505601510713, "P3.d_A_last": 0.9599999999999991, "P3.d_F_last": 0.03500000000000014}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `7ba6945644a3` |
 
 ## Recent candidate outcomes

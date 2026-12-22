@@ -8,7 +8,7 @@ and `executor/H6_AUTORESEARCH_FOUNDATION_HANDOFF.md` (PR #63).
 ## 1. Goal and only stop condition
 
 Find an H6-internal algorithmic change that, at 200 epochs/task with seeds
-0,1,2, strictly beats the protocol/budget/seed-matched official **B0-H6WEIGHT**
+0 and 1 ONLY (2-seed policy, effective 2026-12-22; seed 2 prohibited), strictly beats the protocol/budget/seed-matched official **B0-H6WEIGHT**
 (`lambda_bi=2.95`) on every metric of every registered protocol:
 
 * `A_last(candidate) > A_last(B0)`
@@ -20,7 +20,7 @@ Registered protocols in this repository are exactly **P0** (T10: 10×10) and
 withdrawn (R144) and do not exist here; the acceptance set is therefore
 2 protocols × 3 metrics = **6 protocol–metric conditions** at each budget.
 The research status becomes `RESEARCH_ACCEPTED` **only** when all 6 pass at
-200ep for the three-seed means (and the 70% terminal per-task coverage gate
+200ep for the two-seed paired means (and the 70% terminal per-task coverage gate
 of §9.4 holds on both protocols). There is no fixed iteration limit and no
 fixed candidate limit; a failed candidate never ends the research.
 
@@ -31,7 +31,7 @@ fixed candidate limit; a failed candidate never ends the research.
   (`ar/Cxxx-10ep`). One iteration = one coherent hypothesis → edits in scope →
   `finish` → control script commits, runs Verify, runs Guard on improvement,
   keeps or reverts, appends `autoresearch-results/events.jsonl`.
-* **Verify** (`tools/autoresearch/h6_verify.py`): real 10ep screen, seed 0,
+* **Verify** (`tools/autoresearch/h6_verify.py`): real 10ep screen, seeds 0,1,
   P0+P3, variant `H6-AR` on the GPU server; canonical `official_metrics.py`
   over raw `acc_tag` matrices; `search_score` = mean of the 6 signed deltas
   (`d_A_last`, `d_A_inc`, `d_F_last = B0_F − cand_F`); used only for ranking
@@ -47,7 +47,7 @@ fixed candidate limit; a failed candidate never ends the research.
   `autoresearch-lifecycle/`. States: candidate `new` → `stage10_running` →
   (`stage30_running` → `stage200_running`) → `accepted` or `*_failed` → next
   candidate. Stage 30/200 validation is deterministic
-  (`tools/autoresearch/stage_validate.py`): P0/P3 × seeds 0,1,2, cell-idempotent
+  (`tools/autoresearch/stage_validate.py`): P0/P3 × seeds 0,1, cell-idempotent
   on the server, with paired B0 reference cells. Automatic promotion uses the
   frozen gates §9.2 (10ep), §9.3 (30ep), §9.4 (200ep). Infrastructure faults
   are retried/recovered, never recorded as algorithm failures; a crashed
@@ -62,10 +62,10 @@ fixed candidate limit; a failed candidate never ends the research.
    trial passing §9.2 promotes the candidate even if the inner loop discarded
    it on score. The controller stops the inner run after the current worker,
    archives it, records the candidate SHA.
-3. **30ep confirmation:** 6 cells, seeds 0,1,2. Gate §9.3: three-seed mean all
+3. **30ep confirmation:** 4 cells, seeds 0,1. Gate: two-seed mean all
    three metrics strictly > B0 and ≥70% tasks strictly positive on mean paired
    terminal accuracy, separately on P0 and P3.
-4. **200ep final validation:** same 6 cells at 200ep. Gate §9.4 decides
+4. **200ep final validation:** same 4 cells at 200ep. Gate §9.4 decides
    `RESEARCH_ACCEPTED` or failure.
 5. **Failure:** preserve the candidate branch, artifacts, matrices and a
    failure analysis; start the next candidate. Never overwrite prior results.

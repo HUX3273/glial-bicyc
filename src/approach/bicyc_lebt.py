@@ -667,7 +667,7 @@ class Appr(OfficialAppr):
                                    apply=bool(self.lebt_active))
         return out
 
-    def _h6_affine_support_teacher(self, trn_loader, old_means, old_covs):
+    def _h6_affine_support_teacher(self, trn_loader, old_means):
         """Fit an exemplar-free affine teacher for H6-AR's old class centres.
 
         The teacher is estimated from current-task ``old_model -> model`` pairs.
@@ -677,11 +677,6 @@ class Appr(OfficialAppr):
         if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR"
                 or old_means is None or old_means.ndim != 2 or old_means.shape[0] == 0):
             return None
-        if old_covs is None or old_covs.shape != (old_means.shape[0], old_means.shape[1], old_means.shape[1]):
-            raise RuntimeError("H6-AR affine support requires matching old Gaussian covariances")
-        pgq = getattr(self, "_pgq", None)
-        if pgq is None or int(pgq.N) < 1 or int(pgq.S) != int(old_means.shape[1]):
-            raise RuntimeError("H6-AR affine support requires the active QMC-GC design")
         dataset = trn_loader.dataset
         n_pairs = int(len(dataset))
         if n_pairs < 2:
@@ -705,17 +700,11 @@ class Appr(OfficialAppr):
             torch.cat(source, dim=0), torch.cat(target, dim=0))
         weight = weight.to(device=self.device, dtype=old_means.dtype)
         bias = bias.to(device=self.device, dtype=old_means.dtype)
-        # Reuse one deterministic row from the run-seeded QMC design.  The
-        # antithetic pair is transformed separately by each stored covariance.
-        standard_normal = pgq.Z[int(pgq.N) // 2].to(device=self.device, dtype=torch.float32)
-        support_points = h6_affine_support.gaussian_support_probes(
-            old_means, old_covs, standard_normal)
         loss_weight = h6_affine_support.support_observation_weight(
             int(old_means.shape[0]), n_pairs)
         print(f"[h6-affine-support] pairs={n_pairs} centres={old_means.shape[0]} "
-              f"gaussian_probes={support_points.shape[1]} "
               f"weight={loss_weight:.6g}", flush=True)
-        return weight, bias, loss_weight, support_points
+        return weight, bias, loss_weight
 
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
@@ -753,7 +742,7 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
-        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means, old_covs)
+        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -798,9 +787,9 @@ class Appr(OfficialAppr):
                 else:
                     loss = loss_cur
                 if _affine_support is not None:
-                    _w_aff, _b_aff, _support_weight, _support_points = _affine_support
+                    _w_aff, _b_aff, _support_weight = _affine_support
                     loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
-                        adapter, old_means, _w_aff, _b_aff, _support_points)
+                        adapter, old_means, _w_aff, _b_aff)
                 if self.alpha > 0:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
@@ -1259,7 +1248,7 @@ class Appr(OfficialAppr):
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
-        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means, old_covs)
+        _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1369,9 +1358,9 @@ class Appr(OfficialAppr):
                 else:
                     loss = loss_cur
                 if _affine_support is not None:
-                    _w_aff, _b_aff, _support_weight, _support_points = _affine_support
+                    _w_aff, _b_aff, _support_weight = _affine_support
                     loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
-                        A_g, old_means, _w_aff, _b_aff, _support_points)
+                        A_g, old_means, _w_aff, _b_aff)
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:

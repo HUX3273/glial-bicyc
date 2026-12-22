@@ -1,0 +1,63 @@
+{
+ "artifacts": {
+  "report_sha256": "94611c367fe486a641b753e68931373e40b2126b7338d3f2d0f626acff9fdc5c",
+  "result_sha256": "4810da5f78638e56fad503fead4e2a1493bbcdf2d213183866aa3e59f7ba8c30"
+ },
+ "bundle_kind": "stage_result",
+ "candidate_id": "C007",
+ "code_sha": "ef8aefd15798877573367f492ba99365395a65df",
+ "code_source_manifest_n_files": 52,
+ "code_source_manifest_sha256": "96b69d87cc13f2a003529f15281d8e7172640ca4ed97d3abd0c4cde1c8c8c074",
+ "created_utc": "2026-12-22T13:21:43Z",
+ "epochs": 10,
+ "evaluator": {
+  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+  "path": "src/official_metrics.py",
+  "sha256": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+ },
+ "evidence_scope": "single_seed_screening",
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_pass": true,
+ "gate_policy": "v2",
+ "gate_reasons": [
+  "integrity OK, not catastrophic, sufficient positive signal"
+ ],
+ "gate_rule": "v2_screening_v3seed0: integrity OK AND no catastrophic degradation AND at least 1 of 6 P0/P3 seed0 mean signed deltas > 0 (single-seed screening evidence)",
+ "gate_verdict": "STAGE_PASSED",
+ "historical_seed_policy": null,
+ "notes": {
+  "gate_reasons": [
+   "integrity OK, not catastrophic, sufficient positive signal"
+  ],
+  "gate_verdict": "STAGE_PASSED"
+ },
+ "parent_sha": "5aca234927e9400717559ca521a4919d3278db99",
+ "protocols": [
+  "P0",
+  "P3"
+ ],
+ "remote_run": {
+  "finished_utc": "2026-12-22T13:24:32Z",
+  "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
+  "started_utc": "2026-12-22T12:46:11Z"
+ },
+ "schema_version": 1,
+ "search_score": 1.080264135632171,
+ "seed_policy_version": "v3_stage_dependent",
+ "seeds": [
+  0
+ ],
+ "source_artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\ef8aefd15798\\result.json",
+ "stage": "10ep",
+ "stage_config_sha256": "009eb0217a4ca6ab24164791a772250c36ed66bcf9d4a9d288c43f226e50220d",
+ "variant": "H6-AR",
+ "vector": {
+  "P0.d_A_inc": 0.4398095238095294,
+  "P0.d_A_last": 1.3900000000000006,
+  "P0.d_F_last": 1.7200000000000006,
+  "P3.d_A_inc": 0.9117752899834954,
+  "P3.d_A_last": 1.6799999999999997,
+  "P3.d_F_last": 0.33999999999999986
+ },
+ "worktree": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/ef8aefd15798"
+}

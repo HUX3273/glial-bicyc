@@ -36,6 +36,7 @@ import subprocess
 import sys
 import time
 import traceback
+import threading
 import uuid
 import socket
 from datetime import datetime, timezone
@@ -438,6 +439,30 @@ def consider_checkpoint(state, cand, sha, res, vec):
                   result="not_eligible_or_not_better" if eligible else "protocol_regression_or_insufficient_signal",
                   vector=vec)
     return entry
+
+
+def refresh_cfg():
+    """Use the controller code checkout's stage_config as the single truth.
+
+    The research working tree changes branch between candidates; reading the
+    thresholds from HERE (the checkout that runs the controller) prevents a
+    stale or legacy candidate-tree config from being used for v2 gate math.
+    """
+    try:
+        cfg = json.loads((HERE / "stage_config.json").read_text(encoding="utf-8"))
+        C.CFG.clear()
+        C.CFG.update(cfg)
+    except Exception as exc:  # noqa: BLE001
+        log("config refresh warning: %r" % (exc,))
+
+
+def _heartbeat_loop(state):
+    while True:
+        time.sleep(30)
+        try:
+            write_heartbeat(state)
+        except Exception:
+            pass
 
 
 def verify_command():
@@ -1273,6 +1298,8 @@ def main():
     log_event(state, "controller_started", event_result="RUNNING",
               gate_policy_version=state.get("gate_policy_version"),
               head=C.git_head(), branch=C.git_branch())
+    refresh_cfg()
+    threading.Thread(target=_heartbeat_loop, args=(state,), daemon=True).start()
     if state.get("status") == "RUNNING":
         try:
             reconcile_startup(state)
@@ -1282,6 +1309,7 @@ def main():
     loop = 0
     while True:
         loop += 1
+        refresh_cfg()
         write_heartbeat(state)
         if state["status"] in ("ACCEPTED", "BLOCKED"):
             log("controller exits with status %s" % state["status"])

@@ -16,7 +16,7 @@
   "candidate_id": "foundation+repair",
   "kind": "repaired_base",
   "search_score": 0.798412,
-  "sha": "82b66079c9785079c53aa1729bec939d72f33b0a",
+  "sha": "cfe3886d6e713146ed96093ac176d639573839ac",
   "vector": {
    "P0.d_A_inc": 0.3119285714285738,
    "P0.d_A_last": 1.1400000000000006,
@@ -26,7 +26,6 @@
    "P3.d_F_last": 0.6150000000000002
   }
  },
- "blocked_reason": "controller exception loop: '\"hypothesis\"'",
  "candidates": {
   "C001": {
    "baseline_metric": 0.839716,
@@ -367,6 +366,7 @@
   "C004": {
    "baseline_metric": 0.798412,
    "branch": "ar/C004-10ep",
+   "candidate_sha": "729086197652917edeeb7d821258cc67f4f8bb2f",
    "controller_run_id": "eddc3157285b460ca67c6720d7601baa",
    "created_at": "2026-12-22T02:33:04Z",
    "direction": "affine_support_anchor",
@@ -385,36 +385,117 @@
    },
    "parent_candidate": "C001",
    "parent_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
+   "promote_score": 0.8025250919495314,
+   "promote_sha": "729086197652917edeeb7d821258cc67f4f8bb2f",
+   "retry_after_epoch": null,
    "run_id": "a62438633d24416db9d7fe83964bd792",
-   "stage_status": "INFRA_RETRYING",
-   "status": "new",
-   "trials": [],
-   "trials_seen": []
+   "stage10_summary": {
+    "artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\729086197652\\result.json",
+    "coverage": {
+     "P0": 7,
+     "P3": 15
+    },
+    "deltas": {
+     "P0": {
+      "d_A_inc": 0.2959781746031762,
+      "d_A_last": 1.040000000000001,
+      "d_F_last": 1.0549999999999997
+     },
+     "P3": {
+      "d_A_inc": 0.48917237709401107,
+      "d_A_last": 1.0950000000000002,
+      "d_F_last": 0.8399999999999999
+     }
+    },
+    "gate_pass": true,
+    "gate_policy": "legacy_v1",
+    "gate_verdict": "STAGE_PASSED",
+    "search_score": 0.8025250919495314,
+    "seeds": [
+     0,
+     1
+    ],
+    "vector": {
+     "P0.d_A_inc": 0.2959781746031762,
+     "P0.d_A_last": 1.040000000000001,
+     "P0.d_F_last": 1.0549999999999997,
+     "P3.d_A_inc": 0.48917237709401107,
+     "P3.d_A_last": 1.0950000000000002,
+     "P3.d_F_last": 0.8399999999999999
+    }
+   },
+   "stage_status": "STAGE_PASSED",
+   "status": "stage30_running",
+   "trials": [
+    {
+     "coverage": {
+      "P0": 7,
+      "P3": 15
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.2959781746031762,
+       "d_A_last": 1.040000000000001,
+       "d_F_last": 1.0549999999999997
+      },
+      "P3": {
+       "d_A_inc": 0.48917237709401107,
+       "d_A_last": 1.0950000000000002,
+       "d_F_last": 0.8399999999999999
+      }
+     },
+     "description": "autoresearch: Extend the retained H6-AR paired-data ridge-affine A anchor from (recovered from completed experiment after outer-controller harness fault)",
+     "gate_pass": true,
+     "gate_policy": "legacy_v1",
+     "gate_reasons": [
+      "legacy strict gate satisfied"
+     ],
+     "gate_verdict": "STAGE_PASSED",
+     "guard": "pass",
+     "iteration": 1,
+     "outcome": "keep",
+     "search_score": 0.8025250919495314,
+     "seeds": [
+      0,
+      1
+     ],
+     "trial_commit": "729086197652917edeeb7d821258cc67f4f8bb2f",
+     "vector": {
+      "P0.d_A_inc": 0.2959781746031762,
+      "P0.d_A_last": 1.040000000000001,
+      "P0.d_F_last": 1.0549999999999997,
+      "P3.d_A_inc": 0.48917237709401107,
+      "P3.d_A_last": 1.0950000000000002,
+      "P3.d_F_last": 0.8399999999999999
+     }
+    }
+   ],
+   "trials_seen": [
+    "729086197652917edeeb7d821258cc67f4f8bb2f"
+   ]
   }
  },
- "consecutive_errors": 12,
+ "consecutive_errors": 0,
  "consecutive_launch_failures": 0,
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
-  "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T04:49:40Z",
-  "pid": 8096,
-  "run_id": "eddc3157285b460ca67c6720d7601baa",
-  "started_utc": "2026-12-22T04:26:11Z"
+  "last_heartbeat": "2026-12-22T04:52:47Z",
+  "pid": null,
+  "run_id": "pending",
+  "started_utc": "2026-12-22T04:52:47Z"
  },
  "created_at": "2026-12-21T14:25:18Z",
  "current_candidate": "C004",
  "deployment": {
-  "deployed_utc": "2026-12-22T04:26:07Z",
-  "note": "repair deployed at C004 safe boundary; C004 keeps legacy_v1 10ep; new rules effective C005",
-  "repaired_base_sha": "82b66079c9785079c53aa1729bec939d72f33b0a"
+  "deployed_utc": "2026-12-22T04:52:47Z",
+  "note": "v2 fix deployed; C004 recovered valid legacy trial 7290861 and promoted to 30ep under legacy strict gate; C005 uses v2",
+  "repaired_base_sha": "cfe3886d6e713146ed96093ac176d639573839ac"
  },
  "development_parent": {
   "candidate_id": "foundation+repair",
   "kind": "repaired_base_with_anchor",
-  "note": "C001 anchor source + 2-seed harness + v2 repair (ar/base, includes H6_AR_ROOT, h6_rules, docs)",
-  "sha": "82b66079c9785079c53aa1729bec939d72f33b0a",
-  "source": "repair_deploy",
+  "sha": "cfe3886d6e713146ed96093ac176d639573839ac",
+  "source": "repair_fix_deploy",
   "vector": {
    "P0.d_A_inc": 0.3119285714285738,
    "P0.d_A_last": 1.1400000000000006,
@@ -437,6 +518,30 @@
  "next_index": 5,
  "pareto_archive": [
   {
+   "candidate_id": "C004",
+   "coverage": {
+    "P0": {
+     "count": 7
+    },
+    "P3": {
+     "count": 15
+    }
+   },
+   "created_utc": "2026-12-22T04:52:47Z",
+   "gate_policy": "legacy_v1",
+   "search_score": 0.8025250919495314,
+   "sha": "729086197652917edeeb7d821258cc67f4f8bb2f",
+   "source": "trial",
+   "vector": {
+    "P0.d_A_inc": 0.2959781746031762,
+    "P0.d_A_last": 1.040000000000001,
+    "P0.d_F_last": 1.0549999999999997,
+    "P3.d_A_inc": 0.48917237709401107,
+    "P3.d_A_last": 1.0950000000000002,
+    "P3.d_F_last": 0.8399999999999999
+   }
+  },
+  {
    "candidate_id": "foundation",
    "created_utc": "2026-12-22T04:26:07Z",
    "gate_policy": "v2",
@@ -452,7 +557,7 @@
    }
   }
  ],
- "pid": 8096,
+ "pid": null,
  "schema": 1,
  "schema_version": 2,
  "seed_policy": {
@@ -467,5 +572,5 @@
    1
   ]
  },
- "status": "BLOCKED"
+ "status": "RUNNING"
 }

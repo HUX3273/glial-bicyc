@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:19:03Z
+Generated (snapshot): 2026-12-22T14:19:19Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-22T14:18:49Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 40 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3cb7090ee854` |
+| last_verified_live_commit (previous) | `228fbf246f83` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -26,11 +26,11 @@ Generated (snapshot): 2026-12-22T14:19:03Z
 
 | field | value |
 |---|---|
-| current_candidate | **C007** |
-| parent_candidate | foundation+repair |
-| candidate_code_sha | `ef8aefd15798877573367f492ba99365395a65df` |
-| direction / hypothesis | lebt_basis_geometry / Whitening the stored class-centre between-class scatter by stored within-class covariance yields a stable, information-bearing old-space discriminative basis; c |
-| current_stage | 30ep |
+| current_candidate | **C008** |
+| parent_candidate | C007 |
+| candidate_code_sha | `-` |
+| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -39,7 +39,7 @@ Generated (snapshot): 2026-12-22T14:19:03Z
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `4de37f288917` |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -57,6 +57,7 @@ Generated (snapshot): 2026-12-22T14:19:03Z
 | C005 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.022277777777777175, "d_A_last": -0.289 |
 | C006 | transport_composition | paused_policy_update | - | - | - |  |
 | C007 | lebt_basis_geometry | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000 |
+| C008 | apg_long_horizon | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -82,15 +83,10 @@ Generated (snapshot): 2026-12-22T14:19:03Z
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 
-## Latest events (last 12 of 1327)
+## Latest events (last 12 of 1332)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1316 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1317 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1318 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1319 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
-| 1320 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 | 1321 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 | 1322 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 | 1323 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
@@ -98,6 +94,11 @@ Generated (snapshot): 2026-12-22T14:19:03Z
 | 1325 | 2026-12-22T14:18:00Z | POSTMORTEM_TASK_WAITING | C007 | 30ep | None | WAITING |
 | 1326 | 2026-12-22T14:18:44Z | RESEARCH_MEMORY_SYNCED | C007 | 30ep | None | SYNCED |
 | 1327 | 2026-12-22T14:18:44Z | POSTMORTEM_RECORDED | C007 | 30ep | None | KNOWLEDGE_APPENDED |
+| 1328 | 2026-12-22T14:19:18Z | STATE_TRANSITION | C007 | 30ep | None | DESIGNING_CANDIDATE |
+| 1329 | 2026-12-22T14:19:18Z | STATE_TRANSITION | C007 | 30ep | None | IMPLEMENTING_CANDIDATE |
+| 1330 | 2026-12-22T14:19:18Z | CANDIDATE_CREATED | C008 | 10ep | None | created |
+| 1331 | 2026-12-22T14:19:19Z | AGENT_STARTED | C008 | 10ep | None | RUNNING |
+| 1332 | 2026-12-22T14:19:19Z | AGENT_TASK_QUEUED | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -367,6 +367,7 @@
   "C004": {
    "baseline_metric": 0.798412,
    "branch": "ar/C004-10ep",
+   "controller_run_id": "eddc3157285b460ca67c6720d7601baa",
    "created_at": "2026-12-22T02:33:04Z",
    "direction": "affine_support_anchor",
    "failure_context": "C004 inner run ended status=error with 0 valid trials; classified INFRA_RETRYING (attempt 1) \u2014 retry same candidate",
@@ -376,22 +377,27 @@
    "id": "C004",
    "infra_retry_count": 1,
    "launch_attempts": 0,
+   "lineage": {
+    "foundation_sha": "3b9f0a9",
+    "new_mechanism": "[direction B] Re-evaluate the C003 covariance-aware affine anchor lead under 2-seed (0,1) policy on retained C001 ridge-affine base",
+    "parent_candidate": "C001",
+    "parent_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c"
+   },
    "parent_candidate": "C001",
    "parent_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
-   "retry_after_epoch": 1797914414.2303782,
    "run_id": "a62438633d24416db9d7fe83964bd792",
    "stage_status": "INFRA_RETRYING",
-   "status": "stage10_infra_retry",
+   "status": "new",
    "trials": [],
    "trials_seen": []
   }
  },
- "consecutive_errors": 0,
+ "consecutive_errors": 1,
  "consecutive_launch_failures": 0,
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T04:39:14Z",
+  "last_heartbeat": "2026-12-22T04:40:24Z",
   "pid": 8096,
   "run_id": "eddc3157285b460ca67c6720d7601baa",
   "started_utc": "2026-12-22T04:26:11Z"

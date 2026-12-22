@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:39:00Z
+Generated (snapshot): 2026-12-22T12:39:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T12:39:00Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T12:38:37Z |
+| heartbeat_utc | 2026-12-22T12:39:20Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `94a08b0c7f42` |
+| last_verified_live_commit (previous) | `4ded5f0c35f9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -71,11 +71,10 @@ Generated (snapshot): 2026-12-22T12:39:00Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 44)
+## Latest events (last 12 of 45)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 33 | 2026-12-22T12:32:57Z | CANDIDATE_CREATED | C007 | 10ep | None | created |
 | 34 | 2026-12-22T12:32:59Z | AGENT_STARTED | C007 | 10ep | None | RUNNING |
 | 35 | 2026-12-22T12:32:59Z | AGENT_TASK_QUEUED | C007 | 10ep | None | WAITING |
 | 36 | 2026-12-22T12:33:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
@@ -87,6 +86,7 @@ Generated (snapshot): 2026-12-22T12:39:00Z
 | 42 | 2026-12-22T12:37:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 43 | 2026-12-22T12:38:20Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 44 | 2026-12-22T12:39:00Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
+| 45 | 2026-12-22T12:39:40Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

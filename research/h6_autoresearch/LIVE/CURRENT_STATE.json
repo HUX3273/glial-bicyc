@@ -1,0 +1,93 @@
+{
+ "brain_control": {
+  "hold_reason": null,
+  "hold_requested": false,
+  "source": null,
+  "stop_reason": null,
+  "stop_requested": false
+ },
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+ "cells": {
+  "10ep": {
+   "P0_s0": {
+    "attempt": 0,
+    "cell_id": "P0_s0",
+    "epochs": 10,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "NOT_STARTED",
+    "trial_sha": null,
+    "updated_utc": "2026-12-22T10:49:34Z"
+   },
+   "P3_s0": {
+    "attempt": 0,
+    "cell_id": "P3_s0",
+    "epochs": 10,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "NOT_STARTED",
+    "trial_sha": null,
+    "updated_utc": "2026-12-22T10:49:34Z"
+   }
+  }
+ },
+ "completed_cells": 0,
+ "controller_run_id": null,
+ "controller_status": "PAUSED",
+ "current_candidate": "C006",
+ "current_cell_status": "NOT_STARTED",
+ "current_error": null,
+ "current_protocol": "P3",
+ "current_seed": 0,
+ "current_stage": "10ep",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": null,
+ "last_stage_gate": {
+  "at": "2026-12-22T10:49:35Z",
+  "candidate": "C005",
+  "decision_id": "D0009",
+  "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
+  "gate_pass": false,
+  "gate_policy": "v2",
+  "stage": "30ep",
+  "vector": {
+   "P0.d_A_inc": 0.022277777777777175,
+   "P0.d_A_last": -0.28999999999999915,
+   "P0.d_F_last": -0.589999999999999,
+   "P3.d_A_inc": 0.3578505601510713,
+   "P3.d_A_last": 0.9599999999999991,
+   "P3.d_F_last": 0.03500000000000014
+  },
+  "verdict": "ALGORITHM_GATE_FAILED"
+ },
+ "last_updated_utc": "2026-12-22T10:49:35Z",
+ "last_verified_evidence_commit": null,
+ "last_verified_live_commit": null,
+ "last_verified_sync_commit": null,
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "NOT_PUBLISHED",
+ "next_planned_transition": null,
+ "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
+ "parent_candidate": "foundation+repair",
+ "schema_version": 1,
+ "stage_seed_policy": {
+  "10ep": [
+   0
+  ],
+  "200ep": [
+   0,
+   1
+  ],
+  "30ep": [
+   0
+  ]
+ },
+ "total_cells": 2
+}

@@ -1,0 +1,13 @@
+{
+ "completed_cells": 0,
+ "controller_run_id": null,
+ "controller_status": "PAUSED",
+ "current_candidate": "C006",
+ "heartbeat_utc": null,
+ "note": "Published by an offline CLI snapshot; the controller was not running, so no live heartbeat timestamp is claimed (freshness = STALE/MISSING).",
+ "process_alive": false,
+ "schema_version": 1,
+ "stage": "10ep",
+ "stale_after_seconds": 900,
+ "total_cells": 2
+}

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:36:44Z
+Generated (snapshot): 2026-12-22T12:37:24Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T12:36:44Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T12:36:25Z |
+| heartbeat_utc | 2026-12-22T12:37:08Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `79467b85c821` |
+| last_verified_live_commit (previous) | `206ec211d1dc` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -71,11 +71,10 @@ Generated (snapshot): 2026-12-22T12:36:44Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 41)
+## Latest events (last 12 of 42)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 30 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | IDLE |
 | 31 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | DESIGNING_CANDIDATE |
 | 32 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 33 | 2026-12-22T12:32:57Z | CANDIDATE_CREATED | C007 | 10ep | None | created |
@@ -87,6 +86,7 @@ Generated (snapshot): 2026-12-22T12:36:44Z
 | 39 | 2026-12-22T12:35:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 40 | 2026-12-22T12:36:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 41 | 2026-12-22T12:36:44Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
+| 42 | 2026-12-22T12:37:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

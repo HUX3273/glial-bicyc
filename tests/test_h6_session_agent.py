@@ -80,11 +80,13 @@ class TestSessionAgentQueue(unittest.TestCase):
         path = SA.tasks_dir(self.life) / (rec["task_id"] + ".json")
         stale = json.loads(path.read_text(encoding="utf-8"))
         stale["claimed_utc"] = "2000-01-01T00:00:00Z"
+        stale["lease_expires_epoch"] = 0
         path.write_text(json.dumps(stale), encoding="utf-8")
         self.assertIn(rec["task_id"], SA.reclaim_stale(self.life))
         second = SA.claim_task(self.life, task_id=rec["task_id"], agent_session_id="fresh-session")
         self.assertEqual(second["task_id"], rec["task_id"])
-        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C802"))
+        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C802"),
+                                    claim_token=second["claim_token"])
         self.assertTrue(ok, errs)
         # exactly one output, one done task; re-claim is impossible
         self.assertIsNone(SA.claim_task(self.life, agent_session_id="late-session"))
@@ -100,7 +102,8 @@ class TestSessionAgentQueue(unittest.TestCase):
         self.assertEqual(claimed["task_id"], rec["task_id"])
         self.assertEqual(claimed["claimed_by"], "session-A")
         self.assertIsNone(SA.claim_task(self.life, agent_session_id="session-B"))
-        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C800"))
+        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C800"),
+                                    claim_token=claimed["claim_token"])
         self.assertTrue(ok, errs)
         self.assertEqual(SA.task_status(self.life, rec["task_id"]), "done")
         out = SA.read_output(self.life, rec["task_id"])
@@ -109,10 +112,10 @@ class TestSessionAgentQueue(unittest.TestCase):
 
     def test_invalid_output_is_rejected_and_task_reclaimable(self):
         rec = SA.write_task(self.life, {}, kind="postmortem", candidate_id="C801", attempt=1)
-        SA.claim_task(self.life, task_id=rec["task_id"])
+        claimed = SA.claim_task(self.life, task_id=rec["task_id"])
         bad = _valid_postmortem_output("C801")
         bad["lessons"] = []
-        ok, errs = SA.submit_output(self.life, rec["task_id"], bad)
+        ok, errs = SA.submit_output(self.life, rec["task_id"], bad, claim_token=claimed["claim_token"])
         self.assertFalse(ok)
         self.assertTrue(errs)
         self.assertEqual(SA.task_status(self.life, rec["task_id"]), "claimed")
@@ -120,6 +123,7 @@ class TestSessionAgentQueue(unittest.TestCase):
         # expired claim returns to pending
         stale = json.loads((SA.tasks_dir(self.life) / (rec["task_id"] + ".json")).read_text(encoding="utf-8"))
         stale["claimed_utc"] = "2000-01-01T00:00:00Z"
+        stale["lease_expires_epoch"] = 0
         (SA.tasks_dir(self.life) / (rec["task_id"] + ".json")).write_text(
             json.dumps(stale), encoding="utf-8")
         self.assertIn(rec["task_id"], SA.reclaim_stale(self.life))
@@ -205,8 +209,9 @@ class TestLifecycleSessionMode(NativeFixture):
         self.assertIn("AGENT_TASK_QUEUED", [e["event"] for e in L.LIVE.events()])
         # in-app agent does the research and submits
         out = self._fake_in_app_agent("C800")
-        self.assertIsNotNone(SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session"))
-        ok, errs = SA.submit_output(self.lifecycle, task_id, out)
+        claim = SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session")
+        self.assertIsNotNone(claim)
+        ok, errs = SA.submit_output(self.lifecycle, task_id, out, claim_token=claim["claim_token"])
         self.assertTrue(ok, errs)
         with mock.patch.object(L, "_execute_10ep_measurement",
                                side_effect=self._fake_measure("pass")), \
@@ -254,8 +259,10 @@ class TestLifecycleSessionMode(NativeFixture):
         self.assertFalse(L.maybe_run_postmortem(state))
         task_id = state["postmortem_task_id"]
         self.assertTrue(task_id.startswith("postmortem_C810"))
-        self.assertIsNotNone(SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session"))
-        ok, errs = SA.submit_output(self.lifecycle, task_id, _valid_postmortem_output("C810"))
+        claim = SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session")
+        self.assertIsNotNone(claim)
+        ok, errs = SA.submit_output(self.lifecycle, task_id, _valid_postmortem_output("C810"),
+                                    claim_token=claim["claim_token"])
         self.assertTrue(ok, errs)
         self.assertTrue(L.maybe_run_postmortem(state))
         self.assertTrue(cand["postmortem_done"])

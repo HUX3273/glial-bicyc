@@ -1,0 +1,104 @@
+{
+ "P0_s0": {
+  "records": 0,
+  "summary": {}
+ },
+ "P0_s1": {
+  "records": 0,
+  "summary": {}
+ },
+ "P3_s0": {
+  "records": 3,
+  "summary": {
+   "a_parameter_update_norm": {
+    "max": 2.4274369279705272,
+    "mean": 2.3419538801797297,
+    "min": 2.288086289251327,
+    "n": 3
+   },
+   "last": {
+    "a_parameter_update_norm": 2.288086289251327,
+    "kind": "h6_a_optimizer_momentum_reuse",
+    "last_current_pair_loss": 0.17902113497257233,
+    "momentum_buffer_norm": 1.1377558249028352,
+    "optimizer_steps_after_restore": 120,
+    "restored_buffers": 4,
+    "route": "unrouted"
+   },
+   "last_current_pair_loss": {
+    "max": 0.17902113497257233,
+    "mean": 0.16071941951910654,
+    "min": 0.15011194348335266,
+    "n": 3
+   },
+   "momentum_buffer_norm": {
+    "max": 1.1377558249028352,
+    "mean": 1.0933066018817985,
+    "min": 1.0498202486326504,
+    "n": 3
+   },
+   "optimizer_steps_after_restore": {
+    "max": 120.0,
+    "mean": 120.0,
+    "min": 120.0,
+    "n": 3
+   },
+   "restored_buffers": {
+    "max": 4.0,
+    "mean": 4.0,
+    "min": 4.0,
+    "n": 3
+   },
+   "routes": {
+    "unrouted": 3
+   }
+  }
+ },
+ "P3_s1": {
+  "records": 3,
+  "summary": {
+   "a_parameter_update_norm": {
+    "max": 2.450347229482142,
+    "mean": 2.3548917698261578,
+    "min": 2.305053368770261,
+    "n": 3
+   },
+   "last": {
+    "a_parameter_update_norm": 2.305053368770261,
+    "kind": "h6_a_optimizer_momentum_reuse",
+    "last_current_pair_loss": 0.1840069591999054,
+    "momentum_buffer_norm": 1.1303121815071417,
+    "optimizer_steps_after_restore": 120,
+    "restored_buffers": 4,
+    "route": "unrouted"
+   },
+   "last_current_pair_loss": {
+    "max": 0.1840069591999054,
+    "mean": 0.16752650837103525,
+    "min": 0.1580926477909088,
+    "n": 3
+   },
+   "momentum_buffer_norm": {
+    "max": 1.1303121815071417,
+    "mean": 1.0956517766209333,
+    "min": 1.067434704771033,
+    "n": 3
+   },
+   "optimizer_steps_after_restore": {
+    "max": 120.0,
+    "mean": 120.0,
+    "min": 120.0,
+    "n": 3
+   },
+   "restored_buffers": {
+    "max": 4.0,
+    "mean": 4.0,
+    "min": 4.0,
+    "n": 3
+   },
+   "routes": {
+    "unrouted": 3
+   }
+  }
+ }
+}

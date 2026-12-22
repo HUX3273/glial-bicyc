@@ -385,8 +385,14 @@ def reconcile_startup(state):
 
 def choose_parent(state):
     """Select the development parent from the Pareto archive (never one scalar)."""
-    arch = [e for e in (state.get("pareto_archive") or [])
-            if e.get("source") == "trial" and e.get("gate_policy") == "v2"]
+    arch = []
+    for e in (state.get("pareto_archive") or []):
+        if e.get("source") != "trial" or e.get("gate_policy") != "v2":
+            continue
+        c = (state.get("candidates") or {}).get(e.get("candidate_id")) or {}
+        if c.get("status") in ("stage30_failed", "stage200_failed", "superseded"):
+            continue
+        arch.append(e)
     f = state.get("foundation_checkpoint") or {}
     if arch:
         sel = R.select_parent(arch, f, C.CFG)
@@ -799,6 +805,123 @@ def launch_stage10(state, cand):
             log("controller supervision warning after launch: %s" % exc)
 
 
+def ensure_trial_ref(sha):
+    """Persistent git ref so an evaluated trial commit survives branch resets/reverts."""
+    if not sha:
+        return
+    try:
+        C.git("update-ref", "refs/ar/trials/%s" % sha[:12], sha)
+    except Exception as exc:  # noqa: BLE001
+        log("trial ref warning %s: %r" % (sha[:12], exc))
+
+
+def prepromotion_guard(cand, sha, res):
+    """Lightweight identity/correctness guard required before promoting to 30ep.
+
+    Runs even when the inner loop discarded the trial on search_score and the
+    skill guard therefore did not run.  Never cheap?  Pure local git checks.
+    Returns (ok, checks list).
+    """
+    import re as _re
+    checks = []
+
+    def add(name, ok, detail=""):
+        checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:500]})
+        return bool(ok)
+
+    ok = True
+    add_ok = add("artifact_ok", res.get("ok") and res.get("head") == sha,
+                 "head=%s sha=%s" % (res.get("head"), sha))
+    ok = ok and add_ok
+    cfg = C.CFG
+    add_ok = add("stage_variant_seeds",
+                 res.get("stage") == "10ep" and res.get("variant") == cfg.get("candidate_variant")
+                 and list(res.get("seeds") or []) == [0, 1],
+                 "stage=%s variant=%s seeds=%s" % (res.get("stage"), res.get("variant"), res.get("seeds")))
+    ok = ok and add_ok
+    add_ok = add("protocols", sorted((res.get("protocols") or {}).keys()) == ["P0", "P3"],
+                 sorted((res.get("protocols") or {}).keys()))
+    ok = ok and add_ok
+    try:
+        man = C.source_manifest_commit(sha)
+        match = man["manifest_sha256"] == res.get("manifest_sha256")
+        add_ok = add("manifest_matches_commit", match,
+                     "commit=%s res=%s" % (str(man["manifest_sha256"])[:16], str(res.get("manifest_sha256"))[:16]))
+    except Exception as exc:  # noqa: BLE001
+        add_ok = add("manifest_matches_commit", False, repr(exc))
+    ok = ok and add_ok
+    names = []
+    try:
+        names = [x.strip() for x in C.git("diff", "--name-only", sha + "^", sha).splitlines() if x.strip()]
+    except Exception as exc:  # noqa: BLE001
+        ok = ok and add("commit_diff_readable", False, repr(exc))
+    if names:
+        mutable = list(cfg.get("mutable_scope") or [])
+        outside = [n for n in names if not any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in mutable)]
+        ok = ok and add("scope_paths", not outside, "changed=%d outside=%s" % (len(names), outside[:5]))
+        src_changes = [n for n in names if n.startswith("src/approach/")]
+        ok = ok and add("algorithm_change_present", bool(src_changes), "src_changes=%s" % src_changes[:5])
+        try:
+            import h6_guard as G
+            diff = C.git("diff", "--unified=0", sha + "^", sha, "--", "src/approach", "fsccl74")
+            hits = []
+            cur_file = ""
+            for line in diff.splitlines():
+                if line.startswith("+++ b/"):
+                    cur_file = line[6:].strip(); continue
+                if not line.startswith("+") or line.startswith("+++"):
+                    continue
+                added = line[1:]; stripped = added.lstrip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                for pat_name, rx in G.FORBIDDEN_PATTERNS:
+                    if rx.search(added):
+                        hits.append({"file": cur_file, "pattern": pat_name, "line": added[:160]})
+            ok = ok and add("forbidden_scan", not hits, json.dumps(hits[:3]))
+        except Exception as exc:  # noqa: BLE001
+            ok = ok and add("forbidden_scan", False, repr(exc))
+    else:
+        ok = ok and add("scope_paths", False, "empty commit diff")
+
+    # Mechanism evidence block if present on the commit's candidate card.
+    try:
+        import h6_guard as G
+        cards = [n for n in names if n.startswith("research/h6_autoresearch/candidate_cards/") and n.endswith(".md")]
+        spec = None
+        for rel in cards:
+            text = C.git("show", "%s:%s" % (sha, rel))
+            m = _re.search(r"<!--\s*H6_MECHANISM_EVIDENCE\s*(\{.*?\})\s*-->", text, _re.S)
+            if m:
+                try:
+                    spec = json.loads(m.group(1))
+                except Exception as exc:  # noqa: BLE001
+                    spec = {"__parse_error__": str(exc)}
+                break
+        cells = []
+        for proto in ("P0", "P3"):
+            po = (res.get("protocols") or {}).get(proto) or {}
+            for ps in po.get("per_seed") or []:
+                cells.append({"label": "%s s%s" % (proto, ps.get("seed")),
+                              "diag_counts": ps.get("diag_counts") or {}})
+        if spec is not None and "__parse_error__" in spec:
+            ok = ok and add("mechanism_evidence", False, "malformed block: %s" % spec["__parse_error__"])
+        else:
+            mok, mdet = R.evaluate_mechanism_evidence(spec, cells)
+            if spec is None:
+                add("mechanism_evidence", True, "no block declared; generic activation checked")
+            else:
+                ok = ok and add("mechanism_evidence", mok, "; ".join(mdet))
+    except Exception as exc:  # noqa: BLE001
+        ok = ok and add("mechanism_evidence", False, repr(exc))
+    try:
+        p = ROOT / "autoresearch-lifecycle" / "verify" / sha[:12] / "prepromotion_guard.json"
+        C.write_json_atomic(p, {"sha": sha, "candidate_id": cand.get("id"), "ok": ok, "checks": checks,
+                                "created_utc": utc()})
+    except Exception:
+        pass
+    return ok, checks
+
+
 def evaluation_policy(cand, stage):
     """Pre-repair candidates keep the pre-repair strict gate for their lifecycle."""
     if cand.get("gate_policy") == "legacy_v1":
@@ -903,6 +1026,7 @@ def poll_stage10(state, cand):
             "gate_reasons": gate_info["reasons"] if gate_info else ["no valid verify artifact"],
         }
         if res is not None:
+            ensure_trial_ref(sha)
             trial.update({
                 "search_score": res["search_score"], "gate_pass": bool(gate_pass),
                 "seeds": res.get("seeds"), "vector": vec,
@@ -923,12 +1047,26 @@ def poll_stage10(state, cand):
                   outcome=ev.get("outcome"), vector=vec,
                   reasons=trial["gate_reasons"])
 
-        if res is not None and ev.get("guard") == "pass" and (ev.get("outcome") == "keep" or gate_pass):
+        if res is not None and ev.get("guard") == "pass" and ev.get("outcome") == "keep":
             consider_checkpoint(state, cand, sha, res, vec)
         if gate_pass and not promote:
-            promote = sha
-            promote_score = trial["search_score"]
-            promote_trial_policy = policy
+            p_ok, p_checks = prepromotion_guard(cand, sha, res)
+            if p_ok:
+                trial["prepromotion_guard"] = "pass"
+                promote = sha
+                promote_score = trial["search_score"]
+                promote_trial_policy = policy
+                # v2 gate-passing trial enters the Pareto archive even if the
+                # inner search discarded it on its scalar search_score.
+                consider_checkpoint(state, cand, sha, res, vec)
+                log_event(state, "prepromotion_guard", candidate_id=cand["id"], code_sha=sha,
+                          stage="10ep", event_result="PASS", checks=p_checks)
+            else:
+                trial["prepromotion_guard"] = "fail"
+                trial["promotion_blocked_checks"] = [c for c in p_checks if not c["ok"]]
+                log_event(state, "prepromotion_guard", candidate_id=cand["id"], code_sha=sha,
+                          stage="10ep", event_result="GUARD_FAILED", checks=p_checks)
+                log("candidate %s trial %s failed lightweight prepromotion guard" % (cand["id"], sha[:12]))
     cand["trials_seen"] = sorted(seen)
     if promote:
         cand["promote_sha"] = promote

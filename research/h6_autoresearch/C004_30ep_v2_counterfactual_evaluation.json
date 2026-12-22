@@ -1,0 +1,41 @@
+{
+  "candidate_id": "C004",
+  "candidate_sha": "729086197652917edeeb7d821258cc67f4f8bb2f",
+  "counterfactual": {
+    "coverage": {
+      "P0": 0.5,
+      "P3": 0.65
+    },
+    "gate_pass": true,
+    "gate_policy": "v2",
+    "gate_reasons": [
+      "integrity OK, not catastrophic, sufficient positive signal"
+    ],
+    "gate_verdict": "STAGE_PASSED",
+    "positive_metrics": 4,
+    "vector": {
+      "P0.d_A_inc": 0.0034623015873052054,
+      "P0.d_A_last": -0.3000000000000007,
+      "P0.d_F_last": -0.6399999999999979,
+      "P3.d_A_inc": 0.3721865556184518,
+      "P3.d_A_last": 0.8550000000000004,
+      "P3.d_F_last": 0.09499999999999975
+    }
+  },
+  "evaluation_id": "C004_30ep_v2_counterfactual_evaluation",
+  "generated_utc": "2026-12-22T07:34:18Z",
+  "label": "COUNTERFACTUAL_V2_PASS",
+  "note": "Informational recomputation from archived raw result only. Does not alter C004 legacy record, ledger, parent, or current C005 run.",
+  "original_verdict": {
+    "gate_pass": false,
+    "gate_policy": "legacy_v1",
+    "gate_reasons": [
+      "P0.d_A_last",
+      "P0.d_F_last",
+      "coverage P0=0.50 < 0.70",
+      "coverage P3=0.65 < 0.70"
+    ],
+    "gate_verdict": "ALGORITHM_GATE_FAILED"
+  },
+  "source_artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\validation\\C004\\30ep\\result.json"
+}

@@ -3,7 +3,7 @@
   "fsccl74/run_b0_official.py": "b593ef197c17738ce021f0388b5a3b62f92803b068e0054e35e687a8b38282f9",
   "src/datasets/dataset_config.py": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501",
   "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4",
-  "tools/autoresearch/WORKER_GUIDE.md": "16e7ba6427c79180df255755aca4f0355316deeaf9e2e6d5f427c03c0462756e",
+  "tools/autoresearch/WORKER_GUIDE.md": "d7fd026e770304e7a644cb77986b60a1457680a2dfa848a6aab93bfc08e49042",
   "tools/autoresearch/h6_common.py": "32f3ea23e8d48b22a410fc1aba5fe3e34f4843bb3171c1444a604397ce9e86c2",
   "tools/autoresearch/h6_guard.py": "bd4e3673ac5eb0005d9f8ed1fc9506648a3abb6925153774bd35e293fa9426d1",
   "tools/autoresearch/h6_verify.py": "41dd56a740630b6cb8e52ec5381db605d468fbbbd3d06aaae31cb050a3374aea",
@@ -12,10 +12,10 @@
   "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
   "tools/autoresearch/remote_runner.py": "aa7371da466e1e8334174f89ea41d258d3178bb230b1616e489774209bdffd40",
   "tools/autoresearch/stage_config.json": "0b27018e8f93f52e4230a836c397efab2fbdcbb5f151b2d58a56afa7751fdad9",
-  "tools/autoresearch/stage_validate.py": "6836286b270d671fe5709e823ad36cb01f080df7c387021a9d0c04d5d4e98db9"
+  "tools/autoresearch/stage_validate.py": "5cce924a8bfd93ce1bef92e578e2fda8450fea6fad4cad5eb21432922941c8f1"
  },
- "generated_utc": "2026-12-22T03:13:44Z",
+ "generated_utc": "2026-12-22T04:11:38Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
- "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial",
+ "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-22 for 2-seed policy + multi-mechanism directions.",
  "schema_version": 1
 }

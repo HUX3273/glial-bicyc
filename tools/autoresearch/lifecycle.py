@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
 """Outer candidate lifecycle controller for H6 continuous autoresearch.
 
+Seed policy (2-seed amendment, effective 2026-12-22): every budget uses
+seeds 0 and 1 ONLY.  seed 2, seed 3 and any 3-seed experiment are prohibited.
+See research/h6_autoresearch/SEED_POLICY_AMENDMENT_20261222.md.
+
 Inner loop  : codex-autoresearch (Git experiments, verify/guard, keep/revert)
-              on one candidate development branch, budget 10ep seed 0 P0/P3.
+              on one candidate development branch, 10ep screen on seeds 0 and 1
+              over the registered protocols P0 and P3 (4 training cells).
 Outer loop  : this controller.  For every candidate Cxxx:
                 10ep screen (codex-autoresearch background run)
-                  -> promote when a finished trial satisfies the frozen
-                     10ep gate (EXPERIMENT_PROTOCOL 9.2)
-                30ep validation (defineits: P0/P3 x seeds 0,1,2; gate 9.3)
-                200ep validation (gate 9.4, 6 protocol-metric cells)
+                  -> promote when a finished trial satisfies the 2-seed 10ep
+                     gate (2-seed mean delta > 0 for A_last, A_inc, F_last and
+                     mean terminal per-task coverage >= 70%, on P0 and P3)
+                30ep validation (P0/P3 x seeds 0,1, 4 cells; same 2-seed gate)
+                200ep validation (P0/P3 x seeds 0,1, 4 cells; same gate ->
+                     2 protocols x 3 metrics = 6 acceptance conditions)
                   -> RESEARCH_ACCEPTED if all pass; otherwise archive the
                      candidate, record the failure analysis, start Cxxx+1.
+
+Each candidate is assigned a primary research direction from the
+multi-mechanism portfolio below (least-used rotation), so the search does not
+collapse into repeatedly re-parameterising one mechanism family.
+
 There is no fixed candidate or iteration limit.  Persistent state lives in
 the git-ignored autoresearch-lifecycle/ directory; the controller resumes
 from it after a crash or restart (idempotent stage validation).
@@ -41,6 +53,150 @@ LEDGER = LIFECYCLE / "LEDGER.md"
 SKILL_CLI = pathlib.Path(os.path.expanduser("~")) / ".agents" / "skills" / "codex-autoresearch" / "scripts" / "autoresearch.py"
 PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+
+# Multi-mechanism research portfolio.  Each candidate gets a primary
+# direction assigned by least-used rotation (see choose_next_direction), so
+# the autonomous search cannot degenerate into repeatedly re-parameterising
+# one mechanism family.  Hypotheses are grounded in the evidence ledger
+# (research/h6_autoresearch/evidence_ledger.json, RESEARCH_DIRECTIONS.md).
+RESEARCH_DIRECTIONS = [
+    {
+        "id": "A",
+        "key": "a_map_continuity",
+        "name": "Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+        "hypothesis": (
+            "Long-horizon drift is driven by the per-boundary reset of the A-map adapter optimizer/"
+            "scheduler state: each task fits a local affine transport from a reset point and the "
+            "composition of these locally optimal maps accumulates mismatch along the task sequence. "
+            "Carrying A-map optimizer momentum/schedule state across boundaries, or re-parameterising "
+            "the boundary-local update so its sequence composition is contraction-aware, should reduce "
+            "the accumulated mismatch without suppressing current-task fitting."),
+        "evidence": (
+            "R358 forensics: A steps/boundary 255 (P0) vs 120 (P3); boundaries 9 vs 19; A steps total "
+            "~2295/2280; transport ops 450 vs 950; APG routed batches 2040 vs 3360."),
+        "code_paths": "src/approach/bicyc_lebt.py (A-map optimizer/scheduler, _adapt_routed), src/approach/h6_affine_support.py, src/approach/h6_invariant_ops.py",
+        "falsifier": (
+            "No measurable change in A optimizer-step continuity / update norms / old-Gaussian mean "
+            "displacement vs baseline, or A_last/A_inc degrade while F_last improves on 10ep 2-seed."),
+    },
+    {
+        "id": "C",
+        "key": "transport_composition",
+        "name": "Composition-aware Gaussian transport and moment-closure accumulation",
+        "hypothesis": (
+            "Repeated Gaussian transport with moment closure accumulates a systematic bias in old-class "
+            "sufficient statistics: every closure projects a non-Gaussian intermediate back to a "
+            "Gaussian and the closure residuals compound across boundaries. Making the closure "
+            "composition-aware (e.g. correcting mean/covariance shrinkage by the accumulated transport "
+            "Jacobian, or closing with an explicit residual accumulator) should reduce old-class "
+            "decision drift without weakening current-task plasticity."),
+        "evidence": (
+            "QMC-GC R344 30ep seed means: P3 F gap -0.373, P0 A_last +0.233; R368 foundation still "
+            "fails P3 F_last at 10ep (-0.23); transport ops grow 450 -> 950 from P0 to P3 (R358)."),
+        "code_paths": "src/approach/pgq_state.py (qmc_gaussian_closure), src/approach/bicyc_lebt.py, src/approach/h6_invariant_ops.py",
+        "falsifier": (
+            "Lower closure residual with unchanged or worse old-class routing accuracy / terminal "
+            "coverage: residual improves but A_last/F_last do not."),
+    },
+    {
+        "id": "D",
+        "key": "lebt_basis_geometry",
+        "name": "Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+        "hypothesis": (
+            "Old-vs-new class separability in the C003 discriminative basis degrades over tasks because "
+            "the old class-centre basis rotates and loses rank as new class centres are appended. "
+            "Constraining its update to preserve the span and conditioning of historical class centres "
+            "(rank-stabilised / rotation-damped basis updates or Gram-increment orthogonalisation) "
+            "should keep routing geometry aligned without protocol-specific scheduling."),
+        "evidence": (
+            "C003 class-centre basis (R368) gives 10ep seed0 A_last 18.86/8.84 on P0/P3 (deltas "
+            "+1.33/+1.42) but P3 F_last still -0.23; basis rank/eigenvalue drift across boundaries "
+            "is not yet controlled."),
+        "code_paths": "src/approach/lebt_controller.py (C003 basis, efm_grad), src/approach/bicyc_lebt.py, src/approach/bicyc_lebt_apg.py",
+        "falsifier": (
+            "Basis rank/eigenvalue spectrum unchanged or worse old-class routing accuracy; gains only "
+            "on the newest tasks with terminal coverage loss."),
+    },
+    {
+        "id": "E",
+        "key": "apg_long_horizon",
+        "name": "APG long-horizon readout exposure and interaction with the A-map",
+        "hypothesis": (
+            "Native APG readout refreshes interact with old-class Gaussian support: as routed batches "
+            "grow with protocol length, APG recalibration progressively overrides old-class directions "
+            "protected by transport. Measuring the real routed-batch/refresh schedule per protocol and "
+            "making the APG refresh state-aware (protecting directions with well-determined historical "
+            "support) should stabilise old-task readout without disabling native APG."),
+        "evidence": (
+            "R358: APG routed batches 2040 (P0) vs 3360 (P3) at 30ep; R374 arms not differentiated at "
+            "30ep; R371 SGCP 200ep A_last dropped -1.247/-0.220."),
+        "code_paths": "src/approach/bicyc_lebt_apg.py, src/approach/bicyc_lebt.py, src/approach/pgq_state.py",
+        "falsifier": (
+            "APG refresh counters unchanged per stride, or performance changes disappear when APG is "
+            "frozen (ON/OFF ablation)."),
+    },
+    {
+        "id": "F",
+        "key": "open_direction",
+        "name": "New source-grounded mechanisms beyond the fixed directions",
+        "hypothesis": (
+            "Read the failure ledger and current code; propose a new mathematical mechanism that is "
+            "not a re-parameterisation of affine anchors nor an already-falsified loss. State how it "
+            "differs from prior attempts and which code paths it changes."),
+        "evidence": "Cumulative ledger in autoresearch-lifecycle/LEDGER.md and research/h6_autoresearch/candidate_cards/.",
+        "code_paths": "Any H6-internal path within src/approach and fsccl74/run_h6_reset.py.",
+        "falsifier": "As specified in the candidate card.",
+    },
+    {
+        "id": "B",
+        "key": "affine_support_anchor",
+        "name": "Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
+        "hypothesis": (
+            "Extending the paired-data ridge-affine anchor on old class means to a covariance-aware "
+            "affine transport should reduce old-support extrapolation error if it does not suppress "
+            "new-task fitting. This family has been explored by C001-C004; revisit only with a "
+            "materially new mathematical idea or as a controlled ablation."),
+        "evidence": (
+            "C001 trial #5 ridge-affine anchor 10ep seed0 1.0803 but 30ep failed (P0 A_last -0.233, "
+            "cov 4/10); C002/C003 variants failed or were superseded; 2-seed baseline 0.798412."),
+        "code_paths": "src/approach/h6_affine_support.py, src/approach/bicyc_lebt.py",
+        "falsifier": "Anchor activates but 30ep deltas do not stay positive or coverage falls below 70%.",
+    },
+]
+
+DIRECTION_BY_KEY = {d["key"]: d for d in RESEARCH_DIRECTIONS}
+
+
+def choose_next_direction(state):
+    """Least-used rotation over the mechanism portfolio (ties follow list order)."""
+    counts = {}
+    for c in (state.get("candidates") or {}).values():
+        key = c.get("direction")
+        if key:
+            counts[key] = counts.get(key, 0) + 1
+    best = None
+    best_count = None
+    for d in RESEARCH_DIRECTIONS:
+        n = counts.get(d["key"], 0)
+        if best is None or n < best_count:
+            best = d
+            best_count = n
+    return best or RESEARCH_DIRECTIONS[0]
+
+
+def direction_block(d):
+    return (
+        "Primary research direction for this candidate: [%s] %s. "
+        "Starting mathematical hypothesis: %s "
+        "Historical evidence: %s "
+        "Relevant code paths: %s "
+        "Falsification: %s "
+        "You may build several coordinated mechanisms around this direction, but every edit must serve "
+        "it; do not silently drift back to the affine-anchor family unless you are explicitly assigned "
+        "direction B or give a materially new reason. Document the candidate card at "
+        "research/h6_autoresearch/candidate_cards/<cid>-iterNN-<slug>.md."
+        % (d["id"], d["name"], d["hypothesis"], d["evidence"], d["code_paths"], d["falsifier"])
+    )
 
 
 def utc():
@@ -234,21 +390,26 @@ def write_ledger(state):
 GOAL_TEMPLATE = (
     "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate {cid} "
     "(10ep screening stage). Parent checkpoint: {parent}. Working branch: {branch}. "
-    "FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, autoresearch-lifecycle/LEDGER.md and the "
-    "latest reports under autoresearch-lifecycle/reports/. "
+    "FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, research/h6_autoresearch/RESEARCH_DIRECTIONS.md, "
+    "autoresearch-lifecycle/LEDGER.md and the latest reports and candidate cards under "
+    "research/h6_autoresearch/candidate_cards/ and autoresearch-lifecycle/reports/. "
     "{failure_note}"
+    "{direction_block} "
+    "Portfolio rule: the project is a multi-mechanism search. Do not confine iterations to the affine-anchor "
+    "family; stay inside your assigned primary direction unless you explicitly justify a pivot from new evidence. "
     "Objective: design, implement and measure H6-internal algorithmic changes behind the stable "
     "--h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move "
-    "toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. Priority research "
-    "directions: (A) boundary-local A-map dynamics / optimizer-scheduler continuity, (B) "
-    "support-extrapolation-aware A fitting, then (C) composition-aware Gaussian transport, (D) "
-    "discriminative LEBT basis geometry, (E) APG exposure diagnostics; any new source-grounded direction is allowed. "
+    "toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. "
     "Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose "
     "mathematical roles complement each other; keep changes in the approved scope; then call finish exactly "
-    "once with a precise description. The verify command runs a real 10ep P0/P3 screen on the GPU server "
-    "(about 35 minutes) and guard checks identity/activation/tests; do NOT launch training yourself. "
-    "Promotion to 30ep happens only when a finished trial passes the frozen 10ep gate: all three canonical "
-    "metrics strictly beat matched B0-H6WEIGHT and terminal per-task coverage is >=70% on BOTH P0 and P3. "
+    "once with a precise description. The verify command runs a real 10ep screening on the GPU server with "
+    "2 seeds: P0/P3 x seeds 0,1 = 4 training cells (about 45 minutes in total) and guard checks "
+    "identity/activation/tests; do NOT launch training yourself. HARD SEED POLICY: only seeds 0 and 1 "
+    "exist; seed 2 or any 3-seed run is prohibited. "
+    "Promotion to 30ep happens only when a finished trial passes the 2-seed 10ep gate: on BOTH P0 and P3 the "
+    "2-seed paired mean of each canonical metric (A_last, A_inc, F_last) strictly beats matched official "
+    "B0-H6WEIGHT, and the 2-seed mean terminal per-task accuracy is strictly positive on >=70% of tasks "
+    "(P0 >=7/10, P3 >=14/20). Single-seed results must remain in the artifact. "
     "When that happens the outer controller stops this run and continues the candidate lifecycle. "
     "Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, "
     "task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after "
@@ -256,10 +417,17 @@ GOAL_TEMPLATE = (
 )
 
 
-def initial_hypothesis(state):
-    if state["next_index"] == 1:
-        return "Boundary-local A-map dynamics and support-extrapolation-aware A fitting on QMC-GC + C003 + native APG ON"
-    return "Next mechanism from the failure analysis of the previous candidate"
+def direction_for(state, cand):
+    key = cand.get("direction")
+    if key and key in DIRECTION_BY_KEY:
+        return DIRECTION_BY_KEY[key]
+    # Historical candidates (C001-C004) were all affine/support-anchor work.
+    return DIRECTION_BY_KEY["affine_support_anchor"]
+
+
+def initial_hypothesis(state, direction=None):
+    d = direction or choose_next_direction(state)
+    return "[direction %s] %s" % (d["id"], d["name"])
 
 
 def checkout_candidate_branch(cand):
@@ -288,8 +456,14 @@ def launch_stage10(state, cand):
     prev = cand.get("failure_context")
     if prev:
         failure_note = "Previous candidate failure context: %s. " % prev
+    direction = direction_for(state, cand)
+    if not cand.get("direction"):
+        cand["direction"] = direction["key"]
+        if not cand.get("hypothesis", "").startswith("[direction "):
+            cand["hypothesis"] = initial_hypothesis(state, direction)
     goal = GOAL_TEMPLATE.format(
-        cid=cid, parent=cand["parent_sha"][:12], branch=cand["branch"], failure_note=failure_note)
+        cid=cid, parent=cand["parent_sha"][:12], branch=cand["branch"],
+        failure_note=failure_note, direction_block=direction_block(direction))
     args = [
         "launch", "--goal", goal,
         "--scope", "src/approach",
@@ -527,13 +701,15 @@ def pick_next_from_failure(state):
     if prev is not None:
         prev_failure = (prev.get("failure_context") or prev.get("failure_reason") or "")
         prev_failure = "Previous candidate %s ended %s. " % (prev_id, prev.get("status")) + prev_failure
-    hypothesis = initial_hypothesis(state)
+    direction = choose_next_direction(state)
+    hypothesis = initial_hypothesis(state, direction)
     state["next_index"] += 1
     parent = state["best_checkpoint"]
     cand = {
         "id": cid,
         "parent_sha": parent["sha"],
         "parent_candidate": parent.get("candidate_id", "foundation"),
+        "direction": direction["key"],
         "hypothesis": hypothesis,
         "status": "new",
         "branch": "ar/%s-10ep" % cid,
@@ -547,7 +723,8 @@ def pick_next_from_failure(state):
     state["candidates"][cid] = cand
     state["current_candidate"] = cid
     save_state(state)
-    log("created candidate %s (parent=%s) after %s" % (cid, parent["sha"][:12], prev_id))
+    log("created candidate %s (parent=%s, direction=%s/%s) after %s" % (
+        cid, parent["sha"][:12], direction["id"], direction["key"], prev_id))
     return cand
 
 

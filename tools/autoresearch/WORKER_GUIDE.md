@@ -24,6 +24,15 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 
 ## 2. The candidate arm
 
+* **Primary research direction:** the outer controller assigns every candidate
+  a primary direction from the multi-mechanism portfolio in
+  `research/h6_autoresearch/RESEARCH_DIRECTIONS.md` (A: boundary-local A-map
+  dynamics / optimizer continuity; C: composition-aware Gaussian transport;
+  D: discriminative LEBT basis geometry; E: APG long-horizon interaction;
+  F: open; B: affine/support anchor — already explored by C001-C004). The
+  direction is written in your goal prompt and must be recorded in your
+  candidate card. Stay inside it unless new evidence justifies a pivot, and
+  never fall back to re-parameterising the affine anchor by default.
 * The measured arm is the single stable runner variant **`H6-AR`**
   (`--h6-variant H6-AR`). Verify always runs this variant at 10ep, seeds 0 and 1,
   protocols P0 and P3 (4 training cells).

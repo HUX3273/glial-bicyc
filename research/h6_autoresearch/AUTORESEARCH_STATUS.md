@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:38:20Z
+Generated (snapshot): 2026-12-22T14:38:37Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-22T14:38:20Z
 | controller_run_id | `5c02d4dab84243339ee9a5f3951f964b` |
 | controller_status | **IDLE** |
 | heartbeat_utc | 2026-12-22T14:38:03Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3d99f595183d` |
+| last_verified_live_commit (previous) | `d88d6439a05b` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,11 +83,10 @@ Generated (snapshot): 2026-12-22T14:38:20Z
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1509)
+## Latest events (last 12 of 1510)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1498 | 2026-12-22T14:36:04Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
 | 1499 | 2026-12-22T14:36:04Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
 | 1500 | 2026-12-22T14:36:04Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
 | 1501 | 2026-12-22T14:36:04Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
@@ -99,6 +98,7 @@ Generated (snapshot): 2026-12-22T14:38:20Z
 | 1507 | 2026-12-22T14:37:33Z | CONTROLLER_STARTED | C008 | 10ep | None | RECOVERING |
 | 1508 | 2026-12-22T14:37:33Z | STATE_TRANSITION | C008 | 10ep | None | IDLE |
 | 1509 | 2026-12-22T14:37:33Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1510 | 2026-12-22T14:38:37Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -368,7 +368,7 @@
  "foundation_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
  "last_failed_candidate": "C003",
  "next_index": 5,
- "pid": null,
+ "pid": 37380,
  "schema": 1,
  "seed_policy": {
   "amendment": "research/h6_autoresearch/SEED_POLICY_AMENDMENT_20261222.md",
@@ -383,5 +383,5 @@
   ]
  },
  "status": "RUNNING",
- "updated_at": "2026-12-22T03:12:58Z"
+ "updated_at": "2026-12-22T03:13:56Z"
 }

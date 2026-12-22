@@ -1,0 +1,274 @@
+"""ENM-2 in-app session Agent backend: task queue + Controller integration.
+
+CPU-only synthetic tests; no CLI, no GPU, no model/network calls.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools" / "autoresearch"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import h6_common as C  # noqa: E402
+import h6_rules as R  # noqa: E402
+import native_agent as NA  # noqa: E402
+import session_agent as SA  # noqa: E402
+import lifecycle as L  # noqa: E402
+import research_memory as RM  # noqa: E402
+from tests.test_h6_native_agent import NativeFixture, FAKE_AGENT, _synth_result  # noqa: E402
+
+
+def _valid_candidate_output(cid="C800"):
+    return {
+        "candidate_id": cid, "status": "IMPLEMENTATION_READY",
+        "scientific_hypothesis": "Composition-aware residual projection stabilizes transport moments.",
+        "mathematical_derivation": "Projecting the closure residual onto the moment subspace bounds drift by O(eps^2).",
+        "mechanism_design": "Track closure residual and subtract its covariance-projected part before regeneration.",
+        "predicted_effects": {"P0": "A_last and A_inc improve.", "P3": "F_last decreases.",
+                              "long_horizon": "P0 coverage stays above 50%."},
+        "falsification_conditions": ["No positive P0/P3 signal with non-zero residual counter."],
+        "implementation_summary": "Added residual state and wrote the candidate card.",
+        "changed_files": ["src/approach/example.py"],
+        "verification_plan": "Run the registered 10ep seed0 P0/P3 screens.",
+        "knowledge_contribution": {"validated_facts": ["C005 P0 coverage drop"],
+                                   "new_hypotheses": ["covariance-aware residual projection"],
+                                   "unresolved_questions": ["safe residual magnitude"],
+                                   "do_not_repeat": ["plain affine anchor reparameterization"]},
+        "research_notes": "In-app session agent synthetic candidate.",
+    }
+
+
+def _valid_postmortem_output(cid="C810", stage="10ep"):
+    return {
+        "candidate_id": cid, "stage": stage, "verdict": R.ALGORITHM_GATE_FAILED,
+        "analysis_summary": "The mechanism activated but did not improve long-horizon P0 coverage.",
+        "validated_facts": ["P0 terminal coverage was below 50% in this failure"],
+        "falsified_hypotheses": ["residual-only correction is sufficient"],
+        "lessons": ["Control P0 terminal coverage before adding residual terms"],
+        "unresolved_questions": ["which term stabilizes P0 coverage without hurting P3"],
+        "recommended_next_directions": ["covariance-aware residual normalization"],
+        "do_not_repeat": ["residual-only correction without coverage control"],
+    }
+
+
+class TestSessionAgentQueue(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.life = pathlib.Path(self.tmp.name) / "lifecycle"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_validation_a_interrupted_session_recovers_without_duplicate_submission(self):
+        """Validation A: a dead Agent session must not lose or duplicate a task."""
+        rec = SA.write_task(self.life, {"kind": "candidate", "candidate_id": "C802"},
+                            kind="candidate", candidate_id="C802", attempt=1)
+        first = SA.claim_task(self.life, task_id=rec["task_id"], agent_session_id="dead-session")
+        self.assertEqual(first["status"], "claimed")
+        # session dies before submit; no output exists
+        self.assertIsNone(SA.read_output(self.life, rec["task_id"]))
+        # simulate TTL expiry and recovery by a fresh session
+        path = SA.tasks_dir(self.life) / (rec["task_id"] + ".json")
+        stale = json.loads(path.read_text(encoding="utf-8"))
+        stale["claimed_utc"] = "2000-01-01T00:00:00Z"
+        path.write_text(json.dumps(stale), encoding="utf-8")
+        self.assertIn(rec["task_id"], SA.reclaim_stale(self.life))
+        second = SA.claim_task(self.life, task_id=rec["task_id"], agent_session_id="fresh-session")
+        self.assertEqual(second["task_id"], rec["task_id"])
+        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C802"))
+        self.assertTrue(ok, errs)
+        # exactly one output, one done task; re-claim is impossible
+        self.assertIsNone(SA.claim_task(self.life, agent_session_id="late-session"))
+        self.assertEqual(len(list(SA.tasks_dir(self.life).glob("*.output.json"))), 1)
+        self.assertEqual(SA.task_status(self.life, rec["task_id"]), "done")
+
+    def test_queue_claim_submit_roundtrip_and_exclusivity(self):
+        rec = SA.write_task(self.life, {"kind": "candidate", "candidate_id": "C800"},
+                            kind="candidate", candidate_id="C800", attempt=1)
+        self.assertEqual(rec["status"], "pending")
+        self.assertEqual(len(SA.list_pending(self.life)), 1)
+        claimed = SA.claim_task(self.life, agent_session_id="session-A")
+        self.assertEqual(claimed["task_id"], rec["task_id"])
+        self.assertEqual(claimed["claimed_by"], "session-A")
+        self.assertIsNone(SA.claim_task(self.life, agent_session_id="session-B"))
+        ok, errs = SA.submit_output(self.life, rec["task_id"], _valid_candidate_output("C800"))
+        self.assertTrue(ok, errs)
+        self.assertEqual(SA.task_status(self.life, rec["task_id"]), "done")
+        out = SA.read_output(self.life, rec["task_id"])
+        self.assertEqual(out["output"]["candidate_id"], "C800")
+        self.assertEqual(SA.list_pending(self.life), [])
+
+    def test_invalid_output_is_rejected_and_task_reclaimable(self):
+        rec = SA.write_task(self.life, {}, kind="postmortem", candidate_id="C801", attempt=1)
+        SA.claim_task(self.life, task_id=rec["task_id"])
+        bad = _valid_postmortem_output("C801")
+        bad["lessons"] = []
+        ok, errs = SA.submit_output(self.life, rec["task_id"], bad)
+        self.assertFalse(ok)
+        self.assertTrue(errs)
+        self.assertEqual(SA.task_status(self.life, rec["task_id"]), "claimed")
+        self.assertIsNone(SA.read_output(self.life, rec["task_id"]))
+        # expired claim returns to pending
+        stale = json.loads((SA.tasks_dir(self.life) / (rec["task_id"] + ".json")).read_text(encoding="utf-8"))
+        stale["claimed_utc"] = "2000-01-01T00:00:00Z"
+        (SA.tasks_dir(self.life) / (rec["task_id"] + ".json")).write_text(
+            json.dumps(stale), encoding="utf-8")
+        self.assertIn(rec["task_id"], SA.reclaim_stale(self.life))
+        self.assertEqual(SA.task_status(self.life, rec["task_id"]), "pending")
+
+
+class TestLifecycleSessionMode(NativeFixture):
+    def setUp(self):
+        super().setUp()
+        self._saved = {k: getattr(L, k) for k in (
+            "ROOT", "LIFECYCLE", "STATE_PATH", "LOGS", "REPORTS", "LEDGER", "EVENTS",
+            "HEARTBEAT", "HERE", "LIVE", "ACTIVE_STATE")}
+        self._saved_croot, self._saved_cfg = C.ROOT, C.CFG
+        L.ROOT = self.repo
+        L.LIFECYCLE = self.lifecycle
+        L.STATE_PATH = self.lifecycle / "state.json"
+        L.LOGS = self.lifecycle / "logs"
+        L.REPORTS = self.lifecycle / "reports"
+        L.LEDGER = self.lifecycle / "LEDGER.md"
+        L.EVENTS = self.lifecycle / "events.jsonl"
+        L.HEARTBEAT = self.lifecycle / "heartbeat.json"
+        ctrl_tools = self.base / "controller" / "tools" / "autoresearch"
+        ctrl_tools.mkdir(parents=True, exist_ok=True)
+        (ctrl_tools / "harness_probe_v4.txt").write_text("controller harness\n", encoding="utf-8")
+        L.HERE = ctrl_tools
+        L.LIVE = None
+        L.ACTIVE_STATE = None
+        C.ROOT = self.repo
+        C.CFG = json.loads(json.dumps(C.CFG))
+        C.CFG["native_agent"]["agent_mode"] = "session"
+
+    def tearDown(self):
+        L.LIVE = None
+        L.ACTIVE_STATE = None
+        C.ROOT, C.CFG = self._saved_croot, self._saved_cfg
+        for k, v in self._saved.items():
+            setattr(L, k, v)
+        super().tearDown()
+
+    def _state(self, cid="C800"):
+        cand = {
+            "id": cid, "parent_sha": _git_head(self.repo), "parent_candidate": "foundation",
+            "gate_policy": "v2", "direction": "transport_composition",
+            "hypothesis": "placeholder", "status": "new", "stage_status": "10ep_screening",
+            "branch": "ar/%s-10ep" % cid, "trials_seen": [], "trials": [],
+            "launch_attempts": 0, "infra_retry_count": 0,
+            "failure_context": "Previous candidate failed 30ep.",
+            "created_at": L.utc(), "updated_at": L.utc(),
+            "lineage": {"foundation_sha": "f" * 40, "parent_sha": "a" * 40},
+        }
+        state = {
+            "schema_version": 3, "gate_policy_version": "v2", "policy_version": "v4_executor_native_enm1",
+            "status": "RUNNING", "controller": {"run_id": "run-test", "pid": os.getpid()},
+            "current_candidate": cid, "candidates": {cid: cand},
+            "foundation_checkpoint": {"sha": "f" * 40, "kind": "foundation", "vector": {}},
+            "best_checkpoint": {"sha": "a" * 40, "search_score": 0.8, "vector": {}},
+            "development_parent": {"sha": "a" * 40}, "pareto_archive": [],
+            "evidence_archive": {}, "next_index": int(cid[1:]) + 1, "accepted": None,
+            "last_failed_candidate": None, "pending_postmortem": None,
+        }
+        L._live().attach_state(state)
+        L.live_transition(state, "IDLE")
+        return state, cand
+
+    def _fake_in_app_agent(self, cid, mode="candidate"):
+        """Simulate the scheduled Agent session: edit files + submit output."""
+        env = dict(os.environ)
+        env["H6_FAKE_AGENT_MODE"] = mode
+        env["H6_FAKE_AGENT_BEHAVIOR"] = "valid"
+        proc = subprocess.run([sys.executable, FAKE_AGENT], input=b"- candidate_id: %s\n" % cid.encode(),
+                              cwd=str(self.repo), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              env=env, timeout=60)
+        out, _ = NA.parse_agent_stdout(proc.stdout.decode("utf-8", "replace"))
+        return out
+
+    def test_candidate_task_queued_then_applied(self):
+        state, cand = self._state("C800")
+        L.run_agent_candidate(state, cand)
+        self.assertEqual(cand["status"], "agent_waiting")
+        task_id = cand["agent_task_id"]
+        self.assertTrue(task_id.startswith("candidate_C800"))
+        self.assertEqual(SA.task_status(self.lifecycle, task_id), "pending")
+        self.assertIn("AGENT_TASK_QUEUED", [e["event"] for e in L.LIVE.events()])
+        # in-app agent does the research and submits
+        out = self._fake_in_app_agent("C800")
+        self.assertIsNotNone(SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session"))
+        ok, errs = SA.submit_output(self.lifecycle, task_id, out)
+        self.assertTrue(ok, errs)
+        with mock.patch.object(L, "_execute_10ep_measurement",
+                               side_effect=self._fake_measure("pass")), \
+             self._patch_sync():
+            L.poll_agent_waiting(state, cand)
+            self.assertEqual(cand["status"], "stage10_running")
+            L.run_stage10_verification(state, cand)
+        self.assertEqual(cand["status"], "stage30_running")
+        self.assertTrue(cand["candidate_sha"])
+        names = [e["event"] for e in L.LIVE.events()]
+        for name in ("AGENT_TASK_QUEUED", "AGENT_OUTPUT_RECEIVED", "CANDIDATE_CODE_COMMITTED",
+                     "EVIDENCE_REMOTE_VERIFIED", "GATE_PASSED", "CANDIDATE_PROMOTED"):
+            self.assertIn(name, names)
+        self.assertEqual(_git_head(self.repo), cand["candidate_sha"])
+
+    def _fake_measure(self, verdict):
+        def _exec(cid, sha, log_path, timeout):
+            res = _synth_result(sha, verdict)
+            art = L.LIFECYCLE / "verify" / sha[:12]
+            art.mkdir(parents=True, exist_ok=True)
+            (art / "result.json").write_text(json.dumps(res), encoding="utf-8")
+            (art / "report.md").write_text("# synthetic 10ep\n", encoding="utf-8")
+            return 0, False
+        return _exec
+
+    def _patch_sync(self):
+        def fake_sync(state, cand, stage, res=None, failure=None, report_path=None, meta_extra=None):
+            L.live_evidence("LOCAL_VALIDATED", cand, stage)
+            L.live_evidence("PUSHED", cand, stage, commit="e" * 40)
+            L.live_evidence("REMOTE_VERIFIED", cand, stage, commit="e" * 40)
+            rec = {"ok": True, "status": "SYNCED", "remote_verified": True,
+                   "remote_commit": "e" * 40, "branch": "autoresearch-evidence",
+                   "bundle_root": "x", "file_count": 38, "files": {}}
+            state.setdefault("evidence_archive", {}).setdefault(cand["id"], {})[stage] = rec
+            return rec
+        return mock.patch.object(L, "sync_stage_evidence", side_effect=fake_sync)
+
+    def test_postmortem_task_queued_then_knowledge_appended(self):
+        state, cand = self._state("C810")
+        cand["status"] = "stage10_failed"
+        cand["postmortem_stage"] = "10ep"
+        cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
+        cand["failure_context"] = "P0 coverage dropped"
+        state["pending_postmortem"] = "C810"
+        self.assertFalse(L.maybe_run_postmortem(state))
+        task_id = state["postmortem_task_id"]
+        self.assertTrue(task_id.startswith("postmortem_C810"))
+        self.assertIsNotNone(SA.claim_task(self.lifecycle, task_id=task_id, agent_session_id="automation-session"))
+        ok, errs = SA.submit_output(self.lifecycle, task_id, _valid_postmortem_output("C810"))
+        self.assertTrue(ok, errs)
+        self.assertTrue(L.maybe_run_postmortem(state))
+        self.assertTrue(cand["postmortem_done"])
+        self.assertIsNone(state["postmortem_task_id"])
+        knowledge = (self.lifecycle / "memory" / "RESEARCH_KNOWLEDGE.md").read_text(encoding="utf-8")
+        self.assertIn("Control P0 terminal coverage", knowledge)
+        self.assertIn("POSTMORTEM_RECORDED", [e["event"] for e in L.LIVE.events()])
+
+
+def _git_head(repo):
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), stdout=subprocess.PIPE,
+                          check=True).stdout.decode().strip()
+
+
+if __name__ == "__main__":
+    unittest.main()

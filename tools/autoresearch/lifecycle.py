@@ -59,6 +59,7 @@ import h6_rules as R  # noqa: E402
 import evidence_sync as E  # noqa: E402
 import state_machine as SM  # noqa: E402
 import native_agent as NA  # noqa: E402
+import session_agent as SA  # noqa: E402
 import research_memory as RM  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
@@ -1273,6 +1274,11 @@ def _compact_candidates_for_agent(state, limit=10):
     return out
 
 
+def _agent_mode():
+    """Execution backend for research agents: 'session' (in-app) or 'cli'."""
+    return str((C.CFG.get("native_agent") or {}).get("agent_mode") or "cli").strip().lower()
+
+
 def _agent_backoff(attempt):
     cfg = C.CFG.get("agent_policy") or {}
     vals = cfg.get("backoff_seconds") or (C.CFG.get("infra_policy") or {}).get("backoff_seconds") or [60, 300, 600, 900]
@@ -1358,75 +1364,14 @@ def adopt_existing_candidate(state, cand):
     log("adopted existing candidate %s at %s (harness=%s)" % (cid, sha[:12], str(hsync)[:12]))
 
 
-def run_agent_candidate(state, cand):
-    """Invoke the Executor-native Agent to design + implement one candidate."""
+def apply_agent_output(state, cand, out, rec, attempt, meta=None):
+    """Validate + commit an Agent output and enter 10ep verification.
+
+    Shared by CLI and session-backed backends.  Only the Controller assigns
+    the candidate SHA; Agent self-reported commits are never trusted.
+    """
+    meta = meta or {}
     cid = cand["id"]
-    if cand.get("resume_existing") and not cand.get("candidate_sha"):
-        return adopt_existing_candidate(state, cand)
-    try:
-        prepare_candidate_branch(state, cand)
-        sync_harness_into_branch(state, cand)
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError("prepare candidate branch failed: %r" % (exc,))
-    attempt = int(cand.get("agent_attempts", 0)) + 1
-    cand["agent_attempts"] = attempt
-    cand["status"] = "agent_running"
-    cand["stage_status"] = "agent_research"
-    cand["updated_at"] = utc()
-    save_state(state)
-    live_transition(state, "IMPLEMENTING_CANDIDATE", detail={"agent_attempt": attempt})
-    adapter_info = NA.discover_agent_command(C.CFG)
-    live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
-               details={"attempt": attempt, "adapter_kind": adapter_info.get("kind"),
-                        "agent_binary": adapter_info.get("binary"),
-                        "agent_version": adapter_info.get("version"),
-                        "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
-    log("invoking Executor-native agent for %s attempt=%d (kind=%s binary=%s)" % (
-        cid, attempt, adapter_info.get("kind"), adapter_info.get("binary")))
-    task = build_candidate_task(state, cand)
-    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
-    try:
-        out, meta, rec = adapter.invoke_candidate(
-            task, attempt=attempt, session_id=cand.get("agent_session_id"),
-            resume=bool(cand.get("agent_session_id")))
-    except NA.NativeAgentError as exc:
-        # Agent may have partially edited the working tree before failing or
-        # emitting invalid output; never let those edits leak into the retry.
-        C.git("reset", "--hard", "HEAD", check=False)
-        C.git("clean", "-fd", check=False)
-        err_record = exc.record or {}
-        cand["last_agent_error"] = {"kind": exc.kind, "message": str(exc.message)[:1000],
-                                    "attempt": attempt, "utc": utc(),
-                                    "run_dir": err_record.get("attempt_dir")}
-        cand["agent_attempts_failed"] = int(cand.get("agent_attempts_failed", 0)) + 1
-        if exc.kind == NA.AGENT_OUTPUT_INVALID:
-            cand["agent_feedback"] = str(exc.message)[:2500]
-        log_event(state, "agent_invocation_failed", candidate_id=cid, event_result=exc.kind,
-                  attempt=attempt, error=str(exc.message)[:600])
-        live_event("AGENT_FAILED", candidate_id=cid, stage="10ep", outcome=exc.kind,
-                   error=str(exc.message)[:600],
-                   details={"attempt": attempt, "run_dir": err_record.get("attempt_dir")})
-        if exc.kind == NA.AGENT_OUTPUT_INVALID:
-            live_event("AGENT_OUTPUT_REJECTED", candidate_id=cid, stage="10ep",
-                       outcome="INVALID", error=str(exc.message)[:700],
-                       details={"attempt": attempt, "feedback": str(exc.message)[:400]})
-        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
-        if exc.kind in blocking:
-            _pause_native_agent(state, cand, exc.kind, exc.message)
-            return
-        if attempt >= _agent_max_attempts():
-            _pause_native_agent(state, cand, "AGENT_RETRY_EXHAUSTED",
-                                "agent failed %d attempts; last=%s: %s" % (attempt, exc.kind, exc.message))
-            return
-        delay = _agent_backoff(attempt)
-        cand["status"] = "agent_retry"
-        cand["retry_after_epoch"] = time.time() + delay
-        cand["updated_at"] = utc()
-        save_state(state)
-        live_sync_candidate(cand, "10ep", error="agent %s: %s" % (exc.kind, str(exc.message)[:300]))
-        live_card(cand)
-        log("agent failure %s attempt=%d; retry same candidate in %ss" % (exc.kind, attempt, delay))
-        return
     cand["agent_session_id"] = rec.get("session_id") or meta.get("session_id") or cand.get("agent_session_id")
     cand["agent_last_record"] = {
         "run_dir": rec.get("attempt_dir"), "session_id": cand.get("agent_session_id"),
@@ -1509,6 +1454,135 @@ def run_agent_candidate(state, cand):
     live_sync_candidate(cand, "10ep")
     live_card(cand)
     log("candidate %s implemented by native agent at %s (%d files)" % (cid, sha[:12], len(info.get("names") or [])))
+
+
+def poll_agent_waiting(state, cand):
+    """Poll the in-app session Agent task queue and apply a submitted output."""
+    cid = cand["id"]
+    task_id = cand.get("agent_task_id")
+    if not task_id:
+        cand["status"] = "new"
+        save_state(state)
+        return
+    sub = SA.read_output(LIFECYCLE, task_id)
+    if sub is None:
+        status = SA.task_status(LIFECYCLE, task_id)
+        if status in ("pending", "claimed"):
+            live_event("AGENT_TASK_WAITING", candidate_id=cid, stage="10ep", outcome="WAITING",
+                       details={"task_id": task_id, "queue_status": status,
+                                "backend": "in_app_session_agent"})
+            live_sync_candidate(cand, "10ep")
+            if not _sleep_interruptible(30.0):
+                return
+            return
+        # task missing/done without output: queue corruption -> retry same candidate
+        cand["status"] = "agent_retry"
+        cand["retry_after_epoch"] = time.time() + _agent_backoff(int(cand.get("agent_attempts", 1)))
+        cand["agent_feedback"] = "session task %s ended with status %r and no output" % (task_id, status)
+        cand["updated_at"] = utc()
+        save_state(state)
+        live_event("AGENT_TASK_INVALID", candidate_id=cid, stage="10ep", outcome="INVALID",
+                   error=cand["agent_feedback"][:500], details={"task_id": task_id})
+        live_sync_candidate(cand, "10ep", error=cand["agent_feedback"][:300])
+        return
+    out = sub.get("output") or {}
+    attempt = int(cand.get("agent_attempts", 1))
+    rec = {
+        "attempt_dir": str(SA.tasks_dir(LIFECYCLE) / task_id),
+        "session_id": sub.get("claimed_by"), "agent_binary": "in-app-agent-session",
+        "agent_version": None, "elapsed_sec": None, "result_meta": {"task_id": task_id},
+    }
+    cand["agent_session_id"] = sub.get("claimed_by") or cand.get("agent_session_id")
+    live_event("AGENT_OUTPUT_RECEIVED", candidate_id=cid, stage="10ep", outcome="structured_output",
+               details={"task_id": task_id, "attempt": attempt, "backend": "in_app_session_agent"})
+    apply_agent_output(state, cand, out, rec, attempt, meta=sub)
+
+
+def run_agent_candidate(state, cand):
+    """Invoke the Executor-native Agent to design + implement one candidate."""
+    cid = cand["id"]
+    if cand.get("resume_existing") and not cand.get("candidate_sha"):
+        return adopt_existing_candidate(state, cand)
+    try:
+        prepare_candidate_branch(state, cand)
+        sync_harness_into_branch(state, cand)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("prepare candidate branch failed: %r" % (exc,))
+    attempt = int(cand.get("agent_attempts", 0)) + 1
+    cand["agent_attempts"] = attempt
+    cand["status"] = "agent_running"
+    cand["stage_status"] = "agent_research"
+    cand["updated_at"] = utc()
+    save_state(state)
+    live_transition(state, "IMPLEMENTING_CANDIDATE", detail={"agent_attempt": attempt})
+    adapter_info = NA.discover_agent_command(C.CFG)
+    live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
+               details={"attempt": attempt, "adapter_kind": adapter_info.get("kind"),
+                        "agent_binary": adapter_info.get("binary"),
+                        "agent_version": adapter_info.get("version"),
+                        "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
+    log("invoking Executor-native agent for %s attempt=%d (kind=%s binary=%s)" % (
+        cid, attempt, adapter_info.get("kind"), adapter_info.get("binary")))
+    task = build_candidate_task(state, cand)
+    if _agent_mode() == "session":
+        sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt)
+        cand["status"] = "agent_waiting"
+        cand["agent_task_id"] = sa_rec["task_id"]
+        cand["stage_status"] = "agent_task_queued"
+        cand["updated_at"] = utc()
+        save_state(state)
+        live_event("AGENT_TASK_QUEUED", candidate_id=cid, stage="10ep", outcome="WAITING",
+                   details={"task_id": sa_rec["task_id"], "attempt": attempt,
+                            "backend": "in_app_session_agent",
+                            "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
+        live_sync_candidate(cand, "10ep")
+        live_card(cand)
+        log("candidate %s research task queued for in-app agent: %s" % (cid, sa_rec["task_id"]))
+        return
+    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
+    try:
+        out, meta, rec = adapter.invoke_candidate(
+            task, attempt=attempt, session_id=cand.get("agent_session_id"),
+            resume=bool(cand.get("agent_session_id")))
+    except NA.NativeAgentError as exc:
+        # Agent may have partially edited the working tree before failing or
+        # emitting invalid output; never let those edits leak into the retry.
+        C.git("reset", "--hard", "HEAD", check=False)
+        C.git("clean", "-fd", check=False)
+        err_record = exc.record or {}
+        cand["last_agent_error"] = {"kind": exc.kind, "message": str(exc.message)[:1000],
+                                    "attempt": attempt, "utc": utc(),
+                                    "run_dir": err_record.get("attempt_dir")}
+        cand["agent_attempts_failed"] = int(cand.get("agent_attempts_failed", 0)) + 1
+        if exc.kind == NA.AGENT_OUTPUT_INVALID:
+            cand["agent_feedback"] = str(exc.message)[:2500]
+        log_event(state, "agent_invocation_failed", candidate_id=cid, event_result=exc.kind,
+                  attempt=attempt, error=str(exc.message)[:600])
+        live_event("AGENT_FAILED", candidate_id=cid, stage="10ep", outcome=exc.kind,
+                   error=str(exc.message)[:600],
+                   details={"attempt": attempt, "run_dir": err_record.get("attempt_dir")})
+        if exc.kind == NA.AGENT_OUTPUT_INVALID:
+            live_event("AGENT_OUTPUT_REJECTED", candidate_id=cid, stage="10ep",
+                       outcome="INVALID", error=str(exc.message)[:700],
+                       details={"attempt": attempt, "feedback": str(exc.message)[:400]})
+        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
+        if exc.kind in blocking:
+            _pause_native_agent(state, cand, exc.kind, exc.message)
+            return
+        if attempt >= _agent_max_attempts():
+            _pause_native_agent(state, cand, "AGENT_RETRY_EXHAUSTED",
+                                "agent failed %d attempts; last=%s: %s" % (attempt, exc.kind, exc.message))
+            return
+        delay = _agent_backoff(attempt)
+        cand["status"] = "agent_retry"
+        cand["retry_after_epoch"] = time.time() + delay
+        cand["updated_at"] = utc()
+        save_state(state)
+        live_sync_candidate(cand, "10ep", error="agent %s: %s" % (exc.kind, str(exc.message)[:300]))
+        live_card(cand)
+        log("agent failure %s attempt=%d; retry same candidate in %ss" % (exc.kind, attempt, delay))
+        return
+    apply_agent_output(state, cand, out, rec, attempt, meta=meta)
 
 
 def _execute_10ep_measurement(cid, sha, log_path, timeout):
@@ -1866,57 +1940,12 @@ def build_postmortem_task(state, cand):
     }
 
 
-def maybe_run_postmortem(state):
-    """Run the Agent postmortem for the last failed candidate; returns True if done."""
-    cid = state.get("pending_postmortem")
-    if not cid:
-        return True
-    cand = (state.get("candidates") or {}).get(cid)
-    if not isinstance(cand, dict):
-        state["pending_postmortem"] = None
-        save_state(state)
-        return True
-    if cand.get("postmortem_done"):
-        state["pending_postmortem"] = None
-        save_state(state)
-        return True
-    ra = float(state.get("postmortem_retry_after") or 0)
-    if ra > time.time():
-        if not _sleep_interruptible(min(10.0, ra - time.time())):
-            return False
-        return False
-    RM.ensure_memory(LIFECYCLE, state)
-    attempt = int(cand.get("postmortem_attempts", 0)) + 1
-    cand["postmortem_attempts"] = attempt
-    save_state(state)
-    task = build_postmortem_task(state, cand)
+def apply_postmortem_output(state, cand, out, task, attempt, rec=None):
+    """Append validated Agent postmortem knowledge and publish memory."""
     stage = task["stage"]
-    live_event("POSTMORTEM_STARTED", candidate_id=cid, stage=stage, outcome="RUNNING",
-               details={"attempt": attempt, "verdict": task["verdict"]})
-    log("running native agent postmortem for %s (%s %s) attempt=%d" % (cid, stage, task["verdict"], attempt))
-    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
-    try:
-        out, meta, rec = adapter.invoke_postmortem(
-            task, attempt=attempt, session_id=cand.get("postmortem_session_id"),
-            resume=bool(cand.get("postmortem_session_id")))
-    except NA.NativeAgentError as exc:
-        cand["last_postmortem_error"] = {"kind": exc.kind, "message": str(exc.message)[:800],
-                                         "attempt": attempt, "utc": utc()}
-        log_event(state, "postmortem_failed", candidate_id=cid, stage=stage,
-                  event_result=exc.kind, attempt=attempt, error=str(exc.message)[:500])
-        live_event("POSTMORTEM_FAILED", candidate_id=cid, stage=stage, outcome=exc.kind,
-                   error=str(exc.message)[:500], details={"attempt": attempt})
-        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
-        if exc.kind in blocking or attempt >= _agent_max_attempts():
-            _pause_native_agent(state, cand, exc.kind if exc.kind in blocking else "POSTMORTEM_RETRY_EXHAUSTED",
-                                exc.message, event="POSTMORTEM_BLOCKED")
-            return False
-        delay = _agent_backoff(attempt)
-        state["postmortem_retry_after"] = time.time() + delay
-        save_state(state)
-        log("postmortem failed (%s) attempt=%d; retry in %ss" % (exc.kind, attempt, delay))
-        return False
-    cand["postmortem_session_id"] = rec.get("session_id") or meta.get("session_id")
+    cid = cand["id"]
+    rec = rec or {}
+    cand["postmortem_session_id"] = rec.get("session_id")
     cand["postmortem"] = out
     cand["postmortem_done"] = True
     cand["postmortem_completed_utc"] = utc()
@@ -1960,6 +1989,80 @@ def maybe_run_postmortem(state):
         cid, app.get("appended"), mem.get("status")))
     return True
 
+
+def maybe_run_postmortem(state):
+    """Run the Agent postmortem for the last failed candidate; returns True if done."""
+    cid = state.get("pending_postmortem")
+    if not cid:
+        return True
+    cand = (state.get("candidates") or {}).get(cid)
+    if not isinstance(cand, dict):
+        state["pending_postmortem"] = None
+        save_state(state)
+        return True
+    if cand.get("postmortem_done"):
+        state["pending_postmortem"] = None
+        save_state(state)
+        return True
+    pm_task_id = state.get("postmortem_task_id")
+    if pm_task_id:
+        sub = SA.read_output(LIFECYCLE, pm_task_id)
+        if sub is None:
+            live_event("POSTMORTEM_TASK_WAITING", candidate_id=cid, stage=cand.get("postmortem_stage"),
+                       outcome="WAITING", details={"task_id": pm_task_id,
+                                                   "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
+            return False
+        state["postmortem_task_id"] = None
+        pm_attempt = int(cand.get("postmortem_attempts", 1))
+        apply_postmortem_output(state, cand, sub.get("output") or {}, build_postmortem_task(state, cand), pm_attempt)
+        return True
+    ra = float(state.get("postmortem_retry_after") or 0)
+    if ra > time.time():
+        if not _sleep_interruptible(min(10.0, ra - time.time())):
+            return False
+        return False
+    RM.ensure_memory(LIFECYCLE, state)
+    attempt = int(cand.get("postmortem_attempts", 0)) + 1
+    cand["postmortem_attempts"] = attempt
+    save_state(state)
+    task = build_postmortem_task(state, cand)
+    stage = task["stage"]
+    live_event("POSTMORTEM_STARTED", candidate_id=cid, stage=stage, outcome="RUNNING",
+               details={"attempt": attempt, "verdict": task["verdict"]})
+    log("running native agent postmortem for %s (%s %s) attempt=%d" % (cid, stage, task["verdict"], attempt))
+    if _agent_mode() == "session":
+        sa_rec = SA.write_task(LIFECYCLE, task, kind="postmortem", candidate_id=cid, attempt=attempt)
+        state["postmortem_task_id"] = sa_rec["task_id"]
+        cand["postmortem_status"] = "waiting"
+        save_state(state)
+        live_event("POSTMORTEM_TASK_QUEUED", candidate_id=cid, stage=stage, outcome="WAITING",
+                   details={"task_id": sa_rec["task_id"], "attempt": attempt,
+                            "backend": "in_app_session_agent"})
+        return False
+    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
+    try:
+        out, meta, rec = adapter.invoke_postmortem(
+            task, attempt=attempt, session_id=cand.get("postmortem_session_id"),
+            resume=bool(cand.get("postmortem_session_id")))
+    except NA.NativeAgentError as exc:
+        cand["last_postmortem_error"] = {"kind": exc.kind, "message": str(exc.message)[:800],
+                                         "attempt": attempt, "utc": utc()}
+        log_event(state, "postmortem_failed", candidate_id=cid, stage=stage,
+                  event_result=exc.kind, attempt=attempt, error=str(exc.message)[:500])
+        live_event("POSTMORTEM_FAILED", candidate_id=cid, stage=stage, outcome=exc.kind,
+                   error=str(exc.message)[:500], details={"attempt": attempt})
+        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
+        if exc.kind in blocking or attempt >= _agent_max_attempts():
+            _pause_native_agent(state, cand, exc.kind if exc.kind in blocking else "POSTMORTEM_RETRY_EXHAUSTED",
+                                exc.message, event="POSTMORTEM_BLOCKED")
+            return False
+        delay = _agent_backoff(attempt)
+        state["postmortem_retry_after"] = time.time() + delay
+        save_state(state)
+        log("postmortem failed (%s) attempt=%d; retry in %ss" % (exc.kind, attempt, delay))
+        return False
+    apply_postmortem_output(state, cand, out, task, attempt)
+    return True
 
 
 def pick_next_from_failure(state):
@@ -2546,6 +2649,8 @@ def main():
                 elif st == "agent_running":
                     cand["status"] = "new"
                     save_state(state)
+                elif st == "agent_waiting":
+                    poll_agent_waiting(state, cand)
                 elif st == "agent_retry":
                     ra = float(cand.get("retry_after_epoch") or 0)
                     if ra > time.time():

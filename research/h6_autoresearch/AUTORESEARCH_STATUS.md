@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:30:59Z
+Generated (snapshot): 2026-12-22T14:31:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:30:59Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:30:33Z |
+| heartbeat_utc | 2026-12-22T14:31:18Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2ea5b4817837` |
+| last_verified_live_commit (previous) | `c10335eac5aa` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,11 +83,10 @@ Generated (snapshot): 2026-12-22T14:30:59Z
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1399)
+## Latest events (last 12 of 1400)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1388 | 2026-12-22T14:30:15Z | CELL_RETRYING | C900 | 30ep | P0_s0 | RETRYING |
 | 1389 | 2026-12-22T14:30:15Z | CELL_FAILED | C900 | 30ep | P3_s0 | FAILED_INFRA |
 | 1390 | 2026-12-22T14:30:15Z | CELL_RETRYING | C900 | 30ep | P3_s0 | RETRYING |
 | 1391 | 2026-12-22T14:30:15Z | CELL_QUEUED | C900 | 30ep | P0_s0 | QUEUED |
@@ -99,6 +98,7 @@ Generated (snapshot): 2026-12-22T14:30:59Z
 | 1397 | 2026-12-22T14:30:15Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
 | 1398 | 2026-12-22T14:30:19Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1399 | 2026-12-22T14:30:59Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1400 | 2026-12-22T14:31:39Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

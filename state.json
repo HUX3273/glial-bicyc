@@ -673,11 +673,11 @@
    "controller_run_id": "555aa9c993e84b85ba79fa3e7928197e",
    "created_at": "2026-12-22T08:17:31Z",
    "direction": "transport_composition",
-   "failure_context": "C006 inner run ended status=error with 0 valid trials; classified INFRA_RETRYING (attempt 2) \u2014 retry same candidate",
+   "failure_context": "C006 inner run ended status=error with 0 valid trials; classified INFRA_RETRYING (attempt 3) \u2014 retry same candidate",
    "gate_policy": "v2",
    "hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
    "id": "C006",
-   "infra_retry_count": 2,
+   "infra_retry_count": 3,
    "launch_attempts": 0,
    "lineage": {
     "foundation_sha": "3b9f0a9",
@@ -696,9 +696,9 @@
    },
    "parent_candidate": "foundation+repair",
    "parent_sha": "5aca234927e9400717559ca521a4919d3278db99",
-   "run_id": "3a8465a698104b098032886e7ccdba82",
+   "run_id": "a354157c521e430d81244ec8168072b3",
    "stage_status": "INFRA_RETRYING",
-   "status": "stage10_launching",
+   "status": "stage10_infra_retry",
    "trials": [],
    "trials_seen": []
   }
@@ -708,7 +708,7 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T09:58:35Z",
+  "last_heartbeat": "2026-12-22T09:59:22Z",
   "pid": 77372,
   "run_id": "555aa9c993e84b85ba79fa3e7928197e",
   "started_utc": "2026-12-22T07:22:29Z"

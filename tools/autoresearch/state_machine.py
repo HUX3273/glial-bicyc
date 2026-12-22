@@ -476,6 +476,11 @@ class LiveState:
             if latest:
                 self._current["last_verified_evidence_commit"] = latest[3].get("remote_commit")
                 self._current["last_verified_sync_commit"] = latest[3].get("remote_commit")
+            # most recent gate decision across all candidates (even if the current
+            # candidate is paused and has no summaries yet)
+            g_all = self._last_gate_from_state(state)
+            if g_all:
+                self._current["last_stage_gate"] = g_all
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
             return self._current
@@ -1559,7 +1564,7 @@ def render_dashboard(live, state=None, extra=None):
         "",
         "| field | value |",
         "|---|---|",
-        "| controller_run_id | `%s` |" % cur.get("controller_run_id"),
+        "| controller_run_id | `%s` |" % (cur.get("controller_run_id") or "-"),
         "| controller_status | **%s** |" % cur.get("controller_status"),
         "| heartbeat_utc | %s |" % (cur.get("heartbeat_utc") or hb.get("heartbeat_utc")),
         "| heartbeat freshness | **%s** (age %s s, stale after %s s) |" % (
@@ -1579,7 +1584,7 @@ def render_dashboard(live, state=None, extra=None):
         "|---|---|",
         "| current_candidate | **%s** |" % cur.get("current_candidate"),
         "| parent_candidate | %s |" % cur.get("parent_candidate"),
-        "| candidate_code_sha | `%s` |" % cur.get("candidate_code_sha"),
+        "| candidate_code_sha | `%s` |" % (cur.get("candidate_code_sha") or "-"),
         "| direction / hypothesis | %s / %s |" % (
             cur.get("candidate_direction"), (cur.get("candidate_hypothesis") or "")[:160]),
         "| current_stage | %s |" % cur.get("current_stage"),

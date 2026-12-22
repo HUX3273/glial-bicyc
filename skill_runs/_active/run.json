@@ -1,0 +1,30 @@
+{
+  "background": {
+    "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+    "execution_policy": "danger-full-access",
+    "model": null
+  },
+  "branch": "ar/C006-10ep",
+  "created_at": "2026-12-22T08:18:05Z",
+  "goal": "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate C006 (10ep screening stage). Parent checkpoint: 5aca234927e9. Working branch: ar/C006-10ep. FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, research/h6_autoresearch/RESEARCH_DIRECTIONS.md, autoresearch-lifecycle/LEDGER.md and the latest reports and candidate cards under research/h6_autoresearch/candidate_cards/ and autoresearch-lifecycle/reports/. Previous candidate failure context: Previous candidate C005 ended stage30_failed. C005 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.022277777777777175, \"d_A_last\": -0.28999999999999915, \"d_F_last\": -0.589999999999999}, \"P3\": {\"d_A_inc\": 0.3578505601510713, \"d_A_last\": 0.9599999999999991, \"d_F_last\": 0.03500000000000014}} coverage {\"P0\": \"4/10\", \"P3\": \"13/20\"} reasons=catastrophic coverage P0=0.40 < 0.50; P0 coverage 0.40 < 0.50. Primary research direction for this candidate: [C] Composition-aware Gaussian transport and moment-closure accumulation. Starting mathematical hypothesis: Repeated Gaussian transport with moment closure accumulates a systematic bias in old-class sufficient statistics: every closure projects a non-Gaussian intermediate back to a Gaussian and the closure residuals compound across boundaries. Making the closure composition-aware (e.g. correcting mean/covariance shrinkage by the accumulated transport Jacobian, or closing with an explicit residual accumulator) should reduce old-class decision drift without weakening current-task plasticity. Historical evidence: QMC-GC R344 30ep seed means: P3 F gap -0.373, P0 A_last +0.233; R368 foundation still fails P3 F_last at 10ep (-0.23); transport ops grow 450 -> 950 from P0 to P3 (R358). Relevant code paths: src/approach/pgq_state.py (qmc_gaussian_closure), src/approach/bicyc_lebt.py, src/approach/h6_invariant_ops.py Falsification: Lower closure residual with unchanged or worse old-class routing accuracy / terminal coverage: residual improves but A_last/F_last do not. You may build several coordinated mechanisms around this direction, but every edit must serve it; do not silently drift back to the affine-anchor family unless you are explicitly assigned direction B or give a materially new reason. Document the candidate card at research/h6_autoresearch/candidate_cards/<cid>-iterNN-<slug>.md. Portfolio rule: the project is a multi-mechanism search. Do not confine iterations to the affine-anchor family; stay inside your assigned primary direction unless you explicitly justify a pivot from new evidence. Objective: design, implement and measure H6-internal algorithmic changes behind the stable --h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose mathematical roles complement each other; keep changes in the approved scope; then call finish exactly once with a precise description. The verify command runs a real 10ep screening on the GPU server with 2 seeds: P0/P3 x seeds 0,1 = 4 training cells (about 45 minutes in total) and guard checks identity/activation/tests; do NOT launch training yourself. HARD SEED POLICY: only seeds 0 and 1 exist; seed 2 or any 3-seed run is prohibited. Promotion to 30ep uses the v2 staged gate (10ep = screening, not strict 6-metric victory): the trial must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (2-seed mean delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last or terminal coverage below 40% on either P0 or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric 2-seed mean deltas > 0). Minor single-metric negative differences do not eliminate a candidate. 30ep is confirmation (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); 200ep is strict final acceptance (all six mean deltas strictly > 0). Single-seed results always remain in the artifact. Mechanism evidence is required: add an HTML comment block in your candidate card <!-- H6_MECHANISM_EVIDENCE {\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],\"effect_counters\":{\"<counter_in_diag>\":1},\"falsifier\":\"...\"} --> so guard can distinguish module activation from an actual non-zero mechanism contribution. When that happens the outer controller stops this run and continues the candidate lifecycle. Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after finish or block, exit immediately.",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_guard.py --stage 10ep",
+  "max_iterations": null,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_verify.py --stage 10ep",
+    "direction": "higher",
+    "json_key": "search_score",
+    "name": "search_score"
+  },
+  "mode": "background",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "1492a5a7300a4f38bc2d3e38163aadea",
+  "schema_version": 2,
+  "scope": [
+    "src/approach",
+    "fsccl74/run_h6_reset.py",
+    "tests",
+    "research/h6_autoresearch"
+  ],
+  "target": 100,
+  "timeout_seconds": 5400
+}

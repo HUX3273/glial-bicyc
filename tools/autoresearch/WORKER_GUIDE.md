@@ -15,8 +15,10 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 * **Outer loop (already running separately):** the Candidate Lifecycle
   Controller (`tools/autoresearch/lifecycle.py`). It watches finished trials.
   When a trial satisfies the frozen **10ep promotion gate** it stops this run,
-  archives it, and validates the candidate at 30ep then 200ep (6 cells each:
-  P0/P3 x seeds 0,1,2). If 30ep or 200ep fails it records the failure and
+  archives it, and validates the candidate at 30ep then 200ep (4 cells each:
+  P0/P3 x seeds 0,1). Hard seed policy: ONLY seeds 0 and 1 are allowed at
+  every budget; seed 2, seed 3 and any 3-seed run are prohibited. If 30ep or
+  200ep fails it records the failure and
   starts the next candidate. **Only a candidate passing the 200ep gate is
   RESEARCH_ACCEPTED.** Do not try to manage stages yourself.
 

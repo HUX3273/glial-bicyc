@@ -1,0 +1,25 @@
+{
+  "background": null,
+  "branch": "executor/h6-autoresearch",
+  "created_at": "2026-12-13T13:21:18Z",
+  "goal": "Continue H6 audit rounds 15-50 with verified round registrations; no formal training or FINAL_SUCCESS claim",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/guard_official_metrics.py",
+  "max_iterations": 36,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/verify_rounds.py",
+    "direction": "higher",
+    "json_key": null,
+    "name": "validated_diagnostic_rounds"
+  },
+  "mode": "foreground",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "c6d8cf3b6d2b41c7b1b5e94488d4d43a",
+  "schema_version": 2,
+  "scope": [
+    "research/autoresearch",
+    "src/h6_geometry_diagnostics.py",
+    "tests/test_h6_geometry_diagnostics.py"
+  ],
+  "target": 50,
+  "timeout_seconds": 120
+}

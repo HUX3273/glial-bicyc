@@ -1,0 +1,27 @@
+{
+  "background": null,
+  "branch": "executor/h6-autoresearch",
+  "created_at": "2026-12-13T14:10:42Z",
+  "goal": "Finish H6 audit rounds 43-50; repair only verified B0 class-order preflight mismatch and validate paired protocol identities before any 10ep screen",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/guard_official_metrics.py",
+  "max_iterations": 8,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/verify_rounds.py",
+    "direction": "higher",
+    "json_key": null,
+    "name": "validated_diagnostic_rounds"
+  },
+  "mode": "foreground",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "9595fc8b50264ec6b75d12dd059779ff",
+  "schema_version": 2,
+  "scope": [
+    "research/autoresearch",
+    "src/h6_geometry_diagnostics.py",
+    "tests/test_h6_geometry_diagnostics.py",
+    "fsccl74/run_h6_reset.py",
+    "fsccl74/run_b0_official.py"
+  ],
+  "target": 50,
+  "timeout_seconds": 120
+}

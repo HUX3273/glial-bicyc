@@ -1,0 +1,355 @@
+{
+ "accepted": null,
+ "best_checkpoint": {
+  "candidate_id": "C001",
+  "kind": "trial",
+  "search_score": 1.080264135632171,
+  "sha": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+  "updated_at": "2026-12-21T17:54:37Z"
+ },
+ "candidates": {
+  "C001": {
+   "baseline_metric": 0.839716,
+   "branch": "ar/C001-10ep",
+   "candidate_sha": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+   "created_at": "2026-12-21T14:25:18Z",
+   "failure_context": "C001 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.04369047619047942, \"d_A_last\": -0.23333333333333428, \"d_F_last\": -0.3799999999999996}, \"P3\": {\"d_A_inc\": 0.42943935701095864, \"d_A_last\": 0.9466666666666667, \"d_F_last\": -0.2900000000000003}} coverage {\"P0\": \"4/10\", \"P3\": \"11/20\"}",
+   "failure_reason": "30ep gate failed: {\"P0\": {\"d_A_inc\": 0.04369047619047942, \"d_A_last\": -0.23333333333333428, \"d_F_last\": -0.3799999999999996}, \"P3\": {\"d_A_inc\": 0.42943935701095864, \"d_A_last\": 0.9466666666666667, \"d_F_last\": -0.2900000000000003}}",
+   "hypothesis": "Boundary-local A-map dynamics and support-extrapolation-aware A fitting on QMC-GC + C003 + native APG ON",
+   "id": "C001",
+   "launch_attempts": 0,
+   "parent_candidate": "foundation",
+   "parent_sha": "025f153e1a89ed4252bd802929629903f35e21e8",
+   "promote_score": 1.080264135632171,
+   "promote_sha": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+   "run_id": "85153a8cc5b646ce989476590182bef6",
+   "stage10_summary": {
+    "artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\6d0fef9634f0\\result.json",
+    "coverage": {
+     "P0": 7,
+     "P3": 14
+    },
+    "deltas": {
+     "P0": {
+      "d_A_inc": 0.4398095238095294,
+      "d_A_last": 1.3900000000000006,
+      "d_F_last": 1.7200000000000006
+     },
+     "P3": {
+      "d_A_inc": 0.9117752899834954,
+      "d_A_last": 1.6799999999999997,
+      "d_F_last": 0.33999999999999986
+     }
+    },
+    "gate_pass": true,
+    "search_score": 1.080264135632171
+   },
+   "stage30_summary": {
+    "coverage": {
+     "P0": "4/10",
+     "P3": "11/20"
+    },
+    "delta": {
+     "P0": {
+      "d_A_inc": 0.04369047619047942,
+      "d_A_last": -0.23333333333333428,
+      "d_F_last": -0.3799999999999996
+     },
+     "P3": {
+      "d_A_inc": 0.42943935701095864,
+      "d_A_last": 0.9466666666666667,
+      "d_F_last": -0.2900000000000003
+     }
+    },
+    "gate_pass": false,
+    "score": 0.08607719442246176
+   },
+   "status": "stage30_failed",
+   "trials": [
+    {
+     "description": "Add class-mass-weighted QMC Gaussian within-class displacement variance loss to routed and unrouted H6 adapter fitting; test whether translation-like old-class support transport preserves covariance and reduces P3 F_last while retaining A_last and A_inc.",
+     "gate_pass": false,
+     "guard": "not_run",
+     "head": "7778d7a131824e01323ad5b1de24ed9e39141266",
+     "iteration": 1,
+     "outcome": "crash",
+     "search_score": null,
+     "trial_commit": "67ad8d111e8188e232bcbc2ae3528309558e4f5b",
+     "trial_metric": null
+    },
+    {
+     "coverage": {
+      "P0": 6,
+      "P3": 4
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.1253571428571405,
+       "d_A_last": 0.05999999999999872,
+       "d_F_last": -0.5
+      },
+      "P3": {
+       "d_A_inc": -1.3793302446177833,
+       "d_A_last": -2.2199999999999998,
+       "d_F_last": -12.790000000000001
+      }
+     },
+     "description": "Carry H6-AR A-adapter MultiStepLR progress across routed and unrouted boundary fits while rebuilding adapters and optimizers; test whether cumulative scheduler continuity reduces late Gaussian transport drift and improves P3 F_last and coverage without losing P0 metric gains.",
+     "gate_pass": false,
+     "guard": "not_run",
+     "head": "27cec30bcf009a414953bf385992641bf80d6f31",
+     "iteration": 2,
+     "outcome": "discard",
+     "search_score": -2.7839955169601076,
+     "trial_commit": "98484b365b2a7fa5e1f72dacc727a5f8efb2b582",
+     "trial_metric": -2.783996
+    },
+    {
+     "description": "Add an H6-AR Gaussian-support cycle loss to routed and unrouted A adaptation: draw one point per stored old-class Gaussian and train A through frozen D to reconstruct it, weighted by existing lambda_cycle; test whether this reduces cumulative Gaussian transport forgetting and improves P3 F_last and coverage while preserving A_last and A_inc.",
+     "gate_pass": false,
+     "guard": "not_run",
+     "head": "74e250b87cb59a5c49c60352ebf2acf5233c3d43",
+     "iteration": 3,
+     "outcome": "crash",
+     "search_score": null,
+     "trial_commit": "c741d74d900cd56b45cd64e8da6373cd33188941",
+     "trial_metric": null
+    },
+    {
+     "coverage": {
+      "P0": 7,
+      "P3": 14
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.47433730158730825,
+       "d_A_last": 1.4499999999999993,
+       "d_F_last": 0.7699999999999996
+      },
+      "P3": {
+       "d_A_inc": 0.32961936721689256,
+       "d_A_last": 1.3399999999999999,
+       "d_F_last": -0.33999999999999986
+      }
+     },
+     "description": "Replace the unstable raw H6-AR Gaussian-support cycle MSE with a per-class RMS-normalized unit-threshold Huber cycle in routed and unrouted adapter fitting. Prior raw support loss grew from about 317 to 33935 before QMC-GC Cholesky failures; the bounded standardized gradient should preserve support consistency without adapter-driven covariance blowup, improving P3 F_last and coverage while retaining A_last and A_inc. Add empty-support handling and CPU regression tests.",
+     "gate_pass": false,
+     "guard": "not_run",
+     "head": "659971656200c06c478d426a6b84969e2fd411e4",
+     "iteration": 4,
+     "outcome": "discard",
+     "search_score": 0.6706594448006999,
+     "trial_commit": "10781f44a7fc3c565fb2957d5bb2f9adb730084e",
+     "trial_metric": 0.670659
+    },
+    {
+     "coverage": {
+      "P0": 7,
+      "P3": 14
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.4398095238095294,
+       "d_A_last": 1.3900000000000006,
+       "d_F_last": 1.7200000000000006
+      },
+      "P3": {
+       "d_A_inc": 0.9117752899834954,
+       "d_A_last": 1.6799999999999997,
+       "d_F_last": 0.33999999999999986
+      }
+     },
+     "description": "Add a paired-data ridge-affine anchor for old class centers in H6-AR A fitting. Hypothesis: a low-variance affine extension of current-task old/new feature pairs will reduce nonlinear out-of-support center drift and P3 F_last while retaining A_last and A_inc. Apply the C/N-weighted anchor in routed and unrouted adapter fitting.",
+     "gate_pass": true,
+     "guard": "pass",
+     "head": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+     "iteration": 5,
+     "outcome": "keep",
+     "search_score": 1.080264135632171,
+     "trial_commit": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+     "trial_metric": 1.080264
+    }
+   ],
+   "trials_seen": [
+    "10781f44a7fc3c565fb2957d5bb2f9adb730084e",
+    "67ad8d111e8188e232bcbc2ae3528309558e4f5b",
+    "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+    "98484b365b2a7fa5e1f72dacc727a5f8efb2b582",
+    "c741d74d900cd56b45cd64e8da6373cd33188941"
+   ],
+   "updated_at": "2026-12-21T20:03:05Z"
+  },
+  "C002": {
+   "baseline_metric": 1.080264,
+   "branch": "ar/C002-10ep",
+   "candidate_sha": "0c466c1e884bd5f365de874f11710e4d78059350",
+   "created_at": "2026-12-21T20:03:15Z",
+   "failure_context": "C002 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.03138359788360153, \"d_A_last\": -0.27333333333333343, \"d_F_last\": -0.3033333333333322}, \"P3\": {\"d_A_inc\": 0.4247487327773764, \"d_A_last\": 1.0633333333333337, \"d_F_last\": -0.11333333333333388}} coverage {\"P0\": \"4/10\", \"P3\": \"11/20\"}",
+   "failure_reason": "30ep gate failed: {\"P0\": {\"d_A_inc\": 0.03138359788360153, \"d_A_last\": -0.27333333333333343, \"d_F_last\": -0.3033333333333322}, \"P3\": {\"d_A_inc\": 0.4247487327773764, \"d_A_last\": 1.0633333333333337, \"d_F_last\": -0.11333333333333388}}",
+   "hypothesis": "Next mechanism from the failure analysis of the previous candidate",
+   "id": "C002",
+   "launch_attempts": 0,
+   "parent_candidate": "C001",
+   "parent_sha": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+   "promote_score": 0.985339605362246,
+   "promote_sha": "0c466c1e884bd5f365de874f11710e4d78059350",
+   "run_id": "cc4f140acf804a14894347a51f97d6ae",
+   "stage10_summary": {
+    "artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\0c466c1e884b\\result.json",
+    "coverage": {
+     "P0": 7,
+     "P3": 14
+    },
+    "deltas": {
+     "P0": {
+      "d_A_inc": 0.4090158730158784,
+      "d_A_last": 1.2899999999999991,
+      "d_F_last": 1.6600000000000001
+     },
+     "P3": {
+      "d_A_inc": 0.8930217591575982,
+      "d_A_last": 1.4700000000000006,
+      "d_F_last": 0.1899999999999995
+     }
+    },
+    "gate_pass": true,
+    "search_score": 0.985339605362246
+   },
+   "stage30_summary": {
+    "coverage": {
+     "P0": "4/10",
+     "P3": "11/20"
+    },
+    "delta": {
+     "P0": {
+      "d_A_inc": 0.03138359788360153,
+      "d_A_last": -0.27333333333333343,
+      "d_F_last": -0.3033333333333322
+     },
+     "P3": {
+      "d_A_inc": 0.4247487327773764,
+      "d_A_last": 1.0633333333333337,
+      "d_F_last": -0.11333333333333388
+     }
+    },
+    "gate_pass": false,
+    "score": 0.13824427733238534
+   },
+   "status": "stage30_failed",
+   "trials": [
+    {
+     "coverage": {
+      "P0": 7,
+      "P3": 14
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.4090158730158784,
+       "d_A_last": 1.2899999999999991,
+       "d_F_last": 1.6600000000000001
+      },
+      "P3": {
+       "d_A_inc": 0.8930217591575982,
+       "d_A_last": 1.4700000000000006,
+       "d_F_last": 0.1899999999999995
+      }
+     },
+     "description": "Blend QMC-GC old-class covariances with the paired-data ridge-affine covariance prediction in both routed and unrouted H6-AR transport, using the existing stored-centre/current-pair count ratio. Hypothesis: C001 mean-only anchoring left second-moment drift unconstrained, contributing to 30ep coverage and F_last failure; this moment blend should stabilize old-class geometry while preserving A fitting. Added unit cases for affine covariance orientation, count weighting and invalid inputs.",
+     "gate_pass": true,
+     "guard": "not_run",
+     "head": "ed37e38f3474d978e2f82c31010f6602acc22ee9",
+     "iteration": 1,
+     "outcome": "discard",
+     "search_score": 0.985339605362246,
+     "trial_commit": "0c466c1e884bd5f365de874f11710e4d78059350",
+     "trial_metric": 0.98534
+    }
+   ],
+   "trials_seen": [
+    "0c466c1e884bd5f365de874f11710e4d78059350"
+   ],
+   "updated_at": "2026-12-22T01:23:47Z"
+  },
+  "C003": {
+   "baseline_metric": 1.080264,
+   "branch": "ar/C003-10ep",
+   "candidate_sha": "b79971f5e04ec98fffeff1b654de7a50987e9025",
+   "created_at": "2026-12-22T01:23:57Z",
+   "failure_context": "Previous candidate C002 ended stage30_failed. C002 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.03138359788360153, \"d_A_last\": -0.27333333333333343, \"d_F_last\": -0.3033333333333322}, \"P3\": {\"d_A_inc\": 0.4247487327773764, \"d_A_last\": 1.0633333333333337, \"d_F_last\": -0.11333333333333388}} coverage {\"P0\": \"4/10\", \"P3\": \"11/20\"}",
+   "hypothesis": "Next mechanism from the failure analysis of the previous candidate",
+   "id": "C003",
+   "launch_attempts": 0,
+   "parent_candidate": "C001",
+   "parent_sha": "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
+   "promote_score": 1.0665832158968778,
+   "promote_sha": "b79971f5e04ec98fffeff1b654de7a50987e9025",
+   "run_id": "bd0cc15da2cc43349ff7a86ef6aa0c6d",
+   "stage10_summary": {
+    "artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\b79971f5e04e\\result.json",
+    "coverage": {
+     "P0": 7,
+     "P3": 14
+    },
+    "deltas": {
+     "P0": {
+      "d_A_inc": 0.42600000000000193,
+      "d_A_last": 1.2699999999999996,
+      "d_F_last": 1.6899999999999995
+     },
+     "P3": {
+      "d_A_inc": 0.8934992953812646,
+      "d_A_last": 1.6300000000000008,
+      "d_F_last": 0.4900000000000002
+     }
+    },
+    "gate_pass": true,
+    "search_score": 1.0665832158968778
+   },
+   "status": "stage30_running",
+   "trials": [
+    {
+     "coverage": {
+      "P0": 7,
+      "P3": 14
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.42600000000000193,
+       "d_A_last": 1.2699999999999996,
+       "d_F_last": 1.6899999999999995
+      },
+      "P3": {
+       "d_A_inc": 0.8934992953812646,
+       "d_A_last": 1.6300000000000008,
+       "d_F_last": 0.4900000000000002
+      }
+     },
+     "description": "Extend the H6-AR paired-data affine A anchor from old class means to one antithetic covariance-aware QMC probe pair per stored Gaussian; preserve total C/N anchor weight in routed and unrouted fitting to reduce long-horizon old-support drift and forgetting.",
+     "gate_pass": true,
+     "guard": "not_run",
+     "head": "376e1ead49a386aaf6ddbdb5ac44d2635a0f881f",
+     "iteration": 1,
+     "outcome": "discard",
+     "search_score": 1.0665832158968778,
+     "trial_commit": "b79971f5e04ec98fffeff1b654de7a50987e9025",
+     "trial_metric": 1.066583
+    }
+   ],
+   "trials_seen": [
+    "b79971f5e04ec98fffeff1b654de7a50987e9025"
+   ],
+   "updated_at": "2026-12-22T02:08:24Z"
+  }
+ },
+ "consecutive_errors": 0,
+ "consecutive_launch_failures": 0,
+ "created_at": "2026-12-21T14:25:18Z",
+ "current_candidate": "C003",
+ "foundation_sha": "025f153e1a89ed4252bd802929629903f35e21e8",
+ "last_failed_candidate": "C002",
+ "next_index": 4,
+ "pid": 31520,
+ "schema": 1,
+ "status": "RUNNING",
+ "updated_at": "2026-12-22T02:08:24Z"
+}

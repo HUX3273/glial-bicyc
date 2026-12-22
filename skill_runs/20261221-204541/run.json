@@ -1,0 +1,30 @@
+{
+  "background": {
+    "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+    "execution_policy": "danger-full-access",
+    "model": null
+  },
+  "branch": "ar/C002-10ep",
+  "created_at": "2026-12-21T20:03:47Z",
+  "goal": "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate C002 (10ep screening stage). Parent checkpoint: 6d0fef9634f0. Working branch: ar/C002-10ep. FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, autoresearch-lifecycle/LEDGER.md and the latest reports under autoresearch-lifecycle/reports/. Previous candidate failure context: Previous candidate C001 ended stage30_failed. C001 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.04369047619047942, \"d_A_last\": -0.23333333333333428, \"d_F_last\": -0.3799999999999996}, \"P3\": {\"d_A_inc\": 0.42943935701095864, \"d_A_last\": 0.9466666666666667, \"d_F_last\": -0.2900000000000003}} coverage {\"P0\": \"4/10\", \"P3\": \"11/20\"}. Objective: design, implement and measure H6-internal algorithmic changes behind the stable --h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. Priority research directions: (A) boundary-local A-map dynamics / optimizer-scheduler continuity, (B) support-extrapolation-aware A fitting, then (C) composition-aware Gaussian transport, (D) discriminative LEBT basis geometry, (E) APG exposure diagnostics; any new source-grounded direction is allowed. Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose mathematical roles complement each other; keep changes in the approved scope; then call finish exactly once with a precise description. The verify command runs a real 10ep P0/P3 screen on the GPU server (about 35 minutes) and guard checks identity/activation/tests; do NOT launch training yourself. Promotion to 30ep happens only when a finished trial passes the frozen 10ep gate: all three canonical metrics strictly beat matched B0-H6WEIGHT and terminal per-task coverage is >=70% on BOTH P0 and P3. When that happens the outer controller stops this run and continues the candidate lifecycle. Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after finish or block, exit immediately.",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_guard.py --stage 10ep",
+  "max_iterations": null,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_verify.py --stage 10ep",
+    "direction": "higher",
+    "json_key": "search_score",
+    "name": "search_score"
+  },
+  "mode": "background",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "cc4f140acf804a14894347a51f97d6ae",
+  "schema_version": 2,
+  "scope": [
+    "src/approach",
+    "fsccl74/run_h6_reset.py",
+    "tests",
+    "research/h6_autoresearch"
+  ],
+  "target": 100,
+  "timeout_seconds": 5400
+}

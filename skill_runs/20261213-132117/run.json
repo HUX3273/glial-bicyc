@@ -1,0 +1,25 @@
+{
+  "background": null,
+  "branch": "executor/h6-autoresearch",
+  "created_at": "2026-12-13T13:11:53Z",
+  "goal": "Complete 50 auditable diagnostic/math rounds for protocol-agnostic H6; formal performance remains unclaimed without paired training",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/guard_official_metrics.py",
+  "max_iterations": 38,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" ../research/autoresearch_control/verify_rounds.py",
+    "direction": "higher",
+    "json_key": null,
+    "name": "validated_diagnostic_rounds"
+  },
+  "mode": "foreground",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "75a5ebe1957048dfba43981f9b8fd8a4",
+  "schema_version": 2,
+  "scope": [
+    "research/autoresearch",
+    "src/h6_geometry_diagnostics.py",
+    "tests/test_h6_geometry_diagnostics.py"
+  ],
+  "target": 50,
+  "timeout_seconds": 120
+}

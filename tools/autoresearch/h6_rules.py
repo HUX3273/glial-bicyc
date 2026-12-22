@@ -155,13 +155,18 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
     out["coverage"] = coverage
 
     if policy == "legacy_v1":
-        # Pre-repair boundary: strict all-three-metrics + 70% coverage on both
-        # protocols.  Retained only for candidates whose 10ep screening had
-        # already started before the repair (no retrospective rule change).
-        ok = bool(result.get("gate_pass_10ep")) if stage == "10ep" else bool(result.get("gate_pass"))
+        # Pre-repair boundary: strict all-three-metrics (>0) + >=70% terminal
+        # coverage on both protocols, recomputed directly from the metrics so a
+        # legacy candidate is never judged by the v2 flag.  Retained only for
+        # candidates that started under the pre-repair mandate (C004).
+        bad = [k for k in sorted(vec) if not (vec[k] > 0.0)]
+        for proto in PROTOCOLS:
+            if coverage[proto] < 0.7:
+                bad.append("coverage %s=%.2f < 0.70" % (proto, coverage[proto]))
+        ok = not bad
         out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
-        out["gate_rule"] = "legacy_v1 strict 6-metric win + coverage (pre-repair boundary)"
-        out["reasons"].append("legacy rule result=%s" % ok)
+        out["gate_rule"] = "legacy_v1 strict: all six 2-seed-mean deltas > 0 and terminal coverage >=70% on P0 and P3"
+        out["reasons"].extend(bad or ["legacy strict gate satisfied"])
         return out
 
     gate = cfg["gates"][stage]

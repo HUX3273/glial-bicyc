@@ -144,13 +144,23 @@ class TestStagedGates(unittest.TestCase):
         res["protocols"]["P0"]["per_seed"][0]["matrix"][0][0] = float("nan")
         self.assertEqual(gate("10ep", res)["verdict"], R.RESULT_INVALID)
 
-    def test_legacy_policy_uses_legacy_flag(self):
-        res = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
-                          {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
-        res["gate_pass_10ep"] = True
-        self.assertEqual(gate("10ep", res, policy="legacy_v1")["verdict"], R.STAGE_PASSED)
-        res["gate_pass_10ep"] = False
-        self.assertEqual(gate("10ep", res, policy="legacy_v1")["verdict"], R.ALGORITHM_GATE_FAILED)
+    def test_legacy_policy_computes_strict_gate_directly(self):
+        ok = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 8,
+                         {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
+        ok["gate_pass_10ep"] = False  # flag must be ignored for legacy candidates
+        self.assertEqual(gate("10ep", ok, policy="legacy_v1")["verdict"], R.STAGE_PASSED)
+        lowcov = make_result("10ep", {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 6,
+                             {"d_A_last": 1, "d_A_inc": 1, "d_F_last": 1}, 16)
+        self.assertEqual(gate("10ep", lowcov, policy="legacy_v1")["verdict"], R.ALGORITHM_GATE_FAILED)
+        self.assertEqual(gate("10ep", lowcov, policy="v2")["verdict"], R.STAGE_PASSED)
+
+    def test_goal_template_formats_without_key_error(self):
+        d = {"id": "A", "key": "a_map_continuity", "name": "n", "hypothesis": "h",
+             "evidence": "e", "code_paths": "c", "falsifier": "f"}
+        text = L.GOAL_TEMPLATE.format(cid="C005", parent="abcdef012345", branch="ar/C005-10ep",
+                                      failure_note="", direction_block=L.direction_block(d))
+        self.assertIn("H6_MECHANISM_EVIDENCE", text)
+        self.assertIn("C005", text)
 
 
 class TestFailureClassification(unittest.TestCase):

@@ -631,8 +631,8 @@ GOAL_TEMPLATE = (
     "confirmation (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); 200ep is strict "
     "final acceptance (all six mean deltas strictly > 0). Single-seed results always remain in the artifact. "
     "Mechanism evidence is required: add an HTML comment block in your candidate card "
-    "<!-- H6_MECHANISM_EVIDENCE {\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
-    "\"effect_counters\":{\"<counter_in_diag>\":1},\"falsifier\":\"...\"} --> so guard can distinguish "
+    "<!-- H6_MECHANISM_EVIDENCE {{\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
+    "\"effect_counters\":{{\"<counter_in_diag>\":1}},\"falsifier\":\"...\"}} --> so guard can distinguish "
     "module activation from an actual non-zero mechanism contribution. "
     "When that happens the outer controller stops this run and continues the candidate lifecycle. "
     "Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, "
@@ -657,8 +657,21 @@ def initial_hypothesis(state, direction=None):
 def checkout_candidate_branch(cand):
     if C.git("status", "--porcelain").strip():
         raise RuntimeError("working tree is not clean; cannot switch to candidate branch")
-    C.git("checkout", "-B", cand["branch"], cand["parent_sha"])
-    log("checked out %s at %s" % (cand["branch"], cand["parent_sha"][:12]))
+    branch = cand["branch"]
+    chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + branch], cwd=str(ROOT),
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
+    if chk.returncode == 0:
+        # Never reset an existing candidate branch: it may already hold trial
+        # commits from the repaired skill state.  Check it out as-is.
+        C.git("checkout", "-q", branch)
+        tip = C.git_head()
+        if cand.get("parent_sha") and tip.startswith(cand["parent_sha"][:7]):
+            log("checked out existing %s at parent %s" % (branch, tip[:12]))
+        else:
+            log("checked out existing %s at %s (parent %s)" % (branch, tip[:12], cand["parent_sha"][:12]))
+        return
+    C.git("checkout", "-q", "-b", branch, cand["parent_sha"])
+    log("created %s at %s" % (branch, cand["parent_sha"][:12]))
 
 
 def launch_stage10(state, cand):
@@ -762,8 +775,8 @@ def launch_stage10(state, cand):
 
 
 def evaluation_policy(cand, stage):
-    """Pre-repair candidates keep the strict legacy rule only for 10ep."""
-    if cand.get("gate_policy") == "legacy_v1" and stage == "10ep":
+    """Pre-repair candidates keep the pre-repair strict gate for their lifecycle."""
+    if cand.get("gate_policy") == "legacy_v1":
         return "legacy_v1"
     return "v2"
 

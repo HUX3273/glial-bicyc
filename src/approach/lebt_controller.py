@@ -821,6 +821,13 @@ class LEBTController(torch.nn.Module):
                     # build() has means but no empirical old-logit gradient samples.
                     _grad = _centres - _centres.mean(0, keepdim=True)
                     _disc = _hooks.discriminative_old_basis(_centres, grad_z=_grad)
+                elif _cfg.spectral_basis_mode == "whitened_centers_fisher":
+                    # C007: within-class-whitened Fisher geometry of the stored old
+                    # engrams.  The covariance statistics are already stored, so no
+                    # classifier output or future information enters the basis.
+                    _covs = appr.covs_raw[:n_old].detach().float()
+                    _disc = _hooks.discriminative_old_basis(_centres, covs=_covs)
+                    _basis_geometry = "whitened_centers_fisher"
                 elif _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
                     # C016: sensitivity of the exact BiCyc Mahalanobis readout.
                     # Its precision matrices are already regularized for eval; use them
@@ -842,7 +849,7 @@ class LEBTController(torch.nn.Module):
             except Exception as _h6e:              # diagnostics must never break legacy candidates
                 _disc = None
                 print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
-                if (_cfg.spectral_basis_mode == "mahalanobis_predictive_fisher"
+                if (_cfg.spectral_basis_mode in ("mahalanobis_predictive_fisher", "whitened_centers_fisher")
                         or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR")):
                     raise RuntimeError(
                         f"{os.environ.get('GLIA_H6_VARIANT', 'candidate')} discriminative basis failed closed"

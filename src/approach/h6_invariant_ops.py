@@ -44,6 +44,12 @@ class H6InvariantConfig:
     # Domain I: 判别谱路由与 Participation Ratio 自适应秩
     spectral_basis_mode: str = "raw_svd"
     sb_within_alpha: float = 0.10
+    # C007 (LEBT basis geometry): within-class-regularized Fisher geometry of the
+    # stored class centres.  Relative regularization keeps the operator scale-free
+    # across feature norms/budgets; `cover` selects the discriminative subspace by
+    # cumulative energy instead of the raw-scatter participation ratio.
+    fisher_reg_rel: float = 0.05
+    fisher_cover: float = 0.90
     use_adaptive_rank: bool = False
     min_rank: int = 2
     max_rank: int = 16
@@ -412,6 +418,63 @@ class DiscriminativeSpectralRouter(nn.Module):
         self.bridge_d = bridge_d
 
     @torch.no_grad()
+    def whitened_centers_fisher_basis(self, centres: torch.Tensor, covs: torch.Tensor
+                                      ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """C007: full D x D old-space basis from a within-class-whitened Fisher scatter.
+
+        S_b = mean_c (mu_c-mubar)(.)^T,  S_w = mean_c Sigma_c,
+        A = S_w + rho*tr(S_w)/D * I = L L^T,
+        M = L^-1 S_b L^-T,  V = L^-T W(M),  U = svd(V).U.
+
+        U is A-orthonormal and rank-preserving; the first k directions carry the
+        class-separating information that raw S_b mixes with high-variance nuisance
+        directions.  k is chosen by cumulative Fisher energy `cover`, bounded by the
+        registered min/max rank, so the criterion is protocol-generic and scale-free.
+        Failure is fail-closed: callers require a valid basis for H6-AR.
+        """
+        with torch.amp.autocast("cuda", enabled=False):
+            mu = centres.detach().float()
+            C, D = mu.shape
+            if C < 2 or covs is None or int(covs.shape[0]) < C:
+                raise RuntimeError("C007 Fisher basis needs >=2 class centres and their stored covariances")
+            Sw = covs[:C].detach().float().mean(0)
+            Sw = 0.5 * (Sw + Sw.t())
+            tr = float(torch.diagonal(Sw).sum().clamp_min(1e-12).item())
+            reg = float(self.cfg.fisher_reg_rel) * tr / float(D)
+            I = torch.eye(D, device=mu.device, dtype=torch.float32)
+            A = Sw + (reg + 1e-6) * I
+            A = 0.5 * (A + A.t())
+            L = None
+            for i in range(5):
+                try:
+                    L = torch.linalg.cholesky(A + (10.0 ** i) * 1e-6 * I)
+                    break
+                except Exception:
+                    L = None
+            if L is None:
+                raise RuntimeError("C007 Fisher basis: within-class scatter is not PD after regularization")
+            Mc = mu - mu.mean(0, keepdim=True)
+            Y = torch.linalg.solve_triangular(L, Mc.t(), upper=False)   # D x C
+            M = (Y @ Y.t()) / float(C)
+            ev, W = safe_sym_eigh(M, eps=1e-8)                          # descending
+            V = torch.linalg.solve_triangular(L.t(), W, upper=True)     # L^-T W
+            U = torch.linalg.svd(V, full_matrices=False)[0]             # full D x D
+            p = ev / ev.sum().clamp_min(1e-12)
+            cum = torch.cumsum(p, 0)
+            k = int((cum < float(self.cfg.fisher_cover)).sum().item()) + 1
+            k = max(1, min(k, int(self.cfg.max_rank), D))
+            k = max(k, min(int(self.cfg.min_rank), D))
+            top = ev[:k]
+            rel = top / top[0].clamp_min(1e-8)
+            g = float(self.cfg.soft_mask_gamma)
+            tau = rel.median().clamp_min(1e-4)
+            w = rel.pow(g) / (rel.pow(g) + tau.pow(g))
+            energy = torch.zeros(D, device=mu.device, dtype=torch.float32)
+            energy[:k] = w
+            energy = energy / energy.sum().clamp_min(1e-8)
+            return U.float(), energy.float()
+
+    @torch.no_grad()
     def extract_subspace_and_weights(self, z: torch.Tensor, labels: Optional[torch.Tensor] = None,
                                      grad_z: Optional[torch.Tensor] = None
                                      ) -> Tuple[torch.Tensor, torch.Tensor, int]:
@@ -422,6 +485,10 @@ class DiscriminativeSpectralRouter(nn.Module):
             zc = zf - z_mean
 
             mode = self.cfg.spectral_basis_mode
+            if mode == "whitened_centers_fisher":
+                if covs is None:
+                    raise RuntimeError("C007 requires stored old-class covariances for its Fisher basis")
+                return self.whitened_centers_fisher_basis(z, covs)
             if mode == "efm_grad" and grad_z is not None:
                 gf = grad_z.detach().float()
                 scatter = (gf.transpose(0, 1) @ gf) / max(B, 1)
@@ -505,7 +572,8 @@ class DiscriminativeSpectralRouter(nn.Module):
     @torch.no_grad()
     def build_full_discriminative_basis(self, z: torch.Tensor,
                                         labels: Optional[torch.Tensor] = None,
-                                        grad_z: Optional[torch.Tensor] = None
+                                        grad_z: Optional[torch.Tensor] = None,
+                                        covs: Optional[torch.Tensor] = None
                                         ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Full D x D orthonormal discriminative basis for the old-space router.
 
@@ -525,7 +593,9 @@ class DiscriminativeSpectralRouter(nn.Module):
             z_mean = zf.mean(dim=0, keepdim=True)
             zc = zf - z_mean
             mode = self.cfg.spectral_basis_mode
-            if mode == "efm_grad" and grad_z is not None:
+            if mode in ("efm_grad", "whitened_centers_fisher") and grad_z is not None:
+                # C007 keeps the NEW-task subspace on the established C003 statistic;
+                # the whitened Fisher geometry applies only to the OLD-space basis.
                 gf = grad_z.detach().float()
                 scatter = (gf.transpose(0, 1) @ gf) / max(B, 1)
             elif mode == "class_centered_sb" and labels is not None:
@@ -902,16 +972,17 @@ class H6InvariantHooks:
         m_a, m_d = self.router.build_routed_projections(u_k, w_k, u_k2, w_k2)
         return u_k, w_k, k_eff, m_a, m_d
 
-    def discriminative_old_basis(self, z, labels=None, grad_z=None):
+    def discriminative_old_basis(self, z, labels=None, grad_z=None, covs=None):
         """Return (SxS discriminative orthonormal basis, S-dim energy) or None.
 
         CYCLE-03 C002/C003: same-shape replacement for the unsupervised `U_old`
         built at lebt_controller.build(). Legacy (router None) -> None, so the
-        caller keeps the verbatim eigh(Sig_n) path.
+        caller keeps the verbatim eigh(Sig_n) path.  C007 passes stored old-class
+        covariances for the whitened Fisher geometry.
         """
         if self.router is None:
             return None
-        return self.router.build_full_discriminative_basis(z, labels, grad_z)
+        return self.router.build_full_discriminative_basis(z, labels, grad_z, covs=covs)
 
     def mahalanobis_predictive_fisher_old_basis(
         self, means, precision_matrices, normalize_features: bool = False

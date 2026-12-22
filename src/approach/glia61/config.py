@@ -352,7 +352,8 @@ def candidate_h6_config(name: str):
         # Autoresearch iterations evolve this entry and the code paths it
         # activates; the name stays fixed so verify/guard are stable.
         "H6-AR": dict(use_continuous_gate=False, use_drift_refresh=False,
-                      spectral_basis_mode="efm_grad",
+                      spectral_basis_mode="whitened_centers_fisher",
+                      fisher_reg_rel=0.05, fisher_cover=0.90,
                       use_adaptive_rank=True, min_rank=2, max_rank=12,
                       use_soft_spectral_mask=True,
                       quadrature_state_mode="qmc_gaussian_closure"),

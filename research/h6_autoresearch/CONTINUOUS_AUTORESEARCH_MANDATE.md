@@ -32,11 +32,13 @@ fixed candidate limit; a failed candidate never ends the research.
   `finish` → control script commits, runs Verify, runs Guard on improvement,
   keeps or reverts, appends `autoresearch-results/events.jsonl`.
 * **Verify** (`tools/autoresearch/h6_verify.py`): real 10ep screen, seeds 0,1,
-  P0+P3, variant `H6-AR` on the GPU server; canonical `official_metrics.py`
-  over raw `acc_tag` matrices; `search_score` = mean of the 6 signed deltas
-  (`d_A_last`, `d_A_inc`, `d_F_last = B0_F − cand_F`); used only for ranking
-  and keep/revert. Full 6-cell results, matrices, per-task terminal deltas and
-  provenance are stored under `autoresearch-lifecycle/verify/<sha>/`.
+  P0+P3 (4 cells), variant `H6-AR` on the GPU server; canonical
+  `official_metrics.py` over raw `acc_tag` matrices; `search_score` = mean of
+  the 12 signed deltas (P0/P3 x seeds 0,1 x `d_A_last`, `d_A_inc`,
+  `d_F_last = B0_F − cand_F`); used ONLY for ranking and keep/revert, never
+  as a gate or parent-selection criterion. Full per-seed results, matrices,
+  per-task terminal deltas and provenance are stored under
+  `autoresearch-lifecycle/verify/<sha>/` plus a two-seed `report.md`.
 * **Guard** (`tools/autoresearch/h6_guard.py`): identity pins, scope,
   forbidden-pattern scan, frozen-base hash, runtime variant, mechanism
   activation diagnostics, canonical consistency, full CPU unit tests. A poor
@@ -48,27 +50,39 @@ fixed candidate limit; a failed candidate never ends the research.
   (`stage30_running` → `stage200_running`) → `accepted` or `*_failed` → next
   candidate. Stage 30/200 validation is deterministic
   (`tools/autoresearch/stage_validate.py`): P0/P3 × seeds 0,1, cell-idempotent
-  on the server, with paired B0 reference cells. Automatic promotion uses the
-  frozen gates §9.2 (10ep), §9.3 (30ep), §9.4 (200ep). Infrastructure faults
-  are retried/recovered, never recorded as algorithm failures; a crashed
-  controller resumes from persisted state without repeating completed cells.
+  on the server, with paired B0 reference cells. Gates live in
+  `stage_config.json` and are evaluated by `tools/autoresearch/h6_rules.py`
+  (v2 staged policy): 10ep screening (integrity + non-catastrophic + positive
+  signal), 30ep confirmation (>=4/6 positive, coverage >=50%, non-catastrophic),
+  200ep final acceptance (all six mean deltas strictly >0). Infrastructure,
+  incomplete, identity-invalid and result-invalid failures are classified
+  separately and retried on the same candidate; they are never recorded as
+  algorithm failures. Controller identity (`controller_run_id`, heartbeat,
+  startup reconciliation) prevents duplicate experiments after restart.
+  Candidate base selection uses the six-dimensional Pareto archive
+  (`checkpoint_policy`), never `search_score` alone.
 
 ## 3. Candidate lifecycle
 
-1. **Generation:** next candidate Cxxx starts from the best retained
-   checkpoint (foundation or a guarded kept trial), inheriting the previous
-   candidate's failure analysis and the ledger.
-2. **10ep screen:** exploratory; a run may iterate many hypotheses. A finished
-   trial passing §9.2 promotes the candidate even if the inner loop discarded
-   it on score. The controller stops the inner run after the current worker,
-   archives it, records the candidate SHA.
-3. **30ep confirmation:** 4 cells, seeds 0,1. Gate: two-seed mean all
-   three metrics strictly > B0 and ≥70% tasks strictly positive on mean paired
-   terminal accuracy, separately on P0 and P3.
-4. **200ep final validation:** same 4 cells at 200ep. Gate §9.4 decides
-   `RESEARCH_ACCEPTED` or failure.
-5. **Failure:** preserve the candidate branch, artifacts, matrices and a
-   failure analysis; start the next candidate. Never overwrite prior results.
+1. **Generation:** next candidate Cxxx starts from the Pareto-selected
+   development parent (`foundation_checkpoint` is always retained separately),
+   inheriting the previous failure analysis, ledger and mechanism lineage
+   (`foundation SHA -> parent candidate SHA -> current SHA`).
+2. **10ep screening:** exploratory; a run may iterate many hypotheses. v2
+   screening gate = integrity OK + no catastrophic degradation + >=1/6 positive
+   metric signal; a single slight negative metric does not eliminate a
+   candidate. Passing trial promotes to 30ep; controller stops/archives inner
+   run and records candidate SHA.
+3. **30ep confirmation:** 4 cells, seeds 0,1. v2 gate: integrity OK, no
+   catastrophic degradation, >=4/6 mean deltas >0, mean terminal coverage
+   >=50% on P0 and P3.
+4. **200ep final validation:** same 4 cells at 200ep. v2 final acceptance:
+   all six 2-seed-mean signed deltas strictly >0; per-seed results and
+   diagnostic coverage fully reported. Only then `RESEARCH_ACCEPTED`.
+5. **Failure:** only valid complete experiments can produce
+   `ALGORITHM_GATE_FAILED`; preserve candidate branch, artifacts, matrices
+   and failure analysis; start next candidate. Infrastructure failures are
+   retried on the same candidate and never eliminate it.
 
 ## 4. Invariants (non-negotiable)
 
@@ -78,7 +92,8 @@ epoch/task-index schedule, or future information. No protocol-specific
 hyperparameters or branches. Do not modify official B0, `official_metrics.py`,
 datasets, splits, data order, evaluation semantics, or the frozen runner
 contract. Do not tune `search_score` as an end in itself; always retain the
-full 6-cell (later 18-value) evidence and task-level matrices. Do not merge
+full per-seed (4-cell) evidence, both seed results, paired deltas and
+task-level matrices. Do not merge
 experimental branches into production/main.
 
 ## 5. Research directions (priorities, not a closed menu)

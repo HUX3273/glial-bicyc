@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:43:06Z
+Generated (snapshot): 2026-12-22T12:43:21Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T12:42:19Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-22T12:43:03Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `03f2bbb121a5` |
+| last_verified_live_commit (previous) | `c07d1acbd801` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,13 +30,20 @@ Generated (snapshot): 2026-12-22T12:43:06Z
 | candidate_code_sha | `ef8aefd15798877573367f492ba99365395a65df` |
 | direction / hypothesis | lebt_basis_geometry / Whitening the stored class-centre between-class scatter by stored within-class covariance yields a stable, information-bearing old-space discriminative basis; c |
 | current_stage | 10ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-22T08:17:21Z", "candidate": "C005", "decision_id": "D0009", "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137", "gate_pass": false, "gate_policy": "v2", "reasons": ["catastrophic coverage P0=0.40 < 0.50", "P0 coverage 0.40 < 0.50"], "stage": "30ep", "vector": {"P0.d_A_inc": 0.022277777777777175, "P0.d_A_last": -0.28999999999999915, "P0.d_F_last": -0.589999999999999, "P3.d_A_inc": 0.3578505601510713, "P3.d_A_last": 0.9599999999999991, "P3.d_F_last": 0.03500000000000014}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `7ba6945644a3` |
+
+### Cells (10ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -71,22 +78,22 @@ Generated (snapshot): 2026-12-22T12:43:06Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 51)
+## Latest events (last 12 of 57)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 40 | 2026-12-22T12:36:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 41 | 2026-12-22T12:36:44Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 42 | 2026-12-22T12:37:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 43 | 2026-12-22T12:38:20Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 44 | 2026-12-22T12:39:00Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
-| 45 | 2026-12-22T12:39:40Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 46 | 2026-12-22T12:40:20Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 47 | 2026-12-22T12:41:19Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 48 | 2026-12-22T12:41:59Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 49 | 2026-12-22T12:42:39Z | AGENT_OUTPUT_RECEIVED | C007 | 10ep | None | structured_output |
 | 50 | 2026-12-22T12:42:39Z | AGENT_OUTPUT_RECEIVED | C007 | 10ep | None | structured_output |
 | 51 | 2026-12-22T12:42:40Z | CANDIDATE_CODE_COMMITTED | C007 | 10ep | None | IMPLEMENTATION_READY |
+| 52 | 2026-12-22T12:43:06Z | STATE_TRANSITION | C007 | 10ep | None | RUNNING_10EP |
+| 53 | 2026-12-22T12:43:06Z | CELL_QUEUED | C007 | 10ep | P0_s0 | QUEUED |
+| 54 | 2026-12-22T12:43:06Z | CELL_STARTED | C007 | 10ep | P0_s0 | RUNNING |
+| 55 | 2026-12-22T12:43:06Z | CELL_QUEUED | C007 | 10ep | P3_s0 | QUEUED |
+| 56 | 2026-12-22T12:43:06Z | CELL_STARTED | C007 | 10ep | P3_s0 | RUNNING |
+| 57 | 2026-12-22T12:43:06Z | STAGE_STARTED | C007 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

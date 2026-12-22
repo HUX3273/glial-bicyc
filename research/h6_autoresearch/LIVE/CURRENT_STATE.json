@@ -9,18 +9,45 @@
  "candidate_code_sha": "ef8aefd15798877573367f492ba99365395a65df",
  "candidate_direction": "lebt_basis_geometry",
  "candidate_hypothesis": "Whitening the stored class-centre between-class scatter by stored within-class covariance yields a stable, information-bearing old-space discriminative basis; cumulative Fisher-energy rank selection reduces P0 long-horizon basis rotation and terminal coverage loss without protocol-specific tuning.",
- "cells": {},
+ "cells": {
+  "10ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 10,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-22T12:43:06Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 10,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-22T12:43:06Z"
+   }
+  }
+ },
  "completed_cells": 0,
  "controller_run_id": "ba312416150f4439b5f47fa23192e814",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C007",
- "current_cell_status": null,
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": null,
- "current_seed": null,
+ "current_protocol": "P0",
+ "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-22T12:43:03Z",
+ "heartbeat_utc": "2026-12-22T12:48:21Z",
  "last_stage_gate": {
   "at": "2026-12-22T08:17:21Z",
   "candidate": "C005",
@@ -43,9 +70,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-22T12:43:06Z",
+ "last_updated_utc": "2026-12-22T12:48:21Z",
  "last_verified_evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
- "last_verified_live_commit": "03f2bbb121a522409467c042d3cc906abef9e760",
+ "last_verified_live_commit": "c07d1acbd8014e31cc0f961e21f7258cf9b369c6",
  "last_verified_sync_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
  "live_sync_error": null,
  "live_sync_pending": false,

@@ -1,0 +1,30 @@
+{
+  "background": {
+    "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+    "execution_policy": "danger-full-access",
+    "model": null
+  },
+  "branch": "ar/C004-10ep",
+  "created_at": "2026-12-22T02:33:32Z",
+  "goal": "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate C004 (10ep screening stage). Parent checkpoint: 6d0fef9634f0. Working branch: ar/C004-10ep. FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, autoresearch-lifecycle/LEDGER.md and the latest reports under autoresearch-lifecycle/reports/. Previous candidate failure context: Previous candidate C003 ended superseded. C003 candidate b79971f5e04e ('Extend the H6-AR paired-data affine A anchor from old class means to one antithetic covariance-aware QMC probe') passed the OLD seed-0-only 10ep screen (search_score 1.0666; P0 mean d=+1.27/+0.426/+1.69 cov 7/10, P3 mean d=+1.47/+0.885/+0.19 cov 14/20) but its 30ep validation (launched under the old rule with seeds 0,1,2) was aborted 2026-12-22 ~02:30Z when the 2-seed policy superseded it. It has NOT been screened under the 2-seed rule. Top lead for the next candidate: re-evaluate this covariance-aware affine anchor under seeds 0 and 1 at 10ep, building on the retained C001 ridge-affine checkpoint 6d0fef9 and the C001/C002 30ep failure lessons.. Objective: design, implement and measure H6-internal algorithmic changes behind the stable --h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. Priority research directions: (A) boundary-local A-map dynamics / optimizer-scheduler continuity, (B) support-extrapolation-aware A fitting, then (C) composition-aware Gaussian transport, (D) discriminative LEBT basis geometry, (E) APG exposure diagnostics; any new source-grounded direction is allowed. Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose mathematical roles complement each other; keep changes in the approved scope; then call finish exactly once with a precise description. The verify command runs a real 10ep P0/P3 screen on the GPU server (about 35 minutes) and guard checks identity/activation/tests; do NOT launch training yourself. Promotion to 30ep happens only when a finished trial passes the frozen 10ep gate: all three canonical metrics strictly beat matched B0-H6WEIGHT and terminal per-task coverage is >=70% on BOTH P0 and P3. When that happens the outer controller stops this run and continues the candidate lifecycle. Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after finish or block, exit immediately.",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_guard.py --stage 10ep",
+  "max_iterations": null,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_verify.py --stage 10ep",
+    "direction": "higher",
+    "json_key": "search_score",
+    "name": "search_score"
+  },
+  "mode": "background",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "9d9420f4531a4fbfb8b7ec5bb6bb6b08",
+  "schema_version": 2,
+  "scope": [
+    "src/approach",
+    "fsccl74/run_h6_reset.py",
+    "tests",
+    "research/h6_autoresearch"
+  ],
+  "target": 100,
+  "timeout_seconds": 5400
+}

@@ -5,8 +5,7 @@
   "kind": "foundation",
   "note": "C001 trial #5 source (6d0fef9) + 2-seed harness + B0 10ep seed1 reference",
   "search_score": 0.798412,
-  "sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
-  "updated_at": "2026-12-22T03:13:52Z"
+  "sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c"
  },
  "blocked_reason": null,
  "candidates": {
@@ -178,8 +177,7 @@
     "6d0fef9634f082da5b3d98537e6c38c7dac64e49",
     "98484b365b2a7fa5e1f72dacc727a5f8efb2b582",
     "c741d74d900cd56b45cd64e8da6373cd33188941"
-   ],
-   "updated_at": "2026-12-21T20:03:05Z"
+   ]
   },
   "C002": {
    "baseline_metric": 1.080264,
@@ -269,8 +267,7 @@
    ],
    "trials_seen": [
     "0c466c1e884bd5f365de874f11710e4d78059350"
-   ],
-   "updated_at": "2026-12-22T01:23:47Z"
+   ]
   },
   "C003": {
    "baseline_metric": 1.080264,
@@ -340,8 +337,7 @@
    ],
    "trials_seen": [
     "b79971f5e04ec98fffeff1b654de7a50987e9025"
-   ],
-   "updated_at": "2026-12-22T02:08:24Z"
+   ]
   },
   "C004": {
    "baseline_metric": 0.798412,
@@ -357,8 +353,7 @@
    "run_id": "a62438633d24416db9d7fe83964bd792",
    "status": "stage10_running",
    "trials": [],
-   "trials_seen": [],
-   "updated_at": "2026-12-22T03:55:31Z"
+   "trials_seen": []
   }
  },
  "consecutive_errors": 0,

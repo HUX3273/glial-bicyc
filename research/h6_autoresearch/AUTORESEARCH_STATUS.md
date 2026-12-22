@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:24:01Z
+Generated (snapshot): 2026-12-22T14:24:41Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T14:24:01Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:23:36Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-22T14:24:23Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5ea5c5146515` |
+| last_verified_live_commit (previous) | `6f68c6acd129` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,11 +83,10 @@ Generated (snapshot): 2026-12-22T14:24:01Z
 | D0010 | 2026-12-22T13:22:06Z | C007 | 10ep | STAGE_PASSED | 6 | `92bcdb93f966` |
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 
-## Latest events (last 12 of 1339)
+## Latest events (last 12 of 1340)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1328 | 2026-12-22T14:19:18Z | STATE_TRANSITION | C007 | 30ep | None | DESIGNING_CANDIDATE |
 | 1329 | 2026-12-22T14:19:18Z | STATE_TRANSITION | C007 | 30ep | None | IMPLEMENTING_CANDIDATE |
 | 1330 | 2026-12-22T14:19:18Z | CANDIDATE_CREATED | C008 | 10ep | None | created |
 | 1331 | 2026-12-22T14:19:19Z | AGENT_STARTED | C008 | 10ep | None | RUNNING |
@@ -99,6 +98,7 @@ Generated (snapshot): 2026-12-22T14:24:01Z
 | 1337 | 2026-12-22T14:22:25Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1338 | 2026-12-22T14:23:21Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 | 1339 | 2026-12-22T14:24:01Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1340 | 2026-12-22T14:24:41Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

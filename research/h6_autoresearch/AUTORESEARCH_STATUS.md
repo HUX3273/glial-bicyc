@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T10:54:43Z
+Generated (snapshot): 2026-12-22T10:57:22Z
 
 ## Controller
 
@@ -17,7 +17,7 @@ Generated (snapshot): 2026-12-22T10:54:43Z
 | heartbeat freshness | **MISSING** (age n/a s, stale after 900 s) |
 | process_alive (as of heartbeat) | False |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c0292e69fe18` |
+| last_verified_live_commit (previous) | `0c8b3b5e0b1f` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -34,7 +34,7 @@ Generated (snapshot): 2026-12-22T10:54:43Z
 | cells completed / total | **0 / 2** |
 | current_cell_status | NOT_STARTED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-22T08:17:21Z", "candidate": "C005", "evidence_commit": null, "gate_pass": true, "gate_policy": "v2", "stage": "10ep", "vector": {"P0.d_A_inc": 0.2947519841269841, "P0.d_A_last": 1.0200000000000014, "P0.d_F_last": 1.0200000000000005, "P3.d_A_inc": 0.47038475286752757, "P3.d_A_last": 1.0599999999999996, "P3.d_F_last": 0.7949999999999999}, "verdict": "STAGE_PASSED"}` |
+| last_stage_gate | `{"at": "2026-12-22T08:17:21Z", "candidate": "C005", "decision_id": "D0009", "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137", "gate_pass": false, "gate_policy": "v2", "reasons": ["catastrophic coverage P0=0.40 < 0.50", "P0 coverage 0.40 < 0.50"], "stage": "30ep", "vector": {"P0.d_A_inc": 0.022277777777777175, "P0.d_A_last": -0.28999999999999915, "P0.d_F_last": -0.589999999999999, "P3.d_A_inc": 0.3578505601510713, "P3.d_A_last": 0.9599999999999991, "P3.d_F_last": 0.03500000000000014}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `7ba6945644a3` |
 

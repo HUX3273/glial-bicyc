@@ -1,0 +1,56 @@
+{
+ "artifacts": {
+  "report_sha256": "3898e990d656731df365f5f95f1238ea8f19c2b9c456cb045dfb1c00a47451f9",
+  "result_sha256": "75cf2716ed75705916a5783e0b5fe3370135bd37cda99ffd72672681a0bc6ebf"
+ },
+ "bundle_kind": "stage_result",
+ "candidate_id": "C005",
+ "code_sha": "b5fbe4b52064a20b081bfd24b495bf7666c7d00d",
+ "code_source_manifest_n_files": null,
+ "code_source_manifest_sha256": "63d0929dd163918b8bfc8c872e374366731270801bfa834fbcba0de926839f4e",
+ "created_utc": "2026-12-22T10:19:43Z",
+ "epochs": 30,
+ "evaluator": {
+  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+  "path": "src/official_metrics.py",
+  "sha256": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+ },
+ "evidence_scope": null,
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_pass": false,
+ "gate_policy": "v2",
+ "gate_reasons": [
+  "catastrophic coverage P0=0.40 < 0.50",
+  "P0 coverage 0.40 < 0.50"
+ ],
+ "gate_rule": "v2_confirmation: integrity OK AND no catastrophic degradation AND at least 4 of 6 mean deltas > 0 AND mean terminal coverage >= 50% on both P0 and P3",
+ "gate_verdict": "ALGORITHM_GATE_FAILED",
+ "historical_seed_policy": "two_seed_v2",
+ "notes": "Recovered read-only from existing archived server/local artifacts; no C005 experiment rerun, no value reconstructed from summaries.",
+ "parent_sha": "cfe3886d6e713146ed96093ac176d639573839ac",
+ "protocols": [
+  "P0",
+  "P3"
+ ],
+ "remote_run": null,
+ "schema_version": 1,
+ "search_score": null,
+ "seed_policy_version": "two_seed_v2",
+ "seeds": [
+  0,
+  1
+ ],
+ "source_artifact": null,
+ "stage": "30ep",
+ "stage_config_sha256": "99b8efc464609ae6c16a709d6af6af43c4368dd11fe480c6eedbe7431ac37ba3",
+ "variant": "H6-AR",
+ "vector": {
+  "P0.d_A_inc": 0.022277777777777175,
+  "P0.d_A_last": -0.28999999999999915,
+  "P0.d_F_last": -0.589999999999999,
+  "P3.d_A_inc": 0.3578505601510713,
+  "P3.d_A_last": 0.9599999999999991,
+  "P3.d_F_last": 0.03500000000000014
+ },
+ "worktree": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/b5fbe4b52064"
+}

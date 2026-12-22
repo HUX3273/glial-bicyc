@@ -624,6 +624,27 @@ class NativeAgent:
         info = discover_agent_command(self.cfg, self.env)
         return info
 
+    def child_env(self, acfg=None):
+        """Build the child CLI environment with host auth handover applied.
+
+        The desktop sidecar normally injects the at-rest key when it spawns a
+        CLI.  A standalone controller instead uses a dedicated CLI profile
+        created once via `codebuddy /login`.  Point the child at that profile
+        and strip host-only flags that would disable its own token restore.
+        Credentials are never written to repository files or logs.
+        """
+        acfg = acfg or self.acfg
+        env = dict(self.env)
+        for key in acfg.get("auth_env_strip") or []:
+            env.pop(str(key), None)
+        cfg_dir = str(acfg.get("config_dir") or "").strip()
+        if cfg_dir:
+            env["CODEBUDDY_CONFIG_DIR"] = cfg_dir
+        auth_file = str(acfg.get("auth_file_path") or "").strip()
+        if auth_file:
+            env["CODEBUDDY_AUTH_FILE_PATH"] = auth_file
+        return env
+
     def _base_args(self, schema, acfg, session_id=None, resume=False):
         args = ["-p", "--output-format", str(acfg.get("output_format", "json"))]
         if acfg.get("structured_output", True):
@@ -681,8 +702,7 @@ class NativeAgent:
         record["command"] = [str(c) for c in info["command"]] + [a if len(a) < 200 else a[:120] + "...(schema/args)" for a in args]
         (run_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
         _write_record(run_dir, record)
-        env = dict(self.env)
-        # never echo credentials into logs; environment is inherited for auth handover
+        env = self.child_env(acfg)
         t0 = time.time()
         try:
             proc = subprocess.Popen(cmd, cwd=str(self.repo_root), env=env,
@@ -817,3 +837,80 @@ def environment_report(repo_root=None, lifecycle_dir=None, cfg=None):
         "legacy_skill_cli_present": (pathlib.Path(os.path.expanduser("~")) /
                                      ".agents/skills/codex-autoresearch/scripts/autoresearch.py").is_file(),
     }
+
+
+def auth_probe(repo_root=None, lifecycle_dir=None, cfg=None, timeout=120):
+    """One-shot headless auth check; returns a sanitized status record.
+
+    Uses the same resolved binary and child environment as a real research
+    invocation, but issues a trivial prompt.  No credential value is returned.
+    """
+    cfg = cfg if cfg is not None else C.CFG
+    acfg = agent_cfg(cfg)
+    info = discover_agent_command(cfg)
+    out = {"ok": False, "status": "AGENT_AUTH_REQUIRED", "adapter_kind": acfg.get("kind"),
+           "binary": info.get("binary"), "config_dir": acfg.get("config_dir") or None,
+           "auth_file_path": acfg.get("auth_file_path") or None}
+    if not info.get("found"):
+        out["status"] = AGENT_NOT_FOUND
+        out["error"] = "native agent CLI not found"
+        return out
+    agent = NativeAgent(repo_root or C.ROOT, lifecycle_dir or pathlib.Path(C.ROOT) / "autoresearch-lifecycle",
+                        cfg=cfg)
+    cmd = list(info["command"]) + ["-p", "Reply with exactly: OK", "--output-format", "json",
+                                   "--max-turns", "1", "--tools", ""]
+    if acfg.get("setting_sources"):
+        cmd += ["--setting-sources", str(acfg["setting_sources"])]
+    if acfg.get("strict_mcp", True):
+        cmd += ["--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
+    try:
+        proc = subprocess.run(cmd, cwd=str(repo_root or C.ROOT), input=b"Reply with exactly: OK",
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
+                              env=agent.child_env(acfg), creationflags=NO_WINDOW)
+        text = (proc.stdout or b"").decode("utf-8", "replace") + "\n" + \
+               (proc.stderr or b"").decode("utf-8", "replace")
+        low = text.lower()
+        if any(str(m).lower() in low for m in acfg.get("auth_error_markers") or []):
+            out["status"] = AGENT_AUTH_REQUIRED
+            out["error"] = _sanitize_output(text, 400)
+            return out
+        if proc.returncode != 0:
+            out["status"] = AGENT_EXIT_ERROR
+            out["error"] = _sanitize_output(text, 400)
+            return out
+        if "OK" not in text:
+            out["status"] = AGENT_PROTOCOL_ERROR
+            out["error"] = _sanitize_output(text, 400)
+            return out
+        out["ok"] = True
+        out["status"] = "AUTH_OK"
+        return out
+    except subprocess.TimeoutExpired:
+        out["status"] = AGENT_TIMEOUT
+        out["error"] = "auth probe timed out after %ss" % timeout
+        return out
+    except Exception as exc:  # noqa: BLE001
+        out["status"] = AGENT_NOT_FOUND
+        out["error"] = _sanitize_output(exc, 400)
+        return out
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ("-h", "--help"):
+        print("usage: native_agent.py auth-probe [--root DIR] [--timeout SEC]")
+        return 0
+    if argv[0] != "auth-probe":
+        print("unknown command %r" % argv[0]); return 2
+    root = pathlib.Path(C.ROOT)
+    timeout = 120
+    if "--root" in argv:
+        root = pathlib.Path(argv[argv.index("--root") + 1])
+    if "--timeout" in argv:
+        timeout = int(argv[argv.index("--timeout") + 1])
+    print(json.dumps(auth_probe(repo_root=root, timeout=timeout), indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

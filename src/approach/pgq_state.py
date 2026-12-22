@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 import warnings
@@ -312,7 +313,8 @@ class QuadratureState:
     """Per-run quadrature state for PGQ (persistent) or QMC-GC (control)."""
 
     def __init__(self, mode: str, N: int, S: int, run_seed: int, device,
-                 diag_path: str = "", eval_diag_path: str = ""):
+                 diag_path: str = "", eval_diag_path: str = "",
+                 composition_residual_enabled: bool = False):
         if mode not in ("persistent", "qmc_gaussian_closure"):
             raise ValueError(f"unsupported quadrature mode {mode!r}")
         self.mode = str(mode)
@@ -322,6 +324,12 @@ class QuadratureState:
         self.device = device
         self.diag_path = str(diag_path or "")
         self.eval_diag_path = str(eval_diag_path or "")
+        # C006: H6-AR alone carries a compact non-Gaussian closure residual.
+        # Other QMC-GC uses remain the matched Gaussian-closure control.
+        self.composition_residual_enabled = (
+            bool(composition_residual_enabled) and self.mode == "qmc_gaussian_closure")
+        self.closure_residuals = {}  # class -> {feature direction, signed skew}
+        self.composition_effect_count = 0
         self.seed = derive_quadrature_seed(self.run_seed, self.S)
         self.Z, self.design_meta = make_quadrature_design(self.N, self.S, self.seed)
         self._Z_cache = {}
@@ -331,6 +339,135 @@ class QuadratureState:
         self.last_meta = {}
         self._eval_calls = {}
 
+    @staticmethod
+    def _apply_rank1_skew_residual(Z: torch.Tensor, direction: torch.Tensor,
+                                   skew: float):
+        """Add a moment-preserving first-order Cornish-Fisher skew correction.
+
+        ``direction`` is a unit direction in standard-normal coordinates.  The
+        quadratic Hermite term is residualized against the full finite design,
+        then combined with that direction under a variance-normalizing scale.
+        Thus the corrected cloud keeps the design's zero mean and identity
+        covariance while carrying a compact third-moment residual.
+        """
+        z = Z.detach().float()
+        q = direction.detach().to(device=z.device, dtype=z.dtype).reshape(-1)
+        q_norm = q.norm()
+        if (not torch.isfinite(q).all() or not torch.isfinite(q_norm)
+                or float(q_norm) <= torch.finfo(z.dtype).eps
+                or not math.isfinite(float(skew))
+                or abs(float(skew)) <= torch.finfo(z.dtype).eps):
+            return z, {"applied": False, "rms": 0.0, "skew": float(skew)}
+        q = q / q_norm
+        zc = z - z.mean(dim=0, keepdim=True)
+        v = zc @ q
+        v = v - v.mean()
+        v_var = v.var(unbiased=True)
+        if not torch.isfinite(v_var) or float(v_var) <= torch.finfo(z.dtype).eps:
+            return z, {"applied": False, "rms": 0.0, "skew": float(skew)}
+        v = v / torch.sqrt(v_var)
+
+        h2 = v.square()
+        h2 = h2 - h2.mean()
+        n_denom = float(max(1, z.shape[0] - 1))
+        linear_coeff = zc.t() @ h2 / n_denom
+        residual = h2 - zc @ linear_coeff
+        residual = residual - residual.mean()
+        residual_var = residual.square().sum() / n_denom
+        if not torch.isfinite(residual_var) or float(residual_var) <= torch.finfo(z.dtype).eps:
+            return z, {"applied": False, "rms": 0.0, "skew": float(skew)}
+
+        # For a standard normal, E[(z + beta * (z^2 - 1))^3] = 6 beta
+        # to first order.  The hypot scale keeps the corrected coordinate's
+        # variance at one without a hand-tuned residual-strength constant.
+        beta = float(skew) / 6.0
+        residual_sd = math.sqrt(max(0.0, float(residual_var)))
+        scaled_beta = beta * residual_sd
+        scale = math.hypot(1.0, scaled_beta)
+        weight_v = 1.0 / scale
+        weight_r = (beta / scale if math.isfinite(scaled_beta)
+                    else math.copysign(1.0 / max(residual_sd, 1e-12), beta))
+        v_corrected = weight_v * v + weight_r * residual
+        delta = v_corrected - v
+        z_corrected = zc + delta.unsqueeze(1) * q.unsqueeze(0)
+        effect_rms = float(delta.square().mean().sqrt())
+        return z_corrected, {
+            "applied": effect_rms > torch.finfo(z.dtype).eps,
+            "rms": effect_rms,
+            "skew": float(skew),
+        }
+
+    @torch.no_grad()
+    def update_closure_residual(self, c: int, samples: torch.Tensor):
+        """Store the dominant signed marginal-skew residual after moment closure.
+
+        The feature-space direction is compact (S floats per class).  It is
+        transformed into the next Gaussian's standardized coordinates when the
+        next QMC cloud is generated, so covariance processing remains owned by
+        the existing H6 closure path.
+        """
+        c = int(c)
+        if not self.composition_residual_enabled:
+            return {"updated": False, "skew_residual_norm": 0.0}
+        y = samples.detach().float()
+        if y.ndim != 2 or y.shape[1] != self.S or y.shape[0] < 2:
+            self.closure_residuals.pop(c, None)
+            return {"updated": False, "skew_residual_norm": 0.0}
+        centered = y - y.mean(dim=0, keepdim=True)
+        m2 = centered.square().mean(dim=0)
+        m3 = centered.pow(3).mean(dim=0)
+        eps = torch.finfo(y.dtype).eps
+        marginal_skew = m3 / (m2.clamp_min(eps).sqrt().pow(3) + eps)
+        skew_norm = marginal_skew.norm()
+        if not torch.isfinite(marginal_skew).all() or not torch.isfinite(skew_norm):
+            self.closure_residuals.pop(c, None)
+            return {"updated": False, "skew_residual_norm": 0.0}
+        if float(skew_norm) <= 1e-6:
+            self.closure_residuals.pop(c, None)
+            return {"updated": False, "skew_residual_norm": float(skew_norm)}
+        direction = marginal_skew / skew_norm
+        projected = centered @ direction
+        projected_var = projected.square().mean().clamp_min(eps)
+        signed_skew = float(projected.pow(3).mean() / (projected_var.sqrt().pow(3) + eps))
+        if not math.isfinite(signed_skew) or abs(signed_skew) <= 1e-6:
+            self.closure_residuals.pop(c, None)
+            return {"updated": False, "skew_residual_norm": float(skew_norm)}
+        self.closure_residuals[c] = {
+            "direction": direction.detach().to("cpu", dtype=torch.float32).clone(),
+            "skew": signed_skew,
+        }
+        return {
+            "updated": True,
+            "skew_residual_norm": float(skew_norm),
+            "skew": signed_skew,
+        }
+
+    def _record_composition_effect(self, effect: dict):
+        """Write one PGQ JSONL row for each nonzero residual injection.
+
+        The frozen remote runner exposes nonempty PGQ line counts as its
+        mechanism counters, so these rows make real residual contributions
+        distinguishable from the ordinary per-task PGQ records.
+        """
+        self.composition_effect_count += 1
+        if not self.diag_path:
+            return
+        rec = {
+            "mode": self.mode,
+            "phase": "composition_skew_effect",
+            "composition_skew": float(effect.get("skew", 0.0)),
+            "composition_effect_rms": float(effect.get("rms", 0.0)),
+            "timestamp": time.time(),
+        }
+        try:
+            d = os.path.dirname(os.path.abspath(self.diag_path))
+            if d:
+                os.makedirs(d, exist_ok=True)
+            with open(self.diag_path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+        except Exception as exc:
+            print(f"[pgq-diag] composition effect append failed: {exc!r}", flush=True)
+
     # ------------------------------------------------------------------ helpers
     def _Z_on(self, device):
         key = str(device)
@@ -338,7 +475,8 @@ class QuadratureState:
             self._Z_cache[key] = self.Z.to(device=device, dtype=torch.float32)
         return self._Z_cache[key]
 
-    def cloud_from_gaussian(self, mu: torch.Tensor, cov: torch.Tensor):
+    def cloud_from_gaussian(self, mu: torch.Tensor, cov: torch.Tensor,
+                            class_id: int | None = None):
         """Return (X_on_device, meta) for X = mu + Z L^T with existing safe-Cholesky."""
         mu_f = mu.detach().float()
         cov_f = cov.detach().float()
@@ -346,6 +484,15 @@ class QuadratureState:
             raise RuntimeError("non-finite Gaussian state in cloud_from_gaussian")
         L, jitter, fallback = safe_cholesky_pgq(cov_f)
         Z = self._Z_on(mu_f.device)
+        effect = None
+        if (class_id is not None and self.composition_residual_enabled
+                and int(class_id) in self.closure_residuals):
+            residual = self.closure_residuals[int(class_id)]
+            direction_feature = residual["direction"].to(device=mu_f.device, dtype=torch.float32)
+            direction_standard = torch.linalg.solve_triangular(
+                L, direction_feature.reshape(-1, 1), upper=False).reshape(-1)
+            Z, effect = self._apply_rank1_skew_residual(
+                Z, direction_standard, float(residual["skew"]))
         with torch.no_grad():
             X = mu_f.unsqueeze(0) + Z @ L.t()
         if not torch.isfinite(X).all():
@@ -355,11 +502,18 @@ class QuadratureState:
             "fallback": bool(fallback),
             "cloud_hash": tensor_sha256(X),
         }
+        if effect is not None:
+            meta.update({
+                "composition_residual_applied": bool(effect["applied"]),
+                "composition_effect_rms": float(effect["rms"]),
+                "composition_skew": float(effect["skew"]),
+            })
         return X, meta
 
     def on_birth(self, c: int, mu: torch.Tensor, cov: torch.Tensor, task: int):
         """Initialise class c at birth from its stored Gaussian (both modes identical)."""
         c = int(c)
+        self.closure_residuals.pop(c, None)
         X, meta = self.cloud_from_gaussian(mu, cov)
         h = meta["cloud_hash"]
         if self.mode == "persistent":
@@ -413,7 +567,7 @@ class QuadratureState:
             self.last_meta[c] = meta
             return Y, meta
         # matched QMC-GC control: regenerate from stored Gaussian, map, discard
-        Xd, meta = self.cloud_from_gaussian(mu, cov)
+        Xd, meta = self.cloud_from_gaussian(mu, cov, class_id=c)
         with torch.no_grad():
             Y = A_g(Xd)
         Y = Y.detach().float()
@@ -422,6 +576,12 @@ class QuadratureState:
         h = tensor_sha256(Y)
         meta = dict(meta)
         meta.update({"mode": self.mode, "mapped_hash": h, "input_hash": meta.get("cloud_hash")})
+        if bool(meta.get("composition_residual_applied", False)):
+            effect = {
+                "skew": float(meta.get("composition_skew", 0.0)),
+                "rms": float(meta.get("composition_effect_rms", 0.0)),
+            }
+            self._record_composition_effect(effect)
         self.cloud_hashes[c] = h
         self.last_meta[c] = meta
         return Y, meta

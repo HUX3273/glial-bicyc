@@ -133,6 +133,53 @@ class TestR341PGQ(unittest.TestCase):
         self.assertLess(float((Ya.mean(0) - mu).norm() / max(float(mu.norm()), 1e-12)), 1e-4)
         self.assertLess(cov_fro(torch.cov(Ya.t()), cov), 1e-4)
 
+    # ---- 4b. C006 moment-preserving composition residual ------------------
+    def test_4b_rank1_skew_residual_preserves_gaussian_moments(self):
+        N, S = 1024, 8
+        Z, _ = make_quadrature_design(N, S, derive_quadrature_seed(23, S))
+        direction = torch.arange(1, S + 1, dtype=torch.float32)
+        corrected, effect = QuadratureState._apply_rank1_skew_residual(
+            Z, direction, skew=0.6)
+        self.assertTrue(effect["applied"])
+        self.assertGreater(effect["rms"], 0.0)
+        self.assertLess(float(corrected.mean(0).abs().max()), 1e-5)
+        self.assertLess(cov_fro(torch.cov(corrected.t()), torch.eye(S)), 2e-4)
+        q = direction / direction.norm()
+        skew_before = float((Z @ q).pow(3).mean())
+        skew_after = float((corrected @ q).pow(3).mean())
+        self.assertGreater(skew_after, skew_before)
+
+    def test_4c_h6ar_closure_residual_is_carried_only_when_enabled(self):
+        N, S = 1024, 8
+        enabled = QuadratureState(
+            "qmc_gaussian_closure", N, S, 29, torch.device("cpu"),
+            composition_residual_enabled=True)
+        control = QuadratureState("qmc_gaussian_closure", N, S, 29, torch.device("cpu"))
+        mu = torch.zeros(S)
+        cov = spd(S, 31)
+        enabled.on_birth(0, mu, cov, 0)
+        control.on_birth(0, mu, cov, 0)
+        L, _, _ = safe_cholesky_pgq(cov)
+        z = enabled.Z.clone()
+        z[:, 0] = z[:, 0] + 0.6 * (z[:, 0].square() - 1.0)
+        non_gaussian = mu.unsqueeze(0) + z @ L.t()
+        update = enabled.update_closure_residual(0, non_gaussian)
+        self.assertTrue(update["updated"])
+        self.assertIn(0, enabled.closure_residuals)
+        self.assertFalse(control.update_closure_residual(0, non_gaussian)["updated"])
+
+        mapped, meta = enabled.map_class(
+            0, mu, cov, lambda x: x, torch.device("cpu"))
+        baseline, baseline_meta = control.map_class(
+            0, mu, cov, lambda x: x, torch.device("cpu"))
+        self.assertTrue(meta["composition_residual_applied"])
+        self.assertGreater(meta["composition_effect_rms"], 0.0)
+        self.assertFalse(baseline_meta.get("composition_residual_applied", False))
+        self.assertGreater(float((mapped - baseline).norm()), 0.0)
+        self.assertLess(float(mapped.mean(0).norm()), 1e-4)
+        self.assertLess(cov_fro(torch.cov(mapped.t()), cov), 2e-4)
+        self.assertEqual(control.closure_residuals, {})
+
     # ---- 5. nonlinear mechanism separation ---------------------------------
     def test_5_nonlinear_two_hop_separation(self):
         N, S = 1024, 16

@@ -272,6 +272,50 @@ class TestLifecycleSessionMode(NativeFixture):
         self.assertIn("POSTMORTEM_RECORDED", [e["event"] for e in L.LIVE.events()])
 
 
+class TestFusedEvolveTask(unittest.TestCase):
+    """One evolve task lands postmortem AND designs/implement the successor."""
+
+    def test_fused_evolve_task_carries_both_halves_and_rejects_partial_output(self):
+        failed = {"id": "C810", "postmortem_stage": "10ep",
+                  "postmortem_verdict": R.ALGORITHM_GATE_FAILED,
+                  "candidate_sha": "a" * 40, "parent_sha": "b" * 40,
+                  "direction": "E", "hypothesis": "old hypothesis",
+                  "failure_context": "P0 coverage dropped",
+                  "stage10_summary": {"delta": {"P0": {"d_A_last": -0.5}}}}
+        nxt = {"id": "C811", "parent_sha": "a" * 40, "parent_candidate": "C810",
+               "branch": "ar/C811-10ep", "direction": "E", "hypothesis": "new hypothesis",
+               "failure_context": "P0 coverage dropped", "status": "new"}
+        state = {"candidates": {"C810": failed, "C811": nxt},
+                 "pending_postmortem": "C810", "current_candidate": "C811",
+                 "next_index": 12, "last_failed_candidate": "C810",
+                 "controller": {"run_id": "test-run"}}
+        with mock.patch.dict(L.C.CFG["native_agent"], {"fused_evolve": True}):
+            self.assertTrue(L._fused_evolve_enabled())
+            task = L.build_evolve_task(state, failed, nxt)
+        self.assertEqual(task["kind"], "evolve")
+        self.assertEqual(task["failed_candidate_id"], "C810")
+        self.assertEqual(task["next_candidate_id"], "C811")
+        self.assertEqual(task["postmortem"]["candidate_id"], "C810")
+        self.assertEqual(task["candidate"]["candidate_id"], "C811")
+        self.assertEqual(task["output_schema"]["mode"], "single_flat_json_object")
+        self.assertFalse(L._evolve_output_complete(_valid_postmortem_output("C810"))[0])
+        self.assertFalse(L._evolve_output_complete(_valid_candidate_output("C811"))[0])
+        fused = dict(_valid_postmortem_output("C810"))
+        fused.update(_valid_candidate_output("C811"))
+        self.assertTrue(L._evolve_output_complete(fused)[0])
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            life = pathlib.Path(tmp.name) / "lifecycle"
+            rec = SA.write_task(life, task, kind="evolve", candidate_id="C811", attempt=1)
+            self.assertEqual(SA.read_task(life, rec["task_id"])["task"]["kind"], "evolve")
+            claim = SA.claim_task(life, task_id=rec["task_id"], agent_session_id="worker")
+            ok, errs = SA.submit_output(life, rec["task_id"], fused, claim_token=claim["claim_token"])
+            self.assertTrue(ok, errs)
+            self.assertEqual(SA.read_output(life, rec["task_id"])["output"]["candidate_id"], "C811")
+        finally:
+            tmp.cleanup()
+
+
 def _git_head(repo):
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), stdout=subprocess.PIPE,
                           check=True).stdout.decode().strip()

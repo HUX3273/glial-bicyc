@@ -2079,6 +2079,156 @@ def maybe_run_postmortem(state):
     return True
 
 
+# --------------------------------------------------------------------------
+# Fused evolve task: postmortem landing + next-candidate design in ONE task
+# --------------------------------------------------------------------------
+# The single scheduled `H6 Autoresearch — in-app Agent task worker` automation
+# claims one `evolve` task and submits ONE structured output containing both
+# halves.  Failure analysis and successor implementation are never dispatched
+# as two separate queue tasks or two separate scheduled automations.
+_EVOLVE_POSTMORTEM_KEYS = (
+    "analysis_summary", "validated_facts", "falsified_hypotheses",
+    "active_but_ineffective_mechanisms", "short_vs_long_horizon",
+    "protocol_differences", "lessons", "unresolved_questions",
+    "recommended_next_directions", "do_not_repeat",
+)
+_EVOLVE_CANDIDATE_KEYS = (
+    "candidate_id", "status", "scientific_hypothesis", "mathematical_derivation",
+    "mechanism_design", "predicted_effects", "falsification_conditions",
+    "implementation_summary", "changed_files", "verification_plan",
+    "knowledge_contribution", "research_notes",
+)
+
+
+def _fused_evolve_enabled():
+    return _agent_mode() == "session" and bool((C.CFG.get("native_agent") or {}).get("fused_evolve", False))
+
+
+def build_evolve_task(state, failed_cand, next_cand):
+    """One task payload fusing the failed candidate's postmortem and the successor brief."""
+    pm = build_postmortem_task(state, failed_cand)
+    cd = build_candidate_task(state, next_cand)
+    return {
+        "kind": "evolve",
+        "failed_candidate_id": failed_cand["id"],
+        "next_candidate_id": next_cand["id"],
+        "output_schema": {
+            "mode": "single_flat_json_object",
+            "rule": "Return ONE JSON object with BOTH the postmortem fields and the candidate fields. "
+                    "Both halves are required; a partial output is rejected atomically.",
+            "postmortem_fields": list(_EVOLVE_POSTMORTEM_KEYS),
+            "candidate_fields": list(_EVOLVE_CANDIDATE_KEYS),
+            "candidate_status": "IMPLEMENTATION_READY",
+        },
+        "postmortem": pm,
+        "candidate": cd,
+    }
+
+
+def _evolve_output_complete(out):
+    """Both halves must be present before any part is landed."""
+    if not isinstance(out, dict):
+        return False, "evolve output is not a JSON object"
+    has_pm = bool(str(out.get("analysis_summary") or "").strip()) or bool(out.get("lessons"))
+    has_cd = (str(out.get("status") or "").strip() == "IMPLEMENTATION_READY"
+              and bool(str(out.get("scientific_hypothesis") or "").strip())
+              and isinstance(out.get("changed_files"), list))
+    if not has_pm:
+        return False, "evolve output missing postmortem analysis_summary/lessons"
+    if not has_cd:
+        return False, "evolve output missing candidate IMPLEMENTATION_READY/scientific_hypothesis/changed_files"
+    return True, None
+
+
+def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=None, meta=None):
+    """Atomically land the postmortem knowledge and apply the successor implementation."""
+    ok, err = _evolve_output_complete(out)
+    if not ok:
+        next_cand["agent_feedback"] = "fused evolve output rejected: %s" % err
+        next_cand["last_agent_error"] = {"kind": "EVOLVE_OUTPUT_INCOMPLETE", "message": err,
+                                         "attempt": attempt, "utc": utc()}
+        log_event(state, "evolve_output_rejected", candidate_id=next_cand["id"],
+                  event_result="INVALID", attempt=attempt, error=err)
+        live_event("EVOLVE_OUTPUT_REJECTED", candidate_id=next_cand["id"], stage="10ep",
+                   outcome="INVALID", error=err, details={"attempt": attempt, "feedback": err[:400]})
+        if attempt >= _agent_max_attempts():
+            _pause_native_agent(state, next_cand, "AGENT_RETRY_EXHAUSTED",
+                                "fused evolve output invalid %d attempts; last=%s" % (attempt, err))
+            return
+        delay = _agent_backoff(attempt)
+        next_cand["status"] = "agent_retry"
+        next_cand["retry_after_epoch"] = time.time() + delay
+        next_cand["updated_at"] = utc()
+        save_state(state)
+        live_sync_candidate(next_cand, "10ep", error="fused evolve output rejected: %s" % err[:300])
+        live_card(next_cand)
+        log("fused evolve output rejected attempt=%d (%s); retry in %ss" % (attempt, err, delay))
+        return
+    pm_out = {k: out.get(k) for k in _EVOLVE_POSTMORTEM_KEYS if k in out}
+    apply_postmortem_output(state, failed_cand, pm_out, task["postmortem"], attempt, rec=rec)
+    apply_agent_output(state, next_cand, out, rec or {}, attempt, meta=meta)
+
+
+def maybe_run_evolve(state):
+    """Run the single fused postmortem+successor task; returns True when landed."""
+    pm = state.get("pending_postmortem")
+    failed_cand = (state.get("candidates") or {}).get(pm) if pm else None
+    next_cand = (state.get("candidates") or {}).get(state.get("current_candidate"))
+    if failed_cand is None or next_cand is None:
+        state["evolve_task_id"] = None
+        state["pending_postmortem"] = None
+        save_state(state)
+        return True
+    evolve_task_id = state.get("evolve_task_id")
+    if evolve_task_id:
+        sub = SA.read_output(LIFECYCLE, evolve_task_id)
+        if sub is None:
+            live_event("EVOLVE_TASK_WAITING", candidate_id=next_cand["id"], stage="10ep",
+                       outcome="WAITING", details={"task_id": evolve_task_id,
+                                                   "failed_candidate_id": failed_cand["id"],
+                                                   "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
+            return False
+        state["evolve_task_id"] = None
+        attempt = int(next_cand.get("agent_attempts", 1))
+        task = SA.read_task(LIFECYCLE, evolve_task_id) or {}
+        rec = {
+            "attempt_dir": str(SA.tasks_dir(LIFECYCLE) / evolve_task_id),
+            "session_id": sub.get("claimed_by"), "agent_binary": "in-app-agent-session",
+            "agent_version": None, "elapsed_sec": None,
+            "result_meta": {"task_id": evolve_task_id, "adapter_kind": "in_app_session",
+                            "agent_invocation_id": evolve_task_id},
+        }
+        apply_evolve_output(state, failed_cand, next_cand, sub.get("output") or {},
+                            task.get("task") or {}, attempt, rec=rec, meta=sub)
+        return True
+    # Create the successor and prepare its branch, then dispatch ONE fused task.
+    try:
+        prepare_candidate_branch(state, next_cand)
+        sync_harness_into_branch(state, next_cand)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("prepare fused evolve branch failed: %r" % (exc,))
+    attempt = int(next_cand.get("agent_attempts", 0)) + 1
+    next_cand["agent_attempts"] = attempt
+    next_cand["status"] = "agent_waiting"
+    next_cand["stage_status"] = "agent_task_queued"
+    next_cand["updated_at"] = utc()
+    task = build_evolve_task(state, failed_cand, next_cand)
+    sa_rec = SA.write_task(LIFECYCLE, task, kind="evolve", candidate_id=next_cand["id"], attempt=attempt)
+    state["evolve_task_id"] = sa_rec["task_id"]
+    next_cand["agent_task_id"] = sa_rec["task_id"]
+    next_cand["postmortem_task_id"] = sa_rec["task_id"]
+    save_state(state)
+    live_event("EVOLVE_TASK_QUEUED", candidate_id=next_cand["id"], stage="10ep", outcome="WAITING",
+               details={"task_id": sa_rec["task_id"], "failed_candidate_id": failed_cand["id"],
+                        "attempt": attempt, "backend": "in_app_session_agent",
+                        "fused": True})
+    live_sync_candidate(next_cand, "10ep")
+    live_card(next_cand)
+    log("fused evolve task queued for %s (postmortem %s + candidate %s): %s" % (
+        next_cand["id"], failed_cand["id"], next_cand["id"], sa_rec["task_id"]))
+    return False
+
+
 def pick_next_from_failure(state):
     """Create the next candidate, carrying the failure knowledge."""
     prev_id = state.get("last_failed_candidate")
@@ -2642,15 +2792,24 @@ def main():
             cid = state.get("current_candidate")
             skip_rest = False
             pm = state.get("pending_postmortem")
-            if not cid and pm:
+            if pm and _fused_evolve_enabled() and state.get("evolve_task_id"):
+                done = maybe_run_evolve(state)
+                skip_rest = True
+                if not done:
+                    stepped = True
+            elif not cid and pm:
                 cand_pm = (state.get("candidates") or {}).get(pm) or {}
                 if not cand_pm.get("postmortem_done"):
-                    done = maybe_run_postmortem(state)
+                    if _fused_evolve_enabled():
+                        done = maybe_run_evolve(state)
+                    else:
+                        done = maybe_run_postmortem(state)
                     skip_rest = True
                     if not done:
                         stepped = True
                 else:
                     state["pending_postmortem"] = None
+                    state["evolve_task_id"] = None
                     save_state(state)
             if not skip_rest:
                 if not cid:

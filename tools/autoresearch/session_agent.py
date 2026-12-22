@@ -257,6 +257,12 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
         elif kind == "postmortem":
             ok, errs = NA.validate_postmortem_output(
                 output, rec.get("candidate_id") or "", (rec.get("task") or {}).get("stage") or "")
+        elif kind == "evolve":
+            # ONE output must satisfy BOTH the postmortem and successor candidate halves.
+            ok, errs = NA.validate_candidate_output(output, rec.get("candidate_id") or "")
+            if ok and not (bool(str(output.get("analysis_summary") or "").strip())
+                           or bool(output.get("lessons"))):
+                ok, errs = False, ["evolve output missing postmortem analysis_summary/lessons"]
         else:
             ok, errs = False, ["unknown task kind %r" % kind]
         if not ok:
@@ -280,6 +286,11 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
         rec["claim_token"] = None
         _atomic_write(path, rec)
         return True, []
+
+
+def read_task(lifecycle_dir, task_id):
+    p = _task_path(lifecycle_dir, task_id)
+    return _load(p) if p.is_file() else None
 
 
 def read_output(lifecycle_dir, task_id):

@@ -38,7 +38,9 @@ import time
 import traceback
 from datetime import datetime, timezone
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(os.environ.get("H6_AR_ROOT") or pathlib.Path(__file__).resolve().parents[2])
+# H6_AR_ROOT lets the controller be executed from an alternate code checkout
+# that still manages this repository's working tree and lifecycle state.
 HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))

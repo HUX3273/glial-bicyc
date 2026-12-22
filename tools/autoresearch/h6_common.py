@@ -14,7 +14,9 @@ import subprocess
 import sys
 import time
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(os.environ.get("H6_AR_ROOT") or pathlib.Path(__file__).resolve().parents[2])
+# H6_AR_ROOT lets the controller be executed from an alternate code checkout
+# that still manages this repository's working tree and lifecycle state.
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 TOOLS = ROOT / "tools" / "autoresearch"
 REFERENCE = TOOLS / "reference"

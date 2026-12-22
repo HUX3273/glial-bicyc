@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T12:35:24Z
+Generated (snapshot): 2026-12-22T12:36:04Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T12:35:24Z
 |---|---|
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T12:34:56Z |
+| heartbeat_utc | 2026-12-22T12:35:41Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5eef0745a993` |
+| last_verified_live_commit (previous) | `4a96bf9bb804` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -71,11 +71,10 @@ Generated (snapshot): 2026-12-22T12:35:24Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 39)
+## Latest events (last 12 of 40)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 28 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
 | 29 | 2026-12-22T12:32:57Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
 | 30 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | IDLE |
 | 31 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | DESIGNING_CANDIDATE |
@@ -87,6 +86,7 @@ Generated (snapshot): 2026-12-22T12:35:24Z
 | 37 | 2026-12-22T12:34:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 38 | 2026-12-22T12:34:44Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 | 39 | 2026-12-22T12:35:24Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
+| 40 | 2026-12-22T12:36:04Z | AGENT_TASK_WAITING | C007 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

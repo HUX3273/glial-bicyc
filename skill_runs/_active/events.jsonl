@@ -1,0 +1,1 @@
+{"event":"baseline","guard_log":"logs\\0000-baseline-guard.json","head":"79481c9c543956ef9a330a8723f5c6aaa18fe39c","metric":0.798412,"run_id":"a62438633d24416db9d7fe83964bd792","schema_version":2,"seq":0,"time":"2026-12-22T03:55:30Z","verify_log":"logs\\0000-baseline-verify.json"}

@@ -512,6 +512,7 @@
    ]
   },
   "C005": {
+   "baseline_metric": 0.798412,
    "branch": "ar/C005-10ep",
    "controller_run_id": "fe6b87fc6c5f46c4899fa1dc465878bc",
    "created_at": "2026-12-22T06:21:02Z",
@@ -539,8 +540,9 @@
    },
    "parent_candidate": "foundation+repair",
    "parent_sha": "cfe3886d6e713146ed96093ac176d639573839ac",
+   "run_id": "d7ed3ef138e54121b5cadba7b4fb6df6",
    "stage_status": "10ep_screening",
-   "status": "stage10_launching",
+   "status": "stage10_running",
    "trials": [],
    "trials_seen": []
   }
@@ -550,7 +552,7 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T06:21:02Z",
+  "last_heartbeat": "2026-12-22T06:21:48Z",
   "pid": 47196,
   "run_id": "fe6b87fc6c5f46c4899fa1dc465878bc",
   "started_utc": "2026-12-22T04:52:52Z"

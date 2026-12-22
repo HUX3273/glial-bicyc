@@ -1,0 +1,30 @@
+{
+  "background": {
+    "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+    "execution_policy": "danger-full-access",
+    "model": null
+  },
+  "branch": "ar/C005-10ep",
+  "created_at": "2026-12-22T06:21:37Z",
+  "goal": "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate C005 (10ep screening stage). Parent checkpoint: cfe3886d6e71. Working branch: ar/C005-10ep. FIRST read AGENTS.md, tools/autoresearch/WORKER_GUIDE.md, research/h6_autoresearch/RESEARCH_DIRECTIONS.md, autoresearch-lifecycle/LEDGER.md and the latest reports and candidate cards under research/h6_autoresearch/candidate_cards/ and autoresearch-lifecycle/reports/. Previous candidate failure context: Previous candidate C004 ended stage30_failed. C004 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.0034623015873052054, \"d_A_last\": -0.3000000000000007, \"d_F_last\": -0.6399999999999979}, \"P3\": {\"d_A_inc\": 0.3721865556184518, \"d_A_last\": 0.8550000000000004, \"d_F_last\": 0.09499999999999975}} coverage {\"P0\": \"5/10\", \"P3\": \"13/20\"} reasons=P0.d_A_last; P0.d_F_last; coverage P0=0.50 < 0.70; coverage P3=0.65 < 0.70. Primary research direction for this candidate: [A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries. Starting mathematical hypothesis: Long-horizon drift is driven by the per-boundary reset of the A-map adapter optimizer/scheduler state: each task fits a local affine transport from a reset point and the composition of these locally optimal maps accumulates mismatch along the task sequence. Carrying A-map optimizer momentum/schedule state across boundaries, or re-parameterising the boundary-local update so its sequence composition is contraction-aware, should reduce the accumulated mismatch without suppressing current-task fitting. Historical evidence: R358 forensics: A steps/boundary 255 (P0) vs 120 (P3); boundaries 9 vs 19; A steps total ~2295/2280; transport ops 450 vs 950; APG routed batches 2040 vs 3360. Relevant code paths: src/approach/bicyc_lebt.py (A-map optimizer/scheduler, _adapt_routed), src/approach/h6_affine_support.py, src/approach/h6_invariant_ops.py Falsification: No measurable change in A optimizer-step continuity / update norms / old-Gaussian mean displacement vs baseline, or A_last/A_inc degrade while F_last improves on 10ep 2-seed. You may build several coordinated mechanisms around this direction, but every edit must serve it; do not silently drift back to the affine-anchor family unless you are explicitly assigned direction B or give a materially new reason. Document the candidate card at research/h6_autoresearch/candidate_cards/<cid>-iterNN-<slug>.md. Portfolio rule: the project is a multi-mechanism search. Do not confine iterations to the affine-anchor family; stay inside your assigned primary direction unless you explicitly justify a pivot from new evidence. Objective: design, implement and measure H6-internal algorithmic changes behind the stable --h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. Each iteration: one coherent falsifiable hypothesis; you may include several coordinated edits whose mathematical roles complement each other; keep changes in the approved scope; then call finish exactly once with a precise description. The verify command runs a real 10ep screening on the GPU server with 2 seeds: P0/P3 x seeds 0,1 = 4 training cells (about 45 minutes in total) and guard checks identity/activation/tests; do NOT launch training yourself. HARD SEED POLICY: only seeds 0 and 1 exist; seed 2 or any 3-seed run is prohibited. Promotion to 30ep uses the v2 staged gate (10ep = screening, not strict 6-metric victory): the trial must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (2-seed mean delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last or terminal coverage below 40% on either P0 or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric 2-seed mean deltas > 0). Minor single-metric negative differences do not eliminate a candidate. 30ep is confirmation (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); 200ep is strict final acceptance (all six mean deltas strictly > 0). Single-seed results always remain in the artifact. Mechanism evidence is required: add an HTML comment block in your candidate card <!-- H6_MECHANISM_EVIDENCE {\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],\"effect_counters\":{\"<counter_in_diag>\":1},\"falsifier\":\"...\"} --> so guard can distinguish module activation from an actual non-zero mechanism contribution. When that happens the outer controller stops this run and continues the candidate lifecycle. Never modify tools/, src/official_metrics.py, datasets, B0, or autoresearch-results; never use replay, task IDs/positions, protocol-specific settings, or modify evaluation. Do not ask questions; after finish or block, exit immediately.",
+  "guard": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_guard.py --stage 10ep",
+  "max_iterations": null,
+  "metric": {
+    "command": "\"C:\\Users\\13219\\.office-raccoon\\agent\\box-agent-runtime\\runtime\\python\\python.exe\" tools/autoresearch/h6_verify.py --stage 10ep",
+    "direction": "higher",
+    "json_key": "search_score",
+    "name": "search_score"
+  },
+  "mode": "background",
+  "repo": "D:\\Desktop\\H6 generalization\\glial-bicyc",
+  "run_id": "d7ed3ef138e54121b5cadba7b4fb6df6",
+  "schema_version": 2,
+  "scope": [
+    "src/approach",
+    "fsccl74/run_h6_reset.py",
+    "tests",
+    "research/h6_autoresearch"
+  ],
+  "target": 100,
+  "timeout_seconds": 5400
+}

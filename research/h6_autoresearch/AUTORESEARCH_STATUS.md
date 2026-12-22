@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:35:32Z
+Generated (snapshot): 2026-12-22T14:36:01Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-22T14:35:32Z
 | controller_run_id | `ba312416150f4439b5f47fa23192e814` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-22T14:35:16Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `a1219a43ccf7` |
+| last_verified_live_commit (previous) | `e21980a6a45f` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -83,11 +83,10 @@ Generated (snapshot): 2026-12-22T14:35:32Z
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1478)
+## Latest events (last 12 of 1479)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1467 | 2026-12-22T14:35:35Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
 | 1468 | 2026-12-22T14:35:35Z | CELL_FAILED | C900 | 30ep | P0_s0 | FAILED_INFRA |
 | 1469 | 2026-12-22T14:35:35Z | CELL_RETRYING | C900 | 30ep | P0_s0 | RETRYING |
 | 1470 | 2026-12-22T14:35:35Z | CELL_FAILED | C900 | 30ep | P3_s0 | FAILED_INFRA |
@@ -99,6 +98,7 @@ Generated (snapshot): 2026-12-22T14:35:32Z
 | 1476 | 2026-12-22T14:35:35Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
 | 1477 | 2026-12-22T14:35:35Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
 | 1478 | 2026-12-22T14:35:35Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
+| 1479 | 2026-12-22T14:36:01Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

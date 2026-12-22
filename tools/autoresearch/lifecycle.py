@@ -1038,7 +1038,9 @@ def run_validation(state, cand, stage):
     report_dir = REPORTS
     report_dir.mkdir(parents=True, exist_ok=True)
     log_path = report_dir / ("validation_%s_%s.log" % (cid, stage))
-    cmd = [PY, str(HERE / "stage_validate.py"), "--candidate", sha, "--candidate-id", cid, "--stage", stage]
+    policy_hint = evaluation_policy(cand, stage)
+    cmd = [PY, str(HERE / "stage_validate.py"), "--candidate", sha, "--candidate-id", cid,
+           "--stage", stage, "--gate-policy", policy_hint]
     if stage == "10ep":
         cmd = [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
     log("starting %s validation for %s at %s" % (stage, cid, sha[:12]))

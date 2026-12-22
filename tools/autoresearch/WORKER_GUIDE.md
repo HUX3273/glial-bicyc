@@ -63,13 +63,24 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   mean of the 12 signed deltas over P0,P3 x seeds 0,1 x {d_A_last, d_A_inc,
   d_F_last} where `d_F_last = F_last(B0) - F_last(candidate)` so all point
   the same way. Both per-seed and 2-seed-mean values are always kept.
-* **10ep promotion gate (2-seed amendment, effective 2026-12-22):** on BOTH
-  P0 and P3, the 2-seed mean (seeds 0,1) of each of the 3 metrics strictly
-  beats matched B0 (mean delta > 0), AND the mean paired terminal per-task
-  accuracy is strictly positive on >=70% of tasks (P0 >=7/10, P3 >=14/20).
-  A trial that passes this gate is promoted even if the inner loop happened
-  to discard it on score. 30ep/200ep gates use the same 2-seed means
-  (4 cells: P0/P3 x seeds 0,1).
+* **v2 staged gates (reliability repair, 2026-12-22; `stage_config.json` `gates` is the single source of truth):**
+  - **10ep screening:** integrity OK + NOT catastrophic (2-seed mean delta
+    not below -3.0 pp A_last / -1.5 pp A_inc / -3.0 pp F_last, terminal
+    coverage not below 40% on either P0 or P3) + positive signal (at least
+    1 of the 6 protocol-metric mean deltas > 0). A single slight negative
+    metric is NOT an elimination reason; a clean, non-catastrophic candidate
+    with a credible mechanism/positive signal advances to 30ep even if the
+    inner loop discarded it on search_score.
+  - **30ep confirmation:** integrity OK + no catastrophic degradation +
+    at least 4 of 6 mean deltas > 0 + mean terminal coverage >=50% on both
+    P0 and P3.
+  - **200ep final acceptance:** integrity OK + ALL SIX (P0/P3 x A_last,
+    A_inc, F_last) 2-seed-mean signed deltas strictly > 0. Coverage and
+    per-seed spread are reported diagnostics; both individual seeds must be
+    reported and no statistical-significance claim beyond the pre-registered
+    two-seed rule is allowed.
+  Legacy candidates whose 10ep run started before this repair (C001-C004)
+  keep the legacy strict rule for that already-started stage only.
 
 ## 4. What Verify and Guard do
 
@@ -79,14 +90,19 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   (about 45 min), recomputes
   canonical metrics, compares with B0. It exits 0 whenever measurement works.
   Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json`.
+* **Verify** now emits a v2 gate verdict (`gate_verdict`, `gate_reasons`,
+  6-dim vector, two-seed report `report.md`); `search_score` remains ranking
+  only and never selects the next candidate base.
 * **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`, only on score
   improvement): protected-file identity pins, change-scope check, forbidden
   pattern scan (task_id / task_position / old_images / exemplar_memory /
   TinyImageNet / protocol-literal branches), per-run frozen-base hash +
   `H6-AR` runtime variant + QMC/LEBT/APG diagnostics active, canonical-metric
-  consistency, and the full CPU unit-test suite on the server worktree.
-  A broken test or inactive mechanism fails Guard; a merely low score is a
-  normal discard, not a Guard failure.
+  consistency, algorithm-change presence (must touch `src/approach`), declared
+  mechanism-effect counters non-zero (`H6_MECHANISM_EVIDENCE` block), and the
+  full CPU unit-test suite on the server worktree. A broken test, an inactive
+  or declared-zero mechanism fails Guard; a merely low score is a normal
+  discard, not a Guard failure.
 
 ## 5. Scope (enforced by `finish`)
 
@@ -131,7 +147,15 @@ Never touch (out of scope and identity-pinned): `tools/**`, `src/official_metric
 2. State the causal hypothesis, the exact H6 code path (function names),
    the math (variables, objective/update, expected direction), the falsifier,
    and the ablation that isolates it. Write/refresh a candidate card under
-   `research/h6_autoresearch/candidate_cards/`.
+   `research/h6_autoresearch/candidate_cards/`. Include a machine-readable
+   mechanism evidence block so Guard can distinguish module activation from a
+   non-zero mechanism contribution:
+   `<!-- H6_MECHANISM_EVIDENCE {"hypothesis":"...", "activation_counts":["pgq","pgq_eval","lebt","apg"], "effect_counters":{"<diag_counter>":1}, "falsifier":"..."} -->`
+   Every counter listed in `effect_counters` must be present and above its
+   minimum in the measured diag_counts; use mechanism-specific counters
+   (e.g. support probe count, probe gradient norm), never a generic metric.
+   Also state at least one long-horizon composition prediction (see
+   `research/h6_autoresearch/LONG_HORIZON_DIAGNOSTICS.md`).
 3. Implement it inside the allowed scope. Keep it self-contained, finite and
    reversible. Add or update CPU tests under `tests/` if you add logic.
 4. Sanity-check syntax locally (`python -m py_compile <files>`); local Python

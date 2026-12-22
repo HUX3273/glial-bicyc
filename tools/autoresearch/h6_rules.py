@@ -1,0 +1,406 @@
+"""Single source of truth for H6 autoresearch gate decisions, failure classes,
+Pareto checkpoint selection and two-seed reporting.
+
+Pure functions only (no process spawning, no network), so they can be unit
+tested and reused by h6_verify.py, stage_validate.py, h6_guard.py and
+lifecycle.py.  stage_config.json is the only place thresholds live.
+"""
+from __future__ import annotations
+
+import math
+from statistics import mean, pstdev
+
+PROTOCOLS = ("P0", "P3")
+METRICS = ("A_last", "A_inc", "F_last")
+DELTA_KEYS = ("d_A_last", "d_A_inc", "d_F_last")
+SEEDS = (0, 1)
+
+# Failure / status vocabulary (Stage 2 of the reliability repair).
+ALGORITHM_GATE_FAILED = "ALGORITHM_GATE_FAILED"
+INFRA_RETRYING = "INFRA_RETRYING"
+EXPERIMENT_INCOMPLETE = "EXPERIMENT_INCOMPLETE"
+IDENTITY_INVALID = "IDENTITY_INVALID"
+RESULT_INVALID = "RESULT_INVALID"
+GUARD_FAILED = "GUARD_FAILED"
+STAGE_PASSED = "STAGE_PASSED"
+
+
+def get_cfg(cfg=None):
+    if cfg is not None:
+        return cfg
+    import h6_common as C  # local import avoids hard dependency in pure tests
+    return C.CFG
+
+
+def vector_from_result(result):
+    """Six-dimensional signed improvement vector (all higher is better)."""
+    vec = {}
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        md = po.get("mean_signed_deltas") or po.get("signed_deltas") or {}
+        for d in DELTA_KEYS:
+            if d in md and md[d] is not None:
+                vec["%s.%s" % (proto, d)] = float(md[d])
+    return vec
+
+
+def positive_count(vec):
+    return sum(1 for v in vec.values() if float(v) > 0.0)
+
+
+def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True):
+    """Classify one completed measurement artifact.
+
+    Returns a dict with keys:
+      verdict: STAGE_PASSED | ALGORITHM_GATE_FAILED | IDENTITY_INVALID |
+               RESULT_INVALID | EXPERIMENT_INCOMPLETE
+      reasons: list[str]
+      vector: 6-dim dict (may be empty when invalid)
+      metrics_positive: int
+      coverage: {proto: "k/n"}
+      gate_rule: str
+    """
+    cfg = get_cfg(cfg)
+    out = {"verdict": EXPERIMENT_INCOMPLETE, "reasons": [], "vector": {},
+           "metrics_positive": 0, "coverage": {}, "checked_stage": stage,
+           "policy": policy}
+    if not isinstance(result, dict) or not result:
+        out["reasons"].append("missing result artifact")
+        return out
+    if not result.get("ok"):
+        fc = result.get("failure_class") or INFRA_RETRYING
+        out["verdict"] = fc
+        out["reasons"].append("result ok=false failure_class=%s %s" % (fc, result.get("error", "")))
+        return out
+    if result.get("stage") != stage:
+        out["verdict"] = RESULT_INVALID
+        out["reasons"].append("stage mismatch: artifact=%r expected=%r" % (result.get("stage"), stage))
+        return out
+    if result.get("variant") != cfg["candidate_variant"]:
+        out["verdict"] = IDENTITY_INVALID
+        out["reasons"].append("variant mismatch: %r != %r" % (result.get("variant"), cfg["candidate_variant"]))
+        return out
+    seeds = list(result.get("seeds") or [])
+    if any(int(s) not in SEEDS for s in seeds):
+        out["verdict"] = IDENTITY_INVALID
+        out["reasons"].append("seed policy violated: %r (prohibited seed outside [0,1])" % (seeds,))
+        return out
+    if seeds != list(SEEDS):
+        out["verdict"] = EXPERIMENT_INCOMPLETE
+        out["reasons"].append("incomplete seed set: %r (must be [0,1])" % (seeds,))
+        return out
+    protocols = result.get("protocols") or {}
+    if sorted(protocols.keys()) != sorted(PROTOCOLS):
+        out["verdict"] = EXPERIMENT_INCOMPLETE
+        out["reasons"].append("protocol set %r != %r" % (sorted(protocols.keys()), list(PROTOCOLS)))
+        return out
+    # Structure / identity / numerical validity of every per-seed cell.
+    for proto in PROTOCOLS:
+        po = protocols.get(proto) or {}
+        per = po.get("per_seed") or []
+        got_seeds = sorted(int(x.get("seed")) for x in per if isinstance(x.get("seed"), int))
+        if got_seeds != list(SEEDS):
+            out["verdict"] = EXPERIMENT_INCOMPLETE
+            out["reasons"].append("%s per-seed entries %r != %r" % (proto, got_seeds, list(SEEDS)))
+            return out
+        k = int(cfg["protocols"][proto]["num_tasks"])
+        for ps in per:
+            seed = ps.get("seed")
+            matrix = ps.get("matrix")
+            if not isinstance(matrix, list) or len(matrix) != k or any(not isinstance(r, list) or len(r) != k for r in matrix):
+                out["verdict"] = RESULT_INVALID
+                out["reasons"].append("%s s%s matrix missing or wrong shape" % (proto, seed))
+                return out
+            if not all(math.isfinite(float(v)) for r in matrix for v in r):
+                out["verdict"] = RESULT_INVALID
+                out["reasons"].append("%s s%s non-finite matrix entries" % (proto, seed))
+                return out
+            ident = ps.get("identity_audit_subset") or {}
+            if ident.get("frozen_base_hash") != cfg["frozen_base_hash"]:
+                out["verdict"] = IDENTITY_INVALID
+                out["reasons"].append("%s s%s frozen_base_hash mismatch" % (proto, seed))
+                return out
+            cand_keys = ident.get("candidate_keys") or {}
+            if cand_keys.get("GLIA_H6_VARIANT") != result.get("variant"):
+                out["verdict"] = IDENTITY_INVALID
+                out["reasons"].append("%s s%s variant key %r" % (proto, seed, cand_keys.get("GLIA_H6_VARIANT")))
+                return out
+            if recompute_canonical:
+                try:
+                    import h6_common as C
+                    canon = C.official_metrics(matrix, C.protocol_class_counts(proto))
+                except Exception as exc:  # noqa: BLE001
+                    out["verdict"] = RESULT_INVALID
+                    out["reasons"].append("%s s%s canonical compute failed: %r" % (proto, seed, exc))
+                    return out
+                stored = ps.get("candidate_metrics") or {}
+                bad = [m for m in METRICS if abs(float(canon[m]) - float(stored.get(m, float("nan")))) > 2e-3]
+                if bad:
+                    out["verdict"] = RESULT_INVALID
+                    out["reasons"].append("%s s%s canonical metrics disagree on %s" % (proto, seed, bad))
+                    return out
+
+    vec = vector_from_result(result)
+    if len(vec) != 6:
+        out["verdict"] = EXPERIMENT_INCOMPLETE
+        out["reasons"].append("incomplete 6-dim metric vector: %s" % sorted(vec.keys()))
+        return out
+    out["vector"] = vec
+    out["metrics_positive"] = positive_count(vec)
+    coverage = {}
+    for proto in PROTOCOLS:
+        po = protocols[proto]
+        k = int(cfg["protocols"][proto]["num_tasks"])
+        coverage[proto] = float(po.get("terminal_coverage_count", 0)) / float(k)
+    out["coverage"] = coverage
+
+    if policy == "legacy_v1":
+        # Pre-repair boundary: strict all-three-metrics + 70% coverage on both
+        # protocols.  Retained only for candidates whose 10ep screening had
+        # already started before the repair (no retrospective rule change).
+        ok = bool(result.get("gate_pass_10ep")) if stage == "10ep" else bool(result.get("gate_pass"))
+        out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
+        out["gate_rule"] = "legacy_v1 strict 6-metric win + coverage (pre-repair boundary)"
+        out["reasons"].append("legacy rule result=%s" % ok)
+        return out
+
+    gate = cfg["gates"][stage]
+    reasons = []
+    if gate.get("require_all_metrics_positive"):
+        for k in sorted(vec):
+            if not (vec[k] > 0.0):
+                reasons.append("%s not > 0 (%.4f)" % (k, vec[k]))
+        ok = not reasons
+        out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
+        out["gate_rule"] = cfg["stages"][stage]["rule"]
+        out["reasons"].extend(reasons or ["all six mean deltas > 0"])
+        return out
+
+    cat = gate["catastrophic"]
+    for proto in PROTOCOLS:
+        for d in DELTA_KEYS:
+            v = vec["%s.%s" % (proto, d)]
+            limit = {"d_A_last": cat["d_A_last_min"], "d_A_inc": cat["d_A_inc_min"],
+                     "d_F_last": cat["d_F_last_min"]}[d]
+            if v < float(limit):
+                reasons.append("catastrophic %s.%s=%.3f < %.3f" % (proto, d, v, float(limit)))
+        if coverage[proto] < float(cat["min_coverage_fraction"]):
+            reasons.append("catastrophic coverage %s=%.2f < %.2f" % (
+                proto, coverage[proto], float(cat["min_coverage_fraction"])))
+    pos = gate["positive_signal"]
+    if out["metrics_positive"] < int(pos.get("min_metrics_positive", 1)):
+        reasons.append("only %d/6 positive mean deltas (need >= %d)" % (
+            out["metrics_positive"], int(pos.get("min_metrics_positive", 1))))
+    min_cov = pos.get("min_coverage_fraction")
+    if min_cov is not None:
+        for proto in PROTOCOLS:
+            if coverage[proto] < float(min_cov):
+                reasons.append("%s coverage %.2f < %.2f" % (proto, coverage[proto], float(min_cov)))
+    ok = not reasons
+    out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
+    out["gate_rule"] = cfg["stages"][stage]["rule"]
+    out["reasons"].extend(reasons or ["integrity OK, not catastrophic, sufficient positive signal"])
+    return out
+
+
+def classify_measurement_failure(rc, result_obj, error_text=""):
+    """Map a failed/incomplete measurement run to a Stage-2 failure class."""
+    err = (error_text or "").lower()
+    if isinstance(result_obj, dict) and result_obj.get("failure_class") in (
+            INFRA_RETRYING, EXPERIMENT_INCOMPLETE, IDENTITY_INVALID, RESULT_INVALID):
+        return result_obj["failure_class"]
+    infra_markers = ("ssh", "connection", "timed out", "timeout", "network", "gpu-wait",
+                     "temporarily", "connection refused", "no route", "reset by peer",
+                     "broken pipe", "remote command failed")
+    if rc != 0 and any(m in err for m in infra_markers):
+        return INFRA_RETRYING
+    if rc == 0 and result_obj is None:
+        return EXPERIMENT_INCOMPLETE
+    if isinstance(result_obj, dict) and not result_obj.get("ok"):
+        return result_obj.get("failure_class") or EXPERIMENT_INCOMPLETE
+    if rc != 0:
+        return EXPERIMENT_INCOMPLETE
+    return INFRA_RETRYING
+
+
+def dominates(a_vec, b_vec):
+    keys = set(a_vec) | set(b_vec)
+    return all(float(a_vec.get(k, -1e9)) >= float(b_vec.get(k, -1e9)) for k in keys) and any(
+        float(a_vec.get(k, -1e9)) > float(b_vec.get(k, -1e9)) for k in keys)
+
+
+def update_pareto_archive(archive, entry):
+    """Insert a vector entry into the non-dominated archive.
+
+    entry = {"candidate_id", "sha", "source", "vector": {6 keys}, "coverage", ...}
+    Returns (new_archive, changed_bool).  Entries with identical sha+vector are
+    skipped; dominated entries are removed only when the new entry dominates
+    them, so the archive never grows with dominated points.
+    """
+    vec = entry.get("vector") or {}
+    if len(vec) != 6:
+        raise ValueError("Pareto entry needs a 6-dim vector")
+    for old in archive:
+        if old.get("sha") == entry.get("sha") and old.get("vector") == vec:
+            return archive, False
+    if any(dominates(old["vector"], vec) for old in archive):
+        return archive, False
+    kept = [old for old in archive if not dominates(vec, old["vector"])]
+    kept.append(entry)
+    kept.sort(key=lambda e: (e.get("candidate_id", ""), str(e.get("sha", ""))[:12]))
+    return kept, True
+
+
+def select_parent(archive, foundation_entry, cfg=None):
+    """Choose the development parent from the Pareto archive.
+
+    Never uses search_score alone.  Requires all six protocol-metric deltas
+    >= -max_protocol_regression_pp and at least
+    checkpoint_policy.min_positive_metrics_for_parent positive cells.
+    """
+    cfg = get_cfg(cfg)
+    pol = cfg["checkpoint_policy"]
+    tol = float(pol["max_protocol_regression_pp"])
+    min_pos = int(pol["min_positive_metrics_for_parent"])
+    eligible = []
+    for e in archive:
+        vec = e.get("vector") or {}
+        if len(vec) != 6:
+            continue
+        if min(float(v) for v in vec.values()) < -tol:
+            continue
+        if positive_count(vec) < min_pos:
+            continue
+        eligible.append(e)
+    if not eligible:
+        return foundation_entry
+    eligible.sort(key=lambda e: (
+        min(float(v) for v in e["vector"].values()),
+        mean(float(v) for v in e["vector"].values()),
+        positive_count(e["vector"]),
+        e.get("candidate_id", ""),
+    ), reverse=True)
+    return eligible[0]
+
+
+def per_seed_report_rows(result):
+    rows = []
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        for ps in po.get("per_seed") or []:
+            b0 = ps.get("b0_metrics") or {}
+            cm = ps.get("candidate_metrics") or {}
+            sd = ps.get("signed_deltas") or {}
+            rows.append((proto, int(ps.get("seed")), b0, cm, sd,
+                         int(ps.get("terminal_coverage_count", 0)), ps.get("matrix")))
+    return rows
+
+
+def format_two_seed_report(title, result, meta=None):
+    """Human-readable two-seed report with the required statistical caveat."""
+    meta = meta or {}
+    lines = ["# %s" % title, ""]
+    lines.append("- stage: `%s`  variant: `%s`  seeds: `%s`" % (
+        result.get("stage"), result.get("variant"), result.get("seeds")))
+    lines.append("- code SHA: `%s`  branch: `%s`" % (
+        meta.get("sha") or result.get("head") or result.get("candidate_sha"),
+        result.get("branch", meta.get("branch", ""))))
+    lines.append("- manifest sha256: `%s`" % (result.get("manifest_sha256") or meta.get("manifest_sha256")))
+    lines.append("- config sha256: `%s`  result sha256: `%s`" % (
+        meta.get("config_sha256", "n/a"), meta.get("result_sha256", "n/a")))
+    lines.append("- gate verdict: **%s**  gate rule: %s" % (
+        result.get("gate_verdict") or ("PASS" if result.get("gate_pass") else "FAIL"),
+        result.get("gate_rule", "")))
+    if result.get("gate_reasons"):
+        lines.append("- gate reasons: %s" % "; ".join(str(x) for x in result["gate_reasons"]))
+    lines.append("")
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        lines.append("## %s" % proto)
+        lines.append("")
+        lines.append("| item | seed | A_last | A_inc | F_last | terminal coverage |")
+        lines.append("|---|---|---|---|---|---|")
+        k = int(result.get("protocols", {}).get(proto, {}).get("terminal_coverage_required", 0)) or None
+        for ps in po.get("per_seed") or []:
+            b0 = ps.get("b0_metrics") or {}
+            cm = ps.get("candidate_metrics") or {}
+            sd = ps.get("signed_deltas") or {}
+            lines.append("| B0-H6WEIGHT | %s | %.3f | %.3f | %.3f | - |" % (
+                ps.get("seed"), b0.get("A_last", float("nan")), b0.get("A_inc", float("nan")),
+                b0.get("F_last", float("nan"))))
+            lines.append("| Candidate | %s | %.3f | %.3f | %.3f | %s/%s |" % (
+                ps.get("seed"), cm.get("A_last", float("nan")), cm.get("A_inc", float("nan")),
+                cm.get("F_last", float("nan")), ps.get("terminal_coverage_count", ps.get("coverage_count", 0)),
+                k or "?"))
+            lines.append("| Paired delta (cand-B0; F=B0-cand) | %s | %+.3f | %+.3f | %+.3f | - |" % (
+                ps.get("seed"), sd.get("d_A_last", float("nan")), sd.get("d_A_inc", float("nan")),
+                sd.get("d_F_last", float("nan"))))
+        md = po.get("mean_signed_deltas") or {}
+        per = po.get("per_seed") or []
+        consistent = {}
+        for d in DELTA_KEYS:
+            vals = [float(x["signed_deltas"][d]) for x in per if d in (x.get("signed_deltas") or {})]
+            consistent[d] = ("same_positive" if vals and all(v > 0 for v in vals)
+                             else "same_negative" if vals and all(v < 0 for v in vals)
+                             else "mixed")
+        lines.append("| 2-seed mean delta | mean | %+.3f | %+.3f | %+.3f | %s |" % (
+            md.get("d_A_last", float("nan")), md.get("d_A_inc", float("nan")),
+            md.get("d_F_last", float("nan")),
+            "%s/%s" % (po.get("terminal_coverage_count", 0), k or "?")))
+        lines.append("")
+        lines.append("- seed-direction consistency: A_last=%s A_inc=%s F_last=%s" % (
+            consistent.get("d_A_last"), consistent.get("d_A_inc"), consistent.get("d_F_last")))
+        lines.append("- per-seed terminal coverage: %s" % (po.get("per_seed_coverage_counts"),))
+        lines.append("")
+    lines.append("## Statistical caveat")
+    lines.append("Two seeds (0 and 1) satisfy the pre-registered engineering acceptance rule.")
+    lines.append("They do **not** by themselves establish statistical significance or")
+    lines.append("robustness across the full random-seed distribution; both individual")
+    lines.append("seeds, paired deltas and complete acc_tag matrices are reported so the")
+    lines.append("evidence can be audited without hiding single-seed regressions.")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def evaluate_mechanism_evidence(spec, cells):
+    """Stage 5: check declared mechanism effect counters, not just module calls.
+
+    spec (from a candidate card H6_MECHANISM_EVIDENCE block) may contain:
+      hypothesis: str (required if spec present)
+      activation_counts: [str] module/route diag counters that must be > 0
+      effect_counters: {counter_name: minimum_value} mechanism-specific
+                       counters that prove the new term is non-zero (e.g.
+                       support_probe_nonzero, probe_grad_norm)
+      falsifier: str non-empty
+    cells: list of {"label": ..., "diag_counts": {...}}
+    Returns (ok, details).
+    """
+    if spec is None:
+        return True, ["no H6_MECHANISM_EVIDENCE block declared; only module activation checked"]
+    if not isinstance(spec, dict):
+        return False, ["malformed mechanism spec (not an object)"]
+    details = []
+    ok = True
+    if not str(spec.get("hypothesis", "")).strip():
+        ok = False
+        details.append("mechanism spec missing hypothesis")
+    if not str(spec.get("falsifier", "")).strip():
+        ok = False
+        details.append("mechanism spec missing falsifier")
+    if not cells:
+        return False, ["no per-seed cells to verify mechanism evidence"]
+    for c in cells:
+        label = c.get("label", "?")
+        counts = c.get("diag_counts") or {}
+        for key in spec.get("activation_counts") or []:
+            if float(counts.get(key, 0) or 0) <= 0:
+                ok = False
+                details.append("%s activation counter %s=0" % (label, key))
+        eff = spec.get("effect_counters") or {}
+        for key, minval in eff.items():
+            got = float(counts.get(key, 0) or 0)
+            if got < float(minval):
+                ok = False
+                details.append("%s effect counter %s=%.4g < %.4g (mechanism is an empty op)" % (
+                    label, key, got, float(minval)))
+    return ok, details or ["declared mechanism counters non-zero on all cells"]

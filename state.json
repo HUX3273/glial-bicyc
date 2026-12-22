@@ -2,9 +2,9 @@
  "accepted": null,
  "best_checkpoint": {
   "candidate_id": "C001",
-  "kind": "source_base_with_2seed_harness",
+  "kind": "foundation",
   "note": "C001 trial #5 source (6d0fef9) + 2-seed harness + B0 10ep seed1 reference",
-  "search_score": null,
+  "search_score": 0.0,
   "sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
   "updated_at": "2026-12-22T03:13:52Z"
  },
@@ -355,7 +355,7 @@
    "parent_candidate": "C001",
    "parent_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
    "run_id": null,
-   "status": "new",
+   "status": "stage10_launching",
    "trials": [],
    "trials_seen": [],
    "updated_at": "2026-12-22T03:13:52Z"
@@ -368,7 +368,7 @@
  "foundation_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
  "last_failed_candidate": "C003",
  "next_index": 5,
- "pid": 37380,
+ "pid": 34980,
  "schema": 1,
  "seed_policy": {
   "amendment": "research/h6_autoresearch/SEED_POLICY_AMENDMENT_20261222.md",
@@ -383,5 +383,5 @@
   ]
  },
  "status": "RUNNING",
- "updated_at": "2026-12-22T03:13:56Z"
+ "updated_at": "2026-12-22T03:15:05Z"
 }

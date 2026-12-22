@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T17:14:21Z
+Generated (snapshot): 2026-12-22T17:15:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T17:14:21Z
 |---|---|
 | controller_run_id | `5c02d4dab84243339ee9a5f3951f964b` |
 | controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-22T17:13:17Z |
+| heartbeat_utc | 2026-12-22T17:14:34Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f8c1168e4f0e` |
+| last_verified_live_commit (previous) | `4efa561f2c15` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 200ep validation failure INFRA_RETRYING attempt=1; retry same candidate |
 
@@ -32,7 +32,7 @@ Generated (snapshot): 2026-12-22T17:14:21Z
 | current_stage | 200ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 4** |
-| current_cell_status | RETRYING |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-22T16:09:30Z", "candidate": "C008", "decision_id": "D0014", "evidence_commit": "0235ce71b6692c6b9623457cb194360cee235925", "gate_pass": true, "gate_policy": "v2", "stage": "30ep", "vector": {"P0.d_A_inc": 0.24966269841269195, "P0.d_A_last": -0.07000000000000028, "P0.d_F_last": -0.40000000000000036, "P3.d_A_inc": 0.3279915813460619, "P3.d_A_last": 1.3900000000000006, "P3.d_F_last": 0.41999999999999993}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,10 +42,10 @@ Generated (snapshot): 2026-12-22T17:14:21Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: D:\Desktop\H6 generalization\glial-bicyc\aut |
-| P0_s1 | P0 | 1 | RETRYING | 1 | `` | INFRA_RETRYING: D:\Desktop\H6 generalization\glial-bicyc\aut |
-| P3_s0 | P3 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: D:\Desktop\H6 generalization\glial-bicyc\aut |
-| P3_s1 | P3 | 1 | RETRYING | 1 | `` | INFRA_RETRYING: D:\Desktop\H6 generalization\glial-bicyc\aut |
+| P0_s0 | P0 | 0 | RUNNING | 2 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 2 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 2 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 2 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -86,22 +86,22 @@ Generated (snapshot): 2026-12-22T17:14:21Z
 | D0013 | 2026-12-22T15:19:08Z | C008 | 10ep | STAGE_PASSED | 6 | `25e9d8e4cd9c` |
 | D0014 | 2026-12-22T16:09:30Z | C008 | 30ep | STAGE_PASSED | 4 | `0235ce71b669` |
 
-## Latest events (last 12 of 1575)
+## Latest events (last 12 of 1583)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1564 | 2026-12-22T16:09:55Z | CELL_QUEUED | C008 | 200ep | P3_s0 | QUEUED |
-| 1565 | 2026-12-22T16:09:55Z | CELL_STARTED | C008 | 200ep | P3_s0 | RUNNING |
-| 1566 | 2026-12-22T16:09:55Z | CELL_QUEUED | C008 | 200ep | P3_s1 | QUEUED |
-| 1567 | 2026-12-22T16:09:55Z | CELL_STARTED | C008 | 200ep | P3_s1 | RUNNING |
-| 1568 | 2026-12-22T17:14:21Z | CELL_FAILED | C008 | 200ep | P0_s0 | FAILED_INFRA |
-| 1569 | 2026-12-22T17:14:21Z | CELL_RETRYING | C008 | 200ep | P0_s0 | RETRYING |
-| 1570 | 2026-12-22T17:14:21Z | CELL_FAILED | C008 | 200ep | P0_s1 | FAILED_INFRA |
-| 1571 | 2026-12-22T17:14:21Z | CELL_RETRYING | C008 | 200ep | P0_s1 | RETRYING |
 | 1572 | 2026-12-22T17:14:21Z | CELL_FAILED | C008 | 200ep | P3_s0 | FAILED_INFRA |
 | 1573 | 2026-12-22T17:14:21Z | CELL_RETRYING | C008 | 200ep | P3_s0 | RETRYING |
 | 1574 | 2026-12-22T17:14:21Z | CELL_FAILED | C008 | 200ep | P3_s1 | FAILED_INFRA |
 | 1575 | 2026-12-22T17:14:21Z | CELL_RETRYING | C008 | 200ep | P3_s1 | RETRYING |
+| 1576 | 2026-12-22T17:15:21Z | CELL_QUEUED | C008 | 200ep | P0_s0 | QUEUED |
+| 1577 | 2026-12-22T17:15:21Z | CELL_STARTED | C008 | 200ep | P0_s0 | RUNNING |
+| 1578 | 2026-12-22T17:15:21Z | CELL_QUEUED | C008 | 200ep | P0_s1 | QUEUED |
+| 1579 | 2026-12-22T17:15:21Z | CELL_STARTED | C008 | 200ep | P0_s1 | RUNNING |
+| 1580 | 2026-12-22T17:15:21Z | CELL_QUEUED | C008 | 200ep | P3_s0 | QUEUED |
+| 1581 | 2026-12-22T17:15:21Z | CELL_STARTED | C008 | 200ep | P3_s0 | RUNNING |
+| 1582 | 2026-12-22T17:15:21Z | CELL_QUEUED | C008 | 200ep | P3_s1 | QUEUED |
+| 1583 | 2026-12-22T17:15:21Z | CELL_STARTED | C008 | 200ep | P3_s1 | RUNNING |
 
 ## Next planned transition / notes
 

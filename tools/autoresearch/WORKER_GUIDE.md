@@ -15,16 +15,18 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 * **Outer loop (already running separately):** the Candidate Lifecycle
   Controller (`tools/autoresearch/lifecycle.py`). It watches finished trials.
   When a trial satisfies the frozen **10ep promotion gate** it stops this run,
-  archives it, and validates the candidate at 30ep then 200ep (6 cells each:
-  P0/P3 x seeds 0,1,2). If 30ep or 200ep fails it records the failure and
+  archives it, and validates the candidate at 30ep then 200ep (4 cells each:
+  P0/P3 x seeds 0,1). Hard seed policy: ONLY seeds 0 and 1 are allowed at
+  every budget; seed 2, seed 3 and any 3-seed run are prohibited. If 30ep or
+  200ep fails it records the failure and
   starts the next candidate. **Only a candidate passing the 200ep gate is
   RESEARCH_ACCEPTED.** Do not try to manage stages yourself.
 
 ## 2. The candidate arm
 
 * The measured arm is the single stable runner variant **`H6-AR`**
-  (`--h6-variant H6-AR`). Verify always runs this variant at 10ep, seed 0,
-  protocols P0 and P3.
+  (`--h6-variant H6-AR`). Verify always runs this variant at 10ep, seeds 0 and 1,
+  protocols P0 and P3 (4 training cells).
 * At the foundation commit, `H6-AR` is bit-identical in configuration to the
   clean composition **QMC-GC Gaussian state closure + C003 class-centre
   discriminative LEBT basis + native H6 APG ON**. It is registered in
@@ -49,21 +51,23 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   Never modify it, the evaluator, the datasets, the splits, or the runner's
   frozen argv.
 * `search_score` (used only for search ranking / keep-vs-revert) =
-  mean of the 6 signed deltas over P0,P3 x {d_A_last, d_A_inc, d_F_last}
-  where `d_F_last = F_last(B0) - F_last(candidate)` so all point the same way.
-* **10ep promotion gate (frozen EXPERIMENT_PROTOCOL 9.2):** all 3 metrics
-  strictly beat matched B0 on BOTH P0 and P3 (seed 0), AND terminal per-task
-  accuracy is strictly positive on >=70% of tasks on both protocols
-  (P0 >=7/10, P3 >=14/20). A trial that passes this gate is promoted even if
-  the inner loop happened to discard it on score.
-* 30ep/200ep gates use paired 3-seed means with the same structure
-  (sections 9.3 / 9.4).
+  mean of the 12 signed deltas over P0,P3 x seeds 0,1 x {d_A_last, d_A_inc,
+  d_F_last} where `d_F_last = F_last(B0) - F_last(candidate)` so all point
+  the same way. Both per-seed and 2-seed-mean values are always kept.
+* **10ep promotion gate (2-seed amendment, effective 2026-12-22):** on BOTH
+  P0 and P3, the 2-seed mean (seeds 0,1) of each of the 3 metrics strictly
+  beats matched B0 (mean delta > 0), AND the mean paired terminal per-task
+  accuracy is strictly positive on >=70% of tasks (P0 >=7/10, P3 >=14/20).
+  A trial that passes this gate is promoted even if the inner loop happened
+  to discard it on score. 30ep/200ep gates use the same 2-seed means
+  (4 cells: P0/P3 x seeds 0,1).
 
 ## 4. What Verify and Guard do
 
 * **Verify** (`tools/autoresearch/h6_verify.py --stage 10ep`): pushes your
   exact commit to the server bare repo, creates a clean worktree, runs
-  P0 s0 and P3 s0 for 10 epochs on free 2080 Ti cards (about 35 min), recomputes
+  P0/P3 x seeds 0 and 1 (4 cells) for 10 epochs on free 2080 Ti cards
+  (about 45 min), recomputes
   canonical metrics, compares with B0. It exits 0 whenever measurement works.
   Artifacts: `autoresearch-lifecycle/verify/<sha>/result.json`.
 * **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`, only on score

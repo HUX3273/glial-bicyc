@@ -1,5 +1,7 @@
 # H6 Autoresearch — Base Foundation Audit
 
+NOTE (2026-12-22): seed policy amended — all budgets use seeds {0,1} only; see `SEED_POLICY_AMENDMENT_20261222.md`. Statements below about 3-seed gates describe the 2026-12-21 state and are superseded.
+
 Status: Executor audit completed 2026-12-21 on branch `executor/h6-continuous`
 (created from Brain PR #63 head `3b9f0a90e9acd5fca0b45a95dccb5cefc99d73a8`,
 whose base is `78a9e8a8374080c6f380366c542b96d9804cea68` = `executor/h6-autoresearch`

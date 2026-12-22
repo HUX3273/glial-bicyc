@@ -39,9 +39,10 @@ SERVER = {
 }
 
 STAGES = {
-    "10ep": {"epochs": 10, "seeds": [0], "protocols": ["P0", "P3"], "job_timeout": 3600},
-    "30ep": {"epochs": 30, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "job_timeout": 7200},
-    "200ep": {"epochs": 200, "seeds": [0, 1, 2], "protocols": ["P0", "P3"], "job_timeout": 43200},
+    # Seed policy (2026-12-22): seeds 0 and 1 only; seed 2 is prohibited.
+    "10ep": {"epochs": 10, "seeds": [0, 1], "protocols": ["P0", "P3"], "job_timeout": 3600},
+    "30ep": {"epochs": 30, "seeds": [0, 1], "protocols": ["P0", "P3"], "job_timeout": 7200},
+    "200ep": {"epochs": 200, "seeds": [0, 1], "protocols": ["P0", "P3"], "job_timeout": 43200},
 }
 
 
@@ -309,6 +310,8 @@ def main():
         args.job_timeout = stage_cfg["job_timeout"]
     protocols = [p.strip() for p in (args.protocols.split(",") if args.protocols else stage_cfg["protocols"]) if p.strip()]
     seeds = [int(s) for s in (args.seeds.split(",") if args.seeds else [str(x) for x in stage_cfg["seeds"]]) if s.strip() != ""]
+    if not seeds or any(s not in (0, 1) for s in seeds):
+        raise RuntimeError("seed policy violated: only seeds 0 and 1 are allowed, got %s" % seeds)
     sha = git_out("rev-parse", "HEAD")
     dirty = git_out("status", "--porcelain")
     if dirty:

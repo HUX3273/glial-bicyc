@@ -150,6 +150,28 @@ class TestNativeAgentAdapter(NativeFixture):
         self.assertTrue(rep["adapter_kind"])
         self.assertFalse(rep["codex_required"])
 
+    def test_host_auth_handover_child_env_and_probe(self):
+        cfg = json.loads(json.dumps(C.CFG))
+        cfg.setdefault("native_agent", {})["config_dir"] = str(self.base / "cli-profile")
+        cfg["native_agent"]["auth_file_path"] = str(self.base / "cli-profile" / "auth.info")
+        adapter = NA.NativeAgent(self.repo, self.lifecycle, cfg=cfg,
+                                 env={"H6_NATIVE_AGENT_BIN": FAKE_AGENT,
+                                      "CODEBUDDY_API_KEY_HELPER_DISABLED": "1",
+                                      "CODEBUDDY_API_KEY_DISABLED": "1"})
+        env = adapter.child_env()
+        self.assertEqual(env["CODEBUDDY_CONFIG_DIR"], str(self.base / "cli-profile"))
+        self.assertEqual(env["CODEBUDDY_AUTH_FILE_PATH"], str(self.base / "cli-profile" / "auth.info"))
+        self.assertNotIn("CODEBUDDY_API_KEY_HELPER_DISABLED", env)
+        self.assertNotIn("CODEBUDDY_API_KEY_DISABLED", env)
+        self.assertEqual(env["H6_NATIVE_AGENT_BIN"], FAKE_AGENT)
+        # auth probe uses the same child env and reports auth failure safely
+        os.environ["H6_FAKE_AGENT_MODE"] = "auth_error"
+        probe = NA.auth_probe(repo_root=self.repo, lifecycle_dir=self.lifecycle, cfg=cfg, timeout=20)
+        self.assertEqual(probe["status"], NA.AGENT_AUTH_REQUIRED)
+        self.assertFalse(probe["ok"])
+        self.assertNotIn("sk-", json.dumps(probe))  # no credential-like value in the report
+        os.environ["H6_FAKE_AGENT_MODE"] = "candidate"
+
     def test_bundled_cli_discovery_returns_real_path(self):
         # Remove override to test host discovery (path exists on this machine; never invokes a model)
         with mock.patch.dict(os.environ, {}, clear=False):

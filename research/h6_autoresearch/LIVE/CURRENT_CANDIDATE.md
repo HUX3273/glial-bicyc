@@ -1,17 +1,9 @@
-# Candidate C900
+# Candidate C008
 
-- status: `stage200_running`  stage_status: `STAGE_PASSED`
-- direction: `None`  gate_policy: `v2`
-- parent: `None` (C900)  parent_sha: `None`
-- branch: `None`  candidate_code_sha: `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`
-- hypothesis: 
-- created_utc: None  updated_utc: 2026-12-22T14:36:04Z
-
-## 30ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 3 | `` |
-| P3_s0 | P3 | 0 | RUNNING | 3 | `` |
-
-- gate_verdict: **STAGE_PASSED**  pass: True  score: 1.0000
+- status: `stage10_running`  stage_status: `10ep_screening`
+- direction: `apg_long_horizon`  gate_policy: `v2`
+- parent: `C007` (C008)  parent_sha: `ef8aefd15798`
+- branch: `ar/C008-10ep`  candidate_code_sha: `62a49045373393febba2f62e9998c1d801bf4950`
+- hypothesis: Conditioning the native APG old-class gradient-suppression operator on the dimensionless A-map displacement of stored old-class support relative to its own Gaussian spread restores late-task plasticity without sacrificing early old-class protection, improving P0 long-horizon coverage and signed-delta stability across P0 and P3 with no protocol-specific tuning.
+- created_utc: 2026-12-22T14:19:18Z  updated_utc: 2026-12-22T14:43:21Z
 

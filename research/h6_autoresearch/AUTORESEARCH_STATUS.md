@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T11:41:39Z
+Generated (snapshot): 2026-12-22T12:32:59Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `-` |
-| controller_status | **PAUSED** |
-| heartbeat_utc | None |
-| heartbeat freshness | **MISSING** (age n/a s, stale after 900 s) |
-| process_alive (as of heartbeat) | False |
+| controller_run_id | `ba312416150f4439b5f47fa23192e814` |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-22T12:32:57Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `6e050e37d74b` |
+| last_verified_live_commit (previous) | `0c5f57393dee` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -25,25 +25,18 @@ Generated (snapshot): 2026-12-22T11:41:39Z
 
 | field | value |
 |---|---|
-| current_candidate | **C006** |
+| current_candidate | **C007** |
 | parent_candidate | foundation+repair |
 | candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
 | current_stage | 10ep |
 | current_protocol / seed | None / None |
 | cells completed / total | **0 / 2** |
-| current_cell_status | NOT_STARTED |
+| current_cell_status | None |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-22T08:17:21Z", "candidate": "C005", "decision_id": "D0009", "evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137", "gate_pass": false, "gate_policy": "v2", "reasons": ["catastrophic coverage P0=0.40 < 0.50", "P0 coverage 0.40 < 0.50"], "stage": "30ep", "vector": {"P0.d_A_inc": 0.022277777777777175, "P0.d_A_last": -0.28999999999999915, "P0.d_F_last": -0.589999999999999, "P3.d_A_inc": 0.3578505601510713, "P3.d_A_last": 0.9599999999999991, "P3.d_F_last": 0.03500000000000014}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
+| evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `7ba6945644a3` |
-
-### Cells (10ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | NOT_STARTED | 0 | `` |  |
-| P3_s0 | P3 | 0 | NOT_STARTED | 0 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -55,6 +48,7 @@ Generated (snapshot): 2026-12-22T11:41:39Z
 | C004 | affine_support_anchor | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.0034623015873052054, "d_A_last": -0.30 |
 | C005 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.022277777777777175, "d_A_last": -0.289 |
 | C006 | transport_composition | paused_policy_update | - | - | - |  |
+| C007 | lebt_basis_geometry | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -77,22 +71,22 @@ Generated (snapshot): 2026-12-22T11:41:39Z
 | D0008 | 2026-12-22T10:49:34Z | C005 | 10ep | STAGE_PASSED | 6 | `4548e75405e5` |
 | D0009 | 2026-12-22T10:49:35Z | C005 | 30ep | ALGORITHM_GATE_FAILED | 4 | `7ba6945644a3` |
 
-## Latest events (last 12 of 27)
+## Latest events (last 12 of 35)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16 | 2026-12-22T10:49:34Z | GATE_EVALUATED | C004 | 10ep | None | STAGE_PASSED |
-| 17 | 2026-12-22T10:49:34Z | DECISION_RECORDED | C004 | 10ep | None | STAGE_PASSED |
-| 18 | 2026-12-22T10:49:34Z | GATE_PASSED | C004 | 10ep | None | STAGE_PASSED |
-| 19 | 2026-12-22T10:49:34Z | GATE_EVALUATED | C004 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 20 | 2026-12-22T10:49:34Z | DECISION_RECORDED | C004 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 21 | 2026-12-22T10:49:34Z | GATE_FAILED | C004 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 22 | 2026-12-22T10:49:34Z | GATE_EVALUATED | C005 | 10ep | None | STAGE_PASSED |
-| 23 | 2026-12-22T10:49:34Z | DECISION_RECORDED | C005 | 10ep | None | STAGE_PASSED |
 | 24 | 2026-12-22T10:49:34Z | GATE_PASSED | C005 | 10ep | None | STAGE_PASSED |
 | 25 | 2026-12-22T10:49:35Z | GATE_EVALUATED | C005 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 26 | 2026-12-22T10:49:35Z | DECISION_RECORDED | C005 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 27 | 2026-12-22T10:49:35Z | GATE_FAILED | C005 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 28 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
+| 29 | 2026-12-22T12:32:57Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
+| 30 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | IDLE |
+| 31 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | DESIGNING_CANDIDATE |
+| 32 | 2026-12-22T12:32:57Z | STATE_TRANSITION | None | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 33 | 2026-12-22T12:32:57Z | CANDIDATE_CREATED | C007 | 10ep | None | created |
+| 34 | 2026-12-22T12:32:59Z | AGENT_STARTED | C007 | 10ep | None | RUNNING |
+| 35 | 2026-12-22T12:32:59Z | AGENT_TASK_QUEUED | C007 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

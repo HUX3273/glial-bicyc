@@ -1,8 +1,8 @@
 # H6 Continuous Autoresearch — Candidate Ledger
 
-Updated: 2026-12-22T03:12:50Z
+Updated: 2026-12-22T03:12:58Z
 
-Research status: **RUNNING**   Current candidate: **C004**   Best checkpoint: `cd6f0b3d8a16` (1.0803)
+Research status: **BLOCKED**   Current candidate: **C004**   Best checkpoint: `cd6f0b3d8a16` (1.0803)
 
 | Candidate | Parent | Hypothesis | 10ep | 30ep | 200ep | Status |
 |---|---|---|---|---|---|---|

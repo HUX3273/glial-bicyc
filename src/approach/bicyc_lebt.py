@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_a_optimizer_continuity
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -740,6 +741,14 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _h6_a_continuity = (str(os.environ.get("GLIA_H6_VARIANT", "")).strip() == "H6-AR")
+        _h6_a_reused, _h6_a_momentum_norm = (0, 0.0)
+        if _h6_a_continuity:
+            _h6_a_reused, _h6_a_momentum_norm = h6_a_optimizer_continuity.restore_momentum_state(
+                optimizer, getattr(self, "_h6_a_optimizer_state", None))
+        _h6_a_params_before = ([p.detach().clone() for p in adapter.parameters()]
+                               if _h6_a_continuity else None)
+        _h6_a_pair_loss = 0.0
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
@@ -765,6 +774,7 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
+        _h6_a_optimizer_steps = 0
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -780,6 +790,8 @@ class Appr(OfficialAppr):
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
                 loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _h6_a_continuity:
+                    _h6_a_pair_loss = float(loss_cur.detach())
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(adapter(_u_p), _v_p)
@@ -799,9 +811,18 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _h6_a_optimizer_steps += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _h6_a_continuity:
+            self._h6_a_optimizer_state = h6_a_optimizer_continuity.capture_momentum_state(optimizer)
+            _h6_a_update_norm = h6_a_optimizer_continuity.parameter_update_norm(
+                adapter, _h6_a_params_before)
+            h6_a_optimizer_continuity.append_applied_record(
+                os.environ.get("GLIA_H6_AOPT_DIAG_PATH", ""), "unrouted",
+                _h6_a_reused, _h6_a_momentum_norm, _h6_a_optimizer_steps,
+                _h6_a_update_norm, _h6_a_pair_loss)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1241,6 +1262,14 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[LEBT adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _h6_a_continuity = (str(os.environ.get("GLIA_H6_VARIANT", "")).strip() == "H6-AR")
+        _h6_a_reused, _h6_a_momentum_norm = (0, 0.0)
+        if _h6_a_continuity:
+            _h6_a_reused, _h6_a_momentum_norm = h6_a_optimizer_continuity.restore_momentum_state(
+                optimizer, getattr(self, "_h6_a_optimizer_state", None))
+        _h6_a_params_before = ([p.detach().clone() for p in adapter.parameters()]
+                               if _h6_a_continuity else None)
+        _h6_a_pair_loss = 0.0
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         old_means = self.means.clone()
@@ -1320,6 +1349,7 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
+        _h6_a_optimizer_steps = 0
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -1351,6 +1381,8 @@ class Appr(OfficialAppr):
                         self.task_offset[t], self.is_normalization)
                 else:
                     loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _h6_a_continuity:
+                    _h6_a_pair_loss = float(loss_cur.detach())
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(A_g(_u_p), _v_p)
@@ -1445,6 +1477,7 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _h6_a_optimizer_steps += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1452,6 +1485,14 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _h6_a_continuity:
+            self._h6_a_optimizer_state = h6_a_optimizer_continuity.capture_momentum_state(optimizer)
+            _h6_a_update_norm = h6_a_optimizer_continuity.parameter_update_norm(
+                adapter, _h6_a_params_before)
+            h6_a_optimizer_continuity.append_applied_record(
+                os.environ.get("GLIA_H6_AOPT_DIAG_PATH", ""), "routed",
+                _h6_a_reused, _h6_a_momentum_norm, _h6_a_optimizer_steps,
+                _h6_a_update_norm, _h6_a_pair_loss)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

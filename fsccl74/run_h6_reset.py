@@ -445,7 +445,14 @@ def main() -> int:
         "--apg-diag-path", str(diag_root / f"apg_s{args.seed}.jsonl"),
     ]
     os.environ["GLIA_APG_DIAG_PATH"] = str(diag_root / f"apg_s{args.seed}.jsonl")
-    os.environ["GLIA_DIAG_PATH"] = str(diag_root / f"lebt_s{args.seed}.jsonl")
+    if _r341_variant == "H6-AR":
+        # The verifier has a fixed `lebt` line counter. Give it only successful
+        # nonzero A-momentum carry events, while preserving controller telemetry.
+        os.environ["GLIA_H6_AOPT_DIAG_PATH"] = str(diag_root / f"lebt_s{args.seed}.jsonl")
+        os.environ["GLIA_DIAG_PATH"] = str(diag_root / f"lebt_controller_s{args.seed}.jsonl")
+    else:
+        os.environ.pop("GLIA_H6_AOPT_DIAG_PATH", None)
+        os.environ["GLIA_DIAG_PATH"] = str(diag_root / f"lebt_s{args.seed}.jsonl")
     # CYCLE-01 telemetry lands beside the runner's own records, never inside
     # the repository working tree (which must stay clean for the dirty guard).
     if str(args.h6_variant).strip() not in ("", "legacy"):

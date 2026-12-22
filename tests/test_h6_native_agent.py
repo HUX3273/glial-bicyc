@@ -352,6 +352,9 @@ class TestLifecycleNative(NativeFixture):
             "ROOT", "LIFECYCLE", "STATE_PATH", "LOGS", "REPORTS", "LEDGER", "EVENTS",
             "HEARTBEAT", "HERE", "LIVE", "ACTIVE_STATE")}
         self._saved_croot = C.ROOT
+        self._saved_cfg = C.CFG
+        C.CFG = json.loads(json.dumps(C.CFG))
+        C.CFG.setdefault("native_agent", {})["agent_mode"] = "cli"  # legacy CLI-mode tests
         L.ROOT = self.repo
         L.LIFECYCLE = self.lifecycle
         L.STATE_PATH = self.lifecycle / "state.json"
@@ -376,6 +379,7 @@ class TestLifecycleNative(NativeFixture):
         L.LIVE = None
         L.ACTIVE_STATE = None
         C.ROOT = self._saved_croot
+        C.CFG = self._saved_cfg
         for k, v in self._saved.items():
             setattr(L, k, v)
         super().tearDown()

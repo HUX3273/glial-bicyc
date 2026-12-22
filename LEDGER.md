@@ -8,6 +8,6 @@ Research status: **RUNNING**   Current candidate: **C004**   Best checkpoint: `8
 | C001 | `025f153e1a89` | [direction B] Boundary-local A-map dynamics and support-extr | PASS (score 1.080) | FAIL (score 0.086) | - | stage30_failed |
 | C002 | `6d0fef9634f0` | [direction B] Next mechanism from the failure analysis of th | PASS (score 0.985) | FAIL (score 0.138) | - | stage30_failed |
 | C003 | `6d0fef9634f0` | [direction B] Next mechanism from the failure analysis of th | PASS (score 1.067) | - | - | superseded |
-| C004 | `79481c9c5439` | [direction B] Re-evaluate the C003 covariance-aware affine a | - | - | - | stage10_running |
+| C004 | `79481c9c5439` | [direction B] Re-evaluate the C003 covariance-aware affine a | - | - | - | stage10_infra_retry |
 
 Failure modes / useful knowledge are recorded in `autoresearch-lifecycle/reports/`.

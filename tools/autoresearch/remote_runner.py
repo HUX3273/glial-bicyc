@@ -14,10 +14,14 @@ paths, which makes the whole stage idempotent and resumable.
 from __future__ import annotations
 
 import argparse
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows: the runner is launched on the Linux GPU host
+    fcntl = None
 import glob
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -132,6 +136,27 @@ def wait_for_gpus(stage, free_mib, want, wait_seconds):
             print("[remote_runner] waiting for %d free GPUs (currently %s)" % (want, gpus), flush=True)
             last_log = now
         time.sleep(15)
+
+
+ATTEMPT_DIR_RE = re.compile(r"^attempt(\d+)$")
+
+
+def next_attempt_number(cell_dir: str, max_attempts: int) -> int:
+    """Resume attempt numbering from the highest REAL attempt directory.
+
+    Log files, temporary files and unrelated `attempt*` names must not consume
+    retry budget.  A successful attempt is reused by find_reusable() upstream;
+    here we only return the next attempt for failed/incomplete attempts.
+    """
+    best = 0
+    for name in os.listdir(cell_dir):
+        m = ATTEMPT_DIR_RE.match(name)
+        if not m or not os.path.isdir(os.path.join(cell_dir, name)):
+            continue
+        n = int(m.group(1))
+        if n > 0:
+            best = max(best, n)
+    return min(best + 1, int(max_attempts))
 
 
 def diag_counts(run_dir, seed):
@@ -324,7 +349,8 @@ def main():
 
     os.makedirs(SERVER["run_root"], exist_ok=True)
     lock_fh = open(SERVER["lock"], "a+")
-    fcntl.flock(lock_fh, fcntl.LOCK_EX)
+    if fcntl is not None:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX)
 
     payload = {
         "schema_version": 1,
@@ -352,8 +378,14 @@ def main():
                 print("[remote_runner] REUSE %s %s s%d" % (args.stage, proto, seed), flush=True)
                 cells.append(reuse)
             else:
-                attempts = len(glob.glob(os.path.join(cell_dir, "attempt*")))
-                pending.append({"protocol": proto, "seed": seed, "cell_dir": cell_dir, "attempt": attempts + 1,
+                attempt = next_attempt_number(cell_dir, args.max_attempts)
+                if attempt > int(args.max_attempts):
+                    print("[remote_runner] RETRY BUDGET EXHAUSTED %s s%d" % (proto, seed), flush=True)
+                    payload.setdefault("failed", []).append({
+                        "protocol": proto, "seed": seed, "attempt": attempt,
+                        "error": "retry budget exhausted after controller restart"})
+                    continue
+                pending.append({"protocol": proto, "seed": seed, "cell_dir": cell_dir, "attempt": attempt,
                                 "sha": sha, "epochs": stage_cfg["epochs"]})
     payload["cells"] = cells
     write_json_atomic(args.out, payload)

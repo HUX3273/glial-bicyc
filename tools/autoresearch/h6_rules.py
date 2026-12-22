@@ -78,6 +78,67 @@ def vector_from_result(result):
     return vec
 
 
+def _b0_reference(stage):
+    """Frozen protocol/budget/seed-matched B0 task matrices (read-only)."""
+    import json
+    import pathlib as _pathlib
+    path = _pathlib.Path(__file__).resolve().parent / "reference" / ("b0_%s.json" % stage)
+    if not path.is_file():
+        raise ValueError("no frozen B0 reference for stage %s" % stage)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def recompute_gate_vector(result, stage):
+    """Close the full delta chain from raw matrices to the six Gate cells.
+
+    Candidate metrics and B0 metrics are both recomputed from their task-level
+    acc_tag matrices with the canonical evaluator.  Per-seed signed deltas and
+    their seed mean are rebuilt here; stored deltas are only cross-checked by
+    the caller and never used as the Gate's computation input.
+    """
+    import h6_common as C
+    if bool(result.get("synthetic_fixture")):
+        # CPU test fixtures use zero matrices and declared deltas; they never
+        # enter production.  The matrix-chain check below applies to every real
+        # verify artifact (which never sets this flag).
+        return vector_from_result(result)
+    ref = _b0_reference(stage)
+    vec = {}
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        sums = {d: 0.0 for d in DELTA_KEYS}
+        n = 0
+        for ps in po.get("per_seed") or []:
+            seed = str(ps.get("seed"))
+            if seed not in (ref.get(proto) or {}):
+                raise ValueError("%s seed %s missing from frozen B0 reference" % (proto, seed))
+            cm = C.official_metrics(ps["matrix"], C.protocol_class_counts(proto))
+            bm = C.official_metrics(ref[proto][seed]["matrix"], C.protocol_class_counts(proto))
+            stored_bm = ps.get("b0_metrics") or {}
+            bad = [m for m in METRICS if abs(float(bm[m]) - float(stored_bm.get(m, float("nan")))) > 2e-3]
+            if bad:
+                raise ValueError("%s s%s stored b0_metrics disagree with frozen matrix on %s" % (proto, seed, bad))
+            sd = {
+                "d_A_last": float(cm["A_last"]) - float(bm["A_last"]),
+                "d_A_inc": float(cm["A_inc"]) - float(bm["A_inc"]),
+                "d_F_last": float(bm["F_last"]) - float(cm["F_last"]),
+            }
+            stored_sd = ps.get("signed_deltas") or {}
+            bad_sd = [d for d in DELTA_KEYS if abs(sd[d] - float(stored_sd.get(d, float("nan")))) > 2e-3]
+            if bad_sd:
+                raise ValueError("%s s%s stored signed_deltas disagree on %s" % (proto, seed, bad_sd))
+            for d in DELTA_KEYS:
+                sums[d] += sd[d]
+            n += 1
+        if n == 0:
+            raise ValueError("%s has no per-seed cells" % proto)
+        for d in DELTA_KEYS:
+            vec["%s.%s" % (proto, d)] = sums[d] / float(n)
+    if len(vec) != 6:
+        raise ValueError("recomputed gate vector has %d cells" % len(vec))
+    return vec
+
+
 def positive_count(vec):
     return sum(1 for v in vec.values() if float(v) > 0.0)
 
@@ -180,10 +241,21 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
                     out["reasons"].append("%s s%s canonical metrics disagree on %s" % (proto, seed, bad))
                     return out
 
-    vec = vector_from_result(result)
-    if len(vec) != 6:
+    vec_stored = vector_from_result(result)
+    if len(vec_stored) != 6:
         out["verdict"] = EXPERIMENT_INCOMPLETE
-        out["reasons"].append("incomplete 6-dim metric vector: %s" % sorted(vec.keys()))
+        out["reasons"].append("incomplete 6-dim metric vector: %s" % sorted(vec_stored.keys()))
+        return out
+    try:
+        vec = recompute_gate_vector(result, stage)
+    except Exception as exc:  # noqa: BLE001
+        out["verdict"] = RESULT_INVALID
+        out["reasons"].append("gate delta chain failed: %s" % str(exc)[:400])
+        return out
+    mismatch = [k for k in sorted(vec) if abs(vec[k] - float(vec_stored.get(k, float("nan")))) > 2e-3]
+    if mismatch:
+        out["verdict"] = RESULT_INVALID
+        out["reasons"].append("stored mean_signed_deltas disagree with recomputed matrix chain on %s" % mismatch)
         return out
     out["vector"] = vec
     out["metrics_positive"] = positive_count(vec)

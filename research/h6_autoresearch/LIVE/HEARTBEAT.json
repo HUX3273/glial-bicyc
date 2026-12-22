@@ -1,17 +1,17 @@
 {
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_pid": 49208,
  "controller_run_id": "5c02d4dab84243339ee9a5f3951f964b",
  "controller_status": "IDLE",
  "current_candidate": "C008",
- "current_cell_status": "COMPLETED",
- "heartbeat_utc": "2026-12-22T16:09:10Z",
- "last_verified_evidence_commit": "25e9d8e4cd9c5c8eb196f166c1886be76cad9207",
- "last_verified_live_commit": "06d52138920f084e17c0efa8dd122673ff9158e3",
+ "current_cell_status": "RUNNING",
+ "heartbeat_utc": "2026-12-22T16:09:56Z",
+ "last_verified_evidence_commit": "0235ce71b6692c6b9623457cb194360cee235925",
+ "last_verified_live_commit": "67d5c7855d7aff259657516b98e4ad68ef99519d",
  "note": "Heartbeat is refreshed only by the live controller process; GitHub age > stale_after_seconds means state is STALE.",
  "process_alive": true,
  "schema_version": 1,
- "stage": "30ep",
+ "stage": "200ep",
  "stale_after_seconds": 900,
- "total_cells": 2
+ "total_cells": 4
 }

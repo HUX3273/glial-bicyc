@@ -540,11 +540,60 @@
    },
    "parent_candidate": "foundation+repair",
    "parent_sha": "cfe3886d6e713146ed96093ac176d639573839ac",
+   "promote_score": 0.7766894561657521,
+   "promote_sha": "b5fbe4b52064a20b081bfd24b495bf7666c7d00d",
    "run_id": "d7ed3ef138e54121b5cadba7b4fb6df6",
    "stage_status": "10ep_screening",
    "status": "stage10_running",
-   "trials": [],
-   "trials_seen": []
+   "trials": [
+    {
+     "coverage": {
+      "P0": 6,
+      "P3": 15
+     },
+     "deltas": {
+      "P0": {
+       "d_A_inc": 0.2947519841269841,
+       "d_A_last": 1.0200000000000014,
+       "d_F_last": 1.0200000000000005
+      },
+      "P3": {
+       "d_A_inc": 0.47038475286752757,
+       "d_A_last": 1.0599999999999996,
+       "d_F_last": 0.7949999999999999
+      }
+     },
+     "description": "C005 direction A: carry only SGD momentum buffers across H6-AR boundary-local adapters in _adapt_unrouted_quadrature and _adapt_routed. Hypothesis: optimizer-state continuity smooths composed A-map updates and reduces old-Gaussian support displacement while retaining each boundary objective, hyperparameters, scheduler, and step budget. Added nonzero carry telemetry and CPU unit tests.",
+     "gate_pass": true,
+     "gate_policy": "v2",
+     "gate_reasons": [
+      "integrity OK, not catastrophic, sufficient positive signal"
+     ],
+     "gate_verdict": "STAGE_PASSED",
+     "guard": "not_run",
+     "head": "6e52310f4fd060ba5d9123c8e759a945d9ad258a",
+     "iteration": 1,
+     "outcome": "discard",
+     "search_score": 0.7766894561657521,
+     "seeds": [
+      0,
+      1
+     ],
+     "trial_commit": "b5fbe4b52064a20b081bfd24b495bf7666c7d00d",
+     "trial_metric": 0.776689,
+     "vector": {
+      "P0.d_A_inc": 0.2947519841269841,
+      "P0.d_A_last": 1.0200000000000014,
+      "P0.d_F_last": 1.0200000000000005,
+      "P3.d_A_inc": 0.47038475286752757,
+      "P3.d_A_last": 1.0599999999999996,
+      "P3.d_F_last": 0.7949999999999999
+     }
+    }
+   ],
+   "trials_seen": [
+    "b5fbe4b52064a20b081bfd24b495bf7666c7d00d"
+   ]
   }
  },
  "consecutive_errors": 0,
@@ -552,10 +601,10 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T07:21:11Z",
-  "pid": 47196,
-  "run_id": "fe6b87fc6c5f46c4899fa1dc465878bc",
-  "started_utc": "2026-12-22T04:52:52Z"
+  "last_heartbeat": "2026-12-22T07:22:30Z",
+  "pid": 77372,
+  "run_id": "555aa9c993e84b85ba79fa3e7928197e",
+  "started_utc": "2026-12-22T07:22:29Z"
  },
  "created_at": "2026-12-21T14:25:18Z",
  "current_candidate": "C005",
@@ -630,7 +679,7 @@
    }
   }
  ],
- "pid": null,
+ "pid": 77372,
  "schema": 1,
  "schema_version": 2,
  "seed_policy": {

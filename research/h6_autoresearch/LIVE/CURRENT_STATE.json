@@ -21,7 +21,7 @@
     "stage": "10ep",
     "state": "NOT_STARTED",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T10:52:20Z"
+    "updated_utc": "2026-12-22T10:54:43Z"
    },
    "P3_s0": {
     "attempt": 0,
@@ -33,7 +33,7 @@
     "stage": "10ep",
     "state": "NOT_STARTED",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T10:52:20Z"
+    "updated_utc": "2026-12-22T10:54:43Z"
    }
   }
  },
@@ -48,10 +48,26 @@
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
  "heartbeat_utc": null,
- "last_stage_gate": null,
- "last_updated_utc": "2026-12-22T10:52:21Z",
+ "last_stage_gate": {
+  "at": "2026-12-22T08:17:21Z",
+  "candidate": "C005",
+  "evidence_commit": null,
+  "gate_pass": true,
+  "gate_policy": "v2",
+  "stage": "10ep",
+  "vector": {
+   "P0.d_A_inc": 0.2947519841269841,
+   "P0.d_A_last": 1.0200000000000014,
+   "P0.d_F_last": 1.0200000000000005,
+   "P3.d_A_inc": 0.47038475286752757,
+   "P3.d_A_last": 1.0599999999999996,
+   "P3.d_F_last": 0.7949999999999999
+  },
+  "verdict": "STAGE_PASSED"
+ },
+ "last_updated_utc": "2026-12-22T10:54:43Z",
  "last_verified_evidence_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
- "last_verified_live_commit": "36c1449923a8c32587f4127cfadb0ccf455b3af9",
+ "last_verified_live_commit": "c0292e69fe181cde985459c5e4800ac0503d57a3",
  "last_verified_sync_commit": "7ba6945644a35bd7d19537e0af843588134b5137",
  "live_sync_error": null,
  "live_sync_pending": false,

@@ -666,6 +666,39 @@
    "trials_seen": [
     "b5fbe4b52064a20b081bfd24b495bf7666c7d00d"
    ]
+  },
+  "C006": {
+   "branch": "ar/C006-10ep",
+   "controller_run_id": "555aa9c993e84b85ba79fa3e7928197e",
+   "created_at": "2026-12-22T08:17:31Z",
+   "direction": "transport_composition",
+   "failure_context": "Previous candidate C005 ended stage30_failed. C005 failed 30ep gate: deltas {\"P0\": {\"d_A_inc\": 0.022277777777777175, \"d_A_last\": -0.28999999999999915, \"d_F_last\": -0.589999999999999}, \"P3\": {\"d_A_inc\": 0.3578505601510713, \"d_A_last\": 0.9599999999999991, \"d_F_last\": 0.03500000000000014}} coverage {\"P0\": \"4/10\", \"P3\": \"13/20\"} reasons=catastrophic coverage P0=0.40 < 0.50; P0 coverage 0.40 < 0.50",
+   "gate_policy": "v2",
+   "hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+   "id": "C006",
+   "infra_retry_count": 0,
+   "launch_attempts": 0,
+   "lineage": {
+    "foundation_sha": "3b9f0a9",
+    "inherited_mechanisms": [],
+    "new_mechanism": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+    "parent_candidate": "foundation+repair",
+    "parent_sha": "5aca234927e9400717559ca521a4919d3278db99",
+    "parent_vector": {
+     "P0.d_A_inc": 0.3119285714285738,
+     "P0.d_A_last": 1.1400000000000006,
+     "P0.d_F_last": 1.085,
+     "P3.d_A_inc": 0.5385433151514807,
+     "P3.d_A_last": 1.0999999999999996,
+     "P3.d_F_last": 0.6150000000000002
+    }
+   },
+   "parent_candidate": "foundation+repair",
+   "parent_sha": "5aca234927e9400717559ca521a4919d3278db99",
+   "stage_status": "10ep_screening",
+   "status": "stage10_launching",
+   "trials": [],
+   "trials_seen": []
   }
  },
  "consecutive_errors": 0,
@@ -673,13 +706,13 @@
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T08:17:00Z",
+  "last_heartbeat": "2026-12-22T08:17:31Z",
   "pid": 77372,
   "run_id": "555aa9c993e84b85ba79fa3e7928197e",
   "started_utc": "2026-12-22T07:22:29Z"
  },
  "created_at": "2026-12-21T14:25:18Z",
- "current_candidate": null,
+ "current_candidate": "C006",
  "deployment": {
   "deployed_utc": "2026-12-22T07:22:01Z",
   "note": "v2 fix deployed; C004 recovered valid legacy trial 7290861 and promoted to 30ep under legacy strict gate; C005 uses v2",
@@ -709,7 +742,7 @@
  "foundation_sha": "79481c9c543956ef9a330a8723f5c6aaa18fe39c",
  "gate_policy_version": "v2",
  "last_failed_candidate": "C005",
- "next_index": 6,
+ "next_index": 7,
  "pareto_archive": [
   {
    "candidate_id": "C004",

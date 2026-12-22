@@ -101,7 +101,6 @@
   },
   "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
   "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
-  "codex_bin": "C:\\Users\\13219\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
   "server": {
     "host": "hxz@10.108.12.142",
     "base": "/data/hxz/fsccl74_h6_autoresearch",
@@ -128,7 +127,9 @@
     "tools/autoresearch/reference/b0_200ep.json",
     "tools/autoresearch/h6_rules.py",
     "tools/autoresearch/evidence_sync.py",
-    "tools/autoresearch/state_machine.py"
+    "tools/autoresearch/state_machine.py",
+    "tools/autoresearch/native_agent.py",
+    "tools/autoresearch/research_memory.py"
   ],
   "mutable_scope": [
     "src/approach",
@@ -293,5 +294,60 @@
       "stop_requested": false
     },
     "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 5 minutes; age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
+  },
+  "policy_version": "v4_executor_native_enm1",
+  "native_agent": {
+    "kind": "codebuddy-cli",
+    "bin": "",
+    "node_bin": "",
+    "model": "",
+    "timeout_seconds": 7200,
+    "postmortem_timeout_seconds": 1800,
+    "max_turns": 120,
+    "permission_mode": "bypassPermissions",
+    "dangerously_skip_permissions": true,
+    "setting_sources": "project,local",
+    "strict_mcp": true,
+    "add_dir": true,
+    "output_format": "json",
+    "structured_output": true,
+    "extra_args": [],
+    "auth_error_markers": [
+      "Authentication required",
+      "Please use /login",
+      "authentication failed",
+      "AuthenticationRequiredError",
+      "API key not configured",
+      "not logged in"
+    ],
+    "rule": "Executor-native agent CLI adapter (bundled codebuddy/WorkBuddy CLI or any executable implementing `-p --output-format json --json-schema` + stdin prompt). No Codex dependency; prompt via stdin; outputs validated as structured JSON; requests archived under autoresearch-lifecycle/agents/; credentials never stored/logged."
+  },
+  "agent_policy": {
+    "max_attempts_before_pause": 12,
+    "backoff_seconds": [
+      60,
+      300,
+      600,
+      900
+    ],
+    "blocking_kinds": [
+      "AGENT_NOT_FOUND",
+      "AGENT_AUTH_REQUIRED"
+    ],
+    "rule": "Agent infra/timeout/invalid-output failures retry the SAME candidate with backoff (or pause safely on missing binary/auth); only a Controller-verified completed experiment artifact can produce an algorithm gate verdict. Agent self-reported success is never trusted."
+  },
+  "research_memory": {
+    "dir": "autoresearch-lifecycle/memory",
+    "branch": "autoresearch-memory",
+    "root": "research/h6_autoresearch",
+    "files": [
+      "RESEARCH_CONSTITUTION.md",
+      "H6_CURRENT_ARCHITECTURE.md",
+      "RESEARCH_KNOWLEDGE.md",
+      "CANDIDATE_HISTORY.md"
+    ],
+    "sync_enabled": true,
+    "require_remote_readback": true,
+    "rule": "Persistent scientific memory is loaded into every native agent invocation; postmortem outputs append validated knowledge increments and the snapshot is published with remote read-back to autoresearch-memory."
   }
 }

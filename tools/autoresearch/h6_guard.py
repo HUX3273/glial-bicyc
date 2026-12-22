@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""H6 correctness guard for codex-autoresearch.
+"""H6 correctness guard for Executor-native autoresearch (formerly codex-autoresearch).
 
 Runs only after verify reports an improved search_score.  It protects code and
 evaluation identity, mechanism activation, numerical validity and unit-test

@@ -1,7 +1,8 @@
 # AGENTS.md — H6 continuous autoresearch checkout
 
-This working tree belongs to a **codex-autoresearch** run managed by the H6
-Candidate Lifecycle Controller. Do not use it for unrelated edits.
+This working tree belongs to an **Executor-native autoresearch** run (ENM-1)
+managed by the H6 Candidate Lifecycle Controller. Do not use it for unrelated
+edits. Codex CLI / `codex exec` is no longer used or required.
 
 Before any action read:
 

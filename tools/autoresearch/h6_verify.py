@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""H6 multi-protocol / two-seed 10ep search verify for codex-autoresearch.
+"""H6 multi-protocol / stage-dependent-seed 10ep verify for Executor-native autoresearch (formerly codex-autoresearch).
 
 Seed policy v3 (stage-dependent, effective 2026-12-22, supersedes the
 uniform 2-seed rule): 10ep and 30ep run seed 0 ONLY; 200ep runs seeds 0 and 1.

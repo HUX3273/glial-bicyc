@@ -1,3 +1,14 @@
+> **2026-12-22 ENM-1 (Executor-native migration, supersedes §2 inner-loop wording):**
+> The Codex-specific worker (`codex-autoresearch` / `codex exec`) has been
+> replaced by `tools/autoresearch/native_agent.py` invoking the Executor's
+> own headless Agent CLI with a structured input/output contract. The Agent
+> owns research reasoning and implementation; the Controller owns Git identity,
+> registered experiments, gates, evidence sync and final acceptance. Persistent
+> scientific memory (`RESEARCH_CONSTITUTION.md`, `H6_CURRENT_ARCHITECTURE.md`,
+> `RESEARCH_KNOWLEDGE.md`, `CANDIDATE_HISTORY.md`) is loaded each invocation
+> and updated with validated postmortem increments. See
+> `ENM1_MIGRATION_REPORT_20261222.md` and `AUTORESEARCH_STATE_MACHINE_POLICY_V4_20261222.md`.
+
 > **2026-12-22 POLICY v3 (supersedes seed wording below):** Stage-dependent
 > seed budget — 10ep: seed 0 only (P0/P3 = 2 cells); 30ep: seed 0 only
 > (2 cells); 200ep: seeds 0 and 1 (4 cells). Seed 1 is prohibited at

@@ -41,49 +41,49 @@
     "attempt": 1,
     "cell_id": "P0_s0",
     "epochs": 200,
-    "error": null,
+    "error": "INFRA_RETRYING: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C008_200ep.log",
     "protocol": "P0",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T16:09:55Z"
+    "updated_utc": "2026-12-22T17:14:21Z"
    },
    "P0_s1": {
     "attempt": 1,
     "cell_id": "P0_s1",
     "epochs": 200,
-    "error": null,
+    "error": "INFRA_RETRYING: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C008_200ep.log",
     "protocol": "P0",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T16:09:55Z"
+    "updated_utc": "2026-12-22T17:14:21Z"
    },
    "P3_s0": {
     "attempt": 1,
     "cell_id": "P3_s0",
     "epochs": 200,
-    "error": null,
+    "error": "INFRA_RETRYING: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C008_200ep.log",
     "protocol": "P3",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T16:09:55Z"
+    "updated_utc": "2026-12-22T17:14:21Z"
    },
    "P3_s1": {
     "attempt": 1,
     "cell_id": "P3_s1",
     "epochs": 200,
-    "error": null,
+    "error": "INFRA_RETRYING: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C008_200ep.log",
     "protocol": "P3",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-22T16:09:55Z"
+    "updated_utc": "2026-12-22T17:14:21Z"
    }
   },
   "30ep": {
@@ -117,13 +117,13 @@
  "controller_run_id": "5c02d4dab84243339ee9a5f3951f964b",
  "controller_status": "IDLE",
  "current_candidate": "C008",
- "current_cell_status": "RUNNING",
- "current_error": null,
+ "current_cell_status": "RETRYING",
+ "current_error": "200ep validation failure INFRA_RETRYING attempt=1; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-22T17:13:17Z",
+ "heartbeat_utc": "2026-12-22T17:14:34Z",
  "last_stage_gate": {
   "at": "2026-12-22T16:09:30Z",
   "candidate": "C008",
@@ -142,9 +142,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-22T17:13:17Z",
+ "last_updated_utc": "2026-12-22T17:14:34Z",
  "last_verified_evidence_commit": "0235ce71b6692c6b9623457cb194360cee235925",
- "last_verified_live_commit": "f3e34f6f906e9d94956d8a7b19e3769e71cd33b3",
+ "last_verified_live_commit": "f8c1168e4f0e40882190fca74f8ad53f42c5efd5",
  "last_verified_sync_commit": "0235ce71b6692c6b9623457cb194360cee235925",
  "live_sync_error": null,
  "live_sync_pending": false,

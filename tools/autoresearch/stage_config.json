@@ -321,7 +321,7 @@
       "not logged in"
     ],
     "rule": "Executor-native agent CLI adapter (bundled codebuddy/WorkBuddy CLI or any executable implementing `-p --output-format json --json-schema` + stdin prompt). No Codex dependency; prompt via stdin; outputs validated as structured JSON; requests archived under autoresearch-lifecycle/agents/; credentials never stored/logged. Host handover: set native_agent.config_dir to a dedicated CLI profile created by a one-time `codebuddy /login`; the adapter strips host-only helper-disabling env vars from the child process and never stores credentials in the repository.",
-    "config_dir": "",
+    "config_dir": "C:/Users/13219/.h6-autoresearch-codebuddy",
     "auth_file_path": "",
     "auth_env_strip": [
       "CODEBUDDY_API_KEY_HELPER_DISABLED",

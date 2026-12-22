@@ -1,6 +1,6 @@
 # H6 Continuous Autoresearch — Candidate Ledger
 
-Updated: 2026-12-22T03:12:12Z
+Updated: 2026-12-22T03:12:50Z
 
 Research status: **RUNNING**   Current candidate: **C004**   Best checkpoint: `cd6f0b3d8a16` (1.0803)
 

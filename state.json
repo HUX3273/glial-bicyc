@@ -353,7 +353,7 @@
    "parent_candidate": "C001",
    "parent_sha": "cd6f0b3d8a16c6c5448a7690d1cfcbdfea7d28c1",
    "run_id": null,
-   "status": "new",
+   "status": "stage10_launching",
    "trials": [],
    "trials_seen": [],
    "updated_at": "2026-12-22T02:34:50Z"
@@ -381,5 +381,5 @@
   ]
  },
  "status": "RUNNING",
- "updated_at": "2026-12-22T03:12:01Z"
+ "updated_at": "2026-12-22T03:12:12Z"
 }

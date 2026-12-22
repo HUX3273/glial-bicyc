@@ -1489,8 +1489,14 @@ def poll_agent_waiting(state, cand):
     attempt = int(cand.get("agent_attempts", 1))
     rec = {
         "attempt_dir": str(SA.tasks_dir(LIFECYCLE) / task_id),
-        "session_id": sub.get("claimed_by"), "agent_binary": "in-app-agent-session",
-        "agent_version": None, "elapsed_sec": None, "result_meta": {"task_id": task_id},
+        "session_id": sub.get("claimed_by"), "agent_binary": None,
+        "agent_version": None, "elapsed_sec": None,
+        "result_meta": {"task_id": task_id,
+                        "adapter_kind": "in_app_session",
+                        "agent_invocation_id": task_id,
+                        "claim_token": sub.get("claim_token"),
+                        "generation": sub.get("generation"),
+                        "submitted_utc": sub.get("submitted_utc")},
     }
     cand["agent_session_id"] = sub.get("claimed_by") or cand.get("agent_session_id")
     live_event("AGENT_OUTPUT_RECEIVED", candidate_id=cid, stage="10ep", outcome="structured_output",
@@ -1515,30 +1521,37 @@ def run_agent_candidate(state, cand):
     cand["updated_at"] = utc()
     save_state(state)
     live_transition(state, "IMPLEMENTING_CANDIDATE", detail={"agent_attempt": attempt})
-    adapter_info = NA.discover_agent_command(C.CFG)
-    live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
-               details={"attempt": attempt, "adapter_kind": adapter_info.get("kind"),
-                        "agent_binary": adapter_info.get("binary"),
-                        "agent_version": adapter_info.get("version"),
-                        "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
-    log("invoking Executor-native agent for %s attempt=%d (kind=%s binary=%s)" % (
-        cid, attempt, adapter_info.get("kind"), adapter_info.get("binary")))
     task = build_candidate_task(state, cand)
     if _agent_mode() == "session":
+        # No CLI discovery in session mode: the in-app Agent is the backend.
         sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt)
         cand["status"] = "agent_waiting"
         cand["agent_task_id"] = sa_rec["task_id"]
         cand["stage_status"] = "agent_task_queued"
         cand["updated_at"] = utc()
         save_state(state)
+        live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
+                   details={"attempt": attempt, "adapter_kind": "in_app_session",
+                            "agent_binary": None, "agent_version": None,
+                            "agent_invocation_id": sa_rec["task_id"],
+                            "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
         live_event("AGENT_TASK_QUEUED", candidate_id=cid, stage="10ep", outcome="WAITING",
                    details={"task_id": sa_rec["task_id"], "attempt": attempt,
-                            "backend": "in_app_session_agent",
+                            "adapter_kind": "in_app_session",
+                            "agent_invocation_id": sa_rec["task_id"],
                             "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
         live_sync_candidate(cand, "10ep")
         live_card(cand)
         log("candidate %s research task queued for in-app agent: %s" % (cid, sa_rec["task_id"]))
         return
+    adapter_info = NA.discover_agent_command(C.CFG)
+    live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
+               details={"attempt": attempt, "adapter_kind": adapter_info.get("kind"),
+                        "agent_binary": adapter_info.get("binary"),
+                        "agent_version": adapter_info.get("version"),
+                        "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
+    log("invoking CLI-native agent for %s attempt=%d (kind=%s binary=%s)" % (
+        cid, attempt, adapter_info.get("kind"), adapter_info.get("binary")))
     adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
     try:
         out, meta, rec = adapter.invoke_candidate(
@@ -2037,7 +2050,8 @@ def maybe_run_postmortem(state):
         save_state(state)
         live_event("POSTMORTEM_TASK_QUEUED", candidate_id=cid, stage=stage, outcome="WAITING",
                    details={"task_id": sa_rec["task_id"], "attempt": attempt,
-                            "backend": "in_app_session_agent"})
+                            "adapter_kind": "in_app_session",
+                            "agent_invocation_id": sa_rec["task_id"]})
         return False
     adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
     try:

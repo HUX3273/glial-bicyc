@@ -100,7 +100,7 @@ def _synth_result(sha, verdict="pass"):
         }
     man = C.source_manifest_commit(sha)
     return {
-        "ok": True, "schema_version": 4, "stage": "10ep",
+        "ok": True, "synthetic_fixture": True, "schema_version": 4, "stage": "10ep",
         "variant": C.CFG["candidate_variant"], "seeds": [0],
         "seed_policy_version": "v3_stage_dependent",
         "evidence_scope": "single_seed_screening",

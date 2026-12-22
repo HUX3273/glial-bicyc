@@ -74,7 +74,7 @@ def synth_result(stage, deltas_by_proto=None, cov=None, seeds=None, head="a" * 4
             "mean_candidate_metrics": {"A_last": 10.0, "A_inc": 20.0, "F_last": 5.0},
         }
     return {
-        "ok": True, "schema_version": 4, "stage": stage, "variant": C.CFG["candidate_variant"],
+        "ok": True, "synthetic_fixture": True, "schema_version": 4, "stage": stage, "variant": C.CFG["candidate_variant"],
         "seeds": seeds, "seed_policy_version": "v3_stage_dependent",
         "evidence_scope": "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation",
         "head": head, "candidate_sha": head,

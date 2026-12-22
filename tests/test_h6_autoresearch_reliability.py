@@ -55,7 +55,7 @@ def make_result(stage, p0_d, p0_cov, p3_d, p3_cov, variant=None, ok=True, seeds=
     if seeds is None:
         seeds = (0, 1) if stage == "200ep" else (0,)
     res = {
-        "ok": ok, "stage": stage, "variant": variant or C.CFG["candidate_variant"],
+        "ok": ok, "synthetic_fixture": True, "stage": stage, "variant": variant or C.CFG["candidate_variant"],
         "seeds": list(seeds), "protocols": {
             "P0": _proto_block(10, p0_d, p0_cov, seeds),
             "P3": _proto_block(20, p3_d, p3_cov, seeds),
@@ -304,7 +304,7 @@ class TestSimulatedLifecycle(unittest.TestCase):
                  "infra_retry_count": 0}
         cand = state["candidates"]["C900"]
         calls = {"n": 0}
-        valid = {"ok": True, "stage": "30ep", "candidate_sha": "e" * 40,
+        valid = {"ok": True, "synthetic_fixture": True, "stage": "30ep", "candidate_sha": "e" * 40,
                  "variant": C.CFG["candidate_variant"], "seeds": [0], "protocols": {}}
 
         def fake_run(state_, cand_, stage):

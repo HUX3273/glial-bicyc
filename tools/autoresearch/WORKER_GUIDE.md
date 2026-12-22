@@ -6,12 +6,15 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
 
 ## 1. What the system is
 
-* **Inner loop (you):** codex-autoresearch. One iteration = one coherent,
-  falsifiable hypothesis, implemented in the approved scope, then finalized
-  with `finish`. The control script commits your change, runs **Verify**
-  (real 10ep screen), and if `search_score` improves runs **Guard**. It keeps
-  or reverts the trial and appends the event. Never commit, revert, or edit
-  `autoresearch-results/` yourself.
+* **Inner loop (you):** Executor-native research agent (ENM-1,
+  `tools/autoresearch/native_agent.py`). One candidate = one coherent,
+  falsifiable hypothesis with mathematical derivation, mechanism design,
+  predicted effects and falsification conditions, implemented in the approved
+  scope and returned as a structured JSON result. The **Controller** validates
+  the diff (scope, pins, forbidden patterns, mechanism evidence), commits it,
+  fixes the trial ref, and runs **Verify** (real 10ep screen) directly via
+  `h6_verify.py` — no inner search loop, no `codex exec`, no self-reported
+  success. Never commit, revert, or edit `autoresearch-results/` yourself.
 * **Outer loop (already running separately):** the Candidate Lifecycle
   Controller (`tools/autoresearch/lifecycle.py`). It watches finished trials.
   When a trial satisfies the frozen **10ep promotion gate** it stops this run,

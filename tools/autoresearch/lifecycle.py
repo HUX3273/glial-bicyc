@@ -6,14 +6,16 @@ two-seed rule): 10ep = seed 0 only; 30ep = seed 0 only; 200ep = seeds 0 and 1.
 Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere.  See
 stage_config.json (stage_seed_policy) as the single source of truth.
 
-Inner loop  : codex-autoresearch (Git experiments, verify/guard, keep/revert)
-              on one candidate development branch, 10ep screen on seed 0 only
-              over registered protocols P0 and P3 (2 training cells).
+Inner loop  : Executor-native research agent (ENM-1, native_agent.py) designs
+              and implements one candidate on its development branch; the
+              Controller owns Git identity, validation and experiments.
 Outer loop  : this controller.  For every candidate Cxxx:
-                10ep screen (codex-autoresearch background run, seed 0)
-                  -> promote when a finished trial satisfies the v2 screening
+                native agent design/implementation (structured output +
+                Controller commit validation) -> 10ep verification directly
+                (h6_verify.py, seed 0 only, P0/P3 = 2 training cells)
+                  -> promote when the artifact satisfies the v2 screening
                      gate on seed0 P0/P3 (integrity + non-catastrophic +
-                     positive signal)
+                     positive signal) + compliance/mechanism guard
                 30ep confirmation (P0/P3 x seed 0, 2 cells; single-seed)
                 200ep validation (P0/P3 x seeds 0,1, 4 cells; two-seed mean ->
                      2 protocols x 3 metrics = 6 strict acceptance conditions)
@@ -32,6 +34,7 @@ from it after a crash or restart (idempotent stage validation).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import pathlib
@@ -55,6 +58,8 @@ import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
 import evidence_sync as E  # noqa: E402
 import state_machine as SM  # noqa: E402
+import native_agent as NA  # noqa: E402
+import research_memory as RM  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -63,7 +68,6 @@ REPORTS = LIFECYCLE / "reports"
 LEDGER = LIFECYCLE / "LEDGER.md"
 EVENTS = LIFECYCLE / "events.jsonl"
 HEARTBEAT = LIFECYCLE / "heartbeat.json"
-SKILL_CLI = pathlib.Path(os.path.expanduser("~")) / ".agents" / "skills" / "codex-autoresearch" / "scripts" / "autoresearch.py"
 PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 LIVE = None  # explicit state machine + GitHub live observation interface
@@ -446,7 +450,7 @@ def start_controller_identity(state):
 
 
 def reconcile_startup(state):
-    """Stage 3 startup reconciliation: read state, check HEAD/branch/inner run."""
+    """Startup reconciliation for the Executor-native loop (no inner skill)."""
     head = C.git_head()
     branch = C.git_branch()
     obs = {"head": head, "branch": branch}
@@ -456,22 +460,30 @@ def reconcile_startup(state):
         obs.update({"candidate": cid, "candidate_status": cand.get("status"),
                     "expected_branch": cand.get("branch"),
                     "branch_matches": branch == cand.get("branch")})
-        st = skill_status() or {}
-        obs["inner_status"] = st.get("status")
-        obs["inner_run_id"] = st.get("run_id")
-        if cand.get("status") in ("stage10_running", "stage10_launching"):
-            if st.get("status") == "active" and st.get("run_id") == cand.get("run_id"):
-                obs["reconcile"] = "adopt_active_inner"
-                if branch != cand.get("branch"):
-                    obs["reconcile"] = "conflict_branch_mismatch_for_active_inner"
-            elif st.get("status") == "active":
-                obs["reconcile"] = "conflict_other_active_run"
-            elif not (cand.get("trials") or []):
-                obs["reconcile"] = "inner_missing_no_trials_restart_candidate"
-                cand["status"] = "new"
-                cand["stage_status"] = R.EXPERIMENT_INCOMPLETE
-            else:
-                obs["reconcile"] = "inner_terminal_pending_poll"
+        st = cand.get("status")
+        if st == "agent_running":
+            obs["reconcile"] = "agent_interrupted_retry_same_candidate"
+            cand["status"] = "new"
+            cand["agent_feedback"] = ((cand.get("agent_feedback") or "") +
+                                      "\n[Controller] previous agent invocation was interrupted by controller restart; working tree reset, retry same candidate.").strip()
+            cand["updated_at"] = utc()
+            log_event(state, "agent_invocation_interrupted", candidate_id=cid,
+                      event_result="RETRY_SAME_CANDIDATE")
+        elif st == "agent_retry":
+            obs["reconcile"] = "agent_retry_preserved"
+        elif st == "stage10_running":
+            obs["reconcile"] = "verification_interrupted_retry_same_candidate"
+            cand["status"] = "stage10_verify_retry"
+            cand["retry_after_epoch"] = time.time()
+            cand["updated_at"] = utc()
+            log_event(state, "verification_interrupted", candidate_id=cid,
+                      event_result="RETRY_SAME_CANDIDATE")
+        elif st == "agent_paused":
+            obs["reconcile"] = "agent_paused_blocked"
+            if not str(state.get("status") or "").startswith("PAUSED"):
+                state["status"] = "PAUSED_AGENT_BLOCKED"
+        elif st == "stage10_sync_pending":
+            obs["reconcile"] = "evidence_sync_pending_resume"
         else:
             obs["reconcile"] = "no_stage10_action"
     try:
@@ -616,137 +628,6 @@ def _sleep_interruptible(seconds):
             return True
 
 
-def verify_command():
-    return "\"%s\" tools/autoresearch/h6_verify.py --stage 10ep" % PY
-
-
-def guard_command():
-    return "\"%s\" tools/autoresearch/h6_guard.py --stage 10ep" % PY
-
-
-def run_skill(args, timeout=180):
-    cmd = [PY, str(SKILL_CLI)] + list(args) + ["--repo", str(ROOT)]
-    proc = subprocess.run(cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
-                          creationflags=NO_WINDOW)
-    out = proc.stdout.decode("utf-8", "replace")
-    err = proc.stderr.decode("utf-8", "replace")
-    return proc.returncode, out, err
-
-
-def skill_status():
-    rc, out, err = run_skill(["status"], timeout=120)
-    if rc == 0:
-        try:
-            payload = json.loads(out)
-        except Exception:
-            return None
-        if isinstance(payload, dict) and payload.get("status") == "not_initialized":
-            return None
-        return payload
-    return None
-
-
-def archive_inner_run():
-    rc, out, err = run_skill(["archive"], timeout=300)
-    if rc == 0:
-        log("inner run archived: %s" % out.strip().replace("\n", " ")[:300])
-        return True
-    log("archive_inner_run rc=%s out=%s err=%s" % (rc, out.strip()[:300], err.strip()[:300]))
-    return False
-
-
-def start_inner_controller(cand):
-    """Spawn the skill controller as a live child of this persistent lifecycle process.
-
-    The skill's own `launch` detaches the controller; in this Windows harness
-    that detached process can vanish right after starting a worker.  The
-    controller only needs runtime.json to name its PID within 5 s, which we
-    write here as the launcher.  Being a non-detached child of the (long-lived)
-    lifecycle background task keeps it alive for the whole run.
-    """
-    log_path = LOGS / "inner_controller_stdout.log"
-    logf = open(log_path, "ab")
-    flags = NO_WINDOW | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
-    proc = subprocess.Popen(
-        [PY, str(SKILL_CLI), "_controller", "--repo", str(ROOT)],
-        cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=logf, stderr=subprocess.STDOUT,
-        creationflags=flags, close_fds=True,
-    )
-    rt_path = ROOT / "autoresearch-results" / "runtime.json"
-    rt = {}
-    if rt_path.is_file():
-        try:
-            rt = json.loads(rt_path.read_text(encoding="utf-8"))
-        except Exception:
-            rt = {}
-    rt.update({
-        "run_id": cand.get("run_id"), "controller_pid": proc.pid, "child_pid": None,
-        "state": "running", "started_at": rt.get("started_at") or utc(), "updated_at": utc(),
-    })
-    C.write_json_atomic(rt_path, rt)
-    log("spawned inner controller pid=%s for %s" % (proc.pid, cand.get("id")))
-    return proc
-
-
-def ensure_inner_controller(state, cand):
-    """Keep the inner codex-autoresearch controller alive for an active run."""
-    st = skill_status()
-    if not st or st.get("status") != "active":
-        return st
-    rt = st.get("runtime") or {}
-    if rt.get("controller_alive"):
-        return st
-    if rt.get("child_alive"):
-        return st  # a worker is still running; respawn only after it exits
-    start_inner_controller(cand)
-    time.sleep(3)
-    st2 = skill_status() or {}
-    if not (st2.get("runtime") or {}).get("controller_alive"):
-        raise RuntimeError("inner controller did not stay alive after respawn")
-    return st2
-
-
-def force_kill_worker():
-    """Terminate a recorded orphan worker tree and restore a clean tracked tree."""
-    st = skill_status() or {}
-    rt = st.get("runtime") or {}
-    pid = rt.get("child_pid")
-    if pid and rt.get("child_alive"):
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
-        time.sleep(3)
-    # Drop any uncommitted edits of the killed worker (ignored dirs are kept).
-    try:
-        if C.git("status", "--porcelain").strip():
-            C.git("reset", "--hard", "HEAD", check=False)
-            C.git("clean", "-fd", check=False)
-    except Exception as exc:  # noqa: BLE001
-        log("force_kill_worker cleanup warning: %s" % exc)
-
-
-def has_unarchived_artifacts():
-    res = ROOT / "autoresearch-results"
-    if not res.exists():
-        return False
-    return sorted(x.name for x in res.iterdir() if x.name != "archive")
-
-
-def read_events():
-    p = ROOT / "autoresearch-results" / "events.jsonl"
-    if not p.is_file():
-        return []
-    out = []
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            out.append(json.loads(line))
-        except Exception:
-            pass
-    return out
-
-
 def write_ledger(state):
     lines = [
         "# H6 Continuous Autoresearch — Candidate Ledger",
@@ -778,7 +659,7 @@ def write_ledger(state):
 
 
 # --------------------------------------------------------------------------
-# Stage 10ep: inner codex-autoresearch run
+# Stage 10ep: Executor-native research agent + deterministic verification
 # --------------------------------------------------------------------------
 GOAL_TEMPLATE = (
     "You are the research worker of the H6 CONTINUOUS AUTORESEARCH project, working on candidate {cid} "
@@ -832,163 +713,6 @@ def initial_hypothesis(state, direction=None):
     return "[direction %s] %s" % (d["id"], d["name"])
 
 
-def checkout_candidate_branch(cand):
-    if C.git("status", "--porcelain").strip():
-        raise RuntimeError("working tree is not clean; cannot switch to candidate branch")
-    branch = cand["branch"]
-    chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + branch], cwd=str(ROOT),
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
-    if chk.returncode == 0:
-        # Never reset an existing candidate branch: it may already hold trial
-        # commits from the repaired skill state.  Check it out as-is.
-        C.git("checkout", "-q", branch)
-        tip = C.git_head()
-        if cand.get("parent_sha") and tip.startswith(cand["parent_sha"][:7]):
-            log("checked out existing %s at parent %s" % (branch, tip[:12]))
-        else:
-            log("checked out existing %s at %s (parent %s)" % (branch, tip[:12], cand["parent_sha"][:12]))
-        return
-    C.git("checkout", "-q", "-b", branch, cand["parent_sha"])
-    log("created %s at %s" % (branch, cand["parent_sha"][:12]))
-
-
-def launch_stage10(state, cand):
-    cid = cand["id"]
-    # Adopt an already-active inner run belonging to this candidate.
-    st = skill_status()
-    if st and st.get("status") == "active":
-        if cand.get("run_id") and st.get("run_id") == cand["run_id"]:
-            log("adopting active inner run %s" % cand["run_id"])
-            cand["status"] = "stage10_running"
-            save_state(state)
-            live_transition(state, "RUNNING_10EP")
-            try:
-                _live().ensure_stage_cells(cand, "10ep")
-            except Exception as exc:  # noqa: BLE001
-                log("live cells warning: %r" % (exc,))
-            live_event("STAGE_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
-                       details={"adopted_inner_run_id": cand["run_id"],
-                                "cells": [list(x) for x in SM.cells_for_stage("10ep", C.CFG)]})
-            live_sync_candidate(cand, "10ep")
-            return
-        raise RuntimeError("another active inner run exists (%s); refusing to overwrite" % st.get("run_id"))
-    if st is not None or has_unarchived_artifacts():
-        archive_inner_run()
-
-    checkout_candidate_branch(cand)
-    failure_note = ""
-    prev = cand.get("failure_context")
-    if prev:
-        failure_note = "Previous candidate failure context: %s. " % prev
-    direction = direction_for(state, cand)
-    if not cand.get("direction"):
-        cand["direction"] = direction["key"]
-        if not cand.get("hypothesis", "").startswith("[direction "):
-            cand["hypothesis"] = initial_hypothesis(state, direction)
-    cand.setdefault("controller_run_id", (state.get("controller") or {}).get("run_id"))
-    cand.setdefault("stage_status", "10ep_screening")
-    if "lineage" not in cand:
-        cand["lineage"] = {"foundation_sha": (state.get("foundation_checkpoint") or {}).get("sha"),
-                           "parent_sha": cand.get("parent_sha"), "parent_candidate": cand.get("parent_candidate"),
-                           "new_mechanism": cand.get("hypothesis")}
-    goal = GOAL_TEMPLATE.format(
-        cid=cid, parent=cand["parent_sha"][:12], branch=cand["branch"],
-        failure_note=failure_note, direction_block=direction_block(direction))
-    args = [
-        "launch", "--goal", goal,
-        "--scope", "src/approach",
-        "--scope", "fsccl74/run_h6_reset.py",
-        "--scope", "tests",
-        "--scope", "research/h6_autoresearch",
-        "--metric-name", "search_score",
-        "--direction", "higher",
-        "--verify", verify_command(),
-        "--metric-key", "search_score",
-        "--target", "100",
-        "--guard", guard_command(),
-        "--timeout-seconds", "5400",
-        "--execution-policy", "danger-full-access",
-        "--codex-bin", C.CFG["codex_bin"],
-    ]
-    log("launching codex-autoresearch for %s (baseline verify takes about 35 min)" % cid)
-    cand["status"] = "stage10_launching"
-    save_state(state)
-    live_transition(state, "RUNNING_10EP")
-    try:
-        _live().queue_stage_cells(cand, "10ep", reason="inner_loop_launch")
-    except Exception as exc:  # noqa: BLE001
-        log("live queue cells warning: %r" % (exc,))
-    live_event("STAGE_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
-               details={"inner_loop": "codex-autoresearch",
-                        "seeds": R.seed_policy_for_stage("10ep", C.CFG),
-                        "protocols": ["P0", "P3"],
-                        "cells": [list(x) for x in SM.cells_for_stage("10ep", C.CFG)]})
-    live_sync_candidate(cand, "10ep")
-    live_card(cand)
-    rc, out, err = run_skill(args, timeout=7200)
-    if rc != 0:
-        cand["launch_attempts"] = cand.get("launch_attempts", 0) + 1
-        state["consecutive_launch_failures"] = state.get("consecutive_launch_failures", 0) + 1
-        log("launch failed rc=%s (consecutive=%s) out=%s err=%s" % (
-            rc, state["consecutive_launch_failures"], out.strip()[-800:], err.strip()[-800:]))
-        live_event("CANDIDATE_LAUNCH_FAILED", candidate_id=cid, stage="10ep",
-                   outcome="INFRA_RETRYING", error=(err.strip()[-300:] or out.strip()[-300:]),
-                   details={"launch_attempts": cand["launch_attempts"],
-                            "consecutive_launch_failures": state["consecutive_launch_failures"]})
-        try:
-            _live().fail_stage_cells(cand, "10ep", "FAILED_INFRA",
-                                     error="inner launch failed",
-                                     then_retrying=(state["consecutive_launch_failures"] < 3))
-        except Exception as exc:  # noqa: BLE001
-            log("live fail cells warning: %r" % (exc,))
-        live_sync_candidate(cand, "10ep", error="launch failed")
-        live_card(cand)
-        if state["consecutive_launch_failures"] >= 3:
-            # Repeated launch failure is an infrastructure fault, not an
-            # algorithm failure: stop the controller cleanly instead of
-            # spinning and spawning processes.
-            state["status"] = "BLOCKED"
-            state["blocked_reason"] = "launch_failed x%d: %s" % (
-                state["consecutive_launch_failures"], err.strip()[-400:] or out.strip()[-400:])
-            cand["failure_reason"] = state["blocked_reason"]
-            log("INFRA BLOCKED: %s" % state["blocked_reason"])
-            save_state(state)
-            return
-        if cand["launch_attempts"] >= 3:
-            cand["status"] = "stage10_failed"
-            cand["failure_reason"] = "launch_failed: %s" % (err.strip()[-400:] or out.strip()[-400:])
-            state["last_failed_candidate"] = cand["id"]
-            state["current_candidate"] = None
-        else:
-            cand["status"] = "new"
-            time.sleep(min(60, 10 * cand["launch_attempts"]))
-        save_state(state)
-        return
-    state["consecutive_launch_failures"] = 0
-    try:
-        payload = json.loads(out)
-    except Exception:
-        payload = {}
-    cand["run_id"] = payload.get("run_id")
-    cand["baseline_metric"] = payload.get("baseline")
-    cand["status"] = "stage10_running"
-    cand["updated_at"] = utc()
-    if (payload.get("baseline") is not None and state["best_checkpoint"].get("kind") == "foundation"
-            and state["best_checkpoint"].get("sha") == cand["parent_sha"]):
-        state["best_checkpoint"]["search_score"] = float(payload["baseline"])
-    save_state(state)
-    log("candidate %s run_id=%s baseline=%s status=%s" % (cid, cand["run_id"], cand.get("baseline_metric"), payload.get("status")))
-    live_event("INNER_RUN_LAUNCHED", candidate_id=cid, stage="10ep", outcome=payload.get("status"),
-               details={"run_id": cand["run_id"], "baseline": cand.get("baseline_metric")})
-    live_sync_candidate(cand, "10ep")
-    live_card(cand)
-    if payload.get("status") == "active":
-        try:
-            ensure_inner_controller(state, cand)
-        except Exception as exc:  # noqa: BLE001
-            log("controller supervision warning after launch: %s" % exc)
-
-
 def ensure_trial_ref(sha):
     """Persistent git ref so an evaluated trial commit survives branch resets/reverts."""
     if not sha:
@@ -1037,10 +761,19 @@ def prepromotion_guard(cand, sha, res):
         add_ok = add("manifest_matches_commit", False, repr(exc))
     ok = ok and add_ok
     names = []
+    scope_base = cand.get("scope_base_sha") or (sha + "^")
+    ignore_paths = set(cand.get("harness_managed_files") or [])
     try:
-        names = [x.strip() for x in C.git("diff", "--name-only", sha + "^", sha).splitlines() if x.strip()]
+        names = [x.strip() for x in C.git("diff", "--name-only", scope_base, sha).splitlines()
+                 if x.strip() and x.strip() not in ignore_paths]
     except Exception as exc:  # noqa: BLE001
         ok = ok and add("commit_diff_readable", False, repr(exc))
+    try:
+        ok_pins, bad_pins = check_identity_pins_tree()
+        ok = ok and add("identity_pins", ok_pins,
+                        "modified: %s" % bad_pins[:5] if bad_pins else "protected files unchanged")
+    except Exception as exc:  # noqa: BLE001
+        ok = ok and add("identity_pins", False, repr(exc))
     if names:
         mutable = list(cfg.get("mutable_scope") or [])
         outside = [n for n in names if not any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in mutable)]
@@ -1049,7 +782,7 @@ def prepromotion_guard(cand, sha, res):
         ok = ok and add("algorithm_change_present", bool(src_changes), "src_changes=%s" % src_changes[:5])
         try:
             import h6_guard as G
-            diff = C.git("diff", "--unified=0", sha + "^", sha, "--", "src/approach", "fsccl74")
+            diff = C.git("diff", "--unified=0", scope_base, sha, "--", "src/approach", "fsccl74")
             hits = []
             cur_file = ""
             for line in diff.splitlines():
@@ -1201,337 +934,1032 @@ def stage10_gate_artifact(sha):
     return res
 
 
-def stop_and_archive_for_promotion(state, cand, promote):
-    """Stop the inner codex-autoresearch run and archive it after a 10ep pass."""
-    st = skill_status()
-    if st and st.get("status") == "active":
-        rt = st.get("runtime") or {}
-        if rt.get("controller_alive"):
-            log("trial %s passed 10ep gate; requesting stop of inner run" % promote[:12])
-            run_skill(["stop"], timeout=120)
-            deadline = time.time() + 3 * 3600
-            while time.time() < deadline:
-                time.sleep(20)
-                st = skill_status()
-                if st is None:
-                    continue
-                rt = st.get("runtime") or {}
-                if st.get("status") not in ("active",) and not rt.get("controller_alive") and not rt.get("child_alive"):
-                    break
-            else:
-                raise RuntimeError("inner run did not stop within 3h after promotion")
-        else:
-            log("trial %s passed 10ep gate (controller absent); waiting for worker" % promote[:12])
-            deadline = time.time() + 900
-            while time.time() < deadline:
-                stx = skill_status() or {}
-                rtx = stx.get("runtime") or {}
-                if not rtx.get("child_alive") or stx.get("status") != "active":
-                    break
-                time.sleep(5)
-            stx = skill_status() or {}
-            rtx = stx.get("runtime") or {}
-            if rtx.get("child_alive"):
-                log("worker still alive after 900s; terminating orphan worker tree")
-                force_kill_worker()
-            rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
-            if rc_stop != 0:
-                log("orphan stop failed rc=%s err=%s; cleaning tree and retrying" % (rc_stop, err_stop.strip()[-300:]))
-                force_kill_worker()
-                rc_stop, out_stop, err_stop = run_skill(["stop"], timeout=120)
-                if rc_stop != 0:
-                    raise RuntimeError("cannot stop orphaned inner run: %s" % (err_stop.strip()[-300:] or out_stop.strip()[-300:]))
-    deadline = time.time() + 600
-    while time.time() < deadline:
-        st2 = skill_status()
-        if st2 is None or (not (st2.get("runtime") or {}).get("controller_alive")
-                           and not (st2.get("runtime") or {}).get("child_alive")):
-            break
-        time.sleep(10)
-    archive_inner_run()
+
+# --------------------------------------------------------------------------
+# Executor-native research loop (ENM-1): agent reasoning + deterministic Controller
+# --------------------------------------------------------------------------
+class CandidateInvalid(RuntimeError):
+    """Agent output / working tree edit failed Controller-side validation."""
 
 
-def poll_stage10(state, cand):
-    events = read_events()
-    seen = set(cand.get("trials_seen", []))
-    promote = cand.get("promote_sha")
-    promote_score = cand.get("promote_score")
-    policy = evaluation_policy(cand, "10ep")
-    promote_trial_policy = None
-    promoted_trial = None
-    for ev in events:
-        if ev.get("event") != "iteration":
+def harness_commit():
+    """Commit SHA of the controller's own code checkout (tools/autoresearch source)."""
+    try:
+        return C.git("rev-parse", "HEAD", cwd=str(HERE)).strip()
+    except Exception:
+        return C.git_head()
+
+
+def _harness_files():
+    rels = []
+    for p in sorted(HERE.rglob("*")):
+        if not p.is_file():
             continue
-        sha = ev.get("trial_commit")
-        if not sha or sha in seen:
+        rel = p.relative_to(HERE).as_posix()
+        if "__pycache__" in p.parts or rel.endswith((".pyc", ".pyo")):
             continue
-        seen.add(sha)
-        res = stage10_gate_artifact(sha)
-        gate_info = None
-        vec = {}
-        if res is not None:
-            gate_info = R.evaluate_gate("10ep", res, C.CFG, policy=policy)
-            gate_pass = gate_info["verdict"] == R.STAGE_PASSED
-            vec = gate_info["vector"]
-        else:
-            gate_pass = False
-        trial = {
-            "iteration": ev.get("iteration"), "trial_commit": sha, "outcome": ev.get("outcome"),
-            "description": ev.get("description"), "trial_metric": ev.get("trial_metric"),
-            "guard": ev.get("guard"), "head": ev.get("head"),
-            "gate_policy": policy,
-            "gate_verdict": gate_info["verdict"] if gate_info else R.EXPERIMENT_INCOMPLETE,
-            "gate_reasons": gate_info["reasons"] if gate_info else ["no valid verify artifact"],
-        }
-        if res is not None:
-            ensure_trial_ref(sha)
-            trial.update({
-                "search_score": res["search_score"], "gate_pass": bool(gate_pass),
-                "seeds": res.get("seeds"), "vector": vec,
-                "deltas": {p: (res.get("protocols", {}).get(p, {}).get("mean_signed_deltas")
-                               or res.get("protocols", {}).get(p, {}).get("signed_deltas"))
-                           for p in ("P0", "P3")},
-                "coverage": {p: res["protocols"][p]["terminal_coverage_count"] for p in ("P0", "P3")},
-            })
-            live_event("CODE_COMMITTED", candidate_id=cand["id"], stage="10ep", code_sha=sha,
-                       outcome=ev.get("outcome"),
-                       details={"iteration": ev.get("iteration"),
-                                "search_score": res.get("search_score"),
-                                "trial_metric": ev.get("trial_metric"),
-                                "guard": ev.get("guard"),
-                                "description": (ev.get("description") or "")[:400],
-                                "seeds": res.get("seeds"),
-                                "gate_verdict": trial["gate_verdict"]})
-            try:
-                _live().queue_stage_cells(cand, "10ep",
-                                          reason="trial_observed_iter_%s" % ev.get("iteration"))
-                _live().complete_stage_cells(cand, "10ep", res, trial_sha=sha, observed=True)
-                live_sync_candidate(cand, "10ep")
-            except Exception as exc:  # noqa: BLE001
-                log("live trial cells warning: %r" % (exc,))
-        else:
-            trial.update({"search_score": None, "gate_pass": False})
-            live_event("TRIAL_RESULT_MISSING", candidate_id=cand["id"], stage="10ep",
-                       code_sha=sha, outcome=R.EXPERIMENT_INCOMPLETE,
-                       error="no valid verify artifact for trial commit %s" % sha[:12],
-                       details={"iteration": ev.get("iteration"),
-                                "gate_verdict": trial["gate_verdict"],
-                                "reasons": trial["gate_reasons"]})
-            try:
-                if (cand.get("cells") or {}).get("10ep"):
-                    _live().fail_stage_cells(cand, "10ep", "FAILED_RESULT_VALIDATION",
-                                             error="no valid verify artifact", trial_sha=sha)
-                    live_sync_candidate(cand, "10ep")
-            except Exception as exc:  # noqa: BLE001
-                log("live trial failure cells warning: %r" % (exc,))
-        cand.setdefault("trials", []).append(trial)
-        log("candidate %s trial #%s %s score=%s gate=%s verdict=%s keep=%s" % (
-            cand["id"], trial["iteration"], sha[:12], trial["search_score"], trial["gate_pass"],
-            trial["gate_verdict"], trial["outcome"]))
-        log_event(state, "trial_evaluated", candidate_id=cand["id"], code_sha=sha,
-                  stage="10ep", event_result=trial["gate_verdict"],
-                  search_score=trial["search_score"], gate_pass=gate_pass,
-                  outcome=ev.get("outcome"), vector=vec,
-                  reasons=trial["gate_reasons"])
+        rels.append(rel)
+    return rels
 
-        if res is not None and ev.get("guard") == "pass" and ev.get("outcome") == "keep":
-            consider_checkpoint(state, cand, sha, res, vec)
-        if gate_pass and not promote:
-            p_ok, p_checks = prepromotion_guard(cand, sha, res)
-            if p_ok:
-                trial["prepromotion_guard"] = "pass"
-                promote = sha
-                promote_score = trial["search_score"]
-                promote_trial_policy = policy
-                promoted_trial = trial
-                # v2 gate-passing trial enters the Pareto archive even if the
-                # inner search discarded it on its scalar search_score.
-                consider_checkpoint(state, cand, sha, res, vec)
-                log_event(state, "prepromotion_guard", candidate_id=cand["id"], code_sha=sha,
-                          stage="10ep", event_result="PASS", checks=p_checks)
-                live_event("PREPROMOTION_GUARD", candidate_id=cand["id"], stage="10ep",
-                           code_sha=sha, outcome="PASS",
-                           details={"checks": ["%s:%s" % (c.get("name"), c.get("ok")) for c in p_checks]})
-            else:
-                trial["prepromotion_guard"] = "fail"
-                trial["promotion_blocked_checks"] = [c for c in p_checks if not c["ok"]]
-                log_event(state, "prepromotion_guard", candidate_id=cand["id"], code_sha=sha,
-                          stage="10ep", event_result="GUARD_FAILED", checks=p_checks)
-                live_event("PREPROMOTION_GUARD", candidate_id=cand["id"], stage="10ep",
-                           code_sha=sha, outcome=R.GUARD_FAILED,
-                           error="; ".join(str(c.get("name")) for c in p_checks if not c["ok"]),
-                           details={"blocked_checks": [c for c in p_checks if not c["ok"]]})
-                log("candidate %s trial %s failed lightweight prepromotion guard" % (cand["id"], sha[:12]))
-    cand["trials_seen"] = sorted(seen)
-    if promote:
-        cand["promote_sha"] = promote
-        cand["promote_score"] = promote_score
-    save_state(state)
 
-    st = skill_status()
-    if not promote and st and st.get("status") == "active":
-        st = ensure_inner_controller(state, cand)
-    if promote:
-        res = stage10_gate_artifact(promote) or {}
-        cand["candidate_sha"] = promote
-        gi_pre = R.evaluate_gate("10ep", res, C.CFG, policy=(promote_trial_policy or policy)) if res else {}
-        # Ordering: metrics finalized -> FINALIZING -> stop/archive inner ->
-        # ARCHIVING (evidence generate/validate/push/verify) -> EVALUATING gate ->
-        # decision recorded -> promotion.
-        live_transition(state, "FINALIZING_10EP")
-        try:
-            _live().ensure_stage_cells(cand, "10ep")
-            _live().complete_stage_cells(cand, "10ep", res, trial_sha=promote, observed=True)
-            live_sync_candidate(cand, "10ep")
-        except Exception as exc:  # noqa: BLE001
-            log("live finalize cells warning: %r" % (exc,))
-        live_event("STAGE_FINALIZED", candidate_id=cand["id"], stage="10ep", code_sha=promote,
-                   outcome="metrics_computed",
-                   details={"search_score": res.get("search_score"), "seeds": res.get("seeds"),
-                            "vector": gi_pre.get("vector", {}),
-                            "gate_verdict_precheck": gi_pre.get("verdict")})
-        stop_and_archive_for_promotion(state, cand, promote)
-        res = stage10_gate_artifact(promote) or {}
-        cand["stage_status"] = R.STAGE_PASSED
-        gi = R.evaluate_gate("10ep", res, C.CFG, policy=(promote_trial_policy or policy)) if res else {}
-        cand["stage10_summary"] = {
-            "gate_pass": True, "gate_verdict": gi.get("verdict", R.STAGE_PASSED),
-            "gate_policy": promote_trial_policy or policy,
-            "search_score": res.get("search_score"), "seeds": res.get("seeds"),
-            "vector": gi.get("vector", {}),
-            "deltas": {p: (res.get("protocols", {}).get(p, {}).get("mean_signed_deltas")
-                           or res.get("protocols", {}).get(p, {}).get("signed_deltas")) for p in ("P0", "P3")},
-            "coverage": {p: res.get("protocols", {}).get(p, {}).get("terminal_coverage_count") for p in ("P0", "P3")},
-            "artifact": str(ROOT / "autoresearch-lifecycle" / "verify" / promote[:12] / "result.json"),
-        }
-        report_p = LIFECYCLE / "verify" / promote[:12] / "report.md"
-        live_transition(state, "ARCHIVING_10EP")
-        ev = sync_stage_evidence(state, cand, "10ep", res=res if res else None,
-                                 report_path=str(report_p) if report_p.is_file() else None)
-        if not ev.get("ok"):
-            cand["status"] = "stage10_sync_pending"
-            cand["stage_status"] = "SYNC_PENDING"
-            cand["pending_evidence_stage"] = "10ep"
-            cand["updated_at"] = utc()
-            save_state(state)
-            write_candidate_report(cand)
-            live_sync_candidate(cand, "10ep", error=ev.get("error"))
-            live_card(cand)
-            log("candidate %s 10ep evidence SYNC_PENDING; promotion blocked until remote verified" % cand["id"])
+def sync_harness_into_branch(state, cand):
+    """Overlay current controller harness files onto the candidate branch tree.
+
+    Candidate branches are created from a scientific parent checkpoint, which
+    may predate the current controller (state machine, seed policy, verify
+    guard).  The harness sync is committed as its own baseline commit so the
+    Agent's code commit diff stays limited to candidate-scope files while every
+    experiment always runs with the current authoritative harness.
+    """
+    changed = []
+    for rel in _harness_files():
+        src = HERE / rel
+        dst = ROOT / "tools" / "autoresearch" / rel
+        data = src.read_bytes()
+        if not dst.is_file() or dst.read_bytes() != data:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            changed.append("tools/autoresearch/" + rel)
+    if not changed:
+        return None
+    C.git("add", "--", "tools/autoresearch")
+    if not C.git("diff", "--cached", "--name-only", "--", "tools/autoresearch").strip():
+        return None
+    msg = "chore(harness): sync Executor-native autoresearch tools %s" % harness_commit()[:12]
+    C.git("commit", "-q", "-m", msg)
+    sha = C.git_head()
+    cand["harness_sync_commit"] = sha
+    cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or []) + changed))
+    log_event(state, "harness_synced_to_candidate", candidate_id=cand.get("id"),
+              code_sha=sha, event_result="synced", controller_harness_sha=harness_commit(),
+              files=changed[:12], n_files=len(changed))
+    return sha
+
+
+def prepare_candidate_branch(state, cand):
+    """Clean worktree + checkout/create candidate branch at its scientific parent."""
+    if C.git("status", "--porcelain").strip():
+        log("cleaning leftover dirty working tree before candidate %s" % cand.get("id"))
+        C.git("reset", "--hard", "HEAD", check=False)
+        C.git("clean", "-fd", check=False)
+    branch = cand["branch"]
+    chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + branch], cwd=str(ROOT),
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
+    if chk.returncode == 0:
+        C.git("checkout", "-q", branch)
+        if cand.get("resume_existing"):
+            log("adopting existing branch %s at %s" % (branch, C.git_head()[:12]))
             return
-        live_transition(state, "EVALUATING_10EP_GATE")
+        if not cand.get("candidate_sha"):
+            tip = C.git_head()
+            if tip != cand["parent_sha"]:
+                log("existing branch %s at %s is not a recorded candidate commit; resetting to parent %s" % (
+                    branch, tip[:12], cand["parent_sha"][:12]))
+                C.git("reset", "--hard", cand["parent_sha"])
+        log("checked out existing %s at %s" % (branch, C.git_head()[:12]))
+        return
+    C.git("checkout", "-q", "-b", branch, cand["parent_sha"])
+    log("created %s at %s" % (branch, cand["parent_sha"][:12]))
+
+
+def _sha256_normalized(data):
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def check_identity_pins_tree(commit=None):
+    pins_p = ROOT / "tools" / "autoresearch" / "identity_pins.json"
+    if not pins_p.is_file():
+        return False, ["identity_pins.json missing"]
+    try:
+        pins = json.loads(pins_p.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return False, ["identity_pins.json unreadable: %r" % (exc,)]
+    bad = []
+    for rel, expected in sorted((pins.get("files") or {}).items()):
+        if commit:
+            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(ROOT),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  creationflags=NO_WINDOW)
+            data = proc.stdout if proc.returncode == 0 else b""
+        else:
+            fp = ROOT / rel
+            data = fp.read_bytes() if fp.is_file() else b""
+        if _sha256_normalized(data) != expected:
+            bad.append(rel)
+    return (not bad), bad
+
+
+def _parse_card_spec(text):
+    import re as _re
+    m = _re.search(r"<!--\s*H6_MECHANISM_EVIDENCE\s*(\{.*?\})\s*-->", text or "", _re.S)
+    if not m:
+        return None, "candidate card missing <!-- H6_MECHANISM_EVIDENCE {...} --> block"
+    try:
+        spec = json.loads(m.group(1))
+    except Exception as exc:  # noqa: BLE001
+        return None, "candidate card H6_MECHANISM_EVIDENCE invalid JSON: %r" % (exc,)
+    if not isinstance(spec, dict):
+        return None, "H6_MECHANISM_EVIDENCE must be an object"
+    if not str(spec.get("hypothesis", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing hypothesis"
+    if not str(spec.get("falsifier", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing falsifier"
+    if not (spec.get("activation_counts") or spec.get("effect_counters")):
+        return None, "H6_MECHANISM_EVIDENCE needs activation_counts or effect_counters"
+    return spec, None
+
+
+def _diff_added_lines(diff_text):
+    out = []
+    cur = ""
+    for line in (diff_text or "").splitlines():
+        if line.startswith("+++ b/"):
+            cur = line[6:].strip()
+            continue
+        if line.startswith("+") and not line.startswith("+++"):
+            out.append((cur, line[1:]))
+    return out
+
+
+def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None):
+    """Controller validation of candidate working-tree/commit changes.
+
+    Returns (ok, errors, info).  Never trusts Agent self-report.
+    """
+    cid = cand.get("id")
+    errs = []
+    names = [n.strip().replace("\\", "/") for n in names if str(n).strip()]
+    ignore = set(ignore_paths or [])
+    eff = [n for n in names if n not in ignore]
+    if not eff:
+        errs.append("no candidate code changes found")
+    mutable = list(C.CFG.get("mutable_scope") or [])
+
+    def inside(n):
+        return any(n == p or n.startswith(p.rstrip("/") + "/") or n.startswith(p) for p in mutable)
+
+    outside = [n for n in eff if not inside(n)]
+    if outside:
+        errs.append("out-of-scope changed paths: %s" % outside[:8])
+    src_changes = [n for n in eff if n.startswith("src/approach/")]
+    if not src_changes:
+        errs.append("no src/approach/ algorithm change")
+    # candidate card with mechanism evidence block
+    card_rel = None
+    spec = None
+    cards = [n for n in eff if n.startswith("research/h6_autoresearch/candidate_cards/")
+             and n.endswith(".md") and pathlib.PurePosixPath(n).name.startswith(str(cid))]
+    if not cards:
+        errs.append("no candidate card research/h6_autoresearch/candidate_cards/%s*.md changed" % cid)
+    else:
+        card_rel = cards[-1]
         try:
-            _live().archive_stage_cells(cand, "10ep")
-            _live().record_decision(
-                cand, "10ep", gi,
-                summary={"delta": cand["stage10_summary"]["deltas"],
-                         "coverage": cand["stage10_summary"]["coverage"],
+            spec, cerr = _parse_card_spec(read_text(card_rel))
+            if cerr:
+                errs.append(cerr)
+        except Exception as exc:  # noqa: BLE001
+            errs.append("cannot read candidate card %s: %r" % (card_rel, exc))
+    # forbidden pattern scan on added lines
+    try:
+        import h6_guard as G
+        hits = []
+        for rel, added in _diff_added_lines(diff_text):
+            stripped = added.lstrip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            for pname, rx in G.FORBIDDEN_PATTERNS:
+                if rx.search(added):
+                    hits.append({"file": rel, "pattern": pname, "line": added[:160]})
+        if hits:
+            errs.append("forbidden pattern in added lines: %s" % json.dumps(hits[:3]))
+    except Exception as exc:  # noqa: BLE001
+        errs.append("forbidden scan failed: %r" % (exc,))
+    # protected identity pins must be unchanged (current worktree = candidate commit tree)
+    ok_pins, bad_pins = check_identity_pins_tree(commit=None)
+    if not ok_pins:
+        errs.append("protected identity files modified: %s" % bad_pins[:6])
+    # Agent-declared changed_files must match the actual diff exactly
+    if out is not None:
+        reported = sorted({str(x).strip().replace("\\", "/") for x in (out.get("changed_files") or []) if str(x).strip()})
+        actual = sorted(set(names) - ignore)
+        if reported != actual:
+            errs.append("changed_files mismatch: reported=%s actual=%s" % (reported[:8], actual[:8]))
+    info = {"names": eff, "src_changes": src_changes, "card": card_rel,
+            "mechanism_evidence": spec}
+    return (not errs), errs, info
+
+
+def commit_candidate_changes(state, cand, out):
+    """Stage, validate and commit Agent edits; returns (candidate_sha, info)."""
+    cid = cand["id"]
+    C.git("add", "-A")
+    names = [x.strip() for x in C.git("diff", "--cached", "--name-only").splitlines() if x.strip()]
+    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74")
+
+    def read_text(rel):
+        return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+
+    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out)
+    if not ok:
+        try:
+            patch = C.git("diff", "--cached", "--unified=3")
+            d = LIFECYCLE / "agents" / cid
+            d.mkdir(parents=True, exist_ok=True)
+            (d / ("rejected_attempt%02d.patch" % int(cand.get("agent_attempts", 0)))).write_text(
+                patch[:400000], encoding="utf-8")
+            (d / ("rejected_attempt%02d.errors.json" % int(cand.get("agent_attempts", 0)))).write_text(
+                json.dumps(errs, indent=1), encoding="utf-8")
+        except Exception:
+            pass
+        C.git("reset", "--hard", "HEAD", check=False)
+        C.git("clean", "-fd", check=False)
+        raise CandidateInvalid("; ".join(errs[:10]))
+    hyp = (out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip().replace("\n", " ")[:90]
+    msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
+    C.git("commit", "-q", "-m", msg)
+    sha = C.git_head()
+    ensure_trial_ref(sha)
+    return sha, info
+
+
+def _sync_memory_to_github(state):
+    cfg = C.CFG.get("research_memory") or {}
+    if not cfg.get("sync_enabled", True):
+        return {"ok": False, "status": "DISABLED"}
+    try:
+        RM.refresh_history(LIFECYCLE, state)
+        rec = RM.sync_memory_branch(LIFECYCLE, ROOT, branch=cfg.get("branch"),
+                                    require_remote_readback=bool(cfg.get("require_remote_readback", True)))
+        state["memory_sync"] = {"status": rec.get("status"), "commit": rec.get("commit"),
+                                "updated_utc": utc(), "error": rec.get("error")}
+        live_event("RESEARCH_MEMORY_SYNCED" if rec.get("ok") else "RESEARCH_MEMORY_SYNC_PENDING",
+                   outcome=rec.get("status"), evidence_commit=rec.get("commit"), error=rec.get("error"),
+                   details={"branch": rec.get("branch"), "file_count": rec.get("file_count")})
+        save_state(state)
+        return rec
+    except Exception as exc:  # noqa: BLE001
+        log("research memory sync warning: %r" % (exc,))
+        return {"ok": False, "status": "SYNC_PENDING", "error": repr(exc)}
+
+
+def build_candidate_task(state, cand):
+    direction = direction_for(state, cand)
+    RM.ensure_memory(LIFECYCLE, state)
+    memory = RM.load_memory(LIFECYCLE)
+    state_summary = {
+        "controller_status": state.get("controller_state"),
+        "current_candidate": state.get("current_candidate"),
+        "policy_version": state.get("policy_version"),
+        "gate_policy_version": state.get("gate_policy_version"),
+        "seed_policy": {st: R.seed_policy_for_stage(st, C.CFG) for st in ("10ep", "30ep", "200ep")},
+        "best_checkpoint": state.get("best_checkpoint"),
+        "development_parent": state.get("development_parent"),
+        "foundation_checkpoint": state.get("foundation_checkpoint"),
+        "pareto_archive": (state.get("pareto_archive") or [])[-6:],
+    }
+    feedback = cand.get("agent_feedback") or ""
+    failure_context = (cand.get("failure_context") or "").strip()
+    if feedback:
+        failure_context = (failure_context + " | PREVIOUS ATTEMPT REJECTED BY CONTROLLER: " + str(feedback)[:1500]).strip()
+    return {
+        "kind": "candidate",
+        "candidate_id": cand["id"],
+        "parent_sha": cand["parent_sha"],
+        "parent_candidate": cand.get("parent_candidate"),
+        "direction_id": direction["id"],
+        "direction_name": direction["name"],
+        "branch": cand.get("branch"),
+        "worktree": str(ROOT),
+        "failure_context": failure_context or None,
+        "gates": _gate_summary_for_agent(),
+        "state_summary": state_summary,
+        "memory": memory,
+        "history": _compact_candidates_for_agent(state),
+    }
+
+
+def _gate_summary_for_agent():
+    out = {}
+    for st in ("10ep", "30ep", "200ep"):
+        g = C.CFG["gates"][st]
+        out[st] = {
+            "epochs": C.CFG["stages"][st]["epochs"],
+            "seeds": list(C.CFG["stages"][st]["seeds"]),
+            "protocols": list(C.CFG["stages"][st]["protocols"]),
+            "rule": C.CFG["stages"][st]["rule"],
+            "catastrophic": g.get("catastrophic"),
+            "positive_signal": g.get("positive_signal"),
+            "require_all_metrics_positive": g.get("require_all_metrics_positive"),
+        }
+    return out
+
+
+def _compact_candidates_for_agent(state, limit=10):
+    out = []
+    for cid in sorted((state.get("candidates") or {}))[-limit:]:
+        c = state["candidates"][cid] or {}
+        row = {"candidate_id": cid, "status": c.get("status"), "direction": c.get("direction"),
+               "parent_sha": str(c.get("parent_sha") or "")[:12],
+               "candidate_sha": str(c.get("candidate_sha") or "")[:12],
+               "hypothesis": (c.get("hypothesis") or "")[:300],
+               "failure_reason": (c.get("failure_reason") or c.get("failure_context") or "")[:500]}
+        for k in ("stage10_summary", "stage30_summary", "stage200_summary"):
+            s = c.get(k)
+            if isinstance(s, dict):
+                row[k] = {kk: s.get(kk) for kk in ("gate_pass", "gate_verdict", "score",
+                                                    "search_score", "delta", "deltas",
+                                                    "coverage", "vector") if kk in s}
+        out.append(row)
+    return out
+
+
+def _agent_backoff(attempt):
+    cfg = C.CFG.get("agent_policy") or {}
+    vals = cfg.get("backoff_seconds") or (C.CFG.get("infra_policy") or {}).get("backoff_seconds") or [60, 300, 600, 900]
+    return int(vals[min(max(int(attempt) - 1, 0), len(vals) - 1)])
+
+
+def _agent_max_attempts():
+    return int((C.CFG.get("agent_policy") or {}).get("max_attempts_before_pause", 12))
+
+
+def _pause_native_agent(state, cand, kind, message, event="AGENT_BLOCKED"):
+    state["status"] = "PAUSED_AGENT_BLOCKED"
+    state["pause_reason"] = "native Executor agent unavailable (%s): %s" % (kind, str(message)[:500])
+    if isinstance(cand, dict):
+        cand["status"] = "agent_paused"
+        cand["failure_reason"] = "agent_unavailable: %s: %s" % (kind, str(message)[:400])
+        cand["updated_at"] = utc()
+    save_state(state)
+    log_event(state, "native_agent_blocked", candidate_id=(cand or {}).get("id"),
+              event_result=kind, error=str(message)[:800], reason=state["pause_reason"])
+    live_event(event, candidate_id=(cand or {}).get("id"), stage="10ep", outcome=kind,
+               error=str(message)[:800], details={"pause_reason": state["pause_reason"]})
+    live_transition(state, "PAUSED", detail={"reason": "agent_blocked", "kind": kind})
+    live_sync_candidate(cand, "10ep", error=state["pause_reason"])
+    live_card(cand)
+    log("NATIVE AGENT BLOCKED, controller paused: %s" % state["pause_reason"])
+
+
+def adopt_existing_candidate(state, cand):
+    """Adopt unfinished pre-native candidate work on an existing branch (C006).
+
+    Preserves the scientific work, overlays the current harness, validates the
+    cumulative candidate diff against the recorded scientific parent, and
+    enters 10ep verification (no new Agent design call is made for work that
+    already exists)."""
+    cid = cand["id"]
+    prepare_candidate_branch(state, cand)
+    hsync = sync_harness_into_branch(state, cand)
+    sha = C.git_head()
+    scope_base = cand.get("scope_base_sha") or cand["parent_sha"]
+    names = [x.strip() for x in C.git("diff", "--name-only", scope_base, sha).splitlines() if x.strip()]
+    diff_text = C.git("diff", "--unified=0", scope_base, sha, "--", "src/approach", "fsccl74")
+
+    def read_text(rel):
+        return C.git("show", "%s:%s" % (sha, rel))
+
+    ok, errs, info = validate_candidate_diff(
+        cand, names, diff_text, read_text, out=None,
+        ignore_paths=cand.get("harness_managed_files") if hsync else None)
+    if not ok:
+        raise CandidateInvalid("adopted existing candidate invalid: " + "; ".join(errs[:8]))
+    ensure_trial_ref(sha)
+    cand["candidate_sha"] = sha
+    cand["scope_base_sha"] = scope_base
+    cand["adopted_existing_work"] = True
+    cand["candidate_card"] = info.get("card")
+    cand["mechanism_evidence"] = info.get("mechanism_evidence")
+    cand["agent_result"] = {
+        "status": "ADOPTED_EXISTING_WORK", "candidate_commit": sha,
+        "harness_sync_commit": hsync, "source_branch_commit": cand.get("resume_existing_sha"),
+        "changed_files": info.get("names"), "adopted_utc": utc(),
+        "note": "pre-existing unfinished candidate commit preserved; harness synced; no new agent design call",
+    }
+    cand["status"] = "stage10_running"
+    cand["stage_status"] = "10ep_screening"
+    cand["updated_at"] = utc()
+    RM.ensure_memory(LIFECYCLE, state)
+    save_state(state)
+    write_candidate_report(cand)
+    log_event(state, "existing_candidate_adopted", candidate_id=cid, code_sha=sha,
+              event_result="ADOPTED_EXISTING", scope_base=scope_base,
+              harness_sync_commit=hsync, files=info.get("names"))
+    live_event("AGENT_SKIPPED_RESUME_EXISTING", candidate_id=cid, stage="10ep",
+               code_sha=sha, outcome="ADOPTED_EXISTING",
+               details={"scope_base": scope_base, "harness_sync_commit": hsync,
+                        "changed_files": info.get("names"),
+                        "reason": "unfinished pre-native work preserved (C006 migration)"})
+    live_event("CANDIDATE_CODE_COMMITTED", candidate_id=cid, stage="10ep", code_sha=sha,
+               outcome="ADOPTED_EXISTING",
+               details={"changed_files": info.get("names"), "candidate_card": info.get("card")})
+    live_sync_candidate(cand, "10ep")
+    live_card(cand)
+    log("adopted existing candidate %s at %s (harness=%s)" % (cid, sha[:12], str(hsync)[:12]))
+
+
+def run_agent_candidate(state, cand):
+    """Invoke the Executor-native Agent to design + implement one candidate."""
+    cid = cand["id"]
+    if cand.get("resume_existing") and not cand.get("candidate_sha"):
+        return adopt_existing_candidate(state, cand)
+    try:
+        prepare_candidate_branch(state, cand)
+        sync_harness_into_branch(state, cand)
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("prepare candidate branch failed: %r" % (exc,))
+    attempt = int(cand.get("agent_attempts", 0)) + 1
+    cand["agent_attempts"] = attempt
+    cand["status"] = "agent_running"
+    cand["stage_status"] = "agent_research"
+    cand["updated_at"] = utc()
+    save_state(state)
+    live_transition(state, "IMPLEMENTING_CANDIDATE", detail={"agent_attempt": attempt})
+    adapter_info = NA.discover_agent_command(C.CFG)
+    live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
+               details={"attempt": attempt, "adapter_kind": adapter_info.get("kind"),
+                        "agent_binary": adapter_info.get("binary"),
+                        "agent_version": adapter_info.get("version"),
+                        "worktree": str(ROOT), "parent_sha": cand.get("parent_sha")})
+    log("invoking Executor-native agent for %s attempt=%d (kind=%s binary=%s)" % (
+        cid, attempt, adapter_info.get("kind"), adapter_info.get("binary")))
+    task = build_candidate_task(state, cand)
+    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
+    try:
+        out, meta, rec = adapter.invoke_candidate(
+            task, attempt=attempt, session_id=cand.get("agent_session_id"),
+            resume=bool(cand.get("agent_session_id")))
+    except NA.NativeAgentError as exc:
+        # Agent may have partially edited the working tree before failing or
+        # emitting invalid output; never let those edits leak into the retry.
+        C.git("reset", "--hard", "HEAD", check=False)
+        C.git("clean", "-fd", check=False)
+        err_record = exc.record or {}
+        cand["last_agent_error"] = {"kind": exc.kind, "message": str(exc.message)[:1000],
+                                    "attempt": attempt, "utc": utc(),
+                                    "run_dir": err_record.get("attempt_dir")}
+        cand["agent_attempts_failed"] = int(cand.get("agent_attempts_failed", 0)) + 1
+        if exc.kind == NA.AGENT_OUTPUT_INVALID:
+            cand["agent_feedback"] = str(exc.message)[:2500]
+        log_event(state, "agent_invocation_failed", candidate_id=cid, event_result=exc.kind,
+                  attempt=attempt, error=str(exc.message)[:600])
+        live_event("AGENT_FAILED", candidate_id=cid, stage="10ep", outcome=exc.kind,
+                   error=str(exc.message)[:600],
+                   details={"attempt": attempt, "run_dir": err_record.get("attempt_dir")})
+        if exc.kind == NA.AGENT_OUTPUT_INVALID:
+            live_event("AGENT_OUTPUT_REJECTED", candidate_id=cid, stage="10ep",
+                       outcome="INVALID", error=str(exc.message)[:700],
+                       details={"attempt": attempt, "feedback": str(exc.message)[:400]})
+        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
+        if exc.kind in blocking:
+            _pause_native_agent(state, cand, exc.kind, exc.message)
+            return
+        if attempt >= _agent_max_attempts():
+            _pause_native_agent(state, cand, "AGENT_RETRY_EXHAUSTED",
+                                "agent failed %d attempts; last=%s: %s" % (attempt, exc.kind, exc.message))
+            return
+        delay = _agent_backoff(attempt)
+        cand["status"] = "agent_retry"
+        cand["retry_after_epoch"] = time.time() + delay
+        cand["updated_at"] = utc()
+        save_state(state)
+        live_sync_candidate(cand, "10ep", error="agent %s: %s" % (exc.kind, str(exc.message)[:300]))
+        live_card(cand)
+        log("agent failure %s attempt=%d; retry same candidate in %ss" % (exc.kind, attempt, delay))
+        return
+    cand["agent_session_id"] = rec.get("session_id") or meta.get("session_id") or cand.get("agent_session_id")
+    cand["agent_last_record"] = {
+        "run_dir": rec.get("attempt_dir"), "session_id": cand.get("agent_session_id"),
+        "agent_binary": rec.get("agent_binary"), "agent_version": rec.get("agent_version"),
+        "elapsed_sec": rec.get("elapsed_sec"), "result_meta": rec.get("result_meta"),
+        "attempt": attempt,
+    }
+    live_event("AGENT_OUTPUT_RECEIVED", candidate_id=cid, stage="10ep", outcome="structured_output",
+               details={"attempt": attempt, "session_id": cand.get("agent_session_id"),
+                        "elapsed_sec": rec.get("elapsed_sec")})
+    try:
+        sha, info = commit_candidate_changes(state, cand, out)
+    except CandidateInvalid as exc:
+        cand["agent_feedback"] = str(exc)[:2500]
+        cand["last_agent_error"] = {"kind": "CONTROLLER_VALIDATION_REJECTED",
+                                    "message": str(exc)[:1200], "attempt": attempt, "utc": utc()}
+        log_event(state, "agent_output_rejected", candidate_id=cid, event_result="INVALID",
+                  attempt=attempt, error=str(exc)[:700])
+        live_event("AGENT_OUTPUT_REJECTED", candidate_id=cid, stage="10ep",
+                   outcome="INVALID", error=str(exc)[:700],
+                   details={"attempt": attempt, "feedback": str(exc)[:400]})
+        if attempt >= _agent_max_attempts():
+            _pause_native_agent(state, cand, "AGENT_RETRY_EXHAUSTED",
+                                "agent output invalid %d attempts; last=%s" % (attempt, exc))
+            return
+        delay = _agent_backoff(attempt)
+        cand["status"] = "agent_retry"
+        cand["retry_after_epoch"] = time.time() + delay
+        cand["updated_at"] = utc()
+        save_state(state)
+        live_sync_candidate(cand, "10ep", error="agent output rejected: %s" % str(exc)[:300])
+        live_card(cand)
+        log("agent output rejected attempt=%d (%s); retry same candidate in %ss" % (
+            attempt, str(exc)[:200], delay))
+        return
+    # Controller owns identity and candidate metadata
+    cand["candidate_sha"] = sha
+    cand["candidate_commit"] = sha
+    cand["candidate_card"] = info.get("card")
+    cand["mechanism_evidence"] = info.get("mechanism_evidence")
+    cand["changed_files"] = info.get("names")
+    cand["scientific_hypothesis"] = out.get("scientific_hypothesis")
+    cand["mathematical_derivation"] = out.get("mathematical_derivation")
+    cand["mechanism_design"] = out.get("mechanism_design")
+    cand["predicted_effects"] = out.get("predicted_effects")
+    cand["falsification_conditions"] = out.get("falsification_conditions")
+    cand["implementation_summary"] = out.get("implementation_summary")
+    cand["verification_plan"] = out.get("verification_plan")
+    cand["research_notes"] = out.get("research_notes")
+    cand["hypothesis"] = out.get("scientific_hypothesis") or cand.get("hypothesis")
+    cand["knowledge_contribution"] = out.get("knowledge_contribution")
+    cand["agent_result"] = {
+        "status": out.get("status"), "candidate_commit": sha,
+        "changed_files": info.get("names"), "candidate_card": info.get("card"),
+        "harness_sync_commit": cand.get("harness_sync_commit"),
+        "agent_binary": rec.get("agent_binary"), "agent_version": rec.get("agent_version"),
+        "session_id": cand.get("agent_session_id"), "attempt": attempt,
+        "completed_utc": utc(),
+    }
+    cand["status"] = "stage10_running"
+    cand["stage_status"] = "10ep_screening"
+    cand["updated_at"] = utc()
+    try:
+        RM.append_initial_knowledge_from_candidate(LIFECYCLE, cand, out, sha=sha)
+    except Exception as exc:  # noqa: BLE001
+        log("initial knowledge append warning: %r" % (exc,))
+    save_state(state)
+    write_candidate_report(cand)
+    log_event(state, "candidate_code_committed", candidate_id=cid, code_sha=sha,
+              event_result="committed", attempt=attempt,
+              changed_files=info.get("names"), agent_binary=rec.get("agent_binary"))
+    live_event("CANDIDATE_CODE_COMMITTED", candidate_id=cid, stage="10ep", code_sha=sha,
+               outcome="IMPLEMENTATION_READY",
+               details={"changed_files": info.get("names"),
+                        "candidate_card": info.get("card"),
+                        "harness_sync_commit": cand.get("harness_sync_commit"),
+                        "agent_binary": rec.get("agent_binary"),
+                        "agent_version": rec.get("agent_version"),
+                        "session_id": cand.get("agent_session_id")})
+    live_sync_candidate(cand, "10ep")
+    live_card(cand)
+    log("candidate %s implemented by native agent at %s (%d files)" % (cid, sha[:12], len(info.get("names") or [])))
+
+
+def _execute_10ep_measurement(cid, sha, log_path, timeout):
+    """Launch the deterministic 10ep verify script; returns (rc, timed_out)."""
+    cmd = [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
+    log("starting 10ep verification for %s at %s" % (cid, sha[:12]))
+    with open(log_path, "a", encoding="utf-8") as lf:
+        lf.write("\n=== %s 10ep verification start %s ===\n" % (utc(), " ".join(cmd)))
+        lf.flush()
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT,
+                                creationflags=NO_WINDOW)
+        timed_out = False
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            rc = 124
+    return rc, timed_out
+
+
+def run_stage10_verification(state, cand):
+    """Run the registered 10ep screening (P0/P3 x seed0) and evaluate the v2 gate."""
+    cid = cand["id"]
+    sha = cand["candidate_sha"]
+    policy = evaluation_policy(cand, "10ep")
+    attempt = int(cand.get("verify_attempts", 0)) + 1
+    cand["verify_attempts"] = attempt
+    cand["status"] = "stage10_running"
+    cand["updated_at"] = utc()
+    save_state(state)
+    live_transition(state, "RUNNING_10EP", detail={"verify_attempt": attempt})
+    try:
+        _live().start_stage_cells(cand, "10ep", reason="10ep_verification_launch")
+        live_sync_candidate(cand, "10ep")
+    except Exception as exc:  # noqa: BLE001
+        log("live start 10ep cells warning: %r" % (exc,))
+    live_event("STAGE_STARTED", candidate_id=cid, stage="10ep", code_sha=sha, outcome="RUNNING",
+               details={"seeds": R.seed_policy_for_stage("10ep", C.CFG),
+                        "protocols": ["P0", "P3"],
+                        "cells": [list(x) for x in SM.cells_for_stage("10ep", C.CFG)],
+                        "execution": "executor-native-controller"})
+    max_timeout = int(C.CFG["stages"]["10ep"].get("job_timeout_seconds", 3600)) + 1800
+    log_path = REPORTS / ("verify_10ep_%s.log" % cid)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log("10ep verification attempt %d for %s at %s" % (attempt, cid, sha[:12]))
+    rc, timed_out = _execute_10ep_measurement(cid, sha, log_path, max_timeout)
+    res = stage10_gate_artifact(sha)
+    if rc != 0 or res is None:
+        log_text = ""
+        try:
+            log_text = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
+        except Exception:
+            pass
+        raw_res = None
+        raw_p = LIFECYCLE / "verify" / sha[:12] / "result.json"
+        if raw_p.is_file():
+            try:
+                raw_res = json.loads(raw_p.read_text(encoding="utf-8"))
+            except Exception:
+                raw_res = None
+        if timed_out:
+            fc = R.INFRA_RETRYING
+        elif raw_res and raw_res.get("ok") and raw_res.get("head") != sha:
+            fc = R.IDENTITY_INVALID
+        else:
+            fc = R.classify_measurement_failure(rc, raw_res, log_text)
+        cell_fail = ("FAILED_RESULT_VALIDATION"
+                     if fc in (R.IDENTITY_INVALID, R.RESULT_INVALID, R.GUARD_FAILED)
+                     else "FAILED_INFRA")
+        cand["stage_status"] = fc
+        cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
+        cand["updated_at"] = utc()
+        log_event(state, "validation_failure_classified", candidate_id=cid, code_sha=sha,
+                  stage="10ep", event_result=fc, attempt=attempt,
+                  detail=str(log_text)[-300:])
+        live_event("VALIDATION_FAILURE_CLASSIFIED", candidate_id=cid, stage="10ep", code_sha=sha,
+                   outcome=fc, error="rc=%s timed_out=%s" % (rc, timed_out),
+                   details={"attempt": attempt, "log": str(log_path)})
+        try:
+            if (cand.get("cells") or {}).get("10ep"):
+                _live().fail_stage_cells(cand, "10ep", cell_fail,
+                                         error="%s: verify rc=%s" % (fc, rc), then_retrying=True)
+            live_sync_candidate(cand, "10ep", error="%s verification failure %s; retry same candidate" % ("10ep", fc))
+            live_card(cand)
+        except Exception as exc:  # noqa: BLE001
+            log("live 10ep failure cells warning: %r" % (exc,))
+        delay = _agent_backoff(attempt)
+        cand["status"] = "stage10_verify_retry" if attempt < _agent_max_attempts() else "stage10_paused"
+        cand["retry_after_epoch"] = time.time() + delay
+        if cand["status"] == "stage10_paused":
+            state["status"] = "PAUSED_INFRA_RETRY_EXHAUSTED"
+            state["pause_reason"] = "10ep verification retries exhausted for %s (%s)" % (cid, fc)
+        save_state(state)
+        write_candidate_report(cand)
+        log("10ep verification %s rc=%s classified %s; retry in %ss" % (cid, rc, fc, delay))
+        return
+    # valid artifact: check integrity via canonical gate
+    gi = R.evaluate_gate("10ep", res, C.CFG, policy=policy)
+    if gi.get("verdict") not in (R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED):
+        fc = gi.get("verdict") or R.RESULT_INVALID
+        cand["stage_status"] = fc
+        cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
+        cand["updated_at"] = utc()
+        log_event(state, "validation_artifact_invalid", candidate_id=cid, code_sha=sha,
+                  stage="10ep", event_result=fc, reasons=gi.get("reasons"))
+        live_event("VALIDATION_ARTIFACT_INVALID", candidate_id=cid, stage="10ep", code_sha=sha,
+                   outcome=fc, error="; ".join(str(x) for x in (gi.get("reasons") or []))[:500],
+                   details={"attempt": attempt, "classification": "RESULT_VALIDATION_FAILURE"})
+        try:
+            _live().fail_stage_cells(cand, "10ep", "FAILED_RESULT_VALIDATION",
+                                     error="artifact invalid: %s" % fc, then_retrying=True)
+            live_sync_candidate(cand, "10ep", error="10ep artifact invalid %s; retry" % fc)
+            live_card(cand)
+        except Exception as exc:  # noqa: BLE001
+            log("live 10ep invalid artifact warning: %r" % (exc,))
+        delay = _agent_backoff(attempt)
+        cand["status"] = "stage10_verify_retry"
+        cand["retry_after_epoch"] = time.time() + delay
+        save_state(state)
+        return
+    # valid complete artifact: FINALIZING -> cells COMPLETED -> STAGE_FINALIZED
+    live_transition(state, "FINALIZING_10EP")
+    try:
+        _live().complete_stage_cells(cand, "10ep", res, trial_sha=sha)
+        live_sync_candidate(cand, "10ep")
+    except Exception as exc:  # noqa: BLE001
+        log("live complete 10ep cells warning: %r" % (exc,))
+    vec = gi.get("vector") or {}
+    live_event("STAGE_FINALIZED", candidate_id=cid, stage="10ep", code_sha=sha,
+               outcome="metrics_computed",
+               details={"vector": vec, "seeds": res.get("seeds"),
+                        "search_score": res.get("search_score"),
+                        "gate_verdict_precheck": gi.get("verdict"),
+                        "cells": [list(x) for x in SM.cells_for_stage("10ep", C.CFG)]})
+    guard_ok, guard_checks = (False, [])
+    if gi.get("verdict") == R.STAGE_PASSED:
+        guard_ok, guard_checks = prepromotion_guard(cand, sha, res)
+        live_event("PREPROMOTION_GUARD", candidate_id=cid, stage="10ep", code_sha=sha,
+                   outcome="PASS" if guard_ok else R.GUARD_FAILED,
+                   error=None if guard_ok else "; ".join(str(c.get("name")) for c in guard_checks if not c.get("ok")),
+                   details={"checks": ["%s:%s" % (c.get("name"), c.get("ok")) for c in guard_checks]})
+        if guard_ok:
+            trial = {"iteration": attempt, "trial_commit": sha, "outcome": "keep",
+                     "description": "native Executor candidate implemented by structured agent",
+                     "search_score": res.get("search_score"), "gate_policy": policy,
+                     "gate_verdict": gi.get("verdict"), "gate_reasons": gi.get("reasons"),
+                     "gate_pass": True, "vector": vec, "seeds": res.get("seeds"),
+                     "prepromotion_guard": "pass"}
+            cand.setdefault("trials", []).append(trial)
+    else:
+        cand.setdefault("trials", []).append({
+            "iteration": attempt, "trial_commit": sha, "outcome": "keep_or_complete",
+            "description": "native Executor candidate",
+            "search_score": res.get("search_score"), "gate_policy": policy,
+            "gate_verdict": gi.get("verdict"), "gate_reasons": gi.get("reasons"),
+            "gate_pass": False, "vector": vec, "seeds": res.get("seeds")})
+    save_state(state)
+    return _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
+
+
+def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=None):
+    cid = cand["id"]
+    sha = cand["candidate_sha"]
+    stage = "10ep"
+    policy = evaluation_policy(cand, "10ep")
+    live_transition(state, "ARCHIVING_10EP")
+    report_p = LIFECYCLE / "verify" / sha[:12] / "report.md"
+    if pre_ev is not None and pre_ev.get("ok"):
+        ev = pre_ev
+    else:
+        ev = sync_stage_evidence(state, cand, stage, res=res,
+                                 report_path=str(report_p) if report_p.is_file() else None,
+                                 meta_extra={"label": "stage_passed" if gi.get("verdict") == R.STAGE_PASSED else "stage_failed",
+                                             "notes": {"gate_verdict": gi.get("verdict"),
+                                                       "gate_reasons": gi.get("reasons")}})
+    if not ev.get("ok"):
+        cand["status"] = "stage10_sync_pending"
+        cand["stage_status"] = "SYNC_PENDING"
+        cand["pending_evidence_stage"] = "10ep"
+        cand["updated_at"] = utc()
+        save_state(state)
+        write_candidate_report(cand)
+        try:
+            live_sync_candidate(cand, stage, error=ev.get("error"))
+            live_card(cand)
+        except Exception:
+            pass
+        log("candidate %s 10ep evidence SYNC_PENDING; promotion blocked until remote verified" % cid)
+        return
+    try:
+        live_evidence("ARCHIVED", cand, stage, commit=ev.get("remote_commit") or ev.get("commit"), force=True)
+    except Exception as exc:  # noqa: BLE001
+        log("live evidence archived warning: %r" % (exc,))
+    live_transition(state, "EVALUATING_10EP_GATE")
+    summary = summarize_validation(res)
+    summary.update({
+        "gate_verdict": gi.get("verdict"), "gate_reasons": gi.get("reasons") or [],
+        "gate_policy": policy, "vector": gi.get("vector") or {},
+        "seeds": res.get("seeds"), "evidence_scope": res.get("evidence_scope"),
+        "gate_rule": res.get("gate_rule"),
+        "artifact": str(LIFECYCLE / "verify" / sha[:12] / "result.json"),
+        "evidence_commit": ev.get("remote_commit") or ev.get("commit"),
+    })
+    passed = gi.get("verdict") == R.STAGE_PASSED and bool(guard_ok)
+    if passed:
+        consider_checkpoint(state, cand, sha, res, gi.get("vector") or {})
+        cand["stage10_summary"] = summary
+        try:
+            _live().archive_stage_cells(cand, stage)
+            dec = _live().record_decision(
+                cand, stage, gi,
+                summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
                          "seeds": res.get("seeds")},
                 evidence=ev,
-                meta={"prepromotion_guard": (promoted_trial or {}).get("prepromotion_guard", "pass"),
-                      "trial_sha": promote})
+                meta={"prepromotion_guard": "pass", "trial_sha": sha})
         except Exception as exc:  # noqa: BLE001
             log("live 10ep decision warning: %r" % (exc,))
+            dec = {}
         cand["status"] = "stage30_running"
         cand["stage_status"] = "30ep_confirmation"
         cand["updated_at"] = utc()
         save_state(state)
         write_candidate_report(cand)
-        log_event(state, "candidate_promoted", candidate_id=cand["id"], code_sha=promote,
-                  stage="10ep", event_result="STAGE_PASSED", vector=gi.get("vector", {}))
+        log_event(state, "candidate_promoted", candidate_id=cid, code_sha=sha, stage=stage,
+                  event_result="STAGE_PASSED", vector=gi.get("vector", {}),
+                  evidence_commit=ev.get("remote_commit"))
         live_transition(state, "RUNNING_30EP")
-        live_event("CANDIDATE_PROMOTED", candidate_id=cand["id"], stage="10ep",
-                   code_sha=promote, evidence_commit=ev.get("remote_commit"),
-                   outcome=R.STAGE_PASSED,
+        live_event("CANDIDATE_PROMOTED", candidate_id=cid, stage=stage, code_sha=sha,
+                   evidence_commit=ev.get("remote_commit"), outcome=R.STAGE_PASSED,
                    details={"next_stage": "30ep", "next_seeds": R.seed_policy_for_stage("30ep", C.CFG),
-                            "vector": gi.get("vector", {})})
+                            "vector": gi.get("vector", {}),
+                            "decision_id": (dec or {}).get("decision_id")})
         live_sync_candidate(cand, "30ep")
         live_card(cand)
-        log("candidate %s promoted at %s -> stage30" % (cand["id"], promote[:12]))
+        log("candidate %s passed native 10ep screening -> stage30" % cid)
         return
+    # failure: either real algorithm gate failure or compliance guard failure
+    verdict_used = R.GUARD_FAILED if gi.get("verdict") == R.STAGE_PASSED else gi.get("verdict")
+    reasons = ([c.get("name") for c in guard_checks if not c.get("ok")] if verdict_used == R.GUARD_FAILED
+               else list(gi.get("reasons") or []))
+    fail_gi = {"verdict": verdict_used, "reasons": reasons,
+               "vector": gi.get("vector") or {},
+               "metrics_positive": gi.get("metrics_positive")}
+    summary["gate_verdict"] = verdict_used
+    summary["gate_pass"] = False
+    summary["gate_reasons"] = reasons
+    if verdict_used == R.GUARD_FAILED:
+        summary["guard_checks"] = guard_checks
+    cand["stage10_summary"] = summary
+    try:
+        _live().archive_stage_cells(cand, stage)
+        _live().record_decision(cand, stage, fail_gi,
+                                summary={"delta": summary.get("delta"),
+                                         "coverage": summary.get("coverage"),
+                                         "seeds": res.get("seeds")},
+                                evidence=ev,
+                                meta={"guard_failed": verdict_used == R.GUARD_FAILED,
+                                      "note": "candidate archived after verified evidence"})
+    except Exception as exc:  # noqa: BLE001
+        log("live 10ep failure decision warning: %r" % (exc,))
+    cand["status"] = "stage10_failed"
+    cand["stage_status"] = verdict_used
+    cand["failure_reason"] = (
+        "10ep compliance guard failed: %s" % ", ".join(str(x) for x in reasons)
+        if verdict_used == R.GUARD_FAILED else
+        "10ep screening gate failed: %s" % "; ".join(str(x) for x in reasons[:5]))
+    cand["failure_context"] = "%s failed 10ep: %s" % (cid, cand["failure_reason"])
+    cand["updated_at"] = utc()
+    state["last_failed_candidate"] = cid
+    state["current_candidate"] = None
+    state["pending_postmortem"] = cid
+    cand["postmortem_stage"] = "10ep"
+    cand["postmortem_verdict"] = verdict_used
+    save_state(state)
+    write_candidate_report(cand)
+    log_event(state, "candidate_algorithm_failed", candidate_id=cid, code_sha=sha, stage=stage,
+              event_result=verdict_used, reasons=reasons[:8])
+    live_transition(state, "CREATING_NEXT_CANDIDATE")
+    live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage=stage, code_sha=sha,
+               evidence_commit=ev.get("remote_commit"), outcome=verdict_used,
+               details={"failure_reason": cand["failure_reason"], "reasons": reasons[:8],
+                        "postmortem_pending": True})
+    live_sync_candidate(cand, stage, error=cand["failure_reason"])
+    live_card(cand)
+    log("candidate %s failed 10ep (%s)" % (cid, verdict_used))
 
-    status = st.get("status") if st else None
-    if status in ("complete", "stopped", "blocked", "error"):
-        rt = (st or {}).get("runtime") or {}
-        if rt.get("child_alive"):
-            return
-        evaluated = [t for t in (cand.get("trials") or []) if t.get("gate_verdict") in (
-            R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED)]
-        if status in ("error", "blocked") or not evaluated:
-            # Infrastructure / incomplete run: never convert into algorithm failure.
-            archive_inner_run()
-            cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
-            cand["stage_status"] = R.INFRA_RETRYING if status in ("error", "blocked") else R.EXPERIMENT_INCOMPLETE
-            cand["status"] = "stage10_infra_retry"
-            cand["failure_context"] = (
-                "%s inner run ended status=%s with %d valid trials; classified %s (attempt %d) — retry same candidate" % (
-                    cand["id"], status, len(evaluated), cand["stage_status"], cand["infra_retry_count"]))
-            cand["updated_at"] = utc()
-            save_state(state)
-            log_event(state, "inner_run_incomplete", candidate_id=cand["id"],
-                      code_sha=cand.get("promote_sha"), stage="10ep",
-                      event_result=cand["stage_status"], inner_status=status,
-                      valid_trials=len(evaluated), attempt=cand["infra_retry_count"])
-            live_event("INNER_RUN_INCOMPLETE", candidate_id=cand["id"], stage="10ep",
-                       outcome=cand["stage_status"], error="inner run status=%s" % status,
-                       details={"inner_status": status, "valid_trials": len(evaluated),
-                                "attempt": cand["infra_retry_count"],
-                                "retry_same_candidate": True})
-            try:
-                if (cand.get("cells") or {}).get("10ep"):
-                    _live().fail_stage_cells(cand, "10ep", "FAILED_INFRA",
-                                             error="inner run status=%s" % status,
-                                             then_retrying=True)
-                live_sync_candidate(cand, "10ep", error="inner run incomplete (infra retry)")
-                live_card(cand)
-            except Exception as exc:  # noqa: BLE001
-                log("live infra-retry cells warning: %r" % (exc,))
-            return
-        archive_inner_run()
-        verdicts = ["%s:%s" % (str(t.get("trial_commit"))[:10], t.get("gate_verdict")) for t in evaluated[-4:]]
-        last_res = stage10_gate_artifact(evaluated[-1].get("trial_commit")) if evaluated else None
-        if last_res is not None:
-            cand["candidate_sha"] = evaluated[-1].get("trial_commit")
-        live_transition(state, "ARCHIVING_10EP")
-        ev = sync_stage_evidence_blocking(
-            state, cand, "10ep", res=last_res,
-            report_path=str(LIFECYCLE / "verify" / (cand.get("candidate_sha") or "")[:12] / "report.md"),
-            meta_extra={"label": "stage_failed",
-                        "notes": {"failure_reason": "10ep screening: no trial passed v2 gate", "verdicts": verdicts}})
-        live_transition(state, "EVALUATING_10EP_GATE")
-        fail_gi = {"verdict": R.ALGORITHM_GATE_FAILED,
-                   "reasons": ["10ep screening: no trial passed v2 gate"] + verdicts,
-                   "vector": {}, "metrics_positive": 0}
-        try:
-            if (cand.get("cells") or {}).get("10ep"):
-                _live().fail_stage_cells(cand, "10ep", "FAILED_RESULT_VALIDATION",
-                                         error="no trial passed v2 gate")
-            _live().record_decision(cand, "10ep", fail_gi,
-                                    summary={"delta": {}, "coverage": {}}, evidence=ev,
-                                    meta={"trials": verdicts,
-                                          "note": "no valid gate-passing trial on this candidate"})
-            _live().archive_stage_cells(cand, "10ep")
-        except Exception as exc:  # noqa: BLE001
-            log("live 10ep failure decision warning: %r" % (exc,))
-        cand["status"] = "stage10_failed"
-        cand["stage_status"] = R.ALGORITHM_GATE_FAILED
-        cand["failure_reason"] = "10ep screening: no trial passed v2 gate (%s)" % ", ".join(verdicts)
-        cand["failure_context"] = "%s %s" % (cand["failure_reason"], (evaluated[-1].get("gate_reasons") or ""))
-        state["last_failed_candidate"] = cand["id"]
-        state["current_candidate"] = None
-        cand["updated_at"] = utc()
+
+def resume_stage10_sync_pending(state, cand):
+    """Retry evidence sync for a completed 10ep result, then finish ordering."""
+    cid = cand["id"]
+    sha = cand["candidate_sha"]
+    res = stage10_gate_artifact(sha) if sha else None
+    if res is None:
+        cand["status"] = "stage10_running"
+        cand["stage_status"] = "10ep_screening"
         save_state(state)
-        write_candidate_report(cand)
-        log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"], stage="10ep",
-                  event_result=R.ALGORITHM_GATE_FAILED, trials=verdicts)
-        live_transition(state, "CREATING_NEXT_CANDIDATE")
-        live_event("CANDIDATE_ARCHIVED", candidate_id=cand["id"], stage="10ep",
-                   outcome=R.ALGORITHM_GATE_FAILED,
-                   evidence_commit=ev.get("remote_commit"),
-                   details={"failure_reason": cand["failure_reason"], "trials": verdicts})
-        live_sync_candidate(cand, "10ep", error=cand["failure_reason"])
-        live_card(cand)
-        log("candidate %s stage10 algorithm gate failed: %s" % (cand["id"], cand["failure_reason"]))
+        return
+    policy = evaluation_policy(cand, "10ep")
+    gi = R.evaluate_gate("10ep", res, C.CFG, policy=policy)
+    if gi.get("verdict") not in (R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED):
+        cand["status"] = "stage10_running"
+        save_state(state)
+        return
+    guard_ok, guard_checks = (True, [])
+    if gi.get("verdict") == R.STAGE_PASSED:
+        guard_ok, guard_checks = prepromotion_guard(cand, sha, res)
+    report_p = LIFECYCLE / "verify" / sha[:12] / "report.md"
+    ev = sync_stage_evidence(state, cand, "10ep", res=res,
+                             report_path=str(report_p) if report_p.is_file() else None,
+                             meta_extra={"label": "stage_passed" if gi.get("verdict") == R.STAGE_PASSED else "stage_failed",
+                                         "notes": {"gate_verdict": gi.get("verdict"),
+                                                   "gate_reasons": gi.get("reasons")}})
+    if not ev.get("ok"):
+        save_state(state)
+        log("candidate %s 10ep evidence SYNC_PENDING; retry later" % cid)
+        time.sleep(60)
+        return
+    cand.pop("pending_evidence_stage", None)
+    _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=ev)
+
+
+# --------------------------------------------------------------------------
+# Persistent research memory postmortem (Agent extracts lessons after failure)
+# --------------------------------------------------------------------------
+def build_postmortem_task(state, cand):
+    stage = cand.get("postmortem_stage") or "200ep"
+    verdict = cand.get("postmortem_verdict") or cand.get("stage_status") or R.ALGORITHM_GATE_FAILED
+    key = {"10ep": "stage10_summary", "30ep": "stage30_summary", "200ep": "stage200_summary"}.get(stage)
+    summary = cand.get(key) or {}
+    ev = (((state.get("evidence_archive") or {}).get(cand["id"]) or {}).get(stage) or {})
+    memory = RM.load_memory(LIFECYCLE)
+    return {
+        "kind": "postmortem",
+        "candidate_id": cand["id"],
+        "stage": stage,
+        "verdict": verdict,
+        "candidate_sha": cand.get("candidate_sha"),
+        "parent_sha": cand.get("parent_sha"),
+        "direction": cand.get("direction"),
+        "hypothesis": cand.get("hypothesis"),
+        "failure_context": cand.get("failure_context") or cand.get("failure_reason"),
+        "stage_summary": summary,
+        "evidence": {
+            "branch": ev.get("branch"), "bundle_root": ev.get("bundle_root"),
+            "commit": ev.get("remote_commit") or ev.get("commit"),
+            "remote_verified": ev.get("remote_verified"),
+            "file_count": ev.get("file_count"),
+            "files": ev.get("files") or {},
+        },
+        "memory": memory,
+    }
+
+
+def maybe_run_postmortem(state):
+    """Run the Agent postmortem for the last failed candidate; returns True if done."""
+    cid = state.get("pending_postmortem")
+    if not cid:
+        return True
+    cand = (state.get("candidates") or {}).get(cid)
+    if not isinstance(cand, dict):
+        state["pending_postmortem"] = None
+        save_state(state)
+        return True
+    if cand.get("postmortem_done"):
+        state["pending_postmortem"] = None
+        save_state(state)
+        return True
+    ra = float(state.get("postmortem_retry_after") or 0)
+    if ra > time.time():
+        if not _sleep_interruptible(min(10.0, ra - time.time())):
+            return False
+        return False
+    RM.ensure_memory(LIFECYCLE, state)
+    attempt = int(cand.get("postmortem_attempts", 0)) + 1
+    cand["postmortem_attempts"] = attempt
+    save_state(state)
+    task = build_postmortem_task(state, cand)
+    stage = task["stage"]
+    live_event("POSTMORTEM_STARTED", candidate_id=cid, stage=stage, outcome="RUNNING",
+               details={"attempt": attempt, "verdict": task["verdict"]})
+    log("running native agent postmortem for %s (%s %s) attempt=%d" % (cid, stage, task["verdict"], attempt))
+    adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
+    try:
+        out, meta, rec = adapter.invoke_postmortem(
+            task, attempt=attempt, session_id=cand.get("postmortem_session_id"),
+            resume=bool(cand.get("postmortem_session_id")))
+    except NA.NativeAgentError as exc:
+        cand["last_postmortem_error"] = {"kind": exc.kind, "message": str(exc.message)[:800],
+                                         "attempt": attempt, "utc": utc()}
+        log_event(state, "postmortem_failed", candidate_id=cid, stage=stage,
+                  event_result=exc.kind, attempt=attempt, error=str(exc.message)[:500])
+        live_event("POSTMORTEM_FAILED", candidate_id=cid, stage=stage, outcome=exc.kind,
+                   error=str(exc.message)[:500], details={"attempt": attempt})
+        blocking = set((C.CFG.get("agent_policy") or {}).get("blocking_kinds") or [])
+        if exc.kind in blocking or attempt >= _agent_max_attempts():
+            _pause_native_agent(state, cand, exc.kind if exc.kind in blocking else "POSTMORTEM_RETRY_EXHAUSTED",
+                                exc.message, event="POSTMORTEM_BLOCKED")
+            return False
+        delay = _agent_backoff(attempt)
+        state["postmortem_retry_after"] = time.time() + delay
+        save_state(state)
+        log("postmortem failed (%s) attempt=%d; retry in %ss" % (exc.kind, attempt, delay))
+        return False
+    cand["postmortem_session_id"] = rec.get("session_id") or meta.get("session_id")
+    cand["postmortem"] = out
+    cand["postmortem_done"] = True
+    cand["postmortem_completed_utc"] = utc()
+    cand["knowledge_gained"] = {
+        "lessons": out.get("lessons"), "validated_facts": out.get("validated_facts"),
+        "falsified_hypotheses": out.get("falsified_hypotheses"),
+        "unresolved_questions": out.get("unresolved_questions"),
+        "recommended_next_directions": out.get("recommended_next_directions"),
+        "do_not_repeat": out.get("do_not_repeat"),
+    }
+    try:
+        app = RM.append_knowledge_increment(LIFECYCLE, cand, stage, task["verdict"], out,
+                                            sha=cand.get("candidate_sha"))
+        RM.append_initial_knowledge_from_candidate(LIFECYCLE, cand, {"knowledge_contribution": {
+            "validated_facts": out.get("validated_facts"),
+            "new_hypotheses": out.get("recommended_next_directions"),
+            "unresolved_questions": out.get("unresolved_questions"),
+            "do_not_repeat": out.get("do_not_repeat")}}, sha=cand.get("candidate_sha"))
+        RM.refresh_history(LIFECYCLE, state)
+    except Exception as exc:  # noqa: BLE001
+        log("knowledge append warning: %r" % (exc,))
+        app = {"appended": False, "error": repr(exc)}
+    state["pending_postmortem"] = None
+    state["postmortem_retry_after"] = None
+    save_state(state)
+    mem = _sync_memory_to_github(state)
+    write_candidate_report(cand)
+    log_event(state, "postmortem_recorded", candidate_id=cid, stage=stage,
+              event_result="KNOWLEDGE_APPENDED", attempt=attempt,
+              knowledge_appended=bool(app.get("appended")),
+              memory_sync=mem.get("status"))
+    live_event("POSTMORTEM_RECORDED", candidate_id=cid, stage=stage,
+               outcome="KNOWLEDGE_APPENDED",
+               details={"attempt": attempt, "knowledge_appended": bool(app.get("appended")),
+                        "lessons": out.get("lessons") or [],
+                        "memory_sync": mem.get("status"),
+                        "memory_commit": mem.get("commit")})
+    live_sync_candidate(cand, stage)
+    live_card(cand)
+    log("postmortem recorded for %s; knowledge appended=%s memory_sync=%s" % (
+        cid, app.get("appended"), mem.get("status")))
+    return True
+
 
 
 def pick_next_from_failure(state):
@@ -1894,6 +2322,9 @@ def validate_loop(state, cand, stage):
                 "; ".join(gi_after["reasons"])[:400])
             state["last_failed_candidate"] = cand["id"]
             state["current_candidate"] = None
+            state["pending_postmortem"] = cand["id"]
+            cand["postmortem_stage"] = "30ep"
+            cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
             write_candidate_report(cand)
             log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
@@ -1943,6 +2374,9 @@ def validate_loop(state, cand, stage):
                 "; ".join(gi_after["reasons"])[:400])
             state["last_failed_candidate"] = cand["id"]
             state["current_candidate"] = None
+            state["pending_postmortem"] = cand["id"]
+            cand["postmortem_stage"] = "200ep"
+            cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
             write_candidate_report(cand)
             log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
@@ -2077,103 +2511,89 @@ def main():
             save_state(state)
             log("controller resumed after brain hold")
             continue
-        if state["status"] in ("ACCEPTED", "BLOCKED"):
+        if (state["status"] in ("ACCEPTED", "BLOCKED")
+                or str(state["status"]).startswith("PAUSED")
+                or str(state["status"]).startswith("STOPPED")):
             live_maybe_publish(force=True)
-            log("controller exits with status %s" % state["status"])
+            log("controller exits with status %s%s" % (
+                state["status"],
+                (" (%s)" % state.get("pause_reason")) if state.get("pause_reason") else ""))
             return 0
         had_error = False
         stepped = False
         try:
             cid = state.get("current_candidate")
-            if not cid:
-                cand = pick_next_from_failure(state)
-            else:
-                cand = state["candidates"][cid]
-            st = cand["status"]
-            if st == "new":
-                launch_stage10(state, cand)
-            elif st in ("stage10_launching", "stage10_running"):
-                if st == "stage10_launching":
+            skip_rest = False
+            pm = state.get("pending_postmortem")
+            if not cid and pm:
+                cand_pm = (state.get("candidates") or {}).get(pm) or {}
+                if not cand_pm.get("postmortem_done"):
+                    done = maybe_run_postmortem(state)
+                    skip_rest = True
+                    if not done:
+                        stepped = True
+                else:
+                    state["pending_postmortem"] = None
+                    save_state(state)
+            if not skip_rest:
+                if not cid:
+                    cand = pick_next_from_failure(state)
+                else:
+                    cand = state["candidates"][cid]
+                st = cand["status"]
+                if st == "new":
+                    run_agent_candidate(state, cand)
+                elif st == "agent_running":
                     cand["status"] = "new"
                     save_state(state)
+                elif st == "agent_retry":
+                    ra = float(cand.get("retry_after_epoch") or 0)
+                    if ra > time.time():
+                        _sleep_interruptible(min(10.0, ra - time.time()))
+                        stepped = True
+                    else:
+                        cand.pop("retry_after_epoch", None)
+                        cand["status"] = "new"
+                        save_state(state)
+                elif st == "stage10_running":
+                    run_stage10_verification(state, cand)
+                elif st == "stage10_verify_retry":
+                    ra = float(cand.get("retry_after_epoch") or 0)
+                    if ra > time.time():
+                        _sleep_interruptible(min(10.0, ra - time.time()))
+                        stepped = True
+                    else:
+                        cand.pop("retry_after_epoch", None)
+                        cand["status"] = "stage10_running"
+                        save_state(state)
+                elif st == "stage10_paused":
+                    state["status"] = "PAUSED_INFRA_RETRY_EXHAUSTED"
+                    state["pause_reason"] = "10ep verification retries exhausted for %s (%s)" % (
+                        cand["id"], cand.get("stage_status"))
+                    save_state(state)
+                elif st == "stage10_sync_pending":
+                    resume_stage10_sync_pending(state, cand)
+                elif st == "stage10_infra_retry":
+                    cand["status"] = "stage10_verify_retry"
+                    save_state(state)
+                elif st == "stage30_running":
+                    validate_loop(state, cand, "30ep")
+                elif st == "stage200_running":
+                    validate_loop(state, cand, "200ep")
+                elif st == "accepted":
+                    state["status"] = "ACCEPTED"
+                    live_transition(state, "SUCCESS")
+                    save_state(state)
+                elif st.endswith("_failed"):
+                    if state.get("current_candidate"):
+                        state["current_candidate"] = None
+                        save_state(state)
+                elif st == "agent_paused":
+                    state["status"] = "PAUSED_AGENT_BLOCKED"
+                    state["pause_reason"] = cand.get("failure_reason") or "native agent blocked"
+                    save_state(state)
                 else:
-                    poll_stage10(state, cand)
-            elif st == "stage10_sync_pending":
-                sha = cand.get("candidate_sha")
-                res_p = stage10_gate_artifact(sha) if sha else None
-                rep = LIFECYCLE / "verify" / str(sha)[:12] / "report.md"
-                rec = sync_stage_evidence(state, cand, "10ep", res=res_p,
-                                          report_path=str(rep) if rep.is_file() else None)
-                if rec.get("ok"):
-                    live_evidence("ARCHIVED", cand, "10ep",
-                                  commit=rec.get("remote_commit") or rec.get("commit"), force=True)
-                    live_transition(state, "EVALUATING_10EP_GATE")
-                    try:
-                        gi_dec = R.evaluate_gate("10ep", res_p, C.CFG,
-                                                 policy=evaluation_policy(cand, "10ep")) if res_p else {
-                            "verdict": R.STAGE_PASSED, "reasons": [],
-                            "vector": (cand.get("stage10_summary") or {}).get("vector") or {}}
-                        _live().record_decision(
-                            cand, "10ep", gi_dec,
-                            summary={"delta": (cand.get("stage10_summary") or {}).get("deltas") or {},
-                                     "coverage": (cand.get("stage10_summary") or {}).get("coverage") or {},
-                                     "seeds": (res_p or {}).get("seeds")},
-                            evidence=rec, meta={"recovered_from_sync_pending": True})
-                    except Exception as exc:  # noqa: BLE001
-                        log("live 10ep sync-pending decision warning: %r" % (exc,))
-                    cand["status"] = "stage30_running"
-                    cand["stage_status"] = "30ep_confirmation"
-                    cand.pop("pending_evidence_stage", None)
-                    cand["updated_at"] = utc()
-                    save_state(state)
-                    write_candidate_report(cand)
-                    log_event(state, "candidate_promoted", candidate_id=cand["id"], code_sha=sha,
-                              stage="10ep", event_result="STAGE_PASSED",
-                              vector=(cand.get("stage10_summary") or {}).get("vector"))
-                    live_transition(state, "RUNNING_30EP")
-                    live_event("CANDIDATE_PROMOTED", candidate_id=cand["id"], stage="10ep",
-                               code_sha=sha, evidence_commit=rec.get("remote_commit"),
-                               outcome=R.STAGE_PASSED,
-                               details={"recovered_from_sync_pending": True,
-                                        "next_stage": "30ep",
-                                        "next_seeds": R.seed_policy_for_stage("30ep", C.CFG)})
-                    live_sync_candidate(cand, "30ep")
-                    live_card(cand)
-                    log("candidate %s evidence verified; promoted at %s -> stage30" % (cand["id"], str(sha)[:12]))
-                else:
-                    save_state(state)
-                    log("candidate %s 10ep evidence SYNC_PENDING; will retry" % cand["id"])
-                    time.sleep(60)
-            elif st == "stage10_infra_retry":
-                attempts = int(cand.get("infra_retry_count", 0) or 0)
-                delay = [60, 300, 600, 900][min(max(attempts - 1, 0), 3)]
-                if not cand.get("retry_after_epoch"):
-                    cand["retry_after_epoch"] = time.time() + delay
-                    save_state(state)
-                    log("candidate %s stage10 infra retry %d scheduled in %ss (class %s)" % (
-                        cand["id"], attempts, delay, cand.get("stage_status")))
-                remaining = float(cand["retry_after_epoch"]) - time.time()
-                if remaining > 0:
-                    time.sleep(min(10.0, remaining))
-                    stepped = True
-                else:
-                    cand.pop("retry_after_epoch", None)
-                    cand["status"] = "new"
-                    save_state(state)
-            elif st == "stage30_running":
-                validate_loop(state, cand, "30ep")
-            elif st == "stage200_running":
-                validate_loop(state, cand, "200ep")
-            elif st == "accepted":
-                state["status"] = "ACCEPTED"
-                live_transition(state, "SUCCESS")
-                save_state(state)
-            elif st.endswith("_failed"):
-                if state.get("current_candidate"):
-                    state["current_candidate"] = None
-                    save_state(state)
-            else:
-                raise RuntimeError("unknown candidate status %r" % st)
+                    raise RuntimeError("unknown candidate status %r" % st)
         except Exception as exc:  # noqa: BLE001
             had_error = True
             state["consecutive_errors"] = state.get("consecutive_errors", 0) + 1

@@ -26,6 +26,7 @@
    "P3.d_F_last": 0.6150000000000002
   }
  },
+ "blocked_reason": "controller exception loop: 'gates'",
  "candidates": {
   "C001": {
    "baseline_metric": 0.839716,
@@ -547,12 +548,12 @@
    "trials_seen": []
   }
  },
- "consecutive_errors": 11,
+ "consecutive_errors": 12,
  "consecutive_launch_failures": 0,
  "control_note": "lifecycle.py runs from autoresearch-lifecycle/admin_wt checkout with H6_AR_ROOT pointing at this repo; base commit 1a437a9 adds 2-seed docs cleanup + multi-mechanism direction portfolio.",
  "controller": {
   "host": "LEGION2021",
-  "last_heartbeat": "2026-12-22T07:20:11Z",
+  "last_heartbeat": "2026-12-22T07:21:11Z",
   "pid": 47196,
   "run_id": "fe6b87fc6c5f46c4899fa1dc465878bc",
   "started_utc": "2026-12-22T04:52:52Z"
@@ -645,5 +646,5 @@
    1
   ]
  },
- "status": "RUNNING"
+ "status": "BLOCKED"
 }

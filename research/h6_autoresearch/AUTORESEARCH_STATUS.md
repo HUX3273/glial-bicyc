@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T15:21:20Z
+Generated (snapshot): 2026-12-22T15:22:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-22T15:21:20Z
 |---|---|
 | controller_run_id | `5c02d4dab84243339ee9a5f3951f964b` |
 | controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-22T15:21:20Z |
+| heartbeat_utc | 2026-12-22T15:22:05Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `c4a814b30f69` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `48c209736764` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9825b7c2dffb1ec2e100b8ce0b63d03d4a5ffd0b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -84,11 +84,10 @@ Generated (snapshot): 2026-12-22T15:21:20Z
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 | D0013 | 2026-12-22T15:19:08Z | C008 | 10ep | STAGE_PASSED | 6 | `25e9d8e4cd9c` |
 
-## Latest events (last 12 of 1543)
+## Latest events (last 12 of 1544)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1532 | 2026-12-22T15:19:08Z | CELL_ARCHIVED | C008 | 10ep | P0_s0 | ARCHIVED |
 | 1533 | 2026-12-22T15:19:08Z | CELL_ARCHIVED | C008 | 10ep | P3_s0 | ARCHIVED |
 | 1534 | 2026-12-22T15:19:08Z | GATE_EVALUATED | C008 | 10ep | None | STAGE_PASSED |
 | 1535 | 2026-12-22T15:19:08Z | DECISION_RECORDED | C008 | 10ep | None | STAGE_PASSED |
@@ -100,6 +99,7 @@ Generated (snapshot): 2026-12-22T15:21:20Z
 | 1541 | 2026-12-22T15:19:35Z | CELL_QUEUED | C008 | 30ep | P3_s0 | QUEUED |
 | 1542 | 2026-12-22T15:19:35Z | CELL_STARTED | C008 | 30ep | P3_s0 | RUNNING |
 | 1543 | 2026-12-22T15:20:04Z | LIVE_SYNC_PENDING | C008 | 30ep | None | SYNC_PENDING |
+| 1544 | 2026-12-22T15:22:21Z | LIVE_SYNC_VERIFIED | C008 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

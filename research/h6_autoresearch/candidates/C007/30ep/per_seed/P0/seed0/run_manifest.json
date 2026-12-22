@@ -1,0 +1,24 @@
+{
+ "acc_tag_sha256": null,
+ "candidate_id": "C007",
+ "code_sha": "ef8aefd15798877573367f492ba99365395a65df",
+ "code_source_manifest_sha256": "96b69d87cc13f2a003529f15281d8e7172640ca4ed97d3abd0c4cde1c8c8c074",
+ "config_sha256": "009eb0217a4ca6ab24164791a772250c36ed66bcf9d4a9d288c43f226e50220d",
+ "diag_counts": {
+  "apg": 920,
+  "lebt": 10,
+  "pgq": 19,
+  "pgq_eval": 55
+ },
+ "identity_audit_subset": {
+  "candidate_keys": {
+   "GLIA_H6_VARIANT": "H6-AR"
+  },
+  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+ },
+ "protocol": "P0",
+ "run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/ef8aefd15798/30ep/P0_s0/attempt1/H6-RESET_s0_ef8aefd15798_0d81adeab69c_AR30ep_ef8aefd_P0_s0",
+ "seed": 0,
+ "stage": "30ep",
+ "variant": "H6-AR"
+}

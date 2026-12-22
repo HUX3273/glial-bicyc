@@ -1,0 +1,37 @@
+test_identity_failure_artifact (test_h6_autoresearch_reliability.TestFailureClassification.test_identity_failure_artifact) ... ok
+test_ssh_failure_is_infra (test_h6_autoresearch_reliability.TestFailureClassification.test_ssh_failure_is_infra) ... ok
+test_success_without_result_is_incomplete (test_h6_autoresearch_reliability.TestFailureClassification.test_success_without_result_is_incomplete) ... ok
+test_missing_falsifier_fails (test_h6_autoresearch_reliability.TestMechanismEvidence.test_missing_falsifier_fails) ... ok
+test_missing_spec_is_not_a_failure (test_h6_autoresearch_reliability.TestMechanismEvidence.test_missing_spec_is_not_a_failure) ... ok
+test_nonzero_effect_counter_passes (test_h6_autoresearch_reliability.TestMechanismEvidence.test_nonzero_effect_counter_passes) ... ok
+test_zero_effect_counter_fails (test_h6_autoresearch_reliability.TestMechanismEvidence.test_zero_effect_counter_fails) ... ok
+test_config_is_2seed_p0_p3_with_v2_gates (test_h6_autoresearch_reliability.TestReportAndConfig.test_config_is_2seed_p0_p3_with_v2_gates) ... ok
+test_report_contains_required_sections_and_caveat (test_h6_autoresearch_reliability.TestReportAndConfig.test_report_contains_required_sections_and_caveat) ... ok
+test_infra_failures_retry_same_candidate_then_advance (test_h6_autoresearch_reliability.TestSimulatedLifecycle.test_infra_failures_retry_same_candidate_then_advance) ... [2026-12-22T04:22:17Z] 30ep validation C900 attempt=1 failure_class=INFRA_RETRYING
+[2026-12-22T04:22:17Z] 30ep validation C900 attempt=2 failure_class=INFRA_RETRYING
+[2026-12-22T04:22:17Z] candidate C900 passed 30ep -> stage200
+ok
+test_inner_incomplete_is_not_algorithm_failure (test_h6_autoresearch_reliability.TestSimulatedLifecycle.test_inner_incomplete_is_not_algorithm_failure) ... ok
+test_10ep_catastrophic_degradation_fails (test_h6_autoresearch_reliability.TestStagedGates.test_10ep_catastrophic_degradation_fails) ... ok
+test_10ep_catastrophic_low_coverage_fails (test_h6_autoresearch_reliability.TestStagedGates.test_10ep_catastrophic_low_coverage_fails) ... ok
+test_10ep_no_positive_signal_fails (test_h6_autoresearch_reliability.TestStagedGates.test_10ep_no_positive_signal_fails) ... ok
+test_10ep_tolerates_single_slight_negative_metric (test_h6_autoresearch_reliability.TestStagedGates.test_10ep_tolerates_single_slight_negative_metric) ... ok
+test_200ep_all_six_positive_passes (test_h6_autoresearch_reliability.TestStagedGates.test_200ep_all_six_positive_passes) ... ok
+test_200ep_one_negative_fails (test_h6_autoresearch_reliability.TestStagedGates.test_200ep_one_negative_fails) ... ok
+test_200ep_p0_pass_p3_fail (test_h6_autoresearch_reliability.TestStagedGates.test_200ep_p0_pass_p3_fail) ... ok
+test_30ep_requires_four_positive_and_coverage (test_h6_autoresearch_reliability.TestStagedGates.test_30ep_requires_four_positive_and_coverage) ... ok
+test_frozen_hash_mismatch_identity_invalid (test_h6_autoresearch_reliability.TestStagedGates.test_frozen_hash_mismatch_identity_invalid) ... ok
+test_legacy_policy_uses_legacy_flag (test_h6_autoresearch_reliability.TestStagedGates.test_legacy_policy_uses_legacy_flag) ... ok
+test_missing_protocol_incomplete (test_h6_autoresearch_reliability.TestStagedGates.test_missing_protocol_incomplete) ... ok
+test_missing_seed_incomplete (test_h6_autoresearch_reliability.TestStagedGates.test_missing_seed_incomplete) ... ok
+test_nonfinite_matrix_result_invalid (test_h6_autoresearch_reliability.TestStagedGates.test_nonfinite_matrix_result_invalid) ... ok
+test_variant_mismatch_identity_invalid (test_h6_autoresearch_reliability.TestStagedGates.test_variant_mismatch_identity_invalid) ... ok
+test_conflicting_protocol_gains_do_not_replace_parent (test_h6_autoresearch_reliability.TestStateAndPareto.test_conflicting_protocol_gains_do_not_replace_parent) ... ok
+test_migrate_tags_legacy_and_seeds_foundation (test_h6_autoresearch_reliability.TestStateAndPareto.test_migrate_tags_legacy_and_seeds_foundation) ... ok
+test_positive_non_dominated_candidate_replaces_parent (test_h6_autoresearch_reliability.TestStateAndPareto.test_positive_non_dominated_candidate_replaces_parent) ... ok
+test_select_parent_ignores_dominated (test_h6_autoresearch_reliability.TestStateAndPareto.test_select_parent_ignores_dominated) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.160s
+
+OK

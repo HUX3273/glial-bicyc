@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-22T14:36:41Z
+Generated (snapshot): 2026-12-22T14:37:33Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `ba312416150f4439b5f47fa23192e814` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-22T14:36:02Z |
+| controller_run_id | `5c02d4dab84243339ee9a5f3951f964b` |
+| controller_status | **IDLE** |
+| heartbeat_utc | 2026-12-22T14:38:03Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `cc59d9ba24dc` |
+| last_verified_live_commit (previous) | `d1d788bc57f3` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 15c210e7c0dcd94843b3d0d6fee306cf7e40fae0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -35,8 +35,8 @@ Generated (snapshot): 2026-12-22T14:36:41Z
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-22T14:07:15Z", "candidate": "C007", "decision_id": "D0011", "evidence_commit": "4de37f28891701d87d9f83383cbbd88d2d45283b", "gate_pass": false, "gate_policy": "v2", "stage": "30ep", "vector": {"P0.d_A_inc": 0.2613293650793622, "P0.d_A_last": -0.12000000000000455, "P0.d_F_last": -0.41000000000000014, "P3.d_A_inc": 0.293500478451719, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": 0.33999999999999986}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-22T14:07:15Z", "candidate": "C007", "decision_id": "D0011", "evidence_commit": "4de37f28891701d87d9f83383cbbd88d2d45283b", "gate_pass": false, "gate_policy": "v2", "reasons": ["catastrophic coverage P0=0.40 < 0.50", "P0 coverage 0.40 < 0.50"], "stage": "30ep", "vector": {"P0.d_A_inc": 0.2613293650793622, "P0.d_A_last": -0.12000000000000455, "P0.d_F_last": -0.41000000000000014, "P3.d_A_inc": 0.293500478451719, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": 0.33999999999999986}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `4de37f288917` |
 
 ### Cells (10ep)
@@ -83,15 +83,10 @@ Generated (snapshot): 2026-12-22T14:36:41Z
 | D0011 | 2026-12-22T14:07:15Z | C007 | 30ep | ALGORITHM_GATE_FAILED | 4 | `4de37f288917` |
 | D0012 | 2026-12-22T14:30:01Z | C900 | 30ep | STAGE_PASSED | None | `None` |
 
-## Latest events (last 12 of 1504)
+## Latest events (last 12 of 1509)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1493 | 2026-12-22T14:36:04Z | CELL_FAILED | C900 | 30ep | P0_s0 | FAILED_INFRA |
-| 1494 | 2026-12-22T14:36:04Z | CELL_RETRYING | C900 | 30ep | P0_s0 | RETRYING |
-| 1495 | 2026-12-22T14:36:04Z | CELL_FAILED | C900 | 30ep | P3_s0 | FAILED_INFRA |
-| 1496 | 2026-12-22T14:36:04Z | CELL_RETRYING | C900 | 30ep | P3_s0 | RETRYING |
-| 1497 | 2026-12-22T14:36:04Z | CELL_QUEUED | C900 | 30ep | P0_s0 | QUEUED |
 | 1498 | 2026-12-22T14:36:04Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
 | 1499 | 2026-12-22T14:36:04Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
 | 1500 | 2026-12-22T14:36:04Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
@@ -99,6 +94,11 @@ Generated (snapshot): 2026-12-22T14:36:41Z
 | 1502 | 2026-12-22T14:36:04Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
 | 1503 | 2026-12-22T14:36:04Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
 | 1504 | 2026-12-22T14:36:41Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1505 | 2026-12-22T14:37:21Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
+| 1506 | 2026-12-22T14:37:33Z | STATE_TRANSITION | C008 | 10ep | None | RECOVERING |
+| 1507 | 2026-12-22T14:37:33Z | CONTROLLER_STARTED | C008 | 10ep | None | RECOVERING |
+| 1508 | 2026-12-22T14:37:33Z | STATE_TRANSITION | C008 | 10ep | None | IDLE |
+| 1509 | 2026-12-22T14:37:33Z | AGENT_TASK_WAITING | C008 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

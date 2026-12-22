@@ -4,21 +4,22 @@
   "src/datasets/dataset_config.py": "bbde4200c149732dc64237d1183714ef69a144698d4e77d5b8210aab35f37501",
   "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4",
   "tools/autoresearch/WORKER_GUIDE.md": "a94de6e045b18b66b1c019fce82fd3527ee702fe227bdaf0e1d45d047a9fe4f9",
-  "tools/autoresearch/evidence_sync.py": "c7bce537dcf72d639220d7ea103f2779be5decfbffad30a282de5926927dfae6",
+  "tools/autoresearch/evidence_sync.py": "acfef83c789f259f71a9e81f3e5bc4924818da3078c248e75b5a968a0a8a47cf",
   "tools/autoresearch/h6_common.py": "76db267b2e4315e0710be5d521e140e3530e5ac1ea882e61e7bac1948918a2e4",
   "tools/autoresearch/h6_guard.py": "9693aa865113057d61624260803e3ea7ac5a0ba3d45f41969c17e2489afa7fe5",
   "tools/autoresearch/h6_rules.py": "fb82991eb149b47a0f3686207e269f5e671398f7bba66461a7d158005597f843",
   "tools/autoresearch/h6_verify.py": "18033ba61cb69c6bd10c525cc54982555aeaa89e790f44c0fedb6390735849aa",
-  "tools/autoresearch/lifecycle.py": "f3e61ea60f86cb8990e84394ad516e1fa3a3520196df51fa55d3a3ee87125fc8",
+  "tools/autoresearch/lifecycle.py": "ad467154dce5c6f9a56461e2534c04069c9d8e96e8338e8a4a20eecfbc6cf968",
   "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",
   "tools/autoresearch/reference/b0_200ep.json": "4875d78c64d7af2d3574fdbf62ead4b1664f9318e5d9bc31c853130aef89a243",
   "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
   "tools/autoresearch/remote_runner.py": "08ab49204acd56383d2cf3889e05a07974dfb70b3fa0eb46bed7e59255270e34",
-  "tools/autoresearch/stage_config.json": "99b8efc464609ae6c16a709d6af6af43c4368dd11fe480c6eedbe7431ac37ba3",
-  "tools/autoresearch/stage_validate.py": "3c01e192e5eddc1563c5af5611ba94ea44e9815517050d54f1c7dd4430eeb172"
+  "tools/autoresearch/stage_config.json": "b0b5a3f5114037522b44fc72ae0afe3775fbb1369bffb2a19e56588d6998b5d8",
+  "tools/autoresearch/stage_validate.py": "3c01e192e5eddc1563c5af5611ba94ea44e9815517050d54f1c7dd4430eeb172",
+  "tools/autoresearch/state_machine.py": "1096c77731b945b94bf7dadd6e8af017e664a26cb4718053925eb3093ffd2ae1"
  },
- "generated_utc": "2026-12-22T10:21:56Z",
+ "generated_utc": "2026-12-22T10:55:00Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
- "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-22 for 2-seed policy + multi-mechanism directions.",
+ "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-22 for policy v4 state machine + live observation interface.",
  "schema_version": 1
 }

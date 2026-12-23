@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T17:57:20Z
+Generated (snapshot): 2026-12-23T17:57:50Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T17:57:20Z
 | controller_run_id | `df3c50b8db4b47849324b84c71625964` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T17:57:20Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `476d69dfe7e8` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `0ab592be2463` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git read-tree --empty failed (5):  |
 
@@ -98,11 +98,10 @@ Generated (snapshot): 2026-12-23T17:57:20Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 36)
+## Latest events (last 12 of 37)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16249 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | RECOVERING |
 | 16250 | 2026-12-23T17:44:57Z | CONTROLLER_STARTED | C020 | 10ep | None | RECOVERING |
 | 16251 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | IDLE |
 | 16252 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | DESIGNING_CANDIDATE |
@@ -114,6 +113,7 @@ Generated (snapshot): 2026-12-23T17:57:20Z
 | 16258 | 2026-12-23T17:57:20Z | STATE_TRANSITION | C020 | 10ep | None | DESIGNING_CANDIDATE |
 | 16259 | 2026-12-23T17:57:20Z | STATE_TRANSITION | C020 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16260 | 2026-12-23T17:57:20Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 16261 | 2026-12-23T17:57:50Z | LIVE_SYNC_VERIFIED | C020 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

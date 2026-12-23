@@ -4981,3 +4981,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **新机制（方向 C，尚未官方验证）。** 保留非线性 QMC 均值，只把两条真实 A-map 路径的旧类协方差闭包改为该旧类均值处的实际非线性局部 Jacobian congruence：autograd 输出-输入矩阵 J 下 `Sigma' = J^T Sigma J`；行向量 `y=xW+b` 精确退化为 `W Sigma W^T`。修正此前把 C019 公式误判为坐标约定错误的记录：其 `W Sigma W^T` 本身正确；C021 的新意是逐类真实非线性局部切空间，而非 C019 的单一全局仿射替代。新增 fail-closed 非零效果与形状差异诊断，H6-AR-only 开关，不修改受保护 Controller/evaluator/dataset 文件。
 
 **验证。** 训练服务器隔离副本 `repo_c021_jacobian`，jittor_env、CPU-only：24/24 测试通过（C021 6 + QMC/PGQ 9 + C015 父机制 9），`py_compile` 与 diff checks 通过；真实两层 MLP Jacobian smoke 产生有限、非零、数值 PSD 协方差。未启动正式训练、未占用 GPU。精确六个改动文件：`bicyc_lebt.py`、`glia61/config.py`、`h6_invariant_ops.py`、`h6_jacobian_transport.py`、`test_h6_c021_jacobian_transport.py`、`candidate_cards/C021.md`。下一步仅为 Controller 标准 10ep P0/P3 seed0；不得以局部测试替代算法验收。
+
+---
+
+## 2026-12-24 C021 在新规范下完成全流程（hardening v2）：10ep ALGORITHM_GATE_FAILED，自动推进 C022
+
+**新规范生效验证。** C021 全流程由 v2 Controller（`executor/h6-infra-hardening-v2@8892ed14`）驱动：Worker 经 fused evolve task 提交 → 校验通过 → candidate commit `968a0f5edbf3`（6 文件，方向 C 局部非线性 A-map 切空间 congruence 协方差闭合替代 QMC-GC 旧类协方差闭合）→ 分支 harness 同步 `a1d18b7b` → 10ep GPU 验证（P0 818.5s、P3 2089.1s，rc=0）→ 证据归档 `autoresearch-evidence@3c5f0965d82f`（remote_verified=true）→ Gate 裁决与决策绑定 → 自动创建 C022 并入队 `evolve_C022_01_1fbc2cf6`。
+
+**Gate 结果（v3_strict）。** P0 A_last 17.910 (Δ+0.380)、A_inc 29.833 (Δ−0.261)、F_last 15.790 (Δ−5.550)，coverage 5/10；P3 A_last 7.820 (Δ+0.400)、A_inc 21.120 (Δ+0.172)、F_last 19.560 (Δ−6.780)，coverage 10/20；`search_score=−1.939702`，`ALGORITHM_GATE_FAILED`。v2 决策绑定已落盘（decision `D0030` 含 `experiment_identity_hash=bf1aab3b…`、`decision_vector_sha256=81eb04ca…`、`gate_policy_hash`、`gate_implementation_sha256`、`metrics_sha256` 等）；旧规范 C020 决策 `D0029` 无这些字段，符合“C020 旧规范、C021 起新规范”。
+
+**过程异常记录。** 05:10 首次领取 C021 的 Worker 会话在 claim 后被平台取消（`stopReason=cancelled`，未改任何候选文件），留下 stale claim（generation 1）与临时文件 `.claim_C021.json`；已手动将该 task lease 过期并用 `reclaim_stale` 回收（generation→2，旧 token 失效）并删除临时文件。06:10 槽位新会话（gen 3）重新领取并提交。generation fencing 与 decision/identity 哈希均按预期工作。

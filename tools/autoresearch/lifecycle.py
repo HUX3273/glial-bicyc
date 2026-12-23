@@ -13,12 +13,14 @@ Outer loop  : this controller.  For every candidate Cxxx:
                 native agent design/implementation (structured output +
                 Controller commit validation) -> 10ep verification directly
                 (h6_verify.py, seed 0 only, P0/P3 = 2 training cells)
-                  -> promote when the artifact satisfies the v2 screening
-                     gate on seed0 P0/P3 (integrity + non-catastrophic +
-                     positive signal) + compliance/mechanism guard
-                30ep confirmation (P0/P3 x seed 0, 2 cells; single-seed)
-                200ep validation (P0/P3 x seeds 0,1, 4 cells; two-seed mean ->
-                     2 protocols x 3 metrics = 6 strict acceptance conditions)
+                  -> promote when the artifact passes the configured strict
+                     gate (v3_strict: seed0 P0/P3 all six signed deltas
+                     strictly > 0 AND terminal coverage >= 80% on both
+                     protocols) + compliance/mechanism guard
+                30ep confirmation (P0/P3 x seed 0, 2 cells; same strict gate)
+                200ep validation (P0/P3 x seeds 0,1, 4 cells; two-seed mean
+                     all six deltas strictly > 0 AND each seed's own terminal
+                     coverage >= 80% on P0 and P3)
 Every completed/failed stage exports a verified GitHub evidence bundle before
 the lifecycle may advance (evidence_sync.py; SYNC_PENDING on failure).
                   -> RESEARCH_ACCEPTED if all pass; otherwise archive the
@@ -91,15 +93,78 @@ def live_event(event, **kw):
         return None
 
 
+def _live_transition_path(cur, target):
+    """Shortest legal controller-state path from cur to target (BFS).
+
+    The lifecycle loop can resume or advance directly into any in-flight
+    phase (e.g. IDLE -> RUNNING_10EP after a restart, or
+    IDLE -> IMPLEMENTING_CANDIDATE when picking up a candidate).  The
+    explicit state machine intentionally forbids most direct jumps, so we
+    walk its ALLOWED_TRANSITIONS graph through intermediate states instead
+    of dropping the transition (which used to leave the live snapshot stuck
+    at IDLE while the controller was actually running a stage).
+    """
+    if target == cur:
+        return [cur]
+    allowed = SM.ALLOWED_TRANSITIONS
+    if target not in SM.CONTROLLER_STATES:
+        return None
+    queue = [[cur]]
+    seen = {cur}
+    while queue:
+        path = queue.pop(0)
+        for nxt in sorted(allowed.get(path[-1], set())):
+            if nxt in seen:
+                continue
+            if nxt == target:
+                return path + [nxt]
+            seen.add(nxt)
+            queue.append(path + [nxt])
+    return None
+
+
 def live_transition(state, status, force=False, error=None, detail=None):
     """Explicit controller-state transition (best effort; never kills research)."""
     try:
-        cur = _live().transition(status, force=force, error=error, detail=detail)
+        live = _live()
+        cur = live._current.get("controller_status") or "INITIALIZING"
+        if not force and status != cur:
+            allowed = SM.ALLOWED_TRANSITIONS.get(cur, set())
+            if status not in allowed:
+                path = _live_transition_path(cur, status)
+                if not path:
+                    raise SM.InvalidTransition(
+                        "no legal controller-state path %s -> %s" % (cur, status))
+                for step in path[1:-1]:
+                    live.transition(step, detail={"reason": "resume_path", "target": status,
+                                                  "from": cur})
+                live.transition(status, error=error, detail=detail)
+                state["controller_state"] = status
+                return status
+        cur = live.transition(status, force=force, error=error, detail=detail)
         state["controller_state"] = cur
         return cur
     except Exception as exc:  # noqa: BLE001
         log("live transition warning %s: %r" % (status, exc))
         return None
+
+
+def _evidence_retry_sleep():
+    """Seconds between evidence SYNC_PENDING retries (configurable)."""
+    try:
+        v = float((C.CFG.get("evidence_policy") or {}).get("retry_sleep_seconds", 10))
+        return max(1.0, v)
+    except Exception:
+        return 10.0
+
+
+def _loop_idle_sleep():
+    """Seconds slept by the main loop when one pass made no progress."""
+    try:
+        v = float((C.CFG.get("infra_policy") or {}).get("idle_loop_sleep_seconds", 3))
+        return max(0.5, v)
+    except Exception:
+        return 3.0
 
 
 def live_maybe_publish(force=False):
@@ -378,10 +443,11 @@ def _load_baseline_vector(state):
 
 
 def migrate_state(state):
-    """One-off migrations: schema 2 (reliability repair v2) and schema 3 (state machine v4)."""
-    if not (state.get("schema_version", 1) >= 2 and state.get("gate_policy_version") == "v2"):
+    """One-off migrations: schema 2 (reliability repair v2), schema 3 (state machine v4),
+    and the active gate-policy migration (v2 -> v3_strict formal strict gate, 2026-12-23)."""
+    if state.get("schema_version", 1) < 2:
         state["schema_version"] = 2
-        state["gate_policy_version"] = "v2"
+        state.setdefault("gate_policy_version", "v2")
         for cid, c in (state.get("candidates") or {}).items():
             c.setdefault("gate_policy", "legacy_v1")
         state.setdefault("pareto_archive", [])
@@ -415,6 +481,16 @@ def migrate_state(state):
         state.setdefault("controller_state", "IDLE")
         state.setdefault("evidence_archive", {})
         state.setdefault("policy_version", "v3_stage_dependent")
+    target_policy = str(C.CFG.get("gate_policy_version") or "v2")
+    if target_policy == "v3_strict":
+        # Formal strict gate (2026-12-23): candidates still in flight (no final
+        # stage verdict yet) are migrated to v3_strict; historical failed /
+        # accepted candidates keep their original policy tag for the audit trail.
+        terminal = ("stage10_failed", "stage30_failed", "stage200_failed", "superseded", "accepted")
+        for cid, c in (state.get("candidates") or {}).items():
+            if c.get("gate_policy") == "v2" and c.get("status") not in terminal:
+                c["gate_policy"] = "v3_strict"
+        state["gate_policy_version"] = target_policy
     return state
 
 
@@ -505,7 +581,7 @@ def choose_parent(state):
     """Select the development parent from the Pareto archive (never one scalar)."""
     arch = []
     for e in (state.get("pareto_archive") or []):
-        if e.get("source") != "trial" or e.get("gate_policy") != "v2":
+        if e.get("source") != "trial" or e.get("gate_policy") not in ("v2", "v3_strict"):
             continue
         c = (state.get("candidates") or {}).get(e.get("candidate_id")) or {}
         if c.get("status") in ("stage30_failed", "stage200_failed", "superseded"):
@@ -524,7 +600,7 @@ def choose_parent(state):
 
 def consider_checkpoint(state, cand, sha, res, vec):
     """Record a trial vector in the Pareto archive and possibly advance parent."""
-    policy = cand.get("gate_policy", "v2")
+    policy = cand.get("gate_policy") or str(C.CFG.get("gate_policy_version") or "v2")
     cov = {}
     for proto in ("P0", "P3"):
         po = (res.get("protocols") or {}).get(proto) or {}
@@ -539,7 +615,7 @@ def consider_checkpoint(state, cand, sha, res, vec):
     pol = C.CFG["checkpoint_policy"]
     tol = float(pol["max_protocol_regression_pp"])
     min_pos = int(pol["min_positive_metrics_for_parent"])
-    eligible = (policy == "v2" and vec and min(vec.values()) >= -tol
+    eligible = (policy in ("v2", "v3_strict") and vec and min(vec.values()) >= -tol
                 and R.positive_count(vec) >= min_pos)
     advanced = False
     if eligible:
@@ -585,10 +661,14 @@ def refresh_cfg():
 
 
 def _heartbeat_loop(state):
-    """30 s local heartbeat write + live heartbeat refresh; publishes live
-    status when dirty (event) or every 5 minutes (heartbeat refresh)."""
+    """Local heartbeat write + live heartbeat refresh; publishes live
+    status when dirty (event) or on the configured heartbeat interval."""
     while True:
-        time.sleep(30)
+        try:
+            interval = float((C.CFG.get("live_policy") or {}).get("heartbeat_write_seconds", 30))
+        except Exception:
+            interval = 30.0
+        time.sleep(max(5.0, interval))
         try:
             ctl = state.get("controller") or {}
             alive = bool(ctl.get("pid") and C.pid_alive(ctl.get("pid")))
@@ -624,7 +704,7 @@ def _sleep_interruptible(seconds):
         except Exception:
             pass
         t0 = time.time()
-        time.sleep(min(2.0, rem))
+        time.sleep(min(1.0, rem))
         if time.time() - t0 < 0.0005:
             return True
 
@@ -682,13 +762,13 @@ GOAL_TEMPLATE = (
     "identity/activation/tests; do NOT launch training yourself. HARD STAGE-DEPENDENT SEED POLICY: "
     "10ep and 30ep use seed 0 only; 200ep uses seeds 0 and 1; seed 1 is prohibited at 10ep/30ep; "
     "seed 2/3 are prohibited everywhere. "
-    "Promotion to 30ep uses the v2 staged gate on seed0 evidence (10ep = screening, not strict 6-metric victory): the trial "
-    "must pass integrity/canonical/identity checks, must NOT show catastrophic degradation (seed0 mean "
-    "delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last or terminal coverage below 40% on either P0 "
-    "or P3), and must show positive empirical signal (at least 1 of the 6 protocol-metric seed0 mean "
-    "deltas > 0). Minor single-metric negative differences do not eliminate a candidate. 30ep is "
-    "confirmation on seed 0 only (no catastrophic degradation, >=4/6 mean deltas > 0, coverage >=50%); "
-    "200ep is strict final acceptance on the two-seed (0,1) mean (all six mean deltas strictly > 0). "
+    "Strict gate policy v3_strict (effective 2026-12-23, applies at EVERY stage): the trial must pass "
+    "integrity/canonical/identity checks AND all six P0/P3 signed deltas must be strictly > 0 "
+    "(A_last and A_inc > B0-H6WEIGHT, F_last < B0-H6WEIGHT) AND terminal task coverage must be >= 80% "
+    "on both protocols (P0 >= 8/10, P3 >= 16/20). Any tie or single negative metric fails the stage; "
+    "there is no partial-victory threshold and no cross-protocol compensation. 10ep and 30ep are judged "
+    "on seed 0 only; 200ep is judged on the two-seed (0,1) mean with EACH seed individually required "
+    "to reach >= 80% terminal coverage on P0 and P3. "
     "Single-seed results are screening evidence and must never be described as cross-seed robustness. "
     "Mechanism evidence is required: add an HTML comment block in your candidate card "
     "<!-- H6_MECHANISM_EVIDENCE {{\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
@@ -910,14 +990,18 @@ def sync_stage_evidence_blocking(state, cand, stage, res=None, failure=None, rep
         write_heartbeat(state)
         log("evidence sync pending for %s %s (attempt %d): %s" % (
             cand["id"], stage, attempt, rec.get("error")))
-        time.sleep(60)
+        time.sleep(_evidence_retry_sleep())
 
 
 def evaluation_policy(cand, stage):
-    """Pre-repair candidates keep the pre-repair strict gate for their lifecycle."""
+    """Resolve the gate policy used to judge a stage artifact.
+
+    legacy_v1 candidates keep the pre-repair strict gate; all other candidates
+    use their own gate_policy tag (in-flight candidates migrated to v3_strict).
+    """
     if cand.get("gate_policy") == "legacy_v1":
         return "legacy_v1"
-    return "v2"
+    return str(cand.get("gate_policy") or C.CFG.get("gate_policy_version") or "v3_strict")
 
 
 def stage10_gate_artifact(sha):
@@ -1258,9 +1342,9 @@ def _gate_summary_for_agent():
             "seeds": list(C.CFG["stages"][st]["seeds"]),
             "protocols": list(C.CFG["stages"][st]["protocols"]),
             "rule": C.CFG["stages"][st]["rule"],
-            "catastrophic": g.get("catastrophic"),
-            "positive_signal": g.get("positive_signal"),
             "require_all_metrics_positive": g.get("require_all_metrics_positive"),
+            "coverage_required": g.get("coverage_required") or C.CFG.get("coverage_required"),
+            "coverage_scope": g.get("coverage_scope"),
         }
     return out
 
@@ -1632,7 +1716,7 @@ def _execute_10ep_measurement(cid, sha, log_path, timeout):
 
 
 def run_stage10_verification(state, cand):
-    """Run the registered 10ep screening (P0/P3 x seed0) and evaluate the v2 gate."""
+    """Run the registered 10ep screening (P0/P3 x seed0) and evaluate the configured gate policy."""
     cid = cand["id"]
     sha = cand["candidate_sha"]
     policy = evaluation_policy(cand, "10ep")
@@ -1926,7 +2010,7 @@ def resume_stage10_sync_pending(state, cand):
     if not ev.get("ok"):
         save_state(state)
         log("candidate %s 10ep evidence SYNC_PENDING; retry later" % cid)
-        time.sleep(60)
+        time.sleep(_evidence_retry_sleep())
         return
     cand.pop("pending_evidence_stage", None)
     _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=ev)
@@ -2264,7 +2348,7 @@ def pick_next_from_failure(state):
         "id": cid,
         "parent_sha": parent["sha"],
         "parent_candidate": parent.get("candidate_id", "foundation"),
-        "gate_policy": "v2",
+        "gate_policy": str(C.CFG.get("gate_policy_version") or "v3_strict"),
         "direction": direction["key"],
         "hypothesis": hypothesis,
         "status": "new",
@@ -2291,7 +2375,8 @@ def pick_next_from_failure(state):
     state["current_candidate"] = cid
     save_state(state)
     log_event(state, "candidate_created", candidate_id=cid, parent_sha=parent["sha"],
-              event_result="created", direction=direction["id"], gate_policy="v2")
+              event_result="created", direction=direction["id"],
+              gate_policy=str(C.CFG.get("gate_policy_version") or "v3_strict"))
     live_transition(state, "IMPLEMENTING_CANDIDATE")
     live_event("CANDIDATE_CREATED", candidate_id=cid, stage="10ep",
                code_sha=None, outcome="created",
@@ -2299,7 +2384,8 @@ def pick_next_from_failure(state):
                         "parent_candidate": parent.get("candidate_id", "foundation"),
                         "direction": direction["id"], "direction_key": direction["key"],
                         "branch": cand["branch"], "hypothesis": hypothesis,
-                        "gate_policy": "v2", "seed_policy": R.seed_policy_for_stage("10ep", C.CFG)})
+                        "gate_policy": str(C.CFG.get("gate_policy_version") or "v3_strict"),
+                        "seed_policy": R.seed_policy_for_stage("10ep", C.CFG)})
     live_sync_candidate(cand, stage="10ep")
     live_card(cand)
     log("created candidate %s (parent=%s, direction=%s/%s) after %s" % (
@@ -2686,7 +2772,8 @@ def main():
     if state is None:
         foundation = C.git_head()
         state = {
-            "schema": 3, "schema_version": 3, "gate_policy_version": "v2",
+            "schema": 3, "schema_version": 3,
+            "gate_policy_version": str(C.CFG.get("gate_policy_version") or "v3_strict"),
             "policy_version": "v3_stage_dependent", "controller_state": "IDLE",
             "created_at": utc(), "updated_at": utc(), "pid": os.getpid(),
             "status": "RUNNING", "foundation_sha": foundation,
@@ -2920,7 +3007,7 @@ def main():
         if not had_error:
             state["consecutive_errors"] = 0
             if not stepped:
-                time.sleep(10)
+                time.sleep(_loop_idle_sleep())
         else:
             time.sleep(min(60, 10 * (2 ** min(state["consecutive_errors"] - 1, 3))))
         try:

@@ -327,7 +327,7 @@ def main():
     ap.add_argument("--gpu-free-mib", type=int, default=800)
     ap.add_argument("--gpu-wait-seconds", type=int, default=86400)
     ap.add_argument("--job-timeout", type=int, default=0)
-    ap.add_argument("--max-attempts", type=int, default=2)
+    ap.add_argument("--max-attempts", type=int, default=12)
     ap.add_argument("--max-concurrent", type=int, default=6)
     args = ap.parse_args()
 

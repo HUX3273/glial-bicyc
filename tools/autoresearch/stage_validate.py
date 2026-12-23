@@ -7,8 +7,9 @@ Stage-dependent seed policy v3 (effective 2026-12-22):
   * seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere.
 Runs the required cells at the chosen budget on the GPU server, recomputes
 canonical metrics from raw acc_tag matrices, pairs them with the matched
-official B0-H6WEIGHT cells, and evaluates the stage gate (v2 structure over
-the stage's actual seed set).
+official B0-H6WEIGHT cells, and evaluates the stage gate under the configured
+gate policy (v3_strict: all six signed deltas strictly > 0 AND terminal task
+coverage >= 80% on P0/P3, per-seed for 200ep).
 
 Exit 0 whenever measurement completed (gate may be false); non-zero only on
 measurement / identity faults.
@@ -55,7 +56,8 @@ def main():
     ap.add_argument("--candidate-id", required=True)
     ap.add_argument("--stage", required=True, choices=["30ep", "200ep"])
     ap.add_argument("--variant", default=C.CFG["candidate_variant"])
-    ap.add_argument("--gate-policy", default="v2", choices=["v2", "legacy_v1"])
+    ap.add_argument("--gate-policy", default=str(C.CFG.get("gate_policy_version") or "v3_strict"),
+                    choices=["v3_strict", "v2", "legacy_v1"])
     args = ap.parse_args()
 
     t0 = time.time()
@@ -153,7 +155,9 @@ def main():
             per_seed.append({
                 "seed": seed, "candidate_metrics": cand, "b0_metrics": b0_metrics,
                 "signed_deltas": deltas, "terminal_deltas": term,
-                "coverage_count": sum(1 for d in term if d > 0.0),
+                # section 6.4: candidate final task accuracy >= matched B0 accuracy
+                "coverage_count": sum(1 for d in term if d >= 0.0),
+                "terminal_coverage_count": sum(1 for d in term if d >= 0.0),
                 "matrix": cell["matrix"], "run_dir": cell.get("run_dir"),
                 "diag_counts": cell.get("diag_counts"),
                 "identity_audit_subset": cell.get("identity_audit_subset"),
@@ -163,10 +167,16 @@ def main():
         mean_deltas = {d: statistics.mean(x["signed_deltas"][d] for x in per_seed)
                        for d in ("d_A_last", "d_A_inc", "d_F_last")}
         term_mean = [statistics.mean(x["terminal_deltas"][i] for x in per_seed) for i in range(k)]
-        cov_count = sum(1 for d in term_mean if d > 0.0)
+        cov_count = sum(1 for d in term_mean if d >= 0.0)
         required = C.CFG["coverage_required"][proto]
         metrics_pass = all(v > 0.0 for v in mean_deltas.values())
-        coverage_pass = cov_count >= required
+        per_seed_cov_counts = [int(x["coverage_count"]) for x in per_seed]
+        per_seed_cov_ok = all(c >= int(required) for c in per_seed_cov_counts)
+        if args.gate_policy == "v3_strict":
+            # strict gate: every seed must individually reach >=80% terminal coverage
+            coverage_pass = per_seed_cov_ok
+        else:
+            coverage_pass = cov_count >= required
         gate = metrics_pass and coverage_pass
         protocols_out[proto] = {
             "per_seed": per_seed,
@@ -176,7 +186,8 @@ def main():
             "terminal_coverage_count": cov_count,
             "terminal_coverage_required": required,
             "terminal_coverage": cov_count / float(k),
-            "per_seed_coverage_counts": [x["coverage_count"] for x in per_seed],
+            "per_seed_coverage_counts": per_seed_cov_counts,
+            "per_seed_coverage_pass": per_seed_cov_ok,
             "metrics_pass": metrics_pass,
             "coverage_pass": coverage_pass,
             "gate_pass": gate,

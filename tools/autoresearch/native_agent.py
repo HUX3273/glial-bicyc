@@ -413,9 +413,9 @@ def _gate_summary(cfg):
             "seeds": list(cfg["stages"][st]["seeds"]),
             "protocols": list(cfg["stages"][st]["protocols"]),
             "rule": g.get("rule") or cfg["stages"][st]["rule"],
-            "catastrophic": g.get("catastrophic"),
-            "positive_signal": g.get("positive_signal"),
             "require_all_metrics_positive": g.get("require_all_metrics_positive"),
+            "coverage_required": g.get("coverage_required") or cfg.get("coverage_required"),
+            "coverage_scope": g.get("coverage_scope"),
         }
     return out
 

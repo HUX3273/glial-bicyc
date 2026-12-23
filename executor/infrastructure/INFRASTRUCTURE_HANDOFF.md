@@ -3,7 +3,7 @@
 **Hand-off date:** 2026-12-23 (UTC)
 **Prepared by:** Executor infrastructure takeover round
 **Branch:** `executor/h6-infra-hardening` (from `executor/h6-strict-gate@52061f8c`)
-**Branch tip at hand-off:** `08039ada054c93628d00d8bb43fb628fc06f0890`
+**Branch tip at hand-off:** `fa389979935e77e7ccdf8ae41bf0a130d8a6879c` (code commits `08039ada` + `fa389979`; docs commit follows)
 
 ## 1. Current production state (verified at hand-off)
 

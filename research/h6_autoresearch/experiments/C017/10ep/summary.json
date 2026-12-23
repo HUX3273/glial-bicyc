@@ -1,0 +1,68 @@
+{
+ "candidate_id": "C017",
+ "candidate_sha": "7eb00c99870205dc86a5b1050f6b868b77988f76",
+ "cells": {
+  "P0_s0": {
+   "attempt": 1,
+   "cell_id": "P0_s0",
+   "epochs": 10,
+   "error": null,
+   "protocol": "P0",
+   "seed": 0,
+   "stage": "10ep",
+   "state": "COMPLETED",
+   "trial_sha": "7eb00c99870205dc86a5b1050f6b868b77988f76",
+   "updated_utc": "2026-12-23T14:07:01Z"
+  },
+  "P3_s0": {
+   "attempt": 1,
+   "cell_id": "P3_s0",
+   "epochs": 10,
+   "error": null,
+   "protocol": "P3",
+   "seed": 0,
+   "stage": "10ep",
+   "state": "COMPLETED",
+   "trial_sha": "7eb00c99870205dc86a5b1050f6b868b77988f76",
+   "updated_utc": "2026-12-23T14:07:01Z"
+  }
+ },
+ "epochs": 10,
+ "evidence_sync": {
+  "b0_matrices": "per_seed/<protocol>/seed<seed>/b0_acc_tag_matrix.json",
+  "branch": "autoresearch-evidence",
+  "bundle_manifest": "manifest.json",
+  "bundle_root": "research/h6_autoresearch/candidates/C017/10ep/",
+  "commit": "b18e4a1cdda921af97b372a889c174aff7b065d6",
+  "file_count": 14,
+  "files": {
+   "manifest.json": "52d1aed52cc16ebafd2c71be7594b5ce1ec80c71267188c229f5d7d3cd31cd9f",
+   "mechanism_diagnostics/diag_counts.json": "ecc023a33752e0536855cc2bee7a47c00f76c3f50770043f744d40f1ebcf673f",
+   "per_seed/P0/seed0/acc_tag_matrix.json": "4d607344fa3ff7b62ab5afead782723a56b1ac2f0592cb8c57bc7925d5218088",
+   "per_seed/P0/seed0/b0_acc_tag_matrix.json": "08c199d272b7ba42646ac31727c9b6a89de0ddf33db409bf0296b7955b695ebe",
+   "per_seed/P0/seed0/b0_metrics.json": "903f9415cb30c83866a56939d34d31c31c4d162fef760f57d953cd9021e1f27a",
+   "per_seed/P0/seed0/metrics.json": "399eda9b093b5502a105e3022d6a1bb0f526d8ee7a365629048ddcb142122f5d",
+   "per_seed/P0/seed0/run_manifest.json": "a42139a707f16b7615a9b1f309daca55152291c17ed01c46e297b21664f0c6df",
+   "per_seed/P3/seed0/acc_tag_matrix.json": "ce6264da01cadc534c6c30119638c2be6e61dcb4aed4188af80f8889036287aa",
+   "per_seed/P3/seed0/b0_acc_tag_matrix.json": "4d5e02090795bd975bb4d17a163677fbe6ed0f5f8caa875f19c18ceb054bb2e3",
+   "per_seed/P3/seed0/b0_metrics.json": "53096a32a84eba92b56b3a3173f7c65439a2e88ffe7b12e273f0a4f1bfdb1b9d",
+   "per_seed/P3/seed0/metrics.json": "db050ec5e32a7654fa106caf84edd2f9e7dce84d51e592cf50b4afdf1a21a9e5",
+   "per_seed/P3/seed0/run_manifest.json": "3b04dfb56821331a99a2ba9458ff5758630b5ae896d4b6d5d5671f55123c1228",
+   "report.md": "a2fef398f937fee5bb18155084fd27edf14def9da676b676d24a7f00349fb356",
+   "result.json": "57ccbf95011f41ad3044f4ba793ece7e5dc021d7a5d45f3afdf93fdc6a8c147b"
+  },
+  "metrics": "per_seed/<protocol>/seed<seed>/metrics.json",
+  "ok": true,
+  "raw_matrices": "per_seed/<protocol>/seed<seed>/acc_tag_matrix.json",
+  "remote_verified": true,
+  "status": "SYNCED"
+ },
+ "note": "Immutable raw results/matrices/metrics live on branch autoresearch-evidence under bundle_root; this directory is only a small index/summary.",
+ "parent_sha": "7dfec3241f237c271ae61f773497d01d52c36b6f",
+ "required_seeds": [
+  0
+ ],
+ "schema_version": 1,
+ "stage": "10ep",
+ "updated_utc": "2026-12-23T14:08:13Z"
+}

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T14:38:30Z
+Generated (snapshot): 2026-12-23T14:39:01Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T14:38:30Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T14:37:19Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T14:38:28Z |
+| heartbeat freshness | **FRESH** (age 33 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `1bb585b70cb1` |
+| last_verified_live_commit (previous) | `5d960b2bc7e4` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T14:38:30Z
 |---|---|
 | current_candidate | **C018** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `e98efa7382d425c3d121eb1e4cea17ce88f2997a` |
+| direction / hypothesis | apg_long_horizon / APG's event covariance K is a persistent sufficient statistic in feature coordinates: during a task it follows K_now = rho^n K_start + K_new, where K_start was  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T14:38:30Z
 | C015 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C016 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 12/20 < |
 | C017 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C018 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C018 | apg_long_horizon | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -96,14 +96,10 @@ Generated (snapshot): 2026-12-23T14:38:30Z
 | D0025 | 2026-12-23T13:16:39Z | C016 | 10ep | ALGORITHM_GATE_FAILED | 6 | `4d6f0612283e` |
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 
-## Latest events (last 12 of 12505)
+## Latest events (last 12 of 12509)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 12494 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
-| 12495 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
-| 12496 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
-| 12497 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12498 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12499 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12500 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
@@ -112,6 +108,10 @@ Generated (snapshot): 2026-12-23T14:38:30Z
 | 12503 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12504 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12505 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
+| 12506 | 2026-12-23T14:38:39Z | RESEARCH_MEMORY_SYNCED | C018 | 10ep | None | SYNCED |
+| 12507 | 2026-12-23T14:38:40Z | POSTMORTEM_RECORDED | C017 | 10ep | None | KNOWLEDGE_APPENDED |
+| 12508 | 2026-12-23T14:38:40Z | AGENT_OUTPUT_RECEIVED | C018 | 10ep | None | structured_output |
+| 12509 | 2026-12-23T14:38:40Z | CANDIDATE_CODE_COMMITTED | C018 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

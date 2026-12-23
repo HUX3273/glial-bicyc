@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T15:57:25Z
+Generated (snapshot): 2026-12-23T15:58:00Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T15:57:25Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T15:56:11Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T15:57:22Z |
+| heartbeat freshness | **FRESH** (age 38 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f6e34f42490d` |
+| last_verified_live_commit (previous) | `69cd7bc79552` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ca65e8e8fd629aac70189e1be45008320ba6fba2:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -28,8 +28,8 @@ Generated (snapshot): 2026-12-23T15:57:25Z
 |---|---|
 | current_candidate | **C019** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `77ecf575e83b3a62577eb897299c5866f43bf2cb` |
+| direction / hypothesis | open_direction / Repeated nonlinear QMC pushforward of old-class Gaussians through the current-task-fitted MLP adapter A_g distorts the within-class covariance shape; C015 30ep  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -57,7 +57,7 @@ Generated (snapshot): 2026-12-23T15:57:25Z
 | C016 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 12/20 < |
 | C017 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C018 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C019 | open_direction | agent_waiting | - | - | - |  |
+| C019 | open_direction | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -98,14 +98,10 @@ Generated (snapshot): 2026-12-23T15:57:25Z
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 
-## Latest events (last 12 of 14744)
+## Latest events (last 12 of 14748)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 14733 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 14734 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 14735 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 14736 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 14737 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 14738 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 14739 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
@@ -114,6 +110,10 @@ Generated (snapshot): 2026-12-23T15:57:25Z
 | 14742 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 14743 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 14744 | 2026-12-23T15:56:18Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 14745 | 2026-12-23T15:57:35Z | RESEARCH_MEMORY_SYNCED | C019 | 10ep | None | SYNCED |
+| 14746 | 2026-12-23T15:57:35Z | POSTMORTEM_RECORDED | C018 | 10ep | None | KNOWLEDGE_APPENDED |
+| 14747 | 2026-12-23T15:57:35Z | AGENT_OUTPUT_RECEIVED | C019 | 10ep | None | structured_output |
+| 14748 | 2026-12-23T15:57:36Z | CANDIDATE_CODE_COMMITTED | C019 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

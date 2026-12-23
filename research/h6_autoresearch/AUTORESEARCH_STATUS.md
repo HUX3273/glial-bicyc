@@ -5,20 +5,20 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T18:09:27Z
+Generated (snapshot): 2026-12-23T18:10:54Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `df3c50b8db4b47849324b84c71625964` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T18:08:50Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| controller_status | **STOPPED** |
+| heartbeat_utc | 2026-12-23T18:10:20Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c6bddcc52ebd` |
-| brain hold_requested / stop_requested | False / False |
+| last_verified_live_commit (previous) | `9c9c3c83486e` |
+| brain hold_requested / stop_requested | False / True |
 | current_error | git read-tree --empty failed (5):  |
 
 ## Current candidate & experiment
@@ -98,12 +98,10 @@ Generated (snapshot): 2026-12-23T18:09:27Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 37)
+## Latest events (last 12 of 39)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16250 | 2026-12-23T17:44:57Z | CONTROLLER_STARTED | C020 | 10ep | None | RECOVERING |
-| 16251 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | IDLE |
 | 16252 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | DESIGNING_CANDIDATE |
 | 16253 | 2026-12-23T17:44:57Z | STATE_TRANSITION | C020 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16254 | 2026-12-23T17:44:57Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
@@ -114,6 +112,8 @@ Generated (snapshot): 2026-12-23T18:09:27Z
 | 16259 | 2026-12-23T17:57:20Z | STATE_TRANSITION | C020 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16260 | 2026-12-23T17:57:20Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 16261 | 2026-12-23T17:57:50Z | LIVE_SYNC_VERIFIED | C020 | 10ep | None | SYNCED |
+| 16262 | 2026-12-23T18:10:38Z | STATE_TRANSITION | C020 | 10ep | None | STOPPED |
+| 16263 | 2026-12-23T18:10:38Z | BRAIN_STOP | C020 | 10ep | None | STOPPED |
 
 ## Next planned transition / notes
 

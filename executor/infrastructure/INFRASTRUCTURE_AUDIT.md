@@ -10,7 +10,7 @@
 | Item | Value |
 |---|---|
 | Controller process | PID `42520`, run_id `861e9b72680a417fb105a7d8a2c75838`, started `2026-12-23T09:43:31Z` |
-| Controller code | `autoresearch-lifecycle/strict_wt` → branch `executor/h6-strict-gate`, commit `52061f8c` |
+| Controller code | `executor/h6-strict-gate@52061f8c`; process command line points at `tools/autoresearch/lifecycle.py` in the main worktree whose normalized content is byte-identical to `autoresearch-lifecycle/strict_wt` (only CRLF vs LF differs — verified by normalized diff) |
 | Working tree / durable root | `D:/Desktop/H6 generalization/glial-bicyc` (`H6_AR_ROOT`) |
 | Durable state | `autoresearch-lifecycle/{state.json, events.jsonl, heartbeat.json, LEDGER.md, reports/, memory/, verify/, validation/}` |
 | Agent task queue | `autoresearch-lifecycle/agents/tasks/` |
@@ -92,7 +92,7 @@ lifecycle.main() [lifecycle.py:2766]
 `bundle_from_result()` stored `code_sha` + `code_source_manifest_sha256` only; no source bytes. `sync_record.json` confirms C015/C019 bundles contain only `manifest.json`, `result.json`, `report.md`, per-seed matrices, diagnostics. A manifest hash alone cannot reconstruct the algorithm. Historical C015 branch is not present on `origin` (`git ls-remote` shows no `ar/C015-10ep`), so C015 is marked **historical reproducibility defect — NOT recoverable by this audit**.
 
 **D7. Candidate branch remote resolvability is not enforced.**
-`commit_candidate_changes()` creates a local commit/trial ref; no controller step pushes `ar/Cxxx-10ep` to GitHub. Remote `refs/heads/ar/C015-10ep`/`ar/C019-10ep` are absent; only evidence/live/memory and `executor/h6-autoresearch` are synced. New evidence source snapshots mitigate recovery of source bytes, but branch-level checkout from GitHub is not yet guaranteed. (`autoresearch-lifecycle/github_sync.py` has a legacy branch-push watcher, but it is not running: `github_sync_state.json` last update `2026-12-22T10:24:34Z`.)
+`commit_candidate_changes()` creates a local commit/trial ref; no controller step pushes `ar/Cxxx-10ep` to GitHub. Remote `refs/heads/ar/C015-10ep`/`ar/C019-10ep` are absent; only evidence/live/memory and `executor/h6-autoresearch` are synced. New evidence source snapshots mitigate recovery of source bytes; remediation additionally adds `evidence_sync.publish_branch_ref()` called from `commit_candidate_changes()` with `--force-with-lease` + remote SHA verification (best effort; `SKIPPED_NO_TOKEN` if no credential). (`autoresearch-lifecycle/github_sync.py` remains a legacy branch-push watcher, last run `2026-12-22T10:24:34Z`.)
 
 ### P2 — polling / observability
 
@@ -125,4 +125,4 @@ lifecycle.main() [lifecycle.py:2766]
 | P1 | 4 | D4 blocking publish; D5 O(archive) commit; D6 missing source snapshot; D7 candidate ref remote push not enforced |
 | P2 | 3 | D8 30 s poll; D9 fingerprint scan; D10 no event-log rotation |
 
-The remediation implemented on `executor/h6-infra-hardening` addresses D1–D6, D8–D10; D7 remains a documented backlog item (see `INFRASTRUCTURE_REMEDIATION_PLAN.md`).
+The remediation implemented on `executor/h6-infra-hardening` addresses D1–D10 (D7 via `publish_branch_ref` + evidence source snapshots; see `INFRASTRUCTURE_REMEDIATION_PLAN.md`).

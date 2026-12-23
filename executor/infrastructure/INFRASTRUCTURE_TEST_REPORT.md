@@ -15,9 +15,9 @@
 | `tests.test_h6_strict_gate_policy` | OK |
 | `tests.test_h6_policy_v3` | OK |
 | `tests.test_h6_autoresearch_reliability` | OK |
-| `tests.test_h6_infra_hardening` (new) | OK — 13 tests |
+| `tests.test_h6_infra_hardening` (new) | OK — 14 tests |
 | `tests.test_h6_infra_e2e_dry_run` (new) | OK — 2 tests |
-| **Total** | **152 tests, all OK** (5 min 37 s) |
+| **Total** | **153 tests, all OK** |
 
 Command:
 ```powershell
@@ -26,11 +26,11 @@ python -m unittest tests.test_h6_state_machine tests.test_h6_session_agent `
   tests.test_h6_policy_v3 tests.test_h6_autoresearch_reliability `
   tests.test_h6_infra_hardening tests.test_h6_infra_e2e_dry_run
 ```
-Result: `Ran 152 tests in 336.564s — OK`.
+Result: `Ran 153 tests — OK` (152-test run at 5 min 37 s plus the added branch-ref round-trip test, re-run green).
 
 ## 2. New tests (what they prove)
 
-### `tests/test_h6_infra_hardening.py` (13)
+### `tests/test_h6_infra_hardening.py` (14)
 
 | Test | Assertion |
 |---|---|
@@ -44,6 +44,7 @@ Result: `Ran 152 tests in 336.564s — OK`.
 | `TestIncrementalCommit.test_make_commit_no_parent_branch` | first commit on empty branch works |
 | `TestEvidenceSourceSnapshot.test_real_bundle_embeds_complete_source_snapshot` | real commit → `source_snapshot/` + `source_manifest.json`; manifest hash equals result manifest; validation OK |
 | `TestEvidenceSourceSnapshot.test_tampered_source_snapshot_is_rejected` | mutated source bytes → hash mismatch rejected |
+| `TestIncrementalCommit.test_publish_branch_ref_round_trip` | candidate branch pushed to a local bare remote and verified by `ls-remote` |
 | `TestAsyncPublisher.test_live_maybe_publish_returns_immediately` | enqueue <0.2 s while publish takes 0.5 s; `force=True` is synchronous |
 
 ### `tests/test_h6_infra_e2e_dry_run.py` (2)

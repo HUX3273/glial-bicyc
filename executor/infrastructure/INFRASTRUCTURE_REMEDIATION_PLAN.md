@@ -58,12 +58,13 @@
 - **Risk:** evidence bundles grow by the source tree size (≈52 files). This is required for reproducibility; git object dedup keeps repeated commits cheap.
 - **Tests:** `TestEvidenceSourceSnapshot` — real bundle has `source_snapshot` + matching manifest; tampering rejected; existing policy-v3 bundle tests still pass (synthetic fixtures exempt).
 
-### R7 — Candidate branch remote resolvability (D7) — backlog
+### R7 — Candidate branch remote resolvability (D7)
 
-- **Finding:** controller never pushes `ar/Cxxx-10ep` to origin; legacy `github_sync.py` watcher last ran 2026-12-22. C015/C019 refs absent from remote.
-- **Interim mitigation:** R6 makes source bytes recoverable from `autoresearch-evidence` even without a branch.
-- **Planned fix (not implemented this round):** after `commit_candidate_changes()`, push `sha:refs/heads/ar/<cid>-10ep` with `--force-with-lease` and verify via `git ls-remote`; record `candidate_ref_sync` in state. Requires network budget and a retry policy; proposed before the next production switch.
-- **Status:** **BACKLOG / NOT_VERIFIED**.
+- **Finding:** controller never pushed `ar/Cxxx-10ep` to origin; legacy `github_sync.py` watcher last ran 2026-12-22. C015/C019 refs absent from remote.
+- **Fix:** `evidence_sync.publish_branch_ref()` pushes the candidate commit as `refs/heads/ar/<cid>-10ep` (force-with-lease only when a prior remote branch exists; remote SHA verified by `ls-remote`). `commit_candidate_changes()` calls it after `ensure_trial_ref`, records `candidate_ref_sync` in the candidate state and emits `candidate_ref_pushed`/`candidate_ref_sync_pending`. Failure is non-blocking (evidence source snapshot is the authoritative fallback) and retried at next evidence sync/manual step.
+- **Files:** `tools/autoresearch/evidence_sync.py` (`publish_branch_ref`), `tools/autoresearch/lifecycle.py` (`commit_candidate_changes`).
+- **Risk:** pushes a small candidate branch once per candidate; branch is a mutable dev ref, never an evidence/history branch.
+- **Tests:** `TestIncrementalCommit.test_publish_branch_ref_round_trip` (local bare remote round-trip). Production GitHub path is **NOT_VERIFIED** until deployment.
 
 ## P2 fixes
 

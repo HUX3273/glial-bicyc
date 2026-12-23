@@ -1347,6 +1347,23 @@ def commit_candidate_changes(state, cand, out):
     C.git("commit", "-q", "-m", msg)
     sha = C.git_head()
     ensure_trial_ref(sha)
+    # Reproducibility: publish the candidate commit as a real remote branch
+    # (best effort; evidence source snapshots remain the authoritative source
+    # archive if the network is unavailable).
+    try:
+        branch = cand.get("branch") or ("ar/%s-10ep" % cid)
+        ref_rec = E.publish_branch_ref(sha, branch)
+        cand["candidate_ref_sync"] = ref_rec
+        if ref_rec.get("ok"):
+            log_event(state, "candidate_ref_pushed", candidate_id=cid, code_sha=sha,
+                      event_result="SYNCED", branch=branch)
+        else:
+            log_event(state, "candidate_ref_sync_pending", candidate_id=cid, code_sha=sha,
+                      event_result=ref_rec.get("status"), branch=branch,
+                      error=ref_rec.get("error"))
+    except Exception as exc:  # noqa: BLE001
+        cand["candidate_ref_sync"] = {"ok": False, "status": "SYNC_PENDING", "error": repr(exc)[:300]}
+        log("candidate ref publish warning: %r" % (exc,))
     return sha, info
 
 

@@ -37,7 +37,7 @@
 | Item | Status | Next action |
 |---|---|---|
 | Production switch to hardened branch | **NOT_VERIFIED / not executed** | §4 maintenance window + user authorization |
-| Candidate branch remote resolvability (D7) | **BACKLOG** — `ar/C015-10ep`/`ar/C019-10ep` not on origin; new evidence source snapshots mitigate source recovery | implement `candidate_ref_sync` after commit in next hardening pass |
+| Candidate branch remote resolvability (D7) | **IMPLEMENTED on branch, production path NOT_VERIFIED** — `publish_branch_ref` pushes + verifies `ar/<cid>-10ep`; old C015/C019 refs remain absent (historical) | first post-deploy candidate will create a real remote branch |
 | Real GitHub TLS soak of async publisher | **NOT_VERIFIED** — local bare-remote tests only | watch `live_publish_state.json.last_error` for first 24 h after deploy |
 | Historical C015 source | **NOT recoverable** — no remote branch and old bundle has no source snapshot | documented as historical reproducibility defect; do not fabricate |
 | Event-log rotation against live 7.1 MB file | not yet executed (old controller) | first `emit()` after deploy will rotate; verify `last_event_log_rotation` |

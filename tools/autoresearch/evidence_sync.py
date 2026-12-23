@@ -563,6 +563,48 @@ def _push_and_verify(repo, commit, branch, full_files, remote_url=None, token=No
                 "local_commit": commit}
 
 
+def publish_branch_ref(commit, branch, repo=None, remote_url=None, token=None):
+    """Publish one candidate commit as a real remote branch and verify it.
+
+    Candidate branches are mutable development refs owned by the Controller,
+    never historical evidence branches.  ``--force-with-lease`` is used only
+    when the remote branch already exists; the resulting remote SHA must equal
+    ``commit`` before the call reports ok.  This makes the candidate SHA
+    resolvable from GitHub (reproducibility requirement).
+    """
+    repo = pathlib.Path(repo or C.ROOT)
+    token = token if token is not None else _load_token()
+    url = remote_url
+    temp_token = False
+    if not url:
+        if not token:
+            return {"ok": False, "status": "SKIPPED_NO_TOKEN", "branch": branch,
+                    "error": "no GitHub token available"}
+        url = "https://x-access-token:%s@github.com/%s.git" % (token, REPO_SLUG)
+        temp_token = True
+    try:
+        rc, out, _ = _git(["ls-remote", url, "refs/heads/" + branch], repo,
+                          check=False, timeout=120)
+        cur = ""
+        if rc == 0 and out.strip():
+            cur = out.decode("utf-8", "replace").strip().split()[0]
+        args = ["push", "--quiet"]
+        if cur:
+            args.append("--force-with-lease=refs/heads/%s:%s" % (branch, cur))
+        args += [url, "%s:refs/heads/%s" % (commit, branch)]
+        _git(args, repo, timeout=300)
+        rc, out, _ = _git(["ls-remote", url, "refs/heads/" + branch], repo,
+                          check=False, timeout=120)
+        remote = out.decode("utf-8", "replace").strip().split()[0] if out.strip() else ""
+        if remote != commit:
+            raise RuntimeError("remote branch mismatch: local %s remote %s" % (commit, remote or "missing"))
+        return {"ok": True, "status": "SYNCED", "branch": branch,
+                "commit": commit, "remote_verified": True}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "status": "SYNC_PENDING", "branch": branch,
+                "commit": commit, "error": _redact(str(exc), token if temp_token else "")[:500]}
+
+
 def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,
                       report_path=None, meta=None, remote_url=None, branch=None,
                       repo=None, verify=True, write_local=True, on_progress=None):

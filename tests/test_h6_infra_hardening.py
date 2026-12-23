@@ -253,6 +253,28 @@ class TestIncrementalCommit(unittest.TestCase):
         finally:
             tmp.cleanup()
 
+    def test_publish_branch_ref_round_trip(self):
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            repo = pathlib.Path(tmp.name) / "repo"
+            repo.mkdir()
+            _git(repo, "init", "-q")
+            _git(repo, "config", "user.email", "test@example.com")
+            _git(repo, "config", "user.name", "test")
+            (repo / "a.txt").write_text("a", encoding="utf-8")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-q", "-m", "base")
+            commit = _git(repo, "rev-parse", "HEAD").strip()
+            bare = pathlib.Path(tmp.name) / "remote.git"
+            subprocess.run(["git", "init", "--bare", "-q", str(bare)], check=True)
+            rec = E.publish_branch_ref(commit, "ar/C900-10ep", repo=repo, remote_url=str(bare))
+            self.assertTrue(rec["ok"], rec)
+            remote = subprocess.run(["git", "--git-dir", str(bare), "rev-parse", "refs/heads/ar/C900-10ep"],
+                                    capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(remote, commit)
+        finally:
+            tmp.cleanup()
+
     def test_make_commit_no_parent_branch(self):
         tmp = tempfile.TemporaryDirectory()
         try:

@@ -311,6 +311,11 @@ class LiveState:
         self.heartbeat_stale_seconds = int(lp.get("heartbeat_stale_seconds", 900))
         self.heartbeat_write_seconds = int(lp.get("heartbeat_write_seconds", 30))
         self.require_remote_readback = bool(lp.get("require_remote_readback", True))
+        # The live event ledger is rotated into LIVE/EVENT_LOG_ARCHIVE when it
+        # grows beyond this size.  Archives are retained locally and published
+        # once (static blobs); the active log stays small so every publish does
+        # not re-upload the whole history.
+        self.max_event_log_bytes = int(lp.get("max_event_log_bytes", 4_000_000))
         self.remote_url = remote_url
         self.clock = clock or time.time
         self.publish_enabled = bool(publish_enabled)
@@ -318,6 +323,8 @@ class LiveState:
         self._publish_lock = threading.Lock()
         self._dirty = False
         self._attached_state = None
+        self._seq = None
+        self._last_fp_check = 0.0
         self._publish_state = _read_json(self.publish_state_path, {}) or {}
         self._current = _read_json(self.current_path, None)
         if not isinstance(self._current, dict):
@@ -655,30 +662,78 @@ class LiveState:
     # ------------------------------------------------------------------
     # Events (append-only, monotonic seq)
     # ------------------------------------------------------------------
-    def _last_seq(self):
+    def _tail_last_seq(self, path, chunk=65536):
+        """Read only the tail of one JSONL file; never load a whole event log."""
         last = 0
         try:
-            if self.events_path.is_file():
-                with open(self.events_path, "rb") as fh:
-                    data = fh.read()
-                for raw in reversed(data.splitlines()):
-                    raw = raw.strip()
-                    if not raw:
-                        continue
-                    try:
-                        last = int(json.loads(raw.decode("utf-8", "replace")).get("seq", 0))
-                    except Exception:
-                        last = 0
-                    break
+            p = pathlib.Path(path)
+            if not p.is_file():
+                return 0
+            with open(p, "rb") as fh:
+                fh.seek(0, os.SEEK_END)
+                size = fh.tell()
+                fh.seek(max(0, size - int(chunk)))
+                data = fh.read()
+            for raw in reversed(data.splitlines()):
+                raw = raw.strip()
+                if not raw:
+                    continue
+                try:
+                    last = int(json.loads(raw.decode("utf-8", "replace")).get("seq", 0))
+                except Exception:
+                    last = 0
+                break
         except Exception:
             last = 0
         return last
+
+    def _last_seq(self):
+        """Monotonic event seq with an in-process cache (O(tail), not O(file))."""
+        if self._seq is not None:
+            return int(self._seq)
+        last = self._tail_last_seq(self.events_path)
+        if last == 0:
+            arch = self.dir_live / "EVENT_LOG_ARCHIVE"
+            try:
+                files = sorted(arch.glob("*.jsonl")) if arch.is_dir() else []
+                for p in reversed(files):
+                    last = self._tail_last_seq(p)
+                    if last:
+                        break
+            except Exception:
+                last = 0
+        self._seq = int(last)
+        return self._seq
+
+    def _maybe_rotate_event_log(self):
+        """Archive the active event log when it exceeds max_event_log_bytes.
+
+        Rotation is lossless: the old file is moved (not deleted) under
+        LIVE/EVENT_LOG_ARCHIVE/ with its last sequence number in the name, and
+        the monotonic seq continues in the new file.  Keeps live publishes
+        proportional to recent activity instead of total history.
+        """
+        try:
+            if self.max_event_log_bytes <= 0 or not self.events_path.is_file():
+                return None
+            if self.events_path.stat().st_size < self.max_event_log_bytes:
+                return None
+            seq = self._last_seq()
+            arch = self.dir_live / "EVENT_LOG_ARCHIVE"
+            arch.mkdir(parents=True, exist_ok=True)
+            name = "events_%012d_%s.jsonl" % (seq, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+            dest = arch / name
+            os.replace(str(self.events_path), str(dest))
+            return dest.name
+        except Exception:
+            return None
 
     def emit(self, event, candidate_id=None, stage=None, protocol=None, seed=None,
              code_sha=None, evidence_commit=None, outcome=None, error=None,
              details=None, cell=None):
         """Append one event to EVENT_LOG.jsonl BEFORE any snapshot update."""
         with self._lock:
+            rotated = self._maybe_rotate_event_log()
             seq = self._last_seq() + 1
             rec = {
                 "seq": seq,
@@ -700,7 +755,12 @@ class LiveState:
             self.dir_live.mkdir(parents=True, exist_ok=True)
             with open(self.events_path, "a", encoding="utf-8", newline="\n") as fh:
                 fh.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+            self._seq = seq
             self._dirty = True
+            if rotated:
+                self._current["last_event_log_rotation"] = {
+                    "archive": rotated, "rotated_utc": self._now_iso(), "last_seq": seq - 1,
+                }
             return rec
 
     def events(self):
@@ -1365,6 +1425,14 @@ class LiveState:
                         "branch": self.branch, "files": len(full)}
             except Exception as exc:  # noqa: BLE001
                 err = E._redact(str(exc), token)
+                try:
+                    import traceback as _tb
+                    with open(self.lifecycle / "logs" / "live_publish_errors.log", "a", encoding="utf-8") as _fh:
+                        _fh.write("[%s] repo=%s branch=%s err=%s\n%s\n" % (
+                            self._now_iso(), self.repo, self.branch, err,
+                            _tb.format_exc()[-2500:]))
+                except Exception:
+                    pass
                 with self._lock:
                     prev_pending = bool(self._current.get("live_sync_pending"))
                     self._publish_state.update({
@@ -1384,16 +1452,25 @@ class LiveState:
                         "branch": self.branch}
 
     def maybe_publish(self, force=False):
-        """Event-driven publish with 5-minute heartbeat refresh and retry backoff."""
+        """Event-driven publish with heartbeat refresh and retry backoff.
+
+        The full-file fingerprint (reads every live file) is only evaluated
+        periodically, not on every main-loop tick: local writes always set
+        ``_dirty``, so the scan is only a safety net for external edits.
+        """
         now = self._now()
         last = float(self._publish_state.get("last_publish_epoch") or 0)
         pending = bool(self._current.get("live_sync_pending"))
-        dirty = bool(self._dirty) or (self._fingerprint() != self._publish_state.get("last_fingerprint"))
+        dirty = bool(self._dirty)
+        if not dirty and (now - float(self._last_fp_check or 0.0)) >= 30.0:
+            self._last_fp_check = now
+            dirty = self._fingerprint() != self._publish_state.get("last_fingerprint")
         if force:
             return self.publish(force=True, reason="forced")
         if pending:
             interval = float((self.cfg.get("live_policy") or {}).get("sync_retry_seconds", 30))
-            if now - last >= interval:
+            last_attempt = float(self._publish_state.get("last_attempt_epoch") or 0)
+            if now - max(last, last_attempt) >= interval:
                 return self.publish(reason="retry_sync_pending")
             return {"ok": False, "status": "SYNC_PENDING", "skipped": True}
         if dirty:

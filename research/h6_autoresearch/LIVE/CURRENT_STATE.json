@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "7dfec3241f237c271ae61f773497d01d52c36b6f",
  "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_hypothesis": "C014's per-direction historical-support confidence ordering is informative, but its absolute Fisher ratio systematically under-scales APG's old-class protection multiplier (late means 0.15-0.19), causing P3 retention loss and leaving coverage at 15/20. Keeping C014's raw confidence for the small APG free-gain contraction and using max-normalized relative confidence w_j=c_j/max_l c_l only for P_old should restore full protection on the best-supported old direction while still releasing relatively uncertain directions, recovering at least one P3 terminal task and preserving P0 coverage >=8/10 and all six positive signed deltas.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T10:51:24Z",
+ "heartbeat_utc": "2026-12-23T10:51:54Z",
  "last_stage_gate": {
   "at": "2026-12-23T10:26:23Z",
   "candidate": "C014",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T10:51:25Z",
+ "last_updated_utc": "2026-12-23T10:52:07Z",
  "last_verified_evidence_commit": "2ef44749110bef491f109e0d69d2f533eb4c1be2",
- "last_verified_live_commit": "39d4b278970d285e4d0cb534895e75d034080bf1",
+ "last_verified_live_commit": "5cdc005c46f7d92d6e7258e2954f47ac319e24fb",
  "last_verified_sync_commit": "2ef44749110bef491f109e0d69d2f533eb4c1be2",
  "live_sync_error": null,
  "live_sync_pending": false,

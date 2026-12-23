@@ -320,7 +320,7 @@
       "API key not configured",
       "not logged in"
     ],
-    "rule": "Executor-native research uses the in-app Agent session by default (ENM-2): Controller writes a structured task to autoresearch-lifecycle/agents/tasks, a scheduled Agent session claims it and submits a validated structured output, Controller independently commits and runs experiments. CLI mode remains available for unattended hosts that expose a compatible headless CLI.",
+    "rule": "Executor-native research uses the in-app Agent session by default (ENM-2): Controller writes one fused 'evolve' task to autoresearch-lifecycle/agents/tasks that lands the failed candidate's postmortem AND designs+implements the successor candidate in the SAME task and SAME automation run; a single scheduled in-app Agent worker session claims it and submits ONE structured output containing both postmortem and candidate fields, Controller independently commits and runs experiments. CLI mode remains available for unattended hosts that expose a compatible headless CLI. Failure postmortem and next-candidate design must never be dispatched as two separate tasks or two separate scheduled automations.",
     "config_dir": "C:/Users/13219/.h6-autoresearch-codebuddy",
     "auth_file_path": "",
     "auth_env_strip": [
@@ -328,7 +328,8 @@
       "CODEBUDDY_API_KEY_DISABLED"
     ],
     "agent_mode": "session",
-    "session_task_ttl_seconds": 3600
+    "session_task_ttl_seconds": 3600,
+    "fused_evolve": true
   },
   "agent_policy": {
     "max_attempts_before_pause": 12,

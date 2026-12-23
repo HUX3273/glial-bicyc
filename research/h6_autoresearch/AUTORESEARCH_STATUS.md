@@ -14,15 +14,12 @@ Generated (snapshot): 2026-12-23T16:58:21Z
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T16:57:37Z |
-| heartbeat freshness | **FRESH** (age 44 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 74 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `335364732fdb` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eece723410506c2836e93ac532b95f5cc031805b:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 56 Recv failure: Connection was reset
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| current_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_39195947 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -102,22 +99,22 @@ fatal: the remote end hung up unexpectedly
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 15231)
+## Latest events (last 12 of 15258)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 15220 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15221 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15222 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15223 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15224 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15225 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15226 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15227 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15228 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15229 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15230 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15231 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15247 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15248 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15249 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15250 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15251 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15252 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15253 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15254 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15255 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15256 | 2026-12-23T16:58:50Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15257 | 2026-12-23T16:58:51Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15258 | 2026-12-23T16:58:51Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

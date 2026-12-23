@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:39:50Z
+Generated (snapshot): 2026-12-23T23:40:40Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T23:39:20Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_run_id | `592320f696224a4d94d39c9aa21b3d78` |
+| controller_status | **IDLE** |
+| heartbeat_utc | 2026-12-23T23:40:39Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c3df605bad03` |
+| last_verified_live_commit (previous) | `9a897d49b06d` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py',  |
 
@@ -34,8 +34,8 @@ Generated (snapshot): 2026-12-23T23:39:50Z
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-23T23:02:19Z", "candidate": "C021", "decision_id": "D0030", "evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -0.2605039682539605, "P0.d_A_last": 0.379999999999999, "P0.d_F_last": -5.549999999999999, "P3.d_A_inc": 0.17228960513171288, "P3.d_A_last": 0.40000000000000036, "P3.d_F_last": -6.779999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-23T23:02:19Z", "candidate": "C021", "decision_id": "D0030", "evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_A_inc not > 0 (-0.2605)", "P0.d_F_last not > 0 (-5.5500)", "P3.d_F_last not > 0 (-6.7800)", "coverage P0 seed0 5/10 < 8/10 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": -0.2605039682539605, "P0.d_A_last": 0.379999999999999, "P0.d_F_last": -5.549999999999999, "P3.d_A_inc": 0.17228960513171288, "P3.d_A_last": 0.40000000000000036, "P3.d_F_last": -6.779999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `3c5f0965d82f` |
 
 ### Cells (10ep)
@@ -100,14 +100,10 @@ Generated (snapshot): 2026-12-23T23:39:50Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1974)
+## Latest events (last 12 of 1978)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16396 | 2026-12-23T23:02:24Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
-| 16397 | 2026-12-23T23:10:50Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
-| 16398 | 2026-12-23T23:22:02Z | LIVE_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
-| 16399 | 2026-12-23T23:22:39Z | RESEARCH_MEMORY_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
 | 16400 | 2026-12-23T23:22:39Z | POSTMORTEM_RECORDED | C021 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16401 | 2026-12-23T23:22:39Z | AGENT_OUTPUT_RECEIVED | C022 | 10ep | None | structured_output |
 | 16402 | 2026-12-23T23:22:39Z | AGENT_OUTPUT_REJECTED | C022 | 10ep | None | INVALID |
@@ -116,6 +112,10 @@ Generated (snapshot): 2026-12-23T23:39:50Z
 | 16405 | 2026-12-23T23:22:58Z | AGENT_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16406 | 2026-12-23T23:23:00Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16407 | 2026-12-23T23:30:42Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
+| 16408 | 2026-12-23T23:40:39Z | STATE_TRANSITION | C022 | 10ep | None | RECOVERING |
+| 16409 | 2026-12-23T23:40:39Z | CONTROLLER_STARTED | C022 | 10ep | None | RECOVERING |
+| 16410 | 2026-12-23T23:40:40Z | STATE_TRANSITION | C022 | 10ep | None | IDLE |
+| 16411 | 2026-12-23T23:40:40Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

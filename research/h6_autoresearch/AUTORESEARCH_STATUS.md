@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T19:09:41Z
+Generated (snapshot): 2026-12-23T19:10:14Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T19:09:41Z
 |---|---|
 | controller_run_id | `38fd4f407bb04b69aab42fd55b70ea05` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T19:08:52Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T19:09:22Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c5201809437d` |
+| last_verified_live_commit (previous) | `36e17f1a95f9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | agent output rejected: changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C020.md', 'src/approach/bicyc_lebt.py', 'src/approach/bicyc_lebt_apg.py', 'src/approach/glia61/config.py', 'src/approach/h6_aligned_momentum.py', 'src/approach/h6_invariant_ops.py', 'tests/test_h6_c020_aligned_momentum.py']  |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T19:09:41Z
 | C017 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C018 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C019 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.6756); P0.d_A_last not > 0 (-0.2500); P |
-| C020 | a_map_continuity | new | - | - | - |  |
+| C020 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -98,22 +98,22 @@ Generated (snapshot): 2026-12-23T19:09:41Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 1233)
+## Latest events (last 12 of 3225)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17414 | 2026-12-23T19:09:43Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 17415 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17416 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17417 | 2026-12-23T19:09:43Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 17418 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17419 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17420 | 2026-12-23T19:09:43Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 17421 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17422 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17423 | 2026-12-23T19:09:43Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 17424 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17425 | 2026-12-23T19:09:43Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17944 | 2026-12-23T19:10:15Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 17945 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17946 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17947 | 2026-12-23T19:10:15Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 17948 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17949 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17950 | 2026-12-23T19:10:15Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 17951 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17952 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17953 | 2026-12-23T19:10:15Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 17954 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 17955 | 2026-12-23T19:10:15Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

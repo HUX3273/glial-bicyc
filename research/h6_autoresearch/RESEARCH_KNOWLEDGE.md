@@ -1406,3 +1406,60 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - (none reported)
 ### Do not repeat
   - (none reported)
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C021 sha=968a0f5edbf3c52bb428c5e6746280d3880197a1 -->
+## C021 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T22:26:53Z)
+
+### Prior validated facts cited
+  - C020 10ep seed0 P0 A_last/A_inc/F_last signed deltas were +1.390/+0.4541548/+1.710, coverage 7/10; P3 were +1.660/+0.8973700/+0.460, coverage 15/20; gate failed on coverage only.
+  - C020 has no 30ep, 200ep or seed1 result and cannot support cross-seed or long-horizon claims.
+  - C015 passed 10ep seed0 with coverage 8/10 and 16/20 but failed 30ep seed0 with P0 F_last delta -0.43 and coverage 5/10, P3 coverage 13/20.
+  - For row-vector y=xW+b, the covariance pushforward is W Sigma W^T; C019's formula matched this convention.
+  - Server CPU verification passed 24 tests, py_compile and diff checks for this implementation; no official training result exists yet.
+
+### New hypotheses (unvalidated)
+  - A class-centred exact local-Jacobian covariance closure of the real nonlinear A-map can reduce accumulated within-class shape distortion and improve terminal coverage while preserving nonlinear QMC means and plasticity.
+  - A nonzero normalized-shape discrepancy between local tangent and QMC covariance may be a training-time observable associated with old-task coverage changes.
+
+### Unresolved questions
+  - Does local tangent covariance closure improve P0/P3 terminal coverage at 10ep, and does any gain survive 30ep and 200ep?
+  - Is QMC's nonlinear covariance information beneficial, or does its nonlinear extrapolation compound old-class shape drift?
+  - Do the new trace-ratio and shape-discrepancy observables predict terminal task coverage, and is any association causal under the off-switch ablation?
+  - Can generic Guard diagnostics be extended through the proper infrastructure branch to consume the mechanism-specific count without changing protected files in this candidate?
+
+### Do not repeat
+  - Do not tune C020's aligned momentum gate as if its aggregate positive deltas established coverage success.
+  - Do not claim C019 used the wrong covariance orientation; its W Sigma W^T was correct for the row-vector affine map.
+  - Do not reuse C019's single global affine covariance substitution and present it as a class-centred nonlinear Jacobian.
+  - Do not repeat C016's birth-trace scalar gauge, C011's rank-one skew residual or persistent particle clouds as this candidate.
+  - Do not start training/GPU jobs, alter protected Controller/evaluator files, add seeds, or describe screening as cross-seed evidence.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C021 stage=10ep verdict=ALGORITHM_GATE_FAILED sha=968a0f5edbf3c52bb428c5e6746280d3880197a1 -->
+## C021 — 10ep: ALGORITHM_GATE_FAILED (2026-12-23T23:22:36Z)
+
+**Analysis summary:** C021 (local-Jacobian covariance closure, H6-AR) failed 10ep seed0: P0 d_A_last=+0.380, d_A_inc=-0.260504, d_F_last=-5.55, coverage 5/10; P3 d_A_last=+0.400, d_A_inc=+0.172290, d_F_last=-6.78, coverage 10/20. The decisive signal is the per-task terminal-delta shape: strongly negative on EARLY tasks (P0 task0 -6.3, task1 -3.5, task5 -2.4) and positive only on the newest tasks, reproducing C019's retention-collapse signature with a second-order delta-method closure. Two mathematically distinct covariance-closure replacements (C019 global affine, C021 local tangent J^T Sigma J) both degraded F_last and terminal coverage while preserving newest-task accuracy, which is cross-candidate evidence that the within-class covariance closure is NOT the binding defect. C022 therefore abandons direction C and returns to direction D, changing only the C003 old-space soft-mask ENERGY-WEIGHTING statistic (raw-feature discriminative SNR) rather than basis direction, whitening, temporal inertia or APG exposure.
+
+### Validated facts / experimental observations
+  - (none reported)
+### Falsified hypotheses
+  - That tightening the QMC within-class covariance closure via the actual A-map's local Jacobian J^T Sigma J improves old-class retrieval and terminal coverage (falsified: F_last and coverage collapsed on both protocols).
+  - That the within-class covariance closure is the binding long-horizon defect (undermined by two distinct closure replacements both failing the same way).
+### Active but ineffective mechanisms
+  - (none reported)
+### Short-horizon vs long-horizon behavior
+  - (none reported)
+### Protocol P0 vs P3 differences
+  - (none reported)
+### Lessons
+  - Replacing QMC-GC's within-class covariance closure — whether by a global affine surrogate (C019) or by the actual nonlinear A-map's local tangent congruence (C021) — starves old-class Gaussian support and collapses old-task retrieval while helping only the newest task; direction C (transport covariance) is not the path to the coverage gate.
+  - Aggregate A_last can stay positive while F_last and A_inc degrade and early-task terminal deltas collapse; coverage and the task-age delta shape, not the mean score, expose the failure.
+  - The dispatched arm is H6-AR with spectral_basis_mode=whitened_centers_fisher, so the effective parent old-space basis is whitened Fisher even though the C015 config key is labelled efm_grad; basis interventions must target the real H6-AR path.
+  - C017's measured long-horizon rank/entropy growth with P_D_trace decline points at soft-mask energy dilution over a flattening whitened spectrum as a distinct, still-untested direction-D object, separate from C007/C012 whitening/ordering and C017 inertia.
+### Unresolved questions
+  - (none reported)
+### Recommended next research directions
+  - Direction D: test the C003 old-space soft-mask ENERGY-weighting statistic (raw-feature discriminative SNR) as the long-horizon failure carrier, distinct from basis direction, whitening, temporal inertia and APG exposure.
+  - Inspect per-task terminal-delta shape by task age and the c022_snr_* mechanism diagnostics before interpreting aggregate metrics; do not infer long-horizon or cross-seed robustness from single-seed 10ep screening.
+### Do not repeat
+  - (none reported)

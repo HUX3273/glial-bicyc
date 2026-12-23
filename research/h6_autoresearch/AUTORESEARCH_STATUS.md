@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:43:31Z
+Generated (snapshot): 2026-12-23T09:44:06Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T09:43:31Z
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IDLE** |
 | heartbeat_utc | 2026-12-23T09:43:31Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `ce326e9ebc20` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `76e180715ed9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ccb079c8f883dd8bf0ae1abaaf1801e4b78c3152:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -92,11 +92,10 @@ Generated (snapshot): 2026-12-23T09:43:31Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 8122)
+## Latest events (last 12 of 8123)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 8111 | 2026-12-23T09:39:46Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
 | 8112 | 2026-12-23T09:39:47Z | STATE_TRANSITION | C014 | 10ep | None | IDLE |
 | 8113 | 2026-12-23T09:40:18Z | STATE_TRANSITION | C014 | 10ep | None | ERROR_RECOVERY |
 | 8114 | 2026-12-23T09:40:18Z | STATE_TRANSITION | C014 | 10ep | None | RUNNING_10EP |
@@ -108,6 +107,7 @@ Generated (snapshot): 2026-12-23T09:43:31Z
 | 8120 | 2026-12-23T09:43:31Z | STATE_TRANSITION | C014 | 10ep | None | RECOVERING |
 | 8121 | 2026-12-23T09:43:31Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
 | 8122 | 2026-12-23T09:43:31Z | STATE_TRANSITION | C014 | 10ep | None | IDLE |
+| 8123 | 2026-12-23T09:44:06Z | LIVE_SYNC_VERIFIED | C014 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -586,3 +586,29 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - C009 global scalar separability-loss gate as the sole old-class protection mechanism (failed 30ep P0 coverage).
   - C010 overlap-aware A-map mask, C011 transport-composition skew-residual, or C012 basis swap as standalone coverage fixes (10ep coverage 7/10 or worse).
   - Any mechanism depending on task index, protocol labels, future information, or replay.
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C013 sha=d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7 -->
+## C013 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T08:06:26Z)
+
+### Prior validated facts cited
+  - C012 actually dispatched whitened_centers_fisher with eigen-ordered QR and still failed v3_strict 10ep (P0 coverage 4/10, P3 8/20; A_last/A_inc deltas negative), so true whitened-Fisher basis wiring is not sufficient for coverage.
+  - C009 10ep passed all six signed deltas with P0 coverage 7/10 and P3 15/20, but 30ep P0 coverage fell to 4/10 with d_A_last=-0.080 and d_F_last=-0.310; P0 late-task retention is the binding constraint.
+  - C008 passed 10ep/30ep but failed 200ep with large A_last/A_inc regressions despite strong F_last gains, ruling out monotone old-protection relaxation.
+
+### New hypotheses (unvalidated)
+  - Per-direction historical-support Fisher confidence c_j=b_j/(b_j+w_j), computed from transported old-class sufficient statistics, can make APG refresh free-gain and P_old state-aware and improve long-horizon terminal coverage while retaining native APG.
+  - Confidence-weighted contraction S F S is bounded PSD and naturally inert at c=0, avoiding C008's unbounded decay and C009's global scalar gating.
+  - Free-gain contraction and confidence-weighted P_old will act complementarily: the former removes plasticity along confident old directions outside U, while the latter releases uncertain directions from old-class protection.
+
+### Unresolved questions
+  - Will the per-direction confidence distribution be non-degenerate and direction-selective on late P0 boundaries after A-map transport?
+  - How much of C013's effect comes from free-gain contraction versus confidence-weighted P_old when Q overlaps the top-k activity subspace U?
+  - Will the mechanism preserve C009's 10ep all-positive delta profile while lifting 30ep P0 coverage from 4/10 to >=8/10?
+
+### Do not repeat
+  - Do not repeat C012's whitened basis dispatch repair as a coverage mechanism; it was active and worsened A_last/A_inc.
+  - Do not use C008 raw A-map mean-displacement monotone decay of APG old-class suppression.
+  - Do not use C009's global scalar separability-loss gate as the sole old-class protection mechanism.
+  - Do not repeat C010 overlap mask, C011 skew-residual, or C012 basis swap as standalone coverage fixes.
+  - Do not use task index, protocol labels, future information, replay, or held-out data.
+

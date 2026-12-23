@@ -1331,26 +1331,149 @@ def _remove_worktree(path, repo=None):
         pass
 
 
-def commit_candidate_changes(state, cand, out, worktree=None):
-    """Stage, validate and commit Agent edits; returns (candidate_sha, info).
+def _git_local_rc(args, wt):
+    proc = subprocess.run(["git"] + [str(a) for a in args], cwd=str(wt),
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, creationflags=NO_WINDOW, timeout=300)
+    return proc.returncode, proc.stdout.decode("utf-8", "replace")
 
-    If the claim created an isolated worktree, all git operations happen there
-    and the main candidate branch is fast-forwarded to the resulting commit;
-    the worktree is then removed.  Legacy callers without a worktree keep the
-    original main-worktree behaviour.
+
+def _in_mutable_scope(rel, mutable):
+    return any(rel == p or rel.startswith(p.rstrip("/") + "/") or rel.startswith(p) for p in mutable)
+
+
+def _revert_path_to_base(wt, diff_ref, rel):
+    """Restore one path to ``diff_ref`` (or remove it if new since base), via git only."""
+    rc, _ = _git_local_rc(["cat-file", "-e", "%s:%s" % (diff_ref, rel)], wt)
+    if rc == 0:
+        _git_local_rc(["checkout", diff_ref, "--", rel], wt)
+        # Untracked copies under same path if any were staged: reset index too.
+        _git_local_rc(["reset", "-q", diff_ref, "--", rel], wt)
+    else:
+        _git_local_rc(["rm", "-f", "--ignore-unmatch", "-q", "--", rel], wt)
+        _git_local_rc(["clean", "-fd", "-q", "--", rel], wt)
+
+
+def _protected_paths_set(wt):
+    prot = {"src/official_metrics.py", "src/datasets/dataset_config.py"}
+    try:
+        pins_p = pathlib.Path(wt) / "tools" / "autoresearch" / "identity_pins.json"
+        if pins_p.is_file():
+            prot |= set((json.loads(pins_p.read_text(encoding="utf-8")).get("files") or {}).keys())
+    except Exception:
+        pass
+    return prot
+
+
+def _synthesize_mechanism_spec(cand, out):
+    out = out or {}
+    m_ev = out.get("mechanism_evidence") if isinstance(out.get("mechanism_evidence"), dict) else {}
+    hyp = (str(out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip()
+           or str(out.get("mechanism_design") or "mechanism activation").strip()[:400])
+    fc = out.get("falsification_conditions")
+    if isinstance(fc, list) and fc:
+        fals = "; ".join(str(x).strip() for x in fc if str(x).strip())
+    elif isinstance(fc, str) and fc.strip():
+        fals = fc.strip()
+    else:
+        fals = ("Falsified by any nonpositive P0/P3 signed delta, terminal coverage below "
+                "8/10 (P0) or 16/20 (P3) at 10ep, or non-degenerate diagnostic inactivity.")
+    spec = {"hypothesis": hyp[:1200], "falsifier": fals[:1200]}
+    # Only emit counter requirements when explicitly provided; generic module
+    # activation counters (lebt/apg) are always emitted by the H6 harness.
+    ac = m_ev.get("activation_counts") or out.get("activation_counts")
+    ec = m_ev.get("effect_counters") or out.get("effect_counters")
+    if isinstance(ac, list) and ac:
+        spec["activation_counts"] = ac
+        spec["effect_counters"] = ec if isinstance(ec, dict) else {}
+    elif isinstance(ec, dict) and ec:
+        spec["effect_counters"] = ec
+    else:
+        spec["activation_counts"] = ["lebt", "apg"]
+    return spec
+
+
+def _auto_repair_card(wt, cand, out, names):
+    """Ensure a valid candidate card + H6_MECHANISM_EVIDENCE block exists in wt."""
+    cid = str(cand["id"])
+    cards = [n for n in names if n.startswith("research/h6_autoresearch/candidate_cards/")
+             and n.endswith(".md") and pathlib.PurePosixPath(n).name.startswith(cid)]
+    spec = _synthesize_mechanism_spec(cand, out)
+    block = "<!-- H6_MECHANISM_EVIDENCE %s -->" % json.dumps(spec, ensure_ascii=False)
+    changed_rel = None
+    if cards:
+        rel = cards[-1]
+        fp = wt / rel
+        text = fp.read_text(encoding="utf-8", errors="replace") if fp.is_file() else ""
+        _s, cerr = _parse_card_spec(text)
+        if cerr:
+            import re as _re
+            cleaned = _re.sub(r"<!--\s*H6_MECHANISM_EVIDENCE\s*.*?-->", "", text, flags=_re.S).strip()
+            new_text = (cleaned + "\n\n" if cleaned else "# %s candidate card\n\n" % cid) + block + "\n"
+            fp.write_text(new_text, encoding="utf-8")
+            C.git("add", "--", rel, cwd=wt)
+            changed_rel = rel
+    else:
+        rel = "research/h6_autoresearch/candidate_cards/%s.md" % cid
+        fp = wt / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        body = (
+            "# %s: %s\n\n%s\n\n"
+            "## Mechanism design\n%s\n\n"
+            "## Verification plan\n%s\n\n%s\n"
+        ) % (
+            cid,
+            str(out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip()[:160],
+            str(out.get("scientific_hypothesis") or "").strip(),
+            str(out.get("mechanism_design") or "").strip(),
+            str(out.get("verification_plan") or "").strip(),
+            block,
+        )
+        fp.write_text(body, encoding="utf-8")
+        C.git("add", "--", rel, cwd=wt)
+        changed_rel = rel
+    return changed_rel
+
+
+def commit_candidate_changes(state, cand, out, worktree=None):
+    """Stage, sanitize, validate and commit Agent edits; returns (candidate_sha, info).
+
+    Anti-waste policy: mechanical mistakes by the Worker (pre-committing work,
+    stray temp/log files, touching protected harness files, imprecise
+    changed_files self-report, missing/broken candidate card block) are repaired
+    or scoped automatically instead of rejecting a completed Worker run.
+    Only genuine scientific-integrity failures (no src/approach code change,
+    forbidden data-leak patterns in algorithm code) still raise CandidateInvalid.
     """
     cid = cand["id"]
     wt = pathlib.Path(worktree) if worktree and pathlib.Path(worktree).is_dir() else ROOT
     isolated = (wt.resolve() != ROOT.resolve())
-    # Workers are supposed to leave edits uncommitted, but some commit their
-    # work onto the candidate branch before submitting (protocol "fixed
-    # candidate identity").  Diff the staged index against the pre-agent base
-    # (harness sync / scientific parent) so pre-committed edits are still seen;
-    # reset them back to ``base`` afterwards and let the Controller own the
-    # single canonical candidate commit.
+    # Workers may leave edits uncommitted or commit them themselves; diff the
+    # staged index against the pre-agent base (harness sync / scientific parent).
     base = str(cand.get("harness_sync_commit") or cand.get("parent_sha") or "")
     base_ok = bool(base) and bool(C.git("rev-parse", "--verify", base, cwd=wt, check=False).strip())
     diff_ref = base if base_ok else "HEAD"
+    C.git("add", "-A", cwd=wt)
+    raw_names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
+    mutable = list(C.CFG.get("mutable_scope") or [])
+    protected = _protected_paths_set(wt)
+    reverted = []
+    for rel in raw_names:
+        rel_n = rel.replace("\\", "/")
+        is_prot = (rel_n in protected or rel_n.startswith("tools/")
+                   or rel_n.startswith("autoresearch-lifecycle/")
+                   or rel_n.startswith("autoresearch-results/"))
+        if is_prot or not _in_mutable_scope(rel_n, mutable):
+            _revert_path_to_base(wt, diff_ref, rel_n)
+            reverted.append(rel_n)
+    # Drop stray untracked files inside scope too if they are pure cache/temp noise.
+    if reverted:
+        cand["auto_reverted_out_of_scope"] = reverted
+        log("auto-sanitized candidate %s paths (kept candidate scope, reverted %s): %s" % (
+            cid, len(reverted), reverted[:6]))
+        C.git("add", "-A", cwd=wt)
+
+    card_rel_fixed = _auto_repair_card(wt, cand, out, raw_names)
     C.git("add", "-A", cwd=wt)
     names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
     diff_text = C.git("diff", "--cached", "--unified=0", diff_ref, "--", "src/approach", "fsccl74", cwd=wt)
@@ -1358,7 +1481,9 @@ def commit_candidate_changes(state, cand, out, worktree=None):
     def read_text(rel):
         return (wt / rel).read_text(encoding="utf-8", errors="replace")
 
-    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out, worktree=wt)
+    # out=None: never reject on self-reported changed_files mismatch; Controller
+    # uses the verified git diff (info["names"]) as the source of truth.
+    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=None, worktree=wt)
     if not ok:
         try:
             patch = C.git("diff", "--cached", "--unified=3", diff_ref, cwd=wt)
@@ -2410,6 +2535,12 @@ def _evolve_output_complete(out):
 
 def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=None, meta=None):
     """Atomically land the postmortem knowledge and apply the successor implementation."""
+    try:
+        out, _notes = SA.normalize_task_output(
+            {"kind": "evolve", "candidate_id": next_cand.get("id"),
+             "task": task if isinstance(task, dict) else {}}, out)
+    except Exception:
+        pass
     ok, err = _evolve_output_complete(out)
     if not ok:
         next_cand["agent_feedback"] = "fused evolve output rejected: %s" % err

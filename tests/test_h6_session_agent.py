@@ -113,13 +113,26 @@ class TestSessionAgentQueue(unittest.TestCase):
     def test_invalid_output_is_rejected_and_task_reclaimable(self):
         rec = SA.write_task(self.life, {}, kind="postmortem", candidate_id="C801", attempt=1)
         claimed = SA.claim_task(self.life, task_id=rec["task_id"])
+        # Wrong token must still be rejected (concurrency fencing preserved).
         bad = _valid_postmortem_output("C801")
+        ok_tok, errs_tok = SA.submit_output(self.life, rec["task_id"], bad, claim_token="wrong-token")
+        self.assertFalse(ok_tok)
+        self.assertTrue(errs_tok)
+        # Mechanical schema gaps (empty lessons) are auto-filled from summary, never rejected.
         bad["lessons"] = []
         ok, errs = SA.submit_output(self.life, rec["task_id"], bad, claim_token=claimed["claim_token"])
-        self.assertFalse(ok)
-        self.assertTrue(errs)
-        self.assertEqual(SA.task_status(self.life, rec["task_id"]), "claimed")
-        self.assertIsNone(SA.read_output(self.life, rec["task_id"]))
+        self.assertTrue(ok, errs)
+        self.assertTrue(SA.read_output(self.life, rec["task_id"])["output"]["lessons"])
+        # Mark back to claimed to exercise stale-lease reclaim behavior below.
+        tp = SA.tasks_dir(self.life) / (rec["task_id"] + ".json")
+        rec_now = json.loads(tp.read_text(encoding="utf-8"))
+        rec_now["status"] = "claimed"
+        rec_now["claim_token"] = claimed["claim_token"]
+        rec_now["lease_expires_epoch"] = 0
+        tp.write_text(json.dumps(rec_now), encoding="utf-8")
+        out_p = SA.tasks_dir(self.life) / (rec["task_id"] + ".output.json")
+        if out_p.exists():
+            out_p.unlink()
         # expired claim returns to pending
         stale = json.loads((SA.tasks_dir(self.life) / (rec["task_id"] + ".json")).read_text(encoding="utf-8"))
         stale["claimed_utc"] = "2000-01-01T00:00:00Z"

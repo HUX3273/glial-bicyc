@@ -490,9 +490,19 @@ class TestLifecycleNative(NativeFixture):
         self.assertLess(ev_names.index("EVIDENCE_ARCHIVED"), ev_names.index("GATE_EVALUATED"))
 
     def test_agent_rejections_retry_same_candidate_and_keep_clean_tree(self):
-        for i, behavior in enumerate(("bad_scope", "forbidden", "missing_card", "mismatch", "no_changes")):
+        # Mechanical/scope/card/self-report issues are auto-sanitized and MUST land.
+        for i, behavior in enumerate(("bad_scope", "missing_card", "mismatch")):
+            with self.subTest(behavior="auto_sanitized_" + behavior):
+                state, cand = self._state("C72%d" % i)
+                os.environ["H6_FAKE_AGENT_BEHAVIOR"] = behavior
+                os.environ["H6_FAKE_AGENT_MODE"] = "candidate"
+                L.run_agent_candidate(state, cand)
+                self.assertEqual(cand["status"], "stage10_running", behavior)
+                self.assertTrue(cand.get("candidate_sha"), behavior)
+        # Genuine scientific-integrity failures are still rejected cleanly.
+        for i, behavior in enumerate(("forbidden", "no_changes")):
             with self.subTest(behavior=behavior):
-                state, cand = self._state("C71%d" % i)
+                state, cand = self._state("C73%d" % i)
                 os.environ["H6_FAKE_AGENT_BEHAVIOR"] = behavior
                 os.environ["H6_FAKE_AGENT_MODE"] = "candidate"
                 base_sha = cand["parent_sha"]

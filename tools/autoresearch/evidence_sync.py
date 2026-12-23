@@ -77,10 +77,10 @@ def _redact(text: str, token: str = "") -> str:
     return out
 
 
-def _git(args, repo, input_bytes=None, timeout=180, check=True):
+def _git(args, repo, input_bytes=None, timeout=180, check=True, env=None):
     proc = subprocess.run(["git"] + list(args), cwd=str(repo), input=input_bytes,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          timeout=timeout, creationflags=NO_WINDOW)
+                          timeout=timeout, creationflags=NO_WINDOW, env=env)
     if check and proc.returncode != 0:
         raise RuntimeError("git %s failed (%s): %s" % (
             " ".join(args), proc.returncode, proc.stderr.decode("utf-8", "replace")[:500]))
@@ -112,6 +112,52 @@ def _b0_cell(stage, proto, seed):
     except Exception:
         pass
     return None
+
+
+def _attach_source_snapshot(files, commit, expected_manifest=None):
+    """Embed the complete source tree at ``commit`` into an evidence bundle.
+
+    A source manifest hash alone is not reproducible: the actual source bytes
+    must be recoverable from the archive.  Uses one ``git archive`` call and
+    verifies that the resulting manifest hash matches the result artifact's
+    recorded source manifest (fail-closed).
+    """
+    try:
+        repo = pathlib.Path(C.ROOT)
+        # Read the exact git blob bytes (same bytes source_manifest_commit and
+        # the Linux runner hash); `git archive` can apply eol filters on a
+        # Windows checkout and would not be byte-identical.
+        raw = C.git("ls-tree", "-r", commit, "--", "src", "fsccl74", "fsccl61/pipeline", cwd=repo)
+        hashes = {}
+        for line in raw.splitlines():
+            if "\t" not in line:
+                continue
+            meta, rel = line.split("\t", 1)
+            parts = meta.split()
+            if len(parts) < 3 or parts[1] != "blob":
+                continue
+            proc = subprocess.run(["git", "cat-file", "blob", parts[2]], cwd=str(repo),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  creationflags=NO_WINDOW, timeout=120)
+            if proc.returncode != 0:
+                raise RuntimeError("git cat-file failed for %s" % rel)
+            data = proc.stdout
+            files["source_snapshot/" + rel] = data
+            hashes[rel] = sha256_bytes(data)
+        payload = json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        manifest_sha = sha256_bytes(payload)
+        if expected_manifest and manifest_sha != expected_manifest:
+            raise RuntimeError(
+                "source snapshot manifest mismatch: snapshot=%s result=%s (commit %s)" % (
+                    manifest_sha[:16], str(expected_manifest)[:16], str(commit)[:12]))
+        files["source_manifest.json"] = json_bytes({
+            "schema_version": 1, "commit": commit, "n_files": len(hashes),
+            "manifest_sha256": manifest_sha, "files": hashes,
+        })
+        return {"status": "INCLUDED", "commit": commit, "n_files": len(hashes),
+                "manifest_sha256": manifest_sha}
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "UNAVAILABLE", "commit": commit, "error": str(exc)[:500]}
 
 
 def bundle_from_result(candidate_id, stage, result, report_path=None, meta=None):
@@ -185,7 +231,13 @@ def bundle_from_result(candidate_id, stage, result, report_path=None, meta=None)
         "created_utc": utc(),
         "source_artifact": meta.get("source_artifact"),
         "notes": meta.get("notes"),
+        "synthetic_fixture": bool(result.get("synthetic_fixture")),
+        "source_snapshot": {"status": "SKIPPED_SYNTHETIC_FIXTURE" if result.get("synthetic_fixture")
+                            else ("MISSING_CODE_SHA" if not cand_sha else "PENDING")},
     }
+    if cand_sha and not result.get("synthetic_fixture"):
+        manifest["source_snapshot"] = _attach_source_snapshot(files, cand_sha,
+                                                              expected_manifest=manifest_sha)
     if "report.md" in files:
         manifest["artifacts"]["report_sha256"] = sha256_bytes(files["report.md"])
     for proto in protocols:
@@ -284,9 +336,47 @@ def build_failure_bundle(candidate_id, stage, failure, cand=None, meta=None):
         "evaluator": {"path": "src/official_metrics.py",
                       "sha256": C.sha256_text_normalized(C.ROOT / "src" / "official_metrics.py"),
                       "metric_definition_version": cfg.get("metric_definition_version")},
+        "source_snapshot": {"status": "MISSING_CODE_SHA"},
     }
+    if cand.get("candidate_sha"):
+        manifest["source_snapshot"] = _attach_source_snapshot(files, cand["candidate_sha"])
     files["manifest.json"] = json_bytes(manifest)
     return files
+
+
+def _validate_source_snapshot(files, man):
+    """Verify the embedded source snapshot against its manifest (fail-closed)."""
+    errs = []
+    try:
+        sm = json.loads(files["source_manifest.json"].decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return ["source_manifest.json missing/invalid: %r" % (exc,)]
+    files_map = sm.get("files") or {}
+    if not files_map:
+        return ["source manifest is empty"]
+    missing = []
+    bad = []
+    for rel, digest in files_map.items():
+        key = "source_snapshot/" + rel
+        if key not in files:
+            missing.append(rel)
+            continue
+        if sha256_bytes(files[key]) != digest:
+            bad.append(rel)
+    if missing:
+        errs.append("source snapshot missing %d file(s): %s" % (len(missing), missing[:3]))
+    if bad:
+        errs.append("source snapshot hash mismatch: %s" % bad[:3])
+    payload = json.dumps(files_map, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    computed = sha256_bytes(payload)
+    if sm.get("manifest_sha256") != computed:
+        errs.append("source manifest self-hash mismatch")
+    snap = man.get("source_snapshot") or {}
+    if snap.get("manifest_sha256") and snap["manifest_sha256"] != computed:
+        errs.append("source snapshot manifest does not match result manifest")
+    if snap.get("n_files") not in (None, len(files_map)):
+        errs.append("source snapshot file count mismatch")
+    return errs
 
 
 def validate_bundle(files):
@@ -299,14 +389,24 @@ def validate_bundle(files):
     except Exception as exc:  # noqa: BLE001
         return ["manifest.json invalid JSON: %r" % (exc,)]
     kind = man.get("bundle_kind")
+    snapshot = man.get("source_snapshot") or {}
     if kind == "stage_failure":
         for req in ("failure.json", "report.md"):
             if req not in files:
                 errs.append("missing %s" % req)
+        # Failure evidence must still be archived even when the historical
+        # commit is no longer resolvable; the manifest records the limitation.
+        if snapshot.get("status") == "INCLUDED":
+            errs.extend(_validate_source_snapshot(files, man))
         return errs
     for req in ("result.json", "report.md", "manifest.json", "mechanism_diagnostics/diag_counts.json"):
         if req not in files:
             errs.append("missing %s" % req)
+    if not man.get("synthetic_fixture") and snapshot.get("status") != "INCLUDED":
+        errs.append("source snapshot not included (status=%r): evidence is not reproducible"
+                    % snapshot.get("status"))
+    if snapshot.get("status") == "INCLUDED":
+        errs.extend(_validate_source_snapshot(files, man))
     try:
         res = json.loads(files["result.json"].decode("utf-8"))
     except Exception as exc:  # noqa: BLE001
@@ -378,50 +478,54 @@ def _read_tree_files(repo, commit):
 
 
 def _make_commit(repo, branch, files_fullpath, message):
+    """Create a commit that overlays ``files_fullpath`` onto ``branch``.
+
+    Uses a temporary git index (``GIT_INDEX_FILE``) and ``read-tree`` +
+    ``update-index --cacheinfo`` so the cost is proportional to the CHANGED
+    files, not to every historical file in the branch.  The previous
+    implementation re-read and re-hashed the complete tree on every publish
+    (O(total evidence history)); as the archive grew this made every stage
+    hand-off take tens of seconds.
+    """
     old = None
     rc, out, _ = _git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)
     if rc == 0:
         old = out.decode().strip()
-    existing = _read_tree_files(repo, old)
-    for path, data in files_fullpath.items():
-        existing[path] = data if isinstance(data, bytes) else str(data).encode("utf-8")
-
-    root = {}
-
-    def blob_sha(data):
-        _, out, _ = _git(["hash-object", "-w", "--stdin"], repo, input_bytes=data)
-        return out.decode().strip()
-
-    for rel, data in existing.items():
-        parts = rel.split("/")
-        node = root
-        for part in parts[:-1]:
-            node = node.setdefault(part, {})
-        node[parts[-1]] = data
-
-    def make_tree(node):
-        entries = []
-        for name in sorted(node):
-            val = node[name]
-            if isinstance(val, dict):
-                entries.append("040000 tree %s\t%s" % (make_tree(val), name))
-            else:
-                entries.append("100644 blob %s\t%s" % (blob_sha(val), name))
-        payload = ("\n".join(entries) + "\n").encode("utf-8")
-        _, out, _ = _git(["mktree"], repo, input_bytes=payload)
-        return out.decode().strip()
-
-    tree = make_tree(root)
-    args = ["commit-tree", tree, "-m", message]
-    if old:
-        args = ["commit-tree", tree, "-p", old, "-m", message]
-    _, out, _ = _git(args, repo)
-    commit = out.decode().strip()
-    if old:
-        _git(["update-ref", "refs/heads/" + branch, commit, old], repo)
-    else:
-        _git(["update-ref", "refs/heads/" + branch, commit, "0" * 40], repo)
-    return commit, old
+    # Resolve the real git dir (worktrees store .git as a file).
+    try:
+        git_dir = pathlib.Path(_git_out(["rev-parse", "--absolute-git-dir"], repo))
+    except Exception:
+        git_dir = pathlib.Path(repo) / ".git"
+    tmp_index = git_dir / ("h6_tmp_index_%s" % uuid.uuid4().hex)
+    env = dict(os.environ)
+    env["GIT_INDEX_FILE"] = str(tmp_index)
+    try:
+        if old:
+            _git(["read-tree", old], repo, env=env)
+        else:
+            _git(["read-tree", "--empty"], repo, env=env)
+        for rel, data in sorted(files_fullpath.items()):
+            blob = data if isinstance(data, bytes) else str(data).encode("utf-8")
+            _, out, _ = _git(["hash-object", "-w", "--stdin"], repo, input_bytes=blob)
+            sha = out.decode().strip()
+            _git(["update-index", "--add", "--cacheinfo", "100644,%s,%s" % (sha, rel)], repo, env=env)
+        _, out, _ = _git(["write-tree"], repo, env=env)
+        tree = out.decode().strip()
+        args = ["commit-tree", tree, "-m", message]
+        if old:
+            args = ["commit-tree", tree, "-p", old, "-m", message]
+        _, out, _ = _git(args, repo)
+        commit = out.decode().strip()
+        if old:
+            _git(["update-ref", "refs/heads/" + branch, commit, old], repo)
+        else:
+            _git(["update-ref", "refs/heads/" + branch, commit, "0" * 40], repo)
+        return commit, old
+    finally:
+        try:
+            tmp_index.unlink()
+        except Exception:
+            pass
 
 
 def _push_and_verify(repo, commit, branch, full_files, remote_url=None, token=None, verify=True):

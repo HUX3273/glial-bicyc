@@ -231,7 +231,7 @@
     ],
     "retire_after_attempts": 12,
     "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED",
-    "idle_loop_sleep_seconds": 3
+    "idle_loop_sleep_seconds": 2
   },
   "stage_seed_policy_version": "v3_stage_dependent",
   "stage_seed_policy": {
@@ -288,6 +288,7 @@
     "heartbeat_publish_seconds": 60,
     "heartbeat_stale_seconds": 900,
     "sync_retry_seconds": 30,
+    "max_event_log_bytes": 4000000,
     "require_remote_readback": true,
     "single_writer": true,
     "control_file": "autoresearch-lifecycle/brain_control.json",

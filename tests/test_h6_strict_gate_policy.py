@@ -580,7 +580,9 @@ class TestLiveResumeTransitionAndFlowSpeed(unittest.TestCase):
         self.assertEqual(C.CFG["infra_policy"]["retire_after_attempts"], 12)
         self.assertEqual(C.CFG["agent_policy"]["max_attempts_before_pause"], 12)
         self.assertEqual(L._evidence_retry_sleep(), 10.0)
-        self.assertEqual(L._loop_idle_sleep(), 3.0)
+        # Infra hardening 2026-12-23: idle poll reduced 3s -> 2s for faster
+        # hand-offs between controller states.
+        self.assertEqual(L._loop_idle_sleep(), 2.0)
         # remote_runner retry budget matches the controller's infra retry budget
         src = (C.TOOLS / "remote_runner.py").read_text(encoding="utf-8")
         self.assertIn('"--max-attempts", type=int, default=12', src)

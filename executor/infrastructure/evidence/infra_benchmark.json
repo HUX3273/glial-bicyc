@@ -1,0 +1,18 @@
+{
+ "commit_benchmark": {
+  "bundle_files": 14,
+  "incremental_seconds": 0.652,
+  "legacy_seconds": 20.994,
+  "n_files": 120,
+  "rounds": 2,
+  "speedup": 32.2
+ },
+ "event_seq_benchmark": {
+  "events": 20000,
+  "legacy_seconds": 0.0075,
+  "rounds": 30,
+  "speedup": 104.7,
+  "tail_seconds": 0.0001
+ },
+ "generated_utc": "2026-12-23T17:12:23Z"
+}

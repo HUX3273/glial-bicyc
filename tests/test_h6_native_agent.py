@@ -681,9 +681,11 @@ class TestLifecycleNative(NativeFixture):
         stale = {"controller": {"run_id": "run-old", "pid": os.getpid()}}
         L.HEARTBEAT.write_text(json.dumps({"controller_run_id": "run-old",
                                           "last_heartbeat": "2020-01-01T00:00:00Z"}), encoding="utf-8")
+        # A live PID always blocks a second controller; stale heartbeat is a
+        # diagnostic reason, never permission to start a duplicate process.
         live, why = L.detect_live_controller(stale)
-        self.assertFalse(live)
-        self.assertEqual(why, "pid_alive_but_no_fresh_heartbeat")
+        self.assertTrue(live)
+        self.assertEqual(why, "pid_alive_stale_heartbeat")
 
     def test_agent_running_recovery_resets_same_candidate(self):
         state, cand = self._state("C770")

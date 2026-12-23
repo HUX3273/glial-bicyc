@@ -75,6 +75,13 @@ PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 LIVE = None  # explicit state machine + GitHub live observation interface
 ACTIVE_STATE = None  # lifecycle state dict currently managed by this process
+_PUBLISH_WAKE = threading.Event()
+_PUBLISH_STOP = threading.Event()
+_PUBLISH_THREAD = None
+# Waiting telemetry is deduplicated in-process: one event per (task, status)
+# transition instead of one event per poll (the historical busy loop wrote
+# >12k EVOLVE_TASK_WAITING events into the live ledger).
+_WAIT_TELEMETRY = {}
 
 
 def _live():
@@ -168,13 +175,69 @@ def _loop_idle_sleep():
 
 
 def live_maybe_publish(force=False):
+    """Queue a live publish; never block a research state transition on GitHub.
+
+    A dedicated single-flight publisher thread performs the network push +
+    remote read-back.  ``force=True`` remains synchronous for shutdown and
+    brain HOLD/STOP snapshots where the caller must know the state is durable.
+    """
     try:
-        if ACTIVE_STATE is not None:
-            _live().attach_state(ACTIVE_STATE)
-        return _live().maybe_publish(force=force)
+        if force:
+            if ACTIVE_STATE is not None:
+                _live().attach_state(ACTIVE_STATE)
+            return _live().maybe_publish(force=True)
+        _PUBLISH_WAKE.set()
+        return {"ok": True, "status": "QUEUED"}
     except Exception as exc:  # noqa: BLE001
         log("live publish warning: %r" % (exc,))
         return None
+
+
+def _publish_worker_loop():
+    """Single-flight live publisher; all network I/O stays off the main loop."""
+    while not _PUBLISH_STOP.is_set():
+        try:
+            _PUBLISH_WAKE.wait(timeout=1.0)
+            _PUBLISH_WAKE.clear()
+            if _PUBLISH_STOP.is_set():
+                break
+            snap = None
+            if ACTIVE_STATE is not None:
+                try:
+                    # Snapshot avoids reading a dict that the main thread is
+                    # mutating while the dashboard is rendered.
+                    snap = json.loads(json.dumps(ACTIVE_STATE, ensure_ascii=False))
+                except Exception:
+                    snap = None
+            live = _live()
+            if snap is not None:
+                live.attach_state(snap)
+            live.maybe_publish()
+        except Exception as exc:  # noqa: BLE001
+            log("publish worker warning: %r" % (exc,))
+            time.sleep(1.0)
+
+
+def start_publish_worker():
+    global _PUBLISH_THREAD
+    if _PUBLISH_THREAD is not None and _PUBLISH_THREAD.is_alive():
+        return _PUBLISH_THREAD
+    _PUBLISH_STOP.clear()
+    _PUBLISH_WAKE.clear()
+    _PUBLISH_THREAD = threading.Thread(target=_publish_worker_loop, name="h6-live-publisher", daemon=True)
+    _PUBLISH_THREAD.start()
+    return _PUBLISH_THREAD
+
+
+def _emit_wait_once(key, event, **kw):
+    """Emit a WAITING telemetry event only when the observed queue status changes."""
+    details = kw.get("details") or {}
+    observed = details.get("queue_status") or details.get("task_id")
+    if _WAIT_TELEMETRY.get(key) == observed:
+        return False
+    _WAIT_TELEMETRY[key] = observed
+    live_event(event, **kw)
+    return True
 
 
 def live_sync_candidate(cand, stage=None, error=None):
@@ -495,6 +558,13 @@ def migrate_state(state):
 
 
 def detect_live_controller(state):
+    """Duplicate-controller guard.
+
+    A live PID is authoritative: a stale heartbeat is reported as a diagnostic
+    reason but MUST NOT be treated as permission to start a second controller
+    (that was the historical duplicate-controller hazard).  Takeover is only
+    allowed when the recorded controller PID is demonstrably dead.
+    """
     ctl = state.get("controller") or {}
     pid = ctl.get("pid") or state.get("pid")
     if not pid or not C.pid_alive(pid):
@@ -511,9 +581,10 @@ def detect_live_controller(state):
             age = time.time() - calendar.timegm(time.strptime(hb["last_heartbeat"], "%Y-%m-%dT%H:%M:%SZ"))
             if age < 180:
                 return True, "fresh_heartbeat"
+            return True, "pid_alive_stale_heartbeat"
         except Exception:
             pass
-    return False, "pid_alive_but_no_fresh_heartbeat"
+    return True, "pid_alive_no_fresh_heartbeat"
 
 
 def start_controller_identity(state):
@@ -681,7 +752,9 @@ def _heartbeat_loop(state):
                     controller_status=state.get("controller_state")
                     or live._current.get("controller_status"),
                     process_alive=True)
-                live.maybe_publish()
+                # Publish through the single-flight worker; network I/O must
+                # never run on the heartbeat thread (it would stall heartbeats).
+                _PUBLISH_WAKE.set()
         except Exception:
             pass
 
@@ -1562,12 +1635,13 @@ def poll_agent_waiting(state, cand):
     if sub is None:
         status = SA.task_status(LIFECYCLE, task_id)
         if status in ("pending", "claimed"):
-            live_event("AGENT_TASK_WAITING", candidate_id=cid, stage="10ep", outcome="WAITING",
-                       details={"task_id": task_id, "queue_status": status,
-                                "backend": "in_app_session_agent"})
+            _emit_wait_once("agent:" + task_id, "AGENT_TASK_WAITING",
+                            candidate_id=cid, stage="10ep", outcome="WAITING",
+                            details={"task_id": task_id, "queue_status": status,
+                                     "backend": "in_app_session_agent"})
             live_sync_candidate(cand, "10ep")
-            if not _sleep_interruptible(30.0):
-                return
+            # No fixed 30 s sleep: the lifecycle loop's idle poll (2-3 s)
+            # paces this check so a just-submitted output is consumed fast.
             return
         # task missing/done without output: queue corruption -> retry same candidate
         cand["status"] = "agent_retry"
@@ -2116,9 +2190,10 @@ def maybe_run_postmortem(state):
     if pm_task_id:
         sub = SA.read_output(LIFECYCLE, pm_task_id)
         if sub is None:
-            live_event("POSTMORTEM_TASK_WAITING", candidate_id=cid, stage=cand.get("postmortem_stage"),
-                       outcome="WAITING", details={"task_id": pm_task_id,
-                                                   "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
+            _emit_wait_once("postmortem:" + pm_task_id, "POSTMORTEM_TASK_WAITING",
+                            candidate_id=cid, stage=cand.get("postmortem_stage"),
+                            outcome="WAITING", details={"task_id": pm_task_id,
+                                                        "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
             return False
         state["postmortem_task_id"] = None
         pm_attempt = int(cand.get("postmortem_attempts", 1))
@@ -2282,10 +2357,11 @@ def maybe_run_evolve(state):
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
         if sub is None:
-            live_event("EVOLVE_TASK_WAITING", candidate_id=next_cand["id"], stage="10ep",
-                       outcome="WAITING", details={"task_id": evolve_task_id,
-                                                   "failed_candidate_id": failed_cand["id"],
-                                                   "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
+            _emit_wait_once("evolve:" + evolve_task_id, "EVOLVE_TASK_WAITING",
+                            candidate_id=next_cand["id"], stage="10ep",
+                            outcome="WAITING", details={"task_id": evolve_task_id,
+                                                        "failed_candidate_id": failed_cand["id"],
+                                                        "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
             return False
         state["evolve_task_id"] = None
         attempt = int(next_cand.get("agent_attempts", 1))
@@ -2832,6 +2908,7 @@ def main():
     except Exception as exc:  # noqa: BLE001
         log("live bootstrap warning: %r" % (exc,))
     threading.Thread(target=_heartbeat_loop, args=(state,), daemon=True).start()
+    start_publish_worker()
     try:
         reconcile_startup(state)
     except Exception as exc:  # noqa: BLE001
@@ -2896,20 +2973,18 @@ def main():
             skip_rest = False
             pm = state.get("pending_postmortem")
             if pm and _fused_evolve_enabled() and state.get("evolve_task_id"):
-                done = maybe_run_evolve(state)
+                # Waiting for the Agent is NOT progress: keep stepped=False so
+                # the loop sleeps a bounded idle poll instead of busy-looping.
+                maybe_run_evolve(state)
                 skip_rest = True
-                if not done:
-                    stepped = True
             elif not cid and pm:
                 cand_pm = (state.get("candidates") or {}).get(pm) or {}
                 if not cand_pm.get("postmortem_done"):
                     if _fused_evolve_enabled():
-                        done = maybe_run_evolve(state)
+                        maybe_run_evolve(state)
                     else:
-                        done = maybe_run_postmortem(state)
+                        maybe_run_postmortem(state)
                     skip_rest = True
-                    if not done:
-                        stepped = True
                 else:
                     state["pending_postmortem"] = None
                     state["evolve_task_id"] = None

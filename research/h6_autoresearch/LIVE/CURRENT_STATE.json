@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "968a0f5edbf3c52bb428c5e6746280d3880197a1",
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "Replacing only QMC-GC's old-class covariance closure by the local tangent congruence of the actual nonlinear A-map will reduce recursively amplified within-class shape distortion while retaining nonlinear QMC means and current-task plasticity, improving terminal task coverage on both protocols.",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "968a0f5edbf3c52bb428c5e6746280d3880197a1",
-    "updated_utc": "2026-12-23T23:01:54Z"
+    "updated_utc": "2026-12-23T23:02:19Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,54 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "968a0f5edbf3c52bb428c5e6746280d3880197a1",
-    "updated_utc": "2026-12-23T23:01:54Z"
+    "updated_utc": "2026-12-23T23:02:19Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "317272e19e5849d7aa28b0c2bdd513f2",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C021",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C022",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P0.d_A_inc not > 0 (-0.2605); P0.d_F_last not > 0 (-5.5500); P3.d_F_last not > 0 (-6.7800); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 10/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-23T23:01:49Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-23T23:02:19Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-23T21:03:10Z",
-  "candidate": "C020",
-  "decision_id": "D0029",
-  "evidence_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622",
+  "at": "2026-12-23T23:02:19Z",
+  "candidate": "C021",
+  "decision_id": "D0030",
+  "evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "coverage P0 seed0 7/10 < 8/10 (80%)",
-   "coverage P3 seed0 15/20 < 16/20 (80%)"
-  ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4541547619047641,
-   "P0.d_A_last": 1.3900000000000006,
-   "P0.d_F_last": 1.7100000000000009,
-   "P3.d_A_inc": 0.8973699639713608,
-   "P3.d_A_last": 1.6600000000000001,
-   "P3.d_F_last": 0.4599999999999991
+   "P0.d_A_inc": -0.2605039682539605,
+   "P0.d_A_last": 0.379999999999999,
+   "P0.d_F_last": -5.549999999999999,
+   "P3.d_A_inc": 0.17228960513171288,
+   "P3.d_A_last": 0.40000000000000036,
+   "P3.d_F_last": -6.779999999999999
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T23:01:54Z",
- "last_verified_evidence_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622",
- "last_verified_live_commit": "c1e3c1d01374903902febb45187319a282426207",
- "last_verified_sync_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622",
+ "last_updated_utc": "2026-12-23T23:02:22Z",
+ "last_verified_evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
+ "last_verified_live_commit": "a3c92f562288f8ff65b6b1de709a1623e6b1d5c6",
+ "last_verified_sync_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -88,8 +84,8 @@
  "parent_candidate": "C015",
  "schema_version": 1,
  "snapshot_controller_run_id": "317272e19e5849d7aa28b0c2bdd513f2",
- "snapshot_event_seq": 16380,
- "snapshot_seq": 86,
+ "snapshot_event_seq": 16394,
+ "snapshot_seq": 87,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T08:05:48Z
+Generated (snapshot): 2026-12-23T08:06:26Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T08:05:48Z
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T08:05:16Z |
-| heartbeat freshness | **FRESH** (age 32 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `fe9c08b58fec` |
+| last_verified_live_commit (previous) | `4f6f41ce414d` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P3.d_A_inc not > 0 (-0.3235); P3.d_A_last not > 0 (-0.5800); coverage P0 seed0 4/10 < 8/10 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T08:05:48Z
 |---|---|
 | current_candidate | **C013** |
 | parent_candidate | C009 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7` |
+| direction / hypothesis | apg_long_horizon / Native APG refresh applies a uniform free-gain plasticity channel and a uniform old-class projector after transport, which can over-protect uncertain old-class  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T08:05:48Z
 | C010 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C012 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P |
-| C013 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C013 | apg_long_horizon | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -90,14 +90,10 @@ Generated (snapshot): 2026-12-23T08:05:48Z
 | D0019 | 2026-12-23T06:44:20Z | C011 | 10ep | ALGORITHM_GATE_FAILED | 6 | `939c22b819f1` |
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 
-## Latest events (last 12 of 6150)
+## Latest events (last 12 of 6154)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 6139 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6140 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6141 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6142 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6143 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6144 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6145 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
@@ -106,6 +102,10 @@ Generated (snapshot): 2026-12-23T08:05:48Z
 | 6148 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6149 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6150 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
+| 6151 | 2026-12-23T08:06:25Z | RESEARCH_MEMORY_SYNCED | C013 | 10ep | None | SYNCED |
+| 6152 | 2026-12-23T08:06:25Z | POSTMORTEM_RECORDED | C012 | 10ep | None | KNOWLEDGE_APPENDED |
+| 6153 | 2026-12-23T08:06:25Z | AGENT_OUTPUT_RECEIVED | C013 | 10ep | None | structured_output |
+| 6154 | 2026-12-23T08:06:26Z | CANDIDATE_CODE_COMMITTED | C013 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

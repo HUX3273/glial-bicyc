@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7",
  "candidate_direction": "apg_long_horizon",
- "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
+ "candidate_hypothesis": "Native APG refresh applies a uniform free-gain plasticity channel and a uniform old-class projector after transport, which can over-protect uncertain old-class directions and under-protect well-determined ones as routed batches accumulate. Weighting both the APG refresh free-gain term and P_old by a per-direction historical-support Fisher confidence c_j = b_j/(b_j+w_j) computed from stored old-class sufficient statistics should protect well-determined historical readout directions while releasing plasticity in low-confidence directions, improving long-horizon P0/P3 terminal coverage without disabling native APG.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T08:05:16Z",
+ "heartbeat_utc": "2026-12-23T08:06:18Z",
  "last_stage_gate": {
   "at": "2026-12-23T07:34:45Z",
   "candidate": "C012",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T08:05:48Z",
+ "last_updated_utc": "2026-12-23T08:06:29Z",
  "last_verified_evidence_commit": "b092ee4432947bf5613a2bfdc7722eee5474f774",
- "last_verified_live_commit": "fe9c08b58fec738391d9b66408caeb628d2cdf7f",
+ "last_verified_live_commit": "4f6f41ce414d8e025ab4fd8c356ef55051ca1dad",
  "last_verified_sync_commit": "b092ee4432947bf5613a2bfdc7722eee5474f774",
  "live_sync_error": null,
  "live_sync_pending": false,

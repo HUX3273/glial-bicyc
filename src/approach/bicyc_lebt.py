@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_jacobian_transport
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -824,6 +825,9 @@ class Appr(OfficialAppr):
                 _shapes = []
                 _jit = 0
                 _fb = 0
+                _c021 = (getattr(self, "_h6_cfg", None) is not None
+                         and bool(getattr(self._h6_cfg, "use_jacobian_cov_transport", False)))
+                _jacobian_acc = h6_jacobian_transport.BoundaryAccumulator() if _c021 else None
                 for c in range(self.means.size(0)):
                     samples_new, _pmeta = _pgq.map_class(
                         c, old_means[c], old_covs[c], adapter, self.device)
@@ -832,6 +836,11 @@ class Appr(OfficialAppr):
                     _fb += int(bool(_pmeta.get("fallback")))
                     mu_new = samples_new.mean(0)
                     cov_new = torch.cov(samples_new.T)
+                    if _c021:
+                        cov_new, _ = h6_jacobian_transport.jacobian_covariance(
+                            adapter, old_means[c], old_covs[c])
+                        _jacobian_acc.update(h6_jacobian_transport.covariance_transport_stats(
+                            cov_new, torch.cov(samples_new.T)))
                     cov_new = self.shrink_cov(cov_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
@@ -839,10 +848,15 @@ class Appr(OfficialAppr):
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
                     # that exact semantics here (no new state-write behaviour).
+                _pgq_adapt_extra = (_jacobian_acc.as_dict() if _c021 else {})
+                if _c021 and (_jacobian_acc.count != int(self.means.size(0))
+                              or _jacobian_acc.nonzero <= 0):
+                    raise RuntimeError("C021 Jacobian transport did not change the QMC closure")
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
+                    **_pgq_adapt_extra,
                     "mapped_jitter_count": _jit,
                     "mapped_fallback_count": _fb,
                     "mapped_skew_absmean_mean": float(np.mean([x["skew_absmean"] for x in _shapes])),
@@ -1493,6 +1507,9 @@ class Appr(OfficialAppr):
             if self.adaptation_strategy in ("full", "diag"):
                 _t0 = time.time() if _pgq is not None else 0.0
                 _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
+                _c021 = (getattr(self, "_h6_cfg", None) is not None
+                         and bool(getattr(self._h6_cfg, "use_jacobian_cov_transport", False)))
+                _jacobian_acc = h6_jacobian_transport.BoundaryAccumulator() if _c021 else None
                 for c in range(self.means.size(0)):
                     if _pgq is not None:
                         # R341: PGQ persistent cloud or matched QMC-GC
@@ -1509,6 +1526,13 @@ class Appr(OfficialAppr):
                         samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
+                    if _c021:
+                        # The QMC mean remains nonlinear.  Only the covariance
+                        # closure switches to the exact local tangent map.
+                        cov_raw_new, _ = h6_jacobian_transport.jacobian_covariance(
+                            A_g, old_means[c], old_covs[c])
+                        _jacobian_acc.update(h6_jacobian_transport.covariance_transport_stats(
+                            cov_raw_new, torch.cov(samples_new.t())))
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
@@ -1584,10 +1608,15 @@ class Appr(OfficialAppr):
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
             if _pgq is not None:
+                _pgq_adapt_extra = (_jacobian_acc.as_dict() if _c021 else {})
+                if _c021 and (_jacobian_acc.count != int(self.means.size(0))
+                              or _jacobian_acc.nonzero <= 0):
+                    raise RuntimeError("C021 routed Jacobian transport did not change the QMC closure")
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
+                    **_pgq_adapt_extra,
                     "mapped_jitter_count": _pgq_jit,
                     "mapped_fallback_count": _pgq_fb,
                     "mapped_skew_absmean_mean": float(np.mean([x["skew_absmean"] for x in _pgq_shapes])),

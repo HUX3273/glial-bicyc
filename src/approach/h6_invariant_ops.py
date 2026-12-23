@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C021 (direction C): propagate each old-class covariance through the exact
+    # Jacobian of the *actual* nonlinear A_g at that class mean.  For the
+    # row-vector map y = A(x), autograd's output-input Jacobian J satisfies
+    # Sigma' = J^T Sigma J.  This replaces C019's global affine surrogate with
+    # a class-centred exact local tangent map, retaining the nonlinear QMC mean.
+    # Off by default -> parent path untouched.
+    use_jacobian_cov_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

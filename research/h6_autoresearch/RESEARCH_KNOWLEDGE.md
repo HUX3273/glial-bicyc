@@ -1091,3 +1091,128 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - Do not reuse C014 raw absolute support confidence as the P_old multiplier or treat C015 max-normalized P_old calibration as solving 30ep; neither changed the transport covariance trajectory.
   - Do not revive PGQ persistent clouds, affine-anchor variants, SGCP/ODGP/SBGCP/LBMT-RMT, plain momentum, LEBT basis swap, or global scalar/mask APG families without a materially new mathematical object.
   - Do not use task_id, task index, task position, protocol label, future information, replay, or modify protected evaluation/dataset/controller files; do not submit twice.
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C017 sha=7eb00c99870205dc86a5b1050f6b868b77988f76 -->
+## C017 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T13:36:50Z)
+
+### Prior validated facts cited
+  - C016 10ep seed0 passed all six P0/P3 signed deltas (P0 +1.24/+0.216671/+0.81; P3 +0.93/+0.342104/+1.28) but failed v3_strict solely on coverage P0 7/10 and P3 12/20.
+  - C016 scalar covariance gauge was active from task 5 onward (cov_gauge_enabled=true, applied_count=n_old, clipped_count=0, non-unit scale ranges) while early task1-4 adapt records lacked the injected fields; stored covs_raw/LEBT/APG were unchanged.
+  - C016 lebt_s0.jsonl retained raw covariance trace growth (P0 sig 408.7->619.5 at tasks 5->9; P3 481.8->1347.3 at tasks 5->19), so active gauge fixing of the next QMC cloud did not repair the old Gaussian SNR trajectory and reduced 10ep coverage.
+  - C015 10ep passed v3_strict (P0 coverage 8/10, P3 16/20; all six deltas positive), but C015 30ep failed P0 coverage 5/10 with d_F_last=-0.43 and P3 coverage 13/20 while late-chain class-centre old_basis_rank/entropy rose and P_D_trace fell.
+
+### New hypotheses (unvalidated)
+  - Transport-aligned routing-basis inertia (beta=0.20, ridge_rel=0.05) can damp late-chain rotation/rank diffusion of C003's class-centre basis while preserving C015's 10ep pass and recovering 30ep terminal coverage.
+  - A trace-one previous-basis prior blended into trace-normalised current class-centre scatter is protocol-generic and bounded, and should avoid C008/C016-style harmful over-constraints because it acts only on the old-space routing basis.
+
+### Unresolved questions
+  - Will basis_inertia_* records confirm activation at every boundary after the first saved basis and show nondegenerate alignment/rotation/fit residual on both P0 and P3?
+  - Does beta=0.20 preserve 10ep coverage and improve 30ep coverage, or is the prior too weak/strong at early vs late old-class counts?
+  - Do routing-basis rotation and raw covariance-trace drift interact, and should they be ablated separately only after C017 supplies clean causal evidence?
+
+### Do not repeat
+  - Do not repeat C016 birth-trace scalar covariance gauge closure or treat scalar covariance scale as the binding bottleneck without new evidence.
+  - Do not repeat C007/C012 whitened Fisher dispatch/QR repair, C008 raw-displacement APG release, C009 global separability gate, C010 overlap mask, C011 skew residual, or C013 device-broken hook.
+  - Do not treat C014 raw absolute confidence or C015 max-normalized P_old calibration as solving 30ep; never infer mechanism execution from generic diag_counts or config flags.
+  - Do not revive PGQ persistent clouds, affine-anchor variants, SGCP/ODGP/SBGCP/LBMT-RMT, plain momentum, LEBT basis swap, or global scalar/mask families without a materially new object.
+  - Do not use task_id/task_index/task_position/protocol labels/future information/replay, modify protected files, or submit twice.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C017 stage=10ep verdict=ALGORITHM_GATE_FAILED sha=7eb00c99870205dc86a5b1050f6b868b77988f76 -->
+## C017 — 10ep: ALGORITHM_GATE_FAILED (2026-12-23T14:38:30Z)
+
+**Analysis summary:** C017 (transport-aligned routing-basis inertia on parent C015, 7dfec3241f23) failed v3_strict 10ep seed0 solely on terminal coverage. All six P0/P3 signed aggregate deltas were positive: P0 d_A_last=+1.23, d_A_inc=+0.406528, d_F_last=+1.65 with coverage 7/10; P3 d_A_last=+1.76, d_A_inc=+0.869164, d_F_last=+0.54 with coverage 15/20. Both coverage thresholds missed by one task (P0 requires >=8/10, P3 >=16/20), and all six deltas were lower than the C015 10ep parent while coverage dropped from 8/10 and 16/20. C017's injector design put basis_inertia_* fields on its in-memory LEBT records, but no basis_inertia field appears in the official diag/lebt_s0.jsonl or telemetry.json artifacts; direct activation is therefore uncertified and must not be claimed as active evidence. Indirect trajectories are consistent with a transient perturbation beginning at task 6 (after the first saved old basis at task 5): P0 task5 is identical between C017 and C015 (rank 5, entropy 1.5263, P_D_trace 32.254, stored between-class trace 186.9), then C017 task6 entropy 1.5369 vs 1.5498 and task7 rank/entropy 5/1.5592 vs 6/1.7430 before both reconverge to rank 7/entropy ~1.89 at tasks 8-9 (C017 sig 800.4 vs 761.9, P_D_trace 19.309 vs 19.012); P3 task6 C017 rank 3/entropy 1.0101 vs 4/1.3174, tasks 7-9 nearly coincident, task19 both rank 4 with P_D_trace 11.171 vs 11.126 and sig 1917.2 vs 2020.3. Even as indirect evidence, basis inertia did not stabilize the long-run routing basis and worsened 10ep coverage. Direction D is retired; C018 returns to parent C015 and direction E, targeting a different state object: APG's persistent event covariance K is never transported by the boundary A-map when stored Gaussians move to the new feature frame. C015's 30ep confirmation failed P0 coverage 5/10 (d_F_last=-0.43) and P3 13/20, providing the long-horizon target that C017 did not reach.
+
+### Validated facts / experimental observations
+  - C017 10ep seed0 P0 candidate metrics A_last=18.76, A_inc=30.500214, F_last=8.59 versus paired B0 17.53/30.093687/10.24; signed deltas d_A_last=+1.23, d_A_inc=+0.406528, d_F_last=+1.65; terminal coverage 7/10.
+  - C017 10ep seed0 P3 candidate metrics A_last=9.18, A_inc=21.816550, F_last=12.24; signed deltas d_A_last=+1.76, d_A_inc=+0.869164, d_F_last=+0.54; terminal coverage 15/20.
+  - C017 result.json reports gate_verdict=ALGORITHM_GATE_FAILED, metrics_pass=true on P0 and P3, coverage_pass=false on both, and gate_reasons only 'coverage P0 seed0 7/10 < 8/10 (80%)' and 'coverage P3 seed0 15/20 < 16/20 (80%)'. Its code SHA is 7eb00c99870205dc86a5b1050f6b868b77988f76.
+  - C017's intended basis_inertia_* keys are absent from every official C017 diagnostic artifact: diag/lebt_s0.jsonl and telemetry.json contain zero occurrences of basis_inertia, so direct mechanism activation is not evidenced by the serialized logs (a dispatch/observability gap).
+  - Indirect trajectory comparison: C017 and C015 match through task 5 on both protocols; from task 6-7 C017 differs transiently (P0 task6 entropy 1.5369 vs 1.5498, task7 rank/entropy 5/1.5592 vs 6/1.7430; P3 task6 rank/entropy 3/1.0101 vs 4/1.3174), then reconverges by tasks 8-9. At P0 task9 C017 stored sig trace 800.4 vs 761.9 and P_D_trace 19.309 vs 19.012; at P3 task19 both rank 4, C017 sig 1917.2 vs 2020.3 and P_D_trace 11.171 vs 11.126.
+  - Relative to C015 10ep (P0 +1.44/+0.469095/+1.73, coverage 8/10; P3 +1.94/+0.909362/+0.74, coverage 16/20), C017 lowered all six signed deltas and lost one covered terminal task per protocol.
+  - C015 30ep seed0 failed v3_strict: P0 d_A_last=+0.02, d_A_inc=+0.268187, d_F_last=-0.43, coverage 5/10; P3 d_A_last=+1.35, d_A_inc=+0.345842, d_F_last=+0.28, coverage 13/20.
+  - C015 30ep APG state facts: support rank reaches 16 on P0 (from task 2) and P3 (from task 4); support_events 459 (P0) and 456 (P3); support confidence mean decays 0.4838->0.2891 (P0) and 0.5564->0.1979 (P3); pold_weight_mean decays 0.634->0.4979 (P0) and 0.6907->0.4033 (P3).
+  - C015 30ep APG event metric K_trace grows from 4.37e5 to 3.16e6 on P0 and from 5.69e5 to 7.90e7 on P3, while P_fro_norm stays near 7.5 and P_trace near 60; APG code retains K across task boundaries and no existing path transports it through the A-map.
+  - C015 30ep h6_apg_separability sep_loss is zero on most boundaries: P0 nonzero only at tasks 6/7/9 (0.027/0.0392/0.0223), P3 nonzero only at tasks 8/15/18 (0.0221/0.0914/0.0164).
+### Falsified hypotheses
+  - The C017 hypothesis that a ridge-affine, trace-matched previous routing-basis prior would stabilize C003 basis orientation/rank and recover long-horizon coverage is unsupported at 10ep: coverage fell to 7/10 (P0) and 15/20 (P3) and all six signed deltas dropped versus C015.
+  - The claim that routing-basis inertia can be credited as an active mechanism is rejected by the evidence standard: its mechanism-specific fields were never serialized into official logs; only secondary trajectory coincidences (task 6-7 differences, reconvergence by task 8-9) exist.
+  - The inference that positive aggregate metrics on all six cells predict v3_strict success is again rejected: C017 passed metrics_pass on both protocols yet failed both terminal coverage thresholds by one task.
+  - The broader assumption that LEBT routing-basis temporal smoothing is the binding long-horizon bottleneck for C015 30ep is not established by C017; direction D is closed for this line.
+### Active but ineffective mechanisms
+  - C017's basis-inertia mechanism cannot be classified as confirmed active: its dedicated basis_inertia_* diagnostics were absent from official lebt_s0.jsonl/telemetry outputs. If the in-memory injection did execute, the indirect trajectory perturbation at tasks 6-7 did not persist to task 9 and was accompanied by worse 10ep coverage; either way it is ineffective for the v3_strict target and the telemetry path was defective.
+  - The unchanged generalized counters from C017 (e.g. lebt/apg/pgq counts) confirm only that parent modules ran, not that basis inertia took effect; they cannot substitute for mechanism-specific serialized fields.
+### Short-horizon vs long-horizon behavior
+  - C
+  - 0
+  - 1
+  - 7
+  - w
+  - a
+  - s
+  - e
+  - v
+  - a
+  - l
+  - u
+  - a
+  - t
+  - e
+  - d
+  - o
+  - n
+  - l
+  - y
+  - a
+  - t
+  - t
+  - h
+  - e
+### Protocol P0 vs P3 differences
+  - B
+  - o
+  - t
+  - h
+  - C
+  - 0
+  - 1
+  - 7
+  - r
+  - u
+  - n
+  - s
+  - u
+  - s
+  - e
+  - d
+  - p
+  - a
+  - i
+  - r
+  - e
+  - d
+  - B
+  - 0
+  - -
+### Lessons
+  - Mechanism telemetry must be emitted through the same serialized path consumed by official artifacts; in-memory record fields are not evidence. C018 therefore writes dedicated events through _apg_emit into apg_s0.jsonl.
+  - A weak transient alignment effect at one boundary (C017 tasks 6-7) that reconverges by tasks 8-9 is not a durable long-horizon mechanism, and it can still cost terminal coverage.
+  - Coverage remains the binding gate: all six positive aggregate deltas were insufficient when P0 and P3 each lost one terminal task.
+  - APG was never a dead module in C015 30ep: support stats install every boundary and confidence decays, but the persistent event covariance K is left in old feature coordinates when the A-map transports stored Gaussians. That structural coordinate mismatch is a materially new target in direction E rather than another LEBT basis variant.
+  - Keep the working parent at C015 after a coverage-only 10ep failure, and isolate the new object to K transport plus one operator refresh so causal diagnostics remain interpretable.
+### Unresolved questions
+  - Did C017's injected basis prior actually execute despite never appearing in official logs, and if so why did the serializer drop basis_inertia_*? This is an engineering observability gap, not a confirmed scientific result.
+  - Will A-map-covariant APG K transport preserve C015's 10ep pass and recover 30ep terminal coverage >=8/10 (P0) and >=16/20 (P3) with all six signed deltas positive?
+  - How large is the frame mismatch of APG's decayed K component on real P0/P3 boundaries (old_fraction, transported scale, event-subspace overlap) and does a single post-transport operator refresh align P before the next task?
+  - Does transporting only the decayed prior component avoid double-transporting current-task K_new, and is first-order local Jacobian averaging over eight old-class centres sufficient for the nonlinear adapter?
+  - If C018 is active and fails, is APG K frame inconsistency causally minor compared with support-confidence decay, or does the Jacobian approximation itself need revision?
+### Recommended next research directions
+  - Advance C018 (direction E, parent C015) through standard v3_strict 10ep seed0 screening, then 30ep seed0 confirmation and 200ep seeds 0/1 only after prior-stage passes.
+  - Before interpreting accuracy, inspect apg_s0.jsonl for h6_apg_amap_state_transport and h6_apg_amap_state_transport_sync records: active=1, reason=ok, nonzero jac_points, finite jac_fro/min_sv/max_sv/cond, n_steps>0, 0<old_fraction<1, finite trace_after/trace_ratio/event_subspace_overlap, and increasing refresh_count; treat missing or active=0 events as dispatch failures.
+  - Retire direction D basis-inertia variants unless a genuinely new object is identified; after C018, choose the next direction from remaining evidence rather than reopening C014/C015 confidence calibration or closed C008-C013 families.
+### Do not repeat
+  - Do not repeat C017 transport-aligned routing-basis inertia or any ridge/polar basis-prior variant; it failed 10ep coverage (7/10, 15/20) and its mechanism fields were not serialized.
+  - Do not repeat C016 scalar covariance birth-trace gauge closure, C015 max-normalized P_old as a claimed 30ep fix, or C014 raw absolute support confidence; none solved C015 30ep coverage.
+  - Do not repeat C008 raw-displacement monotone APG release (failed 200ep), C009 global scalar separability gate (30ep P0 4/10), C010 overlap-aware A-map mask, C011 rank-one skew residual, C012 whitened_centers_fisher/QR swap, or C013 device-broken hook.
+  - Do not revive PGQ persistent clouds, affine-anchor variants, SGCP/ODGP/SBGCP/LBMT-RMT, plain momentum carry, LEBT basis swaps, or global scalar/mask APG families without a materially new mathematical object.
+  - Do not report in-memory or config-flag mechanism activation without serialized mechanism-specific records; do not infer long-budget success from 10ep/30ep, do not use task_id/task index/future information/replay, do not modify protected files, and do not submit twice.

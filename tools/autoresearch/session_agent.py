@@ -20,6 +20,8 @@ import json
 import os
 import pathlib
 import random
+import shutil
+import subprocess
 import sys
 import time
 import uuid
@@ -190,6 +192,29 @@ def reclaim_stale(lifecycle_dir, now=None):
         return _reclaim_stale_unlocked(lifecycle_dir, now=now)
 
 
+def _create_claim_worktree(lifecycle_dir, task_id, generation):
+    """Create an isolated per-claim worktree at current HEAD (best effort)."""
+    try:
+        repo = pathlib.Path(lifecycle_dir).resolve().parent
+        if not (repo / ".git").exists():
+            return None
+        root = pathlib.Path(lifecycle_dir) / "worktrees"
+        root.mkdir(parents=True, exist_ok=True)
+        safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in str(task_id))
+        wt = root / ("%s_g%d" % (safe, int(generation)))
+        subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=str(repo),
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if wt.exists():
+            shutil.rmtree(wt, ignore_errors=True)
+        proc = subprocess.run(["git", "worktree", "add", "--detach", str(wt), "HEAD"], cwd=str(repo),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if proc.returncode == 0 and wt.is_dir():
+            return str(wt)
+    except Exception:
+        pass
+    return None
+
+
 def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
     """Atomically claim the oldest pending task; returns a record with claim_token."""
     with _cross_process_lock(_lock_path(lifecycle_dir)):
@@ -212,6 +237,14 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
         rec["last_heartbeat_utc"] = _utc()
         rec["heartbeat_count"] = 0
         rec["generation"] = int(rec.get("generation", 0)) + 1
+        try:
+            _iso = (os.environ.get("H6_WORKTREE_ISOLATION") == "1"
+                    or bool((rec.get("task") or {}).get("worktree_isolation", False))
+                    or bool(((C.CFG.get("infra_policy") or {}).get("worker_worktree_isolation", False))))
+        except Exception:
+            _iso = False
+        rec["worktree"] = (_create_claim_worktree(lifecycle_dir, rec["task_id"], rec["generation"])
+                           if _iso else None)
         _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
         return rec
 
@@ -291,6 +324,7 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=N
             "status": "submitted", "submitted_utc": _utc(), "claimed_by": rec.get("claimed_by"),
             "claim_token": claim_token, "generation": rec.get("generation", 0),
             "claim_generation": rec.get("generation", 0),
+            "worktree": rec.get("worktree"),
             "output": output,
         }
         try:

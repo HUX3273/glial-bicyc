@@ -116,6 +116,41 @@ class TestEventArchiveAndSnapshot(unittest.TestCase):
             tmp.cleanup()
 
 
+class TestClaimWorktreeIsolation(unittest.TestCase):
+    def test_claim_creates_isolated_worktree_only_when_enabled(self):
+        import subprocess
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            repo = pathlib.Path(tmp.name) / "repo"
+            repo.mkdir()
+            def g(*args):
+                subprocess.run(["git"] + list(args), cwd=str(repo), check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            g("init", "-q"); g("config", "user.email", "t@e"); g("config", "user.name", "t")
+            _write(repo / "a.txt", "a\n")
+            g("add", "-A"); g("commit", "-q", "-m", "base")
+            life = repo / "autoresearch-lifecycle"
+            rec = SA.write_task(life, {}, kind="candidate", candidate_id="C901", attempt=1, ttl=60)
+            with mock.patch.dict(C.CFG, {"infra_policy": {**(C.CFG.get("infra_policy") or {}),
+                                                          "worker_worktree_isolation": True}}):
+                claim = SA.claim_task(life, task_id=rec["task_id"], agent_session_id="A")
+            self.assertIsNotNone(claim.get("worktree"))
+            wt = pathlib.Path(claim["worktree"])
+            self.assertTrue(wt.is_dir())
+            self.assertNotEqual(wt.resolve(), repo.resolve())
+            # Edits in the isolated worktree do not touch the main checkout.
+            _write(wt / "a.txt", "changed\n")
+            self.assertEqual((repo / "a.txt").read_text(encoding="utf-8"), "a\n")
+            # Disabled flag: no worktree created.
+            rec2 = SA.write_task(life, {}, kind="candidate", candidate_id="C902", attempt=1, ttl=60)
+            with mock.patch.dict(C.CFG, {"infra_policy": {**(C.CFG.get("infra_policy") or {}),
+                                                          "worker_worktree_isolation": False}}):
+                claim2 = SA.claim_task(life, task_id=rec2["task_id"], agent_session_id="B")
+            self.assertIsNone(claim2.get("worktree"))
+        finally:
+            tmp.cleanup()
+
+
 class TestClaimGenerationFencing(unittest.TestCase):
     def _out(self):
         return {"candidate_id": "C900", "status": "IMPLEMENTATION_READY",

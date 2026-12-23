@@ -1200,8 +1200,9 @@ def _sha256_normalized(data):
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
-def check_identity_pins_tree(commit=None):
-    pins_p = ROOT / "tools" / "autoresearch" / "identity_pins.json"
+def check_identity_pins_tree(commit=None, root=None):
+    base = pathlib.Path(root) if root is not None else ROOT
+    pins_p = base / "tools" / "autoresearch" / "identity_pins.json"
     if not pins_p.is_file():
         return False, ["identity_pins.json missing"]
     try:
@@ -1211,12 +1212,12 @@ def check_identity_pins_tree(commit=None):
     bad = []
     for rel, expected in sorted((pins.get("files") or {}).items()):
         if commit:
-            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(ROOT),
+            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(base),
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                   creationflags=NO_WINDOW)
             data = proc.stdout if proc.returncode == 0 else b""
         else:
-            fp = ROOT / rel
+            fp = base / rel
             data = fp.read_bytes() if fp.is_file() else b""
         if _sha256_normalized(data) != expected:
             bad.append(rel)
@@ -1255,7 +1256,7 @@ def _diff_added_lines(diff_text):
     return out
 
 
-def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None):
+def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None, worktree=None):
     """Controller validation of candidate working-tree/commit changes.
 
     Returns (ok, errors, info).  Never trusts Agent self-report.
@@ -1309,7 +1310,7 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     except Exception as exc:  # noqa: BLE001
         errs.append("forbidden scan failed: %r" % (exc,))
     # protected identity pins must be unchanged (current worktree = candidate commit tree)
-    ok_pins, bad_pins = check_identity_pins_tree(commit=None)
+    ok_pins, bad_pins = check_identity_pins_tree(commit=None, root=worktree)
     if not ok_pins:
         errs.append("protected identity files modified: %s" % bad_pins[:6])
     # Agent-declared changed_files must match the actual diff exactly
@@ -1323,20 +1324,35 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     return (not errs), errs, info
 
 
-def commit_candidate_changes(state, cand, out):
-    """Stage, validate and commit Agent edits; returns (candidate_sha, info)."""
+def _remove_worktree(path, repo=None):
+    try:
+        C.git("worktree", "remove", "--force", str(path), cwd=repo or ROOT, check=False)
+    except Exception:
+        pass
+
+
+def commit_candidate_changes(state, cand, out, worktree=None):
+    """Stage, validate and commit Agent edits; returns (candidate_sha, info).
+
+    If the claim created an isolated worktree, all git operations happen there
+    and the main candidate branch is fast-forwarded to the resulting commit;
+    the worktree is then removed.  Legacy callers without a worktree keep the
+    original main-worktree behaviour.
+    """
     cid = cand["id"]
-    C.git("add", "-A")
-    names = [x.strip() for x in C.git("diff", "--cached", "--name-only").splitlines() if x.strip()]
-    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74")
+    wt = pathlib.Path(worktree) if worktree and pathlib.Path(worktree).is_dir() else ROOT
+    isolated = (wt.resolve() != ROOT.resolve())
+    C.git("add", "-A", cwd=wt)
+    names = [x.strip() for x in C.git("diff", "--cached", "--name-only", cwd=wt).splitlines() if x.strip()]
+    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74", cwd=wt)
 
     def read_text(rel):
-        return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+        return (wt / rel).read_text(encoding="utf-8", errors="replace")
 
-    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out)
+    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out, worktree=wt)
     if not ok:
         try:
-            patch = C.git("diff", "--cached", "--unified=3")
+            patch = C.git("diff", "--cached", "--unified=3", cwd=wt)
             d = LIFECYCLE / "agents" / cid
             d.mkdir(parents=True, exist_ok=True)
             (d / ("rejected_attempt%02d.patch" % int(cand.get("agent_attempts", 0)))).write_text(
@@ -1345,13 +1361,20 @@ def commit_candidate_changes(state, cand, out):
                 json.dumps(errs, indent=1), encoding="utf-8")
         except Exception:
             pass
-        C.git("reset", "--hard", "HEAD", check=False)
-        C.git("clean", "-fd", check=False)
+        C.git("reset", "--hard", "HEAD", cwd=wt, check=False)
+        C.git("clean", "-fd", cwd=wt, check=False)
+        if isolated:
+            _remove_worktree(wt)
         raise CandidateInvalid("; ".join(errs[:10]))
     hyp = (out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip().replace("\n", " ")[:90]
     msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
-    C.git("commit", "-q", "-m", msg)
-    sha = C.git_head()
+    C.git("commit", "-q", "-m", msg, cwd=wt)
+    sha = C.git("rev-parse", "HEAD", cwd=wt).strip()
+    if isolated:
+        # Fast-forward the main candidate branch to the isolated commit, then
+        # retire the per-claim worktree.
+        C.git("reset", "--hard", sha, cwd=ROOT)
+        _remove_worktree(wt)
     ensure_trial_ref(sha)
     # Reproducibility: publish the candidate commit as a real remote branch
     # (best effort; evidence source snapshots remain the authoritative source
@@ -1573,7 +1596,8 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
                details={"attempt": attempt, "session_id": cand.get("agent_session_id"),
                         "elapsed_sec": rec.get("elapsed_sec")})
     try:
-        sha, info = commit_candidate_changes(state, cand, out)
+        _wt = (meta or {}).get("worktree") or rec.get("worktree")
+        sha, info = commit_candidate_changes(state, cand, out, worktree=_wt)
     except CandidateInvalid as exc:
         cand["agent_feedback"] = str(exc)[:2500]
         cand["last_agent_error"] = {"kind": "CONTROLLER_VALIDATION_REJECTED",

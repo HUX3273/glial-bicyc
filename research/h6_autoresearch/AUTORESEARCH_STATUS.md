@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T19:06:08Z
+Generated (snapshot): 2026-12-23T19:07:11Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T19:06:08Z
 |---|---|
 | controller_run_id | `38fd4f407bb04b69aab42fd55b70ea05` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T19:05:22Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T19:06:22Z |
+| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `12c2e9e9c48a` |
+| last_verified_live_commit (previous) | `6ebfdebf8c25` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git read-tree --empty failed (5):  |
 
@@ -98,22 +98,22 @@ Generated (snapshot): 2026-12-23T19:06:08Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 10005)
+## Latest events (last 12 of 13385)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 12 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 13 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 13 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 14 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 14 | 2026-12-23T19:06:39Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 15 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 15 | 2026-12-23T19:06:39Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 16 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 17 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 18 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 18 | 2026-12-23T19:06:39Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 19 | 2026-12-23T19:06:39Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2436 | 2026-12-23T19:07:41Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 2437 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2438 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2439 | 2026-12-23T19:07:41Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 2440 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2441 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2442 | 2026-12-23T19:07:41Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 2443 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2444 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2445 | 2026-12-23T19:07:41Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 2446 | 2026-12-23T19:07:41Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 2447 | 2026-12-23T19:07:42Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

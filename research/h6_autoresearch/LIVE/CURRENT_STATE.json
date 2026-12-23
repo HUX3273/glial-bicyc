@@ -1,11 +1,7 @@
 {
  "brain_control": {
-  "hold_reason": "",
   "hold_requested": false,
-  "source": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\brain_control.json",
-  "stop_reason": "",
-  "stop_requested": false,
-  "updated_at": null
+  "stop_requested": false
  },
  "candidate_code_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
  "candidate_direction": null,
@@ -22,10 +18,10 @@
     "stage": "30ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T19:04:42Z"
+    "updated_utc": "2026-12-23T19:05:31Z"
    },
    "P3_s0": {
-    "attempt": 3,
+    "attempt": 2,
     "cell_id": "P3_s0",
     "epochs": 30,
     "error": null,
@@ -34,57 +30,29 @@
     "stage": "30ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T19:04:42Z"
+    "updated_utc": "2026-12-23T19:05:31Z"
    }
   }
  },
  "completed_cells": 0,
- "controller_run_id": "38fd4f407bb04b69aab42fd55b70ea05",
+ "controller_run_id": null,
  "controller_status": "ARCHIVING_30EP",
  "current_candidate": "C900",
  "current_cell_status": "RUNNING",
- "current_error": null,
+ "current_error": "unexpected protocols []",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-23T19:03:22Z",
- "last_event_log_rotation": {
-  "archive": "events_000000016225_20261223T173737Z.jsonl",
-  "last_seq": 16225,
-  "rotated_utc": "2026-12-23T17:37:37Z"
- },
- "last_stage_gate": {
-  "at": "2026-12-23T16:34:16Z",
-  "candidate": "C019",
-  "decision_id": "D0028",
-  "evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
-  "gate_pass": false,
-  "gate_policy": "v3_strict",
-  "reasons": [
-   "P0.d_A_inc not > 0 (-0.6756)",
-   "P0.d_A_last not > 0 (-0.2500)",
-   "P0.d_F_last not > 0 (-9.4800)",
-   "P3.d_A_inc not > 0 (-1.3682)"
-  ],
-  "stage": "10ep",
-  "vector": {
-   "P0.d_A_inc": -0.6755555555555475,
-   "P0.d_A_last": -0.25,
-   "P0.d_F_last": -9.479999999999999,
-   "P3.d_A_inc": -1.3681842293413524,
-   "P3.d_A_last": -1.75,
-   "P3.d_F_last": -21.47
-  },
-  "verdict": "ALGORITHM_GATE_FAILED"
- },
- "last_updated_utc": "2026-12-23T19:06:39Z",
- "last_verified_evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
- "last_verified_live_commit": "cadb73a603b737bc350d46b3e620636888dd8666",
- "last_verified_sync_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": null,
+ "last_stage_gate": null,
+ "last_updated_utc": "2026-12-23T19:07:42Z",
+ "last_verified_evidence_commit": null,
+ "last_verified_live_commit": null,
+ "last_verified_sync_commit": null,
  "live_sync_error": null,
  "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_status": "NOT_PUBLISHED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": null,

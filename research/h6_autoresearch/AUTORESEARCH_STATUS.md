@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:14:14Z
+Generated (snapshot): 2026-12-23T09:14:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T09:14:14Z
 |---|---|
 | controller_run_id | `f3d8207778c54d7ba58aa8a7b8896eb5` |
 | controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2026-12-23T09:12:33Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T09:13:51Z |
+| heartbeat freshness | **FRESH** (age 48 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `77d28a8b1786` |
+| last_verified_live_commit (previous) | `ae388ea4faae` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json' |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T09:14:14Z
 |---|---|
 | current_candidate | **C014** |
 | parent_candidate | C009 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `39ccebad4ef8eb6af202d18602d157245ca5801f` |
+| direction / hypothesis | open_direction / Once genuinely dispatched on the training device, a per-direction historical-support Fisher confidence computed from stored old-class means and covariances shou |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T09:14:14Z
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C012 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P |
 | C013 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C014 | open_direction | agent_waiting | - | - | - |  |
+| C014 | open_direction | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -91,14 +91,10 @@ Generated (snapshot): 2026-12-23T09:14:14Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 8088)
+## Latest events (last 12 of 8092)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 8077 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
-| 8078 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
-| 8079 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
-| 8080 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
 | 8081 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
 | 8082 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
 | 8083 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
@@ -107,6 +103,10 @@ Generated (snapshot): 2026-12-23T09:14:14Z
 | 8086 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
 | 8087 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
 | 8088 | 2026-12-23T09:13:47Z | EVOLVE_TASK_WAITING | C014 | 10ep | None | WAITING |
+| 8089 | 2026-12-23T09:14:23Z | RESEARCH_MEMORY_SYNCED | C014 | 10ep | None | SYNCED |
+| 8090 | 2026-12-23T09:14:23Z | POSTMORTEM_RECORDED | C013 | 10ep | None | KNOWLEDGE_APPENDED |
+| 8091 | 2026-12-23T09:14:23Z | AGENT_OUTPUT_RECEIVED | C014 | 10ep | None | structured_output |
+| 8092 | 2026-12-23T09:14:24Z | CANDIDATE_CODE_COMMITTED | C014 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

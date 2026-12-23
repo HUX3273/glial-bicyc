@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T22:26:55Z"
+    "state": "COMPLETED",
+    "trial_sha": "968a0f5edbf3c52bb428c5e6746280d3880197a1",
+    "updated_utc": "2026-12-23T23:01:54Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T22:26:55Z"
+    "state": "COMPLETED",
+    "trial_sha": "968a0f5edbf3c52bb428c5e6746280d3880197a1",
+    "updated_utc": "2026-12-23T23:01:54Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "317272e19e5849d7aa28b0c2bdd513f2",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C021",
- "current_cell_status": "RUNNING",
- "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-23T23:00:49Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-23T23:01:49Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T23:01:17Z",
+ "last_updated_utc": "2026-12-23T23:01:54Z",
  "last_verified_evidence_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622",
- "last_verified_live_commit": "82326dfa33c3a67dfd7d4b10acbbec32f362fe18",
+ "last_verified_live_commit": "c1e3c1d01374903902febb45187319a282426207",
  "last_verified_sync_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -88,8 +88,8 @@
  "parent_candidate": "C015",
  "schema_version": 1,
  "snapshot_controller_run_id": "317272e19e5849d7aa28b0c2bdd513f2",
- "snapshot_event_seq": 16374,
- "snapshot_seq": 85,
+ "snapshot_event_seq": 16380,
+ "snapshot_seq": 86,
  "stage_seed_policy": {
   "10ep": [
    0

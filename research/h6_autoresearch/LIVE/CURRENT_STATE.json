@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "7eb00c99870205dc86a5b1050f6b868b77988f76",
  "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+ "candidate_hypothesis": "C003's class-centre LEBT routing basis is rebuilt independently from current stored centres at every boundary; under long-horizon feature drift its eigenbasis can rotate and its spectral rank/entropy can diffuse, making P_D protection directions temporally inconsistent even though each boundary's basis is individually valid. Transporting the previous active routing basis through a ridge affine map fitted on the maturing old-class centres and blending a trace-matched prior into the current class-centre scatter should stabilise basis orientation/rank and recover C015's 30ep terminal coverage while preserving its 10ep v3_strict pass.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T13:36:36Z",
+ "last_updated_utc": "2026-12-23T13:37:16Z",
  "last_verified_evidence_commit": "4d6f0612283e19c912892b7dc450ab34a05355d7",
- "last_verified_live_commit": "1099a6a6e67d1b2176c0437be238c185f091a789",
+ "last_verified_live_commit": "288809f15c51d37e059c9e115955562502d5f1fe",
  "last_verified_sync_commit": "4d6f0612283e19c912892b7dc450ab34a05355d7",
  "live_sync_error": null,
  "live_sync_pending": false,

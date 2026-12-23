@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T07:32:08Z
+Generated (snapshot): 2026-12-23T07:32:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T07:32:08Z
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T07:31:20Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T07:31:50Z |
+| heartbeat freshness | **FRESH** (age 49 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f07d6b22dd8e` |
+| last_verified_live_commit (previous) | `ba9e860f9bec` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep verification failure INFRA_RETRYING; retry same candidate |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T07:32:08Z
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
 | C010 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C012 | lebt_basis_geometry | stage10_verify_retry | - | - | - |  |
+| C012 | lebt_basis_geometry | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 

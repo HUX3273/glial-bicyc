@@ -25,17 +25,24 @@ Candidate and official B0 must be paired on protocol, budget and seed.
 10ep/30ep are single-seed screening/confirmation evidence only and must never
 be described as cross-seed robustness or statistical significance.
 
-## Gates (Controller-owned, authoritative; Agent cannot change them)
-- 10ep (v2 screening, seed0): valid identity + no catastrophic degradation
-  (mean delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last, terminal
-  coverage below 40% on either protocol) + at least 1 of 6 mean deltas > 0.
-- 30ep (v2 confirmation, seed0): valid identity + no catastrophic degradation
-  + at least 4 of 6 mean deltas > 0 + terminal coverage >= 50% on P0 and P3.
-- 200ep final acceptance: all six paired two-seed (0,1) mean signed deltas
-  strictly > 0 (P0/P3 x A_last, A_inc, F_last), with F_last lower than B0.
-Report per-seed numbers and raw acc_tag matrices; never substitute
-F9/F10/F19/F20 for F_last.
-
+## Gates (Controller-owned; current policy is v3_strict; Agent cannot change them)
+- 10ep screening (seed 0 only): both P0 and P3 must each have all three
+  signed deltas strictly positive (A_last and A_inc higher; F_last lower),
+  and terminal task coverage >=80% (P0 >=8/10; P3 >=16/20). Equality fails.
+- 30ep confirmation (seed 0 only): the same six strict signed-delta
+  conditions and the same >=80% per-protocol terminal coverage are required.
+- 200ep final validation: run P0/P3 with seeds 0 and 1, paired to the matching
+  B0 cells. Apply the exact per-seed/aggregate semantics implemented by the
+  currently deployed v3_strict Controller. Do NOT fall back to the obsolete
+  v2 two-seed-mean-only rule below; if the active Controller's 200ep rule
+  cannot be read unambiguously, do not promote and request Brain clarification.
+- A failed protocol, metric, coverage threshold, identity check or incomplete
+  matrix blocks promotion. Infrastructure failure retries the same cell;
+  it is not an algorithm verdict.
+Report per-seed numbers, raw acc_tag matrices and task coverage; never
+substitute F9/F10/F19/F20 for F_last. The Controller and its deployed policy
+code are authoritative; this memory cannot relax or rewrite a Gate.
+ 
 ## Hard algorithm constraints
 Must remain H6-based.  Never introduce: task_id dependence, task-position
 dependence, future information, old-sample replay/exemplars, protocol-specific

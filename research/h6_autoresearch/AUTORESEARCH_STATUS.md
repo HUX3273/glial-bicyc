@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:09:41Z
+Generated (snapshot): 2026-12-23T23:11:04Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T23:09:41Z
 |---|---|
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T23:08:49Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T23:10:19Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `0d37d5186512` |
+| last_verified_live_commit (previous) | `3ca1803c85f7` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.2605); P0.d_F_last not > 0 (-5.5500); P3.d_F_last not > 0 (-6.7800); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 10/20 < 16/20 (80%) |
 
@@ -100,11 +100,10 @@ Generated (snapshot): 2026-12-23T23:09:41Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1963)
+## Latest events (last 12 of 1964)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16385 | 2026-12-23T23:02:19Z | CELL_ARCHIVED | C021 | 10ep | P0_s0 | ARCHIVED |
 | 16386 | 2026-12-23T23:02:19Z | CELL_ARCHIVED | C021 | 10ep | P3_s0 | ARCHIVED |
 | 16387 | 2026-12-23T23:02:19Z | GATE_EVALUATED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16388 | 2026-12-23T23:02:19Z | DECISION_RECORDED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -116,6 +115,7 @@ Generated (snapshot): 2026-12-23T23:09:41Z
 | 16394 | 2026-12-23T23:02:21Z | CANDIDATE_CREATED | C022 | 10ep | None | created |
 | 16395 | 2026-12-23T23:02:22Z | EVOLVE_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16396 | 2026-12-23T23:02:24Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
+| 16397 | 2026-12-23T23:10:50Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T02:32:47Z
+Generated (snapshot): 2026-12-23T02:33:28Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T02:32:47Z
 |---|---|
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
 | controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-23T02:32:20Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T02:33:07Z |
+| heartbeat freshness | **FRESH** (age 31 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7a1ae1f06d19` |
+| last_verified_live_commit (previous) | `4432f0fe4f2c` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep validation failure INFRA_RETRYING attempt=2; retry same candidate |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T02:32:47Z
 |---|---|
 | current_candidate | **C009** |
 | parent_candidate | C007 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `5fac8b01e595bef63de7927a7129881fb005834d` |
+| direction / hypothesis | open_direction / Gating the APG old-class gradient-suppression operator by the relative loss of stored old-class Fisher separability (rather than raw A-map mean displacement), w |
 | current_stage | 10ep |
 | current_protocol / seed | None / None |
 | cells completed / total | **0 / 2** |
@@ -49,7 +49,7 @@ Generated (snapshot): 2026-12-23T02:32:47Z
 | C006 | transport_composition | paused_policy_update | - | - | - |  |
 | C007 | lebt_basis_geometry | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000 |
 | C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
-| C009 | open_direction | agent_waiting | - | - | - |  |
+| C009 | open_direction | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -78,13 +78,10 @@ Generated (snapshot): 2026-12-23T02:32:47Z
 | D0014 | 2026-12-22T16:09:30Z | C008 | 30ep | STAGE_PASSED | 4 | `0235ce71b669` |
 | D0015 | 2026-12-23T02:13:00Z | C008 | 200ep | ALGORITHM_GATE_FAILED | 2 | `3e7d1833531e` |
 
-## Latest events (last 12 of 1700)
+## Latest events (last 12 of 1703)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1689 | 2026-12-23T02:30:30Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
-| 1690 | 2026-12-23T02:30:30Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
-| 1691 | 2026-12-23T02:30:30Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
 | 1692 | 2026-12-23T02:30:30Z | STAGE_FINALIZED | C900 | 30ep | None | metrics_computed |
 | 1693 | 2026-12-23T02:30:30Z | DECISION_PUBLISHED | C900 | 30ep | None | STAGE_PASSED |
 | 1694 | 2026-12-23T02:30:30Z | CANDIDATE_PROMOTED | C900 | 30ep | None | STAGE_PASSED |
@@ -94,6 +91,9 @@ Generated (snapshot): 2026-12-23T02:32:47Z
 | 1698 | 2026-12-23T02:31:00Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
 | 1699 | 2026-12-23T02:32:07Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
 | 1700 | 2026-12-23T02:32:47Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
+| 1701 | 2026-12-23T02:33:27Z | AGENT_OUTPUT_RECEIVED | C009 | 10ep | None | structured_output |
+| 1702 | 2026-12-23T02:33:27Z | AGENT_OUTPUT_RECEIVED | C009 | 10ep | None | structured_output |
+| 1703 | 2026-12-23T02:33:28Z | CANDIDATE_CODE_COMMITTED | C009 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

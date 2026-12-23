@@ -6,9 +6,9 @@
   "stop_reason": null,
   "stop_requested": false
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "5fac8b01e595bef63de7927a7129881fb005834d",
  "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_hypothesis": "Gating the APG old-class gradient-suppression operator by the relative loss of stored old-class Fisher separability (rather than raw A-map mean displacement), with a bounded gain in [0.5,1], preserves final accuracy A_last/A_inc at 200ep while retaining the old-class retention benefit observed in C008, without protocol-specific tuning.",
  "cells": {
   "30ep": {
    "P0_s0": {
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T02:33:07Z",
+ "last_updated_utc": "2026-12-23T02:33:38Z",
  "last_verified_evidence_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
- "last_verified_live_commit": "7a1ae1f06d19a818e92ecec9ada088f4d2d2e07e",
+ "last_verified_live_commit": "4432f0fe4f2c4ce19be83e62110bc7f1c69968bb",
  "last_verified_sync_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
  "live_sync_error": null,
  "live_sync_pending": false,

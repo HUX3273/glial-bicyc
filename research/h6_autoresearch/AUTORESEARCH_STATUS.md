@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:30:21Z
+Generated (snapshot): 2026-12-23T23:30:48Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T23:30:21Z
 |---|---|
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T23:29:50Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T23:30:20Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4d61d7694141` |
+| last_verified_live_commit (previous) | `b529d9250ed7` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py',  |
 
@@ -100,11 +100,10 @@ Generated (snapshot): 2026-12-23T23:30:21Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1973)
+## Latest events (last 12 of 1974)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16395 | 2026-12-23T23:02:22Z | EVOLVE_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16396 | 2026-12-23T23:02:24Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16397 | 2026-12-23T23:10:50Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16398 | 2026-12-23T23:22:02Z | LIVE_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
@@ -116,6 +115,7 @@ Generated (snapshot): 2026-12-23T23:30:21Z
 | 16404 | 2026-12-23T23:22:58Z | AGENT_STARTED | C022 | 10ep | None | RUNNING |
 | 16405 | 2026-12-23T23:22:58Z | AGENT_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16406 | 2026-12-23T23:23:00Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
+| 16407 | 2026-12-23T23:30:42Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

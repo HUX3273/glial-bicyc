@@ -963,8 +963,19 @@ def _harness_files():
     return rels
 
 
-def sync_harness_into_branch(state, cand):
-    """Overlay current controller harness files onto the candidate branch tree.
+def _harness_snapshot():
+    """Capture authoritative harness bytes BEFORE checking out an older parent.
+
+    `prepare_candidate_branch` switches `HERE` to the candidate branch, whose
+    scientific parent may predate the current controller.  Reading the snapshot
+    taken before checkout guarantees the authoritative harness is overlaid
+    rather than silently copying the old branch's files onto itself.
+    """
+    return {rel: (HERE / rel).read_bytes() for rel in _harness_files()}
+
+
+def sync_harness_into_branch(state, cand, snapshot=None):
+    """Overlay authoritative harness files onto the candidate branch tree.
 
     Candidate branches are created from a scientific parent checkpoint, which
     may predate the current controller (state machine, seed policy, verify
@@ -972,11 +983,10 @@ def sync_harness_into_branch(state, cand):
     Agent's code commit diff stays limited to candidate-scope files while every
     experiment always runs with the current authoritative harness.
     """
+    snap = snapshot if snapshot is not None else _harness_snapshot()
     changed = []
-    for rel in _harness_files():
-        src = HERE / rel
+    for rel, data in sorted(snap.items()):
         dst = ROOT / "tools" / "autoresearch" / rel
-        data = src.read_bytes()
         if not dst.is_file() or dst.read_bytes() != data:
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
@@ -1510,8 +1520,9 @@ def run_agent_candidate(state, cand):
     if cand.get("resume_existing") and not cand.get("candidate_sha"):
         return adopt_existing_candidate(state, cand)
     try:
+        snap = _harness_snapshot()
         prepare_candidate_branch(state, cand)
-        sync_harness_into_branch(state, cand)
+        sync_harness_into_branch(state, cand, snapshot=snap)
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("prepare candidate branch failed: %r" % (exc,))
     attempt = int(cand.get("agent_attempts", 0)) + 1
@@ -2173,12 +2184,16 @@ def maybe_run_evolve(state):
     """Run the single fused postmortem+successor task; returns True when landed."""
     pm = state.get("pending_postmortem")
     failed_cand = (state.get("candidates") or {}).get(pm) if pm else None
-    next_cand = (state.get("candidates") or {}).get(state.get("current_candidate"))
-    if failed_cand is None or next_cand is None:
+    if failed_cand is None:
         state["evolve_task_id"] = None
         state["pending_postmortem"] = None
         save_state(state)
         return True
+    next_cand = (state.get("candidates") or {}).get(state.get("current_candidate"))
+    if next_cand is None:
+        # Called at the failure boundary BEFORE the successor exists: create it
+        # here so postmortem landing and successor design stay in ONE task.
+        next_cand = pick_next_from_failure(state)
     evolve_task_id = state.get("evolve_task_id")
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
@@ -2203,8 +2218,9 @@ def maybe_run_evolve(state):
         return True
     # Create the successor and prepare its branch, then dispatch ONE fused task.
     try:
+        snap = _harness_snapshot()
         prepare_candidate_branch(state, next_cand)
-        sync_harness_into_branch(state, next_cand)
+        sync_harness_into_branch(state, next_cand, snapshot=snap)
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("prepare fused evolve branch failed: %r" % (exc,))
     attempt = int(next_cand.get("agent_attempts", 0)) + 1

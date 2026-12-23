@@ -315,6 +315,63 @@ class TestFusedEvolveTask(unittest.TestCase):
         finally:
             tmp.cleanup()
 
+    def test_failure_boundary_queues_single_evolve_task_without_dropping_postmortem(self):
+        """Regression: failure sets pending_postmortem before any successor exists."""
+        failed = {"id": "C808", "postmortem_stage": "200ep",
+                  "postmortem_verdict": R.ALGORITHM_GATE_FAILED,
+                  "status": "stage200_failed"}
+        nxt = {"id": "C809", "status": "new", "agent_attempts": 0,
+               "parent_sha": "a" * 40, "parent_candidate": "C808",
+               "branch": "ar/C809-10ep", "direction": "E", "hypothesis": "h",
+               "failure_context": "failed"}
+        state = {"candidates": {"C808": failed}, "pending_postmortem": "C808",
+                 "current_candidate": None, "last_failed_candidate": "C808",
+                 "evolve_task_id": None}
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            life = pathlib.Path(tmp.name) / "lifecycle"
+            calls = {"write_task": [], "sync_harness": [], "prepare": 0}
+
+            def fake_pick(st):
+                st["candidates"][nxt["id"]] = nxt
+                st["current_candidate"] = nxt["id"]
+                return nxt
+
+            real_write = SA.write_task
+
+            def fake_write(lifecycle_dir, task, kind="", candidate_id="", attempt=1):
+                calls["write_task"].append((kind, candidate_id, task))
+                return real_write(lifecycle_dir, task, kind=kind,
+                                  candidate_id=candidate_id, attempt=attempt)
+
+            with mock.patch.dict(L.C.CFG["native_agent"], {"fused_evolve": True}), \
+                 mock.patch.object(L, "LIFECYCLE", life), \
+                 mock.patch.object(L, "pick_next_from_failure", side_effect=fake_pick), \
+                 mock.patch.object(L, "prepare_candidate_branch",
+                                   side_effect=lambda *a: calls.__setitem__("prepare", calls["prepare"] + 1)), \
+                 mock.patch.object(L, "_harness_snapshot", return_value={"stage_config.json": b"{}"}), \
+                 mock.patch.object(L, "sync_harness_into_branch",
+                                   side_effect=lambda *a, **kw: calls["sync_harness"].append(kw.get("snapshot"))), \
+                 mock.patch.object(L.SA, "write_task", side_effect=fake_write), \
+                 mock.patch.object(L, "save_state"), \
+                 mock.patch.object(L, "live_sync_candidate"), \
+                 mock.patch.object(L, "live_card"), \
+                 mock.patch.object(L, "live_event"):
+                done = L.maybe_run_evolve(state)
+            self.assertFalse(done)
+            self.assertEqual(state["pending_postmortem"], "C808")
+            self.assertEqual(len(calls["write_task"]), 1)
+            kind, cid, task = calls["write_task"][0]
+            self.assertEqual(kind, "evolve")
+            self.assertEqual(cid, "C809")
+            self.assertEqual(task["postmortem"]["candidate_id"], "C808")
+            self.assertEqual(task["candidate"]["candidate_id"], "C809")
+            self.assertEqual(calls["prepare"], 1)
+            self.assertEqual(len(calls["sync_harness"]), 1)
+            self.assertTrue(state["evolve_task_id"].startswith("evolve_C809"))
+        finally:
+            tmp.cleanup()
+
 
 def _git_head(repo):
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), stdout=subprocess.PIPE,

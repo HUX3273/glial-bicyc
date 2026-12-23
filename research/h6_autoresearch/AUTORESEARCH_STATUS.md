@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T05:14:20Z
+Generated (snapshot): 2026-12-23T05:15:43Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T05:14:20Z
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T05:13:56Z |
+| heartbeat_utc | 2026-12-23T05:15:20Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d00d032a988a` |
+| last_verified_live_commit (previous) | `f9f4798eef3c` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 

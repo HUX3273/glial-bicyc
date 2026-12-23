@@ -202,7 +202,8 @@ class TestStateAndPareto(unittest.TestCase):
 
     def test_migrate_tags_legacy_and_seeds_foundation(self):
         st = L.migrate_state(self._state())
-        self.assertEqual(st["gate_policy_version"], "v2")
+        # active gate policy migrated to the formal strict gate (2026-12-23)
+        self.assertEqual(st["gate_policy_version"], "v3_strict")
         self.assertEqual(st["candidates"]["C001"]["gate_policy"], "legacy_v1")
         self.assertEqual(st["candidates"]["C004"]["gate_policy"], "legacy_v1")
         self.assertTrue(any(e.get("candidate_id") == "foundation" for e in st["pareto_archive"]))

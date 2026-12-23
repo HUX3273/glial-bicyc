@@ -80,12 +80,13 @@ def final_payload(result):
     }
 
 
-def apply_v2_gate(result):
-    """Attach the Stage-1 v2 screening verdict + per-seed consistency + report."""
-    verdict = R.evaluate_gate(STAGE, result, C.CFG, policy="v2")
+def apply_gate_policy(result):
+    """Attach the configured gate verdict (v3_strict after 2026-12-23) + per-seed consistency + report."""
+    policy = str(C.CFG.get("gate_policy_version") or "v2")
+    verdict = R.evaluate_gate(STAGE, result, C.CFG, policy=policy)
     result["gate_verdict"] = verdict["verdict"]
     result["gate_reasons"] = verdict["reasons"]
-    result["gate_policy_version"] = "v2"
+    result["gate_policy_version"] = policy
     result["gate_pass_10ep"] = verdict["verdict"] == R.STAGE_PASSED
     result["vector"] = verdict["vector"]
     for proto in PROTOCOLS:
@@ -101,6 +102,9 @@ def apply_v2_gate(result):
     return result
 
 
+# Backward-compatible alias (old name retained for external callers/tests).
+apply_v2_gate = apply_gate_policy
+
 def write_report(result_path, result, head):
     try:
         meta = {"sha": head, "branch": result.get("branch"),
@@ -115,14 +119,58 @@ def write_report(result_path, result, head):
         print("[h6_verify] report warning: %r" % (exc,), flush=True)
 
 
-def project_cached_seeds(cached, required_seeds):
+def _refresh_coverage_fields(out, policy=None):
+    """Recompute stored coverage counts with the section 6.4 >= definition.
+
+    Older cached artifacts counted coverage with strict > (ties excluded).  The
+    v3_strict gate recomputes coverage from the raw terminal task rows against
+    the frozen B0 reference and rejects a stored count that disagrees, so a
+    reused projection must refresh the stored counts first.  Synthetic fixtures
+    keep their precomputed terminal_deltas-based counts.
+    """
+    policy = policy or C.CFG.get("gate_policy_version") or "v3_strict"
+    synthetic = bool(out.get("synthetic_fixture"))
+    ref = None if synthetic else C.load_b0_reference(STAGE)
+    for proto in PROTOCOLS:
+        po = out["protocols"][proto]
+        per = po.get("per_seed") or []
+        k = C.CFG["protocols"][proto]["num_tasks"]
+        for x in per:
+            seed = int(x.get("seed"))
+            cnt = None
+            if not synthetic:
+                matrix = x.get("matrix") or []
+                b0_matrix = ((ref.get(proto) or {}).get(str(seed)) or {}).get("matrix") or []
+                if matrix and b0_matrix and len(matrix[-1]) == k and len(b0_matrix[-1]) == k:
+                    cnt = sum(1 for i in range(k)
+                              if float(matrix[-1][i]) >= float(b0_matrix[-1][i]))
+            if cnt is None:
+                cnt = sum(1 for d in (x.get("terminal_deltas") or []) if float(d) >= 0.0)
+            x["coverage_count"] = cnt
+            x["terminal_coverage_count"] = cnt
+        term_mean = po.get("mean_terminal_deltas") or []
+        cov = sum(1 for d in term_mean if float(d) >= 0.0)
+        req = C.CFG["coverage_required"][proto]
+        per_counts = [int(x.get("coverage_count", 0)) for x in per]
+        per_ok = all(c >= int(req) for c in per_counts)
+        po["terminal_coverage_count"] = cov
+        po["terminal_coverage_required"] = req
+        po["terminal_coverage"] = cov / float(k)
+        po["per_seed_coverage_counts"] = per_counts
+        po["per_seed_coverage_pass"] = per_ok
+        po["coverage_pass"] = per_ok if policy == "v3_strict" else cov >= req
+        po["gate_pass"] = all(float(v) > 0.0 for v in (po.get("mean_signed_deltas") or {}).values()) and po["coverage_pass"]
+    return out
+
+
+def project_cached_seeds(cached, required_seeds, policy=None):
     """Derive a stage-policy artifact by selecting the required seeds from a
     superset cached measurement (e.g. seed 0 from a historical 2-seed run).
     No measurements are invented or retrained; raw per-seed entries are copied.
     """
     import copy as _copy
     if list(cached.get("seeds") or []) == list(required_seeds):
-        return _copy.deepcopy(cached)
+        return _refresh_coverage_fields(_copy.deepcopy(cached), policy=policy)
     orig_seeds = [int(x) for x in cached.get("seeds") or []]
     if not set(required_seeds).issubset(set(orig_seeds)):
         return None
@@ -158,7 +206,7 @@ def project_cached_seeds(cached, required_seeds):
         po["metrics_pass"] = all(v > 0.0 for v in po["mean_signed_deltas"].values())
         po["coverage_pass"] = cov >= req
         po["gate_pass"] = po["metrics_pass"] and po["coverage_pass"]
-    return out
+    return _refresh_coverage_fields(out, policy=policy)
 
 
 def main():
@@ -238,7 +286,7 @@ def main():
                 head[:12], str(measured_head)[:12]), flush=True)
         else:
             print("[h6_verify] reusing cached artifact for %s" % head[:12], flush=True)
-        projected = project_cached_seeds(cached, seeds)
+        projected = project_cached_seeds(cached, seeds, policy=C.CFG.get("gate_policy_version"))
         if projected is None:
             fail("cached artifact cannot satisfy stage seed set %r" % (seeds,))
         if list(projected.get("seeds") or []) != list(seeds):
@@ -248,7 +296,7 @@ def main():
         cached["schema_version"] = 4
         cached["seed_policy_version"] = "v3_stage_dependent"
         cached["evidence_scope"] = "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation"
-        apply_v2_gate(cached)
+        apply_gate_policy(cached)
         C.write_json_atomic(result_path, cached)
         write_report(result_path, cached, head)
         for line in summary_lines(cached):
@@ -259,7 +307,10 @@ def main():
         return 0
 
     # 1) Sync exact commit to server, run all (protocol, seed) cells.
+    print("[h6_verify] %s begin stage=%s head=%s" % (C.utc_now(), STAGE, head[:12]), flush=True)
+    t_sync = time.time()
     wt = C.sync_worktree(head)
+    print("[h6_verify] worktree ready in %.1fs: %s" % (time.time() - t_sync, wt), flush=True)
     short = head[:12]
     remote_out = "%s/%s/verify_%s_summary.json" % (C.SERVER["run_root"], short, STAGE)
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
@@ -325,7 +376,9 @@ def main():
             term = [float(matrix[-1][i]) - float(b0_cell["matrix"][-1][i]) for i in range(k)]
             per_seed.append({
                 "seed": seed, "candidate_metrics": cm, "b0_metrics": b0_m, "signed_deltas": sd,
-                "terminal_deltas": term, "terminal_coverage_count": sum(1 for d in term if d > 0.0),
+                "terminal_deltas": term,
+                # section 6.4: candidate final task accuracy >= matched B0 accuracy
+                "terminal_coverage_count": sum(1 for d in term if d >= 0.0),
                 "matrix": matrix, "b0_matrix": b0_cell["matrix"],
                 "acc_tag_sha256": cell.get("acc_tag_sha256"), "run_dir": cell.get("run_dir"),
                 "diag_counts": cell.get("diag_counts"), "identity_audit_subset": cell.get("identity_audit_subset"),
@@ -335,7 +388,7 @@ def main():
         mean_cand = {m: statistics.mean(x["candidate_metrics"][m] for x in per_seed) for m in METRICS}
         mean_deltas = {d: statistics.mean(x["signed_deltas"][d] for x in per_seed) for d in DELTA_KEYS}
         term_mean = [statistics.mean(x["terminal_deltas"][i] for x in per_seed) for i in range(k)]
-        cov_count = sum(1 for d in term_mean if d > 0.0)
+        cov_count = sum(1 for d in term_mean if d >= 0.0)
         required = C.CFG["coverage_required"][proto]
         metrics_pass = all(mean_deltas[d] > 0.0 for d in DELTA_KEYS)
         coverage_pass = cov_count >= required
@@ -368,7 +421,7 @@ def main():
         "protocols": protocols_out, "search_score": search_score,
         "measured_utc": C.utc_now(), "elapsed_sec": round(time.time() - t0, 1),
     }
-    apply_v2_gate(result)
+    apply_gate_policy(result)
     C.write_json_atomic(result_path, result)
     write_report(result_path, result, head)
     gate_pass = bool(result["gate_pass_10ep"])

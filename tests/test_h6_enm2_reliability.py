@@ -127,14 +127,16 @@ class TestGateDeltaChain(unittest.TestCase):
                     "candidate_metrics": {m: float(cm[m]) for m in ("A_last", "A_inc", "F_last")},
                     "b0_metrics": {m: float(cm[m]) for m in ("A_last", "A_inc", "F_last")},
                     "signed_deltas": {d: 0.0 for d in R.DELTA_KEYS},
-                    "terminal_coverage_count": 8,
+                    # matrix == matched B0 matrix -> every final task accuracy
+                    # ties B0 (>= counts as covered per strict coverage definition)
+                    "terminal_coverage_count": len(matrix),
                     "identity_audit_subset": {
                         "frozen_base_hash": C.CFG["frozen_base_hash"],
                         "candidate_keys": {"GLIA_H6_VARIANT": C.CFG["candidate_variant"]},
                     },
                 }],
                 "mean_signed_deltas": {d: 0.0 for d in R.DELTA_KEYS},
-                "terminal_coverage_count": 8,
+                "terminal_coverage_count": len(matrix),
             }
         result = {"ok": True, "stage": "10ep", "variant": C.CFG["candidate_variant"],
                   "seeds": [0], "protocols": protocols}

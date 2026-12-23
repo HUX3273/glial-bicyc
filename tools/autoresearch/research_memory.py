@@ -99,13 +99,18 @@ Candidate and official B0 must be paired on protocol, budget and seed.
 be described as cross-seed robustness or statistical significance.
 
 ## Gates (Controller-owned, authoritative; Agent cannot change them)
-- 10ep (v2 screening, seed0): valid identity + no catastrophic degradation
-  (mean delta below -3.0pp A_last / -1.5pp A_inc / -3.0pp F_last, terminal
-  coverage below 40% on either protocol) + at least 1 of 6 mean deltas > 0.
-- 30ep (v2 confirmation, seed0): valid identity + no catastrophic degradation
-  + at least 4 of 6 mean deltas > 0 + terminal coverage >= 50% on P0 and P3.
-- 200ep final acceptance: all six paired two-seed (0,1) mean signed deltas
-  strictly > 0 (P0/P3 x A_last, A_inc, F_last), with F_last lower than B0.
+Strict gate policy v3_strict (effective 2026-12-23; applies at 10ep, 30ep and 200ep):
+- All six P0/P3 signed deltas (A_last, A_inc, F_last) must be strictly > 0
+  (A_last/A_inc above matched B0-H6WEIGHT, F_last below it) AND terminal task
+  coverage must be >= 80% on both protocols (P0 >= 8/10, P3 >= 16/20).
+- 10ep: seed0 only; any tie or single negative metric fails.
+- 30ep: seed0 only; any tie or single negative metric fails.
+- 200ep: two-seed (0,1) mean all six deltas strictly > 0 AND each seed
+  individually >= 80% terminal coverage on P0 and P3.
+Ties fail; there is no partial-victory threshold and no cross-protocol or
+cross-metric compensation. The v2 staged gates (catastrophic margins, partial
+positive counts, 50% coverage) are superseded and kept only to re-judge
+archived artifacts.
 Report per-seed numbers and raw acc_tag matrices; never substitute
 F9/F10/F19/F20 for F_last.
 

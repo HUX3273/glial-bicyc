@@ -60,7 +60,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v2_screening_v3seed0: integrity OK AND no catastrophic degradation AND at least 1 of 6 P0/P3 seed0 mean signed deltas > 0 (single-seed screening evidence)",
+      "rule": "v3_strict_screening_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
       "job_timeout_seconds": 3600
     },
     "30ep": {
@@ -72,7 +72,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v2_confirmation_v3seed0: integrity OK AND no catastrophic degradation AND at least 4 of 6 P0/P3 seed0 mean deltas > 0 AND mean terminal coverage >= 50% on P0 and P3 (single-seed confirmation evidence)",
+      "rule": "v3_strict_confirmation_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
       "job_timeout_seconds": 7200
     },
     "200ep": {
@@ -85,14 +85,14 @@
         "P0",
         "P3"
       ],
-      "rule": "v2_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0",
+      "rule": "v3_strict_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0 AND per-seed terminal task coverage >= 80% for seed0 and seed1 on both P0 (>=8/10) and P3 (>=16/20); any tie fails",
       "job_timeout_seconds": 43200
     }
   },
-  "coverage_threshold": 0.7,
+  "coverage_threshold": 0.8,
   "coverage_required": {
-    "P0": 7,
-    "P3": 14
+    "P0": 8,
+    "P3": 16
   },
   "directions": {
     "A_last": 1,
@@ -158,40 +158,40 @@
     ],
     "note": "Supersedes the 2026-12-22 uniform two-seed 10/30/200 policy. 10ep/30ep: seed 0 only; 200ep: seeds 0 and 1 paired with matched official B0. Seed 1 must not run at 10ep/30ep. Seed 2/3 prohibited at every budget."
   },
-  "gate_policy_version": "v2",
+  "gate_policy_version": "v3_strict",
   "gates": {
     "10ep": {
-      "kind": "screening",
+      "kind": "strict_stage_gate",
       "integrity_required": true,
-      "catastrophic": {
-        "d_A_last_min": -3.0,
-        "d_A_inc_min": -1.5,
-        "d_F_last_min": -3.0,
-        "min_coverage_fraction": 0.4
+      "require_all_metrics_positive": true,
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
       },
-      "positive_signal": {
-        "min_metrics_positive": 1
-      }
+      "coverage_scope": "seed0_terminal",
+      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
     },
     "30ep": {
-      "kind": "confirmation",
+      "kind": "strict_stage_gate",
       "integrity_required": true,
-      "catastrophic": {
-        "d_A_last_min": -3.0,
-        "d_A_inc_min": -1.5,
-        "d_F_last_min": -3.0,
-        "min_coverage_fraction": 0.5
+      "require_all_metrics_positive": true,
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
       },
-      "positive_signal": {
-        "min_metrics_positive": 4,
-        "min_coverage_fraction": 0.5
-      }
+      "coverage_scope": "seed0_terminal",
+      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
     },
     "200ep": {
       "kind": "final_acceptance",
       "integrity_required": true,
       "require_all_metrics_positive": true,
-      "rule": "all six 2-seed-mean signed deltas strictly > 0; coverage and per-seed spread reported as diagnostics"
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
+      },
+      "coverage_scope": "each_seed_terminal",
+      "rule": "all six two-seed (0,1) mean signed deltas strictly > 0 AND every seed's terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; report per-seed metrics and deltas; ties fail"
     }
   },
   "threshold_evidence": {
@@ -224,13 +224,14 @@
   "infra_policy": {
     "max_immediate_retries": 3,
     "backoff_seconds": [
+      15,
       60,
-      300,
-      600,
-      900
+      180,
+      300
     ],
     "retire_after_attempts": 12,
-    "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED"
+    "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED",
+    "idle_loop_sleep_seconds": 3
   },
   "stage_seed_policy_version": "v3_stage_dependent",
   "stage_seed_policy": {
@@ -265,7 +266,8 @@
     ],
     "require_remote_readback": true,
     "sync_pending_status": "SYNC_PENDING",
-    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING."
+    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING.",
+    "retry_sleep_seconds": 10
   },
   "live_policy": {
     "version": "v1",
@@ -283,7 +285,7 @@
       "final_acceptance": "decisions/final_acceptance.json"
     },
     "heartbeat_write_seconds": 30,
-    "heartbeat_publish_seconds": 300,
+    "heartbeat_publish_seconds": 60,
     "heartbeat_stale_seconds": 900,
     "sync_retry_seconds": 30,
     "require_remote_readback": true,
@@ -293,7 +295,7 @@
       "hold_requested": false,
       "stop_requested": false
     },
-    "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 5 minutes; age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
+    "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 60 seconds (event-driven publishes stay immediate); age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
   },
   "policy_version": "v4_executor_native_enm1",
   "native_agent": {
@@ -334,10 +336,10 @@
   "agent_policy": {
     "max_attempts_before_pause": 12,
     "backoff_seconds": [
+      15,
       60,
-      300,
-      600,
-      900
+      180,
+      300
     ],
     "blocking_kinds": [
       "AGENT_NOT_FOUND",
@@ -358,5 +360,41 @@
     "sync_enabled": true,
     "require_remote_readback": true,
     "rule": "Persistent scientific memory is loaded into every native agent invocation; postmortem outputs append validated knowledge increments and the snapshot is published with remote read-back to autoresearch-memory."
+  },
+  "gate_policy_note": "v3_strict (effective 2026-12-23): formal strict gate supersedes v2 staged thresholds (catastrophic margins / partial positive-signal counts / 50% coverage). gates = active v3_strict definitions; gates_v2 = frozen v2 snapshot used only when evaluate_gate is explicitly called with policy=v2 to re-judge historical artifacts; legacy_v1 stays in code for pre-repair artifacts. All new verdicts must carry gate_policy_version=v3_strict.",
+  "gates_v2": {
+    "10ep": {
+      "kind": "screening",
+      "integrity_required": true,
+      "catastrophic": {
+        "d_A_last_min": -3.0,
+        "d_A_inc_min": -1.5,
+        "d_F_last_min": -3.0,
+        "min_coverage_fraction": 0.4
+      },
+      "positive_signal": {
+        "min_metrics_positive": 1
+      }
+    },
+    "30ep": {
+      "kind": "confirmation",
+      "integrity_required": true,
+      "catastrophic": {
+        "d_A_last_min": -3.0,
+        "d_A_inc_min": -1.5,
+        "d_F_last_min": -3.0,
+        "min_coverage_fraction": 0.5
+      },
+      "positive_signal": {
+        "min_metrics_positive": 4,
+        "min_coverage_fraction": 0.5
+      }
+    },
+    "200ep": {
+      "kind": "final_acceptance",
+      "integrity_required": true,
+      "require_all_metrics_positive": true,
+      "rule": "all six 2-seed-mean signed deltas strictly > 0; coverage and per-seed spread reported as diagnostics"
+    }
   }
 }

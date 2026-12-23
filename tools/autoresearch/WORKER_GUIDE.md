@@ -68,26 +68,25 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   only -> 6 deltas; 200ep: seeds 0,1 -> 12 deltas) x P0,P3 x {d_A_last,
   d_A_inc, d_F_last} where `d_F_last = F_last(B0) - F_last(candidate)` so all
   point the same way. Both per-seed and stage-mean values are always kept.
-* **v2 staged gates with stage-dependent seeds (v3, 2026-12-22; `stage_config.json` is the single source of truth):**
-  - **10ep screening (seed 0 only; single-seed screening evidence):** integrity OK + NOT catastrophic (seed0 mean delta
-    not below -3.0 pp A_last / -1.5 pp A_inc / -3.0 pp F_last, terminal
-    coverage not below 40% on either P0 or P3) + positive signal (at least
-    1 of the 6 protocol-metric mean deltas > 0). A single slight negative
-    metric is NOT an elimination reason; a clean, non-catastrophic candidate
-    with a credible mechanism/positive signal advances to 30ep even if the
-    inner loop discarded it on search_score.
-  - **30ep confirmation (seed 0 only; single-seed confirmation evidence):**
-    integrity OK + no catastrophic degradation + at least 4 of 6 seed0 mean
-    deltas > 0 + mean terminal coverage >=50% on both P0 and P3. Seed 1 is
-    NOT run and NOT required at 30ep.
-  - **200ep final acceptance (seeds 0 and 1):** integrity OK + ALL SIX
-    (P0/P3 x A_last, A_inc, F_last) 2-seed-mean signed deltas strictly > 0.
-    Both individual seeds must be reported; two seeds are an engineering
-    acceptance rule, not broad statistical significance or cross-seed
-    robustness. 10ep/30ep single-seed results must be described as
+* **Strict gate policy v3_strict with stage-dependent seeds (effective 2026-12-23; `stage_config.json` is the single source of truth):**
+  - **Universal strict rule (10ep, 30ep, 200ep):** integrity OK AND all six
+    P0/P3 signed deltas (A_last, A_inc, F_last) strictly > 0 (A_last/A_inc
+    above matched B0-H6WEIGHT, F_last below it) AND terminal task coverage
+    >= 80% on both protocols (P0 >= 8/10, P3 >= 16/20). Any tie or single
+    negative metric fails the stage; no partial-victory threshold and no
+    cross-protocol or cross-metric compensation.
+  - **10ep (seed 0 only; single-seed evidence):** strict rule on seed0 P0/P3.
+  - **30ep (seed 0 only; single-seed evidence):** strict rule on seed0 P0/P3.
+  - **200ep final acceptance (seeds 0 and 1):** strict rule on the two-seed
+    (0,1) mean signed deltas, AND each seed individually must reach >= 80%
+    terminal coverage on P0 and P3. Both individual seeds must be reported;
+    two seeds are an engineering acceptance rule, not broad statistical
+    significance. 10ep/30ep single-seed results must be described as
     screening/confirmation evidence only, never as seed-robustness evidence.
-  Legacy candidates whose 10ep run started before this repair (C001-C004)
-  keep the legacy strict rule for that already-started stage only.
+  The superseded v2 staged gates (catastrophic margins, partial positive
+  counts, 50% coverage) remain in code only to re-judge archived artifacts.
+  Legacy candidates whose 10ep run started before the 2026-12-22 repair
+  (C001-C004) keep the legacy strict rule for that already-started stage only.
 
 ## 4. What Verify and Guard do
 
@@ -102,9 +101,10 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   <Cxxx>/<stage>/`) with result/report/manifest/per-seed metrics, raw matrices,
   paired B0 references and diagnostics; lifecycle cannot advance until the
   remote read-back verifies (otherwise `SYNC_PENDING` + retry).
-* **Verify** now emits a v2 gate verdict (`gate_verdict`, `gate_reasons`,
-  6-dim vector, two-seed report `report.md`); `search_score` remains ranking
-  only and never selects the next candidate base.
+* **Verify** emits a gate verdict under the configured policy
+  (`gate_policy_version = v3_strict`; `gate_verdict`, `gate_reasons`, 6-dim
+  vector, report `report.md`); `search_score` remains ranking only and never
+  selects the next candidate base.
 * **Guard** (`tools/autoresearch/h6_guard.py --stage 10ep`, only on score
   improvement): protected-file identity pins, change-scope check, forbidden
   pattern scan (task_id / task_position / old_images / exemplar_memory /

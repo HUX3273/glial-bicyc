@@ -143,8 +143,13 @@ def positive_count(vec):
     return sum(1 for v in vec.values() if float(v) > 0.0)
 
 
-def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True):
+def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True):
     """Classify one completed measurement artifact.
+
+    policy=None resolves to cfg["gate_policy_version"] (currently "v3_strict":
+    all six signed deltas strictly > 0 AND terminal coverage >= 80% on P0/P3,
+    per-seed coverage for multi-seed stages; ties fail). "v2" and "legacy_v1"
+    are retained only to re-judge historical artifacts.
 
     Returns a dict with keys:
       verdict: STAGE_PASSED | ALGORITHM_GATE_FAILED | IDENTITY_INVALID |
@@ -152,10 +157,12 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
       reasons: list[str]
       vector: 6-dim dict (may be empty when invalid)
       metrics_positive: int
-      coverage: {proto: "k/n"}
+      coverage: {proto: fraction}
       gate_rule: str
     """
     cfg = get_cfg(cfg)
+    if policy is None:
+        policy = str(cfg.get("gate_policy_version") or "v2")
     out = {"verdict": EXPERIMENT_INCOMPLETE, "reasons": [], "vector": {},
            "metrics_positive": 0, "coverage": {}, "checked_stage": stage,
            "policy": policy}
@@ -281,7 +288,99 @@ def evaluate_gate(stage, result, cfg=None, policy="v2", recompute_canonical=True
         out["reasons"].extend(bad or ["legacy strict gate satisfied"])
         return out
 
-    gate = cfg["gates"][stage]
+    if policy in ("v3_strict", "strict_v3", "strict_v2"):
+        # Formal strict gate (protocol section 6, effective 2026-12-23):
+        #   * ALL six P0/P3 signed deltas must be strictly > 0 on the stage's
+        #     canonical evidence (seed0 for 10ep/30ep, two-seed mean for 200ep).
+        #   * terminal task coverage >= 80% on BOTH protocols (P0 >= 8/10,
+        #     P3 >= 16/20), defined per section 6.4 as the fraction of tasks
+        #     whose candidate final-stage task accuracy is NOT LOWER than the
+        #     matched B0 final-stage task accuracy (>=, ties count here; the
+        #     six metric deltas above are strict > 0).
+        #   * for multi-seed stages (200ep) EVERY seed individually must reach
+        #     the coverage threshold.
+        # Ties fail; no cross-metric / cross-protocol compensation. Coverage is
+        # recomputed from the raw final-stage task rows against the frozen
+        # matched B0 reference (never inferred from aggregate metrics).
+        gate = cfg["gates"][stage]
+        reasons = []
+        for k in sorted(vec):
+            if not (vec[k] > 0.0):
+                reasons.append("%s not > 0 (%.4f)" % (k, vec[k]))
+        cov_req = gate.get("coverage_required") or cfg.get("coverage_required") or {"P0": 8, "P3": 16}
+        scope = str(gate.get("coverage_scope") or ("each_seed_terminal" if len(expected_seeds) > 1 else "seed0_terminal"))
+        synthetic = bool(result.get("synthetic_fixture"))
+        ref = None
+        if not synthetic:
+            try:
+                ref = _b0_reference(stage)
+            except Exception as exc:  # noqa: BLE001
+                out["verdict"] = RESULT_INVALID
+                out["reasons"].append("frozen B0 reference unavailable for %s: %r" % (stage, exc))
+                return out
+        coverage_counts = {}
+        for proto in PROTOCOLS:
+            po = protocols[proto]
+            num = int(cfg["protocols"][proto]["num_tasks"])
+            need = int(cov_req[proto])
+            per = po.get("per_seed") or []
+            counts = []
+            for ps in per:
+                seed = ps.get("seed")
+                if synthetic:
+                    cnt = ps.get("terminal_coverage_count")
+                    if cnt is None:
+                        cnt = ps.get("coverage_count")
+                    cnt = int(cnt) if cnt is not None else -1
+                else:
+                    if str(seed) not in (ref.get(proto) or {}):
+                        out["verdict"] = RESULT_INVALID
+                        out["reasons"].append("frozen B0 reference missing %s seed %s" % (proto, seed))
+                        return out
+                    matrix = ps.get("matrix") or []
+                    b0_matrix = (ref[proto][str(seed)] or {}).get("matrix") or []
+                    if (not matrix or not b0_matrix or len(matrix[-1]) != num
+                            or len(b0_matrix[-1]) != num):
+                        out["verdict"] = RESULT_INVALID
+                        out["reasons"].append("%s s%s final-stage task row incomplete" % (proto, seed))
+                        return out
+                    cand_row = [float(x) for x in matrix[-1]]
+                    b0_row = [float(x) for x in b0_matrix[-1]]
+                    cnt = sum(1 for i in range(num) if cand_row[i] >= b0_row[i])
+                    stored = ps.get("terminal_coverage_count")
+                    if stored is None:
+                        stored = ps.get("coverage_count")
+                    if stored is not None and int(stored) != cnt:
+                        out["verdict"] = RESULT_INVALID
+                        out["reasons"].append(
+                            "coverage %s s%s stored %s != recomputed %d/%d from terminal task accuracies"
+                            % (proto, seed, stored, cnt, num))
+                        return out
+                counts.append(cnt)
+                if cnt < need:
+                    reasons.append("coverage %s seed%s %d/%d < %d/%d (80%%)" % (
+                        proto, seed, cnt, num, need, num))
+            # single-seed stages: the protocol-level stored count (if present)
+            # must agree with the seed0 recomputation.
+            if scope != "each_seed_terminal" and len(per) == 1:
+                po_cnt = po.get("terminal_coverage_count")
+                if po_cnt is not None and int(po_cnt) != counts[0]:
+                    out["verdict"] = RESULT_INVALID
+                    out["reasons"].append("coverage %s stored protocol count %s != recomputed %d" % (
+                        proto, po_cnt, counts[0]))
+                    return out
+            coverage_counts[proto] = counts
+        out["coverage_counts"] = coverage_counts
+        ok = not reasons
+        out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
+        out["gate_rule"] = cfg["stages"][stage]["rule"]
+        out["reasons"].extend(reasons or [
+            "strict gate satisfied: all six signed deltas > 0 and terminal coverage >= 80% on P0 and P3"])
+        return out
+
+    # Historical v2 re-judge path: uses the frozen v2 snapshot (gates_v2);
+    # the active gates block is the v3_strict definition.
+    gate = (cfg.get("gates_v2") or {}).get(stage) or cfg["gates"][stage]
     reasons = []
     if gate.get("require_all_metrics_positive"):
         for k in sorted(vec):

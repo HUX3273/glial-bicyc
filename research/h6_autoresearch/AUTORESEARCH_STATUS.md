@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T14:42:38Z
+Generated (snapshot): 2026-12-23T14:44:28Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T14:42:38Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T14:42:38Z |
+| heartbeat_utc | 2026-12-23T14:44:04Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `f6cb009d6ca8` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `f89918bfc2ed` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f0bfb673851e7603ca4f1071d40cb5beb2c68e57:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com port 443 after 21075 ms: Couldn't connect to server
  |
@@ -97,11 +97,10 @@ Generated (snapshot): 2026-12-23T14:42:38Z
 | D0025 | 2026-12-23T13:16:39Z | C016 | 10ep | ALGORITHM_GATE_FAILED | 6 | `4d6f0612283e` |
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 
-## Latest events (last 12 of 12516)
+## Latest events (last 12 of 12517)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 12505 | 2026-12-23T14:37:24Z | EVOLVE_TASK_WAITING | C018 | 10ep | None | WAITING |
 | 12506 | 2026-12-23T14:38:39Z | RESEARCH_MEMORY_SYNCED | C018 | 10ep | None | SYNCED |
 | 12507 | 2026-12-23T14:38:40Z | POSTMORTEM_RECORDED | C017 | 10ep | None | KNOWLEDGE_APPENDED |
 | 12508 | 2026-12-23T14:38:40Z | AGENT_OUTPUT_RECEIVED | C018 | 10ep | None | structured_output |
@@ -113,6 +112,7 @@ Generated (snapshot): 2026-12-23T14:42:38Z
 | 12514 | 2026-12-23T14:39:32Z | CELL_STARTED | C018 | 10ep | P3_s0 | RUNNING |
 | 12515 | 2026-12-23T14:39:32Z | STAGE_STARTED | C018 | 10ep | None | RUNNING |
 | 12516 | 2026-12-23T14:43:34Z | LIVE_SYNC_PENDING | C018 | 10ep | None | SYNC_PENDING |
+| 12517 | 2026-12-23T14:44:28Z | LIVE_SYNC_VERIFIED | C018 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

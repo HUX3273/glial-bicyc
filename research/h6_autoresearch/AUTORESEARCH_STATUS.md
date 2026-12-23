@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T12:21:06Z
+Generated (snapshot): 2026-12-23T12:21:35Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T12:20:35Z |
-| heartbeat freshness | **FRESH** (age 31 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 61 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `38cf507fc24f` |
+| last_verified_live_commit (previous) | `8f56701d3629` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -25,11 +25,11 @@ Generated (snapshot): 2026-12-23T12:21:06Z
 
 | field | value |
 |---|---|
-| current_candidate | **C015** |
-| parent_candidate | C009 |
-| candidate_code_sha | `7dfec3241f237c271ae61f773497d01d52c36b6f` |
-| direction / hypothesis | a_map_continuity / C014's per-direction historical-support confidence ordering is informative, but its absolute Fisher ratio systematically under-scales APG's old-class protection |
-| current_stage | 30ep |
+| current_candidate | **C016** |
+| parent_candidate | C015 |
+| candidate_code_sha | `-` |
+| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -38,7 +38,7 @@ Generated (snapshot): 2026-12-23T12:21:06Z
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `e046e0ba7c69` |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -49,7 +49,6 @@ Generated (snapshot): 2026-12-23T12:21:06Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
 | C010 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
@@ -57,6 +56,7 @@ Generated (snapshot): 2026-12-23T12:21:06Z
 | C013 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C014 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C015 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
+| C016 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -94,22 +94,22 @@ Generated (snapshot): 2026-12-23T12:21:06Z
 | D0023 | 2026-12-23T11:27:45Z | C015 | 10ep | STAGE_PASSED | 6 | `9eb9dcb0cda0` |
 | D0024 | 2026-12-23T12:20:45Z | C015 | 30ep | ALGORITHM_GATE_FAILED | 5 | `e046e0ba7c69` |
 
-## Latest events (last 12 of 9532)
+## Latest events (last 12 of 9555)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 9521 | 2026-12-23T12:19:23Z | EVIDENCE_LOCAL_VALIDATED | C015 | 30ep | None | LOCAL_VALIDATED |
-| 9522 | 2026-12-23T12:20:45Z | EVIDENCE_REMOTE_VERIFIED | C015 | 30ep | None | REMOTE_VERIFIED |
-| 9523 | 2026-12-23T12:20:45Z | EVIDENCE_ARCHIVED | C015 | 30ep | None | ARCHIVED |
-| 9524 | 2026-12-23T12:20:45Z | STATE_TRANSITION | C015 | 30ep | None | EVALUATING_30EP_GATE |
-| 9525 | 2026-12-23T12:20:45Z | CELL_ARCHIVED | C015 | 30ep | P0_s0 | ARCHIVED |
-| 9526 | 2026-12-23T12:20:45Z | CELL_ARCHIVED | C015 | 30ep | P3_s0 | ARCHIVED |
-| 9527 | 2026-12-23T12:20:45Z | GATE_EVALUATED | C015 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 9528 | 2026-12-23T12:20:46Z | DECISION_RECORDED | C015 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 9529 | 2026-12-23T12:20:46Z | GATE_FAILED | C015 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 9530 | 2026-12-23T12:20:46Z | DECISION_PUBLISHED | C015 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 9531 | 2026-12-23T12:20:46Z | STATE_TRANSITION | C015 | 30ep | None | CREATING_NEXT_CANDIDATE |
-| 9532 | 2026-12-23T12:20:46Z | CANDIDATE_ARCHIVED | C015 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 9544 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9545 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9546 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9547 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9548 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9549 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9550 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9551 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9552 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9553 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9554 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 9555 | 2026-12-23T12:21:36Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

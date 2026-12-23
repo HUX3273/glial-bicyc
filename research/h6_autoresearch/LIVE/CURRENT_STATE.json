@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "7dfec3241f237c271ae61f773497d01d52c36b6f",
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "C014's per-direction historical-support confidence ordering is informative, but its absolute Fisher ratio systematically under-scales APG's old-class protection multiplier (late means 0.15-0.19), causing P3 retention loss and leaving coverage at 15/20. Keeping C014's raw confidence for the small APG free-gain contraction and using max-normalized relative confidence w_j=c_j/max_l c_l only for P_old should restore full protection on the best-supported old direction while still releasing relatively uncertain directions, recovering at least one P3 terminal task and preserving P0 coverage >=8/10 and all six positive signed deltas.",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -66,13 +66,13 @@
  },
  "completed_cells": 2,
  "controller_run_id": "861e9b72680a417fb105a7d8a2c75838",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C015",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C016",
  "current_cell_status": "ARCHIVED",
  "current_error": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 0.26818650793650534, \"d_A_last\": 0.01999999999999602, \"d_F_last\": -0.4299999999999997}, \"P3\": {\"d_A_inc\": 0.3458424192336693, \"d_A_last\": 1.3499999999999979, \"d_F_last\": 0.27999999999999936}}",
  "current_protocol": "P3",
  "current_seed": 0,
- "current_stage": "30ep",
+ "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
  "heartbeat_utc": "2026-12-23T12:20:35Z",
  "last_stage_gate": {
@@ -93,16 +93,16 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T12:21:07Z",
+ "last_updated_utc": "2026-12-23T12:21:36Z",
  "last_verified_evidence_commit": "e046e0ba7c69c015d7ebe9968b6ba2fbd91d254d",
- "last_verified_live_commit": "38cf507fc24f92b14dc35bcb4c10003cfd1405af",
+ "last_verified_live_commit": "8f56701d3629746ac9ecf2d213e20ea43b986ded",
  "last_verified_sync_commit": "e046e0ba7c69c015d7ebe9968b6ba2fbd91d254d",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
- "parent_candidate": "C009",
+ "parent_candidate": "C015",
  "schema_version": 1,
  "stage_seed_policy": {
   "10ep": [

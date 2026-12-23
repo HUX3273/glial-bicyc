@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T04:03:25Z
+Generated (snapshot): 2026-12-23T04:12:02Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T04:03:25Z
 |---|---|
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
 | controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-23T04:03:10Z |
+| heartbeat_utc | 2026-12-23T04:08:26Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `9da1afb9e533` |
+| last_verified_live_commit (previous) | `d7ea8982643e` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-23T04:03:25Z
 | candidate_code_sha | `5fac8b01e595bef63de7927a7129881fb005834d` |
 | direction / hypothesis | open_direction / Gating the APG old-class gradient-suppression operator by the relative loss of stored old-class Fisher separability (rather than raw A-map mean displacement), w |
 | current_stage | 30ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T03:15:04Z", "candidate": "C009", "decision_id": "D0016", "evidence_commit": "059b6ccbad7d97ceeb7da64ecf36f3a7e56777e0", "gate_pass": true, "gate_policy": "v2", "stage": "10ep", "vector": {"P0.d_A_inc": 0.43369841269841913, "P0.d_A_last": 1.3399999999999999, "P0.d_F_last": 1.660000000000002, "P3.d_A_inc": 0.8845648558098205, "P3.d_A_last": 1.8499999999999996, "P3.d_F_last": 0.5}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `059b6ccbad7d` |
 
 ### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `5fac8b01e595` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `5fac8b01e595` |  |
 
 ## Recent candidate outcomes
 
@@ -86,15 +86,10 @@ Generated (snapshot): 2026-12-23T04:03:25Z
 | D0015 | 2026-12-23T02:13:00Z | C008 | 200ep | ALGORITHM_GATE_FAILED | 2 | `3e7d1833531e` |
 | D0016 | 2026-12-23T03:15:04Z | C009 | 10ep | STAGE_PASSED | 6 | `059b6ccbad7d` |
 
-## Latest events (last 12 of 1727)
+## Latest events (last 12 of 1732)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1716 | 2026-12-23T03:15:04Z | EVIDENCE_ARCHIVED | C009 | 10ep | None | ARCHIVED |
-| 1717 | 2026-12-23T03:15:04Z | CELL_ARCHIVED | C009 | 10ep | P0_s0 | ARCHIVED |
-| 1718 | 2026-12-23T03:15:04Z | CELL_ARCHIVED | C009 | 10ep | P3_s0 | ARCHIVED |
-| 1719 | 2026-12-23T03:15:04Z | GATE_EVALUATED | C009 | 10ep | None | STAGE_PASSED |
-| 1720 | 2026-12-23T03:15:04Z | DECISION_RECORDED | C009 | 10ep | None | STAGE_PASSED |
 | 1721 | 2026-12-23T03:15:04Z | GATE_PASSED | C009 | 10ep | None | STAGE_PASSED |
 | 1722 | 2026-12-23T03:15:04Z | CANDIDATE_PROMOTED | C009 | 10ep | None | STAGE_PASSED |
 | 1723 | 2026-12-23T03:15:14Z | STAGE_STARTED | C009 | 30ep | None | RUNNING |
@@ -102,6 +97,11 @@ Generated (snapshot): 2026-12-23T04:03:25Z
 | 1725 | 2026-12-23T03:15:14Z | CELL_STARTED | C009 | 30ep | P0_s0 | RUNNING |
 | 1726 | 2026-12-23T03:15:14Z | CELL_QUEUED | C009 | 30ep | P3_s0 | QUEUED |
 | 1727 | 2026-12-23T03:15:14Z | CELL_STARTED | C009 | 30ep | P3_s0 | RUNNING |
+| 1728 | 2026-12-23T04:12:02Z | CELL_COMPLETED | C009 | 30ep | P0_s0 | COMPLETED |
+| 1729 | 2026-12-23T04:12:02Z | CELL_COMPLETED | C009 | 30ep | P3_s0 | COMPLETED |
+| 1730 | 2026-12-23T04:12:02Z | STAGE_FINALIZED | C009 | 30ep | None | metrics_computed |
+| 1731 | 2026-12-23T04:12:02Z | EVIDENCE_GENERATING | C009 | 30ep | None | GENERATING |
+| 1732 | 2026-12-23T04:12:02Z | EVIDENCE_LOCAL_VALIDATED | C009 | 30ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

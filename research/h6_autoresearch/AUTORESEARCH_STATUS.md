@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T06:01:22Z
+Generated (snapshot): 2026-12-23T06:01:47Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T06:01:22Z
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T05:59:42Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T06:01:00Z |
+| heartbeat freshness | **FRESH** (age 47 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `278470a281a8` |
+| last_verified_live_commit (previous) | `d70e8ec494e3` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -88,22 +88,22 @@ Generated (snapshot): 2026-12-23T06:01:22Z
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 | D0018 | 2026-12-23T05:58:20Z | C010 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2ca43bc4a141` |
 
-## Latest events (last 12 of 3346)
+## Latest events (last 12 of 3410)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 3335 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3336 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3337 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3338 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3339 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3340 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3341 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3342 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3343 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3344 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3345 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3346 | 2026-12-23T06:00:56Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3399 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3400 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3401 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3402 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3403 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3404 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3405 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3406 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3407 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3408 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3409 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3410 | 2026-12-23T06:01:23Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

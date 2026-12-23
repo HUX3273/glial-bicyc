@@ -3,8 +3,8 @@
   "hold_reason": "",
   "hold_requested": false,
   "source": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\brain_control.json",
-  "stop_reason": "infra hardening controlled switch",
-  "stop_requested": true,
+  "stop_reason": "",
+  "stop_requested": false,
   "updated_at": null
  },
  "candidate_code_sha": null,
@@ -39,16 +39,21 @@
   }
  },
  "completed_cells": 2,
- "controller_run_id": "861e9b72680a417fb105a7d8a2c75838",
- "controller_status": "STOPPED",
+ "controller_run_id": "df3c50b8db4b47849324b84c71625964",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C020",
  "current_cell_status": "ARCHIVED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9c0b9216bfc7d068960aa168c3d1ab6ef09f495b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "current_error": "git read-tree --empty failed (5): ",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T17:36:02Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-23T17:57:20Z",
+ "last_event_log_rotation": {
+  "archive": "events_000000016225_20261223T173737Z.jsonl",
+  "last_seq": 16225,
+  "rotated_utc": "2026-12-23T17:37:37Z"
+ },
  "last_stage_gate": {
   "at": "2026-12-23T16:34:16Z",
   "candidate": "C019",
@@ -56,6 +61,12 @@
   "evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
   "gate_pass": false,
   "gate_policy": "v3_strict",
+  "reasons": [
+   "P0.d_A_inc not > 0 (-0.6756)",
+   "P0.d_A_last not > 0 (-0.2500)",
+   "P0.d_F_last not > 0 (-9.4800)",
+   "P3.d_A_inc not > 0 (-1.3682)"
+  ],
   "stage": "10ep",
   "vector": {
    "P0.d_A_inc": -0.6755555555555475,
@@ -67,13 +78,13 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T17:36:34Z",
+ "last_updated_utc": "2026-12-23T17:57:21Z",
  "last_verified_evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
- "last_verified_live_commit": "5ff63cabf64a28e2ecaa9d60fb46068a778e6d3d",
+ "last_verified_live_commit": "476d69dfe7e88b9c2c5f00b861155cad8d72a612",
  "last_verified_sync_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git read-tree --empty failed (5): ",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
@@ -90,5 +101,5 @@
    0
   ]
  },
- "total_cells": 2
+ "total_cells": 0
 }

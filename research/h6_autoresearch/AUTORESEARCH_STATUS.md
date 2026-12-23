@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T12:39:19Z
+Generated (snapshot): 2026-12-23T12:39:49Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T12:39:19Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T12:38:48Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T12:39:18Z |
+| heartbeat freshness | **FRESH** (age 32 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `192fa4509c4e` |
+| last_verified_live_commit (previous) | `29f22109e667` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T12:39:19Z
 |---|---|
 | current_candidate | **C016** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `1bb0b11cc14f75e7fe03ae6ace0679b1cccb4a23` |
+| direction / hypothesis | transport_composition / The deployed per-class normalized Mahalanobis readout is exactly invariant to a positive scalar covariance multiple, so repeated QMC-GC closure can accumulate s |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T12:39:19Z
 | C013 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C014 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C015 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
-| C016 | transport_composition | agent_waiting | - | - | - |  |
+| C016 | transport_composition | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -94,14 +94,10 @@ Generated (snapshot): 2026-12-23T12:39:19Z
 | D0023 | 2026-12-23T11:27:45Z | C015 | 10ep | STAGE_PASSED | 6 | `9eb9dcb0cda0` |
 | D0024 | 2026-12-23T12:20:45Z | C015 | 30ep | ALGORITHM_GATE_FAILED | 5 | `e046e0ba7c69` |
 
-## Latest events (last 12 of 10238)
+## Latest events (last 12 of 10242)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 10227 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
-| 10228 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
-| 10229 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
-| 10230 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 | 10231 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 | 10232 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 | 10233 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
@@ -110,6 +106,10 @@ Generated (snapshot): 2026-12-23T12:39:19Z
 | 10236 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 | 10237 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
 | 10238 | 2026-12-23T12:38:49Z | EVOLVE_TASK_WAITING | C016 | 10ep | None | WAITING |
+| 10239 | 2026-12-23T12:39:30Z | RESEARCH_MEMORY_SYNCED | C016 | 10ep | None | SYNCED |
+| 10240 | 2026-12-23T12:39:30Z | POSTMORTEM_RECORDED | C015 | 30ep | None | KNOWLEDGE_APPENDED |
+| 10241 | 2026-12-23T12:39:30Z | AGENT_OUTPUT_RECEIVED | C016 | 10ep | None | structured_output |
+| 10242 | 2026-12-23T12:39:31Z | CANDIDATE_CODE_COMMITTED | C016 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

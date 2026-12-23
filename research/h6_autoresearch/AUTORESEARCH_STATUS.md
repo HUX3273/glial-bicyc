@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T08:06:55Z
+Generated (snapshot): 2026-12-23T08:07:23Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T08:06:18Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-23T08:06:48Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ff8c1ad411a6` |
+| last_verified_live_commit (previous) | `19011d667d37` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P3.d_A_inc not > 0 (-0.3235); P3.d_A_last not > 0 (-0.5800); coverage P0 seed0 4/10 < 8/10 (80%) |
 
@@ -30,9 +30,9 @@ Generated (snapshot): 2026-12-23T08:06:55Z
 | candidate_code_sha | `d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7` |
 | direction / hypothesis | apg_long_horizon / Native APG refresh applies a uniform free-gain plasticity channel and a uniform old-class projector after transport, which can over-protect uncertain old-class  |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T07:34:45Z", "candidate": "C012", "decision_id": "D0020", "evidence_commit": "b092ee4432947bf5613a2bfdc7722eee5474f774", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -0.036932539682538845, "P0.d_A_last": -0.38000000000000256, "P0.d_F_last": 0.23000000000000043, "P3.d_A_inc": -0.32348913607891916, "P3.d_A_last": -0.5800000000000001, "P3.d_F_last": 0.3099999999999987}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-23T08:06:55Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 2 | `3e9b82384c21` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 2 | `3e9b82384c21` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -90,22 +90,22 @@ Generated (snapshot): 2026-12-23T08:06:55Z
 | D0019 | 2026-12-23T06:44:20Z | C011 | 10ep | ALGORITHM_GATE_FAILED | 6 | `939c22b819f1` |
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 
-## Latest events (last 12 of 6154)
+## Latest events (last 12 of 6160)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 6143 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6144 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6145 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6146 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6147 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6148 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6149 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6150 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
 | 6151 | 2026-12-23T08:06:25Z | RESEARCH_MEMORY_SYNCED | C013 | 10ep | None | SYNCED |
 | 6152 | 2026-12-23T08:06:25Z | POSTMORTEM_RECORDED | C012 | 10ep | None | KNOWLEDGE_APPENDED |
 | 6153 | 2026-12-23T08:06:25Z | AGENT_OUTPUT_RECEIVED | C013 | 10ep | None | structured_output |
 | 6154 | 2026-12-23T08:06:26Z | CANDIDATE_CODE_COMMITTED | C013 | 10ep | None | IMPLEMENTATION_READY |
+| 6155 | 2026-12-23T08:06:56Z | STATE_TRANSITION | C013 | 10ep | None | RUNNING_10EP |
+| 6156 | 2026-12-23T08:06:56Z | CELL_QUEUED | C013 | 10ep | P0_s0 | QUEUED |
+| 6157 | 2026-12-23T08:06:56Z | CELL_STARTED | C013 | 10ep | P0_s0 | RUNNING |
+| 6158 | 2026-12-23T08:06:56Z | CELL_QUEUED | C013 | 10ep | P3_s0 | QUEUED |
+| 6159 | 2026-12-23T08:06:56Z | CELL_STARTED | C013 | 10ep | P3_s0 | RUNNING |
+| 6160 | 2026-12-23T08:06:56Z | STAGE_STARTED | C013 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

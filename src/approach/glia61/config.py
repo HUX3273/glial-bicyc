@@ -356,7 +356,8 @@ def candidate_h6_config(name: str):
                       fisher_reg_rel=0.05, fisher_cover=0.90,
                       use_adaptive_rank=True, min_rank=2, max_rank=12,
                       use_soft_spectral_mask=True,
-                      quadrature_state_mode="qmc_gaussian_closure"),
+                      quadrature_state_mode="qmc_gaussian_closure",
+                      use_amap_separability_apg=True, amap_separability_scale=1.0),
     }
     if key not in table:
         raise ValueError(

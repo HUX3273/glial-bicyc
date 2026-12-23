@@ -130,10 +130,47 @@ class H6InvariantConfig:
     # Appended last to preserve positional dataclass layout.
     quadrature_state_mode: str = "off"
 
+    # C009 (direction F, source-grounded): gate APG old-class gradient
+    # suppression by the readout-relevant loss of old-class Fisher separability
+    # induced by the A-map, r = tr(S_b)/(tr(S_b)+tr(S_w)),
+    # loss = clip(1 - r'/r, 0, 1).  Because loss in [0,1], the exposure gain
+    # g = 1/(1+c*loss) has a natural positive floor (0.5 at c=1) and does not
+    # collapse on long chains the way C008's raw-displacement drift did.
+    use_amap_separability_apg: bool = False
+    amap_separability_scale: float = 1.0
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
+
+def amap_separability_loss(old_means, new_means, old_covs):
+    """Relative loss of stored old-class Fisher separability after A-map transport.
+
+    Uses only stored old-class sufficient statistics: between-class scatter
+    tr(S_b) of the centred class means and within-class scatter tr(S_w) from
+    the stored covariances.  Returns a bounded value in [0, 1]; 0 means the
+    A-map preserved (or improved) old-class separability relative to spread.
+    """
+    with torch.no_grad():
+        om = torch.as_tensor(old_means, dtype=torch.float32)
+        nm = torch.as_tensor(new_means, dtype=torch.float32)
+        oc = torch.as_tensor(old_covs, dtype=torch.float32)
+        if om.numel() == 0 or nm.shape != om.shape or oc.shape[0] != om.shape[0]:
+            return 0.0
+        n_c = max(1, int(om.shape[0]))
+        mc = om - om.mean(0, keepdim=True)
+        mnc = nm - nm.mean(0, keepdim=True)
+        sb = float((mc * mc).sum().item()) / n_c
+        sbn = float((mnc * mnc).sum().item()) / n_c
+        sw = float(torch.diagonal(oc, dim1=-2, dim2=-1).sum().item()) / n_c
+        eps = 1e-8 * max(1.0, sb + sw)
+        r_before = sb / (sb + sw + eps)
+        r_after = sbn / (sbn + sw + eps)
+        if r_before <= 0.0:
+            return 0.0
+        return float(max(0.0, min(1.0, 1.0 - r_after / r_before)))
+
 
 def compute_effective_rank(features: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """Participation Ratio: (sum sigma^2)^2 / sum sigma^4, in [1, min(B,D)]."""
@@ -1008,6 +1045,14 @@ class H6InvariantHooks:
             z_old, z_new, old_means_prev, old_means_curr)
 
     # -- Domain IV: APG / Bayes calibration ---------------------------------
+    def amap_apg_separability_gain(self, sep_loss: float) -> float:
+        """Bounded APG old-class protection gain in [1/(1+c), 1] from separability loss."""
+        if self.cfg is None or not getattr(self.cfg, "use_amap_separability_apg", False):
+            return 1.0
+        c = max(0.0, float(getattr(self.cfg, "amap_separability_scale", 1.0)))
+        loss = max(0.0, min(1.0, float(sep_loss)))
+        return 1.0 / (1.0 + c * loss)
+
     def adaptive_old_k(self, num_old_classes: int) -> Optional[int]:
         if self.readout is None or not self.cfg.use_adaptive_old_k:
             return None

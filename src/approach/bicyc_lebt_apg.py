@@ -41,7 +41,7 @@ from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.dose_schedule import frac_dose
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
-from approach.h6_invariant_ops import H6InvariantHooks
+from approach.h6_invariant_ops import H6InvariantHooks, amap_separability_loss
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 
@@ -468,7 +468,11 @@ class Appr(LEBTAppr, APGAppr):
             P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
             Q = self._apg_old_q
-            P_old = np.eye(dim) - self.apg_old_proj * (Q @ Q.T)
+            _proj = float(self.apg_old_proj)
+            _hooks = getattr(self, "_h6_hooks", None)
+            if _hooks is not None and getattr(_hooks.cfg, "use_amap_separability_apg", False):
+                _proj *= float(getattr(self, "_h6_apg_exposure_gain", 1.0))
+            P_old = np.eye(dim) - _proj * (Q @ Q.T)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
         return P
 
@@ -518,4 +522,29 @@ class Appr(LEBTAppr, APGAppr):
             after_mu = self.means[:old_n].detach()
             after_cov = self.covs[:old_n].detach()
             self._glia40.on_adaptation(old_mu, old_cov, after_mu, after_cov)
+        # C009 (direction F): gate APG old-class protection by the relative
+        # loss of stored old-class Fisher separability caused by A-map transport.
+        # A bounded loss in [0,1] gives a bounded exposure gain, preventing the
+        # long-horizon A_last/A_inc collapse seen in C008.
+        _hooks = getattr(self, "_h6_hooks", None)
+        if (_hooks is not None and old_mu is not None
+                and getattr(_hooks.cfg, "use_amap_separability_apg", False)):
+            try:
+                _after_mu = self.means[:old_n].detach()
+                _sep_loss = amap_separability_loss(old_mu, _after_mu, old_cov)
+                _gain = _hooks.amap_apg_separability_gain(_sep_loss)
+                self._h6_apg_sep_loss = float(_sep_loss)
+                self._h6_apg_exposure_gain = float(_gain)
+                self._h6_apg_exposure_events = int(
+                    getattr(self, "_h6_apg_exposure_events", 0)) + 1
+                self._apg_emit({
+                    "event": "h6_apg_separability",
+                    "task": int(t),
+                    "sep_loss": float(_sep_loss),
+                    "exposure_gain": float(_gain),
+                    "apg_old_proj_eff": float(self.apg_old_proj) * float(_gain),
+                    "exposure_events": int(self._h6_apg_exposure_events),
+                })
+            except Exception as _exc:  # diagnostics never break training
+                print(f"[h6-c009] apg separability telemetry skipped: {_exc!r}", flush=True)
         return out

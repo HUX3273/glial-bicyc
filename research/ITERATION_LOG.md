@@ -4991,3 +4991,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **Gate 结果（v3_strict）。** P0 A_last 17.910 (Δ+0.380)、A_inc 29.833 (Δ−0.261)、F_last 15.790 (Δ−5.550)，coverage 5/10；P3 A_last 7.820 (Δ+0.400)、A_inc 21.120 (Δ+0.172)、F_last 19.560 (Δ−6.780)，coverage 10/20；`search_score=−1.939702`，`ALGORITHM_GATE_FAILED`。v2 决策绑定已落盘（decision `D0030` 含 `experiment_identity_hash=bf1aab3b…`、`decision_vector_sha256=81eb04ca…`、`gate_policy_hash`、`gate_implementation_sha256`、`metrics_sha256` 等）；旧规范 C020 决策 `D0029` 无这些字段，符合“C020 旧规范、C021 起新规范”。
 
 **过程异常记录。** 05:10 首次领取 C021 的 Worker 会话在 claim 后被平台取消（`stopReason=cancelled`，未改任何候选文件），留下 stale claim（generation 1）与临时文件 `.claim_C021.json`；已手动将该 task lease 过期并用 `reclaim_stale` 回收（generation→2，旧 token 失效）并删除临时文件。06:10 槽位新会话（gen 3）重新领取并提交。generation fencing 与 decision/identity 哈希均按预期工作。
+
+---
+
+## 2026-12-24 C022：融合 C021 复盘，方向 D 判别 SNR 加权 LEBT 路由软掩码已实现并提交；等待 Controller 10ep
+
+**任务与身份。** `evolve_C022_01_1fbc2cf6` 一次领取（gen 1，claim_token 有效）并一次提交成功，`ok=true`，任务状态 `done`。候选分支 `ar/C022-10ep`，候选提交 `e749d243`，父提交 `7dfec3241f237c271ae61f773497d01d52c36b6f`（C015），运行时 variant 为 `H6-AR`。候选卡 `research/h6_autoresearch/candidate_cards/C022.md`。
+
+**C021 复盘（已并入候选卡）。** C021（`968a0f5edbf3`，方向 C 局部 Jacobian 协方差闭包）10ep seed0：P0 d_A_last=+0.380 / d_A_inc=−0.260504 / d_F_last=−5.55，coverage 5/10；P3 d_A_last=+0.400 / d_A_inc=+0.172290 / d_F_last=−6.78，coverage 10/20，`ALGORITHM_GATE_FAILED`。决定性信号是逐任务 terminal delta 形状：早期任务大幅为负（P0 task0 −6.3、task1 −3.5、task5 −2.4），仅最新任务为正，复现 C019 的保持崩溃形态。两个数学上不同的协方差闭包替换（C019 全局仿射、C021 局部切空间 `J^T Sigma J`）都使 F_last 与终端覆盖恶化、却保住最新任务精度——这是跨候选证据：within-class 协方差闭包不是绑定缺陷。C022 因此放弃方向 C，回到方向 D。仅有 10ep 单 seed 证据，无 30ep/200ep/seed1，不作跨 seed 或统计显著性断言。
+
+**新机制（方向 D，尚未官方验证）。** C003 旧空间 soft spectral mask 此前用 whitened 谱相对特征值 `rel_j=ev_j/ev_0` 加权，但 whitened Fisher 助手返回 `U=svd(V).U`，列序不保证与 `rel_j` 对齐（C012 已指出），且长程 within-class 协方差膨胀使 whitened 谱平坦化（C017 实测 old_basis_rank 7→9、entropy 1.859→2.117、P_D_trace 33.85→27.99），soft mask 退化为近等权、`P_D` 保护被摊薄到高噪声方向。C022 只改路由**能量加权统计量**：保留父基方向 `U` 与秩 `k` 不变，把 soft mask 权重从 whitened `rel_j` 换成每个方向在**原始特征坐标**的判别信噪比 `s_j=b_j/(b_j+w_j)`（复用 `apg_support_confidence`），函数形式不变。这是 Domain-I 路由能量分配算子，与 C014 的 Domain-IV APG 梯度置信门、C007/C012 的 whitening/排序、C017 的时间惯性都是不同对象，非简单堆叠。H6-AR-only 开关 `use_snr_spectral_mask`，fail-closed 回退父权重，`lebt` 记录新增 `c022_snr_mask_active/c022_snr_fallback/c022_snr_top5/c022_snr_mean`。
+
+**验证（训练服务器 CPU，jittor_env，未占 GPU）。** 隔离目录 `/tmp/c022_run`：7 C022 + 9 C015 父机制 + 9 r341_pgq 测试全过；`py_compile` 与 `git diff --check` 通过；候选卡 mechanism JSON 可解析；受保护路径零改动。精确五个改动文件：`glia61/config.py`、`h6_invariant_ops.py`、`lebt_controller.py`、`candidate_cards/C022.md`、`test_h6_c022_snr_spectral_mask.py`。受控消融 `use_snr_spectral_mask=False` 即恢复父 whitened 谱软掩码。下一步仅为 Controller 标准 10ep P0/P3 seed0；不得以局部 CPU 测试替代算法验收。

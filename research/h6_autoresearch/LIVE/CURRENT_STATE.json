@@ -7,47 +7,47 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+ "candidate_direction": null,
+ "candidate_hypothesis": null,
  "cells": {
-  "10ep": {
+  "30ep": {
    "P0_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P0_s0",
-    "epochs": 10,
+    "epochs": 30,
     "error": null,
     "protocol": "P0",
     "seed": 0,
-    "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "77ecf575e83b3a62577eb897299c5866f43bf2cb",
-    "updated_utc": "2026-12-23T16:34:16Z"
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T19:04:42Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P3_s0",
-    "epochs": 10,
+    "epochs": 30,
     "error": null,
     "protocol": "P3",
     "seed": 0,
-    "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "77ecf575e83b3a62577eb897299c5866f43bf2cb",
-    "updated_utc": "2026-12-23T16:34:16Z"
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T19:04:42Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "38fd4f407bb04b69aab42fd55b70ea05",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C020",
- "current_cell_status": "ARCHIVED",
- "current_error": "git read-tree --empty failed (5): ",
- "current_protocol": "P3",
+ "controller_status": "ARCHIVING_30EP",
+ "current_candidate": "C900",
+ "current_cell_status": "RUNNING",
+ "current_error": "unexpected protocols []",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
+ "current_stage": "30ep",
+ "evidence_sync_status": "SYNC_PENDING",
  "heartbeat_utc": "2026-12-23T19:03:22Z",
  "last_event_log_rotation": {
   "archive": "events_000000016225_20261223T173737Z.jsonl",
@@ -78,16 +78,16 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T19:03:41Z",
+ "last_updated_utc": "2026-12-23T19:05:07Z",
  "last_verified_evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
- "last_verified_live_commit": "ad8041f127bc7b813c03f30a34de280cda9f12ee",
+ "last_verified_live_commit": "cadb73a603b737bc350d46b3e620636888dd8666",
  "last_verified_sync_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
- "parent_candidate": "C015",
+ "parent_candidate": null,
  "schema_version": 1,
  "stage_seed_policy": {
   "10ep": [
@@ -101,5 +101,5 @@
    0
   ]
  },
- "total_cells": 0
+ "total_cells": 2
 }

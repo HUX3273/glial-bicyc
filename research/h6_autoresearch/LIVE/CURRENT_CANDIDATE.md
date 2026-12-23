@@ -1,9 +1,15 @@
-# Candidate C020
+# Candidate C900
 
-- status: `agent_waiting`  stage_status: `agent_task_queued`
-- direction: `a_map_continuity`  gate_policy: `v3_strict`
-- parent: `C015` (C020)  parent_sha: `7dfec3241f23`
-- branch: `ar/C020-10ep`  candidate_code_sha: `None`
-- hypothesis: [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries
-- created_utc: 2026-12-23T16:35:09Z  updated_utc: 2026-12-23T16:35:10Z
+- status: `stage30_running`  stage_status: `SYNC_PENDING`
+- direction: `None`  gate_policy: `v2`
+- parent: `None` (C900)  parent_sha: `None`
+- branch: `None`  candidate_code_sha: `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`
+- hypothesis: 
+- created_utc: None  updated_utc: 2026-12-23T19:04:42Z
+
+## 30ep cells
+| cell | protocol | seed | state | attempt | sha |
+|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 3 | `` |
+| P3_s0 | P3 | 0 | RUNNING | 3 | `` |
 

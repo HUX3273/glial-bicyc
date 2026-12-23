@@ -24,7 +24,8 @@ This file only indexes candidates, identities and outcomes.
 | C015 | C009 | a_map_continuity | stage30_failed | `7dfec3241f23` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |
 | C016 | C015 | transport_composition | stage10_failed | `1bb0b11cc14f` | ALGORITHM_GATE_FAILED | - | - |
 | C017 | C015 | lebt_basis_geometry | stage10_failed | `7eb00c998702` | ALGORITHM_GATE_FAILED | - | - |
-| C018 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - |
+| C018 | C015 | apg_long_horizon | stage10_failed | `e98efa7382d4` | ALGORITHM_GATE_FAILED | - | - |
+| C019 | C015 | open_direction | agent_waiting | `-` | - | - | - |
 
 ## Evidence locations
 
@@ -48,3 +49,4 @@ This file only indexes candidates, identities and outcomes.
 | C015 | 30ep | `e046e0ba7c69c015d7ebe9968b6ba2fbd91d254d` | 14 |
 | C016 | 10ep | `4d6f0612283e19c912892b7dc450ab34a05355d7` | 14 |
 | C017 | 10ep | `b18e4a1cdda921af97b372a889c174aff7b065d6` | 14 |
+| C018 | 10ep | `684e25f82517053e37f0aa06a4a034abe4182552` | 14 |

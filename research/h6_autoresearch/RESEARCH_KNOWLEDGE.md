@@ -184,3 +184,54 @@ hypothesis and unresolved question.  Raw matrices remain on
 ### Do not repeat
   - 不要重复 C008 的原始位移单调衰减 g=1/(1+delta) 并声称其能稳定 200ep A_last/A_inc。
   - 不要只以 30ep 覆盖达标推断 200ep 终验。
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C009 sha=5fac8b01e595bef63de7927a7129881fb005834d -->
+## C009 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T02:33:28Z)
+
+### Prior validated facts cited
+  - C008 passed 10ep and 30ep and improved F_last at 200ep on both protocols and both seeds, but failed 200ep final acceptance because A_last/A_inc regressed consistently.
+  - Raw displacement grows monotonically with A-map hops, so an unbounded gain cannot protect final accuracy on long chains.
+
+### New hypotheses (unvalidated)
+  - Old-class Fisher separability loss relative to within-class spread is a readout-relevant gate for APG exposure.
+  - A bounded gain in [0.5,1] induced by ell in [0,1] preserves A_last/A_inc while retaining part of C008 retention benefit.
+
+### Unresolved questions
+  - Whether sep_loss remains non-zero and varying across boundaries on P0/P3.
+  - Whether c=1.0 is the right coupling for 200ep final acceptance.
+
+### Do not repeat
+  - Do not repeat C008 raw-displacement gating g=1/(1+d/sigma) and claim 200ep A_last/A_inc stability.
+  - Do not treat generic apg activation counts as mechanism effectiveness evidence; inspect h6_apg_separability records.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C009 stage=30ep verdict=ALGORITHM_GATE_FAILED sha=5fac8b01e595bef63de7927a7129881fb005834d -->
+## C009 — 30ep: ALGORITHM_GATE_FAILED (2026-12-23T04:22:58Z)
+
+**Analysis summary:** C009 以旧类 Fisher 判别性相对损失门控 APG 旧类保护，10ep seed0 六项全正（P0 +1.340/+0.434/+1.660，覆盖 7/10；P3 +1.850/+0.885/+0.500，覆盖 15/20），但 30ep seed0 P0 覆盖回落至 4/10（<0.50 确认下限），P0 A_last -0.080、F_last -0.310，P3 仍三项正且覆盖 14/20。证据包 022cd58e2e0c 的 14 个文件 SHA-256 与清单一致，机制激活但目标未兑现。结论是：仅调节下游 APG 暴露（无论 C008 位移门控还是 C009 判别性损失门控）都不足以消除 P0 长程覆盖瓶颈；问题需要回溯到边界处的 A-map 输运本身。
+
+### Validated facts / experimental observations
+  - C009 10ep seed0 六项全正并通过 screening；30ep seed0 四项为正但 P0 覆盖 4/10 触发 catastrophic coverage 与 P0 coverage 两条 gate reason。
+  - C009 30ep P0 A_last -0.080、A_inc +0.258、F_last -0.310；P3 A_last +1.410、A_inc +0.306、F_last +0.450，覆盖 14/20。
+  - C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。
+### Falsified hypotheses
+  - 以旧类 Fisher 判别性相对损失门控 APG 暴露可修复 P0 30ep 覆盖崩溃的假设被 C009 结果 falsify。
+  - 10ep 六项全正可预测 30ep P0 覆盖稳定的推断对 C009 不成立。
+### Active but ineffective mechanisms
+  - C009 的 h6_apg_separability 门控路径已激活，但未改善 P0 30ep 终端覆盖，就候选卡目标而言是 active but ineffective。
+### Short-horizon vs long-horizon behavior
+  - P0 从 10ep 的六项全正、7/10 覆盖退化为 30ep 的 4/10 覆盖与两项负 delta；P3 从 15/20 变为 14/20 且保持全正。
+### Protocol P0 vs P3 differences
+  - P0（10 类/边界、9 边界）的覆盖崩溃与 P3（5 类/边界、19 边界）的稳健形成鲜明对照，指向边界处新任务能量与旧记忆重叠程度的差异。
+### Lessons
+  - 下游 APG 暴露门控（C008 位移、C009 判别性损失）连续未能修复 P0 覆盖，下一步应转向边界处 A-map 输运算子本身。
+  - P0 30ep 覆盖反复在 4/10 与 5/10 之间徘徊，是绑定约束；10ep 全正不能替代 30ep 覆盖与符号稳定性检查。
+  - 融合 evolve 任务首次在 C009 失败后正确创建（C010），复盘与新候选在同一任务中完成。
+### Unresolved questions
+  - 边界处旧/新重叠 ov_new 在 P0 与 P3 的定量分布是否解释覆盖差异。
+  - 衰减重叠模态的 A-map 输运强度能否同时保住 P0 覆盖与 P3 正收益。
+### Recommended next research directions
+  - 方向 A：在 lebt_controller.build() 构造 M_A 时按 ov_new 衰减重叠模态的输运强度，避免旧支持被拖入新任务判别子空间。
+### Do not repeat
+  - 不要重复 C008 原始位移门控或 C009 判别性损失门控并声称其能修复 P0 30ep 覆盖。
+  - 不要用 10ep 全正推断 30ep 或 200ep 收益；不要用单 seed 声称跨种子稳健性。

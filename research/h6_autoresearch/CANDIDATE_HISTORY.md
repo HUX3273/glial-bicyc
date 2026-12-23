@@ -14,6 +14,9 @@ This file only indexes candidates, identities and outcomes.
 | C005 | foundation+repair | a_map_continuity | stage30_failed | `b5fbe4b52064` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |
 | C006 | foundation+repair | transport_composition | paused_policy_update | `-` | - | - | - |
 | C007 | foundation+repair | lebt_basis_geometry | stage30_failed | `ef8aefd15798` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |
+| C008 | C007 | apg_long_horizon | stage200_failed | `62a490453733` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED |
+| C009 | C007 | open_direction | stage30_failed | `5fac8b01e595` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |
+| C010 | C009 | a_map_continuity | agent_waiting | `-` | - | - | - |
 
 ## Evidence locations
 
@@ -23,3 +26,8 @@ This file only indexes candidates, identities and outcomes.
 | C005 | 30ep | `7ba6945644a35bd7d19537e0af843588134b5137` | 38 |
 | C007 | 10ep | `92bcdb93f966185883f8c0eb2f944fdd38c2bfa8` | 14 |
 | C007 | 30ep | `4de37f28891701d87d9f83383cbbd88d2d45283b` | 14 |
+| C008 | 10ep | `25e9d8e4cd9c5c8eb196f166c1886be76cad9207` | 14 |
+| C008 | 200ep | `3e7d1833531e20619d373dd777c42ee1a5e1b508` | 24 |
+| C008 | 30ep | `0235ce71b6692c6b9623457cb194360cee235925` | 14 |
+| C009 | 10ep | `059b6ccbad7d97ceeb7da64ecf36f3a7e56777e0` | 14 |
+| C009 | 30ep | `022cd58e2e0c4b4826daebe64b31d5c86bcc45dc` | 14 |

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T04:23:26Z
+Generated (snapshot): 2026-12-23T04:23:44Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
+| controller_status | **RUNNING_10EP** |
 | heartbeat_utc | 2026-12-23T04:23:08Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5182329d5b0b` |
+| last_verified_live_commit (previous) | `a3297f2a6321` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799999999999983, "d_F_last": -0.3100000000000005}, "P3": {"d_A_inc": 0.3064689008961352, "d_A_last": 1.4100000000000001, "d_F_last": 0.4499999999999993}} |
 
@@ -30,9 +30,9 @@ Generated (snapshot): 2026-12-23T04:23:26Z
 | candidate_code_sha | `3b9166d167618cfd056efc5d029b71eea9342758` |
 | direction / hypothesis | a_map_continuity / Attenuating the boundary-local A-map transport mask on spectral modes where the incoming task energy overlaps consolidated old memory prevents old-class support |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T04:12:37Z", "candidate": "C009", "decision_id": "D0017", "evidence_commit": "022cd58e2e0c4b4826daebe64b31d5c86bcc45dc", "gate_pass": false, "gate_policy": "v2", "stage": "30ep", "vector": {"P0.d_A_inc": 0.25755158730157746, "P0.d_A_last": -0.0799999999999983, "P0.d_F_last": -0.3100000000000005, "P3.d_A_inc": 0.3064689008961352, "P3.d_A_last": 1.4100000000000001, "P3.d_F_last": 0.4499999999999993}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-23T04:23:26Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `5fac8b01e595` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `5fac8b01e595` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -87,22 +87,22 @@ Generated (snapshot): 2026-12-23T04:23:26Z
 | D0016 | 2026-12-23T03:15:04Z | C009 | 10ep | STAGE_PASSED | 6 | `059b6ccbad7d` |
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 
-## Latest events (last 12 of 3096)
+## Latest events (last 12 of 3102)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 3085 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3086 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3087 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3088 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3089 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3090 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3091 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3092 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3093 | 2026-12-23T04:23:06Z | RESEARCH_MEMORY_SYNCED | C010 | 10ep | None | SYNCED |
 | 3094 | 2026-12-23T04:23:06Z | POSTMORTEM_RECORDED | C009 | 30ep | None | KNOWLEDGE_APPENDED |
 | 3095 | 2026-12-23T04:23:06Z | AGENT_OUTPUT_RECEIVED | C010 | 10ep | None | structured_output |
 | 3096 | 2026-12-23T04:23:07Z | CANDIDATE_CODE_COMMITTED | C010 | 10ep | None | IMPLEMENTATION_READY |
+| 3097 | 2026-12-23T04:23:44Z | STATE_TRANSITION | C010 | 10ep | None | RUNNING_10EP |
+| 3098 | 2026-12-23T04:23:44Z | CELL_QUEUED | C010 | 10ep | P0_s0 | QUEUED |
+| 3099 | 2026-12-23T04:23:44Z | CELL_STARTED | C010 | 10ep | P0_s0 | RUNNING |
+| 3100 | 2026-12-23T04:23:44Z | CELL_QUEUED | C010 | 10ep | P3_s0 | QUEUED |
+| 3101 | 2026-12-23T04:23:44Z | CELL_STARTED | C010 | 10ep | P3_s0 | RUNNING |
+| 3102 | 2026-12-23T04:23:44Z | STAGE_STARTED | C010 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

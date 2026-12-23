@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T17:08:08Z
+Generated (snapshot): 2026-12-23T17:08:09Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-23T17:08:08Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T17:06:32Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T17:07:54Z |
+| heartbeat freshness | **FRESH** (age 78 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `3aa4878eb544` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_39195947 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git dfd68f7569d551b0c9cb762be8087dcfb935d1b3:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
  |
 
 ## Current candidate & experiment
@@ -99,22 +100,22 @@ Generated (snapshot): 2026-12-23T17:08:08Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 15409)
+## Latest events (last 12 of 15422)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 15398 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15399 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15400 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15401 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15402 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15403 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15404 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15405 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15406 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15407 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15408 | 2026-12-23T17:06:34Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15409 | 2026-12-23T17:06:35Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15411 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15412 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15413 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15414 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15415 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15416 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15417 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15418 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15419 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15420 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15421 | 2026-12-23T17:08:09Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15422 | 2026-12-23T17:09:12Z | LIVE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

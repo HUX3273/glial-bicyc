@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "65fee95bb5325aa1ebcc91593894e1c94230e8cc",
-    "updated_utc": "2026-12-23T06:44:20Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T06:53:06Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "65fee95bb5325aa1ebcc91593894e1c94230e8cc",
-    "updated_utc": "2026-12-23T06:44:20Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T06:53:06Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "7efab6ece7e24d9e814827e740cf50ba",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C012",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T06:52:06Z",
+ "heartbeat_utc": "2026-12-23T06:53:08Z",
  "last_stage_gate": {
   "at": "2026-12-23T06:44:20Z",
   "candidate": "C011",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T06:52:38Z",
+ "last_updated_utc": "2026-12-23T06:53:08Z",
  "last_verified_evidence_commit": "939c22b819f11edd1f5dc1c57457f2950d3161ee",
- "last_verified_live_commit": "3abac0971ac5b4354a0ac71d1d6af330caa94b64",
+ "last_verified_live_commit": "1fa7430f27aeb1c73ce1e504f5516f352236e078",
  "last_verified_sync_commit": "939c22b819f11edd1f5dc1c57457f2950d3161ee",
  "live_sync_error": null,
  "live_sync_pending": false,

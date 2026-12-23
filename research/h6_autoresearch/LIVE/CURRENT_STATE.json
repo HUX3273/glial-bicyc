@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7",
-    "updated_utc": "2026-12-23T08:48:59Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T09:15:03Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7",
-    "updated_utc": "2026-12-23T08:48:59Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T09:15:03Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "f3d8207778c54d7ba58aa8a7b8896eb5",
- "controller_status": "ERROR_RECOVERY",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C014",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": "[WinError 5] 拒绝访问。: 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json.tmp' -> 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json'",
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T09:13:51Z",
+ "heartbeat_utc": "2026-12-23T09:15:09Z",
  "last_stage_gate": {
   "at": "2026-12-23T08:48:59Z",
   "candidate": "C013",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T09:14:39Z",
+ "last_updated_utc": "2026-12-23T09:15:09Z",
  "last_verified_evidence_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
- "last_verified_live_commit": "ae388ea4faae35003ffda860836fb701612041b7",
+ "last_verified_live_commit": "cb0e91a06043a12afac54d77db3e0f9b08eb1d6a",
  "last_verified_sync_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
  "live_sync_error": null,
  "live_sync_pending": false,

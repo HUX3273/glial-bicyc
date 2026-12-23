@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T02:32:07Z
+Generated (snapshot): 2026-12-23T02:32:47Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T02:32:07Z
 |---|---|
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
 | controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-23T02:31:30Z |
+| heartbeat_utc | 2026-12-23T02:32:20Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `dc8275291587` |
+| last_verified_live_commit (previous) | `7a1ae1f06d19` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep validation failure INFRA_RETRYING attempt=2; retry same candidate |
 
@@ -78,11 +78,10 @@ Generated (snapshot): 2026-12-23T02:32:07Z
 | D0014 | 2026-12-22T16:09:30Z | C008 | 30ep | STAGE_PASSED | 4 | `0235ce71b669` |
 | D0015 | 2026-12-23T02:13:00Z | C008 | 200ep | ALGORITHM_GATE_FAILED | 2 | `3e7d1833531e` |
 
-## Latest events (last 12 of 1699)
+## Latest events (last 12 of 1700)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1688 | 2026-12-23T02:30:30Z | CELL_QUEUED | C900 | 30ep | P0_s0 | QUEUED |
 | 1689 | 2026-12-23T02:30:30Z | CELL_STARTED | C900 | 30ep | P0_s0 | RUNNING |
 | 1690 | 2026-12-23T02:30:30Z | CELL_QUEUED | C900 | 30ep | P3_s0 | QUEUED |
 | 1691 | 2026-12-23T02:30:30Z | CELL_STARTED | C900 | 30ep | P3_s0 | RUNNING |
@@ -94,6 +93,7 @@ Generated (snapshot): 2026-12-23T02:32:07Z
 | 1697 | 2026-12-23T02:31:00Z | STATE_TRANSITION | C009 | 200ep | None | IDLE |
 | 1698 | 2026-12-23T02:31:00Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
 | 1699 | 2026-12-23T02:32:07Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
+| 1700 | 2026-12-23T02:32:47Z | AGENT_TASK_WAITING | C009 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

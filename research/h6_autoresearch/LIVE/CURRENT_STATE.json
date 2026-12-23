@@ -10,120 +10,44 @@
  "candidate_direction": "open_direction",
  "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
  "cells": {
-  "10ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 10,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-22T15:19:08Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 10,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-22T15:19:08Z"
-   }
-  },
-  "200ep": {
-   "P0_s0": {
-    "attempt": 2,
-    "cell_id": "P0_s0",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-23T02:13:00Z"
-   },
-   "P0_s1": {
-    "attempt": 2,
-    "cell_id": "P0_s1",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P0",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-23T02:13:00Z"
-   },
-   "P3_s0": {
-    "attempt": 2,
-    "cell_id": "P3_s0",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-23T02:13:00Z"
-   },
-   "P3_s1": {
-    "attempt": 2,
-    "cell_id": "P3_s1",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P3",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-23T02:13:00Z"
-   }
-  },
   "30ep": {
    "P0_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P0_s0",
     "epochs": 30,
     "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-22T16:09:30Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T02:30:30Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P3_s0",
     "epochs": 30,
     "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "62a49045373393febba2f62e9998c1d801bf4950",
-    "updated_utc": "2026-12-22T16:09:30Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-23T02:30:30Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_run_id": "5c02d4dab84243339ee9a5f3951f964b",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "completed_cells": 0,
+ "controller_run_id": "06074d05c6544c51aa1efe84af86d061",
+ "controller_status": "IDLE",
  "current_candidate": "C009",
- "current_cell_status": "ARCHIVED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 65fc60ae8bf3aaa9e9a2085e4df9fa7344ba0562:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
- "current_protocol": "P3",
- "current_seed": 0,
+ "current_cell_status": null,
+ "current_error": "30ep validation failure INFRA_RETRYING attempt=2; retry same candidate",
+ "current_protocol": null,
+ "current_seed": null,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T02:30:00Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-23T02:31:30Z",
  "last_stage_gate": {
   "at": "2026-12-23T02:13:00Z",
   "candidate": "C008",
@@ -131,6 +55,12 @@
   "evidence_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
   "gate_pass": false,
   "gate_policy": "v2",
+  "reasons": [
+   "P0.d_A_inc not > 0 (-0.2543)",
+   "P0.d_A_last not > 0 (-1.4750)",
+   "P3.d_A_inc not > 0 (-0.8933)",
+   "P3.d_A_last not > 0 (-0.7200)"
+  ],
   "stage": "200ep",
   "vector": {
    "P0.d_A_inc": -0.2543115079365208,
@@ -142,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T02:30:00Z",
+ "last_updated_utc": "2026-12-23T02:31:30Z",
  "last_verified_evidence_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
- "last_verified_live_commit": "ab8726a168e80c80b45d342107354a86f15cc996",
+ "last_verified_live_commit": "02b2c5a68bbaf95e8227c131997d3d2a5af08dc3",
  "last_verified_sync_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
  "live_sync_error": null,
  "live_sync_pending": false,

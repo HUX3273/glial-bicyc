@@ -833,3 +833,130 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - Do not treat generic apg/lebt/pgq diag_counts or config switches as proof that the new calibrated P_old channel executed; require pold_weight_* counters and support_events.
   - Do not tune P0/P3-specific task indices, protocol labels, or fixed epoch/task schedules; no task ID or future state may enter the weights.
   - Do not combine C015 with previously closed affine-support-anchor, SGCP/ODGP/SBGCP/LBMT-RMT, plain momentum, or PGQ-persistence families.
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C015 sha=7dfec3241f237c271ae61f773497d01d52c36b6f -->
+## C015 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T10:52:03Z)
+
+### Prior validated facts cited
+  - C014 official 10ep seed0 result failed only on coverage P3 15/20 < 16/20: P0 d_A_last=+1.420, d_A_inc=+0.4587619048, d_F_last=+1.760, coverage 8/10; P3 d_A_last=+1.680, d_A_inc=+0.8955190473, d_F_last=+0.490, coverage 15/20.
+  - C014's support mechanism actually executed: support_installed=1 for all 9 P0 and 19 P3 post-task-0 boundaries, support_events 153/152, free_gain_removed_total 7.7716/18.6261, and non-constant raw support confidence with boundary means 0.180-0.329 (P0) and 0.152-0.432 (P3).
+  - C014 improved P0 coverage from C009/C013's 7/10 to 8/10 but left P3 coverage at 15/20; relative to C009/C013, P3 d_A_last fell +1.850 to +1.680 and P3 task 10 flipped +0.60 to -0.60 while d_A_inc rose +0.885 to +0.896.
+  - Raw absolute confidence after early tasks averaged about 0.15-0.19, collapsing P_old's protection multiplier to roughly one fifth of C009's uniform protection; free-gain trace removal stayed <=1.5% per refresh.
+  - C015's calibrated weights satisfy max_j w_j=1; in a fixture raw [0.16,0.04,0.08] maps to [1.0,0.25,0.5], and remote jittor_env unit tests (9/9) plus CUDA install smoke verify dispatch and fail-closed behavior.
+
+### New hypotheses (unvalidated)
+  - Max-normalizing only the P_old weights w_j=c_j/max(c) with raw c preserved for APG free-gain contraction will recover >=1 P3 terminal task while keeping P0 coverage >=8/10 and all six signed deltas strictly positive.
+  - Restoring the total old-direction protection budget with relative allocation will increase P3 A_last/F_last retention relative to C014 without sacrificing the P0 coverage gain.
+  - A bounded relative-confidence allocation will remain stable at longer 30ep/200ep horizons if it first passes 10ep.
+
+### Unresolved questions
+  - Does max-normalized P_old weighting recover P3 coverage >=16/20 without reducing any of the six positive signed deltas?
+  - How much of the effect comes from P_old weighting versus the small free-gain contraction?
+  - Is max normalization sufficient late in P3, or is a protection floor/robust upper quantile needed?
+  - Will C015 avoid the 30ep/200ep regression observed in C009/C008?
+
+### Do not repeat
+  - Do not use C014's raw absolute confidence directly as P_old multiplier; it under-protected late P3 directions.
+  - Do not re-test C008 raw-displacement gate, C009 global separability gate as sole fix, C010 overlap mask, C011 rank-one skew residual, or C012 whitened basis dispatch fix as if untried.
+  - Do not infer mechanism execution from generic diag_counts or config flags; inspect support_installed, support_events, free_gain_removed_total, pold_weight_* and boundary confidence statistics.
+  - Do not introduce task-index/protocol-specific branches or tune closed affine/LEBT/SGCP/ODGP/LBMT/PGQ-persistence families.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C015 stage=30ep verdict=ALGORITHM_GATE_FAILED sha=7dfec3241f237c271ae61f773497d01d52c36b6f -->
+## C015 — 30ep: ALGORITHM_GATE_FAILED (2026-12-23T12:39:19Z)
+
+**Analysis summary:** C015 passed the 10ep v3_strict screen but failed 30ep confirmation. Its APG support-refresh was genuinely active (all 9/9 P0 and 19/19 P3 post-task-0 boundaries installed support priors; non-degenerate pold weights; hundreds of support events and substantial free-gain contraction), so the 30ep failure cannot be explained by an inert dispatch. Relative to 10ep, both P0 and P3 terminal coverage dropped by three tasks and P0 d_F_last changed sign. Diagnostics also show a direction-C signal independent of APG: the raw old-class covariance trace grew strongly across transport hops while between-class scatter stayed relatively flat, reducing old Gaussian SNR; C009 and C015 follow almost the same trace trajectory. Because the deployed per-class normalized Mahalanobis readout is exactly invariant to scalar covariance scale, this drift is not a direct readout score change but can feed back into the nonlinear A_g sampling cloud at the next boundary. C016 therefore targets a scalar covariance gauge accumulator in the QMC-GC closure rather than another APG weighting or shape residual.
+
+### Validated facts / experimental observations
+  - C015 passed the official v3_strict 10ep seed0 screen: P0 d_A_last=+1.440, d_A_inc=+0.469095, d_F_last=+1.730, coverage 8/10; P3 d_A_last=+1.940, d_A_inc=+0.909362, d_F_last=+0.740, coverage 16/20; verdict STAGE_PASSED.
+  - C015 failed the official v3_strict 30ep seed0 confirmation: P0 d_A_last=+0.0200, d_A_inc=+0.268187, d_F_last=-0.4300, coverage 5/10; P3 d_A_last=+1.3500, d_A_inc=+0.345842, d_F_last=+0.2800, coverage 13/20; gate reasons were P0.d_F_last<=0, P0 coverage 5/10<8/10, and P3 coverage 13/20<16/20; verdict ALGORITHM_GATE_FAILED.
+  - C015's APG support-refresh mechanism executed on 30ep: support_installed=1 at every post-task-0 boundary (9/9 P0, 19/19 P3), P0 support_events=459 and free_gain_removed_total=36.1807, P3 support_events=456 and free_gain_removed_total=16.4480; final support_conf_mean was 0.2891 (P0) and 0.1979 (P3), and pold_weight_mean was 0.4979 (P0) and 0.4033 (P3).
+  - C015's pold weights were non-degenerate (pold_weight_max=1.0, pold_weight_std 0.23-0.37, nonzero boundaries), so C015 was not an inert dispatch; its failure is terminal old-class coverage/retention at 30ep.
+  - C015 30ep P0 raw old-class covariance trace grew from lebt_old_sig_trace=273.6 at task5 to 605.2 at task9 while between-class scatter stayed roughly flat (143.7 to 160.3), so old SNR tr(S_b)/tr(S_w) fell from 0.525 to 0.265; P3 grew from 325.8 at task5 to 1984.6 at task19 (SNR 0.481 to 0.196). C009 30ep showed nearly the identical trajectory (P0 task9 609.0/159.2/0.261; P3 task19 2019.9/397.1/0.197), showing C014/C015 APG calibration did not alter transport covariance accumulation.
+  - The deployed Bayes readout computes per-class norm_cov(Sigma)=D^{-1} Sigma D^{-1}, which is exactly invariant to a positive scalar covariance multiple; the official eval shrinkage also commutes with scalar scaling. However QMC-GC regenerates each next old-class sampling cloud from the raw stored covariance, so accumulated scalar covariance-scale drift still feeds back into the nonlinear A_g map.
+  - The C009 separability gate stayed at full strength on 30ep diagnostics (sep_loss=0.0, exposure_gain=1.0, apg_old_proj_eff=0.5), so it did not provide a varying protective signal on this run.
+  - C015 30ep per-task terminal deltas show the P0 failure is broad, not a single task: P0 deltas [1.7,-0.8,1.4,-1.7,0.6,-1.2,-2.2,2.7,0.2,-0.5] with five negative terminal tasks; P3 coverage 13/20 with negative tasks interspersed across the 20-task chain.
+  - CPU verification on the remote training Python passed tests.test_h6_c016_cov_gauge (5 tests), tests.test_r341_pgq (9 tests), and tests.test_h6_c015_support_pold_calibration (9 tests); modified sources also passed py_compile. No GPU training was launched by the worker.
+### Falsified hypotheses
+  - C015's hypothesis that max-normalizing only the P_old weights would recover P3 coverage to >=16/20 and preserve P0 coverage >=8/10 is falsified at 30ep: P0 coverage fell to 5/10 and P3 stayed at 13/20 despite active support calibration.
+  - The implicit assumption that passing all six signed deltas and coverage thresholds at 10ep seed0 is predictive of 30ep survival is falsified for C015: both P0 and P3 coverage lost three tasks and P0 d_F_last flipped from +1.730 to -0.430.
+  - The hypothesis that adjusting APG old-class protection weights would change the transport covariance/SNR trajectory is falsified: C009 and C015 30ep have nearly identical lebt_old_sig_trace and old-SNR curves, and the C009 separability gate logged sep_loss=0.0/exposure_gain=1.0 on every checked boundary.
+  - The hypothesis that the 30ep failure was caused by an empty support-refresh hook is falsified by support_installed=1 at 9/9 P0 and 19/19 P3 boundaries, nonzero support_events and free_gain_removed totals, and non-unit pold weights.
+### Active but ineffective mechanisms
+  - C015 max-normalized P_old calibration was active (support_installed=1 at every post-task-0 boundary; pold_weight_mean 0.4979 P0 and 0.4033 P3; support_events 459 and 456) but did not prevent the 30ep coverage collapse.
+  - C015's retained C014 raw-confidence APG free-gain contraction was active (free_gain_removed_total 36.1807 P0 and 16.4480 P3) but operationally limited relative to the terminal retention loss.
+  - C009's global separability gate remained at full strength (sep_loss=0.0, exposure_gain=1.0, apg_old_proj_eff=0.5) on the measured 30ep diagnostics, so it was active as a frozen multiplier but provided no variable protection in this run.
+### Short-horizon vs long-horizon behavior
+  - C
+  - 0
+  - 1
+  - 5
+  - w
+  - a
+  - s
+  - s
+  - c
+  - r
+  - e
+  - e
+  - n
+  - e
+  - d
+  - a
+  - t
+  - 1
+  - 0
+  - e
+  - p
+  - s
+  - e
+  - e
+  - d
+### Protocol P0 vs P3 differences
+  - C
+  - 0
+  - 1
+  - 5
+  - u
+  - s
+  - e
+  - d
+  - s
+  - t
+  - a
+  - n
+  - d
+  - a
+  - r
+  - d
+  - v
+  - 3
+  - _
+  - s
+  - t
+  - r
+  - i
+  - c
+  - t
+  - w
+### Lessons
+  - An active mechanism is not a sufficient mechanism: boundary installation, nonzero event counts, and non-degenerate weights must still be checked against terminal coverage and all six signed deltas.
+  - 10ep seed0 passes do not establish 30ep survival; C015's three-task coverage loss in both P0 and P3 is a clear reminder to reserve interpretation for the 30ep confirmation and 200ep seeds 0/1 gates.
+  - Transport covariance accumulation can persist unchanged under an APG-calibration candidate; inspect direction-specific transport diagnostics before attributing 30ep failures to the most recently modified APG channel.
+  - Because the deployed readout is invariant to per-class scalar covariance scale, raw covariance trace cannot be treated as a direct readout confidence; it must be evaluated through its effect on the next nonlinear sampling cloud, with explicit activation counters.
+  - Keep candidate mechanisms isolated: C016 changes only the covariance passed to the next QMC cloud and leaves stored readout/LEBT/APG covariance state untouched so any gate movement can be attributed to transport feedback.
+### Unresolved questions
+  - How much of the logged raw covariance-trace growth is a scalar drift versus genuine shape anisotropy or feature-scale growth from backbone training? C016's gauge log-ratio and scale distribution will measure the scalar component directly.
+  - Will holding absolute trace at the birth value reduce old-class decision drift at 30ep/200ep, or will it over-constrain legitimate feature-scale change and hurt discrimination?
+  - Does the C015 max-normalized P_old APG calibration interact with C016's transport gauge, and should a future candidate combine or ablate them separately?
+  - Is the C015 10ep-to-30ep coverage degradation mainly transport accumulation, optimization drift, or the gate's strict single-seed threshold? A paired mechanism-specific activation plus 30ep ablation is needed.
+### Recommended next research directions
+  - Pursue C016 (direction C): gauge-fixed QMC Gaussian moment closure with birth-trace scalar gauge and explicit pgq adapt telemetry; test 10ep then 30ep/200ep under the standard Controller pipeline.
+  - Before interpreting C016 accuracy, confirm cov_gauge_enabled=true, applied count >0, and non-unit scale distribution in pgq_s0.jsonl, and verify C015's support calibration counters remain intact.
+  - If C016 improves coverage, consider a future direction-C ablation separating absolute trace gauge from normalized/shape-preserving gauge; if it fails, do not repeat skew residual, PGQ persistence, or APG weight reparameterizations without a materially new causal mechanism.
+### Do not repeat
+  - Do not repeat C008 raw-displacement monotone APG release (failed 200ep with negative A_last/A_inc and too-strong F_last).
+  - Do not repeat C009's global scalar separability gate as a sole fix (30ep P0 coverage failed), C010 overlap-aware A-map mask (10ep P0 7/10), C011 rank-one signed marginal skew residual (10ep P0 7/10, P3 15/20), C012 whitened_centers_fisher plus eigen-ordered QR (10ep large negative), or C013's un-dispatchable CUDA/CPU-mismatched support hook.
+  - Do not repeat C014's raw absolute support confidence as the sole P_old multiplier or C015's max-normalized P_old calibration as if the 30ep failure were already solved; neither changed the transport covariance trajectory.
+  - Do not revive PGQ persistent clouds, affine-anchor variants, SGCP/ODGP/SBGCP/LBMT-RMT, plain momentum, LEBT basis swap, or global scalar/mask APG families without a materially new mathematical object.
+  - Do not use task_id, task index, task position, protocol label, future information, replay, or modify protected evaluation/dataset/controller files; do not submit twice.

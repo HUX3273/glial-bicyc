@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T15:24:45Z
+Generated (snapshot): 2026-12-23T15:24:46Z
 
 ## Controller
 
@@ -14,12 +14,12 @@ Generated (snapshot): 2026-12-23T15:24:45Z
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T15:23:32Z |
-| heartbeat freshness | **FRESH** (age 74 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `a064665661f4` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1ec3d65e28683904a6cbbf5c5a7a2938ae033520:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 34b139669a985d11a9a7d561c7765115340faed4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -98,11 +98,10 @@ Generated (snapshot): 2026-12-23T15:24:45Z
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 
-## Latest events (last 12 of 12689)
+## Latest events (last 12 of 12690)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 12678 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 12679 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 12680 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 12681 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
@@ -114,6 +113,7 @@ Generated (snapshot): 2026-12-23T15:24:45Z
 | 12687 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 12688 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 | 12689 | 2026-12-23T15:24:46Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 12690 | 2026-12-23T15:25:03Z | LIVE_SYNC_PENDING | C019 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

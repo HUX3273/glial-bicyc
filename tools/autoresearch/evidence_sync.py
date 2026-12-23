@@ -492,9 +492,19 @@ def _make_commit(repo, branch, files_fullpath, message):
     hand-off take tens of seconds.
     """
     old = None
-    rc, out, _ = _git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)
+    rc, out, rerr = _git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)
     if rc == 0:
         old = out.decode().strip()
+    else:
+        try:
+            import os as _os
+            with open(pathlib.Path(repo) / "autoresearch-lifecycle" / "logs" / "make_commit_debug.log",
+                      "a", encoding="utf-8") as _fh:
+                _fh.write("rev-parse failed rc=%s out=%r err=%r repo=%s branch=%s cwd=%s GIT_DIR=%r GIT_INDEX_FILE=%r\n" % (
+                    rc, out[:200], rerr[:300], repo, branch, _os.getcwd(),
+                    _os.environ.get("GIT_DIR"), _os.environ.get("GIT_INDEX_FILE")))
+        except Exception:
+            pass
     # Resolve the real git dir (worktrees store .git as a file).
     try:
         git_dir = pathlib.Path(_git_out(["rev-parse", "--absolute-git-dir"], repo))

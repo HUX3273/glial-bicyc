@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T15:28:46Z
+Generated (snapshot): 2026-12-23T15:28:47Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-23T15:28:46Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T15:27:17Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T15:28:43Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ad87fc29ff2a` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_553b3f78 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_6d73848c failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -98,22 +98,22 @@ Generated (snapshot): 2026-12-23T15:28:46Z
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 
-## Latest events (last 12 of 13285)
+## Latest events (last 12 of 13320)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 13274 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13275 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13276 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13277 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13278 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13279 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13280 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13281 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13282 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13283 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13284 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13285 | 2026-12-23T15:27:48Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13309 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13310 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13311 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13312 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13313 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13314 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13315 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13316 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13317 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13318 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13319 | 2026-12-23T15:28:47Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13320 | 2026-12-23T15:29:06Z | LIVE_SYNC_PENDING | C019 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

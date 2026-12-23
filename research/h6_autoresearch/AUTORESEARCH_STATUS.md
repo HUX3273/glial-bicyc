@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:20:44Z
+Generated (snapshot): 2026-12-23T23:21:44Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-23T23:20:44Z
 |---|---|
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T23:20:20Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T23:21:20Z |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `4fc927638ae8` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.2605); P0.d_F_last not > 0 (-5.5500); P3.d_F_last not > 0 (-6.7800); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 10/20 < 16/20 (80%) |
+| current_error | remote commit mismatch: local d77b2f303352a7064dcb5f9feab46cdc48a71bc9 remote 4fc927638ae871d34e3a62f5b255f8c5789e21c6 |
 
 ## Current candidate & experiment
 
@@ -100,11 +100,10 @@ Generated (snapshot): 2026-12-23T23:20:44Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1964)
+## Latest events (last 12 of 1965)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16386 | 2026-12-23T23:02:19Z | CELL_ARCHIVED | C021 | 10ep | P3_s0 | ARCHIVED |
 | 16387 | 2026-12-23T23:02:19Z | GATE_EVALUATED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16388 | 2026-12-23T23:02:19Z | DECISION_RECORDED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16389 | 2026-12-23T23:02:19Z | GATE_FAILED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -116,6 +115,7 @@ Generated (snapshot): 2026-12-23T23:20:44Z
 | 16395 | 2026-12-23T23:02:22Z | EVOLVE_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16396 | 2026-12-23T23:02:24Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16397 | 2026-12-23T23:10:50Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
+| 16398 | 2026-12-23T23:22:02Z | LIVE_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

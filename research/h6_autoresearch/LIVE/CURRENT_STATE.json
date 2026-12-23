@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "39ccebad4ef8eb6af202d18602d157245ca5801f",
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "Once genuinely dispatched on the training device, a per-direction historical-support Fisher confidence computed from stored old-class means and covariances should make native APG refresh state-aware: it should contract free-gain plasticity and weight the old-class projector strongly on well-determined old directions while releasing uncertain directions, thereby recovering at least one P0 and one P3 terminal task from C009's coverage shortfall without reducing any of the six positive signed deltas. C013 did not test this hypothesis because both a CUDA/CPU device mismatch and an einsum axis collision made the prior installation fail silently; C014 performs the valid causal test.",
+ "candidate_code_sha": null,
+ "candidate_direction": "a_map_continuity",
+ "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -40,8 +40,8 @@
  },
  "completed_cells": 2,
  "controller_run_id": "861e9b72680a417fb105a7d8a2c75838",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C014",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C015",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
  "current_protocol": "P3",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T10:26:53Z",
+ "last_updated_utc": "2026-12-23T10:27:19Z",
  "last_verified_evidence_commit": "2ef44749110bef491f109e0d69d2f533eb4c1be2",
- "last_verified_live_commit": "f5c0e53d36cf2012a652b7f512d5200f731190d7",
+ "last_verified_live_commit": "a35f8160eb5f036e7e08fa48e7b7cb95593e263f",
  "last_verified_sync_commit": "2ef44749110bef491f109e0d69d2f533eb4c1be2",
  "live_sync_error": null,
  "live_sync_pending": false,

@@ -612,3 +612,100 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - Do not repeat C010 overlap mask, C011 skew-residual, or C012 basis swap as standalone coverage fixes.
   - Do not use task index, protocol labels, future information, replay, or held-out data.
 
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C013 stage=10ep verdict=ALGORITHM_GATE_FAILED sha=d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7 -->
+## C013 — 10ep: ALGORITHM_GATE_FAILED (2026-12-23T09:14:14Z)
+
+**Analysis summary:** C013 was not a valid test of historical-support-confidence APG refresh: its configuration switch was enabled, but the runtime support-prior installer failed at every post-task-0 CUDA boundary with a CPU-basis/CUDA-statistics device mismatch, and the broad exception handler swallowed the error. The same arithmetic also contained an invalid einsum subscript collision ("sk,ckl,sl->ck") that would raise once the device bug is fixed. Consequently support_events stayed 0, support_conf_mean stayed 0, and C013's six P0/P3 signed deltas and coverage counts are bit-identical to its C009 parent. The official gate failed only because C009's unchanged 10ep terminal coverage (P0 7/10, P3 15/20) is one task short of the strict 80% threshold. C013 is therefore an active-but-inert/empty-op candidate, not a falsification of the support-confidence hypothesis. C014 repairs device co-location, the einsum axes, and fail-closed installation/telemetry while keeping the scientific hypothesis and operator unchanged.
+
+### Validated facts / experimental observations
+  - C013's official 10ep seed0 result is bit-identical to C009 on all six signed deltas: P0 d_A_last=+1.340, d_A_inc=+0.4336984127, d_F_last=+1.660, terminal coverage 7/10; P3 d_A_last=+1.850, d_A_inc=+0.8845648558, d_F_last=+0.500, terminal coverage 15/20.
+  - All six metric deltas pass; the only gate failures are coverage P0 7/10 < 8/10 and P3 15/20 < 16/20 in v3_strict.
+  - C013's remote stdout contains nine identical errors: '[h6-c013] apg support prior skipped: RuntimeError(Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu... )', one for every boundary after task 0.
+  - C013's diag/apg_s0.jsonl has h6_apg_support_refresh task_end records only when inspected generically, with support_events=0, support_conf_mean=0, free_gain_removed_total=0; no boundary installation record with support_installed=1 exists.
+  - C013's apg_support_confidence used torch.einsum('sk,ckl,sl->ck', q, cov_sym, q), which reuses index k for both the basis axis and a feature axis and raises a broadcasting error in the training PyTorch environment even after device co-location.
+  - C014's six unit tests pass in the remote training interpreter (jittor_env with PyTorch CUDA), including a CPU-NumPy-basis plus CUDA-statistics regression branch; a direct CUDA smoke test of Appr._install_apg_support_prior installs the prior, emits support_installed=1, and fails closed when the old-class basis is missing at t>0.
+  - The C013 report.md coverage table shows formatting artifacts 7/8 and 15/16, but result.json, metrics, and gate_reasons consistently record 7/10 and 15/20.
+  - Generic diag_counts (P0 apg=339, lebt=10, pgq=19, pgq_eval=55; P3 apg=679, lebt=20, pgq=39, pgq_eval=210) only confirms module activation and cannot distinguish an executed new APG term from an inert one.
+### Falsified hypotheses
+  - No scientific claim about historical-support-confidence APG weighting was falsified by C013, because C013 never installed or executed the mechanism.
+  - The implementation assumption that enabling use_apg_support_refresh on H6-AR is sufficient to dispatch the support prior is falsified: both a CUDA/CPU device mismatch and an einsum subscript collision prevented execution, and the swallowed exception hid both.
+  - The interpretation that C013's coverage shortfall is evidence against per-direction support confidence is rejected as unsupported by the actual run.
+### Active but ineffective mechanisms
+  - C013's use_apg_support_refresh flag was active in H6-AR and generic APG/LEBT counters were non-zero, but the support prior was never installed: all post-task-0 boundary installations raised and were swallowed, leaving APG.refresh_operator with support_basis=None and support_confidence=None.
+  - C013's task-end h6_apg_support_refresh telemetry was emitted but recorded only zeros (support_events=0, support_conf_mean=0, free_gain_removed_total=0, support_trace_fraction_last=0), confirming an active-config but empty-op mechanism.
+  - Because the prior was empty, both C013 channels (free-gain contraction S F S and confidence-weighted P_old) were bit-identical to C009 for the entire 10ep run.
+### Short-horizon vs long-horizon behavior
+  - O
+  - n
+  - l
+  - y
+  - 1
+  - 0
+  - e
+  - p
+  - s
+  - e
+  - e
+  - d
+  - 0
+  - P
+  - 0
+  - /
+  - P
+  - 3
+  - w
+  - a
+  - s
+  - r
+  - u
+  - n
+### Protocol P0 vs P3 differences
+  - C
+  - 0
+  - 1
+  - 3
+  - u
+  - s
+  - e
+  - d
+  - t
+  - h
+  - e
+  - s
+  - t
+  - a
+  - n
+  - d
+  - a
+  - r
+  - d
+  - 1
+  - 0
+  - e
+  - p
+  - s
+  - e
+### Lessons
+  - A candidate's new mechanism must be verified with mechanism-specific execution evidence (boundary installation records, non-zero refresh events, non-constant support confidence) before interpreting its accuracy result; generic apg/lebt/pgq line counts are insufficient, and an empty op must be classified as invalid dispatch rather than falsification.
+  - Never swallow exceptions in an enabled research mechanism's dispatch path: C013's broad try/except converted two deterministic bugs into a silent no-op and wasted a full 10ep verification run.
+  - Run unit tests in the same device/dtype environment as training: CPU-only tests missed the NumPy-basis/CUDA-statistics mismatch, and the existing C013 test would have caught the einsum subscript error had it been executed.
+  - Bit-identical metrics to the parent are a strong diagnostic of dead or bypassed code and should trigger code-path inspection before any new algorithmic hypothesis is proposed.
+  - Real einsum subscripts must use distinct letters for distinct axes: within-class quadratic forms use q^T Sigma_c q with independent feature axes, e.g. 'sa,cst,ta->ca'.
+### Unresolved questions
+  - After correcting dispatch, is the per-direction confidence c_j non-degenerate (not all near 0 or all near 1) on stored 64-D old-class Gaussians in P0 and P3?
+  - What fraction of the effect comes from the APG free-gain contraction S F S versus the confidence-weighted P_old projector, and does Q overlap APG's top-k activity subspace enough to leave free-gain removal near zero?
+  - Can the support-confidence operator lift P0 terminal coverage from 7/10 to at least 8/10 and P3 from 15/20 to at least 16/20 while preserving all six positive deltas at 10ep and 30ep?
+  - Will absolute bounded per-direction confidence avoid C008's chain-length-growing over-relaxation at 200ep and keep per-seed coverage >=80% with two-seed positive mean deltas?
+  - Should a future candidate, only after C014 supplies clean causal evidence, separately tune or re-weight the P_old and free-gain channels rather than modifying both at once?
+### Recommended next research directions
+  - Implement C014 as a dispatch-repair candidate on parent C009: keep the exact C013 hypothesis and operator, co-locate the NumPy basis with the stored-statistics device, fix the einsum axes, remove silent exception swallowing, and fail closed if installation cannot occur.
+  - Verify mechanism execution from apg_s0.jsonl before reading accuracy: boundary support_installed=1 for every t>0, non-constant confidence with support_conf_nonzero>0, support_events>0 after APG onset, and channel attribution between free_gain_removed_total and confidence-weighted P_old.
+  - Do not start a new unrelated algorithmic direction or retune scalar APG exposure before running the repaired C014 screening; C013 left its scientific hypothesis untested.
+  - If repaired C014 still fails coverage, use its mechanism-specific counters to decide whether the next candidate should adjust only the P_old weighting or the refresh contraction, not reopen already-closed scalar/global-gate families.
+### Do not repeat
+  - Do not reuse C013's device-mismatched apg_support_confidence or its invalid einsum('sk,ckl,sl->ck') expression.
+  - Do not swallow dispatch exceptions when a research switch is enabled; an inert mechanism must fail loudly or be recorded as an invalid candidate.
+  - Do not treat generic diag_counts (apg/lebt/pgq/pgq_eval > 0) as proof that a newly added APG term executed.
+  - Do not re-test C008's global raw A-map displacement exposure gate, C009's global scalar separability gate as a standalone solution, C010's overlap mask, C011's rank-one skew residual, or C012's whitened basis dispatch fix as if they were untried.
+  - Do not repeat the earlier closed LEBT/SGCP/ODGP/PGQ-persistence/plain-momentum/affine-support-anchor families or tune protocol-specific task indices.

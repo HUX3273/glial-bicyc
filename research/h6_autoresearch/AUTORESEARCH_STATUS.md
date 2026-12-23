@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T22:24:47Z
+Generated (snapshot): 2026-12-23T22:26:44Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T22:24:47Z
 |---|---|
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T22:24:18Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T22:25:18Z |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ce9046727dff` |
+| last_verified_live_commit (previous) | `4339f1dcdfcb` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,13 +25,13 @@ Generated (snapshot): 2026-12-23T22:24:47Z
 
 | field | value |
 |---|---|
-| current_candidate | **C021** |
+| current_candidate | **C020** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `1ab247e5d0069ed1f376a0cc2827978831476437` |
+| direction / hypothesis | a_map_continuity / C019's affine covariance replacement caused broad old-task retention loss and is excluded. Returning to C015, C020 tests the direction-A hypothesis that C005's  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T21:03:10Z", "candidate": "C020", "decision_id": "D0029", "evidence_commit": "af1a40240afc2dc390204c0c4f9fc31c4ce1c622", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.4541547619047641, "P0.d_A_last": 1.3900000000000006, "P0.d_F_last": 1.7100000000000009, "P3.d_A_inc": 0.8973699639713608, "P3.d_A_last": 1.6600000000000001, "P3.d_F_last": 0.4599999999999991}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -99,13 +99,10 @@ Generated (snapshot): 2026-12-23T22:24:47Z
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 
-## Latest events (last 12 of 1931)
+## Latest events (last 12 of 1934)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16353 | 2026-12-23T21:03:12Z | CANDIDATE_CREATED | C021 | 10ep | None | created |
-| 16354 | 2026-12-23T21:03:13Z | EVOLVE_TASK_QUEUED | C021 | 10ep | None | WAITING |
-| 16355 | 2026-12-23T21:03:16Z | EVOLVE_TASK_WAITING | C021 | 10ep | None | WAITING |
 | 16356 | 2026-12-23T21:05:46Z | STATE_TRANSITION | C021 | 10ep | None | RECOVERING |
 | 16357 | 2026-12-23T21:05:46Z | CONTROLLER_STARTED | C021 | 10ep | None | RECOVERING |
 | 16358 | 2026-12-23T21:05:46Z | STATE_TRANSITION | C021 | 10ep | None | IDLE |
@@ -115,6 +112,9 @@ Generated (snapshot): 2026-12-23T22:24:47Z
 | 16362 | 2026-12-23T21:10:41Z | EVOLVE_TASK_WAITING | C021 | 10ep | None | WAITING |
 | 16363 | 2026-12-23T21:55:03Z | EVOLVE_TASK_WAITING | C021 | 10ep | None | WAITING |
 | 16364 | 2026-12-23T22:10:51Z | EVOLVE_TASK_WAITING | C021 | 10ep | None | WAITING |
+| 16365 | 2026-12-23T22:26:44Z | RESEARCH_MEMORY_SYNC_PENDING | C021 | 10ep | None | SYNC_PENDING |
+| 16366 | 2026-12-23T22:26:44Z | POSTMORTEM_RECORDED | C020 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16367 | 2026-12-23T22:26:44Z | AGENT_OUTPUT_RECEIVED | C021 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

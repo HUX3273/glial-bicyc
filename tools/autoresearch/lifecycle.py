@@ -1342,9 +1342,18 @@ def commit_candidate_changes(state, cand, out, worktree=None):
     cid = cand["id"]
     wt = pathlib.Path(worktree) if worktree and pathlib.Path(worktree).is_dir() else ROOT
     isolated = (wt.resolve() != ROOT.resolve())
+    # Workers are supposed to leave edits uncommitted, but some commit their
+    # work onto the candidate branch before submitting (protocol "fixed
+    # candidate identity").  Diff the staged index against the pre-agent base
+    # (harness sync / scientific parent) so pre-committed edits are still seen;
+    # reset them back to ``base`` afterwards and let the Controller own the
+    # single canonical candidate commit.
+    base = str(cand.get("harness_sync_commit") or cand.get("parent_sha") or "")
+    base_ok = bool(base) and bool(C.git("rev-parse", "--verify", base, cwd=wt, check=False).strip())
+    diff_ref = base if base_ok else "HEAD"
     C.git("add", "-A", cwd=wt)
-    names = [x.strip() for x in C.git("diff", "--cached", "--name-only", cwd=wt).splitlines() if x.strip()]
-    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74", cwd=wt)
+    names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
+    diff_text = C.git("diff", "--cached", "--unified=0", diff_ref, "--", "src/approach", "fsccl74", cwd=wt)
 
     def read_text(rel):
         return (wt / rel).read_text(encoding="utf-8", errors="replace")
@@ -1352,7 +1361,7 @@ def commit_candidate_changes(state, cand, out, worktree=None):
     ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out, worktree=wt)
     if not ok:
         try:
-            patch = C.git("diff", "--cached", "--unified=3", cwd=wt)
+            patch = C.git("diff", "--cached", "--unified=3", diff_ref, cwd=wt)
             d = LIFECYCLE / "agents" / cid
             d.mkdir(parents=True, exist_ok=True)
             (d / ("rejected_attempt%02d.patch" % int(cand.get("agent_attempts", 0)))).write_text(
@@ -1361,11 +1370,12 @@ def commit_candidate_changes(state, cand, out, worktree=None):
                 json.dumps(errs, indent=1), encoding="utf-8")
         except Exception:
             pass
-        C.git("reset", "--hard", "HEAD", cwd=wt, check=False)
+        C.git("reset", "--hard", diff_ref, cwd=wt, check=False)
         C.git("clean", "-fd", cwd=wt, check=False)
         if isolated:
             _remove_worktree(wt)
         raise CandidateInvalid("; ".join(errs[:10]))
+    C.git("reset", "--soft", diff_ref, cwd=wt)
     hyp = (out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip().replace("\n", " ")[:90]
     msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
     C.git("commit", "-q", "-m", msg, cwd=wt)

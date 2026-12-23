@@ -442,6 +442,12 @@ def load_state():
 
 def save_state(state):
     state["updated_at"] = utc()
+    state["state_version"] = int(state.get("state_version", 0)) + 1
+    try:
+        if LIVE is not None:
+            state["last_applied_event_seq"] = LIVE._last_seq()
+    except Exception:
+        pass
     C.write_json_atomic(STATE_PATH, state)
     write_ledger(state)
 
@@ -1946,6 +1952,45 @@ def run_stage10_verification(state, cand):
     return _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
 
 
+def _canonical_sha256(obj):
+    import hashlib as _hl
+    return _hl.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _decision_binding_meta(res, gi, stage, policy):
+    """Cryptographic binding of a Gate decision to immutable result identity."""
+    protocols = res.get("protocols") or {}
+    matrices = {}
+    metrics = {}
+    for proto in ("P0", "P3"):
+        per = (protocols.get(proto) or {}).get("per_seed") or []
+        matrices[proto] = [{"seed": ps.get("seed"), "matrix": ps.get("matrix"),
+                            "b0_matrix": ps.get("b0_matrix")} for ps in per]
+        metrics[proto] = [{"seed": ps.get("seed"),
+                           "candidate_metrics": ps.get("candidate_metrics"),
+                           "signed_deltas": ps.get("signed_deltas"),
+                           "terminal_coverage_count": ps.get("terminal_coverage_count")}
+                          for ps in per]
+    gate_cfg = {
+        "stage": stage, "policy": policy,
+        "gate": (C.CFG.get("gates") or {}).get(stage),
+        "coverage_required": C.CFG.get("coverage_required"),
+        "protocols": C.CFG.get("protocols"),
+        "seed_policy": R.seed_policy_for_stage(stage, C.CFG),
+        "gate_policy_version": C.CFG.get("gate_policy_version"),
+    }
+    rules_p = HERE / "h6_rules.py"
+    return {
+        "experiment_identity_hash": res.get("experiment_identity_hash"),
+        "raw_matrix_sha256": _canonical_sha256(matrices),
+        "metrics_sha256": _canonical_sha256(metrics),
+        "result_sha256": _canonical_sha256(res),
+        "gate_policy_hash": _canonical_sha256(gate_cfg),
+        "gate_implementation_sha256": (C.sha256_text_normalized(rules_p) if rules_p.is_file() else None),
+        "decision_vector_sha256": _canonical_sha256(gi.get("vector") or {}),
+    }
+
+
 def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=None):
     cid = cand["id"]
     sha = cand["candidate_sha"]
@@ -2000,7 +2045,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                 summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
                          "seeds": res.get("seeds")},
                 evidence=ev,
-                meta={"prepromotion_guard": "pass", "trial_sha": sha})
+                meta={"prepromotion_guard": "pass", "trial_sha": sha,
+                      **_decision_binding_meta(res, gi, stage, policy)})
         except Exception as exc:  # noqa: BLE001
             log("live 10ep decision warning: %r" % (exc,))
             dec = {}
@@ -2043,7 +2089,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                                          "seeds": res.get("seeds")},
                                 evidence=ev,
                                 meta={"guard_failed": verdict_used == R.GUARD_FAILED,
-                                      "note": "candidate archived after verified evidence"})
+                                      "note": "candidate archived after verified evidence",
+                                      **_decision_binding_meta(res, fail_gi, stage, policy)})
     except Exception as exc:  # noqa: BLE001
         log("live 10ep failure decision warning: %r" % (exc,))
     cand["status"] = "stage10_failed"
@@ -2753,7 +2800,8 @@ def validate_loop(state, cand, stage):
                      "seeds": res.get("seeds")},
             evidence=ev,
             meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
-                  "gate_rule": res.get("gate_rule")})
+                  "gate_rule": res.get("gate_rule"),
+                  **_decision_binding_meta(res, gi_after, stage, policy)})
         live_event("DECISION_PUBLISHED", candidate_id=cand["id"], stage=stage,
                    code_sha=cand.get("candidate_sha"),
                    evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),

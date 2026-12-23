@@ -235,7 +235,21 @@ def renew_lease(lifecycle_dir, task_id, claim_token, extend_seconds=LEASE_RENEW_
         return True
 
 
-def submit_output(lifecycle_dir, task_id, output, claim_token=None):
+def claim_is_current(lifecycle_dir, task_id, claim_token, generation=None):
+    """Fencing check: token (and optional generation) must match the live claim."""
+    rec = read_task(lifecycle_dir, task_id)
+    if not isinstance(rec, dict) or rec.get("status") != "claimed":
+        return False, "task is not claimed"
+    if not claim_token or rec.get("claim_token") != claim_token:
+        return False, "claim token mismatch"
+    if generation is not None and int(generation) != int(rec.get("generation", 0)):
+        return False, "claim generation mismatch"
+    if _lease_expiry(rec) <= time.time():
+        return False, "claim lease expired"
+    return True, "current"
+
+
+def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=None):
     """Validate and persist one output for a claimed task; never overwrite."""
     with _cross_process_lock(_task_lock_path(lifecycle_dir, task_id)):
         path = _task_path(lifecycle_dir, task_id)
@@ -249,6 +263,8 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
             return False, ["claim token mismatch (stale or concurrent Agent rejected)"]
         if not expected and not rec.get("legacy_claim"):
             return False, ["task has no active claim token"]
+        if generation is not None and int(generation) != int(rec.get("generation", 0)):
+            return False, ["claim generation mismatch (stale Agent rejected)"]
         if _lease_expiry(rec) <= time.time():
             return False, ["claim lease expired; renew or reclaim before submitting"]
         kind = rec.get("kind")
@@ -274,6 +290,7 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
             "task_id": task_id, "kind": kind, "candidate_id": rec.get("candidate_id"),
             "status": "submitted", "submitted_utc": _utc(), "claimed_by": rec.get("claimed_by"),
             "claim_token": claim_token, "generation": rec.get("generation", 0),
+            "claim_generation": rec.get("generation", 0),
             "output": output,
         }
         try:
@@ -340,8 +357,15 @@ def main(argv=None):
                 print("submit requires --task-id and --output"); return 2
             out = json.loads(pathlib.Path(argv[argv.index("--output") + 1]).read_text(encoding="utf-8"))
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
-            ok, errs = submit_output(life, task_id, out, claim_token=token)
+            gen = argv[argv.index("--generation") + 1] if "--generation" in argv else None
+            ok, errs = submit_output(life, task_id, out, claim_token=token, generation=gen)
             print(json.dumps({"ok": ok, "errors": errs}, indent=1))
+            return 0 if ok else 1
+        if cmd == "check":
+            token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
+            gen = argv[argv.index("--generation") + 1] if "--generation" in argv else None
+            ok, reason = claim_is_current(life, task_id, token, gen) if task_id else (False, "missing --task-id")
+            print(json.dumps({"ok": ok, "reason": reason}, indent=1))
             return 0 if ok else 1
         if cmd == "renew":
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None

@@ -368,6 +368,9 @@ class LiveState:
             "live_sync_status": "NOT_PUBLISHED",
             "live_sync_pending": False,
             "live_sync_error": None,
+            "snapshot_seq": 0,
+            "snapshot_controller_run_id": None,
+            "snapshot_event_seq": None,
             "last_updated_utc": None,
             "heartbeat_utc": None,
             "current_error": None,
@@ -724,7 +727,32 @@ class LiveState:
             name = "events_%012d_%s.jsonl" % (seq, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
             dest = arch / name
             os.replace(str(self.events_path), str(dest))
-            return dest.name
+            # Sidecar metadata keeps archive auditability: sequence range,
+            # content hash, controller run and byte size.
+            first_seq = None
+            try:
+                with open(dest, "r", encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        if line.strip():
+                            try:
+                                first_seq = int(json.loads(line).get("seq"))
+                            except Exception:
+                                first_seq = None
+                            break
+            except Exception:
+                pass
+            try:
+                raw = dest.read_bytes()
+                meta = {
+                    "archive": dest.name, "first_seq": first_seq, "last_seq": seq,
+                    "bytes": len(raw), "sha256": _sha256_bytes(raw),
+                    "controller_run_id": self._current.get("controller_run_id"),
+                    "rotated_utc": self._now_iso(),
+                }
+                _atomic_write_json(dest.with_name(dest.name + ".meta.json"), meta)
+                return meta
+            except Exception:
+                return {"archive": dest.name, "last_seq": seq, "first_seq": first_seq}
         except Exception:
             return None
 
@@ -758,9 +786,9 @@ class LiveState:
             self._seq = seq
             self._dirty = True
             if rotated:
-                self._current["last_event_log_rotation"] = {
-                    "archive": rotated, "rotated_utc": self._now_iso(), "last_seq": seq - 1,
-                }
+                rot = dict(rotated) if isinstance(rotated, dict) else {"archive": str(rotated)}
+                rot.setdefault("rotated_utc", self._now_iso())
+                self._current["last_event_log_rotation"] = rot
             return rec
 
     def events(self):
@@ -1354,6 +1382,15 @@ class LiveState:
                 self._current["last_verified_live_commit"] = self._publish_state.get("last_verified_commit")
                 if not self._current.get("last_verified_sync_commit"):
                     self._current["last_verified_sync_commit"] = self._current.get("last_verified_evidence_commit")
+                # Monotonic live snapshot sequence + source event sequence for
+                # remote ordering / stale-snapshot detection.
+                next_seq = int(self._current.get("snapshot_seq") or 0) + 1
+                self._current["snapshot_seq"] = next_seq
+                self._current["snapshot_controller_run_id"] = self._current.get("controller_run_id")
+                try:
+                    self._current["snapshot_event_seq"] = self._last_seq()
+                except Exception:
+                    self._current["snapshot_event_seq"] = None
                 self._current["last_updated_utc"] = self._now_iso()
                 self._write_current()
                 local = self._collect_local_files()
@@ -1416,12 +1453,14 @@ class LiveState:
                         "last_publish_utc": self._now_iso(), "last_publish_epoch": self._now(),
                         "last_fingerprint": self._fingerprint(),
                         "last_file_count": len(full),
+                        "last_snapshot_seq": next_seq,
                         "remote_verified": bool(rec.get("remote_verified")),
                         "last_error": None,
                     })
                     _atomic_write_json(self.publish_state_path, self._publish_state)
                 return {"ok": True, "status": "SYNCED", "commit": verified_commit,
                         "remote_verified": bool(rec.get("remote_verified")),
+                        "snapshot_seq": next_seq,
                         "branch": self.branch, "files": len(full)}
             except Exception as exc:  # noqa: BLE001
                 err = E._redact(str(exc), token)

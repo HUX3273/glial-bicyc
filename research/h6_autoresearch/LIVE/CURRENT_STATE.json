@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
  "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+ "candidate_hypothesis": "C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum. Keeping those exact returned directions and rank but replacing the mask statistic with raw-feature discriminative SNR s_j=b_j/(b_j+w_j) will allocate the same trace-one protection budget to genuinely class-separating directions and reduce terminal coverage loss without a C008-style plasticity trade.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-23T23:40:39Z",
+ "heartbeat_utc": "2026-12-23T23:41:10Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -78,9 +78,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T23:41:09Z",
+ "last_updated_utc": "2026-12-23T23:41:37Z",
  "last_verified_evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
- "last_verified_live_commit": "2314942830c07ba2307a3c64b09c7ad78c46a8ba",
+ "last_verified_live_commit": "bccd38f6bbd1bc31d8ffd881527f2dcee197b05f",
  "last_verified_sync_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -90,8 +90,8 @@
  "parent_candidate": "C015",
  "schema_version": 1,
  "snapshot_controller_run_id": "592320f696224a4d94d39c9aa21b3d78",
- "snapshot_event_seq": 16411,
- "snapshot_seq": 145,
+ "snapshot_event_seq": 16414,
+ "snapshot_seq": 146,
  "stage_seed_policy": {
   "10ep": [
    0

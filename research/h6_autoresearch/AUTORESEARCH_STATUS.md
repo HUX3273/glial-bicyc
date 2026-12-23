@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:36:39Z
+Generated (snapshot): 2026-12-23T09:37:04Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `e1212c413cc544b38be175ab6d0acc04` |
-| controller_status | **IDLE** |
+| controller_status | **RUNNING_10EP** |
 | heartbeat_utc | 2026-12-23T09:36:39Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ae3d4d9849e9` |
+| last_verified_live_commit (previous) | `54a848517e61` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json' |
 
@@ -91,22 +91,22 @@ Generated (snapshot): 2026-12-23T09:36:39Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 8101)
+## Latest events (last 12 of 8108)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 8090 | 2026-12-23T09:14:23Z | POSTMORTEM_RECORDED | C013 | 10ep | None | KNOWLEDGE_APPENDED |
-| 8091 | 2026-12-23T09:14:23Z | AGENT_OUTPUT_RECEIVED | C014 | 10ep | None | structured_output |
-| 8092 | 2026-12-23T09:14:24Z | CANDIDATE_CODE_COMMITTED | C014 | 10ep | None | IMPLEMENTATION_READY |
-| 8093 | 2026-12-23T09:15:03Z | STATE_TRANSITION | C014 | 10ep | None | RUNNING_10EP |
-| 8094 | 2026-12-23T09:15:03Z | CELL_QUEUED | C014 | 10ep | P0_s0 | QUEUED |
-| 8095 | 2026-12-23T09:15:03Z | CELL_STARTED | C014 | 10ep | P0_s0 | RUNNING |
-| 8096 | 2026-12-23T09:15:03Z | CELL_QUEUED | C014 | 10ep | P3_s0 | QUEUED |
 | 8097 | 2026-12-23T09:15:03Z | CELL_STARTED | C014 | 10ep | P3_s0 | RUNNING |
 | 8098 | 2026-12-23T09:15:03Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
 | 8099 | 2026-12-23T09:36:39Z | STATE_TRANSITION | C014 | 10ep | None | RECOVERING |
 | 8100 | 2026-12-23T09:36:39Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
 | 8101 | 2026-12-23T09:36:39Z | STATE_TRANSITION | C014 | 10ep | None | IDLE |
+| 8102 | 2026-12-23T09:37:03Z | STATE_TRANSITION | C014 | 10ep | None | ERROR_RECOVERY |
+| 8103 | 2026-12-23T09:37:04Z | STATE_TRANSITION | C014 | 10ep | None | RUNNING_10EP |
+| 8104 | 2026-12-23T09:37:04Z | CELL_QUEUED | C014 | 10ep | P0_s0 | QUEUED |
+| 8105 | 2026-12-23T09:37:04Z | CELL_STARTED | C014 | 10ep | P0_s0 | RUNNING |
+| 8106 | 2026-12-23T09:37:04Z | CELL_QUEUED | C014 | 10ep | P3_s0 | QUEUED |
+| 8107 | 2026-12-23T09:37:04Z | CELL_STARTED | C014 | 10ep | P3_s0 | RUNNING |
+| 8108 | 2026-12-23T09:37:04Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

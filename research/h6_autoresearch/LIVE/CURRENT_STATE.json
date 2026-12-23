@@ -22,7 +22,7 @@
     "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T09:15:03Z"
+    "updated_utc": "2026-12-23T09:37:04Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -34,13 +34,13 @@
     "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T09:15:03Z"
+    "updated_utc": "2026-12-23T09:37:04Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_run_id": "e1212c413cc544b38be175ab6d0acc04",
- "controller_status": "IDLE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C014",
  "current_cell_status": "RUNNING",
  "current_error": "[WinError 5] 拒绝访问。: 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json.tmp' -> 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json'",
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-23T09:36:39Z",
+ "heartbeat_utc": "2026-12-23T09:37:09Z",
  "last_stage_gate": {
   "at": "2026-12-23T08:48:59Z",
   "candidate": "C013",
@@ -71,9 +71,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T09:36:42Z",
+ "last_updated_utc": "2026-12-23T09:37:09Z",
  "last_verified_evidence_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
- "last_verified_live_commit": "ae3d4d9849e919a44f623e00f65d9f217c82bf55",
+ "last_verified_live_commit": "54a848517e61b0d5a575e49e0005ea6297d1a5bc",
  "last_verified_sync_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
  "live_sync_error": null,
  "live_sync_pending": false,

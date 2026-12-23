@@ -1351,3 +1351,58 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - Do not repeat C019's W Sigma W^T covariance substitution on top of its failed implementation; any revisit needs a materially different derivation and evidence.
   - Do not treat 10ep activation or positive short-horizon metrics as evidence of long-horizon or cross-seed robustness.
   - Do not change QMC-GC, C015 APG support calibration, C003 LEBT basis, evaluator, B0, protocols or protected Controller files in this candidate.
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C020 sha=1ab247e5d0069ed1f376a0cc2827978831476437 -->
+## C020 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T20:18:09Z)
+
+### Prior validated facts cited
+  - C019 failed 10ep seed0: P0 d_A_last=-0.250, d_A_inc=-0.676, d_F_last=-9.480, coverage 4/10; P3 -1.750, -1.368, -21.470, coverage 4/20.
+  - C019 terminal deltas show broad old-task loss and strong newest-task gain, including P0 first-task -10.9 and newest-task +12.1, and P3 newest-task +36.2; affine covariance replacement is therefore excluded from C020.
+  - The stored affine teacher implements row-vector y=xW+b, whose column-vector covariance law is W^T Sigma W; C019 implemented W Sigma W^T, so its result does not cleanly falsify the convention-correct transport law.
+  - C005's unconditional momentum carry was active but failed 30ep P0 coverage at 4/10, so unconditional carry is not reused.
+  - C015 is the development parent 7dfec3241f237c271ae61f773497d01d52c36b6f; C020 retains its QMC-GC, LEBT and APG configuration.
+  - Nine C020 CPU unit tests pass and the candidate card contains a valid mechanism evidence block; these are implementation checks, not algorithmic validation.
+
+### New hypotheses (unvalidated)
+  - Sign-conflicting terminal SGD velocity is a repairable cause of C005-style A-map composition error; a positive-cosine gated carry may preserve beneficial continuity while avoiding that conflict.
+  - Boundary-wise alignment and installed momentum telemetry can distinguish inert dispatch, persistent conflict, unconditional-carry equivalence and actual gated effects before interpreting canonical outcomes.
+
+### Unresolved questions
+  - Does first-batch current-pair alignment predict old-Gaussian support retention or terminal task coverage at 30ep/200ep?
+  - Are successive boundary gradients meaningfully aligned often enough for momentum continuity to help, and does the answer differ between P0 and P3 without becoming a protocol-specific rule?
+  - Does the gate reduce C005's long-horizon degradation without losing current-task acquisition?
+  - Does the convention-correct W^T Sigma W law behave differently from C019? This is a separate future hypothesis, not part of C020.
+
+### Do not repeat
+  - Do not repeat C019's Sigma'=W Sigma W^T affine covariance replacement or stack it into C020.
+  - Do not repeat C005's unconditional full momentum carry and present it as a new mechanism.
+  - Do not modify tools/autoresearch, official metrics, datasets, Controller/lifecycle/results, protected identity files or seed/gate policy.
+  - Do not run unauthorized GPU experiments, infer success from local tests, or treat 10ep seed0 as long-horizon/cross-seed evidence.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C020 stage=10ep verdict=ALGORITHM_GATE_FAILED sha=1ab247e5d0069ed1f376a0cc2827978831476437 -->
+## C020 — 10ep: ALGORITHM_GATE_FAILED (2026-12-23T22:26:41Z)
+
+**Analysis summary:** C020 (1ab247e5d006, evidence af1a40240afc) failed 10ep v3_strict solely on terminal coverage despite six positive signed deltas. P0 deltas were +1.390/+0.4541548/+1.710 with coverage 7/10; P3 +1.660/+0.8973700/+0.460 with coverage 15/20. Negative terminal tasks occurred at P0 5,7,9 and P3 8,10,13,14,19. There is no later-stage or cross-seed evidence. C021 returns to C015 and tests local nonlinear tangent covariance closure rather than further momentum tuning.
+
+### Validated facts / experimental observations
+  - (none reported)
+### Falsified hypotheses
+  - (none reported)
+### Active but ineffective mechanisms
+  - (none reported)
+### Short-horizon vs long-horizon behavior
+  - (none reported)
+### Protocol P0 vs P3 differences
+  - (none reported)
+### Lessons
+  - Positive aggregate A_last/A_inc/F_last deltas do not satisfy the independent 80% terminal coverage requirement.
+  - C020 did not recover C015's passing 10ep coverage; further alignment-gate tuning is not justified without a new causal defect.
+  - C019's affine covariance formula was convention-correct; it should not be misclassified as an implementation error.
+  - Covariance transport changes must establish nonzero effect at the actual A-map consumer and evaluate full per-task terminal matrices.
+### Unresolved questions
+  - (none reported)
+### Recommended next research directions
+  - (none reported)
+### Do not repeat
+  - (none reported)

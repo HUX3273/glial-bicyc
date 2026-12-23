@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T06:07:00Z
+Generated (snapshot): 2026-12-23T06:07:37Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T06:07:00Z
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T06:06:11Z |
-| heartbeat freshness | **FRESH** (age 49 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3b316075d61d` |
+| last_verified_live_commit (previous) | `282bcd38a584` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T06:07:00Z
 |---|---|
 | current_candidate | **C011** |
 | parent_candidate | C009 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `65fee95bb5325aa1ebcc91593894e1c94230e8cc` |
+| direction / hypothesis | transport_composition / Repeated QMC-GC Gaussian moment closure discards the dominant signed third-moment (skew) residual produced by each nonlinear boundary A-map, so composition erro |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T06:07:00Z
 | C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
 | C010 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C011 | transport_composition | agent_waiting | - | - | - |  |
+| C011 | transport_composition | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -88,14 +88,10 @@ Generated (snapshot): 2026-12-23T06:07:00Z
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 | D0018 | 2026-12-23T05:58:20Z | C010 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2ca43bc4a141` |
 
-## Latest events (last 12 of 3914)
+## Latest events (last 12 of 3918)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 3903 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3904 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3905 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3906 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3907 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3908 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3909 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
@@ -104,6 +100,10 @@ Generated (snapshot): 2026-12-23T06:07:00Z
 | 3912 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3913 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3914 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
+| 3915 | 2026-12-23T06:07:36Z | RESEARCH_MEMORY_SYNCED | C011 | 10ep | None | SYNCED |
+| 3916 | 2026-12-23T06:07:36Z | POSTMORTEM_RECORDED | C010 | 10ep | None | KNOWLEDGE_APPENDED |
+| 3917 | 2026-12-23T06:07:36Z | AGENT_OUTPUT_RECEIVED | C011 | 10ep | None | structured_output |
+| 3918 | 2026-12-23T06:07:37Z | CANDIDATE_CODE_COMMITTED | C011 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

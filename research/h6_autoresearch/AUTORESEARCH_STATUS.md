@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T06:52:06Z
+Generated (snapshot): 2026-12-23T06:52:38Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T06:52:06Z
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T06:51:36Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T06:52:06Z |
+| heartbeat freshness | **FRESH** (age 32 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7d6825dcebde` |
+| last_verified_live_commit (previous) | `3abac0971ac5` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T06:52:06Z
 |---|---|
 | current_candidate | **C012** |
 | parent_candidate | C009 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `3e9b82384c21b1b4a3575c119544f8a9ac865124` |
+| direction / hypothesis | lebt_basis_geometry / The C007/C009 'whitened_centers_fisher' old-space LEBT basis was never actually dispatched from build_full_discriminative_basis (the old basis remained the raw  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T06:52:06Z
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
 | C010 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C012 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C012 | lebt_basis_geometry | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -89,14 +89,10 @@ Generated (snapshot): 2026-12-23T06:52:06Z
 | D0018 | 2026-12-23T05:58:20Z | C010 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2ca43bc4a141` |
 | D0019 | 2026-12-23T06:44:20Z | C011 | 10ep | ALGORITHM_GATE_FAILED | 6 | `939c22b819f1` |
 
-## Latest events (last 12 of 4569)
+## Latest events (last 12 of 4573)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 4558 | 2026-12-23T06:51:36Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
-| 4559 | 2026-12-23T06:51:36Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
-| 4560 | 2026-12-23T06:51:36Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
-| 4561 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
 | 4562 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
 | 4563 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
 | 4564 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
@@ -105,6 +101,10 @@ Generated (snapshot): 2026-12-23T06:52:06Z
 | 4567 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
 | 4568 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
 | 4569 | 2026-12-23T06:51:37Z | EVOLVE_TASK_WAITING | C012 | 10ep | None | WAITING |
+| 4570 | 2026-12-23T06:52:16Z | RESEARCH_MEMORY_SYNCED | C012 | 10ep | None | SYNCED |
+| 4571 | 2026-12-23T06:52:17Z | POSTMORTEM_RECORDED | C011 | 10ep | None | KNOWLEDGE_APPENDED |
+| 4572 | 2026-12-23T06:52:17Z | AGENT_OUTPUT_RECEIVED | C012 | 10ep | None | structured_output |
+| 4573 | 2026-12-23T06:52:18Z | CANDIDATE_CODE_COMMITTED | C012 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

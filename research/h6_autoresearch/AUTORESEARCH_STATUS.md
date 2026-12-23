@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T19:10:44Z
+Generated (snapshot): 2026-12-23T19:11:16Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T19:10:44Z
 |---|---|
 | controller_run_id | `38fd4f407bb04b69aab42fd55b70ea05` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T19:09:52Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T19:10:22Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `516394d34133` |
+| last_verified_live_commit (previous) | `02a46f0ae25e` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | agent output rejected: changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C020.md', 'src/approach/bicyc_lebt.py', 'src/approach/bicyc_lebt_apg.py', 'src/approach/glia61/config.py', 'src/approach/h6_aligned_momentum.py', 'src/approach/h6_invariant_ops.py', 'tests/test_h6_c020_aligned_momentum.py']  |
 
@@ -98,22 +98,22 @@ Generated (snapshot): 2026-12-23T19:10:44Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 5038)
+## Latest events (last 12 of 6804)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19757 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19758 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19759 | 2026-12-23T19:10:45Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 19760 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19761 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19762 | 2026-12-23T19:10:45Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 19763 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19764 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19765 | 2026-12-23T19:10:45Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
-| 19766 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19767 | 2026-12-23T19:10:45Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
-| 19768 | 2026-12-23T19:10:45Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 21523 | 2026-12-23T19:11:17Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 21524 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21525 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21526 | 2026-12-23T19:11:17Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 21527 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21528 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21529 | 2026-12-23T19:11:17Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 21530 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21531 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21532 | 2026-12-23T19:11:17Z | EVIDENCE_GENERATING | C900 | 30ep | None | GENERATING |
+| 21533 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
+| 21534 | 2026-12-23T19:11:17Z | EVIDENCE_SYNC_PENDING | C900 | 30ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

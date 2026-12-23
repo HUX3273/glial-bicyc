@@ -13,42 +13,42 @@
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 1,
+    "attempt": 2,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": "INFRA_RETRYING: verify rc=2",
+    "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T07:31:37Z"
+    "state": "COMPLETED",
+    "trial_sha": "3e9b82384c21b1b4a3575c119544f8a9ac865124",
+    "updated_utc": "2026-12-23T07:33:20Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 2,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": "INFRA_RETRYING: verify rc=2",
+    "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T07:31:37Z"
+    "state": "COMPLETED",
+    "trial_sha": "3e9b82384c21b1b4a3575c119544f8a9ac865124",
+    "updated_utc": "2026-12-23T07:33:20Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "7efab6ece7e24d9e814827e740cf50ba",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C012",
- "current_cell_status": "RETRYING",
- "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T07:31:50Z",
+ "evidence_sync_status": "LOCAL_VALIDATED",
+ "heartbeat_utc": "2026-12-23T07:33:39Z",
  "last_stage_gate": {
   "at": "2026-12-23T06:44:20Z",
   "candidate": "C011",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T07:32:39Z",
+ "last_updated_utc": "2026-12-23T07:33:39Z",
  "last_verified_evidence_commit": "939c22b819f11edd1f5dc1c57457f2950d3161ee",
- "last_verified_live_commit": "ba9e860f9bec401931c87d8bbc462469a0c93bd0",
+ "last_verified_live_commit": "0ce3ebeac502c2b88308e3e0689746cd89705113",
  "last_verified_sync_commit": "939c22b819f11edd1f5dc1c57457f2950d3161ee",
  "live_sync_error": null,
  "live_sync_pending": false,

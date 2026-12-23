@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T15:25:03Z
+Generated (snapshot): 2026-12-23T15:25:52Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T15:25:03Z
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T15:24:46Z |
-| heartbeat freshness | **FRESH** (age 38 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 67 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `a064665661f4` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `7f616cf34d26` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_553b3f78 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -98,22 +98,22 @@ Generated (snapshot): 2026-12-23T15:25:03Z
 | D0026 | 2026-12-23T14:08:13Z | C017 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b18e4a1cdda9` |
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 
-## Latest events (last 12 of 13137)
+## Latest events (last 12 of 13183)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 13126 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13127 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13128 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13129 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13130 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13131 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13132 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13133 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13134 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13135 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13136 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
-| 13137 | 2026-12-23T15:25:15Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13172 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13173 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13174 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13175 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13176 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13177 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13178 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13179 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13180 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13181 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13182 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
+| 13183 | 2026-12-23T15:25:53Z | EVOLVE_TASK_WAITING | C019 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

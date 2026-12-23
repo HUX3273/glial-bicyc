@@ -14,12 +14,16 @@ Generated (snapshot): 2026-12-23T16:54:05Z
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T16:53:19Z |
-| heartbeat freshness | **FRESH** (age 46 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `cf0acf14fb6a` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.6756); P0.d_A_last not > 0 (-0.2500); P0.d_F_last not > 0 (-9.4800); P3.d_A_inc not > 0 (-1.3682); P3.d_A_last not > 0 (-1.7500) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eece723410506c2836e93ac532b95f5cc031805b:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+error: RPC failed; curl 56 Recv failure: Connection was reset
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+ |
 
 ## Current candidate & experiment
 
@@ -98,11 +102,10 @@ Generated (snapshot): 2026-12-23T16:54:05Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 15188)
+## Latest events (last 12 of 15189)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 15177 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15178 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15179 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15180 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
@@ -114,6 +117,7 @@ Generated (snapshot): 2026-12-23T16:54:05Z
 | 15186 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15187 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15188 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15189 | 2026-12-23T16:54:51Z | LIVE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

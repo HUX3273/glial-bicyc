@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:37:04Z
+Generated (snapshot): 2026-12-23T09:37:33Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T09:37:04Z
 |---|---|
 | controller_run_id | `e1212c413cc544b38be175ab6d0acc04` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T09:36:39Z |
+| heartbeat_utc | 2026-12-23T09:37:09Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `54a848517e61` |
+| last_verified_live_commit (previous) | `ce326e9ebc20` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json' |
 

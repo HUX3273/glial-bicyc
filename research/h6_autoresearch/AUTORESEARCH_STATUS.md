@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T04:13:03Z
+Generated (snapshot): 2026-12-23T04:13:20Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
-| controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-23T04:12:12Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-23T04:12:59Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b187208dce1f` |
+| last_verified_live_commit (previous) | `750142ebdb13` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799999999999983, "d_F_last": -0.3100000000000005}, "P3": {"d_A_inc": 0.3064689008961352, "d_A_last": 1.4100000000000001, "d_F_last": 0.4499999999999993}} |
 
@@ -25,11 +25,11 @@ Generated (snapshot): 2026-12-23T04:13:03Z
 
 | field | value |
 |---|---|
-| current_candidate | **C009** |
-| parent_candidate | C007 |
-| candidate_code_sha | `5fac8b01e595bef63de7927a7129881fb005834d` |
-| direction / hypothesis | open_direction / Gating the APG old-class gradient-suppression operator by the relative loss of stored old-class Fisher separability (rather than raw A-map mean displacement), w |
-| current_stage | 30ep |
+| current_candidate | **C010** |
+| parent_candidate | C009 |
+| candidate_code_sha | `-` |
+| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -38,7 +38,7 @@ Generated (snapshot): 2026-12-23T04:13:03Z
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `022cd58e2e0c` |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -49,7 +49,6 @@ Generated (snapshot): 2026-12-23T04:13:03Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C002 | affine_support_anchor | stage30_failed | PASS | FAIL | - | 30ep gate failed: {"P0": {"d_A_inc": 0.03138359788360153, "d_A_last": -0.27333333333333343 |
 | C003 | affine_support_anchor | superseded | PASS | - | - | superseded by 2-seed policy (2026-12-22): 30ep validation aborted; old validation used see |
 | C004 | affine_support_anchor | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.0034623015873052054, "d_A_last": -0.30 |
 | C005 | a_map_continuity | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.022277777777777175, "d_A_last": -0.289 |
@@ -57,6 +56,7 @@ Generated (snapshot): 2026-12-23T04:13:03Z
 | C007 | lebt_basis_geometry | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000 |
 | C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
+| C010 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -87,22 +87,22 @@ Generated (snapshot): 2026-12-23T04:13:03Z
 | D0016 | 2026-12-23T03:15:04Z | C009 | 10ep | STAGE_PASSED | 6 | `059b6ccbad7d` |
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 
-## Latest events (last 12 of 1741)
+## Latest events (last 12 of 1786)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 1730 | 2026-12-23T04:12:02Z | STAGE_FINALIZED | C009 | 30ep | None | metrics_computed |
-| 1731 | 2026-12-23T04:12:02Z | EVIDENCE_GENERATING | C009 | 30ep | None | GENERATING |
-| 1732 | 2026-12-23T04:12:02Z | EVIDENCE_LOCAL_VALIDATED | C009 | 30ep | None | LOCAL_VALIDATED |
-| 1733 | 2026-12-23T04:12:36Z | EVIDENCE_REMOTE_VERIFIED | C009 | 30ep | None | REMOTE_VERIFIED |
-| 1734 | 2026-12-23T04:12:36Z | EVIDENCE_ARCHIVED | C009 | 30ep | None | ARCHIVED |
-| 1735 | 2026-12-23T04:12:37Z | CELL_ARCHIVED | C009 | 30ep | P0_s0 | ARCHIVED |
-| 1736 | 2026-12-23T04:12:37Z | CELL_ARCHIVED | C009 | 30ep | P3_s0 | ARCHIVED |
-| 1737 | 2026-12-23T04:12:37Z | GATE_EVALUATED | C009 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 1738 | 2026-12-23T04:12:37Z | DECISION_RECORDED | C009 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 1739 | 2026-12-23T04:12:37Z | GATE_FAILED | C009 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 1740 | 2026-12-23T04:12:37Z | DECISION_PUBLISHED | C009 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 1741 | 2026-12-23T04:12:37Z | CANDIDATE_ARCHIVED | C009 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 1775 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1776 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1777 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1778 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1779 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1780 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1781 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1782 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1783 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1784 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1785 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 1786 | 2026-12-23T04:13:04Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

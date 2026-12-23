@@ -1,0 +1,53 @@
+{
+ "candidate_id": "C020",
+ "candidate_sha": "1ab247e5d0069ed1f376a0cc2827978831476437",
+ "cells": {
+  "P0_s0": {
+   "attempt": 2,
+   "cell_id": "P0_s0",
+   "epochs": 10,
+   "error": null,
+   "protocol": "P0",
+   "seed": 0,
+   "stage": "10ep",
+   "state": "COMPLETED",
+   "trial_sha": "1ab247e5d0069ed1f376a0cc2827978831476437",
+   "updated_utc": "2026-12-23T21:01:58Z"
+  },
+  "P3_s0": {
+   "attempt": 2,
+   "cell_id": "P3_s0",
+   "epochs": 10,
+   "error": null,
+   "protocol": "P3",
+   "seed": 0,
+   "stage": "10ep",
+   "state": "COMPLETED",
+   "trial_sha": "1ab247e5d0069ed1f376a0cc2827978831476437",
+   "updated_utc": "2026-12-23T21:01:58Z"
+  }
+ },
+ "epochs": 10,
+ "evidence_sync": {
+  "b0_matrices": "per_seed/<protocol>/seed<seed>/b0_acc_tag_matrix.json",
+  "branch": "autoresearch-evidence",
+  "bundle_manifest": "manifest.json",
+  "bundle_root": "research/h6_autoresearch/candidates/C020/10ep/",
+  "commit": null,
+  "file_count": 0,
+  "files": {},
+  "metrics": "per_seed/<protocol>/seed<seed>/metrics.json",
+  "ok": false,
+  "raw_matrices": "per_seed/<protocol>/seed<seed>/acc_tag_matrix.json",
+  "remote_verified": false,
+  "status": "SYNC_PENDING"
+ },
+ "note": "Immutable raw results/matrices/metrics live on branch autoresearch-evidence under bundle_root; this directory is only a small index/summary.",
+ "parent_sha": "7dfec3241f237c271ae61f773497d01d52c36b6f",
+ "required_seeds": [
+  0
+ ],
+ "schema_version": 1,
+ "stage": "10ep",
+ "updated_utc": "2026-12-23T21:02:32Z"
+}

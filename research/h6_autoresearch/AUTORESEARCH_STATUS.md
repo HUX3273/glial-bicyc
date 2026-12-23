@@ -5,21 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T21:01:51Z
+Generated (snapshot): 2026-12-23T21:02:32Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `f9aebbd901794e6c8b984e1e7d9d5ce2` |
-| controller_status | **IDLE** |
+| controller_status | **ARCHIVING_10EP** |
 | heartbeat_utc | 2026-12-23T21:01:51Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `02a46f0ae25e` |
+| last_verified_live_commit (previous) | `3f03e3c3c061` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | - |
+| current_error | git update-ref refs/heads/autoresearch-evidence 9f8200520ab5b79abbd1efcf609801bfc5cb556b fcbba07fd017d6c6f76e61b70ac572f1a228b4dd failed (128): fatal: update_ref failed for ref 'refs/heads/autoresearch-evidence': cannot lock ref 'refs/heads/autoresearch-evidence': is at 592c32ec8d6d2226273ebb7e4c84e911e417f656 but expected fcbba07fd017d6c6f76e61b70ac572f1a228b4dd
+ |
 
 ## Current candidate & experiment
 
@@ -35,15 +36,15 @@ Generated (snapshot): 2026-12-23T21:01:51Z
 | current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T16:34:16Z", "candidate": "C019", "decision_id": "D0028", "evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_A_inc not > 0 (-0.6756)", "P0.d_A_last not > 0 (-0.2500)", "P0.d_F_last not > 0 (-9.4800)", "P3.d_A_inc not > 0 (-1.3682)"], "stage": "10ep", "vector": {"P0.d_A_inc": -0.6755555555555475, "P0.d_A_last": -0.25, "P0.d_F_last": -9.479999999999999, "P3.d_A_inc": -1.3681842293413524, "P3.d_A_last": -1.75, "P3.d_F_last": -21.47}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
+| evidence_sync_status | **SYNC_PENDING** |
 | last_verified_evidence_commit | `592c32ec8d6d` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `1ab247e5d006` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `1ab247e5d006` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 2 | `1ab247e5d006` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 2 | `1ab247e5d006` |  |
 
 ## Recent candidate outcomes
 
@@ -56,7 +57,7 @@ Generated (snapshot): 2026-12-23T21:01:51Z
 | C017 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C018 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C019 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.6756); P0.d_A_last not > 0 (-0.2500); P |
-| C020 | a_map_continuity | stage10_running | - | - | - |  |
+| C020 | a_map_continuity | stage10_sync_pending | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -82,6 +83,7 @@ Generated (snapshot): 2026-12-23T21:01:51Z
 | C017 | 10ep | SYNCED | True | `b18e4a1cdda9` | 14 |
 | C018 | 10ep | SYNCED | True | `684e25f82517` | 14 |
 | C019 | 10ep | SYNCED | True | `592c32ec8d6d` | 14 |
+| C020 | 10ep | SYNC_PENDING | False | `None` | 0 |
 
 ## Recent gate decisions
 
@@ -98,22 +100,22 @@ Generated (snapshot): 2026-12-23T21:01:51Z
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 1885)
+## Latest events (last 12 of 1905)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16307 | 2026-12-23T20:18:11Z | CELL_STARTED | C020 | 10ep | P3_s0 | RUNNING |
-| 16308 | 2026-12-23T20:18:11Z | STAGE_STARTED | C020 | 10ep | None | RUNNING |
-| 16309 | 2026-12-23T20:52:58Z | STATE_TRANSITION | C020 | 10ep | None | FINALIZING_10EP |
-| 16310 | 2026-12-23T20:52:58Z | CELL_COMPLETED | C020 | 10ep | P0_s0 | COMPLETED |
-| 16311 | 2026-12-23T20:52:58Z | CELL_COMPLETED | C020 | 10ep | P3_s0 | COMPLETED |
-| 16312 | 2026-12-23T20:52:58Z | STAGE_FINALIZED | C020 | 10ep | None | metrics_computed |
-| 16313 | 2026-12-23T20:52:58Z | STATE_TRANSITION | C020 | 10ep | None | ARCHIVING_10EP |
-| 16314 | 2026-12-23T20:52:58Z | EVIDENCE_GENERATING | C020 | 10ep | None | GENERATING |
-| 16315 | 2026-12-23T20:53:02Z | EVIDENCE_LOCAL_VALIDATED | C020 | 10ep | None | LOCAL_VALIDATED |
-| 16316 | 2026-12-23T21:01:51Z | STATE_TRANSITION | C020 | 10ep | None | RECOVERING |
-| 16317 | 2026-12-23T21:01:51Z | CONTROLLER_STARTED | C020 | 10ep | None | RECOVERING |
-| 16318 | 2026-12-23T21:01:51Z | STATE_TRANSITION | C020 | 10ep | None | IDLE |
+| 16327 | 2026-12-23T21:01:58Z | CELL_COMPLETED | C020 | 10ep | P0_s0 | COMPLETED |
+| 16328 | 2026-12-23T21:01:58Z | CELL_COMPLETED | C020 | 10ep | P3_s0 | COMPLETED |
+| 16329 | 2026-12-23T21:01:58Z | STAGE_FINALIZED | C020 | 10ep | None | metrics_computed |
+| 16330 | 2026-12-23T21:01:58Z | STATE_TRANSITION | C020 | 10ep | None | ARCHIVING_10EP |
+| 16331 | 2026-12-23T21:01:58Z | EVIDENCE_GENERATING | C020 | 10ep | None | GENERATING |
+| 16332 | 2026-12-23T21:02:02Z | EVIDENCE_LOCAL_VALIDATED | C020 | 10ep | None | LOCAL_VALIDATED |
+| 16333 | 2026-12-23T21:02:15Z | EVIDENCE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
+| 16334 | 2026-12-23T21:02:15Z | EVIDENCE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
+| 16335 | 2026-12-23T21:02:17Z | EVIDENCE_GENERATING | C020 | 10ep | None | GENERATING |
+| 16336 | 2026-12-23T21:02:21Z | EVIDENCE_LOCAL_VALIDATED | C020 | 10ep | None | LOCAL_VALIDATED |
+| 16337 | 2026-12-23T21:02:32Z | EVIDENCE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
+| 16338 | 2026-12-23T21:02:32Z | EVIDENCE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

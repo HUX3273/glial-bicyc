@@ -1,9 +1,21 @@
 # Candidate C020
 
-- status: `stage10_running`  stage_status: `10ep_screening`
+- status: `stage10_sync_pending`  stage_status: `SYNC_PENDING`
 - direction: `a_map_continuity`  gate_policy: `v3_strict`
 - parent: `C015` (C020)  parent_sha: `7dfec3241f23`
 - branch: `ar/C020-10ep`  candidate_code_sha: `1ab247e5d0069ed1f376a0cc2827978831476437`
 - hypothesis: C019's affine covariance replacement caused broad old-task retention loss and is excluded. Returning to C015, C020 tests the direction-A hypothesis that C005's unconditional A-map momentum carry fails when previous terminal SGD velocity conflicts with the new boundary's current-pair objective. Transporting only the positive-cosine fraction should retain useful optimizer continuity while eliminating conflict-driven first-step composition error, without changing QMC-GC, LEBT, APG, losses or readout.
-- created_utc: 2026-12-23T16:35:09Z  updated_utc: 2026-12-23T20:18:09Z
+- created_utc: 2026-12-23T16:35:09Z  updated_utc: 2026-12-23T21:02:15Z
+
+## 10ep cells
+| cell | protocol | seed | state | attempt | sha |
+|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | COMPLETED | 2 | `1ab247e5d006` |
+| P3_s0 | P3 | 0 | COMPLETED | 2 | `1ab247e5d006` |
+
+## Inner trials (10ep screening)
+| # | trial sha | outcome | search_score | gate verdict | description |
+|---|---|---|---|---|---|
+| 1 | `1ab247e5d006` | keep_or_complete | 1.0953 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 2 | `1ab247e5d006` | keep_or_complete | 1.0953 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

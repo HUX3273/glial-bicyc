@@ -442,6 +442,12 @@ def load_state():
 
 def save_state(state):
     state["updated_at"] = utc()
+    state["state_version"] = int(state.get("state_version", 0)) + 1
+    try:
+        if LIVE is not None:
+            state["last_applied_event_seq"] = LIVE._last_seq()
+    except Exception:
+        pass
     C.write_json_atomic(STATE_PATH, state)
     write_ledger(state)
 
@@ -1194,8 +1200,9 @@ def _sha256_normalized(data):
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
-def check_identity_pins_tree(commit=None):
-    pins_p = ROOT / "tools" / "autoresearch" / "identity_pins.json"
+def check_identity_pins_tree(commit=None, root=None):
+    base = pathlib.Path(root) if root is not None else ROOT
+    pins_p = base / "tools" / "autoresearch" / "identity_pins.json"
     if not pins_p.is_file():
         return False, ["identity_pins.json missing"]
     try:
@@ -1205,12 +1212,12 @@ def check_identity_pins_tree(commit=None):
     bad = []
     for rel, expected in sorted((pins.get("files") or {}).items()):
         if commit:
-            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(ROOT),
+            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(base),
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                   creationflags=NO_WINDOW)
             data = proc.stdout if proc.returncode == 0 else b""
         else:
-            fp = ROOT / rel
+            fp = base / rel
             data = fp.read_bytes() if fp.is_file() else b""
         if _sha256_normalized(data) != expected:
             bad.append(rel)
@@ -1249,7 +1256,7 @@ def _diff_added_lines(diff_text):
     return out
 
 
-def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None):
+def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None, worktree=None):
     """Controller validation of candidate working-tree/commit changes.
 
     Returns (ok, errors, info).  Never trusts Agent self-report.
@@ -1303,7 +1310,7 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     except Exception as exc:  # noqa: BLE001
         errs.append("forbidden scan failed: %r" % (exc,))
     # protected identity pins must be unchanged (current worktree = candidate commit tree)
-    ok_pins, bad_pins = check_identity_pins_tree(commit=None)
+    ok_pins, bad_pins = check_identity_pins_tree(commit=None, root=worktree)
     if not ok_pins:
         errs.append("protected identity files modified: %s" % bad_pins[:6])
     # Agent-declared changed_files must match the actual diff exactly
@@ -1317,20 +1324,35 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     return (not errs), errs, info
 
 
-def commit_candidate_changes(state, cand, out):
-    """Stage, validate and commit Agent edits; returns (candidate_sha, info)."""
+def _remove_worktree(path, repo=None):
+    try:
+        C.git("worktree", "remove", "--force", str(path), cwd=repo or ROOT, check=False)
+    except Exception:
+        pass
+
+
+def commit_candidate_changes(state, cand, out, worktree=None):
+    """Stage, validate and commit Agent edits; returns (candidate_sha, info).
+
+    If the claim created an isolated worktree, all git operations happen there
+    and the main candidate branch is fast-forwarded to the resulting commit;
+    the worktree is then removed.  Legacy callers without a worktree keep the
+    original main-worktree behaviour.
+    """
     cid = cand["id"]
-    C.git("add", "-A")
-    names = [x.strip() for x in C.git("diff", "--cached", "--name-only").splitlines() if x.strip()]
-    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74")
+    wt = pathlib.Path(worktree) if worktree and pathlib.Path(worktree).is_dir() else ROOT
+    isolated = (wt.resolve() != ROOT.resolve())
+    C.git("add", "-A", cwd=wt)
+    names = [x.strip() for x in C.git("diff", "--cached", "--name-only", cwd=wt).splitlines() if x.strip()]
+    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74", cwd=wt)
 
     def read_text(rel):
-        return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+        return (wt / rel).read_text(encoding="utf-8", errors="replace")
 
-    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out)
+    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out, worktree=wt)
     if not ok:
         try:
-            patch = C.git("diff", "--cached", "--unified=3")
+            patch = C.git("diff", "--cached", "--unified=3", cwd=wt)
             d = LIFECYCLE / "agents" / cid
             d.mkdir(parents=True, exist_ok=True)
             (d / ("rejected_attempt%02d.patch" % int(cand.get("agent_attempts", 0)))).write_text(
@@ -1339,13 +1361,20 @@ def commit_candidate_changes(state, cand, out):
                 json.dumps(errs, indent=1), encoding="utf-8")
         except Exception:
             pass
-        C.git("reset", "--hard", "HEAD", check=False)
-        C.git("clean", "-fd", check=False)
+        C.git("reset", "--hard", "HEAD", cwd=wt, check=False)
+        C.git("clean", "-fd", cwd=wt, check=False)
+        if isolated:
+            _remove_worktree(wt)
         raise CandidateInvalid("; ".join(errs[:10]))
     hyp = (out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip().replace("\n", " ")[:90]
     msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
-    C.git("commit", "-q", "-m", msg)
-    sha = C.git_head()
+    C.git("commit", "-q", "-m", msg, cwd=wt)
+    sha = C.git("rev-parse", "HEAD", cwd=wt).strip()
+    if isolated:
+        # Fast-forward the main candidate branch to the isolated commit, then
+        # retire the per-claim worktree.
+        C.git("reset", "--hard", sha, cwd=ROOT)
+        _remove_worktree(wt)
     ensure_trial_ref(sha)
     # Reproducibility: publish the candidate commit as a real remote branch
     # (best effort; evidence source snapshots remain the authoritative source
@@ -1567,7 +1596,8 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
                details={"attempt": attempt, "session_id": cand.get("agent_session_id"),
                         "elapsed_sec": rec.get("elapsed_sec")})
     try:
-        sha, info = commit_candidate_changes(state, cand, out)
+        _wt = (meta or {}).get("worktree") or rec.get("worktree")
+        sha, info = commit_candidate_changes(state, cand, out, worktree=_wt)
     except CandidateInvalid as exc:
         cand["agent_feedback"] = str(exc)[:2500]
         cand["last_agent_error"] = {"kind": "CONTROLLER_VALIDATION_REJECTED",
@@ -1946,6 +1976,45 @@ def run_stage10_verification(state, cand):
     return _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
 
 
+def _canonical_sha256(obj):
+    import hashlib as _hl
+    return _hl.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _decision_binding_meta(res, gi, stage, policy):
+    """Cryptographic binding of a Gate decision to immutable result identity."""
+    protocols = res.get("protocols") or {}
+    matrices = {}
+    metrics = {}
+    for proto in ("P0", "P3"):
+        per = (protocols.get(proto) or {}).get("per_seed") or []
+        matrices[proto] = [{"seed": ps.get("seed"), "matrix": ps.get("matrix"),
+                            "b0_matrix": ps.get("b0_matrix")} for ps in per]
+        metrics[proto] = [{"seed": ps.get("seed"),
+                           "candidate_metrics": ps.get("candidate_metrics"),
+                           "signed_deltas": ps.get("signed_deltas"),
+                           "terminal_coverage_count": ps.get("terminal_coverage_count")}
+                          for ps in per]
+    gate_cfg = {
+        "stage": stage, "policy": policy,
+        "gate": (C.CFG.get("gates") or {}).get(stage),
+        "coverage_required": C.CFG.get("coverage_required"),
+        "protocols": C.CFG.get("protocols"),
+        "seed_policy": R.seed_policy_for_stage(stage, C.CFG),
+        "gate_policy_version": C.CFG.get("gate_policy_version"),
+    }
+    rules_p = HERE / "h6_rules.py"
+    return {
+        "experiment_identity_hash": res.get("experiment_identity_hash"),
+        "raw_matrix_sha256": _canonical_sha256(matrices),
+        "metrics_sha256": _canonical_sha256(metrics),
+        "result_sha256": _canonical_sha256(res),
+        "gate_policy_hash": _canonical_sha256(gate_cfg),
+        "gate_implementation_sha256": (C.sha256_text_normalized(rules_p) if rules_p.is_file() else None),
+        "decision_vector_sha256": _canonical_sha256(gi.get("vector") or {}),
+    }
+
+
 def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=None):
     cid = cand["id"]
     sha = cand["candidate_sha"]
@@ -2000,7 +2069,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                 summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
                          "seeds": res.get("seeds")},
                 evidence=ev,
-                meta={"prepromotion_guard": "pass", "trial_sha": sha})
+                meta={"prepromotion_guard": "pass", "trial_sha": sha,
+                      **_decision_binding_meta(res, gi, stage, policy)})
         except Exception as exc:  # noqa: BLE001
             log("live 10ep decision warning: %r" % (exc,))
             dec = {}
@@ -2043,7 +2113,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                                          "seeds": res.get("seeds")},
                                 evidence=ev,
                                 meta={"guard_failed": verdict_used == R.GUARD_FAILED,
-                                      "note": "candidate archived after verified evidence"})
+                                      "note": "candidate archived after verified evidence",
+                                      **_decision_binding_meta(res, fail_gi, stage, policy)})
     except Exception as exc:  # noqa: BLE001
         log("live 10ep failure decision warning: %r" % (exc,))
     cand["status"] = "stage10_failed"
@@ -2753,7 +2824,8 @@ def validate_loop(state, cand, stage):
                      "seeds": res.get("seeds")},
             evidence=ev,
             meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
-                  "gate_rule": res.get("gate_rule")})
+                  "gate_rule": res.get("gate_rule"),
+                  **_decision_binding_meta(res, gi_after, stage, policy)})
         live_event("DECISION_PUBLISHED", candidate_id=cand["id"], stage=stage,
                    code_sha=cand.get("candidate_sha"),
                    evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),

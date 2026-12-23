@@ -10,30 +10,30 @@
  "candidate_direction": "open_direction",
  "candidate_hypothesis": "Gating the APG old-class gradient-suppression operator by the relative loss of stored old-class Fisher separability (rather than raw A-map mean displacement), with a bounded gain in [0.5,1], preserves final accuracy A_last/A_inc at 200ep while retaining the old-class retention benefit observed in C008, without protocol-specific tuning.",
  "cells": {
-  "30ep": {
+  "10ep": {
    "P0_s0": {
-    "attempt": 3,
+    "attempt": 1,
     "cell_id": "P0_s0",
-    "epochs": 30,
+    "epochs": 10,
     "error": null,
     "protocol": "P0",
     "seed": 0,
-    "stage": "30ep",
+    "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T02:30:30Z"
+    "updated_utc": "2026-12-23T02:33:54Z"
    },
    "P3_s0": {
-    "attempt": 3,
+    "attempt": 1,
     "cell_id": "P3_s0",
-    "epochs": 30,
+    "epochs": 10,
     "error": null,
     "protocol": "P3",
     "seed": 0,
-    "stage": "30ep",
+    "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-23T02:30:30Z"
+    "updated_utc": "2026-12-23T02:33:54Z"
    }
   }
  },
@@ -41,13 +41,13 @@
  "controller_run_id": "06074d05c6544c51aa1efe84af86d061",
  "controller_status": "IDLE",
  "current_candidate": "C009",
- "current_cell_status": null,
+ "current_cell_status": "RUNNING",
  "current_error": "30ep validation failure INFRA_RETRYING attempt=2; retry same candidate",
- "current_protocol": null,
- "current_seed": null,
+ "current_protocol": "P0",
+ "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-23T02:33:07Z",
+ "heartbeat_utc": "2026-12-23T02:34:25Z",
  "last_stage_gate": {
   "at": "2026-12-23T02:13:00Z",
   "candidate": "C008",
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T02:33:38Z",
+ "last_updated_utc": "2026-12-23T02:34:25Z",
  "last_verified_evidence_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
- "last_verified_live_commit": "4432f0fe4f2c4ce19be83e62110bc7f1c69968bb",
+ "last_verified_live_commit": "8c2b8eb7ed47cb26eaadf7d6c3acbdf2ed57930e",
  "last_verified_sync_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
  "live_sync_error": null,
  "live_sync_pending": false,

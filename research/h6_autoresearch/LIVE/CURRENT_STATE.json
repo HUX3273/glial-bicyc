@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T16:51:02Z",
+ "last_updated_utc": "2026-12-23T16:51:37Z",
  "last_verified_evidence_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
- "last_verified_live_commit": "c43f3f99cccdebdfb20025b2ec8f23b0b7fe95e3",
+ "last_verified_live_commit": "15208a213dd0d82119bd4f3a81bbf926a569eebd",
  "last_verified_sync_commit": "592c32ec8d6d2226273ebb7e4c84e911e417f656",
  "live_sync_error": null,
  "live_sync_pending": false,

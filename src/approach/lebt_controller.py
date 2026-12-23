@@ -827,7 +827,11 @@ class LEBTController(torch.nn.Module):
                     # classifier output or future information enters the basis.
                     _covs = appr.covs_raw[:n_old].detach().float()
                     _disc = _hooks.discriminative_old_basis(_centres, covs=_covs)
-                    _basis_geometry = "whitened_centers_fisher"
+                    _snr_diag = getattr(_hooks.router, "_snr_mask_diag", {}) or {}
+                    _basis_geometry = (
+                        "whitened_centers_fisher_snr_mask" if _snr_diag
+                        else "whitened_centers_fisher"
+                    )
                 elif _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
                     # C016: sensitivity of the exact BiCyc Mahalanobis readout.
                     # Its precision matrices are already regularized for eval; use them
@@ -857,6 +861,14 @@ class LEBTController(torch.nn.Module):
         if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR"):
             raise RuntimeError(
                 f"{os.environ.get('GLIA_H6_VARIANT')} requires the C003 class-centre routing basis; refusing covariance fallback")
+        _snr_record = {}
+        if _cfg is not None and bool(getattr(_cfg, "use_snr_spectral_mask", False)):
+            _snr_record = dict(getattr(getattr(_hooks, "router", None), "_snr_mask_diag", {}) or {})
+            if not _snr_record or _snr_record.get("c022_snr_mask_active") is not True:
+                raise RuntimeError("C022 SNR spectral mask did not activate on an eligible build")
+            for _key in ("c022_snr_mean", "c022_snr_mask_l1", "c022_snr_orth_error"):
+                if not math.isfinite(float(_snr_record.get(_key, float("nan")))):
+                    raise RuntimeError(f"C022 SNR mask diagnostic {_key} is not finite")
         if _disc is not None:
             U_old, e_old = _disc[0], _disc[1]
             _basis_src = _cfg.spectral_basis_mode
@@ -1180,6 +1192,7 @@ class LEBTController(torch.nn.Module):
             "c022_angular_target": bool(_c022_on),
             "c023_angular_dose_matched": bool(self._angular_dose_matched),
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
+            **_snr_record,
         })
         return True
 
@@ -2303,7 +2316,11 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched"):
+                    "c023_angular_dose_matched", "c022_snr_mask_active",
+                    "c022_snr_fallback", "c022_snr_k", "c022_snr_mean",
+                    "c022_snr_min", "c022_snr_max", "c022_snr_top5",
+                    "c022_snr_energy_top5", "c022_snr_mask_l1",
+                    "c022_snr_orth_error"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.

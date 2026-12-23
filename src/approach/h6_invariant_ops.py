@@ -147,6 +147,12 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C022 (direction D): keep the parent's Fisher routing directions and rank,
+    # but allocate the soft-mask energy by raw-feature discriminative SNR on
+    # those exact columns.  This avoids pairing Fisher-eigenvalue weights with
+    # SVD-reordered directions.  Appended last for dataclass layout stability.
+    use_snr_spectral_mask: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -533,6 +539,7 @@ class DiscriminativeSpectralRouter(nn.Module):
         self.floor_a = floor_a
         self.floor_d = floor_d
         self.bridge_d = bridge_d
+        self._snr_mask_diag: Dict[str, object] = {}
 
     @torch.no_grad()
     def whitened_centers_fisher_basis(self, centres: torch.Tensor, covs: torch.Tensor
@@ -589,6 +596,38 @@ class DiscriminativeSpectralRouter(nn.Module):
             energy = torch.zeros(D, device=mu.device, dtype=torch.float32)
             energy[:k] = w
             energy = energy / energy.sum().clamp_min(1e-8)
+            self._snr_mask_diag = {}
+            if getattr(self.cfg, "use_snr_spectral_mask", False):
+                # SVD may rotate or reorder the Fisher columns.  Score each
+                # actual returned direction instead of trusting that order.
+                # Do not attach ev[:k] to an unrelated direction: recompute
+                # the raw-feature b/(b+w) SNR on each returned U column and
+                # preserve the parent's active rank, gamma and trace-one mask.
+                snr = apg_support_confidence(mu, covs[:C], U)
+                if snr.numel() != D:
+                    raise RuntimeError("C022 SNR mask: invalid stored-statistics confidence")
+                rel_snr = snr[:k] / snr[:k].max().clamp_min(1e-12)
+                if not bool((rel_snr.max() > 1e-8).item()):
+                    raise RuntimeError("C022 SNR mask: all selected directions have zero raw SNR")
+                tau_snr = rel_snr.median().clamp_min(1e-4)
+                w_snr = rel_snr.pow(g) / (rel_snr.pow(g) + tau_snr.pow(g))
+                energy = torch.zeros(D, device=mu.device, dtype=torch.float32)
+                energy[:k] = w_snr
+                energy = energy / energy.sum().clamp_min(1e-8)
+                parent = w / w.sum().clamp_min(1e-8)
+                self._snr_mask_diag = {
+                    "c022_snr_mask_active": True,
+                    "c022_snr_fallback": False,
+                    "c022_snr_k": int(k),
+                    "c022_snr_mean": float(snr[:k].mean().item()),
+                    "c022_snr_min": float(snr[:k].min().item()),
+                    "c022_snr_max": float(snr[:k].max().item()),
+                    "c022_snr_top5": [float(x) for x in snr[:5]],
+                    "c022_snr_energy_top5": [float(x) for x in energy[:5]],
+                    "c022_snr_mask_l1": float((energy[:k] - parent).abs().sum().item()),
+                    "c022_snr_orth_error": float(
+                        (U.t() @ U - torch.eye(D, device=U.device)).abs().max().item()),
+                }
             return U.float(), energy.float()
 
     @torch.no_grad()
@@ -710,6 +749,12 @@ class DiscriminativeSpectralRouter(nn.Module):
             z_mean = zf.mean(dim=0, keepdim=True)
             zc = zf - z_mean
             mode = self.cfg.spectral_basis_mode
+            if mode == "whitened_centers_fisher":
+                # C022 keeps the parent's raw stored-statistics Fisher helper;
+                # only its soft-mask energy statistic is conditionally changed.
+                if covs is None:
+                    raise RuntimeError("whitened_centers_fisher requires stored old-class covariances")
+                return self.whitened_centers_fisher_basis(zf, covs)
             if mode in ("efm_grad", "whitened_centers_fisher") and grad_z is not None:
                 # C007 keeps the NEW-task subspace on the established C003 statistic;
                 # the whitened Fisher geometry applies only to the OLD-space basis.

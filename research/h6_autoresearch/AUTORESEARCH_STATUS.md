@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T11:28:34Z
+Generated (snapshot): 2026-12-23T11:29:05Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T11:28:34Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-23T11:27:30Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T11:28:32Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5dc6ee86f1c6` |
+| last_verified_live_commit (previous) | `63e3aacd5c74` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,13 +30,20 @@ Generated (snapshot): 2026-12-23T11:28:34Z
 | candidate_code_sha | `7dfec3241f237c271ae61f773497d01d52c36b6f` |
 | direction / hypothesis | a_map_continuity / C014's per-direction historical-support confidence ordering is informative, but its absolute Fisher ratio systematically under-scales APG's old-class protection |
 | current_stage | 30ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T11:27:45Z", "candidate": "C015", "decision_id": "D0023", "evidence_commit": "9eb9dcb0cda05a874e3d034e1c8fa0d62366c7bd", "gate_pass": true, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.46909523809523535, "P0.d_A_last": 1.4399999999999977, "P0.d_F_last": 1.7300000000000004, "P3.d_A_inc": 0.9093623930678909, "P3.d_A_last": 1.9399999999999995, "P3.d_F_last": 0.7400000000000002}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `9eb9dcb0cda0` |
+
+### Cells (30ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -86,15 +93,10 @@ Generated (snapshot): 2026-12-23T11:28:34Z
 | D0022 | 2026-12-23T10:26:23Z | C014 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2ef44749110b` |
 | D0023 | 2026-12-23T11:27:45Z | C015 | 10ep | STAGE_PASSED | 6 | `9eb9dcb0cda0` |
 
-## Latest events (last 12 of 9509)
+## Latest events (last 12 of 9514)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 9498 | 2026-12-23T11:26:23Z | EVIDENCE_GENERATING | C015 | 10ep | None | GENERATING |
-| 9499 | 2026-12-23T11:26:23Z | EVIDENCE_LOCAL_VALIDATED | C015 | 10ep | None | LOCAL_VALIDATED |
-| 9500 | 2026-12-23T11:27:45Z | EVIDENCE_REMOTE_VERIFIED | C015 | 10ep | None | REMOTE_VERIFIED |
-| 9501 | 2026-12-23T11:27:45Z | EVIDENCE_ARCHIVED | C015 | 10ep | None | ARCHIVED |
-| 9502 | 2026-12-23T11:27:45Z | STATE_TRANSITION | C015 | 10ep | None | EVALUATING_10EP_GATE |
 | 9503 | 2026-12-23T11:27:45Z | CELL_ARCHIVED | C015 | 10ep | P0_s0 | ARCHIVED |
 | 9504 | 2026-12-23T11:27:45Z | CELL_ARCHIVED | C015 | 10ep | P3_s0 | ARCHIVED |
 | 9505 | 2026-12-23T11:27:45Z | GATE_EVALUATED | C015 | 10ep | None | STAGE_PASSED |
@@ -102,6 +104,11 @@ Generated (snapshot): 2026-12-23T11:28:34Z
 | 9507 | 2026-12-23T11:27:45Z | GATE_PASSED | C015 | 10ep | None | STAGE_PASSED |
 | 9508 | 2026-12-23T11:27:45Z | STATE_TRANSITION | C015 | 10ep | None | RUNNING_30EP |
 | 9509 | 2026-12-23T11:27:45Z | CANDIDATE_PROMOTED | C015 | 10ep | None | STAGE_PASSED |
+| 9510 | 2026-12-23T11:28:34Z | STAGE_STARTED | C015 | 30ep | None | RUNNING |
+| 9511 | 2026-12-23T11:28:34Z | CELL_QUEUED | C015 | 30ep | P0_s0 | QUEUED |
+| 9512 | 2026-12-23T11:28:34Z | CELL_STARTED | C015 | 30ep | P0_s0 | RUNNING |
+| 9513 | 2026-12-23T11:28:35Z | CELL_QUEUED | C015 | 30ep | P3_s0 | QUEUED |
+| 9514 | 2026-12-23T11:28:35Z | CELL_STARTED | C015 | 30ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

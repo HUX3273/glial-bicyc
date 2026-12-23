@@ -5,30 +5,30 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T08:49:52Z
+Generated (snapshot): 2026-12-23T08:50:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `f3d8207778c54d7ba58aa8a7b8896eb5` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T08:48:47Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **ERROR_RECOVERY** |
+| heartbeat_utc | 2026-12-23T08:49:50Z |
+| heartbeat freshness | **FRESH** (age 34 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `8a0551cdc249` |
+| last_verified_live_commit (previous) | `5eb174316953` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
+| current_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json' |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C013** |
+| current_candidate | **C014** |
 | parent_candidate | C009 |
-| candidate_code_sha | `d94fb34ceb36907c9a9bdad12ae3f2c1cd8aeda7` |
-| direction / hypothesis | apg_long_horizon / Native APG refresh applies a uniform free-gain plasticity channel and a uniform old-class projector after transport, which can over-protect uncertain old-class  |
+| candidate_code_sha | `-` |
+| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -49,7 +49,6 @@ Generated (snapshot): 2026-12-23T08:49:52Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C006 | transport_composition | paused_policy_update | - | - | - |  |
 | C007 | lebt_basis_geometry | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000 |
 | C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
@@ -57,6 +56,7 @@ Generated (snapshot): 2026-12-23T08:49:52Z
 | C011 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C012 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P |
 | C013 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
+| C014 | open_direction | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -91,15 +91,10 @@ Generated (snapshot): 2026-12-23T08:49:52Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 6187)
+## Latest events (last 12 of 6192)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 6176 | 2026-12-23T08:47:28Z | EVIDENCE_GENERATING | C013 | 10ep | None | GENERATING |
-| 6177 | 2026-12-23T08:47:28Z | EVIDENCE_LOCAL_VALIDATED | C013 | 10ep | None | LOCAL_VALIDATED |
-| 6178 | 2026-12-23T08:48:59Z | EVIDENCE_REMOTE_VERIFIED | C013 | 10ep | None | REMOTE_VERIFIED |
-| 6179 | 2026-12-23T08:48:59Z | EVIDENCE_ARCHIVED | C013 | 10ep | None | ARCHIVED |
-| 6180 | 2026-12-23T08:48:59Z | STATE_TRANSITION | C013 | 10ep | None | EVALUATING_10EP_GATE |
 | 6181 | 2026-12-23T08:48:59Z | CELL_ARCHIVED | C013 | 10ep | P0_s0 | ARCHIVED |
 | 6182 | 2026-12-23T08:48:59Z | CELL_ARCHIVED | C013 | 10ep | P3_s0 | ARCHIVED |
 | 6183 | 2026-12-23T08:48:59Z | GATE_EVALUATED | C013 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -107,6 +102,11 @@ Generated (snapshot): 2026-12-23T08:49:52Z
 | 6185 | 2026-12-23T08:48:59Z | GATE_FAILED | C013 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 6186 | 2026-12-23T08:48:59Z | STATE_TRANSITION | C013 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 6187 | 2026-12-23T08:48:59Z | CANDIDATE_ARCHIVED | C013 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 6188 | 2026-12-23T08:49:53Z | STATE_TRANSITION | C013 | 10ep | None | DESIGNING_CANDIDATE |
+| 6189 | 2026-12-23T08:49:53Z | STATE_TRANSITION | C013 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 6190 | 2026-12-23T08:49:53Z | CANDIDATE_CREATED | C014 | 10ep | None | created |
+| 6191 | 2026-12-23T08:49:54Z | CONTROLLER_EXCEPTION | C014 | 10ep | None | error |
+| 6192 | 2026-12-23T08:49:54Z | STATE_TRANSITION | C014 | 10ep | None | ERROR_RECOVERY |
 
 ## Next planned transition / notes
 

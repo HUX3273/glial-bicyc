@@ -231,5 +231,55 @@ class TestEvidenceBranchRemoteBase(unittest.TestCase):
             tmp.cleanup()
 
 
+class TestPreCommittedWorkerEdits(unittest.TestCase):
+    CARD = ("<!-- H6_MECHANISM_EVIDENCE {\"hypothesis\": \"h\", \"falsifier\": \"f\", "
+            "\"activation_counts\": 3} -->\n")
+
+    def _init_repo(self, root):
+        import subprocess
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e")
+        def g(*args):
+            return subprocess.run(["git", *args], cwd=str(root), env=env, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+        g("init", "-q")
+        _write(root / "src" / "approach" / "base.py", "x = 1\n")
+        _write(root / "tools" / "autoresearch" / "identity_pins.json", '{"files": {}}')
+        g("add", "-A")
+        g("commit", "-q", "-m", "parent")
+        return g
+
+    def test_worker_pre_committed_edits_are_still_validated_and_committed_once(self):
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            repo = pathlib.Path(tmp.name)
+            g = self._init_repo(repo)
+            base = g("rev-parse", "HEAD")
+            cand = {"id": "C901", "parent_sha": base, "harness_sync_commit": base}
+            _write(repo / "src" / "approach" / "new_alg.py", "y = 2\n")
+            _write(repo / "research" / "h6_autoresearch" / "candidate_cards" / "C901.md", self.CARD)
+            g("add", "-A")
+            g("commit", "-q", "-m", "worker pre-commit")
+            worker_sha = g("rev-parse", "HEAD")
+            self.assertNotEqual(worker_sha, base)
+            out = {"scientific_hypothesis": "h",
+                   "changed_files": ["src/approach/new_alg.py",
+                                     "research/h6_autoresearch/candidate_cards/C901.md"]}
+            cfg_patch = {"mutable_scope": ["src/approach/", "research/h6_autoresearch/candidate_cards/"]}
+            with mock.patch.object(L, "ROOT", repo), \
+                    mock.patch.dict(L.C.CFG, cfg_patch), \
+                    mock.patch.object(L, "ensure_trial_ref"), \
+                    mock.patch.object(L.E, "publish_branch_ref", return_value={"ok": True, "status": "SYNCED"}), \
+                    mock.patch.object(L, "log_event"):
+                sha, info = L.commit_candidate_changes({}, cand, out, worktree=str(repo))
+            self.assertNotEqual(sha, worker_sha)
+            self.assertEqual(g("rev-parse", "HEAD^"), base)
+            self.assertEqual(g("status", "--porcelain"), "")
+            names = g("diff", "--name-only", base, sha).splitlines()
+            self.assertEqual(sorted(names), sorted(out["changed_files"]))
+        finally:
+            tmp.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

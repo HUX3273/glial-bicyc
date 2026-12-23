@@ -9,7 +9,7 @@
   "tools/autoresearch/h6_guard.py": "46dc75c59245a7d0e2424abda327239086c9953682391bfd610b85e058655190",
   "tools/autoresearch/h6_rules.py": "8cd755d971ddf171ba697a35fa234e115c31f3325a589950aafd60ef72ad282b",
   "tools/autoresearch/h6_verify.py": "bf4cb958f393edeb1390b280039915b136f2cd76875142ff73897adc4d34484f",
-  "tools/autoresearch/lifecycle.py": "8e0d8b4a3ea394783fdf10f226175c8652a6fdde3434406c9dc1d919217375a7",
+  "tools/autoresearch/lifecycle.py": "e4cfe4d663f547da00a3890f2700079cfae97eb922589d02dc76235cb7e72862",
   "tools/autoresearch/native_agent.py": "51fb52e7347b4ceb8650d2b84c730089e6452b56a1dfd44585fc6d8e696ff224",
   "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",
   "tools/autoresearch/reference/b0_200ep.json": "4875d78c64d7af2d3574fdbf62ead4b1664f9318e5d9bc31c853130aef89a243",
@@ -21,7 +21,7 @@
   "tools/autoresearch/stage_validate.py": "4725938e97a38fcdeb920cd27d2bcaecbd2c97da2527949d374dde7042d5d800",
   "tools/autoresearch/state_machine.py": "adcf5b3d0132a5b1d545163583fb844f93e490ad488b56b6399f6d882167031a"
  },
- "generated_utc": "2026-12-23T21:03:54Z",
+ "generated_utc": "2026-12-23T23:39:52Z",
  "hash_mode": "sha256 of CRLF->LF normalized bytes",
  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine)",
  "schema_version": 1

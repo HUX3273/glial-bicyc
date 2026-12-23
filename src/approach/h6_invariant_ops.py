@@ -139,10 +139,90 @@ class H6InvariantConfig:
     use_amap_separability_apg: bool = False
     amap_separability_scale: float = 1.0
 
+    # C014 (repairs C013's inert dispatch): make APG refresh state-aware with
+    # a per-direction historical-support confidence.  For each old-class
+    # Fisher basis direction q_j, c_j = b_j/(b_j+w_j) is its stored old-class
+    # separation relative to within-class spread.  Confident directions stay
+    # protected in both the APG free-gain channel and P_old; uncertain
+    # directions release plasticity.  Off by default -> parent path untouched.
+    use_apg_support_refresh: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
+
+def apg_support_confidence(old_means, old_covs, basis):
+    """Per-direction Fisher confidence of stored old-class support.
+
+    ``basis`` has orthonormal columns q_j.  With stored old-class means mu_c
+    and covariances Sigma_c,
+
+        b_j = (1/C) sum_c (q_j^T (mu_c - mu_bar))^2
+        w_j = (1/C) sum_c q_j^T Sigma_c q_j
+        c_j = b_j / (b_j + w_j + eps) in [0, 1].
+
+    All three inputs are co-located on the stored-statistics device before
+    multiplication, because the basis arrives from NumPy while the stored
+    means/covs live on the training device.  A direction with between-class
+    separation large relative to historical within-class spread gets c_j near
+    1 (well determined, should stay protected); a direction dominated by
+    spread gets c_j near 0 (released).  Degenerate or non-finite inputs return
+    an empty tensor so callers can fail closed.
+    """
+    with torch.no_grad():
+        om = torch.as_tensor(old_means, dtype=torch.float32)
+        device = om.device
+        oc = torch.as_tensor(old_covs, dtype=torch.float32, device=device)
+        q = torch.as_tensor(basis, dtype=torch.float32, device=device)
+        if q.ndim != 2 or om.ndim != 2 or om.shape[0] == 0 or om.shape[1] != q.shape[0]:
+            return torch.zeros(0, dtype=torch.float32, device=device)
+        if oc.ndim != 3 or oc.shape[0] != om.shape[0] or oc.shape[1:] != (om.shape[1], om.shape[1]):
+            return torch.zeros(0, dtype=torch.float32, device=device)
+        if q.shape[1] == 0:
+            return torch.zeros(0, dtype=torch.float32, device=device)
+        if not (torch.isfinite(om).all() and torch.isfinite(oc).all() and torch.isfinite(q).all()):
+            return torch.zeros(0, dtype=torch.float32, device=device)
+        q = q / q.norm(dim=0, keepdim=True).clamp_min(1e-12)
+        centered = om - om.mean(dim=0, keepdim=True)
+        between = ((centered @ q) ** 2).mean(dim=0)
+        cov_sym = 0.5 * (oc + oc.transpose(-1, -2))
+        within_all = torch.einsum("sa,cst,ta->ca", q, cov_sym, q)
+        within = within_all.mean(dim=0).clamp_min(0.0)
+        conf = between / (between + within + 1e-8)
+        conf = torch.nan_to_num(conf, nan=0.0, posinf=0.0, neginf=0.0).clamp(0.0, 1.0)
+        return conf
+
+
+def apg_pold_protection_weights(confidence):
+    """Relative-confidence calibration for the old-class projector (C015).
+
+    C014 used the absolute directional Fisher ratio c_j = b_j/(b_j+w_j)
+    directly as the P_old multiplier.  On stored 64-D Gaussians the
+    within-class spread dominates, so c_j is systematically small (observed
+    means 0.15--0.19 after the early tasks in C014) even though its ordering
+    across directions is informative.  Multiplying P_old by that absolute
+    ratio therefore collapses the total old-direction protection budget by
+    roughly fivefold.  C015 keeps the same relative ordering but rescales the
+    strongest supported direction to full protection:
+
+        w_j = c_j / max_l c_l  in [0, 1].
+
+    This is a pure within-boundary allocation of the existing protection
+    budget: no task index, protocol label, future state or held-out data
+    enters.  An empty, non-finite or all-zero confidence vector returns zeros
+    (callers fail closed at training boundaries).
+    """
+    with torch.no_grad():
+        c = torch.as_tensor(confidence, dtype=torch.float32).reshape(-1)
+        if c.numel() == 0 or not bool(torch.isfinite(c).all()):
+            return torch.zeros(0, dtype=torch.float32, device=c.device)
+        c = c.clamp(0.0, 1.0)
+        c_max = c.max()
+        if float(c_max) <= 1e-8:
+            return torch.zeros_like(c)
+        return (c / c_max).clamp(0.0, 1.0)
+
 
 def amap_separability_loss(old_means, new_means, old_covs):
     """Relative loss of stored old-class Fisher separability after A-map transport.

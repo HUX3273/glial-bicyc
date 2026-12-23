@@ -41,7 +41,10 @@ from approach.bicyc_lebt import Appr as LEBTAppr
 from approach.dose_schedule import frac_dose
 from approach.bicyc_apg import Appr as APGAppr, _FUSION_MODES
 from approach.ar_policy import apply_policy
-from approach.h6_invariant_ops import H6InvariantHooks, amap_separability_loss
+from approach.h6_invariant_ops import (
+    H6InvariantHooks, amap_separability_loss, apg_support_confidence,
+    apg_pold_protection_weights,
+)
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 
@@ -139,6 +142,10 @@ class Appr(LEBTAppr, APGAppr):
         if not (0.0 <= self.apg_old_mix <= 1.0):
             raise ValueError(f"GLIA_APG_OLD_MIX must be in [0,1], got {self.apg_old_mix}")
         self._apg_old_q = None
+        self._h6_apg_support_conf = None
+        self._h6_apg_pold_weights = None
+        self._h6_apg_support_install_events = 0
+        self._h6_apg_support_install_attempts = 0
         # FSCCL-20: optional bounded state-conditioned controller.  When the
         # env var is unset the H6 path is unchanged.
         self._glia = None
@@ -236,8 +243,83 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_glia40", None) is not None:
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
+        self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+
+    def _install_apg_support_prior(self, t):
+        """Install C014's per-direction support prior or fail closed.
+
+        C013 swallowed every installation error, so a device mismatch between
+        the NumPy basis and the CUDA stored statistics made the whole
+        mechanism an empty op on every task.  When the switch is enabled we
+        now require a real installation whenever stored old classes exist;
+        silent fallback would invalidate the causal comparison.
+        """
+        _hooks = getattr(self, "_h6_hooks", None)
+        if _hooks is None or not getattr(_hooks.cfg, "use_apg_support_refresh", False):
+            return
+        _apg = getattr(self, "_apg", None)
+        self._h6_apg_support_install_attempts += 1
+        if _apg is None:
+            raise RuntimeError("C014 support refresh requires an initialized APG state")
+        if self._apg_old_q is None:
+            if int(t) > 0:
+                raise RuntimeError(
+                    "C014 support refresh missing old-class basis after task 0")
+            self._h6_apg_support_conf = None
+            self._h6_apg_pold_weights = None
+            _apg.set_support_prior(None, None)
+            return
+        _conf = apg_support_confidence(self.means, self.covs, self._apg_old_q)
+        if _conf.numel() != int(self._apg_old_q.shape[1]):
+            raise RuntimeError(
+                "C014 support confidence unavailable: "
+                f"got {int(_conf.numel())} directions for rank {int(self._apg_old_q.shape[1])}")
+        _conf_np = _conf.detach().float().cpu().numpy().astype(np.float64)
+        if not np.isfinite(_conf_np).all() or float(np.max(_conf_np)) <= 1e-8:
+            raise RuntimeError("C015 support confidence is non-finite or identically zero")
+        # C015: APG free-gain contraction keeps C014's absolute confidence,
+        # while the old-class projector uses relative weights normalized by the
+        # best-supported direction so the protection budget is not collapsed.
+        _pold_w_t = apg_pold_protection_weights(_conf)
+        if (_pold_w_t.numel() != int(self._apg_old_q.shape[1])
+                or not bool(torch.isfinite(_pold_w_t).all())):
+            raise RuntimeError("C015 calibrated P_old weights unavailable")
+        _pold_w = _pold_w_t.detach().float().cpu().numpy().astype(np.float64)
+        if not np.isfinite(_pold_w).all() or float(np.max(_pold_w)) <= 1e-8:
+            raise RuntimeError("C015 calibrated P_old weights are degenerate")
+        _apg.set_support_prior(self._apg_old_q, _conf_np)
+        self._h6_apg_support_conf = _conf_np
+        self._h6_apg_pold_weights = _pold_w
+        self._h6_apg_support_install_events += 1
+        self._apg_emit({
+            "event": "h6_apg_support_refresh",
+            "phase": "boundary",
+            "task": int(t),
+            "support_installed": 1,
+            "support_rank": int(self._apg_old_q.shape[1]),
+            "support_conf_mean": float(np.mean(_conf_np)),
+            "support_conf_std": float(np.std(_conf_np)),
+            "support_conf_min": float(np.min(_conf_np)),
+            "support_conf_max": float(np.max(_conf_np)),
+            "support_conf_nonzero": int(np.count_nonzero(_conf_np > 1e-8)),
+            "pold_weight_mean": float(np.mean(_pold_w)),
+            "pold_weight_std": float(np.std(_pold_w)),
+            "pold_weight_min": float(np.min(_pold_w)),
+            "pold_weight_max": float(np.max(_pold_w)),
+            "pold_weight_nonzero": int(np.count_nonzero(_pold_w > 1e-8)),
+            "pold_weight_argmax": int(np.argmax(_pold_w)),
+            "support_conf_argmax": int(np.argmax(_conf_np)),
+            "support_install_events": int(self._h6_apg_support_install_events),
+            "refresh_count": int(getattr(_apg, "refresh_count", 0)),
+            "free_gain_removed_last": float(
+                getattr(_apg, "support_free_gain_removed_last", 0.0)),
+            "free_gain_removed_total": float(
+                getattr(_apg, "support_free_gain_removed_total", 0.0)),
+            "support_trace_fraction_last": float(
+                getattr(_apg, "support_trace_fraction_last", 0.0)),
+        })
 
     def eval(self, t, val_loader):
         """CYCLE-02: real mechanism telemetry after the official evaluation.
@@ -336,6 +418,33 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        _hooks = getattr(self, "_h6_hooks", None)
+        _apg = getattr(self, "_apg", None)
+        if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+                and _apg is not None):
+            _conf = getattr(self, "_h6_apg_support_conf", None)
+            _pold_w = getattr(self, "_h6_apg_pold_weights", None)
+            self._apg_emit({
+                "event": "h6_apg_support_refresh",
+                "phase": "task_end",
+                "task": int(t),
+                "support_installed": int(_conf is not None),
+                "support_install_attempts": int(self._h6_apg_support_install_attempts),
+                "support_install_events": int(self._h6_apg_support_install_events),
+                "refresh_count": int(getattr(_apg, "refresh_count", 0)),
+                "support_events": int(getattr(_apg, "support_events", 0)),
+                "free_gain_removed_last": float(
+                    getattr(_apg, "support_free_gain_removed_last", 0.0)),
+                "free_gain_removed_total": float(
+                    getattr(_apg, "support_free_gain_removed_total", 0.0)),
+                "support_trace_fraction_last": float(
+                    getattr(_apg, "support_trace_fraction_last", 0.0)),
+                "support_conf_mean": float(np.mean(_conf)) if _conf is not None else 0.0,
+                "support_conf_std": float(np.std(_conf)) if _conf is not None else 0.0,
+                "pold_weight_mean": float(np.mean(_pold_w)) if _pold_w is not None else 0.0,
+                "pold_weight_std": float(np.std(_pold_w)) if _pold_w is not None else 0.0,
+                "pold_weight_max": float(np.max(_pold_w)) if _pold_w is not None else 0.0,
+            })
         # R346: optional boundary-capsule writer (diagnostic sidecar only).
         _cap = getattr(self, "_r346_capsule_stage", None)
         if _cap is not None:
@@ -472,7 +581,14 @@ class Appr(LEBTAppr, APGAppr):
             _hooks = getattr(self, "_h6_hooks", None)
             if _hooks is not None and getattr(_hooks.cfg, "use_amap_separability_apg", False):
                 _proj *= float(getattr(self, "_h6_apg_exposure_gain", 1.0))
-            P_old = np.eye(dim) - _proj * (Q @ Q.T)
+            # C015: P_old uses relative-confidence weights calibrated by the
+            # best-supported direction, while APG refresh keeps C014's raw c.
+            _pold_w = getattr(self, "_h6_apg_pold_weights", None)
+            if _pold_w is not None and len(_pold_w) == Q.shape[1]:
+                _q_eff = Q * np.sqrt(np.clip(_pold_w, 0.0, 1.0))[None, :]
+                P_old = np.eye(dim) - _proj * (_q_eff @ _q_eff.T)
+            else:
+                P_old = np.eye(dim) - _proj * (Q @ Q.T)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
         return P
 

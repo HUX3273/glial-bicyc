@@ -196,6 +196,44 @@ class APG:
         self._P = np.eye(self.dim, dtype=np.float64)
         self._step = 0
         self.refresh_count = 0
+        # C014: optional historical-support prior for state-aware refresh.
+        # None keeps the legacy refresh operator bit-identical.
+        self.support_basis: Optional[np.ndarray] = None
+        self.support_confidence: Optional[np.ndarray] = None
+        self.support_events = 0
+        self.support_free_gain_removed_last = 0.0
+        self.support_free_gain_removed_total = 0.0
+        self.support_trace_fraction_last = 0.0
+
+    def set_support_prior(self, basis: Optional[np.ndarray],
+                          confidence: Optional[np.ndarray]) -> None:
+        """Install an optional historical-support prior (C014).
+
+        ``basis`` is [D,K] spanning old-class discriminative directions and
+        ``confidence`` is [K] in [0,1].  At each refresh the free-gain term is
+        contracted by (I - Q diag(c) Q^T), removing unconstrained APG
+        plasticity from well-determined historical directions while leaving
+        uncertain directions free.  ``None`` restores the legacy operator.
+        """
+        if basis is None or confidence is None:
+            self.support_basis = None
+            self.support_confidence = None
+            return
+        q = np.asarray(basis, dtype=np.float64)
+        c = np.asarray(confidence, dtype=np.float64).reshape(-1)
+        if q.ndim != 2 or q.shape[0] != self.dim or q.shape[1] != c.shape[0]:
+            raise ValueError(
+                f"support prior shape mismatch: basis={q.shape}, confidence={c.shape}, dim={self.dim}")
+        if q.shape[1] == 0:
+            self.support_basis = None
+            self.support_confidence = None
+            return
+        if not (np.isfinite(q).all() and np.isfinite(c).all()):
+            raise ValueError("support prior contains non-finite values")
+        # Orthonormal columns keep M = Q diag(c) Q^T PSD with eigenvalues <= 1.
+        q, _ = np.linalg.qr(q)
+        self.support_basis = np.ascontiguousarray(q)
+        self.support_confidence = np.clip(c, 0.0, 1.0).astype(np.float64)
 
     def form(self, h_batch: np.ndarray, q: np.ndarray, extra: Optional[np.ndarray] = None) -> None:
         """Accumulate event-gated covariance from one batch.
@@ -251,7 +289,22 @@ class APG:
         k = min(max(int(self.top_k), 0), self.dim)
         if k > 0:
             U = V[:, -k:]
-            P = P + self.free_gain * (np.eye(self.dim) - U @ U.T)
+            F = np.eye(self.dim) - U @ U.T
+            if self.support_basis is not None and self.support_confidence is not None:
+                Q = self.support_basis
+                c = self.support_confidence
+                M = (Q * c[None, :]) @ Q.T
+                M = 0.5 * (M + M.T)
+                S = np.eye(self.dim) - M
+                F0 = F
+                F = S @ F @ S
+                trace_f0 = max(float(np.trace(F0)), 1e-12)
+                removed = max(0.0, float(np.trace(F0 - F)))
+                self.support_events += 1
+                self.support_trace_fraction_last = removed / trace_f0
+                self.support_free_gain_removed_last = float(self.free_gain) * removed
+                self.support_free_gain_removed_total += self.support_free_gain_removed_last
+            P = P + self.free_gain * F
         self._P = 0.5 * (P + P.T)
         self.refresh_count += 1
 

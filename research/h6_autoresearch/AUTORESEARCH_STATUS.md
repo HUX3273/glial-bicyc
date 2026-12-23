@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T14:05:05Z
+Generated (snapshot): 2026-12-23T14:07:01Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T14:04:36Z |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-23T14:06:05Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2f1d10e53d63` |
+| last_verified_live_commit (previous) | `c9faba9c40ba` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 12/20 < 16/20 (80%) |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-23T14:05:05Z
 | candidate_code_sha | `7eb00c99870205dc86a5b1050f6b868b77988f76` |
 | direction / hypothesis | lebt_basis_geometry / C003's class-centre LEBT routing basis is rebuilt independently from current stored centres at every boundary; under long-horizon feature drift its eigenbasis c |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T13:16:39Z", "candidate": "C016", "decision_id": "D0025", "evidence_commit": "4d6f0612283e19c912892b7dc450ab34a05355d7", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.2166706349206322, "P0.d_A_last": 1.2399999999999984, "P0.d_F_last": 0.8100000000000005, "P3.d_A_inc": 0.34210429096187767, "P3.d_A_last": 0.9299999999999997, "P3.d_F_last": 1.2799999999999994}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `4d6f0612283e` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `7eb00c998702` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `7eb00c998702` |  |
 
 ## Recent candidate outcomes
 
@@ -95,22 +95,22 @@ Generated (snapshot): 2026-12-23T14:05:05Z
 | D0024 | 2026-12-23T12:20:45Z | C015 | 30ep | ALGORITHM_GATE_FAILED | 5 | `e046e0ba7c69` |
 | D0025 | 2026-12-23T13:16:39Z | C016 | 10ep | ALGORITHM_GATE_FAILED | 6 | `4d6f0612283e` |
 
-## Latest events (last 12 of 11082)
+## Latest events (last 12 of 11089)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 11071 | 2026-12-23T13:35:22Z | EVOLVE_TASK_WAITING | C017 | 10ep | None | WAITING |
-| 11072 | 2026-12-23T13:35:22Z | EVOLVE_TASK_WAITING | C017 | 10ep | None | WAITING |
-| 11073 | 2026-12-23T13:36:49Z | RESEARCH_MEMORY_SYNCED | C017 | 10ep | None | SYNCED |
-| 11074 | 2026-12-23T13:36:49Z | POSTMORTEM_RECORDED | C016 | 10ep | None | KNOWLEDGE_APPENDED |
-| 11075 | 2026-12-23T13:36:49Z | AGENT_OUTPUT_RECEIVED | C017 | 10ep | None | structured_output |
-| 11076 | 2026-12-23T13:36:50Z | CANDIDATE_CODE_COMMITTED | C017 | 10ep | None | IMPLEMENTATION_READY |
-| 11077 | 2026-12-23T13:37:50Z | STATE_TRANSITION | C017 | 10ep | None | RUNNING_10EP |
 | 11078 | 2026-12-23T13:37:50Z | CELL_QUEUED | C017 | 10ep | P0_s0 | QUEUED |
 | 11079 | 2026-12-23T13:37:50Z | CELL_STARTED | C017 | 10ep | P0_s0 | RUNNING |
 | 11080 | 2026-12-23T13:37:50Z | CELL_QUEUED | C017 | 10ep | P3_s0 | QUEUED |
 | 11081 | 2026-12-23T13:37:50Z | CELL_STARTED | C017 | 10ep | P3_s0 | RUNNING |
 | 11082 | 2026-12-23T13:37:50Z | STAGE_STARTED | C017 | 10ep | None | RUNNING |
+| 11083 | 2026-12-23T14:07:01Z | STATE_TRANSITION | C017 | 10ep | None | FINALIZING_10EP |
+| 11084 | 2026-12-23T14:07:01Z | CELL_COMPLETED | C017 | 10ep | P0_s0 | COMPLETED |
+| 11085 | 2026-12-23T14:07:01Z | CELL_COMPLETED | C017 | 10ep | P3_s0 | COMPLETED |
+| 11086 | 2026-12-23T14:07:01Z | STAGE_FINALIZED | C017 | 10ep | None | metrics_computed |
+| 11087 | 2026-12-23T14:07:01Z | STATE_TRANSITION | C017 | 10ep | None | ARCHIVING_10EP |
+| 11088 | 2026-12-23T14:07:01Z | EVIDENCE_GENERATING | C017 | 10ep | None | GENERATING |
+| 11089 | 2026-12-23T14:07:01Z | EVIDENCE_LOCAL_VALIDATED | C017 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

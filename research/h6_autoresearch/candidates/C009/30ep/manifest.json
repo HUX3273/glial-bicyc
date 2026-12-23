@@ -1,0 +1,61 @@
+{
+ "artifacts": {
+  "report_sha256": "d0a94434de91ecc5bb3fd01755c4a932c618fa53f8dd582c716d846f85dd5c7d",
+  "result_sha256": "0e762f43339bd1124ffa9e37a9e164de3f82d1686261f375d8a3bdcfe1ddaa7a"
+ },
+ "bundle_kind": "stage_result",
+ "candidate_id": "C009",
+ "code_sha": "5fac8b01e595bef63de7927a7129881fb005834d",
+ "code_source_manifest_n_files": null,
+ "code_source_manifest_sha256": "9459ee4dfc20ba21ac224f5fa94566d88fe609d46601227663172f6aefbc62be",
+ "created_utc": "2026-12-23T04:12:02Z",
+ "epochs": 30,
+ "evaluator": {
+  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+  "path": "src/official_metrics.py",
+  "sha256": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+ },
+ "evidence_scope": "single_seed_confirmation",
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_pass": false,
+ "gate_policy": "v2",
+ "gate_reasons": [
+  "catastrophic coverage P0=0.40 < 0.50",
+  "P0 coverage 0.40 < 0.50"
+ ],
+ "gate_rule": "v2_confirmation_v3seed0: integrity OK AND no catastrophic degradation AND at least 4 of 6 P0/P3 seed0 mean deltas > 0 AND mean terminal coverage >= 50% on P0 and P3 (single-seed confirmation evidence)",
+ "gate_verdict": "ALGORITHM_GATE_FAILED",
+ "historical_seed_policy": null,
+ "notes": {
+  "gate_reasons": [
+   "catastrophic coverage P0=0.40 < 0.50",
+   "P0 coverage 0.40 < 0.50"
+  ],
+  "gate_verdict": "ALGORITHM_GATE_FAILED"
+ },
+ "parent_sha": "ef8aefd15798877573367f492ba99365395a65df",
+ "protocols": [
+  "P0",
+  "P3"
+ ],
+ "remote_run": null,
+ "schema_version": 1,
+ "search_score": null,
+ "seed_policy_version": "v3_stage_dependent",
+ "seeds": [
+  0
+ ],
+ "source_artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\validation\\C009\\30ep\\result.json",
+ "stage": "30ep",
+ "stage_config_sha256": "d46a33b969f87c5a49221e1e9cb4ad6332b88a7c72040ea06a1ef1128d7d2a94",
+ "variant": "H6-AR",
+ "vector": {
+  "P0.d_A_inc": 0.25755158730158456,
+  "P0.d_A_last": -0.0799999999999983,
+  "P0.d_F_last": -0.3100000000000005,
+  "P3.d_A_inc": 0.3064689008961352,
+  "P3.d_A_last": 1.4100000000000001,
+  "P3.d_F_last": 0.4499999999999993
+ },
+ "worktree": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/5fac8b01e595"
+}

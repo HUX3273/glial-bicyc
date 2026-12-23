@@ -1425,6 +1425,14 @@ class LiveState:
                         "branch": self.branch, "files": len(full)}
             except Exception as exc:  # noqa: BLE001
                 err = E._redact(str(exc), token)
+                try:
+                    import traceback as _tb
+                    with open(self.lifecycle / "logs" / "live_publish_errors.log", "a", encoding="utf-8") as _fh:
+                        _fh.write("[%s] repo=%s branch=%s err=%s\n%s\n" % (
+                            self._now_iso(), self.repo, self.branch, err,
+                            _tb.format_exc()[-2500:]))
+                except Exception:
+                    pass
                 with self._lock:
                     prev_pending = bool(self._current.get("live_sync_pending"))
                     self._publish_state.update({

@@ -2374,6 +2374,9 @@ def maybe_run_evolve(state):
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
         if sub is None:
+            # A resumed controller starts in IDLE; while a fused evolve task is
+            # pending the authoritative controller state is IMPLEMENTING_CANDIDATE.
+            live_transition(state, "IMPLEMENTING_CANDIDATE")
             _emit_wait_once("evolve:" + evolve_task_id, "EVOLVE_TASK_WAITING",
                             candidate_id=next_cand["id"], stage="10ep",
                             outcome="WAITING", details={"task_id": evolve_task_id,

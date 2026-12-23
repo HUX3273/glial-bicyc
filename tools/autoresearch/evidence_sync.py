@@ -82,8 +82,9 @@ def _git(args, repo, input_bytes=None, timeout=180, check=True, env=None):
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           timeout=timeout, creationflags=NO_WINDOW, env=env)
     if check and proc.returncode != 0:
-        raise RuntimeError("git %s failed (%s): %s" % (
-            " ".join(args), proc.returncode, proc.stderr.decode("utf-8", "replace")[:500]))
+        raise RuntimeError("git %s failed (%s): %s%s" % (
+            " ".join(args), proc.returncode, proc.stderr.decode("utf-8", "replace")[:500],
+            (" | stdout=" + proc.stdout.decode("utf-8", "replace")[:200]) if proc.stdout else ""))
     return proc.returncode, proc.stdout, proc.stderr.decode("utf-8", "replace")
 
 

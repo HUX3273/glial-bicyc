@@ -78,7 +78,10 @@ def _redact(text: str, token: str = "") -> str:
 
 
 def _git(args, repo, input_bytes=None, timeout=180, check=True, env=None):
+    # A detached controller may have no valid inherited stdin handle; git
+    # subprocesses must never depend on the parent's console/stdin.
     proc = subprocess.run(["git"] + list(args), cwd=str(repo), input=input_bytes,
+                          stdin=(subprocess.DEVNULL if input_bytes is None else None),
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           timeout=timeout, creationflags=NO_WINDOW, env=env)
     if check and proc.returncode != 0:

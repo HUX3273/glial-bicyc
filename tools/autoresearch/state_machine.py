@@ -1469,7 +1469,8 @@ class LiveState:
             return self.publish(force=True, reason="forced")
         if pending:
             interval = float((self.cfg.get("live_policy") or {}).get("sync_retry_seconds", 30))
-            if now - last >= interval:
+            last_attempt = float(self._publish_state.get("last_attempt_epoch") or 0)
+            if now - max(last, last_attempt) >= interval:
                 return self.publish(reason="retry_sync_pending")
             return {"ok": False, "status": "SYNC_PENDING", "skipped": True}
         if dirty:

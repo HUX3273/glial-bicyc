@@ -123,7 +123,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T02:24:36Z",
+ "heartbeat_utc": "2026-12-23T02:25:21Z",
  "last_stage_gate": {
   "at": "2026-12-23T02:13:00Z",
   "candidate": "C008",
@@ -142,9 +142,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T02:24:36Z",
+ "last_updated_utc": "2026-12-23T02:25:21Z",
  "last_verified_evidence_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
- "last_verified_live_commit": "75c7f5595c1c0c6ac52868818209827cc4932c66",
+ "last_verified_live_commit": "882535ac1090fd182344263e5214cda1e7010e38",
  "last_verified_sync_commit": "3e7d1833531e20619d373dd777c42ee1a5e1b508",
  "live_sync_error": null,
  "live_sync_pending": false,

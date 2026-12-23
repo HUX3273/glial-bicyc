@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T16:57:43Z
+Generated (snapshot): 2026-12-23T16:58:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T16:57:43Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T16:56:15Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T16:57:37Z |
+| heartbeat freshness | **FRESH** (age 44 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5583d09b3add` |
+| last_verified_live_commit (previous) | `335364732fdb` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eece723410506c2836e93ac532b95f5cc031805b:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
 error: RPC failed; curl 56 Recv failure: Connection was reset
@@ -102,22 +102,22 @@ fatal: the remote end hung up unexpectedly
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 15210)
+## Latest events (last 12 of 15231)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 15199 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15200 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15201 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15202 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15203 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15204 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15205 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15206 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15207 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15208 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15209 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15210 | 2026-12-23T16:56:30Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15220 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15221 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15222 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15223 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15224 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15225 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15226 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15227 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15228 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15229 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15230 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15231 | 2026-12-23T16:57:44Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

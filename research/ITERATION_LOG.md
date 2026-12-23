@@ -4971,3 +4971,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **加固 v2（`executor/h6-infra-hardening-v2@8892ed14`，父 `b6959dd4`）。** 提交 `96c32a68`、`b8b44632`、`16a2b7ed`、`8892ed14`：`experiment_identity` 哈希缓存键（stage/variant/seeds/source_manifest/stage_config/evaluator/dataset_config/h6_common/h6_rules/h6_verify/B0 参考）、Gate 决策哈希绑定（experiment_identity/raw_matrix/metrics/result/gate_policy/gate_implementation/decision_vector）、live `snapshot_seq`/`snapshot_event_seq`、事件轮转 `.meta.json` sidecar、claim generation fencing（`claim_is_current`、`submit --generation`、`check`）、per-claim 隔离 worktree（env `H6_WORKTREE_ISOLATION=1` / task / cfg 开关，默认关闭）、`save_state` 的 `state_version`/`last_applied_event_seq`、`identity_pins.json` 刷新。测试：`tests/test_h6_hardening_v2.py` 7/7 OK（含新增远端基线用例）；回归 suite 88/43/67 此前已通过。
 
 **切换。** C020 归档完成、C021 task 创建后立即切换：`strict_wt` 切到 `executor/h6-infra-hardening-v2@8892ed14`，C021 分支 harness 同步至 v2（`a1d18b7b`，9 文件），主树 `check_identity_pins_tree` = (True, [])；Controller 以 v2 代码重启（pid 17176，`state_version=3`，状态 `RECOVERING` 等待 `evolve_C021_01_7ef860ec`）。C021 起新规范生效；C020 结论仍为旧规范产物。
+
+---
+
+## H6-AR C021：融合 C020 复盘，局部 Jacobian Gaussian 协方差闭包已实现并提交；等待 Controller 10ep
+
+**任务与身份。** `evolve_C021_01_7ef860ec` 领取并一次提交成功，状态 `done`；候选分支 `ar/C021-10ep`，父提交 `7dfec3241f237c271ae61f773497d01d52c36b6f`（C015），Controller 固定候选 SHA `968a0f5e`。候选卡 `research/h6_autoresearch/candidate_cards/C021.md`。C020 官方 10ep seed0 六项 signed delta 全正但 P0 覆盖 7/10、P3 15/20，失败于独立覆盖门；未将其描述为长程或跨 seed 证据。
+
+**新机制（方向 C，尚未官方验证）。** 保留非线性 QMC 均值，只把两条真实 A-map 路径的旧类协方差闭包改为该旧类均值处的实际非线性局部 Jacobian congruence：autograd 输出-输入矩阵 J 下 `Sigma' = J^T Sigma J`；行向量 `y=xW+b` 精确退化为 `W Sigma W^T`。修正此前把 C019 公式误判为坐标约定错误的记录：其 `W Sigma W^T` 本身正确；C021 的新意是逐类真实非线性局部切空间，而非 C019 的单一全局仿射替代。新增 fail-closed 非零效果与形状差异诊断，H6-AR-only 开关，不修改受保护 Controller/evaluator/dataset 文件。
+
+**验证。** 训练服务器隔离副本 `repo_c021_jacobian`，jittor_env、CPU-only：24/24 测试通过（C021 6 + QMC/PGQ 9 + C015 父机制 9），`py_compile` 与 diff checks 通过；真实两层 MLP Jacobian smoke 产生有限、非零、数值 PSD 协方差。未启动正式训练、未占用 GPU。精确六个改动文件：`bicyc_lebt.py`、`glia61/config.py`、`h6_invariant_ops.py`、`h6_jacobian_transport.py`、`test_h6_c021_jacobian_transport.py`、`candidate_cards/C021.md`。下一步仅为 Controller 标准 10ep P0/P3 seed0；不得以局部测试替代算法验收。

@@ -4959,3 +4959,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **测试与基准。** 152 tests OK（9 个 suite，含新增 `test_h6_infra_hardening` 13 个、`test_h6_infra_e2e_dry_run` 2 个：Agent→commit→10ep→30ep→200ep→ACCEPTED 全链路 dry-run；10ep fail→postmortem→next candidate 链路）。基准 `executor/infrastructure/evidence/infra_benchmark.json`：120 文件归档的 in-memory commit 20.99s→0.65s（32.2×）；20k 事件 `_last_seq` 7.5ms→0.1ms（104.7×）；338 文件 evidence sync 本地 6.17s（ok/remote_verified）。C015 源码可复现性标记为历史缺陷（无远端 branch、无源码快照），不伪造补齐。
 
 **状态。** 生产 Controller 未切换（按“先基建后实验”保留原进程与 C020 task）；迁移步骤见 `executor/infrastructure/INFRASTRUCTURE_HANDOFF.md` §4。远端 `executor/h6-infra-hardening` tip `49245187d9a7600633acd752f4359e505ef25b59`（docs commit），代码 commits `08039ada`/`fa389979`。下一步：授权后按 §4 切换生产，并继续 servicing C020 fused task；长期 backlog：candidate branch 远端可解析（D7）、real-network publisher soak。
+
+---
+
+## 2026-12-24 自动科研基建加固 v2 上线：C020 按旧规范完成归档（10ep Gate FAIL），C021 起启用新规范
+
+**C020 收尾（旧规范 `executor/h6-strict-gate@b6959dd4`）。** C020（`1ab247e5d006`，a_map_continuity）10ep：P0 A_last 18.920 (Δ+1.390) / A_inc 30.548 (Δ+0.454) / F_last 8.530 (Δ+1.710)，coverage 7/10；P3 A_last 9.080 (Δ+1.660) / A_inc 21.845 (Δ+0.897) / F_last 12.320 (Δ+0.460)，coverage 15/20；六项 signed delta 均 >0 但 terminal coverage 未达 80% 阈值 → `ALGORITHM_GATE_FAILED`（`search_score=1.095254`）。证据 `autoresearch-evidence@af1a40240afc` 远端回读验证通过，`evidence_archive.C020.10ep.ok=true`；C021 已创建（parent `7dfec3241f23`，direction `C/transport_composition`，分支 `ar/C021-10ep`），fused evolve task `evolve_C021_01_7ef860ec` pending。
+
+**两次生产故障与根因修复。** ①Controller 后台进程在 `FINALIZING_10EP` 归档时死亡：`_make_commit` 清理 `.git/h6_tmp_index_*` 触发环境 safe-delete 守卫（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`，SystemExit 未被 `except Exception` 捕获）。②重启后 push 被拒（non-fast-forward）：工作区恢复后本地 `autoresearch-evidence` 分支缺失而远端存在，`_make_commit` 在本地分支不存在时误建孤儿提交。修复提交 `8892ed14`：本地分支缺失时回退到 `refs/remotes/origin/<branch>`（必要时 fetch）作为父提交并按“新建本地 ref”更新；临时 index 清理改捕获 `BaseException`。新增回归测试 `test_missing_local_branch_bases_on_remote_tracking_ref`。
+
+**加固 v2（`executor/h6-infra-hardening-v2@8892ed14`，父 `b6959dd4`）。** 提交 `96c32a68`、`b8b44632`、`16a2b7ed`、`8892ed14`：`experiment_identity` 哈希缓存键（stage/variant/seeds/source_manifest/stage_config/evaluator/dataset_config/h6_common/h6_rules/h6_verify/B0 参考）、Gate 决策哈希绑定（experiment_identity/raw_matrix/metrics/result/gate_policy/gate_implementation/decision_vector）、live `snapshot_seq`/`snapshot_event_seq`、事件轮转 `.meta.json` sidecar、claim generation fencing（`claim_is_current`、`submit --generation`、`check`）、per-claim 隔离 worktree（env `H6_WORKTREE_ISOLATION=1` / task / cfg 开关，默认关闭）、`save_state` 的 `state_version`/`last_applied_event_seq`、`identity_pins.json` 刷新。测试：`tests/test_h6_hardening_v2.py` 7/7 OK（含新增远端基线用例）；回归 suite 88/43/67 此前已通过。
+
+**切换。** C020 归档完成、C021 task 创建后立即切换：`strict_wt` 切到 `executor/h6-infra-hardening-v2@8892ed14`，C021 分支 harness 同步至 v2（`a1d18b7b`，9 文件），主树 `check_identity_pins_tree` = (True, [])；Controller 以 v2 代码重启（pid 17176，`state_version=3`，状态 `RECOVERING` 等待 `evolve_C021_01_7ef860ec`）。C021 起新规范生效；C020 结论仍为旧规范产物。

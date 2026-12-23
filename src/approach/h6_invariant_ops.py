@@ -147,6 +147,12 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C020 (direction A): carry the previous A-map adapter's terminal SGD
+    # momentum only when it is descent-aligned with the new boundary's first
+    # current-pair gradient.  The fresh optimizer/scheduler groups stay intact;
+    # conflicting momentum is discarded instead of repeated as in C005.
+    use_aligned_momentum_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

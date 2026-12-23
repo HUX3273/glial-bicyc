@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach.h6_amap_momentum_transport import BoundaryMomentumTransport
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -740,6 +741,15 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _c020 = None
+        _c020_steps = 0
+        _c020_last_pair_loss = float("nan")
+        _h6 = getattr(self, "_h6_hooks", None)
+        if (_h6 is not None and getattr(_h6, "cfg", None) is not None
+                and bool(_h6.cfg.use_aligned_momentum_transport)):
+            _c020 = BoundaryMomentumTransport(
+                optimizer, getattr(self, "_h6_c020_momentum_state", None), "unrouted")
+            self._c020_pending = None
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
@@ -780,6 +790,11 @@ class Appr(OfficialAppr):
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
                 loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _c020 is not None and _c020_steps == 0:
+                    _c020_grads = torch.autograd.grad(
+                        loss_cur, tuple(adapter.parameters()), retain_graph=True,
+                        allow_unused=True)
+                    _c020.gate(_c020_grads)
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(adapter(_u_p), _v_p)
@@ -799,9 +814,15 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c020 is not None:
+                    _c020_steps += 1
+                    _c020_last_pair_loss = float(loss_cur.detach())
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _c020 is not None:
+            self._c020_pending, self._h6_c020_momentum_state = _c020.finish(
+                optimizer, _c020_steps, _c020_last_pair_loss)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1241,6 +1262,15 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[LEBT adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _c020 = None
+        _c020_steps = 0
+        _c020_last_pair_loss = float("nan")
+        _h6 = getattr(self, "_h6_hooks", None)
+        if (_h6 is not None and getattr(_h6, "cfg", None) is not None
+                and bool(_h6.cfg.use_aligned_momentum_transport)):
+            _c020 = BoundaryMomentumTransport(
+                optimizer, getattr(self, "_h6_c020_momentum_state", None), "routed")
+            self._c020_pending = None
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         old_means = self.means.clone()
@@ -1351,6 +1381,11 @@ class Appr(OfficialAppr):
                         self.task_offset[t], self.is_normalization)
                 else:
                     loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _c020 is not None and _c020_steps == 0:
+                    _c020_grads = torch.autograd.grad(
+                        loss_cur, tuple(adapter.parameters()), retain_graph=True,
+                        allow_unused=True)
+                    _c020.gate(_c020_grads)
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(A_g(_u_p), _v_p)
@@ -1445,6 +1480,9 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c020 is not None:
+                    _c020_steps += 1
+                    _c020_last_pair_loss = float(loss_cur.detach())
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1452,6 +1490,9 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _c020 is not None:
+            self._c020_pending, self._h6_c020_momentum_state = _c020.finish(
+                optimizer, _c020_steps, _c020_last_pair_loss)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

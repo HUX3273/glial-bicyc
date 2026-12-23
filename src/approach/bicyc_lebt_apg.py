@@ -663,4 +663,23 @@ class Appr(LEBTAppr, APGAppr):
                 })
             except Exception as _exc:  # diagnostics never break training
                 print(f"[h6-c009] apg separability telemetry skipped: {_exc!r}", flush=True)
+        # C020: serialize the actual first-step gate and terminal state capture.
+        # A missing record means the enabled mechanism did not execute and must
+        # fail closed rather than being misreported as a scientific null.
+        if (_hooks is not None and getattr(_hooks, "cfg", None) is not None
+                and bool(_hooks.cfg.use_aligned_momentum_transport)):
+            _c020 = getattr(self, "_c020_pending", None)
+            if not isinstance(_c020, dict) or int(_c020.get("executed", 0)) != 1:
+                raise RuntimeError("C020 aligned momentum transport did not execute")
+            self._c020_aligned_events = int(
+                getattr(self, "_c020_aligned_events", 0)) + int(
+                    _c020.get("aligned_momentum_applied", 0))
+            self._apg_emit({
+                "event": "h6_c020_aligned_momentum",
+                "phase": "adapt",
+                "task": int(t),
+                "active": 1,
+                "aligned_momentum_events": int(self._c020_aligned_events),
+                **_c020,
+            })
         return out

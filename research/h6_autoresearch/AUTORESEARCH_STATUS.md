@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:21:44Z
+Generated (snapshot): 2026-12-23T23:22:58Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-23T23:21:44Z
 |---|---|
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T23:21:20Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T23:22:20Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `4fc927638ae8` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `e379ff93eaa5` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | remote commit mismatch: local d77b2f303352a7064dcb5f9feab46cdc48a71bc9 remote 4fc927638ae871d34e3a62f5b255f8c5789e21c6 |
+| current_error | agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py',  |
 
 ## Current candidate & experiment
 
@@ -100,22 +100,22 @@ Generated (snapshot): 2026-12-23T23:21:44Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1965)
+## Latest events (last 12 of 1972)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16387 | 2026-12-23T23:02:19Z | GATE_EVALUATED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16388 | 2026-12-23T23:02:19Z | DECISION_RECORDED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16389 | 2026-12-23T23:02:19Z | GATE_FAILED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16390 | 2026-12-23T23:02:19Z | STATE_TRANSITION | C021 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16391 | 2026-12-23T23:02:19Z | CANDIDATE_ARCHIVED | C021 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16392 | 2026-12-23T23:02:21Z | STATE_TRANSITION | C021 | 10ep | None | DESIGNING_CANDIDATE |
-| 16393 | 2026-12-23T23:02:21Z | STATE_TRANSITION | C021 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16394 | 2026-12-23T23:02:21Z | CANDIDATE_CREATED | C022 | 10ep | None | created |
 | 16395 | 2026-12-23T23:02:22Z | EVOLVE_TASK_QUEUED | C022 | 10ep | None | WAITING |
 | 16396 | 2026-12-23T23:02:24Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16397 | 2026-12-23T23:10:50Z | EVOLVE_TASK_WAITING | C022 | 10ep | None | WAITING |
 | 16398 | 2026-12-23T23:22:02Z | LIVE_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
+| 16399 | 2026-12-23T23:22:39Z | RESEARCH_MEMORY_SYNC_PENDING | C022 | 10ep | None | SYNC_PENDING |
+| 16400 | 2026-12-23T23:22:39Z | POSTMORTEM_RECORDED | C021 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16401 | 2026-12-23T23:22:39Z | AGENT_OUTPUT_RECEIVED | C022 | 10ep | None | structured_output |
+| 16402 | 2026-12-23T23:22:39Z | AGENT_OUTPUT_REJECTED | C022 | 10ep | None | INVALID |
+| 16403 | 2026-12-23T23:22:55Z | LIVE_SYNC_VERIFIED | C022 | 10ep | None | SYNCED |
+| 16404 | 2026-12-23T23:22:58Z | AGENT_STARTED | C022 | 10ep | None | RUNNING |
+| 16405 | 2026-12-23T23:22:58Z | AGENT_TASK_QUEUED | C022 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

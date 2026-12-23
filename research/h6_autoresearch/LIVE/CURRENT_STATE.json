@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "1bb0b11cc14f75e7fe03ae6ace0679b1cccb4a23",
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "The deployed per-class normalized Mahalanobis readout is exactly invariant to a positive scalar covariance multiple, so repeated QMC-GC closure can accumulate scalar covariance-scale drift as an unobservable gauge artifact that nevertheless feeds an enlarged sampling cloud into the nonlinear A_g map at the next boundary. Holding each old class's covariance trace fixed at its birth value for the covariance passed to the next closure should reduce accumulated transport feedback and old-class decision drift, improving terminal coverage while leaving stored readout/LEBT/APG covariance shapes and current-task plasticity untouched.",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -40,8 +40,8 @@
  },
  "completed_cells": 2,
  "controller_run_id": "861e9b72680a417fb105a7d8a2c75838",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C016",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C017",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 12/20 < 16/20 (80%)",
  "current_protocol": "P3",
@@ -67,9 +67,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T13:17:08Z",
+ "last_updated_utc": "2026-12-23T13:17:36Z",
  "last_verified_evidence_commit": "4d6f0612283e19c912892b7dc450ab34a05355d7",
- "last_verified_live_commit": "bb17e2acd4f549cf91d0267a5309f64f90c32fdc",
+ "last_verified_live_commit": "9ffd2f2a6f7f53c9d55782e91ea4afcc579a2c47",
  "last_verified_sync_commit": "4d6f0612283e19c912892b7dc450ab34a05355d7",
  "live_sync_error": null,
  "live_sync_pending": false,

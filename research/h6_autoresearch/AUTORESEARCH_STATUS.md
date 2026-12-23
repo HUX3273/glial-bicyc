@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T16:54:05Z
+Generated (snapshot): 2026-12-23T16:55:45Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-23T16:54:05Z
 |---|---|
 | controller_run_id | `861e9b72680a417fb105a7d8a2c75838` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T16:53:19Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-23T16:54:35Z |
+| heartbeat freshness | **FRESH** (age 70 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `cf0acf14fb6a` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `2655b9b2f963` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eece723410506c2836e93ac532b95f5cc031805b:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
 error: RPC failed; curl 56 Recv failure: Connection was reset
@@ -102,12 +102,10 @@ fatal: the remote end hung up unexpectedly
 | D0027 | 2026-12-23T15:20:55Z | C018 | 10ep | ALGORITHM_GATE_FAILED | 6 | `684e25f82517` |
 | D0028 | 2026-12-23T16:34:16Z | C019 | 10ep | ALGORITHM_GATE_FAILED | 0 | `592c32ec8d6d` |
 
-## Latest events (last 12 of 15189)
+## Latest events (last 12 of 15191)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 15178 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
-| 15179 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15180 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15181 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15182 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
@@ -118,6 +116,8 @@ fatal: the remote end hung up unexpectedly
 | 15187 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15188 | 2026-12-23T16:53:29Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
 | 15189 | 2026-12-23T16:54:51Z | LIVE_SYNC_PENDING | C020 | 10ep | None | SYNC_PENDING |
+| 15190 | 2026-12-23T16:54:51Z | EVOLVE_TASK_WAITING | C020 | 10ep | None | WAITING |
+| 15191 | 2026-12-23T16:55:45Z | LIVE_SYNC_VERIFIED | C020 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

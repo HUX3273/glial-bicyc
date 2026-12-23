@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:37:33Z
+Generated (snapshot): 2026-12-23T09:38:33Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-23T09:37:33Z
 |---|---|
 | controller_run_id | `e1212c413cc544b38be175ab6d0acc04` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T09:37:09Z |
+| heartbeat_utc | 2026-12-23T09:38:33Z |
 | heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ce326e9ebc20` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\state.json' |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 967011739f6243ed33eb46fec15d8af4ba8be30d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -91,11 +92,10 @@ Generated (snapshot): 2026-12-23T09:37:33Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 8108)
+## Latest events (last 12 of 8109)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 8097 | 2026-12-23T09:15:03Z | CELL_STARTED | C014 | 10ep | P3_s0 | RUNNING |
 | 8098 | 2026-12-23T09:15:03Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
 | 8099 | 2026-12-23T09:36:39Z | STATE_TRANSITION | C014 | 10ep | None | RECOVERING |
 | 8100 | 2026-12-23T09:36:39Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
@@ -107,6 +107,7 @@ Generated (snapshot): 2026-12-23T09:37:33Z
 | 8106 | 2026-12-23T09:37:04Z | CELL_QUEUED | C014 | 10ep | P3_s0 | QUEUED |
 | 8107 | 2026-12-23T09:37:04Z | CELL_STARTED | C014 | 10ep | P3_s0 | RUNNING |
 | 8108 | 2026-12-23T09:37:04Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
+| 8109 | 2026-12-23T09:38:53Z | LIVE_SYNC_PENDING | C014 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

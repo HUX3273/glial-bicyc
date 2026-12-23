@@ -5,16 +5,16 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T09:38:33Z
+Generated (snapshot): 2026-12-23T09:39:47Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `e1212c413cc544b38be175ab6d0acc04` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T09:38:33Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| controller_run_id | `d2d44eb6eaf34b519550288f47d79497` |
+| controller_status | **IDLE** |
+| heartbeat_utc | 2026-12-23T09:39:46Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ce326e9ebc20` |
@@ -92,13 +92,10 @@ Generated (snapshot): 2026-12-23T09:38:33Z
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 | D0021 | 2026-12-23T08:48:59Z | C013 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0ac8832ccdbe` |
 
-## Latest events (last 12 of 8109)
+## Latest events (last 12 of 8112)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 8098 | 2026-12-23T09:15:03Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
-| 8099 | 2026-12-23T09:36:39Z | STATE_TRANSITION | C014 | 10ep | None | RECOVERING |
-| 8100 | 2026-12-23T09:36:39Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
 | 8101 | 2026-12-23T09:36:39Z | STATE_TRANSITION | C014 | 10ep | None | IDLE |
 | 8102 | 2026-12-23T09:37:03Z | STATE_TRANSITION | C014 | 10ep | None | ERROR_RECOVERY |
 | 8103 | 2026-12-23T09:37:04Z | STATE_TRANSITION | C014 | 10ep | None | RUNNING_10EP |
@@ -108,6 +105,9 @@ Generated (snapshot): 2026-12-23T09:38:33Z
 | 8107 | 2026-12-23T09:37:04Z | CELL_STARTED | C014 | 10ep | P3_s0 | RUNNING |
 | 8108 | 2026-12-23T09:37:04Z | STAGE_STARTED | C014 | 10ep | None | RUNNING |
 | 8109 | 2026-12-23T09:38:53Z | LIVE_SYNC_PENDING | C014 | 10ep | None | SYNC_PENDING |
+| 8110 | 2026-12-23T09:39:46Z | STATE_TRANSITION | C014 | 10ep | None | RECOVERING |
+| 8111 | 2026-12-23T09:39:46Z | CONTROLLER_STARTED | C014 | 10ep | None | RECOVERING |
+| 8112 | 2026-12-23T09:39:47Z | STATE_TRANSITION | C014 | 10ep | None | IDLE |
 
 ## Next planned transition / notes
 

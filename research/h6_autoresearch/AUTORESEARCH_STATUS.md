@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T06:08:05Z
+Generated (snapshot): 2026-12-23T06:08:32Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-23T06:07:30Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-23T06:08:00Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `cbac9d318a4d` |
+| last_verified_live_commit (previous) | `b1ddd59d65b9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -30,9 +30,9 @@ Generated (snapshot): 2026-12-23T06:08:05Z
 | candidate_code_sha | `65fee95bb5325aa1ebcc91593894e1c94230e8cc` |
 | direction / hypothesis | transport_composition / Repeated QMC-GC Gaussian moment closure discards the dominant signed third-moment (skew) residual produced by each nonlinear boundary A-map, so composition erro |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T05:58:20Z", "candidate": "C010", "decision_id": "D0018", "evidence_commit": "2ca43bc4a141473127b386dde87502f9c5e5b145", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.6613531746031782, "P0.d_A_last": 1.759999999999998, "P0.d_F_last": 1.3000000000000007, "P3.d_A_inc": 0.9994029684625687, "P3.d_A_last": 1.75, "P3.d_F_last": 0.049999999999998934}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-23T06:08:05Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 2 | `084581335a00` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 2 | `084581335a00` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -88,22 +88,22 @@ Generated (snapshot): 2026-12-23T06:08:05Z
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 | D0018 | 2026-12-23T05:58:20Z | C010 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2ca43bc4a141` |
 
-## Latest events (last 12 of 3918)
+## Latest events (last 12 of 3924)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 3907 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3908 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3909 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3910 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3911 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
-| 3912 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3913 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3914 | 2026-12-23T06:06:35Z | EVOLVE_TASK_WAITING | C011 | 10ep | None | WAITING |
 | 3915 | 2026-12-23T06:07:36Z | RESEARCH_MEMORY_SYNCED | C011 | 10ep | None | SYNCED |
 | 3916 | 2026-12-23T06:07:36Z | POSTMORTEM_RECORDED | C010 | 10ep | None | KNOWLEDGE_APPENDED |
 | 3917 | 2026-12-23T06:07:36Z | AGENT_OUTPUT_RECEIVED | C011 | 10ep | None | structured_output |
 | 3918 | 2026-12-23T06:07:37Z | CANDIDATE_CODE_COMMITTED | C011 | 10ep | None | IMPLEMENTATION_READY |
+| 3919 | 2026-12-23T06:08:05Z | STATE_TRANSITION | C011 | 10ep | None | RUNNING_10EP |
+| 3920 | 2026-12-23T06:08:05Z | CELL_QUEUED | C011 | 10ep | P0_s0 | QUEUED |
+| 3921 | 2026-12-23T06:08:05Z | CELL_STARTED | C011 | 10ep | P0_s0 | RUNNING |
+| 3922 | 2026-12-23T06:08:05Z | CELL_QUEUED | C011 | 10ep | P3_s0 | QUEUED |
+| 3923 | 2026-12-23T06:08:05Z | CELL_STARTED | C011 | 10ep | P3_s0 | RUNNING |
+| 3924 | 2026-12-23T06:08:05Z | STAGE_STARTED | C011 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

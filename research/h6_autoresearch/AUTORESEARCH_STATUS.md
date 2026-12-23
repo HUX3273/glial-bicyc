@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T08:29:55Z
+Generated (snapshot): 2026-12-23T08:46:38Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `7efab6ece7e24d9e814827e740cf50ba` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-23T08:29:22Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_run_id | `f3d8207778c54d7ba58aa8a7b8896eb5` |
+| controller_status | **IDLE** |
+| heartbeat_utc | 2026-12-23T08:46:38Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `869cf115687f` |
+| last_verified_live_commit (previous) | `cf0bc87c09d1` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0369); P0.d_A_last not > 0 (-0.3800); P3.d_A_inc not > 0 (-0.3235); P3.d_A_last not > 0 (-0.5800); coverage P0 seed0 4/10 < 8/10 (80%) |
 
@@ -34,8 +34,8 @@ Generated (snapshot): 2026-12-23T08:29:55Z
 | cells completed / total | **0 / 2** |
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-23T07:34:45Z", "candidate": "C012", "decision_id": "D0020", "evidence_commit": "b092ee4432947bf5613a2bfdc7722eee5474f774", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -0.036932539682538845, "P0.d_A_last": -0.38000000000000256, "P0.d_F_last": 0.23000000000000043, "P3.d_A_inc": -0.32348913607891916, "P3.d_A_last": -0.5800000000000001, "P3.d_F_last": 0.3099999999999987}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-23T07:34:45Z", "candidate": "C012", "decision_id": "D0020", "evidence_commit": "b092ee4432947bf5613a2bfdc7722eee5474f774", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_A_inc not > 0 (-0.0369)", "P0.d_A_last not > 0 (-0.3800)", "P3.d_A_inc not > 0 (-0.3235)", "P3.d_A_last not > 0 (-0.5800)"], "stage": "10ep", "vector": {"P0.d_A_inc": -0.036932539682538845, "P0.d_A_last": -0.38000000000000256, "P0.d_F_last": 0.23000000000000043, "P3.d_A_inc": -0.32348913607891916, "P3.d_A_last": -0.5800000000000001, "P3.d_F_last": 0.3099999999999987}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `b092ee443294` |
 
 ### Cells (10ep)
@@ -90,13 +90,10 @@ Generated (snapshot): 2026-12-23T08:29:55Z
 | D0019 | 2026-12-23T06:44:20Z | C011 | 10ep | ALGORITHM_GATE_FAILED | 6 | `939c22b819f1` |
 | D0020 | 2026-12-23T07:34:45Z | C012 | 10ep | ALGORITHM_GATE_FAILED | 2 | `b092ee443294` |
 
-## Latest events (last 12 of 6160)
+## Latest events (last 12 of 6163)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 6149 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6150 | 2026-12-23T08:05:18Z | EVOLVE_TASK_WAITING | C013 | 10ep | None | WAITING |
-| 6151 | 2026-12-23T08:06:25Z | RESEARCH_MEMORY_SYNCED | C013 | 10ep | None | SYNCED |
 | 6152 | 2026-12-23T08:06:25Z | POSTMORTEM_RECORDED | C012 | 10ep | None | KNOWLEDGE_APPENDED |
 | 6153 | 2026-12-23T08:06:25Z | AGENT_OUTPUT_RECEIVED | C013 | 10ep | None | structured_output |
 | 6154 | 2026-12-23T08:06:26Z | CANDIDATE_CODE_COMMITTED | C013 | 10ep | None | IMPLEMENTATION_READY |
@@ -106,6 +103,9 @@ Generated (snapshot): 2026-12-23T08:29:55Z
 | 6158 | 2026-12-23T08:06:56Z | CELL_QUEUED | C013 | 10ep | P3_s0 | QUEUED |
 | 6159 | 2026-12-23T08:06:56Z | CELL_STARTED | C013 | 10ep | P3_s0 | RUNNING |
 | 6160 | 2026-12-23T08:06:56Z | STAGE_STARTED | C013 | 10ep | None | RUNNING |
+| 6161 | 2026-12-23T08:46:38Z | STATE_TRANSITION | C013 | 10ep | None | RECOVERING |
+| 6162 | 2026-12-23T08:46:38Z | CONTROLLER_STARTED | C013 | 10ep | None | RECOVERING |
+| 6163 | 2026-12-23T08:46:38Z | STATE_TRANSITION | C013 | 10ep | None | IDLE |
 
 ## Next planned transition / notes
 

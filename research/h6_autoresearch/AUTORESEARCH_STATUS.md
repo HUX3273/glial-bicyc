@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T04:22:38Z
+Generated (snapshot): 2026-12-23T04:23:07Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T04:22:38Z
 | controller_run_id | `06074d05c6544c51aa1efe84af86d061` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T04:22:05Z |
-| heartbeat freshness | **FRESH** (age 33 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `11cb583456e1` |
+| last_verified_live_commit (previous) | `1b520daeedc1` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799999999999983, "d_F_last": -0.3100000000000005}, "P3": {"d_A_inc": 0.3064689008961352, "d_A_last": 1.4100000000000001, "d_F_last": 0.4499999999999993}} |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-23T04:22:38Z
 |---|---|
 | current_candidate | **C010** |
 | parent_candidate | C009 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `3b9166d167618cfd056efc5d029b71eea9342758` |
+| direction / hypothesis | a_map_continuity / Attenuating the boundary-local A-map transport mask on spectral modes where the incoming task energy overlaps consolidated old memory prevents old-class support |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-23T04:22:38Z
 | C007 | lebt_basis_geometry | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2613293650793622, "d_A_last": -0.12000 |
 | C008 | apg_long_horizon | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -0.2543115079365208, "d_A_last": -1.4749 |
 | C009 | open_direction | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.25755158730158456, "d_A_last": -0.0799 |
-| C010 | a_map_continuity | agent_waiting | - | - | - |  |
+| C010 | a_map_continuity | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -87,14 +87,10 @@ Generated (snapshot): 2026-12-23T04:22:38Z
 | D0016 | 2026-12-23T03:15:04Z | C009 | 10ep | STAGE_PASSED | 6 | `059b6ccbad7d` |
 | D0017 | 2026-12-23T04:12:37Z | C009 | 30ep | ALGORITHM_GATE_FAILED | 4 | `022cd58e2e0c` |
 
-## Latest events (last 12 of 3092)
+## Latest events (last 12 of 3096)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 3081 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3082 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3083 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
-| 3084 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3085 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3086 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3087 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
@@ -103,6 +99,10 @@ Generated (snapshot): 2026-12-23T04:22:38Z
 | 3090 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3091 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
 | 3092 | 2026-12-23T04:22:18Z | EVOLVE_TASK_WAITING | C010 | 10ep | None | WAITING |
+| 3093 | 2026-12-23T04:23:06Z | RESEARCH_MEMORY_SYNCED | C010 | 10ep | None | SYNCED |
+| 3094 | 2026-12-23T04:23:06Z | POSTMORTEM_RECORDED | C009 | 30ep | None | KNOWLEDGE_APPENDED |
+| 3095 | 2026-12-23T04:23:06Z | AGENT_OUTPUT_RECEIVED | C010 | 10ep | None | structured_output |
+| 3096 | 2026-12-23T04:23:07Z | CANDIDATE_CODE_COMMITTED | C010 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

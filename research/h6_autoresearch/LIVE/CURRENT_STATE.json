@@ -6,9 +6,9 @@
   "stop_reason": null,
   "stop_requested": false
  },
- "candidate_code_sha": null,
+ "candidate_code_sha": "3b9166d167618cfd056efc5d029b71eea9342758",
  "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_hypothesis": "Attenuating the boundary-local A-map transport mask on spectral modes where the incoming task energy overlaps consolidated old memory prevents old-class support from being dragged into the new task discriminative subspace, fixing the recurring P0 30ep coverage collapse while preserving P3 performance without protocol-specific tuning.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -73,7 +73,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T04:22:05Z",
+ "heartbeat_utc": "2026-12-23T04:23:08Z",
  "last_stage_gate": {
   "at": "2026-12-23T04:12:37Z",
   "candidate": "C009",
@@ -92,9 +92,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T04:22:38Z",
+ "last_updated_utc": "2026-12-23T04:23:08Z",
  "last_verified_evidence_commit": "022cd58e2e0c4b4826daebe64b31d5c86bcc45dc",
- "last_verified_live_commit": "11cb583456e130f26ae3df70ec287d8cf5c16f7a",
+ "last_verified_live_commit": "1b520daeedc1892f14f8395ed7ff4140dae04a53",
  "last_verified_sync_commit": "022cd58e2e0c4b4826daebe64b31d5c86bcc45dc",
  "live_sync_error": null,
  "live_sync_pending": false,

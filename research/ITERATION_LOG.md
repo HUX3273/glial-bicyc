@@ -5003,3 +5003,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **新机制（方向 D，尚未官方验证）。** C003 旧空间 soft spectral mask 此前用 whitened 谱相对特征值 `rel_j=ev_j/ev_0` 加权，但 whitened Fisher 助手返回 `U=svd(V).U`，列序不保证与 `rel_j` 对齐（C012 已指出），且长程 within-class 协方差膨胀使 whitened 谱平坦化（C017 实测 old_basis_rank 7→9、entropy 1.859→2.117、P_D_trace 33.85→27.99），soft mask 退化为近等权、`P_D` 保护被摊薄到高噪声方向。C022 只改路由**能量加权统计量**：保留父基方向 `U` 与秩 `k` 不变，把 soft mask 权重从 whitened `rel_j` 换成每个方向在**原始特征坐标**的判别信噪比 `s_j=b_j/(b_j+w_j)`（复用 `apg_support_confidence`），函数形式不变。这是 Domain-I 路由能量分配算子，与 C014 的 Domain-IV APG 梯度置信门、C007/C012 的 whitening/排序、C017 的时间惯性都是不同对象，非简单堆叠。H6-AR-only 开关 `use_snr_spectral_mask`，fail-closed 回退父权重，`lebt` 记录新增 `c022_snr_mask_active/c022_snr_fallback/c022_snr_top5/c022_snr_mean`。
 
 **验证（训练服务器 CPU，jittor_env，未占 GPU）。** 隔离目录 `/tmp/c022_run`：7 C022 + 9 C015 父机制 + 9 r341_pgq 测试全过；`py_compile` 与 `git diff --check` 通过；候选卡 mechanism JSON 可解析；受保护路径零改动。精确五个改动文件：`glia61/config.py`、`h6_invariant_ops.py`、`lebt_controller.py`、`candidate_cards/C022.md`、`test_h6_c022_snr_spectral_mask.py`。受控消融 `use_snr_spectral_mask=False` 即恢复父 whitened 谱软掩码。下一步仅为 Controller 标准 10ep P0/P3 seed0；不得以局部 CPU 测试替代算法验收。
+
+---
+
+## 2026-12-24 07:30 C022 重试（attempt 2）：修复空 diff 提交，SNR 软掩码已实现并一次提交成功
+
+**任务与身份。** 本轮领取 `candidate_C022_02_dbcfbf71`（generation 1，有效 token），一次 `submit` 返回 `ok=true, errors=[]`，未重复提交、未修改 Controller。Controller 固定候选 SHA `e2e023c48c10bc861f9f9b3aec6d05e53f31793a`，父提交仍为 C015 `7dfec3241f237c271ae61f773497d01d52c36b6f`，当前状态 `stage10_running`。此前 attempt 1 因仅有提交 JSON、工作树 actual=[] 被拒绝；本轮已实际产生精确五个允许路径的改动，提交前 `git status --porcelain` 与 `changed_files` 逐项断言一致。
+
+**机制。** 保持 C015 继承的 SVD/whitened-Fisher 基方向和 active rank 不变，不引入 C012 的 QR 基替换；只对每个真实返回基列计算原始特征判别 SNR `s_j=b_j/(b_j+w_j)`，再保留父 soft-mask gamma/median/trace-one 形式重分配路由能量。`build_full_discriminative_basis` 已真实分派到 Fisher helper；`c022_snr_mask_active/fallback/k/mean/min/max/top5/energy_top5/mask_l1/orth_error` 经真实 `glial_diag` 序列化到 `lebt_s0.jsonl`，避免 C017 的内存-only 观测缺口。H6-AR-only 开关 `use_snr_spectral_mask`；QMC-GC、C015 APG 支持校准、separability gate、readout、数据与评估器均不动。
+
+**C021 融合复盘。** C021 10ep seed0 P0 `+0.380/−0.260504/−5.55` coverage 5/10，P3 `+0.400/+0.172290/−6.78` coverage 10/20；早期任务 terminal delta 大幅负、最新任务局部获益，与 C019 呈同类保持崩溃。C022 不继承该协方差闭包替换，返回 C015，方向 D；无 C021 30ep/200ep/seed1 或跨 seed 结论。
+
+**验证与边界。** 训练服务器 `jittor_env`、`CUDA_VISIBLE_DEVICES=""`、隔离 C022 副本：5 C022 + 9 C015 parent + 9 R341 PGQ 共 **23/23 tests OK**，最终候选测试再次通过；包含非零 projected-operator 差异、返回基不变、非有限输入 fail-closed 和真实序列化测试。`py_compile`、本地及服务器 `git diff --check`、候选卡 mechanism JSON、提交 schema/changed_files 均通过。未启动训练、未占用 GPU、未改 protected files。下一步仅由 Controller 标准 10ep P0/P3 seed0；CPU 测试不构成算法成功证据。

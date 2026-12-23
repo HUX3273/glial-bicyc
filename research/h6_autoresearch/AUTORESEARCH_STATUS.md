@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-23T23:23:46Z
+Generated (snapshot): 2026-12-23T23:24:10Z
 
 ## Controller
 
@@ -14,10 +14,10 @@ Generated (snapshot): 2026-12-23T23:23:46Z
 | controller_run_id | `317272e19e5849d7aa28b0c2bdd513f2` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-23T23:23:20Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `8fcf5f8a7605` |
+| last_verified_live_commit (previous) | `c6512e8d7907` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py',  |
 

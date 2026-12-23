@@ -39,16 +39,16 @@
   }
  },
  "completed_cells": 0,
- "controller_run_id": "f3d8207778c54d7ba58aa8a7b8896eb5",
- "controller_status": "RUNNING_10EP",
+ "controller_run_id": "e1212c413cc544b38be175ab6d0acc04",
+ "controller_status": "IDLE",
  "current_candidate": "C014",
  "current_cell_status": "RUNNING",
  "current_error": "[WinError 5] 拒绝访问。: 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json.tmp' -> 'D:\\\\Desktop\\\\H6 generalization\\\\glial-bicyc\\\\autoresearch-lifecycle\\\\state.json'",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-23T09:31:38Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-23T09:36:39Z",
  "last_stage_gate": {
   "at": "2026-12-23T08:48:59Z",
   "candidate": "C013",
@@ -56,6 +56,10 @@
   "evidence_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
   "gate_pass": false,
   "gate_policy": "v3_strict",
+  "reasons": [
+   "coverage P0 seed0 7/10 < 8/10 (80%)",
+   "coverage P3 seed0 15/20 < 16/20 (80%)"
+  ],
   "stage": "10ep",
   "vector": {
    "P0.d_A_inc": 0.43369841269841913,
@@ -67,9 +71,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-23T09:31:38Z",
+ "last_updated_utc": "2026-12-23T09:36:42Z",
  "last_verified_evidence_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
- "last_verified_live_commit": "714efb277cc5ada8001c02a535c81b87c6458475",
+ "last_verified_live_commit": "ae3d4d9849e919a44f623e00f65d9f217c82bf55",
  "last_verified_sync_commit": "0ac8832ccdbe3d173fd9f691b26e1df598494502",
  "live_sync_error": null,
  "live_sync_pending": false,

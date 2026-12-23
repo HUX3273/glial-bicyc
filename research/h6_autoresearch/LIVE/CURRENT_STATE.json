@@ -46,7 +46,7 @@
  "evidence_sync_status": "GENERATING",
  "heartbeat_utc": null,
  "last_stage_gate": null,
- "last_updated_utc": "2026-12-23T19:08:43Z",
+ "last_updated_utc": "2026-12-23T19:09:13Z",
  "last_verified_evidence_commit": null,
  "last_verified_live_commit": null,
  "last_verified_sync_commit": null,

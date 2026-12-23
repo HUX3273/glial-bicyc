@@ -1,6 +1,7 @@
 """Hardening v2 tests: experiment identity, decision binding, snapshot seq,
 event archive metadata, and claim-generation fencing."""
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -14,6 +15,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import h6_common as C  # noqa: E402
+import evidence_sync as E  # noqa: E402
 import h6_verify as V  # noqa: E402
 import lifecycle as L  # noqa: E402
 import session_agent as SA  # noqa: E402
@@ -195,6 +197,36 @@ class TestClaimGenerationFencing(unittest.TestCase):
             self.assertTrue(ok4, errs4)
             self.assertTrue((SA.tasks_dir(life) / (rec["task_id"] + ".output.json")).exists())
             self.assertFalse(SA.claim_is_current(life, rec["task_id"], token1, gen1)[0])
+        finally:
+            tmp.cleanup()
+
+
+class TestEvidenceBranchRemoteBase(unittest.TestCase):
+    def test_missing_local_branch_bases_on_remote_tracking_ref(self):
+        import subprocess
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            repo = pathlib.Path(tmp.name)
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e")
+            subprocess.run(["git", "init", "-q"], cwd=str(repo), check=True, env=env)
+            (repo / "README.txt").write_text("x", encoding="utf-8")
+            subprocess.run(["git", "add", "README.txt"], cwd=str(repo), check=True, env=env)
+            subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=str(repo), check=True, env=env)
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo), capture_output=True,
+                                  text=True, check=True).stdout.strip()
+            # Remote branch exists only as a tracking ref; no local branch yet.
+            subprocess.run(["git", "update-ref", "refs/remotes/origin/autoresearch-evidence", base],
+                           cwd=str(repo), check=True, env=env)
+            commit, old = E._make_commit(str(repo), "autoresearch-evidence",
+                                         {"research/e.txt": b"evidence"}, "evidence test")
+            self.assertEqual(old, base)
+            parent = subprocess.run(["git", "rev-parse", commit + "^"], cwd=str(repo),
+                                    capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(parent, base)
+            local = subprocess.run(["git", "rev-parse", "refs/heads/autoresearch-evidence"],
+                                   cwd=str(repo), capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(local, commit)
         finally:
             tmp.cleanup()
 

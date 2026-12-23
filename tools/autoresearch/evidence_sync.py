@@ -492,17 +492,32 @@ def _make_commit(repo, branch, files_fullpath, message):
     hand-off take tens of seconds.
     """
     old = None
+    local_exists = False
     rc, out, rerr = _git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)
     if rc == 0:
         old = out.decode().strip()
+        local_exists = True
     else:
+        # A fresh clone / restored workspace may have the remote tracking ref
+        # but no local branch yet.  Base the new commit on the remote tip so
+        # the push stays fast-forward instead of creating an orphan branch.
+        trc, tout, _terr = _git(["rev-parse", "--verify", "refs/remotes/origin/" + branch],
+                                repo, check=False)
+        if trc != 0:
+            _git(["fetch", "--quiet", "origin",
+                  "+refs/heads/%s:refs/remotes/origin/%s" % (branch, branch)],
+                 repo, check=False, timeout=120)
+            trc, tout, _terr = _git(["rev-parse", "--verify", "refs/remotes/origin/" + branch],
+                                    repo, check=False)
+        if trc == 0:
+            old = tout.decode().strip()
         try:
             import os as _os
             with open(pathlib.Path(repo) / "autoresearch-lifecycle" / "logs" / "make_commit_debug.log",
                       "a", encoding="utf-8") as _fh:
-                _fh.write("rev-parse failed rc=%s out=%r err=%r repo=%s branch=%s cwd=%s GIT_DIR=%r GIT_INDEX_FILE=%r\n" % (
+                _fh.write("rev-parse failed rc=%s out=%r err=%r repo=%s branch=%s cwd=%s GIT_DIR=%r GIT_INDEX_FILE=%r fallback_old=%s\n" % (
                     rc, out[:200], rerr[:300], repo, branch, _os.getcwd(),
-                    _os.environ.get("GIT_DIR"), _os.environ.get("GIT_INDEX_FILE")))
+                    _os.environ.get("GIT_DIR"), _os.environ.get("GIT_INDEX_FILE"), old))
         except Exception:
             pass
     # Resolve the real git dir (worktrees store .git as a file).
@@ -530,7 +545,7 @@ def _make_commit(repo, branch, files_fullpath, message):
             args = ["commit-tree", tree, "-p", old, "-m", message]
         _, out, _ = _git(args, repo)
         commit = out.decode().strip()
-        if old:
+        if local_exists and old:
             _git(["update-ref", "refs/heads/" + branch, commit, old], repo)
         else:
             _git(["update-ref", "refs/heads/" + branch, commit, "0" * 40], repo)
@@ -538,7 +553,9 @@ def _make_commit(repo, branch, files_fullpath, message):
     finally:
         try:
             tmp_index.unlink()
-        except Exception:
+        except BaseException:
+            # Some sandbox guards raise SystemExit/KeyboardInterrupt on file
+            # deletion; a leftover temp index must never kill the controller.
             pass
 
 

@@ -4,7 +4,7 @@ Referenced candidate scope: `src/approach`, `fsccl74/run_h6_reset.py`, `tests`,
 `research/h6_autoresearch`.  Protected/immutable: `tools/autoresearch/*`,
 `src/official_metrics.py`, `src/datasets/dataset_config.py`,
 `fsccl74/run_b0_official.py`.  The repository itself is the source of truth;
-read the actual files before designing a mechanism.
+read the actual files before designing a mechanism.  Reading discipline: read only modules, callers, state read/write sites, gradient paths and tests relevant to this candidate (plus both sides for cross-module changes); never re-scan all of src/approach or treat this overview as code.
 
 ## Entry and arm identity
 - `fsccl74/run_h6_reset.py` constructs the H6 arm; `--h6-variant H6-AR` is the

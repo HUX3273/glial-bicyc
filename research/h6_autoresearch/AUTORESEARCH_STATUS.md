@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:13:45Z
+Generated (snapshot): 2026-12-24T01:14:14Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `1c3fa650b2a94dafb0adee4276101248` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-24T01:13:45Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c9cf3b34b4f1` |
+| last_verified_live_commit (previous) | `1392631e1566` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -102,14 +102,10 @@ Generated (snapshot): 2026-12-24T01:13:45Z
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 
-## Latest events (last 12 of 2051)
+## Latest events (last 12 of 2055)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16473 | 2026-12-24T01:13:07Z | DECISION_RECORDED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16474 | 2026-12-24T01:13:07Z | GATE_FAILED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16475 | 2026-12-24T01:13:07Z | STATE_TRANSITION | C023 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16476 | 2026-12-24T01:13:07Z | CANDIDATE_ARCHIVED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16477 | 2026-12-24T01:13:09Z | STATE_TRANSITION | C023 | 10ep | None | DESIGNING_CANDIDATE |
 | 16478 | 2026-12-24T01:13:09Z | STATE_TRANSITION | C023 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16479 | 2026-12-24T01:13:09Z | CANDIDATE_CREATED | C024 | 10ep | None | created |
@@ -118,6 +114,10 @@ Generated (snapshot): 2026-12-24T01:13:45Z
 | 16482 | 2026-12-24T01:13:45Z | STATE_TRANSITION | C024 | 10ep | None | RECOVERING |
 | 16483 | 2026-12-24T01:13:45Z | CONTROLLER_STARTED | C024 | 10ep | None | RECOVERING |
 | 16484 | 2026-12-24T01:13:46Z | LEDGER_BASELINE | C024 | 10ep | None | ESTABLISHED |
+| 16485 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IDLE |
+| 16486 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
+| 16487 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 16488 | 2026-12-24T01:13:47Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -432,6 +432,9 @@ class TestLifecycleNative(NativeFixture):
     def _fake_measurement(self, verdict):
         def _exec(cid, sha, log_path, timeout):
             res = _synth_result(sha, verdict)
+            _ident, _man = L._expected_experiment_identity(sha, "10ep", res.get("variant"), res.get("seeds") or [0])
+            res["manifest_sha256"] = _man["manifest_sha256"]
+            res["experiment_identity_hash"] = _ident["identity_hash"]
             art = L.LIFECYCLE / "verify" / sha[:12]
             art.mkdir(parents=True, exist_ok=True)
             (art / "result.json").write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf-8")
@@ -568,6 +571,9 @@ class TestLifecycleNative(NativeFixture):
             if calls["n"] == 1:
                 return 3, False  # simulated verify script failure
             res = _synth_result(sha_, "pass")
+            _ident, _man = L._expected_experiment_identity(sha_, "10ep", res.get("variant"), res.get("seeds") or [0])
+            res["manifest_sha256"] = _man["manifest_sha256"]
+            res["experiment_identity_hash"] = _ident["identity_hash"]
             art = L.LIFECYCLE / "verify" / sha_[:12]
             art.mkdir(parents=True, exist_ok=True)
             (art / "result.json").write_text(json.dumps(res), encoding="utf-8")

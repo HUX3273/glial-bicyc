@@ -61,6 +61,7 @@ def experiment_identity(manifest, stage, variant, seeds):
         "h6_common": _norm_sha(C.TOOLS / "h6_common.py"),
         "h6_rules": _norm_sha(C.TOOLS / "h6_rules.py"),
         "h6_verify": _norm_sha(C.TOOLS / "h6_verify.py"),
+        "remote_runner": _norm_sha(C.TOOLS / "remote_runner.py"),
         "b0_reference": _norm_sha(C.TOOLS / "reference" / ("b0_%s.json" % stage)),
     }
     payload = {

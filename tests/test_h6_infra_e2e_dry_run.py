@@ -131,6 +131,9 @@ class TestE2EDryRun(NativeFixture):
         def _exec(cid, sha, log_path, timeout):
             res = _synth_result(sha, verdict)
             res["candidate_sha"] = sha
+            _ident, _man = L._expected_experiment_identity(sha, "10ep", res.get("variant"), res.get("seeds") or [0])
+            res["manifest_sha256"] = _man["manifest_sha256"]
+            res["experiment_identity_hash"] = _ident["identity_hash"]
             art = L.LIFECYCLE / "verify" / sha[:12]
             art.mkdir(parents=True, exist_ok=True)
             (art / "result.json").write_text(json.dumps(res), encoding="utf-8")

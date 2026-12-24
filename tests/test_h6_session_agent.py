@@ -62,10 +62,13 @@ def _valid_postmortem_output(cid="C810", stage="10ep"):
 
 class TestSessionAgentQueue(unittest.TestCase):
     def setUp(self):
+        self._infra_saved = dict(C.CFG.get("infra_policy") or {})
+        C.CFG.setdefault("infra_policy", {})["worker_worktree_isolation"] = False
         self.tmp = tempfile.TemporaryDirectory()
         self.life = pathlib.Path(self.tmp.name) / "lifecycle"
 
     def tearDown(self):
+        C.CFG["infra_policy"] = self._infra_saved
         self.tmp.cleanup()
 
     def test_validation_a_interrupted_session_recovers_without_duplicate_submission(self):
@@ -243,6 +246,9 @@ class TestLifecycleSessionMode(NativeFixture):
     def _fake_measure(self, verdict):
         def _exec(cid, sha, log_path, timeout):
             res = _synth_result(sha, verdict)
+            _ident, _man = L._expected_experiment_identity(sha, "10ep", res.get("variant"), res.get("seeds") or [0])
+            res["manifest_sha256"] = _man["manifest_sha256"]
+            res["experiment_identity_hash"] = _ident["identity_hash"]
             art = L.LIFECYCLE / "verify" / sha[:12]
             art.mkdir(parents=True, exist_ok=True)
             (art / "result.json").write_text(json.dumps(res), encoding="utf-8")
@@ -287,6 +293,13 @@ class TestLifecycleSessionMode(NativeFixture):
 
 class TestFusedEvolveTask(unittest.TestCase):
     """One evolve task lands postmortem AND designs/implement the successor."""
+
+    def setUp(self):
+        self._infra_saved = dict(C.CFG.get("infra_policy") or {})
+        C.CFG.setdefault("infra_policy", {})["worker_worktree_isolation"] = False
+
+    def tearDown(self):
+        C.CFG["infra_policy"] = self._infra_saved
 
     def test_fused_evolve_task_carries_both_halves_and_rejects_partial_output(self):
         failed = {"id": "C810", "postmortem_stage": "10ep",

@@ -37,10 +37,13 @@ def _candidate_output(cid):
 
 class TestTaskLeaseSafety(unittest.TestCase):
     def setUp(self):
+        self._saved_infra = dict(C.CFG.get("infra_policy") or {})
+        C.CFG.setdefault("infra_policy", {})["worker_worktree_isolation"] = False
         self.tmp = tempfile.TemporaryDirectory()
         self.life = pathlib.Path(self.tmp.name) / "lifecycle"
 
     def tearDown(self):
+        C.CFG["infra_policy"] = self._saved_infra
         self.tmp.cleanup()
 
     def test_concurrent_claims_only_one_wins(self):

@@ -181,6 +181,13 @@ def _reclaim_stale_unlocked(lifecycle_dir, now=None):
             rec["last_heartbeat_utc"] = None
             rec["heartbeat_count"] = 0
             rec["generation"] = int(rec.get("generation", 0)) + 1
+            if rec.get("worktree"):
+                retired = list(rec.get("retired_worktrees") or [])
+                retired.append({"path": rec["worktree"], "generation": int(rec.get("generation", 0)) - 1,
+                                "retired_utc": _utc(), "retired_epoch": now})
+                rec["retired_worktrees"] = retired
+                rec["worktree"] = None
+            rec["worktree_base_sha"] = None
             _atomic_write(path, rec)
             released.append(rec["task_id"])
     return released
@@ -192,27 +199,78 @@ def reclaim_stale(lifecycle_dir, now=None):
         return _reclaim_stale_unlocked(lifecycle_dir, now=now)
 
 
-def _create_claim_worktree(lifecycle_dir, task_id, generation):
-    """Create an isolated per-claim worktree at current HEAD (best effort)."""
+def _create_claim_worktree(lifecycle_dir, task_id, generation, base_ref=None):
+    """Create an isolated per-claim detached worktree at ``base_ref`` (or branch/HEAD).
+
+    Returns (worktree_path, base_sha).  On failure returns (None, None) — the
+    caller must NOT fall back to sharing the main writable tree when isolation
+    is required.
+    """
     try:
         repo = pathlib.Path(lifecycle_dir).resolve().parent
         if not (repo / ".git").exists():
-            return None
+            return None, None
         root = pathlib.Path(lifecycle_dir) / "worktrees"
         root.mkdir(parents=True, exist_ok=True)
         safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in str(task_id))
         wt = root / ("%s_g%d" % (safe, int(generation)))
         subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=str(repo),
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if wt.exists():
             shutil.rmtree(wt, ignore_errors=True)
-        proc = subprocess.run(["git", "worktree", "add", "--detach", str(wt), "HEAD"], cwd=str(repo),
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        ref = str(base_ref or "HEAD")
+        proc = subprocess.run(["git", "worktree", "add", "--detach", str(wt), ref], cwd=str(repo),
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if proc.returncode == 0 and wt.is_dir():
-            return str(wt)
+            sha_p = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(wt),
+                                   stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            base_sha = (sha_p.stdout or "").strip()
+            return str(wt), (base_sha or None)
     except Exception:
         pass
-    return None
+    return None, None
+
+
+def prune_retired_worktrees(lifecycle_dir, min_age_seconds=3600, now=None):
+    """Remove retired (reclaimed/stale-generation) worktrees after retention.
+
+    Isolated old worktrees never affect the active candidate even before
+    removal; this is housekeeping, not a correctness mechanism.  Skips any
+    worktree still referenced by an active claim.
+    """
+    import time as _t
+    now = float(_t.time() if now is None else now)
+    life = pathlib.Path(lifecycle_dir)
+    repo = life.resolve().parent
+    active = set()
+    for r in list_tasks(life, statuses=("claimed", "pending")):
+        if r.get("worktree"):
+            active.add(str(pathlib.Path(r["worktree"]).resolve()))
+    removed = []
+    for rec in list_tasks(life):
+        changed = False
+        keep = []
+        for item in (rec.get("retired_worktrees") or []):
+            path = item.get("path")
+            age = now - float(item.get("retired_epoch") or 0)
+            if not path or age < float(min_age_seconds):
+                keep.append(item)
+                continue
+            rp = str(pathlib.Path(path).resolve())
+            if rp in active:
+                keep.append(item)
+                continue
+            subprocess.run(["git", "worktree", "remove", "--force", path], cwd=str(repo),
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if not pathlib.Path(path).exists():
+                removed.append(path)
+                changed = True
+            else:
+                keep.append(item)
+        if changed:
+            rec["retired_worktrees"] = keep
+            _atomic_write(_task_path(life, rec["task_id"]), rec)
+    return removed
 
 
 def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
@@ -243,8 +301,36 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
                     or bool(((C.CFG.get("infra_policy") or {}).get("worker_worktree_isolation", False))))
         except Exception:
             _iso = False
-        rec["worktree"] = (_create_claim_worktree(lifecycle_dir, rec["task_id"], rec["generation"])
-                           if _iso else None)
+        rec["worktree"] = None
+        rec["worktree_base_sha"] = None
+        rec["worktree_isolation"] = bool(_iso)
+        if _iso:
+            branch = (((rec.get("task") or {}).get("candidate") or {}).get("branch"))
+            base_ref = None
+            if branch:
+                repo = pathlib.Path(lifecycle_dir).resolve().parent
+                chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + str(branch)],
+                                     cwd=str(repo), stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                if chk.returncode == 0 and (chk.stdout or "").strip():
+                    base_ref = (chk.stdout or "").strip()
+            wt_path, base_sha = _create_claim_worktree(
+                lifecycle_dir, rec["task_id"], rec["generation"], base_ref=base_ref)
+            if not wt_path:
+                # Fail closed: never grant a claim that would share the main tree
+                # when worktree isolation is required.  Roll back to pending.
+                rec["status"] = "pending"
+                rec["claimed_by"] = None
+                rec["claim_token"] = None
+                rec["claimed_utc"] = None
+                rec["lease_expires_epoch"] = None
+                rec["last_heartbeat_utc"] = None
+                _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
+                return None
+            rec["worktree"] = wt_path
+            rec["worktree_base_sha"] = base_sha
+            if isinstance(rec.get("task"), dict):
+                rec["task"]["worktree"] = wt_path
         _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
         return rec
 
@@ -497,6 +583,10 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=N
             "claim_token": claim_token, "generation": rec.get("generation", 0),
             "claim_generation": rec.get("generation", 0),
             "worktree": rec.get("worktree"),
+            "worktree_base_sha": rec.get("worktree_base_sha"),
+            "worktree_isolation": bool(rec.get("worktree_isolation")),
+            "memory_snapshot_id": (rec.get("task") or {}).get("memory_snapshot_id"),
+            "protocol_version": (rec.get("task") or {}).get("protocol_version"),
             "output": out_norm,
         }
         if notes or lease_note:
@@ -550,7 +640,8 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
     if rec.get("kind") in ("candidate", "evolve"):
         try:
             import re as _re
-            proc = subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=str(wt),
+            base_ref = str(rec.get("worktree_base_sha") or "HEAD")
+            proc = subprocess.run(["git", "diff", "--name-only", base_ref], cwd=str(wt),
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
             tracked = [x.strip() for x in (proc.stdout or "").splitlines() if x.strip()]
             st = subprocess.run(["git", "status", "--porcelain"], cwd=str(wt),
@@ -567,7 +658,7 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
             if not srcs:
                 res["warnings"].append("no src/approach/ file modified — Controller requires a real algorithm change")
             import h6_guard as G
-            diff_p = subprocess.run(["git", "diff", "--unified=0", "HEAD", "--", "src/approach", "fsccl74"],
+            diff_p = subprocess.run(["git", "diff", "--unified=0", base_ref, "--", "src/approach", "fsccl74"],
                                     cwd=str(wt), stdin=subprocess.DEVNULL, capture_output=True,
                                     text=True, timeout=60)
             diff_txt = diff_p.stdout or ""

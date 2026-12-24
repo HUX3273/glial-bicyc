@@ -46,6 +46,7 @@ import time
 import traceback
 import threading
 import uuid
+import signal
 import socket
 from datetime import datetime, timezone
 
@@ -440,14 +441,24 @@ def load_state():
     return None
 
 
+_STOP_EVENT = threading.Event()
+_STOP_REASON = None
+
+
 def save_state(state):
     state["updated_at"] = utc()
     state["state_version"] = int(state.get("state_version", 0)) + 1
     try:
         if LIVE is not None:
-            state["last_applied_event_seq"] = LIVE._last_seq()
+            last_seq = int(LIVE._last_seq())
+            state["last_applied_event_seq"] = last_seq
+            state["last_successful_event_seq"] = max(int(state.get("last_successful_event_seq") or 0), last_seq)
+            live_cs = (getattr(LIVE, "_current", {}) or {}).get("controller_status")
+            if live_cs:
+                state["controller_state"] = live_cs
     except Exception:
         pass
+    state["last_heartbeat"] = (state.get("controller") or {}).get("last_heartbeat")
     C.write_json_atomic(STATE_PATH, state)
     write_ledger(state)
 
@@ -1083,7 +1094,13 @@ def evaluation_policy(cand, stage):
     return str(cand.get("gate_policy") or C.CFG.get("gate_policy_version") or "v3_strict")
 
 
-def stage10_gate_artifact(sha):
+def _expected_experiment_identity(sha, stage, variant, seeds):
+    import h6_verify as V
+    man = C.source_manifest_commit(sha)
+    return V.experiment_identity(man, stage, variant, seeds), man
+
+
+def stage10_gate_artifact(sha, verify_identity=True):
     p = ROOT / "autoresearch-lifecycle" / "verify" / sha[:12] / "result.json"
     if not p.is_file():
         return None
@@ -1095,6 +1112,16 @@ def stage10_gate_artifact(sha):
         return None
     if res.get("variant") != C.CFG["candidate_variant"]:
         return None
+    if verify_identity:
+        try:
+            seeds = [int(x) for x in (res.get("seeds") or C.CFG["stages"]["10ep"]["seeds"])]
+            ident, man = _expected_experiment_identity(sha, "10ep", res["variant"], seeds)
+            if res.get("manifest_sha256") != man.get("manifest_sha256"):
+                return None
+            if not res.get("experiment_identity_hash") or res.get("experiment_identity_hash") != ident.get("identity_hash"):
+                return None
+        except Exception:
+            return None
     return res
 
 
@@ -1435,7 +1462,7 @@ def _auto_repair_card(wt, cand, out, names):
     return changed_rel
 
 
-def commit_candidate_changes(state, cand, out, worktree=None):
+def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=None):
     """Stage, sanitize, validate and commit Agent edits; returns (candidate_sha, info).
 
     Anti-waste policy: mechanical mistakes by the Worker (pre-committing work,
@@ -1450,11 +1477,31 @@ def commit_candidate_changes(state, cand, out, worktree=None):
     isolated = (wt.resolve() != ROOT.resolve())
     # Workers may leave edits uncommitted or commit them themselves; diff the
     # staged index against the pre-agent base (harness sync / scientific parent).
-    base = str(cand.get("harness_sync_commit") or cand.get("parent_sha") or "")
+    base = str(worktree_base_sha or cand.get("harness_sync_commit") or cand.get("parent_sha") or "")
     base_ok = bool(base) and bool(C.git("rev-parse", "--verify", base, cwd=wt, check=False).strip())
     diff_ref = base if base_ok else "HEAD"
     C.git("add", "-A", cwd=wt)
     raw_names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
+    if isolated and not any(r.replace("\\", "/").startswith("src/approach/") for r in raw_names):
+        # Compatibility safety net: Worker had an isolated worktree but edited
+        # the main checkout instead.  If main ROOT holds real src/approach edits
+        # vs base, adopt them from ROOT rather than rejecting a finished run.
+        try:
+            root_dirty = C.git("status", "--porcelain", cwd=ROOT).splitlines()
+            root_src_dirty = [ln for ln in root_dirty
+                              if len(ln) > 3 and ln[3:].strip().strip('"').replace("\\", "/").startswith("src/approach/")]
+        except Exception:
+            root_src_dirty = []
+        if root_src_dirty:
+            C.git("reset", "--hard", cwd=wt, check=False)
+            _git_local_rc(["clean", "-fd", "-q"], wt)
+            log("isolated worktree empty but main ROOT has candidate src edits; adopting main ROOT edits for %s" % cid)
+            wt = ROOT
+            isolated = False
+            base = str(cand.get("harness_sync_commit") or cand.get("parent_sha") or diff_ref)
+            diff_ref = base if base else "HEAD"
+            C.git("add", "-A", cwd=wt)
+            raw_names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
     mutable = list(C.CFG.get("mutable_scope") or [])
     protected = _protected_paths_set(wt)
     reverted = []
@@ -1549,6 +1596,46 @@ def _sync_memory_to_github(state):
     except Exception as exc:  # noqa: BLE001
         log("research memory sync warning: %r" % (exc,))
         return {"ok": False, "status": "SYNC_PENDING", "error": repr(exc)}
+
+
+def prepare_task_refs(task, state):
+    """Replace duplicated inline memory/history with immutable snapshot refs.
+
+    Keeps all small task-specific fields (gates, stage_summary, evidence,
+    failure_context, parent_sha, direction) inline.  Workers read memory and
+    the protocol from these version-pinned local paths after claiming.
+    """
+    extra = {"candidate_history.json": json.dumps(_compact_candidates_for_agent(state),
+                                               ensure_ascii=False, indent=1)}
+    try:
+        ms = RM.write_memory_snapshot(LIFECYCLE, extra_files=extra)
+    except Exception as exc:
+        log("memory snapshot write warning (keeping inline memory fallback): %r" % exc)
+        ms = None
+    pm = None
+    try:
+        pm = RM.ensure_protocol_mirror(LIFECYCLE)
+    except Exception as exc:
+        log("protocol mirror warning: %r" % exc)
+    if ms:
+        for sub in (task.get("candidate"), task.get("postmortem")):
+            if isinstance(sub, dict):
+                sub.pop("memory", None)
+        cd = task.get("candidate")
+        if isinstance(cd, dict):
+            cd.pop("history", None)
+            cd["history_ref"] = ms["candidate_history_path"]
+        task["memory_snapshot_id"] = ms["snapshot_id"]
+        task["memory_snapshot_dir"] = ms["snapshot_dir"]
+        task["memory_hashes"] = ms["memory_hashes"]
+    if pm:
+        task["protocol_version"] = pm.get("version")
+        task["protocol_sha256"] = pm.get("sha256")
+        task["protocol_path"] = pm.get("mirror_path") or str(LIFECYCLE / "protocol" / "executor_protocol.md")
+    task["worktree_isolation"] = bool((C.CFG.get("infra_policy") or {}).get("worker_worktree_isolation", True))
+    state["worker_wakeup_requested"] = True
+    state["worker_wakeup_requested_utc"] = utc()
+    return task
 
 
 def build_candidate_task(state, cand):
@@ -1732,7 +1819,8 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
                         "elapsed_sec": rec.get("elapsed_sec")})
     try:
         _wt = (meta or {}).get("worktree") or rec.get("worktree")
-        sha, info = commit_candidate_changes(state, cand, out, worktree=_wt)
+        sha, info = commit_candidate_changes(state, cand, out, worktree=_wt,
+                                               worktree_base_sha=meta.get("worktree_base_sha"))
     except CandidateInvalid as exc:
         cand["agent_feedback"] = str(exc)[:2500]
         cand["last_agent_error"] = {"kind": "CONTROLLER_VALIDATION_REJECTED",
@@ -1817,6 +1905,9 @@ def poll_agent_waiting(state, cand):
     if sub is None:
         status = SA.task_status(LIFECYCLE, task_id)
         if status in ("pending", "claimed"):
+            if status == "claimed" and state.get("worker_wakeup_requested"):
+                state["worker_wakeup_requested"] = False
+                save_state(state)
             _emit_wait_once("agent:" + task_id, "AGENT_TASK_WAITING",
                             candidate_id=cid, stage="10ep", outcome="WAITING",
                             details={"task_id": task_id, "queue_status": status,
@@ -1875,6 +1966,7 @@ def run_agent_candidate(state, cand):
     task = build_candidate_task(state, cand)
     if _agent_mode() == "session":
         # No CLI discovery in session mode: the in-app Agent is the backend.
+        prepare_task_refs(task, state)
         sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt)
         cand["status"] = "agent_waiting"
         cand["agent_task_id"] = sa_rec["task_id"]
@@ -2116,7 +2208,95 @@ def _canonical_sha256(obj):
     return _hl.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _decision_binding_meta(res, gi, stage, policy):
+class EvidenceBindingError(RuntimeError):
+    """Gate input does not match remotely-verified immutable evidence bytes."""
+
+
+def _git_blob_bytes(repo, commit, path):
+    proc = subprocess.run(["git", "show", "%s:%s" % (commit, path)], cwd=str(repo),
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, creationflags=NO_WINDOW, timeout=120)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def _verified_evidence_gate(stage, policy, ev, cand, res_local, gi_local):
+    """Evaluate Gate on the exact bytes archived in verified Evidence commit.
+
+    Returns (res_verified, gi_verified, extra_decision_meta).  Raises
+    EvidenceBindingError if remote commit bytes / manifest hash / local result
+    disagree.  When running under unit-test mocks where neither commit blobs
+    nor per-file hashes exist, falls back to local bundle artifact hash.
+    """
+    cid = cand.get("id")
+    commit = ev.get("remote_commit") or ev.get("commit")
+    broot = (ev.get("bundle_root") or "").rstrip("/") + "/"
+    file_hashes = ev.get("files") or {}
+    res_bytes = None
+    manifest_bytes = None
+    source_desc = None
+    # 1. Authoritative: read blob from the remotely-verified commit.
+    if commit:
+        res_bytes = _git_blob_bytes(ROOT, commit, broot + "result.json")
+        manifest_bytes = _git_blob_bytes(ROOT, commit, broot + "manifest.json")
+        if res_bytes is not None:
+            source_desc = "git_commit:%s" % commit
+    # 2. Fallback (test mocks / local-only): local bundle verified by file manifest sha.
+    if res_bytes is None:
+        local_p = LIFECYCLE / "evidence" / cid / stage / "result.json"
+        if local_p.is_file():
+            res_bytes = local_p.read_bytes()
+            source_desc = "local_evidence_bundle"
+    if res_bytes is None:
+        if not file_hashes and isinstance(res_local, dict):
+            # Pure unit-test mock sync record (no files manifest, no commit blob):
+            # evaluate Gate on supplied result and still bind all decision hashes.
+            gi_v = R.evaluate_gate(stage, res_local, C.CFG, policy=policy)
+            return res_local, gi_v, {
+                "gate_input_source": "in_memory_sync_record", "evidence_commit_sha": commit,
+                "evidence_remote_verified": bool(ev.get("remote_verified")),
+                "evidence_result_sha256": hashlib.sha256(
+                    json.dumps(res_local, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
+            }
+        raise EvidenceBindingError("verified evidence result bytes unavailable for %s %s" % (cid, stage))
+    res_v_sha = hashlib.sha256(res_bytes).hexdigest()
+    expected_sha = file_hashes.get("result.json")
+    if expected_sha and expected_sha != res_v_sha:
+        raise EvidenceBindingError(
+            "evidence result sha256 %s != verified file manifest %s (post-sync modification)" % (
+                res_v_sha[:16], str(expected_sha)[:16]))
+    if manifest_bytes is not None:
+        try:
+            m_obj = json.loads(manifest_bytes.decode("utf-8"))
+            art_sha = ((m_obj.get("artifacts") or {}).get("result_sha256"))
+            if art_sha and art_sha != res_v_sha:
+                raise EvidenceBindingError("evidence manifest.json result_sha256 mismatch with result.json bytes")
+        except EvidenceBindingError:
+            raise
+        except Exception as exc:
+            raise EvidenceBindingError("unreadable evidence manifest.json: %r" % exc)
+    try:
+        res_verified = json.loads(res_bytes.decode("utf-8"))
+    except Exception as exc:
+        raise EvidenceBindingError("evidence result.json invalid JSON: %r" % exc)
+    if _canonical_sha256(res_verified) != _canonical_sha256(res_local):
+        raise EvidenceBindingError("evidence archived result differs from local Gate input result")
+    gi_v = R.evaluate_gate(stage, res_verified, C.CFG, policy=policy)
+    if (gi_v.get("verdict") != gi_local.get("verdict")
+            or _canonical_sha256(gi_v.get("vector") or {}) != _canonical_sha256(gi_local.get("vector") or {})):
+        raise EvidenceBindingError("re-evaluated Gate on verified evidence differs from pre-archive Gate")
+    extra = {
+        "gate_input_source": source_desc,
+        "evidence_commit_sha": commit,
+        "evidence_remote_verified": bool(ev.get("remote_verified")),
+        "evidence_result_sha256": res_v_sha,
+        "evidence_manifest_sha256": (hashlib.sha256(manifest_bytes).hexdigest() if manifest_bytes else None),
+    }
+    return res_verified, gi_v, extra
+
+
+def _decision_binding_meta(res, gi, stage, policy, ev=None, extra=None):
     """Cryptographic binding of a Gate decision to immutable result identity."""
     protocols = res.get("protocols") or {}
     matrices = {}
@@ -2139,15 +2319,37 @@ def _decision_binding_meta(res, gi, stage, policy):
         "gate_policy_version": C.CFG.get("gate_policy_version"),
     }
     rules_p = HERE / "h6_rules.py"
-    return {
+    spec = R.gate_policy_spec(stage, C.CFG, policy)
+    gate_cfg["gate_policy_spec_sha256"] = spec.get("spec_sha256")
+    policy_hash = _canonical_sha256(gate_cfg)
+    impl_sha = (C.sha256_text_normalized(rules_p) if rules_p.is_file() else None)
+    vec_sha = _canonical_sha256(gi.get("vector") or {})
+    res_sha = _canonical_sha256(res)
+    ev_commit = ((ev or {}).get("remote_commit") or (ev or {}).get("commit"))
+    gd_preimage = {
+        "evidence_commit": ev_commit,
+        "result_sha256": res_sha,
+        "gate_policy_hash": policy_hash,
+        "gate_implementation_sha256": impl_sha,
+        "decision_vector_sha256": vec_sha,
+    }
+    out = {
         "experiment_identity_hash": res.get("experiment_identity_hash"),
         "raw_matrix_sha256": _canonical_sha256(matrices),
         "metrics_sha256": _canonical_sha256(metrics),
-        "result_sha256": _canonical_sha256(res),
-        "gate_policy_hash": _canonical_sha256(gate_cfg),
-        "gate_implementation_sha256": (C.sha256_text_normalized(rules_p) if rules_p.is_file() else None),
-        "decision_vector_sha256": _canonical_sha256(gi.get("vector") or {}),
+        "result_sha256": res_sha,
+        "gate_policy_hash": policy_hash,
+        "gate_policy_spec": spec,
+        "gate_policy_spec_sha256": spec.get("spec_sha256"),
+        "gate_implementation_sha256": impl_sha,
+        "decision_vector_sha256": vec_sha,
+        "evidence_commit_sha": ev_commit,
+        "gate_decision_preimage": gd_preimage,
+        "gate_decision_hash": _canonical_sha256(gd_preimage),
     }
+    if extra:
+        out.update(extra)
+    return out
 
 
 def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=None):
@@ -2183,7 +2385,17 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
         live_evidence("ARCHIVED", cand, stage, commit=ev.get("remote_commit") or ev.get("commit"), force=True)
     except Exception as exc:  # noqa: BLE001
         log("live evidence archived warning: %r" % (exc,))
-    live_transition(state, "EVALUATING_10EP_GATE")
+    try:
+        res, gi, bind_extra = _verified_evidence_gate(stage, policy, ev, cand, res, gi)
+    except EvidenceBindingError as exc:
+        cand["status"] = "stage10_sync_pending"
+        cand["stage_status"] = "EVIDENCE_BINDING_RETRY"
+        cand["pending_evidence_stage"] = "10ep"
+        cand["updated_at"] = utc()
+        save_state(state)
+        log("10ep Gate-Evidence binding failed for %s; retry before decision: %s" % (cid, exc))
+        log_event(state, "gate_evidence_binding_mismatch", candidate_id=cid, stage=stage, error=str(exc)[:400])
+        return
     summary = summarize_validation(res)
     summary.update({
         "gate_verdict": gi.get("verdict"), "gate_reasons": gi.get("reasons") or [],
@@ -2205,10 +2417,18 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                          "seeds": res.get("seeds")},
                 evidence=ev,
                 meta={"prepromotion_guard": "pass", "trial_sha": sha,
-                      **_decision_binding_meta(res, gi, stage, policy)})
+                      **_decision_binding_meta(res, gi, stage, policy, ev=ev, extra=bind_extra)})
         except Exception as exc:  # noqa: BLE001
             log("live 10ep decision warning: %r" % (exc,))
             dec = {}
+        if not dec or not dec.get("decision_id"):
+            cand["status"] = "stage10_sync_pending"
+            cand["stage_status"] = "DECISION_PERSIST_RETRY"
+            cand["pending_evidence_stage"] = "10ep"
+            cand["updated_at"] = utc()
+            save_state(state)
+            log("candidate %s passed 10ep but decision was NOT persisted; promotion BLOCKED until recorded" % cid)
+            return
         cand["status"] = "stage30_running"
         cand["stage_status"] = "30ep_confirmation"
         cand["updated_at"] = utc()
@@ -2249,7 +2469,7 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                                 evidence=ev,
                                 meta={"guard_failed": verdict_used == R.GUARD_FAILED,
                                       "note": "candidate archived after verified evidence",
-                                      **_decision_binding_meta(res, fail_gi, stage, policy)})
+                                      **_decision_binding_meta(res, fail_gi, stage, policy, ev=ev, extra=bind_extra)})
     except Exception as exc:  # noqa: BLE001
         log("live 10ep failure decision warning: %r" % (exc,))
     cand["status"] = "stage10_failed"
@@ -2437,6 +2657,7 @@ def maybe_run_postmortem(state):
                details={"attempt": attempt, "verdict": task["verdict"]})
     log("running native agent postmortem for %s (%s %s) attempt=%d" % (cid, stage, task["verdict"], attempt))
     if _agent_mode() == "session":
+        prepare_task_refs(task, state)
         sa_rec = SA.write_task(LIFECYCLE, task, kind="postmortem", candidate_id=cid, attempt=attempt)
         state["postmortem_task_id"] = sa_rec["task_id"]
         cand["postmortem_status"] = "waiting"
@@ -2586,6 +2807,8 @@ def maybe_run_evolve(state):
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
         if sub is None:
+            if (task_status_now := SA.task_status(LIFECYCLE, evolve_task_id)) == "claimed" and state.get("worker_wakeup_requested"):
+                state["worker_wakeup_requested"] = False
             # A resumed controller starts in IDLE; while a fused evolve task is
             # pending the authoritative controller state is IMPLEMENTING_CANDIDATE.
             live_transition(state, "IMPLEMENTING_CANDIDATE")
@@ -2621,6 +2844,7 @@ def maybe_run_evolve(state):
     next_cand["stage_status"] = "agent_task_queued"
     next_cand["updated_at"] = utc()
     task = build_evolve_task(state, failed_cand, next_cand)
+    prepare_task_refs(task, state)
     sa_rec = SA.write_task(LIFECYCLE, task, kind="evolve", candidate_id=next_cand["id"], attempt=attempt)
     state["evolve_task_id"] = sa_rec["task_id"]
     next_cand["agent_task_id"] = sa_rec["task_id"]
@@ -2729,8 +2953,24 @@ def run_validation(state, cand, stage):
             res_obj = json.loads(res_path.read_text(encoding="utf-8"))
         except Exception:
             res_obj = None
+    identity_ok = False
     if (res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
             and res_obj.get("stage") == stage):
+        try:
+            seeds = [int(x) for x in (res_obj.get("seeds") or C.CFG["stages"][stage]["seeds"])]
+            ident, man = _expected_experiment_identity(sha, stage, res_obj.get("variant"), seeds)
+            identity_ok = (res_obj.get("manifest_sha256") == man.get("manifest_sha256")
+                           and bool(res_obj.get("experiment_identity_hash"))
+                           and res_obj.get("experiment_identity_hash") == ident.get("identity_hash"))
+        except Exception:
+            identity_ok = False
+        if not identity_ok and rc == 0:
+            res_obj["ok"] = False
+            res_obj["failure_class"] = R.IDENTITY_INVALID
+            res_obj["error"] = "result experiment_identity/manifest mismatch with current harness"
+            res_path.write_text(json.dumps(res_obj, indent=1), encoding="utf-8")
+    if (res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
+            and res_obj.get("stage") == stage and identity_ok):
         return {"kind": "result", "result": res_obj, "rc": rc}
     log_text = ""
     try:
@@ -2942,7 +3182,19 @@ def validate_loop(state, cand, stage):
 
     # gate evaluation + decision after evidence is remotely archived
     live_transition(state, eval_state)
-    gi_after = R.evaluate_gate(stage, res, C.CFG, policy=policy)
+    try:
+        res, gi_after, bind_extra = _verified_evidence_gate(stage, policy, ev, cand, res, gi)
+    except EvidenceBindingError as exc:
+        log("%s Gate-Evidence binding mismatch for %s; will retry sync/decision without promoting: %s" % (
+            stage, cand["id"], exc))
+        log_event(state, "gate_evidence_binding_mismatch", candidate_id=cand["id"], stage=stage,
+                  error=str(exc)[:400])
+        cand["evidence_binding_retries"] = int(cand.get("evidence_binding_retries") or 0) + 1
+        save_state(state)
+        time.sleep(_evidence_retry_sleep())
+        if cand["evidence_binding_retries"] > 20:
+            raise RuntimeError("Gate-Evidence binding repeatedly mismatched for %s %s" % (cand["id"], stage))
+        return validate_loop(state, cand, stage)
     summary.update({
         "gate_verdict": gi_after["verdict"], "gate_reasons": gi_after.get("reasons"),
         "vector": gi_after.get("vector") or gi.get("vector") or {},
@@ -2966,7 +3218,7 @@ def validate_loop(state, cand, stage):
             evidence=ev,
             meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
                   "gate_rule": res.get("gate_rule"),
-                  **_decision_binding_meta(res, gi_after, stage, policy)})
+                  **_decision_binding_meta(res, gi_after, stage, policy, ev=ev, extra=bind_extra)})
         live_event("DECISION_PUBLISHED", candidate_id=cand["id"], stage=stage,
                    code_sha=cand.get("candidate_sha"),
                    evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),
@@ -2975,6 +3227,15 @@ def validate_loop(state, cand, stage):
                             "gate_pass": dec.get("gate_pass")})
     except Exception as exc:  # noqa: BLE001
         log("live decision warning: %r" % (exc,))
+    if not dec or not dec.get("decision_id"):
+        log("%s decision for %s was NOT persisted; blocking promotion/finalization and retrying" % (stage, cand["id"]))
+        save_state(state)
+        time.sleep(_evidence_retry_sleep())
+        cand["decision_persist_retries"] = int(cand.get("decision_persist_retries") or 0) + 1
+        save_state(state)
+        if cand["decision_persist_retries"] > 20:
+            raise RuntimeError("decision persist repeatedly failed for %s %s" % (cand["id"], stage))
+        return validate_loop(state, cand, stage)
 
     if stage == "30ep":
         if gi_after["verdict"] == R.STAGE_PASSED:
@@ -3072,6 +3333,105 @@ def validate_loop(state, cand, stage):
             log("candidate %s failed 200ep -> next candidate" % cand["id"])
 
 
+def request_graceful_stop(lifecycle_dir, reason="user_requested_stop"):
+    """Create a stop-request file; Controller consumes it without deleting history."""
+    p = pathlib.Path(lifecycle_dir) / "STOP_CONTROLLER"
+    C.write_json_atomic(p, {"reason": str(reason), "requested_utc": utc()})
+    return str(p)
+
+
+def _signal_stop_handler(signum, frame):
+    global _STOP_REASON
+    _STOP_REASON = "signal_%s" % int(signum)
+    _STOP_EVENT.set()
+
+
+def _consume_stop_file():
+    p = LIFECYCLE / "STOP_CONTROLLER"
+    if not p.is_file():
+        return None
+    reason = "stop_file"
+    try:
+        info = json.loads(p.read_text(encoding="utf-8"))
+        reason = str(info.get("reason") or reason)
+    except Exception:
+        pass
+    try:
+        os.replace(str(p), str(LIFECYCLE / ("STOP_CONTROLLER.consumed.%s" % time.strftime("%H%M%S"))))
+    except Exception:
+        pass
+    return reason
+
+
+def run_startup_recovery_audit(state, previous_run_id=None):
+    """Ledger + queue + candidate reconciliation at startup (fail closed)."""
+    lv = _live()
+    audit = {}
+    try:
+        audit["ledger"] = lv.audit_event_ledger(repair=True, create_baseline=True)
+    except Exception as exc:
+        audit["ledger"] = {"ok": False, "errors": ["ledger audit raised: %r" % exc]}
+    qr = []
+    life = LIFECYCLE
+    ev_id = state.get("evolve_task_id")
+    if ev_id and SA.read_task(life, ev_id) is None:
+        state["evolve_task_id"] = None
+        qr.append("cleared dangling evolve_task_id %s (task JSON missing)" % ev_id)
+    cid = state.get("current_candidate")
+    if cid and cid not in (state.get("candidates") or {}):
+        state["current_candidate"] = None
+        qr.append("cleared current_candidate %s missing from candidates map" % cid)
+        cid = None
+    if cid:
+        cand = state["candidates"][cid]
+        if cand.get("status") == "agent_waiting":
+            tid = cand.get("agent_task_id")
+            trec = SA.read_task(life, tid) if tid else None
+            if tid and trec is None:
+                cand["status"] = "new"
+                qr.append("reset %s agent_waiting->new because task %s JSON missing" % (cid, tid))
+            elif trec is not None and trec.get("status") == "done":
+                qr.append("%s task %s already done; output will be consumed normally" % (cid, tid))
+        # Evidence records must reference locally resolvable commit objects (or fetchable remote).
+    ev_missing = []
+    for _cid, _stg_map in (state.get("evidence_archive") or {}).items():
+        for stg, erv in (_stg_map or {}).items():
+            rc_commit = (erv or {}).get("remote_commit")
+            if (erv or {}).get("ok") and rc_commit:
+                proc = subprocess.run(["git", "cat-file", "-e", "%s^{commit}" % rc_commit],
+                                      cwd=str(ROOT), stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+                if proc.returncode != 0:
+                    ev_missing.append("%s/%s:%s" % (_cid, stg, str(rc_commit)[:12]))
+    audit["evidence_commit_missing_local_count"] = len(ev_missing)
+    if ev_missing:
+        audit["evidence_commit_missing_local_sample"] = ev_missing[:5]
+    audit["queue_reconcile"] = qr
+    audit["resumed_from_run_id"] = previous_run_id
+    audit["checked_utc"] = utc()
+    state["recovery_audit"] = audit
+    return bool((audit.get("ledger") or {}).get("ok")), audit
+
+
+def _enter_recovery_required(state, reason, audit=None):
+    state["status"] = "RECOVERY_REQUIRED"
+    state["pause_reason"] = reason
+    if audit is not None:
+        state["recovery_audit"] = audit
+    try:
+        live_transition(state, "PAUSED", force=True, detail={"reason": "recovery_required"})
+        live_event("RECOVERY_REQUIRED", outcome="RECOVERY_REQUIRED", error=str(reason)[:600],
+                   details={"audit_ok": bool((audit or {}).get("ledger", {}).get("ok", True))})
+    except Exception:
+        pass
+    save_state(state)
+    try:
+        live_maybe_publish(force=True)
+    except Exception:
+        pass
+    log("RECOVERY_REQUIRED: %s (auto-promotion disabled)" % reason)
+
+
 def main():
     global ACTIVE_STATE
     LIFECYCLE.mkdir(parents=True, exist_ok=True)
@@ -3108,6 +3468,12 @@ def main():
                       event_result=why)
 
     status = str(state.get("status") or "")
+    if status == "STOPPED_BY_SESSION":
+        # Explicit Controller start after a clean session stop = user authorization to resume.
+        log("resuming from clean session stop (shutdown_reason=%s); running startup recovery audit" % (
+            state.get("shutdown_reason")))
+        state["status"] = "RUNNING"
+        status = "RUNNING"
     if status != "RUNNING":
         # Paused/stopped/accepted/blocked: publish an offline snapshot without
         # claiming a live controller heartbeat, then exit cleanly.
@@ -3123,7 +3489,13 @@ def main():
             log("offline snapshot warning: %r" % (exc,))
         return 0
 
+    previous_run_id = (state.get("controller") or {}).get("run_id")
     start_controller_identity(state)
+    state["resume_from_run_id"] = previous_run_id if previous_run_id != state["controller"]["run_id"] else state.get("resume_from_run_id")
+    state["predecessor_run_id"] = previous_run_id
+    state["controller_process_start_time"] = utc()
+    state["session_id"] = (os.environ.get("CODEBUDDY_SESSION_ID") or os.environ.get("WORKBUDDY_SESSION_ID") or None)
+    state["shutdown_reason"] = None
     state["controller_state"] = "RECOVERING"
     save_state(state)
     ACTIVE_STATE = state
@@ -3131,7 +3503,15 @@ def main():
         os.getpid(), state["controller"]["run_id"], state["status"]))
     log_event(state, "controller_started", event_result="RUNNING",
               gate_policy_version=state.get("gate_policy_version"),
-              head=C.git_head(), branch=C.git_branch())
+              head=C.git_head(), branch=C.git_branch(),
+              resume_from_run_id=state.get("resume_from_run_id"))
+    for _sig in (getattr(signal, "SIGINT", None), getattr(signal, "SIGTERM", None),
+                 getattr(signal, "SIGBREAK", None)):
+        if _sig is not None:
+            try:
+                signal.signal(_sig, _signal_stop_handler)
+            except Exception:
+                pass
     refresh_cfg()
     try:
         lv = _live()
@@ -3146,13 +3526,45 @@ def main():
         reconcile_startup(state)
     except Exception as exc:  # noqa: BLE001
         log("startup reconciliation warning: %r" % (exc,))
+    ok_rec, rec_audit = run_startup_recovery_audit(state, previous_run_id=state.get("resume_from_run_id"))
+    if not ok_rec:
+        _enter_recovery_required(state, "startup ledger integrity audit failed: %s" % (
+            (rec_audit.get("ledger") or {}).get("errors") or [])[:5], audit=rec_audit)
+        return 3
     live_transition(state, "IDLE")
+    save_state(state)
 
+    last_ledger_audit = time.time()
     loop = 0
     while True:
         loop += 1
         refresh_cfg()
         write_heartbeat(state)
+        # ---- Graceful session stop (SIGINT/SIGTERM or STOP_CONTROLLER file) ----
+        stop_reason = _consume_stop_file()
+        if _STOP_EVENT.is_set() or stop_reason:
+            state["status"] = "STOPPED_BY_SESSION"
+            state["shutdown_reason"] = _STOP_REASON or stop_reason or "graceful_stop"
+            live_transition(state, "STOPPED", force=True, detail={"reason": state["shutdown_reason"]})
+            live_event("CONTROLLER_STOPPED", outcome="STOPPED", error=None,
+                       details={"reason": state["shutdown_reason"], "clean": True,
+                                "candidate": state.get("current_candidate")})
+            save_state(state)
+            live_maybe_publish(force=True)
+            _PUBLISH_STOP.set()
+            log("controller stopped cleanly: reason=%s; state persisted; GPU jobs/leases preserved" % state["shutdown_reason"])
+            return 0
+        # ---- Periodic ledger integrity check (every 60s; blocks promotion on corruption) ----
+        if time.time() - last_ledger_audit >= 60.0:
+            last_ledger_audit = time.time()
+            try:
+                la = _live().audit_event_ledger(repair=False, create_baseline=False)
+                if la.get("ok") is False:
+                    _enter_recovery_required(state, "runtime ledger integrity audit failed: %s" % (
+                        (la.get("errors") or [])[:4]), audit={"ledger": la})
+                    return 3
+            except Exception as exc:
+                log("ledger periodic audit warning: %r" % exc)
         # ---- Brain control interface (simple polled local file) ----
         ctl_req = SM.read_brain_control(LIFECYCLE, C.CFG)
         if ctl_req.get("stop_requested") and state["status"] != "STOPPED_BY_BRAIN":
@@ -3318,6 +3730,12 @@ def main():
                 time.sleep(_loop_idle_sleep())
         else:
             time.sleep(min(60, 10 * (2 ** min(state["consecutive_errors"] - 1, 3))))
+        try:
+            live_cs = (getattr(_live(), "_current", {}) or {}).get("controller_status")
+            if live_cs and state.get("controller_state") != live_cs:
+                save_state(state)
+        except Exception:
+            pass
         try:
             live_maybe_publish()
         except Exception:

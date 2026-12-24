@@ -311,6 +311,11 @@ class LiveState:
         self.heartbeat_stale_seconds = int(lp.get("heartbeat_stale_seconds", 900))
         self.heartbeat_write_seconds = int(lp.get("heartbeat_write_seconds", 30))
         self.require_remote_readback = bool(lp.get("require_remote_readback", True))
+        # The live event ledger is rotated into LIVE/EVENT_LOG_ARCHIVE when it
+        # grows beyond this size.  Archives are retained locally and published
+        # once (static blobs); the active log stays small so every publish does
+        # not re-upload the whole history.
+        self.max_event_log_bytes = int(lp.get("max_event_log_bytes", 4_000_000))
         self.remote_url = remote_url
         self.clock = clock or time.time
         self.publish_enabled = bool(publish_enabled)
@@ -318,6 +323,12 @@ class LiveState:
         self._publish_lock = threading.Lock()
         self._dirty = False
         self._attached_state = None
+        self._seq = None
+        self._baseline_path = self.dir_live / "ledger_baseline.json"
+        self._baseline = _read_json(self._baseline_path, None)
+        self._known_offset = (self.events_path.stat().st_size if self.events_path.is_file() else 0)
+        self._ledger_external_write = None
+        self._last_fp_check = 0.0
         self._publish_state = _read_json(self.publish_state_path, {}) or {}
         self._current = _read_json(self.current_path, None)
         if not isinstance(self._current, dict):
@@ -361,6 +372,10 @@ class LiveState:
             "live_sync_status": "NOT_PUBLISHED",
             "live_sync_pending": False,
             "live_sync_error": None,
+            "snapshot_seq": 0,
+            "snapshot_controller_run_id": None,
+            "predecessor_run_id": None,
+            "snapshot_event_seq": None,
             "last_updated_utc": None,
             "heartbeat_utc": None,
             "current_error": None,
@@ -368,6 +383,7 @@ class LiveState:
             "candidate_direction": None,
             "next_planned_transition": None,
             "brain_control": {"hold_requested": False, "stop_requested": False},
+            "worker_wakeup_requested": False,
             "note": ("Last remotely-verified snapshot published by the Executor. "
                      "GitHub status proves only the last successful sync; check "
                      "heartbeat_utc + controller_alive and git HEAD of this branch."),
@@ -655,30 +671,113 @@ class LiveState:
     # ------------------------------------------------------------------
     # Events (append-only, monotonic seq)
     # ------------------------------------------------------------------
-    def _last_seq(self):
+    def _tail_last_seq(self, path, chunk=65536):
+        """Read only the tail of one JSONL file; never load a whole event log."""
         last = 0
         try:
-            if self.events_path.is_file():
-                with open(self.events_path, "rb") as fh:
-                    data = fh.read()
-                for raw in reversed(data.splitlines()):
-                    raw = raw.strip()
-                    if not raw:
-                        continue
-                    try:
-                        last = int(json.loads(raw.decode("utf-8", "replace")).get("seq", 0))
-                    except Exception:
-                        last = 0
-                    break
+            p = pathlib.Path(path)
+            if not p.is_file():
+                return 0
+            with open(p, "rb") as fh:
+                fh.seek(0, os.SEEK_END)
+                size = fh.tell()
+                fh.seek(max(0, size - int(chunk)))
+                data = fh.read()
+            for raw in reversed(data.splitlines()):
+                raw = raw.strip()
+                if not raw:
+                    continue
+                try:
+                    last = int(json.loads(raw.decode("utf-8", "replace")).get("seq", 0))
+                except Exception:
+                    last = 0
+                break
         except Exception:
             last = 0
         return last
+
+    def _last_seq(self):
+        """Monotonic event seq with an in-process cache (O(tail), not O(file))."""
+        if self._seq is not None:
+            return int(self._seq)
+        last = self._tail_last_seq(self.events_path)
+        if last == 0:
+            arch = self.dir_live / "EVENT_LOG_ARCHIVE"
+            try:
+                files = sorted(arch.glob("*.jsonl")) if arch.is_dir() else []
+                for p in reversed(files):
+                    last = self._tail_last_seq(p)
+                    if last:
+                        break
+            except Exception:
+                last = 0
+        self._seq = int(last)
+        return self._seq
+
+    def _maybe_rotate_event_log(self):
+        """Archive the active event log when it exceeds max_event_log_bytes.
+
+        Rotation is lossless: the old file is moved (not deleted) under
+        LIVE/EVENT_LOG_ARCHIVE/ with its last sequence number in the name, and
+        the monotonic seq continues in the new file.  Keeps live publishes
+        proportional to recent activity instead of total history.
+        """
+        try:
+            if self.max_event_log_bytes <= 0 or not self.events_path.is_file():
+                return None
+            if self.events_path.stat().st_size < self.max_event_log_bytes:
+                return None
+            seq = self._last_seq()
+            arch = self.dir_live / "EVENT_LOG_ARCHIVE"
+            arch.mkdir(parents=True, exist_ok=True)
+            name = "events_%012d_%s.jsonl" % (seq, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+            dest = arch / name
+            os.replace(str(self.events_path), str(dest))
+            self._known_offset = 0
+            # Sidecar metadata keeps archive auditability: sequence range,
+            # content hash, controller run and byte size.
+            first_seq = None
+            try:
+                with open(dest, "r", encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        if line.strip():
+                            try:
+                                first_seq = int(json.loads(line).get("seq"))
+                            except Exception:
+                                first_seq = None
+                            break
+            except Exception:
+                pass
+            try:
+                raw = dest.read_bytes()
+                meta = {
+                    "archive": dest.name, "first_seq": first_seq, "last_seq": seq,
+                    "bytes": len(raw), "sha256": _sha256_bytes(raw),
+                    "controller_run_id": self._current.get("controller_run_id"),
+                    "rotated_utc": self._now_iso(),
+                    "post_baseline": bool(self._baseline),
+                    "baseline_seq": (self._baseline or {}).get("baseline_seq"),
+                }
+                _atomic_write_json(dest.with_name(dest.name + ".meta.json"), meta)
+                return meta
+            except Exception:
+                return {"archive": dest.name, "last_seq": seq, "first_seq": first_seq}
+        except Exception:
+            return None
 
     def emit(self, event, candidate_id=None, stage=None, protocol=None, seed=None,
              code_sha=None, evidence_commit=None, outcome=None, error=None,
              details=None, cell=None):
         """Append one event to EVENT_LOG.jsonl BEFORE any snapshot update."""
         with self._lock:
+            rotated = self._maybe_rotate_event_log()
+            if (self._baseline and not rotated and self.events_path.is_file()
+                    and int(self._known_offset or 0) > 0):
+                cur_size = self.events_path.stat().st_size
+                if cur_size != self._known_offset and self._ledger_external_write is None:
+                    self._ledger_external_write = (
+                        "EVENT_LOG.jsonl size changed outside this LiveState writer: "
+                        "expected %d bytes, found %d bytes" % (self._known_offset, cur_size))
             seq = self._last_seq() + 1
             rec = {
                 "seq": seq,
@@ -700,8 +799,229 @@ class LiveState:
             self.dir_live.mkdir(parents=True, exist_ok=True)
             with open(self.events_path, "a", encoding="utf-8", newline="\n") as fh:
                 fh.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+                fh.flush()
+            self._seq = seq
+            try:
+                self._known_offset = self.events_path.stat().st_size
+            except Exception:
+                self._known_offset = 0
             self._dirty = True
+            if rotated:
+                rot = dict(rotated) if isinstance(rotated, dict) else {"archive": str(rotated)}
+                rot.setdefault("rotated_utc", self._now_iso())
+                self._current["last_event_log_rotation"] = rot
             return rec
+
+    # ------------------------------------------------------------------
+    # Ledger baseline, crash-tail quarantine and continuity audit (v3)
+    # ------------------------------------------------------------------
+    def _parse_seq_lines(self, raw, label, allow_partial_last=False):
+        seqs = []
+        errors = []
+        cut = len(raw)
+        trailing_partial = 0
+        # Split keeping byte offsets for exact truncation of a torn tail.
+        lines = raw.split(b"\n")
+        pos = 0
+        for idx, line_b in enumerate(lines):
+            end_pos = pos + len(line_b) + (1 if idx < len(lines) - 1 else 0)
+            if not line_b.strip():
+                pos = end_pos
+                continue
+            try:
+                obj = json.loads(line_b.decode("utf-8"))
+                seqs.append(int(obj.get("seq")))
+            except Exception:
+                is_last_nonempty = (idx == len(lines) - 1)
+                if is_last_nonempty and allow_partial_last:
+                    # Torn final line from process crash: quarantine up to last newline.
+                    last_nl = raw.rfind(b"\n")
+                    cut = last_nl + 1
+                    trailing_partial = len(raw) - cut
+                    errors.append("%s: torn trailing line quarantined (%d bytes)" % (label, trailing_partial))
+                    break
+                errors.append("%s: malformed JSON line at byte offset %d (interior/corrupt)" % (label, pos))
+            pos = end_pos
+        return seqs, errors, cut, trailing_partial
+
+    def ensure_ledger_baseline(self):
+        """Establish a post-hardening ledger baseline (idempotent, never rewrites history)."""
+        with self._lock:
+            # Repair any torn tail left by a crash BEFORE taking byte offset.
+            if self.events_path.is_file():
+                raw = self.events_path.read_bytes()
+                seqs, errs, cut, partial = self._parse_seq_lines(raw, "active", allow_partial_last=True)
+                if partial:
+                    self._quarantine_bytes(raw[cut:], reason="pre-baseline torn tail")
+                    self._rewrite_active_log(raw[:cut])
+                    raw = raw[:cut]
+                last_seq = (int(seqs[-1]) if seqs else self._tail_last_seq(self.events_path))
+            else:
+                raw = b""
+                last_seq = self._tail_last_seq(self.events_path)
+            self._seq = int(last_seq)
+            self._known_offset = len(raw)
+            if not self._baseline or not self._baseline_path.is_file():
+                # Informational audit of legacy pre-baseline continuity (not fatal).
+                legacy_seqs, _, _, _ = self._parse_seq_lines(raw, "legacy_prefix")
+                disc = sum(1 for i in range(1, len(legacy_seqs)) if legacy_seqs[i] != legacy_seqs[i - 1] + 1)
+                self._baseline = {
+                    "schema_version": 1,
+                    "baseline_seq": int(last_seq),
+                    "active_log_offset": int(len(raw)),
+                    "created_utc": self._now_iso(),
+                    "controller_run_id": self._current.get("controller_run_id"),
+                    "legacy_discontinuity_count_pre_baseline": disc,
+                    "note": "Only events appended AFTER active_log_offset are chain-enforced; pre-baseline history is preserved verbatim.",
+                }
+                _atomic_write_json(self._baseline_path, self._baseline)
+                self.emit("LEDGER_BASELINE", outcome="ESTABLISHED",
+                          details={"baseline_seq": int(last_seq),
+                                   "legacy_discontinuities_pre_baseline": disc})
+            return self._baseline
+
+    def _quarantine_bytes(self, data, reason="torn tail"):
+        qdir = self.lifecycle / "EVENT_LOG_QUARANTINE"
+        qdir.mkdir(parents=True, exist_ok=True)
+        qf = qdir / ("tail_%s_%s.bin" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), uuid.uuid4().hex[:8]))
+        qf.write_bytes(data)
+        return str(qf)
+
+    def _rewrite_active_log(self, data):
+        tmp = self.events_path.with_name(self.events_path.name + ".repair.tmp")
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(str(tmp), str(self.events_path))
+
+    def audit_event_ledger(self, repair=False, create_baseline=False):
+        """Audit sequence continuity + archive hashes after the ledger baseline.
+
+        Read-only when repair=False and create_baseline=False (watchdog safe).
+        Returns dict with ok, contiguous, last_seq, baseline_seq, errors.
+        """
+        with self._lock:
+            errors = []
+            base = self._baseline or _read_json(self._baseline_path, None)
+            if not base:
+                if not create_baseline:
+                    return {"ok": True, "baseline_established": False, "contiguous": None,
+                            "errors": [], "note": "pre-v3 ledger without baseline; audit not yet armed"}
+                base = self.ensure_ledger_baseline()
+            else:
+                self._baseline = base
+            base_seq = int(base.get("baseline_seq") or 0)
+            base_off = int(base.get("active_log_offset") or 0)
+            segments = []  # (first_seq, last_seq, source)
+            # 1) Rotated archives explicitly created post-baseline.
+            arch_dir = self.dir_live / "EVENT_LOG_ARCHIVE"
+            post_archs = []
+            if arch_dir.is_dir():
+                for mp in sorted(arch_dir.glob("*.jsonl.meta.json")):
+                    meta = _read_json(mp, None) or {}
+                    if not meta.get("post_baseline"):
+                        continue
+                    ap = mp.with_name(mp.name[:-len(".meta.json")])
+                    if not ap.is_file():
+                        errors.append("missing post-baseline archive file %s" % ap.name)
+                        continue
+                    raw = ap.read_bytes()
+                    if int(meta.get("bytes", -1)) != len(raw) or meta.get("sha256") != _sha256_bytes(raw):
+                        errors.append("archive sha256/size mismatch (tampered): %s" % ap.name)
+                        continue
+                    seqs, lerr, _, part = self._parse_seq_lines(raw, ap.name)
+                    if lerr or part:
+                        errors.extend(lerr or ["archive has partial tail: %s" % ap.name])
+                        continue
+                    expected = list(range(int(meta["first_seq"]), int(meta["last_seq"]) + 1))
+                    if seqs != expected:
+                        errors.append("archive internal seq discontinuity: %s" % ap.name)
+                    else:
+                        post_archs.append((seqs[0] if seqs else 0, seqs[-1] if seqs else -1, ap.name))
+            post_archs.sort(key=lambda x: x[0])
+            prev_last = base_seq
+            for fs, ls, name in post_archs:
+                if fs != prev_last + 1:
+                    errors.append("sequence gap/overlap between %d and archive %s first=%d" % (prev_last, name, fs))
+                prev_last = ls
+            # 2) Active log bytes from baseline offset.
+            active_last = prev_last
+            active_seqs = []
+            torn_found = False
+            if self.events_path.is_file():
+                raw_full = self.events_path.read_bytes()
+                if len(raw_full) < base_off:
+                    errors.append("active log size %d smaller than baseline offset %d without post-baseline archive" % (
+                        len(raw_full), base_off))
+                else:
+                    raw_act = raw_full[base_off:]
+                    seqs, lerr, cut, partial = self._parse_seq_lines(raw_act, "active_log", allow_partial_last=True)
+                    non_tail_errs = [e for e in lerr if "torn trailing" not in e]
+                    torn_found = any("torn trailing" in e for e in lerr)
+                    errors.extend(non_tail_errs)
+                    if partial:
+                        if repair:
+                            full_cut = base_off + cut
+                            self._quarantine_bytes(raw_full[full_cut:], reason="crash torn tail at startup")
+                            self._rewrite_active_log(raw_full[:full_cut])
+                            raw_full = raw_full[:full_cut]
+                            self._known_offset = full_cut
+                            self._seq = int(seqs[-1]) if seqs else prev_last
+                        else:
+                            pass  # report partial tail via errors/metadata without mutating
+                    expected_active = list(range(prev_last + 1, prev_last + 1 + len(seqs)))
+                    if seqs != expected_active and not non_tail_errs:
+                        errors.append("active log post-baseline sequence discontinuity (expected start %d, got %s)" % (
+                            prev_last + 1, (seqs[0] if seqs else None)))
+                    active_seqs = seqs
+                    active_last = int(seqs[-1]) if seqs else prev_last
+            if self._ledger_external_write:
+                errors.append(str(self._ledger_external_write))
+            last_seq = max(prev_last, active_last)
+            # Distinguish torn-tail-only (recoverable crash) from real corruption.
+            ok = not errors
+            if repair:
+                self._seq = int(last_seq)
+                try:
+                    self._known_offset = self.events_path.stat().st_size if self.events_path.is_file() else 0
+                except Exception:
+                    pass
+            return {
+                "ok": bool(ok),
+                "contiguous": bool(ok),
+                "baseline_established": True,
+                "baseline_seq": base_seq,
+                "last_seq": int(last_seq),
+                "last_applied_compatible": last_seq >= base_seq,
+                "partial_tail_present": bool(torn_found),
+                "torn_tail_repaired": bool(repair and torn_found),
+                "segments_post_baseline": len(post_archs) + (1 if active_seqs else 0),
+                "errors": errors,
+                "checked_utc": self._now_iso(),
+                "controller_run_id": self._current.get("controller_run_id"),
+            }
+
+    def iter_events_for_run(self, run_id):
+        """Stream events belonging to ``run_id`` across archives and active log."""
+        files = []
+        arch_dir = self.dir_live / "EVENT_LOG_ARCHIVE"
+        if arch_dir.is_dir():
+            files.extend(sorted(arch_dir.glob("*.jsonl")))
+        files.append(self.events_path)
+        for fp in files:
+            if not fp.is_file():
+                continue
+            with open(fp, "rb") as fh:
+                for raw_line in fh:
+                    if not raw_line.strip():
+                        continue
+                    try:
+                        obj = json.loads(raw_line.decode("utf-8"))
+                    except Exception:
+                        continue
+                    if obj.get("controller_run_id") == run_id:
+                        yield obj
 
     def events(self):
         return _read_jsonl(self.events_path)
@@ -1288,12 +1608,28 @@ class LiveState:
                 state = self._attached_state
                 if state is not None:
                     self._current["brain_control"] = read_brain_control(self.lifecycle, self.cfg)
+                    self._current["worker_wakeup_requested"] = bool(state.get("worker_wakeup_requested"))
                     self.write_dashboard(state)
                 hb = _read_json(self.hb_path, {}) or {}
                 self._current["heartbeat_utc"] = hb.get("heartbeat_utc")
                 self._current["last_verified_live_commit"] = self._publish_state.get("last_verified_commit")
                 if not self._current.get("last_verified_sync_commit"):
                     self._current["last_verified_sync_commit"] = self._current.get("last_verified_evidence_commit")
+                # Monotonic live snapshot sequence + source event sequence for
+                # remote ordering / stale-snapshot detection.
+                next_seq = max(int(self._current.get("snapshot_seq") or 0),
+                               int(self._publish_state.get("last_snapshot_seq") or 0),
+                               int(self._publish_state.get("last_verified_snapshot_seq") or 0)) + 1
+                self._current["snapshot_seq"] = next_seq
+                run_id_now = self._current.get("controller_run_id")
+                prev_run_pub = self._publish_state.get("last_controller_run_id")
+                if prev_run_pub and prev_run_pub != run_id_now:
+                    self._current["predecessor_run_id"] = prev_run_pub
+                self._current["snapshot_controller_run_id"] = run_id_now
+                try:
+                    self._current["snapshot_event_seq"] = self._last_seq()
+                except Exception:
+                    self._current["snapshot_event_seq"] = None
                 self._current["last_updated_utc"] = self._now_iso()
                 self._write_current()
                 local = self._collect_local_files()
@@ -1356,15 +1692,30 @@ class LiveState:
                         "last_publish_utc": self._now_iso(), "last_publish_epoch": self._now(),
                         "last_fingerprint": self._fingerprint(),
                         "last_file_count": len(full),
+                        "last_snapshot_seq": next_seq,
+                        "last_verified_snapshot_seq": next_seq,
+                        "last_controller_run_id": run_id_now,
+                        "predecessor_run_id": self._current.get("predecessor_run_id"),
+                        "last_verified_snapshot_event_seq": self._current.get("snapshot_event_seq"),
+                        "last_verified_commit": verified_commit,
                         "remote_verified": bool(rec.get("remote_verified")),
                         "last_error": None,
                     })
                     _atomic_write_json(self.publish_state_path, self._publish_state)
                 return {"ok": True, "status": "SYNCED", "commit": verified_commit,
                         "remote_verified": bool(rec.get("remote_verified")),
+                        "snapshot_seq": next_seq,
                         "branch": self.branch, "files": len(full)}
             except Exception as exc:  # noqa: BLE001
                 err = E._redact(str(exc), token)
+                try:
+                    import traceback as _tb
+                    with open(self.lifecycle / "logs" / "live_publish_errors.log", "a", encoding="utf-8") as _fh:
+                        _fh.write("[%s] repo=%s branch=%s err=%s\n%s\n" % (
+                            self._now_iso(), self.repo, self.branch, err,
+                            _tb.format_exc()[-2500:]))
+                except Exception:
+                    pass
                 with self._lock:
                     prev_pending = bool(self._current.get("live_sync_pending"))
                     self._publish_state.update({
@@ -1384,16 +1735,25 @@ class LiveState:
                         "branch": self.branch}
 
     def maybe_publish(self, force=False):
-        """Event-driven publish with 5-minute heartbeat refresh and retry backoff."""
+        """Event-driven publish with heartbeat refresh and retry backoff.
+
+        The full-file fingerprint (reads every live file) is only evaluated
+        periodically, not on every main-loop tick: local writes always set
+        ``_dirty``, so the scan is only a safety net for external edits.
+        """
         now = self._now()
         last = float(self._publish_state.get("last_publish_epoch") or 0)
         pending = bool(self._current.get("live_sync_pending"))
-        dirty = bool(self._dirty) or (self._fingerprint() != self._publish_state.get("last_fingerprint"))
+        dirty = bool(self._dirty)
+        if not dirty and (now - float(self._last_fp_check or 0.0)) >= 30.0:
+            self._last_fp_check = now
+            dirty = self._fingerprint() != self._publish_state.get("last_fingerprint")
         if force:
             return self.publish(force=True, reason="forced")
         if pending:
             interval = float((self.cfg.get("live_policy") or {}).get("sync_retry_seconds", 30))
-            if now - last >= interval:
+            last_attempt = float(self._publish_state.get("last_attempt_epoch") or 0)
+            if now - max(last, last_attempt) >= interval:
                 return self.publish(reason="retry_sync_pending")
             return {"ok": False, "status": "SYNC_PENDING", "skipped": True}
         if dirty:

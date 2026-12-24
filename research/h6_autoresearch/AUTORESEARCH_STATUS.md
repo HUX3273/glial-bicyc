@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T03:56:57Z
+Generated (snapshot): 2026-12-24T03:59:22Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T03:56:57Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T03:55:56Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T03:57:56Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `8d3bd5cc1340` |
+| last_verified_live_commit (previous) | `869d6f73c843` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,13 +25,13 @@ Generated (snapshot): 2026-12-24T03:56:57Z
 
 | field | value |
 |---|---|
-| current_candidate | **C026** |
+| current_candidate | **C025** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `b9678c46573e6a572f5d1bfbaf1c94dea37386dc` |
+| direction / hypothesis | a_map_continuity / C005's unconditional A-map momentum carry and C020's scalar-gated carry both failed because a direction-uniform transported velocity acts on every feature direc |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T03:22:46Z", "candidate": "C025", "decision_id": "D0034", "evidence_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 6/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.4582103174603205, "P0.d_A_last": 1.3499999999999979, "P0.d_F_last": 1.67, "P3.d_A_inc": 0.8581430318907124, "P3.d_A_last": 1.5, "P3.d_F_last": 0.33999999999999986}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -104,13 +104,10 @@ Generated (snapshot): 2026-12-24T03:56:57Z
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 
-## Latest events (last 12 of 2145)
+## Latest events (last 12 of 2148)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16567 | 2026-12-24T03:23:31Z | CONTROLLER_STARTED | C026 | 10ep | None | RECOVERING |
-| 16568 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IDLE |
-| 16569 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | DESIGNING_CANDIDATE |
 | 16570 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16571 | 2026-12-24T03:23:32Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
 | 16572 | 2026-12-24T03:37:26Z | STATE_TRANSITION | C026 | 10ep | None | RECOVERING |
@@ -120,6 +117,9 @@ Generated (snapshot): 2026-12-24T03:56:57Z
 | 16576 | 2026-12-24T03:37:27Z | STATE_TRANSITION | C026 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16577 | 2026-12-24T03:37:27Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
 | 16578 | 2026-12-24T03:40:50Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
+| 16579 | 2026-12-24T03:59:22Z | RESEARCH_MEMORY_SYNC_PENDING | C026 | 10ep | None | SYNC_PENDING |
+| 16580 | 2026-12-24T03:59:22Z | POSTMORTEM_RECORDED | C025 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16581 | 2026-12-24T03:59:22Z | AGENT_OUTPUT_RECEIVED | C026 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

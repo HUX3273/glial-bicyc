@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "apg_long_horizon",
- "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
+ "candidate_code_sha": "12ff07fbeb5f429dcd8e2d986dedffb52f3c36c8",
+ "candidate_direction": "E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients",
+ "candidate_hypothesis": "The existing BiCyc cycle objectives are one-sided in autograd: each detached inner map prevents cycle stationarity with respect to that map, permitting inverse-inconsistent A/D transport to persist and compose across boundaries. Restoring both adapter gradients while keeping the backbone input and targets detached should reduce inverse-composition error and terminal task loss without buying stability through additional feature-learning constraints.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C028",
+ "current_candidate": "C027",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T05:58:01Z",
+ "heartbeat_utc": "2026-12-24T05:58:31Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T05:58:24Z",
+ "last_updated_utc": "2026-12-24T05:58:54Z",
  "last_verified_evidence_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd",
- "last_verified_live_commit": "ae9842b2712762acb201a2c203566d1d6fe857a8",
+ "last_verified_live_commit": "02ab29dc3ab6fdd1be19fe2daf4be5dcf2ead207",
  "last_verified_sync_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16643,
- "snapshot_seq": 427,
+ "snapshot_event_seq": 16646,
+ "snapshot_seq": 428,
  "stage_seed_policy": {
   "10ep": [
    0

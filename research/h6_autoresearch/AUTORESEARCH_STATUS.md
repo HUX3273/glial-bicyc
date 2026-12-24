@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T05:57:24Z
+Generated (snapshot): 2026-12-24T05:58:53Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T05:57:24Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T05:56:31Z |
+| heartbeat_utc | 2026-12-24T05:58:01Z |
 | heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ae9842b27127` |
+| last_verified_live_commit (previous) | `02ab29dc3ab6` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T05:57:24Z
 
 | field | value |
 |---|---|
-| current_candidate | **C028** |
+| current_candidate | **C027** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `12ff07fbeb5f429dcd8e2d986dedffb52f3c36c8` |
+| direction / hypothesis | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients / The existing BiCyc cycle objectives are one-sided in autograd: each detached inner map prevents cycle stationarity with respect to that map, permitting inverse- |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -106,13 +106,10 @@ Generated (snapshot): 2026-12-24T05:57:24Z
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 
-## Latest events (last 12 of 2210)
+## Latest events (last 12 of 2213)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16632 | 2026-12-24T05:36:01Z | GATE_EVALUATED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16633 | 2026-12-24T05:36:01Z | DECISION_RECORDED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16634 | 2026-12-24T05:36:01Z | GATE_FAILED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16635 | 2026-12-24T05:36:01Z | STATE_TRANSITION | C027 | 10ep | None | EVALUATING_10EP_GATE |
 | 16636 | 2026-12-24T05:36:01Z | STATE_TRANSITION | C027 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16637 | 2026-12-24T05:36:01Z | CANDIDATE_ARCHIVED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -122,6 +119,9 @@ Generated (snapshot): 2026-12-24T05:57:24Z
 | 16641 | 2026-12-24T05:36:05Z | EVOLVE_TASK_QUEUED | C028 | 10ep | None | WAITING |
 | 16642 | 2026-12-24T05:36:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
 | 16643 | 2026-12-24T05:41:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
+| 16644 | 2026-12-24T05:58:53Z | RESEARCH_MEMORY_SYNC_PENDING | C028 | 10ep | None | SYNC_PENDING |
+| 16645 | 2026-12-24T05:58:53Z | POSTMORTEM_RECORDED | C027 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16646 | 2026-12-24T05:58:53Z | AGENT_OUTPUT_RECEIVED | C028 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

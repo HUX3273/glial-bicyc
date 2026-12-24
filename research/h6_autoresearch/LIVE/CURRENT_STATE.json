@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "696e31158e54846dc65f31251bd2b582de1203c1",
- "candidate_direction": "D/lebt_temporal_geometry: boundary-covariant C_slow transport",
- "candidate_hypothesis": "LEBT's persistent C_slow should be transported into the current feature frame before it is blended with current within-class scatter. A deterministic QMC second-moment pushforward using the current boundary adapter's centre Jacobians can reduce coordinate-composition error and improve old-task terminal retention without altering C015's plasticity mechanisms.",
+ "candidate_code_sha": "6662ec3bc01a15577ea9603753f8c0db9e70ea7c",
+ "candidate_direction": "E/apg_transport_conflict_geometry: per-sample TCP-APG",
+ "candidate_hypothesis": "Projecting each APG-routed plastic feature gradient onto the current transport gradient's non-conflicting half-space will reduce first-order transport damage with minimum plastic-gradient modification, improving terminal coverage while preserving aligned and tangential acquisition components better than global exposure or static projector mechanisms.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C033",
+ "current_candidate": "C034",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T13:43:50Z",
+ "heartbeat_utc": "2026-12-24T13:44:20Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T13:43:58Z",
+ "last_updated_utc": "2026-12-24T13:44:48Z",
  "last_verified_evidence_commit": "673811d25f105a3d5e12ce5e8f1208c1ebc04845",
- "last_verified_live_commit": "3c0693ba633e4cb78f9fe4f513b78c4d9b0d03ed",
+ "last_verified_live_commit": "4270aa51993c50ab0b2a89ad6eb84aa3e819c39b",
  "last_verified_sync_commit": "673811d25f105a3d5e12ce5e8f1208c1ebc04845",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16862,
- "snapshot_seq": 756,
+ "snapshot_event_seq": 16863,
+ "snapshot_seq": 757,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T13:43:57Z
+Generated (snapshot): 2026-12-24T13:44:47Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T13:43:57Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T13:42:20Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T13:43:50Z |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3c0693ba633e` |
+| last_verified_live_commit (previous) | `4270aa51993c` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T13:43:57Z
 
 | field | value |
 |---|---|
-| current_candidate | **C033** |
+| current_candidate | **C034** |
 | parent_candidate | C015 |
-| candidate_code_sha | `696e31158e54846dc65f31251bd2b582de1203c1` |
-| direction / hypothesis | D/lebt_temporal_geometry: boundary-covariant C_slow transport / LEBT's persistent C_slow should be transported into the current feature frame before it is blended with current within-class scatter. A deterministic QMC second |
+| candidate_code_sha | `6662ec3bc01a15577ea9603753f8c0db9e70ea7c` |
+| direction / hypothesis | E/apg_transport_conflict_geometry: per-sample TCP-APG / Projecting each APG-routed plastic feature gradient onto the current transport gradient's non-conflicting half-space will reduce first-order transport damage wi |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T13:43:57Z
 | C031 | pivot: decision-aware inverse QMC state closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%) |
 | C032 | C/transport_composition: synchronous raw-moment closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C033 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
-| C034 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -112,11 +112,10 @@ Generated (snapshot): 2026-12-24T13:43:57Z
 | D0041 | 2026-12-24T11:14:13Z | C032 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7e725366c4bd` |
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 
-## Latest events (last 12 of 2429)
+## Latest events (last 12 of 2430)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16851 | 2026-12-24T12:30:22Z | STATE_TRANSITION | C033 | 10ep | None | EVALUATING_10EP_GATE |
 | 16852 | 2026-12-24T12:30:22Z | STATE_TRANSITION | C033 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16853 | 2026-12-24T12:30:22Z | CANDIDATE_ARCHIVED | C033 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16854 | 2026-12-24T12:30:24Z | STATE_TRANSITION | C033 | 10ep | None | DESIGNING_CANDIDATE |
@@ -128,6 +127,7 @@ Generated (snapshot): 2026-12-24T13:43:57Z
 | 16860 | 2026-12-24T13:43:57Z | RESEARCH_MEMORY_SYNCED | C034 | 10ep | None | SYNCED |
 | 16861 | 2026-12-24T13:43:57Z | POSTMORTEM_RECORDED | C033 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16862 | 2026-12-24T13:43:57Z | AGENT_OUTPUT_RECEIVED | C034 | 10ep | None | structured_output |
+| 16863 | 2026-12-24T13:44:47Z | CANDIDATE_CODE_COMMITTED | C034 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

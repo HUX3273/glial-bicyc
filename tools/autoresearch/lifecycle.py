@@ -395,7 +395,7 @@ def choose_next_direction(state):
     """Least-used rotation over the mechanism portfolio (ties follow list order)."""
     counts = {}
     for c in (state.get("candidates") or {}).values():
-        key = c.get("direction")
+        key = c.get("assigned_direction_clue") or c.get("direction")
         if key:
             counts[key] = counts.get(key, 0) + 1
     best = None
@@ -410,15 +410,14 @@ def choose_next_direction(state):
 
 def direction_block(d):
     return (
-        "Primary research direction for this candidate: [%s] %s. "
-        "Starting mathematical hypothesis: %s "
-        "Historical evidence: %s "
-        "Relevant code paths: %s "
-        "Falsification: %s "
-        "You may build several coordinated mechanisms around this direction, but every edit must serve "
-        "it; do not silently drift back to the affine-anchor family unless you are explicitly assigned "
-        "direction B or give a materially new reason. Document the candidate card at "
-        "research/h6_autoresearch/candidate_cards/<cid>-iterNN-<slug>.md."
+        "Optional starting research clue from Controller's least-used rotation (NON-BINDING, advisory only): "
+        "[%s] %s. Reference hypothesis to review/challenge/reject: %s "
+        "Reference historical evidence: %s "
+        "Reference code paths to inspect if relevant: %s "
+        "Reference falsifier: %s "
+        "You, the Research Agent, decide the scientific direction independently from evidence: you may follow, "
+        "revise, combine, or pivot to any H6-internal mechanism (explain any pivot rationale in analysis_summary). "
+        "Document the candidate card at research/h6_autoresearch/candidate_cards/<cid>-iterNN-<slug>.md."
         % (d["id"], d["name"], d["hypothesis"], d["evidence"], d["code_paths"], d["falsifier"])
     )
 
@@ -844,7 +843,7 @@ GOAL_TEMPLATE = (
     "{failure_note}"
     "{direction_block} "
     "Portfolio rule: the project is a multi-mechanism search. Do not confine iterations to the affine-anchor "
-    "family; stay inside your assigned primary direction unless you explicitly justify a pivot from new evidence. "
+    "family; the suggested direction is a non-binding initial clue only - you decide direction from evidence and state any pivot rationale. "
     "Objective: design, implement and measure H6-internal algorithmic changes behind the stable "
     "--h6-variant H6-AR entry (start from the clean foundation QMC-GC + C003 + native APG ON) that move "
     "toward simultaneous A_last/A_inc improvement and F_last reduction on P0 and P3. "
@@ -878,7 +877,12 @@ def direction_for(state, cand):
     key = cand.get("direction")
     if key and key in DIRECTION_BY_KEY:
         return DIRECTION_BY_KEY[key]
-    # Historical candidates (C001-C004) were all affine/support-anchor work.
+    if key:
+        # Worker-chosen custom/pivot label: never mislabel as affine-anchor family B.
+        label = str(cand.get("worker_chosen_direction") or key)
+        return {"id": "W", "key": label, "name": label, "hypothesis": "", "evidence": "",
+                "code_paths": "", "falsifier": ""}
+    # Only legacy candidates with NO recorded direction default to affine anchor.
     return DIRECTION_BY_KEY["affine_support_anchor"]
 
 
@@ -1672,6 +1676,15 @@ def build_candidate_task(state, cand):
         "parent_candidate": cand.get("parent_candidate"),
         "direction_id": direction["id"],
         "direction_name": direction["name"],
+        "suggested_direction_clue": {
+            "direction_id": direction["id"],
+            "direction_key": direction.get("key"),
+            "direction_name": direction["name"],
+            "binding": False,
+            "note": "Controller least-used rotation hint only. Worker independently chooses direction, hypothesis and mechanism and may pivot to any H6-internal mechanism with evidence-backed rationale."
+        },
+        "research_decision_authority": "worker",
+        "controller_governance_scope": "identity/hash validation, experiment scheduling, Gate, canonical metrics, evidence and deterministic archive/index only",
         "branch": cand.get("branch"),
         "worktree": str(ROOT),
         "failure_context": failure_context or None,
@@ -1867,6 +1880,23 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
     cand["verification_plan"] = out.get("verification_plan")
     cand["research_notes"] = out.get("research_notes")
     cand["hypothesis"] = out.get("scientific_hypothesis") or cand.get("hypothesis")
+    # Worker-led direction ownership: preserve Controller rotation clue separately,
+    # record Worker's actual chosen direction in `direction` for history/postmortems.
+    assigned_clue = cand.get("assigned_direction_clue") or cand.get("direction")
+    cand["assigned_direction_clue"] = assigned_clue
+    chosen = str(out.get("chosen_direction") or out.get("direction_label") or "").strip()
+    if chosen:
+        cand["worker_chosen_direction"] = chosen[:80]
+        cand["direction"] = cand["worker_chosen_direction"]
+        cand["direction_source"] = "worker_chosen"
+    elif out.get("followed_assigned_clue") is False:
+        cand["worker_chosen_direction"] = "worker_pivot"
+        cand["direction"] = "worker_pivot"
+        cand["direction_source"] = "worker_pivot_unlabeled"
+    else:
+        cand["direction"] = assigned_clue
+        cand["direction_source"] = "worker_followed_clue"
+    cand["followed_assigned_clue"] = out.get("followed_assigned_clue")
     cand["knowledge_contribution"] = out.get("knowledge_contribution")
     cand["agent_result"] = {
         "status": out.get("status"), "candidate_commit": sha,
@@ -2561,6 +2591,8 @@ def build_postmortem_task(state, cand):
         "direction": cand.get("direction"),
         "hypothesis": cand.get("hypothesis"),
         "failure_context": cand.get("failure_context") or cand.get("failure_reason"),
+        "failure_observation_source": "controller_gate_metrics_only (not a scientific Failure Model explanation; derive Failure Model yourself)",
+        "research_decision_authority": "worker",
         "stage_summary": summary,
         "evidence": {
             "branch": ev.get("branch"), "bundle_root": ev.get("bundle_root"),
@@ -2890,6 +2922,7 @@ def pick_next_from_failure(state):
         "parent_candidate": parent.get("candidate_id", "foundation"),
         "gate_policy": str(C.CFG.get("gate_policy_version") or "v3_strict"),
         "direction": direction["key"],
+        "assigned_direction_clue": direction["key"],
         "hypothesis": hypothesis,
         "status": "new",
         "stage_status": "10ep_screening",

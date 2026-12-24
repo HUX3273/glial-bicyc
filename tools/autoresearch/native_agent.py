@@ -456,8 +456,9 @@ The deterministic Controller owns experiment scheduling, gates, evidence sync, G
 - candidate_id: {candidate_id}
 - parent_sha: {parent_sha}
 - parent_candidate: {parent_candidate}
-- direction_id: {direction_id}
-- direction_name: {direction_name}
+- direction_id (non-binding initial clue): {direction_id}
+- direction_name (non-binding initial clue): {direction_name}
+- direction_policy: Worker owns research direction and hypothesis. Treat direction_id/direction_name as optional initial clues only; you may follow, revise or pivot to any H6-internal mechanism from evidence (justify pivots in output and include chosen_direction).
 - branch: {branch}
 - worktree: {worktree}
 - failure_context: {failure_context}

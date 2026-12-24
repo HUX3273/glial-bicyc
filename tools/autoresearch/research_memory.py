@@ -374,10 +374,10 @@ def append_knowledge_increment(lifecycle_dir, cand, stage, verdict, postmortem, 
     for item in pm.get("do_not_repeat") or []:
         _store_add(store, "do_not_repeat", item, ref=ref)
     summary = str(pm.get("analysis_summary") or "").strip()
-    store["bottleneck"] = (
-        "Current bottleneck: raise A_last/A_inc jointly with >=80%% per-task terminal coverage "
-        "(P0 >= 8/10, P3 >= 16/20) and long-horizon stability. Latest evidence (%s %s %s): %s" % (
-            cid, stage, verdict, (summary[:280] or "see archive"))).strip()
+    store["latest_worker_diagnosis"] = {
+        "ref": "%s %s (%s)" % (cid, stage, verdict),
+        "text": (summary[:360] or "see candidate archive postmortem").strip(),
+    }
     _save_curated_store(lifecycle_dir, store)
     _write_curated_knowledge(lifecycle_dir, store)
     return {"appended": True, "duplicate": False, "marker": marker,
@@ -416,15 +416,12 @@ def append_initial_knowledge_from_candidate(lifecycle_dir, cand, output, sha=Non
             fh.write("# %s Knowledge Archive (full postmortems and design records)\n" % cid)
         fh.write("\n".join(lines) + "\n")
 
+    # Pre-experiment design notes are unvalidated hypotheses/intentions: archive them
+    # verbatim, but NEVER promote them into core Verified findings or Do-not-repeat bans.
     store.setdefault("applied_markers", []).append(marker)
-    ref = "%s design note" % cid
-    for item in kc.get("unresolved_questions") or []:
-        _store_add(store, "open_questions", item, ref=ref)
-    for item in kc.get("do_not_repeat") or []:
-        _store_add(store, "do_not_repeat", item, ref=ref)
     _save_curated_store(lifecycle_dir, store)
-    _write_curated_knowledge(lifecycle_dir, store)
-    return {"appended": True, "duplicate": False, "marker": marker, "archive": str(apath)}
+    return {"appended": True, "duplicate": False, "marker": marker, "archive": str(apath),
+            "core_updated": False}
 
 
 def sync_memory_branch(lifecycle_dir, repo_root, remote_url=None, branch=None,
@@ -693,17 +690,25 @@ def _write_curated_knowledge(lifecycle_dir, store, state_candidates=None):
         "Layer-1 summary only. Full candidate postmortems and unvalidated design",
         "records live in `knowledge_archive/<cid>.md` (read selectively on demand);",
         "direction briefs in `directions/`. Raw matrices live on `autoresearch-evidence`.",
+        "Provenance: [ref: Cxxx <stage>] are Worker postmortem reports linked to archived",
+        "evidence (attributed research reports to re-check, not Controller-invented theories);",
+        "[ref: legacy ...] are curated historical priors. Controller only archives/indexes.",
         "Budget cap: %d chars." % CORE_KNOWLEDGE_BUDGET,
         "",
-        "## Current scientific bottleneck",
-        str(store.get("bottleneck") or (
-            "Raise A_last/A_inc jointly with >=80% per-task terminal coverage on P0/P3 and "
-            "long-horizon stability without protocol-specific patches; short-budget mean "
-            "gains repeatedly failed to survive 30ep/coverage gates.")).strip()[:700],
-        "",
+        "## Current scientific bottleneck (goal constraint vs attributed diagnosis)",
+        "Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc",
+        "with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.",
     ]
+    lwd = store.get("latest_worker_diagnosis")
+    if lwd and lwd.get("text"):
+        lines.append("- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: %s): \"%s\"" % (
+            lwd.get("ref") or "unknown", str(lwd.get("text"))[:360].replace('"', "'")))
+    else:
+        lines.append("- Working summary from attributed history (verify against original evidence): %s" % str(
+            store.get("bottleneck") or "mean-score gains have repeatedly failed to transfer to per-task terminal coverage and long-horizon stability.")[:600].replace('"', "'"))
+    lines.append("")
     sections = [
-        ("## Verified findings (constraining observations)", "verified_findings", 2700),
+        ("## Verified findings (evidence-linked observations & attributed priors, see provenance above)", "verified_findings", 2700),
         ("## Falsified mechanisms and failure boundaries", "falsified_mechanisms", 2600),
         ("## Cross-experiment lessons", "lessons", 1500),
         ("## Open questions", "open_questions", 1200),

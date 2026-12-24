@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
- "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum. Keeping those exact returned directions and rank but replacing the mask statistic with raw-feature discriminative SNR s_j=b_j/(b_j+w_j) will allocate the same trace-one protection budget to genuinely class-separating directions and reduce terminal coverage loss without a C008-style plasticity trade.",
+ "candidate_code_sha": null,
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
-    "updated_utc": "2026-12-24T00:16:04Z"
+    "updated_utc": "2026-12-24T00:16:28Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,56 +32,53 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
-    "updated_utc": "2026-12-24T00:16:04Z"
+    "updated_utc": "2026-12-24T00:16:28Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_run_id": "592320f696224a4d94d39c9aa21b3d78",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C022",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_run_id": "5761ae9f29f34a738d3e413e885988b8",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C023",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T00:15:41Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-24T00:16:38Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-23T23:02:19Z",
-  "candidate": "C021",
-  "decision_id": "D0030",
-  "evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
+  "at": "2026-12-24T00:16:28Z",
+  "candidate": "C022",
+  "decision_id": "D0031",
+  "evidence_commit": "127e21e4c549c4a6776c5df878b0abcc5afdfe6c",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "reasons": [
-   "P0.d_A_inc not > 0 (-0.2605)",
-   "P0.d_F_last not > 0 (-5.5500)",
-   "P3.d_F_last not > 0 (-6.7800)",
-   "coverage P0 seed0 5/10 < 8/10 (80%)"
+   "coverage P3 seed0 15/20 < 16/20 (80%)"
   ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": -0.2605039682539605,
-   "P0.d_A_last": 0.379999999999999,
-   "P0.d_F_last": -5.549999999999999,
-   "P3.d_A_inc": 0.17228960513171288,
-   "P3.d_A_last": 0.40000000000000036,
-   "P3.d_F_last": -6.779999999999999
+   "P0.d_A_inc": 0.3691269841269822,
+   "P0.d_A_last": 1.2300000000000004,
+   "P0.d_F_last": 1.5,
+   "P3.d_A_inc": 0.5250667892049492,
+   "P3.d_A_last": 0.9600000000000009,
+   "P3.d_F_last": 0.2599999999999998
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T00:16:05Z",
- "last_verified_evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
- "last_verified_live_commit": "eede1540093e309562f140d1e0f648b0367118e4",
- "last_verified_sync_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
+ "last_updated_utc": "2026-12-24T00:16:39Z",
+ "last_verified_evidence_commit": "127e21e4c549c4a6776c5df878b0abcc5afdfe6c",
+ "last_verified_live_commit": "bd72af54c92b81e4f7d52b2c6c8e64687157b00b",
+ "last_verified_sync_commit": "127e21e4c549c4a6776c5df878b0abcc5afdfe6c",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -89,9 +86,9 @@
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "schema_version": 1,
- "snapshot_controller_run_id": "592320f696224a4d94d39c9aa21b3d78",
- "snapshot_event_seq": 16427,
- "snapshot_seq": 171,
+ "snapshot_controller_run_id": "5761ae9f29f34a738d3e413e885988b8",
+ "snapshot_event_seq": 16448,
+ "snapshot_seq": 173,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -104,5 +101,5 @@
    0
   ]
  },
- "total_cells": 2
+ "total_cells": 0
 }

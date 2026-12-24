@@ -1,9 +1,9 @@
-# Candidate C022
+# Candidate C023
 
-- status: `stage10_running`  stage_status: `10ep_screening`
-- direction: `lebt_basis_geometry`  gate_policy: `v3_strict`
-- parent: `C015` (C022)  parent_sha: `7dfec3241f23`
-- branch: `ar/C022-10ep`  candidate_code_sha: `e2e023c48c10bc861f9f9b3aec6d05e53f31793a`
-- hypothesis: C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum. Keeping those exact returned directions and rank but replacing the mask statistic with raw-feature discriminative SNR s_j=b_j/(b_j+w_j) will allocate the same trace-one protection budget to genuinely class-separating directions and reduce terminal coverage loss without a C008-style plasticity trade.
-- created_utc: 2026-12-23T23:02:21Z  updated_utc: 2026-12-23T23:41:37Z
+- status: `agent_waiting`  stage_status: `agent_task_queued`
+- direction: `apg_long_horizon`  gate_policy: `v3_strict`
+- parent: `C015` (C023)  parent_sha: `7dfec3241f23`
+- branch: `ar/C023-10ep`  candidate_code_sha: `None`
+- hypothesis: [direction E] APG long-horizon readout exposure and interaction with the A-map
+- created_utc: 2026-12-24T00:16:31Z  updated_utc: 2026-12-24T00:16:32Z
 

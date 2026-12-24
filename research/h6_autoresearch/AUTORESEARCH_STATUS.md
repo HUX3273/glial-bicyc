@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T04:59:38Z
+Generated (snapshot): 2026-12-24T05:01:52Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T04:59:38Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T04:58:58Z |
-| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T05:00:28Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `926e87a34a79` |
+| last_verified_live_commit (previous) | `d00dc63f24dd` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 9/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T04:59:38Z
 
 | field | value |
 |---|---|
-| current_candidate | **C027** |
+| current_candidate | **C026** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `e17aab53bcdf5b41f554ab1d110deca33378c1b9` |
+| direction / hypothesis | C/transport_composition: nonlinear QMC Jensen-mean closure / Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gauss |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -105,13 +105,10 @@ Generated (snapshot): 2026-12-24T04:59:38Z
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 
-## Latest events (last 12 of 2178)
+## Latest events (last 12 of 2181)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16600 | 2026-12-24T04:32:47Z | GATE_EVALUATED | C026 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16601 | 2026-12-24T04:32:47Z | DECISION_RECORDED | C026 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16602 | 2026-12-24T04:32:47Z | GATE_FAILED | C026 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16603 | 2026-12-24T04:32:47Z | STATE_TRANSITION | C026 | 10ep | None | EVALUATING_10EP_GATE |
 | 16604 | 2026-12-24T04:32:47Z | STATE_TRANSITION | C026 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16605 | 2026-12-24T04:32:47Z | CANDIDATE_ARCHIVED | C026 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -121,6 +118,9 @@ Generated (snapshot): 2026-12-24T04:59:38Z
 | 16609 | 2026-12-24T04:32:51Z | EVOLVE_TASK_QUEUED | C027 | 10ep | None | WAITING |
 | 16610 | 2026-12-24T04:32:53Z | EVOLVE_TASK_WAITING | C027 | 10ep | None | WAITING |
 | 16611 | 2026-12-24T04:41:03Z | EVOLVE_TASK_WAITING | C027 | 10ep | None | WAITING |
+| 16612 | 2026-12-24T05:01:52Z | RESEARCH_MEMORY_SYNC_PENDING | C027 | 10ep | None | SYNC_PENDING |
+| 16613 | 2026-12-24T05:01:52Z | POSTMORTEM_RECORDED | C026 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16614 | 2026-12-24T05:01:52Z | AGENT_OUTPUT_RECEIVED | C027 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

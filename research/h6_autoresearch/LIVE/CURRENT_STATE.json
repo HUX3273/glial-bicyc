@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+ "candidate_code_sha": "e17aab53bcdf5b41f554ab1d110deca33378c1b9",
+ "candidate_direction": "C/transport_composition: nonlinear QMC Jensen-mean closure",
+ "candidate_hypothesis": "Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gaussianised and can compound across boundaries. C026 tests whether removing only that first-moment increment reduces old-centre composition drift and terminal coverage loss while preserving nonlinear covariance/support information and current-task plasticity. This is a curvature-free closure hypothesis, not an assertion that A(mu) is the exact probabilistic mean for general nonlinear A.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C027",
+ "current_candidate": "C026",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 9/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T05:00:28Z",
+ "heartbeat_utc": "2026-12-24T05:01:28Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T05:00:38Z",
+ "last_updated_utc": "2026-12-24T05:01:53Z",
  "last_verified_evidence_commit": "3c19bfcefafc36e488926a7f43efb9d6d733ed4f",
- "last_verified_live_commit": "926e87a34a7934a35a14fb5cd8306c24a91ce11b",
+ "last_verified_live_commit": "d00dc63f24dd40245b6044b449dba1b0155f83b4",
  "last_verified_sync_commit": "3c19bfcefafc36e488926a7f43efb9d6d733ed4f",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16611,
- "snapshot_seq": 385,
+ "snapshot_event_seq": 16614,
+ "snapshot_seq": 386,
  "stage_seed_policy": {
   "10ep": [
    0

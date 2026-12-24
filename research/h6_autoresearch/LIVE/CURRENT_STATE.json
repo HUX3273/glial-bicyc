@@ -13,42 +13,42 @@
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P0_s0",
     "epochs": 10,
     "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "696e31158e54846dc65f31251bd2b582de1203c1",
-    "updated_utc": "2026-12-24T12:30:22Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T13:46:09Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 3,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "696e31158e54846dc65f31251bd2b582de1203c1",
-    "updated_utc": "2026-12-24T12:30:22Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T13:46:09Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C034",
- "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
- "current_protocol": "P3",
+ "current_cell_status": "RUNNING",
+ "current_error": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T13:44:20Z",
+ "heartbeat_utc": "2026-12-24T13:45:50Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T13:44:48Z",
+ "last_updated_utc": "2026-12-24T13:46:10Z",
  "last_verified_evidence_commit": "673811d25f105a3d5e12ce5e8f1208c1ebc04845",
- "last_verified_live_commit": "4270aa51993c50ab0b2a89ad6eb84aa3e819c39b",
+ "last_verified_live_commit": "d8577bf3825ce52ca6b8eb1d4644e3f604efc3c7",
  "last_verified_sync_commit": "673811d25f105a3d5e12ce5e8f1208c1ebc04845",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16863,
- "snapshot_seq": 757,
+ "snapshot_event_seq": 16889,
+ "snapshot_seq": 758,
  "stage_seed_policy": {
   "10ep": [
    0

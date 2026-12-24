@@ -5186,3 +5186,17 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **校验结果与待验收项**：3 个自动化 prompt 落库后与生成文件逐字节一致（长度 13858），数据库 `ACTIVE` 未删除自动化仍为恰好 3 个；`next_run_at` 依次为 `18:00`（`:00`）、`18:20`（`:20`）、`18:40`（`:40`，因更新在 17:40 之后按 `now+1h` 重算），每 20 分钟节奏连续。**尚未验收项**：第一轮真实任务（新 Worker 会话，预计 C032 或 C031 后续任务）中力工编排是否严格遵循 `resume` 单实例与文件交接、`subagents/` 记录中科研模型占比、preflight/submit 成功率、科研质量与 credit/token 实际节省幅度。
 - **同期科研状态快照**：C031（候选 SHA `671664cc...`，方向 `pivot: decision-aware inverse QMC state closure`）当前状态 `stage10_running`（Controller 正常运行，本条不作未发生结论的断言）。git ITERATION_LOG 同步于独立临时 worktree 完成，不触碰主工作树。
 
+## 2026-12-24 轻量外层 Orchestrator + 修订版 Charter 部署与静态检查通过（2026-12-24T09:57:34Z）
+
+- **按用户提供的定稿文本精确实施**（顺序：先 Charter → 后外层 prompt → 静态检查）：
+  1. **`subagent_charter.md` 定点修改 A–G 完成**（长度 11,590 字符，SHA256 `d957f4ddffe122ee33151994720d1f99dd79b1ed0db360eca4363c7c80381a6c`）：
+     - A：删除原 G 节中残留的“用 session_agent.py 查询、领取、提交”冲突句，新增“外层执行器与科研子代理的命令权限边界”小节并声明优先于任何相反描述；明确子代理只向 `output_json` 路径写文件；校验 Charter 所有含 `session_agent.py` 的行均为禁止或外层专属声明。
+     - B：新增 `Charter 身份校验`（读取 `context_file` 中的 `charter_sha256` 与 `charter_path` 做比对，缺失或不一致停止本轮；避免自引用哈希死循环，由运行时上下文携带哈希）。
+     - C/D：补充 `Worktree 身份与源码基线`（HEAD 必须等于 `worktree_base_sha`、禁止自行 reset/clean/checkout）、`源码证据充分性` 与 `上一候选与历史证据的优先级`（区分实验观测事实 / Worker 机制解释 / 未验证假设）；保留原 Layer 1/2/3 结构。
+     - E/F：新增 `测试对象身份与证据保存`（唯一测试对象为 `worktree_base_sha + 本轮候选修改文件覆盖`；仓库外日志与 SHA256 manifest 作为科研证据保留，只清理服务器 `/tmp` 临时副本与提交成功后的临时 `_ctx`/`_out`），`Claim / Lease / Generation 有效性`（不发明续租命令；现有正式 `renew` 机制由外层按协议执行），`Preflight warnings 的处理原则`（errors/warnings 区分，不为无害 warning 造占位代码）。
+     - G：全文扫描确认不含“完整思考链 / 展示全部思考”表述（条件替换未触发）；`Research Charter` A–F 核心块与 Layer 1/Layer 3 原文经断言逐字节保持不变。
+  2. **外层 prompt 整体替换为用户给出的 `H6 Autoresearch — Lightweight Worker Orchestrator` 原文**（基准文件保存在仓库外 `D:/Desktop/H6 generalization/h6-worker-gate/outer_orchestrator_prompt.md`），外层不再内嵌完整 Charter（单条 prompt 从 13,858 字符降为 **6,781 字符**）。3 个自动化 ID、`:00/:20/:40` rrule、`ACTIVE` 状态、`model_id = custom-local:group/executor` 全部保持不变，`next_run_at` 未受影响（`18:00`、`18:20`、`18:40`）。
+  3. **静态检查全部通过**：3 个 prompt 与基准文件逐字节相等且三者一致；3 个 `model_id` 均为 `custom-local:group/executor`；rrule 未变；外层与子代理 `output_json` 路径（`D:/Desktop/H6 generalization/_out_<task_id>.json`）与 `_ctx` 字段（`charter_path`、`charter_sha256`、不含 `claim_token`）一致；Charter 无队列权限冲突；数据库 `ACTIVE` 未删除自动化总数恰为 3。关于第 6 节续租机制的核实：`session_agent.py` 本身确实内置正式的 `renew`（及 `check`）CLI 子命令，外层条件式描述（“如现有协议提供则按其执行”）兼容该事实，未对原文做任何改动。
+- **同期科研进展（运行时与证据已确认）**：C031（`671664cc...`，方向 `pivot: decision-aware inverse QMC state closure`）10ep 已完成，`stage10_failed`：coverage P0 `8/10`、P3 `13/20`；六项 delta 全部为正（P0 `d_A_inc=0.4579007936507935, d_A_last=1.4100000000000001, d_F_last=1.7400000000000002`；P3 `d_A_inc=0.9118066995783742, d_A_last=1.6899999999999995, d_F_last=0.4599999999999991`），唯一 Gate 拒绝原因为 `coverage P3 seed0 13/20 < 16/20 (80%)`。
+- **第一轮真实验收（待发生样本）**：C032 任务 `evolve_C032_01_4b97bd33` 已在队列 `pending`（尚无代码或实验结果），预计将由 **18:00** 的 `:00` 原生触发以本套轻量外层 + 修订 Charter 领取执行。后续验收将按用户给定 12 项标准逐项核对，并将 token/cost 拆分为“外层空轮询成本、外层有任务成本、Kimi 首次启动成本、Kimi resume 成本、完整任务总成本”独立比较。
+

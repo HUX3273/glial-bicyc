@@ -441,11 +441,13 @@ def load_state():
     return None
 
 
+_LAST_SAVED_CS = None
 _STOP_EVENT = threading.Event()
 _STOP_REASON = None
 
 
 def save_state(state):
+    global _LAST_SAVED_CS
     state["updated_at"] = utc()
     state["state_version"] = int(state.get("state_version", 0)) + 1
     try:
@@ -460,6 +462,7 @@ def save_state(state):
         pass
     state["last_heartbeat"] = (state.get("controller") or {}).get("last_heartbeat")
     C.write_json_atomic(STATE_PATH, state)
+    _LAST_SAVED_CS = state.get("controller_state")
     write_ledger(state)
 
 
@@ -3732,7 +3735,7 @@ def main():
             time.sleep(min(60, 10 * (2 ** min(state["consecutive_errors"] - 1, 3))))
         try:
             live_cs = (getattr(_live(), "_current", {}) or {}).get("controller_status")
-            if live_cs and state.get("controller_state") != live_cs:
+            if live_cs and _LAST_SAVED_CS != live_cs:
                 save_state(state)
         except Exception:
             pass

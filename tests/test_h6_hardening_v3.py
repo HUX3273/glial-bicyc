@@ -545,5 +545,25 @@ class TestSlimmingStopWatchdogProvenanceGC(unittest.TestCase):
             tmp.cleanup()
 
 
+class TestSaveStateLiveSync(unittest.TestCase):
+    def test_save_state_syncs_controller_state_from_live_and_tracks_disk_cs(self):
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            life = pathlib.Path(tmp.name) / "life"
+            ls = SM.LiveState(life, publish_enabled=False)
+            ls._current["controller_status"] = "IMPLEMENTING_CANDIDATE"
+            state_p = life / "state.json"
+            st = {"controller_state": "RECOVERING", "controller": {"run_id": "r", "last_heartbeat": "t"}}
+            with mock.patch.object(L, "LIVE", ls), mock.patch.object(L, "STATE_PATH", state_p), \
+                    mock.patch.object(L, "write_ledger"), mock.patch.object(L, "_LAST_SAVED_CS", None):
+                L.save_state(st)
+                self.assertEqual(st["controller_state"], "IMPLEMENTING_CANDIDATE")
+                disk = json.loads(state_p.read_text(encoding="utf-8"))
+                self.assertEqual(disk["controller_state"], "IMPLEMENTING_CANDIDATE")
+                self.assertEqual(L._LAST_SAVED_CS, "IMPLEMENTING_CANDIDATE")
+        finally:
+            tmp.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

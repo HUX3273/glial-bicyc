@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T05:01:52Z
+Generated (snapshot): 2026-12-24T05:02:42Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T05:01:52Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T05:00:28Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T05:01:28Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d00dc63f24dd` |
+| last_verified_live_commit (previous) | `534173a186db` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 9/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T05:01:52Z
 
 | field | value |
 |---|---|
-| current_candidate | **C026** |
+| current_candidate | **C027** |
 | parent_candidate | C015 |
-| candidate_code_sha | `e17aab53bcdf5b41f554ab1d110deca33378c1b9` |
-| direction / hypothesis | C/transport_composition: nonlinear QMC Jensen-mean closure / Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gauss |
+| candidate_code_sha | `12ff07fbeb5f429dcd8e2d986dedffb52f3c36c8` |
+| direction / hypothesis | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients / The existing BiCyc cycle objectives are one-sided in autograd: each detached inner map prevents cycle stationarity with respect to that map, permitting inverse- |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T05:01:52Z
 | C024 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C025 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C026 | C/transport_composition: nonlinear QMC Jensen-mean closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (8 |
-| C027 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C027 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -105,11 +105,10 @@ Generated (snapshot): 2026-12-24T05:01:52Z
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 
-## Latest events (last 12 of 2181)
+## Latest events (last 12 of 2182)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16603 | 2026-12-24T04:32:47Z | STATE_TRANSITION | C026 | 10ep | None | EVALUATING_10EP_GATE |
 | 16604 | 2026-12-24T04:32:47Z | STATE_TRANSITION | C026 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16605 | 2026-12-24T04:32:47Z | CANDIDATE_ARCHIVED | C026 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16606 | 2026-12-24T04:32:49Z | STATE_TRANSITION | C026 | 10ep | None | DESIGNING_CANDIDATE |
@@ -121,6 +120,7 @@ Generated (snapshot): 2026-12-24T05:01:52Z
 | 16612 | 2026-12-24T05:01:52Z | RESEARCH_MEMORY_SYNC_PENDING | C027 | 10ep | None | SYNC_PENDING |
 | 16613 | 2026-12-24T05:01:52Z | POSTMORTEM_RECORDED | C026 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16614 | 2026-12-24T05:01:52Z | AGENT_OUTPUT_RECEIVED | C027 | 10ep | None | structured_output |
+| 16615 | 2026-12-24T05:02:42Z | CANDIDATE_CODE_COMMITTED | C027 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:45:29Z
+Generated (snapshot): 2026-12-24T02:46:58Z
 
 ## Controller
 
@@ -13,23 +13,23 @@ Generated (snapshot): 2026-12-24T02:45:29Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T02:45:27Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:46:27Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `bea6f36733a6` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9b47c6696675e02c4d05253ce345e9e81c3d2dad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55b49735c0995e305ea4b37918a85aa461d91275:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C025** |
+| current_candidate | **C024** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `68926c7eeddae12e00d5d1d3e658e440fb23cf5c` |
+| direction / hypothesis | open_direction / C015's additional old-class projector suppresses current-class feature-gradient components in the discriminative span of the classes being acquired. At each eli |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **1 / 2** |
@@ -104,13 +104,10 @@ Generated (snapshot): 2026-12-24T02:45:29Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2095)
+## Latest events (last 12 of 2098)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16517 | 2026-12-24T02:21:21Z | STATE_TRANSITION | C024 | 10ep | None | EVALUATING_10EP_GATE |
-| 16518 | 2026-12-24T02:21:21Z | STATE_TRANSITION | C024 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16519 | 2026-12-24T02:21:21Z | CANDIDATE_ARCHIVED | C024 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16520 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
 | 16521 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16522 | 2026-12-24T02:21:23Z | CANDIDATE_CREATED | C025 | 10ep | None | created |
@@ -120,6 +117,9 @@ Generated (snapshot): 2026-12-24T02:45:29Z
 | 16526 | 2026-12-24T02:32:58Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16527 | 2026-12-24T02:36:01Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 | 16528 | 2026-12-24T02:37:32Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
+| 16529 | 2026-12-24T02:46:58Z | RESEARCH_MEMORY_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
+| 16530 | 2026-12-24T02:46:58Z | POSTMORTEM_RECORDED | C024 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16531 | 2026-12-24T02:46:58Z | AGENT_OUTPUT_RECEIVED | C025 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

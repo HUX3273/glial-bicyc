@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "68926c7eeddae12e00d5d1d3e658e440fb23cf5c",
+ "candidate_direction": "open_direction",
+ "candidate_hypothesis": "C015's additional old-class projector suppresses current-class feature-gradient components in the discriminative span of the classes being acquired. At each eligible boundary, the previous encoder and observable current-task training data provide a same-coordinate class-mean basis N. Replacing only the extra protection matrix R by R_free=(I-N N^T) R (I-N N^T) removes precisely that old/new overlap, so the additional projector is identity on the current-class span while native APG and all orthogonal old protection remain unchanged. This spatial, training-statistic-conditioned mechanism should improve newest-task acquisition and terminal coverage without a global plasticity/retention trade.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 1,
  "controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C025",
+ "current_candidate": "C024",
  "current_cell_status": "ARCHIVED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9b47c6696675e02c4d05253ce345e9e81c3d2dad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55b49735c0995e305ea4b37918a85aa461d91275:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T02:46:27Z",
+ "heartbeat_utc": "2026-12-24T02:47:27Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,11 +72,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T02:46:30Z",
+ "last_updated_utc": "2026-12-24T02:47:31Z",
  "last_verified_evidence_commit": "64e6dac9d1c6151e760002694c5136f77db09be1",
  "last_verified_live_commit": "bea6f36733a6e167d87d58fa7de4d9f6068ad848",
  "last_verified_sync_commit": "64e6dac9d1c6151e760002694c5136f77db09be1",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9b47c6696675e02c4d05253ce345e9e81c3d2dad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55b49735c0995e305ea4b37918a85aa461d91275:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "1c3fa650b2a94dafb0adee4276101248",
  "schema_version": 1,
  "snapshot_controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "snapshot_event_seq": 16528,
- "snapshot_seq": 284,
+ "snapshot_event_seq": 16531,
+ "snapshot_seq": 285,
  "stage_seed_policy": {
   "10ep": [
    0

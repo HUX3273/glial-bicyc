@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T06:38:07Z
+Generated (snapshot): 2026-12-24T06:39:07Z
 
 ## Controller
 
@@ -13,13 +13,17 @@ Generated (snapshot): 2026-12-24T06:38:07Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T06:37:32Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T06:39:02Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `03011d1b446b` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: P0.d_F_last not > 0 (-0.1700); P3.d_A_inc not > 0 (-1.7549); P3.d_A_last not > 0 (-1.9400); P3.d_F_last not > 0 (-11.5600); coverage P3 seed0 8/20 < 16/20 (80%) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4c3ee1d8e3524dd3426367634faba9ad7e686904:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+error: RPC failed; curl 35 TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+ |
 
 ## Current candidate & experiment
 
@@ -107,11 +111,10 @@ Generated (snapshot): 2026-12-24T06:38:07Z
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 | D0037 | 2026-12-24T06:31:57Z | C028 | 10ep | ALGORITHM_GATE_FAILED | 2 | `d6221c717800` |
 
-## Latest events (last 12 of 2244)
+## Latest events (last 12 of 2245)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16666 | 2026-12-24T06:31:57Z | CELL_ARCHIVED | C028 | 10ep | P3_s0 | ARCHIVED |
 | 16667 | 2026-12-24T06:31:57Z | GATE_EVALUATED | C028 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16668 | 2026-12-24T06:31:57Z | DECISION_RECORDED | C028 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16669 | 2026-12-24T06:31:57Z | GATE_FAILED | C028 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -123,6 +126,7 @@ Generated (snapshot): 2026-12-24T06:38:07Z
 | 16675 | 2026-12-24T06:31:59Z | CANDIDATE_CREATED | C029 | 10ep | None | created |
 | 16676 | 2026-12-24T06:32:01Z | EVOLVE_TASK_QUEUED | C029 | 10ep | None | WAITING |
 | 16677 | 2026-12-24T06:32:03Z | EVOLVE_TASK_WAITING | C029 | 10ep | None | WAITING |
+| 16678 | 2026-12-24T06:41:00Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

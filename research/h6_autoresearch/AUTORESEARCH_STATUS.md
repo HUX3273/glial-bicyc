@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:54:03Z
+Generated (snapshot): 2026-12-24T02:55:15Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T02:54:03Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T02:53:57Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:54:27Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `02dd4bf29f96` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `78cfc4a6aeb9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5172826a4a007247598258433d5473836c8b6d48:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -104,11 +104,10 @@ Generated (snapshot): 2026-12-24T02:54:03Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2107)
+## Latest events (last 12 of 2108)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16529 | 2026-12-24T02:46:58Z | RESEARCH_MEMORY_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16530 | 2026-12-24T02:46:58Z | POSTMORTEM_RECORDED | C024 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16531 | 2026-12-24T02:46:58Z | AGENT_OUTPUT_RECEIVED | C025 | 10ep | None | structured_output |
 | 16532 | 2026-12-24T02:47:51Z | CANDIDATE_CODE_COMMITTED | C025 | 10ep | None | IMPLEMENTATION_READY |
@@ -120,6 +119,7 @@ Generated (snapshot): 2026-12-24T02:54:03Z
 | 16538 | 2026-12-24T02:47:53Z | STAGE_STARTED | C025 | 10ep | None | RUNNING |
 | 16539 | 2026-12-24T02:48:47Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 | 16540 | 2026-12-24T02:54:23Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
+| 16541 | 2026-12-24T02:55:15Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

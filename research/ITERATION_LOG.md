@@ -5175,3 +5175,14 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - 生效边界：仅影响更新后新启动的 Worker 会话；不改 Controller 代码、不重启 Controller、不触碰在跑会话。
 - **C031 当前状态（原生窗口会话提交，10ep 运行中尚无结果）**：C031 任务 `evolve_C031_01_9afc5915` 于 16:50:12 被 16:50 原生 bridge 会话（conversation `1ac74893-8b31-...`）领取，17:18 一次 preflight/submit 通过提交完成；Worker 实际方向为 `pivot: decision-aware inverse QMC state closure`（Worker 自主 pivot），候选提交 `671664cc791eddff391b555152c2a9d694346cf0`，当前 `state.json` 状态 `stage10_running`（Controller 正在执行标准 10ep，`v3_strict`）。**C031 的 Gate 结果尚未产生，不作任何通过/失败断言**；本轮及后续因窗口内模型分工实际是否被触发与节省效果，待下一轮新 Worker 会话（C032 起）提交后按 token/credit 记录核验。
 
+### 反向模型分工上线：主窗口力工（`group/executor`）+ 唯一 Kimi K3.1 Pro 科研子代理（2026-12-24T09:48:33Z）
+
+- **用户决策变更**：用户进一步要求将模型分工反过来——Worker 主对话窗口采用力工模型做非核心流程工作，窗口内创建子代理用科研 Kimi K3.1 Pro 完成核心科研，以节省额度。已按批准立即实施到 3 个常驻原生自动化（`:00`/`:20`/`:40`），`model_id` 均已改为 **`custom-local:group/executor`**，`rrule` 不变、原生可见窗口不变。前一版“主 Kimi + 力工子代理”的正向分工规则已被整体替换（未并存）。
+- **事前实测验证**（临时目录独立会话实测）：① 力工主会话（transcript `requestModelId` 确为 `custom-local:group/executor`）调用 `Agent` 传 `model="custom-local:auto/kimi-k3.1-pro"` 创建的子代理，其 transcript `requestModelId` 确为 `custom-local:auto/kimi-k3.1-pro`；② 力工根据首次返回的 `[Agent ID: ...]` 用 `resume` 续接同一子代理，子代理跨轮准确记住暗号（记忆连续，且同一子代理文件内所有请求模型均为 Kimi K3.1 Pro）；③ `Agent` 工具 schema 支持显式 `max_turns` 参数，且子代理可用自身工具写文件。
+- **防坑架构（针对小模型编排容易出错之处）**：
+  1. **规则不经力工转述**：将完整协议校验、分层记忆、Research Charter、提交字段要求与文件交接契约预先原样落到仓库外固定文件 `D://Desktop//H6 generalization\h6-worker-gate\subagent_charter.md`；Kimi 子代理第一步直接 `Read` 该文件与力工写的 `_ctx_<task_id>.json`（含完整 `task` 对象但**不含 `claim_token`**），科研证据直接读原文。
+  2. **文件交接防抄错 JSON**：Kimi 子代理亲自用 Python 把候选 JSON 写到 `D:/Desktop/H6 generalization/_out_<task_id>.json` 并亲自写源码/候选卡；力工主会话只拿文件路径跑 `preflight`/`submit`（附自己的 token/generation），preflight 的 `errors/warnings` 原样回传子代理修，力工绝不手改 JSON 或代码。
+  3. **单一子代理 + `resume` 防冷启动与防模型回退**：每轮只创建一个子代理（`max_turns=200`），后续所有返工用 `resume` 续同一 `AID` 且**每次显式传 `model="custom-local:auto/kimi-k3.1-pro"`**（省略会回退为父会话力工模型）；力工禁止自行写代码/假设/JSON 内容，也禁止外包子代理跑队列 `list/claim/submit`；子代理不可用时力工汇报失败结束（由队列租约机制处理），不自己编造提交。
+- **校验结果与待验收项**：3 个自动化 prompt 落库后与生成文件逐字节一致（长度 13858），数据库 `ACTIVE` 未删除自动化仍为恰好 3 个；`next_run_at` 依次为 `18:00`（`:00`）、`18:20`（`:20`）、`18:40`（`:40`，因更新在 17:40 之后按 `now+1h` 重算），每 20 分钟节奏连续。**尚未验收项**：第一轮真实任务（新 Worker 会话，预计 C032 或 C031 后续任务）中力工编排是否严格遵循 `resume` 单实例与文件交接、`subagents/` 记录中科研模型占比、preflight/submit 成功率、科研质量与 credit/token 实际节省幅度。
+- **同期科研状态快照**：C031（候选 SHA `671664cc...`，方向 `pivot: decision-aware inverse QMC state closure`）当前状态 `stage10_running`（Controller 正常运行，本条不作未发生结论的断言）。git ITERATION_LOG 同步于独立临时 worktree 完成，不触碰主工作树。
+

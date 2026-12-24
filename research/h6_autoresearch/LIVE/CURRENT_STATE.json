@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-24T08:11:22Z"
+    "state": "COMPLETED",
+    "trial_sha": "7d9ef798277c4729b0b18de872586c9aae8400e0",
+    "updated_utc": "2026-12-24T08:44:17Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-24T08:11:22Z"
+    "state": "COMPLETED",
+    "trial_sha": "7d9ef798277c4729b0b18de872586c9aae8400e0",
+    "updated_utc": "2026-12-24T08:44:17Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C030",
- "current_cell_status": "RUNNING",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f97461354d1fab4b787987d602cc0c1278d8979b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T08:43:38Z",
+ "heartbeat_utc": "2026-12-24T08:44:38Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,10 +72,10 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T08:44:04Z",
- "last_verified_evidence_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
- "last_verified_live_commit": "9156c97174ed33f17cada6a6cff9417b0b5f28ab",
- "last_verified_sync_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
+ "last_updated_utc": "2026-12-24T08:44:40Z",
+ "last_verified_evidence_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
+ "last_verified_live_commit": "7afa4cb2a1672c3a22df670cb813696d9d91133f",
+ "last_verified_sync_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16733,
- "snapshot_seq": 544,
+ "snapshot_event_seq": 16742,
+ "snapshot_seq": 545,
  "stage_seed_policy": {
   "10ep": [
    0

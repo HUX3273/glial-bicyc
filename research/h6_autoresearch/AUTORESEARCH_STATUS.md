@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T14:18:54Z
+Generated (snapshot): 2026-12-24T14:20:50Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T14:18:22Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-24T14:19:52Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `096fca43f232` |
+| last_verified_live_commit (previous) | `0ee82fba3277` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-24T14:18:54Z
 | candidate_code_sha | `6662ec3bc01a15577ea9603753f8c0db9e70ea7c` |
 | direction / hypothesis | E/apg_transport_conflict_geometry: per-sample TCP-APG / Projecting each APG-routed plastic feature gradient onto the current transport gradient's non-conflicting half-space will reduce first-order transport damage wi |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T12:30:22Z", "candidate": "C033", "decision_id": "D0042", "evidence_commit": "673811d25f105a3d5e12ce5e8f1208c1ebc04845", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.518976190476188, "P0.d_A_last": 1.4899999999999984, "P0.d_F_last": 1.75, "P3.d_A_inc": 0.9049097528718306, "P3.d_A_last": 1.5, "P3.d_F_last": 0.33000000000000007}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `673811d25f10` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 3 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 3 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 3 | `6662ec3bc01a` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 3 | `6662ec3bc01a` |  |
 
 ## Recent candidate outcomes
 
@@ -112,22 +112,22 @@ Generated (snapshot): 2026-12-24T14:18:54Z
 | D0041 | 2026-12-24T11:14:13Z | C032 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7e725366c4bd` |
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 
-## Latest events (last 12 of 2456)
+## Latest events (last 12 of 2462)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16878 | 2026-12-24T13:45:06Z | CELL_STARTED | C034 | 10ep | P3_s0 | RUNNING |
-| 16879 | 2026-12-24T13:45:06Z | STAGE_STARTED | C034 | 10ep | None | RUNNING |
-| 16880 | 2026-12-24T13:45:07Z | VALIDATION_FAILURE_CLASSIFIED | C034 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 16881 | 2026-12-24T13:45:07Z | CELL_FAILED | C034 | 10ep | P0_s0 | FAILED_INFRA |
-| 16882 | 2026-12-24T13:45:07Z | CELL_RETRYING | C034 | 10ep | P0_s0 | RETRYING |
-| 16883 | 2026-12-24T13:45:07Z | CELL_FAILED | C034 | 10ep | P3_s0 | FAILED_INFRA |
 | 16884 | 2026-12-24T13:45:07Z | CELL_RETRYING | C034 | 10ep | P3_s0 | RETRYING |
 | 16885 | 2026-12-24T13:46:09Z | CELL_QUEUED | C034 | 10ep | P0_s0 | QUEUED |
 | 16886 | 2026-12-24T13:46:09Z | CELL_STARTED | C034 | 10ep | P0_s0 | RUNNING |
 | 16887 | 2026-12-24T13:46:09Z | CELL_QUEUED | C034 | 10ep | P3_s0 | QUEUED |
 | 16888 | 2026-12-24T13:46:09Z | CELL_STARTED | C034 | 10ep | P3_s0 | RUNNING |
 | 16889 | 2026-12-24T13:46:09Z | STAGE_STARTED | C034 | 10ep | None | RUNNING |
+| 16890 | 2026-12-24T14:20:50Z | STATE_TRANSITION | C034 | 10ep | None | FINALIZING_10EP |
+| 16891 | 2026-12-24T14:20:50Z | CELL_COMPLETED | C034 | 10ep | P0_s0 | COMPLETED |
+| 16892 | 2026-12-24T14:20:50Z | CELL_COMPLETED | C034 | 10ep | P3_s0 | COMPLETED |
+| 16893 | 2026-12-24T14:20:50Z | STAGE_FINALIZED | C034 | 10ep | None | metrics_computed |
+| 16894 | 2026-12-24T14:20:50Z | STATE_TRANSITION | C034 | 10ep | None | ARCHIVING_10EP |
+| 16895 | 2026-12-24T14:20:50Z | EVIDENCE_GENERATING | C034 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

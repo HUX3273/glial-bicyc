@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "affine_support_anchor",
- "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
+ "candidate_code_sha": "7d9ef798277c4729b0b18de872586c9aae8400e0",
+ "candidate_direction": "pivot: identity-risk-normalized A-map transport objective",
+ "candidate_hypothesis": "The parent's raw-coordinate A-map MSE measures absolute error, so identical relative transport quality can produce different effective A-map doses as old/new feature displacement changes across protocols and budgets. Normalizing only direct old-to-new A regression by the detached identity-map risk should make A training scale-invariant without creating C029's radial nullspace, thereby preserving plasticity while reducing dose-driven recursive old-support damage.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T08:10:06Z",
+ "heartbeat_utc": "2026-12-24T08:11:07Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T08:10:09Z",
+ "last_updated_utc": "2026-12-24T08:11:20Z",
  "last_verified_evidence_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
- "last_verified_live_commit": "f68d33f16d54773b496271b005c89b376e11bd8c",
+ "last_verified_live_commit": "1339f8c9bfe305050e8e6ef0592357c190fcb39d",
  "last_verified_sync_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16723,
- "snapshot_seq": 521,
+ "snapshot_event_seq": 16727,
+ "snapshot_seq": 522,
  "stage_seed_policy": {
   "10ep": [
    0

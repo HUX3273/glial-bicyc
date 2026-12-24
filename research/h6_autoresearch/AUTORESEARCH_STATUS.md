@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T08:09:08Z
+Generated (snapshot): 2026-12-24T08:11:20Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T08:09:08Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T08:08:06Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T08:10:06Z |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f68d33f16d54` |
+| last_verified_live_commit (previous) | `1339f8c9bfe3` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f97461354d1fab4b787987d602cc0c1278d8979b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -28,8 +28,8 @@ Generated (snapshot): 2026-12-24T08:09:08Z
 |---|---|
 | current_candidate | **C030** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
+| candidate_code_sha | `7d9ef798277c4729b0b18de872586c9aae8400e0` |
+| direction / hypothesis | pivot: identity-risk-normalized A-map transport objective / The parent's raw-coordinate A-map MSE measures absolute error, so identical relative transport quality can produce different effective A-map doses as old/new fe |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -57,7 +57,7 @@ Generated (snapshot): 2026-12-24T08:09:08Z
 | C027 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 |
 | C028 | C/transport_composition: frozen-D inverse-consistent QMC projection | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-0.1700); P3.d_A_inc not > 0 (-1.7549); P |
 | C029 | F/open_direction: readout-consistent target-norm spherical A-map regression | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_last not > 0 (-0.0300); P3.d_F_last not > 0 (-6.2400);  |
-| C030 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C030 | pivot: identity-risk-normalized A-map transport objective | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -109,14 +109,10 @@ Generated (snapshot): 2026-12-24T08:09:08Z
 | D0037 | 2026-12-24T06:31:57Z | C028 | 10ep | ALGORITHM_GATE_FAILED | 2 | `d6221c717800` |
 | D0038 | 2026-12-24T07:41:08Z | C029 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b7df2119730f` |
 
-## Latest events (last 12 of 2290)
+## Latest events (last 12 of 2294)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16712 | 2026-12-24T07:41:08Z | GATE_FAILED | C029 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16713 | 2026-12-24T07:41:08Z | STATE_TRANSITION | C029 | 10ep | None | EVALUATING_10EP_GATE |
-| 16714 | 2026-12-24T07:41:08Z | STATE_TRANSITION | C029 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16715 | 2026-12-24T07:41:08Z | CANDIDATE_ARCHIVED | C029 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16716 | 2026-12-24T07:41:10Z | STATE_TRANSITION | C029 | 10ep | None | DESIGNING_CANDIDATE |
 | 16717 | 2026-12-24T07:41:10Z | STATE_TRANSITION | C029 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16718 | 2026-12-24T07:41:10Z | CANDIDATE_CREATED | C030 | 10ep | None | created |
@@ -125,6 +121,10 @@ Generated (snapshot): 2026-12-24T08:09:08Z
 | 16721 | 2026-12-24T07:53:39Z | EVOLVE_TASK_WAITING | C030 | 10ep | None | WAITING |
 | 16722 | 2026-12-24T08:06:29Z | LIVE_SYNC_PENDING | C030 | 10ep | None | SYNC_PENDING |
 | 16723 | 2026-12-24T08:07:35Z | LIVE_SYNC_VERIFIED | C030 | 10ep | None | SYNCED |
+| 16724 | 2026-12-24T08:10:27Z | RESEARCH_MEMORY_SYNCED | C030 | 10ep | None | SYNCED |
+| 16725 | 2026-12-24T08:10:27Z | POSTMORTEM_RECORDED | C029 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16726 | 2026-12-24T08:10:27Z | AGENT_OUTPUT_RECEIVED | C030 | 10ep | None | structured_output |
+| 16727 | 2026-12-24T08:11:20Z | CANDIDATE_CODE_COMMITTED | C030 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "68926c7eeddae12e00d5d1d3e658e440fb23cf5c",
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "C015's additional old-class projector suppresses current-class feature-gradient components in the discriminative span of the classes being acquired. At each eligible boundary, the previous encoder and observable current-task training data provide a same-coordinate class-mean basis N. Replacing only the extra protection matrix R by R_free=(I-N N^T) R (I-N N^T) removes precisely that old/new overlap, so the additional projector is identity on the current-class span while native APG and all orthogonal old protection remain unchanged. This spatial, training-statistic-conditioned mechanism should improve newest-task acquisition and terminal coverage without a global plasticity/retention trade.",
+ "candidate_code_sha": null,
+ "candidate_direction": "a_map_continuity",
+ "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "68926c7eeddae12e00d5d1d3e658e440fb23cf5c",
-    "updated_utc": "2026-12-24T02:20:48Z"
+    "updated_utc": "2026-12-24T02:21:21Z"
    },
    "P3_s0": {
     "attempt": 0,
@@ -40,46 +40,42 @@
  },
  "completed_cells": 1,
  "controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C024",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C025",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T02:20:26Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-24T02:20:56Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T01:13:07Z",
-  "candidate": "C023",
-  "decision_id": "D0032",
-  "evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
+  "at": "2026-12-24T02:21:21Z",
+  "candidate": "C024",
+  "decision_id": "D0033",
+  "evidence_commit": "64e6dac9d1c6151e760002694c5136f77db09be1",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "coverage P0 seed0 7/10 < 8/10 (80%)",
-   "coverage P3 seed0 14/20 < 16/20 (80%)"
-  ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4668888888888887,
-   "P0.d_A_last": 1.4100000000000001,
-   "P0.d_F_last": 1.7300000000000004,
-   "P3.d_A_inc": 0.8806513929397042,
-   "P3.d_A_last": 1.6099999999999994,
-   "P3.d_F_last": 0.5699999999999985
+   "P0.d_A_inc": 0.4578055555555629,
+   "P0.d_A_last": 1.3900000000000006,
+   "P0.d_F_last": 1.620000000000001,
+   "P3.d_A_inc": 0.8954419466412524,
+   "P3.d_A_last": 1.5999999999999996,
+   "P3.d_F_last": 0.3899999999999988
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T02:20:48Z",
- "last_verified_evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
- "last_verified_live_commit": "7a76fead3fe40e20e4d8a3657cacf34d8bfd4d92",
- "last_verified_sync_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
+ "last_updated_utc": "2026-12-24T02:21:24Z",
+ "last_verified_evidence_commit": "64e6dac9d1c6151e760002694c5136f77db09be1",
+ "last_verified_live_commit": "527028f2756727fd5a9236a592e3981e98462c02",
+ "last_verified_sync_commit": "64e6dac9d1c6151e760002694c5136f77db09be1",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -89,8 +85,8 @@
  "predecessor_run_id": "1c3fa650b2a94dafb0adee4276101248",
  "schema_version": 1,
  "snapshot_controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "snapshot_event_seq": 16509,
- "snapshot_seq": 263,
+ "snapshot_event_seq": 16522,
+ "snapshot_seq": 264,
  "stage_seed_policy": {
   "10ep": [
    0

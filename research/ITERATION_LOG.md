@@ -5285,3 +5285,11 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   2. 隔离 E2E 首轮在 45 分钟内部墙钟上限处被截断，随后用同一会话 ID 做了 159.5 秒有界机械收尾续跑（禁止新 Kimi 调用）完成验证；该事实按实记录，不将截断段包装为通过。
   3. 沙箱固定验收为本地纯 Python 副本（避免占用训练服务器与 C032/C033 10ep GPU）；生产 SSH 服务器 CPU 测试规则仍在新 prompt 中且将在 C033 真实运行中验证。
   4. WorkBuddy 宿主注入的 `<automation_system_reminder>` 仍会在空轮询时读取/写入 `memory.md` 并调用 `send_automation_result`，力工模型下 credit 为 0；手动 git 需临时绕过当前故障代理 `HTTPS_PROXY=127.0.0.1:1582`（直连正常，Controller 自身发布不受影响）。
+
+### 2026-12-24 19:57 补充：真实生产 C033 首轮端到端结果（新架构首个完整成功样本）
+
+- 临时 `once` bridge `ca26e285...` 于 19:29:48 领取 `evolve_C033_01_733993a2` 并在 19:57:16 会话结束后被删除；当前自动化总数为 **3**（仅原 539764b5/9e8dc947/7044be3d 常驻周期任务，ACTIVE、rrule `:00/:20/:40`、力工模型、3 prompt 字节级一致、Charter SHA256 `f7c4a68e...`）。
+- **Kimi（Research Scientist）**：全程仅 1 次 `Agent` 调用（无 resume），33 个模型步全为 `custom-local:auto/kimi-k3.1-pro`，prompt 合计 8,443,857（cache 7,051,026 / miss 1,392,831）、output 48,664，按标定费率名义估 ~451.3 credits；全过程只写 `C033_research_spec.md`（39,743 B，15 节 + 卡标记）与 `C033_scientific_fields.json`（13,775 B，22 键含 `mechanism_evidence`、不含机械字段），对 `src/`/`tests/`/`_out` 零写入。
+- **外层力工（Research Engineer）**：72 个模型步全为 `custom-local:group/executor`（实付 credit 0），prompt 合计 11,678,614（cache 11,259,136）、output 38,391；独立完成 `src/approach/bicyc_lebt.py`、`glia61/config.py`、`h6_invariant_ops.py`、`lebt_controller.py` 修改与 `tests/test_h6_c033_slow_operator_transport.py` 编写，并执行服务器 CPU 两轮可复现测试（round1 2 处工程断言失败自行修复、未 resume Kimi；round2 `58/58 OK`、SHA256 5/5 核对）、`design_consistency_check.md`、候选卡 `C033-impl.md` 与 24 键 `_out` 机械组装；生产队列 `preflight` 第 1 次 `ok=true`（`warnings=[]`, `forbidden_hits=[]`, `tree_ok=true`）、`submit ok=true`、`status=done`、清理 5 个临时文件并保留 `_test_..._1..2.log`、manifest 与 `_evidence_evolve_C033_01_733993a2/`。
+- **Controller 独立治理**：19:56:25 完成 C032 postmortem（`memory_sync=SYNCED`），19:57:08 固定 C033 候选提交 `696e31158e54`（8 文件全部在 `mutable_scope` 内、0 auto-sanitize），19:57:11 自主启动 `ar/C033-10ep` 10ep 验证（Gate 结论待 Controller 裁决，本条不预判）。
+- **成本对比（同生产环境新旧架构）**：C032 旧架构（核心科研与工程均由 Kimi 承担）Kimi 103 步、prompt 25.95M、miss 1.96M、out 72.1k、名义估 ~909.5 credits；C033 新架构 Kimi 33 步、prompt 8.44M、miss 1.39M、out 48.7k、名义估 ~451.3 credits，高智能步数降 ~68%、prompt token 降 ~67%、名义 credit 降 ~50%，而外层力工以 0 credit 承担了全部工程实现与调试。

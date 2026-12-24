@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:01:23Z
+Generated (snapshot): 2026-12-24T01:02:47Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T01:01:23Z
 |---|---|
 | controller_run_id | `5761ae9f29f34a738d3e413e885988b8` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T01:00:40Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T01:02:10Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b87df982950b` |
+| last_verified_live_commit (previous) | `39def7a7bded` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 

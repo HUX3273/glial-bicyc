@@ -5,16 +5,16 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:14:14Z
+Generated (snapshot): 2026-12-24T01:15:53Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `1c3fa650b2a94dafb0adee4276101248` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T01:13:45Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-24T01:15:53Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
 | last_verified_live_commit (previous) | `1392631e1566` |
@@ -102,12 +102,10 @@ Generated (snapshot): 2026-12-24T01:14:14Z
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 
-## Latest events (last 12 of 2055)
+## Latest events (last 12 of 2057)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16477 | 2026-12-24T01:13:09Z | STATE_TRANSITION | C023 | 10ep | None | DESIGNING_CANDIDATE |
-| 16478 | 2026-12-24T01:13:09Z | STATE_TRANSITION | C023 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16479 | 2026-12-24T01:13:09Z | CANDIDATE_CREATED | C024 | 10ep | None | created |
 | 16480 | 2026-12-24T01:13:10Z | EVOLVE_TASK_QUEUED | C024 | 10ep | None | WAITING |
 | 16481 | 2026-12-24T01:13:12Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
@@ -118,6 +116,8 @@ Generated (snapshot): 2026-12-24T01:14:14Z
 | 16486 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
 | 16487 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16488 | 2026-12-24T01:13:47Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
+| 16489 | 2026-12-24T01:15:53Z | STATE_TRANSITION | C024 | 10ep | None | RECOVERING |
+| 16490 | 2026-12-24T01:15:53Z | CONTROLLER_STARTED | C024 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

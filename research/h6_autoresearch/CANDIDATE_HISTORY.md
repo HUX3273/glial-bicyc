@@ -33,4 +33,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C024 | C015 | open_direction | stage10_failed | `68926c7eedda` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C024.md | `64e6dac9d1c6` |
 | C025 | C015 | a_map_continuity | stage10_failed | `b9678c46573e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C025.md | `07c23c4c78bc` |
 | C026 | C015 | C/transport_composition: nonlinear QMC Jensen-mean closure | stage10_failed | `e17aab53bcdf` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C026.md | `3c19bfcefafc` |
-| C027 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C027 | C015 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_failed | `12ff07fbeb5f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C027.md | `8d65be4e3b8a` |
+| C028 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |

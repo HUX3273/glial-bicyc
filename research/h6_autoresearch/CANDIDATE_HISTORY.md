@@ -41,4 +41,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C032 | C015 | C/transport_composition: synchronous raw-moment closure | stage10_failed | `bfb309030250` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C032.md | `7e725366c4bd` |
 | C033 | C015 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | `696e31158e54` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C033.md | `673811d25f10` |
 | C034 | C015 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | `6662ec3bc01a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C034.md | `fce0e70f6676` |
-| C035 | C015 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_running | `5dbac51ba52e` | STAGE_PASSED | - | - | knowledge_archive/C035.md | `2642d2609e4c` |
+| C035 | C015 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | `5dbac51ba52e` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C035.md | `2642d2609e4c` |

@@ -5146,3 +5146,9 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - 仍待自然发生后确认：Controller 自己产生的**下一次自然 postmortem 自动快照**将在 C030 Worker 提交时触发（按用户要求不干预 Controller、不提前触发任务），届时需核对 `state.json["memory_sync"].status == "SYNCED"` 与 `RESEARCH_MEMORY_SYNCED` 事件，确认 Controller 自动推送通道闭环（在此之前 `state.json["memory_sync"]` 保留上一次历史尝试记录属预期）。
 - **credential helper 问题（按用户决定暂缓处理，仅记录）**：本机全局 git 配置中 `credential.https://github.com.helper` 指向不存在的 `D://brain-bridge//tools//gh//bin//gh.exe`，会在 stderr 产生 `No such file or directory` 噪音并使无内嵌 token 的 `git fetch origin` 失败；按用户决定本次未改动全局 git 配置，仅在本次只读/推送命令上以单次 `-c credential.helper=` 参数避免噪音，留待 C030 运行稳定后单独评估配置作用域与其他仓库依赖。
 
+### 四、追加记录（2026-12-24T07:54:33Z）：Worker 闸门触发间隔改为 1 分钟（PT1M）并完成首轮真实领取启动
+- 经用户指令，Windows 计划任务 `H6 Autoresearch Worker Gate` 重复间隔由 `PT20M` 改为 **`PT1M`**（`StartBoundary` 前移至当前时间之前使新周期立即生效；`MultipleInstancesPolicy=IgnoreNew`、用户 `13219` InteractiveToken、`pythonw.exe -B`、电池与无 ExecutionTimeLimit 等设置均未改动）。
+- **防双领原子性核验**：领取在脚本内 `claim_task()` 中于启动后约 0.1 秒完成（模型会话不执行 list/claim），并在临时队列实测 16 个并发 `claim_task` 抢同一任务得到 **1 成功 / 15 返回 None**（`status=claimed`、`generation=1`）；1 分钟后再次触发因 `IgnoreNew`（脚本全程陪跑至 Worker 结束）+ 命名互斥锁 + 锁内 `pending→claimed` 翻转均不会重复启动模型。
+- **首轮真实端到端运行验证**：改为 PT1M 后首次自然触发于 **`2026-12-24 15:53:38`** 原子领取 `evolve_C030_01_973a9810`（`generation=1`，独立隔离 worktree `evolve_C030_01_973a9810_g1`），随后启动无头 Worker `node.exe`（PID 35468，父进程为唯一的 gate `pythonw.exe` PID 47728，模型 `custom-local:auto/kimi-k3.1-pro`）。进程层级唯一，计划任务进入 `Running`（后续 1 分钟触发由 `IgnoreNew` 忽略）。截至本追加记录核验时，**C030 的 Worker 正在执行研究与测试，尚未提交候选代码或产生实验结果**（`memory_sync` 自动快照闭环验证同样待本轮提交后观察）。
+- 附注（不影响运行的小修复）：将 `run_worker.mjs` 诊断事件日志超过 8000 字符的单条事件改为合法 JSON 包装输出（原硬截断可能导致个别超长行在 `.events.jsonl` 中非完整 JSON；仅影响本地诊断日志格式，不影响 Worker 运行与 `result.json`）。
+

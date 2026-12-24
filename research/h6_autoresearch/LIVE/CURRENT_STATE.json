@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T23:41:39Z"
+    "state": "COMPLETED",
+    "trial_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
+    "updated_utc": "2026-12-24T00:16:04Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-23T23:41:39Z"
+    "state": "COMPLETED",
+    "trial_sha": "e2e023c48c10bc861f9f9b3aec6d05e53f31793a",
+    "updated_utc": "2026-12-24T00:16:04Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "592320f696224a4d94d39c9aa21b3d78",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C022",
- "current_cell_status": "RUNNING",
- "current_error": "agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py', ",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T00:15:11Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-24T00:15:41Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -78,9 +78,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T00:15:28Z",
+ "last_updated_utc": "2026-12-24T00:16:05Z",
  "last_verified_evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
- "last_verified_live_commit": "776ccff25e4a540b870f47c040e0219dc512030e",
+ "last_verified_live_commit": "eede1540093e309562f140d1e0f648b0367118e4",
  "last_verified_sync_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -90,8 +90,8 @@
  "parent_candidate": "C015",
  "schema_version": 1,
  "snapshot_controller_run_id": "592320f696224a4d94d39c9aa21b3d78",
- "snapshot_event_seq": 16421,
- "snapshot_seq": 170,
+ "snapshot_event_seq": 16427,
+ "snapshot_seq": 171,
  "stage_seed_policy": {
   "10ep": [
    0

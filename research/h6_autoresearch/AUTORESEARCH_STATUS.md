@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T00:14:27Z
+Generated (snapshot): 2026-12-24T00:16:04Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `592320f696224a4d94d39c9aa21b3d78` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T00:13:41Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-24T00:15:11Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `776ccff25e4a` |
+| last_verified_live_commit (previous) | `eede1540093e` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | agent output rejected: no candidate code changes found; no src/approach/ algorithm change; no candidate card research/h6_autoresearch/candidate_cards/C022*.md changed; changed_files mismatch: reported=['research/h6_autoresearch/candidate_cards/C022.md', 'src/approach/glia61/config.py', 'src/approach/h6_invariant_ops.py',  |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-24T00:14:27Z
 | candidate_code_sha | `e2e023c48c10bc861f9f9b3aec6d05e53f31793a` |
 | direction / hypothesis | lebt_basis_geometry / C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-23T23:02:19Z", "candidate": "C021", "decision_id": "D0030", "evidence_commit": "3c5f0965d82f0fc3dacf2a8ef18b9b3521d0660c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_A_inc not > 0 (-0.2605)", "P0.d_F_last not > 0 (-5.5500)", "P3.d_F_last not > 0 (-6.7800)", "coverage P0 seed0 5/10 < 8/10 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": -0.2605039682539605, "P0.d_A_last": 0.379999999999999, "P0.d_F_last": -5.549999999999999, "P3.d_A_inc": 0.17228960513171288, "P3.d_A_last": 0.40000000000000036, "P3.d_F_last": -6.779999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `3c5f0965d82f` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `e2e023c48c10` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `e2e023c48c10` |  |
 
 ## Recent candidate outcomes
 
@@ -100,22 +100,22 @@ Generated (snapshot): 2026-12-24T00:14:27Z
 | D0029 | 2026-12-23T21:03:10Z | C020 | 10ep | ALGORITHM_GATE_FAILED | 6 | `af1a40240afc` |
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 
-## Latest events (last 12 of 1988)
+## Latest events (last 12 of 1994)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16410 | 2026-12-23T23:40:40Z | STATE_TRANSITION | C022 | 10ep | None | IDLE |
-| 16411 | 2026-12-23T23:40:40Z | AGENT_TASK_WAITING | C022 | 10ep | None | WAITING |
-| 16412 | 2026-12-23T23:41:28Z | AGENT_OUTPUT_RECEIVED | C022 | 10ep | None | structured_output |
-| 16413 | 2026-12-23T23:41:28Z | AGENT_OUTPUT_RECEIVED | C022 | 10ep | None | structured_output |
-| 16414 | 2026-12-23T23:41:37Z | CANDIDATE_CODE_COMMITTED | C022 | 10ep | None | IMPLEMENTATION_READY |
-| 16415 | 2026-12-23T23:41:39Z | STATE_TRANSITION | C022 | 10ep | None | ERROR_RECOVERY |
 | 16416 | 2026-12-23T23:41:39Z | STATE_TRANSITION | C022 | 10ep | None | RUNNING_10EP |
 | 16417 | 2026-12-23T23:41:39Z | CELL_QUEUED | C022 | 10ep | P0_s0 | QUEUED |
 | 16418 | 2026-12-23T23:41:39Z | CELL_STARTED | C022 | 10ep | P0_s0 | RUNNING |
 | 16419 | 2026-12-23T23:41:39Z | CELL_QUEUED | C022 | 10ep | P3_s0 | QUEUED |
 | 16420 | 2026-12-23T23:41:39Z | CELL_STARTED | C022 | 10ep | P3_s0 | RUNNING |
 | 16421 | 2026-12-23T23:41:39Z | STAGE_STARTED | C022 | 10ep | None | RUNNING |
+| 16422 | 2026-12-24T00:16:04Z | STATE_TRANSITION | C022 | 10ep | None | FINALIZING_10EP |
+| 16423 | 2026-12-24T00:16:04Z | CELL_COMPLETED | C022 | 10ep | P0_s0 | COMPLETED |
+| 16424 | 2026-12-24T00:16:04Z | CELL_COMPLETED | C022 | 10ep | P3_s0 | COMPLETED |
+| 16425 | 2026-12-24T00:16:04Z | STAGE_FINALIZED | C022 | 10ep | None | metrics_computed |
+| 16426 | 2026-12-24T00:16:04Z | STATE_TRANSITION | C022 | 10ep | None | ARCHIVING_10EP |
+| 16427 | 2026-12-24T00:16:04Z | EVIDENCE_GENERATING | C022 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

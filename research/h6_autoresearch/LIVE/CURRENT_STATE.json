@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "e17aab53bcdf5b41f554ab1d110deca33378c1b9",
- "candidate_direction": "C/transport_composition: nonlinear QMC Jensen-mean closure",
- "candidate_hypothesis": "Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gaussianised and can compound across boundaries. C026 tests whether removing only that first-moment increment reduces old-centre composition drift and terminal coverage loss while preserving nonlinear covariance/support information and current-task plasticity. This is a curvature-free closure hypothesis, not an assertion that A(mu) is the exact probabilistic mean for general nonlinear A.",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "e17aab53bcdf5b41f554ab1d110deca33378c1b9",
-    "updated_utc": "2026-12-24T04:32:28Z"
+    "updated_utc": "2026-12-24T04:32:47Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,22 +32,22 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "e17aab53bcdf5b41f554ab1d110deca33378c1b9",
-    "updated_utc": "2026-12-24T04:32:28Z"
+    "updated_utc": "2026-12-24T04:32:47Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C026",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C027",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 9/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
+ "evidence_sync_status": "ARCHIVED",
  "heartbeat_utc": "2026-12-24T04:32:27Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
@@ -55,31 +55,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T03:22:46Z",
-  "candidate": "C025",
-  "decision_id": "D0034",
-  "evidence_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442",
+  "at": "2026-12-24T04:32:47Z",
+  "candidate": "C026",
+  "decision_id": "D0035",
+  "evidence_commit": "3c19bfcefafc36e488926a7f43efb9d6d733ed4f",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "coverage P0 seed0 6/10 < 8/10 (80%)",
-   "coverage P3 seed0 14/20 < 16/20 (80%)"
-  ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4582103174603205,
-   "P0.d_A_last": 1.3499999999999979,
-   "P0.d_F_last": 1.67,
-   "P3.d_A_inc": 0.8581430318907124,
-   "P3.d_A_last": 1.5,
-   "P3.d_F_last": 0.33999999999999986
+   "P0.d_A_inc": -0.017833333333335588,
+   "P0.d_A_last": 0.5399999999999991,
+   "P0.d_F_last": 1.2300000000000004,
+   "P3.d_A_inc": 0.05668575765479744,
+   "P3.d_A_last": 0.4299999999999997,
+   "P3.d_F_last": 1.7699999999999996
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T04:32:28Z",
- "last_verified_evidence_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442",
- "last_verified_live_commit": "5b079e4e06afa211c291a72d23e00a48d45ad670",
- "last_verified_sync_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442",
+ "last_updated_utc": "2026-12-24T04:32:54Z",
+ "last_verified_evidence_commit": "3c19bfcefafc36e488926a7f43efb9d6d733ed4f",
+ "last_verified_live_commit": "c26cb551fca3d0d61f95a75581ab7ceb8bce01b7",
+ "last_verified_sync_commit": "3c19bfcefafc36e488926a7f43efb9d6d733ed4f",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -89,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16594,
- "snapshot_seq": 364,
+ "snapshot_event_seq": 16610,
+ "snapshot_seq": 365,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -104,5 +100,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

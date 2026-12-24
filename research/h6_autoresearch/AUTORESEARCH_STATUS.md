@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T03:23:31Z
+Generated (snapshot): 2026-12-24T03:23:58Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d138a89f1fe64072aa1bfa1e445ea9b3` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-24T03:23:31Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c29b639dba9f` |
+| last_verified_live_commit (previous) | `7d67b1a9fcee` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -104,14 +104,10 @@ Generated (snapshot): 2026-12-24T03:23:31Z
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 
-## Latest events (last 12 of 2134)
+## Latest events (last 12 of 2138)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16556 | 2026-12-24T03:22:46Z | DECISION_RECORDED | C025 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16557 | 2026-12-24T03:22:46Z | GATE_FAILED | C025 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16558 | 2026-12-24T03:22:46Z | STATE_TRANSITION | C025 | 10ep | None | EVALUATING_10EP_GATE |
-| 16559 | 2026-12-24T03:22:46Z | STATE_TRANSITION | C025 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16560 | 2026-12-24T03:22:46Z | CANDIDATE_ARCHIVED | C025 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16561 | 2026-12-24T03:22:48Z | STATE_TRANSITION | C025 | 10ep | None | DESIGNING_CANDIDATE |
 | 16562 | 2026-12-24T03:22:48Z | STATE_TRANSITION | C025 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -120,6 +116,10 @@ Generated (snapshot): 2026-12-24T03:23:31Z
 | 16565 | 2026-12-24T03:22:52Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
 | 16566 | 2026-12-24T03:23:31Z | STATE_TRANSITION | C026 | 10ep | None | RECOVERING |
 | 16567 | 2026-12-24T03:23:31Z | CONTROLLER_STARTED | C026 | 10ep | None | RECOVERING |
+| 16568 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IDLE |
+| 16569 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | DESIGNING_CANDIDATE |
+| 16570 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 16571 | 2026-12-24T03:23:32Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

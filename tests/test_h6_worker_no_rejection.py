@@ -131,6 +131,15 @@ class TestControllerNeverRejectsMechanicalMistakes(unittest.TestCase):
 
 
 class TestSubmitNormalizationAndPreflight(unittest.TestCase):
+    def setUp(self):
+        import h6_common as C
+        self._C = C
+        self._infra_saved = dict(C.CFG.get("infra_policy") or {})
+        C.CFG.setdefault("infra_policy", {})["worker_worktree_isolation"] = False
+
+    def tearDown(self):
+        self._C.CFG["infra_policy"] = self._infra_saved
+
     def _valid_core(self, cid):
         return {
             "candidate_id": cid, "status": "IMPLEMENTATION_READY",

@@ -309,7 +309,9 @@ class TestResearchMemory(NativeFixture):
         self.assertFalse(r2["appended"])
         self.assertTrue(r2["duplicate"])
         text = (d / "RESEARCH_KNOWLEDGE.md").read_text(encoding="utf-8")
-        self.assertEqual(text.count("H6_KNOWLEDGE_INCREMENT candidate=C900 stage=10ep"), 1)
+        self.assertLessEqual(len(text), RM.CORE_KNOWLEDGE_BUDGET)
+        arch = (d / "knowledge_archive" / "C900.md").read_text(encoding="utf-8")
+        self.assertEqual(arch.count("H6_KNOWLEDGE_INCREMENT candidate=C900 stage=10ep"), 1)
         self.assertIn("lesson1", text)
 
     def test_memory_branch_sync_remote_verified_and_append_only(self):
@@ -619,7 +621,8 @@ class TestLifecycleNative(NativeFixture):
         self.assertIsNone(state["pending_postmortem"])
         self.assertTrue(cand["postmortem_done"])
         knowledge = (self.lifecycle / "memory" / "RESEARCH_KNOWLEDGE.md").read_text(encoding="utf-8")
-        self.assertIn("H6_KNOWLEDGE_INCREMENT candidate=C740 stage=10ep", knowledge)
+        arch_k = (self.lifecycle / "memory" / "knowledge_archive" / "C740.md").read_text(encoding="utf-8")
+        self.assertIn("H6_KNOWLEDGE_INCREMENT candidate=C740 stage=10ep", arch_k)
         self.assertIn("residual-only correction", knowledge)
         self.assertIn("POSTMORTEM_RECORDED", [e["event"] for e in L.LIVE.events()])
         # next candidate context contains accumulated knowledge + failure context

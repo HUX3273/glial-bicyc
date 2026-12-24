@@ -154,6 +154,13 @@ class TestClaimWorktreeIsolation(unittest.TestCase):
 
 
 class TestClaimGenerationFencing(unittest.TestCase):
+    def setUp(self):
+        self._infra_saved = dict(C.CFG.get("infra_policy") or {})
+        C.CFG.setdefault("infra_policy", {})["worker_worktree_isolation"] = False
+
+    def tearDown(self):
+        C.CFG["infra_policy"] = self._infra_saved
+
     def _out(self):
         return {"candidate_id": "C900", "status": "IMPLEMENTATION_READY",
                 "scientific_hypothesis": "hypothesis long enough for validation",

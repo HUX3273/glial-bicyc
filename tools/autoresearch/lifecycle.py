@@ -1631,6 +1631,11 @@ def prepare_task_refs(task, state):
         task["memory_snapshot_id"] = ms["snapshot_id"]
         task["memory_snapshot_dir"] = ms["snapshot_dir"]
         task["memory_hashes"] = ms["memory_hashes"]
+        task["memory_manifest_path"] = ms.get("manifest_path")
+        cd = task.get("candidate") or {}
+        bfile = RM.direction_brief_filename(cd.get("direction_id") or cd.get("direction") or "")
+        task["direction_brief_path"] = str(pathlib.Path(ms["snapshot_dir"]) / "directions" / bfile)
+        task["long_horizon_brief_path"] = str(pathlib.Path(ms["snapshot_dir"]) / "directions" / "LONG_HORIZON_BRIEF.md")
     if pm:
         task["protocol_version"] = pm.get("version")
         task["protocol_sha256"] = pm.get("sha256")

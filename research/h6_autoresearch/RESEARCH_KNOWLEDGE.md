@@ -1463,3 +1463,77 @@ Primary source documents: `research/h6_autoresearch/BASE_FOUNDATION_AUDIT.md`, `
   - Inspect per-task terminal-delta shape by task age and the c022_snr_* mechanism diagnostics before interpreting aggregate metrics; do not infer long-horizon or cross-seed robustness from single-seed 10ep screening.
 ### Do not repeat
   - (none reported)
+
+<!-- H6_KNOWLEDGE_DESIGN candidate=C022 sha=e2e023c48c10bc861f9f9b3aec6d05e53f31793a -->
+## C022 — candidate design knowledge (hypotheses, not yet validated) (2026-12-23T23:41:37Z)
+
+### Prior validated facts cited
+  - C021 10ep seed0 P0 signed deltas were +0.380/-0.260504/-5.55 with coverage 5/10; P3 were +0.400/+0.172290/-6.78 with coverage 10/20.
+  - C021 early terminal tasks were strongly negative (P0 task0 -6.3, task1 -3.5, task5 -2.4) while several newest tasks improved; no 30ep, 200ep or seed1 evidence exists.
+  - C015 passed 10ep with coverage 8/10 and 16/20 but failed 30ep with P0 d_F_last=-0.43 and coverage 5/10, P3 13/20.
+  - The current H6-AR old-space helper returns an SVD basis; C022 leaves that basis and active rank unchanged and changes only the mask weights.
+  - Server CPU verification passed 23 targeted tests plus final C022 recheck, py_compile and diff checks; these are implementation checks, not algorithmic validation.
+
+### New hypotheses (unvalidated)
+  - Raw-feature discriminative SNR on the exact returned SVD basis columns is a better routing-energy statistic than the inherited eigenvalue-derived weights.
+  - A non-collapsed mask reallocation can improve early/mid-chain terminal coverage without sacrificing A_inc or increasing forgetting.
+
+### Unresolved questions
+  - Does the actual projected-operator change improve P0/P3 terminal coverage at 10ep and survive 30ep/200ep?
+  - Do c022_snr_mask_l1, energy entropy and P_D_trace predict task-level coverage before long-horizon degradation?
+  - Is the remaining bottleneck weight allocation rather than basis direction, Gaussian transport or APG exposure?
+
+### Do not repeat
+  - Do not repeat C019 global affine or C021 local tangent covariance-closure substitution as an untried coverage fix.
+  - Do not treat generic lebt/apg/pgq activation counts, a config flag or in-memory-only fields as proof of mechanism benefit.
+  - Do not infer long-horizon or cross-seed robustness from 10ep seed0 or CPU unit tests.
+  - Do not modify protected Controller/tools/evaluator/dataset/B0/evidence files or launch worker-managed training/GPU jobs.
+
+
+<!-- H6_KNOWLEDGE_INCREMENT candidate=C022 stage=10ep verdict=ALGORITHM_GATE_FAILED sha=e2e023c48c10bc861f9f9b3aec6d05e53f31793a -->
+## C022 — 10ep: ALGORITHM_GATE_FAILED (2026-12-24T00:38:09Z)
+
+**Analysis summary:** C022 changed only the C015 parent's LEBT soft-mask statistic to raw-feature discriminative SNR on the returned basis columns. Its official 10ep seed0 screen produced six strictly positive aggregate deltas, but P3 terminal coverage was 15/20, below the required 16/20; P0 was 9/10. The terminal vectors show interspersed losses rather than an oldest-task-only failure. This rejects the specific sufficiency claim for the SNR mask, not every conceivable basis statistic and not the APG interaction direction. There is no C022 30ep, 200ep or seed1 evidence. C023 returns to C015 and tests an independent APG coordinate-consistency defect without inheriting C022.
+
+### Validated facts / experimental observations
+  - C022 candidate e2e023c48c10 has immutable 10ep evidence commit 127e21e4c549c4a6776c5df878b0abcc5afdfe6c, with a matching H6-AR identity and official result artifact.
+  - C022 P0 deltas were A_last +1.230, A_inc +0.3691269841, F_last +1.500 with terminal coverage 9/10; P3 deltas were +0.960, +0.5250667892, +0.260 with coverage 15/20.
+  - The only formal C022 gate reason was P3 terminal coverage 15/20 below 16/20. This is single-seed screening evidence, not robustness or statistical significance evidence.
+  - P0 terminal deltas were [3.1,0.5,1.9,0.8,1.7,1.9,3.5,0.0,0.8,-1.9]; P3 losses occurred at tasks 8,10,13,14,19 (zero-based), showing the failure was not confined to the earliest tasks.
+  - C022 kept the basis directions/rank and APG support-refresh mechanism, changing only LEBT mask weights. Its result therefore does not isolate an APG activity-state mechanism or prove that Fisher basis geometry is globally irrelevant.
+  - C018 previously tested local-Jacobian transport of APG activity covariance and failed 10ep P0 coverage 7/10. C023 does not repeat that Jacobian or Gaussian-closure approximation.
+  - In the C015 source, APG K persists across task boundaries while the encoder changes. EventCapture fast state is reset, but K and cached P are not; Gaussian support priors are separately rebuilt from stored statistics.
+### Falsified hypotheses
+  - C022's claim that replacing Fisher-eigenvalue mask weights by raw-feature SNR on actual returned columns is sufficient for strict 10ep coverage is falsified by P3 coverage 15/20 despite six positive aggregate deltas.
+  - The implicit inference that positive aggregate metric margins imply terminal task coverage is falsified again by C022.
+  - The hypothesis that C022's failure identifies an eigenvalue/SVD ordering causal defect is not established: no controlled causal comparison isolates that implementation detail.
+### Active but ineffective mechanisms
+  - C022's SNR spectral-mask reallocation was implemented on the active C015 routing path, but its resulting candidate was insufficient for P3 terminal coverage. Generic module activation cannot establish a useful mechanism effect.
+  - The inherited C015 APG support mechanism remained part of the candidate; C022 did not provide a controlled APG ablation, so no separate causal effectiveness claim is assigned to it from C022.
+### Short-horizon vs long-horizon behavior
+  - C022 has only 10ep seed0 results; no long-horizon result exists and no 30ep/200ep inference is made.
+  - C015 passed 10ep but failed 30ep with P0 coverage 5/10 and P3 13/20. C023 therefore requires both short-horizon dispatch and explicit long-horizon terminal coverage validation.
+  - C023's composition prediction is that stale-coordinate APG activity is removed at each boundary instead of being spectrally mixed with current-encoder activity. This is an exact reset hypothesis, not a claim that C018's approximate transport works.
+### Protocol P0 vs P3 differences
+  - C022 P0 passed the aggregate and coverage conditions, with its sole negative terminal task at the newest task; P3 failed coverage by one task with losses interspersed through the chain.
+  - The algorithm must not exploit these observed task positions or protocol labels. C023 uses only the existence of stored old-class sufficient statistics and is identical for P0/P3 and every budget.
+  - P3's thinner C022 F_last margin +0.260 makes a protection-for-plasticity exchange unacceptable; C023 retains C015 support-conditioned protection while removing only the stale activity metric.
+### Lessons
+  - Do not treat six positive aggregate deltas as success; terminal per-task coverage remains a binding independent constraint.
+  - Do not repeat C022's mask weighting or C018's J K J^T activity transport as if untried. A new candidate needs a different operator and a direct causal observable.
+  - The source-level distinction between Gaussian support state and activity covariance is essential: C023 resets only the latter, preserving C015 support weights, free-gain contraction, QMC-GC and training doses.
+  - Mechanism evidence must show boundary reset, subsequent nonzero current-encoder activity and retained support prior; a configuration switch or generic apg count is not enough.
+### Unresolved questions
+  - Does stale-coordinate APG K materially contribute to terminal coverage loss after C015, independently of Gaussian transport and LEBT geometry?
+  - Will resetting K preserve C015's 10ep margins while improving 30ep coverage, or release too much plasticity despite the retained support projector?
+  - Can a future exact encoder-metric correspondence be measured without introducing C018's rejected Jacobian approximation?
+### Recommended next research directions
+  - Controller should run only the standard 10ep P0/P3 seed0 verification for C023 and inspect h6_apg_boundary_metric_reset records before interpreting accuracy.
+  - Require reset_events to increment at each old-class boundary, K_trace_after=0, P_is_identity=1, task-end K_trace_after_learning>0 and support_prior_retained=1.
+  - Promote only on the full strict 10ep gate; subsequently require the same strict 30ep gate and the prescribed two-seed 200ep final acceptance, with full terminal task vectors.
+### Do not repeat
+  - Do not repeat C022's raw-SNR LEBT mask as a standalone coverage fix.
+  - Do not repeat C018's local-Jacobian APG K transport, covariance closure replacement, raw-displacement APG release, or global scalar separability gating as the new mechanism.
+  - Do not use task IDs, task positions, protocol-specific parameters, replay, future information or extra seeds.
+  - Do not claim single-seed screening as cross-seed robustness or infer long-horizon success from aggregate 10ep gains.
+  - Do not erase C015's Gaussian support prior when resetting APG activity; the two state channels must remain distinct.

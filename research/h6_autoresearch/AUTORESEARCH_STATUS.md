@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T05:59:49Z
+Generated (snapshot): 2026-12-24T06:00:18Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T05:58:31Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-24T05:59:31Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f8da25d84482` |
+| last_verified_live_commit (previous) | `6612da19b1d7` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 (80%) |
 
@@ -30,9 +30,9 @@ Generated (snapshot): 2026-12-24T05:59:49Z
 | candidate_code_sha | `3847c595e032c198d013200038b9063b2bf1dfbc` |
 | direction / hypothesis | C/transport_composition: frozen-D inverse-consistent QMC projection / The old-class QMC state recursion contains support-specific inverse inconsistency: the parent stores moments of Y=A_g(X) even when the already trained routed D_ |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T05:36:01Z", "candidate": "C027", "decision_id": "D0036", "evidence_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.6652103174603212, "P0.d_A_last": 1.3200000000000003, "P0.d_F_last": 1.1600000000000001, "P3.d_A_inc": 0.720532393045552, "P3.d_A_last": 0.6999999999999993, "P3.d_F_last": -1.0700000000000003}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-24T05:59:49Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `12ff07fbeb5f` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `12ff07fbeb5f` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -106,22 +106,22 @@ Generated (snapshot): 2026-12-24T05:59:49Z
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 
-## Latest events (last 12 of 2214)
+## Latest events (last 12 of 2220)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16636 | 2026-12-24T05:36:01Z | STATE_TRANSITION | C027 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16637 | 2026-12-24T05:36:01Z | CANDIDATE_ARCHIVED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16638 | 2026-12-24T05:36:03Z | STATE_TRANSITION | C027 | 10ep | None | DESIGNING_CANDIDATE |
-| 16639 | 2026-12-24T05:36:03Z | STATE_TRANSITION | C027 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 16640 | 2026-12-24T05:36:03Z | CANDIDATE_CREATED | C028 | 10ep | None | created |
-| 16641 | 2026-12-24T05:36:05Z | EVOLVE_TASK_QUEUED | C028 | 10ep | None | WAITING |
 | 16642 | 2026-12-24T05:36:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
 | 16643 | 2026-12-24T05:41:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
 | 16644 | 2026-12-24T05:58:53Z | RESEARCH_MEMORY_SYNC_PENDING | C028 | 10ep | None | SYNC_PENDING |
 | 16645 | 2026-12-24T05:58:53Z | POSTMORTEM_RECORDED | C027 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16646 | 2026-12-24T05:58:53Z | AGENT_OUTPUT_RECEIVED | C028 | 10ep | None | structured_output |
 | 16647 | 2026-12-24T05:59:49Z | CANDIDATE_CODE_COMMITTED | C028 | 10ep | None | IMPLEMENTATION_READY |
+| 16648 | 2026-12-24T05:59:51Z | STATE_TRANSITION | C028 | 10ep | None | RUNNING_10EP |
+| 16649 | 2026-12-24T05:59:51Z | CELL_QUEUED | C028 | 10ep | P0_s0 | QUEUED |
+| 16650 | 2026-12-24T05:59:51Z | CELL_STARTED | C028 | 10ep | P0_s0 | RUNNING |
+| 16651 | 2026-12-24T05:59:51Z | CELL_QUEUED | C028 | 10ep | P3_s0 | QUEUED |
+| 16652 | 2026-12-24T05:59:51Z | CELL_STARTED | C028 | 10ep | P3_s0 | RUNNING |
+| 16653 | 2026-12-24T05:59:51Z | STAGE_STARTED | C028 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

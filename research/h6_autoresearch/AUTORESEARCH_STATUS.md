@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T07:11:13Z
+Generated (snapshot): 2026-12-24T07:12:13Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-24T07:11:13Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T07:10:34Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T07:12:04Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `a987ebe9fe1b` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff4a666ea63e009d01406a53c5f1d96e4c0d3fc9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4270bbf75e50a6074ec1b2e01cff34e21ef44c67:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
 ## Current candidate & experiment
@@ -108,11 +108,10 @@ Generated (snapshot): 2026-12-24T07:11:13Z
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 | D0037 | 2026-12-24T06:31:57Z | C028 | 10ep | ALGORITHM_GATE_FAILED | 2 | `d6221c717800` |
 
-## Latest events (last 12 of 2263)
+## Latest events (last 12 of 2264)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16685 | 2026-12-24T06:52:08Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 | 16686 | 2026-12-24T06:53:05Z | LIVE_SYNC_VERIFIED | C029 | 10ep | None | SYNCED |
 | 16687 | 2026-12-24T07:05:54Z | RESEARCH_MEMORY_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 | 16688 | 2026-12-24T07:05:54Z | POSTMORTEM_RECORDED | C028 | 10ep | None | KNOWLEDGE_APPENDED |
@@ -124,6 +123,7 @@ Generated (snapshot): 2026-12-24T07:11:13Z
 | 16694 | 2026-12-24T07:06:34Z | CELL_QUEUED | C029 | 10ep | P3_s0 | QUEUED |
 | 16695 | 2026-12-24T07:06:34Z | CELL_STARTED | C029 | 10ep | P3_s0 | RUNNING |
 | 16696 | 2026-12-24T07:06:34Z | STAGE_STARTED | C029 | 10ep | None | RUNNING |
+| 16697 | 2026-12-24T07:12:51Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

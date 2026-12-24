@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
- "candidate_direction": "F/open_direction: neutral-birth reactivation-Ca readout",
- "candidate_hypothesis": "Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dormant bounded readout in a neutral way, improving broad terminal retention without changing acquisition gradients or systematically penalizing new tasks.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
-    "updated_utc": "2026-12-24T16:35:37Z"
+    "updated_utc": "2026-12-24T16:35:58Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,50 +58,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
-    "updated_utc": "2026-12-24T16:35:37Z"
+    "updated_utc": "2026-12-24T16:35:58Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "ARCHIVING_30EP",
- "current_candidate": "C035",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C036",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 0.26818650793650534, \"d_A_last\": 0.01999999999999602, \"d_F_last\": -0.4299999999999997}, \"P3\": {\"d_A_inc\": 0.3458424192336693, \"d_A_last\": 1.3499999999999979, \"d_F_last\": 0.27999999999999936}}",
  "current_protocol": "P3",
  "current_seed": 0,
- "current_stage": "30ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T16:35:30Z",
+ "current_stage": "10ep",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-24T16:36:00Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T15:48:47Z",
+  "at": "2026-12-24T16:35:58Z",
   "candidate": "C035",
-  "decision_id": "D0044",
-  "evidence_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536",
-  "gate_pass": true,
+  "decision_id": "D0045",
+  "evidence_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
+  "gate_pass": false,
   "gate_policy": "v3_strict",
-  "stage": "10ep",
+  "stage": "30ep",
   "vector": {
-   "P0.d_A_inc": 0.46909523809523535,
-   "P0.d_A_last": 1.4399999999999977,
-   "P0.d_F_last": 1.7300000000000004,
-   "P3.d_A_inc": 0.9093623930678909,
-   "P3.d_A_last": 1.9399999999999995,
-   "P3.d_F_last": 0.7400000000000002
+   "P0.d_A_inc": 0.26818650793649823,
+   "P0.d_A_last": 0.01999999999999602,
+   "P0.d_F_last": -0.4299999999999997,
+   "P3.d_A_inc": 0.3458424192336693,
+   "P3.d_A_last": 1.3499999999999979,
+   "P3.d_F_last": 0.27999999999999936
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T16:35:37Z",
- "last_verified_evidence_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536",
- "last_verified_live_commit": "1f5e027001f2aca65cce49fb3bb99d7b8ecdbc3b",
- "last_verified_sync_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536",
+ "last_updated_utc": "2026-12-24T16:36:15Z",
+ "last_verified_evidence_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
+ "last_verified_live_commit": "c5e278098b6725a3ea13e2c62168fba09c5d837f",
+ "last_verified_sync_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -111,8 +111,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 16962,
- "snapshot_seq": 875,
+ "snapshot_event_seq": 16978,
+ "snapshot_seq": 876,
  "stage_seed_policy": {
   "10ep": [
    0

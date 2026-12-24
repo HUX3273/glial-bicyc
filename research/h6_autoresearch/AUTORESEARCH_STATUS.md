@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:47:53Z
+Generated (snapshot): 2026-12-24T02:48:47Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T02:47:53Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T02:47:27Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:47:57Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `bea6f36733a6` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `f6a65c131862` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ccd90eb879b727b834486f3cf23698d7868bf990:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -104,11 +104,10 @@ Generated (snapshot): 2026-12-24T02:47:53Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2105)
+## Latest events (last 12 of 2106)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16527 | 2026-12-24T02:36:01Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 | 16528 | 2026-12-24T02:37:32Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16529 | 2026-12-24T02:46:58Z | RESEARCH_MEMORY_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16530 | 2026-12-24T02:46:58Z | POSTMORTEM_RECORDED | C024 | 10ep | None | KNOWLEDGE_APPENDED |
@@ -120,6 +119,7 @@ Generated (snapshot): 2026-12-24T02:47:53Z
 | 16536 | 2026-12-24T02:47:53Z | CELL_QUEUED | C025 | 10ep | P3_s0 | QUEUED |
 | 16537 | 2026-12-24T02:47:53Z | CELL_STARTED | C025 | 10ep | P3_s0 | RUNNING |
 | 16538 | 2026-12-24T02:47:53Z | STAGE_STARTED | C025 | 10ep | None | RUNNING |
+| 16539 | 2026-12-24T02:48:47Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C023 (direction E): the feature encoder is retrained at every task,
+    # while APG's activity covariance K keeps using the coordinates of the
+    # previous encoder.  Discard that cross-frame activity statistic at each
+    # nonempty old-class boundary.  Unlike C018, do not approximate its
+    # transport with a local Jacobian.  Stored Gaussian support and the
+    # support-conditioned old-class projector remain unchanged.
+    use_apg_boundary_metric_reset: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

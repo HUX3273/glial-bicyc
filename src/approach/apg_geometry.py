@@ -235,6 +235,28 @@ class APG:
         self.support_basis = np.ascontiguousarray(q)
         self.support_confidence = np.clip(c, 0.0, 1.0).astype(np.float64)
 
+    def reset_activity_metric(self) -> Dict[str, float]:
+        """Discard activity statistics from the preceding feature encoder.
+
+        C023 does not transport ``K`` through an approximate A-map Jacobian.
+        The encoder changes across a task, so the old activity covariance has
+        no exact representation in the new coordinates.  Reset only that
+        activity metric and its cached preconditioner.  The calibrated
+        Gaussian support prior, cadence, step counter, time constants and
+        support-prior diagnostics all belong to a different H6 state channel
+        and are deliberately preserved.
+        """
+        before_trace = float(np.trace(self.K))
+        if self.K.shape != (self.dim, self.dim):
+            raise ValueError("APG activity metric has an invalid shape")
+        if not (np.isfinite(self.K).all() and np.isfinite(self._P).all()):
+            raise ValueError("cannot reset a non-finite APG state")
+        self.K = np.zeros((self.dim, self.dim), dtype=np.float64)
+        self._P = np.eye(self.dim, dtype=np.float64)
+        self.support_trace_fraction_last = 0.0
+        self.support_free_gain_removed_last = 0.0
+        return {"trace_before": before_trace, "trace_after": 0.0}
+
     def form(self, h_batch: np.ndarray, q: np.ndarray, extra: Optional[np.ndarray] = None) -> None:
         """Accumulate event-gated covariance from one batch.
 

@@ -146,6 +146,10 @@ class Appr(LEBTAppr, APGAppr):
         self._h6_apg_pold_weights = None
         self._h6_apg_support_install_events = 0
         self._h6_apg_support_install_attempts = 0
+        # C023: the encoder-coordinate activity metric cannot persist across
+        # tasks without an approximation.  Reset it only at actual old-class
+        # boundaries; the support prior and old-class projector are untouched.
+        self._h6_apg_metric_reset_events = 0
         # FSCCL-20: optional bounded state-conditioned controller.  When the
         # env var is unset the H6 path is unchanged.
         self._glia = None
@@ -243,9 +247,45 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_glia40", None) is not None:
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
+        self._reset_apg_activity_metric(t)
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+
+    def _reset_apg_activity_metric(self, t):
+        """Reset stale activity coordinates while retaining support protection.
+
+        This hook runs after LEBT/APG's normal task-boundary processing and
+        before C015 installs the support prior.  It is inert outside H6-AR's
+        opt-in switch.  At a nonempty old-class boundary an uninitialized APG
+        object would indicate broken dispatch, not an acceptable no-op.
+        """
+        _hooks = getattr(self, "_h6_hooks", None)
+        if (_hooks is None or _hooks.cfg is None
+                or not getattr(_hooks.cfg, "use_apg_boundary_metric_reset", False)):
+            return
+        _apg = getattr(self, "_apg", None)
+        _n_old = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+        if _apg is None:
+            if int(t) > 0 and _n_old > 0:
+                raise RuntimeError("C023 metric reset requires an initialized APG state")
+            return
+        _info = _apg.reset_activity_metric()
+        if int(t) > 0 and _n_old > 0:
+            self._h6_apg_metric_reset_events += 1
+        self._apg_prev_P = None
+        self._apg_emit({
+            "event": "h6_apg_boundary_metric_reset",
+            "phase": "boundary",
+            "task": int(t),
+            "reset_events": int(self._h6_apg_metric_reset_events),
+            "old_class_count": int(_n_old),
+            "K_trace_before": float(_info["trace_before"]),
+            "K_trace_after": float(_info["trace_after"]),
+            "P_is_identity": int(np.array_equal(
+                _apg.operator(), np.eye(int(_apg.dim), dtype=np.float64))),
+            "support_prior_retained": int(_apg.support_basis is not None),
+        })
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -444,6 +484,17 @@ class Appr(LEBTAppr, APGAppr):
                 "pold_weight_mean": float(np.mean(_pold_w)) if _pold_w is not None else 0.0,
                 "pold_weight_std": float(np.std(_pold_w)) if _pold_w is not None else 0.0,
                 "pold_weight_max": float(np.max(_pold_w)) if _pold_w is not None else 0.0,
+            })
+        if (_hooks is not None and getattr(_hooks.cfg, "use_apg_boundary_metric_reset", False)
+                and _apg is not None):
+            self._apg_emit({
+                "event": "h6_apg_boundary_metric_reset",
+                "phase": "task_end",
+                "task": int(t),
+                "reset_events": int(self._h6_apg_metric_reset_events),
+                "K_trace_after_learning": float(np.trace(_apg.K)),
+                "support_prior_retained": int(_apg.support_basis is not None),
+                "refresh_count": int(getattr(_apg, "refresh_count", 0)),
             })
         # R346: optional boundary-capsule writer (diagnostic sidecar only).
         _cap = getattr(self, "_r346_capsule_stage", None)

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T03:59:22Z
+Generated (snapshot): 2026-12-24T03:59:57Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T03:59:22Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T03:57:56Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T03:58:56Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `869d6f73c843` |
+| last_verified_live_commit (previous) | `5a709a96e223` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T03:59:22Z
 
 | field | value |
 |---|---|
-| current_candidate | **C025** |
+| current_candidate | **C026** |
 | parent_candidate | C015 |
-| candidate_code_sha | `b9678c46573e6a572f5d1bfbaf1c94dea37386dc` |
-| direction / hypothesis | a_map_continuity / C005's unconditional A-map momentum carry and C020's scalar-gated carry both failed because a direction-uniform transported velocity acts on every feature direc |
+| candidate_code_sha | `e17aab53bcdf5b41f554ab1d110deca33378c1b9` |
+| direction / hypothesis | C/transport_composition: nonlinear QMC Jensen-mean closure / Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gauss |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T03:59:22Z
 | C023 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C024 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C025 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C026 | transport_composition | agent_waiting | - | - | - |  |
+| C026 | C/transport_composition: nonlinear QMC Jensen-mean closure | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -104,11 +104,10 @@ Generated (snapshot): 2026-12-24T03:59:22Z
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 
-## Latest events (last 12 of 2148)
+## Latest events (last 12 of 2149)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16570 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16571 | 2026-12-24T03:23:32Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
 | 16572 | 2026-12-24T03:37:26Z | STATE_TRANSITION | C026 | 10ep | None | RECOVERING |
 | 16573 | 2026-12-24T03:37:26Z | CONTROLLER_STARTED | C026 | 10ep | None | RECOVERING |
@@ -120,6 +119,7 @@ Generated (snapshot): 2026-12-24T03:59:22Z
 | 16579 | 2026-12-24T03:59:22Z | RESEARCH_MEMORY_SYNC_PENDING | C026 | 10ep | None | SYNC_PENDING |
 | 16580 | 2026-12-24T03:59:22Z | POSTMORTEM_RECORDED | C025 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16581 | 2026-12-24T03:59:22Z | AGENT_OUTPUT_RECEIVED | C026 | 10ep | None | structured_output |
+| 16582 | 2026-12-24T03:59:57Z | CANDIDATE_CODE_COMMITTED | C026 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

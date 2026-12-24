@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b9678c46573e6a572f5d1bfbaf1c94dea37386dc",
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "C005's unconditional A-map momentum carry and C020's scalar-gated carry both failed because a direction-uniform transported velocity acts on every feature direction, including well-protected old-class directions. C025 transports only the support-released component of the terminal A-map SGD momentum: the C015 complement projector S_c=I-Q diag(c) Q^T is a PSD contraction that is near identity on weakly supported directions and near zero on well-protected old directions. Carrying v_carried=S_c v preserves beneficial optimizer continuity exactly where the previous velocity cannot harm well-kept old classes while discarding the velocity components that would drag protected old Gaussians, improving terminal task coverage without a global plasticity/retention trade.",
+ "candidate_code_sha": "e17aab53bcdf5b41f554ab1d110deca33378c1b9",
+ "candidate_direction": "C/transport_composition: nonlinear QMC Jensen-mean closure",
+ "candidate_hypothesis": "Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gaussianised and can compound across boundaries. C026 tests whether removing only that first-moment increment reduces old-centre composition drift and terminal coverage loss while preserving nonlinear covariance/support information and current-task plasticity. This is a curvature-free closure hypothesis, not an assertion that A(mu) is the exact probabilistic mean for general nonlinear A.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C025",
+ "current_candidate": "C026",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T03:58:56Z",
+ "heartbeat_utc": "2026-12-24T03:59:56Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T03:59:22Z",
+ "last_updated_utc": "2026-12-24T03:59:58Z",
  "last_verified_evidence_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442",
- "last_verified_live_commit": "869d6f73c843494f858118be54ebf1f6d424bcb0",
+ "last_verified_live_commit": "5a709a96e22306d8eca327954fe9e7db41b9a187",
  "last_verified_sync_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16581,
- "snapshot_seq": 339,
+ "snapshot_event_seq": 16582,
+ "snapshot_seq": 340,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T00:38:13Z
+Generated (snapshot): 2026-12-24T00:38:42Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5761ae9f29f34a738d3e413e885988b8` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T00:36:39Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-24T00:38:09Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3c1307d7a509` |
+| last_verified_live_commit (previous) | `e76a45743720` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,14 +25,14 @@ Generated (snapshot): 2026-12-24T00:38:13Z
 
 | field | value |
 |---|---|
-| current_candidate | **C022** |
+| current_candidate | **C023** |
 | parent_candidate | C015 |
-| candidate_code_sha | `e2e023c48c10bc861f9f9b3aec6d05e53f31793a` |
-| direction / hypothesis | lebt_basis_geometry / C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum |
+| candidate_code_sha | `aaf23f6dde2a2361e1e280255affb47380debaf5` |
+| direction / hypothesis | apg_long_horizon / APG's persistent activity covariance K is measured in the feature coordinates of the preceding encoder but consumed after the backbone changes. Resetting K and  |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T00:16:28Z", "candidate": "C022", "decision_id": "D0031", "evidence_commit": "127e21e4c549c4a6776c5df878b0abcc5afdfe6c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.3691269841269822, "P0.d_A_last": 1.2300000000000004, "P0.d_F_last": 1.5, "P3.d_A_inc": 0.5250667892049492, "P3.d_A_last": 0.9600000000000009, "P3.d_F_last": 0.2599999999999998}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-24T00:38:13Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `e2e023c48c10` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `e2e023c48c10` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T00:38:13Z
 | C020 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C021 | transport_composition | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.2605); P0.d_F_last not > 0 (-5.5500); P |
 | C022 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C023 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C023 | apg_long_horizon | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -101,22 +101,22 @@ Generated (snapshot): 2026-12-24T00:38:13Z
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 
-## Latest events (last 12 of 2019)
+## Latest events (last 12 of 2026)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16441 | 2026-12-24T00:16:31Z | CANDIDATE_CREATED | C023 | 10ep | None | created |
-| 16442 | 2026-12-24T00:16:32Z | EVOLVE_TASK_QUEUED | C023 | 10ep | None | WAITING |
-| 16443 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | RECOVERING |
-| 16444 | 2026-12-24T00:16:38Z | CONTROLLER_STARTED | C023 | 10ep | None | RECOVERING |
-| 16445 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | IDLE |
-| 16446 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | DESIGNING_CANDIDATE |
-| 16447 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16448 | 2026-12-24T00:16:38Z | EVOLVE_TASK_WAITING | C023 | 10ep | None | WAITING |
 | 16449 | 2026-12-24T00:26:57Z | EVOLVE_TASK_WAITING | C023 | 10ep | None | WAITING |
 | 16450 | 2026-12-24T00:38:13Z | RESEARCH_MEMORY_SYNC_PENDING | C023 | 10ep | None | SYNC_PENDING |
 | 16451 | 2026-12-24T00:38:13Z | POSTMORTEM_RECORDED | C022 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16452 | 2026-12-24T00:38:13Z | AGENT_OUTPUT_RECEIVED | C023 | 10ep | None | structured_output |
+| 16453 | 2026-12-24T00:38:22Z | CANDIDATE_CODE_COMMITTED | C023 | 10ep | None | IMPLEMENTATION_READY |
+| 16454 | 2026-12-24T00:38:24Z | STATE_TRANSITION | C023 | 10ep | None | RUNNING_10EP |
+| 16455 | 2026-12-24T00:38:24Z | CELL_QUEUED | C023 | 10ep | P0_s0 | QUEUED |
+| 16456 | 2026-12-24T00:38:24Z | CELL_STARTED | C023 | 10ep | P0_s0 | RUNNING |
+| 16457 | 2026-12-24T00:38:24Z | CELL_QUEUED | C023 | 10ep | P3_s0 | QUEUED |
+| 16458 | 2026-12-24T00:38:24Z | CELL_STARTED | C023 | 10ep | P3_s0 | RUNNING |
+| 16459 | 2026-12-24T00:38:24Z | STAGE_STARTED | C023 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

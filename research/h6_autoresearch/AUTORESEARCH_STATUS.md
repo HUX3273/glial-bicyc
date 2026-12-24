@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T14:22:14Z
+Generated (snapshot): 2026-12-24T14:22:55Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
-| controller_status | **STOPPED** |
-| heartbeat_utc | 2026-12-24T14:20:22Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-24T14:22:55Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `bf35ce6f337f` |
+| last_verified_live_commit (previous) | `856189bbad5f` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%) |
 
@@ -31,11 +31,11 @@ Generated (snapshot): 2026-12-24T14:22:14Z
 | direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| cells completed / total | **2 / 0** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-24T14:21:11Z", "candidate": "C034", "decision_id": "D0043", "evidence_commit": "fce0e70f667673124562e0743fab327f30736663", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.42083730158730503, "P0.d_A_last": 1.3099999999999987, "P0.d_F_last": 1.7100000000000009, "P3.d_A_inc": 0.8557357424137635, "P3.d_A_last": 1.5700000000000003, "P3.d_F_last": 0.2699999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-24T14:21:11Z", "candidate": "C034", "decision_id": "D0043", "evidence_commit": "fce0e70f667673124562e0743fab327f30736663", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 13/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.42083730158730503, "P0.d_A_last": 1.3099999999999987, "P0.d_F_last": 1.7100000000000009, "P3.d_A_inc": 0.8557357424137635, "P3.d_A_last": 1.5700000000000003, "P3.d_F_last": 0.2699999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `fce0e70f6676` |
 
 ### Cells (10ep)
@@ -113,12 +113,10 @@ Generated (snapshot): 2026-12-24T14:22:14Z
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 | D0043 | 2026-12-24T14:21:11Z | C034 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fce0e70f6676` |
 
-## Latest events (last 12 of 2480)
+## Latest events (last 12 of 2482)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16902 | 2026-12-24T14:21:11Z | DECISION_RECORDED | C034 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16903 | 2026-12-24T14:21:11Z | GATE_FAILED | C034 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16904 | 2026-12-24T14:21:11Z | STATE_TRANSITION | C034 | 10ep | None | EVALUATING_10EP_GATE |
 | 16905 | 2026-12-24T14:21:11Z | STATE_TRANSITION | C034 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16906 | 2026-12-24T14:21:11Z | CANDIDATE_ARCHIVED | C034 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -129,6 +127,8 @@ Generated (snapshot): 2026-12-24T14:22:14Z
 | 16911 | 2026-12-24T14:21:18Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
 | 16912 | 2026-12-24T14:22:14Z | STATE_TRANSITION | C035 | 10ep | None | STOPPED |
 | 16913 | 2026-12-24T14:22:14Z | CONTROLLER_STOPPED | C035 | 10ep | None | STOPPED |
+| 16914 | 2026-12-24T14:22:55Z | STATE_TRANSITION | C035 | 10ep | None | RECOVERING |
+| 16915 | 2026-12-24T14:22:55Z | CONTROLLER_STARTED | C035 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

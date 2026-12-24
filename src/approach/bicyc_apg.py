@@ -46,6 +46,7 @@ from approach.apg_geometry import (
     discriminative_basis,
     restrict_to_basis,
     route_gradient,
+    route_transport_conflict_gradient,
 )
 
 
@@ -137,6 +138,7 @@ class Appr(OfficialAppr):
         # 'routing off' could not be verified.  Write-only.
         self._routed_batches = 0
         self._route_calls = 0
+        self._c034_reset_task()
         self.apg_onset = str(os.environ.get("GLIA_APG_ONSET", "fixed") or "fixed")
         # C29: >= 0 enables the subspace restriction; the value is the rank cap
         # (0 = use the full old-class span).  -1 keeps the frozen full-space operator.
@@ -236,10 +238,68 @@ class Appr(OfficialAppr):
             self._glia40.attach_layer_hooks(self.model)
 
     # ------------------------------------------------------------ task hooks
+    def _c034_enabled(self) -> bool:
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        return bool(getattr(cfg, "use_apg_transport_conflict_projection", False))
+
+    def _c034_reset_task(self) -> None:
+        self._c034_task = {
+            "calls": 0.0,
+            "rows": 0.0,
+            "active_rows": 0.0,
+            "removed_norm": 0.0,
+            "plastic_before": 0.0,
+            "plastic_after": 0.0,
+            "transport_norm": 0.0,
+            "post_dot_violation": 0.0,
+        }
+
+    def _c034_accumulate(self, probe_cls: dict) -> None:
+        if not self._c034_enabled():
+            return
+        if "c034_transport_conflict_calls" not in probe_cls:
+            return
+        ledger = self._c034_task
+        ledger["calls"] += float(probe_cls["c034_transport_conflict_calls"])
+        ledger["rows"] += float(probe_cls["c034_transport_conflict_rows"])
+        ledger["active_rows"] += float(probe_cls["c034_transport_conflict_active_rows"])
+        ledger["removed_norm"] += float(probe_cls["c034_transport_conflict_removed_norm"])
+        ledger["plastic_before"] += float(probe_cls["c034_transport_conflict_plastic_norm_before"])
+        ledger["plastic_after"] += float(probe_cls["c034_transport_conflict_plastic_norm_after"])
+        ledger["transport_norm"] += float(probe_cls["c034_transport_conflict_transport_norm"])
+        ledger["post_dot_violation"] = max(
+            float(ledger["post_dot_violation"]),
+            float(probe_cls["c034_transport_conflict_post_dot_violation"]),
+        )
+
+    def _c034_task_end_record(self, t: int) -> dict:
+        x = self._c034_task
+        rows = float(x["rows"])
+        before = float(x["plastic_before"])
+        return {
+            "event": "h6_c034_transport_conflict",
+            "phase": "task_end",
+            "task": int(t),
+            "c034_inherited_task_gate_open": bool(t > 0 and self._apg_gate_open(t)),
+            "c034_transport_conflict_calls": float(x["calls"]),
+            "c034_transport_conflict_rows": rows,
+            "c034_transport_conflict_active_rows": float(x["active_rows"]),
+            "c034_transport_conflict_removed_norm": float(x["removed_norm"]),
+            "c034_transport_conflict_plastic_norm_before": before,
+            "c034_transport_conflict_plastic_norm_after": float(x["plastic_after"]),
+            "c034_transport_conflict_transport_norm": float(x["transport_norm"]),
+            "c034_transport_conflict_post_dot_violation": float(x["post_dot_violation"]),
+            "c034_transport_conflict_fraction": float(x["active_rows"]) / max(rows, 1.0),
+            "c034_transport_conflict_norm_ratio": float(x["plastic_after"]) / max(before, 1e-12),
+        }
+
+    # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
         super().pre_train_process(t, trn_loader)
         if self.apg_mode == "off":
             return
+        self._c034_reset_task()
 
         if t == 0:
             # The loader here is the un-rotated task loader (batch size 256).
@@ -417,6 +477,14 @@ class Appr(OfficialAppr):
         probe_kd: Dict[str, float] = {}
         handles = []
 
+        if self._c034_enabled():
+            if self.apg_mode != "plastic":
+                raise RuntimeError("C034 requires the transport-aware plastic APG branch")
+            features_cls, features_kd = route_transport_conflict_gradient(
+                features, P, probe_cls=probe_cls, probe_kd=probe_kd, eps=1e-12
+            )
+            return features_cls, features_kd, probe_cls, probe_kd, handles
+
         if self.apg_mode == "all":
             features_cls = route_gradient(features, P, probe_cls)
             features_kd = route_gradient(features, P, probe_kd)
@@ -576,6 +644,18 @@ class Appr(OfficialAppr):
         if self._apg_group_metrics is not None:
             rec["param_groups"] = self._apg_group_metrics
         self._apg_prev_P = P_np.copy()
+        for key in (
+            "c034_transport_conflict_calls",
+            "c034_transport_conflict_rows",
+            "c034_transport_conflict_active_rows",
+            "c034_transport_conflict_removed_norm",
+            "c034_transport_conflict_plastic_norm_before",
+            "c034_transport_conflict_plastic_norm_after",
+            "c034_transport_conflict_transport_norm",
+            "c034_transport_conflict_post_dot_violation",
+        ):
+            if key in probe_cls:
+                rec[key] = float(probe_cls[key])
         return rec
 
     # --------------------------------------------------------- Stage A probe
@@ -975,6 +1055,7 @@ class Appr(OfficialAppr):
                     for handle in handles:
                         handle.remove()
 
+                self._c034_accumulate(probe_cls)
                 torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
                 self._apg_capture_postclip(param_groups)
                 _glia_lr = (float(self._glia_action.get("lr_mult", 1.0))
@@ -1096,6 +1177,8 @@ class Appr(OfficialAppr):
             "P_fro_norm": float(np.linalg.norm(self._current_operator(), ord="fro")),
             "q_last_mean": float(self._apg_last_q.mean()) if self._apg_last_q is not None else 0.0,
         })
+        if self._c034_enabled():
+            self._apg_emit(self._c034_task_end_record(t))
         # Diagnostic oracle for the *next* tasks: after this task is fully
         # trained, keep a few of its validation images so R_old can be measured
         # on actual A(z), not on frozen class means.  Never used in training.

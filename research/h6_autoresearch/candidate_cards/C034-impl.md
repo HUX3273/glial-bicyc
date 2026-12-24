@@ -1,0 +1,37 @@
+# C034: Per-sample transport-conflict projection for APG
+
+## Scientific hypothesis
+
+C034 tests whether the transport-aware H6 update `P^T g_plastic + g_transport` can be improved by projecting only the APG-routed plastic component onto the non-conflicting half-space of the current transport gradient. For each sample with `d=<P^Tg_plastic,g_transport><0`, set `g_safe=P^Tg_plastic-(d/||g_transport||²)g_transport`; otherwise leave it unchanged. This is the minimum-norm correction, gives `<g_safe,g_transport>≥0`, and never increases plastic-gradient norm.
+
+## Failure model and historical evidence
+
+C033 retained six positive 10ep aggregates but failed P3 terminal coverage at 14/20. Relative to C015 it gained only slightly on P0 while losing 0.44 P3 A_last, 0.41 d_F_last and two covered tasks. Its bundle contains generic module counts rather than the intended C033 transport records, so a stronger centre-Jacobian causal attribution is not possible. C015 itself failed 30ep coverage, while C008, C018, C023 and C024 showed that monotone exposure, APG K transport/reset and static current-class release are not sufficient. The new Failure Model is update-level plastic/transport opposition; it is a testable hypothesis, not a proven cause of C033.
+
+## Mechanism and mathematical design
+
+Keep P, K, support calibration, losses, A-map/QMC-GC state, clipping and readout unchanged. Replace only the two separate feature-backward routes with a dual-output identity autograd node on eligible H6-AR batches. After inherited APG multiplication, project each negative row independently and return `g_safe+g_transport` to the backbone. Zero transport and non-conflicting rows are unchanged. The feature-space first-order transport change is no worse than transport alone; no parameter-space or nonconvex global guarantee is claimed. Added work is O(BD), with no second backward and no persistent algorithm state.
+
+## Causal path and non-redundancy
+
+Removing local opposition should reduce accumulated old-task damage while retaining non-conflicting acquisition components, improving terminal coverage without a growing exposure gain. Unlike C008/C009/C014/C015, there is no scalar exposure or confidence reweighting; unlike C018/C023, K is untouched; unlike C024, no static class subspace is removed; unlike C027, no cycle target/gradient path is added; unlike C033, no covariance or C_slow transport occurs. The decision uses only current-batch gradients already present in H6.
+
+## Falsifiable predictions
+
+Eligible runs are scientifically tested only when exact task-end JSONL shows calls and active rows, near-zero post-dot violation and `plastic_norm_after<=before`. P0 is expected to retain at least 8/10 and P3 to recover toward at least 16/20 while all six matched-B0 deltas remain positive. If active projection leaves P3 at or below 14/20, or if strong norm suppression coincides with A_inc/newest-task deterioration, the mechanism is falsified for this parent. At 30ep/200ep, oldest-half terminal loss should decline without progressive plastic-norm collapse; negative long-budget aggregate deltas or either seed below coverage rejects the long-horizon prediction. Zero active rows means untested, not a prepromotion guard failure; externally cleaned official JSONL means activation is unverified.
+
+## Verification plan
+
+Use closed-form conflicting/aligned/zero rows, a batch-cancellation counterexample, non-identity-P autograd, norm/idempotence/scale checks, default-off and inherited-gate parity, dtype/device and fail-closed tests, and exact telemetry oracles. The card's Controller guard is exactly `activation_counts=["apg","lebt"]`, `effect_counters={}`; verify it against a real four-key diag_counts fixture. Run inherited APG/C015/PGQ regressions without rewriting expectations. Keep engineering JSONL samples outside the worktree under `_evidence_<task_id>/`. For official postmortems, follow each result.json per-seed `run_dir` to `diag/apg_s<seed>.jsonl` and read `h6_c034_transport_conflict` task-end records. GitHub retains only pgq/pgq_eval/lebt/apg line counts: `apg>0` and line-count deltas are not C034 activation evidence. Formal evaluation and Gate remain Controller-owned.
+
+<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "On eligible H6-AR batches, the minimum-norm projection q=h-(<h,t>/||t||^2)t for each negative APG-routed plastic/transport row will make <q,t> nonnegative without increasing plastic norm. Returning q+t only to the backbone should reduce repeated transport damage and improve terminal coverage. Candidate-specific activation is assessed separately from exact task-end records in the server run_dir APG JSONL.", "falsifier": "If exact run_dir APG JSONL shows active rows and valid post-dot/norm behavior but strict coverage or any canonical delta fails, especially P3<=14/20, the screening hypothesis is falsified for this parent. Strong norm suppression with A_inc/newest-task decline falsifies plasticity preservation; long-budget age-tail loss or either seed below coverage falsifies robustness. Zero active rows means untested, not a prepromotion guard failure. Missing JSONL after external run_dir cleanup means activation evidence is unavailable.", "activation_counts": ["apg", "lebt"], "effect_counters": {}} -->
+
+## Engineering verification record (outer Research Engineer)
+
+- Base SHA: `ed63fae6a767fac3e65b35af2155961e6e819f52`.
+- Modified/new payload files: 5 (4 under `src/approach/`, 1 new test under `tests/`); SHA256 verified on clean server copy (`SHA256_ALL_OK`).
+- Command 1: `timeout 600 /home/hxz/miniconda3/envs/jittor_env/bin/python -m unittest -v tests.test_h6_c034_transport_conflict` -> exit 0, `Ran 13 tests in 2.671s — OK` (CPU + short float32 CUDA small-tensor test; no training).
+- Command 2: `timeout 600 /home/hxz/miniconda3/envs/jittor_env/bin/python -m unittest -v tests.test_h6_c015_support_pold_calibration tests.test_h6_c009_separability_apg_exposure tests.test_apg_onset tests.test_apg_refresh_cadence tests.test_apg_subspace tests.test_r341_pgq tests.test_scope_inert tests.test_official_metrics tests.test_h6_ar_foundation tests.test_h6_autoresearch_reliability.TestFailureClassification tests.test_h6_autoresearch_reliability.TestMechanismEvidence tests.test_h6_autoresearch_reliability.TestReportAndConfig` -> exit 1, `Ran 55 tests in 3.527s — FAILED (failures=2)`; both failures are bit-identical to base-clean baseline (`Ran 5 tests in 0.011s — FAILED (failures=2)`): stale `test_h6_ar_foundation.test_variant_registered_and_equal_to_clean_foundation` and stale `test_h6_autoresearch_reliability.TestReportAndConfig.test_config_is_2seed_p0_p3_with_v2_gates`. No historical test was edited.
+- Sample C034 JSONL: `_evidence_evolve_C034_01_02c296e8/sample_jsonl/on_apg_s0.jsonl` (8 lines, 1 `h6_c034_transport_conflict` task_end record: calls=4, rows=32, active_rows=10, post_dot_violation=2.546585164964199e-10, fraction=0.3125, norm_ratio=0.9824303848432132) and `off_apg_s0.jsonl` (7 lines, 0 C034 records).
+- Full logs: `D:/Desktop/H6 generalization/_test_evolve_C034_01_02c296e8_r5.log`, `D:/Desktop/H6 generalization/_test_evolve_C034_01_02c296e8_baseline.log`. SHA256 manifest: `D:/Desktop/H6 generalization/_test_evolve_C034_01_02c296e8_payload.sha256.json` (copied to `_evidence_evolve_C034_01_02c296e8/`).
+- Design consistency check: `D:/Desktop/H6 generalization/_evidence_evolve_C034_01_02c296e8/design_consistency_check.md`.

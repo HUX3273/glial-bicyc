@@ -147,6 +147,10 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C034: per-sample transport-conflict projection on the APG-routed plastic
+    # feature gradient.  Off by default -> parent two-route path untouched.
+    use_apg_transport_conflict_projection: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

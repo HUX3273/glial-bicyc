@@ -1,0 +1,100 @@
+{
+  "analysis_summary": "C033 retained all six positive 10ep aggregate deltas but failed P3 terminal coverage at 14/20. Relative to C015, P0 changed only slightly while P3 lost 0.440 A_last, 0.004453 A_inc, 0.410 d_F_last and two covered tasks. Its immutable bundle lacks C033-specific transport records, so centre-Jacobian activation magnitude is unverified. C034 therefore returns to C015 and tests a distinct update-level object: per-sample opposition between APG-routed plastic and bidirectional-transport gradients.",
+  "validated_facts": [
+    "C033 10ep P0 signed deltas were +1.490 A_last, +0.518976 A_inc and +1.750 d_F_last with coverage 8/10.",
+    "C033 10ep P3 signed deltas were +1.500 A_last, +0.904910 A_inc and +0.330 d_F_last, but coverage was 14/20 below the required 16/20.",
+    "Relative to C015, C033 P3 changed by -0.440 A_last, -0.004453 A_inc and -0.410 d_F_last, with terminal coverage falling from 16/20 to 14/20.",
+    "C033-minus-B0 P3 terminal deltas were negative on tasks 8, 11, 13, 14, 17 and 19; the newest-task delta was -3.8 against B0 and -1.2 against C015.",
+    "The C033 evidence bundle contains generic apg/lebt/pgq/pgq_eval counts but no candidate-specific centre-Jacobian or C_slow transport counters.",
+    "The current transport-aware source computes backbone feature gradient P^T g_plastic + g_transport; the plastic CE/AC channel is APG-routed and the transport channel is added unmodified.",
+    "C015 passed 10ep but its archived 30ep postmortem reports P0 d_F_last -0.43 and coverage 5/10 plus P3 coverage 13/20, so short-horizon success is not long-horizon evidence."
+  ],
+  "falsified_hypotheses": [
+    "C033's specific centre-Jacobian C_slow transport was sufficient to preserve C015's strict 10ep terminal coverage: this is falsified by P3 coverage 14/20 versus C015's 16/20, without rejecting every possible covariant transport.",
+    "Six strictly positive aggregate signed deltas imply adequate per-task retention: C033 again falsifies this inference through its independent P3 coverage failure.",
+    "A downstream persistent-state correction can be assumed effective merely because generic APG/LEBT/PGQ counters are nonzero and official outcomes changed: the missing C033-specific records make that inference invalid."
+  ],
+  "active_but_ineffective_mechanisms": "C033 changed official outcomes relative to C015, so the candidate was not globally inert; however, its intended BOST transport activation and effect size cannot be independently graded from the retained generic counters. Operationally, small P0 aggregate gains coexisted with broad P3 terminal losses and lower coverage. The inherited C015 APG support mechanism likewise remained part of the code path but did not prevent C015's archived 30ep coverage collapse. C034 does not relabel either mechanism as causally measured beyond those observations.",
+  "short_vs_long_horizon": "C033 has only single-seed 10ep evidence; no C033 30ep, 200ep or seed1 claim is available. C015's archived trajectory passed 10ep and failed 30ep, while C008 historically passed shorter stages and failed 200ep with A_last/A_inc losses despite forgetting gains. C034 consequently defines a memoryless bounded operator but still requires explicit 30ep and two-seed 200ep falsification; no durability is inferred from its mathematical form alone.",
+  "protocol_differences": "At 10ep C033 slightly improved P0 aggregates relative to C015 while P3 A_last, A_inc, d_F_last and coverage all declined. The P3 raw terminal vector shows losses spread across early, intermediate and late tasks rather than one isolated oldest-task failure. This motivates a protocol-generic current-gradient mechanism and task-age diagnostics, but does not prove that P3 has a different causal law or justify protocol-specific parameters.",
+  "lessons": [
+    "Evaluate terminal task vectors and coverage independently of aggregate deltas before selecting the next mechanism.",
+    "Distinguish changed outcomes from verified activation of the intended mathematical operator; preserve candidate-specific diagnostics.",
+    "Do not inherit a failed candidate when the declared development parent is the stronger C015 checkpoint.",
+    "An APG intervention should specify which gradient channel changes, which parameter gradients remain untouched, and how plasticity loss is observed.",
+    "A useful long-horizon candidate needs a mechanism-specific trajectory and an age-indexed terminal prediction, not only a 10ep target."
+  ],
+  "unresolved_questions": [
+    "How frequent and large are negative per-sample inner products between APG-routed plastic gradients and transport gradients on real H6-AR batches?",
+    "Does removing that opposition improve old-task terminal margins without suppressing newest-task acquisition and A_inc?",
+    "Can a feature-space non-conflict guarantee produce useful backbone parameter updates despite the unknown backbone Jacobian metric?",
+    "Will any short-budget coverage gain survive C015's 30ep failure mode and the two-seed 200ep Gate?",
+    "Will the official server run_dir APG JSONL remain available for postmortem task-end analysis, or will external cleanup leave activation evidence unavailable?"
+  ],
+  "recommended_next_directions": [
+    "Test C034 TCP-APG on the C015 parent with exact per-sample half-space projection and candidate-specific APG telemetry.",
+    "Analyze conflict fraction, removed norm and plastic norm ratio alongside diagonal acquisition and oldest-half terminal task deltas at every formal budget.",
+    "If real eligible batches contain no conflicts, classify the mechanism as untested and investigate another update/state object rather than lowering the conflict threshold.",
+    "If active projection suppresses acquisition, investigate the metric mismatch between feature-space and parameter-space conflict instead of launching a gain sweep."
+  ],
+  "do_not_repeat": [
+    "Do not inherit or retune C033 BOST centre-Jacobian C_slow transport as if its P3 coverage failure had not occurred.",
+    "Do not repeat C008 monotone exposure, C018 K transport, C023 K/P reset or C024 static current-class nullspace release under a new name.",
+    "Do not change C015 support/P_old calibration, QMC-GC closure, A-map objectives, LEBT routing or the official readout in this single-factor candidate.",
+    "Do not infer mechanism activation or benefit from configuration flags, generic diag_counts, unit tests or six positive aggregate deltas alone.",
+    "Do not use task IDs, task positions, protocol labels, future information, old-image replay, extra seeds or modifications to B0, evaluator, Gate or Controller."
+  ],
+  "scientific_hypothesis": "Projecting each APG-routed plastic feature gradient onto the current transport gradient's non-conflicting half-space will reduce first-order transport damage with minimum plastic-gradient modification, improving terminal coverage while preserving aligned and tangential acquisition components better than global exposure or static projector mechanisms.",
+  "mathematical_derivation": "For H=G P^T and transport rows t_i, let d_i=<h_i,t_i> and s_i=||t_i||^2. If s_i>1e-12 and d_i<0, q_i=h_i-(d_i/s_i)t_i; otherwise q_i=h_i. Return q_i+t_i to the backbone. For active rows <q_i,t_i>=0 and ||q_i||^2=||h_i||^2-d_i^2/s_i<=||h_i||^2; all other eligible rows already have nonnegative dot. Thus the feature-space virtual descent step gives first-order transport change no greater than transport alone. This is the minimum-norm half-space projection, adds O(BD) work and is not claimed as a parameter-space or multi-step guarantee.",
+  "mechanism_design": "Add one H6-AR-only flag and a dual-output identity autograd node at the existing transport-aware features_cls/features_kd boundary. Keep the parent's previous-batch P, all onset gates, losses, detach rules, support calibration, APG K/refresh, QMC-GC/A-map state, clipping, optimizer and official evaluation unchanged. During backward apply inherited P routing, project each conflicting sample row, and return protected plastic plus untouched transport to the backbone only. Use only _apg_emit into apg_s<seed>.jsonl: emit exactly one authoritative h6_c034_transport_conflict task-end aggregate per task and retain C034 fields in existing sampled batch records. Telemetry never controls training or prepromotion.",
+  "predicted_effects": {
+    "P0": "On eligible routed batches, conflict counters should be nonzero with near-zero post-dot violation and plastic norm after no greater than before. C015's 8/10 coverage should be retained or improved, all three matched-B0 deltas should stay positive, and diagonal acquisition/A_inc should not collapse.",
+    "P3": "Removing intermittent per-sample opposition should improve broad terminal retention relative to C033 and recover toward at least 16/20 coverage while preserving positive A_last, A_inc and d_F_last against matched B0. The newest-task terminal delta should not trade away for oldest-task gains.",
+    "long_horizon": "The memoryless, norm-nonincreasing projection should reduce oldest-half terminal losses at 30ep/200ep without a progressively growing exposure gain. Conflict fraction and norm ratio should remain observable rather than collapsing toward universal suppression; both seeds must retain coverage and positive mean canonical deltas for the prediction to hold."
+  },
+  "falsification_conditions": [
+    "Scientific activation is determined only from exact h6_c034_transport_conflict task-end records in each official result.json per_seed run_dir/diag/apg_s<seed>.jsonl, never from generic diag_counts or sampled batch records.",
+    "If exact eligible-run ledgers contain zero active conflict rows, the mechanism is untested rather than successful or falsified; this does not block prepromotion and no active_rows>0 guard threshold is allowed.",
+    "If active rows exist with valid post-dot/norm behavior but all six positive deltas and P0>=8/10/P3>=16/20 are not retained, the strict-screening hypothesis fails.",
+    "If active projection leaves P3 at or below 14/20 or loses at least two tasks relative to C015, the claimed repair of broad P3 retention is strongly weakened.",
+    "If plastic norm ratio becomes very small while diagonal acquisition, newest-task terminal delta or A_inc deteriorates, the predicted plasticity-preserving behavior fails operationally.",
+    "If inactive rows change or post-dot violations exceed roundoff, the implementation is invalid and no scientific interpretation is allowed.",
+    "If the official server JSONL is unavailable because external cleanup removed run_dir, classify activation evidence as missing; expected GitHub omission alone is not missing evidence, and apg line counts cannot resolve activation.",
+    "At 30ep/200ep, progressive plastic suppression accompanied by falling oldest-half accuracy/coverage, negative mean canonical deltas or either seed below coverage threshold falsifies the long-horizon prediction."
+  ],
+  "implementation_summary": "Implement the pure row-wise projection and dual-output TransportConflictPrecondition in apg_geometry.py; dispatch it from bicyc_apg._route_features only for H6-AR under all inherited gates; accumulate and emit C034 diagnostics in bicyc_apg; append use_apg_transport_conflict_projection=False to H6InvariantConfig and enable it only in the H6-AR registry entry. No changes are designed for bicyc.py, bicyc_lebt.py, bicyc_lebt_apg.py, pgq_state.py, lebt_controller.py, run_h6_reset.py, protected metrics or Controller files. Production coding and tests remain with the Research Engineer.",
+  "verification_plan": "Use closed-form conflicting, aligned, zero and near-zero rows; include a case where global batch dot is positive but one negative row must still project. Assert exact non-identity-P autograd output, forward identity, minimum-norm closed form, nonnegative eligible post dots, norm non-increase, idempotence, safe None/zero handling, shape/non-finite failures and dtype/device behavior. Verify default-off and every inherited-gate parity, H6-AR-only configuration, exact call/row/active-row/counter oracles and task reset. Serialize the card mechanism evidence exactly as activation_counts=['apg','lebt'] and effect_counters={}; never add c034 keys or active_rows thresholds to prepromotion. Keep engineering JSONL samples outside the worktree under _evidence_<task_id>/. For official postmortems, read each result.json per_seed run_dir plus /diag/apg_s<seed>.jsonl and select h6_c034_transport_conflict task-end records. GitHub diag_counts contains only pgq/pgq_eval/lebt/apg line counts; apg>0 is not projection evidence and line-count deltas are not active_rows. Run inherited regressions; formal runs and Gate remain Controller-owned.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C033's six positive 10ep aggregates coexisted with P3 coverage 14/20 and two fewer covered tasks than C015.",
+      "The actual transport-aware H6 feature update is P^T g_plastic + g_transport, providing a direct per-sample conflict intervention point.",
+      "The retained C033 bundle cannot verify its intended C_slow transport magnitude because candidate-specific diagnostics are absent."
+    ],
+    "new_hypotheses": [
+      "Minimum-norm per-sample projection of APG-routed plastic gradients onto the transport non-conflicting half-space can improve terminal coverage without global exposure changes.",
+      "A memoryless norm-nonincreasing conflict operator may avoid the cumulative protection-plasticity tradeoffs of persistent gain/state mechanisms; this remains experimentally unvalidated."
+    ],
+    "unresolved_questions": [
+      "Are real plastic/transport conflicts frequent enough for TCP-APG to matter on P0 and P3?",
+      "Does feature-space non-conflict survive backbone backpropagation strongly enough to improve canonical task-age retention?",
+      "Will the mechanism preserve acquisition at 30ep and two-seed 200ep rather than merely suppressing plastic gradients?"
+    ],
+    "do_not_repeat": [
+      "Do not repeat C033 BOST or closed APG K/exposure/projector mechanisms as C034.",
+      "Do not treat generic counters or positive aggregates as candidate-specific mechanism evidence.",
+      "Do not add a hidden conflict threshold, relaxation sweep, second backward, replay buffer or protocol/task-dependent branch."
+    ]
+  },
+  "research_notes": "Charter and protocol SHA256 matched the task context; snapshot ms_d17d86f78c8699b5 passed streamed manifest verification for 41 files and all core memory hashes. Worktree HEAD matched ed63fae6a767fac3e65b35af2155961e6e819f52 and was initially clean. Source anchors: bicyc_lebt_apg.py:1-31 and 566-593; bicyc_apg.py:337-435 and 815-1102; apg_geometry.py:157-346; bicyc_lebt.py:573-636, 1024-1224 and 1226-1630; pgq_state.py:388-427; run_h6_reset.py:81-119 and 397-462. C033 evidence commit 673811d25f105a3d5e12ce5e8f1208c1ebc04845 and C015 evidence commit 9eb9dcb0cda05a874e3d034e1c8fa0d62366c7bd were checked directly. Resume R1 clarified the Controller boundary: diag_counts has only pgq/pgq_eval/lebt/apg line counts, so the card uses activation_counts=['apg','lebt'] and effect_counters={}; c034 fields are not guard keys or thresholds. Detailed scientific counters in run_dir APG JSONL are: calls=eligible backward count; rows=sum of batch row counts; active_rows=projected rows; removed_norm=sum ||H-Q||; plastic_norm_before/after=sums of row norms around projection; transport_norm=sum transport row norms; post_dot_violation=max eligible negative post dot; fraction=active_rows/max(rows,1); norm_ratio=after/max(before,1e-12). Exactly one task-end record per task is authoritative; batch fields are sampled. Official postmortem reads result.json per_seed run_dir/diag/apg_s<seed>.jsonl. GitHub omits this JSONL by design; only external run_dir cleanup makes activation evidence missing. apg>0 and line-count deltas never prove projection. Non-blocking scientific gap: real conflict prevalence remains unknown.",
+  "chosen_direction": "E/apg_transport_conflict_geometry: per-sample TCP-APG",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "On eligible H6-AR batches, the minimum-norm projection q=h-(<h,t>/||t||^2)t for each negative APG-routed plastic/transport row will make <q,t> nonnegative without increasing plastic norm. Returning q+t only to the backbone should reduce repeated transport damage and improve terminal coverage. Candidate-specific activation is assessed separately from exact task-end records in the server run_dir APG JSONL.",
+    "falsifier": "If exact run_dir APG JSONL shows active rows and valid post-dot/norm behavior but strict coverage or any canonical delta fails, especially P3<=14/20, the screening hypothesis is falsified for this parent. Strong norm suppression with A_inc/newest-task decline falsifies plasticity preservation; long-budget age-tail loss or either seed below coverage falsifies robustness. Zero active rows means untested, not a prepromotion guard failure. Missing JSONL after external run_dir cleanup means activation evidence is unavailable.",
+    "activation_counts": [
+      "apg",
+      "lebt"
+    ],
+    "effect_counters": {}
+  }
+}

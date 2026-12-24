@@ -29,6 +29,7 @@ Design notes that matter for reproducibility
 
 from typing import Dict, Optional, Tuple
 
+import math
 import os
 
 import numpy as np
@@ -420,6 +421,159 @@ def route_gradient(
     if P.shape != (x.shape[1], x.shape[1]):
         raise ValueError(f"P must be [{x.shape[1]},{x.shape[1]}], got {tuple(P.shape)}")
     return GradientPrecondition.apply(x, P.detach(), probe)
+
+
+# ---------------------------------------------------------------------------
+# C034: per-sample transport-conflict projection (TCP-APG)
+# ---------------------------------------------------------------------------
+
+def project_transport_conflict_rows(
+    grad_plastic: torch.Tensor,
+    grad_transport: torch.Tensor,
+    eps: float = 1e-12,
+) -> tuple[torch.Tensor, dict[str, float]]:
+    """Row-wise minimum-norm projection of ``grad_plastic`` onto ``<q_i, t_i> >= 0``."""
+    if grad_plastic.ndim != 2:
+        raise ValueError("grad_plastic must be [B,D]")
+    if grad_transport.shape != grad_plastic.shape:
+        raise ValueError("grad_plastic and grad_transport shapes must match")
+    if grad_plastic.device != grad_transport.device:
+        raise ValueError("gradient devices must match")
+    if grad_plastic.dtype != grad_transport.dtype:
+        raise ValueError("gradient dtypes must match")
+    if not math.isfinite(float(eps)) or float(eps) <= 0.0:
+        raise ValueError("eps must be finite and positive")
+    if not bool(torch.isfinite(grad_plastic).all()):
+        raise FloatingPointError("non-finite APG-routed plastic gradient")
+    if not bool(torch.isfinite(grad_transport).all()):
+        raise FloatingPointError("non-finite transport gradient")
+
+    B = int(grad_plastic.shape[0])
+    if B == 0:
+        return grad_plastic.clone(), {
+            "c034_transport_conflict_calls": 1.0,
+            "c034_transport_conflict_rows": 0.0,
+            "c034_transport_conflict_active_rows": 0.0,
+            "c034_transport_conflict_removed_norm": 0.0,
+            "c034_transport_conflict_plastic_norm_before": 0.0,
+            "c034_transport_conflict_plastic_norm_after": 0.0,
+            "c034_transport_conflict_transport_norm": 0.0,
+            "c034_transport_conflict_post_dot_violation": 0.0,
+        }
+
+    if grad_plastic.dtype == torch.float64:
+        work_dtype = torch.float64
+    else:
+        work_dtype = torch.float32
+    H = grad_plastic.to(dtype=work_dtype)
+    T = grad_transport.to(dtype=work_dtype)
+
+    dot = (H * T).sum(dim=1)
+    transport_sq = (T * T).sum(dim=1)
+    eligible = transport_sq > float(eps)
+    active = eligible & (dot < 0.0)
+
+    coefficient = torch.zeros_like(dot)
+    coefficient[active] = dot[active] / transport_sq[active]
+    Q = H - coefficient.unsqueeze(1) * T
+
+    Q = torch.where(active.unsqueeze(1), Q, H)
+    post_dot = (Q * T).sum(dim=1)
+    negative_post = (-post_dot[eligible]).clamp_min(0.0)
+    if negative_post.numel() > 0:
+        post_violation = float(negative_post.max().detach())
+    else:
+        post_violation = 0.0
+
+    removed = (H - Q).norm(dim=1)
+    stats = {
+        "c034_transport_conflict_calls": 1.0,
+        "c034_transport_conflict_rows": float(B),
+        "c034_transport_conflict_active_rows": float(active.sum().detach()),
+        "c034_transport_conflict_removed_norm": float(removed.sum().detach()),
+        "c034_transport_conflict_plastic_norm_before": float(H.norm(dim=1).sum().detach()),
+        "c034_transport_conflict_plastic_norm_after": float(Q.norm(dim=1).sum().detach()),
+        "c034_transport_conflict_transport_norm": float(T.norm(dim=1).sum().detach()),
+        "c034_transport_conflict_post_dot_violation": post_violation,
+    }
+    values = list(stats.values())
+    if not all(math.isfinite(float(v)) for v in values):
+        raise FloatingPointError("non-finite C034 diagnostic")
+    return Q.to(dtype=grad_plastic.dtype), stats
+
+
+class TransportConflictPrecondition(torch.autograd.Function):
+    """Dual-output identity forward; conflict-projected plastic + transport backward."""
+
+    @staticmethod
+    def forward(ctx, x, P, probe_cls=None, probe_kd=None, eps=1e-12):  # type: ignore[override]
+        if x.ndim != 2:
+            raise ValueError("x must be [B,D]")
+        if P.ndim != 2 or P.shape != (x.shape[1], x.shape[1]):
+            raise ValueError("P must be [D,D]")
+        if P.device != x.device:
+            raise ValueError("P and x devices must match")
+        if not bool(torch.isfinite(P).all()):
+            raise FloatingPointError("non-finite APG operator")
+        ctx.save_for_backward(P.detach())
+        ctx.probe_cls = probe_cls
+        ctx.probe_kd = probe_kd
+        ctx.eps = float(eps)
+        return x.view_as(x), x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad_cls, grad_kd):  # type: ignore[override]
+        (P,) = ctx.saved_tensors
+        if grad_cls is None and grad_kd is None:
+            raise RuntimeError("C034 dual-output node received no upstream gradient")
+
+        representative = grad_cls if grad_cls is not None else grad_kd
+        if grad_cls is None:
+            grad_cls = torch.zeros_like(representative)
+        if grad_kd is None:
+            grad_kd = torch.zeros_like(representative)
+        if grad_cls.shape != grad_kd.shape:
+            raise RuntimeError("C034 upstream gradient shapes differ")
+        if grad_cls.device != grad_kd.device or grad_cls.device != P.device:
+            raise RuntimeError("C034 upstream gradient/P devices differ")
+        if grad_cls.dtype != grad_kd.dtype:
+            raise RuntimeError("C034 upstream gradient dtypes differ")
+        if grad_cls.shape[1] != P.shape[0]:
+            raise RuntimeError("C034 feature/operator dimension mismatch")
+
+        work_dtype = torch.float64 if grad_cls.dtype == torch.float64 else torch.float32
+        G = grad_cls.to(dtype=work_dtype)
+        T = grad_kd.to(dtype=work_dtype)
+        P_work = P.to(dtype=work_dtype)
+        H = G @ P_work.transpose(0, 1)
+
+        Q, c034_stats = project_transport_conflict_rows(H, T, eps=ctx.eps)
+        combined = Q + T
+
+        if ctx.probe_cls is not None:
+            ctx.probe_cls["before"] = float(grad_cls.detach().norm())
+            ctx.probe_cls["after"] = float(Q.detach().norm())
+            ctx.probe_cls.update(c034_stats)
+        if ctx.probe_kd is not None:
+            ctx.probe_kd["before"] = float(grad_kd.detach().norm())
+            ctx.probe_kd["after"] = float(grad_kd.detach().norm())
+
+        return combined.to(dtype=grad_cls.dtype), None, None, None, None
+
+
+def route_transport_conflict_gradient(
+    x: torch.Tensor,
+    P: torch.Tensor,
+    probe_cls: Optional[Dict[str, float]] = None,
+    probe_kd: Optional[Dict[str, float]] = None,
+    eps: float = 1e-12,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Public wrapper for dual-output transport-conflict APG routing."""
+    if x.ndim != 2:
+        raise ValueError("route_transport_conflict_gradient expects [B,D]")
+    if P.shape != (x.shape[1], x.shape[1]):
+        raise ValueError("P dimension mismatch")
+    return TransportConflictPrecondition.apply(x, P.detach(), probe_cls, probe_kd, float(eps))
 
 
 # ---------------------------------------------------------------------------

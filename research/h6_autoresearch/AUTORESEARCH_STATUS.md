@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T09:15:01Z
+Generated (snapshot): 2026-12-24T09:15:34Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T09:15:01Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T09:13:39Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T09:14:39Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `747b021076bc` |
+| last_verified_live_commit (previous) | `477e692687d3` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T09:15:01Z
 
 | field | value |
 |---|---|
-| current_candidate | **C030** |
+| current_candidate | **C031** |
 | parent_candidate | C015 |
-| candidate_code_sha | `7d9ef798277c4729b0b18de872586c9aae8400e0` |
-| direction / hypothesis | pivot: identity-risk-normalized A-map transport objective / The parent's raw-coordinate A-map MSE measures absolute error, so identical relative transport quality can produce different effective A-map doses as old/new fe |
+| candidate_code_sha | `671664cc791eddff391b555152c2a9d694346cf0` |
+| direction / hypothesis | pivot: decision-aware inverse QMC state closure / C028's frozen-D Euclidean inverse residual can improve coordinate agreement while damaging old-class decisions. Correcting each detached QMC pushforward in the  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T09:15:01Z
 | C028 | C/transport_composition: frozen-D inverse-consistent QMC projection | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-0.1700); P3.d_A_inc not > 0 (-1.7549); P |
 | C029 | F/open_direction: readout-consistent target-norm spherical A-map regression | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_last not > 0 (-0.0300); P3.d_F_last not > 0 (-6.2400);  |
 | C030 | pivot: identity-risk-normalized A-map transport objective | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 ( |
-| C031 | a_map_continuity | agent_waiting | - | - | - |  |
+| C031 | pivot: decision-aware inverse QMC state closure | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -109,11 +109,10 @@ Generated (snapshot): 2026-12-24T09:15:01Z
 | D0038 | 2026-12-24T07:41:08Z | C029 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b7df2119730f` |
 | D0039 | 2026-12-24T08:44:40Z | C030 | 10ep | ALGORITHM_GATE_FAILED | 5 | `65e14b3d015d` |
 
-## Latest events (last 12 of 2326)
+## Latest events (last 12 of 2327)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16748 | 2026-12-24T08:44:40Z | STATE_TRANSITION | C030 | 10ep | None | EVALUATING_10EP_GATE |
 | 16749 | 2026-12-24T08:44:40Z | STATE_TRANSITION | C030 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16750 | 2026-12-24T08:44:40Z | CANDIDATE_ARCHIVED | C030 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16751 | 2026-12-24T08:44:43Z | STATE_TRANSITION | C030 | 10ep | None | DESIGNING_CANDIDATE |
@@ -125,6 +124,7 @@ Generated (snapshot): 2026-12-24T09:15:01Z
 | 16757 | 2026-12-24T09:15:01Z | RESEARCH_MEMORY_SYNCED | C031 | 10ep | None | SYNCED |
 | 16758 | 2026-12-24T09:15:01Z | POSTMORTEM_RECORDED | C030 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16759 | 2026-12-24T09:15:01Z | AGENT_OUTPUT_RECEIVED | C031 | 10ep | None | structured_output |
+| 16760 | 2026-12-24T09:15:34Z | CANDIDATE_CODE_COMMITTED | C031 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

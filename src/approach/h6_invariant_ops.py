@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C024 (direction F): release the current task's discriminative class-mean
+    # subspace from the additional C009/C015 old-class projector only.  The
+    # current basis is measured from observable training data at the boundary;
+    # native APG activity, its support-conditioned refresh, QMC-GC and LEBT
+    # remain unchanged.  Off by default preserves the C015 parent bit-for-bit.
+    use_current_class_subspace_release: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

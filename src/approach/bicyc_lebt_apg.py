@@ -33,6 +33,7 @@ the same class for C4 diagnostics.
 from __future__ import annotations
 
 import os
+import random
 
 import numpy as np
 import torch
@@ -44,6 +45,9 @@ from approach.ar_policy import apply_policy
 from approach.h6_invariant_ops import (
     H6InvariantHooks, amap_separability_loss, apg_support_confidence,
     apg_pold_protection_weights,
+)
+from approach.h6_current_class_release import (
+    current_class_basis, release_current_class_subspace,
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
@@ -146,6 +150,13 @@ class Appr(LEBTAppr, APGAppr):
         self._h6_apg_pold_weights = None
         self._h6_apg_support_install_events = 0
         self._h6_apg_support_install_attempts = 0
+        # C024: observable current-class basis and once-per-boundary release
+        # diagnostics for the additional old-class projector.
+        self._h6_current_class_q = None
+        self._h6_c024_release_pending = False
+        self._h6_c024_release_events = 0
+        self._h6_c024_release_last = {}
+        self._h6_c024_boundary_task = -1
         # FSCCL-20: optional bounded state-conditioned controller.  When the
         # env var is unset the H6 path is unchanged.
         self._glia = None
@@ -243,9 +254,85 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_glia40", None) is not None:
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
+        self._build_current_class_release_basis(t, trn_loader)
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+
+    def _build_current_class_release_basis(self, t, trn_loader):
+        """Measure the current-class basis without perturbing training RNG.
+
+        The previous encoder and the observable current-task training data are
+        in the same feature coordinates at this boundary.  A deterministic,
+        single-process loader is used only for sufficient class means; global
+        RNG states and the model's train/eval mode are restored even on error.
+        """
+        self._h6_current_class_q = None
+        self._h6_c024_release_pending = False
+        self._h6_c024_boundary_task = int(t)
+        _hooks = getattr(self, "_h6_hooks", None)
+        if (_hooks is None
+                or not getattr(_hooks.cfg, "use_current_class_subspace_release", False)
+                or float(self.apg_old_proj) <= 0.0):
+            return
+        _means = getattr(self, "means", None)
+        _n_old = int(_means.shape[0]) if _means is not None else 0
+        if _n_old == 0:
+            return
+        if self._apg_old_q is None:
+            raise RuntimeError("C024 requires an old-class projector before release")
+
+        _loader = torch.utils.data.DataLoader(
+            trn_loader.dataset, batch_size=trn_loader.batch_size,
+            shuffle=False, num_workers=0, drop_last=False)
+        _py_state = random.getstate()
+        _np_state = np.random.get_state()
+        _torch_state = torch.get_rng_state()
+        _cuda_state = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+        _was_training = bool(self.model.training)
+        _sums, _counts = {}, {}
+        try:
+            self.model.eval()
+            with torch.no_grad():
+                for _images, _targets in _loader:
+                    _images = _images.to(self.device, non_blocking=True)
+                    _targets = _targets.to(self.device, non_blocking=True)
+                    _z = self.model(_images).detach().float()
+                    for _label in torch.unique(_targets):
+                        _sel = (_targets == _label)
+                        _key = int(_label)
+                        _sum = _z[_sel].sum(dim=0)
+                        _count = int(_sel.sum())
+                        _sums[_key] = (_sums[_key] + _sum) if _key in _sums else _sum
+                        _counts[_key] = _counts.get(_key, 0) + _count
+            if len(_sums) < 2:
+                raise RuntimeError(
+                    f"C024 needs at least two observed current classes, got {len(_sums)}")
+            _class_means = np.stack([
+                (_sums[_key] / float(_counts[_key])).cpu().numpy()
+                for _key in sorted(_sums)
+            ], axis=0).astype(np.float64)
+            self._h6_current_class_q = current_class_basis(_class_means)
+            self._h6_c024_release_pending = True
+            self._apg_emit({
+                "event": "h6_c024_current_class_release",
+                "phase": "boundary_prepared",
+                "task": int(t),
+                "release_prepared": 1,
+                "current_class_count": int(len(_sums)),
+                "current_basis_rank": int(self._h6_current_class_q.shape[1]),
+                "old_basis_rank": int(self._apg_old_q.shape[1]),
+            })
+        finally:
+            if _was_training:
+                self.model.train()
+            else:
+                self.model.eval()
+            random.setstate(_py_state)
+            np.random.set_state(_np_state)
+            torch.set_rng_state(_torch_state)
+            if _cuda_state is not None:
+                torch.cuda.set_rng_state_all(_cuda_state)
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -445,6 +532,17 @@ class Appr(LEBTAppr, APGAppr):
                 "pold_weight_std": float(np.std(_pold_w)) if _pold_w is not None else 0.0,
                 "pold_weight_max": float(np.max(_pold_w)) if _pold_w is not None else 0.0,
             })
+        if (_hooks is not None and getattr(
+                _hooks.cfg, "use_current_class_subspace_release", False)):
+            self._apg_emit({
+                "event": "h6_c024_current_class_release",
+                "phase": "task_end",
+                "task": int(t),
+                "current_basis_installed": int(self._h6_current_class_q is not None),
+                "release_pending": int(bool(self._h6_c024_release_pending)),
+                "release_events": int(self._h6_c024_release_events),
+                **self._h6_c024_release_last,
+            })
         # R346: optional boundary-capsule writer (diagnostic sidecar only).
         _cap = getattr(self, "_r346_capsule_stage", None)
         if _cap is not None:
@@ -586,9 +684,30 @@ class Appr(LEBTAppr, APGAppr):
             _pold_w = getattr(self, "_h6_apg_pold_weights", None)
             if _pold_w is not None and len(_pold_w) == Q.shape[1]:
                 _q_eff = Q * np.sqrt(np.clip(_pold_w, 0.0, 1.0))[None, :]
-                P_old = np.eye(dim) - _proj * (_q_eff @ _q_eff.T)
+                _old_protection = _q_eff @ _q_eff.T
             else:
-                P_old = np.eye(dim) - _proj * (Q @ Q.T)
+                _old_protection = Q @ Q.T
+            _release_on = (_hooks is not None and getattr(
+                _hooks.cfg, "use_current_class_subspace_release", False))
+            if _release_on:
+                _new_q = getattr(self, "_h6_current_class_q", None)
+                if _new_q is None:
+                    raise RuntimeError("C024 release requested without a current-class basis")
+                _old_protection, _release_stats = release_current_class_subspace(
+                    _old_protection, _new_q)
+                if getattr(self, "_h6_c024_release_pending", False):
+                    self._h6_c024_release_events += 1
+                    self._h6_c024_release_last = dict(_release_stats)
+                    self._apg_emit({
+                        "event": "h6_c024_current_class_release",
+                        "phase": "operator_applied",
+                        "task": int(getattr(self, "_h6_c024_boundary_task", -1)),
+                        "release_applied": 1,
+                        "release_events": int(self._h6_c024_release_events),
+                        **_release_stats,
+                    })
+                    self._h6_c024_release_pending = False
+            P_old = np.eye(dim) - _proj * _old_protection
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
         return P
 

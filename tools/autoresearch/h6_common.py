@@ -101,6 +101,7 @@ def git(*args, cwd=None, check=True, timeout=1800):
         proc = subprocess.run(
             ["git"] + list(args),
             cwd=str(cwd or ROOT),
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,
@@ -147,6 +148,7 @@ def source_manifest_commit(sha: str, repo=None):
         if len(parts) < 3 or parts[1] != "blob":
             continue
         blob = subprocess.run(["git", "cat-file", "blob", parts[2]], cwd=str(repo),
+                              stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
         if blob.returncode == 0:
             files[rel] = hashlib.sha256(blob.stdout).hexdigest()
@@ -175,7 +177,8 @@ def source_manifest(repo=None):
             continue
         blob = subprocess.run(
             ["git", "cat-file", "blob", parts[1]],
-            cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
+            cwd=str(repo), stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
         )
         if blob.returncode == 0:
             files[rel] = hashlib.sha256(blob.stdout).hexdigest()
@@ -215,6 +218,7 @@ def protocol_class_counts(protocol: str):
 def ssh_run(cmd: str, timeout=180, check=True):
     proc = subprocess.run(
         SSH_BASE + [cmd],
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         timeout=timeout,
@@ -237,6 +241,7 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
     """Run a remote command, echo stdout lines, return (rc, stdout, stderr)."""
     proc = subprocess.Popen(
         SSH_BASE + [cmd],
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         creationflags=NO_WINDOW,

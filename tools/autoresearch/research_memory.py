@@ -438,3 +438,122 @@ def sync_memory_branch(lifecycle_dir, repo_root, remote_url=None, branch=None,
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "status": "SYNC_PENDING", "branch": branch,
                 "error": E._redact(str(exc))[:500], "file_count": len(files)}
+
+
+# --------------------------------------------------------------------------
+# Immutable memory snapshots + version-pinned protocol mirror (v3 hardening)
+# --------------------------------------------------------------------------
+def write_memory_snapshot(lifecycle_dir, extra_files=None):
+    """Persist an immutable, content-addressed snapshot of research memory.
+
+    Workers read ONLY this snapshot (never the mutable memory/ directory), so
+    an old task resumed later sees the exact memory bytes it was created with.
+    """
+    mdir = memory_dir(lifecycle_dir)
+    ensure_memory(lifecycle_dir, {})
+    contents = {}
+    hashes = {}
+    for name in MEMORY_FILES:
+        p = mdir / name
+        data = p.read_bytes() if p.is_file() else b""
+        contents[name] = data
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    for name, text in (extra_files or {}).items():
+        data = (text if isinstance(text, bytes) else str(text).encode("utf-8"))
+        contents[name] = data
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    canonical = json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    snapshot_id = "ms_" + hashlib.sha256(canonical).hexdigest()[:16]
+    snap_root = pathlib.Path(lifecycle_dir) / "memory_snapshots"
+    sdir = snap_root / snapshot_id
+    manifest_path = sdir / "manifest.json"
+    if not manifest_path.is_file():
+        staging = snap_root / (".tmp_" + snapshot_id + "_" + uuid.uuid4().hex[:8])
+        staging.mkdir(parents=True, exist_ok=True)
+        for name, data in contents.items():
+            (staging / name).write_bytes(data)
+        manifest = {
+            "schema_version": 1, "snapshot_id": snapshot_id, "created_utc": _utc(),
+            "memory_hashes": hashes, "files": list(contents.keys()),
+            "immutable": True, "note": "do not edit; create a new snapshot for new memory",
+        }
+        C.write_json_atomic(staging / "manifest.json", manifest)
+        try:
+            import os as _os
+            # os.replace on existing non-empty dir fails on Windows; rename only if absent.
+            if sdir.exists():
+                import shutil as _sh
+                _sh.rmtree(staging, ignore_errors=True)
+            else:
+                staging.rename(sdir)
+        except Exception:
+            import shutil as _sh
+            _sh.copytree(str(staging), str(sdir), dirs_exist_ok=True)
+    return {
+        "snapshot_id": snapshot_id,
+        "snapshot_dir": str(sdir),
+        "memory_hashes": hashes,
+        "candidate_history_path": str(sdir / "candidate_history.json"),
+    }
+
+
+DEFAULT_PROTOCOL_URL = "https://aka.doubaocdn.com/s/FhHelOfUIz"
+
+
+def ensure_protocol_mirror(lifecycle_dir, url=DEFAULT_PROTOCOL_URL):
+    """Ensure a version-pinned local mirror of the Worker protocol exists.
+
+    Never overwrites an existing mirror silently (upstream updates require an
+    explicit audited refresh).  Returns metadata including mirror sha256.
+    """
+    import os as _os
+    import urllib.request as _req
+    pdir = pathlib.Path(lifecycle_dir) / "protocol"
+    pdir.mkdir(parents=True, exist_ok=True)
+    mpath = pdir / "executor_protocol.md"
+    spath = pdir / "executor_protocol.sha256"
+    metapath = pdir / "protocol_metadata.json"
+    meta = {}
+    if metapath.is_file():
+        try:
+            meta = json.loads(metapath.read_text(encoding="utf-8"))
+        except Exception:
+            meta = {}
+    seed_source = None
+    if not mpath.is_file():
+        # Prefer previously audited local mirror copy before network.
+        repo_root = pathlib.Path(lifecycle_dir).resolve().parent
+        candidates = [
+            repo_root.parent / "work_gate0" / "protocol" / "executor_protocol.md",
+        ]
+        data = None
+        for c in candidates:
+            if c.is_file():
+                data = c.read_bytes()
+                seed_source = "audited_seed:%s" % str(c)
+                break
+        if data is None:
+            with _req.urlopen(url, timeout=45) as resp:
+                data = resp.read()
+            seed_source = "live_fetch:%s" % url
+        tmp = mpath.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        _os.replace(str(tmp), str(mpath))
+    data = mpath.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    spath.write_text(digest + "\n", encoding="utf-8")
+    meta.update({
+        "source_url": meta.get("source_url") or url,
+        "fetched_utc": meta.get("fetched_utc") or _utc(),
+        "bytes": len(data),
+        "sha256": digest,
+        "mirror_sha256": digest,
+        "version": meta.get("version") or ("protocol-%s" % digest[:12]),
+        "local_file": "executor_protocol.md",
+        "mirror_path": str(mpath),
+        "applies_to": "session-agent Worker (candidate/postmortem/evolve)",
+        "seed_source": seed_source or meta.get("seed_source"),
+        "note": "Version-pinned local mirror of Worker protocol; historical tasks keep their bound protocol_version/sha256.",
+    })
+    C.write_json_atomic(metapath, meta)
+    return meta

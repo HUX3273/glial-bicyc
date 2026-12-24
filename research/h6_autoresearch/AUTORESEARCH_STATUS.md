@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T00:35:59Z
+Generated (snapshot): 2026-12-24T00:38:13Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T00:35:59Z
 |---|---|
 | controller_run_id | `5761ae9f29f34a738d3e413e885988b8` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T00:35:09Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T00:36:39Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `af50f66ad739` |
+| last_verified_live_commit (previous) | `3c1307d7a509` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,13 +25,13 @@ Generated (snapshot): 2026-12-24T00:35:59Z
 
 | field | value |
 |---|---|
-| current_candidate | **C023** |
+| current_candidate | **C022** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `e2e023c48c10bc861f9f9b3aec6d05e53f31793a` |
+| direction / hypothesis | lebt_basis_geometry / C015's inherited whitened-Fisher helper applies eigenvalue-derived energy to SVD-transformed columns, whose order/orientation need not match the Fisher spectrum |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T00:16:28Z", "candidate": "C022", "decision_id": "D0031", "evidence_commit": "127e21e4c549c4a6776c5df878b0abcc5afdfe6c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.3691269841269822, "P0.d_A_last": 1.2300000000000004, "P0.d_F_last": 1.5, "P3.d_A_inc": 0.5250667892049492, "P3.d_A_last": 0.9600000000000009, "P3.d_F_last": 0.2599999999999998}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -101,13 +101,10 @@ Generated (snapshot): 2026-12-24T00:35:59Z
 | D0030 | 2026-12-23T23:02:19Z | C021 | 10ep | ALGORITHM_GATE_FAILED | 3 | `3c5f0965d82f` |
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 
-## Latest events (last 12 of 2016)
+## Latest events (last 12 of 2019)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16438 | 2026-12-24T00:16:28Z | CANDIDATE_ARCHIVED | C022 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16439 | 2026-12-24T00:16:31Z | STATE_TRANSITION | C022 | 10ep | None | DESIGNING_CANDIDATE |
-| 16440 | 2026-12-24T00:16:31Z | STATE_TRANSITION | C022 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16441 | 2026-12-24T00:16:31Z | CANDIDATE_CREATED | C023 | 10ep | None | created |
 | 16442 | 2026-12-24T00:16:32Z | EVOLVE_TASK_QUEUED | C023 | 10ep | None | WAITING |
 | 16443 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | RECOVERING |
@@ -117,6 +114,9 @@ Generated (snapshot): 2026-12-24T00:35:59Z
 | 16447 | 2026-12-24T00:16:38Z | STATE_TRANSITION | C023 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16448 | 2026-12-24T00:16:38Z | EVOLVE_TASK_WAITING | C023 | 10ep | None | WAITING |
 | 16449 | 2026-12-24T00:26:57Z | EVOLVE_TASK_WAITING | C023 | 10ep | None | WAITING |
+| 16450 | 2026-12-24T00:38:13Z | RESEARCH_MEMORY_SYNC_PENDING | C023 | 10ep | None | SYNC_PENDING |
+| 16451 | 2026-12-24T00:38:13Z | POSTMORTEM_RECORDED | C022 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16452 | 2026-12-24T00:38:13Z | AGENT_OUTPUT_RECEIVED | C023 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

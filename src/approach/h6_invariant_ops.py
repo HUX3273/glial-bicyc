@@ -147,6 +147,12 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C033 (BOST): boundary-covariant transport of LEBT's persistent C_slow
+    # operator through the current boundary adapter's old-class centre
+    # Jacobians before blending with current-frame within-class scatter.
+    # Appended last to preserve positional dataclass layout; H6-AR only.
+    use_boundary_slow_operator_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -63,7 +63,8 @@ from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
 
-from .lebt_controller import LEBTController, gauss_stats, relational_kl
+from .lebt_controller import (LEBTController, gauss_stats, relational_kl,
+                              c033_jacobian_bank)
 from .dose_schedule import frac_dose
 
 
@@ -707,6 +708,23 @@ class Appr(OfficialAppr):
         return weight, bias, loss_weight
 
     # ---------------------------------------------------- R341 PGQ (unrouted)
+    # ------------------------------------------------------------ C033 / BOST
+    def _c033_finish_slow_transport(self, old_means, adapter_or_A_g):
+        """Compute current-boundary centre Jacobians, then commit C_slow.
+
+        No no_grad decorator here: c033_jacobian_bank needs autograd for its
+        local Jacobians.  c033_commit internally detaches every state write
+        under torch.no_grad().
+        """
+        cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if not bool(getattr(cfg, "use_boundary_slow_operator_transport", False)):
+            return None
+        if getattr(self, "_pgq", None) is None:
+            return None
+        bank = c033_jacobian_bank(adapter_or_A_g, old_means)
+        with torch.no_grad():
+            return self._lebt.c033_commit(old_means, bank)
+
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
     def _adapt_unrouted_quadrature(self, t, trn_loader, val_loader):
@@ -850,6 +868,7 @@ class Appr(OfficialAppr):
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
                 })
+        self._c033_finish_slow_transport(old_means, adapter)
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)
@@ -1623,6 +1642,8 @@ class Appr(OfficialAppr):
                 ctl.transport_drift = ((disp @ ctl.U_new) ** 2).mean(0).sqrt().detach()
             if sh is not None:
                 ctl.shadow["tasks"].append(sh)
+
+        self._c033_finish_slow_transport(old_means, A_g)
 
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, ctl,

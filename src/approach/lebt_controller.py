@@ -446,6 +446,104 @@ class LEBTSpectralTransport(torch.nn.Module):
         return x + (self.net(x) - x) @ self.P
 
 
+# =============================================================================
+# C033 — BOST (Boundary Operator Slow-state Transport)
+# -----------------------------------------------------------------------------
+# Transports LEBT's persistent C_slow operator into the current feature frame
+# using the TRUE Jacobian of the current boundary adapter at stored old-class
+# centres and the existing deterministic QMC design.  Pure diagnostic/state
+# helpers: no new trainable parameters, no RNG, no loss or routing decision.
+# =============================================================================
+
+def c033_jacobian_bank(A_map, centres):
+    """Return [n, S, S] float32 Jacobians of A_map at row-vector centres.
+
+    Row-vector map y = A_map(x) has Jacobian J[i, j] = d y[i] / d x[j],
+    matching y_row = x_row @ J.T.  Gradients are local and detached on return.
+    """
+    centres = centres.detach().float().clone()
+    if centres.ndim != 2 or centres.shape[0] == 0:
+        return None
+    n, S = centres.shape
+    if S != 64:
+        raise RuntimeError("C033 requires the registered 64-D feature state")
+    bank = torch.empty((n, S, S), dtype=torch.float32, device=centres.device)
+    for c in range(n):
+        x = centres[c:c + 1].detach().requires_grad_(True)
+        y = A_map(x)
+        if y.shape != x.shape:
+            raise RuntimeError("C033 adapter input/output shape mismatch")
+        if not torch.is_floating_point(y):
+            raise RuntimeError("C033 adapter must return a floating-point tensor")
+        for i in range(S):
+            grad = torch.autograd.grad(
+                outputs=y[0, i], inputs=x, grad_outputs=torch.ones_like(y[0, i]),
+                retain_graph=(i < S - 1), create_graph=False, only_inputs=True)[0]
+            bank[c, i, :] = grad[0].detach().float()
+        del x, y, grad
+    if not torch.isfinite(bank).all():
+        raise RuntimeError("C033 non-finite centre Jacobian")
+    return bank.detach()
+
+
+@torch.no_grad()
+def c033_transport_slow_cov(operator, jacobians, design, epsilon=1e-12):
+    """Unbiased QMC second-moment pushforward T(C) = mean_c J_c Cov(Z) J_c^T.
+
+    Uses the existing safe_cholesky_pgq policy and the fixed quadrature design;
+    symmetrises C before factorisation and T after estimation, with no mean
+    term, covariance gauge, ridge, rank cutoff or eigenvalue clipping.
+    """
+    # Local import avoids a module cycle with approach.pgq_state.
+    from .pgq_state import safe_cholesky_pgq
+    if operator is None or jacobians is None:
+        return None, {"c033_transport_applied": 0}
+    C = operator.detach().float()
+    J = jacobians.detach().float()
+    Z = design.detach().float().to(device=J.device)
+    n, S, S2 = J.shape
+    if C.shape != (S, S) or S != S2 or Z.ndim != 2 or Z.shape[1] != S:
+        raise RuntimeError("C033 invalid slow-operator/Jacobian/design shape")
+    if Z.shape[0] < 2 or not torch.isfinite(C).all() or not torch.isfinite(J).all():
+        raise RuntimeError("C033 non-finite or undersized transport input")
+    if not torch.isfinite(Z).all():
+        raise RuntimeError("C033 non-finite quadrature design")
+    C = 0.5 * (C + C.t())
+    L, jitter, fallback = safe_cholesky_pgq(C)
+    Zc = Z - Z.mean(0, keepdim=True)
+    X = Zc @ L.t()
+    T = torch.zeros((S, S), dtype=torch.float32, device=J.device)
+    jac_norm_sum = 0.0
+    jac_norm_max = 0.0
+    for c in range(n):
+        Q = X @ J[c].t()
+        T += Q.t() @ Q / float(Z.shape[0] - 1)
+        norm = float(torch.linalg.matrix_norm(J[c], ord="fro").item())
+        jac_norm_sum += norm
+        jac_norm_max = max(jac_norm_max, norm)
+    T /= float(n)
+    T = 0.5 * (T + T.t())
+    if not torch.isfinite(T).all():
+        raise RuntimeError("C033 non-finite transported slow covariance")
+    fro_c = float(torch.linalg.matrix_norm(C, ord="fro").item())
+    diag = {
+        "c033_transport_applied": 1,
+        "c033_centre_jacobians": int(n),
+        "c033_qmc_points": int(Z.shape[0]),
+        "c033_cholesky_fallback": bool(fallback),
+        "c033_cholesky_jitter": float(jitter),
+        "c033_fro_before": fro_c,
+        "c033_fro_after": float(torch.linalg.matrix_norm(T, ord="fro").item()),
+        "c033_relative_change": float(torch.linalg.matrix_norm(T - C, ord="fro").item()
+                                      / max(fro_c, epsilon)),
+        "c033_mean_jac_norm": jac_norm_sum / float(n),
+        "c033_max_jac_norm": jac_norm_max,
+        "c033_psd_min_eig": float(torch.linalg.eigvalsh(T).min().item()),
+        "c033_asymmetry": float((T - T.t()).abs().max().item()),
+    }
+    return T.detach(), diag
+
+
 class LEBTController(torch.nn.Module):
     def __init__(self, appr, S=64, k_act=8, n_collect=512, tau=0.5,
                  floor_A=0.15, floor_D=0.15, bridge_D=0.55,
@@ -464,6 +562,8 @@ class LEBTController(torch.nn.Module):
         self.shared = bool(shared); self.shuffle = bool(shuffle); self.seed = int(seed)
         self.device = appr.device
         self.C_slow = None          # (S,S) slow Ca trace as an ambient operator
+        # C033/BOST persistent lifecycle state (diagnostic only; non-trainable).
+        self._c033_slow_state = {"updates": 0, "last_transport": None}
         self.U_old = None; self.U_new = None
         self.ca = None; self.ov = None; self.core = None; self.bridge = None
         self.ca_new = None; self.ov_new = None
@@ -1182,6 +1282,79 @@ class LEBTController(torch.nn.Module):
             "confirmed_frac": float((ca_old > 0.5).float().mean()),
         })
         return True
+
+    # ------------------------------------------------------------ C033 / BOST
+    @torch.no_grad()
+    def c033_commit(self, old_means, jacobians):
+        """Transport C_slow once with the CURRENT boundary's Jacobian bank.
+
+        Must be called after the existing adapter/QMC state writes have exited.
+        The bank is consumed immediately and never carried to another boundary.
+        """
+        appr = self.appr
+        cfg = getattr(getattr(appr, "_h6_hooks", None), "cfg", None)
+        if not bool(getattr(cfg, "use_boundary_slow_operator_transport", False)):
+            return None
+        if jacobians is None or old_means is None or old_means.shape[0] == 0:
+            return None
+        state = self._c033_slow_state
+        n_old = int(jacobians.shape[0])
+        qmc = getattr(appr, "_pgq", None)
+        n_qmc = int(qmc.N) if qmc is not None else 0
+        if self.C_slow is None:
+            # First eligible adaptation: no historical slow operator exists yet.
+            diag = {
+                "c033_transport_applied": 0,
+                "c033_centre_jacobians": n_old,
+                "c033_commit_count": int(state["updates"]),
+                "c033_qmc_points": n_qmc,
+                "c033_cholesky_fallback": False,
+                "c033_cholesky_jitter": 0.0,
+                "c033_fro_before": 0.0,
+                "c033_fro_after": 0.0,
+                "c033_relative_change": 0.0,
+                "c033_mean_jac_norm": 0.0,
+                "c033_max_jac_norm": 0.0,
+                "c033_psd_min_eig": 0.0,
+                "c033_asymmetry": 0.0,
+                "c033_slow_trace": 0.0,
+                "c033_current_trace": 0.0,
+                "c033_bank_age": 0,
+                "c033_diag_complete": True,
+            }
+            state["last_transport"] = diag
+            if self.records:
+                self.records[-1].update(diag)
+            return diag
+        if qmc is None or n_old != int(old_means.shape[0]):
+            raise RuntimeError("C033 missing current quadrature design or Jacobian bank mismatch")
+        # Current adapter maps the pre-adaptation C_slow frame to the current frame.
+        design = qmc._Z_on(jacobians.device)
+        transported, diag = c033_transport_slow_cov(self.C_slow, jacobians, design)
+        if transported is None:
+            raise RuntimeError("C033 non-None C_slow requires a current Jacobian bank")
+        # This executes after the normal old-state writes, so covs_raw is current.
+        Sig = appr.covs_raw[:int(old_means.shape[0])].detach().float().mean(0)
+        Sig = 0.5 * (Sig + Sig.t())
+        Sig_n = Sig / torch.diagonal(Sig).sum().clamp_min(1e-8)
+        updated = self.tau * transported + (1.0 - self.tau) * Sig_n
+        updated = 0.5 * (updated + updated.t())
+        if not torch.isfinite(updated).all():
+            raise RuntimeError("C033 non-finite C_slow commit")
+        self.C_slow = updated.detach()
+        diag.update({
+            "c033_commit_count": int(state["updates"] + 1),
+            "c033_bank_age": 0,
+            "c033_slow_trace": float(torch.diagonal(updated).sum().item()),
+            "c033_current_trace": float(torch.diagonal(Sig_n).sum().item()),
+            "c033_diag_complete": True,
+        })
+        state["updates"] += 1
+        state["last_transport"] = diag
+        # Put into the build record for glial_diag serialization; no in-memory-only evidence.
+        if self.records:
+            self.records[-1].update(diag)
+        return diag
 
     # ---------------------------------------------------------- BRAIN-007.1
     def _lr_phase(self, b):
@@ -2439,6 +2612,36 @@ class LEBTController(torch.nn.Module):
         if self.P_D is not None:
             rec["P_D_trace"] = round(float(torch.diagonal(self.P_D).sum()), 6)
             rec["P_D_fro"] = round(float(torch.linalg.matrix_norm(self.P_D, ord="fro")), 6)
+        # C033/BOST: emit the current boundary's complete diagnostic record
+        # through the existing lebt_s0.jsonl path.  Fail closed for an eligible
+        # H6-AR boundary rather than silently claiming activation.
+        _c033_cfg = getattr(getattr(self.appr, "_h6_hooks", None), "cfg", None)
+        _c033_on = bool(getattr(_c033_cfg, "use_boundary_slow_operator_transport", False))
+        _c033_rec = getattr(self, "_c033_slow_state", {}).get("last_transport")
+        _c033_elig = basis_record is not None and int(basis_record.get("n_old", 0) or 0) > 0
+        if _c033_on:
+            if _c033_elig:
+                if not isinstance(_c033_rec, dict):
+                    raise RuntimeError("C033 eligible boundary lacks last_transport diagnostics")
+                for _c033_k in (
+                        "c033_centre_jacobians", "c033_transport_applied",
+                        "c033_commit_count", "c033_qmc_points",
+                        "c033_cholesky_fallback", "c033_cholesky_jitter",
+                        "c033_fro_before", "c033_fro_after", "c033_relative_change",
+                        "c033_mean_jac_norm", "c033_max_jac_norm",
+                        "c033_psd_min_eig", "c033_asymmetry",
+                        "c033_slow_trace", "c033_current_trace", "c033_bank_age"):
+                    _c033_v = _c033_rec.get(_c033_k)
+                    if _c033_v is None:
+                        raise RuntimeError(f"C033 diagnostic field {_c033_k} is missing")
+                    if not isinstance(_c033_v, bool) and not math.isfinite(float(_c033_v)):
+                        raise RuntimeError(f"C033 diagnostic field {_c033_k} is not finite")
+                rec.update(_c033_rec)
+                rec["c033_diag_complete"] = True
+            elif isinstance(_c033_rec, dict):
+                rec.update(_c033_rec)
+        else:
+            rec["c033_diag_complete"] = False
         return rec
 
     @torch.no_grad()

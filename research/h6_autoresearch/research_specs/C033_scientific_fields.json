@@ -1,0 +1,103 @@
+{
+  "analysis_summary": "C032 had six positive 10ep aggregates but failed terminal coverage on both protocols, and its generic retained counters cannot establish raw-write activation or downstream effects. Relative to C015 it lost P3 terminal accuracy on 12 tasks. C033 tests a different source-grounded state defect: LEBT's persistent C_slow is blended across feature frames without an adapter-covariant transport, while C015's Gaussian, APG, basis, loss and evaluation paths remain intact.",
+  "validated_facts": [
+    "C032 10ep seed0 P0 deltas were +1.480 A_last, +0.554147 A_inc, +1.630 F_last with coverage 7/10; P3 deltas were +1.610, +1.053877, +0.260 with coverage 15/20.",
+    "C032-minus-C015 P3 terminal changes were negative on 12 of 20 tasks; C032 did not recover C015's 16/20 P3 coverage.",
+    "C032 evidence commit 7e725366c4bda290384acc2cfe0e8f87198a75b1 contains only generic apg/lebt/pgq/pgq_eval activation counts, not candidate-specific raw-write records.",
+    "C015 passed 10ep with coverage 8/10 and 16/20 but failed 30ep with P0 d_F_last=-0.43 and coverage 5/10, plus P3 coverage 13/20.",
+    "Base lebt_controller.py computes C_slow=tau*C_slow+(1-tau)*Sig_n, while bicyc_lebt.py transports old-class moments through A_g without transforming C_slow.",
+    "Worktree c7032156761d231220a568ef25ccfca748b83e0b is algorithmically identical to C015 parent 7dfec3241f237c271ae61f773497d01d52c36b6f; C032 is not inherited."
+  ],
+  "falsified_hypotheses": [
+    "C032's exact pre-onset raw-covariance synchronization is sufficient to recover strict 10ep terminal coverage: it failed P0 7/10 and P3 15/20.",
+    "Six positive aggregate signed deltas imply adequate per-task terminal retention: C032 again falsifies that inference on both protocols.",
+    "C012's actually dispatched ordered-QR whitened-Fisher basis is a coverage fix: its 10ep A_last and A_inc were negative on both protocols.",
+    "C017's previous-basis inertia and C022's raw-SNR mask reallocation are sufficient for strict coverage: both failed their 10ep targets."
+  ],
+  "active_but_ineffective_mechanisms": "C032 changed official outcomes enough to alter terminal matrices, but its specific pre-onset raw-moment repair did not improve C015 coverage and its retained generic counters cannot quantify activation or downstream Fisher changes. C015's APG support calibration was active yet failed 30ep; prior Fisher/basis and covariance interventions also failed their intended coverage objectives. None of these observations establishes that all geometry or transport mechanisms are invalid.",
+  "short_vs_long_horizon": "C032 provides only single-seed 10ep evidence and no 30ep or 200ep result. Its positive aggregates cannot be extrapolated to long horizons. C015 demonstrates the actual horizon split: 10ep coverage 8/10 and 16/20 became 30ep coverage 5/10 and 13/20, with P0 d_F_last changing from +1.73 to -0.43. C033's boundary-composition prediction must therefore be tested at both 30ep and two-seed 200ep.",
+  "protocol_differences": "C032 missed coverage by one task on both protocols, but its terminal task changes were heterogeneous rather than a uniform old-task effect. P0 has 10 tasks of 10 classes and P3 has 20 tasks of 5 classes, so identical boundary indices represent different old-class support. BOST uses only stored sufficient statistics and the fixed 64-D architecture, not protocol labels, task positions or protocol-specific coefficients.",
+  "lessons": [
+    "Treat gate coverage failures as observations and derive the failure model from source and task matrices, not from gate text alone.",
+    "Preserve the passing C015 parent rather than inheriting C032's unsuccessful raw-moment assignment.",
+    "Transport persistent state covariantly with the actual boundary adapter before mixing it with current-frame statistics.",
+    "Do not repeat whitened-Fisher/ordered-QR basis swaps, basis inertia, mask reweighting, scalar covariance gauges, or APG K transport as a substitute for this distinct state-law test.",
+    "Serialize candidate-specific activation and effect records through the real lebt_s0.jsonl path on every eligible boundary."
+  ],
+  "unresolved_questions": [
+    "Does the mixed-frame C_slow update materially contribute to C015/C032 terminal task loss?",
+    "Are centre Jacobians an adequate first-order approximation to the nonlinear mapped-cloud covariance at real boundaries?",
+    "Does boundary-covariant slow-state transport improve terminal coverage without suppressing new-class acquisition?",
+    "Does any short-horizon improvement survive C015's 30ep failure and the two-seed 200ep gate?"
+  ],
+  "recommended_next_directions": [
+    "Test one isolated BOST state-transition change on C015, with complete per-boundary Jacobian, transport and C_slow diagnostics.",
+    "Compare centre-Jacobian covariance against direct nonlinear mapped-cloud covariance as a mechanism diagnostic before attributing accuracy changes.",
+    "If BOST is active but ineffective, investigate a distinct measured bottleneck rather than tuning its tau or adding covariance/APG/basis interventions."
+  ],
+  "do_not_repeat": [
+    "Do not inherit C032's pre-onset synchronous raw-moment closure or retune its covariance repair.",
+    "Do not repeat C012 ordered-QR whitened-Fisher dispatch, C017 basis inertia, C022 SNR mask reallocation, C016 scalar covariance gauge, or C019 affine covariance substitution.",
+    "Do not add APG K transport/reset, cycle-gradient rewiring, inverse QMC projection, A-loss normalization, or a new loss to BOST.",
+    "Do not use task IDs, task positions, protocol labels, future information, old-sample replay, extra seeds, or modifications to evaluator, B0, Gate or Controller.",
+    "Do not infer mechanism activation from configuration flags, generic diag_counts, in-memory records, unit tests, positive aggregates, or single-seed screening."
+  ],
+  "scientific_hypothesis": "LEBT's persistent C_slow should be transported into the current feature frame before it is blended with current within-class scatter. A deterministic QMC second-moment pushforward using the current boundary adapter's centre Jacobians can reduce coordinate-composition error and improve old-task terminal retention without altering C015's plasticity mechanisms.",
+  "mathematical_derivation": "For each old centre mu_c compute J_c=dA_g(mu_c)/dmu_c, factor C_slow=L L^T, set X=Z L^T and Q_c=X J_c^T for the existing whitened QMC design Z. Then T(C)=mean_c Q_c^T Q_c/(N-1), and C_slow <- tau*T(C_slow)+(1-tau)*Sig_n with tau=0.5 and Sig_n=Sig/tr(Sig). For A(x)=xW, J=W and T(C)=W C W^T; the estimator has no mean term and uses the unbiased denominator N-1.",
+  "mechanism_design": "After each existing adapter/QMC adaptation, compute detached Jacobians at stored old-class centres for the official adapter before onset and the real A_g wrapper after onset. At each boundary with an existing C_slow, transport it once using the current just-trained adapter bank, blend with the just-written current covs_raw scatter, and discard the bank; early boundaries with no C_slow only record initialization. The current adapter maps the pre-adaptation C_slow frame to the post-adaptation frame. Only H6-AR enables this change. Basis, stored moments, APG, losses, optimizers and official evaluation remain unchanged, and complete c033 diagnostics are emitted through glial_diag to lebt_s0.jsonl.",
+  "predicted_effects": {
+    "P0": "Verified nonzero current-frame transport should preserve or improve positive A_last/A_inc/F_last and recover at least 8/10 terminal coverage, with less age-indexed old-task loss than C015/C032.",
+    "P3": "Boundary-covariant state composition should improve heterogeneous terminal retention and reach at least 16/20 coverage while retaining positive acquisition and forgetting deltas.",
+    "long_horizon": "At 30ep and 200ep, transported C_slow should avoid accumulating mixed-frame error, improving early/task-age terminal retention rather than only newest-task accuracy; both seeds and all strict metric/coverage conditions remain required."
+  },
+  "falsification_conditions": [
+    "At 10ep, any required signed delta is non-positive or coverage is below 8/10 on P0 or 16/20 on P3.",
+    "At 30ep, transport is active but P0 d_F_last remains non-positive, either protocol misses coverage, or age-indexed terminal loss is not reduced relative to the C015 reference trajectory.",
+    "At 200ep, any two-seed mean signed delta is non-positive or either seed misses the required terminal coverage.",
+    "Centre-Jacobian covariance materially fails to approximate the direct nonlinear mapped-cloud covariance while terminal outcomes worsen, falsifying the local approximation.",
+    "Transport is zero or absent at eligible later boundaries, or verified transport changes no state or routing statistic and therefore cannot support the hypothesized mechanism."
+  ],
+  "implementation_summary": "Append use_boundary_slow_operator_transport to H6InvariantConfig and enable it only for H6-AR. Add centre-Jacobian and QMC covariance helpers plus C_slow commit logic in lebt_controller.py, called after the existing adaptation state writes in bicyc_lebt.py using adapter pre-onset and A_g post-onset. Add no runner or evaluator changes; serialize c033 counters through the existing glial_diag path. C032's raw-moment flag remains off.",
+  "verification_plan": "Require independent tests for identity and non-symmetric linear covariance laws, actual nonlinear routed-wrapper Jacobian orientation, unbiased QMC moment estimation, first/second commit recurrence and no double transport, current covs_raw normalization, singular/zero covariance, detached state, H6-AR-only isolation, and complete serialized diagnostics. Server CPU verification must exercise the real LEBTSpectralTransport wrapper and config/JSONL dispatch. Formal training and Gate adjudication are exclusively Controller-owned.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C032 failed strict terminal coverage despite six positive 10ep aggregates and lost P3 terminal accuracy on 12 tasks relative to C015.",
+      "The base LEBT C_slow recurrence has no adapter/Jacobian transform even though stored old-class moments are transported through A_g.",
+      "C032's immutable bundle lacks the candidate-specific activation records needed to grade its raw-moment mechanism."
+    ],
+    "new_hypotheses": [
+      "Boundary-covariant transport of LEBT's persistent C_slow can reduce mixed-frame accumulation and improve terminal retention.",
+      "A deterministic QMC covariance estimated from current-boundary centre Jacobians is a tractable first-order approximation to the slow-operator pushforward."
+    ],
+    "unresolved_questions": [
+      "How large is the centre-Jacobian approximation error relative to the full nonlinear QMC cloud covariance?",
+      "Does current-frame slow-state composition improve 30ep/200ep terminal coverage rather than only changing LEBT diagnostics?"
+    ],
+    "do_not_repeat": [
+      "Do not stack BOST with C032 raw-moment closure, basis replacement, covariance gauges, APG-state transport, or readout/A-objective projections.",
+      "Do not accept missing candidate-specific JSONL records as evidence of activation or benefit."
+    ]
+  },
+  "research_notes": "Evidence: snapshot ms_35782e30fdf98c24 (40 manifest files verified); C032 evidence commit 7e725366c4bda290384acc2cfe0e8f87198a75b1; base c7032156761d231220a568ef25ccfca748b83e0b equals C015 algorithm source. Charter/protocol SHA256 checks passed. Source anchors: lebt_controller.py build lines 793-945 and router lines 1002-1031; bicyc_lebt.py adaptation lines 1226-1552 and pre-onset lines 712-856; pgq_state.py map_class lines 388-427; h6_invariant_ops.py Fisher lines 538-592. C012/C017/C022, C016/C019 and C018 histories were checked to avoid repeated mechanisms. Main uncertainty is the local centre-Jacobian approximation; no claim of measured benefit or formal Gate success is made.",
+  "chosen_direction": "D/lebt_temporal_geometry: boundary-covariant C_slow transport",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "Transport LEBT's persistent C_slow through the current boundary adapter's centre Jacobians before mixing it with current covs_raw, reducing mixed-frame composition error without changing stored moments, basis, APG, losses or evaluator.",
+    "falsifier": "Verified transport that fails any strict signed-delta/coverage requirement, fails to improve age-indexed retention at 30ep/200ep, or materially disagrees with direct nonlinear mapped-cloud covariance falsifies this mechanism or its local approximation.",
+    "activation_counts": [
+      "c033_centre_jacobians",
+      "c033_transport_applied",
+      "c033_commit_count",
+      "c033_qmc_points"
+    ],
+    "effect_counters": {
+      "c033_relative_change": "Relative Frobenius change of C_slow under centre-Jacobian transport; nonzero verifies a non-identity effect, not accuracy benefit.",
+      "c033_mean_jac_norm": "Mean Frobenius norm of actual centre Jacobians for each eligible boundary.",
+      "c033_max_jac_norm": "Maximum centre-Jacobian Frobenius norm, used to detect collapse or explosion.",
+      "c033_psd_min_eig": "Minimum eigenvalue of the transported slow operator, with small roundoff tolerated and NaN/Inf forbidden.",
+      "c033_cholesky_fallback": "Whether the existing safe-Cholesky SPD fallback was required.",
+      "c033_slow_trace": "Trace of the blended C_slow after commit; should remain finite and near trace-one current-frame normalization.",
+      "c033_bank_age": "Age of the current Jacobian bank, always zero on normal commits; it certifies no earlier-boundary Jacobian was reused."
+    }
+  }
+}

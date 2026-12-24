@@ -36,4 +36,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C027 | C015 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_failed | `12ff07fbeb5f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C027.md | `8d65be4e3b8a` |
 | C028 | C015 | C/transport_composition: frozen-D inverse-consistent QMC projection | stage10_failed | `3847c595e032` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C028.md | `d6221c717800` |
 | C029 | C015 | F/open_direction: readout-consistent target-norm spherical A-map regression | stage10_failed | `d4e936ecf6aa` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C029.md | `b7df2119730f` |
-| C030 | C015 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
+| C030 | C015 | pivot: identity-risk-normalized A-map transport objective | stage10_failed | `7d9ef798277c` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C030.md | `65e14b3d015d` |
+| C031 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

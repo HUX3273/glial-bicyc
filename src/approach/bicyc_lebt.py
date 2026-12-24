@@ -1493,6 +1493,7 @@ class Appr(OfficialAppr):
             if self.adaptation_strategy in ("full", "diag"):
                 _t0 = time.time() if _pgq is not None else 0.0
                 _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
+                _pgq_mean_jensen, _pgq_mean_nonzero = [], 0
                 for c in range(self.means.size(0)):
                     if _pgq is not None:
                         # R341: PGQ persistent cloud or matched QMC-GC
@@ -1503,6 +1504,11 @@ class Appr(OfficialAppr):
                         _pgq_shapes.append(cloud_shape_stats(samples_new))
                         _pgq_jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                         _pgq_fb += int(bool(_pmeta.get("fallback")))
+                        if bool(_pmeta.get("mean_closure_enabled", False)):
+                            _pgq_mean_jensen.append(float(
+                                _pmeta.get("mean_jensen_norm", 0.0)))
+                            _pgq_mean_nonzero += int(
+                                bool(_pmeta.get("mean_closure_nonzero", 0)))
                     else:
                         dist = self._safe_mvn(old_means[c], old_covs[c])
                         samples = dist.sample((self.N,))
@@ -1594,6 +1600,13 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
+                    "mean_closure_enabled": bool(getattr(_pgq, "mean_closure", False)),
+                    "mean_closure_applied_count": int(len(_pgq_mean_jensen)),
+                    "mean_closure_nonzero_count": int(_pgq_mean_nonzero),
+                    "mean_jensen_norm_mean": (float(np.mean(_pgq_mean_jensen))
+                                               if _pgq_mean_jensen else 0.0),
+                    "mean_jensen_norm_max": (float(np.max(_pgq_mean_jensen))
+                                              if _pgq_mean_jensen else 0.0),
                 })
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:

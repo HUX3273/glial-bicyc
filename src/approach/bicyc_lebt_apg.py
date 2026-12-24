@@ -207,7 +207,9 @@ class Appr(LEBTAppr, APGAppr):
                 mode=_vcfg["mode"], N=_vcfg["N"], S=_vcfg["S"],
                 run_seed=_vcfg["run_seed"], device=self.device,
                 diag_path=os.environ.get("GLIA_PGQ_DIAG_PATH", ""),
-                eval_diag_path=os.environ.get("GLIA_PGQ_EVAL_DIAG_PATH", ""))
+                eval_diag_path=os.environ.get("GLIA_PGQ_EVAL_DIAG_PATH", ""),
+                mean_closure=bool(getattr(
+                    self._h6_cfg, "use_qmc_centered_mean_closure", False)))
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""

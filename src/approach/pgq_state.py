@@ -174,6 +174,41 @@ def cloud_shape_stats(X: torch.Tensor):
         }
 
 
+@torch.no_grad()
+def close_mapped_mean(samples: torch.Tensor, mapped_center: torch.Tensor):
+    """Replace only the empirical mean by ``A(mu)`` via a rigid translation.
+
+    For ``X ~ N(mu, Sigma)`` and a nonlinear map ``A``, QMC estimates
+    ``E[A(X)]``; its displacement from ``A(mu)`` is the Jensen/curvature
+    residual.  Adding ``A(mu) - mean(A(X))`` to every mapped point makes the
+    stored first moment equal to the centre pushforward while leaving the
+    covariance and all centred higher moments exactly unchanged (up to float
+    roundoff).  Affine maps are exact and have only numerical residual.
+    """
+    Y = samples.detach().float()
+    center = mapped_center.detach().float().reshape(-1)
+    if Y.ndim != 2 or Y.shape[1] != center.numel() or Y.shape[0] < 2:
+        raise ValueError("mapped cloud and centre have incompatible shapes")
+    if not torch.isfinite(Y).all() or not torch.isfinite(center).all():
+        raise RuntimeError("non-finite mapped cloud or centre in mean closure")
+    empirical = Y.mean(0)
+    residual = center - empirical
+    closed = Y + residual.unsqueeze(0)
+    if not torch.isfinite(closed).all():
+        raise RuntimeError("non-finite cloud produced by mean closure")
+    norm = float(residual.norm())
+    return closed, {
+        "mean_closure_enabled": True,
+        "mean_closure_applied": 1,
+        "mean_closure_nonzero": int(norm > 1e-12),
+        "mean_jensen_norm": norm,
+        "mean_jensen_relative": float(
+            residual.norm() / center.norm().clamp_min(1e-12)),
+        "mean_center_norm": float(center.norm()),
+        "mean_empirical_norm": float(empirical.norm()),
+    }
+
+
 def ca_gate_telemetry(dists, ca_states, beta=0.08):
     """Numerically identical local copy of bicyc_lebt.ca_protect_gate (eval only).
 
@@ -312,10 +347,12 @@ class QuadratureState:
     """Per-run quadrature state for PGQ (persistent) or QMC-GC (control)."""
 
     def __init__(self, mode: str, N: int, S: int, run_seed: int, device,
-                 diag_path: str = "", eval_diag_path: str = ""):
+                 diag_path: str = "", eval_diag_path: str = "",
+                 mean_closure: bool = False):
         if mode not in ("persistent", "qmc_gaussian_closure"):
             raise ValueError(f"unsupported quadrature mode {mode!r}")
         self.mode = str(mode)
+        self.mean_closure = bool(mean_closure)
         self.N = int(N)
         self.S = int(S)
         self.run_seed = int(run_seed)
@@ -390,6 +427,8 @@ class QuadratureState:
 
         Returns (samples_new_on_device, meta).  Caller must be inside no_grad or
         this method's internal no_grad still prevents any graph construction.
+        C026 optionally applies a centre-mean closure after either transport;
+        the rigid translation changes no centred moment of order two or higher.
         """
         c = int(c)
         if self.mode == "persistent":
@@ -401,27 +440,31 @@ class QuadratureState:
             Xd = X.to(device=device, dtype=torch.float32)
             with torch.no_grad():
                 Y = A_g(Xd)
-            Y = Y.detach().float()
-            if not torch.isfinite(Y).all():
-                raise RuntimeError(f"non-finite mapped quadrature cloud for class {c}")
-            Y_cpu = Y.to("cpu", dtype=torch.float32).clone()
-            h = tensor_sha256(Y_cpu)
-            self.clouds[c] = Y_cpu
-            self.cloud_hashes[c] = h
-            meta = {"mode": self.mode, "input_hash": in_hash, "mapped_hash": h,
+            meta = {"mode": self.mode, "input_hash": in_hash,
                     "jitter": 0.0, "fallback": False}
-            self.last_meta[c] = meta
-            return Y, meta
-        # matched QMC-GC control: regenerate from stored Gaussian, map, discard
-        Xd, meta = self.cloud_from_gaussian(mu, cov)
-        with torch.no_grad():
-            Y = A_g(Xd)
+        else:
+            # Matched QMC-GC control: regenerate from the stored Gaussian.
+            Xd, meta = self.cloud_from_gaussian(mu, cov)
+            with torch.no_grad():
+                Y = A_g(Xd)
+            meta = dict(meta)
+            meta["input_hash"] = meta.get("cloud_hash")
         Y = Y.detach().float()
         if not torch.isfinite(Y).all():
             raise RuntimeError(f"non-finite mapped quadrature cloud for class {c}")
+        if self.mean_closure:
+            with torch.no_grad():
+                mapped_center = A_g(mu.detach().float().unsqueeze(0)).squeeze(0)
+            Y, closure_meta = close_mapped_mean(Y, mapped_center)
+            meta.update(closure_meta)
+        else:
+            meta.update({"mean_closure_enabled": False, "mean_closure_applied": 0,
+                         "mean_closure_nonzero": 0, "mean_jensen_norm": 0.0,
+                         "mean_jensen_relative": 0.0})
         h = tensor_sha256(Y)
-        meta = dict(meta)
-        meta.update({"mode": self.mode, "mapped_hash": h, "input_hash": meta.get("cloud_hash")})
+        meta.update({"mode": self.mode, "mapped_hash": h})
+        if self.mode == "persistent":
+            self.clouds[c] = Y.to("cpu", dtype=torch.float32).clone()
         self.cloud_hashes[c] = h
         self.last_meta[c] = meta
         return Y, meta
@@ -444,6 +487,7 @@ class QuadratureState:
         """Append one JSONL diagnostic record (append-only; no-op if path unset)."""
         rec = {
             "mode": self.mode,
+            "mean_closure_enabled": bool(self.mean_closure),
             "task": int(t),
             "phase": str(phase),
             "quadrature_seed": int(self.seed),

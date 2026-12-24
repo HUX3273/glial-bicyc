@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C026 (direction C): close only the QMC first-moment transport at the
+    # class centre.  For a nonlinear A-map the empirical QMC mean estimates
+    # E[A(X)] = A(mu) + O(H_A : Sigma); C026 writes A(mu) instead and translates
+    # the whole mapped cloud by the corresponding Jensen residual.  Covariance
+    # and every centred higher moment are therefore unchanged.  Off by default.
+    use_qmc_centered_mean_closure: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

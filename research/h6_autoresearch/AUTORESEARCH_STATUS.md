@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T04:30:30Z
+Generated (snapshot): 2026-12-24T04:32:28Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T04:29:57Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-24T04:31:27Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `0425fe550e6f` |
+| last_verified_live_commit (previous) | `5b079e4e06af` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-24T04:30:30Z
 | candidate_code_sha | `e17aab53bcdf5b41f554ab1d110deca33378c1b9` |
 | direction / hypothesis | C/transport_composition: nonlinear QMC Jensen-mean closure / Repeated QMC-GC writes E_QMC[A(X)] into each old-class mean. For nonlinear A this differs from A(mu) by a curvature-dependent Jensen residual, which is re-Gauss |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T03:22:46Z", "candidate": "C025", "decision_id": "D0034", "evidence_commit": "07c23c4c78bca81f5569b5d42311d9a1e2277442", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 6/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.4582103174603205, "P0.d_A_last": 1.3499999999999979, "P0.d_F_last": 1.67, "P3.d_A_inc": 0.8581430318907124, "P3.d_A_last": 1.5, "P3.d_F_last": 0.33999999999999986}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `07c23c4c78bc` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `e17aab53bcdf` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `e17aab53bcdf` |  |
 
 ## Recent candidate outcomes
 
@@ -104,22 +104,22 @@ Generated (snapshot): 2026-12-24T04:30:30Z
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 
-## Latest events (last 12 of 2155)
+## Latest events (last 12 of 2161)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16577 | 2026-12-24T03:37:27Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
-| 16578 | 2026-12-24T03:40:50Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
-| 16579 | 2026-12-24T03:59:22Z | RESEARCH_MEMORY_SYNC_PENDING | C026 | 10ep | None | SYNC_PENDING |
-| 16580 | 2026-12-24T03:59:22Z | POSTMORTEM_RECORDED | C025 | 10ep | None | KNOWLEDGE_APPENDED |
-| 16581 | 2026-12-24T03:59:22Z | AGENT_OUTPUT_RECEIVED | C026 | 10ep | None | structured_output |
-| 16582 | 2026-12-24T03:59:57Z | CANDIDATE_CODE_COMMITTED | C026 | 10ep | None | IMPLEMENTATION_READY |
 | 16583 | 2026-12-24T03:59:59Z | STATE_TRANSITION | C026 | 10ep | None | RUNNING_10EP |
 | 16584 | 2026-12-24T03:59:59Z | CELL_QUEUED | C026 | 10ep | P0_s0 | QUEUED |
 | 16585 | 2026-12-24T03:59:59Z | CELL_STARTED | C026 | 10ep | P0_s0 | RUNNING |
 | 16586 | 2026-12-24T03:59:59Z | CELL_QUEUED | C026 | 10ep | P3_s0 | QUEUED |
 | 16587 | 2026-12-24T03:59:59Z | CELL_STARTED | C026 | 10ep | P3_s0 | RUNNING |
 | 16588 | 2026-12-24T03:59:59Z | STAGE_STARTED | C026 | 10ep | None | RUNNING |
+| 16589 | 2026-12-24T04:32:28Z | STATE_TRANSITION | C026 | 10ep | None | FINALIZING_10EP |
+| 16590 | 2026-12-24T04:32:28Z | CELL_COMPLETED | C026 | 10ep | P0_s0 | COMPLETED |
+| 16591 | 2026-12-24T04:32:28Z | CELL_COMPLETED | C026 | 10ep | P3_s0 | COMPLETED |
+| 16592 | 2026-12-24T04:32:28Z | STAGE_FINALIZED | C026 | 10ep | None | metrics_computed |
+| 16593 | 2026-12-24T04:32:28Z | STATE_TRANSITION | C026 | 10ep | None | ARCHIVING_10EP |
+| 16594 | 2026-12-24T04:32:28Z | EVIDENCE_GENERATING | C026 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

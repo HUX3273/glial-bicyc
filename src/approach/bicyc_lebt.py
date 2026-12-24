@@ -743,6 +743,17 @@ class Appr(OfficialAppr):
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        # C032: the pre-onset transport must close all three sufficient
+        # statistics in the same current feature frame, not just means/covs.
+        _hooks = getattr(self, "_h6_hooks", None)
+        _sync_raw = bool(getattr(getattr(_hooks, "cfg", None),
+                                 "use_synchronous_raw_moment_closure", False))
+        _sync_raw_summary = {
+            "enabled": int(_sync_raw), "calls": 0, "written": 0,
+            "changed": 0, "stale_before": 0, "finite_after": 0,
+            "max_abs_change_sum": 0.0, "max_abs_stale_before_sum": 0.0,
+            "write_error_sum": 0.0,
+        } if _sync_raw else None
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -831,15 +842,33 @@ class Appr(OfficialAppr):
                     _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                     _fb += int(bool(_pmeta.get("fallback")))
                     mu_new = samples_new.mean(0)
-                    cov_new = torch.cov(samples_new.T)
-                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    cov_raw_new = torch.cov(samples_new.t())
+                    cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
+                    if _sync_raw_summary is not None:
+                        # C032: match the routed path's existing frame invariant.
+                        # LEBT's Fisher basis and old-state diagnostics consume
+                        # this raw moment with the transported mean, not at birth.
+                        _finite = bool(torch.isfinite(cov_raw_new).all())
+                        if not _finite:
+                            raise RuntimeError("C032 non-finite raw transported covariance")
+                        _stale_raw = self.covs_raw[c].detach().float()
+                        _raw_change = float((_stale_raw - cov_raw_new.detach().float()).abs().max())
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
-                    # Official unwrapped path does not refresh covs_raw; keep
-                    # that exact semantics here (no new state-write behaviour).
-                _pgq.record_task(int(t), "adapt", {
+                    if _sync_raw_summary is not None:
+                        self.covs_raw[c] = cov_raw_new
+                        _sync_raw_summary["calls"] += 1
+                        _sync_raw_summary["written"] += 1
+                        _sync_raw_summary["changed"] += int(_raw_change > 0.0)
+                        _sync_raw_summary["stale_before"] += int(_raw_change > 1e-12)
+                        _sync_raw_summary["finite_after"] += int(_finite)
+                        _sync_raw_summary["max_abs_change_sum"] += _raw_change
+                        _sync_raw_summary["max_abs_stale_before_sum"] += _raw_change
+                        _sync_raw_summary["write_error_sum"] += float(
+                            (self.covs_raw[c] - cov_raw_new).abs().max())
+                _pgq_extra = {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
@@ -849,7 +878,10 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
-                })
+                }
+                if _sync_raw_summary is not None:
+                    _pgq_extra["c032_synchronous_raw_moment_closure"] = _sync_raw_summary
+                _pgq.record_task(int(t), "adapt", _pgq_extra)
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)

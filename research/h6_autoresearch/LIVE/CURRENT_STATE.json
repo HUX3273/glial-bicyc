@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "3847c595e032c198d013200038b9063b2bf1dfbc",
- "candidate_direction": "C/transport_composition: frozen-D inverse-consistent QMC projection",
- "candidate_hypothesis": "The old-class QMC state recursion contains support-specific inverse inconsistency: the parent stores moments of Y=A_g(X) even when the already trained routed D_g does not map Y back to X under the existing old-cycle metric. A single frozen-D linearised Gauss-Newton correction, accepted only when the true nonlinear old-support residual strictly decreases, should reduce recursive transport error without changing backbone/adapter learning or suppressing new-class acquisition. Unlike C027, no model parameter receives a new cycle gradient; unlike C026, the nonlinear QMC pushforward remains the initialization and empirical moments rather than A(mu) are retained.",
+ "candidate_code_sha": null,
+ "candidate_direction": "open_direction",
+ "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "3847c595e032c198d013200038b9063b2bf1dfbc",
-    "updated_utc": "2026-12-24T06:31:36Z"
+    "updated_utc": "2026-12-24T06:31:57Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,50 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "3847c595e032c198d013200038b9063b2bf1dfbc",
-    "updated_utc": "2026-12-24T06:31:36Z"
+    "updated_utc": "2026-12-24T06:31:57Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C028",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C029",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P0.d_F_last not > 0 (-0.1700); P3.d_A_inc not > 0 (-1.7549); P3.d_A_last not > 0 (-1.9400); P3.d_F_last not > 0 (-11.5600); coverage P3 seed0 8/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T06:31:32Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-24T06:32:02Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T05:36:01Z",
-  "candidate": "C027",
-  "decision_id": "D0036",
-  "evidence_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd",
+  "at": "2026-12-24T06:31:57Z",
+  "candidate": "C028",
+  "decision_id": "D0037",
+  "evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.6652103174603212,
-   "P0.d_A_last": 1.3200000000000003,
-   "P0.d_F_last": 1.1600000000000001,
-   "P3.d_A_inc": 0.720532393045552,
-   "P3.d_A_last": 0.6999999999999993,
-   "P3.d_F_last": -1.0700000000000003
+   "P0.d_A_inc": 0.6092619047619081,
+   "P0.d_A_last": 1.8499999999999979,
+   "P0.d_F_last": -0.16999999999999993,
+   "P3.d_A_inc": -1.7549298609027701,
+   "P3.d_A_last": -1.9399999999999995,
+   "P3.d_F_last": -11.56
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T06:31:36Z",
- "last_verified_evidence_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd",
- "last_verified_live_commit": "40924e2075a3c2fb8aace57d1ee0a8f8f4a5ca84",
- "last_verified_sync_commit": "8d65be4e3b8a6b0b874e23f5cd467fe3da8657dd",
+ "last_updated_utc": "2026-12-24T06:32:04Z",
+ "last_verified_evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
+ "last_verified_live_commit": "151ddbca084d54b13b37af93d4a830d956bec43c",
+ "last_verified_sync_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16661,
- "snapshot_seq": 452,
+ "snapshot_event_seq": 16677,
+ "snapshot_seq": 453,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -100,5 +100,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

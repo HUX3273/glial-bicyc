@@ -5015,3 +5015,19 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **C021 融合复盘。** C021 10ep seed0 P0 `+0.380/−0.260504/−5.55` coverage 5/10，P3 `+0.400/+0.172290/−6.78` coverage 10/20；早期任务 terminal delta 大幅负、最新任务局部获益，与 C019 呈同类保持崩溃。C022 不继承该协方差闭包替换，返回 C015，方向 D；无 C021 30ep/200ep/seed1 或跨 seed 结论。
 
 **验证与边界。** 训练服务器 `jittor_env`、`CUDA_VISIBLE_DEVICES=""`、隔离 C022 副本：5 C022 + 9 C015 parent + 9 R341 PGQ 共 **23/23 tests OK**，最终候选测试再次通过；包含非零 projected-operator 差异、返回基不变、非有限输入 fail-closed 和真实序列化测试。`py_compile`、本地及服务器 `git diff --check`、候选卡 mechanism JSON、提交 schema/changed_files 均通过。未启动训练、未占用 GPU、未改 protected files。下一步仅由 Controller 标准 10ep P0/P3 seed0；CPU 测试不构成算法成功证据。
+
+---
+
+## 2026-12-24 反拒绝基建加固：机械性问题永不打回 Worker，Worker 会话内 preflight 前置拦截
+
+**问题根因（C022 attempt 1 被拒复盘）。** `evolve_C022_01_1fbc2cf6`（Worker 会话 `6aa2219a`）于 23:22Z 提交后被 Controller 以 `changed_files mismatch: reported=[...] actual=[]` / `no candidate code changes found` 拒绝，根因是 Worker 在提交前自行 `git commit`（`e749d243`），而旧 `commit_candidate_changes` 只对 `HEAD` 做 `git diff --cached`，已提交内容表现为空 diff；Controller 随后自动排队 attempt 2（`candidate_C022_02_dbcfbf71`），被 07:30 槽位另一 Worker 正常领取（同一候选、两个不同 task_id，非队列并发重复领取）。
+
+**加固 v2 第二批（commit `2a632064`，分支 `executor/h6-infra-hardening-v2`，已推远端核对 tip）。**
+1. Controller `commit_candidate_changes`：以候选前基准（`harness_sync_commit` 或 `parent_sha`）做暂存 diff（Worker 自行 pre-commit 与否都能识别，成功后 soft-reset 由 Controller 统一落单 commit）；落盘前自动把受保护/harness 文件、越界改动、临时文件（`.claim_*`、`.workbuddy-ai` 等）还原/清理回基准，绝不因此拒绝；候选卡缺失或 `H6_MECHANISM_EVIDENCE` 块缺失/损坏时用 Worker 自身 hypothesis/falsification 字段自动补齐/修复；不再因自报 `changed_files` 与实际不一致而拒绝。保留的只有实质性科学完整性拦截（`src/approach/` 无真实算法改动、代码含禁用数据泄漏模式）。
+2. `session_agent.submit_output`：提交前 `normalize_task_output` 用 Worker 自己写的文本补齐机械性 schema 缺口（嵌套 postmortem/candidate 拍平、status、predicted_effects、falsification_conditions、knowledge_contribution、research_notes 等），不编造科学假设；token 与 generation 仍匹配时 lease 到期自动续期（不再因 lease 时钟丢弃已完成工作）。并发围栏不变：错误 token、被 reclaim 后的旧 token、重复覆盖 output 一律拒绝。
+3. 新增 `session_agent.py preflight`（只读）：Worker 提交前在自身会话内检查 claim fencing、schema（含归一化后结果）、`src/approach/` 改动与禁用模式，发现问题当场修复再 submit。3 个周期 Worker automation prompt 已同步加入“仓库纪律 + preflight 自检”规则。
+4. 生命周期侧 `apply_evolve_output` 兜底归一化，`identity_pins.json` 同步刷新。
+
+**测试。** 新增 `tests/test_h6_worker_no_rejection.py`（4 项：含完整混乱场景——Worker 自行 commit + 临时文件 + 越界 ITERATION_LOG + 篡改受保护 harness + 无候选卡 + 错误 changed_files，全部被自动净化并落盘且 pins 校验通过）；既有 `test_invalid_output_is_rejected` 与 `test_agent_rejections...` 更新为新策略（错误 token / 禁用模式 / 无代码改动仍拒绝）。回归：`test_h6_worker_no_rejection` 4、`test_h6_session_agent + test_h6_hardening_v2` 19、`test_h6_native_agent` 19、`test_h6_infra_e2e_dry_run + test_h6_enm2_reliability` 8、`test_h6_autoresearch_reliability + test_h6_infra_hardening + test_h6_state_machine` 68，全部 OK。
+
+**切换与 C022 结果。** 为不打断在跑的 C022 10ep，等 P3 完成后于归档边界无缝切换。C022（SNR 软掩码加权，`e2e023c48c10`）10ep 六项 signed delta 全正、P0 coverage 9/10 通过、P3 coverage 15/20 差 1 个任务，`ALGORITHM_GATE_FAILED`（迄今最接近通过；证据 `autoresearch-evidence@127e21e4c549` 远端验证通过）。新 Controller 已重启（PID 29460，后台任务 `h1tSNt`），自动进入 C023（`evolve_C023_01_7c482a28`），新反拒绝逻辑生效。

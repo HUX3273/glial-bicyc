@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T06:51:45Z
+Generated (snapshot): 2026-12-24T06:53:05Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T06:51:45Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T06:51:33Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T06:52:33Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `92cb49f3e3c0` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `0041c182a6ea` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff4a666ea63e009d01406a53c5f1d96e4c0d3fc9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -108,11 +108,10 @@ Generated (snapshot): 2026-12-24T06:51:45Z
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 | D0037 | 2026-12-24T06:31:57Z | C028 | 10ep | ALGORITHM_GATE_FAILED | 2 | `d6221c717800` |
 
-## Latest events (last 12 of 2252)
+## Latest events (last 12 of 2253)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16674 | 2026-12-24T06:31:59Z | STATE_TRANSITION | C028 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16675 | 2026-12-24T06:31:59Z | CANDIDATE_CREATED | C029 | 10ep | None | created |
 | 16676 | 2026-12-24T06:32:01Z | EVOLVE_TASK_QUEUED | C029 | 10ep | None | WAITING |
 | 16677 | 2026-12-24T06:32:03Z | EVOLVE_TASK_WAITING | C029 | 10ep | None | WAITING |
@@ -124,6 +123,7 @@ Generated (snapshot): 2026-12-24T06:51:45Z
 | 16683 | 2026-12-24T06:49:18Z | LIVE_SYNC_VERIFIED | C029 | 10ep | None | SYNCED |
 | 16684 | 2026-12-24T06:52:06Z | EVOLVE_TASK_WAITING | C029 | 10ep | None | WAITING |
 | 16685 | 2026-12-24T06:52:08Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
+| 16686 | 2026-12-24T06:53:05Z | LIVE_SYNC_VERIFIED | C029 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

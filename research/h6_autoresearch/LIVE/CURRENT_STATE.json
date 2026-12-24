@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T06:52:33Z",
+ "heartbeat_utc": "2026-12-24T06:54:03Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,21 +72,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T06:52:38Z",
+ "last_updated_utc": "2026-12-24T06:54:05Z",
  "last_verified_evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
- "last_verified_live_commit": "92cb49f3e3c0f8f529097a1474f6bce0d037a085",
+ "last_verified_live_commit": "0041c182a6eae614423035783307cf2399ea168a",
  "last_verified_sync_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff4a666ea63e009d01406a53c5f1d96e4c0d3fc9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16685,
- "snapshot_seq": 468,
+ "snapshot_event_seq": 16686,
+ "snapshot_seq": 469,
  "stage_seed_policy": {
   "10ep": [
    0

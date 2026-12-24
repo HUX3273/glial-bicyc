@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T10:26:19Z
+Generated (snapshot): 2026-12-24T10:27:19Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-24T10:26:19Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T10:25:42Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T10:27:12Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `9551ad13ebf0` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 270ec248772c15890a0a18c09f267d40f288095a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
 
 ## Current candidate & experiment
 
@@ -110,11 +111,10 @@ Generated (snapshot): 2026-12-24T10:26:19Z
 | D0039 | 2026-12-24T08:44:40Z | C030 | 10ep | ALGORITHM_GATE_FAILED | 5 | `65e14b3d015d` |
 | D0040 | 2026-12-24T09:52:16Z | C031 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e94a878f1a9e` |
 
-## Latest events (last 12 of 2356)
+## Latest events (last 12 of 2357)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16778 | 2026-12-24T09:52:16Z | GATE_EVALUATED | C031 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16779 | 2026-12-24T09:52:16Z | DECISION_RECORDED | C031 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16780 | 2026-12-24T09:52:16Z | GATE_FAILED | C031 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16781 | 2026-12-24T09:52:16Z | STATE_TRANSITION | C031 | 10ep | None | EVALUATING_10EP_GATE |
@@ -126,6 +126,7 @@ Generated (snapshot): 2026-12-24T10:26:19Z
 | 16787 | 2026-12-24T09:52:21Z | EVOLVE_TASK_QUEUED | C032 | 10ep | None | WAITING |
 | 16788 | 2026-12-24T09:52:23Z | EVOLVE_TASK_WAITING | C032 | 10ep | None | WAITING |
 | 16789 | 2026-12-24T10:00:36Z | EVOLVE_TASK_WAITING | C032 | 10ep | None | WAITING |
+| 16790 | 2026-12-24T10:27:51Z | LIVE_SYNC_PENDING | C032 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

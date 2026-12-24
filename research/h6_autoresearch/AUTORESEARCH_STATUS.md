@@ -5,16 +5,16 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:13:10Z
+Generated (snapshot): 2026-12-24T01:13:45Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `5761ae9f29f34a738d3e413e885988b8` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T01:12:40Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_run_id | `1c3fa650b2a94dafb0adee4276101248` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-24T01:13:45Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
 | last_verified_live_commit (previous) | `c9cf3b34b4f1` |
@@ -31,11 +31,11 @@ Generated (snapshot): 2026-12-24T01:13:10Z
 | direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| cells completed / total | **2 / 0** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-24T01:13:07Z", "candidate": "C023", "decision_id": "D0032", "evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4668888888888887, "P0.d_A_last": 1.4100000000000001, "P0.d_F_last": 1.7300000000000004, "P3.d_A_inc": 0.8806513929397042, "P3.d_A_last": 1.6099999999999994, "P3.d_F_last": 0.5699999999999985}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-24T01:13:07Z", "candidate": "C023", "decision_id": "D0032", "evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.4668888888888887, "P0.d_A_last": 1.4100000000000001, "P0.d_F_last": 1.7300000000000004, "P3.d_A_inc": 0.8806513929397042, "P3.d_A_last": 1.6099999999999994, "P3.d_F_last": 0.5699999999999985}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `d3e55691be80` |
 
 ### Cells (10ep)
@@ -102,14 +102,10 @@ Generated (snapshot): 2026-12-24T01:13:10Z
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 
-## Latest events (last 12 of 2047)
+## Latest events (last 12 of 2051)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16469 | 2026-12-24T01:13:07Z | STATE_TRANSITION | C023 | 10ep | None | EVALUATING_10EP_GATE |
-| 16470 | 2026-12-24T01:13:07Z | CELL_ARCHIVED | C023 | 10ep | P0_s0 | ARCHIVED |
-| 16471 | 2026-12-24T01:13:07Z | CELL_ARCHIVED | C023 | 10ep | P3_s0 | ARCHIVED |
-| 16472 | 2026-12-24T01:13:07Z | GATE_EVALUATED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16473 | 2026-12-24T01:13:07Z | DECISION_RECORDED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16474 | 2026-12-24T01:13:07Z | GATE_FAILED | C023 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16475 | 2026-12-24T01:13:07Z | STATE_TRANSITION | C023 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -118,6 +114,10 @@ Generated (snapshot): 2026-12-24T01:13:10Z
 | 16478 | 2026-12-24T01:13:09Z | STATE_TRANSITION | C023 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16479 | 2026-12-24T01:13:09Z | CANDIDATE_CREATED | C024 | 10ep | None | created |
 | 16480 | 2026-12-24T01:13:10Z | EVOLVE_TASK_QUEUED | C024 | 10ep | None | WAITING |
+| 16481 | 2026-12-24T01:13:12Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
+| 16482 | 2026-12-24T01:13:45Z | STATE_TRANSITION | C024 | 10ep | None | RECOVERING |
+| 16483 | 2026-12-24T01:13:45Z | CONTROLLER_STARTED | C024 | 10ep | None | RECOVERING |
+| 16484 | 2026-12-24T01:13:46Z | LEDGER_BASELINE | C024 | 10ep | None | ESTABLISHED |
 
 ## Next planned transition / notes
 

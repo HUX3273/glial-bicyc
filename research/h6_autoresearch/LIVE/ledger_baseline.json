@@ -1,0 +1,9 @@
+{
+ "active_log_offset": 906995,
+ "baseline_seq": 16483,
+ "controller_run_id": "1c3fa650b2a94dafb0adee4276101248",
+ "created_utc": "2026-12-24T01:13:46Z",
+ "legacy_discontinuity_count_pre_baseline": 1,
+ "note": "Only events appended AFTER active_log_offset are chain-enforced; pre-baseline history is preserved verbatim.",
+ "schema_version": 1
+}

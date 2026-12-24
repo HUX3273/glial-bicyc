@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T09:12:56Z
+Generated (snapshot): 2026-12-24T09:15:01Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T09:12:56Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T09:12:09Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T09:13:39Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `a6ed7babc7b1` |
+| last_verified_live_commit (previous) | `747b021076bc` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T09:12:56Z
 
 | field | value |
 |---|---|
-| current_candidate | **C031** |
+| current_candidate | **C030** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `7d9ef798277c4729b0b18de872586c9aae8400e0` |
+| direction / hypothesis | pivot: identity-risk-normalized A-map transport objective / The parent's raw-coordinate A-map MSE measures absolute error, so identical relative transport quality can produce different effective A-map doses as old/new fe |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -109,13 +109,10 @@ Generated (snapshot): 2026-12-24T09:12:56Z
 | D0038 | 2026-12-24T07:41:08Z | C029 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b7df2119730f` |
 | D0039 | 2026-12-24T08:44:40Z | C030 | 10ep | ALGORITHM_GATE_FAILED | 5 | `65e14b3d015d` |
 
-## Latest events (last 12 of 2323)
+## Latest events (last 12 of 2326)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16745 | 2026-12-24T08:44:40Z | GATE_EVALUATED | C030 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16746 | 2026-12-24T08:44:40Z | DECISION_RECORDED | C030 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16747 | 2026-12-24T08:44:40Z | GATE_FAILED | C030 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16748 | 2026-12-24T08:44:40Z | STATE_TRANSITION | C030 | 10ep | None | EVALUATING_10EP_GATE |
 | 16749 | 2026-12-24T08:44:40Z | STATE_TRANSITION | C030 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16750 | 2026-12-24T08:44:40Z | CANDIDATE_ARCHIVED | C030 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -125,6 +122,9 @@ Generated (snapshot): 2026-12-24T09:12:56Z
 | 16754 | 2026-12-24T08:44:45Z | EVOLVE_TASK_QUEUED | C031 | 10ep | None | WAITING |
 | 16755 | 2026-12-24T08:44:47Z | EVOLVE_TASK_WAITING | C031 | 10ep | None | WAITING |
 | 16756 | 2026-12-24T08:50:46Z | EVOLVE_TASK_WAITING | C031 | 10ep | None | WAITING |
+| 16757 | 2026-12-24T09:15:01Z | RESEARCH_MEMORY_SYNCED | C031 | 10ep | None | SYNCED |
+| 16758 | 2026-12-24T09:15:01Z | POSTMORTEM_RECORDED | C030 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16759 | 2026-12-24T09:15:01Z | AGENT_OUTPUT_RECEIVED | C031 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

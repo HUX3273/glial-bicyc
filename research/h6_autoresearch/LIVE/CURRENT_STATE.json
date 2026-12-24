@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "7d9ef798277c4729b0b18de872586c9aae8400e0",
+ "candidate_direction": "pivot: identity-risk-normalized A-map transport objective",
+ "candidate_hypothesis": "The parent's raw-coordinate A-map MSE measures absolute error, so identical relative transport quality can produce different effective A-map doses as old/new feature displacement changes across protocols and budgets. Normalizing only direct old-to-new A regression by the detached identity-map risk should make A training scale-invariant without creating C029's radial nullspace, thereby preserving plasticity while reducing dose-driven recursive old-support damage.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C031",
+ "current_candidate": "C030",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T09:13:39Z",
+ "heartbeat_utc": "2026-12-24T09:14:39Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T09:13:56Z",
+ "last_updated_utc": "2026-12-24T09:15:01Z",
  "last_verified_evidence_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
- "last_verified_live_commit": "a6ed7babc7b17151dc2dae655d2935df6d0f01d4",
+ "last_verified_live_commit": "747b021076bce76158d3e637a5b5c35145339932",
  "last_verified_sync_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16756,
- "snapshot_seq": 565,
+ "snapshot_event_seq": 16759,
+ "snapshot_seq": 566,
  "stage_seed_policy": {
   "10ep": [
    0

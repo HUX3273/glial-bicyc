@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T05:58:53Z
+Generated (snapshot): 2026-12-24T05:59:49Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T05:58:53Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T05:58:01Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T05:58:31Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `02ab29dc3ab6` |
+| last_verified_live_commit (previous) | `f8da25d84482` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T05:58:53Z
 
 | field | value |
 |---|---|
-| current_candidate | **C027** |
+| current_candidate | **C028** |
 | parent_candidate | C015 |
-| candidate_code_sha | `12ff07fbeb5f429dcd8e2d986dedffb52f3c36c8` |
-| direction / hypothesis | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients / The existing BiCyc cycle objectives are one-sided in autograd: each detached inner map prevents cycle stationarity with respect to that map, permitting inverse- |
+| candidate_code_sha | `3847c595e032c198d013200038b9063b2bf1dfbc` |
+| direction / hypothesis | C/transport_composition: frozen-D inverse-consistent QMC projection / The old-class QMC state recursion contains support-specific inverse inconsistency: the parent stores moments of Y=A_g(X) even when the already trained routed D_ |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T05:58:53Z
 | C025 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C026 | C/transport_composition: nonlinear QMC Jensen-mean closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (8 |
 | C027 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 |
-| C028 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C028 | C/transport_composition: frozen-D inverse-consistent QMC projection | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -106,11 +106,10 @@ Generated (snapshot): 2026-12-24T05:58:53Z
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 
-## Latest events (last 12 of 2213)
+## Latest events (last 12 of 2214)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16635 | 2026-12-24T05:36:01Z | STATE_TRANSITION | C027 | 10ep | None | EVALUATING_10EP_GATE |
 | 16636 | 2026-12-24T05:36:01Z | STATE_TRANSITION | C027 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16637 | 2026-12-24T05:36:01Z | CANDIDATE_ARCHIVED | C027 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16638 | 2026-12-24T05:36:03Z | STATE_TRANSITION | C027 | 10ep | None | DESIGNING_CANDIDATE |
@@ -122,6 +121,7 @@ Generated (snapshot): 2026-12-24T05:58:53Z
 | 16644 | 2026-12-24T05:58:53Z | RESEARCH_MEMORY_SYNC_PENDING | C028 | 10ep | None | SYNC_PENDING |
 | 16645 | 2026-12-24T05:58:53Z | POSTMORTEM_RECORDED | C027 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16646 | 2026-12-24T05:58:53Z | AGENT_OUTPUT_RECEIVED | C028 | 10ep | None | structured_output |
+| 16647 | 2026-12-24T05:59:49Z | CANDIDATE_CODE_COMMITTED | C028 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

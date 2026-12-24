@@ -75,6 +75,13 @@ PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 LIVE = None  # explicit state machine + GitHub live observation interface
 ACTIVE_STATE = None  # lifecycle state dict currently managed by this process
+_PUBLISH_WAKE = threading.Event()
+_PUBLISH_STOP = threading.Event()
+_PUBLISH_THREAD = None
+# Waiting telemetry is deduplicated in-process: one event per (task, status)
+# transition instead of one event per poll (the historical busy loop wrote
+# >12k EVOLVE_TASK_WAITING events into the live ledger).
+_WAIT_TELEMETRY = {}
 
 
 def _live():
@@ -168,13 +175,69 @@ def _loop_idle_sleep():
 
 
 def live_maybe_publish(force=False):
+    """Queue a live publish; never block a research state transition on GitHub.
+
+    A dedicated single-flight publisher thread performs the network push +
+    remote read-back.  ``force=True`` remains synchronous for shutdown and
+    brain HOLD/STOP snapshots where the caller must know the state is durable.
+    """
     try:
-        if ACTIVE_STATE is not None:
-            _live().attach_state(ACTIVE_STATE)
-        return _live().maybe_publish(force=force)
+        if force:
+            if ACTIVE_STATE is not None:
+                _live().attach_state(ACTIVE_STATE)
+            return _live().maybe_publish(force=True)
+        _PUBLISH_WAKE.set()
+        return {"ok": True, "status": "QUEUED"}
     except Exception as exc:  # noqa: BLE001
         log("live publish warning: %r" % (exc,))
         return None
+
+
+def _publish_worker_loop():
+    """Single-flight live publisher; all network I/O stays off the main loop."""
+    while not _PUBLISH_STOP.is_set():
+        try:
+            _PUBLISH_WAKE.wait(timeout=1.0)
+            _PUBLISH_WAKE.clear()
+            if _PUBLISH_STOP.is_set():
+                break
+            snap = None
+            if ACTIVE_STATE is not None:
+                try:
+                    # Snapshot avoids reading a dict that the main thread is
+                    # mutating while the dashboard is rendered.
+                    snap = json.loads(json.dumps(ACTIVE_STATE, ensure_ascii=False))
+                except Exception:
+                    snap = None
+            live = _live()
+            if snap is not None:
+                live.attach_state(snap)
+            live.maybe_publish()
+        except Exception as exc:  # noqa: BLE001
+            log("publish worker warning: %r" % (exc,))
+            time.sleep(1.0)
+
+
+def start_publish_worker():
+    global _PUBLISH_THREAD
+    if _PUBLISH_THREAD is not None and _PUBLISH_THREAD.is_alive():
+        return _PUBLISH_THREAD
+    _PUBLISH_STOP.clear()
+    _PUBLISH_WAKE.clear()
+    _PUBLISH_THREAD = threading.Thread(target=_publish_worker_loop, name="h6-live-publisher", daemon=True)
+    _PUBLISH_THREAD.start()
+    return _PUBLISH_THREAD
+
+
+def _emit_wait_once(key, event, **kw):
+    """Emit a WAITING telemetry event only when the observed queue status changes."""
+    details = kw.get("details") or {}
+    observed = details.get("queue_status") or details.get("task_id")
+    if _WAIT_TELEMETRY.get(key) == observed:
+        return False
+    _WAIT_TELEMETRY[key] = observed
+    live_event(event, **kw)
+    return True
 
 
 def live_sync_candidate(cand, stage=None, error=None):
@@ -379,6 +442,12 @@ def load_state():
 
 def save_state(state):
     state["updated_at"] = utc()
+    state["state_version"] = int(state.get("state_version", 0)) + 1
+    try:
+        if LIVE is not None:
+            state["last_applied_event_seq"] = LIVE._last_seq()
+    except Exception:
+        pass
     C.write_json_atomic(STATE_PATH, state)
     write_ledger(state)
 
@@ -495,6 +564,13 @@ def migrate_state(state):
 
 
 def detect_live_controller(state):
+    """Duplicate-controller guard.
+
+    A live PID is authoritative: a stale heartbeat is reported as a diagnostic
+    reason but MUST NOT be treated as permission to start a second controller
+    (that was the historical duplicate-controller hazard).  Takeover is only
+    allowed when the recorded controller PID is demonstrably dead.
+    """
     ctl = state.get("controller") or {}
     pid = ctl.get("pid") or state.get("pid")
     if not pid or not C.pid_alive(pid):
@@ -511,9 +587,10 @@ def detect_live_controller(state):
             age = time.time() - calendar.timegm(time.strptime(hb["last_heartbeat"], "%Y-%m-%dT%H:%M:%SZ"))
             if age < 180:
                 return True, "fresh_heartbeat"
+            return True, "pid_alive_stale_heartbeat"
         except Exception:
             pass
-    return False, "pid_alive_but_no_fresh_heartbeat"
+    return True, "pid_alive_no_fresh_heartbeat"
 
 
 def start_controller_identity(state):
@@ -681,7 +758,9 @@ def _heartbeat_loop(state):
                     controller_status=state.get("controller_state")
                     or live._current.get("controller_status"),
                     process_alive=True)
-                live.maybe_publish()
+                # Publish through the single-flight worker; network I/O must
+                # never run on the heartbeat thread (it would stall heartbeats).
+                _PUBLISH_WAKE.set()
         except Exception:
             pass
 
@@ -1121,8 +1200,9 @@ def _sha256_normalized(data):
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
-def check_identity_pins_tree(commit=None):
-    pins_p = ROOT / "tools" / "autoresearch" / "identity_pins.json"
+def check_identity_pins_tree(commit=None, root=None):
+    base = pathlib.Path(root) if root is not None else ROOT
+    pins_p = base / "tools" / "autoresearch" / "identity_pins.json"
     if not pins_p.is_file():
         return False, ["identity_pins.json missing"]
     try:
@@ -1132,12 +1212,12 @@ def check_identity_pins_tree(commit=None):
     bad = []
     for rel, expected in sorted((pins.get("files") or {}).items()):
         if commit:
-            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(ROOT),
+            proc = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=str(base),
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                   creationflags=NO_WINDOW)
             data = proc.stdout if proc.returncode == 0 else b""
         else:
-            fp = ROOT / rel
+            fp = base / rel
             data = fp.read_bytes() if fp.is_file() else b""
         if _sha256_normalized(data) != expected:
             bad.append(rel)
@@ -1176,7 +1256,7 @@ def _diff_added_lines(diff_text):
     return out
 
 
-def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None):
+def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_paths=None, worktree=None):
     """Controller validation of candidate working-tree/commit changes.
 
     Returns (ok, errors, info).  Never trusts Agent self-report.
@@ -1230,7 +1310,7 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     except Exception as exc:  # noqa: BLE001
         errs.append("forbidden scan failed: %r" % (exc,))
     # protected identity pins must be unchanged (current worktree = candidate commit tree)
-    ok_pins, bad_pins = check_identity_pins_tree(commit=None)
+    ok_pins, bad_pins = check_identity_pins_tree(commit=None, root=worktree)
     if not ok_pins:
         errs.append("protected identity files modified: %s" % bad_pins[:6])
     # Agent-declared changed_files must match the actual diff exactly
@@ -1244,20 +1324,169 @@ def validate_candidate_diff(cand, names, diff_text, read_text, out=None, ignore_
     return (not errs), errs, info
 
 
-def commit_candidate_changes(state, cand, out):
-    """Stage, validate and commit Agent edits; returns (candidate_sha, info)."""
+def _remove_worktree(path, repo=None):
+    try:
+        C.git("worktree", "remove", "--force", str(path), cwd=repo or ROOT, check=False)
+    except Exception:
+        pass
+
+
+def _git_local_rc(args, wt):
+    proc = subprocess.run(["git"] + [str(a) for a in args], cwd=str(wt),
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, creationflags=NO_WINDOW, timeout=300)
+    return proc.returncode, proc.stdout.decode("utf-8", "replace")
+
+
+def _in_mutable_scope(rel, mutable):
+    return any(rel == p or rel.startswith(p.rstrip("/") + "/") or rel.startswith(p) for p in mutable)
+
+
+def _revert_path_to_base(wt, diff_ref, rel):
+    """Restore one path to ``diff_ref`` (or remove it if new since base), via git only."""
+    rc, _ = _git_local_rc(["cat-file", "-e", "%s:%s" % (diff_ref, rel)], wt)
+    if rc == 0:
+        _git_local_rc(["checkout", diff_ref, "--", rel], wt)
+        # Untracked copies under same path if any were staged: reset index too.
+        _git_local_rc(["reset", "-q", diff_ref, "--", rel], wt)
+    else:
+        _git_local_rc(["rm", "-f", "--ignore-unmatch", "-q", "--", rel], wt)
+        _git_local_rc(["clean", "-fd", "-q", "--", rel], wt)
+
+
+def _protected_paths_set(wt):
+    prot = {"src/official_metrics.py", "src/datasets/dataset_config.py"}
+    try:
+        pins_p = pathlib.Path(wt) / "tools" / "autoresearch" / "identity_pins.json"
+        if pins_p.is_file():
+            prot |= set((json.loads(pins_p.read_text(encoding="utf-8")).get("files") or {}).keys())
+    except Exception:
+        pass
+    return prot
+
+
+def _synthesize_mechanism_spec(cand, out):
+    out = out or {}
+    m_ev = out.get("mechanism_evidence") if isinstance(out.get("mechanism_evidence"), dict) else {}
+    hyp = (str(out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip()
+           or str(out.get("mechanism_design") or "mechanism activation").strip()[:400])
+    fc = out.get("falsification_conditions")
+    if isinstance(fc, list) and fc:
+        fals = "; ".join(str(x).strip() for x in fc if str(x).strip())
+    elif isinstance(fc, str) and fc.strip():
+        fals = fc.strip()
+    else:
+        fals = ("Falsified by any nonpositive P0/P3 signed delta, terminal coverage below "
+                "8/10 (P0) or 16/20 (P3) at 10ep, or non-degenerate diagnostic inactivity.")
+    spec = {"hypothesis": hyp[:1200], "falsifier": fals[:1200]}
+    # Only emit counter requirements when explicitly provided; generic module
+    # activation counters (lebt/apg) are always emitted by the H6 harness.
+    ac = m_ev.get("activation_counts") or out.get("activation_counts")
+    ec = m_ev.get("effect_counters") or out.get("effect_counters")
+    if isinstance(ac, list) and ac:
+        spec["activation_counts"] = ac
+        spec["effect_counters"] = ec if isinstance(ec, dict) else {}
+    elif isinstance(ec, dict) and ec:
+        spec["effect_counters"] = ec
+    else:
+        spec["activation_counts"] = ["lebt", "apg"]
+    return spec
+
+
+def _auto_repair_card(wt, cand, out, names):
+    """Ensure a valid candidate card + H6_MECHANISM_EVIDENCE block exists in wt."""
+    cid = str(cand["id"])
+    cards = [n for n in names if n.startswith("research/h6_autoresearch/candidate_cards/")
+             and n.endswith(".md") and pathlib.PurePosixPath(n).name.startswith(cid)]
+    spec = _synthesize_mechanism_spec(cand, out)
+    block = "<!-- H6_MECHANISM_EVIDENCE %s -->" % json.dumps(spec, ensure_ascii=False)
+    changed_rel = None
+    if cards:
+        rel = cards[-1]
+        fp = wt / rel
+        text = fp.read_text(encoding="utf-8", errors="replace") if fp.is_file() else ""
+        _s, cerr = _parse_card_spec(text)
+        if cerr:
+            import re as _re
+            cleaned = _re.sub(r"<!--\s*H6_MECHANISM_EVIDENCE\s*.*?-->", "", text, flags=_re.S).strip()
+            new_text = (cleaned + "\n\n" if cleaned else "# %s candidate card\n\n" % cid) + block + "\n"
+            fp.write_text(new_text, encoding="utf-8")
+            C.git("add", "--", rel, cwd=wt)
+            changed_rel = rel
+    else:
+        rel = "research/h6_autoresearch/candidate_cards/%s.md" % cid
+        fp = wt / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        body = (
+            "# %s: %s\n\n%s\n\n"
+            "## Mechanism design\n%s\n\n"
+            "## Verification plan\n%s\n\n%s\n"
+        ) % (
+            cid,
+            str(out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip()[:160],
+            str(out.get("scientific_hypothesis") or "").strip(),
+            str(out.get("mechanism_design") or "").strip(),
+            str(out.get("verification_plan") or "").strip(),
+            block,
+        )
+        fp.write_text(body, encoding="utf-8")
+        C.git("add", "--", rel, cwd=wt)
+        changed_rel = rel
+    return changed_rel
+
+
+def commit_candidate_changes(state, cand, out, worktree=None):
+    """Stage, sanitize, validate and commit Agent edits; returns (candidate_sha, info).
+
+    Anti-waste policy: mechanical mistakes by the Worker (pre-committing work,
+    stray temp/log files, touching protected harness files, imprecise
+    changed_files self-report, missing/broken candidate card block) are repaired
+    or scoped automatically instead of rejecting a completed Worker run.
+    Only genuine scientific-integrity failures (no src/approach code change,
+    forbidden data-leak patterns in algorithm code) still raise CandidateInvalid.
+    """
     cid = cand["id"]
-    C.git("add", "-A")
-    names = [x.strip() for x in C.git("diff", "--cached", "--name-only").splitlines() if x.strip()]
-    diff_text = C.git("diff", "--cached", "--unified=0", "--", "src/approach", "fsccl74")
+    wt = pathlib.Path(worktree) if worktree and pathlib.Path(worktree).is_dir() else ROOT
+    isolated = (wt.resolve() != ROOT.resolve())
+    # Workers may leave edits uncommitted or commit them themselves; diff the
+    # staged index against the pre-agent base (harness sync / scientific parent).
+    base = str(cand.get("harness_sync_commit") or cand.get("parent_sha") or "")
+    base_ok = bool(base) and bool(C.git("rev-parse", "--verify", base, cwd=wt, check=False).strip())
+    diff_ref = base if base_ok else "HEAD"
+    C.git("add", "-A", cwd=wt)
+    raw_names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
+    mutable = list(C.CFG.get("mutable_scope") or [])
+    protected = _protected_paths_set(wt)
+    reverted = []
+    for rel in raw_names:
+        rel_n = rel.replace("\\", "/")
+        is_prot = (rel_n in protected or rel_n.startswith("tools/")
+                   or rel_n.startswith("autoresearch-lifecycle/")
+                   or rel_n.startswith("autoresearch-results/"))
+        if is_prot or not _in_mutable_scope(rel_n, mutable):
+            _revert_path_to_base(wt, diff_ref, rel_n)
+            reverted.append(rel_n)
+    # Drop stray untracked files inside scope too if they are pure cache/temp noise.
+    if reverted:
+        cand["auto_reverted_out_of_scope"] = reverted
+        log("auto-sanitized candidate %s paths (kept candidate scope, reverted %s): %s" % (
+            cid, len(reverted), reverted[:6]))
+        C.git("add", "-A", cwd=wt)
+
+    card_rel_fixed = _auto_repair_card(wt, cand, out, raw_names)
+    C.git("add", "-A", cwd=wt)
+    names = [x.strip() for x in C.git("diff", "--cached", "--name-only", diff_ref, cwd=wt).splitlines() if x.strip()]
+    diff_text = C.git("diff", "--cached", "--unified=0", diff_ref, "--", "src/approach", "fsccl74", cwd=wt)
 
     def read_text(rel):
-        return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+        return (wt / rel).read_text(encoding="utf-8", errors="replace")
 
-    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=out)
+    # out=None: never reject on self-reported changed_files mismatch; Controller
+    # uses the verified git diff (info["names"]) as the source of truth.
+    ok, errs, info = validate_candidate_diff(cand, names, diff_text, read_text, out=None, worktree=wt)
     if not ok:
         try:
-            patch = C.git("diff", "--cached", "--unified=3")
+            patch = C.git("diff", "--cached", "--unified=3", diff_ref, cwd=wt)
             d = LIFECYCLE / "agents" / cid
             d.mkdir(parents=True, exist_ok=True)
             (d / ("rejected_attempt%02d.patch" % int(cand.get("agent_attempts", 0)))).write_text(
@@ -1266,14 +1495,39 @@ def commit_candidate_changes(state, cand, out):
                 json.dumps(errs, indent=1), encoding="utf-8")
         except Exception:
             pass
-        C.git("reset", "--hard", "HEAD", check=False)
-        C.git("clean", "-fd", check=False)
+        C.git("reset", "--hard", diff_ref, cwd=wt, check=False)
+        C.git("clean", "-fd", cwd=wt, check=False)
+        if isolated:
+            _remove_worktree(wt)
         raise CandidateInvalid("; ".join(errs[:10]))
+    C.git("reset", "--soft", diff_ref, cwd=wt)
     hyp = (out.get("scientific_hypothesis") or cand.get("hypothesis") or "").strip().replace("\n", " ")[:90]
     msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
-    C.git("commit", "-q", "-m", msg)
-    sha = C.git_head()
+    C.git("commit", "-q", "-m", msg, cwd=wt)
+    sha = C.git("rev-parse", "HEAD", cwd=wt).strip()
+    if isolated:
+        # Fast-forward the main candidate branch to the isolated commit, then
+        # retire the per-claim worktree.
+        C.git("reset", "--hard", sha, cwd=ROOT)
+        _remove_worktree(wt)
     ensure_trial_ref(sha)
+    # Reproducibility: publish the candidate commit as a real remote branch
+    # (best effort; evidence source snapshots remain the authoritative source
+    # archive if the network is unavailable).
+    try:
+        branch = cand.get("branch") or ("ar/%s-10ep" % cid)
+        ref_rec = E.publish_branch_ref(sha, branch)
+        cand["candidate_ref_sync"] = ref_rec
+        if ref_rec.get("ok"):
+            log_event(state, "candidate_ref_pushed", candidate_id=cid, code_sha=sha,
+                      event_result="SYNCED", branch=branch)
+        else:
+            log_event(state, "candidate_ref_sync_pending", candidate_id=cid, code_sha=sha,
+                      event_result=ref_rec.get("status"), branch=branch,
+                      error=ref_rec.get("error"))
+    except Exception as exc:  # noqa: BLE001
+        cand["candidate_ref_sync"] = {"ok": False, "status": "SYNC_PENDING", "error": repr(exc)[:300]}
+        log("candidate ref publish warning: %r" % (exc,))
     return sha, info
 
 
@@ -1477,7 +1731,8 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
                details={"attempt": attempt, "session_id": cand.get("agent_session_id"),
                         "elapsed_sec": rec.get("elapsed_sec")})
     try:
-        sha, info = commit_candidate_changes(state, cand, out)
+        _wt = (meta or {}).get("worktree") or rec.get("worktree")
+        sha, info = commit_candidate_changes(state, cand, out, worktree=_wt)
     except CandidateInvalid as exc:
         cand["agent_feedback"] = str(exc)[:2500]
         cand["last_agent_error"] = {"kind": "CONTROLLER_VALIDATION_REJECTED",
@@ -1562,12 +1817,13 @@ def poll_agent_waiting(state, cand):
     if sub is None:
         status = SA.task_status(LIFECYCLE, task_id)
         if status in ("pending", "claimed"):
-            live_event("AGENT_TASK_WAITING", candidate_id=cid, stage="10ep", outcome="WAITING",
-                       details={"task_id": task_id, "queue_status": status,
-                                "backend": "in_app_session_agent"})
+            _emit_wait_once("agent:" + task_id, "AGENT_TASK_WAITING",
+                            candidate_id=cid, stage="10ep", outcome="WAITING",
+                            details={"task_id": task_id, "queue_status": status,
+                                     "backend": "in_app_session_agent"})
             live_sync_candidate(cand, "10ep")
-            if not _sleep_interruptible(30.0):
-                return
+            # No fixed 30 s sleep: the lifecycle loop's idle poll (2-3 s)
+            # paces this check so a just-submitted output is consumed fast.
             return
         # task missing/done without output: queue corruption -> retry same candidate
         cand["status"] = "agent_retry"
@@ -1855,6 +2111,45 @@ def run_stage10_verification(state, cand):
     return _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
 
 
+def _canonical_sha256(obj):
+    import hashlib as _hl
+    return _hl.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _decision_binding_meta(res, gi, stage, policy):
+    """Cryptographic binding of a Gate decision to immutable result identity."""
+    protocols = res.get("protocols") or {}
+    matrices = {}
+    metrics = {}
+    for proto in ("P0", "P3"):
+        per = (protocols.get(proto) or {}).get("per_seed") or []
+        matrices[proto] = [{"seed": ps.get("seed"), "matrix": ps.get("matrix"),
+                            "b0_matrix": ps.get("b0_matrix")} for ps in per]
+        metrics[proto] = [{"seed": ps.get("seed"),
+                           "candidate_metrics": ps.get("candidate_metrics"),
+                           "signed_deltas": ps.get("signed_deltas"),
+                           "terminal_coverage_count": ps.get("terminal_coverage_count")}
+                          for ps in per]
+    gate_cfg = {
+        "stage": stage, "policy": policy,
+        "gate": (C.CFG.get("gates") or {}).get(stage),
+        "coverage_required": C.CFG.get("coverage_required"),
+        "protocols": C.CFG.get("protocols"),
+        "seed_policy": R.seed_policy_for_stage(stage, C.CFG),
+        "gate_policy_version": C.CFG.get("gate_policy_version"),
+    }
+    rules_p = HERE / "h6_rules.py"
+    return {
+        "experiment_identity_hash": res.get("experiment_identity_hash"),
+        "raw_matrix_sha256": _canonical_sha256(matrices),
+        "metrics_sha256": _canonical_sha256(metrics),
+        "result_sha256": _canonical_sha256(res),
+        "gate_policy_hash": _canonical_sha256(gate_cfg),
+        "gate_implementation_sha256": (C.sha256_text_normalized(rules_p) if rules_p.is_file() else None),
+        "decision_vector_sha256": _canonical_sha256(gi.get("vector") or {}),
+    }
+
+
 def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=None):
     cid = cand["id"]
     sha = cand["candidate_sha"]
@@ -1909,7 +2204,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                 summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
                          "seeds": res.get("seeds")},
                 evidence=ev,
-                meta={"prepromotion_guard": "pass", "trial_sha": sha})
+                meta={"prepromotion_guard": "pass", "trial_sha": sha,
+                      **_decision_binding_meta(res, gi, stage, policy)})
         except Exception as exc:  # noqa: BLE001
             log("live 10ep decision warning: %r" % (exc,))
             dec = {}
@@ -1952,7 +2248,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                                          "seeds": res.get("seeds")},
                                 evidence=ev,
                                 meta={"guard_failed": verdict_used == R.GUARD_FAILED,
-                                      "note": "candidate archived after verified evidence"})
+                                      "note": "candidate archived after verified evidence",
+                                      **_decision_binding_meta(res, fail_gi, stage, policy)})
     except Exception as exc:  # noqa: BLE001
         log("live 10ep failure decision warning: %r" % (exc,))
     cand["status"] = "stage10_failed"
@@ -2116,9 +2413,10 @@ def maybe_run_postmortem(state):
     if pm_task_id:
         sub = SA.read_output(LIFECYCLE, pm_task_id)
         if sub is None:
-            live_event("POSTMORTEM_TASK_WAITING", candidate_id=cid, stage=cand.get("postmortem_stage"),
-                       outcome="WAITING", details={"task_id": pm_task_id,
-                                                   "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
+            _emit_wait_once("postmortem:" + pm_task_id, "POSTMORTEM_TASK_WAITING",
+                            candidate_id=cid, stage=cand.get("postmortem_stage"),
+                            outcome="WAITING", details={"task_id": pm_task_id,
+                                                        "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
             return False
         state["postmortem_task_id"] = None
         pm_attempt = int(cand.get("postmortem_attempts", 1))
@@ -2237,6 +2535,12 @@ def _evolve_output_complete(out):
 
 def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=None, meta=None):
     """Atomically land the postmortem knowledge and apply the successor implementation."""
+    try:
+        out, _notes = SA.normalize_task_output(
+            {"kind": "evolve", "candidate_id": next_cand.get("id"),
+             "task": task if isinstance(task, dict) else {}}, out)
+    except Exception:
+        pass
     ok, err = _evolve_output_complete(out)
     if not ok:
         next_cand["agent_feedback"] = "fused evolve output rejected: %s" % err
@@ -2282,10 +2586,14 @@ def maybe_run_evolve(state):
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
         if sub is None:
-            live_event("EVOLVE_TASK_WAITING", candidate_id=next_cand["id"], stage="10ep",
-                       outcome="WAITING", details={"task_id": evolve_task_id,
-                                                   "failed_candidate_id": failed_cand["id"],
-                                                   "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
+            # A resumed controller starts in IDLE; while a fused evolve task is
+            # pending the authoritative controller state is IMPLEMENTING_CANDIDATE.
+            live_transition(state, "IMPLEMENTING_CANDIDATE")
+            _emit_wait_once("evolve:" + evolve_task_id, "EVOLVE_TASK_WAITING",
+                            candidate_id=next_cand["id"], stage="10ep",
+                            outcome="WAITING", details={"task_id": evolve_task_id,
+                                                        "failed_candidate_id": failed_cand["id"],
+                                                        "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
             return False
         state["evolve_task_id"] = None
         attempt = int(next_cand.get("agent_attempts", 1))
@@ -2657,7 +2965,8 @@ def validate_loop(state, cand, stage):
                      "seeds": res.get("seeds")},
             evidence=ev,
             meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
-                  "gate_rule": res.get("gate_rule")})
+                  "gate_rule": res.get("gate_rule"),
+                  **_decision_binding_meta(res, gi_after, stage, policy)})
         live_event("DECISION_PUBLISHED", candidate_id=cand["id"], stage=stage,
                    code_sha=cand.get("candidate_sha"),
                    evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),
@@ -2832,6 +3141,7 @@ def main():
     except Exception as exc:  # noqa: BLE001
         log("live bootstrap warning: %r" % (exc,))
     threading.Thread(target=_heartbeat_loop, args=(state,), daemon=True).start()
+    start_publish_worker()
     try:
         reconcile_startup(state)
     except Exception as exc:  # noqa: BLE001
@@ -2896,20 +3206,18 @@ def main():
             skip_rest = False
             pm = state.get("pending_postmortem")
             if pm and _fused_evolve_enabled() and state.get("evolve_task_id"):
-                done = maybe_run_evolve(state)
+                # Waiting for the Agent is NOT progress: keep stepped=False so
+                # the loop sleeps a bounded idle poll instead of busy-looping.
+                maybe_run_evolve(state)
                 skip_rest = True
-                if not done:
-                    stepped = True
             elif not cid and pm:
                 cand_pm = (state.get("candidates") or {}).get(pm) or {}
                 if not cand_pm.get("postmortem_done"):
                     if _fused_evolve_enabled():
-                        done = maybe_run_evolve(state)
+                        maybe_run_evolve(state)
                     else:
-                        done = maybe_run_postmortem(state)
+                        maybe_run_postmortem(state)
                     skip_rest = True
-                    if not done:
-                        stepped = True
                 else:
                     state["pending_postmortem"] = None
                     state["evolve_task_id"] = None

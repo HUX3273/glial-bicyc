@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:21:23Z
+Generated (snapshot): 2026-12-24T02:22:02Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T02:21:23Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T02:20:26Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:20:56Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `527028f27567` |
+| last_verified_live_commit (previous) | `fc6398b0b494` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T02:21:23Z
 | C022 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C023 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C024 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C025 | a_map_continuity | new | - | - | - |  |
+| C025 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -103,12 +103,10 @@ Generated (snapshot): 2026-12-24T02:21:23Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2089)
+## Latest events (last 12 of 2091)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16511 | 2026-12-24T02:21:21Z | EVIDENCE_REMOTE_VERIFIED | C024 | 10ep | None | REMOTE_VERIFIED |
-| 16512 | 2026-12-24T02:21:21Z | EVIDENCE_ARCHIVED | C024 | 10ep | None | ARCHIVED |
 | 16513 | 2026-12-24T02:21:21Z | CELL_ARCHIVED | C024 | 10ep | P0_s0 | ARCHIVED |
 | 16514 | 2026-12-24T02:21:21Z | GATE_EVALUATED | C024 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16515 | 2026-12-24T02:21:21Z | DECISION_RECORDED | C024 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -119,6 +117,8 @@ Generated (snapshot): 2026-12-24T02:21:23Z
 | 16520 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
 | 16521 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16522 | 2026-12-24T02:21:23Z | CANDIDATE_CREATED | C025 | 10ep | None | created |
+| 16523 | 2026-12-24T02:21:26Z | EVOLVE_TASK_QUEUED | C025 | 10ep | None | WAITING |
+| 16524 | 2026-12-24T02:21:28Z | EVOLVE_TASK_WAITING | C025 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

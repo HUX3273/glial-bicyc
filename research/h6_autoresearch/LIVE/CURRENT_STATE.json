@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "aaf23f6dde2a2361e1e280255affb47380debaf5",
- "candidate_direction": "apg_long_horizon",
- "candidate_hypothesis": "APG's persistent activity covariance K is measured in the feature coordinates of the preceding encoder but consumed after the backbone changes. Resetting K and cached P at each nonempty old-class boundary, while preserving the transported Gaussian support prior and C015 old-class projector, removes stale-coordinate spectral exposure without weakening support protection or current-task fitting. Unlike C018, no approximate A-map Jacobian transports K; unlike C022, LEBT geometry is untouched.",
+ "candidate_code_sha": "68926c7eeddae12e00d5d1d3e658e440fb23cf5c",
+ "candidate_direction": "open_direction",
+ "candidate_hypothesis": "C015's additional old-class projector suppresses current-class feature-gradient components in the discriminative span of the classes being acquired. At each eligible boundary, the previous encoder and observable current-task training data provide a same-coordinate class-mean basis N. Replacing only the extra protection matrix R by R_free=(I-N N^T) R (I-N N^T) removes precisely that old/new overlap, so the additional projector is identity on the current-class span while native APG and all orthogonal old protection remain unchanged. This spatial, training-statistic-conditioned mechanism should improve newest-task acquisition and terminal coverage without a global plasticity/retention trade.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,35 +20,35 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "aaf23f6dde2a2361e1e280255affb47380debaf5",
-    "updated_utc": "2026-12-24T01:13:07Z"
+    "state": "QUEUED",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T01:45:49Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 0,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "aaf23f6dde2a2361e1e280255affb47380debaf5",
-    "updated_utc": "2026-12-24T01:13:07Z"
+    "state": "NOT_STARTED",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T01:45:49Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C023",
- "current_cell_status": "ARCHIVED",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C024",
+ "current_cell_status": "QUEUED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T01:44:54Z",
+ "heartbeat_utc": "2026-12-24T01:45:24Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T01:45:12Z",
+ "last_updated_utc": "2026-12-24T01:45:50Z",
  "last_verified_evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
- "last_verified_live_commit": "da2f737bf2ba70426853b4c6994096c51d914dd6",
+ "last_verified_live_commit": "fe853081eff5af94136f3485d3c9924110b5ae48",
  "last_verified_sync_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "1c3fa650b2a94dafb0adee4276101248",
  "schema_version": 1,
  "snapshot_controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "snapshot_event_seq": 16498,
- "snapshot_seq": 237,
+ "snapshot_event_seq": 16502,
+ "snapshot_seq": 238,
  "stage_seed_policy": {
   "10ep": [
    0

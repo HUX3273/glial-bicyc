@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "d4e936ecf6aa0556794b95736477594f6fb6d74e",
- "candidate_direction": "F/open_direction: readout-consistent target-norm spherical A-map regression",
- "candidate_hypothesis": "The normalized Bayes readout discards positive radial rescaling, yet the parent trains A_g with raw-coordinate MSE during both backbone learning and boundary adaptation. This mismatch spends clipped A-map updates on a classification-irrelevant radial component and permits readout-visible angular transport errors to compose. Replacing only direct old-to-new A regression by target-norm spherical MSE should reduce angular old-centre transport error while preserving current-task directional learning. Unlike C028, no old cloud is corrected and D is not used as an inverse teacher; unlike C027, cycle gradients are unchanged.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "d4e936ecf6aa0556794b95736477594f6fb6d74e",
-    "updated_utc": "2026-12-24T07:40:40Z"
+    "updated_utc": "2026-12-24T07:41:08Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,50 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "d4e936ecf6aa0556794b95736477594f6fb6d74e",
-    "updated_utc": "2026-12-24T07:40:40Z"
+    "updated_utc": "2026-12-24T07:41:08Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C029",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C030",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P3.d_A_last not > 0 (-0.0300); P3.d_F_last not > 0 (-6.2400); coverage P3 seed0 8/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T07:40:35Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-24T07:42:05Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T06:31:57Z",
-  "candidate": "C028",
-  "decision_id": "D0037",
-  "evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
+  "at": "2026-12-24T07:41:08Z",
+  "candidate": "C029",
+  "decision_id": "D0038",
+  "evidence_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.6092619047619081,
-   "P0.d_A_last": 1.8499999999999979,
-   "P0.d_F_last": -0.16999999999999993,
-   "P3.d_A_inc": -1.7549298609027701,
-   "P3.d_A_last": -1.9399999999999995,
-   "P3.d_F_last": -11.56
+   "P0.d_A_inc": 0.8094682539682516,
+   "P0.d_A_last": 1.8599999999999994,
+   "P0.d_F_last": 1.4100000000000001,
+   "P3.d_A_inc": 0.32583970398366446,
+   "P3.d_A_last": -0.03000000000000025,
+   "P3.d_F_last": -6.24
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T07:40:40Z",
- "last_verified_evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
- "last_verified_live_commit": "06a760b6bbb1d90d7a85d57deb7b1c2508221874",
- "last_verified_sync_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
+ "last_updated_utc": "2026-12-24T07:42:16Z",
+ "last_verified_evidence_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
+ "last_verified_live_commit": "927a3a2d65441e8771175877a842efc9ace70c51",
+ "last_verified_sync_commit": "b7df2119730fd683f93db29dd9ceb31278064c4f",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16704,
- "snapshot_seq": 501,
+ "snapshot_event_seq": 16720,
+ "snapshot_seq": 502,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -100,5 +100,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

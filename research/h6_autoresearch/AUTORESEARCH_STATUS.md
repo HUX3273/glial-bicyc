@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:20:38Z
+Generated (snapshot): 2026-12-24T01:22:05Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T01:20:38Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T01:19:53Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T01:21:23Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3912b91e8230` |
+| last_verified_live_commit (previous) | `5d8a59244e94` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -102,11 +102,10 @@ Generated (snapshot): 2026-12-24T01:20:38Z
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 
-## Latest events (last 12 of 2061)
+## Latest events (last 12 of 2062)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16483 | 2026-12-24T01:13:45Z | CONTROLLER_STARTED | C024 | 10ep | None | RECOVERING |
 | 16484 | 2026-12-24T01:13:46Z | LEDGER_BASELINE | C024 | 10ep | None | ESTABLISHED |
 | 16485 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IDLE |
 | 16486 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
@@ -118,6 +117,7 @@ Generated (snapshot): 2026-12-24T01:20:38Z
 | 16492 | 2026-12-24T01:15:55Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
 | 16493 | 2026-12-24T01:15:55Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16494 | 2026-12-24T01:15:55Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
+| 16495 | 2026-12-24T01:21:42Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

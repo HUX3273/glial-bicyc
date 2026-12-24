@@ -5092,3 +5092,21 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 4. Worker prompt 新增最高优先级段“科研决策权归属（Worker-led Research + Controller-led Governance）”：Worker 独占瓶颈、Failure Model、方向、pivot 与机制决策；direction/brief 均为 `binding=false` 线索；失败指标不等于因果解释；`Gate fail ≠ 方向失败，Gate pass ≠ 假设已证`；方向记账字段只用于索引。三个周期任务 prompt 逐字节一致（sha `bcb8282d26`），模型均为科研 Kimi K3.1 Pro（`custom-local:auto/kimi-k3.1-pro`）。
 
 **测试与上线。** 新增 `tests/test_h6_worker_led_research.py`（非约束任务契约、Worker pivot 记录且不误标 B、clue 统计不受 pivot 干扰、方向块非指令、设计期假设/禁令不进核心、诊断归因非指令）及相关回归（worker_led+memory_v4+reliability+hardening_v3 51 项 OK，native_agent 19 OK，session_agent+e2e dry-run 9 OK）。在 C026 仍在 `agent_waiting` 无 GPU 运行的窗口切换 `strict_wt` 重启 Controller（PID 53512，后台 `DTMwUw`），未停 C026、未改算法与 Gate，pins 两侧均 `(True,[])`。下一次调度顺序为 11:40 → 12:00 → 12:20 每 20 分钟衔接。
+
+---
+
+## 2026-12-24 C026 实跑架构验收（Worker-led Research + Controller-led Governance）
+
+按评审要求**未改动 Controller 代码、未重启进程、未打断科研循环**，仅做只读代码核验与 C026 真实运行观察。
+
+**只读下游消费者核验（生产 `strict_wt`）。**
+- `CANDIDATE_HISTORY.md`（`research_memory.py` `_history_table`）与 `candidate_history.json`（`_compact_candidates_for_agent`）与 `build_postmortem_task` 的 `direction` 均读取 `cand["direction"]`（`apply_agent_output` 已将其更新为 Worker 的 `chosen_direction`）；Controller 线索轮换统计 `choose_next_direction` 单独读 `assigned_direction_clue`；Gate/预算/晋级全部经 `evaluation_policy(cand, stage)`（仅看 `gate_policy` 与 `stage_config`），与方向完全无关；无任何代码从 `task` 反写覆盖 `direction`。小观察：`CANDIDATE_HISTORY.md` 静态 md 在 postmortem 落盘时刷新（早于本候选 `apply_agent_output`），因此当前候选那一行在下一次刷新才体现最新 `worker_chosen_direction`；`state.json` 与随任务快照的 `candidate_history.json` 立即正确。
+- 快照物理上包含全部 8 份方向 brief 与全部 20 份候选归档，Worker 可按需读取而非只能读指定 brief。
+
+**C026 实跑结果（第一轮真实验收样本，模型为科研 Kimi K3.1 Pro `custom-local:auto/kimi-k3.1-pro`）。**
+- 11:40:47 被 `:40` 周期任务领取（会话 `01a949ca`），创建独立隔离 worktree `evolve_C026_01_f306ab89_g1`（base `4484232b`），11:59 提交，一次通过校验落盘 candidate `e17aab53bcdf5b41f554ab1d110deca33378c1b9`（7 文件，无越界/受保护改动），10ep 进入 GPU 验证（`v3_strict` 不变）。
+- 上下文与版本核验（会话工具日志佐证）：Worker 用 Python 流式脚本核对协议 SHA256（`603da8a0…` 一致）与快照 `ms_03fc93c7c0d8f835` 全部 33 个 manifest 文件哈希 + 4 个核心 `memory_hashes` + `history_ref`；Layer 2 实际只读取了 2 份 brief（`C_TRANSPORT.md`、`LONG_HORIZON_BRIEF.md`）和 7 份相关归档（C025、C015、C016、C019–C022），并读取了 C025 不可变证据 commit `07c23c4c`，未把 180KB 历史塞进上下文。
+- 科研自主性：postmortem `analysis_summary` 给出独立 Failure Model——明确 C025 仅 coverage 失败（六项均值仍正），**只否定“补集投影优化器速度足以恢复覆盖”这一具体命题、不否定整个 optimizer continuity 方向**，据此决定不继承 C025；设计新机制为 QMC Jensen 一阶均值闭合（`r_c = A_g(mu_c) − mean_i(A_g(X_ci))`，对映射点云做刚性平移 `Y+r` 使均值等于 `A_g(mu)` 且协方差与高阶中心矩不变、仿射情形精确），非 C_TRANSPORT 旧协方差闭合的简单重复。Worker 填写了 `chosen_direction = "C/transport_composition: nonlinear QMC Jensen-mean closure"`、`followed_assigned_clue = true`（本轮自主选择跟随线索，非机械执行；完整 pivot 在生产上本轮未触发，但已有单测证明 `chosen_direction` 为任意自由标签时 Controller 均按原样记账且 `direction_for` 归入 `W` 不误标 B）。
+- 方向与记忆记账：`cand["direction"]` 与 `worker_chosen_direction` = Worker 的 `chosen_direction`，`direction_source="worker_chosen"`，`assigned_direction_clue="transport_composition"` 单独保留；C025 完整 postmortem 已无损归档到 `knowledge_archive/C025.md`（含增量 marker），核心 Knowledge 的 `latest_worker_diagnosis` 更新为带 ref 归因的 C025 Worker 诊断（核心总长 ~11.5KB 仍低于 12KB 预算），设计期内容未进入核心禁令。
+- Controller 行为：仅做身份/范围/受保护 pins 校验、统一 git commit、调度 10ep 与后续 Gate；未对 C025/C026 写任何因果理论。
+- 留待后续非中断窗口的增强（本轮按评审要求未改代码）：在 `curated_knowledge.json` 条目中显式落 `OBSERVED / EVIDENCE_LINKED / MECHANISM_SUPPORTED / REPLICATED / FALSIFIED` 五级枚举字段（当前已有 provenance 文本、ref 与 falsified 分桶区分，标题亦标明为 Worker 报告而非已复现定律）；以及 `CANDIDATE_HISTORY.md` 在本候选 apply 后即时刷新一次。

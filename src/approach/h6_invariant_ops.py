@@ -147,10 +147,66 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C030: express direct old->new A-map regression as unexplained transport
+    # risk relative to the identity map.  Unlike C029's radial-null spherical
+    # objective, every coordinate residual remains supervised; only its dose is
+    # normalized by the detached old/new displacement.  Off preserves the
+    # parent's raw-coordinate MSE bit-for-bit.
+    use_identity_normalized_amap: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
+
+def identity_normalized_amap_regression(prediction: torch.Tensor,
+                                        source: torch.Tensor,
+                                        target: torch.Tensor,
+                                        eps: float = 1e-12):
+    """Return A-map MSE relative to the identity map's detached risk.
+
+    For prediction ``y=A(x)`` and paired coordinates ``x,z``, the ordinary
+    numerator is ``MSE(y,z)`` and the identity reference is ``d=MSE(x,z)``.
+    The loss is ``MSE(y,z)/d``: zero for a perfect map and one for ``y=x``.
+    Consequently a common positive rescaling of ``x,y,z`` leaves the objective
+    unchanged, while radial and angular residuals both remain supervised.
+
+    A near-zero identity risk falls back to unit scale rather than amplifying
+    numerical noise.  Source and target never receive gradients.  The detached
+    diagnostics support real dispatch/effect audits; malformed or non-finite
+    inputs fail closed instead of reverting to the parent loss.
+    """
+    if (prediction.ndim != 2 or source.ndim != 2 or target.ndim != 2
+            or prediction.shape != source.shape or prediction.shape != target.shape):
+        raise ValueError(
+            "A-map relative regression shape mismatch: "
+            f"{tuple(prediction.shape)}, {tuple(source.shape)}, {tuple(target.shape)}")
+    if prediction.shape[0] < 1 or prediction.shape[1] < 1:
+        raise ValueError("A-map relative regression requires a nonempty rank-2 batch")
+    if not (torch.isfinite(prediction).all() and torch.isfinite(source).all()
+            and torch.isfinite(target).all()):
+        raise RuntimeError("non-finite A-map relative regression input")
+    x = source.detach()
+    z = target.detach()
+    raw = F.mse_loss(prediction, z)
+    with torch.no_grad():
+        identity = F.mse_loss(x, z)
+        scale = identity if float(identity) > float(eps) else torch.ones_like(identity)
+        relative = raw.detach() / scale
+        stats = {
+            "raw_mse": float(raw.detach()),
+            "identity_mse": float(identity),
+            "relative_mse": float(relative),
+            "scale": float(scale),
+            "non_unit_scale": int(abs(float(scale) - 1.0) > 1e-12),
+            "identity_fallback": int(float(identity) <= float(eps)),
+            "nonzero_relative": int(float(relative) > 1e-12),
+        }
+    loss = raw / scale
+    if not math.isfinite(stats["relative_mse"]):
+        raise RuntimeError("non-finite identity-normalized A-map loss")
+    return loss, stats
+
 
 def apg_support_confidence(old_means, old_covs, basis):
     """Per-direction Fisher confidence of stored old-class support.

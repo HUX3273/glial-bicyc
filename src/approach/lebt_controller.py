@@ -2369,6 +2369,28 @@ class LEBTController(torch.nn.Module):
             rec["c022_loss_scale"] = {
                 k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
                     "last": round(float(v[-1]), 6)} for k, v in _p022.items()}
+        # C030: actual direct-A relative-loss calls and their measured dose.
+        # The runner already serializes this record through GLIA_DIAG_PATH;
+        # generic apg/lebt/pgq counts are not used as mechanism evidence.
+        _c030_bank = getattr(self.appr, "_h6_c030_identity_stats", {}) or {}
+        _c030_rec = {}
+        for _c030_phase in ("backbone", "adapt"):
+            _c030_val = _c030_bank.get(f"{int(t)}:{_c030_phase}")
+            if _c030_val is not None:
+                _c030_rec[_c030_phase] = dict(_c030_val)
+        rec["c030_identity_normalized_amap"] = _c030_rec
+        _c030_cfg = getattr(getattr(self.appr, "_h6_hooks", None), "cfg", None)
+        _c030_req = (os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "H6-AR"
+                     and bool(getattr(_c030_cfg, "use_identity_normalized_amap", False))
+                     and int(t) > 0)
+        if _c030_req:
+            if set(_c030_rec) != {"backbone", "adapt"}:
+                raise RuntimeError("C030 enabled task lacks backbone/adapt A-map diagnostics")
+            if any(int(_c030_rec[p]["calls"]) <= 0 for p in ("backbone", "adapt")):
+                raise RuntimeError("C030 identity-normalized A-map regression did not execute")
+            rec["c030_diag_complete"] = True
+        else:
+            rec["c030_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

@@ -65,6 +65,7 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+from .h6_invariant_ops import identity_normalized_amap_regression
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -1021,6 +1022,44 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------------------
     # Routed implementations (verbatim from code_v1, only names changed)
     # ------------------------------------------------------------------------
+    def _c030_identity_normalized_amap_enabled(self):
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        return bool(getattr(cfg, "use_identity_normalized_amap", False))
+
+    @torch.no_grad()
+    def _c030_record_identity_amap(self, t, phase, stats):
+        """Bounded per-task/per-phase evidence; no paired samples are retained."""
+        bank = getattr(self, "_h6_c030_identity_stats", None)
+        if bank is None:
+            bank = {}
+            self._h6_c030_identity_stats = bank
+        key = f"{int(t)}:{str(phase)}"
+        rec = bank.get(key)
+        if rec is None:
+            rec = {
+                "task": int(t), "phase": str(phase), "calls": 0,
+                "non_unit_scale": 0, "identity_fallback": 0,
+                "nonzero_relative": 0, "raw_mse_sum": 0.0,
+                "identity_mse_sum": 0.0, "relative_mse_sum": 0.0,
+                "relative_first": None, "relative_last": None,
+            }
+            bank[key] = rec
+        rec["calls"] += 1
+        rec["non_unit_scale"] += int(stats["non_unit_scale"])
+        rec["identity_fallback"] += int(stats["identity_fallback"])
+        rec["nonzero_relative"] += int(stats["nonzero_relative"])
+        for name in ("raw_mse", "identity_mse", "relative_mse"):
+            rec[name + "_sum"] += float(stats[name])
+        value = float(stats["relative_mse"])
+        if rec["relative_first"] is None:
+            rec["relative_first"] = value
+        rec["relative_last"] = value
+        n = float(rec["calls"])
+        for name in ("raw_mse", "identity_mse", "relative_mse"):
+            rec[name + "_mean"] = rec[name + "_sum"] / n
+        return rec
+
     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
@@ -1139,7 +1178,16 @@ class Appr(OfficialAppr):
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
-        L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        if self._c030_identity_normalized_amap_enabled():
+            if getattr(self, "_glia40", None) is not None:
+                raise RuntimeError("C030 relative A-map regression is incompatible with GLIA40")
+            # Only direct A supervision changes.  Raw z_new_hat still feeds all
+            # cycle/pair geometry and QMC transport; source/target are detached.
+            L_old2new, _c030_stats = identity_normalized_amap_regression(
+                z_new_hat, z_old, z_new)
+            self._c030_record_identity_amap(t, "backbone", _c030_stats)
+        else:
+            L_old2new = F.mse_loss(z_new_hat, z_new.detach())
         if getattr(self, "_glia40", None) is not None:
             _w2 = self._glia40.sample_distill_weights(
                 z_new.detach(), z_new_hat, z_old, z_old_hat)
@@ -1346,9 +1394,15 @@ class Appr(OfficialAppr):
                                            dtype=z_old_to_new.dtype)
                     z_old_to_new = route_gradient(z_old_to_new, _p_t)
                 if _rmar_qbar is not None:
+                    if self._c030_identity_normalized_amap_enabled():
+                        raise RuntimeError("C030 relative A-map regression is incompatible with RMAR")
                     loss_cur = h6_adapter_metric.rmar_loss(
                         z_old_to_new, z_new, targets, _rmar_qbar,
                         self.task_offset[t], self.is_normalization)
+                elif self._c030_identity_normalized_amap_enabled():
+                    loss_cur, _c030_stats = identity_normalized_amap_regression(
+                        z_old_to_new, z_old, z_new)
+                    self._c030_record_identity_amap(t, "adapt", _c030_stats)
                 else:
                     loss_cur = F.mse_loss(z_old_to_new, z_new)
                 if _asp is not None:

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T11:55:08Z
+Generated (snapshot): 2026-12-24T11:57:08Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T11:55:08Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T11:54:15Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T11:55:46Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5860ebc1f9a9` |
+| last_verified_live_commit (previous) | `111019f0987f` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-24T11:55:08Z
 |---|---|
 | current_candidate | **C033** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `696e31158e54846dc65f31251bd2b582de1203c1` |
+| direction / hypothesis | D/lebt_temporal_geometry: boundary-covariant C_slow transport / LEBT's persistent C_slow should be transported into the current feature frame before it is blended with current within-class scatter. A deterministic QMC second |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T11:55:08Z
 | C030 | pivot: identity-risk-normalized A-map transport objective | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 ( |
 | C031 | pivot: decision-aware inverse QMC state closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%) |
 | C032 | C/transport_composition: synchronous raw-moment closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C033 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C033 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -111,14 +111,10 @@ Generated (snapshot): 2026-12-24T11:55:08Z
 | D0040 | 2026-12-24T09:52:16Z | C031 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e94a878f1a9e` |
 | D0041 | 2026-12-24T11:14:13Z | C032 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7e725366c4bd` |
 
-## Latest events (last 12 of 2393)
+## Latest events (last 12 of 2397)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16815 | 2026-12-24T11:14:13Z | GATE_EVALUATED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16816 | 2026-12-24T11:14:13Z | DECISION_RECORDED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16817 | 2026-12-24T11:14:13Z | GATE_FAILED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16818 | 2026-12-24T11:14:14Z | STATE_TRANSITION | C032 | 10ep | None | EVALUATING_10EP_GATE |
 | 16819 | 2026-12-24T11:14:14Z | STATE_TRANSITION | C032 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16820 | 2026-12-24T11:14:14Z | CANDIDATE_ARCHIVED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16821 | 2026-12-24T11:14:16Z | STATE_TRANSITION | C032 | 10ep | None | DESIGNING_CANDIDATE |
@@ -127,6 +123,10 @@ Generated (snapshot): 2026-12-24T11:55:08Z
 | 16824 | 2026-12-24T11:14:18Z | EVOLVE_TASK_QUEUED | C033 | 10ep | None | WAITING |
 | 16825 | 2026-12-24T11:14:20Z | EVOLVE_TASK_WAITING | C033 | 10ep | None | WAITING |
 | 16826 | 2026-12-24T11:30:07Z | EVOLVE_TASK_WAITING | C033 | 10ep | None | WAITING |
+| 16827 | 2026-12-24T11:56:25Z | RESEARCH_MEMORY_SYNCED | C033 | 10ep | None | SYNCED |
+| 16828 | 2026-12-24T11:56:25Z | POSTMORTEM_RECORDED | C032 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16829 | 2026-12-24T11:56:25Z | AGENT_OUTPUT_RECEIVED | C033 | 10ep | None | structured_output |
+| 16830 | 2026-12-24T11:57:08Z | CANDIDATE_CODE_COMMITTED | C033 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

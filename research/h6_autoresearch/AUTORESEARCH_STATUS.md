@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T11:14:14Z
+Generated (snapshot): 2026-12-24T11:14:43Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T11:13:14Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-24T11:14:14Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `38b4501477ad` |
+| last_verified_live_commit (previous) | `84970e1de96e` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T11:14:14Z
 
 | field | value |
 |---|---|
-| current_candidate | **C032** |
+| current_candidate | **C033** |
 | parent_candidate | C015 |
-| candidate_code_sha | `bfb30903025057e1a1683ecf45e2d8ba07811b37` |
-| direction / hypothesis | C/transport_composition: synchronous raw-moment closure / Pre-onset QMC-GC transports means and covariances but leaves covs_raw at stale coordinates, causing later LEBT Fisher and C_slow computations to mix current mea |
+| candidate_code_sha | `-` |
+| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -49,7 +49,6 @@ Generated (snapshot): 2026-12-24T11:14:14Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C025 | a_map_continuity | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C026 | C/transport_composition: nonlinear QMC Jensen-mean closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.0178); coverage P0 seed0 6/10 < 8/10 (8 |
 | C027 | E/bidirectional_cycle_consistency: adapter-only two-sided BiCyc cycle gradients | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 |
 | C028 | C/transport_composition: frozen-D inverse-consistent QMC projection | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-0.1700); P3.d_A_inc not > 0 (-1.7549); P |
@@ -57,6 +56,7 @@ Generated (snapshot): 2026-12-24T11:14:14Z
 | C030 | pivot: identity-risk-normalized A-map transport objective | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6300); coverage P0 seed0 6/10 < 8/10 ( |
 | C031 | pivot: decision-aware inverse QMC state closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%) |
 | C032 | C/transport_composition: synchronous raw-moment closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
+| C033 | lebt_basis_geometry | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -111,15 +111,10 @@ Generated (snapshot): 2026-12-24T11:14:14Z
 | D0040 | 2026-12-24T09:52:16Z | C031 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e94a878f1a9e` |
 | D0041 | 2026-12-24T11:14:13Z | C032 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7e725366c4bd` |
 
-## Latest events (last 12 of 2387)
+## Latest events (last 12 of 2392)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16809 | 2026-12-24T11:13:52Z | EVIDENCE_GENERATING | C032 | 10ep | None | GENERATING |
-| 16810 | 2026-12-24T11:13:55Z | EVIDENCE_LOCAL_VALIDATED | C032 | 10ep | None | LOCAL_VALIDATED |
-| 16811 | 2026-12-24T11:14:13Z | EVIDENCE_REMOTE_VERIFIED | C032 | 10ep | None | REMOTE_VERIFIED |
-| 16812 | 2026-12-24T11:14:13Z | EVIDENCE_ARCHIVED | C032 | 10ep | None | ARCHIVED |
-| 16813 | 2026-12-24T11:14:13Z | CELL_ARCHIVED | C032 | 10ep | P0_s0 | ARCHIVED |
 | 16814 | 2026-12-24T11:14:13Z | CELL_ARCHIVED | C032 | 10ep | P3_s0 | ARCHIVED |
 | 16815 | 2026-12-24T11:14:13Z | GATE_EVALUATED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16816 | 2026-12-24T11:14:13Z | DECISION_RECORDED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -127,6 +122,11 @@ Generated (snapshot): 2026-12-24T11:14:14Z
 | 16818 | 2026-12-24T11:14:14Z | STATE_TRANSITION | C032 | 10ep | None | EVALUATING_10EP_GATE |
 | 16819 | 2026-12-24T11:14:14Z | STATE_TRANSITION | C032 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16820 | 2026-12-24T11:14:14Z | CANDIDATE_ARCHIVED | C032 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 16821 | 2026-12-24T11:14:16Z | STATE_TRANSITION | C032 | 10ep | None | DESIGNING_CANDIDATE |
+| 16822 | 2026-12-24T11:14:16Z | STATE_TRANSITION | C032 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 16823 | 2026-12-24T11:14:16Z | CANDIDATE_CREATED | C033 | 10ep | None | created |
+| 16824 | 2026-12-24T11:14:18Z | EVOLVE_TASK_QUEUED | C033 | 10ep | None | WAITING |
+| 16825 | 2026-12-24T11:14:20Z | EVOLVE_TASK_WAITING | C033 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

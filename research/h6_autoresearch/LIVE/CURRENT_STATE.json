@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3847c595e032c198d013200038b9063b2bf1dfbc",
-    "updated_utc": "2026-12-24T06:31:57Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T07:06:34Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3847c595e032c198d013200038b9063b2bf1dfbc",
-    "updated_utc": "2026-12-24T06:31:57Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-24T07:06:34Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C029",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff4a666ea63e009d01406a53c5f1d96e4c0d3fc9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T07:06:03Z",
+ "heartbeat_utc": "2026-12-24T07:07:34Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T07:06:32Z",
+ "last_updated_utc": "2026-12-24T07:07:59Z",
  "last_verified_evidence_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
- "last_verified_live_commit": "069acad0891b47c2b0444276249d8b2527d5679f",
+ "last_verified_live_commit": "32fba4915c250c0e3712f61b0c2e10be60e512ad",
  "last_verified_sync_commit": "d6221c7178002250af8afe126fd100c7c189ecd5",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16690,
- "snapshot_seq": 478,
+ "snapshot_event_seq": 16696,
+ "snapshot_seq": 479,
  "stage_seed_policy": {
   "10ep": [
    0

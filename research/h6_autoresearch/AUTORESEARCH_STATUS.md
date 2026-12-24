@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T16:33:12Z
+Generated (snapshot): 2026-12-24T16:35:37Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-24T16:32:30Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| controller_status | **ARCHIVING_30EP** |
+| heartbeat_utc | 2026-12-24T16:34:00Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4330b3b357ec` |
+| last_verified_live_commit (previous) | `1f5e027001f2` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | - |
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-24T16:33:12Z
 | candidate_code_sha | `5dbac51ba52e30faeefcef7210dc7f1f765ca75a` |
 | direction / hypothesis | F/open_direction: neutral-birth reactivation-Ca readout / Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dorman |
 | current_stage | 30ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T15:48:47Z", "candidate": "C035", "decision_id": "D0044", "evidence_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536", "gate_pass": true, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.46909523809523535, "P0.d_A_last": 1.4399999999999977, "P0.d_F_last": 1.7300000000000004, "P3.d_A_inc": 0.9093623930678909, "P3.d_A_last": 1.9399999999999995, "P3.d_F_last": 0.7400000000000002}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `2642d2609e4c` |
 
 ### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `5dbac51ba52e` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `5dbac51ba52e` |  |
 
 ## Recent candidate outcomes
 
@@ -114,22 +114,22 @@ Generated (snapshot): 2026-12-24T16:33:12Z
 | D0043 | 2026-12-24T14:21:11Z | C034 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fce0e70f6676` |
 | D0044 | 2026-12-24T15:48:47Z | C035 | 10ep | STAGE_PASSED | 6 | `2642d2609e4c` |
 
-## Latest events (last 12 of 2523)
+## Latest events (last 12 of 2529)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16945 | 2026-12-24T15:48:47Z | GATE_EVALUATED | C035 | 10ep | None | STAGE_PASSED |
-| 16946 | 2026-12-24T15:48:47Z | DECISION_RECORDED | C035 | 10ep | None | STAGE_PASSED |
-| 16947 | 2026-12-24T15:48:47Z | GATE_PASSED | C035 | 10ep | None | STAGE_PASSED |
-| 16948 | 2026-12-24T15:48:47Z | STATE_TRANSITION | C035 | 10ep | None | ERROR_RECOVERY |
-| 16949 | 2026-12-24T15:48:47Z | STATE_TRANSITION | C035 | 10ep | None | RUNNING_30EP |
-| 16950 | 2026-12-24T15:48:47Z | CANDIDATE_PROMOTED | C035 | 10ep | None | STAGE_PASSED |
 | 16951 | 2026-12-24T15:49:04Z | RESEARCH_MEMORY_SYNCED | C035 | 30ep | None | SYNCED |
 | 16952 | 2026-12-24T15:49:04Z | STAGE_STARTED | C035 | 30ep | None | RUNNING |
 | 16953 | 2026-12-24T15:49:04Z | CELL_QUEUED | C035 | 30ep | P0_s0 | QUEUED |
 | 16954 | 2026-12-24T15:49:04Z | CELL_STARTED | C035 | 30ep | P0_s0 | RUNNING |
 | 16955 | 2026-12-24T15:49:04Z | CELL_QUEUED | C035 | 30ep | P3_s0 | QUEUED |
 | 16956 | 2026-12-24T15:49:04Z | CELL_STARTED | C035 | 30ep | P3_s0 | RUNNING |
+| 16957 | 2026-12-24T16:35:37Z | STATE_TRANSITION | C035 | 30ep | None | FINALIZING_30EP |
+| 16958 | 2026-12-24T16:35:37Z | CELL_COMPLETED | C035 | 30ep | P0_s0 | COMPLETED |
+| 16959 | 2026-12-24T16:35:37Z | CELL_COMPLETED | C035 | 30ep | P3_s0 | COMPLETED |
+| 16960 | 2026-12-24T16:35:37Z | STAGE_FINALIZED | C035 | 30ep | None | metrics_computed |
+| 16961 | 2026-12-24T16:35:37Z | STATE_TRANSITION | C035 | 30ep | None | ARCHIVING_30EP |
+| 16962 | 2026-12-24T16:35:37Z | EVIDENCE_GENERATING | C035 | 30ep | None | GENERATING |
 
 ## Next planned transition / notes
 

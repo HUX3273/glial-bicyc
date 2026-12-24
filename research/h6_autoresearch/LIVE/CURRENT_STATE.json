@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-24T15:49:04Z"
+    "state": "COMPLETED",
+    "trial_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
+    "updated_utc": "2026-12-24T16:35:37Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,23 +58,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-24T15:49:04Z"
+    "state": "COMPLETED",
+    "trial_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
+    "updated_utc": "2026-12-24T16:35:37Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "RUNNING_30EP",
+ "controller_status": "ARCHIVING_30EP",
  "current_candidate": "C035",
- "current_cell_status": "RUNNING",
+ "current_cell_status": "COMPLETED",
  "current_error": null,
- "current_protocol": "P0",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-24T16:34:00Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-24T16:35:30Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -98,9 +98,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-24T16:34:12Z",
+ "last_updated_utc": "2026-12-24T16:35:37Z",
  "last_verified_evidence_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536",
- "last_verified_live_commit": "4330b3b357ec639a279bcdb64e561b38c82bd114",
+ "last_verified_live_commit": "1f5e027001f2aca65cce49fb3bb99d7b8ecdbc3b",
  "last_verified_sync_commit": "2642d2609e4c6ee5f8a4b3db35cc8f16a6ac1536",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -111,8 +111,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 16956,
- "snapshot_seq": 874,
+ "snapshot_event_seq": 16962,
+ "snapshot_seq": 875,
  "stage_seed_policy": {
   "10ep": [
    0

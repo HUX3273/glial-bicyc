@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T01:43:26Z
+Generated (snapshot): 2026-12-24T01:45:12Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T01:43:26Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T01:42:54Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T01:44:24Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ddc13efe85d3` |
+| last_verified_live_commit (previous) | `da2f737bf2ba` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,13 +25,13 @@ Generated (snapshot): 2026-12-24T01:43:26Z
 
 | field | value |
 |---|---|
-| current_candidate | **C024** |
+| current_candidate | **C023** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `aaf23f6dde2a2361e1e280255affb47380debaf5` |
+| direction / hypothesis | apg_long_horizon / APG's persistent activity covariance K is measured in the feature coordinates of the preceding encoder but consumed after the backbone changes. Resetting K and  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T01:13:07Z", "candidate": "C023", "decision_id": "D0032", "evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.4668888888888887, "P0.d_A_last": 1.4100000000000001, "P0.d_F_last": 1.7300000000000004, "P3.d_A_inc": 0.8806513929397042, "P3.d_A_last": 1.6099999999999994, "P3.d_F_last": 0.5699999999999985}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -102,13 +102,10 @@ Generated (snapshot): 2026-12-24T01:43:26Z
 | D0031 | 2026-12-24T00:16:28Z | C022 | 10ep | ALGORITHM_GATE_FAILED | 6 | `127e21e4c549` |
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 
-## Latest events (last 12 of 2062)
+## Latest events (last 12 of 2065)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16484 | 2026-12-24T01:13:46Z | LEDGER_BASELINE | C024 | 10ep | None | ESTABLISHED |
-| 16485 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IDLE |
-| 16486 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
 | 16487 | 2026-12-24T01:13:47Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16488 | 2026-12-24T01:13:47Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
 | 16489 | 2026-12-24T01:15:53Z | STATE_TRANSITION | C024 | 10ep | None | RECOVERING |
@@ -118,6 +115,9 @@ Generated (snapshot): 2026-12-24T01:43:26Z
 | 16493 | 2026-12-24T01:15:55Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16494 | 2026-12-24T01:15:55Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
 | 16495 | 2026-12-24T01:21:42Z | EVOLVE_TASK_WAITING | C024 | 10ep | None | WAITING |
+| 16496 | 2026-12-24T01:45:12Z | RESEARCH_MEMORY_SYNC_PENDING | C024 | 10ep | None | SYNC_PENDING |
+| 16497 | 2026-12-24T01:45:12Z | POSTMORTEM_RECORDED | C023 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16498 | 2026-12-24T01:45:12Z | AGENT_OUTPUT_RECEIVED | C024 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

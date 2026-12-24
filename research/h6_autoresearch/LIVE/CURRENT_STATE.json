@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "aaf23f6dde2a2361e1e280255affb47380debaf5",
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "APG's persistent activity covariance K is measured in the feature coordinates of the preceding encoder but consumed after the backbone changes. Resetting K and cached P at each nonempty old-class boundary, while preserving the transported Gaussian support prior and C015 old-class projector, removes stale-coordinate spectral exposure without weakening support protection or current-task fitting. Unlike C018, no approximate A-map Jacobian transports K; unlike C022, LEBT geometry is untouched.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,14 +41,14 @@
  "completed_cells": 2,
  "controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C024",
+ "current_candidate": "C023",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T01:44:24Z",
+ "heartbeat_utc": "2026-12-24T01:44:54Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T01:44:27Z",
+ "last_updated_utc": "2026-12-24T01:45:12Z",
  "last_verified_evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
- "last_verified_live_commit": "ddc13efe85d38eb4a461098acbe004b6e313817c",
+ "last_verified_live_commit": "da2f737bf2ba70426853b4c6994096c51d914dd6",
  "last_verified_sync_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "1c3fa650b2a94dafb0adee4276101248",
  "schema_version": 1,
  "snapshot_controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "snapshot_event_seq": 16495,
- "snapshot_seq": 236,
+ "snapshot_event_seq": 16498,
+ "snapshot_seq": 237,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -103,6 +103,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

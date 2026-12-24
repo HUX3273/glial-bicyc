@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:34:31Z
+Generated (snapshot): 2026-12-24T02:36:01Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T02:34:31Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T02:34:27Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:35:27Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `e72cbfd3dd30` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `bea6f36733a6` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0d59317b7ee7793a3807270c896a7e2f7fb3d871:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -104,11 +104,10 @@ Generated (snapshot): 2026-12-24T02:34:31Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2093)
+## Latest events (last 12 of 2094)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16515 | 2026-12-24T02:21:21Z | DECISION_RECORDED | C024 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16516 | 2026-12-24T02:21:21Z | GATE_FAILED | C024 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16517 | 2026-12-24T02:21:21Z | STATE_TRANSITION | C024 | 10ep | None | EVALUATING_10EP_GATE |
 | 16518 | 2026-12-24T02:21:21Z | STATE_TRANSITION | C024 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -120,6 +119,7 @@ Generated (snapshot): 2026-12-24T02:34:31Z
 | 16524 | 2026-12-24T02:21:28Z | EVOLVE_TASK_WAITING | C025 | 10ep | None | WAITING |
 | 16525 | 2026-12-24T02:25:51Z | EVOLVE_TASK_WAITING | C025 | 10ep | None | WAITING |
 | 16526 | 2026-12-24T02:32:58Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
+| 16527 | 2026-12-24T02:36:01Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

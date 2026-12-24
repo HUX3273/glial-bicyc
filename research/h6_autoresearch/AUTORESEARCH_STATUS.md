@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T14:22:55Z
+Generated (snapshot): 2026-12-24T14:23:25Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-24T14:22:55Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `856189bbad5f` |
+| last_verified_live_commit (previous) | `35b24d7d2cd1` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%) |
 
@@ -113,15 +113,10 @@ Generated (snapshot): 2026-12-24T14:22:55Z
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 | D0043 | 2026-12-24T14:21:11Z | C034 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fce0e70f6676` |
 
-## Latest events (last 12 of 2482)
+## Latest events (last 12 of 2487)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16904 | 2026-12-24T14:21:11Z | STATE_TRANSITION | C034 | 10ep | None | EVALUATING_10EP_GATE |
-| 16905 | 2026-12-24T14:21:11Z | STATE_TRANSITION | C034 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16906 | 2026-12-24T14:21:11Z | CANDIDATE_ARCHIVED | C034 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16907 | 2026-12-24T14:21:13Z | STATE_TRANSITION | C034 | 10ep | None | DESIGNING_CANDIDATE |
-| 16908 | 2026-12-24T14:21:14Z | STATE_TRANSITION | C034 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16909 | 2026-12-24T14:21:14Z | CANDIDATE_CREATED | C035 | 10ep | None | created |
 | 16910 | 2026-12-24T14:21:16Z | EVOLVE_TASK_QUEUED | C035 | 10ep | None | WAITING |
 | 16911 | 2026-12-24T14:21:18Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
@@ -129,6 +124,11 @@ Generated (snapshot): 2026-12-24T14:22:55Z
 | 16913 | 2026-12-24T14:22:14Z | CONTROLLER_STOPPED | C035 | 10ep | None | STOPPED |
 | 16914 | 2026-12-24T14:22:55Z | STATE_TRANSITION | C035 | 10ep | None | RECOVERING |
 | 16915 | 2026-12-24T14:22:55Z | CONTROLLER_STARTED | C035 | 10ep | None | RECOVERING |
+| 16916 | 2026-12-24T14:22:57Z | STATE_TRANSITION | C035 | 10ep | None | IDLE |
+| 16917 | 2026-12-24T14:23:12Z | RESEARCH_MEMORY_SYNCED | C035 | 10ep | None | SYNCED |
+| 16918 | 2026-12-24T14:23:12Z | STATE_TRANSITION | C035 | 10ep | None | DESIGNING_CANDIDATE |
+| 16919 | 2026-12-24T14:23:12Z | STATE_TRANSITION | C035 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 16920 | 2026-12-24T14:23:12Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -40,7 +40,7 @@
  },
  "completed_cells": 2,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "RECOVERING",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C035",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)",
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T14:22:55Z",
+ "heartbeat_utc": "2026-12-24T14:24:25Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T14:22:56Z",
+ "last_updated_utc": "2026-12-24T14:24:26Z",
  "last_verified_evidence_commit": "fce0e70f667673124562e0743fab327f30736663",
- "last_verified_live_commit": "856189bbad5fd1a0b81138637b17193d5a2771f3",
+ "last_verified_live_commit": "35b24d7d2cd11d4a16fd26df8dde55c0ff9e7b20",
  "last_verified_sync_commit": "fce0e70f667673124562e0743fab327f30736663",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 16915,
- "snapshot_seq": 784,
+ "snapshot_event_seq": 16920,
+ "snapshot_seq": 785,
  "stage_seed_policy": {
   "10ep": [
    0

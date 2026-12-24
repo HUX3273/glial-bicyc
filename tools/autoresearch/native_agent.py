@@ -456,8 +456,9 @@ The deterministic Controller owns experiment scheduling, gates, evidence sync, G
 - candidate_id: {candidate_id}
 - parent_sha: {parent_sha}
 - parent_candidate: {parent_candidate}
-- direction_id: {direction_id}
-- direction_name: {direction_name}
+- direction_id (non-binding initial clue): {direction_id}
+- direction_name (non-binding initial clue): {direction_name}
+- direction_policy: Worker owns research direction and hypothesis. Treat direction_id/direction_name as optional initial clues only; you may follow, revise or pivot to any H6-internal mechanism from evidence (justify pivots in output and include chosen_direction).
 - branch: {branch}
 - worktree: {worktree}
 - failure_context: {failure_context}
@@ -544,6 +545,19 @@ Mandatory: analysis_summary, validated_facts, falsified_hypotheses, lessons (at 
 """
 
 
+def _format_memory_for_task(task, memory):
+    """Avoid re-injecting full memory when a version-pinned snapshot dir is given."""
+    snap = (task or {}).get("memory_snapshot_dir")
+    if snap and not memory:
+        core = ["RESEARCH_CONSTITUTION.md", "H6_CURRENT_ARCHITECTURE.md",
+                "RESEARCH_KNOWLEDGE.md", "CANDIDATE_HISTORY.md"]
+        return ("Memory snapshot (Layer 1 core files at root, read on demand): %s\n" % snap +
+                "Core files: " + ", ".join(core) +
+                ("\nDirection brief: %s" % task.get("direction_brief_path") if task.get("direction_brief_path") else "") +
+                ("\nLong-horizon brief: %s" % task.get("long_horizon_brief_path") if task.get("long_horizon_brief_path") else ""))
+    return _format_memory(memory)
+
+
 def build_candidate_prompt(task):
     memory = task.get("memory") or {}
     return CANDIDATE_TASK_TEMPLATE.format(
@@ -557,7 +571,7 @@ def build_candidate_prompt(task):
         failure_context=task.get("failure_context") or "(none: first candidate or clean context)",
         gates_json=json.dumps(task.get("gates") or {}, sort_keys=True, ensure_ascii=False),
         state_json=json.dumps(task.get("state_summary") or {}, indent=1, sort_keys=True, ensure_ascii=False),
-        memory_text=_format_memory(memory),
+        memory_text=_format_memory_for_task(task, memory),
         history_json=json.dumps(task.get("history") or [], ensure_ascii=False)[:12000],
         schema_json=json.dumps(CANDIDATE_SCHEMA, separators=(",", ":"), ensure_ascii=False),
     )
@@ -576,7 +590,7 @@ def build_postmortem_prompt(task):
         failure_context=task.get("failure_context") or "(none)",
         stage_summary_json=json.dumps(task.get("stage_summary") or {}, indent=1, sort_keys=True, ensure_ascii=False),
         evidence_json=json.dumps(task.get("evidence") or {}, indent=1, sort_keys=True, ensure_ascii=False),
-        memory_text=_format_memory(task.get("memory") or {}),
+        memory_text=_format_memory_for_task(task, task.get("memory") or {}),
         schema_json=json.dumps(POSTMORTEM_SCHEMA, separators=(",", ":"), ensure_ascii=False),
     )
 

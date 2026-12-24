@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T10:36:25Z
+Generated (snapshot): 2026-12-24T10:38:17Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T10:36:25Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T10:36:12Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T10:37:12Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `2e593a46d84a` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `325ec69c1337` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3d84a0757a345ea88044dbb086f5332ec897cd49:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-24T10:36:25Z
 
 | field | value |
 |---|---|
-| current_candidate | **C032** |
+| current_candidate | **C031** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `671664cc791eddff391b555152c2a9d694346cf0` |
+| direction / hypothesis | pivot: decision-aware inverse QMC state closure / C028's frozen-D Euclidean inverse residual can improve coordinate agreement while damaging old-class decisions. Correcting each detached QMC pushforward in the  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -111,14 +111,10 @@ Generated (snapshot): 2026-12-24T10:36:25Z
 | D0039 | 2026-12-24T08:44:40Z | C030 | 10ep | ALGORITHM_GATE_FAILED | 5 | `65e14b3d015d` |
 | D0040 | 2026-12-24T09:52:16Z | C031 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e94a878f1a9e` |
 
-## Latest events (last 12 of 2359)
+## Latest events (last 12 of 2363)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16781 | 2026-12-24T09:52:16Z | STATE_TRANSITION | C031 | 10ep | None | EVALUATING_10EP_GATE |
-| 16782 | 2026-12-24T09:52:16Z | STATE_TRANSITION | C031 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 16783 | 2026-12-24T09:52:16Z | CANDIDATE_ARCHIVED | C031 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16784 | 2026-12-24T09:52:18Z | STATE_TRANSITION | C031 | 10ep | None | DESIGNING_CANDIDATE |
 | 16785 | 2026-12-24T09:52:18Z | STATE_TRANSITION | C031 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16786 | 2026-12-24T09:52:18Z | CANDIDATE_CREATED | C032 | 10ep | None | created |
 | 16787 | 2026-12-24T09:52:21Z | EVOLVE_TASK_QUEUED | C032 | 10ep | None | WAITING |
@@ -127,6 +123,10 @@ Generated (snapshot): 2026-12-24T10:36:25Z
 | 16790 | 2026-12-24T10:27:51Z | LIVE_SYNC_PENDING | C032 | 10ep | None | SYNC_PENDING |
 | 16791 | 2026-12-24T10:30:53Z | LIVE_SYNC_VERIFIED | C032 | 10ep | None | SYNCED |
 | 16792 | 2026-12-24T10:33:47Z | LIVE_SYNC_PENDING | C032 | 10ep | None | SYNC_PENDING |
+| 16793 | 2026-12-24T10:38:02Z | LIVE_SYNC_VERIFIED | C032 | 10ep | None | SYNCED |
+| 16794 | 2026-12-24T10:38:16Z | RESEARCH_MEMORY_SYNCED | C032 | 10ep | None | SYNCED |
+| 16795 | 2026-12-24T10:38:17Z | POSTMORTEM_RECORDED | C031 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16796 | 2026-12-24T10:38:17Z | AGENT_OUTPUT_RECEIVED | C032 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

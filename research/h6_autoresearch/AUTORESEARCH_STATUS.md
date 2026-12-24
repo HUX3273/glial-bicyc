@@ -5,35 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:46:58Z
+Generated (snapshot): 2026-12-24T02:47:53Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T02:46:27Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-24T02:47:27Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `bea6f36733a6` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55b49735c0995e305ea4b37918a85aa461d91275:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ccd90eb879b727b834486f3cf23698d7868bf990:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C024** |
+| current_candidate | **C025** |
 | parent_candidate | C015 |
-| candidate_code_sha | `68926c7eeddae12e00d5d1d3e658e440fb23cf5c` |
-| direction / hypothesis | open_direction / C015's additional old-class projector suppresses current-class feature-gradient components in the discriminative span of the classes being acquired. At each eli |
+| candidate_code_sha | `b9678c46573e6a572f5d1bfbaf1c94dea37386dc` |
+| direction / hypothesis | a_map_continuity / C005's unconditional A-map momentum carry and C020's scalar-gated carry both failed because a direction-uniform transported velocity acts on every feature direc |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
-| cells completed / total | **1 / 2** |
-| current_cell_status | ARCHIVED |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T02:21:21Z", "candidate": "C024", "decision_id": "D0033", "evidence_commit": "64e6dac9d1c6151e760002694c5136f77db09be1", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4578055555555629, "P0.d_A_last": 1.3900000000000006, "P0.d_F_last": 1.620000000000001, "P3.d_A_inc": 0.8954419466412524, "P3.d_A_last": 1.5999999999999996, "P3.d_F_last": 0.3899999999999988}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,8 +43,8 @@ Generated (snapshot): 2026-12-24T02:46:58Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `68926c7eedda` |  |
-| P3_s0 | P3 | 0 | NOT_STARTED | 0 | `` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -57,7 +57,7 @@ Generated (snapshot): 2026-12-24T02:46:58Z
 | C022 | lebt_basis_geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C023 | apg_long_horizon | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C024 | open_direction | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C025 | a_map_continuity | agent_waiting | - | - | - |  |
+| C025 | a_map_continuity | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -104,22 +104,22 @@ Generated (snapshot): 2026-12-24T02:46:58Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2098)
+## Latest events (last 12 of 2105)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16520 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | DESIGNING_CANDIDATE |
-| 16521 | 2026-12-24T02:21:23Z | STATE_TRANSITION | C024 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 16522 | 2026-12-24T02:21:23Z | CANDIDATE_CREATED | C025 | 10ep | None | created |
-| 16523 | 2026-12-24T02:21:26Z | EVOLVE_TASK_QUEUED | C025 | 10ep | None | WAITING |
-| 16524 | 2026-12-24T02:21:28Z | EVOLVE_TASK_WAITING | C025 | 10ep | None | WAITING |
-| 16525 | 2026-12-24T02:25:51Z | EVOLVE_TASK_WAITING | C025 | 10ep | None | WAITING |
-| 16526 | 2026-12-24T02:32:58Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16527 | 2026-12-24T02:36:01Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 | 16528 | 2026-12-24T02:37:32Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16529 | 2026-12-24T02:46:58Z | RESEARCH_MEMORY_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16530 | 2026-12-24T02:46:58Z | POSTMORTEM_RECORDED | C024 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16531 | 2026-12-24T02:46:58Z | AGENT_OUTPUT_RECEIVED | C025 | 10ep | None | structured_output |
+| 16532 | 2026-12-24T02:47:51Z | CANDIDATE_CODE_COMMITTED | C025 | 10ep | None | IMPLEMENTATION_READY |
+| 16533 | 2026-12-24T02:47:53Z | STATE_TRANSITION | C025 | 10ep | None | RUNNING_10EP |
+| 16534 | 2026-12-24T02:47:53Z | CELL_QUEUED | C025 | 10ep | P0_s0 | QUEUED |
+| 16535 | 2026-12-24T02:47:53Z | CELL_STARTED | C025 | 10ep | P0_s0 | RUNNING |
+| 16536 | 2026-12-24T02:47:53Z | CELL_QUEUED | C025 | 10ep | P3_s0 | QUEUED |
+| 16537 | 2026-12-24T02:47:53Z | CELL_STARTED | C025 | 10ep | P3_s0 | RUNNING |
+| 16538 | 2026-12-24T02:47:53Z | STAGE_STARTED | C025 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

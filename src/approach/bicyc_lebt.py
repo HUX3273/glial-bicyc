@@ -894,6 +894,9 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        _c035_n_seen = int(self.means.shape[0])
+        _c035_n_new = int(num_classes_in_t)
+        self._c035_assign_birth_ca(_c035_n_seen, _c035_n_new)
         # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
         # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
         # create_distributions has already appended this task's new means/covs;
@@ -1016,6 +1019,9 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        self._c035_emit_ca_diagnostics(
+            t, _c035_n_seen, _c035_n_new
+        )
         return out
 
     # ------------------------------------------------------------------------
@@ -1223,6 +1229,236 @@ class Appr(OfficialAppr):
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 
+    def _c035_ca_enabled(self) -> bool:
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        if cfg is None:
+            return False
+        return bool(getattr(cfg, "use_reactivation_ca_readout", False))
+
+    def _c035_begin_reactivation(self, n_old: int) -> None:
+        if not self._c035_ca_enabled():
+            return
+
+        n_old = int(n_old)
+        if n_old < 0:
+            raise ValueError("n_old must be non-negative")
+
+        self._c035_ca_sum = torch.zeros(
+            n_old, dtype=torch.float64, device=self.device
+        )
+        self._c035_ca_batches = 0
+        self._c035_ca_old_updates = 0
+        self._c035_ca_ready_n_old = None
+        self._c035_ca_birth_assignments = 0
+        self._c035_ca_birth_prior = 0.0
+
+    def _c035_accumulate_reactivation(self, z_new: torch.Tensor,
+                                      old_means: torch.Tensor) -> None:
+        if not self._c035_ca_enabled():
+            return
+
+        if not hasattr(self, "_c035_ca_sum") or not hasattr(self, "_c035_ca_batches"):
+            raise RuntimeError("C035 begin must precede reactivation accumulation")
+        if z_new.ndim != 2 or old_means.ndim != 2:
+            raise ValueError("z_new and old_means must both be rank-2")
+        if z_new.shape[0] <= 0:
+            raise ValueError("reactivation requires a non-empty current batch")
+        if z_new.shape[1] != old_means.shape[1]:
+            raise ValueError("feature dimensions differ between z_new and old_means")
+        if old_means.shape[0] != self._c035_ca_sum.shape[0]:
+            raise ValueError("old class count changed within a C035 boundary")
+        if z_new.device != old_means.device or z_new.device != self._c035_ca_sum.device:
+            raise ValueError("C035 reactivation tensors must share one device")
+        if not bool(torch.isfinite(z_new).all()):
+            raise FloatingPointError("non-finite current features for C035")
+        if not bool(torch.isfinite(old_means).all()):
+            raise FloatingPointError("non-finite old means for C035")
+
+        if old_means.shape[0] == 0:
+            self._c035_ca_batches = int(self._c035_ca_batches) + 1
+            return
+
+        with torch.no_grad():
+            reactivation = self._reactivation(z_new.detach(), old_means.detach())
+
+        if reactivation.shape != self._c035_ca_sum.shape:
+            raise RuntimeError("native reactivation returned an unexpected shape")
+        if not bool(torch.isfinite(reactivation).all()):
+            raise FloatingPointError("non-finite native reactivation")
+        if reactivation.numel() > 0:
+            if float(reactivation.min()) < -1e-6 or float(reactivation.max()) > 1.0 + 1e-6:
+                raise FloatingPointError("native reactivation escaped [0,1]")
+
+        self._c035_ca_sum = self._c035_ca_sum + reactivation.detach().to(torch.float64)
+        self._c035_ca_batches = int(self._c035_ca_batches) + 1
+
+    def _c035_finish_reactivation(self) -> None:
+        if not self._c035_ca_enabled():
+            return
+        if not hasattr(self, "_c035_ca_sum") or not hasattr(self, "_c035_ca_batches"):
+            raise RuntimeError("C035 begin must precede finalization")
+
+        n_old = int(self._c035_ca_sum.shape[0])
+        if n_old == 0:
+            self._c035_ca_old_updates = 0
+            self._c035_ca_ready_n_old = 0
+            return
+        if int(self._c035_ca_batches) <= 0:
+            raise RuntimeError("enabled routed C035 boundary observed zero batches")
+        if self.class_ca_states.shape[0] < n_old:
+            raise RuntimeError("class_ca_states is smaller than the old population")
+
+        ca_old = self._c035_ca_sum / float(self._c035_ca_batches)
+        ca_old = ca_old.to(device=self.class_ca_states.device,
+                           dtype=self.class_ca_states.dtype)
+
+        if ca_old.shape != (n_old,):
+            raise RuntimeError("final C035 Ca shape mismatch")
+        if not bool(torch.isfinite(ca_old).all()):
+            raise FloatingPointError("non-finite finalized C035 Ca")
+        if float(ca_old.min()) < -1e-6 or float(ca_old.max()) > 1.0 + 1e-6:
+            raise FloatingPointError("finalized C035 Ca escaped [0,1]")
+        ca_old = ca_old.detach().clamp(0.0, 1.0)
+
+        with torch.no_grad():
+            self.class_ca_states[:n_old].copy_(ca_old)
+
+        self._c035_ca_old_updates = n_old
+        self._c035_ca_ready_n_old = n_old
+
+    def _c035_assign_birth_ca(self, n_seen: int, n_new: int) -> None:
+        if not self._c035_ca_enabled():
+            return
+
+        n_seen = int(n_seen)
+        n_new = int(n_new)
+        n_old = n_seen - n_new
+        if n_seen < 0 or n_new < 0 or n_old < 0:
+            raise ValueError("invalid C035 seen/new class counts")
+        if self.class_ca_states.shape[0] < n_seen:
+            raise RuntimeError("class_ca_states is smaller than n_seen")
+
+        gate_consumed = bool(self.lebt_active and self.lebt_scope != "train")
+        if gate_consumed and n_old > 0:
+            if getattr(self, "_c035_ca_ready_n_old", None) != n_old:
+                raise RuntimeError("C035 gated readout lacks current old-class reactivation")
+
+        if n_old > 0:
+            old_ca = self.class_ca_states[:n_old].detach()
+            if not bool(torch.isfinite(old_ca).all()):
+                raise FloatingPointError("non-finite old Ca at class birth")
+            birth_prior = torch.median(old_ca)
+        else:
+            birth_prior = torch.zeros(
+                (), dtype=self.class_ca_states.dtype,
+                device=self.class_ca_states.device,
+            )
+
+        if not bool(torch.isfinite(birth_prior)):
+            raise FloatingPointError("non-finite C035 birth prior")
+
+        if n_new > 0:
+            with torch.no_grad():
+                self.class_ca_states[n_old:n_seen].fill_(birth_prior)
+
+        self._c035_ca_birth_assignments = n_new
+        self._c035_ca_birth_prior = float(birth_prior.detach())
+
+    def _c035_ca_diagnostics(self, n_seen: int, n_new: int) -> dict:
+        import math
+
+        n_seen = int(n_seen)
+        n_new = int(n_new)
+        n_old = n_seen - n_new
+
+        if n_seen > 0:
+            ca = self.class_ca_states[:n_seen].detach().float()
+            if not bool(torch.isfinite(ca).all()):
+                raise FloatingPointError("non-finite Ca in C035 diagnostics")
+            ca_min = float(ca.min())
+            ca_max = float(ca.max())
+            ca_mean = float(ca.mean())
+            ca_std = float(ca.std(unbiased=False))
+
+            dummy_dists = torch.zeros(
+                (1, n_seen), dtype=ca.dtype, device=ca.device
+            )
+            beta = float(os.environ.get("GLIA_ASG_PROT", 0.08))
+            gate = ca_protect_gate(dummy_dists, ca, beta).squeeze(0)
+            nonunit = int((gate.abs() - 1.0).abs().gt(1e-7).sum())
+            gate_min = float(gate.min())
+            gate_max = float(gate.max())
+            gate_mean = float(gate.mean())
+        else:
+            ca_min = 0.0
+            ca_max = 0.0
+            ca_mean = 0.0
+            ca_std = 0.0
+            nonunit = 0
+            gate_min = 1.0
+            gate_max = 1.0
+            gate_mean = 1.0
+
+        gate_consumed = bool(self.lebt_active and self.lebt_scope != "train")
+        ready = (not gate_consumed) or n_old == 0 or (
+            getattr(self, "_c035_ca_ready_n_old", None) == n_old
+        )
+
+        record = {
+            "c035_reactivation_ca_old_updates": int(
+                getattr(self, "_c035_ca_old_updates", 0)
+            ),
+            "c035_reactivation_ca_batches": int(
+                getattr(self, "_c035_ca_batches", 0)
+            ),
+            "c035_reactivation_ca_birth_assignments": int(
+                getattr(self, "_c035_ca_birth_assignments", 0)
+            ),
+            "c035_reactivation_ca_birth_prior": float(
+                getattr(self, "_c035_ca_birth_prior", 0.0)
+            ),
+            "c035_reactivation_ca_mean": ca_mean,
+            "c035_reactivation_ca_std": ca_std,
+            "c035_reactivation_ca_min": ca_min,
+            "c035_reactivation_ca_max": ca_max,
+            "c035_reactivation_ca_span": ca_max - ca_min,
+            "c035_reactivation_ca_nonunit_classes": nonunit,
+            "c035_reactivation_ca_gate_min": gate_min,
+            "c035_reactivation_ca_gate_max": gate_max,
+            "c035_reactivation_ca_gate_mean": gate_mean,
+            "c035_reactivation_ca_ready": bool(ready),
+        }
+        for key, value in record.items():
+            if isinstance(value, float) and not math.isfinite(value):
+                raise FloatingPointError("non-finite C035 diagnostic: " + key)
+        return record
+
+    def _c035_emit_ca_diagnostics(self, t: int, n_seen: int, n_new: int) -> None:
+        if not self._c035_ca_enabled():
+            return
+
+        record = self._c035_ca_diagnostics(n_seen, n_new)
+        if int(record["c035_reactivation_ca_nonunit_classes"]) <= 0:
+            return
+
+        path = str(os.environ.get("GLIA_DIAG_PATH", "") or "").strip()
+        if not path:
+            return
+
+        import json
+
+        record["event"] = "c035_reactivation_ca"
+        record["task"] = int(t)
+        record["n_seen"] = int(n_seen)
+        record["n_new"] = int(n_new)
+
+        parent = os.path.dirname(os.path.abspath(path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
     def _adapt_routed(self, t, trn_loader, val_loader):
         """Official adapt_distributions with the adapter routed through A_g (old -> new)."""
         _pgq = getattr(self, "_pgq", None)
@@ -1320,6 +1556,9 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
+        _c035_on = self._c035_ca_enabled()
+        if _c035_on:
+            self._c035_begin_reactivation(int(old_means.shape[0]))
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -1328,6 +1567,8 @@ class Appr(OfficialAppr):
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if _c035_on and int(old_means.shape[0]) > 0:
+                    self._c035_accumulate_reactivation(z_new, old_means)
                 if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
                     diag_pairs_old.append(z_old.detach().to("cpu").clone())
                     diag_pairs_new.append(z_new.detach().to("cpu").clone())
@@ -1465,6 +1706,8 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
+        if _c035_on:
+            self._c035_finish_reactivation()
         adapter.eval()
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns

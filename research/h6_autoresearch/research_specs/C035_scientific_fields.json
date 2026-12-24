@@ -1,0 +1,100 @@
+{
+  "analysis_summary": "C034 retained six positive 10ep aggregate deltas but terminal coverage fell to P0 7/10 and P3 13/20, with every aggregate delta weaker than C015 and P3's newest terminal delta at -3.0 versus B0. Its bundle lacks candidate-specific conflict-projection records, so activation and causal attribution remain unresolved. C035 therefore preserves C015's learning/transport paths and tests a distinct verified defect: the LEBT Ca readout buffer has no production writer and its gate is identically one. The new candidate activates that buffer with measured native reactivation and a neutral lower-median birth prior rather than another gradient or transport intervention.",
+  "validated_facts": [
+    "C034 10ep seed0 produced P0 deltas +1.310 A_last, +0.420837 A_inc, +1.710 d_F_last with 7/10 coverage, and P3 deltas +1.570, +0.855736, +0.270 with 13/20 coverage; all aggregates were positive but both coverage gates failed.",
+    "Relative to C015, C034 lost 0.130/0.370 A_last delta on P0/P3, 0.048258/0.053627 A_inc delta, 0.020/0.470 d_F_last delta, and one/three covered tasks; P3 task 19 had terminal delta -3.0 against B0.",
+    "C034 immutable Evidence commit fce0e70f667673124562e0743fab327f30736663 contains generic apg/lebt/pgq/pgq_eval counts but no C034-specific conflict or removed-norm records.",
+    "C015 passed 10ep at P0 8/10 and P3 16/20 but failed 30ep with P0 d_F_last=-0.43 and 5/10 coverage plus P3 13/20 coverage.",
+    "At base 2e083453bab294b6b82b7c9c1698ed269c924fa5, class_ca_states is initialized to zeros and no production writer exists; ca_protect_gate is therefore exactly one.",
+    "The current source already provides detached per-class pattern completion through _reactivation(z_new, old_means), and _evaluate_raw_gate consumes class_ca_states using bounded multiplicative distance gates."
+  ],
+  "falsified_hypotheses": [
+    "The deployed C034 TCP-APG candidate was sufficient to preserve C015's strict 10ep terminal coverage: this is falsified by P0 7/10 versus 8/10 and P3 13/20 versus 16/20, without rejecting every possible conflict projection.",
+    "Six strictly positive aggregate deltas imply adequate per-task terminal retention: C034 again falsifies that inference on both protocols.",
+    "Generic APG activity can establish that C034's intended per-sample conflict mechanism was active and effective: the missing candidate-specific diagnostics falsify that evidentiary inference.",
+    "C015's strict 10ep coverage success was sufficient evidence of 30ep stability: its 30ep P0 sign flip and coverage collapse falsify that inference."
+  ],
+  "active_but_ineffective_mechanisms": "C034 has generic APG activity (358 P0 and 718 P3 records), but no candidate-specific TCP-APG activation or effect values are retained; it would be unsupported to label the projection itself active-but-ineffective. The defensible conclusion is that the deployed C034 algorithm changed outcomes without preserving coverage while its intended mechanism remains unverified. Separately, C015's support/P_old mechanism was genuinely active at 30ep but did not prevent coverage collapse, showing that nonzero activity alone is insufficient.",
+  "short_vs_long_horizon": "C034 has only single-seed 10ep evidence, so no C034 30ep/200ep or cross-seed claim is available. C015 demonstrates the relevant horizon warning: strict 10ep coverage of 8/10 and 16/20 became 5/10 and 13/20 at 30ep, with P0 d_F_last changing from +1.73 to -0.43. C035 is memoryless across boundaries by recomputing Ca rather than multiplying persistent gains, but that design property is not evidence of long-horizon success and must be tested at 30ep and two-seed 200ep.",
+  "protocol_differences": "C034's coverage failure was more severe on P3 (13/20) than P0 (7/10), and P3 lost three covered tasks relative to C015 versus one on P0. P3 also lost more A_last and d_F_last delta and ended with a -3.0 newest-task terminal delta, so a blanket old-class bonus is especially risky. P0/P3 use the same C035 formulas and frozen beta; observed class populations change naturally, but no protocol label, task count, or protocol-specific parameter enters the mechanism.",
+  "lessons": [
+    "Preserve C015's successful parent mechanisms and evaluate terminal task vectors independently of aggregate deltas before choosing an intervention.",
+    "Do not infer candidate-specific activation from generic counters or changed outcomes; every new mechanism needs an auditable state/effect path.",
+    "A readout protection rule must avoid systematically assigning newborn classes the least favorable prior, particularly after C034's P3 newest-task loss.",
+    "Short-budget success requires an explicit 30ep/200ep trajectory prediction and per-seed coverage evaluation, not an assumption of persistence.",
+    "A verified dormant state is a cleaner single-factor target than stacking another transport or gradient modification on an already interacting H6 system."
+  ],
+  "unresolved_questions": [
+    "Does native pattern-completion reactivation identify classes that benefit from a small readout advantage, rather than merely feature-space similarity?",
+    "Will lower-median birth assignment preserve newest-task acquisition while broadening old-task terminal coverage on both protocols?",
+    "Will non-degenerate Ca persist at 30ep and 200ep without reproducing C015's coverage collapse or an A_inc/plasticity tradeoff?",
+    "Will raw C035 JSONL diagnostics remain available for fine-grained postmortem analysis, given that protected evidence synchronization retains only generic counts?"
+  ],
+  "recommended_next_directions": [
+    "Test C035 neutral-birth reactivation-Ca as an isolated readout-state repair on the C015 parent, leaving losses, gradients, transport, LEBT, and APG unchanged.",
+    "If reactivation is uniformly degenerate on real routed boundaries, investigate a different observable class-support statistic rather than lowering the Ca-span threshold or sweeping beta.",
+    "If non-unit activation improves retention but harms the newest task, analyze class-conditional readout bias and the neutrality assumption before considering any transport or APG combination.",
+    "Preserve per-boundary Ca/gate distributions and age-indexed terminal matrices so later candidates can distinguish readout calibration from transport-driven degradation."
+  ],
+  "do_not_repeat": [
+    "Do not retune C034 TCP-APG or relabel another per-sample gradient projector as a new candidate without resolving its activation evidence and parent regressions.",
+    "Do not assign zero or minimum Ca automatically to newborn classes, which would hard-code an anti-new readout prior.",
+    "Do not use class age, task index, protocol identity, future accuracy, replay, or a fixed epoch schedule to control Ca.",
+    "Do not change QMC-GC, A-map objectives, LEBT routing, APG support/P_old, losses, official metrics, B0, Gate, or seed policy in this single-factor candidate.",
+    "Do not claim mechanism activation or scientific benefit from generic counters, unit tests, positive aggregate deltas, or single-seed screening alone."
+  ],
+  "scientific_hypothesis": "Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dormant bounded readout in a neutral way, improving broad terminal retention without changing acquisition gradients or systematically penalizing new tasks.",
+  "mathematical_derivation": "For each batch b and old class c, r_{b,c}=max_i max(0,cos(z_{b,i},mu_c)); set R_c=mean_b(r_{b,c}) over all routed adaptation batches. At birth assign R_new=torch.median(R_old), using the lower median, or zero when no old population exists. The existing readout computes u_c=(R_c-R_min)/(R_max-R_min) for span>1e-8, g_c=clamp(1-0.08u_c,0.5,1), and score_c=-g_c*d_c. Relative to the inert parent, class c gains (1-g_c)d_c>=0, bounded by 0.08d_c. Degenerate Ca gives exact parent scores; median birth preserves the old range; equal newborn gates leave current-task TAw argmin unchanged; per-boundary recomputation prevents multiplicative Ca drift.",
+  "mechanism_design": "Append an H6-AR-only configuration flag. During _adapt_routed, accumulate the existing detached _reactivation(z_new,old_means) vector in float64 over every current batch, then atomically write its mean to the old slice of class_ca_states. Immediately after inherited create_distributions, fill only the newborn slice with torch.median(old Ca). Keep ca_protect_gate, raw Mahalanobis scoring, frozen beta=0.08, QMC-GC, A-map, LEBT, APG, and optimizer paths unchanged. Emit finite c035_reactivation_ca_* JSONL diagnostics only for non-unit boundaries, so generic immutable lebt counts become T+B_nonunit without editing protected tooling.",
+  "predicted_effects": {
+    "P0": "With verified non-unit gates, retain C015's positive aggregate deltas and at least 8/10 terminal coverage; older-task retention should broaden without a newest-task sacrifice.",
+    "P3": "Recover toward at least 16/20 terminal coverage while preserving positive A_last/A_inc/d_F_last; neutral birth should avoid C034's -3.0 newest-terminal outcome rather than merely boosting old classes.",
+    "long_horizon": "Ca remains non-degenerate through per-boundary recomputation, oldest-half terminal retention improves at 30ep and 200ep, and two-seed mean gains do not depend on an A_inc or per-seed coverage tradeoff. This is a falsifiable prediction, not a claimed result."
+  },
+  "falsification_conditions": [
+    "With verified non-unit activation, C035 fails any matched 10ep aggregate condition or P0 8/10 or P3 16/20 coverage, falsifying sufficiency of this exact readout-state repair.",
+    "Active gates fail to broaden older-half terminal retention relative to C015 while the newest P3 task again degrades, rejecting neutral broadened protection.",
+    "At 30ep, active Ca still reproduces C015's P0 d_F_last<=0 and coverage collapse; at 200ep, active Ca produces non-positive two-seed mean deltas or either seed below coverage thresholds.",
+    "Non-unit gates improve forgetting only by reducing A_inc or newest-task terminal acquisition, reproducing a protection-plasticity tradeoff.",
+    "If Ca is constant on every real eligible boundary, classify the mechanism as untested rather than validated or scientifically falsified; do not infer benefit from the parent readout."
+  ],
+  "implementation_summary": "Design maps to three source modules: append use_reactivation_ca_readout to H6InvariantConfig, enable it only in glia61/config.py's H6-AR entry, and add begin/accumulate/finish/birth/diagnostic helpers in bicyc_lebt.py. Hook accumulation into _adapt_routed after the existing no_grad feature pair, finalize after the adaptation loop, assign lower-median Ca immediately after inherited prototype creation, and emit non-unit JSONL records before returning. _evaluate_raw_gate and pgq_state.telemetry_scores remain unchanged consumers; no runner change is required.",
+  "verification_plan": "Engineer tests should assert hand-computed cosine/max/batch-mean values, atomic old-state updates and readiness, odd/even lower-median birth, exact gates [1,0.96,0.92] for Ca [0,0.5,1], degenerate parent parity, unchanged newborn TAw argmin, H6-AR-only enablement, disabled-path state/gradient parity, finite diagnostics, and one extra LEBT line only for non-unit gates. A synthetic MRO smoke should verify routed begin/accumulate/finish/birth order and no Ca gradient. Formal Controller evaluation must independently check all canonical metrics and per-task coverage at 10/30/200ep; inspect positive old updates, non-degenerate Ca, lebt=T+B_nonunit, and age-indexed terminal outcomes where raw diagnostics persist.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C034's positive 10ep aggregates coexisted with P0 7/10 and P3 13/20 coverage, and all six deltas were weaker than C015.",
+      "C034-specific activation cannot be verified from its immutable generic counters.",
+      "The current class_ca_states buffer has no production writer, making the existing LEBT Ca gate exactly one.",
+      "Native detached per-class reactivation already exists on the legal routed adaptation path."
+    ],
+    "new_hypotheses": [
+      "Measured reactivation can supply a useful class-specific readout calibration without changing training or transport.",
+      "A lower-median birth prior can activate Ca without imposing an unconditional anti-new bias.",
+      "Recomputed bounded Ca may improve long-horizon terminal coverage without cumulative gain drift."
+    ],
+    "unresolved_questions": [
+      "Is reactivation a reliable proxy for readout-relevant class support on real P0/P3 data?",
+      "Will non-unit Ca improve both oldest-half retention and newest-task acquisition at 30ep and two-seed 200ep?",
+      "Will candidate-specific raw diagnostics survive for postmortem attribution?"
+    ],
+    "do_not_repeat": [
+      "Do not repeat C034-style gradient projection retuning or infer its activation from generic APG counts.",
+      "Do not give newborn classes the minimum Ca by default or use age/protocol/task-position protection rules.",
+      "Do not infer readout benefit from nonzero gates, unit tests, aggregate deltas, or one short single-seed stage alone."
+    ]
+  },
+  "research_notes": "Charter and protocol SHA256 matched the task context; all 42 memory-manifest files plus four core memory hashes matched, and history_ref was valid. Worktree HEAD was 2e083453bab294b6b82b7c9c1698ed269c924fa5 with a clean initial status, and the audited algorithm scope was identical to C015. Key anchors: bicyc_lebt.py:70-81 gate, :453 zero allocation, :1226-1454 adaptation, :1490-1552 moment writes, :1701-1708 native reactivation, and :1710-1756 readout. Evidence commit fce0e70f667673124562e0743fab327f30736663 supplied C034 outcomes. Known non-blocking evidence gap: protected synchronization retains generic counts but not raw C035 JSONL, so the extra-LEBT-line contract supplies coarse activation while detailed trajectories depend on run-directory retention.",
+  "chosen_direction": "F/open_direction: neutral-birth reactivation-Ca readout",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "Native per-class pattern-completion reactivation, combined with a neutral lower-median prior at class birth, can activate H6's dormant bounded Ca readout and improve broad terminal coverage without changing gradients, transport, or systematically penalizing newborn classes.",
+    "falsifier": "With verified non-unit gates, failure of matched canonical metrics or P0/P3 coverage, renewed newest-task loss, or active 30ep/200ep age-tail collapse falsifies this exact mechanism. Uniform Ca on every eligible boundary means the mechanism is untested, not validated.",
+    "activation_counts": [
+      "lebt",
+      "apg",
+      "pgq",
+      "pgq_eval"
+    ],
+    "effect_counters": {}
+  }
+}

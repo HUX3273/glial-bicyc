@@ -146,6 +146,7 @@ class H6InvariantConfig:
     # protected in both the APG free-gain channel and P_old; uncertain
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
+    use_reactivation_ca_readout: bool = False
 
 
 # ==============================================================================

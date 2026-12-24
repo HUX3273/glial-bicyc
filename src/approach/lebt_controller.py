@@ -2589,6 +2589,9 @@ class LEBTController(torch.nn.Module):
             "rank_M_A": mask_rank(self.M_A), "rank_M_D": mask_rank(self.M_D),
             "cycle_residual_new_per_mode": [float(x) for x in self.cyc_new] if self.cyc_new is not None else None,
             "cycle_residual_old_per_mode": [float(x) for x in self.cyc_old] if self.cyc_old is not None else None,
+            # C028: cumulative real state-closure effects, not a config echo.
+            "inverse_consistent_qmc": dict(getattr(
+                self.appr, "_h6_inverse_qmc_stats", {"enabled": 0})),
             "transport_drift_per_mode": [float(x) for x in self.transport_drift] if self.transport_drift is not None else None,
             "freeze_eval_pairs": len(before), "freeze_ok": bool(freeze_ok),
             "state_updated_only_in_training": True,

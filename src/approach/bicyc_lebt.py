@@ -65,6 +65,7 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+from .h6_invariant_ops import inverse_consistent_qmc_cloud
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -1264,6 +1265,32 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # C028: inverse projection is a STATE-CLOSURE operation, not another
+        # training loss.  D is the already trained routed new->old map and is
+        # explicitly frozen; only the detached QMC output cloud is corrected.
+        _inverse_d = None
+        _inverse_qmc_classes = []
+        _inverse_on = bool(getattr(getattr(self, "_h6_cfg", None),
+                                   "use_inverse_consistent_qmc", False))
+        if _inverse_on:
+            if _pgq is None or _pgq.mode != "qmc_gaussian_closure":
+                raise RuntimeError("C028 inverse QMC requires the QMC-GC state path")
+            Dnet = getattr(self, "distiller_module", None)
+            if Dnet is None or ctl.P_D is None or ctl.U_old is None or ctl.W_cyc is None:
+                raise RuntimeError("C028 inverse QMC requires the trained routed D state")
+            Dnet.eval()
+            for _p in Dnet.parameters():
+                _p.requires_grad_(False)
+            _inverse_d = ctl.wrap(Dnet, "D")
+            _inverse_stats = getattr(self, "_h6_inverse_qmc_stats", None)
+            if _inverse_stats is None:
+                _inverse_stats = {
+                    "enabled": 1, "calls": 0, "accepted": 0, "rejected": 0,
+                    "zero_residual": 0, "backtracks": 0, "step_sum": 0.0,
+                    "initial_mse_sum": 0.0, "final_mse_sum": 0.0,
+                    "residual_decrease_sum": 0.0, "correction_rms_sum": 0.0,
+                }
+                self._h6_inverse_qmc_stats = _inverse_stats
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1498,8 +1525,26 @@ class Appr(OfficialAppr):
                         # R341: PGQ persistent cloud or matched QMC-GC
                         # regeneration.  Existing covariance processing below
                         # is untouched; the cloud never enters any training loss.
+                        _post_map = None
+                        if _inverse_d is not None:
+                            def _post_map(X, Y, _c=c):
+                                corrected, rec = inverse_consistent_qmc_cloud(
+                                    X, Y, _inverse_d, basis=ctl.U_old, weights=ctl.W_cyc)
+                                rec["class"] = int(_c)
+                                _inverse_qmc_classes.append(rec)
+                                _inverse_stats["calls"] += 1
+                                for _key in ("accepted", "rejected", "zero_residual", "backtracks"):
+                                    _inverse_stats[_key] += int(rec[_key])
+                                _inverse_stats["step_sum"] += float(rec["step"])
+                                _inverse_stats["initial_mse_sum"] += float(rec["initial_mse"])
+                                _inverse_stats["final_mse_sum"] += float(rec["final_mse"])
+                                _inverse_stats["residual_decrease_sum"] += float(
+                                    rec["initial_mse"] - rec["final_mse"])
+                                _inverse_stats["correction_rms_sum"] += float(rec["correction_rms"])
+                                return corrected, {"inverse_qmc": rec}
                         samples_new, _pmeta = _pgq.map_class(
-                            c, old_means[c], old_covs[c], A_g, self.device)
+                            c, old_means[c], old_covs[c], A_g, self.device,
+                            post_map=_post_map)
                         _pgq_shapes.append(cloud_shape_stats(samples_new))
                         _pgq_jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                         _pgq_fb += int(bool(_pmeta.get("fallback")))
@@ -1584,7 +1629,7 @@ class Appr(OfficialAppr):
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
             if _pgq is not None:
-                _pgq.record_task(int(t), "adapt", {
+                _pgq_extra = {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
@@ -1594,7 +1639,20 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
-                })
+                }
+                if _inverse_d is not None:
+                    _pgq_extra["inverse_qmc"] = {
+                        "enabled": 1, "calls": len(_inverse_qmc_classes),
+                        "accepted": sum(x["accepted"] for x in _inverse_qmc_classes),
+                        "rejected": sum(x["rejected"] for x in _inverse_qmc_classes),
+                        "initial_mse_sum": sum(x["initial_mse"] for x in _inverse_qmc_classes),
+                        "final_mse_sum": sum(x["final_mse"] for x in _inverse_qmc_classes),
+                        "residual_decrease_sum": sum(
+                            x["initial_mse"] - x["final_mse"] for x in _inverse_qmc_classes),
+                        "correction_rms_sum": sum(x["correction_rms"] for x in _inverse_qmc_classes),
+                        "classes": _inverse_qmc_classes,
+                    }
+                _pgq.record_task(int(t), "adapt", _pgq_extra)
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

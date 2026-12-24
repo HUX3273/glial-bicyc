@@ -147,10 +147,110 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C028: after the ordinary QMC pushforward, project each old-class cloud
+    # toward inverse consistency with the FROZEN routed D map.  This changes
+    # only the Gaussian state closure, never adapter/backbone training.
+    use_inverse_consistent_qmc: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
+
+def inverse_consistent_qmc_cloud(samples_old, samples_new, distiller,
+                                 basis=None, weights=None, max_backtracks=6):
+    """One accepted linearised Gauss--Newton step on an old-class QMC cloud.
+
+    ``distiller`` is the already trained routed D map (new -> old).  With
+    ``B = basis * sqrt(weights)`` as columns, the existing old-cycle residual
+    is R(Y) = (D(Y)-X) B.  At Y0=A(X), let J be the Jacobian of D(Y)B and
+    g=J^T R.  The linearised residual along Y0-eta*g is R-eta*h, h=J*g, so
+    eta=(g^T g)/(h^T h) is its exact one-dimensional minimiser.  Nonlinear
+    proposals are accepted only when the actual residual strictly decreases;
+    otherwise deterministic backtracking and finally the parent cloud are
+    used.  No model parameter is updated and no persistent sample is added.
+
+    Returns ``(cloud, record)``.  The record contains real per-class residual
+    and acceptance telemetry for the official PGQ/LEBT diagnostics.
+    """
+    x = samples_old.detach()
+    y0 = samples_new.detach()
+    if x.ndim != 2 or y0.ndim != 2 or x.shape != y0.shape:
+        raise ValueError(f"C028 cloud shape mismatch: {tuple(x.shape)} vs {tuple(y0.shape)}")
+    if not (torch.isfinite(x).all() and torch.isfinite(y0).all()):
+        raise RuntimeError("C028 inverse QMC requires finite input clouds")
+    if basis is None:
+        B = torch.eye(x.shape[1], device=x.device, dtype=x.dtype)
+    else:
+        B = torch.as_tensor(basis, device=x.device, dtype=x.dtype).detach()
+        if B.shape != (x.shape[1], x.shape[1]):
+            raise ValueError("C028 cycle basis has incompatible shape")
+        if weights is not None:
+            w = torch.as_tensor(weights, device=x.device, dtype=x.dtype).detach().reshape(-1)
+            if w.numel() != B.shape[1] or not torch.isfinite(w).all() or bool((w < 0).any()):
+                raise ValueError("C028 cycle weights must be finite, nonnegative and S-dimensional")
+            B = B * w.clamp_min(0).sqrt().unsqueeze(0)
+    record = {
+        "enabled": 1, "calls": 1, "accepted": 0, "rejected": 0,
+        "zero_residual": 0, "backtracks": 0, "step": 0.0,
+        "initial_mse": 0.0, "final_mse": 0.0,
+        "relative_decrease": 0.0, "correction_rms": 0.0,
+    }
+    with torch.enable_grad():
+        y = y0.clone().requires_grad_(True)
+        mapped = distiller(y) @ B
+        target = x @ B
+        residual = mapped - target
+        initial = residual.float().pow(2).mean()
+        initial_value = float(initial.detach())
+        record["initial_mse"] = initial_value
+        record["final_mse"] = initial_value
+        if not math.isfinite(initial_value):
+            raise RuntimeError("C028 inverse QMC produced a non-finite residual")
+        if initial_value <= 0.0:
+            record["zero_residual"] = 1
+            return y0, record
+        grad = torch.autograd.grad(
+            mapped, y, grad_outputs=residual, retain_graph=False, create_graph=False)[0]
+        grad_sq = float(grad.detach().float().pow(2).sum())
+        if not math.isfinite(grad_sq) or grad_sq <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+        # Forward-over-reverse gives h=J*g without materialising an (N*S)^2
+        # Jacobian.  It is a function of the cloud only; D's parameters remain
+        # fixed and receive no gradient or optimizer update.
+        _, tangent = torch.autograd.functional.jvp(
+            lambda q: distiller(q) @ B, (y,), (grad,), create_graph=False, strict=False)
+        tangent_sq = float(tangent.detach().float().pow(2).sum())
+        if not math.isfinite(tangent_sq) or tangent_sq <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+        step = grad_sq / tangent_sq
+        if not math.isfinite(step) or step <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+
+    # The exact linearised step can overshoot a nonlinear D.  Acceptance uses
+    # the true objective, not its Taylor approximation; no empirical accuracy
+    # threshold or protocol/task signal enters this numerical safeguard.
+    for backtracks in range(int(max_backtracks) + 1):
+        proposal = (y0 - step * grad).detach()
+        with torch.no_grad():
+            proposal_residual = (distiller(proposal) @ B) - (x @ B)
+            final = proposal_residual.float().pow(2).mean()
+        final_value = float(final)
+        if math.isfinite(final_value) and final_value < initial_value:
+            record.update({
+                "accepted": 1, "backtracks": int(backtracks), "step": float(step),
+                "final_mse": final_value,
+                "relative_decrease": float((initial_value - final_value) / initial_value),
+                "correction_rms": float((proposal - y0).float().pow(2).mean().sqrt()),
+            })
+            return proposal, record
+        step *= 0.5
+    record["rejected"] = 1
+    return y0, record
+
 
 def apg_support_confidence(old_means, old_covs, basis):
     """Per-direction Fisher confidence of stored old-class support.

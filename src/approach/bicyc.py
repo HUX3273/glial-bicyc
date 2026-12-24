@@ -299,6 +299,55 @@ class Appr(Inc_Learning_Appr):
         hat = torch.cdist(Z_hat, Z_hat, p=2)
         return F.mse_loss(hat, ref)
 
+    def _cycle_inner_maps(self, distiller, adapter, z_new, z_old,
+                          inner_new=None, inner_old=None):
+        """Return the inner D/A maps used by the two existing cycle losses.
+
+        C027 keeps every forward value and the backbone boundary unchanged,
+        but stops discarding the inner adapter's gradient.  In particular,
+        ``D(z_new.detach())`` differs from ``D(z_new).detach()`` only in the
+        graph: the former trains D without adding a cycle gradient to the
+        backbone.  Since ``z_old`` is already produced under no_grad, leaving
+        ``A(z_old)`` attached likewise trains the inner A map only.
+        """
+        cfg = getattr(self, "_h6_cfg", None)
+        enabled = bool(getattr(cfg, "use_two_sided_adapter_cycle", False))
+        if not enabled:
+            if inner_new is None:
+                inner_new = distiller(z_new)
+            if inner_old is None:
+                inner_old = adapter(z_old)
+            return inner_new.detach(), inner_old.detach()
+
+        inner_new = distiller(z_new.detach())
+        inner_old = adapter(z_old)
+        if not inner_new.requires_grad or not inner_old.requires_grad:
+            raise RuntimeError("C027 two-sided cycle requires differentiable adapter maps")
+        stats = getattr(self, "_h6_two_sided_cycle_stats", None)
+        if stats is None:
+            stats = {
+                "enabled": 1,
+                "forward_new": 0, "forward_old": 0,
+                "backward_new": 0, "backward_old": 0,
+                "grad_nonzero_new": 0, "grad_nonzero_old": 0,
+                "grad_norm_new_sum": 0.0, "grad_norm_old_sum": 0.0,
+            }
+            self._h6_two_sided_cycle_stats = stats
+        stats["forward_new"] += 1
+        stats["forward_old"] += 1
+
+        def record_gradient(direction):
+            def hook(grad):
+                norm = float(grad.detach().float().norm())
+                stats["backward_" + direction] += 1
+                stats["grad_nonzero_" + direction] += int(norm > 0.0)
+                stats["grad_norm_" + direction + "_sum"] += norm
+            return hook
+
+        inner_new.register_hook(record_gradient("new"))
+        inner_old.register_hook(record_gradient("old"))
+        return inner_new, inner_old
+
     def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
         """
         projected_bi:
@@ -320,8 +369,10 @@ class Appr(Inc_Learning_Appr):
         L_new2old = F.mse_loss(z_old_hat, z_old)
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
 
-        L_cycle_new = F.mse_loss(adapter(z_old_hat.detach()), z_new.detach())
-        L_cycle_old = F.mse_loss(distiller(z_new_hat.detach()), z_old.detach())
+        cycle_inner_new, cycle_inner_old = self._cycle_inner_maps(
+            distiller, adapter, z_new, z_old, z_old_hat, z_new_hat)
+        L_cycle_new = F.mse_loss(adapter(cycle_inner_new), z_new.detach())
+        L_cycle_old = F.mse_loss(distiller(cycle_inner_old), z_old.detach())
 
         L_pair = torch.zeros((), device=self.device)
         if self.pair_preserve and self.lambda_pair > 0:

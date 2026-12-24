@@ -2589,6 +2589,10 @@ class LEBTController(torch.nn.Module):
             "rank_M_A": mask_rank(self.M_A), "rank_M_D": mask_rank(self.M_D),
             "cycle_residual_new_per_mode": [float(x) for x in self.cyc_new] if self.cyc_new is not None else None,
             "cycle_residual_old_per_mode": [float(x) for x in self.cyc_old] if self.cyc_old is not None else None,
+            # C027: forward/backward counts prove that the inner branches,
+            # not merely a config flag, participated in the real backward.
+            "two_sided_adapter_cycle": dict(getattr(
+                self.appr, "_h6_two_sided_cycle_stats", {"enabled": 0})),
             "transport_drift_per_mode": [float(x) for x in self.transport_drift] if self.transport_drift is not None else None,
             "freeze_eval_pairs": len(before), "freeze_ok": bool(freeze_ok),
             "state_updated_only_in_training": True,

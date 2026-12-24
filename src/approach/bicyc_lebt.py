@@ -1166,8 +1166,14 @@ class Appr(OfficialAppr):
             ctl.probe("tctc_geom", float(L_tctc_geom.detach()))
         if ctl.ecafr or ctl.ecafr2:
             ctl.probe("mse_A", float(L_old2new.detach()))
-        r_new = A_g(z_old_hat.detach()) - z_new.detach()        # cycle residual, NEW space
-        r_old = D_g(z_new_hat.detach()) - z_old.detach()        # cycle residual, OLD space
+        # C027: identical forward cycle values, but the enabled H6-AR path
+        # propagates each residual into BOTH existing adapters.  The helper
+        # detaches the new-task backbone input, so this cannot add a new
+        # stability gradient to feature learning.
+        _cycle_inner_new, _cycle_inner_old = self._cycle_inner_maps(
+            D_g, A_g, z_new, z_old, z_old_hat, z_new_hat)
+        r_new = A_g(_cycle_inner_new) - z_new.detach()          # cycle residual, NEW space
+        r_old = D_g(_cycle_inner_old) - z_old.detach()          # cycle residual, OLD space
         L_cycle_new = (((r_new @ ctl.U_new) ** 2) * ctl.W_cyc_new).mean()
         if ctl.ecafr_crel and st_old:
             # same relational object on the old-space cycle: D(A(z_o)) must keep the

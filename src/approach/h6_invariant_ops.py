@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C027: let both adapter maps receive their existing cycle objectives.
+    # The parent detaches each inner map, so A(D(z_new)) trains only A and
+    # D(A(z_old)) trains only D.  This flag removes only that inner stop-
+    # gradient; the new-task backbone input and both cycle targets stay
+    # detached, preserving the parent's plasticity boundary.  Appended last
+    # to preserve positional dataclass layout; off is bit-identical to parent.
+    use_two_sided_adapter_cycle: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

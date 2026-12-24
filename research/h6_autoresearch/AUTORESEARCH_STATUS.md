@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T03:35:16Z
+Generated (snapshot): 2026-12-24T03:37:26Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `d138a89f1fe64072aa1bfa1e445ea9b3` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T03:34:31Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-24T03:37:26Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c60877e6b86d` |
+| last_verified_live_commit (previous) | `242bf66203e7` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -104,12 +104,10 @@ Generated (snapshot): 2026-12-24T03:35:16Z
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 | D0034 | 2026-12-24T03:22:46Z | C025 | 10ep | ALGORITHM_GATE_FAILED | 6 | `07c23c4c78bc` |
 
-## Latest events (last 12 of 2138)
+## Latest events (last 12 of 2140)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16560 | 2026-12-24T03:22:46Z | CANDIDATE_ARCHIVED | C025 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16561 | 2026-12-24T03:22:48Z | STATE_TRANSITION | C025 | 10ep | None | DESIGNING_CANDIDATE |
 | 16562 | 2026-12-24T03:22:48Z | STATE_TRANSITION | C025 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16563 | 2026-12-24T03:22:48Z | CANDIDATE_CREATED | C026 | 10ep | None | created |
 | 16564 | 2026-12-24T03:22:50Z | EVOLVE_TASK_QUEUED | C026 | 10ep | None | WAITING |
@@ -120,6 +118,8 @@ Generated (snapshot): 2026-12-24T03:35:16Z
 | 16569 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | DESIGNING_CANDIDATE |
 | 16570 | 2026-12-24T03:23:32Z | STATE_TRANSITION | C026 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16571 | 2026-12-24T03:23:32Z | EVOLVE_TASK_WAITING | C026 | 10ep | None | WAITING |
+| 16572 | 2026-12-24T03:37:26Z | STATE_TRANSITION | C026 | 10ep | None | RECOVERING |
+| 16573 | 2026-12-24T03:37:26Z | CONTROLLER_STARTED | C026 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T13:41:47Z
+Generated (snapshot): 2026-12-24T13:43:57Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T13:41:47Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T13:40:50Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T13:42:20Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3c10b35d09d8` |
+| last_verified_live_commit (previous) | `3c0693ba633e` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-24T13:41:47Z
 
 | field | value |
 |---|---|
-| current_candidate | **C034** |
+| current_candidate | **C033** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `696e31158e54846dc65f31251bd2b582de1203c1` |
+| direction / hypothesis | D/lebt_temporal_geometry: boundary-covariant C_slow transport / LEBT's persistent C_slow should be transported into the current feature frame before it is blended with current within-class scatter. A deterministic QMC second |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -112,13 +112,10 @@ Generated (snapshot): 2026-12-24T13:41:47Z
 | D0041 | 2026-12-24T11:14:13Z | C032 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7e725366c4bd` |
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 
-## Latest events (last 12 of 2426)
+## Latest events (last 12 of 2429)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16848 | 2026-12-24T12:30:22Z | GATE_EVALUATED | C033 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16849 | 2026-12-24T12:30:22Z | DECISION_RECORDED | C033 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 16850 | 2026-12-24T12:30:22Z | GATE_FAILED | C033 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16851 | 2026-12-24T12:30:22Z | STATE_TRANSITION | C033 | 10ep | None | EVALUATING_10EP_GATE |
 | 16852 | 2026-12-24T12:30:22Z | STATE_TRANSITION | C033 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 16853 | 2026-12-24T12:30:22Z | CANDIDATE_ARCHIVED | C033 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -128,6 +125,9 @@ Generated (snapshot): 2026-12-24T13:41:47Z
 | 16857 | 2026-12-24T12:30:26Z | EVOLVE_TASK_QUEUED | C034 | 10ep | None | WAITING |
 | 16858 | 2026-12-24T12:30:28Z | EVOLVE_TASK_WAITING | C034 | 10ep | None | WAITING |
 | 16859 | 2026-12-24T12:40:40Z | EVOLVE_TASK_WAITING | C034 | 10ep | None | WAITING |
+| 16860 | 2026-12-24T13:43:57Z | RESEARCH_MEMORY_SYNCED | C034 | 10ep | None | SYNCED |
+| 16861 | 2026-12-24T13:43:57Z | POSTMORTEM_RECORDED | C033 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16862 | 2026-12-24T13:43:57Z | AGENT_OUTPUT_RECEIVED | C034 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

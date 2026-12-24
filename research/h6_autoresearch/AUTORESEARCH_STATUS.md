@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T06:44:19Z
+Generated (snapshot): 2026-12-24T06:45:19Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-24T06:44:19Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T06:43:33Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T06:45:03Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `51c42dc5dafc` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f06d25d9d8f32abb74b491454c21c5e7a3aff29f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git afe9ce38fd28236fd97c8fa3f498383c5d99255a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
 ## Current candidate & experiment
@@ -108,11 +108,10 @@ Generated (snapshot): 2026-12-24T06:44:19Z
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 | D0037 | 2026-12-24T06:31:57Z | C028 | 10ep | ALGORITHM_GATE_FAILED | 2 | `d6221c717800` |
 
-## Latest events (last 12 of 2246)
+## Latest events (last 12 of 2247)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16668 | 2026-12-24T06:31:57Z | DECISION_RECORDED | C028 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16669 | 2026-12-24T06:31:57Z | GATE_FAILED | C028 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 16670 | 2026-12-24T06:31:57Z | STATE_TRANSITION | C028 | 10ep | None | EVALUATING_10EP_GATE |
 | 16671 | 2026-12-24T06:31:57Z | STATE_TRANSITION | C028 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -124,6 +123,7 @@ Generated (snapshot): 2026-12-24T06:44:19Z
 | 16677 | 2026-12-24T06:32:03Z | EVOLVE_TASK_WAITING | C029 | 10ep | None | WAITING |
 | 16678 | 2026-12-24T06:41:00Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 | 16679 | 2026-12-24T06:42:52Z | LIVE_SYNC_VERIFIED | C029 | 10ep | None | SYNCED |
+| 16680 | 2026-12-24T06:45:38Z | LIVE_SYNC_PENDING | C029 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

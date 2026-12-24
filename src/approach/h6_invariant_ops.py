@@ -147,6 +147,12 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C031: correct each detached QMC pushforward with a frozen-D inverse step
+    # measured by the exact old-readout's nearest/runner-up Mahalanobis margin.
+    # Unlike C028, coordinate MSE is only a non-worsening acceptance safeguard,
+    # not the objective.  Off preserves the parent path bit-for-bit.
+    use_readout_margin_qmc: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

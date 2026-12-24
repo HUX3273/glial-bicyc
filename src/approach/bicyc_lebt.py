@@ -63,7 +63,8 @@ from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
 
-from .lebt_controller import LEBTController, gauss_stats, relational_kl
+from .lebt_controller import (
+    LEBTController, gauss_stats, relational_kl, readout_margin_consistent_qmc_cloud)
 from .dose_schedule import frac_dose
 
 
@@ -1264,6 +1265,41 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # C031: state-closure correction in the exact old-readout margin
+        # geometry.  D is used only as a frozen-input Jacobian teacher; its
+        # parameters and requires_grad flags are never changed.
+        _margin_qmc_d = None
+        _margin_qmc_records = []
+        _margin_qmc_summary = None
+        _margin_qmc_on = bool(getattr(getattr(getattr(self, "_h6_hooks", None), "cfg", None),
+                                      "use_readout_margin_qmc", False))
+        if _margin_qmc_on:
+            if _pgq is None or _pgq.mode != "qmc_gaussian_closure":
+                raise RuntimeError("C031 readout-margin QMC requires the QMC-GC state path")
+            Dnet = getattr(self, "distiller_module", None)
+            _precision = getattr(self, "covs_inverted", None)
+            if Dnet is None or ctl.P_D is None:
+                raise RuntimeError("C031 readout-margin QMC requires the trained routed D state")
+            if getattr(self, "classifier", "bayes") != "bayes":
+                raise RuntimeError("C031 requires the official Bayes/Mahalanobis readout")
+            if _precision is None or int(_precision.shape[0]) < int(old_means.shape[0]):
+                raise RuntimeError("C031 requires current official precision for every old class")
+            Dnet.eval()
+            _margin_qmc_d = ctl.wrap(Dnet, "D")
+            _margin_qmc_summary = {
+                "enabled": 1, "calls": 0, "accepted": 0, "rejected": 0,
+                "zero_residual": 0, "backtracks": 0, "scale_fallback": 0,
+                "step_sum": 0.0, "initial_margin_mse_sum": 0.0,
+                "final_margin_mse_sum": 0.0, "margin_decrease_sum": 0.0,
+                "initial_coordinate_mse_sum": 0.0, "final_coordinate_mse_sum": 0.0,
+                "correction_rms_sum": 0.0, "initial_margin_nonnegative_sum": 0.0,
+                "final_margin_nonnegative_sum": 0.0,
+            }
+            _margin_qmc_bank = getattr(self, "_h6_c031_margin_qmc_stats", None)
+            if _margin_qmc_bank is None:
+                _margin_qmc_bank = {}
+                self._h6_c031_margin_qmc_stats = _margin_qmc_bank
+            _margin_qmc_bank[int(t)] = _margin_qmc_summary
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1498,8 +1534,30 @@ class Appr(OfficialAppr):
                         # R341: PGQ persistent cloud or matched QMC-GC
                         # regeneration.  Existing covariance processing below
                         # is untouched; the cloud never enters any training loss.
+                        _post_map = None
+                        if _margin_qmc_d is not None:
+                            def _post_map(X, Y, _c=c):
+                                corrected, rec = readout_margin_consistent_qmc_cloud(
+                                    X, Y, _margin_qmc_d, old_means,
+                                    self.covs_inverted[:old_means.shape[0]],
+                                    normalize=self.is_normalization)
+                                rec["class"] = int(_c)
+                                _margin_qmc_records.append(rec)
+                                _margin_qmc_summary["calls"] += 1
+                                for _key in ("accepted", "rejected", "zero_residual",
+                                             "backtracks", "scale_fallback"):
+                                    _margin_qmc_summary[_key] += int(rec[_key])
+                                for _key in ("step", "initial_margin_mse", "final_margin_mse",
+                                             "initial_coordinate_mse", "final_coordinate_mse",
+                                             "correction_rms", "initial_margin_nonnegative",
+                                             "final_margin_nonnegative"):
+                                    _margin_qmc_summary[_key + "_sum"] += float(rec[_key])
+                                _margin_qmc_summary["margin_decrease_sum"] += float(
+                                    rec["initial_margin_mse"] - rec["final_margin_mse"])
+                                return corrected, {"readout_margin_qmc": rec}
                         samples_new, _pmeta = _pgq.map_class(
-                            c, old_means[c], old_covs[c], A_g, self.device)
+                            c, old_means[c], old_covs[c], A_g, self.device,
+                            post_map=_post_map)
                         _pgq_shapes.append(cloud_shape_stats(samples_new))
                         _pgq_jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                         _pgq_fb += int(bool(_pmeta.get("fallback")))
@@ -1584,7 +1642,7 @@ class Appr(OfficialAppr):
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
             if _pgq is not None:
-                _pgq.record_task(int(t), "adapt", {
+                _pgq_extra = {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
@@ -1594,7 +1652,11 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
-                })
+                }
+                if _margin_qmc_summary is not None:
+                    _pgq_extra["readout_margin_qmc"] = dict(
+                        _margin_qmc_summary, classes=_margin_qmc_records)
+                _pgq.record_task(int(t), "adapt", _pgq_extra)
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

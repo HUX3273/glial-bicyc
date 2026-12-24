@@ -385,11 +385,15 @@ class QuadratureState:
         self.last_meta[c] = meta
         return meta
 
-    def map_class(self, c: int, mu: torch.Tensor, cov: torch.Tensor, A_g, device):
+    def map_class(self, c: int, mu: torch.Tensor, cov: torch.Tensor, A_g, device,
+                  post_map=None):
         """Transport class c through A_g using PGQ cloud or QMC-GC regeneration.
 
         Returns (samples_new_on_device, meta).  Caller must be inside no_grad or
         this method's internal no_grad still prevents any graph construction.
+        Optional ``post_map(X, Y) -> (Y, metadata)`` runs before hashes/state
+        writes; C031 uses it for readout-margin-consistent QMC closure.  The
+        default None preserves the parent path bit-for-bit.
         """
         c = int(c)
         if self.mode == "persistent":
@@ -404,12 +408,20 @@ class QuadratureState:
             Y = Y.detach().float()
             if not torch.isfinite(Y).all():
                 raise RuntimeError(f"non-finite mapped quadrature cloud for class {c}")
+            post_meta = None
+            if post_map is not None:
+                Y, post_meta = post_map(Xd, Y)
+                Y = Y.detach().float()
+                if not torch.isfinite(Y).all():
+                    raise RuntimeError(f"non-finite post-mapped quadrature cloud for class {c}")
             Y_cpu = Y.to("cpu", dtype=torch.float32).clone()
             h = tensor_sha256(Y_cpu)
             self.clouds[c] = Y_cpu
             self.cloud_hashes[c] = h
             meta = {"mode": self.mode, "input_hash": in_hash, "mapped_hash": h,
                     "jitter": 0.0, "fallback": False}
+            if post_meta is not None:
+                meta["post_map"] = post_meta
             self.last_meta[c] = meta
             return Y, meta
         # matched QMC-GC control: regenerate from stored Gaussian, map, discard
@@ -419,9 +431,17 @@ class QuadratureState:
         Y = Y.detach().float()
         if not torch.isfinite(Y).all():
             raise RuntimeError(f"non-finite mapped quadrature cloud for class {c}")
+        post_meta = None
+        if post_map is not None:
+            Y, post_meta = post_map(Xd, Y)
+            Y = Y.detach().float()
+            if not torch.isfinite(Y).all():
+                raise RuntimeError(f"non-finite post-mapped quadrature cloud for class {c}")
         h = tensor_sha256(Y)
         meta = dict(meta)
         meta.update({"mode": self.mode, "mapped_hash": h, "input_hash": meta.get("cloud_hash")})
+        if post_meta is not None:
+            meta["post_map"] = post_meta
         self.cloud_hashes[c] = h
         self.last_meta[c] = meta
         return Y, meta

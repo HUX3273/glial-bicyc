@@ -409,6 +409,153 @@ def readout_posterior_scores(z, mu, prec, normalize=False, tau=1.0):
     return -0.5 * d2 / float(tau), d2
 
 
+def readout_margin_consistent_qmc_cloud(samples_old, samples_new, distiller,
+                                        means, precision_matrices, normalize=False,
+                                        max_backtracks=6):
+    """One frozen-D Gauss--Newton step in old-readout margin coordinates.
+
+    C028 minimized Euclidean ``D(A(X))-X`` residuals.  C031 instead asks the
+    inverse map to reproduce each source sample's exact official-readout
+    nearest/runner-up Mahalanobis margin.  If ``a`` and ``b`` are the detached
+    teacher's nearest and second-nearest old prototypes, the residual is
+
+        r(Y) = ((d_b(D(Y))-d_a(D(Y))) - (d_b(X)-d_a(X))) / s(X),
+
+    where ``s`` is the positive teacher margin, with its runner-up distance as
+    a zero-margin fallback.  This is scale-free, uses the readout's own
+    normalization and precision matrices, and needs no posterior temperature.
+
+    The linearised step is ``g=J^T r``, ``eta=(g^T g)/(Jg^T Jg)``.  A proposal
+    is accepted only when the real nonlinear margin MSE strictly decreases AND
+    the ordinary inverse-coordinate MSE does not increase.  Thus C031 is not a
+    retuned C028 step: decision geometry is the objective, while coordinate
+    consistency is a lexicographic safeguard against decision-equivalent drift.
+    No model parameter is updated and no sample is persisted beyond the usual
+    QMC Gaussian closure.
+    """
+    x = samples_old.detach()
+    y0 = samples_new.detach()
+    if x.ndim != 2 or y0.ndim != 2 or x.shape != y0.shape:
+        raise ValueError(f"C031 cloud shape mismatch: {tuple(x.shape)} vs {tuple(y0.shape)}")
+    if x.shape[0] < 1:
+        raise ValueError("C031 requires a nonempty QMC cloud")
+    mu = torch.as_tensor(means, device=x.device, dtype=x.dtype).detach()
+    prec = torch.as_tensor(precision_matrices, device=x.device, dtype=x.dtype).detach()
+    n_classes = int(mu.shape[0]) if mu.ndim == 2 else 0
+    if n_classes < 2 or mu.shape[1] != x.shape[1]:
+        raise ValueError("C031 readout margin requires >=2 old means with matching features")
+    if tuple(prec.shape) != (n_classes, x.shape[1], x.shape[1]):
+        raise ValueError("C031 readout precision shape mismatch")
+    if not (torch.isfinite(x).all() and torch.isfinite(y0).all()
+            and torch.isfinite(mu).all() and torch.isfinite(prec).all()):
+        raise RuntimeError("C031 readout-margin QMC requires finite inputs")
+    if int(max_backtracks) < 0:
+        raise ValueError("C031 max_backtracks must be nonnegative")
+
+    # The teacher uses every old class exactly as the official readout does.
+    # Only its two decisive prototypes are needed in the differentiable student.
+    with torch.no_grad():
+        _, d2_teacher = readout_posterior_scores(x, mu, prec, bool(normalize), 1.0)
+        top2 = torch.topk(d2_teacher, k=2, dim=1, largest=False)
+        winner, runner = top2.indices[:, 0], top2.indices[:, 1]
+        target_margin = top2.values[:, 1] - top2.values[:, 0]
+        eps = 1e-12
+        scale = torch.where(
+            target_margin > eps, target_margin, top2.values[:, 1])
+        scale = torch.where(scale > eps, scale, torch.ones_like(scale))
+        scale_fallback = int((target_margin <= eps).sum())
+    mu_eval = F.normalize(mu, p=2, dim=-1) if normalize else mu
+    prec_w, prec_r = prec[winner], prec[runner]
+    mu_w, mu_r = mu_eval[winner], mu_eval[runner]
+
+    def margin_for(q):
+        mapped = distiller(q)
+        if normalize:
+            mapped = F.normalize(mapped, p=2, dim=-1)
+        dw = mapped - mu_w
+        dr = mapped - mu_r
+        dist_w = torch.einsum("bi,bij,bj->b", dw, prec_w, dw).clamp_min(0.0)
+        dist_r = torch.einsum("bi,bij,bj->b", dr, prec_r, dr).clamp_min(0.0)
+        return dist_r - dist_w
+
+    def residual_for(q):
+        return (margin_for(q) - target_margin) / scale
+
+    def coordinate_mse(q):
+        return (distiller(q) - x).float().pow(2).mean()
+
+    record = {
+        "enabled": 1, "calls": 1, "accepted": 0, "rejected": 0,
+        "zero_residual": 0, "backtracks": 0, "step": 0.0,
+        "scale_fallback": scale_fallback,
+        "initial_margin_mse": 0.0, "final_margin_mse": 0.0,
+        "initial_coordinate_mse": 0.0, "final_coordinate_mse": 0.0,
+        "relative_decrease": 0.0, "correction_rms": 0.0,
+        "initial_margin_nonnegative": 0.0, "final_margin_nonnegative": 0.0,
+    }
+    with torch.no_grad():
+        initial_coordinate = coordinate_mse(y0)
+        initial_coordinate_value = float(initial_coordinate)
+        initial_margin_value = float(residual_for(y0).float().pow(2).mean())
+        record["initial_coordinate_mse"] = initial_coordinate_value
+        record["final_coordinate_mse"] = initial_coordinate_value
+        record["initial_margin_nonnegative"] = float((margin_for(y0) >= 0).float().mean())
+        record["final_margin_nonnegative"] = record["initial_margin_nonnegative"]
+    with torch.enable_grad():
+        y = y0.clone().requires_grad_(True)
+        residual = residual_for(y)
+        initial = residual.float().pow(2).mean()
+        initial_value = float(initial.detach())
+        record["initial_margin_mse"] = initial_value
+        record["final_margin_mse"] = initial_value
+        if not math.isfinite(initial_value) or not math.isfinite(initial_coordinate_value):
+            raise RuntimeError("C031 readout-margin QMC produced a non-finite residual")
+        if initial_value <= 0.0:
+            record["zero_residual"] = 1
+            return y0, record
+        grad = torch.autograd.grad(
+            residual, y, grad_outputs=residual, retain_graph=False, create_graph=False)[0]
+        grad_sq = float(grad.detach().float().pow(2).sum())
+        if not math.isfinite(grad_sq) or grad_sq <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+        _, tangent = torch.autograd.functional.jvp(
+            residual_for, (y,), (grad,), create_graph=False, strict=False)
+        tangent_sq = float(tangent.detach().float().pow(2).sum())
+        if not math.isfinite(tangent_sq) or tangent_sq <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+        step = grad_sq / tangent_sq
+        if not math.isfinite(step) or step <= 0.0:
+            record["rejected"] = 1
+            return y0, record
+
+    for backtracks in range(int(max_backtracks) + 1):
+        proposal = (y0 - step * grad).detach()
+        with torch.no_grad():
+            proposal_margin = margin_for(proposal)
+            proposal_residual = (proposal_margin - target_margin) / scale
+            final = proposal_residual.float().pow(2).mean()
+            final_coordinate = coordinate_mse(proposal)
+        final_value = float(final)
+        final_coordinate_value = float(final_coordinate)
+        if (math.isfinite(final_value) and math.isfinite(final_coordinate_value)
+                and final_value < initial_value
+                and final_coordinate_value <= initial_coordinate_value):
+            record.update({
+                "accepted": 1, "backtracks": int(backtracks), "step": float(step),
+                "final_margin_mse": final_value,
+                "final_coordinate_mse": final_coordinate_value,
+                "relative_decrease": float((initial_value - final_value) / initial_value),
+                "correction_rms": float((proposal - y0).float().pow(2).mean().sqrt()),
+                "final_margin_nonnegative": float((proposal_margin >= 0).float().mean()),
+            })
+            return proposal, record
+        step *= 0.5
+    record["rejected"] = 1
+    return y0, record
+
+
 def dose_matched_kl(kl_mean, mse_ref, state, beta=0.99, cap=1e4):
     """C021: express a posterior KL in the running loss units of the coordinate MSE.
 
@@ -2369,6 +2516,35 @@ class LEBTController(torch.nn.Module):
             rec["c022_loss_scale"] = {
                 k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
                     "last": round(float(v[-1]), 6)} for k, v in _p022.items()}
+        # C031: real per-class readout-margin correction outcomes.  The runner
+        # serializes this task record through GLIA_DIAG_PATH; generic APG/LEBT
+        # line counts are not evidence that the numerical mechanism acted.
+        _c031_bank = getattr(self.appr, "_h6_c031_margin_qmc_stats", {}) or {}
+        _c031_rec = dict(_c031_bank.get(int(t), {}))
+        rec["c031_readout_margin_qmc"] = _c031_rec
+        _c031_cfg = getattr(getattr(self.appr, "_h6_hooks", None), "cfg", None)
+        _c031_req = (os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "H6-AR"
+                     and bool(getattr(_c031_cfg, "use_readout_margin_qmc", False))
+                     and basis_record is not None
+                     and int(basis_record.get("n_old", 0) or 0) > 0)
+        if _c031_req:
+            _c031_expected = int(basis_record.get("n_old", 0))
+            _c031_calls = int(_c031_rec.get("calls", 0))
+            if _c031_calls != _c031_expected:
+                raise RuntimeError("C031 enabled task lacks one QMC record per old class")
+            if (int(_c031_rec.get("accepted", 0)) + int(_c031_rec.get("rejected", 0))
+                    + int(_c031_rec.get("zero_residual", 0)) != _c031_calls):
+                raise RuntimeError("C031 QMC outcome counters are incomplete")
+            for _c031_key in ("initial_margin_mse_sum", "final_margin_mse_sum",
+                              "initial_coordinate_mse_sum", "final_coordinate_mse_sum"):
+                if not math.isfinite(float(_c031_rec.get(_c031_key, float("nan")))):
+                    raise RuntimeError(f"C031 diagnostic field {_c031_key} is not finite")
+            _c031_rec["accepted_fraction"] = float(
+                _c031_rec.get("accepted", 0)) / float(max(1, _c031_calls))
+            rec["c031_readout_margin_qmc"] = _c031_rec
+            rec["c031_diag_complete"] = True
+        else:
+            rec["c031_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

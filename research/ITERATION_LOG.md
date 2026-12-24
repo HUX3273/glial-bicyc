@@ -5031,3 +5031,15 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 **测试。** 新增 `tests/test_h6_worker_no_rejection.py`（4 项：含完整混乱场景——Worker 自行 commit + 临时文件 + 越界 ITERATION_LOG + 篡改受保护 harness + 无候选卡 + 错误 changed_files，全部被自动净化并落盘且 pins 校验通过）；既有 `test_invalid_output_is_rejected` 与 `test_agent_rejections...` 更新为新策略（错误 token / 禁用模式 / 无代码改动仍拒绝）。回归：`test_h6_worker_no_rejection` 4、`test_h6_session_agent + test_h6_hardening_v2` 19、`test_h6_native_agent` 19、`test_h6_infra_e2e_dry_run + test_h6_enm2_reliability` 8、`test_h6_autoresearch_reliability + test_h6_infra_hardening + test_h6_state_machine` 68，全部 OK。
 
 **切换与 C022 结果。** 为不打断在跑的 C022 10ep，等 P3 完成后于归档边界无缝切换。C022（SNR 软掩码加权，`e2e023c48c10`）10ep 六项 signed delta 全正、P0 coverage 9/10 通过、P3 coverage 15/20 差 1 个任务，`ALGORITHM_GATE_FAILED`（迄今最接近通过；证据 `autoresearch-evidence@127e21e4c549` 远端验证通过）。新 Controller 已重启（PID 29460，后台任务 `h1tSNt`），自动进入 C023（`evolve_C023_01_7c482a28`），新反拒绝逻辑生效。
+
+---
+
+## 2026-12-24 C023：融合 C022 复盘，方向 E 的 APG 活动度量坐标重置已实现并提交
+
+**任务与身份。** `evolve_C023_01_7c482a28` 领取 generation 1 成功，先修正 `predicted_effects` 的 P0/P3/long_horizon 结构与 `falsification_conditions` 数组后，preflight `ok=true`、`raw_schema_errors=[]`、`warnings=[]`；一次 submit 返回 `ok=true, errors=[]`。Controller 固定候选 SHA `aaf23f6d`，父提交 C015 `7dfec3241f237c271ae61f773497d01d52c36b6f`，候选卡 `research/h6_autoresearch/candidate_cards/C023.md`。
+
+**C022 融合复盘。** C022 的 P0 delta `+1.230/+0.369127/+1.500`、覆盖 9/10，P3 `+0.960/+0.525067/+0.260`、覆盖 15/20；六项聚合增益为正但 P3 覆盖差一，terminal losses 在任务链中散布，不能归结为最旧任务。该结果否定 raw-SNR mask 的充分性，但没有隔离 APG 活动状态机制，也没有 30ep/200ep/seed1 证据。C023 不继承 C022 mask，返回 C015 的方向 E 独立机制。
+
+**科学假设与差异。** APG 的活动协方差 `K` 在前一编码器坐标中积累，任务训练后却继续与新编码器的活动相加。C018 已测试局部 Jacobian 的 `J K J^T` 输运并在 P0 覆盖失败；C023 不重复该近似，而是在有旧类的每个边界精确重置 `K=0`、缓存 `P=I`，由当前编码器活动按原生全局步数节奏重建。保留 C015 Gaussian support prior、max-normalized P_old、raw-confidence free-gain contraction、QMC-GC、LEBT、刷新步数/参数和训练剂量。新遥测 `h6_apg_boundary_metric_reset` 要求 reset 递增、边界 K trace=0、P identity、任务末新 K trace>0 且 support retained。
+
+**改动与验证。** 精确六个文件：`apg_geometry.py`、`bicyc_lebt_apg.py`、`glia61/config.py`、`h6_invariant_ops.py`、`test_h6_c023_apg_metric_reset.py`、`candidate_cards/C023.md`。服务器在干净 C015 父 worktree `/tmp/h6_c023_validate_bb088` 仅叠加候选，`CUDA_VISIBLE_DEVICES=""` 下 7 C023 + 9 C015 + 9 R341 PGQ 共 **25/25 tests OK**，`py_compile`/`git diff --check` 通过；临时 worktree 与 bundle 已清理。测试明确原生绝对 step 取模使 step20 的首个新活动批次即刷新 P；算法未因此改动。未启动训练、未占 GPU、未改 protected/Controller、未自行提交候选 commit。下一步仅为 Controller 标准 10ep P0/P3 seed0；CPU 测试不是算法有效性证据。

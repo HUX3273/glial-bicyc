@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "QUEUED",
-    "trial_sha": null,
-    "updated_utc": "2026-12-24T01:45:49Z"
+    "state": "COMPLETED",
+    "trial_sha": "68926c7eeddae12e00d5d1d3e658e440fb23cf5c",
+    "updated_utc": "2026-12-24T02:20:48Z"
    },
    "P3_s0": {
     "attempt": 0,
@@ -38,17 +38,17 @@
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 1,
  "controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C024",
- "current_cell_status": "QUEUED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a0f0dd48c843b89f0652a725164e9437984adea7:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Recv failure: Connection was aborted\n",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T02:18:56Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-24T02:20:26Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T02:19:23Z",
+ "last_updated_utc": "2026-12-24T02:20:48Z",
  "last_verified_evidence_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
- "last_verified_live_commit": "239c9124d65d6650ac8444b6bf5779fbd51b9b57",
+ "last_verified_live_commit": "7a76fead3fe40e20e4d8a3657cacf34d8bfd4d92",
  "last_verified_sync_commit": "d3e55691be80bd00753ae7567cb974331e3ab86b",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "1c3fa650b2a94dafb0adee4276101248",
  "schema_version": 1,
  "snapshot_controller_run_id": "92a56b71f32149bab91dfb9e72d1b0b5",
- "snapshot_event_seq": 16504,
- "snapshot_seq": 262,
+ "snapshot_event_seq": 16509,
+ "snapshot_seq": 263,
  "stage_seed_policy": {
   "10ep": [
    0

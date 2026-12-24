@@ -5200,3 +5200,70 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **同期科研进展（运行时与证据已确认）**：C031（`671664cc...`，方向 `pivot: decision-aware inverse QMC state closure`）10ep 已完成，`stage10_failed`：coverage P0 `8/10`、P3 `13/20`；六项 delta 全部为正（P0 `d_A_inc=0.4579007936507935, d_A_last=1.4100000000000001, d_F_last=1.7400000000000002`；P3 `d_A_inc=0.9118066995783742, d_A_last=1.6899999999999995, d_F_last=0.4599999999999991`），唯一 Gate 拒绝原因为 `coverage P3 seed0 13/20 < 16/20 (80%)`。
 - **第一轮真实验收（待发生样本）**：C032 任务 `evolve_C032_01_4b97bd33` 已在队列 `pending`（尚无代码或实验结果），预计将由 **18:00** 的 `:00` 原生触发以本套轻量外层 + 修订 Charter 领取执行。后续验收将按用户给定 12 项标准逐项核对，并将 token/cost 拆分为“外层空轮询成本、外层有任务成本、Kimi 首次启动成本、Kimi resume 成本、完整任务总成本”独立比较。
 
+
+## 2026-12-24 18:00–18:41 轻量外层力工 + Kimi K3.1 Pro 子代理首轮真实任务验收（C032）
+
+- **验收对象**：C032 演化任务 `evolve_C032_01_4b97bd33`（18:00:33 由 `:00` 原生自动化 `539764b5` 下的外层会话 `dd11bbf1-71c7-4b01-98c1-ca9474269507` 领取，generation=1，claim_ttl=7200s；18:38:01 submit `ok=true`，18:38:02 任务 `status=done`，18:38:37 外层自动化会话 `ACCEPTED`）。
+- **配置与哈希核验**：
+  - 外层 prompt 为 `H6 Autoresearch — Lightweight Worker Orchestrator` 原文（首轮 user 消息已核对包含该标题），3 个常驻自动化 `model_id` 均为 `custom-local:group/executor`、`ACTIVE`、rrule 未改；验收后 `next_run_at` 正常推进为 19:00 / 19:20 / 19:40，数据库内 `ACTIVE` 未删除自动化仍恰为 3 个，无临时 bridge 残留。
+  - 磁盘 `subagent_charter.md`（17:55:32 落盘，CRLF）实测 SHA256 = `c9297be409f5d6e3036f2121294b31cac38e27ef7f84459aae3a260ab5086dbf`（此前记录的 `d957f4...` 为换行符转换前 LF 版本哈希，正文 A–G 与核心 Charter 一致，workspace memory 备注已更正）。`_ctx` 中的 `charter_sha256` 与之完全一致；Kimi 子代理实测校验 Charter `ok=true`、protocol `ok=true`。
+
+### 12 项验收逐项结论（均有运行时证据）
+
+| # | 验收项 | 结论 | 关键证据 |
+| --- | --- | --- | --- |
+| 1 | 无 pending 时只 `list` 后退出 | 基本达标（业务行为 100% 达标；宿主强制 `memory.md` 动作仍在） | 本轮结束后 18:39:07 与 18:40:23 两次真实空轮询：仅执行业务 `session_agent.py list`，未 claim、未启动子代理、未读科研材料。但 WorkBuddy 宿主注入的 `<automation_system_reminder>` 仍触发 `Read memory.md`（两次）与 `Edit memory.md`（18:40 一次）及 `send_automation_result`；力工模型 credit 均为 0。 |
+| 2 | 成功 claim 后只创建 1 个 Kimi 子代理 | 通过 | 外层共 7 次 `Agent` 调用（1 次首次 + 6 次 `resume`），`subagents/` 目录下仅 1 个 JSONL 文件（`agent-011a9557-095f-43f3-b9c3-0764cf9deb91.jsonl`），`distinct_aids` 仅 `agent-011a9557-095f-43f3-b9c3-0764cf9deb91` 一个。 |
+| 3 | 首次与每次 `resume` 显式传 `model="custom-local:auto/kimi-k3.1-pro"` | 通过 | 1 次首次调用参数：`subagent_type=general-purpose`, `model=custom-local:auto/kimi-k3.1-pro`, `max_turns=200`, `run_in_background=false`；6 次 `resume`（18:20:26、18:22:25、18:25:40、18:27:52、18:30:19、18:32:35）全部指向同一 `AID` 且显式传相同 `model` 参数。子代理 103 个模型响应的 `requestModelId` 全部为 `custom-local:auto/kimi-k3.1-pro`，零静默回退力工。外层 45 个模型响应全部为 `custom-local:group/executor`。 |
+| 4 | 方向、Failure Model、数学与代码设计由 Kimi 独立完成，力工不改代码/JSON | 通过 | Kimi 独立提出并验证 `Pre-onset QMC raw-moment closure`（`chosen_direction = C/transport_composition: synchronous raw-moment closure`，`followed_assigned_clue=true`），自行审计源码、实现算法与配置开关、撰写候选卡、分析 4 轮测试失败并自行修改测试 oracle/夹具、亲自撰写 `_out` JSON。外层力工全部 Write/Edit 仅涉及仓库外测试辅助脚本 `_run_test_C032.py` 和宿主要求的 `memory.md`，从未改动 `src/`、`tests/`、候选卡或 `_out`；`resume` 消息仅传测试退出码、失败 traceback 摘要和 `output_schema` 契约提醒。 |
+| 5 | Charter SHA256 一致性 | 通过 | 实时文件 SHA256 = `_ctx.charter_sha256` = `c9297be409f5d6e3036f2121294b31cac38e27ef7f84459aae3a260ab5086dbf`。 |
+| 6 | manifest、核心记忆哈希、`history_ref` 校验 | 通过 | 子代理首轮执行记忆快照 manifest 校验：`{"ok": true, "checked": 39, "errors": []}`；完整读取 Constitution/Architecture/Knowledge/Candidate History/C031 及 C015–C030 相关 archive；trace 中 `history_ref` 出现 34 次、`research_notes` 出现 13 次，候选卡含通过校验的 `H6_MECHANISM_EVIDENCE` JSON 块。 |
+| 7 | 调用链、状态生命周期、梯度路径源码依据 | 通过 | 子代理审计 `bicyc_lebt.py`、`pgq_state.py`、`h6_invariant_ops.py`、`lebt_controller.py`、`glia61/config.py`、`bicyc_lebt_apg.py`、`fsccl74/run_h6_reset.py` 及测试文件，追踪 `covs_raw` 全部生产/消费位置与 LEBT/APG 路由、`route_gradient`/`distill`/`adapt` 调用链，对照 C031 不可变证据 commit `e94a878f...` 的 `report.md`/`diag_counts.json`/`result.json`/原始任务矩阵后，定位 `covs_raw` 在 pre-onset 未路由 QMC 更新后处于旧坐标系这一未被测试覆盖的状态不变量缺口。 |
+| 8 | 工作树基线正确、不污染主工作树 | 通过 | 子代理与外层均核对 worktree 初始 `HEAD == worktree_base_sha = bd4f542113f514daf36d2ccd4cb551b0a50cba35` 且初始 `status --porcelain` 为空。子代理 43 次 Write/Edit 中 42 次均在指定 worktree `evolve_C032_01_4b97bd33_g1` 内，1 次为契约要求的仓库外 `_out_evolve_C032_01_4b97bd33.json`；无任何 `git commit/push/checkout`。主仓库当前 `status --porcelain` 干净（0 脏文件）。 |
+| 9 | 测试目标可复现（`worktree_base_sha + candidate overlay`）、SHA256 一致 | 通过 | 5 轮测试全部由外层用 `git archive bd4f5421...` 在服务器建立独立目录 `/tmp/h6_test_evolve_C032_01_4b97bd33_r{1..5}` 并覆盖 5 个候选文件，本地与服务器 SHA256 逐文件核对通过后运行（CPU，`CUDA_VISIBLE_DEVICES=""`）；第 5 轮 `RC_UNITTEST=0`（26/26 OK）、`RC_AR=0`（2/2 OK）、`RC_COMPILE=0`、`RC_IMPORT=0`。事后核对 Controller 固定提交 `bfb309030250` 中 5 个文件 SHA256 与留存 manifest `_test_evolve_C032_01_4b97bd33_payload.sha256.json` **5/5 完全一致**，manifest 记录的 `base_sha` 也正确。 |
+| 10 | 最终测试日志与 SHA256 manifest 留存 | 通过 | 仓库外完整保留 `_test_evolve_C032_01_4b97bd33_1.log`（10,783 B）至 `_5.log`（5,299 B）共 5 份日志及 `_test_evolve_C032_01_4b97bd33_payload.sha256.json`（677 B）。服务器 `/tmp` 临时目录 r1–r5 已清理；提交成功后外层删除了 `_ctx`、`_out` 和临时辅助脚本 `_run_test_C032.py`，符合契约。 |
+| 11 | 外层用自己的 token/generation 执行 preflight/submit（≤3 次） | 通过 | `_ctx` 和子代理 transcript 中均不含 `claim_token` 字段或 token 值（`49f89b...` 零泄漏）。子代理从未调用 `session_agent.py`（队列四命令 0 次）。外层使用自身 `claim_token` 与 `generation=1` 仅执行 **1 次 preflight**（18:37:55，`ok=true, claim_ok=true, schema_ok=true, tree_ok=true, warnings=[], forbidden_hits=[]`；`predicted_effects` 非结构化文本由框架既有规范化逻辑从 `hypothesis` 自动填充并记入 `normalization_notes`）和 **1 次 submit**（18:38:01，`ok=true, errors=[]`）。外层另在 18:24:05 与 18:29:44 调用 `session_agent.py` 官方既有 `renew` 子命令续租（非臆造命令，未改任务状态结构）。 |
+| 12 | Controller 独立跑正式实验与 Gate 裁决 | 通过（Gate 实验结果待出） | Worker 外层汇报明确写出“候选已提交，但不代表正式实验或 Gate 通过”。Controller 独立完成：18:38:17 写入 C031 postmortem（`knowledge appended=True, memory_sync=SYNCED`），18:38:51 生成固定候选提交 `bfb30903025057e1a1683ecf45e2d8ba07811b37`（相对 `bd4f5421` 精确 5 个文件，`tools/autoresearch` 零改动），推送 `ar/C032-10ep` 且 GitHub `ls-remote` 一致，并于 18:38:53 自主启动 `10ep verification attempt 1 for C032 at bfb309030250`。截至 18:41，10ep 正在服务器运行（预计约 19:15 前后出结果），本验收不预判 Gate 结论。 |
+
+### Token 与成本分项对比（不只看 Kimi token）
+
+> 计量口径说明：token 数据取自会话 JSONL 中 `providerData.usage`（按 `messageId` 全局去重，与 `automation_runs` 的 `runResult.usage.details` 完全吻合）以及空轮询 transcript。外层力工 `custom-local:group/executor` 的实际扣费 credit 经 `session_usage.credit_json` 与 `credit:add` 双重核实为 **0**。Kimi K3.1 Pro 的 credit 在 WorkBuddy 本地仅对 lead 主会话写 `credit:add`，子代理请求未在本地单独落账单 credit，因此 Kimi 子代理 credit 给出按标定费率（cache miss 191.8、cache hit 19.18、output 1005.6 credits / 1M tokens，在纯 Kimi 主会话 C028/C029 上误差 <0.03 credit）计算的**名义估算值**；注意在部分会话（如 C031 `1ac74893` 实付 175.56 vs 名义公式 341.12）上游路由/缓存折扣会使实付低于名义公式，精确子代理实付扣费需以云端账单为准。
+
+1. **外层空轮询成本（新轻量 prompt + 力工模型，实测两次）**
+   - 18:39:07（`9e8dc947`，16s）：3 个模型步，全为力工；prompt 合计 109,388 tokens（cache hit 65,792 / miss 43,596），output 463；工具调用 3 次（`Read memory.md`、`Bash list`、`send_automation_result`）；**实付 credit = 0**。
+   - 18:40:23（`7044be3d`，17s）：4 个模型步，全为力工；prompt 合计 152,851 tokens（cache hit 105,216 / miss 47,635），output 891；工具调用 4 次（多一次宿主要求的 `Edit memory.md`）；**实付 credit = 0**。
+   - 对照此前 Kimi 主模型空轮询：单次实测 **6.91–8.65 credits**（16:11、16:30 等），prompt 10.8–14.5 万 tokens，耗时 25–28s。改为力工外层后**空轮询直接 credit 成本降为 0**，每天约 72 次空轮询可省约 500–600 credits。
+   - 额外调度发现：C032 运行期间，18:20 的 `:20` 触发没有并发另起会话，而是在 C032 会话 18:38:37 结束后于 **18:39:07** 补跑——说明 WorkBuddy 原生自动化在当前工作区存在运行串行化/延后补跑行为，避免了多 Worker 同时抢跑的额度空耗。
+2. **外层有任务成本（C032 全程力工）**
+   - 耗时 18:00:22–18:38:37（约 38.3 分钟，绝大部分为同步等待子代理与服务器测试返回）；45 个模型步，全部 `custom-local:group/executor`。
+   - prompt 合计 **3,351,789** tokens（cache hit 3,134,720 / cache miss 217,069），output **28,282** tokens；工具调用 63 次。
+   - **实付 credit = 0**（若按 Kimi 名义费率折算这些 token 会值约 130 credits，但实际由力工承担为 0）。
+3. **Kimi 首次启动成本（18:01:25–18:20:26，单次完整科研周期）**
+   - 54 个模型步，全为 Kimi K3.1 Pro；prompt 合计 **11,470,742** tokens（cache hit 10,916,864 / cache miss 553,878），output **37,998** tokens。
+   - 按名义费率估算 **~353.83 credits**（注意：这一段内 Kimi 完成了读 Charter/记忆/源码审计、算法实现、候选卡与首轮自审修复，随后进入可交付测试状态）。本段耗时 18.99 分钟。
+4. **Kimi resume 成本（6 次 resume 合计，全部同一 `AID`）**
+   - 合计 49 个模型步（注：6 段步数为 2+8+6+7+11+15 = 49；与首次 54 步相加恰为 103 步全局总数）：prompt 合计 **14,483,542** tokens（cache hit **13,072,512** / cache miss **1,411,030**），output **34,104** tokens；名义费率估算合计 **~555.66 credits**。逐次明细：
+     - `resume_1`（18:20:26，2 步，仅要求补充“外层上下文中不可见”的精确测试命令）：prompt 515,536（**cache hit 仅 1,024 / miss 514,512，几乎全冷缓存**），output 893，估 **~99.60 credits**。
+     - `resume_2`（18:22:25，第 1 轮测试失败反馈，8 步）：in 2,149,977 / miss 274,649 / out 3,054，估 **~91.72 credits**。
+     - `resume_3`（18:25:40，第 2 轮测试失败反馈，6 步）：in 1,686,362 / miss 287,066 / out 2,500，估 **~84.41 credits**。
+     - `resume_4`（18:27:52，第 3 轮测试失败反馈，7 步）：in 2,033,960 / miss 293,672 / out 3,422，估 **~93.15 credits**。
+     - `resume_5`（18:30:19，第 4 轮测试失败反馈，11 步）：in 3,319,582 / miss 14,878 / out 3,227，估 **~69.48 credits**（缓存命中 99.5%）。
+     - `resume_6`（18:32:35，第 5 轮测试通过后写 `_out` 与终报，15 步）：in 4,778,125 / miss 26,253 / out **21,008**，估 **~117.30 credits**。
+5. **完整任务总成本（C032 演化阶段，不含 Controller 的 10ep GPU 实验）**
+   - 模型请求合计 148 步（力工 45 + Kimi 103）。
+   - 力工承担：3,351,789 prompt + 28,282 output tokens，**0 credits**。
+   - Kimi 承担：**25,954,284** prompt tokens（其中 cache hit **23,989,376** 即 **92.4%**，cache miss **1,964,908**）+ **72,102** output tokens；名义费率估算合计 **~909.49 credits**（首次 353.83 + 6 次 resume 555.66）。
+   - 与历史纯 Kimi 单窗口顺利一次通过样本对比（实测/估算）：C028（88 步，prompt 11.43M / miss 0.19M / out 47.3k，实付 **300.32 credits**）、C029（44 步，prompt 9.42M / miss 0.28M / out 44.4k，实付 **274.23 credits**）、C026（59 步，prompt 8.77M，估算 239.77）、C031（58 步，prompt 11.08M / out 48.4k，实付 **175.56 credits**）。
+
+### 成本结构结论与观测到的 3 个主要浪费点（仅报告事实，未擅改用户给定 prompt/Charter）
+
+1. **空轮询侧降本非常显著**：力工外层把空轮询从每次约 7–8.6 credits 降到 **0 credit**，且宿主 `memory.md` 触碰不再产生模型计费负担。
+2. **有任务时“反向分工”本身并未减少 Kimi 的核心科研上下文负担，C032 本轮 Kimi 消耗高于历史一次通过样本，主因是返工轮次与上下文重发，而非分工机制故障**：
+   - C032 跑了 5 轮服务器测试（前 4 轮均因 Kimi 新写测试的夹具/oracle 预期偏差失败，算法源码首轮后未再改）+ 1 次补要测试命令的额外 resume，使子代理总模型步数达 103（历史顺利样本 44–59 步），后期每步 prompt 已达 ~310k tokens，resume 重发历史导致输入 token 放大到 25.95M。
+   - 子代理完成全部科研和测试修复后，这 49 步 resume 仍全部跑在 Kimi 上（力工只负责机械执行与传话，符合用户“科研决策与测试修复全归 Kimi”的硬约束）。因此本轮架构严格执行了用户规范，但规范本身决定了“测试修复推理也在 Kimi 上计费”。
+3. **3 个可直接消除的非科研浪费点（供用户决定是否做定点小加固）**：
+   - **沟通不自包含浪费（`resume_1` 单次估 ~99.6 credits）**：Kimi 18:20:11 首次结束语写“请外层按上述 CPU 命令运行测试”，但完整命令写在了子代理的中间 assistant 文本里，外层只能看到子代理最终回复，因此被迫花一次 `resume` 去要命令，且该次 resume 几乎 0 缓存命中（514,512 miss tokens）。若子代理模板加一句“每次返回外层的最终回复必须自包含完整测试命令与文件清单，禁止用‘上述/如前所述’指代中间过程”，可直接避免此类冷缓存重发。
+   - **写 `_out` 方式不当重复生成全文（`resume_6` 浪费约 2 万 output tokens 与约 3.5 分钟）**：Kimi 先用 Bash 内嵌 `python -c`（22,992 字符、20,431 字符两次）再试 PowerShell here-string（含 3 次被沙箱拦截的小探测 + 一次 20,428 字符调用）写同一份 ~19KB JSON，连续因 bash 引号转义、shell 命令长度上限及 PowerShell 沙箱拦截失败，把整份 JSON 完整重写了 4 遍，最后改用 `Write` 工具（19,160 字符）一次成功并通过 `json.loads` 与 22 字段校验。若在 Charter 的 `output JSON 写盘` 条款明确“只允许直接用 `Write` 工具一次性写 `_out` 文件，禁止 Bash/PowerShell 内嵌 JSON 字符串或 heredoc 写盘”，可彻底消除这 ~20k output tokens 与相关多步上下文重发。
+   - **外层命令路径与 `_ctx` 脚本小摩擦（力工侧多耗 5 步、credit 仍为 0）**：外层 prompt 第 0 节给的 `C:\Users\...\python.exe` 未加引号且含反斜杠，bash 首次执行吞掉反斜杠报 exit 127（力工第 2 次自行改为 `"C:/Users/..."` 通过）；外层写 `_ctx` 时用 bash 内嵌 `python -c` 处理 Windows 反斜杠路径，4 次语法/路径报错后才成功（18:00:59–18:01:19）。建议将 prompt 中 python 路径统一写成 `"C:/Users/13219/.office-raccoon/agent/box-agent-runtime/runtime/python/python.exe"`，并指定外层用 `Write` 写临时 `_mk_ctx_<task_id>.py` 再执行（跑完随清理删除），可将 `_ctx` 生成压缩到 1–2 步。
+
+- **后续待跟进**：C032 10ep（`bfb30903025057e1a1683ecf45e2d8ba07811b37`，分支 `ar/C032-10ep`）正由 Controller 独立运行，Gate 结果、证据同步与 `autoresearch-memory` 快照状态将在 10ep 完成后另行核实记录；本条目不把尚未完成的 C032 实验写成已验证结论。

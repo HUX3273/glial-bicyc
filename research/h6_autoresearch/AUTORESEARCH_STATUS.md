@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T02:56:34Z
+Generated (snapshot): 2026-12-24T02:57:35Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-24T02:56:34Z
 |---|---|
 | controller_run_id | `92a56b71f32149bab91dfb9e72d1b0b5` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T02:55:57Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T02:57:28Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `b553bc537375` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5172826a4a007247598258433d5473836c8b6d48:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a21022c9ee07f754aa2980bffd4a01aa898a4ed1:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
 
 ## Current candidate & experiment
@@ -104,11 +104,10 @@ Generated (snapshot): 2026-12-24T02:56:34Z
 | D0032 | 2026-12-24T01:13:07Z | C023 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d3e55691be80` |
 | D0033 | 2026-12-24T02:21:21Z | C024 | 10ep | ALGORITHM_GATE_FAILED | 6 | `64e6dac9d1c6` |
 
-## Latest events (last 12 of 2108)
+## Latest events (last 12 of 2109)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16530 | 2026-12-24T02:46:58Z | POSTMORTEM_RECORDED | C024 | 10ep | None | KNOWLEDGE_APPENDED |
 | 16531 | 2026-12-24T02:46:58Z | AGENT_OUTPUT_RECEIVED | C025 | 10ep | None | structured_output |
 | 16532 | 2026-12-24T02:47:51Z | CANDIDATE_CODE_COMMITTED | C025 | 10ep | None | IMPLEMENTATION_READY |
 | 16533 | 2026-12-24T02:47:53Z | STATE_TRANSITION | C025 | 10ep | None | RUNNING_10EP |
@@ -120,6 +119,7 @@ Generated (snapshot): 2026-12-24T02:56:34Z
 | 16539 | 2026-12-24T02:48:47Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
 | 16540 | 2026-12-24T02:54:23Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 | 16541 | 2026-12-24T02:55:15Z | LIVE_SYNC_VERIFIED | C025 | 10ep | None | SYNCED |
+| 16542 | 2026-12-24T02:58:27Z | LIVE_SYNC_PENDING | C025 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

@@ -1605,6 +1605,69 @@ def _sync_memory_to_github(state):
         return {"ok": False, "status": "SYNC_PENDING", "error": repr(exc)}
 
 
+def _memory_sync_fingerprint(state):
+    """Deterministic digest of state fields mirrored into research memory docs."""
+    cands = state.get("candidates") or {}
+    parts = []
+    for cid in sorted(cands):
+        c = cands[cid] or {}
+        parts.append({
+            "id": cid,
+            "parent_candidate": c.get("parent_candidate"),
+            "parent_sha": c.get("parent_sha"),
+            "direction": c.get("direction"),
+            "status": c.get("status"),
+            "candidate_sha": c.get("candidate_sha"),
+            "stage10_summary": c.get("stage10_summary"),
+            "stage30_summary": c.get("stage30_summary"),
+            "stage200_summary": c.get("stage200_summary"),
+            "postmortem_done": c.get("postmortem_done"),
+            "postmortem_completed_utc": c.get("postmortem_completed_utc"),
+            "failure_reason": c.get("failure_reason"),
+        })
+    ev = state.get("evidence_archive") or {}
+    ev_parts = {cid: {stg: (v or {}).get("remote_commit") for stg, v in (m or {}).items()}
+                for cid, m in ev.items()}
+    blob = json.dumps({
+        "candidates": parts,
+        "evidence_archive": ev_parts,
+        "last_failed_candidate": state.get("last_failed_candidate"),
+        "next_index": state.get("next_index"),
+    }, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _maybe_sync_memory_outcome(state):
+    """Keep research memory / autoresearch-memory fresh independent of postmortem landing.
+
+    Under fused_evolve, apply_postmortem_output (and therefore _sync_memory_to_github)
+    only runs after the fused evolve task lands, which blocks on the successor's
+    implementation.  Candidate outcomes (10ep gate verdict, implemented SHA, evidence
+    commit) must be reflected in CANDIDATE_HISTORY.md and on GitHub as soon as they are
+    decided, not hours later.  Idempotent: sync_memory_branch is a no-op when content
+    is unchanged, and SYNC_PENDING is retried with a bounded gap.
+    """
+    try:
+        fp = _memory_sync_fingerprint(state)
+        ms = state.get("memory_sync") or {}
+        if fp == ms.get("fingerprint") and ms.get("status") == "SYNCED":
+            return
+        now = time.time()
+        if now - float(ms.get("last_attempt_epoch") or 0) < 15.0:
+            return
+        rec = _sync_memory_to_github(state)
+        ms2 = state.setdefault("memory_sync", {})
+        ms2["fingerprint"] = fp if rec.get("ok") else ms.get("fingerprint")
+        ms2["last_attempt_epoch"] = now
+        if rec.get("ok"):
+            ms2["last_synced_utc"] = utc()
+        save_state(state)
+        if not rec.get("ok"):
+            log("memory outcome sync pending: %s" % str(rec.get("error") or rec.get("status"))[:200])
+    except Exception as exc:  # noqa: BLE001
+        log("memory outcome sync warning: %r" % (exc,))
+
+
 def prepare_task_refs(task, state):
     """Replace duplicated inline memory/history with immutable snapshot refs.
 
@@ -3581,6 +3644,8 @@ def main():
         loop += 1
         refresh_cfg()
         write_heartbeat(state)
+        # ---- Research memory freshness watchdog (decoupled from fused postmortem) ----
+        _maybe_sync_memory_outcome(state)
         # ---- Graceful session stop (SIGINT/SIGTERM or STOP_CONTROLLER file) ----
         stop_reason = _consume_stop_file()
         if _STOP_EVENT.is_set() or stop_reason:

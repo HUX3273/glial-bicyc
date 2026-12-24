@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "671664cc791eddff391b555152c2a9d694346cf0",
- "candidate_direction": "pivot: decision-aware inverse QMC state closure",
- "candidate_hypothesis": "C028's frozen-D Euclidean inverse residual can improve coordinate agreement while damaging old-class decisions. Correcting each detached QMC pushforward in the exact official nearest/runner-up Mahalanobis margin geometry, and accepting only real margin improvement with no coordinate-MSE increase, should reduce recursive old-support decision damage without changing A/D training or suppressing plasticity.",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "671664cc791eddff391b555152c2a9d694346cf0",
-    "updated_utc": "2026-12-24T09:51:54Z"
+    "updated_utc": "2026-12-24T09:52:16Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,50 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "671664cc791eddff391b555152c2a9d694346cf0",
-    "updated_utc": "2026-12-24T09:51:54Z"
+    "updated_utc": "2026-12-24T09:52:16Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C031",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C032",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-24T09:51:41Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-24T09:52:11Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T08:44:40Z",
-  "candidate": "C030",
-  "decision_id": "D0039",
-  "evidence_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
+  "at": "2026-12-24T09:52:16Z",
+  "candidate": "C031",
+  "decision_id": "D0040",
+  "evidence_commit": "e94a878f1a9e6a7c121b0d5cff7266b5f8e4c503",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.3180198412698445,
-   "P0.d_A_last": 1.2099999999999973,
-   "P0.d_F_last": 1.5899999999999999,
-   "P3.d_A_inc": 0.7750707140726476,
-   "P3.d_A_last": 1.5,
-   "P3.d_F_last": -0.6300000000000008
+   "P0.d_A_inc": 0.4579007936507935,
+   "P0.d_A_last": 1.4100000000000001,
+   "P0.d_F_last": 1.7400000000000002,
+   "P3.d_A_inc": 0.9118066995783742,
+   "P3.d_A_last": 1.6899999999999995,
+   "P3.d_F_last": 0.4599999999999991
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T09:51:55Z",
- "last_verified_evidence_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
- "last_verified_live_commit": "e0debb933518c88904501624f089fc2c8ad892b9",
- "last_verified_sync_commit": "65e14b3d015de39de6c081cf659a587958e33f57",
+ "last_updated_utc": "2026-12-24T09:52:24Z",
+ "last_verified_evidence_commit": "e94a878f1a9e6a7c121b0d5cff7266b5f8e4c503",
+ "last_verified_live_commit": "719cc45cb3d4637141b03baac0450da2b4c1d64e",
+ "last_verified_sync_commit": "e94a878f1a9e6a7c121b0d5cff7266b5f8e4c503",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -85,8 +85,8 @@
  "predecessor_run_id": "d138a89f1fe64072aa1bfa1e445ea9b3",
  "schema_version": 1,
  "snapshot_controller_run_id": "8e7f421777144dfd8715d1e6309a6a94",
- "snapshot_event_seq": 16772,
- "snapshot_seq": 593,
+ "snapshot_event_seq": 16788,
+ "snapshot_seq": 594,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -100,5 +100,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

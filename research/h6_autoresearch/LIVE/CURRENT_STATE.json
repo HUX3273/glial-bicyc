@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "5dbac51ba52e30faeefcef7210dc7f1f765ca75a",
+ "candidate_direction": "F/open_direction: neutral-birth reactivation-Ca readout",
+ "candidate_hypothesis": "Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dormant bounded readout in a neutral way, improving broad terminal retention without changing acquisition gradients or systematically penalizing new tasks.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -48,7 +48,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-24T15:16:57Z",
+ "heartbeat_utc": "2026-12-24T15:17:57Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -76,9 +76,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-24T15:17:16Z",
+ "last_updated_utc": "2026-12-24T15:18:01Z",
  "last_verified_evidence_commit": "fce0e70f667673124562e0743fab327f30736663",
- "last_verified_live_commit": "3063c06c3ce3e0e1c891ac0e605cda01e9e98f0f",
+ "last_verified_live_commit": "809b736145a90463a5b155a235252afd9c2384f5",
  "last_verified_sync_commit": "fce0e70f667673124562e0743fab327f30736663",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -89,8 +89,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 16921,
- "snapshot_seq": 821,
+ "snapshot_event_seq": 16925,
+ "snapshot_seq": 822,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -103,6 +103,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

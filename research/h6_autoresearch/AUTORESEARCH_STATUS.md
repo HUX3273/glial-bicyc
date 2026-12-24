@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T15:16:15Z
+Generated (snapshot): 2026-12-24T15:18:01Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-24T15:16:15Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-24T15:15:27Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T15:16:57Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3063c06c3ce3` |
+| last_verified_live_commit (previous) | `809b736145a9` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%) |
 
@@ -27,11 +27,11 @@ Generated (snapshot): 2026-12-24T15:16:15Z
 |---|---|
 | current_candidate | **C035** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `5dbac51ba52e30faeefcef7210dc7f1f765ca75a` |
+| direction / hypothesis | F/open_direction: neutral-birth reactivation-Ca readout / Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dorman |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-24T14:21:11Z", "candidate": "C034", "decision_id": "D0043", "evidence_commit": "fce0e70f667673124562e0743fab327f30736663", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 13/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.42083730158730503, "P0.d_A_last": 1.3099999999999987, "P0.d_F_last": 1.7100000000000009, "P3.d_A_inc": 0.8557357424137635, "P3.d_A_last": 1.5700000000000003, "P3.d_F_last": 0.2699999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-24T15:16:15Z
 | C032 | C/transport_composition: synchronous raw-moment closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C033 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
-| C035 | open_direction | agent_waiting | - | - | - |  |
+| C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -113,14 +113,10 @@ Generated (snapshot): 2026-12-24T15:16:15Z
 | D0042 | 2026-12-24T12:30:22Z | C033 | 10ep | ALGORITHM_GATE_FAILED | 6 | `673811d25f10` |
 | D0043 | 2026-12-24T14:21:11Z | C034 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fce0e70f6676` |
 
-## Latest events (last 12 of 2488)
+## Latest events (last 12 of 2492)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16910 | 2026-12-24T14:21:16Z | EVOLVE_TASK_QUEUED | C035 | 10ep | None | WAITING |
-| 16911 | 2026-12-24T14:21:18Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
-| 16912 | 2026-12-24T14:22:14Z | STATE_TRANSITION | C035 | 10ep | None | STOPPED |
-| 16913 | 2026-12-24T14:22:14Z | CONTROLLER_STOPPED | C035 | 10ep | None | STOPPED |
 | 16914 | 2026-12-24T14:22:55Z | STATE_TRANSITION | C035 | 10ep | None | RECOVERING |
 | 16915 | 2026-12-24T14:22:55Z | CONTROLLER_STARTED | C035 | 10ep | None | RECOVERING |
 | 16916 | 2026-12-24T14:22:57Z | STATE_TRANSITION | C035 | 10ep | None | IDLE |
@@ -129,6 +125,10 @@ Generated (snapshot): 2026-12-24T15:16:15Z
 | 16919 | 2026-12-24T14:23:12Z | STATE_TRANSITION | C035 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 16920 | 2026-12-24T14:23:12Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
 | 16921 | 2026-12-24T14:40:42Z | EVOLVE_TASK_WAITING | C035 | 10ep | None | WAITING |
+| 16922 | 2026-12-24T15:17:27Z | RESEARCH_MEMORY_SYNCED | C035 | 10ep | None | SYNCED |
+| 16923 | 2026-12-24T15:17:27Z | POSTMORTEM_RECORDED | C034 | 10ep | None | KNOWLEDGE_APPENDED |
+| 16924 | 2026-12-24T15:17:27Z | AGENT_OUTPUT_RECEIVED | C035 | 10ep | None | structured_output |
+| 16925 | 2026-12-24T15:18:01Z | CANDIDATE_CODE_COMMITTED | C035 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

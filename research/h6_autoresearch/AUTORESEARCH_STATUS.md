@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-24T06:10:03Z
+Generated (snapshot): 2026-12-24T06:11:04Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-24T06:10:03Z
 |---|---|
 | controller_run_id | `8e7f421777144dfd8715d1e6309a6a94` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-24T06:09:31Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-24T06:11:02Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `b370956582b3` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0700); coverage P3 seed0 12/20 < 16/20 (80%) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1ab04c6183b0f8b2806f26fc78aa562e1ce88956:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+ |
 
 ## Current candidate & experiment
 
@@ -106,11 +107,10 @@ Generated (snapshot): 2026-12-24T06:10:03Z
 | D0035 | 2026-12-24T04:32:47Z | C026 | 10ep | ALGORITHM_GATE_FAILED | 5 | `3c19bfcefafc` |
 | D0036 | 2026-12-24T05:36:01Z | C027 | 10ep | ALGORITHM_GATE_FAILED | 5 | `8d65be4e3b8a` |
 
-## Latest events (last 12 of 2220)
+## Latest events (last 12 of 2221)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16642 | 2026-12-24T05:36:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
 | 16643 | 2026-12-24T05:41:07Z | EVOLVE_TASK_WAITING | C028 | 10ep | None | WAITING |
 | 16644 | 2026-12-24T05:58:53Z | RESEARCH_MEMORY_SYNC_PENDING | C028 | 10ep | None | SYNC_PENDING |
 | 16645 | 2026-12-24T05:58:53Z | POSTMORTEM_RECORDED | C027 | 10ep | None | KNOWLEDGE_APPENDED |
@@ -122,6 +122,7 @@ Generated (snapshot): 2026-12-24T06:10:03Z
 | 16651 | 2026-12-24T05:59:51Z | CELL_QUEUED | C028 | 10ep | P3_s0 | QUEUED |
 | 16652 | 2026-12-24T05:59:51Z | CELL_STARTED | C028 | 10ep | P3_s0 | RUNNING |
 | 16653 | 2026-12-24T05:59:51Z | STAGE_STARTED | C028 | 10ep | None | RUNNING |
+| 16654 | 2026-12-24T06:11:48Z | LIVE_SYNC_PENDING | C028 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

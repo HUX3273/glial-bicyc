@@ -65,6 +65,7 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+from .h6_invariant_ops import target_norm_spherical_regression
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -1021,6 +1022,47 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------------------
     # Routed implementations (verbatim from code_v1, only names changed)
     # ------------------------------------------------------------------------
+    def _c029_spherical_amap_enabled(self):
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        enabled = bool(getattr(cfg, "use_spherical_amap_regression", False))
+        if enabled and not bool(getattr(self, "is_normalization", False)):
+            raise RuntimeError("C029 spherical A-map regression requires the normalized readout")
+        return enabled
+
+    @torch.no_grad()
+    def _c029_record_spherical_amap(self, t, phase, stats):
+        """Bounded per-task/per-phase diagnostics; no batch history is retained."""
+        bank = getattr(self, "_h6_c029_spherical_stats", None)
+        if bank is None:
+            bank = {}
+            self._h6_c029_spherical_stats = bank
+        key = f"{int(t)}:{str(phase)}"
+        rec = bank.get(key)
+        if rec is None:
+            rec = {
+                "task": int(t), "phase": str(phase), "calls": 0,
+                "non_unit_scale": 0, "nonzero_chord": 0,
+                "raw_mse_sum": 0.0, "spherical_mse_sum": 0.0,
+                "chord_mse_sum": 0.0, "cosine_sum": 0.0,
+                "scale_abs_log_sum": 0.0,
+                "chord_first": None, "chord_last": None,
+            }
+            bank[key] = rec
+        rec["calls"] += 1
+        rec["non_unit_scale"] += int(stats["non_unit_scale"])
+        rec["nonzero_chord"] += int(stats["nonzero_chord"])
+        for name in ("raw_mse", "spherical_mse", "chord_mse", "cosine", "scale_abs_log"):
+            rec[name + "_sum"] += float(stats[name])
+        chord = float(stats["chord_mse"])
+        if rec["chord_first"] is None:
+            rec["chord_first"] = chord
+        rec["chord_last"] = chord
+        n = float(rec["calls"])
+        for name in ("raw_mse", "spherical_mse", "chord_mse", "cosine", "scale_abs_log"):
+            rec[name + "_mean"] = rec[name + "_sum"] / n
+        return rec
+
     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
@@ -1139,7 +1181,17 @@ class Appr(OfficialAppr):
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
-        L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+        if self._c029_spherical_amap_enabled():
+            if getattr(self, "_glia40", None) is not None:
+                raise RuntimeError("C029 spherical A-map regression is incompatible with GLIA40 weighting")
+            # C029: only the direct old->new A supervision changes.  The raw
+            # z_new_hat remains the value consumed by every cycle/pair term and
+            # by QMC transport; z_new stays detached exactly as in the parent.
+            L_old2new, _c029_stats = target_norm_spherical_regression(
+                z_new_hat, z_new.detach())
+            self._c029_record_spherical_amap(t, "backbone", _c029_stats)
+        else:
+            L_old2new = F.mse_loss(z_new_hat, z_new.detach())
         if getattr(self, "_glia40", None) is not None:
             _w2 = self._glia40.sample_distill_weights(
                 z_new.detach(), z_new_hat, z_old, z_old_hat)
@@ -1346,9 +1398,15 @@ class Appr(OfficialAppr):
                                            dtype=z_old_to_new.dtype)
                     z_old_to_new = route_gradient(z_old_to_new, _p_t)
                 if _rmar_qbar is not None:
+                    if self._c029_spherical_amap_enabled():
+                        raise RuntimeError("C029 spherical A-map regression is incompatible with RMAR")
                     loss_cur = h6_adapter_metric.rmar_loss(
                         z_old_to_new, z_new, targets, _rmar_qbar,
                         self.task_offset[t], self.is_normalization)
+                elif self._c029_spherical_amap_enabled():
+                    loss_cur, _c029_stats = target_norm_spherical_regression(
+                        z_old_to_new, z_new)
+                    self._c029_record_spherical_amap(t, "adapt", _c029_stats)
                 else:
                     loss_cur = F.mse_loss(z_old_to_new, z_new)
                 if _asp is not None:

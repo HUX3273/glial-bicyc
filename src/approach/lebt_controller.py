@@ -2369,6 +2369,28 @@ class LEBTController(torch.nn.Module):
             rec["c022_loss_scale"] = {
                 k: {"n": len(v), "mean": round(float(np.mean(v)), 6),
                     "last": round(float(v[-1]), 6)} for k, v in _p022.items()}
+        # C029: real A-map loss dispatch and effect counters.  These compact
+        # per-task aggregates are emitted by the frozen runner through this
+        # JSONL path; diagnostics() snapshots are not required for evidence.
+        _c029_bank = getattr(self.appr, "_h6_c029_spherical_stats", {}) or {}
+        _c029_rec = {}
+        for _c029_phase in ("backbone", "adapt"):
+            _c029_val = _c029_bank.get(f"{int(t)}:{_c029_phase}")
+            if _c029_val is not None:
+                _c029_rec[_c029_phase] = dict(_c029_val)
+        rec["c029_spherical_amap"] = _c029_rec
+        _c029_cfg = getattr(getattr(self.appr, "_h6_hooks", None), "cfg", None)
+        _c029_req = (os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "H6-AR"
+                     and bool(getattr(_c029_cfg, "use_spherical_amap_regression", False))
+                     and int(t) > 0)
+        if _c029_req:
+            if set(_c029_rec) != {"backbone", "adapt"}:
+                raise RuntimeError("C029 enabled task lacks backbone/adapt A-map diagnostics")
+            if any(int(_c029_rec[p]["calls"]) <= 0 for p in ("backbone", "adapt")):
+                raise RuntimeError("C029 spherical A-map regression did not execute")
+            rec["c029_diag_complete"] = True
+        else:
+            rec["c029_diag_complete"] = False
         # routing bookkeeping (Brain 2026-11-26): proves the zero-modulation no-op and
         # the old/new basis separation of the two routers.
         rec.update({"glial_writes": int(self.glial_writes),

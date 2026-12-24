@@ -147,10 +147,68 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C029: supervise only the A-map (old -> new) in the directional geometry
+    # consumed by the normalized Bayes readout.  The prediction is rescaled to
+    # each detached target's norm before MSE, preserving the parent's loss
+    # units while making positive radial rescaling of an A-map output a true
+    # null direction.  D, cycles, routing and Gaussian state writes stay fixed.
+    use_spherical_amap_regression: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
+
+def target_norm_spherical_regression(y: torch.Tensor, target: torch.Tensor,
+                                     eps: float = 1e-8):
+    """Target-norm spherical regression for the H6 A-map.
+
+    For prediction ``y`` and detached target ``z``, the optimized prediction is
+
+        s(y,z) = y * ||z|| / max(||y||, eps),
+        L = MSE(s(y,z), z).
+
+    Thus L is zero whenever y is a positive radial rescaling of z, exactly the
+    degree of freedom discarded by the normalized readout.  Unlike plain chord
+    MSE on two unit vectors, target-norm rescaling retains the target's radial
+    units and avoids systematically shrinking the A-map loss dose.  The raw
+    forward output y is returned nowhere: D, cycle losses and QMC transport
+    continue to consume the original A_g output.
+
+    Returns (loss, detached scalar diagnostics).  Invalid shapes or non-finite
+    values fail closed rather than silently reverting to the parent loss.
+    """
+    if y.ndim != 2 or target.ndim != 2 or y.shape != target.shape:
+        raise ValueError(f"A-map regression shape mismatch: {tuple(y.shape)} vs {tuple(target.shape)}")
+    if y.shape[0] < 1 or y.shape[1] < 1:
+        raise ValueError("A-map regression requires a nonempty rank-2 batch")
+    if not torch.isfinite(y).all() or not torch.isfinite(target).all():
+        raise RuntimeError("non-finite A-map regression input")
+    z = target.detach()
+    y_norm = y.norm(p=2, dim=1, keepdim=True)
+    z_norm = z.norm(p=2, dim=1, keepdim=True)
+    scaled = y * (z_norm / y_norm.clamp_min(float(eps)))
+    loss = F.mse_loss(scaled, z)
+    with torch.no_grad():
+        raw = F.mse_loss(y, z)
+        y_hat = y / y_norm.clamp_min(float(eps))
+        z_hat = z / z_norm.clamp_min(float(eps))
+        chord = F.mse_loss(y_hat, z_hat)
+        cosine = (y_hat * z_hat).sum(dim=1).mean()
+        scale_abs_log = (z_norm / y_norm.clamp_min(float(eps))).clamp_min(float(eps)).log().abs()
+        stats = {
+            "raw_mse": float(raw),
+            "spherical_mse": float(loss),
+            "chord_mse": float(chord),
+            "cosine": float(cosine),
+            "scale_abs_log": float(scale_abs_log.mean()),
+            "non_unit_scale": int(bool((scale_abs_log > 1e-6).any())),
+            "nonzero_chord": int(float(chord) > 1e-12),
+        }
+    if not math.isfinite(stats["spherical_mse"]):
+        raise RuntimeError("non-finite target-norm spherical A-map loss")
+    return loss, stats
+
 
 def apg_support_confidence(old_means, old_covs, basis):
     """Per-direction Fisher confidence of stored old-class support.

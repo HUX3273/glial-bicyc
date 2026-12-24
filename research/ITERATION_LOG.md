@@ -5293,3 +5293,26 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **外层力工（Research Engineer）**：72 个模型步全为 `custom-local:group/executor`（实付 credit 0），prompt 合计 11,678,614（cache 11,259,136）、output 38,391；独立完成 `src/approach/bicyc_lebt.py`、`glia61/config.py`、`h6_invariant_ops.py`、`lebt_controller.py` 修改与 `tests/test_h6_c033_slow_operator_transport.py` 编写，并执行服务器 CPU 两轮可复现测试（round1 2 处工程断言失败自行修复、未 resume Kimi；round2 `58/58 OK`、SHA256 5/5 核对）、`design_consistency_check.md`、候选卡 `C033-impl.md` 与 24 键 `_out` 机械组装；生产队列 `preflight` 第 1 次 `ok=true`（`warnings=[]`, `forbidden_hits=[]`, `tree_ok=true`）、`submit ok=true`、`status=done`、清理 5 个临时文件并保留 `_test_..._1..2.log`、manifest 与 `_evidence_evolve_C033_01_733993a2/`。
 - **Controller 独立治理**：19:56:25 完成 C032 postmortem（`memory_sync=SYNCED`），19:57:08 固定 C033 候选提交 `696e31158e54`（8 文件全部在 `mutable_scope` 内、0 auto-sanitize），19:57:11 自主启动 `ar/C033-10ep` 10ep 验证（Gate 结论待 Controller 裁决，本条不预判）。
 - **成本对比（同生产环境新旧架构）**：C032 旧架构（核心科研与工程均由 Kimi 承担）Kimi 103 步、prompt 25.95M、miss 1.96M、out 72.1k、名义估 ~909.5 credits；C033 新架构 Kimi 33 步、prompt 8.44M、miss 1.39M、out 48.7k、名义估 ~451.3 credits，高智能步数降 ~68%、prompt token 降 ~67%、名义 credit 降 ~50%，而外层力工以 0 credit 承担了全部工程实现与调试。
+
+## 2026-12-24 20:20 科研交付信息分层 + 背景引用/编辑纪律 + 持久化成本账本（不改变分工与调度）
+
+- **决策前提（用户拍板）**：保留新架构分工（Kimi=Research Scientist、力工=Research Engineer）、3 个周期、单 Kimi Agent、同 Agent `resume`、Worker 工程自主权与 Controller 独立 Gate 全部不变；只优化科研交付的信息组织、缓存连续性纪律和成本计量口径。
+- **1. Charter 修改**（`h6-worker-gate/subagent_charter.md`，28,805 字符 / 56,660 字节）：
+  - **新 SHA256：`8db8ff0bb7ba8b9e5ccc2f9716165137b55f4a52e57948156bb3e1394ddc2974`**（外层每次 claim 实时计算写入 `_ctx.charter_sha256`，Kimi 首步自动按新哈希校验；A–F 与 Layer 1/2/3 等核心块经断言与修改前逐字节一致）。
+  - **4 个核心分层交付文件**（均在 worktree `research/h6_autoresearch/research_specs/`、`mutable_scope` 内）：
+    - `<CID>_research_spec.md`：核心假设、数学公式、算法步骤、接口约束、关键不变量与 Verification Contract（15 节核心结构 + `WORKER_CARD_BODY` 候选卡正文块；第 8 节写接口签名/模块映射并引用独立伪代码文件；第 2 节写核心证据结论并引用证据索引编号）。**目标篇幅约 12–15KB（软目标、非硬上限）**，绝不为了凑篇幅删减数学推导、公式或关键不变量。
+    - `<CID>_research_pseudocode.md`：完整、可直接翻译为 Python 的语句级伪代码（一次 `Write` 成稿）。
+    - `<CID>_research_evidence.md`：历史证据文件路径、快照路径、实验/候选编号、Evidence commit SHA 与关键数据/诊断位置索引。
+    - `<CID>_scientific_fields.json`：22 键科研字段 JSON（不重复粘贴伪代码全文或证据长表）。
+    - 可选 `<CID>_research_math.md`（超长纯数学附录）与 `<CID>_revision_log.md`（局部修订差异记录）。
+  - **背景引用与编辑纪律**：科研背景只引用快照/文件路径/证据索引，不整段复述抄写；核心数学推导与可执行伪代码不省略；主体一次 `Write` 成稿，后续仅在必要修正（自校错误/B 类设计修订）时用 `Edit`，**正确性与科研严谨优先于编辑次数和篇幅形式**；`resume` 修订同步维护 `research_pseudocode.md` 与 `revision_log.md`。
+- **2. 外层 Prompt 修改**（`h6-worker-gate/outer_orchestrator_prompt.md`，14,112 字符，仅比上一版 +约 600 字符，不添加任何科研内容）：只同步了 Kimi 模板中的 4 个交付文件路径、§4.1 交付完整性检查增加读取 4 文件、§4.2 编码改为“以 `research_pseudocode.md` 为直译蓝本，结合 `research_spec.md`/`research_evidence.md`/`scientific_fields.json` 实现”、双向引用文件清单一致，继续要求 Worker 独立完成全部工程任务、不重复要求 Kimi 做工程劳动。
+  - 通过 `automation_update` 仅传 `id`/`prompt`/`modelId`（不传 `status`/`rrule`）更新 3 个常驻自动化，验证：**ID/rrule/ACTIVE/`model_id=custom-local:group/executor` 均未变，3 个 DB prompt 与基准文件逐字节一致，`next_run_at` 未被人工顺延**（`:00` 保持 21:00:00，`:40` 保持 20:40:00，`:20` 随正常周期推进到 21:20:00），未删除自动化总数仍为 **3**。
+- **3. 持久化成本账本（仓库外长期工具）**：`D:/Desktop/H6 generalization/h6-worker-gate/cost_ledger.py`，输出两个文件：
+  - `cost_ledger.jsonl`（每会话汇总，按 `session_id` 去重更新）：Worker 实扣 credit（来源 `session_usage.credit_json` / `credit:add` 或力工 0 扣费确认）、Kimi 实扣（本地存在时给出，子代理本地无实扣记录时明确写 `None` 并标注“需查云端账单”）与 Kimi 费率估算 `credit_est`（分开字段，不混算）、缓存命中率、冷缓存步数与 miss tokens、冷缓存相对 95% 命中基准的额外估算 credit 损耗、首次与各次 `resume` 分段明细、模型耗时与墙钟总耗时。
+  - `cost_steps.jsonl`（逐请求模型步明细）：记录每一步的 `ts`（请求时间）、`model_id`（模型身份）、`prompt_tokens`、`cache_read_tokens`、`cache_miss_tokens`、`output_tokens`、`cache_hit_rate`、Kimi 单步 `est_credit_kimi_formula` 与 `is_cold_cache_step`（prompt≥20k 且命中率 <50%），用于持续观察冷缓存是偶发基础设施问题还是系统性问题。
+  - **用法**：`python D:/Desktop/H6 generalization/h6-worker-gate/cost_ledger.py --session-id <SID> --label <标签>` 记录一轮；`--latest N` 记录最近 N 轮自动化；`--table` 打印汇总表。
+- **4. 同口径核查结论与已回填基线（7 个会话，462 条逐请求明细）**：
+  - **子代理实扣本地不可得已核实**：在 `session_usage` 与全部 19:25 后本地日志中检索 C033 子代理 `conversationRequestId`/`messageId` 均无实扣记录（0 命中）；因此当前本地只能取得**外层力工实扣（0）**与**纯 Kimi 主会话实扣（`credit:add` lead 记录）**，混合架构下 Kimi 子代理实扣仍需云端账单页核对。账本严格将两者分列。
+  - 回填基线（`--table` 输出）：C032 混合（Kimi 103 步、命中 92.4%、miss 1.96M、Kimi 实扣本地无记录、估算 909.5、力工实扣 0、38.2m）；C033 混合（Kimi 33 步、命中 83.5%、miss 1.39M、Kimi 实扣本地无记录、估算 451.3、力工实扣 0、冷步 9 个/相对 95% 命中估算超额 ~183.1 credits、总墙钟 33.5m 含收尾）；纯 Kimi 实扣样本：C029 实扣 274.23（估算 274.24）、C028 实扣 300.32（估算 300.32）、**C031 实扣 175.56（公式估算 341.12 —— 同一模型部分请求未产生本地扣费，证明估算与实扣可能相差很大，绝不可混口径比较）**；空轮询实扣：Kimi 6.91、力工 0.00。
+  - **比较口径正式更正**：C033 的 ~451.3 是费率估算值而非云端账单实扣；C028/C029 的 300.32/274.23 是实扣值。**目前只能确认新架构相对 C032（同为 Kimi 估算口径：~909.5 → ~451.3）在估算成本上显著下降约 50.4%，不能据此认定新架构已经比 C028/C029 更贵或更便宜。** 后续应优先取得混合架构 Kimi 子代理的云端实扣账单数据，与同口径实扣样本对比；同时用 `cost_steps.jsonl` 持续追踪 Kimi 缓存命中率（本轮 C033 为 83.5%，低于 C028/C029 的 98.3%/97.0%）与冷缓存频次。

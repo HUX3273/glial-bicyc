@@ -39,4 +39,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C030 | C015 | pivot: identity-risk-normalized A-map transport objective | stage10_failed | `7d9ef798277c` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C030.md | `65e14b3d015d` |
 | C031 | C015 | pivot: decision-aware inverse QMC state closure | stage10_failed | `671664cc791e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C031.md | `e94a878f1a9e` |
 | C032 | C015 | C/transport_composition: synchronous raw-moment closure | stage10_failed | `bfb309030250` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C032.md | `7e725366c4bd` |
-| C033 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C033 | C015 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | `696e31158e54` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C033.md | `673811d25f10` |
+| C034 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |

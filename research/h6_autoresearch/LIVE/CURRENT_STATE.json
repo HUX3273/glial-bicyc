@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "505a1652de797f3a58b59010db4d696d0961e23e",
+ "candidate_direction": "F/open_direction: task-agnostic prototype-geometry acquisition objective",
+ "candidate_hypothesis": "Task-local CE 只对当前任务 local_C 类的随机线性头优化未归一化特征，不惩罚新类特征与旧类原型的角度拥挤，而 canonical acc_tag 是在全部已见类上计算 L2-normalized Mahalanobis 分数的 argmax；这造成 C015 最新任务在 forgetting=0 时仍落后 B0（P0 -2.0、P3 -2.6）及多个薄覆盖任务。C041 假设：在当前特征空间对当前 batch 特征和 detach 的旧类原型均值施加有界、温度归一化的跨集合 log-mean-exp 角度势，可降低跨任务原型拥挤并提高逐任务终态覆盖，而不削弱 LEBT/APG 路由。",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "aec7be4a4e4f2d59ff76f2e94641ee3ddd8b8a00",
-    "updated_utc": "2026-12-25T07:21:33Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T16:19:55Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,41 +32,68 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "aec7be4a4e4f2d59ff76f2e94641ee3ddd8b8a00",
-    "updated_utc": "2026-12-25T07:21:33Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T16:19:55Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C041",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-25T16:18:21Z",
+ "heartbeat_utc": "2026-12-25T16:19:51Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-25T16:19:55Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-25T16:19:55Z"
+     }
+    }
+   },
    "completed_cells": 0,
    "current_candidate": "C041",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C041_01_ec750c39",
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C040",
-   "state": "IMPLEMENTING",
-   "total_cells": 0
+   "state": "10EP",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -113,9 +140,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T16:18:39Z",
+ "last_updated_utc": "2026-12-25T16:19:55Z",
  "last_verified_evidence_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
- "last_verified_live_commit": "91ad57539de558eea5b20771bb610ca4032a5abd",
+ "last_verified_live_commit": "ca6a5182c8c5975a2167b2026b1599b1f7a4437e",
  "last_verified_sync_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -126,8 +153,8 @@
  "predecessor_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
  "schema_version": 1,
  "snapshot_controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
- "snapshot_event_seq": 17212,
- "snapshot_seq": 1584,
+ "snapshot_event_seq": 17219,
+ "snapshot_seq": 1585,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -140,6 +167,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

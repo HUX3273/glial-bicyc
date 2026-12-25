@@ -2558,11 +2558,120 @@ def _deactivate_experiment(state, cand, exp_rec, terminal_state=None):
         pass
 
 
-def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
-    """Create an Experiment Handle and launch its subprocess asynchronously.
+_EXP_TERMINAL_STATES = ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
+                         "QUARANTINED", "TIMEOUT", "INFRA_RETRYING")
 
-    Main thread only: persists the handle into state["experiments"], records
-    the lane active list, and delegates spawning to the supervisor.
+
+def _validation_result_identity_ok(cand, stage, res_obj):
+    """Independent validation of a 30ep/200ep result artifact identity.
+
+    Checks ok flag, candidate SHA, stage, manifest SHA and experiment identity
+    hash against the current harness; never trusts an attached process exit.
+    """
+    if not isinstance(res_obj, dict) or not res_obj.get("ok"):
+        return False
+    sha = cand.get("candidate_sha")
+    if res_obj.get("candidate_sha") != sha or res_obj.get("stage") != stage:
+        return False
+    try:
+        seeds = [int(x) for x in (res_obj.get("seeds") or C.CFG["stages"][stage]["seeds"])]
+        ident, man = _expected_experiment_identity(sha, stage, res_obj.get("variant"), seeds)
+        if res_obj.get("manifest_sha256") != man.get("manifest_sha256"):
+            return False
+        if not res_obj.get("experiment_identity_hash"):
+            return False
+        if res_obj.get("experiment_identity_hash") != ident.get("identity_hash"):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def _attached_exit_rc(cand, stage):
+    """Derive rc for an attached/reconciled process whose exit code is unknown.
+
+    rc == 0 ONLY when a complete result artifact exists and independently
+    passes candidate/stage/manifest/experiment-identity validation.  Missing or
+    invalid artifacts return -1 so handlers classify infra retry / invalid
+    result; rc=None is never treated as success.
+    """
+    if stage == "10ep":
+        try:
+            res = stage10_gate_artifact(cand.get("candidate_sha"), verify_identity=True)
+        except Exception:
+            res = None
+        if isinstance(res, dict) and res.get("ok"):
+            return 0, "verified_10ep_artifact"
+        return -1, "missing_or_invalid_10ep_artifact"
+    if stage in ("30ep", "200ep"):
+        res = _validation_result_artifact(cand, stage)
+        if _validation_result_identity_ok(cand, stage, res):
+            return 0, "verified_validation_artifact"
+        return -1, "missing_or_invalid_validation_artifact"
+    return -1, "unknown_stage"
+
+
+def _quarantine_experiment(state, rec, reason):
+    """Fail-closed quarantine: keep resource/active records, never auto-retry."""
+    eid = rec.get("experiment_id")
+    cid = rec.get("candidate_id")
+    rec["state"] = "QUARANTINED"
+    rec["quarantine_reason"] = reason
+    rec["quarantined_utc"] = utc()
+    rec["completion_handled"] = True
+    cand = (state.get("candidates") or {}).get(cid)
+    if isinstance(cand, dict):
+        cand["status"] = "experiment_quarantined"
+        cand["failure_reason"] = "experiment %s quarantined: %s" % (eid, reason)
+        try:
+            _lane_error_set(state, _lane_of_candidate(state, cand), cid,
+                            rec.get("stage") or "10ep", "QUARANTINED",
+                            cand["failure_reason"], evidence_ref=None)
+        except Exception:
+            pass
+    try:
+        log_event(state, "experiment_quarantined", candidate_id=cid, stage=rec.get("stage"),
+                  experiment_id=eid, reason=reason, pid=rec.get("pid"))
+    except Exception:
+        pass
+    # Deliberately keep cand["active_experiment_id"] and lane["active_experiment_ids"]
+    # so resource occupancy / evidence is retained until manual adjudication.
+    save_state(state)
+
+
+def _load_experiment_facts():
+    out = {}
+    d = LIFECYCLE / "experiments"
+    if not d.is_dir():
+        return out
+    for p in sorted(d.glob("*.handle.json")):
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        eid = rec.get("experiment_id") or p.name[:-len(".handle.json")]
+        rec["experiment_id"] = eid
+        out[eid] = rec
+    return out
+
+
+def _fact_intent_fields(fact):
+    keys = ("experiment_id", "run_id", "lane_id", "candidate_id", "candidate_sha",
+            "stage", "attempt", "protocols", "seeds", "epochs", "pid", "pgid",
+            "process_start_epoch", "started_utc", "started_epoch", "deadline_epoch",
+            "log_path", "result_path", "created_epoch", "code_sha", "config_sha256",
+            "dataset_identity", "baseline_identity", "experiment_identity_hash",
+            "resource_state", "lease_id", "resource_detail", "cmd")
+    return {k: fact.get(k) for k in keys if k in fact}
+
+
+def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
+    """Create a persistent Experiment Handle (launch intent) and start asynchronously.
+
+    The intent record is committed to disk BEFORE spawning the subprocess, and
+    the spawned process fact (pid + creation time) is committed right after.
+    A crash between spawn and the second commit is recoverable from the
+    supervisor fact file under ``experiments/<id>.handle.json``.
     """
     cid = cand["id"]
     sha = cand["candidate_sha"]
@@ -2583,13 +2692,18 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         "run_id": (state.get("controller") or {}).get("run_id"),
         "lane_id": lane_id, "candidate_id": cid, "candidate_sha": sha,
         "stage": stage, "attempt": int(attempt),
-        "pid": None, "pgid": None,
+        "pid": None, "pgid": None, "process_start_epoch": None,
         "started_utc": utc(), "deadline_epoch": now + float(timeout_s),
         "log_path": str(log_path), "result_path": str(result_path),
         "state": "CREATED", "resource_state": "CREATED", "lease_id": None,
         "created_epoch": now,
     }
     rec.update(_experiment_identity_fields(cand, stage))
+    state.setdefault("experiments", {})[exp_id] = rec
+    cand["active_experiment_id"] = exp_id
+    ln = _lane(state, lane_id)
+    ln["active_experiment_ids"] = sorted(set((ln.get("active_experiment_ids") or []) + [exp_id]))
+    save_state(state)  # durable launch intent BEFORE any spawn
     try:
         grant = _resource_scheduler().request(lane_id=lane_id, candidate_id=cid, stage=stage,
                                               experiment_id=exp_id)
@@ -2600,15 +2714,17 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         rec["resource_state"] = "RESOURCE_DENIED"
         rec["resource_error"] = repr(exc)[:300]
         rec["state"] = "PROCESS_LOST"
-        state.setdefault("experiments", {})[exp_id] = rec
+        save_state(state)
         return rec
     rec["state"] = "RESOURCE_GRANTED"
+    save_state(state)
     spec = {"experiment_id": exp_id, "cmd": _experiment_command(cand, stage, policy_hint),
-            "cwd": str(ROOT), "log_path": str(log_path)}
+            "cwd": str(ROOT), "log_path": str(log_path), "intent": dict(rec)}
     try:
         handle = _supervisor().start(spec)
         rec["pid"] = handle.get("pid")
         rec["pgid"] = handle.get("pgid")
+        rec["process_start_epoch"] = handle.get("process_start_epoch")
         rec["started_utc"] = handle.get("started_utc") or rec["started_utc"]
         rec["started_epoch"] = handle.get("started_epoch")
         rec["state"] = "PROCESS_STARTED"
@@ -2616,13 +2732,11 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         rec["state"] = "PROCESS_LOST"
         rec["spawn_error"] = repr(exc)[:400]
         log("experiment spawn failed %s: %r" % (exp_id, exc))
-    state.setdefault("experiments", {})[exp_id] = rec
-    cand["active_experiment_id"] = exp_id
-    ln = _lane(state, lane_id)
-    ln["active_experiment_ids"] = sorted(set((ln.get("active_experiment_ids") or []) + [exp_id]))
+    save_state(state)
     log_event(state, "experiment_started", candidate_id=cid, code_sha=sha, stage=stage,
               experiment_id=exp_id, pid=rec.get("pid"), attempt=attempt, lane_id=lane_id,
-              deadline_epoch=rec.get("deadline_epoch"))
+              deadline_epoch=rec.get("deadline_epoch"),
+              process_start_epoch=rec.get("process_start_epoch"))
     return rec
 
 
@@ -2798,49 +2912,70 @@ def _poll_experiments(state):
     for eid, rec in list(exps.items()):
         if not isinstance(rec, dict):
             continue
+        if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
+            continue
         if rec.get("state") in ("CREATED", "RESOURCE_WAIT", "RESOURCE_GRANTED",
                                 "PROCESS_STARTED", "RUNNING"):
             dl = rec.get("deadline_epoch")
             if dl and now > float(dl):
-                dead = sup.cancel(eid, grace=2.0)
-                rec["timeout_confirmed_dead"] = bool(dead)
-                events.append({"event": "exited", "experiment_id": eid, "rc": 124,
-                               "timed_out": True, "finished_epoch": now, "pid_gone": True})
+                dead = sup.cancel(eid, grace=2.0,
+                                  expected_start_epoch=rec.get("process_start_epoch"))
+                if dead:
+                    rec["timeout_confirmed_dead"] = True
+                    events.append({"event": "exited", "experiment_id": eid, "rc": 124,
+                                   "timed_out": True, "finished_epoch": now, "pid_gone": True})
+                else:
+                    rec["timeout_confirmed_dead"] = False
+                    _quarantine_experiment(state, rec, "timeout_cancel_unconfirmed")
     for ev in events:
         eid = ev.get("experiment_id")
         rec = (state.get("experiments") or {}).get(eid)
         if not isinstance(rec, dict):
             continue
-        if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
-                                "QUARANTINED", "TIMEOUT"):
+        if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
             continue
         rec["finished_utc"] = utc()
-        rec["rc"] = ev.get("rc")
         if ev.get("cancelled") or rec.get("state") == "CANCELLED":
+            rec["state"] = "CANCELLED"
+            rec["completion_handled"] = True
             _deactivate_experiment(state, None, rec, terminal_state="CANCELLED")
             continue
-        rec["state"] = "PROCESS_EXITED"
         cid = rec.get("candidate_id")
         cand = (state.get("candidates") or {}).get(cid)
+        stage = rec.get("stage")
         if not isinstance(cand, dict):
             rec["state"] = "RESULT_INVALID"
+            rec["completion_handled"] = True
             continue
-        stage = rec.get("stage")
+        rc = ev.get("rc")
+        if rc is None:
+            if ev.get("attached"):
+                rc, ver = _attached_exit_rc(cand, stage)
+                rec["rc_source"] = "attached_result_identity_verification"
+                rec["attached_exit_verification"] = ver
+                if ev.get("pid_reused"):
+                    rec["pid_reused_detected"] = True
+            else:
+                rc = -1
+                rec["rc_source"] = "missing_rc_fail_closed"
+        rec["rc"] = rc
+        rec["state"] = "PROCESS_EXITED"
+        rec["completion_handled"] = True
         try:
             if stage == "10ep":
-                _finish_stage10_experiment(state, cand, rec, ev.get("rc"),
+                _finish_stage10_experiment(state, cand, rec, rc,
                                            timed_out=bool(ev.get("timed_out")))
-                if rec.get("state") != "GATE_EVALUATED":
+                if rec.get("state") not in ("GATE_EVALUATED", "INFRA_RETRYING", "TIMEOUT"):
                     after = cand.get("status")
                     rec["state"] = ("GATE_EVALUATED"
                                     if after in ("stage30_running", "stage10_failed",
                                                  "stage10_sync_pending", "accepted")
                                     else "RESULT_INVALID")
             elif stage in ("30ep", "200ep"):
-                _finish_validation_experiment(state, cand, stage, rec, ev.get("rc"),
+                _finish_validation_experiment(state, cand, stage, rec, rc,
                                               timed_out=bool(ev.get("timed_out")))
             else:
-                rec["state"] = "RESULT_INVALID"
+                rec["state"] = "QUARANTINED"
         except Exception as exc:  # noqa: BLE001
             log("experiment completion handling error %s: %r" % (eid, exc))
             rec["state"] = "RESULT_INVALID"
@@ -2853,60 +2988,144 @@ def _poll_experiments(state):
 
 
 def _reconcile_experiment_handles(state):
-    """Startup recovery for persisted Experiment Handles (no blind restart)."""
+    """Startup recovery for persisted Experiment Handles + spawn fact files.
+
+    Covers the spawn->state-commit crash window via durable launch intent
+    (Handle written before spawn) and supervisor fact files
+    (experiments/<id>.handle.json).  Fail-closed: an alive process whose
+    identity cannot be verified is QUARANTINED, never attached/killed/restarted.
+    """
     sup = _supervisor()
-    for eid, rec in list((state.get("experiments") or {}).items()):
+    facts = _load_experiment_facts()
+    exps = state.setdefault("experiments", {})
+    # Adopt orphan facts: process spawned but its Handle never reached state.json.
+    for eid, fact in facts.items():
+        if eid in exps and isinstance(exps.get(eid), dict):
+            continue
+        cid = fact.get("candidate_id")
+        cand = (state.get("candidates") or {}).get(cid)
+        if not isinstance(cand, dict):
+            exps[eid] = {"experiment_id": eid, "candidate_id": cid, "stage": fact.get("stage"),
+                         "state": "QUARANTINED",
+                         "quarantine_reason": "orphan_fact_unknown_candidate",
+                         "quarantined_utc": utc(), "pid": fact.get("pid"),
+                         "process_start_epoch": fact.get("process_start_epoch"),
+                         "created_epoch": fact.get("created_epoch")}
+            log_event(state, "experiment_quarantined", candidate_id=cid, stage=fact.get("stage"),
+                      experiment_id=eid, reason="orphan_fact_unknown_candidate")
+            continue
+        rec = _fact_intent_fields(fact)
+        rec["experiment_id"] = eid
+        if not rec.get("lane_id"):
+            rec["lane_id"] = _lane_of_candidate(state, cand)
+        if fact.get("state") == "SPAWNING" and not fact.get("pid"):
+            rec["state"] = "CREATED"
+            rec["pid"] = None
+        else:
+            rec["state"] = "PROCESS_STARTED"
+        exps[eid] = rec
+        if not cand.get("active_experiment_id"):
+            cand["active_experiment_id"] = eid
+        try:
+            ln = _lane(state, rec["lane_id"])
+            ln["active_experiment_ids"] = sorted(set((ln.get("active_experiment_ids") or []) + [eid]))
+        except Exception:
+            pass
+        log_event(state, "experiment_orphan_adopted", candidate_id=cid, stage=rec.get("stage"),
+                  experiment_id=eid, pid=rec.get("pid"))
+    for eid, rec in list(exps.items()):
         if not isinstance(rec, dict):
             continue
-        if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
-                                "QUARANTINED", "TIMEOUT"):
+        if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
             continue
-        pid = rec.get("pid")
         cid = rec.get("candidate_id")
         cand = (state.get("candidates") or {}).get(cid)
         if not isinstance(cand, dict):
             rec["state"] = "QUARANTINED"
+            rec["quarantine_reason"] = "candidate_missing"
+            rec["quarantined_utc"] = utc()
+            rec["completion_handled"] = True
+            log_event(state, "experiment_quarantined", candidate_id=cid, stage=rec.get("stage"),
+                      experiment_id=eid, reason="candidate_missing")
             continue
         stage = rec.get("stage")
+        if stage not in ("10ep", "30ep", "200ep"):
+            _quarantine_experiment(state, rec, "unknown_stage")
+            continue
+        fact = facts.get(eid) or {}
+        pid = rec.get("pid")
+        start_epoch = rec.get("process_start_epoch")
+        if not pid and fact.get("pid"):
+            pid = fact.get("pid")
+            rec["pid"] = pid
+            rec["pgid"] = rec.get("pgid") or fact.get("pgid") or pid
+            rec["process_start_epoch"] = fact.get("process_start_epoch")
+            rec["started_utc"] = rec.get("started_utc") or fact.get("started_utc")
+            rec["started_epoch"] = rec.get("started_epoch") or fact.get("started_epoch")
+            rec["state"] = "PROCESS_STARTED"
+            start_epoch = rec.get("process_start_epoch")
+            log_event(state, "experiment_adopted_from_fact", candidate_id=cid, stage=stage,
+                      experiment_id=eid, pid=pid)
+        rc = None
         if not pid:
-            # Cannot determine process state -> fail closed, do not auto-restart.
-            rec["state"] = "QUARANTINED"
-            cand["status"] = "experiment_quarantined"
-            cand["failure_reason"] = "experiment %s has no pid; state unknown" % eid
-            _lane_error_set(state, _lane_of_candidate(state, cand), cid, stage or "10ep",
-                            "QUARANTINED", cand["failure_reason"], evidence_ref=None)
-            log_event(state, "experiment_quarantined", candidate_id=cid, stage=stage,
-                      experiment_id=eid, reason="missing_pid")
-            continue
-        if ES.pid_alive(pid):
-            sup.attach(rec)
-            rec["state"] = "RUNNING"
-            rec["reattached_utc"] = utc()
-            log_event(state, "experiment_reattached", candidate_id=cid, stage=stage,
-                      code_sha=rec.get("candidate_sha"), experiment_id=eid, pid=pid)
-            continue
-        # Process confirmed dead: consume complete result if present, else infra retry.
-        if stage == "10ep":
-            res = stage10_gate_artifact(cand.get("candidate_sha"))
+            if rec.get("state") == "PROCESS_LOST":
+                rc = -1
+                rec["state"] = "PROCESS_EXITED"
+                rec["rc"] = -1
+                rec["rc_source"] = "spawn_failed_before_process"
+            else:
+                reason = "missing_pid_and_fact"
+                if fact.get("state") == "SPAWNING":
+                    reason = "spawn_state_unknown_fact_spawning"
+                elif fact:
+                    reason = "missing_pid_with_fact"
+                _quarantine_experiment(state, rec, reason)
+                continue
         else:
-            res = _validation_result_artifact(cand, stage)
-        rec["state"] = "PROCESS_EXITED"
-        rec["rc"] = 0 if (isinstance(res, dict) and res.get("ok")) else -1
+            ident_state = ES.pid_identity_state(pid, start_epoch)
+            if ident_state == "alive_match":
+                att = sup.attach(rec)
+                if att.get("ok"):
+                    rec["state"] = "RUNNING"
+                    rec["reattached_utc"] = utc()
+                    log_event(state, "experiment_reattached", candidate_id=cid, stage=stage,
+                              code_sha=rec.get("candidate_sha"), experiment_id=eid, pid=pid,
+                              process_start_epoch=start_epoch)
+                else:
+                    _quarantine_experiment(state, rec, "attach_failed:%s" % att.get("reason"))
+                continue
+            if ident_state == "unknown":
+                _quarantine_experiment(state, rec, "process_identity_unverifiable")
+                continue
+            if ident_state == "alive_mismatch":
+                rec["pid_reused_detected"] = True
+                log_event(state, "experiment_pid_reused", candidate_id=cid, stage=stage,
+                          experiment_id=eid, pid=pid, process_start_epoch=start_epoch)
+            # dead or PID reused: original process is gone; consume verified result or retry infra.
+            rc, ver = _attached_exit_rc(cand, stage)
+            rec["state"] = "PROCESS_EXITED"
+            rec["rc"] = rc
+            rec["rc_source"] = "reconcile_result_identity_verification"
+            rec["attached_exit_verification"] = ver
+        if rc is None:
+            rc = -1
         try:
             if stage == "10ep":
-                _finish_stage10_experiment(state, cand, rec, rec["rc"], timed_out=False)
-                if rec.get("state") != "GATE_EVALUATED":
+                _finish_stage10_experiment(state, cand, rec, rc, timed_out=False)
+                if rec.get("state") not in ("GATE_EVALUATED", "INFRA_RETRYING", "TIMEOUT"):
                     rec["state"] = "RESULT_INVALID"
             elif stage in ("30ep", "200ep"):
-                _finish_validation_experiment(state, cand, stage, rec, rec["rc"], timed_out=False)
+                _finish_validation_experiment(state, cand, stage, rec, rc, timed_out=False)
             else:
                 rec["state"] = "QUARANTINED"
         except Exception as exc:  # noqa: BLE001
             log("experiment reconcile handling error %s: %r" % (eid, exc))
             rec["state"] = "RESULT_INVALID"
+        rec["completion_handled"] = True
         _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
         log_event(state, "experiment_reconciled", candidate_id=cid, stage=stage,
-                  experiment_id=eid, rc=rec.get("rc"), result_present=bool(isinstance(res, dict) and res.get("ok")))
+                  experiment_id=eid, rc=rec.get("rc"),
+                  attached_exit_verification=rec.get("attached_exit_verification"))
     save_state(state)
 
 
@@ -3726,7 +3945,8 @@ def validate_step(state, cand, stage):
     if eid:
         rec = (state.get("experiments") or {}).get(eid)
         if isinstance(rec, dict) and rec.get("state") not in (
-                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED", "TIMEOUT"):
+                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED",
+                "TIMEOUT", "INFRA_RETRYING"):
             return False
         cand.pop("active_experiment_id", None)
     ra = float(cand.get("retry_after_epoch") or 0)
@@ -3780,14 +4000,7 @@ def _finish_validation_experiment(state, cand, stage, exp_rec, rc, timed_out=Fal
             res_obj = None
         if (isinstance(res_obj, dict) and res_obj.get("ok")
                 and res_obj.get("candidate_sha") == sha and res_obj.get("stage") == stage):
-            try:
-                seeds = [int(x) for x in (res_obj.get("seeds") or C.CFG["stages"][stage]["seeds"])]
-                ident, man = _expected_experiment_identity(sha, stage, res_obj.get("variant"), seeds)
-                identity_ok = (res_obj.get("manifest_sha256") == man.get("manifest_sha256")
-                               and bool(res_obj.get("experiment_identity_hash"))
-                               and res_obj.get("experiment_identity_hash") == ident.get("identity_hash"))
-            except Exception:
-                identity_ok = False
+            identity_ok = _validation_result_identity_ok(cand, stage, res_obj)
             if not identity_ok:
                 res_obj["ok"] = False
                 res_obj["failure_class"] = R.IDENTITY_INVALID
@@ -4207,19 +4420,24 @@ def _enter_recovery_required(state, reason, audit=None):
 
 
 def _cancel_active_experiments_for_stop(state):
-    """Stop: cancel all active experiments and persist recovery facts."""
+    """Stop: cancel all active experiments; unconfirmed kill => QUARANTINED."""
     try:
         sup = _supervisor()
         for eid, rec in list((state.get("experiments") or {}).items()):
             if not isinstance(rec, dict):
                 continue
-            if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
-                                    "QUARANTINED", "TIMEOUT"):
+            if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
                 continue
-            dead = sup.cancel(eid, grace=2.0)
-            rec["state"] = "CANCELLED"
-            rec["cancel_confirmed_dead"] = bool(dead)
-            rec["cancelled_utc"] = utc()
+            dead = sup.cancel(eid, grace=2.0,
+                              expected_start_epoch=rec.get("process_start_epoch"))
+            if dead:
+                rec["state"] = "CANCELLED"
+                rec["cancel_confirmed_dead"] = True
+                rec["cancelled_utc"] = utc()
+                rec["completion_handled"] = True
+            else:
+                rec["cancel_confirmed_dead"] = False
+                _quarantine_experiment(state, rec, "stop_cancel_unconfirmed")
         save_state(state)
     except Exception as exc:  # noqa: BLE001
         log("cancel active experiments warning: %r" % (exc,))
@@ -4280,7 +4498,8 @@ def _step_lane(state, lane_id):
         _eid = cand.get("active_experiment_id")
         _rec = (state.get("experiments") or {}).get(_eid) if _eid else None
         if not (isinstance(_rec, dict) and _rec.get("state") not in (
-                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED", "TIMEOUT")):
+                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED",
+                "TIMEOUT", "INFRA_RETRYING")):
             _launch_stage10_experiment(state, cand)
     elif st == "stage10_verify_retry":
         ra = float(cand.get("retry_after_epoch") or 0)

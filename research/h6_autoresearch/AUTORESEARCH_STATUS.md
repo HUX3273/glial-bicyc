@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T03:31:33Z
+Generated (snapshot): 2026-12-25T03:33:44Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-25T03:30:57Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-25T03:32:27Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `54cf797843f9` |
+| last_verified_live_commit (previous) | `0b6f38c3a104` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -30,20 +30,20 @@ Generated (snapshot): 2026-12-25T03:31:33Z
 | candidate_code_sha | `d7aef4ab181d619e3519b168532bf6148a91dcdd` |
 | direction / hypothesis | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum / A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. A |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T01:55:06Z", "candidate": "C036", "decision_id": "D0047", "evidence_commit": "2952f13c1781a45ee49860056b5ef8cf67695a21", "gate_pass": false, "gate_policy": "v3_strict", "stage": "30ep", "vector": {"P0.d_A_inc": 0.26818650793649823, "P0.d_A_last": 0.01999999999999602, "P0.d_F_last": -0.4299999999999997, "P3.d_A_inc": 0.3458424192336693, "P3.d_A_last": 1.3499999999999979, "P3.d_F_last": 0.27999999999999936}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `2952f13c1781` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `d7aef4ab181d` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `d7aef4ab181d` |  |
 
 ## Recent candidate outcomes
 
@@ -117,22 +117,22 @@ Generated (snapshot): 2026-12-25T03:31:33Z
 | D0046 | 2026-12-25T01:02:53Z | C036 | 10ep | STAGE_PASSED | 6 | `e140d6b95079` |
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 
-## Latest events (last 12 of 2623)
+## Latest events (last 12 of 2629)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17045 | 2026-12-25T02:17:26Z | EVOLVE_TASK_WAITING | C037 | 10ep | None | WAITING |
-| 17046 | 2026-12-25T02:58:03Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
-| 17047 | 2026-12-25T02:58:03Z | POSTMORTEM_RECORDED | C036 | 30ep | None | KNOWLEDGE_APPENDED |
-| 17048 | 2026-12-25T02:58:03Z | AGENT_OUTPUT_RECEIVED | C037 | 10ep | None | structured_output |
-| 17049 | 2026-12-25T02:58:36Z | CANDIDATE_CODE_COMMITTED | C037 | 10ep | None | IMPLEMENTATION_READY |
-| 17050 | 2026-12-25T02:58:55Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
 | 17051 | 2026-12-25T02:58:55Z | STATE_TRANSITION | C037 | 10ep | None | RUNNING_10EP |
 | 17052 | 2026-12-25T02:58:55Z | CELL_QUEUED | C037 | 10ep | P0_s0 | QUEUED |
 | 17053 | 2026-12-25T02:58:55Z | CELL_STARTED | C037 | 10ep | P0_s0 | RUNNING |
 | 17054 | 2026-12-25T02:58:55Z | CELL_QUEUED | C037 | 10ep | P3_s0 | QUEUED |
 | 17055 | 2026-12-25T02:58:55Z | CELL_STARTED | C037 | 10ep | P3_s0 | RUNNING |
 | 17056 | 2026-12-25T02:58:55Z | STAGE_STARTED | C037 | 10ep | None | RUNNING |
+| 17057 | 2026-12-25T03:33:44Z | STATE_TRANSITION | C037 | 10ep | None | FINALIZING_10EP |
+| 17058 | 2026-12-25T03:33:44Z | CELL_COMPLETED | C037 | 10ep | P0_s0 | COMPLETED |
+| 17059 | 2026-12-25T03:33:44Z | CELL_COMPLETED | C037 | 10ep | P3_s0 | COMPLETED |
+| 17060 | 2026-12-25T03:33:44Z | STAGE_FINALIZED | C037 | 10ep | None | metrics_computed |
+| 17061 | 2026-12-25T03:33:44Z | STATE_TRANSITION | C037 | 10ep | None | ARCHIVING_10EP |
+| 17062 | 2026-12-25T03:33:44Z | EVIDENCE_GENERATING | C037 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

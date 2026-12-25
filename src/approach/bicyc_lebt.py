@@ -54,6 +54,7 @@ from approach.bicyc import Appr as OfficialAppr
 # NameError inside _adapt_routed crashed every lebt run at task 1).
 from approach.bicyc import loss_ac
 from approach.pgq_state import cloud_shape_stats
+from approach import pgq_state
 from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
@@ -65,6 +66,15 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+
+
+def _c038_race_enabled(appr) -> bool:
+    """RACE is isolated to the H6-AR variant with the C038 config flag on."""
+    if str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR":
+        return False
+    hooks = getattr(appr, "_h6_hooks", None)
+    cfg = getattr(hooks, "cfg", None)
+    return bool(cfg is not None and getattr(cfg, "use_amap_residual_closure", False))
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -816,6 +826,19 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        # C038 RACE: one post-training raw-adapter boundary residual pass
+        # (H6-AR + use_amap_residual_closure only; off path allocates nothing).
+        _race_enabled = _c038_race_enabled(self)
+        _race_residual = None
+        _race_shape_stats = {}
+        _race_boundary_stats = {}
+        if _race_enabled:
+            _race_R, _race_boundary_stats = pgq_state.collect_boundary_residual(
+                self, adapter, trn_loader)
+            _race_closure = pgq_state.compute_residual_closure(
+                _race_R, top_k=8, beta=0.5)
+            _race_residual = _race_closure
+            _race_shape_stats = _race_closure["stats"]
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = adapter(self.means)
@@ -824,22 +847,46 @@ class Appr(OfficialAppr):
                 _shapes = []
                 _jit = 0
                 _fb = 0
+                _race_records = []
                 for c in range(self.means.size(0)):
                     samples_new, _pmeta = _pgq.map_class(
                         c, old_means[c], old_covs[c], adapter, self.device)
                     _shapes.append(cloud_shape_stats(samples_new))
                     _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                     _fb += int(bool(_pmeta.get("fallback")))
-                    mu_new = samples_new.mean(0)
-                    cov_new = torch.cov(samples_new.T)
-                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    mu_Q = samples_new.mean(0)
+                    cov_raw_new = torch.cov(samples_new.T)
+                    if _race_enabled:
+                        mu_new, Sigma_race, _race_stats = pgq_state.apply_race_moments(
+                            mu_Q, cov_raw_new,
+                            _race_residual["r_bar"], _race_residual["Sigma_aug"],
+                            mean_gain=0.25, gamma=0.05)
+                        if _race_shape_stats.get("c038_race_zero_skip", 0):
+                            # Numerical no-op must preserve exact parent state.
+                            mu_new = mu_Q
+                            Sigma_race = cov_raw_new
+                    else:
+                        mu_new = mu_Q
+                        Sigma_race = cov_raw_new
+                        _race_stats = {}
+                    cov_new = self.shrink_cov(Sigma_race, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
                     # that exact semantics here (no new state-write behaviour).
-                _pgq.record_task(int(t), "adapt", {
+                    if _race_enabled:
+                        _race_rec = dict(_race_stats)
+                        _race_rec.update(_race_shape_stats)
+                        _race_rec.update(_race_boundary_stats)
+                        _race_rec["c038_race_class"] = int(c)
+                        _race_rec["c038_race_applied"] = int(_race_enabled)
+                        _race_rec["c038_race_finite_after"] = int(
+                            _race_enabled and bool(torch.isfinite(self.means[c]).all())
+                            and bool(torch.isfinite(self.covs[c]).all()))
+                        _race_records.append(_race_rec)
+                _adapt_extra = {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
@@ -849,7 +896,10 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
-                })
+                }
+                if _race_enabled:
+                    _adapt_extra.update(pgq_state.aggregate_race(_race_records))
+                _pgq.record_task(int(t), "adapt", _adapt_extra)
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)
@@ -1487,12 +1537,26 @@ class Appr(OfficialAppr):
                     linear_D=None)
             except Exception as _cov_e:  # diagnostics never break training
                 print(f"[h6-telemetry] adapt task {t} skipped: {_cov_e!r}", flush=True)
+        # C038 RACE: one post-training raw-adapter boundary residual pass
+        # (H6-AR + use_amap_residual_closure only; off path allocates nothing).
+        _race_enabled = _c038_race_enabled(self)
+        _race_residual = None
+        _race_shape_stats = {}
+        _race_boundary_stats = {}
+        if _race_enabled:
+            _race_R, _race_boundary_stats = pgq_state.collect_boundary_residual(
+                self, adapter, trn_loader)
+            _race_closure = pgq_state.compute_residual_closure(
+                _race_R, top_k=8, beta=0.5)
+            _race_residual = _race_closure
+            _race_shape_stats = _race_closure["stats"]
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = A_g(self.means)
             if self.adaptation_strategy in ("full", "diag"):
                 _t0 = time.time() if _pgq is not None else 0.0
                 _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
+                _race_records = []
                 for c in range(self.means.size(0)):
                     if _pgq is not None:
                         # R341: PGQ persistent cloud or matched QMC-GC
@@ -1507,9 +1571,22 @@ class Appr(OfficialAppr):
                         dist = self._safe_mvn(old_means[c], old_covs[c])
                         samples = dist.sample((self.N,))
                         samples_new = A_g(samples)
-                    mu_new = samples_new.mean(0)
+                    mu_Q = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
-                    cov_new = self.shrink_cov(cov_raw_new, self.shrink)
+                    if _race_enabled:
+                        mu_new, Sigma_race, _race_stats = pgq_state.apply_race_moments(
+                            mu_Q, cov_raw_new,
+                            _race_residual["r_bar"], _race_residual["Sigma_aug"],
+                            mean_gain=0.25, gamma=0.05)
+                        if _race_shape_stats.get("c038_race_zero_skip", 0):
+                            # Numerical no-op must preserve exact parent state.
+                            mu_new = mu_Q
+                            Sigma_race = cov_raw_new
+                    else:
+                        mu_new = mu_Q
+                        Sigma_race = cov_raw_new
+                        _race_stats = {}
+                    cov_new = self.shrink_cov(Sigma_race, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
                     # CYCLE-03 / C004: hop/sample-aware covariance shrinkage on the
@@ -1539,6 +1616,16 @@ class Appr(OfficialAppr):
                         cov_new = _shrunk_cov
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
+                    if _race_enabled:
+                        _race_rec = dict(_race_stats)
+                        _race_rec.update(_race_shape_stats)
+                        _race_rec.update(_race_boundary_stats)
+                        _race_rec["c038_race_class"] = int(c)
+                        _race_rec["c038_race_applied"] = int(_race_enabled)
+                        _race_rec["c038_race_finite_after"] = int(
+                            _race_enabled and bool(torch.isfinite(self.means[c]).all())
+                            and bool(torch.isfinite(self.covs[c]).all()))
+                        _race_records.append(_race_rec)
                     # hop counter is a general per-class age signal (used by C004's
                     # shrink and C006's Bayes temperature).  Maintain it for every
                     # enabled h6 variant; legacy has no hooks and skips this entirely.
@@ -1584,7 +1671,7 @@ class Appr(OfficialAppr):
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
             if _pgq is not None:
-                _pgq.record_task(int(t), "adapt", {
+                _adapt_extra = {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
                     "transport_wall_sec": float(time.time() - _t0),
@@ -1594,7 +1681,10 @@ class Appr(OfficialAppr):
                     "mapped_skew_absmax_max": float(np.max([x["skew_absmax"] for x in _pgq_shapes])),
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
-                })
+                }
+                if _race_enabled:
+                    _adapt_extra.update(pgq_state.aggregate_race(_race_records))
+                _pgq.record_task(int(t), "adapt", _adapt_extra)
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

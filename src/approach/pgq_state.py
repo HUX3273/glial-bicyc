@@ -608,3 +608,214 @@ class QuadratureState:
             "quadrature_seed": int(self.seed),
             "timestamp": time.time(),
         }
+
+
+# ============================================================================
+# C038 RACE: Residual-Augmented Closure for Gaussian transport (state only)
+#
+# Post-training state-estimation helpers.  None of these functions touches
+# any learned parameter, optimizer, loss, RNG or persistent state; the target
+# residual is measured on the CURRENT training features only, once per
+# adaptation boundary, under no-grad.  Diagnostics are returned as compact
+# scalars and never read by the algorithm.
+# ============================================================================
+
+@torch.no_grad()
+def collect_boundary_residual(appr, adapter, trn_loader):
+    """Collect ``R = adapter(old_model(x)) - model(x)`` once per boundary.
+
+    Iterates the complete current training dataset in deterministic order
+    (``shuffle=False, drop_last=False``, same batch size / workers).  The raw
+    (unwrapped) adapter must already be in eval mode; ``model`` and
+    ``old_model`` are the frozen inference maps used to train it.  Returns
+    ``(R, stats)`` with ``R`` of shape ``[M, S]`` (float32) and compact scalar
+    statistics.  Fails closed on missing old_model, training-mode adapter,
+    wrong shapes, non-finite residuals or incomplete dataset coverage.
+    """
+    if getattr(appr, "old_model", None) is None:
+        raise RuntimeError("RACE requires the boundary old_model")
+    if bool(getattr(adapter, "training", False)):
+        raise RuntimeError("RACE requires the raw adapter in eval mode")
+    dataset = trn_loader.dataset
+    loader = torch.utils.data.DataLoader(
+        dataset,
+        batch_size=trn_loader.batch_size,
+        num_workers=trn_loader.num_workers,
+        shuffle=False,
+        drop_last=False,
+    )
+    residual_parts = []
+    sum_squared = 0.0
+    sum_abs = 0.0
+    count = 0
+    for images, _targets in loader:
+        images = images.to(appr.device, non_blocking=True)
+        z_old = appr.old_model(images).detach()
+        z_new = appr.model(images).detach()
+        mapped = adapter(z_old).detach()
+        residual = mapped - z_new
+        if residual.ndim != 2 or residual.shape[1] != appr.S:
+            raise RuntimeError("RACE residual must be [B,S]")
+        if not torch.isfinite(residual).all():
+            raise FloatingPointError("non-finite RACE boundary residual")
+        residual_parts.append(residual.float())
+        sum_squared += float(residual.float().pow(2).sum())
+        sum_abs += float(residual.float().abs().sum())
+        count += int(residual.shape[0])
+    if count != len(dataset) or count <= 1:
+        raise RuntimeError("RACE requires every current training sample exactly once and M>1")
+    R = torch.cat(residual_parts, dim=0)
+    if R.shape != (count, appr.S):
+        raise RuntimeError("RACE concatenated residual shape mismatch")
+    stats = {
+        "c038_race_boundary_samples": int(count),
+        "c038_race_boundary_residual_rms": (sum_squared / float(count * appr.S)) ** 0.5,
+        "c038_race_boundary_residual_norm": sum_squared ** 0.5,
+        "c038_race_boundary_residual_absmean": sum_abs / float(count * appr.S),
+    }
+    return R, stats
+
+
+@torch.no_grad()
+def compute_residual_closure(R, top_k=8, beta=0.5):
+    """Residual mean and retained-trace-preserving covariance augmentation.
+
+    With float64 residual covariance ``Sigma_R = U diag(v) U^T`` (descending),
+    top ``r = min(top_k, D)`` retained eigenvalues ``v`` and mean ``bar_v``:
+    ``a_j = max(0, 1 + beta*(v_j/bar_v - 1))``, ``Z = sum(a*v)``,
+    ``w_j = a_j * bar_v * r / Z`` and ``Sigma_aug = U_r diag(w*v) U_r^T``
+    (no 1/r factor).  Therefore ``sum(w*v) = sum(v) = trace_R =
+    tr(Sigma_aug)`` and ``Sigma_aug`` is PSD.  Zero retained energy gives
+    ``Sigma_aug = 0`` and ``zero_skip = 1``.  Full-D trace and tail trace are
+    diagnostic-only scalars.  Fails closed on non-finite inputs or materially
+    negative eigenvalues.
+    """
+    if R.ndim != 2 or R.shape[0] <= 1 or R.shape[1] < 1:
+        raise ValueError("R must be [M,D] with M>1,D>0")
+    if not torch.isfinite(R).all():
+        raise FloatingPointError("non-finite residual")
+    if top_k < 1 or beta < 0:
+        raise ValueError("top_k>=1 and beta>=0 required")
+    R64 = R.detach().to(dtype=torch.float64)
+    r_bar = R64.mean(dim=0)
+    centered = R64 - r_bar.unsqueeze(0)
+    Sigma_R = (centered.t() @ centered) / float(R.shape[0] - 1)
+    Sigma_R = 0.5 * (Sigma_R + Sigma_R.t())
+    if not torch.isfinite(Sigma_R).all():
+        raise FloatingPointError("non-finite residual covariance")
+    eigvals, U = torch.linalg.eigh(Sigma_R)
+    if not (torch.isfinite(eigvals).all() and torch.isfinite(U).all()):
+        raise FloatingPointError("non-finite residual eigendecomposition")
+    eigvals = torch.flip(eigvals, dims=[0])
+    U = torch.flip(U, dims=[1])
+    lambda_max = float(eigvals[0])
+    negative_min = float(eigvals[-1])
+    if negative_min < -1e-10 * max(1.0, abs(lambda_max)):
+        raise FloatingPointError("materially negative residual eigenvalue")
+    r = min(int(top_k), int(R.shape[1]))
+    v = eigvals[:r].clamp_min(0.0)
+    U_r = U[:, :r]
+    trace_R = float(v.sum())  # retained top-r trace
+    trace_full = float(eigvals.clamp_min(0.0).sum())  # diagnostic only
+    tail_trace = trace_full - trace_R  # diagnostic only
+    bar_v = trace_R / float(r)
+    zero_skip = int(bar_v <= 1e-12)
+    if zero_skip:
+        Sigma_aug = torch.zeros_like(Sigma_R)
+        w = torch.ones_like(v)
+        normalization = 0.0
+    else:
+        a = (1.0 + float(beta) * (v / bar_v - 1.0)).clamp_min(0.0)
+        normalization = float((a * v).sum())
+        if normalization <= 1e-20:
+            raise FloatingPointError("invalid residual gain normalization")
+        w = a * (bar_v * float(r) / normalization)
+        Sigma_aug = (U_r * (w * v).unsqueeze(0)) @ U_r.t()
+        Sigma_aug = 0.5 * (Sigma_aug + Sigma_aug.t())
+    if not torch.isfinite(Sigma_aug).all():
+        raise FloatingPointError("non-finite residual augmentation")
+    trace_aug = float(torch.diagonal(Sigma_aug).sum())
+    if abs(trace_aug - trace_R) > 1e-6 * max(1.0, trace_R):
+        raise FloatingPointError("RACE residual trace was not conserved")
+    return {
+        "r_bar": r_bar,
+        "Sigma_R": Sigma_R,
+        "Sigma_aug": Sigma_aug,
+        "weights": w,
+        "stats": {
+            "c038_race_zero_skip": int(zero_skip),
+            "c038_race_residual_trace": trace_R,
+            "c038_race_residual_trace_full": trace_full,
+            "c038_race_residual_tail_trace": tail_trace,
+            "c038_race_augmented_trace": trace_aug,
+            "c038_race_svd_eig_min": float(v[-1]),
+            "c038_race_svd_eig_max": float(v[0]),
+            "c038_race_svd_rank": int(r),
+            "c038_race_gain_normalization": normalization,
+        },
+    }
+
+
+@torch.no_grad()
+def apply_race_moments(mu_Q, Sigma_Q, r_bar, Sigma_aug,
+                       mean_gain=0.25, gamma=0.05):
+    """Apply RACE to QMC-GC moments: mu* = mu_Q + g*r_bar, Sigma_RACE = Sigma_Q + gamma*Sigma_aug.
+
+    Returns ``(mu_star, Sigma_race, stats)``.  ``Sigma_Q`` itself is never
+    mutated and remains the routed ``covs_raw`` value; casts follow the stored
+    moment dtype/device.  Fails closed on shape mismatches or non-finite values.
+    """
+    if mu_Q.ndim != 1 or Sigma_Q.shape != (mu_Q.shape[0], mu_Q.shape[0]):
+        raise ValueError("invalid QMC moment shapes")
+    if r_bar.shape != mu_Q.shape or Sigma_aug.shape != Sigma_Q.shape:
+        raise ValueError("RACE residual/QMC shape mismatch")
+    if not (torch.isfinite(mu_Q).all() and torch.isfinite(Sigma_Q).all()
+            and torch.isfinite(r_bar).all() and torch.isfinite(Sigma_aug).all()):
+        raise FloatingPointError("non-finite RACE moments")
+    mu_star = mu_Q + float(mean_gain) * r_bar.to(device=mu_Q.device, dtype=mu_Q.dtype)
+    Sigma_race = Sigma_Q + float(gamma) * Sigma_aug.to(device=Sigma_Q.device, dtype=Sigma_Q.dtype)
+    Sigma_race = 0.5 * (Sigma_race + Sigma_race.t())
+    if not (torch.isfinite(mu_star).all() and torch.isfinite(Sigma_race).all()):
+        raise FloatingPointError("non-finite corrected RACE moments")
+    mean_shift = float((mu_star - mu_Q).norm())
+    cov_shift = float((Sigma_race - Sigma_Q).abs().max())
+    trace_q = float(torch.diagonal(Sigma_Q).sum())
+    trace_aug = float(torch.diagonal(Sigma_aug).sum())
+    return mu_star, Sigma_race, {
+        "c038_race_mean_shift": mean_shift,
+        "c038_race_cov_absmax": cov_shift,
+        "c038_race_mean_changed": int(mean_shift > 0.0),
+        "c038_race_cov_changed": int(cov_shift > 0.0),
+        # trace_aug == trace_R by construction, so this equals the retained residual ratio.
+        "c038_race_residual_trace_to_qmc": trace_aug / max(trace_q, 1e-12),
+        "c038_race_augmented_trace_to_qmc": (float(gamma) * trace_aug) / max(trace_q, 1e-12),
+    }
+
+
+def aggregate_race(records):
+    """Aggregate per-class RACE records into one compact boundary adapt record."""
+    if not records:
+        return {}
+
+    def total(key):
+        return int(sum(int(r.get(key, 0)) for r in records))
+
+    def mean(key):
+        return float(sum(float(r.get(key, 0.0)) for r in records) / len(records))
+
+    return {
+        "c038_race_applied_count": total("c038_race_applied"),
+        "c038_race_nonzero_count": int(len(records) - total("c038_race_zero_skip")),
+        "c038_race_mean_changed_count": total("c038_race_mean_changed"),
+        "c038_race_cov_changed_count": total("c038_race_cov_changed"),
+        "c038_race_finite_after_count": total("c038_race_finite_after"),
+        "c038_race_zero_skip_count": total("c038_race_zero_skip"),
+        "c038_race_residual_trace_to_qmc_mean": mean("c038_race_residual_trace_to_qmc"),
+        "c038_race_augmented_trace_to_qmc_mean": mean("c038_race_augmented_trace_to_qmc"),
+        "c038_race_mean_shift_absmax": max(float(r.get("c038_race_mean_shift", 0.0)) for r in records),
+        "c038_race_svd_eig_min": min(float(r.get("c038_race_svd_eig_min", 0.0)) for r in records),
+        "c038_race_svd_eig_max": max(float(r.get("c038_race_svd_eig_max", 0.0)) for r in records),
+        "c038_race_boundary_residual_norm": float(records[0].get("c038_race_boundary_residual_norm", 0.0)),
+        "c038_race_boundary_samples": int(records[0].get("c038_race_boundary_samples", 0)),
+        "c038_race_per_class": records,
+    }

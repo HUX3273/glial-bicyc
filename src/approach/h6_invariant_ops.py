@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C038 (direction C): RACE — Residual-Augmented Closure for Gaussian
+    # transport.  When enabled (H6-AR only), one post-training boundary pass
+    # over the current training features supplies the raw adapter's residual
+    # against the new-backbone target: a bounded mean correction and a PSD,
+    # retained-trace-preserving covariance augmentation are added to the
+    # stored QMC-GC moments (routed covs_raw stays Sigma_Q).  Off by default;
+    # appended last to preserve the positional dataclass layout.
+    use_amap_residual_closure: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T05:19:29Z
+Generated (snapshot): 2026-12-25T05:21:24Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T05:19:29Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T05:18:31Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T05:20:01Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b9b72b79358a` |
+| last_verified_live_commit (previous) | `02175f3c9d60` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-25T05:19:29Z
 
 | field | value |
 |---|---|
-| current_candidate | **C039** |
+| current_candidate | **C038** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `e15c7d1de77ac4e04d2696d5739d369c924338f6` |
+| direction / hypothesis | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) / A bounded correction from the final raw adapter's residual against current new-backbone targets can improve old-class Gaussian transport while preserving QMC-GC |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -119,13 +119,10 @@ Generated (snapshot): 2026-12-25T05:19:29Z
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 | D0049 | 2026-12-25T04:56:42Z | C038 | 10ep | ALGORITHM_GATE_FAILED | 6 | `426feb10b220` |
 
-## Latest events (last 12 of 2688)
+## Latest events (last 12 of 2691)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17110 | 2026-12-25T04:56:42Z | GATE_FAILED | C038 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17111 | 2026-12-25T04:56:42Z | STATE_TRANSITION | C038 | 10ep | None | EVALUATING_10EP_GATE |
-| 17112 | 2026-12-25T04:56:42Z | STATE_TRANSITION | C038 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17113 | 2026-12-25T04:56:42Z | CANDIDATE_ARCHIVED | C038 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17114 | 2026-12-25T04:56:59Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
 | 17115 | 2026-12-25T04:56:59Z | STATE_TRANSITION | C038 | 10ep | None | DESIGNING_CANDIDATE |
@@ -135,6 +132,9 @@ Generated (snapshot): 2026-12-25T05:19:29Z
 | 17119 | 2026-12-25T04:57:19Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
 | 17120 | 2026-12-25T04:57:19Z | EVOLVE_TASK_WAITING | C039 | 10ep | None | WAITING |
 | 17121 | 2026-12-25T05:00:47Z | EVOLVE_TASK_WAITING | C039 | 10ep | None | WAITING |
+| 17122 | 2026-12-25T05:21:24Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
+| 17123 | 2026-12-25T05:21:24Z | POSTMORTEM_RECORDED | C038 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17124 | 2026-12-25T05:21:24Z | AGENT_OUTPUT_RECEIVED | C039 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T06:44:00Z
+Generated (snapshot): 2026-12-25T06:46:19Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T06:44:00Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T06:43:04Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T06:44:34Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `df3a40d413ae` |
+| last_verified_live_commit (previous) | `4960d65c6ad7` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-25T06:44:00Z
 |---|---|
 | current_candidate | **C040** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `aec7be4a4e4f2d59ff76f2e94641ee3ddd8b8a00` |
+| direction / hypothesis | E/apg_long_horizon: discriminative-subspace-aware transport decay / Transport decay based on effective discriminative rank of between-class scatter eigenvalues, rather than raw class count, recovers late-chain plasticity without |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T06:44:00Z
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C038 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C039 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C040 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C040 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -120,14 +120,10 @@ Generated (snapshot): 2026-12-25T06:44:00Z
 | D0049 | 2026-12-25T04:56:42Z | C038 | 10ep | ALGORITHM_GATE_FAILED | 6 | `426feb10b220` |
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 
-## Latest events (last 12 of 2724)
+## Latest events (last 12 of 2728)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17146 | 2026-12-25T05:56:44Z | GATE_FAILED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17147 | 2026-12-25T05:56:44Z | STATE_TRANSITION | C039 | 10ep | None | EVALUATING_10EP_GATE |
-| 17148 | 2026-12-25T05:56:44Z | STATE_TRANSITION | C039 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 17149 | 2026-12-25T05:56:44Z | CANDIDATE_ARCHIVED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17150 | 2026-12-25T05:57:02Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
 | 17151 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | DESIGNING_CANDIDATE |
 | 17152 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -136,6 +132,10 @@ Generated (snapshot): 2026-12-25T06:44:00Z
 | 17155 | 2026-12-25T05:57:20Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
 | 17156 | 2026-12-25T05:57:20Z | EVOLVE_TASK_WAITING | C040 | 10ep | None | WAITING |
 | 17157 | 2026-12-25T06:17:12Z | EVOLVE_TASK_WAITING | C040 | 10ep | None | WAITING |
+| 17158 | 2026-12-25T06:45:33Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
+| 17159 | 2026-12-25T06:45:33Z | POSTMORTEM_RECORDED | C039 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17160 | 2026-12-25T06:45:33Z | AGENT_OUTPUT_RECEIVED | C040 | 10ep | None | structured_output |
+| 17161 | 2026-12-25T06:46:19Z | CANDIDATE_CODE_COMMITTED | C040 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

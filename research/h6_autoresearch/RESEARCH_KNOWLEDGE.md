@@ -12,19 +12,17 @@
 - C042 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=63e18f45e3e7 | 因果: 边界 transport-adapter 的目标把点态搬运回归 MSE(A_g(z_old),z_new) 与表示反 | 干预: 在 bicyc_lebt.Appr 增加 _pure_transport_adapter_fit_enabled（读 _h6 | 变化: 父适配损失为 L_parent(θ)=MSE(A_g(z^-),z^+)+αL_ac(A_g(Z
 - C043 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d79b64a78e74 | 因果: Pooling each transported old-class correlation halfway to  | 干预: Post-boundary rewrite of self.covs[:n_old] correlation shapes  | 变化: Sigma~_c=diag(s_c)[(1-rho)R_c+rho R_pool]diag(s_
 - C044 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a91dcbaba189 | 因果: Within-boundary Polyak-Ruppert tail EMA of adapter paramet | 干预: Snapshot/update/install EMA of boundary-local adapter inside b | 变化: theta_bar_k=beta*theta_bar_{k-1}+(1-beta)*theta_
-- C045 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C046 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C045 [stage10_running|-] sha=c5e63369d135 | 因果: The non-parametric identity-bypass Jacobian term (I - P_D) | 干预: Autograd Jacobian of the new-to-old distillation transport map | 变化: D_g^bd(x)=sg(x)+(D(x)-sg(x))P_D: forward identic
+- C046 [stage10_running|-] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C042] C042 hypothesis that removing alpha*loss_ac only from both boundary transport-adapter loops yields a variance-unbiased map that im
-- [C042] Implicit C042 assumption that a more variance-unbiased adapter objective preserves A_last while improving F_last: falsified on P0
-- [C042] Do not repeat C042's deletion of loss_ac from adapter fitting as if it were a coverage fix; it improved P0 F_last but lost P0 A_la
-- [C042] Do not repeat C041 XPAS cross-prototype angular repulsion or earlier APG scalar/rank/fraction decay, per-sample projection, moment
+- [C043] C043 hypothesis that pooling each transported old-class correlation matrix halfway toward the equal-weight cross-class pooled corr
+- [C043] C043 implicit assumption that rewriting self.covs[:n_old] after transport affects only readout estimation noise: falsified behavio
+- [C043] Do not repeat C043's cross-class pooled correlation-shape rewrite of self.covs as if it were a covariance-noise fix: it lost P0 co
+- [C043] Do not repeat C044's within-boundary adapter-parameter EMA (beta=0.95) as a transport-map variance fix: it collapsed P3 d_F_last t
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C042] Does C015's 30ep coverage collapse come mainly from old-class covariance-shape noise, class-mean transport drift, adapter-map esti
-- [C042] How much of the 10ep weakest-task tail (P0 t5/t9, P3 t8/t13/t14/t19) is acquisition-limited peak deficit versus forgetting? C015 t
-- [C042] Can the six positive deltas from C042 be retained while restoring P0 A_last and adding coverage margin, or are A_last/A_inc/F_last
+- [C043] Which of the thin-tail failures are acquisition-limited (newest task t9/t19, P3 t10/t14 introduction deficits) versus retention-li
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

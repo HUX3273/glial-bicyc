@@ -5395,3 +5395,12 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   ④ 给出 `state.json` 45 个顶层字段的 lane 归属分类全集与必须按 lane 迭代的代码点清单；
   ⑤ 给出跨 lane 只读研究注册表 schema 草案。
 - 本轮未启动 Stage 1、未安装 VNext、未修改 Controller/Runner/Prompt/实验；C040 未触碰。
+
+## 2026-12-25 15:53 — Stage 1 N-lane 安全内核改造与单 Lane 非阻塞验证（STAGE_1_PASS）
+
+- **代码分支**：`executor/h6-stage1`（自 `ar/C041-10ep` `d19df2cb` 新建），3 个独立 commit：`6663eccc`（1A Queue 事务/锁安全）、`c8899818`（1B Lane 状态模型/无损迁移/per-lane error/队列 lane/只读注册表）、`5ba6b733`（1C 异步 Experiment 监督/非阻塞主循环/持久 Handle/崩溃恢复 reattach）；已推送远端，`ls-remote` = `5ba6b733aa535f8242e4a6813db513fb2afbd071`。代码与测试（`tools/autoresearch_stage1_tests/`，31 tests）随分支入库；diffstat `d19df2cb..5ba6b733`：10 files changed, +3259/−588。
+- **交付报告**（本分支 `research/audits/stage1/`）：`STAGE1_IMPLEMENTATION_REPORT.md`、`STAGE1_QUEUE_TRANSACTION_AUDIT.md`、`STAGE1_STATE_MIGRATION_REPORT.md`、`STAGE1_ASYNC_EXPERIMENT_DESIGN.md`、`STAGE1_TEST_MATRIX.md`、`STAGE1_FAILURE_INJECTION_REPORT.md`、`STAGE1_ROLLBACK_PLAN.md`。
+- **测试**：runtime Python 3.12.6（Windows 11）**31/31 OK**（1A 13 tests 74.615s、1B 8 tests 1.377s、1C 10 tests 9.856s）；日志 `h6-worker-gate/stage1_logs/test_stage1{a,b,c}_*_final.log`；静态检查 `check_identity_pins_tree()==(True,[])`、`lifecycle.py` 0 处 `proc.wait(`/`Popen(`、0 处单例字段直接赋值、Supervisor 0 处状态写入。故障注入 27 组全部通过（含 1000 次真实多进程 submit/reclaim 交错 480/520 零冲突）。
+- **关键实现**：OS 级跨进程锁（Windows `msvcrt.locking` / POSIX `fcntl.flock`）+ 单一 `.queue.lock` 锁域 + 单调 generation 围栏 + 固定 TTL + 提交崩溃恢复（合法 output→done、非法→`.quarantine/`）；`state["lanes"]` 无损幂等迁移（真实生产 state 副本只读验证）+ legacy 只读镜像 + per-lane error 隔离 + 跨 lane 只读版本化注册表；`ExperimentSupervisor` 后台线程 `proc.wait()` + 事件队列 + attach/cancel + `state["experiments"]` 持久 Handle（`EXP-<cid>-<stage>-<attempt>-<uuid8>`，含 code_sha/config_sha256/dataset_identity/baseline_identity/experiment_identity_hash）+ deadline 超时 rc=124 + 启动恢复三态（存活 attach 不重跑 / 已死有结果消费 / 无结果 infra 重试同候选 / 无 pid QUARANTINED fail-closed）+ `NullGpuScheduler` 资源接口占位。
+- **边界**：未部署生产（生产 `glial-bicyc` 仍 `ar/C041-10ep` @ `d19df2cb`，Controller PID 57120 `RUNNING`/`IMPLEMENTING_CANDIDATE`/C041 全程未触碰）；未启用 Lane B（`lanes.enabled=["A"]`）；未启动第二 Worker；未安装 Worker Prompt VNext；未改 WorkBuddy 自动化/模型映射；未跑正式 GPU 实验；未改 Gate/canonical metrics/B0/seed policy/算法/evaluator/生产 lifecycle。UNKNOWN 留待 Stage 2–5：真实 GPU lease/磁盘 headroom、WorkBuddy 双 cwd 并发、真实远端 SSH runner 异步长跑与 sshd HUP、30/200ep 成功路径远端 Evidence 绑定重试。
+- **结论**：**STAGE_1_PASS**；停在 Stage 1，未进入 Stage 2。

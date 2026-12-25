@@ -46,4 +46,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C037 | C015 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | `d7aef4ab181d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C037.md | `397aab21d756` |
 | C038 | C015 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | `e15c7d1de77a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C038.md | `426feb10b220` |
 | C039 | C015 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | `0d53e79455da` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C039.md | `d595af556c3d` |
-| C040 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C040 | C015 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_running | `aec7be4a4e4f` | - | - | - | knowledge_archive/C040.md | `-` |

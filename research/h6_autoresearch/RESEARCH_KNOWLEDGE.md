@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=48; latest=C048; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=50; latest=C050; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C041 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=505a1652de79 | 因果: Task-local CE 只对当前任务 local_C 类的随机线性头优化未归一化特征，不惩罚新类特征与旧类原型的 | 干预: 在 bicyc_lebt_apg.Appr 覆写 distill_bidirectional：先调用 super() 得到  | 变化: 令 u_i=z_i/||z_i||，m_c=normalize(A_g(mu_c))（detac
-- C042 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=63e18f45e3e7 | 因果: 边界 transport-adapter 的目标把点态搬运回归 MSE(A_g(z_old),z_new) 与表示反 | 干预: 在 bicyc_lebt.Appr 增加 _pure_transport_adapter_fit_enabled（读 _h6 | 变化: 父适配损失为 L_parent(θ)=MSE(A_g(z^-),z^+)+αL_ac(A_g(Z
 - C043 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d79b64a78e74 | 因果: Pooling each transported old-class correlation halfway to  | 干预: Post-boundary rewrite of self.covs[:n_old] correlation shapes  | 变化: Sigma~_c=diag(s_c)[(1-rho)R_c+rho R_pool]diag(s_
 - C044 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a91dcbaba189 | 因果: Within-boundary Polyak-Ruppert tail EMA of adapter paramet | 干预: Snapshot/update/install EMA of boundary-local adapter inside b | 变化: theta_bar_k=beta*theta_bar_{k-1}+(1-beta)*theta_
 - C045 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c5e63369d135 | 因果: The non-parametric identity-bypass Jacobian term (I - P_D) | 干预: Autograd Jacobian of the new-to-old distillation transport map | 变化: D_g^bd(x)=sg(x)+(D(x)-sg(x))P_D: forward identic
 - C046 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
-- C047 [stage10_sync_pending|-] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
+- C047 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
 - C048 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
+- C049 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C050 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C045] C045's hypothesis that removing the entire feature-gradient bypass would improve terminal coverage on both protocols is falsified
@@ -23,6 +23,9 @@
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
 - [C045] Which component dominates the 30ep collapse: transported covariance drift, class-mean transport drift, adapter map error, backbone
+- [C045] Can thin coverage be lifted while all six signed deltas stay positive on both protocols simultaneously, or are A_last/A_inc/F_last
+- [C045] How large is the affine-explained fraction of the boundary feature change on real late tasks, and how large is the angular correct
+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

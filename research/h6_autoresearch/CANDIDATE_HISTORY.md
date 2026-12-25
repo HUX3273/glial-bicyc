@@ -55,3 +55,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C046 | C015 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | `52d1328fc20b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C046.md | `b7e337313742` |
 | C047 | C015 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | `6363456743f9` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C047.md | `6e7f05e4aabe` |
 | C048 | C015 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | `8e809b25315a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C048.md | `18a9081afea9` |
+| C049 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C050 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |

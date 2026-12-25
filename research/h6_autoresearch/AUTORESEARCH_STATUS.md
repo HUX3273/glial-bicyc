@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T03:34:22Z
+Generated (snapshot): 2026-12-25T03:34:52Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T03:34:22Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T03:33:27Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T03:33:57Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ec2d350400b5` |
+| last_verified_live_commit (previous) | `75312241ed88` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T03:34:22Z
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C038 | transport_composition | new | - | - | - |  |
+| C038 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -118,13 +118,10 @@ Generated (snapshot): 2026-12-25T03:34:22Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2644)
+## Latest events (last 12 of 2647)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17066 | 2026-12-25T03:34:05Z | CELL_ARCHIVED | C037 | 10ep | P0_s0 | ARCHIVED |
-| 17067 | 2026-12-25T03:34:05Z | CELL_ARCHIVED | C037 | 10ep | P3_s0 | ARCHIVED |
-| 17068 | 2026-12-25T03:34:05Z | GATE_EVALUATED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17069 | 2026-12-25T03:34:05Z | DECISION_RECORDED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17070 | 2026-12-25T03:34:05Z | GATE_FAILED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17071 | 2026-12-25T03:34:05Z | STATE_TRANSITION | C037 | 10ep | None | EVALUATING_10EP_GATE |
@@ -134,6 +131,9 @@ Generated (snapshot): 2026-12-25T03:34:22Z
 | 17075 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | DESIGNING_CANDIDATE |
 | 17076 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17077 | 2026-12-25T03:34:22Z | CANDIDATE_CREATED | C038 | 10ep | None | created |
+| 17078 | 2026-12-25T03:34:23Z | EVOLVE_TASK_QUEUED | C038 | 10ep | None | WAITING |
+| 17079 | 2026-12-25T03:34:42Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
+| 17080 | 2026-12-25T03:34:42Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

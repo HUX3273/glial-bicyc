@@ -635,6 +635,85 @@ class Appr(OfficialAppr):
                 self.lambda_bi = old_lam
         return self._distill_routed(t, base_loss, features, distiller, adapter, images)
 
+    # ---------------------------------------------------------------- C045
+    def _c045_bds_enabled(self, ctl):
+        cfg = getattr(self, "_h6_cfg", None)
+        if cfg is None:
+            hooks = getattr(self, "_h6_hooks", None)
+            cfg = getattr(hooks, "cfg", None)
+        enabled = bool(getattr(cfg, "use_bypass_detached_d_transport", False))
+        return bool(enabled and getattr(ctl, "P_D", None) is not None
+                    and torch.is_grad_enabled())
+
+    def _c045_d_transport_map(self, ctl, D_g, distiller, z_new):
+        """Return (z_old_hat, active_flag) for the new-to-old spectral map.
+
+        Flag OFF: exact parent ``D_g(z_new)`` with no extra work.  Flag ON:
+        ``x_det + (D(x) - x_det) @ P_D`` with ``x_det = z_new.detach()``; forward
+        values and distiller-parameter gradients equal the parent map, while
+        the backbone feature Jacobian drops the non-parametric ``(I - P_D)``
+        identity-bypass term and keeps only the learned-map term ``J_D @ P_D``.
+        """
+        if not (self._c045_bds_enabled(ctl) and z_new.requires_grad):
+            return D_g(z_new), False
+        from approach.h6_invariant_ops import bypass_detached_residual_map
+        P_D = ctl.P_D.detach().to(device=z_new.device, dtype=z_new.dtype)
+        d_out = distiller(z_new)
+        z_old_hat = bypass_detached_residual_map(d_out, z_new, P_D)
+        return z_old_hat, True
+
+    def _c045_record_bds_batch(self, z_old_hat, z_old, P_D):
+        with torch.no_grad():
+            e = (z_old_hat.detach() - z_old.detach()).float()
+            p = P_D.detach().float().to(device=e.device)
+            eye = torch.eye(p.shape[0], device=e.device, dtype=p.dtype)
+            i_minus_p = eye - p
+            scale = 2.0 / max(1, e.numel())
+            g_removed = (e @ i_minus_p.t()) * scale
+            g_bypass_parent_norm = float(g_removed.norm().item())
+            resid_rms = float(e.pow(2).mean().sqrt().item())
+            mse = float(e.pow(2).mean().item())
+            st = getattr(self, "_c045_bds_task_acc", None)
+            if st is None:
+                st = {"batches": 0, "mse_sum": 0.0, "removed_gnorm_sum": 0.0,
+                      "removed_gnorm_max": 0.0, "resid_rms_sum": 0.0}
+                self._c045_bds_task_acc = st
+            st["batches"] += 1
+            st["mse_sum"] += mse
+            st["removed_gnorm_sum"] += g_bypass_parent_norm
+            st["removed_gnorm_max"] = max(st["removed_gnorm_max"], g_bypass_parent_norm)
+            st["resid_rms_sum"] += resid_rms
+
+    def _c045_flush_bds_telemetry(self, t):
+        st = getattr(self, "_c045_bds_task_acc", None)
+        if not st or st.get("batches", 0) <= 0:
+            return
+        n = float(st["batches"])
+        rec = {
+            "event": "c045_bds_new2old_bypass_detach",
+            "task": int(t),
+            "active": 1,
+            "batches": int(st["batches"]),
+            "mse_mean": float(st["mse_sum"]) / n,
+            "removed_bypass_grad_norm_mean": float(st["removed_gnorm_sum"]) / n,
+            "removed_bypass_grad_norm_max": float(st["removed_gnorm_max"]),
+            "residual_rms_mean": float(st["resid_rms_sum"]) / n,
+        }
+        emit = getattr(self, "_apg_emit", None)
+        if callable(emit):
+            try:
+                emit(rec)
+            except Exception as _exc:
+                print(f"[c045-bds] telemetry emit skipped: {_exc!r}", flush=True)
+        print(f"[c045-bds] task {int(t)} batches={rec['batches']} "
+              f"removed_gnorm_mean={rec['removed_bypass_grad_norm_mean']:.6g} "
+              f"mse_mean={rec['mse_mean']:.6g}", flush=True)
+        self._c045_bds_task_acc = None
+
+    def post_train_process(self, t, trn_loader):
+        super().post_train_process(t, trn_loader)
+        self._c045_flush_bds_telemetry(int(t))
+
     # ---------------------------------------------------------------- hook 4
     def adapt_distributions(self, t, trn_loader, val_loader):
         """Official prototype transport; adapter routed through the mask.
@@ -1049,7 +1128,10 @@ class Appr(OfficialAppr):
         ctl.glial_step(z_new)          # glial modulation of M_A (no-op when GLIA_GLIAL=off)
         D_g = ctl.wrap(distiller, "D")          # new -> old, routed in the OLD-space basis
         A_g = ctl.wrap(adapter, "A")            # old -> new, routed in the NEW-space basis
-        z_old_hat = D_g(z_new)
+        z_old_hat, _c045_bds_active = self._c045_d_transport_map(
+            ctl, D_g, distiller, z_new)
+        if _c045_bds_active:
+            self._c045_record_bds_batch(z_old_hat, z_old, ctl.P_D)
         z_new_hat = A_g(z_old)
         # reference magnitude of the coordinate objective this round replaced
         if ctl.ecafr or ctl.ecafr2:

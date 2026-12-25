@@ -147,6 +147,35 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C045 (bypass-decoupled spectral distillation): in L_new2old the backbone
+    # feature Jacobian of LEBTSpectralTransport D_g(z)=z+(D(z)-z)P_D contains the
+    # non-parametric identity bypass (I - P_D) that pulls current-task features
+    # directly toward frozen old_model features outside high-mask modes.  When
+    # enabled, stop-gradient on the residual bypass argument removes only that
+    # non-parametric feature-gradient term while keeping forward loss values and
+    # distiller-parameter gradients bit-identical.  Off by default -> parent path.
+    use_bypass_detached_d_transport: bool = False
+
+
+def bypass_detached_residual_map(net_out: torch.Tensor, x: torch.Tensor,
+                                 P: torch.Tensor) -> torch.Tensor:
+    """Residual spectral map ``x + (net(x) - x) @ P`` with detached bypass ``x``.
+
+    Forward values equal ``x + (net(x) - x) @ P`` exactly (x.detach() shares the
+    same float32 storage values); gradients flow only through ``net_out`` and
+    through ``P`` (constant), i.e. ``d(out)/d(x) = J_net(x) P`` with the
+    non-parametric ``(I - P)`` identity-bypass Jacobian term removed.
+    """
+    if x.ndim != 2 or net_out.shape != x.shape or P.ndim != 2:
+        raise ValueError("bypass_detached_residual_map expects [B,D] tensors and [D,D] P")
+    if P.shape[0] != x.shape[1] or P.shape[1] != x.shape[1]:
+        raise ValueError("bypass_detached_residual_map shape mismatch between x and P")
+    if not (torch.isfinite(x).all() and torch.isfinite(net_out).all()
+            and torch.isfinite(P).all()):
+        raise ValueError("bypass_detached_residual_map received non-finite input")
+    x_det = x.detach()
+    return x_det + (net_out - x_det) @ P
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -5,12 +5,12 @@
     "src/official_metrics.py": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4",
     "tools/autoresearch/WORKER_GUIDE.md": "25dc5e0975c74495b237b08ace65d399013461b1c4803a2a3ef2b95f07b159bb",
     "tools/autoresearch/evidence_sync.py": "aacf500077ebefd794f2c02ace77af3b95c832573182a0c0c3532cfdd8e02fef",
-    "tools/autoresearch/experiment_supervisor.py": "e3714e1f932a9293ca5331fe3ee7fae1a6936ab903fd37d6068d1e54706759cd",
+    "tools/autoresearch/experiment_supervisor.py": "7dce683549a61761ef85227746bc026923cda60260974f54891e245a951241c4",
     "tools/autoresearch/h6_common.py": "0421019ab78f63cbfb558013d5947f06d7e8175f74dbd49064d11d25584640a1",
     "tools/autoresearch/h6_guard.py": "46dc75c59245a7d0e2424abda327239086c9953682391bfd610b85e058655190",
     "tools/autoresearch/h6_rules.py": "547c288f7563ec9cbe666f1cc4f68ce56c236d2499e8b453d74520ea7b6d8ae3",
     "tools/autoresearch/h6_verify.py": "f329784df9dac6dfc4f4526d2a2f81e5dae7d2014587cb922f5207725f9b8e04",
-    "tools/autoresearch/lifecycle.py": "c1d03299170913b00556eaa75e0226541f53dc53598a734e121dcfc16a403d0d",
+    "tools/autoresearch/lifecycle.py": "8f0ff14aff02bcd17164340dcfc866ef257c20951f3b92a3b2138d2cb3feb435",
     "tools/autoresearch/native_agent.py": "756174976ab07944ff5c6dd83530702bfb58ed9fb1a339972e01bd034b51a597",
     "tools/autoresearch/provenance_graph.py": "bf438a341f257a166c977249b61ca1fe294ec8a813b4397eea8fb7df0acd1794",
     "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",
@@ -27,6 +27,6 @@
   },
   "generated_utc": "2026-12-24T03:35:03Z",
   "hash_mode": "sha256 of CRLF->LF normalized bytes",
-  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch | 2026-12-25 Stage 1A: refresh session_agent pin after queue transaction/lock hardening | 2026-12-25 Stage 1B: refresh pins after lane state model/migration | 2026-12-25 Stage 1C: refresh pins after async experiment supervision | 2026-12-25 Stage 1C-R: refresh pins after reattach result identity, cancel fail-closed, PID identity and spawn crash-window recovery",
+  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch | 2026-12-25 Stage 1A: refresh session_agent pin after queue transaction/lock hardening | 2026-12-25 Stage 1B: refresh pins after lane state model/migration | 2026-12-25 Stage 1C: refresh pins after async experiment supervision | 2026-12-25 Stage 1C-R: refresh pins after reattach result identity, cancel fail-closed, PID identity and spawn crash-window recovery | 2026-12-25 Stage 1C-R2: refresh pins after Windows 64-bit handle types, cancel identity/tree fail-closed, fact write protocol",
   "schema_version": 1
 }

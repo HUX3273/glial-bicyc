@@ -797,5 +797,301 @@ class Stage1CAsyncTests(unittest.TestCase):
         self.assertFalse(ES.pid_alive(pid))
 
 
+    # ------------------------------------------------------------------
+    # Stage 1C-R2: Windows 64-bit handle, own-Popen identity, tree enum
+    # status, POSIX EPERM, fact write fail-closed (R11-R17)
+    # ------------------------------------------------------------------
+    def test_r11_windows_64bit_process_identity_api(self):
+        import ctypes
+        from ctypes import wintypes
+        self.assertEqual(ctypes.sizeof(ctypes.c_void_p), 8,
+                         "test must run on 64-bit Python/Windows")
+        k32 = ES._win_kernel32()
+        self.assertEqual(k32.OpenProcess.restype, wintypes.HANDLE)
+        self.assertEqual(k32.GetProcessTimes.restype, wintypes.BOOL)
+        self.assertEqual(k32.CloseHandle.restype, wintypes.BOOL)
+        self.assertEqual(k32.OpenProcess.argtypes[0], wintypes.DWORD)
+        self.assertEqual(k32.OpenProcess.argtypes[2], wintypes.DWORD)
+        me = os.getpid()
+        s1 = ES.process_start_epoch(me)
+        s2 = ES.process_start_epoch(me)
+        self.assertIsNotNone(s1)
+        self.assertAlmostEqual(s1, s2, places=2)
+        self.assertEqual(ES.pid_identity_state(me, s1), "alive_match")
+        self.assertEqual(ES.pid_identity_state(me, s1 + 1000.0), "alive_mismatch")
+        self.assertEqual(ES.pid_identity_state(me, None), "unknown")
+        p, pid, start = self._spawn_sleep(10)
+        self.assertIsNotNone(start)
+        import psutil
+        self.assertAlmostEqual(start, psutil.Process(pid).create_time(), delta=1.5)
+        self.assertEqual(ES.pid_identity_state(pid, start), "alive_match")
+        self.assertEqual(ES.pid_identity_state(pid, start + 1000.0), "alive_mismatch")
+        bad = ES.pid_probe(99999999)
+        self.assertFalse(bad["alive"])
+        self.assertEqual(ES.pid_identity_state(99999999, start), "dead")
+        p2 = subprocess.Popen([sys.executable, "-c", "pass"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        s_child = ES.process_start_epoch(p2.pid)
+        p2.wait(timeout=10)
+        self.assertIn(ES.pid_identity_state(p2.pid, s_child), ("dead", "alive_mismatch"))
+        # identity read failure must be classified unknown, never dead
+        orig_probe = ES.pid_probe
+        orig_start_fn = ES.process_start_epoch
+        try:
+            ES.pid_probe = lambda pid: {"alive": True, "start_epoch": None,
+                                        "reason": "identity_unavailable"}
+            ES.process_start_epoch = lambda pid: None
+            self.assertEqual(ES.pid_identity_state(me, s1), "unknown")
+            ES.pid_probe = lambda pid: {"alive": None, "start_epoch": None,
+                                        "reason": "access_denied"}
+            self.assertEqual(ES.pid_identity_state(me, s1), "unknown")
+            self.assertFalse(ES.pid_alive(me))
+        finally:
+            ES.pid_probe = orig_probe
+            ES.process_start_epoch = orig_start_fn
+
+    def test_r12_popen_owned_cancel_identity_and_pid_reuse(self):
+        short = subprocess.Popen([sys.executable, "-c", "pass"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self._procs_to_kill.append(short)
+        short_start = ES.process_start_epoch(short.pid)
+        short.wait(timeout=10)
+        p_unrelated, upid, ustart = self._spawn_sleep(30)
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        eid = "E_REUSE_OWN"
+        sup._procs[eid] = short
+        sup._pids[eid] = upid  # simulate OS reusing the exited child's PID
+        sup._starts[eid] = short_start
+        self.assertTrue(sup.cancel(eid, grace=1.0))
+        self.assertTrue(ES.pid_alive(upid), "unrelated process must survive reuse")
+        # Popen handle alive but stored identity mismatch -> no kill, fail closed
+        p1, pid1, start1 = self._spawn_sleep(30)
+        sup2 = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        eid2 = "E_OWN_MISMATCH"
+        sup2._procs[eid2] = p1
+        sup2._pids[eid2] = pid1
+        sup2._starts[eid2] = (start1 or 0.0) + 1000.0
+        self.assertFalse(sup2.cancel(eid2, grace=1.0))
+        self.assertTrue(ES.pid_alive(pid1), "identity mismatch must not kill")
+        # real own child with matching identity is killed and confirmed dead
+        sup3 = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = sup3.start({"experiment_id": "E_OWN_OK",
+                          "cmd": [sys.executable, "-c", "import time; time.sleep(30)"],
+                          "cwd": str(self.root), "log_path": str(self.life / "own_ok.log")})
+        self.assertTrue(sup3.cancel("E_OWN_OK", grace=2.0))
+        self.assertFalse(ES.pid_alive(rec["pid"]))
+
+    def test_r13_tree_enumeration_incomplete_or_unavailable_fail_closed(self):
+        class _AccessDenied(Exception):
+            pass
+
+        class _NoSuchProcess(Exception):
+            pass
+
+        class _FakeProc:
+            pid = 424242
+
+            def children(self, recursive=True):
+                raise _AccessDenied("denied")
+
+        class _FakePs:
+            AccessDenied = _AccessDenied
+            NoSuchProcess = _NoSuchProcess
+
+            @staticmethod
+            def Process(pid):
+                return _FakeProc()
+
+        orig = ES._psutil_mod
+        dead_pid = 99999999
+        ES._psutil_mod = lambda: _FakePs
+        try:
+            cap = ES._capture_descendants(424242)
+            self.assertEqual(cap["status"], ES.TREE_ENUM_INCOMPLETE)
+            self.assertEqual(cap["descendants"], [])
+            self.assertTrue(ES._tree_alive(dead_pid, None, cap),
+                            "INCOMPLETE enumeration must not be treated as empty tree")
+        finally:
+            ES._psutil_mod = orig
+        ES._psutil_mod = lambda: None
+        try:
+            cap2 = ES._capture_descendants(424242)
+            self.assertEqual(cap2["status"], ES.TREE_ENUM_UNAVAILABLE)
+            self.assertTrue(ES._tree_alive(dead_pid, None, cap2))
+        finally:
+            ES._psutil_mod = orig
+        cap_ok = {"status": ES.TREE_ENUM_SUCCESS, "descendants": [], "reason": ""}
+        self.assertFalse(ES._tree_alive(dead_pid, None, cap_ok))
+
+    def test_r14_posix_group_probe_eperm_fails_closed(self):
+        import errno
+
+        def eperm(pgid, sig):
+            raise PermissionError(errno.EPERM, "Operation not permitted")
+
+        def esrch(pgid, sig):
+            raise ProcessLookupError(errno.ESRCH, "No such process")
+
+        def ok(pgid, sig):
+            return None
+
+        self.assertIsNone(ES._group_alive(123, killpg_fn=eperm))
+        self.assertFalse(ES._group_alive(123, killpg_fn=esrch))
+        self.assertTrue(ES._group_alive(123, killpg_fn=ok))
+        cap_ok = {"status": ES.TREE_ENUM_SUCCESS, "descendants": [], "reason": ""}
+        self.assertTrue(ES._tree_alive(99999999, None, cap_ok, group_probe=lambda pgid: None))
+        self.assertTrue(ES._tree_alive(99999999, None, cap_ok, group_probe=lambda pgid: True))
+        self.assertFalse(ES._tree_alive(99999999, None, cap_ok, group_probe=lambda pgid: False))
+
+    def test_r15_spawning_fact_write_failure_prevents_popen(self):
+        marker = self.root / "r15_marker.txt"
+        code = ("import pathlib,sys,time; "
+                "pathlib.Path(sys.argv[1]).write_text('spawned'); time.sleep(3)")
+        cmd = [sys.executable, "-c", code, str(marker)]
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+
+        def fail(rec):
+            raise ES.FactWriteError("simulated disk full", phase="spawning")
+
+        sup._write_fact = fail
+        with self.assertRaises(ES.FactWriteError) as cm:
+            sup.start({"experiment_id": "E_R15", "cmd": cmd, "cwd": str(self.root),
+                       "log_path": str(self.life / "r15.log"),
+                       "intent": {"candidate_id": "C570"}})
+        self.assertEqual(cm.exception.phase, "spawning")
+        time.sleep(0.5)
+        self.assertFalse(marker.exists(), "Popen must not run when SPAWNING fact fails")
+        self.assertEqual(sup._procs, {})
+        self.assertFalse((self.life / "experiments" / "E_R15.handle.json").exists())
+        # lifecycle path: SPAWNING fact failure -> PROCESS_LOST, no child
+        L._SUPERVISOR = sup
+        L._expected_experiment_identity = lambda *a, **k: ({}, {})
+        L._experiment_command = lambda cand, stage, policy_hint=None: cmd
+        st = self._mk_state()
+        c = self._cand("C570", status="stage10_running")
+        st["candidates"]["C570"] = c
+        st["lanes"]["A"]["current_candidate"] = "C570"
+        rec = L._start_experiment(st, c, "10ep", policy_hint="v3_strict", attempt=1)
+        self.assertEqual(rec["state"], "PROCESS_LOST")
+        self.assertIsNone(rec.get("pid"))
+        time.sleep(0.4)
+        self.assertFalse(marker.exists())
+
+    def test_r16_process_started_fact_write_failure_controlled_abort(self):
+        marker = self.root / "r16_marker.txt"
+        code = ("import pathlib,sys,time; "
+                "pathlib.Path(sys.argv[1]).write_text('spawned'); time.sleep(30)")
+        cmd = [sys.executable, "-c", code, str(marker)]
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        orig = sup._write_fact
+        calls = {"n": 0}
+
+        def flaky(rec):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return orig(rec)
+            raise ES.FactWriteError("simulated PROCESS_STARTED fact failure")
+
+        sup._write_fact = flaky
+        with self.assertRaises(ES.FactWriteError) as cm:
+            sup.start({"experiment_id": "E_R16", "cmd": cmd, "cwd": str(self.root),
+                       "log_path": str(self.life / "r16.log"),
+                       "intent": {"candidate_id": "C571"}})
+        exc = cm.exception
+        self.assertEqual(exc.phase, "process_started")
+        self.assertTrue(exc.pid)
+        self.assertIsNotNone(exc.process_start_epoch)
+        self.assertTrue(exc.confirmed_dead,
+                        "spawned child must be terminated after PROCESS_STARTED fact failure")
+        self.assertFalse(ES.pid_alive(exc.pid))
+        fact = json.loads((self.life / "experiments" / "E_R16.handle.json").read_text(encoding="utf-8"))
+        self.assertEqual(fact["state"], "SPAWNING")
+        # lifecycle: unconfirmed termination -> QUARANTINED with identity retained
+        class _BadSup:
+            def start(self, spec):
+                raise ES.FactWriteError("simulated fact failure", pid=424242,
+                                        process_start_epoch=123456.0,
+                                        confirmed_dead=False, phase="process_started")
+
+        L._SUPERVISOR = _BadSup()
+        L._expected_experiment_identity = lambda *a, **k: ({}, {})
+        L._experiment_command = lambda cand, stage, policy_hint=None: [sys.executable, "-c", "pass"]
+        st = self._mk_state()
+        c = self._cand("C571", status="stage10_running")
+        st["candidates"]["C571"] = c
+        st["lanes"]["A"]["current_candidate"] = "C571"
+        rec = L._start_experiment(st, c, "10ep", policy_hint="v3_strict", attempt=1)
+        self.assertEqual(rec["state"], "QUARANTINED")
+        self.assertEqual(rec["quarantine_reason"], "fact_write_failed_process_unconfirmed")
+        self.assertEqual(rec["pid"], 424242)
+        self.assertEqual(rec["process_start_epoch"], 123456.0)
+        self.assertEqual(c["status"], "experiment_quarantined")
+        self.assertEqual(c.get("active_experiment_id"), rec["experiment_id"])
+
+    def test_r17_fact_atomic_replace_and_fsync_failure_fail_closed(self):
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = {"experiment_id": "E_R17", "state": "SPAWNING"}
+        p = self.life / "experiments" / "E_R17.handle.json"
+        orig_replace = os.replace
+
+        def bad_replace(src, dst):
+            raise OSError("simulated replace failure")
+
+        os.replace = bad_replace
+        try:
+            with self.assertRaises(ES.FactWriteError):
+                sup._write_fact(rec)
+        finally:
+            os.replace = orig_replace
+        self.assertFalse(p.exists())
+        self.assertEqual([x.name for x in (self.life / "experiments").iterdir()
+                          if ".tmp." in x.name], [])
+        orig_fsync = os.fsync
+
+        def bad_fsync(fd):
+            raise OSError("simulated fsync failure")
+
+        os.fsync = bad_fsync
+        try:
+            with self.assertRaises(ES.FactWriteError):
+                sup._write_fact(rec)
+        finally:
+            os.fsync = orig_fsync
+        self.assertFalse(p.exists())
+        self.assertEqual([x.name for x in (self.life / "experiments").iterdir()
+                          if ".tmp." in x.name], [])
+        marker = self.root / "r17_marker.txt"
+        code = ("import pathlib,sys,time; "
+                "pathlib.Path(sys.argv[1]).write_text('spawned'); time.sleep(2)")
+        os.fsync = bad_fsync
+        try:
+            with self.assertRaises(ES.FactWriteError) as cm:
+                sup.start({"experiment_id": "E_R17_START",
+                           "cmd": [sys.executable, "-c", code, str(marker)],
+                           "cwd": str(self.root),
+                           "log_path": str(self.life / "r17.log")})
+        finally:
+            os.fsync = orig_fsync
+        self.assertEqual(cm.exception.phase, "spawning")
+        time.sleep(0.4)
+        self.assertFalse(marker.exists())
+        # recovery protocol fail-closed: intent with no pid and no fact
+        st = self._mk_state()
+        c = self._cand("C572", status="stage10_running")
+        st["candidates"]["C572"] = c
+        eid = "EXP-C572-10ep-1-nofact"
+        st["experiments"][eid] = {
+            "experiment_id": eid, "lane_id": "A", "candidate_id": "C572",
+            "candidate_sha": c["candidate_sha"], "stage": "10ep",
+            "state": "RESOURCE_GRANTED", "pid": None, "process_start_epoch": None,
+            "deadline_epoch": time.time() + 100}
+        c["active_experiment_id"] = eid
+        L._SUPERVISOR = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        L._reconcile_experiment_handles(st)
+        self.assertEqual(st["experiments"][eid]["state"], "QUARANTINED")
+        self.assertEqual(st["experiments"][eid]["quarantine_reason"], "missing_pid_and_fact")
+        self.assertEqual(c["status"], "experiment_quarantined")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

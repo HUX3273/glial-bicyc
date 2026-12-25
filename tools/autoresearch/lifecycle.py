@@ -2729,9 +2729,27 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         rec["started_epoch"] = handle.get("started_epoch")
         rec["state"] = "PROCESS_STARTED"
     except Exception as exc:
-        rec["state"] = "PROCESS_LOST"
-        rec["spawn_error"] = repr(exc)[:400]
-        log("experiment spawn failed %s: %r" % (exp_id, exc))
+        if isinstance(exc, ES.FactWriteError):
+            rec["fact_write_error"] = str(exc)[:400]
+            rec["fact_write_phase"] = getattr(exc, "phase", None)
+            if getattr(exc, "pid", None):
+                rec["pid"] = exc.pid
+                rec["pgid"] = exc.pid
+                rec["process_start_epoch"] = getattr(exc, "process_start_epoch", None)
+                rec["started_utc"] = utc()
+            if getattr(exc, "pid", None) and not getattr(exc, "confirmed_dead", False):
+                rec["spawn_error"] = repr(exc)[:400]
+                _quarantine_experiment(state, rec, "fact_write_failed_process_unconfirmed")
+                log("experiment %s fact write failed with live/unconfirmed process pid=%s; quarantined" % (
+                    exp_id, rec.get("pid")))
+                return rec
+            rec["state"] = "PROCESS_LOST"
+            rec["spawn_error"] = repr(exc)[:400]
+            log("experiment spawn/fact failed %s: %r" % (exp_id, exc))
+        else:
+            rec["state"] = "PROCESS_LOST"
+            rec["spawn_error"] = repr(exc)[:400]
+            log("experiment spawn failed %s: %r" % (exp_id, exc))
     save_state(state)
     log_event(state, "experiment_started", candidate_id=cid, code_sha=sha, stage=stage,
               experiment_id=exp_id, pid=rec.get("pid"), attempt=attempt, lane_id=lane_id,

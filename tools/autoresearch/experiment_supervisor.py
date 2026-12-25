@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Async Experiment Supervisor for H6 Autoresearch (Stage 1C / Stage 1C-R).
+"""Async Experiment Supervisor for H6 Autoresearch (Stage 1C / 1C-R / 1C-R2).
 
 The Controller main thread remains the sole writer of the authoritative
 lifecycle state, the event log, research memory and Gate decisions.  This
@@ -8,14 +8,17 @@ supervisor only:
   * spawns formal experiment subprocesses (h6_verify.py / stage_validate.py);
   * waits for them in background daemon threads (never on the main thread);
   * reports exit facts through an in-memory queue polled by the main loop;
-  * persists execution fact files under ``<lifecycle>/experiments/``;
+  * persists execution fact files under ``<lifecycle>/experiments/`` with a
+    temp + flush + fsync + atomic replace protocol (fail-closed on error);
   * verifies process identity (pid + creation time) before attach or kill;
-  * terminates whole experiment process trees and confirms they are gone.
+  * terminates whole experiment process trees and confirms them gone, with
+    explicit SUCCESS / INCOMPLETE / UNAVAILABLE tree enumeration status.
 
 It never modifies authoritative Controller state files.
 """
 from __future__ import annotations
 
+import errno
 import json
 import os
 import pathlib
@@ -24,50 +27,66 @@ import signal
 import subprocess
 import threading
 import time
+import uuid
 
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 CREATE_NEW_PROCESS_GROUP = 0x00000200 if os.name == "nt" else 0
 IDENTITY_TOLERANCE = 1.0
+
+TREE_ENUM_SUCCESS = "SUCCESS"
+TREE_ENUM_INCOMPLETE = "INCOMPLETE"
+TREE_ENUM_UNAVAILABLE = "UNAVAILABLE"
+
+_WIN_K32 = None
+_WIN_K32_LOCK = threading.Lock()
+
+
+class FactWriteError(RuntimeError):
+    """Raised when an experiment fact file cannot be durably persisted."""
+
+    def __init__(self, message, pid=None, process_start_epoch=None,
+                 confirmed_dead=False, phase="fact"):
+        super().__init__(message)
+        self.pid = pid
+        self.process_start_epoch = process_start_epoch
+        self.confirmed_dead = bool(confirmed_dead)
+        self.phase = phase
 
 
 def _utc():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def process_start_epoch(pid):
-    """Best-effort process creation time (epoch seconds) for PID-reuse fencing."""
+def _win_kernel32():
+    """Return kernel32 with explicit 64-bit-safe argtypes/restype."""
+    global _WIN_K32
+    if _WIN_K32 is not None:
+        return _WIN_K32
+    with _WIN_K32_LOCK:
+        if _WIN_K32 is not None:
+            return _WIN_K32
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        k32.GetExitCodeProcess.restype = wintypes.BOOL
+        k32.GetProcessTimes.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),
+            ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),
+        ]
+        k32.GetProcessTimes.restype = wintypes.BOOL
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        k32.CloseHandle.restype = wintypes.BOOL
+        _WIN_K32 = k32
+        return k32
+
+
+def _proc_start_epoch_posix(pid):
     try:
-        pid = int(pid)
-    except Exception:
-        return None
-    if pid <= 0:
-        return None
-    if os.name == "nt":
-        try:
-            import ctypes
-            from ctypes import wintypes
-            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-            h = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-            if not h:
-                return None
-            try:
-                creation = wintypes.FILETIME()
-                exit_t = wintypes.FILETIME()
-                kernel = wintypes.FILETIME()
-                user = wintypes.FILETIME()
-                ok = ctypes.windll.kernel32.GetProcessTimes(
-                    h, ctypes.byref(creation), ctypes.byref(exit_t),
-                    ctypes.byref(kernel), ctypes.byref(user))
-                if not ok:
-                    return None
-                val = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
-                return float(val) / 1e7 - 11644473600.0
-            finally:
-                ctypes.windll.kernel32.CloseHandle(h)
-        except Exception:
-            return None
-    try:
-        with open("/proc/%d/stat" % pid, "r") as fh:
+        with open("/proc/%d/stat" % int(pid), "r") as fh:
             raw = fh.read()
         rest = raw[raw.rfind(")") + 2:].split()
         start_ticks = int(rest[19])
@@ -83,52 +102,140 @@ def process_start_epoch(pid):
         return None
 
 
-def pid_alive(pid):
-    """Cross-platform process liveness check (does not trust stale PIDs alone)."""
+def _win_start_epoch(pid):
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = _win_kernel32()
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+        if not h:
+            return None
+        try:
+            creation = wintypes.FILETIME()
+            exit_t = wintypes.FILETIME()
+            kernel = wintypes.FILETIME()
+            user = wintypes.FILETIME()
+            ok = k32.GetProcessTimes(h, ctypes.byref(creation), ctypes.byref(exit_t),
+                                     ctypes.byref(kernel), ctypes.byref(user))
+            if not ok:
+                return None
+            val = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+            return float(val) / 1e7 - 11644473600.0
+        finally:
+            k32.CloseHandle(h)
+    except Exception:
+        return None
+
+
+def process_start_epoch(pid):
+    """Best-effort process creation time (epoch seconds) for PID-reuse fencing."""
     try:
         pid = int(pid)
     except Exception:
-        return False
+        return None
     if pid <= 0:
-        return False
+        return None
+    if os.name == "nt":
+        return _win_start_epoch(pid)
+    return _proc_start_epoch_posix(pid)
+
+
+def pid_probe(pid):
+    """Probe a PID with explicit liveness semantics.
+
+    Returns {"alive": True|False|None, "start_epoch": float|None, "reason": str}.
+    alive=None means the OS could not determine liveness (e.g. access denied)
+    and MUST be treated fail-closed, never as dead.
+    """
+    try:
+        pid = int(pid)
+    except Exception:
+        return {"alive": False, "start_epoch": None, "reason": "invalid_pid"}
+    if pid <= 0:
+        return {"alive": False, "start_epoch": None, "reason": "invalid_pid"}
     if os.name == "nt":
         try:
             import ctypes
+            from ctypes import wintypes
+            k32 = _win_kernel32()
             PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-            h = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+            STILL_ACTIVE = 259
+            h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
             if not h:
-                return False
+                err = ctypes.get_last_error()
+                if err == 87:  # ERROR_INVALID_PARAMETER -> no such process
+                    return {"alive": False, "start_epoch": None, "reason": "no_such_process"}
+                if err == 5:  # ERROR_ACCESS_DENIED -> exists but unverifiable
+                    return {"alive": None, "start_epoch": None, "reason": "access_denied"}
+                return {"alive": None, "start_epoch": None,
+                        "reason": "openprocess_error_%s" % err}
             try:
-                code = ctypes.c_ulong()
-                if not ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code)):
-                    return False
-                return int(code.value) == 259
+                code = wintypes.DWORD(0)
+                if not k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    err = ctypes.get_last_error()
+                    return {"alive": None, "start_epoch": None,
+                            "reason": "getexitcode_error_%s" % err}
+                creation = wintypes.FILETIME()
+                exit_t = wintypes.FILETIME()
+                kernel = wintypes.FILETIME()
+                user = wintypes.FILETIME()
+                start = None
+                if k32.GetProcessTimes(h, ctypes.byref(creation), ctypes.byref(exit_t),
+                                       ctypes.byref(kernel), ctypes.byref(user)):
+                    val = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+                    start = float(val) / 1e7 - 11644473600.0
+                alive = (int(code.value) == STILL_ACTIVE)
+                return {"alive": alive, "start_epoch": start,
+                        "reason": "ok" if start is not None else "start_time_unavailable"}
             finally:
-                ctypes.windll.kernel32.CloseHandle(h)
-        except Exception:
-            return False
+                k32.CloseHandle(h)
+        except Exception as exc:
+            return {"alive": None, "start_epoch": None,
+                    "reason": "probe_exception:%r" % (exc,)}
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
-        return False
+        return {"alive": False, "start_epoch": None, "reason": "no_such_process"}
     except PermissionError:
-        return True
-    return True
+        return {"alive": None, "start_epoch": _proc_start_epoch_posix(pid),
+                "reason": "permission_denied"}
+    except Exception as exc:
+        return {"alive": None, "start_epoch": None,
+                "reason": "probe_exception:%r" % (exc,)}
+    start = _proc_start_epoch_posix(pid)
+    return {"alive": True, "start_epoch": start,
+            "reason": "ok" if start is not None else "start_time_unavailable"}
+
+
+def pid_alive(pid):
+    """Cross-platform liveness check; unknown/denied is not reported as alive."""
+    return pid_probe(pid).get("alive") is True
 
 
 def pid_identity_state(pid, start_epoch=None, tolerance=IDENTITY_TOLERANCE):
-    """Classify a pid's identity: alive_match / alive_mismatch / dead / unknown."""
-    if not pid_alive(pid):
+    """Classify a pid's identity: alive_match / alive_mismatch / dead / unknown.
+
+    Identity-read failures (access denied, missing creation time) return
+    "unknown" and are never silently interpreted as "dead".
+    """
+    probe = pid_probe(pid)
+    alive = probe.get("alive")
+    if alive is False:
         return "dead"
+    if alive is None:
+        return "unknown"
     if start_epoch is None:
         return "unknown"
     try:
         start_epoch = float(start_epoch)
     except Exception:
         return "unknown"
-    cur = process_start_epoch(pid)
+    cur = probe.get("start_epoch")
     if cur is None:
-        return "dead" if not pid_alive(pid) else "unknown"
+        cur = process_start_epoch(pid)
+    if cur is None:
+        return "unknown"
     if abs(cur - start_epoch) <= float(tolerance):
         return "alive_match"
     return "alive_mismatch"
@@ -147,55 +254,95 @@ def _psutil_mod():
 
 
 def _capture_descendants(pid):
-    """Capture (pid, start_epoch) for all descendants.
+    """Capture descendants as a status-tagged record.
 
-    Returns None when tree enumeration is unavailable on Windows (caller must
-    fail closed rather than assume the tree is gone).
+    status is one of SUCCESS / INCOMPLETE / UNAVAILABLE.  An empty list is
+    only valid together with SUCCESS; callers must treat INCOMPLETE or
+    UNAVAILABLE as "tree not confirmed".
     """
     ps = _psutil_mod()
     if ps is None:
-        return None if os.name == "nt" else []
-    out = []
+        return {"status": TREE_ENUM_UNAVAILABLE, "descendants": [],
+                "reason": "psutil_unavailable"}
     try:
         parent = ps.Process(int(pid))
-        for ch in parent.children(recursive=True):
-            try:
-                out.append((int(ch.pid), process_start_epoch(ch.pid)))
-            except Exception:
-                out.append((int(ch.pid), None))
-    except Exception:
-        return []
-    return out
-
-
-def _tree_alive(root_pid, root_start, descendants, proc=None, pgid=None):
-    """True if root or any captured descendant is still alive (identity-aware)."""
-    if proc is not None:
-        if proc.poll() is None:
-            return True
-    else:
-        if root_start is not None:
-            if pid_identity_state(root_pid, root_start) == "alive_match":
-                return True
-        else:
-            if pid_alive(root_pid):
-                return True
-    if os.name == "nt" and descendants is None:
-        # Cannot enumerate/verify the process tree -> fail closed.
-        return True
-    for cpid, cstart in (descendants or []):
-        if cstart is not None:
-            if pid_identity_state(cpid, cstart) == "alive_match":
-                return True
-        else:
-            if pid_alive(cpid):
-                return True
-    if os.name != "nt":
+    except ps.NoSuchProcess:
+        return {"status": TREE_ENUM_SUCCESS, "descendants": [], "reason": "root_not_found"}
+    except ps.AccessDenied:
+        return {"status": TREE_ENUM_INCOMPLETE, "descendants": [],
+                "reason": "access_denied_root"}
+    except Exception as exc:
+        return {"status": TREE_ENUM_INCOMPLETE, "descendants": [],
+                "reason": "root_probe_error:%r" % (exc,)}
+    try:
+        children = parent.children(recursive=True)
+    except ps.AccessDenied:
+        return {"status": TREE_ENUM_INCOMPLETE, "descendants": [],
+                "reason": "access_denied_children"}
+    except Exception as exc:
+        return {"status": TREE_ENUM_INCOMPLETE, "descendants": [],
+                "reason": "children_error:%r" % (exc,)}
+    out = []
+    for ch in children:
         try:
-            os.killpg(int(pgid or root_pid), 0)
-            return True
+            cpid = int(ch.pid)
         except Exception:
-            pass
+            return {"status": TREE_ENUM_INCOMPLETE, "descendants": out,
+                    "reason": "child_pid_error"}
+        cstart = process_start_epoch(cpid)
+        if cstart is None:
+            cprobe = pid_probe(cpid)
+            if cprobe.get("alive") is False:
+                continue  # child already exited; not a live member of the tree
+            return {"status": TREE_ENUM_INCOMPLETE, "descendants": out,
+                    "reason": "child_identity_unavailable"}
+        out.append((cpid, cstart))
+    return {"status": TREE_ENUM_SUCCESS, "descendants": out, "reason": ""}
+
+
+def _group_alive(pgid, killpg_fn=None):
+    """POSIX process-group probe: True alive, False ESRCH gone, None unknown/EPERM."""
+    fn = killpg_fn or getattr(os, "killpg", None)
+    if fn is None:
+        return None
+    try:
+        fn(int(pgid), 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return None
+    except OSError as exc:
+        if exc.errno == errno.ESRCH:
+            return False
+        if exc.errno == errno.EPERM:
+            return None
+        return None
+    except Exception:
+        return None
+
+
+def _tree_alive(root_pid, root_start, capture, pgid=None, group_probe=None):
+    """True if root or tree cannot be confirmed dead (fail-closed)."""
+    root_state = pid_identity_state(root_pid, root_start)
+    if root_state in ("alive_match", "unknown"):
+        return True
+    cap = capture if isinstance(capture, dict) else {
+        "status": TREE_ENUM_UNAVAILABLE, "descendants": [], "reason": "no_capture"}
+    if cap.get("status") != TREE_ENUM_SUCCESS:
+        return True  # cannot confirm the tree -> fail closed
+    for cpid, cstart in (cap.get("descendants") or []):
+        st = pid_identity_state(cpid, cstart)
+        if st in ("alive_match", "unknown"):
+            return True
+    if group_probe is not None:
+        ga = group_probe(pgid or root_pid)
+        if ga is not False:
+            return True
+    elif os.name != "nt":
+        ga = _group_alive(pgid or root_pid)
+        if ga is not False:
+            return True
     return False
 
 
@@ -238,22 +385,82 @@ class ExperimentSupervisor:
         self._watchers = {}
         self._cancelled = set()
 
-    def _write_fact(self, rec):
+    @staticmethod
+    def _fsync_dir(path):
+        if os.name == "nt":
+            # Windows has no portable directory fsync; os.replace is atomic on NTFS.
+            return
         try:
-            p = self.facts_dir / ("%s.handle.json" % rec.get("experiment_id"))
-            tmp = p.with_name(p.name + ".tmp")
-            tmp.write_text(json.dumps(rec, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-                           encoding="utf-8")
-            os.replace(str(tmp), str(p))
+            fd = os.open(str(path), os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
         except Exception:
             pass
+
+    def _write_fact(self, rec):
+        """Atomically persist a fact file; raise FactWriteError on any failure."""
+        p = self.facts_dir / ("%s.handle.json" % rec.get("experiment_id"))
+        tmp = p.with_name("%s.tmp.%s" % (p.name, uuid.uuid4().hex[:8]))
+        data = json.dumps(rec, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+        try:
+            self.facts_dir.mkdir(parents=True, exist_ok=True)
+            with open(str(tmp), "w", encoding="utf-8") as fh:
+                fh.write(data)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(str(tmp), str(p))
+            self._fsync_dir(self.facts_dir)
+        except Exception as exc:
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except Exception:
+                pass
+            raise FactWriteError("fact write failed for %s: %r" % (
+                rec.get("experiment_id"), exc)) from exc
+
+    def _safe_kill_tree(self, pid, start_epoch, force=False):
+        """Re-verify root identity immediately before sending a signal."""
+        if start_epoch is None:
+            return False
+        if pid_identity_state(pid, start_epoch) != "alive_match":
+            return False
+        self._kill_tree(pid, force=force)
+        return True
+
+    def _abort_unpersisted_spawn(self, proc, start_epoch):
+        """Controlled termination after PROCESS_STARTED fact write failure."""
+        pid = proc.pid
+        if proc.poll() is not None:
+            return True
+        if start_epoch is None:
+            start_epoch = process_start_epoch(pid)
+        if start_epoch is None:
+            return False  # identity unavailable -> do not kill blindly
+        st = pid_identity_state(pid, start_epoch)
+        if st in ("dead", "alive_mismatch"):
+            return True
+        if st != "alive_match":
+            return False
+        capture = _capture_descendants(pid)
+        self._safe_kill_tree(pid, start_epoch, force=False)
+        deadline = time.time() + 2.0
+        while time.time() < deadline:
+            if not _tree_alive(pid, start_epoch, capture, pgid=pid):
+                return True
+            time.sleep(0.1)
+        self._safe_kill_tree(pid, start_epoch, force=True)
+        time.sleep(0.2)
+        return not _tree_alive(pid, start_epoch, capture, pgid=pid)
 
     def start(self, spec):
         """Spawn one experiment subprocess; returns a handle record.
 
-        A durable SPAWNING fact is written before Popen and atomically updated
-        with pid + creation time after Popen, so a crash in the spawn window is
-        recoverable without duplicate launches.
+        SPAWNING fact must persist BEFORE Popen.  PROCESS_STARTED fact failure
+        triggers controlled termination (or fail-closed error carrying pid +
+        identity) instead of pretending the handle is reliable.
         """
         eid = spec["experiment_id"]
         log_path = pathlib.Path(spec["log_path"])
@@ -275,7 +482,11 @@ class ExperimentSupervisor:
         fact["process_start_epoch"] = None
         fact["cmd"] = spec.get("cmd")
         fact["log_path"] = str(log_path)
-        self._write_fact(fact)
+        try:
+            self._write_fact(fact)
+        except FactWriteError as exc:
+            raise FactWriteError("SPAWNING fact write failed: %s" % exc,
+                                 phase="spawning") from exc
         lf = open(str(log_path), "a", encoding="utf-8")
         lf.write("\n=== %s experiment %s start ===\n" % (_utc(), eid))
         lf.write("CMD: %s\n" % json.dumps(spec.get("cmd"), ensure_ascii=False))
@@ -303,7 +514,18 @@ class ExperimentSupervisor:
             self._pids[eid] = proc.pid
             if start_epoch is not None:
                 self._starts[eid] = start_epoch
-            self._write_fact(rec)
+            try:
+                self._write_fact(rec)
+            except FactWriteError as exc:
+                dead = self._abort_unpersisted_spawn(proc, start_epoch)
+                if dead:
+                    self._procs.pop(eid, None)
+                    self._pids.pop(eid, None)
+                    self._starts.pop(eid, None)
+                raise FactWriteError(
+                    "PROCESS_STARTED fact write failed: %s" % exc,
+                    pid=proc.pid, process_start_epoch=start_epoch,
+                    confirmed_dead=dead, phase="process_started") from exc
         th = threading.Thread(target=self._watch_proc, args=(eid, proc), daemon=True,
                               name="h6-exp-watch-%s" % eid[:18])
         self._watchers[eid] = th
@@ -323,7 +545,7 @@ class ExperimentSupervisor:
         """Re-attach to a still-alive experiment after a Controller restart.
 
         Requires a persisted process creation time; a bare PID is never
-        sufficient because PIDs can be reused.
+        sufficient because PIDs can be reused.  Unknown identity is rejected.
         """
         eid = handle.get("experiment_id")
         pid = int(handle.get("pid") or 0)
@@ -340,7 +562,13 @@ class ExperimentSupervisor:
         rec["state"] = "RUNNING"
         rec["attached_utc"] = _utc()
         rec["process_start_epoch"] = float(start_epoch)
-        self._write_fact(rec)
+        try:
+            self._write_fact(rec)
+        except FactWriteError as exc:
+            with self._lock:
+                self._pids.pop(eid, None)
+                self._starts.pop(eid, None)
+            return {"ok": False, "reason": "fact_write_failed:%s" % str(exc)[:120]}
         th = threading.Thread(target=self._watch_pid, args=(eid, pid, float(start_epoch)),
                               daemon=True, name="h6-exp-attach-%s" % eid[:18])
         self._watchers[eid] = th
@@ -352,9 +580,13 @@ class ExperimentSupervisor:
         reused = False
         while True:
             st = pid_identity_state(pid, start_epoch)
-            if st != "alive_match":
-                reused = (st == "alive_mismatch")
+            if st == "dead":
                 break
+            if st == "alive_mismatch":
+                reused = True
+                break
+            # alive_match or unknown: keep watching; never treat identity read
+            # failure as process death.
             time.sleep(0.5)
         self._events.put({"event": "exited", "experiment_id": eid, "rc": None,
                           "finished_epoch": time.time(), "pid_gone": True,
@@ -375,11 +607,11 @@ class ExperimentSupervisor:
             proc = self._procs.get(experiment_id)
             pid = self._pids.get(experiment_id)
             start = self._starts.get(experiment_id)
-        if proc is not None:
-            return proc.poll() is None
+        if proc is not None and proc.poll() is not None:
+            return False
         if pid:
             if start is None:
-                return pid_alive(pid)
+                return proc is not None and proc.poll() is None
             return pid_identity_state(pid, start) == "alive_match"
         return False
 
@@ -404,10 +636,13 @@ class ExperimentSupervisor:
     def cancel(self, experiment_id, grace=3.0, expected_start_epoch=None):
         """Terminate one experiment process tree; True only if tree confirmed gone.
 
-        Identity is verified before killing unless this supervisor owns a live
-        Popen handle.  A PID whose creation time mismatches is treated as a
-        reused unrelated process and is never killed.  If the process tree
-        cannot be enumerated/confirmed on Windows, the call fails closed (False).
+        Root identity (pid + creation time) is verified before any signal is
+        sent, even when this supervisor still holds the Popen object.  Popen
+        poll() is only used to skip signalling an already-exited own child; it
+        never substitutes for OS identity verification when killing.
+        A PID whose creation time mismatches is treated as a reused unrelated
+        process and is never killed.  Unknown identity, access denied, or any
+        non-SUCCESS tree enumeration fails closed (False).
         """
         with self._lock:
             proc = self._procs.get(experiment_id)
@@ -422,35 +657,42 @@ class ExperimentSupervisor:
             start = stored_start
         else:
             start = None
-        if proc is None:
-            if start is None:
+        if proc is not None and proc.poll() is not None:
+            # Our own child already exited; no signal will be sent to this PID.
+            # Still require a SUCCESS tree enumeration with no live descendants
+            # before reporting cancel success (fail-closed otherwise).
+            cap = _capture_descendants(pid)
+            if cap.get("status") != TREE_ENUM_SUCCESS:
                 return False
-            st = pid_identity_state(pid, start)
-            if st == "dead":
+            for cpid, cstart in (cap.get("descendants") or []):
+                if pid_identity_state(cpid, cstart) in ("alive_match", "unknown"):
+                    return False
+            self._cancelled.add(experiment_id)
+            return True
+        if start is None:
+            return False  # identity unverifiable -> never kill blindly
+        st = pid_identity_state(pid, start)
+        if st != "alive_match":
+            if proc is not None:
+                # Own Popen child still alive (poll None) but OS identity does not
+                # match -> cannot safely signal; fail closed without killing.
+                return False
+            if st in ("dead", "alive_mismatch"):
+                # Original process is gone (dead, or PID now belongs to another process).
                 self._cancelled.add(experiment_id)
                 return True
-            if st == "alive_mismatch":
-                # Original process is gone; the PID now belongs to another process.
-                self._cancelled.add(experiment_id)
-                return True
-            if st != "alive_match":
-                return False
-        descendants = _capture_descendants(pid)
-        self._kill_tree(pid, force=False)
+            return False
+        capture = _capture_descendants(pid)
+        self._safe_kill_tree(pid, start, force=False)
         deadline = time.time() + float(grace)
         while time.time() < deadline:
-            if not _tree_alive(pid, start, descendants, proc=proc):
+            if not _tree_alive(pid, start, capture, pgid=pid):
                 self._cancelled.add(experiment_id)
                 return True
             time.sleep(0.1)
-        if proc is not None:
-            try:
-                proc.kill()
-            except Exception:
-                pass
-        self._kill_tree(pid, force=True)
+        self._safe_kill_tree(pid, start, force=True)
         time.sleep(0.2)
-        ok = not _tree_alive(pid, start, descendants, proc=proc)
+        ok = not _tree_alive(pid, start, capture, pgid=pid)
         if ok:
             self._cancelled.add(experiment_id)
         return ok

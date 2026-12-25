@@ -703,22 +703,24 @@ class Stage1CAsyncTests(unittest.TestCase):
         c = self._cand("C560", status="stage10_running")
         st["candidates"]["C560"] = c
         st["lanes"]["A"]["current_candidate"] = "C560"
-        calls = {"n": 0}
+        calls = {"n": 0, "hit": False}
         orig_save = L.save_state
 
-        def crash_on_third(state):
+        def crash_after_spawn_save(state):
             calls["n"] += 1
-            if calls["n"] >= 3:
-                raise RuntimeError("simulated crash after spawn before state commit")
+            for _r in (state.get("experiments") or {}).values():
+                if _r.get("state") == "PROCESS_STARTED" and _r.get("pid"):
+                    calls["hit"] = True
+                    raise RuntimeError("simulated crash after spawn before state commit")
             return orig_save(state)
 
-        L.save_state = crash_on_third
+        L.save_state = crash_after_spawn_save
         try:
             with self.assertRaises(RuntimeError):
                 L._start_experiment(st, c, "10ep", policy_hint="v3_strict", attempt=1)
         finally:
             L.save_state = orig_save
-        self.assertGreaterEqual(calls["n"], 3)
+        self.assertTrue(calls["hit"], "crash must trigger on post-spawn state save")
         disk = json.loads(L.STATE_PATH.read_text(encoding="utf-8"))
         eids = list((disk.get("experiments") or {}).keys())
         self.assertEqual(len(eids), 1)

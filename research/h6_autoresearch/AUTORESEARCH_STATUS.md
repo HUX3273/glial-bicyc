@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T00:24:41Z
+Generated (snapshot): 2026-12-25T00:26:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T00:24:41Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T00:23:49Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T00:25:19Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7a05dd216794` |
+| last_verified_live_commit (previous) | `dce9bd6b336d` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -25,11 +25,11 @@ Generated (snapshot): 2026-12-25T00:24:41Z
 
 | field | value |
 |---|---|
-| current_candidate | **C036** |
+| current_candidate | **C035** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
-| current_stage | 10ep |
+| candidate_code_sha | `5dbac51ba52e30faeefcef7210dc7f1f765ca75a` |
+| direction / hypothesis | F/open_direction: neutral-birth reactivation-Ca readout / Recomputing old-class Ca from native current-feature pattern completion and assigning every newborn class the lower-median existing Ca will activate H6's dorman |
+| current_stage | 30ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -38,7 +38,7 @@ Generated (snapshot): 2026-12-25T00:24:41Z
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `f1c52725e45c` |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -115,13 +115,10 @@ Generated (snapshot): 2026-12-25T00:24:41Z
 | D0044 | 2026-12-24T15:48:47Z | C035 | 10ep | STAGE_PASSED | 6 | `2642d2609e4c` |
 | D0045 | 2026-12-24T16:35:58Z | C035 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f1c52725e45c` |
 
-## Latest events (last 12 of 2549)
+## Latest events (last 12 of 2552)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16971 | 2026-12-24T16:35:58Z | GATE_FAILED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 16972 | 2026-12-24T16:35:58Z | DECISION_PUBLISHED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 16973 | 2026-12-24T16:35:58Z | STATE_TRANSITION | C035 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 16974 | 2026-12-24T16:35:58Z | CANDIDATE_ARCHIVED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 16975 | 2026-12-24T16:36:14Z | RESEARCH_MEMORY_SYNCED | C035 | 30ep | None | SYNCED |
 | 16976 | 2026-12-24T16:36:14Z | STATE_TRANSITION | C035 | 30ep | None | DESIGNING_CANDIDATE |
@@ -131,6 +128,9 @@ Generated (snapshot): 2026-12-25T00:24:41Z
 | 16980 | 2026-12-24T16:36:32Z | RESEARCH_MEMORY_SYNCED | C036 | 10ep | None | SYNCED |
 | 16981 | 2026-12-24T16:36:33Z | EVOLVE_TASK_WAITING | C036 | 10ep | None | WAITING |
 | 16982 | 2026-12-25T00:07:57Z | EVOLVE_TASK_WAITING | C036 | 10ep | None | WAITING |
+| 16983 | 2026-12-25T00:26:40Z | RESEARCH_MEMORY_SYNCED | C036 | 10ep | None | SYNCED |
+| 16984 | 2026-12-25T00:26:40Z | POSTMORTEM_RECORDED | C035 | 30ep | None | KNOWLEDGE_APPENDED |
+| 16985 | 2026-12-25T00:26:40Z | AGENT_OUTPUT_RECEIVED | C036 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

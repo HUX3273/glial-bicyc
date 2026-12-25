@@ -42,4 +42,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C033 | C015 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | `696e31158e54` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C033.md | `673811d25f10` |
 | C034 | C015 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | `6662ec3bc01a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C034.md | `fce0e70f6676` |
 | C035 | C015 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | `5dbac51ba52e` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C035.md | `2642d2609e4c` |
-| C036 | C015 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_running | `aec5e32e504e` | STAGE_PASSED | - | - | knowledge_archive/C036.md | `e140d6b95079` |
+| C036 | C015 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | `aec5e32e504e` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C036.md | `e140d6b95079` |

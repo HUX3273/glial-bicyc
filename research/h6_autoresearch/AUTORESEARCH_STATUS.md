@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T07:21:55Z
+Generated (snapshot): 2026-12-25T07:22:32Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T07:21:55Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T07:21:06Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T07:21:36Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ebee5c93dfba` |
+| last_verified_live_commit (previous) | `d3554a702612` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T07:21:55Z
 | C038 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C039 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C040 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C041 | open_direction | new | - | - | - |  |
+| C041 | open_direction | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -121,13 +121,10 @@ Generated (snapshot): 2026-12-25T07:21:55Z
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 | D0051 | 2026-12-25T07:21:33Z | C040 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3dea9c09ec4e` |
 
-## Latest events (last 12 of 2756)
+## Latest events (last 12 of 2759)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17178 | 2026-12-25T07:21:33Z | CELL_ARCHIVED | C040 | 10ep | P0_s0 | ARCHIVED |
-| 17179 | 2026-12-25T07:21:33Z | CELL_ARCHIVED | C040 | 10ep | P3_s0 | ARCHIVED |
-| 17180 | 2026-12-25T07:21:33Z | GATE_EVALUATED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17181 | 2026-12-25T07:21:33Z | DECISION_RECORDED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17182 | 2026-12-25T07:21:33Z | GATE_FAILED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17183 | 2026-12-25T07:21:33Z | STATE_TRANSITION | C040 | 10ep | None | EVALUATING_10EP_GATE |
@@ -137,6 +134,9 @@ Generated (snapshot): 2026-12-25T07:21:55Z
 | 17187 | 2026-12-25T07:21:55Z | STATE_TRANSITION | C040 | 10ep | None | DESIGNING_CANDIDATE |
 | 17188 | 2026-12-25T07:21:55Z | STATE_TRANSITION | C040 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17189 | 2026-12-25T07:21:55Z | CANDIDATE_CREATED | C041 | 10ep | None | created |
+| 17190 | 2026-12-25T07:21:58Z | EVOLVE_TASK_QUEUED | C041 | 10ep | None | WAITING |
+| 17191 | 2026-12-25T07:22:20Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
+| 17192 | 2026-12-25T07:22:20Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

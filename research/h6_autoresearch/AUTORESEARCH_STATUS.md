@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T04:20:32Z
+Generated (snapshot): 2026-12-25T04:21:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T04:18:59Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-25T04:20:29Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d655a5a0593c` |
+| last_verified_live_commit (previous) | `9293cdc17dd6` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c1410b8dc6d2b8b1adcbbe75b1f4bd9d87a01287:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-25T04:20:32Z
 
 | field | value |
 |---|---|
-| current_candidate | **C037** |
+| current_candidate | **C038** |
 | parent_candidate | C015 |
-| candidate_code_sha | `d7aef4ab181d619e3519b168532bf6148a91dcdd` |
-| direction / hypothesis | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum / A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. A |
+| candidate_code_sha | `e15c7d1de77ac4e04d2696d5739d369c924338f6` |
+| direction / hypothesis | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) / A bounded correction from the final raw adapter's residual against current new-backbone targets can improve old-class Gaussian transport while preserving QMC-GC |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T03:34:05Z", "candidate": "C037", "decision_id": "D0048", "evidence_commit": "397aab21d7568d5201c4a8878286474ddeba91ca", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.39659920634921164, "P0.d_A_last": 1.1999999999999993, "P0.d_F_last": 1.5999999999999996, "P3.d_A_inc": 0.8394300317845236, "P3.d_A_last": 1.6500000000000004, "P3.d_F_last": 0.5800000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,8 +43,8 @@ Generated (snapshot): 2026-12-25T04:20:32Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `d7aef4ab181d` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `d7aef4ab181d` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -57,7 +57,7 @@ Generated (snapshot): 2026-12-25T04:20:32Z
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C038 | transport_composition | agent_waiting | - | - | - |  |
+| C038 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -119,22 +119,22 @@ Generated (snapshot): 2026-12-25T04:20:32Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2653)
+## Latest events (last 12 of 2661)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17075 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | DESIGNING_CANDIDATE |
-| 17076 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17077 | 2026-12-25T03:34:22Z | CANDIDATE_CREATED | C038 | 10ep | None | created |
-| 17078 | 2026-12-25T03:34:23Z | EVOLVE_TASK_QUEUED | C038 | 10ep | None | WAITING |
-| 17079 | 2026-12-25T03:34:42Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
-| 17080 | 2026-12-25T03:34:42Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
-| 17081 | 2026-12-25T03:40:41Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
-| 17082 | 2026-12-25T04:12:48Z | LIVE_SYNC_PENDING | C038 | 10ep | None | SYNC_PENDING |
 | 17083 | 2026-12-25T04:13:49Z | LIVE_SYNC_VERIFIED | C038 | 10ep | None | SYNCED |
 | 17084 | 2026-12-25T04:20:32Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
 | 17085 | 2026-12-25T04:20:32Z | POSTMORTEM_RECORDED | C037 | 10ep | None | KNOWLEDGE_APPENDED |
 | 17086 | 2026-12-25T04:20:32Z | AGENT_OUTPUT_RECEIVED | C038 | 10ep | None | structured_output |
+| 17087 | 2026-12-25T04:21:05Z | CANDIDATE_CODE_COMMITTED | C038 | 10ep | None | IMPLEMENTATION_READY |
+| 17088 | 2026-12-25T04:21:24Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
+| 17089 | 2026-12-25T04:21:24Z | STATE_TRANSITION | C038 | 10ep | None | RUNNING_10EP |
+| 17090 | 2026-12-25T04:21:24Z | CELL_QUEUED | C038 | 10ep | P0_s0 | QUEUED |
+| 17091 | 2026-12-25T04:21:24Z | CELL_STARTED | C038 | 10ep | P0_s0 | RUNNING |
+| 17092 | 2026-12-25T04:21:24Z | CELL_QUEUED | C038 | 10ep | P3_s0 | QUEUED |
+| 17093 | 2026-12-25T04:21:24Z | CELL_STARTED | C038 | 10ep | P3_s0 | RUNNING |
+| 17094 | 2026-12-25T04:21:24Z | STAGE_STARTED | C038 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

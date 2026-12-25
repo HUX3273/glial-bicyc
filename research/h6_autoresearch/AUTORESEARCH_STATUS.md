@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T04:21:59Z
+Generated (snapshot): 2026-12-25T04:22:59Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-25T04:21:59Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-25T04:20:59Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T04:22:59Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `cc215b323149` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c1410b8dc6d2b8b1adcbbe75b1f4bd9d87a01287:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c812cb852473c50368fb96005aa3d1b3e65bfb42:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
 ## Current candidate & experiment
@@ -119,11 +119,10 @@ Generated (snapshot): 2026-12-25T04:21:59Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2661)
+## Latest events (last 12 of 2662)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17083 | 2026-12-25T04:13:49Z | LIVE_SYNC_VERIFIED | C038 | 10ep | None | SYNCED |
 | 17084 | 2026-12-25T04:20:32Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
 | 17085 | 2026-12-25T04:20:32Z | POSTMORTEM_RECORDED | C037 | 10ep | None | KNOWLEDGE_APPENDED |
 | 17086 | 2026-12-25T04:20:32Z | AGENT_OUTPUT_RECEIVED | C038 | 10ep | None | structured_output |
@@ -135,6 +134,7 @@ Generated (snapshot): 2026-12-25T04:21:59Z
 | 17092 | 2026-12-25T04:21:24Z | CELL_QUEUED | C038 | 10ep | P3_s0 | QUEUED |
 | 17093 | 2026-12-25T04:21:24Z | CELL_STARTED | C038 | 10ep | P3_s0 | RUNNING |
 | 17094 | 2026-12-25T04:21:24Z | STAGE_STARTED | C038 | 10ep | None | RUNNING |
+| 17095 | 2026-12-25T04:23:47Z | LIVE_SYNC_PENDING | C038 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

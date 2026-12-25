@@ -1,400 +1,402 @@
 {
-  "schema_version": 3,
-  "candidate_variant": "H6-AR",
-  "registered_protocols": [
-    "P0",
-    "P3"
+ "agent_policy": {
+  "backoff_seconds": [
+   15,
+   60,
+   180,
+   300
   ],
-  "protocols": {
-    "P0": {
-      "num_tasks": 10,
-      "classes_per_task": 10,
-      "class_counts": [
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10
-      ]
-    },
-    "P3": {
-      "num_tasks": 20,
-      "classes_per_task": 5,
-      "class_counts": [
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5
-      ]
-    }
-  },
-  "protocol_note": "The repository-locked registered protocols are P0 (T10: 10 tasks x 10 classes) and P3 (T20: 20 tasks x 5 classes) only, both slices of the same canonical CIFAR-100 class order (research/EXPERIMENT_PROTOCOL.md section 1). P1/P2 labels were withdrawn by the R144 ruling and are not defined in this repository; P4 was withdrawn as never pre-registered. The acceptance set is exactly {P0, P3} = 6 protocol-metric cells.",
-  "stages": {
-    "10ep": {
-      "epochs": 10,
-      "seeds": [
-        0
-      ],
-      "protocols": [
-        "P0",
-        "P3"
-      ],
-      "rule": "v3_strict_screening_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
-      "job_timeout_seconds": 3600
-    },
-    "30ep": {
-      "epochs": 30,
-      "seeds": [
-        0
-      ],
-      "protocols": [
-        "P0",
-        "P3"
-      ],
-      "rule": "v3_strict_confirmation_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
-      "job_timeout_seconds": 7200
-    },
-    "200ep": {
-      "epochs": 200,
-      "seeds": [
-        0,
-        1
-      ],
-      "protocols": [
-        "P0",
-        "P3"
-      ],
-      "rule": "v3_strict_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0 AND per-seed terminal task coverage >= 80% for seed0 and seed1 on both P0 (>=8/10) and P3 (>=16/20); any tie fails",
-      "job_timeout_seconds": 43200
-    }
-  },
-  "coverage_threshold": 0.8,
-  "coverage_required": {
+  "blocking_kinds": [
+   "AGENT_NOT_FOUND",
+   "AGENT_AUTH_REQUIRED"
+  ],
+  "max_attempts_before_pause": 12,
+  "rule": "Agent infra/timeout/invalid-output failures retry the SAME candidate with backoff (or pause safely on missing binary/auth); only a Controller-verified completed experiment artifact can produce an algorithm gate verdict. Agent self-reported success is never trusted."
+ },
+ "candidate_variant": "H6-AR",
+ "checkpoint_policy": {
+  "max_protocol_regression_pp": 1.0,
+  "min_positive_metrics_for_parent": 4,
+  "rule": "a candidate becomes development parent only if its 6-dim (P0/P3 x signed delta of A_last,A_inc,F_last) vector has no protocol-metric regression worse than -1.0 pp and a Pareto-non-dominated ranking; search_score alone never selects the parent"
+ },
+ "coverage_required": {
+  "P0": 8,
+  "P3": 16
+ },
+ "coverage_threshold": 0.8,
+ "directions": {
+  "A_inc": 1,
+  "A_last": 1,
+  "F_last": -1
+ },
+ "evidence_policy": {
+  "branch": "autoresearch-evidence",
+  "mandatory_stages": [
+   "10ep",
+   "30ep",
+   "200ep"
+  ],
+  "require_remote_readback": true,
+  "retry_sleep_seconds": 10,
+  "root": "research/h6_autoresearch/candidates",
+  "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING.",
+  "sync_pending_status": "SYNC_PENDING",
+  "version": "v1"
+ },
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_policy_note": "v3_strict (effective 2026-12-23): formal strict gate supersedes v2 staged thresholds (catastrophic margins / partial positive-signal counts / 50% coverage). gates = active v3_strict definitions; gates_v2 = frozen v2 snapshot used only when evaluate_gate is explicitly called with policy=v2 to re-judge historical artifacts; legacy_v1 stays in code for pre-repair artifacts. All new verdicts must carry gate_policy_version=v3_strict.",
+ "gate_policy_version": "v3_strict",
+ "gates": {
+  "10ep": {
+   "coverage_required": {
     "P0": 8,
     "P3": 16
+   },
+   "coverage_scope": "seed0_terminal",
+   "integrity_required": true,
+   "kind": "strict_stage_gate",
+   "require_all_metrics_positive": true,
+   "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
   },
-  "directions": {
-    "A_last": 1,
-    "A_inc": 1,
-    "F_last": -1
+  "200ep": {
+   "coverage_required": {
+    "P0": 8,
+    "P3": 16
+   },
+   "coverage_scope": "each_seed_terminal",
+   "integrity_required": true,
+   "kind": "final_acceptance",
+   "require_all_metrics_positive": true,
+   "rule": "all six two-seed (0,1) mean signed deltas strictly > 0 AND every seed's terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; report per-seed metrics and deltas; ties fail"
   },
-  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
-  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
-  "server": {
-    "host": "hxz@10.108.12.142",
-    "base": "/data/hxz/fsccl74_h6_autoresearch",
-    "bare_repo": "/data/hxz/fsccl74_h6_autoresearch/repo_ar.git",
-    "worktree_root": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees",
-    "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
-    "lock": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/.gpu_scheduler.lock",
-    "python": "/home/hxz/miniconda3/envs/jittor_env/bin/python",
-    "env_lib": "/home/hxz/miniconda3/envs/jittor_env/lib"
-  },
-  "protected_identity_files": [
-    "src/official_metrics.py",
-    "src/datasets/dataset_config.py",
-    "fsccl74/run_b0_official.py",
-    "tools/autoresearch/h6_common.py",
-    "tools/autoresearch/remote_runner.py",
-    "tools/autoresearch/h6_verify.py",
-    "tools/autoresearch/h6_guard.py",
-    "tools/autoresearch/stage_validate.py",
-    "tools/autoresearch/stage_config.json",
-    "tools/autoresearch/WORKER_GUIDE.md",
-    "tools/autoresearch/reference/b0_10ep.json",
-    "tools/autoresearch/reference/b0_30ep.json",
-    "tools/autoresearch/reference/b0_200ep.json",
-    "tools/autoresearch/h6_rules.py",
-    "tools/autoresearch/evidence_sync.py",
-    "tools/autoresearch/state_machine.py",
-    "tools/autoresearch/native_agent.py",
-    "tools/autoresearch/research_memory.py"
-  ],
-  "mutable_scope": [
-    "src/approach",
-    "fsccl74/run_h6_reset.py",
-    "tests",
-    "research/h6_autoresearch"
-  ],
-  "seed_policy": {
-    "effective": "2026-12-22",
-    "version": "v3_stage_dependent",
-    "by_stage": {
-      "10ep": [
-        0
-      ],
-      "30ep": [
-        0
-      ],
-      "200ep": [
-        0,
-        1
-      ]
-    },
-    "prohibited": [
-      2,
-      3
-    ],
-    "note": "Supersedes the 2026-12-22 uniform two-seed 10/30/200 policy. 10ep/30ep: seed 0 only; 200ep: seeds 0 and 1 paired with matched official B0. Seed 1 must not run at 10ep/30ep. Seed 2/3 prohibited at every budget."
-  },
-  "gate_policy_version": "v3_strict",
-  "gates": {
-    "10ep": {
-      "kind": "strict_stage_gate",
-      "integrity_required": true,
-      "require_all_metrics_positive": true,
-      "coverage_required": {
-        "P0": 8,
-        "P3": 16
-      },
-      "coverage_scope": "seed0_terminal",
-      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
-    },
-    "30ep": {
-      "kind": "strict_stage_gate",
-      "integrity_required": true,
-      "require_all_metrics_positive": true,
-      "coverage_required": {
-        "P0": 8,
-        "P3": 16
-      },
-      "coverage_scope": "seed0_terminal",
-      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
-    },
-    "200ep": {
-      "kind": "final_acceptance",
-      "integrity_required": true,
-      "require_all_metrics_positive": true,
-      "coverage_required": {
-        "P0": 8,
-        "P3": 16
-      },
-      "coverage_scope": "each_seed_terminal",
-      "rule": "all six two-seed (0,1) mean signed deltas strictly > 0 AND every seed's terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; report per-seed metrics and deltas; ties fail"
-    }
-  },
-  "threshold_evidence": {
-    "derived_before_repair_from": "B0-H6WEIGHT 10ep baseline runs 79481c9 (seeds 0,1) and historical candidate deltas C001-C003 / R367-R376",
-    "seed_spread_10ep_pp": {
-      "P0": [
-        "d_A_last 0.50",
-        "d_A_inc 0.26",
-        "d_F_last 1.27"
-      ],
-      "P3": [
-        "d_A_last 1.16",
-        "d_A_inc 0.74",
-        "d_F_last 0.55"
-      ]
-    },
-    "catastrophic_margin_rationale": "thresholds are 2-3x the observed 2-seed spread (e.g. |d| >= 3.0 pp for A_last/F_last and >=1.5 pp for A_inc) and coverage below 40%/50%, i.e. clearly beyond noise; they distinguish noise from failure without requiring strict 6-win at 10ep/30ep",
-    "historical_fail_examples": {
-      "C001_30ep_P0_A_last": -0.233,
-      "R376_30ep_P0_A_last": -1.1,
-      "R371_200ep_P0_A_last": -1.247
-    },
-    "seed_policy_note": "Thresholds (catastrophic margins and coverage floors) retained from the v2 repair; 10ep/30ep now evaluate them on seed0-only evidence and reports must call that single-seed screening/confirmation, not cross-seed robustness."
-  },
-  "checkpoint_policy": {
-    "max_protocol_regression_pp": 1.0,
-    "min_positive_metrics_for_parent": 4,
-    "rule": "a candidate becomes development parent only if its 6-dim (P0/P3 x signed delta of A_last,A_inc,F_last) vector has no protocol-metric regression worse than -1.0 pp and a Pareto-non-dominated ranking; search_score alone never selects the parent"
-  },
-  "infra_policy": {
-    "max_immediate_retries": 3,
-    "backoff_seconds": [
-      15,
-      60,
-      180,
-      300
-    ],
-    "retire_after_attempts": 12,
-    "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED",
-    "idle_loop_sleep_seconds": 3
-  },
-  "stage_seed_policy_version": "v3_stage_dependent",
-  "stage_seed_policy": {
-    "version": "v3_stage_dependent",
-    "effective": "2026-12-22",
-    "seeds_by_stage": {
-      "10ep": [
-        0
-      ],
-      "30ep": [
-        0
-      ],
-      "200ep": [
-        0,
-        1
-      ]
-    },
-    "prohibited_seeds": [
-      2,
-      3
-    ],
-    "note": "10ep and 30ep run seed 0 ONLY (P0,P3 = 2 cells). 200ep runs seeds 0 and 1 (P0,P3 = 4 cells). Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere. Historical two-seed 10ep/30ep results (C001-C005) stay under their original policy and are not reinterpreted."
-  },
-  "evidence_policy": {
-    "version": "v1",
-    "branch": "autoresearch-evidence",
-    "root": "research/h6_autoresearch/candidates",
-    "mandatory_stages": [
-      "10ep",
-      "30ep",
-      "200ep"
-    ],
-    "require_remote_readback": true,
-    "sync_pending_status": "SYNC_PENDING",
-    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING.",
-    "retry_sleep_seconds": 10
-  },
-  "live_policy": {
-    "version": "v1",
-    "branch": "autoresearch-live",
-    "root": "research/h6_autoresearch",
-    "files": {
-      "current_state": "LIVE/CURRENT_STATE.json",
-      "heartbeat": "LIVE/HEARTBEAT.json",
-      "event_log": "LIVE/EVENT_LOG.jsonl",
-      "current_candidate": "LIVE/CURRENT_CANDIDATE.md",
-      "dashboard": "AUTORESEARCH_STATUS.md",
-      "candidate_cards": "candidate_cards/<candidate>.md",
-      "experiments": "experiments/<candidate>/<stage>/",
-      "decisions": "decisions/candidate_gate_decisions.jsonl",
-      "final_acceptance": "decisions/final_acceptance.json"
-    },
-    "heartbeat_write_seconds": 30,
-    "heartbeat_publish_seconds": 60,
-    "heartbeat_stale_seconds": 900,
-    "sync_retry_seconds": 30,
-    "require_remote_readback": true,
-    "single_writer": true,
-    "control_file": "autoresearch-lifecycle/brain_control.json",
-    "brain_control_defaults": {
-      "hold_requested": false,
-      "stop_requested": false
-    },
-    "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 60 seconds (event-driven publishes stay immediate); age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop."
-  },
-  "policy_version": "v4_executor_native_enm1",
-  "native_agent": {
-    "kind": "codebuddy-cli",
-    "bin": "",
-    "node_bin": "",
-    "model": "",
-    "timeout_seconds": 7200,
-    "postmortem_timeout_seconds": 1800,
-    "max_turns": 120,
-    "permission_mode": "bypassPermissions",
-    "dangerously_skip_permissions": true,
-    "setting_sources": "project,local",
-    "strict_mcp": true,
-    "add_dir": true,
-    "output_format": "json",
-    "structured_output": true,
-    "extra_args": [],
-    "auth_error_markers": [
-      "Authentication required",
-      "Please use /login",
-      "authentication failed",
-      "AuthenticationRequiredError",
-      "API key not configured",
-      "not logged in"
-    ],
-    "rule": "Executor-native research uses the in-app Agent session by default (ENM-2): Controller writes one fused 'evolve' task to autoresearch-lifecycle/agents/tasks that lands the failed candidate's postmortem AND designs+implements the successor candidate in the SAME task and SAME automation run; a single scheduled in-app Agent worker session claims it and submits ONE structured output containing both postmortem and candidate fields, Controller independently commits and runs experiments. CLI mode remains available for unattended hosts that expose a compatible headless CLI. Failure postmortem and next-candidate design must never be dispatched as two separate tasks or two separate scheduled automations.",
-    "config_dir": "C:/Users/13219/.h6-autoresearch-codebuddy",
-    "auth_file_path": "",
-    "auth_env_strip": [
-      "CODEBUDDY_API_KEY_HELPER_DISABLED",
-      "CODEBUDDY_API_KEY_DISABLED"
-    ],
-    "agent_mode": "session",
-    "session_task_ttl_seconds": 3600,
-    "fused_evolve": true
-  },
-  "agent_policy": {
-    "max_attempts_before_pause": 12,
-    "backoff_seconds": [
-      15,
-      60,
-      180,
-      300
-    ],
-    "blocking_kinds": [
-      "AGENT_NOT_FOUND",
-      "AGENT_AUTH_REQUIRED"
-    ],
-    "rule": "Agent infra/timeout/invalid-output failures retry the SAME candidate with backoff (or pause safely on missing binary/auth); only a Controller-verified completed experiment artifact can produce an algorithm gate verdict. Agent self-reported success is never trusted."
-  },
-  "research_memory": {
-    "dir": "autoresearch-lifecycle/memory",
-    "branch": "autoresearch-memory",
-    "root": "research/h6_autoresearch",
-    "files": [
-      "RESEARCH_CONSTITUTION.md",
-      "H6_CURRENT_ARCHITECTURE.md",
-      "RESEARCH_KNOWLEDGE.md",
-      "CANDIDATE_HISTORY.md"
-    ],
-    "sync_enabled": true,
-    "require_remote_readback": true,
-    "rule": "Persistent scientific memory is loaded into every native agent invocation; postmortem outputs append validated knowledge increments and the snapshot is published with remote read-back to autoresearch-memory."
-  },
-  "gate_policy_note": "v3_strict (effective 2026-12-23): formal strict gate supersedes v2 staged thresholds (catastrophic margins / partial positive-signal counts / 50% coverage). gates = active v3_strict definitions; gates_v2 = frozen v2 snapshot used only when evaluate_gate is explicitly called with policy=v2 to re-judge historical artifacts; legacy_v1 stays in code for pre-repair artifacts. All new verdicts must carry gate_policy_version=v3_strict.",
-  "gates_v2": {
-    "10ep": {
-      "kind": "screening",
-      "integrity_required": true,
-      "catastrophic": {
-        "d_A_last_min": -3.0,
-        "d_A_inc_min": -1.5,
-        "d_F_last_min": -3.0,
-        "min_coverage_fraction": 0.4
-      },
-      "positive_signal": {
-        "min_metrics_positive": 1
-      }
-    },
-    "30ep": {
-      "kind": "confirmation",
-      "integrity_required": true,
-      "catastrophic": {
-        "d_A_last_min": -3.0,
-        "d_A_inc_min": -1.5,
-        "d_F_last_min": -3.0,
-        "min_coverage_fraction": 0.5
-      },
-      "positive_signal": {
-        "min_metrics_positive": 4,
-        "min_coverage_fraction": 0.5
-      }
-    },
-    "200ep": {
-      "kind": "final_acceptance",
-      "integrity_required": true,
-      "require_all_metrics_positive": true,
-      "rule": "all six 2-seed-mean signed deltas strictly > 0; coverage and per-seed spread reported as diagnostics"
-    }
+  "30ep": {
+   "coverage_required": {
+    "P0": 8,
+    "P3": 16
+   },
+   "coverage_scope": "seed0_terminal",
+   "integrity_required": true,
+   "kind": "strict_stage_gate",
+   "require_all_metrics_positive": true,
+   "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
   }
+ },
+ "gates_v2": {
+  "10ep": {
+   "catastrophic": {
+    "d_A_inc_min": -1.5,
+    "d_A_last_min": -3.0,
+    "d_F_last_min": -3.0,
+    "min_coverage_fraction": 0.4
+   },
+   "integrity_required": true,
+   "kind": "screening",
+   "positive_signal": {
+    "min_metrics_positive": 1
+   }
+  },
+  "200ep": {
+   "integrity_required": true,
+   "kind": "final_acceptance",
+   "require_all_metrics_positive": true,
+   "rule": "all six 2-seed-mean signed deltas strictly > 0; coverage and per-seed spread reported as diagnostics"
+  },
+  "30ep": {
+   "catastrophic": {
+    "d_A_inc_min": -1.5,
+    "d_A_last_min": -3.0,
+    "d_F_last_min": -3.0,
+    "min_coverage_fraction": 0.5
+   },
+   "integrity_required": true,
+   "kind": "confirmation",
+   "positive_signal": {
+    "min_coverage_fraction": 0.5,
+    "min_metrics_positive": 4
+   }
+  }
+ },
+ "infra_policy": {
+  "backoff_seconds": [
+   15,
+   60,
+   180,
+   300
+  ],
+  "idle_loop_sleep_seconds": 2,
+  "max_immediate_retries": 3,
+  "retire_after_attempts": 12,
+  "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED",
+  "worker_worktree_isolation": true
+ },
+ "live_policy": {
+  "brain_control_defaults": {
+   "hold_requested": false,
+   "stop_requested": false
+  },
+  "branch": "autoresearch-live",
+  "control_file": "autoresearch-lifecycle/brain_control.json",
+  "files": {
+   "candidate_cards": "candidate_cards/<candidate>.md",
+   "current_candidate": "LIVE/CURRENT_CANDIDATE.md",
+   "current_state": "LIVE/CURRENT_STATE.json",
+   "dashboard": "AUTORESEARCH_STATUS.md",
+   "decisions": "decisions/candidate_gate_decisions.jsonl",
+   "event_log": "LIVE/EVENT_LOG.jsonl",
+   "experiments": "experiments/<candidate>/<stage>/",
+   "final_acceptance": "decisions/final_acceptance.json",
+   "heartbeat": "LIVE/HEARTBEAT.json"
+  },
+  "heartbeat_publish_seconds": 60,
+  "heartbeat_stale_seconds": 900,
+  "heartbeat_write_seconds": 30,
+  "max_event_log_bytes": 4000000,
+  "require_remote_readback": true,
+  "root": "research/h6_autoresearch",
+  "rule": "Controller/cell/evidence are separate explicit state dimensions. Every event is appended to LIVE/EVENT_LOG.jsonl before the CURRENT_STATE snapshot is updated and pushed to the autoresearch-live branch (in-memory git tree, verified remote read-back). A lightweight heartbeat is refreshed by the live controller only and published every 60 seconds (event-driven publishes stay immediate); age > 15 minutes is STALE. Immutable experiment evidence stays on the separate autoresearch-evidence branch. No stage promotion or next-candidate creation may happen while stage evidence is not remotely verified (SYNC_PENDING retries). brain_control defaults are false; a missing control file/field is never an implicit stop.",
+  "single_writer": true,
+  "sync_retry_seconds": 30,
+  "version": "v1"
+ },
+ "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+ "mutable_scope": [
+  "src/approach",
+  "fsccl74/run_h6_reset.py",
+  "tests",
+  "research/h6_autoresearch"
+ ],
+ "native_agent": {
+  "add_dir": true,
+  "agent_mode": "session",
+  "auth_env_strip": [
+   "CODEBUDDY_API_KEY_HELPER_DISABLED",
+   "CODEBUDDY_API_KEY_DISABLED"
+  ],
+  "auth_error_markers": [
+   "Authentication required",
+   "Please use /login",
+   "authentication failed",
+   "AuthenticationRequiredError",
+   "API key not configured",
+   "not logged in"
+  ],
+  "auth_file_path": "",
+  "bin": "",
+  "config_dir": "C:/Users/13219/.h6-autoresearch-codebuddy",
+  "dangerously_skip_permissions": true,
+  "extra_args": [],
+  "fused_evolve": true,
+  "kind": "codebuddy-cli",
+  "max_turns": 120,
+  "model": "",
+  "node_bin": "",
+  "output_format": "json",
+  "permission_mode": "bypassPermissions",
+  "postmortem_timeout_seconds": 1800,
+  "rule": "Executor-native research uses the in-app Agent session by default (ENM-2): Controller writes one fused 'evolve' task to autoresearch-lifecycle/agents/tasks that lands the failed candidate's postmortem AND designs+implements the successor candidate in the SAME task and SAME automation run; a single scheduled in-app Agent worker session claims it and submits ONE structured output containing both postmortem and candidate fields, Controller independently commits and runs experiments. CLI mode remains available for unattended hosts that expose a compatible headless CLI. Failure postmortem and next-candidate design must never be dispatched as two separate tasks or two separate scheduled automations.",
+  "session_task_ttl_seconds": 3600,
+  "setting_sources": "project,local",
+  "strict_mcp": true,
+  "structured_output": true,
+  "timeout_seconds": 7200
+ },
+ "policy_version": "v4_executor_native_enm1",
+ "protected_identity_files": [
+  "src/official_metrics.py",
+  "src/datasets/dataset_config.py",
+  "fsccl74/run_b0_official.py",
+  "tools/autoresearch/h6_common.py",
+  "tools/autoresearch/remote_runner.py",
+  "tools/autoresearch/h6_verify.py",
+  "tools/autoresearch/h6_guard.py",
+  "tools/autoresearch/stage_validate.py",
+  "tools/autoresearch/stage_config.json",
+  "tools/autoresearch/WORKER_GUIDE.md",
+  "tools/autoresearch/reference/b0_10ep.json",
+  "tools/autoresearch/reference/b0_30ep.json",
+  "tools/autoresearch/reference/b0_200ep.json",
+  "tools/autoresearch/h6_rules.py",
+  "tools/autoresearch/evidence_sync.py",
+  "tools/autoresearch/state_machine.py",
+  "tools/autoresearch/native_agent.py",
+  "tools/autoresearch/research_memory.py"
+ ],
+ "protocol_note": "The repository-locked registered protocols are P0 (T10: 10 tasks x 10 classes) and P3 (T20: 20 tasks x 5 classes) only, both slices of the same canonical CIFAR-100 class order (research/EXPERIMENT_PROTOCOL.md section 1). P1/P2 labels were withdrawn by the R144 ruling and are not defined in this repository; P4 was withdrawn as never pre-registered. The acceptance set is exactly {P0, P3} = 6 protocol-metric cells.",
+ "protocols": {
+  "P0": {
+   "class_counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "classes_per_task": 10,
+   "num_tasks": 10
+  },
+  "P3": {
+   "class_counts": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "classes_per_task": 5,
+   "num_tasks": 20
+  }
+ },
+ "registered_protocols": [
+  "P0",
+  "P3"
+ ],
+ "research_memory": {
+  "branch": "autoresearch-memory",
+  "dir": "autoresearch-lifecycle/memory",
+  "files": [
+   "RESEARCH_CONSTITUTION.md",
+   "H6_CURRENT_ARCHITECTURE.md",
+   "RESEARCH_KNOWLEDGE.md",
+   "CANDIDATE_HISTORY.md"
+  ],
+  "require_remote_readback": true,
+  "root": "research/h6_autoresearch",
+  "rule": "Persistent scientific memory is loaded into every native agent invocation; postmortem outputs append validated knowledge increments and the snapshot is published with remote read-back to autoresearch-memory.",
+  "sync_enabled": true
+ },
+ "schema_version": 3,
+ "seed_policy": {
+  "by_stage": {
+   "10ep": [
+    0
+   ],
+   "200ep": [
+    0,
+    1
+   ],
+   "30ep": [
+    0
+   ]
+  },
+  "effective": "2026-12-22",
+  "note": "Supersedes the 2026-12-22 uniform two-seed 10/30/200 policy. 10ep/30ep: seed 0 only; 200ep: seeds 0 and 1 paired with matched official B0. Seed 1 must not run at 10ep/30ep. Seed 2/3 prohibited at every budget.",
+  "prohibited": [
+   2,
+   3
+  ],
+  "version": "v3_stage_dependent"
+ },
+ "server": {
+  "bare_repo": "/data/hxz/fsccl74_h6_autoresearch/repo_ar.git",
+  "base": "/data/hxz/fsccl74_h6_autoresearch",
+  "env_lib": "/home/hxz/miniconda3/envs/jittor_env/lib",
+  "host": "hxz@10.108.12.142",
+  "lock": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/.gpu_scheduler.lock",
+  "python": "/home/hxz/miniconda3/envs/jittor_env/bin/python",
+  "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
+  "worktree_root": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees"
+ },
+ "stage_seed_policy": {
+  "effective": "2026-12-22",
+  "note": "10ep and 30ep run seed 0 ONLY (P0,P3 = 2 cells). 200ep runs seeds 0 and 1 (P0,P3 = 4 cells). Seed 1 is prohibited at 10ep/30ep; seed 2/3 are prohibited everywhere. Historical two-seed 10ep/30ep results (C001-C005) stay under their original policy and are not reinterpreted.",
+  "prohibited_seeds": [
+   2,
+   3
+  ],
+  "seeds_by_stage": {
+   "10ep": [
+    0
+   ],
+   "200ep": [
+    0,
+    1
+   ],
+   "30ep": [
+    0
+   ]
+  },
+  "version": "v3_stage_dependent"
+ },
+ "stage_seed_policy_version": "v3_stage_dependent",
+ "stages": {
+  "10ep": {
+   "epochs": 10,
+   "job_timeout_seconds": 3600,
+   "protocols": [
+    "P0",
+    "P3"
+   ],
+   "rule": "v3_strict_screening_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
+   "seeds": [
+    0
+   ]
+  },
+  "200ep": {
+   "epochs": 200,
+   "job_timeout_seconds": 43200,
+   "protocols": [
+    "P0",
+    "P3"
+   ],
+   "rule": "v3_strict_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0 AND per-seed terminal task coverage >= 80% for seed0 and seed1 on both P0 (>=8/10) and P3 (>=16/20); any tie fails",
+   "seeds": [
+    0,
+    1
+   ]
+  },
+  "30ep": {
+   "epochs": 30,
+   "job_timeout_seconds": 7200,
+   "protocols": [
+    "P0",
+    "P3"
+   ],
+   "rule": "v3_strict_confirmation_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
+   "seeds": [
+    0
+   ]
+  }
+ },
+ "threshold_evidence": {
+  "catastrophic_margin_rationale": "thresholds are 2-3x the observed 2-seed spread (e.g. |d| >= 3.0 pp for A_last/F_last and >=1.5 pp for A_inc) and coverage below 40%/50%, i.e. clearly beyond noise; they distinguish noise from failure without requiring strict 6-win at 10ep/30ep",
+  "derived_before_repair_from": "B0-H6WEIGHT 10ep baseline runs 79481c9 (seeds 0,1) and historical candidate deltas C001-C003 / R367-R376",
+  "historical_fail_examples": {
+   "C001_30ep_P0_A_last": -0.233,
+   "R371_200ep_P0_A_last": -1.247,
+   "R376_30ep_P0_A_last": -1.1
+  },
+  "seed_policy_note": "Thresholds (catastrophic margins and coverage floors) retained from the v2 repair; 10ep/30ep now evaluate them on seed0-only evidence and reports must call that single-seed screening/confirmation, not cross-seed robustness.",
+  "seed_spread_10ep_pp": {
+   "P0": [
+    "d_A_last 0.50",
+    "d_A_inc 0.26",
+    "d_F_last 1.27"
+   ],
+   "P3": [
+    "d_A_last 1.16",
+    "d_A_inc 0.74",
+    "d_F_last 0.55"
+   ]
+  }
+ }
 }

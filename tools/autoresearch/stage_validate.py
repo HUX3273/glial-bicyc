@@ -30,6 +30,7 @@ if str(HERE) not in sys.path:
 
 import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
+import h6_verify as V  # noqa: E402
 
 PROTOCOLS = ("P0", "P3")  # stage-specific seeds come from stage_config.json
 FAIL_CTX = {"path": None, "stage": None, "candidate_id": None, "candidate_sha": None}
@@ -84,6 +85,35 @@ def main():
         fail("candidate commit %s not found: %r" % (sha, exc))
     short = sha[:12]
     print("[stage_validate] %s %s candidate=%s epoch=%d" % (args.candidate_id, stage, short, epochs), flush=True)
+
+    # Full experiment-identity cache check (never reuse by directory/sha alone).
+    try:
+        man_local = C.source_manifest_commit(sha)
+        ident_local = V.experiment_identity(man_local, stage, args.variant, SEEDS)
+    except Exception as exc:  # noqa: BLE001
+        fail("cannot compute local experiment identity: %r" % (exc,), failure_class=R.IDENTITY_INVALID)
+    if result_path.is_file():
+        try:
+            cached_res = json.loads(result_path.read_text(encoding="utf-8"))
+        except Exception:
+            cached_res = None
+        if (isinstance(cached_res, dict) and cached_res.get("ok")
+                and cached_res.get("candidate_sha") == sha
+                and cached_res.get("stage") == stage
+                and cached_res.get("variant") == args.variant
+                and cached_res.get("manifest_sha256") == man_local.get("manifest_sha256")
+                and cached_res.get("experiment_identity_hash") == ident_local.get("identity_hash")):
+            verdict_c = R.evaluate_gate(stage, cached_res, C.CFG, policy=args.gate_policy)
+            cached_res["gate_verdict"] = verdict_c["verdict"]
+            cached_res["gate_reasons"] = verdict_c["reasons"]
+            cached_res["gate_policy_version"] = args.gate_policy
+            cached_res["gate_pass"] = verdict_c["verdict"] == R.STAGE_PASSED
+            cached_res["vector"] = verdict_c["vector"]
+            cached_res["reused_from_cache"] = True
+            C.write_json_atomic(result_path, cached_res)
+            print("[stage_validate] cache HIT experiment_identity=%s; skipping remote run" % (
+                ident_local["identity_hash"][:16]), flush=True)
+            return
 
     wt = C.sync_worktree(sha)
     remote_out = "%s/%s/validate_%s_summary.json" % (C.SERVER["run_root"], short, stage)
@@ -208,6 +238,8 @@ def main():
         "seed_policy_version": "v3_stage_dependent",
         "evidence_scope": "single_seed_confirmation" if len(SEEDS) == 1 else "two_seed_confirmation",
         "manifest_sha256": remote_manifest,
+        "experiment_identity": ident_local,
+        "experiment_identity_hash": ident_local.get("identity_hash"),
         "worktree": wt,
         "epochs": epochs,
         "protocols": protocols_out,

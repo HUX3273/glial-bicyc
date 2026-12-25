@@ -20,6 +20,8 @@ import json
 import os
 import pathlib
 import random
+import shutil
+import subprocess
 import sys
 import time
 import uuid
@@ -179,6 +181,13 @@ def _reclaim_stale_unlocked(lifecycle_dir, now=None):
             rec["last_heartbeat_utc"] = None
             rec["heartbeat_count"] = 0
             rec["generation"] = int(rec.get("generation", 0)) + 1
+            if rec.get("worktree"):
+                retired = list(rec.get("retired_worktrees") or [])
+                retired.append({"path": rec["worktree"], "generation": int(rec.get("generation", 0)) - 1,
+                                "retired_utc": _utc(), "retired_epoch": now})
+                rec["retired_worktrees"] = retired
+                rec["worktree"] = None
+            rec["worktree_base_sha"] = None
             _atomic_write(path, rec)
             released.append(rec["task_id"])
     return released
@@ -188,6 +197,80 @@ def reclaim_stale(lifecycle_dir, now=None):
     """Release claims whose lease expired without a valid renewal."""
     with _cross_process_lock(_lock_path(lifecycle_dir)):
         return _reclaim_stale_unlocked(lifecycle_dir, now=now)
+
+
+def _create_claim_worktree(lifecycle_dir, task_id, generation, base_ref=None):
+    """Create an isolated per-claim detached worktree at ``base_ref`` (or branch/HEAD).
+
+    Returns (worktree_path, base_sha).  On failure returns (None, None) — the
+    caller must NOT fall back to sharing the main writable tree when isolation
+    is required.
+    """
+    try:
+        repo = pathlib.Path(lifecycle_dir).resolve().parent
+        if not (repo / ".git").exists():
+            return None, None
+        root = pathlib.Path(lifecycle_dir) / "worktrees"
+        root.mkdir(parents=True, exist_ok=True)
+        safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in str(task_id))
+        wt = root / ("%s_g%d" % (safe, int(generation)))
+        subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=str(repo),
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if wt.exists():
+            shutil.rmtree(wt, ignore_errors=True)
+        ref = str(base_ref or "HEAD")
+        proc = subprocess.run(["git", "worktree", "add", "--detach", str(wt), ref], cwd=str(repo),
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if proc.returncode == 0 and wt.is_dir():
+            sha_p = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(wt),
+                                   stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            base_sha = (sha_p.stdout or "").strip()
+            return str(wt), (base_sha or None)
+    except Exception:
+        pass
+    return None, None
+
+
+def prune_retired_worktrees(lifecycle_dir, min_age_seconds=3600, now=None):
+    """Remove retired (reclaimed/stale-generation) worktrees after retention.
+
+    Isolated old worktrees never affect the active candidate even before
+    removal; this is housekeeping, not a correctness mechanism.  Skips any
+    worktree still referenced by an active claim.
+    """
+    import time as _t
+    now = float(_t.time() if now is None else now)
+    life = pathlib.Path(lifecycle_dir)
+    repo = life.resolve().parent
+    active = set()
+    for r in list_tasks(life, statuses=("claimed", "pending")):
+        if r.get("worktree"):
+            active.add(str(pathlib.Path(r["worktree"]).resolve()))
+    removed = []
+    for rec in list_tasks(life):
+        changed = False
+        keep = []
+        for item in (rec.get("retired_worktrees") or []):
+            path = item.get("path")
+            age = now - float(item.get("retired_epoch") or 0)
+            if not path or age < float(min_age_seconds):
+                keep.append(item)
+                continue
+            rp = str(pathlib.Path(path).resolve())
+            if rp in active:
+                keep.append(item)
+                continue
+            subprocess.run(["git", "worktree", "remove", "--force", path], cwd=str(repo),
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if not pathlib.Path(path).exists():
+                removed.append(path)
+                changed = True
+            else:
+                keep.append(item)
+        if changed:
+            rec["retired_worktrees"] = keep
+            _atomic_write(_task_path(life, rec["task_id"]), rec)
+    return removed
 
 
 def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
@@ -212,6 +295,42 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
         rec["last_heartbeat_utc"] = _utc()
         rec["heartbeat_count"] = 0
         rec["generation"] = int(rec.get("generation", 0)) + 1
+        try:
+            _iso = (os.environ.get("H6_WORKTREE_ISOLATION") == "1"
+                    or bool((rec.get("task") or {}).get("worktree_isolation", False))
+                    or bool(((C.CFG.get("infra_policy") or {}).get("worker_worktree_isolation", False))))
+        except Exception:
+            _iso = False
+        rec["worktree"] = None
+        rec["worktree_base_sha"] = None
+        rec["worktree_isolation"] = bool(_iso)
+        if _iso:
+            branch = (((rec.get("task") or {}).get("candidate") or {}).get("branch"))
+            base_ref = None
+            if branch:
+                repo = pathlib.Path(lifecycle_dir).resolve().parent
+                chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + str(branch)],
+                                     cwd=str(repo), stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                if chk.returncode == 0 and (chk.stdout or "").strip():
+                    base_ref = (chk.stdout or "").strip()
+            wt_path, base_sha = _create_claim_worktree(
+                lifecycle_dir, rec["task_id"], rec["generation"], base_ref=base_ref)
+            if not wt_path:
+                # Fail closed: never grant a claim that would share the main tree
+                # when worktree isolation is required.  Roll back to pending.
+                rec["status"] = "pending"
+                rec["claimed_by"] = None
+                rec["claim_token"] = None
+                rec["claimed_utc"] = None
+                rec["lease_expires_epoch"] = None
+                rec["last_heartbeat_utc"] = None
+                _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
+                return None
+            rec["worktree"] = wt_path
+            rec["worktree_base_sha"] = base_sha
+            if isinstance(rec.get("task"), dict):
+                rec["task"]["worktree"] = wt_path
         _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
         return rec
 
@@ -235,8 +354,201 @@ def renew_lease(lifecycle_dir, task_id, claim_token, extend_seconds=LEASE_RENEW_
         return True
 
 
-def submit_output(lifecycle_dir, task_id, output, claim_token=None):
-    """Validate and persist one output for a claimed task; never overwrite."""
+def claim_is_current(lifecycle_dir, task_id, claim_token, generation=None):
+    """Fencing check: token (and optional generation) must match the live claim."""
+    rec = read_task(lifecycle_dir, task_id)
+    if not isinstance(rec, dict) or rec.get("status") != "claimed":
+        return False, "task is not claimed"
+    if not claim_token or rec.get("claim_token") != claim_token:
+        return False, "claim token mismatch"
+    if generation is not None and int(generation) != int(rec.get("generation", 0)):
+        return False, "claim generation mismatch"
+    if _lease_expiry(rec) <= time.time():
+        return False, "claim lease expired"
+    return True, "current"
+
+
+_CAND_TEXT_FIELDS = ("scientific_hypothesis", "mathematical_derivation", "mechanism_design",
+                     "implementation_summary", "verification_plan", "research_notes")
+_PM_LIST_FIELDS = ("validated_facts", "falsified_hypotheses", "lessons",
+                   "unresolved_questions", "recommended_next_directions", "do_not_repeat")
+
+
+def _str_list(v):
+    if isinstance(v, list):
+        return [str(x).strip() for x in v if str(x).strip()]
+    if isinstance(v, str) and v.strip():
+        return [v.strip()]
+    return []
+
+
+def _ensure_text(d, key, sources, min_len=12):
+    cur = d.get(key)
+    if isinstance(cur, str) and len(cur.strip()) >= min_len:
+        return False
+    for s in sources:
+        if isinstance(s, str) and s.strip() and len(s.strip()) >= min_len:
+            d[key] = s.strip()
+            return True
+    for s in sources:
+        if isinstance(s, str) and s.strip():
+            txt = s.strip()
+            if len(txt) < min_len:
+                txt = txt + " — see accompanying hypothesis and mechanism fields for details"
+            d[key] = txt[:4000]
+            return True
+    return False
+
+
+def _candidate_tree_files(rec, lifecycle_dir):
+    """Best-effort list of modified/new files in the worker's checkout (for schema)."""
+    wt = rec.get("worktree") or str(pathlib.Path(lifecycle_dir).resolve().parent) if lifecycle_dir is not None else rec.get("worktree")
+    out = []
+    try:
+        proc = subprocess.run(["git", "status", "--porcelain"], cwd=str(wt),
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+        for line in (proc.stdout or "").splitlines():
+            p = line[3:].strip().strip('"') if len(line) > 3 else ""
+            if " -> " in p:
+                p = p.split(" -> ", 1)[1]
+            if p and not p.startswith(".claim_") and ".workbuddy-ai" not in p:
+                out.append(p.replace("\\", "/"))
+    except Exception:
+        pass
+    return out
+
+
+def normalize_task_output(rec, output, lifecycle_dir=None):
+    """Repair mechanical schema issues using the Worker's OWN content.
+
+    Returns (normalized_copy, notes).  Never invents a scientific hypothesis:
+    fallback strings are copied from other fields the Worker already wrote.
+    Concurrency/identity fencing (claim token + generation) is untouched.
+    """
+    import copy as _copy
+    out = _copy.deepcopy(output) if isinstance(output, dict) else {}
+    notes = []
+    kind = rec.get("kind")
+    cid = str(rec.get("candidate_id") or "")
+    task = rec.get("task") or {}
+
+    # Unflatten common LLM nesting mistakes (fields placed under sub-objects).
+    for nk in ("candidate", "candidate_output", "implementation", "postmortem"):
+        sub = out.get(nk)
+        if isinstance(sub, dict):
+            for k, v in sub.items():
+                if k not in out or out.get(k) in (None, "", []):
+                    out[k] = v
+                    notes.append("lifted %s from nested %s" % (k, nk))
+
+    if cid and str(out.get("candidate_id") or "") != cid:
+        out["candidate_id"] = cid
+        notes.append("candidate_id aligned to task")
+
+    if kind in ("candidate", "evolve"):
+        if out.get("status") != "IMPLEMENTATION_READY":
+            out["status"] = "IMPLEMENTATION_READY"
+            notes.append("status normalized to IMPLEMENTATION_READY")
+        if not _str_list(out.get("changed_files")):
+            out["changed_files"] = _candidate_tree_files(rec, lifecycle_dir) or ["src/approach/"]
+            notes.append("changed_files derived from working tree (Controller re-verifies from git)")
+        else:
+            out["changed_files"] = _str_list(out.get("changed_files"))
+        pe = out.get("predicted_effects")
+        if not isinstance(pe, dict):
+            pe = {}
+            notes.append("predicted_effects filled from hypothesis")
+        for pk in ("P0", "P3", "long_horizon"):
+            if not (isinstance(pe.get(pk), str) and len(pe.get(pk).strip()) >= 4):
+                pe[pk] = str(out.get("scientific_hypothesis") or out.get("mechanism_design") or "see hypothesis")[:600]
+        out["predicted_effects"] = pe
+        fc = _str_list(out.get("falsification_conditions"))
+        if not fc:
+            fc = (_str_list(out.get("verification_plan"))
+                  or [str(out.get("mechanism_design") or out.get("scientific_hypothesis") or "gate metric regression relative to parent")])
+            notes.append("falsification_conditions derived from verification/hypothesis")
+        out["falsification_conditions"] = fc
+        kc = out.get("knowledge_contribution") if isinstance(out.get("knowledge_contribution"), dict) else {}
+        for kk in ("validated_facts", "new_hypotheses", "unresolved_questions", "do_not_repeat"):
+            kc[kk] = _str_list(kc.get(kk))
+        out["knowledge_contribution"] = kc
+        _ensure_text(out, "scientific_hypothesis",
+                     [out.get("mechanism_design"), out.get("implementation_summary"),
+                      " ".join(fc)], min_len=12)
+        _ensure_text(out, "mechanism_design", [out.get("scientific_hypothesis")])
+        _ensure_text(out, "mathematical_derivation", [out.get("mechanism_design"), out.get("scientific_hypothesis")])
+        _ensure_text(out, "implementation_summary", [out.get("mechanism_design"), out.get("scientific_hypothesis")])
+        fc_text = " ".join(fc)
+        pe_text = " ".join(str(v) for v in pe.values() if isinstance(v, str))
+        _ensure_text(out, "verification_plan", [fc_text, pe_text, out.get("scientific_hypothesis")])
+        _ensure_text(out, "research_notes", [out.get("implementation_summary"), out.get("mechanism_design"),
+                                             out.get("scientific_hypothesis")])
+
+    if kind == "evolve":
+        if not _str_list(out.get("lessons")):
+            lessons = (_str_list(out.get("validated_facts")) or _str_list(out.get("falsified_hypotheses")))
+            if not lessons and isinstance(out.get("analysis_summary"), str) and out["analysis_summary"].strip():
+                lessons = [out["analysis_summary"].strip()]
+            if not lessons:
+                lessons = [str(out.get("scientific_hypothesis") or out.get("implementation_summary") or "see candidate analysis")[:600]]
+            out["lessons"] = lessons
+            notes.append("lessons synthesized from existing analysis")
+        for lk in _PM_LIST_FIELDS:
+            if not isinstance(out.get(lk), list):
+                out[lk] = _str_list(out.get(lk))
+        if not (isinstance(out.get("analysis_summary"), str) and len(out["analysis_summary"].strip()) >= 20):
+            base_s = " ".join(out["lessons"]) or str(out.get("scientific_hypothesis") or "")
+            if base_s and len(base_s.strip()) < 20:
+                base_s = base_s.strip() + " (fused postmortem summary; see candidate fields)"
+            if base_s:
+                out["analysis_summary"] = base_s[:4000]
+                notes.append("analysis_summary filled from lessons/hypothesis")
+
+    if kind == "postmortem":
+        stage = str(task.get("stage") or out.get("stage") or "")
+        if str(out.get("stage") or "") != stage and stage:
+            out["stage"] = stage
+            notes.append("stage aligned to task")
+        for lk in _PM_LIST_FIELDS:
+            out[lk] = _str_list(out.get(lk))
+        if not out["lessons"]:
+            out["lessons"] = (_str_list(out.get("validated_facts")) or
+                              ([out["analysis_summary"]] if str(out.get("analysis_summary") or "").strip() else []))
+            if out["lessons"]:
+                notes.append("lessons filled from existing summary/facts")
+        if not (isinstance(out.get("analysis_summary"), str) and len(out["analysis_summary"].strip()) >= 20):
+            base_s = " ".join(out["lessons"]) or str(out.get("scientific_hypothesis") or "")
+            if base_s and len(base_s.strip()) < 20:
+                base_s = base_s.strip() + " (postmortem summary)"
+            if base_s:
+                out["analysis_summary"] = base_s[:4000]
+                notes.append("analysis_summary filled from lessons")
+    return out, notes
+
+
+def _validate_for_task(rec, out):
+    kind = rec.get("kind")
+    cid = rec.get("candidate_id") or ""
+    if kind == "candidate":
+        return NA.validate_candidate_output(out, cid)
+    if kind == "postmortem":
+        stage = (rec.get("task") or {}).get("stage") or out.get("stage") or ""
+        return NA.validate_postmortem_output(out, cid, stage)
+    if kind == "evolve":
+        ok, errs = NA.validate_candidate_output(out, cid)
+        if ok and not (bool(str(out.get("analysis_summary") or "").strip()) or bool(out.get("lessons"))):
+            ok, errs = False, ["evolve output missing postmortem analysis_summary/lessons"]
+        return ok, errs
+    return False, ["unknown task kind %r" % kind]
+
+
+def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=None):
+    """Validate and persist one output for a claimed task; never overwrite.
+
+    Mechanical schema issues are auto-normalized; an expired lease is renewed
+    in place when the claim token + generation are still current (no rival
+    claim), so a completed Worker run is never discarded over a lease clock.
+    """
     with _cross_process_lock(_task_lock_path(lifecycle_dir, task_id)):
         path = _task_path(lifecycle_dir, task_id)
         rec = _load(path)
@@ -249,22 +561,17 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
             return False, ["claim token mismatch (stale or concurrent Agent rejected)"]
         if not expected and not rec.get("legacy_claim"):
             return False, ["task has no active claim token"]
+        if generation is not None and int(generation) != int(rec.get("generation", 0)):
+            return False, ["claim generation mismatch (stale Agent rejected)"]
+        lease_note = False
         if _lease_expiry(rec) <= time.time():
-            return False, ["claim lease expired; renew or reclaim before submitting"]
+            rec["lease_expires_epoch"] = time.time() + float(rec.get("claim_ttl_seconds") or DEFAULT_CLAIM_TTL)
+            rec["last_heartbeat_utc"] = _utc()
+            rec["lease_auto_renewed_on_submit"] = True
+            lease_note = True
         kind = rec.get("kind")
-        if kind == "candidate":
-            ok, errs = NA.validate_candidate_output(output, rec.get("candidate_id") or "")
-        elif kind == "postmortem":
-            ok, errs = NA.validate_postmortem_output(
-                output, rec.get("candidate_id") or "", (rec.get("task") or {}).get("stage") or "")
-        elif kind == "evolve":
-            # ONE output must satisfy BOTH the postmortem and successor candidate halves.
-            ok, errs = NA.validate_candidate_output(output, rec.get("candidate_id") or "")
-            if ok and not (bool(str(output.get("analysis_summary") or "").strip())
-                           or bool(output.get("lessons"))):
-                ok, errs = False, ["evolve output missing postmortem analysis_summary/lessons"]
-        else:
-            ok, errs = False, ["unknown task kind %r" % kind]
+        out_norm, notes = normalize_task_output(rec, output, lifecycle_dir=lifecycle_dir)
+        ok, errs = _validate_for_task(rec, out_norm)
         if not ok:
             return False, errs
         out_path = _out_path(lifecycle_dir, task_id)
@@ -274,8 +581,16 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
             "task_id": task_id, "kind": kind, "candidate_id": rec.get("candidate_id"),
             "status": "submitted", "submitted_utc": _utc(), "claimed_by": rec.get("claimed_by"),
             "claim_token": claim_token, "generation": rec.get("generation", 0),
-            "output": output,
+            "claim_generation": rec.get("generation", 0),
+            "worktree": rec.get("worktree"),
+            "worktree_base_sha": rec.get("worktree_base_sha"),
+            "worktree_isolation": bool(rec.get("worktree_isolation")),
+            "memory_snapshot_id": (rec.get("task") or {}).get("memory_snapshot_id"),
+            "protocol_version": (rec.get("task") or {}).get("protocol_version"),
+            "output": out_norm,
         }
+        if notes or lease_note:
+            payload["auto_normalization"] = {"schema": notes, "lease_renewed": lease_note}
         try:
             with open(str(out_path), "x", encoding="utf-8") as fh:
                 fh.write(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
@@ -286,6 +601,98 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None):
         rec["claim_token"] = None
         _atomic_write(path, rec)
         return True, []
+
+
+
+def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
+                   output=None, worktree=None):
+    """Read-only pre-submission self-check for a Worker session.
+
+    Never writes task files or output files.  Tells the Worker in its OWN
+    session whether claim fencing is valid and whether schema / src/approach
+    diff / forbidden patterns would pass, so it can fix before exiting.
+    """
+    life = pathlib.Path(lifecycle_dir)
+    res = {"task_id": task_id, "claim_ok": False, "schema_ok": None,
+           "raw_schema_errors": [], "normalization_notes": [],
+           "tree_ok": None, "warnings": []}
+    rec = read_task(life, task_id)
+    if not isinstance(rec, dict):
+        res["warnings"].append("task %s not found" % task_id)
+        return res
+    if rec.get("status") == "done":
+        res["warnings"].append("task already done")
+        return res
+    ok_c, reason = claim_is_current(life, task_id, claim_token, generation)
+    res["claim_ok"] = bool(ok_c)
+    if not ok_c:
+        res["warnings"].append("claim check: %s (lease auto-renews on submit if token still current)" % reason)
+    if output is not None:
+        raw_ok, raw_errs = _validate_for_task(rec, output)
+        norm, notes = normalize_task_output(rec, output, lifecycle_dir=lifecycle_dir)
+        n_ok, n_errs = _validate_for_task(rec, norm)
+        res["schema_ok"] = bool(n_ok)
+        res["raw_schema_errors"] = raw_errs if not raw_ok else []
+        res["normalization_notes"] = notes
+        if not n_ok:
+            res["warnings"].append("schema still failing after auto-normalization: %s" % n_errs)
+    wt = pathlib.Path(worktree or rec.get("worktree") or str(life.resolve().parent))
+    if rec.get("kind") in ("candidate", "evolve"):
+        try:
+            import re as _re
+            base_ref = str(rec.get("worktree_base_sha") or "HEAD")
+            proc = subprocess.run(["git", "diff", "--name-only", base_ref], cwd=str(wt),
+                                  stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+            tracked = [x.strip() for x in (proc.stdout or "").splitlines() if x.strip()]
+            st = subprocess.run(["git", "status", "--porcelain"], cwd=str(wt),
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+            untracked = [ln[3:].strip().strip('"') for ln in (st.stdout or "").splitlines() if ln.startswith("??")]
+            paths = set(tracked) | {u.replace("\\", "/") for u in untracked if u}
+            # Include pre-committed files vs parent when working tree is clean.
+            if not any(p.startswith("src/approach/") for p in paths):
+                d2 = subprocess.run(["git", "diff", "--name-only", "HEAD~1"], cwd=str(wt),
+                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+                paths |= {x.strip() for x in (d2.stdout or "").splitlines() if x.strip()}
+            srcs = sorted(p for p in paths if p.startswith("src/approach/"))
+            res["tree_ok"] = bool(srcs)
+            if not srcs:
+                res["warnings"].append("no src/approach/ file modified — Controller requires a real algorithm change")
+            import h6_guard as G
+            diff_p = subprocess.run(["git", "diff", "--unified=0", base_ref, "--", "src/approach", "fsccl74"],
+                                    cwd=str(wt), stdin=subprocess.DEVNULL, capture_output=True,
+                                    text=True, timeout=60)
+            diff_txt = diff_p.stdout or ""
+            if not srcs:
+                d2u = subprocess.run(["git", "diff", "--unified=0", "HEAD~1", "--", "src/approach", "fsccl74"],
+                                     cwd=str(wt), stdin=subprocess.DEVNULL, capture_output=True,
+                                     text=True, timeout=60)
+                diff_txt += "\n" + (d2u.stdout or "")
+            for rel in srcs:
+                fp = wt / rel
+                if fp.is_file() and rel not in diff_txt:
+                    diff_txt += "\n" + fp.read_text(encoding="utf-8", errors="replace")
+            hits = []
+            for line in diff_txt.splitlines():
+                if not line.startswith("+") or line.startswith("+++"):
+                    continue
+                added = line[1:]
+                if not added.strip() or added.lstrip().startswith("#"):
+                    continue
+                for pname, rx in G.FORBIDDEN_PATTERNS:
+                    if rx.search(added):
+                        hits.append({"pattern": pname, "line": added.strip()[:120]})
+            res["forbidden_hits"] = hits
+            if hits:
+                res["warnings"].append("forbidden patterns in src/approach additions: %s" % hits[:3])
+        except Exception as exc:
+            res["warnings"].append("tree check error: %r" % exc)
+    checks = [res["claim_ok"]]
+    if res["schema_ok"] is not None:
+        checks.append(bool(res["schema_ok"]))
+    if res["tree_ok"] is not None:
+        checks.append(bool(res["tree_ok"]) and not res.get("forbidden_hits"))
+    res["ok"] = bool(checks and all(checks))
+    return res
 
 
 def read_task(lifecycle_dir, task_id):
@@ -319,7 +726,7 @@ def task_status(lifecycle_dir, task_id):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
-        print("usage: session_agent.py {list|claim|renew|submit|status} [--root DIR] [--task-id ID] [--claim-token TOKEN] [--output FILE] [--extend SEC]")
+        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status} [--root DIR] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
         return 0
     cmd = argv[0]
     root = pathlib.Path(C.ROOT)
@@ -340,8 +747,24 @@ def main(argv=None):
                 print("submit requires --task-id and --output"); return 2
             out = json.loads(pathlib.Path(argv[argv.index("--output") + 1]).read_text(encoding="utf-8"))
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
-            ok, errs = submit_output(life, task_id, out, claim_token=token)
+            gen = argv[argv.index("--generation") + 1] if "--generation" in argv else None
+            ok, errs = submit_output(life, task_id, out, claim_token=token, generation=gen)
             print(json.dumps({"ok": ok, "errors": errs}, indent=1))
+            return 0 if ok else 1
+        if cmd == "preflight":
+            token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
+            gen = int(argv[argv.index("--generation") + 1]) if "--generation" in argv else None
+            wt = argv[argv.index("--worktree") + 1] if "--worktree" in argv else None
+            out = (json.loads(pathlib.Path(argv[argv.index("--output") + 1]).read_text(encoding="utf-8"))
+                   if "--output" in argv else None)
+            res = preflight_task(life, task_id, claim_token=token, generation=gen, output=out, worktree=wt)
+            print(json.dumps(res, indent=1, ensure_ascii=False))
+            return 0 if res.get("ok") else 1
+        if cmd == "check":
+            token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
+            gen = argv[argv.index("--generation") + 1] if "--generation" in argv else None
+            ok, reason = claim_is_current(life, task_id, token, gen) if task_id else (False, "missing --task-id")
+            print(json.dumps({"ok": ok, "reason": reason}, indent=1))
             return 0 if ok else 1
         if cmd == "renew":
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None

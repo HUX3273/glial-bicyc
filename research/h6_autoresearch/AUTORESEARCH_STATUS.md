@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T22:20:35Z
+Generated (snapshot): 2026-12-25T22:22:32Z
 
 ## Controller
 
@@ -13,47 +13,45 @@ Generated (snapshot): 2026-12-25T22:20:35Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-25T22:19:06Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T22:20:36Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `6f526490e971` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 418d10b79170cf1d5412b047d561f2c383072608:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 418d10b79170cf1d5412b047d561f2c383072608:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C047** |
+| current_candidate | **C048** |
 | parent_candidate | C015 |
-| candidate_code_sha | `6363456743f9af3b463bdd3808fd7addaac9eec6` |
-| direction / hypothesis | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n / The frozen LEBT new-to-old objective L_new2old = MSE(D_g(z_new), z_old) penalises the raw coordinate difference between current backbone features z_new and froz |
+| candidate_code_sha | `8e809b25315a11488a2a79fc79344867e0b01e15` |
+| direction / hypothesis | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old / Old-class retention failure in H6 is driven by a codomain/metric mismatch in prototype estimation: the canonical readout compares L2-normalized feature directio |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T20:06:58Z", "candidate": "C045", "decision_id": "D0057", "evidence_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.5261865079365116, "P0.d_A_last": 1.6999999999999993, "P0.d_F_last": 1.1400000000000006, "P3.d_A_inc": 0.9559718032225781, "P3.d_A_last": 1.6199999999999992, "P3.d_F_last": -1.0}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **GENERATING** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `7c62d8027fae` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C047 | 10ep | - |
+| A | True | 10EP | C048 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `6363456743f9` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `6363456743f9` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `8e809b25315a` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `8e809b25315a` |  |
 
 ## Recent candidate outcomes
 
@@ -138,22 +136,22 @@ Generated (snapshot): 2026-12-25T22:20:35Z
 | D0056 | 2026-12-25T20:05:12Z | C046 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b7e337313742` |
 | D0057 | 2026-12-25T20:06:58Z | C045 | 10ep | ALGORITHM_GATE_FAILED | 5 | `7c62d8027fae` |
 
-## Latest events (last 12 of 3009)
+## Latest events (last 12 of 3022)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17431 | 2026-12-25T22:19:36Z | STAGE_FINALIZED | C047 | 10ep | None | metrics_computed |
-| 17432 | 2026-12-25T22:19:36Z | STATE_TRANSITION | C047 | 10ep | None | ARCHIVING_10EP |
-| 17433 | 2026-12-25T22:19:36Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
-| 17434 | 2026-12-25T22:19:39Z | EVIDENCE_LOCAL_VALIDATED | C047 | 10ep | None | LOCAL_VALIDATED |
-| 17435 | 2026-12-25T22:19:53Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17436 | 2026-12-25T22:19:53Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17437 | 2026-12-25T22:19:57Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
-| 17438 | 2026-12-25T22:20:01Z | EVIDENCE_LOCAL_VALIDATED | C047 | 10ep | None | LOCAL_VALIDATED |
-| 17439 | 2026-12-25T22:20:15Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17440 | 2026-12-25T22:20:15Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17441 | 2026-12-25T22:20:31Z | RESEARCH_MEMORY_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17442 | 2026-12-25T22:20:35Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
+| 17444 | 2026-12-25T22:21:24Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17445 | 2026-12-25T22:21:24Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17446 | 2026-12-25T22:22:25Z | RESEARCH_MEMORY_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17447 | 2026-12-25T22:22:28Z | STATE_TRANSITION | C047 | 10ep | None | ERROR_RECOVERY |
+| 17448 | 2026-12-25T22:22:28Z | STATE_TRANSITION | C047 | 10ep | None | RUNNING_10EP |
+| 17449 | 2026-12-25T22:22:28Z | STATE_TRANSITION | C047 | 10ep | None | FINALIZING_10EP |
+| 17450 | 2026-12-25T22:22:29Z | CELL_COMPLETED | C048 | 10ep | P0_s0 | COMPLETED |
+| 17451 | 2026-12-25T22:22:29Z | CELL_COMPLETED | C048 | 10ep | P3_s0 | COMPLETED |
+| 17452 | 2026-12-25T22:22:29Z | STAGE_FINALIZED | C048 | 10ep | None | metrics_computed |
+| 17453 | 2026-12-25T22:22:29Z | STATE_TRANSITION | C048 | 10ep | None | ARCHIVING_10EP |
+| 17454 | 2026-12-25T22:22:29Z | EVIDENCE_GENERATING | C048 | 10ep | None | GENERATING |
+| 17455 | 2026-12-25T22:22:32Z | EVIDENCE_LOCAL_VALIDATED | C048 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

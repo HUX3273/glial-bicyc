@@ -476,6 +476,60 @@ class Appr(LEBTAppr, APGAppr):
             # evaluation-only telemetry is enabled only for that loop, not for
             # the per-epoch validation calls inside train_loop.
             self._pgq_stage_eval_active = True
+        self._c046_apply_readout_precision_trace_equalization(int(t))
+
+    def _c046_apply_readout_precision_trace_equalization(self, t: int):
+        """Eval-only precision-trace equalization on self.covs_inverted (C046).
+
+        Runs after all parent post_train_process hooks so training, adapter
+        fitting, QMC transport, LEBT/APG operators and all protected files see
+        untouched covariances; only main_incremental's subsequent stage readout
+        (official_eval -> bicyc.Appr.eval -> self.covs_inverted) consumes the
+        trace-equalized precisions.  Next task's train_loop rebuilds covs_inverted
+        from untouched self.covs, so the transform is memoryless per stage.
+        """
+        cfg = getattr(self, "_h6_cfg", None)
+        if cfg is None:
+            hooks = getattr(self, "_h6_hooks", None)
+            cfg = getattr(hooks, "cfg", None)
+        if not bool(getattr(cfg, "use_readout_precision_trace_equalization", False)):
+            return None
+        prec = getattr(self, "covs_inverted", None)
+        if prec is None or not isinstance(prec, torch.Tensor) or prec.ndim != 3:
+            return None
+        from approach.h6_invariant_ops import equalize_precision_traces
+        with torch.no_grad():
+            try:
+                out, stats = equalize_precision_traces(prec)
+            except (ValueError, RuntimeError) as exc:
+                rec_bad = {
+                    "event": "c046_readout_precision_trace_equalization",
+                    "task": int(t), "active": 0, "error": str(exc)[:200],
+                }
+                emit = getattr(self, "_apg_emit", None)
+                if callable(emit):
+                    emit(rec_bad)
+                return rec_bad
+            prec.copy_(out.to(device=prec.device, dtype=prec.dtype))
+            self._c046_apply_events = int(getattr(self, "_c046_apply_events", 0)) + 1
+            rec = {
+                "event": "c046_readout_precision_trace_equalization",
+                "task": int(t),
+                "active": 1,
+                "c046_apply_events": int(self._c046_apply_events),
+            }
+            rec.update(stats)
+            self._c046_last_stats = rec
+            emit = getattr(self, "_apg_emit", None)
+            if callable(emit):
+                try:
+                    emit(rec)
+                except Exception as _exc:
+                    print(f"[c046-epte] telemetry emit skipped: {_exc!r}", flush=True)
+            print(f"[c046-epte] task {int(t)} n={rec['n_classes']} "
+                  f"cv_before={rec['trace_cv_before']:.5g} "
+                  f"cv_after={rec['trace_cv_after']:.3g}", flush=True)
+            return rec
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

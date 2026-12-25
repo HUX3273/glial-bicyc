@@ -147,6 +147,76 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C046 (eval-only readout precision-trace equalization): canonical Bayes
+    # argmin uses dist_c(u)=(u-m_c)^T P_c (u-m_c) on unit vectors u,m_c with
+    # P_c=covs_inverted[c].  At fixed prototype distance the orientation-averaged
+    # quadratic penalty is proportional to tr(P_c)/D, so classes with inflated
+    # precision trace have narrower effective acceptance basins.  When enabled,
+    # rescale each class's eval-only precision matrix by a positive scalar to
+    # equalize tr(P_c) across seen classes at post_train_process (after all
+    # training/adaptation/hooks), preserving each P_c's eigenvectors and relative
+    # eigenvalue spectrum and leaving self.covs / self.means / transport intact.
+    use_readout_precision_trace_equalization: bool = False
+
+
+def equalize_precision_traces(precisions: torch.Tensor,
+                              target_trace: Optional[float] = None
+                              ) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Rescale SPD precision matrices ``P_c`` to share a common trace.
+
+    ``P'_c = (tau_target / tr(P_c)) * P_c`` with default ``tau_target = mean_c tr(P_c)``.
+    Positive scalar multiplication preserves each class's eigenvectors and all
+    relative eigenvalue ratios (only its overall quadratic-form scale changes).
+    Computation is done in float64 and cast back to the input dtype/device.
+    """
+    if not isinstance(precisions, torch.Tensor) or precisions.ndim != 3:
+        raise ValueError("equalize_precision_traces expects [C,D,D] tensor")
+    c, d1, d2 = precisions.shape
+    if c < 1 or d1 < 1 or d1 != d2:
+        raise ValueError("equalize_precision_traces requires non-empty square classes")
+    if not bool(torch.isfinite(precisions).all()):
+        raise ValueError("equalize_precision_traces non-finite precision input")
+    p64 = precisions.detach().double()
+    sym_err = float((p64 - p64.transpose(-1, -2)).abs().max().item())
+    norm_ref = max(float(p64.abs().max().item()), 1.0)
+    if sym_err > 1e-4 * norm_ref:
+        raise ValueError(f"equalize_precision_traces asymmetric precision: {sym_err}")
+    _, info = torch.linalg.cholesky_ex(0.5 * (p64 + p64.transpose(-1, -2)))
+    if bool((info != 0).any().item()):
+        raise ValueError("equalize_precision_traces precision is not positive definite")
+    tau = torch.diagonal(p64, dim1=-2, dim2=-1).sum(-1)
+    if not bool((tau > 0).all().item()) or not bool(torch.isfinite(tau).all().item()):
+        raise ValueError("equalize_precision_traces non-positive trace")
+    mean_tau = float(tau.mean().item())
+    tau_target = mean_tau if target_trace is None else float(target_trace)
+    if not math.isfinite(tau_target) or tau_target <= 0.0:
+        raise ValueError("equalize_precision_traces target trace must be positive finite")
+    scale = tau_target / tau
+    out64 = p64 * scale[:, None, None]
+    out = (0.5 * (out64 + out64.transpose(-1, -2))).to(
+        dtype=precisions.dtype, device=precisions.device)
+    tau_after = torch.diagonal(out.double(), dim1=-2, dim2=-1).sum(-1)
+    cv_before = float((tau.std(unbiased=False) / tau.mean()).item()) if c > 1 else 0.0
+    cv_after = float((tau_after.std(unbiased=False) / tau_after.mean()).item()) if c > 1 else 0.0
+    rel_fro = torch.linalg.norm(out64 - p64, dim=(-2, -1)) / torch.linalg.norm(
+        p64, dim=(-2, -1)).clamp_min(1e-30)
+    stats = {
+        "n_classes": int(c),
+        "dim": int(d1),
+        "target_trace": float(tau_target),
+        "trace_before_min": float(tau.min().item()),
+        "trace_before_max": float(tau.max().item()),
+        "trace_before_mean": mean_tau,
+        "trace_after_min": float(tau_after.min().item()),
+        "trace_after_max": float(tau_after.max().item()),
+        "trace_cv_before": cv_before,
+        "trace_cv_after": cv_after,
+        "scale_min": float(scale.min().item()),
+        "scale_max": float(scale.max().item()),
+        "mean_rel_fro_change": float(rel_fro.mean().item()),
+    }
+    return out, stats
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

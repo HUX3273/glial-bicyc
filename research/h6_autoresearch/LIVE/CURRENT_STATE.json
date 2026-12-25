@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "aec5e32e504e472c80e3c633ff8b5dc28303d068",
-    "updated_utc": "2026-12-25T01:02:32Z"
+    "updated_utc": "2026-12-25T01:02:53Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,61 +32,87 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "aec5e32e504e472c80e3c633ff8b5dc28303d068",
-    "updated_utc": "2026-12-25T01:02:32Z"
+    "updated_utc": "2026-12-25T01:02:53Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T01:03:23Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T01:03:23Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "ARCHIVING_10EP",
+ "controller_status": "RUNNING_30EP",
  "current_candidate": "C036",
- "current_cell_status": "COMPLETED",
- "current_error": null,
- "current_protocol": "P3",
+ "current_cell_status": "RUNNING",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c0e7013516a38840f3fab80b75476fcc7a551b61:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-25T01:02:21Z",
+ "current_stage": "30ep",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-25T01:03:51Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-24T16:35:58Z",
-  "candidate": "C035",
-  "decision_id": "D0045",
-  "evidence_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
-  "gate_pass": false,
+  "at": "2026-12-25T01:02:53Z",
+  "candidate": "C036",
+  "decision_id": "D0046",
+  "evidence_commit": "e140d6b950795ecdda6830a9ac367e713f473f46",
+  "gate_pass": true,
   "gate_policy": "v3_strict",
-  "stage": "30ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.26818650793649823,
-   "P0.d_A_last": 0.01999999999999602,
-   "P0.d_F_last": -0.4299999999999997,
-   "P3.d_A_inc": 0.3458424192336693,
-   "P3.d_A_last": 1.3499999999999979,
-   "P3.d_F_last": 0.27999999999999936
+   "P0.d_A_inc": 0.46909523809523535,
+   "P0.d_A_last": 1.4399999999999977,
+   "P0.d_F_last": 1.7300000000000004,
+   "P3.d_A_inc": 0.9093623930678909,
+   "P3.d_A_last": 1.9399999999999995,
+   "P3.d_F_last": 0.7400000000000002
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-25T01:02:36Z",
- "last_verified_evidence_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
+ "last_updated_utc": "2026-12-25T01:03:58Z",
+ "last_verified_evidence_commit": "e140d6b950795ecdda6830a9ac367e713f473f46",
  "last_verified_live_commit": "4a6306649e82d3fb850aa904ab2375c5990ddf86",
- "last_verified_sync_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "last_verified_sync_commit": "e140d6b950795ecdda6830a9ac367e713f473f46",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c0e7013516a38840f3fab80b75476fcc7a551b61:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 17000,
- "snapshot_seq": 1227,
+ "snapshot_event_seq": 17018,
+ "snapshot_seq": 1228,
  "stage_seed_policy": {
   "10ep": [
    0

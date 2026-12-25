@@ -5,22 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T04:54:37Z
+Generated (snapshot): 2026-12-25T04:56:21Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-25T04:54:00Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-25T04:55:30Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4acb70e53447` |
+| last_verified_live_commit (previous) | `cfd44f06d02d` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c812cb852473c50368fb96005aa3d1b3e65bfb42:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| current_error | - |
 
 ## Current candidate & experiment
 
@@ -31,20 +30,20 @@ Generated (snapshot): 2026-12-25T04:54:37Z
 | candidate_code_sha | `e15c7d1de77ac4e04d2696d5739d369c924338f6` |
 | direction / hypothesis | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) / A bounded correction from the final raw adapter's residual against current new-backbone targets can improve old-class Gaussian transport while preserving QMC-GC |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T03:34:05Z", "candidate": "C037", "decision_id": "D0048", "evidence_commit": "397aab21d7568d5201c4a8878286474ddeba91ca", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.39659920634921164, "P0.d_A_last": 1.1999999999999993, "P0.d_F_last": 1.5999999999999996, "P3.d_A_inc": 0.8394300317845236, "P3.d_A_last": 1.6500000000000004, "P3.d_F_last": 0.5800000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `397aab21d756` |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `e15c7d1de77a` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `e15c7d1de77a` |  |
 
 ## Recent candidate outcomes
 
@@ -119,22 +118,22 @@ Generated (snapshot): 2026-12-25T04:54:37Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2663)
+## Latest events (last 12 of 2669)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17085 | 2026-12-25T04:20:32Z | POSTMORTEM_RECORDED | C037 | 10ep | None | KNOWLEDGE_APPENDED |
-| 17086 | 2026-12-25T04:20:32Z | AGENT_OUTPUT_RECEIVED | C038 | 10ep | None | structured_output |
-| 17087 | 2026-12-25T04:21:05Z | CANDIDATE_CODE_COMMITTED | C038 | 10ep | None | IMPLEMENTATION_READY |
-| 17088 | 2026-12-25T04:21:24Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
-| 17089 | 2026-12-25T04:21:24Z | STATE_TRANSITION | C038 | 10ep | None | RUNNING_10EP |
-| 17090 | 2026-12-25T04:21:24Z | CELL_QUEUED | C038 | 10ep | P0_s0 | QUEUED |
 | 17091 | 2026-12-25T04:21:24Z | CELL_STARTED | C038 | 10ep | P0_s0 | RUNNING |
 | 17092 | 2026-12-25T04:21:24Z | CELL_QUEUED | C038 | 10ep | P3_s0 | QUEUED |
 | 17093 | 2026-12-25T04:21:24Z | CELL_STARTED | C038 | 10ep | P3_s0 | RUNNING |
 | 17094 | 2026-12-25T04:21:24Z | STAGE_STARTED | C038 | 10ep | None | RUNNING |
 | 17095 | 2026-12-25T04:23:47Z | LIVE_SYNC_PENDING | C038 | 10ep | None | SYNC_PENDING |
 | 17096 | 2026-12-25T04:24:46Z | LIVE_SYNC_VERIFIED | C038 | 10ep | None | SYNCED |
+| 17097 | 2026-12-25T04:56:21Z | STATE_TRANSITION | C038 | 10ep | None | FINALIZING_10EP |
+| 17098 | 2026-12-25T04:56:21Z | CELL_COMPLETED | C038 | 10ep | P0_s0 | COMPLETED |
+| 17099 | 2026-12-25T04:56:21Z | CELL_COMPLETED | C038 | 10ep | P3_s0 | COMPLETED |
+| 17100 | 2026-12-25T04:56:21Z | STAGE_FINALIZED | C038 | 10ep | None | metrics_computed |
+| 17101 | 2026-12-25T04:56:21Z | STATE_TRANSITION | C038 | 10ep | None | ARCHIVING_10EP |
+| 17102 | 2026-12-25T04:56:21Z | EVIDENCE_GENERATING | C038 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

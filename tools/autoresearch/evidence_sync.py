@@ -182,6 +182,20 @@ def bundle_from_result(candidate_id, stage, result, report_path=None, meta=None)
     eval_path = C.ROOT / "src" / "official_metrics.py"
     config_sha = C.sha256_text_normalized(config_path) if config_path.is_file() else None
     eval_sha = C.sha256_text_normalized(eval_path) if eval_path.is_file() else None
+    if cand_sha:
+        # Bind config/evaluator hashes to the exact measured commit, never to a
+        # mutable main worktree that may have switched branches or be dirty.
+        for _key, _rel in (("config", "tools/autoresearch/stage_config.json"),
+                           ("eval", "src/official_metrics.py")):
+            proc = subprocess.run(["git", "show", "%s:%s" % (cand_sha, _rel)],
+                                  cwd=str(C.ROOT), stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if proc.returncode == 0:
+                val = hashlib.sha256(proc.stdout.replace(b"\r\n", b"\n")).hexdigest()
+                if _key == "config":
+                    config_sha = val
+                else:
+                    eval_sha = val
     files = {}
     result_bytes = json_bytes(result)
     files["result.json"] = result_bytes

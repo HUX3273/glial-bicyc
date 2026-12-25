@@ -31,9 +31,10 @@
   },
   "dual_algorithm": {
     "algorithm_count": 2,
-    "enabled": false,
-    "max_parallel_experiments": 2,
-    "rule": "Minimal dual-candidate contract (one task -> two independent algorithms in two worktrees -> one bundle submit -> two sibling commits from same base -> independent 10ep then Gate-driven 30/200 progression). Disabled in production config until staged rollout authorization."
+    "claim_ttl_seconds": 14400,
+    "enabled": true,
+    "max_parallel_experiments": 1,
+    "rule": "One task -> two independent algorithms in two isolated worktrees -> preflight per variant or aggregate -> one bundle submit -> two sibling commits from same base -> independent Gate-driven 10ep/30ep/200ep progression. Experiments launch serially (max_parallel_experiments=1) because remote_runner.py holds a global exclusive per-stage GPU flock on the server; serial local launch avoids lock-wait deadline timeouts without reducing server throughput. 4h claim TTL with periodic Worker renew."
   },
   "evidence_policy": {
     "branch": "autoresearch-evidence",

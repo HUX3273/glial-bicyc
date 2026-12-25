@@ -809,6 +809,18 @@ class ExperimentSupervisor:
         cont = handle.get("containment")
         if not eid:
             return {"ok": False, "reason": "missing experiment_id"}
+        with self._lock:
+            _owned_proc = self._procs.get(eid)
+            _owned_th = self._watchers.get(eid)
+            _owned_pid = self._pids.get(eid)
+            _owned_start = self._starts.get(eid)
+            _owned_cont = self._cont_ids.get(eid)
+        if _owned_proc is not None and _owned_th is not None and _owned_th.is_alive():
+            # Already spawned and watched by THIS supervisor instance: do not spawn a
+            # second PID-poll watcher that would race with the Popen wait() watcher.
+            return {"ok": True, "experiment_id": eid, "pid": _owned_pid or (_owned_proc and _owned_proc.pid),
+                    "process_start_epoch": _owned_start, "containment": _owned_cont or cont,
+                    "already_monitored": True}
         if cont:
             cs = self.containment_state(eid, cont) or {}
             if cs.get("state") == "UNKNOWN":

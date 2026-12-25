@@ -371,7 +371,10 @@ class DualCandidateBundleTests(unittest.TestCase):
         # Step lane -> sibling group launches BOTH 10ep concurrently (max_parallel=2)
         t0 = time.time()
         L._step_lane(st, "A")
-        self.assertLess(time.time() - t0, 6.0, "sibling launch must not block on training processes")
+        # Windows Job Object creation + worktree cleanliness checks take ~2-3s per
+        # subprocess launch; assert well above that while still far below real
+        # training duration (proving launch never blocks on training completion).
+        self.assertLess(time.time() - t0, 15.0, "sibling launch must not block on training processes")
         self.assertEqual(len(st["experiments"]), 2)
         handles = list(st["experiments"].values())
         self.assertTrue(all(h.get("exp_worktree") for h in handles))
@@ -466,10 +469,18 @@ class DualCandidateBundleTests(unittest.TestCase):
         # No partial branch publication for variant 0
         self.assertEqual(_git("rev-parse", "refs/heads/" + br0, cwd=self.repo), base_branch_sha)
         self.assertIsNone(next_cand.get("candidate_sha"))
-        # Provisional sibling removed and anchor put into retry (not marked stage10_running)
-        self.assertNotIn(cids[1], st["candidates"])
+        # Provisional sibling record retained & reset (reused on retry without ID burn),
+        # no candidate_sha on either sibling, anchor put into retry (not stage10_running).
+        self.assertIn(cids[1], st["candidates"])
+        self.assertIsNone(st["candidates"][cids[1]].get("candidate_sha"))
+        self.assertEqual(next_cand.get("sibling_candidate_id"), cids[1])
         self.assertEqual(next_cand["status"], "agent_retry")
         self.assertIsNone(st["lanes"]["A"].get("sibling_group"))
+        self.assertIsNone(st["lanes"]["A"].get("evolve_task_id"))
+        # Branch ref for sibling 1 must not exist (no partial candidate branch publication)
+        self.assertNotEqual(
+            subprocess.run(["git", "rev-parse", "--verify", "refs/heads/ar/%s-10ep" % cids[1]],
+                           cwd=str(self.repo), capture_output=True).returncode, 0)
 
     def test_6_gpu_busy_queues_siblings_without_failure_status(self):
         st, nc, sc, tid, cids, out, tj, sub = self._land_pair("gpu")

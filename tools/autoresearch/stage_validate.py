@@ -89,7 +89,7 @@ def main():
     # Full experiment-identity cache check (never reuse by directory/sha alone).
     try:
         man_local = C.source_manifest_commit(sha)
-        ident_local = V.experiment_identity(man_local, stage, args.variant, SEEDS)
+        ident_local = V.experiment_identity(man_local, stage, args.variant, SEEDS, commit=sha)
     except Exception as exc:  # noqa: BLE001
         fail("cannot compute local experiment identity: %r" % (exc,), failure_class=R.IDENTITY_INVALID)
     if result_path.is_file():
@@ -253,7 +253,7 @@ def main():
     result["gate_pass"] = verdict["verdict"] == R.STAGE_PASSED
     result["vector"] = verdict["vector"]
     result["gate_rule"] = C.CFG["stages"][stage]["rule"]
-    result["config_sha256"] = C.sha256_text_normalized(C.TOOLS / "stage_config.json")
+    result["config_sha256"] = (ident_local.get("file_hashes") or {}).get("stage_config") or C.sha256_text_normalized(C.TOOLS / "stage_config.json")
     overall_ok = bool(result["gate_pass"])
     C.write_json_atomic(result_path, result)
     try:

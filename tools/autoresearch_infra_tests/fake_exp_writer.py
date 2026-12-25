@@ -40,7 +40,7 @@ def main():
     seeds = [int(x) for x in (res.get("seeds") or C.CFG["stages"][args.stage]["seeds"])]
     res["seeds"] = seeds
     man = C.source_manifest_commit(sha, repo=str(root))
-    ident = V.experiment_identity(man, args.stage, variant, seeds)
+    ident = V.experiment_identity(man, args.stage, variant, seeds, commit=sha)
     res["manifest_sha256"] = man.get("manifest_sha256")
     res["experiment_identity_hash"] = ident.get("identity_hash")
     if args.stage == "10ep":

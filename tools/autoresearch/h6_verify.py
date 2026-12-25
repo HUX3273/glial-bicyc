@@ -23,6 +23,7 @@ import json
 import math
 import pathlib
 import statistics
+import subprocess
 import sys
 import time
 
@@ -39,7 +40,18 @@ METRICS = ("A_last", "A_inc", "F_last")
 DELTA_KEYS = ("d_A_last", "d_A_inc", "d_F_last")
 
 
-def experiment_identity(manifest, stage, variant, seeds):
+def _commit_blob_sha(commit, rel):
+    """CRLF-normalized sha256 of a file's exact git blob bytes at ``commit``."""
+    proc = subprocess.run(
+        ["git", "show", "%s:%s" % (commit, rel)], cwd=str(C.ROOT),
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    if proc.returncode != 0:
+        return None
+    return hashlib.sha256(proc.stdout.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def experiment_identity(manifest, stage, variant, seeds, commit=None):
     """Complete identity of a formal measurement for cache safety.
 
     A result may only be reused when the algorithm source manifest, stage
@@ -47,6 +59,10 @@ def experiment_identity(manifest, stage, variant, seeds):
     stage, variant and seed set are all identical.  The legacy cache keyed only
     on candidate source manifest could reuse a stale result after a config or
     evaluator change.
+
+    When ``commit`` is given, harness/evaluator hashes are read from that exact
+    commit's git blobs (not from any mutable working tree), so the Controller
+    and isolated candidate worktrees always compute the identical identity.
     """
     def _norm_sha(path):
         p = pathlib.Path(path)
@@ -54,16 +70,28 @@ def experiment_identity(manifest, stage, variant, seeds):
             return None
         return C.sha256_text_normalized(p)
 
-    file_hashes = {
-        "stage_config": _norm_sha(C.TOOLS / "stage_config.json"),
-        "evaluator": _norm_sha(C.ROOT / "src" / "official_metrics.py"),
-        "dataset_config": _norm_sha(C.ROOT / "src" / "datasets" / "dataset_config.py"),
-        "h6_common": _norm_sha(C.TOOLS / "h6_common.py"),
-        "h6_rules": _norm_sha(C.TOOLS / "h6_rules.py"),
-        "h6_verify": _norm_sha(C.TOOLS / "h6_verify.py"),
-        "remote_runner": _norm_sha(C.TOOLS / "remote_runner.py"),
-        "b0_reference": _norm_sha(C.TOOLS / "reference" / ("b0_%s.json" % stage)),
-    }
+    if commit is not None:
+        file_hashes = {
+            "stage_config": _commit_blob_sha(commit, "tools/autoresearch/stage_config.json"),
+            "evaluator": _commit_blob_sha(commit, "src/official_metrics.py"),
+            "dataset_config": _commit_blob_sha(commit, "src/datasets/dataset_config.py"),
+            "h6_common": _commit_blob_sha(commit, "tools/autoresearch/h6_common.py"),
+            "h6_rules": _commit_blob_sha(commit, "tools/autoresearch/h6_rules.py"),
+            "h6_verify": _commit_blob_sha(commit, "tools/autoresearch/h6_verify.py"),
+            "remote_runner": _commit_blob_sha(commit, "tools/autoresearch/remote_runner.py"),
+            "b0_reference": _commit_blob_sha(commit, "tools/autoresearch/reference/b0_%s.json" % stage),
+        }
+    else:
+        file_hashes = {
+            "stage_config": _norm_sha(C.TOOLS / "stage_config.json"),
+            "evaluator": _norm_sha(C.ROOT / "src" / "official_metrics.py"),
+            "dataset_config": _norm_sha(C.ROOT / "src" / "datasets" / "dataset_config.py"),
+            "h6_common": _norm_sha(C.TOOLS / "h6_common.py"),
+            "h6_rules": _norm_sha(C.TOOLS / "h6_rules.py"),
+            "h6_verify": _norm_sha(C.TOOLS / "h6_verify.py"),
+            "remote_runner": _norm_sha(C.TOOLS / "remote_runner.py"),
+            "b0_reference": _norm_sha(C.TOOLS / "reference" / ("b0_%s.json" % stage)),
+        }
     payload = {
         "schema_version": 1,
         "stage": stage,
@@ -268,7 +296,7 @@ def main():
     if not C.repo_clean():
         fail("working tree is not clean; refusing to measure uncommitted source")
     manifest = C.source_manifest()
-    identity = experiment_identity(manifest, STAGE, args.variant, seeds)
+    identity = experiment_identity(manifest, STAGE, args.variant, seeds, commit=head)
     print("[h6_verify] head=%s branch=%s manifest=%s n_files=%d seeds=%s identity=%s" % (
         head, branch, manifest["manifest_sha256"][:16], manifest["n_files"], seeds,
         identity["identity_hash"][:16]), flush=True)

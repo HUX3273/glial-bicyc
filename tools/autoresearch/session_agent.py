@@ -377,7 +377,7 @@ def _recover_hanging_outputs_unlocked(lifecycle_dir):
         if not isinstance(rec, dict):
             continue
         tid = rec.get("task_id") or p.stem
-        if rec.get("status") == "done":
+        if rec.get("status") in ("done", "superseded"):
             continue
         op = _out_path(lifecycle_dir, tid)
         if not op.exists():
@@ -438,6 +438,45 @@ def _load(path):
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return None
+
+
+def supersede_task(lifecycle_dir, task_id, reason="superseded"):
+    """Atomically retire a PENDING task (single-writer queue domain).
+
+    Only pending tasks are superseded; claimed/done tasks are never touched so an
+    active Worker lease or completed output can never be lost.
+    """
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="supersede"):
+        rec = read_task(lifecycle_dir, task_id)
+        if not isinstance(rec, dict) or rec.get("status") != "pending":
+            return False
+        rec["status"] = "superseded"
+        rec["superseded_utc"] = _utc()
+        rec["superseded_reason"] = str(reason or "superseded")[:400]
+        rec["claim_token"] = None
+        _write_task_locked(lifecycle_dir, rec, expected_generation=int(rec.get("generation", 0) or 0))
+        return True
+
+
+def rewrite_pending_task_dual(lifecycle_dir, task_id, task_payload, variant_candidates):
+    """Upgrade an unclaimed pending task payload to the dual-candidate contract.
+
+    Preserves task_id/generation; refuses if task already claimed/done.
+    """
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="upgrade_dual"):
+        rec = read_task(lifecycle_dir, task_id)
+        if not isinstance(rec, dict) or rec.get("status") != "pending":
+            return False
+        rec["task"] = dict(task_payload or {})
+        rec["task"]["algorithm_count"] = 2
+        rec["task"]["variant_candidates"] = list(variant_candidates or [])
+        rec["task"]["worktree_isolation"] = True
+        rec["algorithm_count"] = 2
+        rec["variant_candidates"] = list(variant_candidates or [])
+        rec["worktree_isolation"] = True
+        rec["variant_worktrees"] = None
+        _write_task_locked(lifecycle_dir, rec, expected_generation=int(rec.get("generation", 0) or 0))
+        return True
 
 
 def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1, ttl=DEFAULT_CLAIM_TTL,
@@ -511,19 +550,23 @@ def _reclaim_stale_unlocked(lifecycle_dir, now=None):
             rec["last_heartbeat_utc"] = None
             rec["heartbeat_count"] = 0
             rec["generation"] = int(rec.get("generation", 0)) + 1
-            if rec.get("worktree"):
-                retired = list(rec.get("retired_worktrees") or [])
-                retired.append({"path": rec["worktree"], "generation": int(rec.get("generation", 0)) - 1,
-                                "retired_utc": _utc(), "retired_epoch": now})
+            retired = list(rec.get("retired_worktrees") or [])
+            known_paths = {x.get("path") for x in retired if isinstance(x, dict)}
+            seen_now = set()
+            for _p in [rec.get("worktree")] + list(rec.get("variant_worktrees") or []):
+                if _p and _p not in seen_now:
+                    seen_now.add(_p)
+                    if _p not in known_paths:
+                        retired.append({"path": _p, "generation": int(rec.get("generation", 0)) - 1,
+                                        "retired_utc": _utc(), "retired_epoch": now})
+                        known_paths.add(_p)
+            if retired:
                 rec["retired_worktrees"] = retired
-                rec["worktree"] = None
-            for _vwt in (rec.get("variant_worktrees") or []):
-                if _vwt:
-                    retired = list(rec.get("retired_worktrees") or [])
-                    retired.append({"path": _vwt, "generation": int(rec.get("generation", 0)) - 1,
-                                    "retired_utc": _utc(), "retired_epoch": now})
-                    rec["retired_worktrees"] = retired
+            rec["worktree"] = None
             rec["variant_worktrees"] = None
+            if isinstance(rec.get("task"), dict):
+                rec["task"]["variant_worktrees"] = None
+                rec["task"]["worktree"] = None
             rec["worktree_base_sha"] = None
             _write_task_locked(lifecycle_dir, rec)
             released.append(rec["task_id"])
@@ -649,11 +692,22 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None, lan
         rec["variant_worktrees"] = None
         rec["worktree_base_sha"] = None
         rec["worktree_isolation"] = bool(_iso)
+        if isinstance(rec.get("task"), dict):
+            rec["task"]["worktree"] = None
+            rec["task"]["variant_worktrees"] = None
         if _iso:
-            branch = (((rec.get("task") or {}).get("candidate") or {}).get("branch"))
+            task_d = rec.get("task") or {}
+            branch = ((task_d.get("candidate") or {}).get("branch"))
             base_ref = None
-            if branch:
-                repo = pathlib.Path(lifecycle_dir).resolve().parent
+            repo = pathlib.Path(lifecycle_dir).resolve().parent
+            explicit_ref = task_d.get("worktree_base_ref") or task_d.get("parent_sha")
+            if explicit_ref:
+                chk0 = subprocess.run(["git", "rev-parse", "--verify", "%s^{commit}" % str(explicit_ref)],
+                                      cwd=str(repo), stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                if chk0.returncode == 0 and (chk0.stdout or "").strip():
+                    base_ref = (chk0.stdout or "").strip()
+            if not base_ref and branch:
                 chk = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + str(branch)],
                                      cwd=str(repo), stdin=subprocess.DEVNULL,
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -697,6 +751,9 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None, lan
                     rec["worktree"] = None
                     rec["worktree_base_sha"] = None
                     rec["variant_worktrees"] = None
+                    if isinstance(rec.get("task"), dict):
+                        rec["task"]["variant_worktrees"] = None
+                        rec["task"]["worktree"] = None
                     _write_task_locked(lifecycle_dir, rec)
                     return None
                 rec["variant_worktrees"] = [wt_path, vwt_path]
@@ -834,14 +891,18 @@ def _single_variant_rec(rec, index):
     import copy as _copy
     task = _copy.deepcopy((rec or {}).get("task") or {})
     task.pop("algorithm_count", None)
+    task["kind"] = "candidate"
     vcids = _variant_candidate_ids(rec)
     cid = vcids[index] if index < len(vcids) else str(rec.get("candidate_id") or "")
     task["candidate_id"] = cid
     vws = _variant_worktrees(rec)
     wt = vws[index] if index < len(vws) and vws[index] else rec.get("worktree")
-    return {"kind": rec.get("kind"), "candidate_id": cid, "worktree": wt,
-            "worktree_base_sha": rec.get("worktree_base_sha"),
-            "status": rec.get("status"), "task": task}
+    # A bundle variant object carries ONLY candidate fields; shared evolve
+    # postmortem fields live at the bundle top level.  Therefore each variant is
+    # validated/normalized as a candidate object, never as a fused evolve record.
+    return {"kind": "candidate", "candidate_id": cid, "worktree": wt,
+            "worktree_base_sha": (rec or {}).get("worktree_base_sha"),
+            "status": (rec or {}).get("status"), "task": task}
 
 
 def normalize_task_output(rec, output, lifecycle_dir=None):
@@ -876,15 +937,30 @@ def normalize_task_output(rec, output, lifecycle_dir=None):
             "variants": vlist,
         }
         if kind == "evolve":
-            pm_input = dict(vlist[0]) if vlist else {}
+            pm_input = {}
             for pk in _BUNDLE_PM_KEYS:
                 if pk in out:
                     pm_input[pk] = out.get(pk)
-            single_rec = _single_variant_rec(rec, 0)
-            pm_norm, _pn = normalize_task_output(single_rec, pm_input, lifecycle_dir=lifecycle_dir)
-            for pk in _BUNDLE_PM_KEYS:
-                if pk in pm_norm:
-                    bout[pk] = pm_norm[pk]
+            _has_pm_src = bool(
+                (isinstance(out.get("analysis_summary"), str) and out["analysis_summary"].strip())
+                or any(_str_list(out.get(k)) for k in (
+                    "lessons", "validated_facts", "falsified_hypotheses",
+                    "unresolved_questions", "recommended_next_directions"))
+            )
+            if _has_pm_src:
+                single_rec = _single_variant_rec(rec, 0)
+                single_rec["kind"] = "evolve"
+                pm_norm, _pn = normalize_task_output(single_rec, pm_input, lifecycle_dir=lifecycle_dir)
+                for pk in _BUNDLE_PM_KEYS:
+                    if pk in pm_norm:
+                        bout[pk] = pm_norm[pk]
+            else:
+                # Never synthesize placeholder lessons/analysis_summary ("see candidate
+                # analysis") for a bundle with no postmortem content at all: schema must
+                # fail so the Worker supplies a real postmortem of the failed candidate.
+                for pk in _BUNDLE_PM_KEYS:
+                    if pk in out:
+                        bout[pk] = out[pk]
         return bout, notes
 
     # Unflatten common LLM nesting mistakes (fields placed under sub-objects).
@@ -1169,8 +1245,17 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
             checks.append(bool(res["tree_ok"]) and not res["forbidden_hits"])
         res["ok"] = bool(checks and all(checks))
         return res
-    if variant_index is not None and _algorithm_count(rec) >= 2:
-        rec = _single_variant_rec(rec, variant_index)
+    if variant_index is not None:
+        if not (0 <= int(variant_index) < _algorithm_count(rec)):
+            res["warnings"].append("variant_index %r out of range for algorithm_count=%s" % (variant_index, _algorithm_count(rec)))
+            res["ok"] = False
+            return res
+        if _algorithm_count(rec) >= 2:
+            if isinstance(output, dict) and isinstance(output.get("variants"), list):
+                _vs = output.get("variants") or []
+                if 0 <= int(variant_index) < len(_vs) and isinstance(_vs[int(variant_index)], dict):
+                    output = _vs[int(variant_index)]
+            rec = _single_variant_rec(rec, int(variant_index))
     if output is not None:
         raw_ok, raw_errs = _validate_for_task(rec, output)
         norm, notes = normalize_task_output(rec, output, lifecycle_dir=lifecycle_dir)
@@ -1270,7 +1355,7 @@ def task_status(lifecycle_dir, task_id):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
-        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--lane ID] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
+        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--lane ID] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--worktree DIR] [--variant-index N] [--extend SEC]")
         return 0
     cmd = argv[0]
     root = pathlib.Path(C.ROOT)

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T21:04:26Z
+Generated (snapshot): 2026-12-25T21:06:09Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T21:04:26Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T21:04:03Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T21:05:03Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `9bb4c200151f` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `68cada500090` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 531feb47debfa0997bb28e2385302c089594767f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -137,11 +137,10 @@ Generated (snapshot): 2026-12-25T21:04:26Z
 | D0056 | 2026-12-25T20:05:12Z | C046 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b7e337313742` |
 | D0057 | 2026-12-25T20:06:58Z | C045 | 10ep | ALGORITHM_GATE_FAILED | 5 | `7c62d8027fae` |
 
-## Latest events (last 12 of 2974)
+## Latest events (last 12 of 2975)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17396 | 2026-12-25T20:07:24Z | RESEARCH_MEMORY_SYNCED | C045 | 10ep | None | SYNCED |
 | 17397 | 2026-12-25T20:07:25Z | STATE_TRANSITION | C045 | 10ep | None | DESIGNING_CANDIDATE |
 | 17398 | 2026-12-25T20:07:25Z | STATE_TRANSITION | C045 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17399 | 2026-12-25T20:07:25Z | CANDIDATE_CREATED | C047 | 10ep | None | created |
@@ -153,6 +152,7 @@ Generated (snapshot): 2026-12-25T21:04:26Z
 | 17405 | 2026-12-25T20:39:28Z | LIVE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
 | 17406 | 2026-12-25T20:56:08Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
 | 17407 | 2026-12-25T20:57:38Z | LIVE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17408 | 2026-12-25T21:06:09Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -269,6 +269,148 @@ def live_evidence(status, cand, stage, commit=None, error=None, force=False):
         log("live evidence state warning %s: %r" % (status, exc))
 
 
+# --------------------------------------------------------------------------
+# Lane model helpers (Stage 1B: N-lane data model; lane A active by default)
+# --------------------------------------------------------------------------
+_LANE_SINGLETON_FIELDS = (
+    "current_candidate", "pending_postmortem", "evolve_task_id",
+    "postmortem_task_id", "postmortem_retry_after", "last_failed_candidate",
+    "worker_wakeup_requested", "worker_wakeup_requested_utc",
+)
+
+
+def _lanes_cfg():
+    cfg = C.CFG.get("lanes") if isinstance(C.CFG, dict) else None
+    if not isinstance(cfg, dict):
+        cfg = {}
+    enabled = cfg.get("enabled")
+    if not isinstance(enabled, list) or not enabled:
+        enabled = ["A"]
+    return {"enabled": [str(x) for x in enabled],
+            "max_active": int(cfg.get("max_active", 2)),
+            "registry_dir": str(cfg.get("registry_dir") or "autoresearch-lifecycle/shared_research_registry")}
+
+
+def _new_lane(lane_id, enabled=False):
+    return {
+        "lane_id": lane_id, "enabled": bool(enabled), "state": "IDLE",
+        "current_candidate": None, "pending_postmortem": None, "evolve_task_id": None,
+        "postmortem_task_id": None, "postmortem_retry_after": None,
+        "last_failed_candidate": None, "worker_wakeup_requested": False,
+        "worker_wakeup_requested_utc": None, "error": None,
+        "active_experiment_ids": [],
+    }
+
+
+def _lane(state, lane_id="A"):
+    if not isinstance(state.get("lanes"), dict):
+        state["lanes"] = {}
+    lanes = state["lanes"]
+    ln = lanes.get(lane_id)
+    enabled_default = lane_id in _lanes_cfg()["enabled"]
+    if not isinstance(ln, dict):
+        ln = _new_lane(lane_id, enabled=enabled_default)
+        lanes[lane_id] = ln
+    else:
+        base = _new_lane(lane_id, enabled=bool(ln.get("enabled", enabled_default)))
+        for k, v in base.items():
+            ln.setdefault(k, v)
+    return ln
+
+
+def _lane_ids(state, include_disabled=False):
+    if not isinstance(state.get("lanes"), dict):
+        state["lanes"] = {}
+    lanes = state["lanes"]
+    enabled = set(_lanes_cfg()["enabled"])
+    ids = sorted(lanes.keys())
+    if include_disabled:
+        return ids
+    return [i for i in ids if (lanes.get(i) or {}).get("enabled", i in enabled)]
+
+
+def _lane_of_candidate(state, cand_or_id):
+    c = cand_or_id if isinstance(cand_or_id, dict) else ((state.get("candidates") or {}).get(cand_or_id) or {})
+    return c.get("lane_id") or "A"
+
+
+def _lane_state_from_candidate(cand):
+    st = (cand or {}).get("status")
+    return {
+        "new": "IMPLEMENTING", "agent_running": "IMPLEMENTING", "agent_waiting": "IMPLEMENTING",
+        "agent_retry": "IMPLEMENTING", "agent_paused": "IMPLEMENTING",
+        "stage10_running": "10EP", "stage10_verify_retry": "10EP", "stage10_sync_pending": "10EP",
+        "stage10_infra_retry": "10EP", "stage10_paused": "10EP",
+        "stage10_failed": "POSTMORTEM", "stage30_running": "30EP", "stage30_failed": "POSTMORTEM",
+        "stage200_running": "200EP", "stage200_failed": "POSTMORTEM", "accepted": "IDLE",
+        "paused_policy_update": "IDLE",
+    }.get(st, "IDLE")
+
+
+def _set_lane_state(state, lane_id, new_state):
+    ln = _lane(state, lane_id)
+    if new_state and ln.get("state") != new_state:
+        ln["state"] = new_state
+    return ln
+
+
+def _lane_error_set(state, lane_id, cand_id, stage, category, message, evidence_ref=None):
+    ln = _lane(state, lane_id)
+    ln["error"] = {
+        "candidate_id": cand_id, "stage": stage, "category": str(category or "ERROR")[:80],
+        "message": str(message or "")[:800], "timestamp": utc(),
+        "evidence_ref": evidence_ref,
+    }
+    return ln["error"]
+
+
+def _lane_error_clear(state, lane_id):
+    ln = _lane(state, lane_id)
+    if ln.get("error") is not None:
+        ln["error"] = None
+
+
+def _sync_legacy_lane_view(state):
+    """Derive the legacy top-level singleton fields from lane A (read-only compat view)."""
+    if not isinstance(state.get("lanes"), dict):
+        return state
+    a = _lane(state, "A")
+    for k in _LANE_SINGLETON_FIELDS:
+        state[k] = a.get(k)
+    return state
+
+
+def _migrate_lanes(state):
+    """Idempotent migration: move legacy singleton fields into state['lanes']['A']."""
+    if not isinstance(state.get("lanes"), dict) or "A" not in (state.get("lanes") or {}):
+        a = _new_lane("A", enabled=True)
+        for k in _LANE_SINGLETON_FIELDS:
+            if k in state:
+                a[k] = state.get(k)
+        cid = a.get("current_candidate")
+        cand = (state.get("candidates") or {}).get(cid) if cid else None
+        a["state"] = _lane_state_from_candidate(cand) if cand else "IDLE"
+        lanes = {"A": a}
+        for lid in _lanes_cfg()["enabled"]:
+            if lid not in lanes:
+                lanes[lid] = _new_lane(lid, enabled=True)
+        if "B" not in lanes:
+            lanes["B"] = _new_lane("B", enabled=("B" in _lanes_cfg()["enabled"]))
+        state["lanes"] = lanes
+    else:
+        lanes = state["lanes"]
+        for lid in list(lanes.keys()):
+            _lane(state, lid)
+        if "B" not in lanes:
+            lanes["B"] = _new_lane("B", enabled=("B" in _lanes_cfg()["enabled"]))
+    for _cid, _c in (state.get("candidates") or {}).items():
+        if isinstance(_c, dict) and not _c.get("lane_id"):
+            _c["lane_id"] = "A"
+    state.setdefault("controller_error", None)
+    _sync_legacy_lane_view(state)
+    return state
+
+
 def _read_text_safe(path):
     try:
         p = pathlib.Path(path) if path else None
@@ -460,6 +602,7 @@ def save_state(state):
     except Exception:
         pass
     state["last_heartbeat"] = (state.get("controller") or {}).get("last_heartbeat")
+    _sync_legacy_lane_view(state)
     C.write_json_atomic(STATE_PATH, state)
     _LAST_SAVED_CS = state.get("controller_state")
     write_ledger(state)
@@ -468,11 +611,15 @@ def save_state(state):
 def log_event(state, event, **fields):
     """Append a structured lifecycle event (Stage 3 study identity trail)."""
     ctl = state.get("controller") or {}
+    try:
+        _def_cid = _lane(state, "A").get("current_candidate")
+    except Exception:
+        _def_cid = state.get("current_candidate")
     rec = {
         "ts": utc(), "event": event,
         "controller_run_id": ctl.get("run_id"),
         "controller_pid": ctl.get("pid"),
-        "candidate_id": state.get("current_candidate"),
+        "candidate_id": _def_cid,
     }
     rec.update(fields)
     try:
@@ -484,13 +631,30 @@ def log_event(state, event, **fields):
 
 
 def write_heartbeat(state):
-    """Local heartbeat; never claims liveness for a dead controller PID."""
+    """Local heartbeat; never claims liveness for a dead controller PID.
+
+    Includes per-lane state and main-loop progress so a heartbeat cannot be
+    mistaken for main-loop progress when the loop is blocked.
+    """
     ctl = state.setdefault("controller", {})
     pid = ctl.get("pid")
     alive = bool(pid and C.pid_alive(pid))
     now = utc()
     if alive:
         ctl["last_heartbeat"] = now
+    lanes_view = {}
+    try:
+        for lid in _lane_ids(state, include_disabled=True):
+            ln = _lane(state, lid)
+            lanes_view[lid] = {
+                "enabled": bool(ln.get("enabled")),
+                "state": ln.get("state"),
+                "current_candidate": ln.get("current_candidate"),
+                "pending_postmortem": ln.get("pending_postmortem"),
+                "error": (ln.get("error") or {}).get("message") if isinstance(ln.get("error"), dict) else ln.get("error"),
+            }
+    except Exception:
+        lanes_view = {}
     try:
         C.write_json_atomic(HEARTBEAT, {
             "controller_run_id": ctl.get("run_id"), "pid": pid,
@@ -499,7 +663,10 @@ def write_heartbeat(state):
             "process_alive": alive,
             "status": state.get("status"),
             "controller_state": state.get("controller_state"),
-            "current_candidate": state.get("current_candidate"),
+            "current_candidate": (lanes_view.get("A") or {}).get("current_candidate") if lanes_view else state.get("current_candidate"),
+            "lanes": lanes_view,
+            "main_loop_iteration": state.get("main_loop_iteration"),
+            "main_loop_last_iter_utc": state.get("main_loop_last_iter_utc"),
             "stale_after_seconds": int((C.CFG.get("live_policy") or {}).get("heartbeat_stale_seconds", 900)),
         })
     except Exception:
@@ -573,6 +740,7 @@ def migrate_state(state):
             if c.get("gate_policy") == "v2" and c.get("status") not in terminal:
                 c["gate_policy"] = "v3_strict"
         state["gate_policy_version"] = target_policy
+    _migrate_lanes(state)
     return state
 
 
@@ -617,52 +785,62 @@ def start_controller_identity(state):
 
 
 def reconcile_startup(state):
-    """Startup reconciliation for the Executor-native loop (no inner skill)."""
+    """Startup reconciliation for the Executor-native loop (lane aware)."""
     head = C.git_head()
     branch = C.git_branch()
-    obs = {"head": head, "branch": branch}
-    cid = state.get("current_candidate")
-    if cid:
-        cand = state["candidates"][cid]
-        obs.update({"candidate": cid, "candidate_status": cand.get("status"),
-                    "expected_branch": cand.get("branch"),
-                    "branch_matches": branch == cand.get("branch")})
-        st = cand.get("status")
-        if st == "agent_running":
-            obs["reconcile"] = "agent_interrupted_retry_same_candidate"
-            cand["status"] = "new"
-            cand["agent_feedback"] = ((cand.get("agent_feedback") or "") +
-                                      "\n[Controller] previous agent invocation was interrupted by controller restart; working tree reset, retry same candidate.").strip()
-            cand["updated_at"] = utc()
-            log_event(state, "agent_invocation_interrupted", candidate_id=cid,
-                      event_result="RETRY_SAME_CANDIDATE")
-        elif st == "agent_retry":
-            obs["reconcile"] = "agent_retry_preserved"
-        elif st == "stage10_running":
-            obs["reconcile"] = "verification_interrupted_retry_same_candidate"
-            cand["status"] = "stage10_verify_retry"
-            cand["retry_after_epoch"] = time.time()
-            cand["updated_at"] = utc()
-            log_event(state, "verification_interrupted", candidate_id=cid,
-                      event_result="RETRY_SAME_CANDIDATE")
-        elif st == "agent_paused":
-            obs["reconcile"] = "agent_paused_blocked"
-            if not str(state.get("status") or "").startswith("PAUSED"):
-                state["status"] = "PAUSED_AGENT_BLOCKED"
-        elif st == "stage10_sync_pending":
-            obs["reconcile"] = "evidence_sync_pending_resume"
-        else:
-            obs["reconcile"] = "no_stage10_action"
+    obs = {"head": head, "branch": branch, "lanes": {}}
+    for lid in _lane_ids(state, include_disabled=True):
+        ln = _lane(state, lid)
+        cid = ln.get("current_candidate")
+        lobs = {"current_candidate": cid, "pending_postmortem": ln.get("pending_postmortem"),
+                "evolve_task_id": ln.get("evolve_task_id")}
+        if not ln.get("enabled"):
+            lobs["reconcile"] = "lane_disabled"
+            obs["lanes"][lid] = lobs
+            continue
+        if cid and cid in (state.get("candidates") or {}):
+            cand = state["candidates"][cid]
+            lobs.update({"candidate_status": cand.get("status"),
+                         "expected_branch": cand.get("branch"),
+                         "branch_matches": branch == cand.get("branch")})
+            st = cand.get("status")
+            if st == "agent_running":
+                lobs["reconcile"] = "agent_interrupted_retry_same_candidate"
+                cand["status"] = "new"
+                cand["agent_feedback"] = ((cand.get("agent_feedback") or "") +
+                                          "\n[Controller] previous agent invocation was interrupted by controller restart; working tree reset, retry same candidate.").strip()
+                cand["updated_at"] = utc()
+                log_event(state, "agent_invocation_interrupted", candidate_id=cid,
+                          event_result="RETRY_SAME_CANDIDATE")
+            elif st == "agent_retry":
+                lobs["reconcile"] = "agent_retry_preserved"
+            elif st == "stage10_running":
+                lobs["reconcile"] = "verification_interrupted_retry_same_candidate"
+                cand["status"] = "stage10_verify_retry"
+                cand["retry_after_epoch"] = time.time()
+                cand["updated_at"] = utc()
+                log_event(state, "verification_interrupted", candidate_id=cid,
+                          event_result="RETRY_SAME_CANDIDATE")
+            elif st == "agent_paused":
+                lobs["reconcile"] = "agent_paused_blocked"
+                if not str(state.get("status") or "").startswith("PAUSED"):
+                    state["status"] = "PAUSED_AGENT_BLOCKED"
+            elif st == "stage10_sync_pending":
+                lobs["reconcile"] = "evidence_sync_pending_resume"
+            else:
+                lobs["reconcile"] = "no_stage10_action"
+        elif cid:
+            lobs["reconcile"] = "candidate_missing_from_map"
+        obs["lanes"][lid] = lobs
     try:
         rec_cells = _live().recover_interrupted_cells(state)
         if rec_cells:
             obs["recovered_cells"] = rec_cells
             log_event(state, "cells_recovered", event_result="RETRYING",
-                      candidate_id=state.get("current_candidate"), cells=rec_cells)
+                      candidate_id=_lane(state, "A").get("current_candidate"), cells=rec_cells)
     except Exception as exc:  # noqa: BLE001
         log("cell recovery warning: %r" % (exc,))
-    log_event(state, "startup_reconciliation", observation=obs,
-              result="consistent" if "conflict" not in obs.get("reconcile", "") else obs["reconcile"])
+    log_event(state, "startup_reconciliation", observation=obs, result="consistent")
     save_state(state)
     return obs
 
@@ -802,17 +980,23 @@ def _sleep_interruptible(seconds):
 
 
 def write_ledger(state):
+    a_lane = _lane(state, "A")
+    lanes_summary = ", ".join(
+        "%s=%s/%s" % (lid, _lane(state, lid).get("state"), _lane(state, lid).get("current_candidate"))
+        for lid in _lane_ids(state, include_disabled=True))
     lines = [
         "# H6 Continuous Autoresearch — Candidate Ledger",
         "",
         "Updated: %s" % state["updated_at"],
         "",
-        "Research status: **%s**   Current candidate: **%s**   Best checkpoint: `%s` (%.4f)" % (
-            state["status"], state.get("current_candidate"), state["best_checkpoint"]["sha"][:12],
+        "Research status: **%s**   Current candidate (lane A): **%s**   Best checkpoint: `%s` (%.4f)" % (
+            state["status"], a_lane.get("current_candidate"), state["best_checkpoint"]["sha"][:12],
             state["best_checkpoint"].get("search_score", 0.0)),
         "",
-        "| Candidate | Parent | Hypothesis | 10ep | 30ep | 200ep | Status |",
-        "|---|---|---|---|---|---|---|",
+        "Lanes: %s" % (lanes_summary or "-"),
+        "",
+        "| Candidate | Lane | Parent | Hypothesis | 10ep | 30ep | 200ep | Status |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for cid in sorted(state["candidates"]):
         c = state["candidates"][cid]
@@ -823,8 +1007,8 @@ def write_ledger(state):
             if not s:
                 return "-"
             return "%s (score %.3f)" % ("PASS" if s.get("gate_pass") else "FAIL", s.get("search_score", s.get("score", 0.0)))
-        lines.append("| %s | `%s` | %s | %s | %s | %s | %s |" % (
-            cid, c["parent_sha"][:12], (c.get("hypothesis") or "")[:60].replace("|", "/"),
+        lines.append("| %s | %s | `%s` | %s | %s | %s | %s | %s |" % (
+            cid, c.get("lane_id", "A"), c["parent_sha"][:12], (c.get("hypothesis") or "")[:60].replace("|", "/"),
             fmt(s10), fmt(s30), fmt(s200), c["status"]))
     lines += ["", "Failure modes / useful knowledge are recorded in `autoresearch-lifecycle/reports/`."]
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
@@ -1632,6 +1816,11 @@ def _memory_sync_fingerprint(state):
         "candidates": parts,
         "evidence_archive": ev_parts,
         "last_failed_candidate": state.get("last_failed_candidate"),
+        "lanes": {lid: {"last_failed_candidate": _lane(state, lid).get("last_failed_candidate"),
+                        "current_candidate": _lane(state, lid).get("current_candidate"),
+                        "pending_postmortem": _lane(state, lid).get("pending_postmortem"),
+                        "state": _lane(state, lid).get("state")}
+                  for lid in _lane_ids(state, include_disabled=True)},
         "next_index": state.get("next_index"),
     }, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -1668,7 +1857,141 @@ def _maybe_sync_memory_outcome(state):
         log("memory outcome sync warning: %r" % (exc,))
 
 
-def prepare_task_refs(task, state):
+def _git_blob_text(sha, rel):
+    """Read a file blob at a commit without retry sleeps (best effort, fast fail)."""
+    if not sha or not rel:
+        return None
+    try:
+        p = subprocess.run(["git", "-C", str(ROOT), "show", "%s:%s" % (sha, rel)],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           timeout=15, creationflags=NO_WINDOW)
+        if p.returncode != 0 or not p.stdout:
+            return None
+        return p.stdout.decode("utf-8", "replace")
+    except Exception:
+        return None
+
+
+def _sha256_text(txt):
+    return hashlib.sha256(txt.encode("utf-8")).hexdigest() if isinstance(txt, str) else None
+
+
+def _lane_registry_snapshot(state, lane_id, version):
+    ln = _lane(state, lane_id)
+    cands = state.get("candidates") or {}
+    cid = ln.get("current_candidate")
+    cur = None
+    if cid and isinstance(cands.get(cid), dict):
+        c = cands[cid]
+        spec_rel = "research/h6_autoresearch/research_specs/%s_research_spec.md" % cid
+        card_rel = None
+        for rel in (c.get("changed_files") or []):
+            if isinstance(rel, str) and rel.startswith("research/h6_autoresearch/candidate_cards/") and rel.endswith(".md"):
+                card_rel = rel
+                break
+        spec_txt = _git_blob_text(c.get("candidate_sha"), spec_rel)
+        card_txt = _git_blob_text(c.get("candidate_sha"), card_rel) if card_rel else None
+        ev = {}
+        for stg, rec in (((state.get("evidence_archive") or {}).get(cid) or {}).items()):
+            if isinstance(rec, dict):
+                ev[stg] = {"remote_commit": rec.get("remote_commit"),
+                           "remote_verified": rec.get("remote_verified")}
+        kc = c.get("knowledge_contribution") or {}
+        cur = {
+            "candidate_id": cid,
+            "candidate_sha": c.get("candidate_sha"),
+            "parent_candidate": c.get("parent_candidate"),
+            "direction": c.get("direction"),
+            "research_question": c.get("hypothesis"),
+            "failure_model": c.get("failure_model") or c.get("failure_context"),
+            "core_math_mechanism": c.get("mechanism_design"),
+            "mathematical_derivation": c.get("mathematical_derivation"),
+            "key_modules": [x for x in (c.get("changed_files") or [])
+                            if isinstance(x, str) and x.startswith("src/approach/")],
+            "stage": c.get("stage_status"),
+            "stage_status": c.get("status"),
+            "research_spec_sha256": _sha256_text(spec_txt),
+            "candidate_card_sha256": _sha256_text(card_txt),
+            "falsified_directions": list(c.get("falsification_conditions") or []) + list(kc.get("do_not_repeat") or []),
+            "evidence_refs": ev,
+        }
+    failed = []
+    for _cid in sorted(cands):
+        c = cands[_cid]
+        if not isinstance(c, dict) or _lane_of_candidate(state, c) != lane_id:
+            continue
+        if str(c.get("status") or "").endswith("_failed"):
+            failed.append({"candidate_id": _cid, "direction": c.get("direction"),
+                           "failure_model": c.get("failure_context"),
+                           "verdict": c.get("stage_status")})
+    failed = failed[-3:]
+    kc = (cands.get(cid) or {}).get("knowledge_contribution") if cid and isinstance(cands.get(cid), dict) else {}
+    return {
+        "lane_id": lane_id, "snapshot_version": version, "generated_utc": utc(),
+        "enabled": bool(ln.get("enabled")), "state": ln.get("state"),
+        "current_candidate": cur,
+        "recent_failed_candidates": failed,
+        "open_directions": [],
+        "do_not_repeat": list((kc or {}).get("do_not_repeat") or []),
+    }
+
+
+def write_shared_research_registry(state):
+    """Controller-only, versioned, immutable cross-lane read-only research registry.
+
+    Workers read a fixed snapshot version (path + sha in their task _ctx);
+    they never read another lane's worktree/evidence/live files.
+    """
+    cfg = _lanes_cfg()
+    base = LIFECYCLE / "shared_research_registry"
+    try:
+        rel = cfg.get("registry_dir") or ""
+        if rel and rel.startswith("autoresearch-lifecycle/"):
+            base = ROOT / rel
+    except Exception:
+        pass
+    base.mkdir(parents=True, exist_ok=True)
+    ver_path = base / "registry_version.json"
+    prev = None
+    try:
+        if ver_path.is_file():
+            prev = json.loads(ver_path.read_text(encoding="utf-8"))
+    except Exception:
+        prev = None
+    lanes = _lane_ids(state, include_disabled=True)
+    content = {}
+    for lid in lanes:
+        snap = _lane_registry_snapshot(state, lid, 0)
+        snap.pop("snapshot_version", None)
+        snap.pop("generated_utc", None)
+        content[lid] = snap
+    fp_blob = json.dumps(content, sort_keys=True, ensure_ascii=False, default=str)
+    fp = hashlib.sha256(fp_blob.encode("utf-8")).hexdigest()
+    if isinstance(prev, dict) and prev.get("content_fingerprint") == fp:
+        return {"version": prev.get("version"), "path": str(ver_path),
+                "registry_dir": str(base), "sha256": prev.get("content_fingerprint"),
+                "lane_snapshots": prev.get("lane_snapshots") or {}, "unchanged": True}
+    version = int((prev or {}).get("version") or 0) + 1
+    lane_snapshots = {}
+    shas = {}
+    for lid in lanes:
+        snap = _lane_registry_snapshot(state, lid, version)
+        data = (json.dumps(snap, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+        fname = "lane_%s_%s.json" % (lid, version)
+        p = base / fname
+        if not p.exists():
+            p.write_bytes(data)
+        lane_snapshots[lid] = fname
+        shas[fname] = hashlib.sha256(data).hexdigest()
+    meta = {"schema_version": 1, "version": version, "generated_utc": utc(),
+            "lanes": lanes, "lane_snapshots": lane_snapshots,
+            "content_fingerprint": fp, "sha256": shas}
+    C.write_json_atomic(ver_path, meta)
+    return {"version": version, "path": str(ver_path), "registry_dir": str(base),
+            "sha256": fp, "lane_snapshots": lane_snapshots, "unchanged": False}
+
+
+def prepare_task_refs(task, state, lane_id="A"):
     """Replace duplicated inline memory/history with immutable snapshot refs.
 
     Keeps all small task-specific fields (gates, stage_summary, evidence,
@@ -1708,18 +2031,27 @@ def prepare_task_refs(task, state):
         task["protocol_sha256"] = pm.get("sha256")
         task["protocol_path"] = pm.get("mirror_path") or str(LIFECYCLE / "protocol" / "executor_protocol.md")
     task["worktree_isolation"] = bool((C.CFG.get("infra_policy") or {}).get("worker_worktree_isolation", True))
-    state["worker_wakeup_requested"] = True
-    state["worker_wakeup_requested_utc"] = utc()
+    try:
+        reg = write_shared_research_registry(state)
+        task["peer_registry"] = reg
+        task["lanes_enabled"] = _lanes_cfg()["enabled"]
+    except Exception as exc:
+        log("shared research registry warning: %r" % exc)
+    ln = _lane(state, lane_id)
+    ln["worker_wakeup_requested"] = True
+    ln["worker_wakeup_requested_utc"] = utc()
     return task
 
 
 def build_candidate_task(state, cand):
     direction = direction_for(state, cand)
+    lane_id = _lane_of_candidate(state, cand)
     RM.ensure_memory(LIFECYCLE, state)
     memory = RM.load_memory(LIFECYCLE)
     state_summary = {
         "controller_status": state.get("controller_state"),
-        "current_candidate": state.get("current_candidate"),
+        "current_candidate": _lane(state, lane_id).get("current_candidate"),
+        "lane_id": lane_id,
         "policy_version": state.get("policy_version"),
         "gate_policy_version": state.get("gate_policy_version"),
         "seed_policy": {st: R.seed_policy_for_stage(st, C.CFG) for st in ("10ep", "30ep", "200ep")},
@@ -1734,6 +2066,7 @@ def build_candidate_task(state, cand):
         failure_context = (failure_context + " | PREVIOUS ATTEMPT REJECTED BY CONTROLLER: " + str(feedback)[:1500]).strip()
     return {
         "kind": "candidate",
+        "lane_id": lane_id,
         "candidate_id": cand["id"],
         "parent_sha": cand["parent_sha"],
         "parent_candidate": cand.get("parent_candidate"),
@@ -2006,8 +2339,8 @@ def poll_agent_waiting(state, cand):
     if sub is None:
         status = SA.task_status(LIFECYCLE, task_id)
         if status in ("pending", "claimed"):
-            if status == "claimed" and state.get("worker_wakeup_requested"):
-                state["worker_wakeup_requested"] = False
+            if status == "claimed" and _lane(state, _lane_of_candidate(state, cand)).get("worker_wakeup_requested"):
+                _lane(state, _lane_of_candidate(state, cand))["worker_wakeup_requested"] = False
                 save_state(state)
             _emit_wait_once("agent:" + task_id, "AGENT_TASK_WAITING",
                             candidate_id=cid, stage="10ep", outcome="WAITING",
@@ -2067,8 +2400,9 @@ def run_agent_candidate(state, cand):
     task = build_candidate_task(state, cand)
     if _agent_mode() == "session":
         # No CLI discovery in session mode: the in-app Agent is the backend.
-        prepare_task_refs(task, state)
-        sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt)
+        lane_id = _lane_of_candidate(state, cand)
+        prepare_task_refs(task, state, lane_id=lane_id)
+        sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt, lane_id=lane_id)
         cand["status"] = "agent_waiting"
         cand["agent_task_id"] = sa_rec["task_id"]
         cand["stage_status"] = "agent_task_queued"
@@ -2173,6 +2507,9 @@ def run_stage10_verification(state, cand):
     cand["verify_attempts"] = attempt
     cand["status"] = "stage10_running"
     cand["updated_at"] = utc()
+    _lane_id = _lane_of_candidate(state, cand)
+    _set_lane_state(state, _lane_id, "10EP")
+    _lane_error_clear(state, _lane_id)
     save_state(state)
     live_transition(state, "RUNNING_10EP", detail={"verify_attempt": attempt})
     try:
@@ -2533,6 +2870,8 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
         cand["status"] = "stage30_running"
         cand["stage_status"] = "30ep_confirmation"
         cand["updated_at"] = utc()
+        _set_lane_state(state, _lane_of_candidate(state, cand), "30EP")
+        _lane_error_clear(state, _lane_of_candidate(state, cand))
         save_state(state)
         write_candidate_report(cand)
         log_event(state, "candidate_promoted", candidate_id=cid, code_sha=sha, stage=stage,
@@ -2581,9 +2920,13 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
         "10ep screening gate failed: %s" % "; ".join(str(x) for x in reasons[:5]))
     cand["failure_context"] = "%s failed 10ep: %s" % (cid, cand["failure_reason"])
     cand["updated_at"] = utc()
-    state["last_failed_candidate"] = cid
-    state["current_candidate"] = None
-    state["pending_postmortem"] = cid
+    _ln = _lane(state, _lane_of_candidate(state, cand))
+    _ln["last_failed_candidate"] = cid
+    _ln["current_candidate"] = None
+    _ln["pending_postmortem"] = cid
+    _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
+    _lane_error_set(state, _lane_of_candidate(state, cand), cid, stage, verdict_used,
+                    cand["failure_reason"], evidence_ref=ev.get("remote_commit") or ev.get("commit"))
     cand["postmortem_stage"] = "10ep"
     cand["postmortem_verdict"] = verdict_used
     save_state(state)
@@ -2646,6 +2989,7 @@ def build_postmortem_task(state, cand):
     memory = RM.load_memory(LIFECYCLE)
     return {
         "kind": "postmortem",
+        "lane_id": _lane_of_candidate(state, cand),
         "candidate_id": cand["id"],
         "stage": stage,
         "verdict": verdict,
@@ -2696,8 +3040,12 @@ def apply_postmortem_output(state, cand, out, task, attempt, rec=None):
     except Exception as exc:  # noqa: BLE001
         log("knowledge append warning: %r" % (exc,))
         app = {"appended": False, "error": repr(exc)}
-    state["pending_postmortem"] = None
-    state["postmortem_retry_after"] = None
+    lane_id = _lane_of_candidate(state, cand)
+    ln = _lane(state, lane_id)
+    ln["pending_postmortem"] = None
+    ln["postmortem_retry_after"] = None
+    if not ln.get("current_candidate"):
+        _set_lane_state(state, lane_id, "NEXT_CANDIDATE")
     save_state(state)
     mem = _sync_memory_to_github(state)
     write_candidate_report(cand)
@@ -2718,34 +3066,36 @@ def apply_postmortem_output(state, cand, out, task, attempt, rec=None):
     return True
 
 
-def maybe_run_postmortem(state):
+def maybe_run_postmortem(state, lane_id="A"):
     """Run the Agent postmortem for the last failed candidate; returns True if done."""
-    cid = state.get("pending_postmortem")
+    ln = _lane(state, lane_id)
+    cid = ln.get("pending_postmortem")
     if not cid:
         return True
     cand = (state.get("candidates") or {}).get(cid)
     if not isinstance(cand, dict):
-        state["pending_postmortem"] = None
+        ln["pending_postmortem"] = None
         save_state(state)
         return True
     if cand.get("postmortem_done"):
-        state["pending_postmortem"] = None
+        ln["pending_postmortem"] = None
         save_state(state)
         return True
-    pm_task_id = state.get("postmortem_task_id")
+    pm_task_id = ln.get("postmortem_task_id")
     if pm_task_id:
         sub = SA.read_output(LIFECYCLE, pm_task_id)
         if sub is None:
             _emit_wait_once("postmortem:" + pm_task_id, "POSTMORTEM_TASK_WAITING",
                             candidate_id=cid, stage=cand.get("postmortem_stage"),
                             outcome="WAITING", details={"task_id": pm_task_id,
-                                                        "queue_status": SA.task_status(LIFECYCLE, pm_task_id)})
+                                                        "queue_status": SA.task_status(LIFECYCLE, pm_task_id),
+                                                        "lane_id": lane_id})
             return False
-        state["postmortem_task_id"] = None
+        ln["postmortem_task_id"] = None
         pm_attempt = int(cand.get("postmortem_attempts", 1))
         apply_postmortem_output(state, cand, sub.get("output") or {}, build_postmortem_task(state, cand), pm_attempt)
         return True
-    ra = float(state.get("postmortem_retry_after") or 0)
+    ra = float(ln.get("postmortem_retry_after") or 0)
     if ra > time.time():
         if not _sleep_interruptible(min(10.0, ra - time.time())):
             return False
@@ -2757,18 +3107,18 @@ def maybe_run_postmortem(state):
     task = build_postmortem_task(state, cand)
     stage = task["stage"]
     live_event("POSTMORTEM_STARTED", candidate_id=cid, stage=stage, outcome="RUNNING",
-               details={"attempt": attempt, "verdict": task["verdict"]})
+               details={"attempt": attempt, "verdict": task["verdict"], "lane_id": lane_id})
     log("running native agent postmortem for %s (%s %s) attempt=%d" % (cid, stage, task["verdict"], attempt))
     if _agent_mode() == "session":
-        prepare_task_refs(task, state)
-        sa_rec = SA.write_task(LIFECYCLE, task, kind="postmortem", candidate_id=cid, attempt=attempt)
-        state["postmortem_task_id"] = sa_rec["task_id"]
+        prepare_task_refs(task, state, lane_id=lane_id)
+        sa_rec = SA.write_task(LIFECYCLE, task, kind="postmortem", candidate_id=cid, attempt=attempt, lane_id=lane_id)
+        ln["postmortem_task_id"] = sa_rec["task_id"]
         cand["postmortem_status"] = "waiting"
         save_state(state)
         live_event("POSTMORTEM_TASK_QUEUED", candidate_id=cid, stage=stage, outcome="WAITING",
                    details={"task_id": sa_rec["task_id"], "attempt": attempt,
                             "adapter_kind": "in_app_session",
-                            "agent_invocation_id": sa_rec["task_id"]})
+                            "agent_invocation_id": sa_rec["task_id"], "lane_id": lane_id})
         return False
     adapter = NA.NativeAgent(ROOT, LIFECYCLE, cfg=C.CFG)
     try:
@@ -2788,7 +3138,7 @@ def maybe_run_postmortem(state):
                                 exc.message, event="POSTMORTEM_BLOCKED")
             return False
         delay = _agent_backoff(attempt)
-        state["postmortem_retry_after"] = time.time() + delay
+        ln["postmortem_retry_after"] = time.time() + delay
         save_state(state)
         log("postmortem failed (%s) attempt=%d; retry in %ss" % (exc.kind, attempt, delay))
         return False
@@ -2821,12 +3171,14 @@ def _fused_evolve_enabled():
     return _agent_mode() == "session" and bool((C.CFG.get("native_agent") or {}).get("fused_evolve", False))
 
 
-def build_evolve_task(state, failed_cand, next_cand):
+def build_evolve_task(state, failed_cand, next_cand, lane_id=None):
     """One task payload fusing the failed candidate's postmortem and the successor brief."""
+    lane_id = lane_id or _lane_of_candidate(state, next_cand)
     pm = build_postmortem_task(state, failed_cand)
     cd = build_candidate_task(state, next_cand)
     return {
         "kind": "evolve",
+        "lane_id": lane_id,
         "failed_candidate_id": failed_cand["id"],
         "next_candidate_id": next_cand["id"],
         "output_schema": {
@@ -2892,36 +3244,38 @@ def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=N
     apply_agent_output(state, next_cand, out, rec or {}, attempt, meta=meta)
 
 
-def maybe_run_evolve(state):
-    """Run the single fused postmortem+successor task; returns True when landed."""
-    pm = state.get("pending_postmortem")
+def maybe_run_evolve(state, lane_id="A"):
+    """Run the single fused postmortem+successor task for one lane; returns True when landed."""
+    ln = _lane(state, lane_id)
+    pm = ln.get("pending_postmortem")
     failed_cand = (state.get("candidates") or {}).get(pm) if pm else None
     if failed_cand is None:
-        state["evolve_task_id"] = None
-        state["pending_postmortem"] = None
+        ln["evolve_task_id"] = None
+        ln["pending_postmortem"] = None
         save_state(state)
         return True
-    next_cand = (state.get("candidates") or {}).get(state.get("current_candidate"))
+    next_cand = (state.get("candidates") or {}).get(ln.get("current_candidate"))
     if next_cand is None:
         # Called at the failure boundary BEFORE the successor exists: create it
         # here so postmortem landing and successor design stay in ONE task.
-        next_cand = pick_next_from_failure(state)
-    evolve_task_id = state.get("evolve_task_id")
+        next_cand = pick_next_from_failure(state, lane_id=lane_id)
+    evolve_task_id = ln.get("evolve_task_id")
     if evolve_task_id:
         sub = SA.read_output(LIFECYCLE, evolve_task_id)
         if sub is None:
-            if (task_status_now := SA.task_status(LIFECYCLE, evolve_task_id)) == "claimed" and state.get("worker_wakeup_requested"):
-                state["worker_wakeup_requested"] = False
+            if (task_status_now := SA.task_status(LIFECYCLE, evolve_task_id)) == "claimed" and ln.get("worker_wakeup_requested"):
+                ln["worker_wakeup_requested"] = False
             # A resumed controller starts in IDLE; while a fused evolve task is
             # pending the authoritative controller state is IMPLEMENTING_CANDIDATE.
             live_transition(state, "IMPLEMENTING_CANDIDATE")
-            _emit_wait_once("evolve:" + evolve_task_id, "EVOLVE_TASK_WAITING",
+            _emit_wait_once("evolve:%s:%s" % (lane_id, evolve_task_id), "EVOLVE_TASK_WAITING",
                             candidate_id=next_cand["id"], stage="10ep",
                             outcome="WAITING", details={"task_id": evolve_task_id,
                                                         "failed_candidate_id": failed_cand["id"],
+                                                        "lane_id": lane_id,
                                                         "queue_status": SA.task_status(LIFECYCLE, evolve_task_id)})
             return False
-        state["evolve_task_id"] = None
+        ln["evolve_task_id"] = None
         attempt = int(next_cand.get("agent_attempts", 1))
         task = SA.read_task(LIFECYCLE, evolve_task_id) or {}
         rec = {
@@ -2946,27 +3300,29 @@ def maybe_run_evolve(state):
     next_cand["status"] = "agent_waiting"
     next_cand["stage_status"] = "agent_task_queued"
     next_cand["updated_at"] = utc()
-    task = build_evolve_task(state, failed_cand, next_cand)
-    prepare_task_refs(task, state)
-    sa_rec = SA.write_task(LIFECYCLE, task, kind="evolve", candidate_id=next_cand["id"], attempt=attempt)
-    state["evolve_task_id"] = sa_rec["task_id"]
+    task = build_evolve_task(state, failed_cand, next_cand, lane_id=lane_id)
+    prepare_task_refs(task, state, lane_id=lane_id)
+    sa_rec = SA.write_task(LIFECYCLE, task, kind="evolve", candidate_id=next_cand["id"], attempt=attempt, lane_id=lane_id)
+    ln["evolve_task_id"] = sa_rec["task_id"]
     next_cand["agent_task_id"] = sa_rec["task_id"]
     next_cand["postmortem_task_id"] = sa_rec["task_id"]
+    _set_lane_state(state, lane_id, "IMPLEMENTING")
     save_state(state)
     live_event("EVOLVE_TASK_QUEUED", candidate_id=next_cand["id"], stage="10ep", outcome="WAITING",
                details={"task_id": sa_rec["task_id"], "failed_candidate_id": failed_cand["id"],
                         "attempt": attempt, "backend": "in_app_session_agent",
-                        "fused": True})
+                        "fused": True, "lane_id": lane_id})
     live_sync_candidate(next_cand, "10ep")
     live_card(next_cand)
-    log("fused evolve task queued for %s (postmortem %s + candidate %s): %s" % (
-        next_cand["id"], failed_cand["id"], next_cand["id"], sa_rec["task_id"]))
+    log("fused evolve task queued for %s (lane %s, postmortem %s + candidate %s): %s" % (
+        next_cand["id"], lane_id, failed_cand["id"], next_cand["id"], sa_rec["task_id"]))
     return False
 
 
-def pick_next_from_failure(state):
-    """Create the next candidate, carrying the failure knowledge."""
-    prev_id = state.get("last_failed_candidate")
+def pick_next_from_failure(state, lane_id="A"):
+    """Create the next candidate in a lane, carrying the failure knowledge."""
+    ln = _lane(state, lane_id)
+    prev_id = ln.get("last_failed_candidate")
     live_transition(state, "DESIGNING_CANDIDATE")
     prev = state["candidates"].get(prev_id) if prev_id else None
     cand = None
@@ -2981,6 +3337,7 @@ def pick_next_from_failure(state):
     parent = choose_parent(state)
     cand = {
         "id": cid,
+        "lane_id": lane_id,
         "parent_sha": parent["sha"],
         "parent_candidate": parent.get("candidate_id", "foundation"),
         "gate_policy": str(C.CFG.get("gate_policy_version") or "v3_strict"),
@@ -3008,7 +3365,9 @@ def pick_next_from_failure(state):
         "updated_at": utc(),
     }
     state["candidates"][cid] = cand
-    state["current_candidate"] = cid
+    ln["current_candidate"] = cid
+    _set_lane_state(state, lane_id, "IMPLEMENTING")
+    _lane_error_clear(state, lane_id)
     save_state(state)
     log_event(state, "candidate_created", candidate_id=cid, parent_sha=parent["sha"],
               event_result="created", direction=direction["id"],
@@ -3020,12 +3379,13 @@ def pick_next_from_failure(state):
                         "parent_candidate": parent.get("candidate_id", "foundation"),
                         "direction": direction["id"], "direction_key": direction["key"],
                         "branch": cand["branch"], "hypothesis": hypothesis,
+                        "lane_id": lane_id,
                         "gate_policy": str(C.CFG.get("gate_policy_version") or "v3_strict"),
                         "seed_policy": R.seed_policy_for_stage("10ep", C.CFG)})
     live_sync_candidate(cand, stage="10ep")
     live_card(cand)
-    log("created candidate %s (parent=%s, direction=%s/%s) after %s" % (
-        cid, parent["sha"][:12], direction["id"], direction["key"], prev_id))
+    log("created candidate %s (lane %s, parent=%s, direction=%s/%s) after %s" % (
+        cid, lane_id, parent["sha"][:12], direction["id"], direction["key"], prev_id))
     return cand
 
 
@@ -3160,6 +3520,9 @@ def validate_loop(state, cand, stage):
     arch_state = "ARCHIVING_30EP" if stage == "30ep" else "ARCHIVING_200EP"
     eval_state = "EVALUATING_30EP_GATE" if stage == "30ep" else "EVALUATING_200EP_GATE"
     live_transition(state, run_state)
+    _lane_id = _lane_of_candidate(state, cand)
+    _set_lane_state(state, _lane_id, "30EP" if stage == "30ep" else "200EP")
+    _lane_error_clear(state, _lane_id)
     live_event("STAGE_STARTED", candidate_id=cand["id"], stage=stage,
                code_sha=cand.get("candidate_sha"), outcome="RUNNING",
                details={"seed_policy": R.seed_policy_for_stage(stage, C.CFG),
@@ -3344,6 +3707,7 @@ def validate_loop(state, cand, stage):
     if stage == "30ep":
         if gi_after["verdict"] == R.STAGE_PASSED:
             cand["status"] = "stage200_running"
+            _set_lane_state(state, _lane_of_candidate(state, cand), "200EP")
             save_state(state)
             write_candidate_report(cand)
             live_transition(state, "RUNNING_200EP")
@@ -3363,9 +3727,14 @@ def validate_loop(state, cand, stage):
             cand["failure_context"] = "%s failed 30ep gate: deltas %s coverage %s reasons=%s" % (
                 cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
                 "; ".join(gi_after["reasons"])[:400])
-            state["last_failed_candidate"] = cand["id"]
-            state["current_candidate"] = None
-            state["pending_postmortem"] = cand["id"]
+            _ln = _lane(state, _lane_of_candidate(state, cand))
+            _ln["last_failed_candidate"] = cand["id"]
+            _ln["current_candidate"] = None
+            _ln["pending_postmortem"] = cand["id"]
+            _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
+            _lane_error_set(state, _lane_of_candidate(state, cand), cand["id"], "30ep",
+                            R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
+                            evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "30ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
@@ -3386,6 +3755,7 @@ def validate_loop(state, cand, stage):
     else:
         if gi_after["verdict"] == R.STAGE_PASSED:
             cand["status"] = "accepted"
+            _set_lane_state(state, _lane_of_candidate(state, cand), "IDLE")
             state["status"] = "ACCEPTED"
             state["accepted"] = {"candidate_id": cand["id"], "sha": cand["candidate_sha"], "at": utc(),
                                  "vector": gi_after.get("vector")}
@@ -3415,9 +3785,14 @@ def validate_loop(state, cand, stage):
             cand["failure_context"] = "%s failed 200ep gate: deltas %s coverage %s reasons=%s" % (
                 cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
                 "; ".join(gi_after["reasons"])[:400])
-            state["last_failed_candidate"] = cand["id"]
-            state["current_candidate"] = None
-            state["pending_postmortem"] = cand["id"]
+            _ln = _lane(state, _lane_of_candidate(state, cand))
+            _ln["last_failed_candidate"] = cand["id"]
+            _ln["current_candidate"] = None
+            _ln["pending_postmortem"] = cand["id"]
+            _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
+            _lane_error_set(state, _lane_of_candidate(state, cand), cand["id"], "200ep",
+                            R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
+                            evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "200ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
@@ -3477,25 +3852,27 @@ def run_startup_recovery_audit(state, previous_run_id=None):
         audit["ledger"] = {"ok": False, "errors": ["ledger audit raised: %r" % exc]}
     qr = []
     life = LIFECYCLE
-    ev_id = state.get("evolve_task_id")
-    if ev_id and SA.read_task(life, ev_id) is None:
-        state["evolve_task_id"] = None
-        qr.append("cleared dangling evolve_task_id %s (task JSON missing)" % ev_id)
-    cid = state.get("current_candidate")
-    if cid and cid not in (state.get("candidates") or {}):
-        state["current_candidate"] = None
-        qr.append("cleared current_candidate %s missing from candidates map" % cid)
-        cid = None
-    if cid:
-        cand = state["candidates"][cid]
-        if cand.get("status") == "agent_waiting":
-            tid = cand.get("agent_task_id")
-            trec = SA.read_task(life, tid) if tid else None
-            if tid and trec is None:
-                cand["status"] = "new"
-                qr.append("reset %s agent_waiting->new because task %s JSON missing" % (cid, tid))
-            elif trec is not None and trec.get("status") == "done":
-                qr.append("%s task %s already done; output will be consumed normally" % (cid, tid))
+    for lid in _lane_ids(state, include_disabled=True):
+        ln = _lane(state, lid)
+        ev_id = ln.get("evolve_task_id")
+        if ev_id and SA.read_task(life, ev_id) is None:
+            ln["evolve_task_id"] = None
+            qr.append("cleared dangling evolve_task_id %s in lane %s (task JSON missing)" % (ev_id, lid))
+        cid = ln.get("current_candidate")
+        if cid and cid not in (state.get("candidates") or {}):
+            ln["current_candidate"] = None
+            qr.append("cleared current_candidate %s in lane %s missing from candidates map" % (cid, lid))
+            cid = None
+        if cid:
+            cand = state["candidates"][cid]
+            if cand.get("status") == "agent_waiting":
+                tid = cand.get("agent_task_id")
+                trec = SA.read_task(life, tid) if tid else None
+                if tid and trec is None:
+                    cand["status"] = "new"
+                    qr.append("reset %s agent_waiting->new because task %s JSON missing" % (cid, tid))
+                elif trec is not None and trec.get("status") == "done":
+                    qr.append("%s task %s already done; output will be consumed normally" % (cid, tid))
         # Evidence records must reference locally resolvable commit objects (or fetchable remote).
     ev_missing = []
     for _cid, _stg_map in (state.get("evidence_archive") or {}).items():
@@ -3536,6 +3913,99 @@ def _enter_recovery_required(state, reason, audit=None):
     log("RECOVERY_REQUIRED: %s (auto-promotion disabled)" % reason)
 
 
+def _step_lane(state, lane_id):
+    """Advance one lane's candidate state machine by at most one non-blocking step.
+
+    Returns True if the step did bounded wait work (so the main loop skips the
+    idle sleep once).
+    """
+    ln = _lane(state, lane_id)
+    if not ln.get("enabled"):
+        return False
+    stepped = False
+    cid = ln.get("current_candidate")
+    pm = ln.get("pending_postmortem")
+    if pm and _fused_evolve_enabled() and ln.get("evolve_task_id"):
+        maybe_run_evolve(state, lane_id=lane_id)
+        return False
+    if not cid and pm:
+        cand_pm = (state.get("candidates") or {}).get(pm) or {}
+        if not cand_pm.get("postmortem_done"):
+            if _fused_evolve_enabled():
+                maybe_run_evolve(state, lane_id=lane_id)
+            else:
+                maybe_run_postmortem(state, lane_id=lane_id)
+            return False
+        ln["pending_postmortem"] = None
+        ln["evolve_task_id"] = None
+        save_state(state)
+    if not cid:
+        cand = pick_next_from_failure(state, lane_id=lane_id)
+    else:
+        cand = state["candidates"].get(cid)
+        if cand is None:
+            ln["current_candidate"] = None
+            save_state(state)
+            return False
+    st = cand["status"]
+    if st == "new":
+        run_agent_candidate(state, cand)
+    elif st == "agent_running":
+        cand["status"] = "new"
+        save_state(state)
+    elif st == "agent_waiting":
+        poll_agent_waiting(state, cand)
+    elif st == "agent_retry":
+        ra = float(cand.get("retry_after_epoch") or 0)
+        if ra > time.time():
+            _sleep_interruptible(min(10.0, ra - time.time()))
+            stepped = True
+        else:
+            cand.pop("retry_after_epoch", None)
+            cand["status"] = "new"
+            save_state(state)
+    elif st == "stage10_running":
+        run_stage10_verification(state, cand)
+    elif st == "stage10_verify_retry":
+        ra = float(cand.get("retry_after_epoch") or 0)
+        if ra > time.time():
+            _sleep_interruptible(min(10.0, ra - time.time()))
+            stepped = True
+        else:
+            cand.pop("retry_after_epoch", None)
+            cand["status"] = "stage10_running"
+            save_state(state)
+    elif st == "stage10_paused":
+        state["status"] = "PAUSED_INFRA_RETRY_EXHAUSTED"
+        state["pause_reason"] = "10ep verification retries exhausted for %s (%s)" % (
+            cand["id"], cand.get("stage_status"))
+        save_state(state)
+    elif st == "stage10_sync_pending":
+        resume_stage10_sync_pending(state, cand)
+    elif st == "stage10_infra_retry":
+        cand["status"] = "stage10_verify_retry"
+        save_state(state)
+    elif st == "stage30_running":
+        validate_loop(state, cand, "30ep")
+    elif st == "stage200_running":
+        validate_loop(state, cand, "200ep")
+    elif st == "accepted":
+        state["status"] = "ACCEPTED"
+        live_transition(state, "SUCCESS")
+        save_state(state)
+    elif st.endswith("_failed"):
+        if ln.get("current_candidate"):
+            ln["current_candidate"] = None
+            save_state(state)
+    elif st == "agent_paused":
+        state["status"] = "PAUSED_AGENT_BLOCKED"
+        state["pause_reason"] = cand.get("failure_reason") or "native agent blocked"
+        save_state(state)
+    else:
+        raise RuntimeError("unknown candidate status %r" % st)
+    return stepped
+
+
 def main():
     global ACTIVE_STATE
     LIFECYCLE.mkdir(parents=True, exist_ok=True)
@@ -3557,6 +4027,8 @@ def main():
             "development_parent": {"sha": foundation, "candidate_id": "foundation", "vector": {}},
             "pareto_archive": [], "evidence_archive": {},
             "next_index": 1, "current_candidate": None, "candidates": {}, "accepted": None,
+            "lanes": {"A": _new_lane("A", enabled=True), "B": _new_lane("B", enabled=False)},
+            "controller_error": None, "main_loop_iteration": 0,
         }
     else:
         state = migrate_state(state)
@@ -3654,7 +4126,7 @@ def main():
             live_transition(state, "STOPPED", force=True, detail={"reason": state["shutdown_reason"]})
             live_event("CONTROLLER_STOPPED", outcome="STOPPED", error=None,
                        details={"reason": state["shutdown_reason"], "clean": True,
-                                "candidate": state.get("current_candidate")})
+                                "candidate": _lane(state, "A").get("current_candidate")})
             save_state(state)
             live_maybe_publish(force=True)
             _PUBLISH_STOP.set()
@@ -3720,87 +4192,11 @@ def main():
         had_error = False
         stepped = False
         try:
-            cid = state.get("current_candidate")
-            skip_rest = False
-            pm = state.get("pending_postmortem")
-            if pm and _fused_evolve_enabled() and state.get("evolve_task_id"):
-                # Waiting for the Agent is NOT progress: keep stepped=False so
-                # the loop sleeps a bounded idle poll instead of busy-looping.
-                maybe_run_evolve(state)
-                skip_rest = True
-            elif not cid and pm:
-                cand_pm = (state.get("candidates") or {}).get(pm) or {}
-                if not cand_pm.get("postmortem_done"):
-                    if _fused_evolve_enabled():
-                        maybe_run_evolve(state)
-                    else:
-                        maybe_run_postmortem(state)
-                    skip_rest = True
-                else:
-                    state["pending_postmortem"] = None
-                    state["evolve_task_id"] = None
-                    save_state(state)
-            if not skip_rest:
-                if not cid:
-                    cand = pick_next_from_failure(state)
-                else:
-                    cand = state["candidates"][cid]
-                st = cand["status"]
-                if st == "new":
-                    run_agent_candidate(state, cand)
-                elif st == "agent_running":
-                    cand["status"] = "new"
-                    save_state(state)
-                elif st == "agent_waiting":
-                    poll_agent_waiting(state, cand)
-                elif st == "agent_retry":
-                    ra = float(cand.get("retry_after_epoch") or 0)
-                    if ra > time.time():
-                        _sleep_interruptible(min(10.0, ra - time.time()))
-                        stepped = True
-                    else:
-                        cand.pop("retry_after_epoch", None)
-                        cand["status"] = "new"
-                        save_state(state)
-                elif st == "stage10_running":
-                    run_stage10_verification(state, cand)
-                elif st == "stage10_verify_retry":
-                    ra = float(cand.get("retry_after_epoch") or 0)
-                    if ra > time.time():
-                        _sleep_interruptible(min(10.0, ra - time.time()))
-                        stepped = True
-                    else:
-                        cand.pop("retry_after_epoch", None)
-                        cand["status"] = "stage10_running"
-                        save_state(state)
-                elif st == "stage10_paused":
-                    state["status"] = "PAUSED_INFRA_RETRY_EXHAUSTED"
-                    state["pause_reason"] = "10ep verification retries exhausted for %s (%s)" % (
-                        cand["id"], cand.get("stage_status"))
-                    save_state(state)
-                elif st == "stage10_sync_pending":
-                    resume_stage10_sync_pending(state, cand)
-                elif st == "stage10_infra_retry":
-                    cand["status"] = "stage10_verify_retry"
-                    save_state(state)
-                elif st == "stage30_running":
-                    validate_loop(state, cand, "30ep")
-                elif st == "stage200_running":
-                    validate_loop(state, cand, "200ep")
-                elif st == "accepted":
-                    state["status"] = "ACCEPTED"
-                    live_transition(state, "SUCCESS")
-                    save_state(state)
-                elif st.endswith("_failed"):
-                    if state.get("current_candidate"):
-                        state["current_candidate"] = None
-                        save_state(state)
-                elif st == "agent_paused":
-                    state["status"] = "PAUSED_AGENT_BLOCKED"
-                    state["pause_reason"] = cand.get("failure_reason") or "native agent blocked"
-                    save_state(state)
-                else:
-                    raise RuntimeError("unknown candidate status %r" % st)
+            state["main_loop_iteration"] = int(state.get("main_loop_iteration") or 0) + 1
+            state["main_loop_last_iter_utc"] = utc()
+            for _lid in _lane_ids(state):
+                if _step_lane(state, _lid):
+                    stepped = True
         except Exception as exc:  # noqa: BLE001
             had_error = True
             state["consecutive_errors"] = state.get("consecutive_errors", 0) + 1

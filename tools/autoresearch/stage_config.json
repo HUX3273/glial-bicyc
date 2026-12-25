@@ -129,6 +129,14 @@
   "rule": "infrastructure/incomplete/identity/result failures retry the same candidate/protocol/budget/seed; they are never converted into ALGORITHM_GATE_FAILED",
   "worker_worktree_isolation": true
  },
+ "lanes": {
+  "enabled": [
+   "A"
+  ],
+  "max_active": 2,
+  "registry_dir": "autoresearch-lifecycle/shared_research_registry",
+  "rule": "N-lane data model; lane A enabled by default, lane B present but disabled. Enabling a lane requires explicit config change and staged rollout; never enable lane B implicitly."
+ },
  "live_policy": {
   "brain_control_defaults": {
    "hold_requested": false,

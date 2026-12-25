@@ -379,6 +379,8 @@ class LiveState:
             "last_updated_utc": None,
             "heartbeat_utc": None,
             "current_error": None,
+            "controller_error": None,
+            "lanes": {},
             "candidate_hypothesis": None,
             "candidate_direction": None,
             "next_planned_transition": None,
@@ -414,14 +416,18 @@ class LiveState:
     # Legacy state projection
     # ------------------------------------------------------------------
     def sync_from_legacy(self, state, controller_alive=None):
-        """Project the lifecycle state.json into CURRENT_STATE (+ cells)."""
+        """Project the lifecycle state.json into CURRENT_STATE (+ cells, + lanes)."""
         with self._lock:
             ctl = (state or {}).get("controller") or {}
             self._current["controller_run_id"] = ctl.get("run_id") or (state or {}).get("controller_run_id")
             self._current["stage_seed_policy"] = self._seed_policy_map()
             status = (state or {}).get("status")
-            cand_id = (state or {}).get("current_candidate")
+            _lanes_state = (state or {}).get("lanes") if isinstance((state or {}).get("lanes"), dict) else {}
+            cand_id = ((_lanes_state.get("A") or {}).get("current_candidate")
+                       if _lanes_state else (state or {}).get("current_candidate"))
             self._current["current_candidate"] = cand_id
+            self._current["lanes"] = self._project_lanes(state)
+            self._current["controller_error"] = (state or {}).get("controller_error")
             self._current["brain_control"] = read_brain_control(self.lifecycle, self.cfg)
             if status == "ACCEPTED":
                 cstatus = "SUCCESS"
@@ -507,8 +513,116 @@ class LiveState:
                         g_all["reasons"] = (d.get("reasons") or [])[:4]
                 self._current["last_stage_gate"] = g_all
             self._current["last_updated_utc"] = self._now_iso()
+            a_err = ((self._current.get("lanes") or {}).get("A") or {}).get("error")
+            if isinstance(a_err, dict) and a_err.get("message"):
+                self._current["current_error"] = a_err.get("message")
+            elif self._current.get("controller_error"):
+                self._current["current_error"] = self._current.get("controller_error")
             self._write_current()
             return self._current
+
+    def _lane_state_of(self, cand):
+        st = (cand or {}).get("status")
+        return {
+            "new": "IMPLEMENTING", "agent_running": "IMPLEMENTING", "agent_waiting": "IMPLEMENTING",
+            "agent_retry": "IMPLEMENTING", "agent_paused": "IMPLEMENTING",
+            "stage10_running": "10EP", "stage10_verify_retry": "10EP", "stage10_sync_pending": "10EP",
+            "stage10_infra_retry": "10EP", "stage10_paused": "10EP", "stage10_failed": "POSTMORTEM",
+            "stage30_running": "30EP", "stage30_failed": "POSTMORTEM",
+            "stage200_running": "200EP", "stage200_failed": "POSTMORTEM", "accepted": "IDLE",
+            "paused_policy_update": "IDLE",
+        }.get(st, "IDLE")
+
+    def _lane_view_for_candidate(self, lane_id, cand, enabled=True, error=None):
+        cid = (cand or {}).get("id")
+        view = {
+            "lane_id": lane_id, "enabled": bool(enabled), "state": self._lane_state_of(cand),
+            "current_candidate": cid, "pending_postmortem": None, "evolve_task_id": None,
+            "error": error, "current_stage": None, "current_protocol": None, "current_seed": None,
+            "current_cell_status": None, "cells": {}, "completed_cells": 0, "total_cells": 0,
+            "last_stage_gate": None,
+        }
+        if isinstance(cand, dict):
+            st = cand.get("status")
+            stage = None
+            if st in ("stage10_launching", "stage10_running", "stage10_sync_pending", "new"):
+                stage = "10ep"
+            elif st == "stage30_running":
+                stage = "30ep"
+            elif st == "stage200_running":
+                stage = "200ep"
+            elif st in ("stage10_failed", "stage30_failed", "stage200_failed", "accepted", "paused_policy_update"):
+                for s in ("200ep", "30ep", "10ep"):
+                    key = {"10ep": "stage10_summary", "30ep": "stage30_summary", "200ep": "stage200_summary"}[s]
+                    if cand.get(key) or (cand.get("cells") or {}).get(s):
+                        stage = stage or s
+                if cand.get("candidate_sha") and not cand.get("stage10_summary"):
+                    stage = stage or "10ep"
+            view["current_stage"] = stage
+            cells = cand.get("cells") or {}
+            view["cells"] = copy.deepcopy(cells)
+            active = (cells.get(stage) or {}) if stage else {}
+            view["completed_cells"] = sum(1 for c in active.values()
+                                          if c.get("state") in ("COMPLETED", "ARCHIVED"))
+            view["total_cells"] = len(cells_for_stage(stage, self.cfg)) if stage else 0
+            for _name, c in active.items():
+                if c.get("state") in ("RUNNING", "QUEUED", "RETRYING"):
+                    view["current_protocol"] = c.get("protocol")
+                    view["current_seed"] = c.get("seed")
+                    view["current_cell_status"] = c.get("state")
+                    break
+            view["last_stage_gate"] = self._last_gate_from_state({"candidates": {cid: cand}})
+        return view
+
+    def _project_lanes(self, state):
+        lanes_state = (state or {}).get("lanes") if isinstance((state or {}).get("lanes"), dict) else {}
+        cands = (state or {}).get("candidates") or {}
+        out = {}
+        for lid in sorted(lanes_state):
+            ln = lanes_state.get(lid) or {}
+            lcid = ln.get("current_candidate")
+            lcand = cands.get(lcid) if lcid and isinstance(cands.get(lcid), dict) else None
+            lerr = ln.get("error") if isinstance(ln.get("error"), dict) else None
+            if lcand is not None:
+                view = self._lane_view_for_candidate(lid, lcand, enabled=bool(ln.get("enabled")), error=lerr)
+                view["pending_postmortem"] = ln.get("pending_postmortem")
+                view["evolve_task_id"] = ln.get("evolve_task_id")
+            else:
+                view = {
+                    "lane_id": lid, "enabled": bool(ln.get("enabled")), "state": ln.get("state") or "IDLE",
+                    "current_candidate": None, "pending_postmortem": ln.get("pending_postmortem"),
+                    "evolve_task_id": ln.get("evolve_task_id"), "error": lerr,
+                    "current_stage": None, "current_protocol": None, "current_seed": None,
+                    "current_cell_status": None, "cells": {}, "completed_cells": 0, "total_cells": 0,
+                    "last_stage_gate": None,
+                }
+            out[lid] = view
+        return out
+
+    def clear_lane_error(self, lane_id="A", candidate_id=None):
+        with self._lock:
+            lanes = self._current.setdefault("lanes", {})
+            view = lanes.get(lane_id)
+            if isinstance(view, dict):
+                err = view.get("error")
+                if isinstance(err, dict) and (candidate_id is None or err.get("candidate_id") == candidate_id):
+                    view["error"] = None
+            if lane_id == "A":
+                if candidate_id is None or self._current.get("current_candidate") == candidate_id:
+                    self._current["current_error"] = None
+            self._write_current()
+            self._dirty = True
+            return self._current
+
+    def _refresh_legacy_error(self):
+        lanes = self._current.get("lanes") or {}
+        a = lanes.get("A") or {}
+        aerr = a.get("error") if isinstance(a.get("error"), dict) else None
+        if aerr and aerr.get("message"):
+            self._current["current_error"] = aerr.get("message")
+        else:
+            self._current["current_error"] = self._current.get("controller_error")
+        return self._current.get("current_error")
 
     def _project_candidate(self, cand):
         cid = cand.get("id")
@@ -635,25 +749,55 @@ class LiveState:
         elif any((arch.get(cid) or {}) for cid in arch):
             self._current["evidence_sync_status"] = "SYNC_PENDING"
 
-    def refresh_candidate(self, cand, stage=None, error=None):
-        """Update the derived candidate/stage view in CURRENT_STATE (no event)."""
+    def refresh_candidate(self, cand, stage=None, error=None, lane_id=None):
+        """Update the derived candidate/stage view in CURRENT_STATE (no event).
+
+        Per-lane view + per-lane error isolation: errors carry the owning
+        candidate_id/stage/category/message/timestamp; a new candidate on the
+        lane clears a stale error from an older candidate.  Top-level legacy
+        fields mirror lane A for backward compatibility.
+        """
         with self._lock:
             cid = (cand or {}).get("id")
-            self._current["current_candidate"] = cid
-            if cand:
-                self._current["parent_candidate"] = cand.get("parent_candidate")
-                self._current["candidate_code_sha"] = cand.get("candidate_sha")
-                self._current["candidate_hypothesis"] = cand.get("hypothesis")
-                self._current["candidate_direction"] = cand.get("direction")
+            lid = lane_id or (cand or {}).get("lane_id") or "A"
+            lanes = self._current.setdefault("lanes", {})
+            prev_view = lanes.get(lid) or {}
+            prev_err = prev_view.get("error") if isinstance(prev_view.get("error"), dict) else None
+            view = self._lane_view_for_candidate(lid, cand, enabled=bool(prev_view.get("enabled", True)),
+                                                 error=prev_err)
+            view["pending_postmortem"] = prev_view.get("pending_postmortem")
+            view["evolve_task_id"] = prev_view.get("evolve_task_id")
             if stage:
-                self._current["current_stage"] = stage
+                view["current_stage"] = stage
                 cells = cand.get("cells") if isinstance(cand, dict) else None
                 if isinstance(cells, dict) and isinstance(cells.get(stage), dict):
-                    self._current["cells"] = copy.deepcopy(cells)
-                self._current["total_cells"] = len(cells_for_stage(stage, self.cfg))
+                    view["cells"] = copy.deepcopy(cells)
+                view["total_cells"] = len(cells_for_stage(stage, self.cfg))
             if error is not None:
-                self._current["current_error"] = str(error)[:800]
-            self._recompute_cells_view()
+                view["error"] = {"candidate_id": cid, "stage": stage or view.get("current_stage"),
+                                 "category": "STAGE_ERROR", "message": str(error)[:800],
+                                 "timestamp": self._now_iso(), "evidence_ref": None}
+            elif prev_err and prev_err.get("candidate_id") != cid:
+                view["error"] = None
+            lanes[lid] = view
+            if lid == "A":
+                self._current["current_candidate"] = cid
+                if cand:
+                    self._current["parent_candidate"] = cand.get("parent_candidate")
+                    self._current["candidate_code_sha"] = cand.get("candidate_sha")
+                    self._current["candidate_hypothesis"] = cand.get("hypothesis")
+                    self._current["candidate_direction"] = cand.get("direction")
+                if stage:
+                    self._current["current_stage"] = stage
+                    cells = cand.get("cells") if isinstance(cand, dict) else None
+                    if isinstance(cells, dict) and isinstance(cells.get(stage), dict):
+                        self._current["cells"] = copy.deepcopy(cells)
+                    self._current["total_cells"] = len(cells_for_stage(stage, self.cfg))
+                if error is not None:
+                    self._current["current_error"] = str(error)[:800]
+                elif prev_err and prev_err.get("candidate_id") != cid:
+                    self._current["current_error"] = None
+                self._recompute_cells_view()
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
             self._dirty = True
@@ -1046,7 +1190,10 @@ class LiveState:
                       details={"from": cur, "to": new_status, **(detail or {})})
             self._current["controller_status"] = new_status
             if error is not None:
-                self._current["current_error"] = str(error)[:800]
+                self._current["controller_error"] = str(error)[:800]
+            else:
+                self._current["controller_error"] = None
+            self._refresh_legacy_error()
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
             return new_status
@@ -1380,10 +1527,22 @@ class LiveState:
             if commit and new_state in ("REMOTE_VERIFIED", "ARCHIVED"):
                 self._current["last_verified_evidence_commit"] = commit
                 self._current["last_verified_sync_commit"] = commit
-            if error is not None:
-                self._current["current_error"] = str(error)[:800]
-            elif new_state in ("REMOTE_VERIFIED", "ARCHIVED", "GENERATING"):
-                self._current["current_error"] = None
+            lid = "A"
+            for _lid, _lv in (self._current.get("lanes") or {}).items():
+                if isinstance(_lv, dict) and candidate_id and _lv.get("current_candidate") == candidate_id:
+                    lid = _lid
+                    break
+            lv = (self._current.setdefault("lanes", {})).get(lid)
+            if isinstance(lv, dict):
+                if error is not None:
+                    lv["error"] = {"candidate_id": candidate_id, "stage": stage, "category": str(new_state),
+                                   "message": str(error)[:800], "timestamp": self._now_iso(),
+                                   "evidence_ref": commit}
+                elif new_state in ("REMOTE_VERIFIED", "ARCHIVED", "GENERATING"):
+                    err = lv.get("error")
+                    if not isinstance(err, dict) or candidate_id is None or err.get("candidate_id") == candidate_id:
+                        lv["error"] = None
+            self._refresh_legacy_error()
             self._current["last_updated_utc"] = self._now_iso()
             self._write_current()
             self._dirty = True
@@ -1608,7 +1767,9 @@ class LiveState:
                 state = self._attached_state
                 if state is not None:
                     self._current["brain_control"] = read_brain_control(self.lifecycle, self.cfg)
-                    self._current["worker_wakeup_requested"] = bool(state.get("worker_wakeup_requested"))
+                    self._current["worker_wakeup_requested"] = bool(
+                (((state or {}).get("lanes") or {}).get("A") or {}).get("worker_wakeup_requested",
+                 state.get("worker_wakeup_requested")))
                     self.write_dashboard(state)
                 hb = _read_json(self.hb_path, {}) or {}
                 self._current["heartbeat_utc"] = hb.get("heartbeat_utc")
@@ -1726,7 +1887,8 @@ class LiveState:
                     self._current["live_sync_status"] = "SYNC_PENDING"
                     self._current["live_sync_pending"] = True
                     self._current["live_sync_error"] = err[:800]
-                    self._current["current_error"] = err[:800]
+                    self._current["controller_error"] = err[:800]
+                    self._refresh_legacy_error()
                     self._write_current()
                     if not prev_pending:
                         self.emit("LIVE_SYNC_PENDING", outcome="SYNC_PENDING", error=err,
@@ -1947,7 +2109,8 @@ def render_dashboard(live, state=None, extra=None):
         "| brain hold_requested / stop_requested | %s / %s |" % (
             (cur.get("brain_control") or {}).get("hold_requested"),
             (cur.get("brain_control") or {}).get("stop_requested")),
-        "| current_error | %s |" % (cur.get("current_error") or "-"),
+        "| controller_error | %s |" % (cur.get("controller_error") or "-"),
+        "| current_error (lane A mirror) | %s |" % (cur.get("current_error") or "-"),
         "",
         "## Current candidate & experiment",
         "",
@@ -1968,6 +2131,19 @@ def render_dashboard(live, state=None, extra=None):
         "| last_verified_evidence_commit | `%s` |" % str(cur.get("last_verified_evidence_commit"))[:12],
         "",
     ]
+    lanes_view = cur.get("lanes") or {}
+    if lanes_view:
+        lines.append("## Lanes")
+        lines.append("")
+        lines.append("| lane | enabled | state | current_candidate | stage | error |")
+        lines.append("|---|---|---|---|---|---|")
+        for lid in sorted(lanes_view):
+            lv = lanes_view[lid] or {}
+            lerr = lv.get("error") if isinstance(lv.get("error"), dict) else {}
+            lines.append("| %s | %s | %s | %s | %s | %s |" % (
+                lid, lv.get("enabled"), lv.get("state"), lv.get("current_candidate") or "-",
+                lv.get("current_stage") or "-", (lerr.get("message") or "-")[:120]))
+        lines.append("")
     cells = (cur.get("cells") or {}).get(cur.get("current_stage") or "") or {}
     if cells:
         lines.append("### Cells (%s)" % cur.get("current_stage"))
@@ -2138,7 +2314,8 @@ def _bootstrap_historical_decisions(live, state):
                 live.record_experiment(c, stage, evidence=ev, report_text=report_text)
             live.write_candidate_card(c)
     # current candidate card (e.g. paused C006) + dashboard
-    cur_cid = (state or {}).get("current_candidate")
+    _lanes = (state or {}).get("lanes") if isinstance((state or {}).get("lanes"), dict) else {}
+    cur_cid = ((_lanes.get("A") or {}).get("current_candidate") if _lanes else (state or {}).get("current_candidate"))
     if cur_cid and cur_cid in cands:
         live.write_candidate_card(cands[cur_cid])
         live.write_current_candidate(cands[cur_cid])

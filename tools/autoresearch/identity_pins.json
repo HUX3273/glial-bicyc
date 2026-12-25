@@ -9,7 +9,7 @@
     "tools/autoresearch/h6_guard.py": "46dc75c59245a7d0e2424abda327239086c9953682391bfd610b85e058655190",
     "tools/autoresearch/h6_rules.py": "547c288f7563ec9cbe666f1cc4f68ce56c236d2499e8b453d74520ea7b6d8ae3",
     "tools/autoresearch/h6_verify.py": "f329784df9dac6dfc4f4526d2a2f81e5dae7d2014587cb922f5207725f9b8e04",
-    "tools/autoresearch/lifecycle.py": "f075f06e940be43269693cfb9244a0ca7b8991e30dd9b1f7cfef3dce7e932c35",
+    "tools/autoresearch/lifecycle.py": "2026c9a6cd8cc4f12b683e114feb188eaf6e391b759f3324c78384e5a1b025e7",
     "tools/autoresearch/native_agent.py": "756174976ab07944ff5c6dd83530702bfb58ed9fb1a339972e01bd034b51a597",
     "tools/autoresearch/provenance_graph.py": "bf438a341f257a166c977249b61ca1fe294ec8a813b4397eea8fb7df0acd1794",
     "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",
@@ -17,15 +17,15 @@
     "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
     "tools/autoresearch/remote_runner.py": "efd47c9a433585237d213e50e6af18fd301bf686ff69046c3598b666f6e75a80",
     "tools/autoresearch/research_memory.py": "e853d7e882ee68b7740d37130ff06b8c24459e9c4b47fc463ab6471ce35838cd",
-    "tools/autoresearch/session_agent.py": "7acdbde2909a85045713f56e404f91f6382d582e62487e04ce5c5eb024264f36",
-    "tools/autoresearch/stage_config.json": "16412d0db90a321e01268e5b979c38664cfd060c9eed5bef90588fe0e2e462d5",
+    "tools/autoresearch/session_agent.py": "5e5e4b541e89ab2a075b75772a40b590b317525e0e38809f87ad6d18b0437f17",
+    "tools/autoresearch/stage_config.json": "db5140959d4ae5b3d01b9cced710c6159823aa82f211dc3eff4c90bbb9281aab",
     "tools/autoresearch/stage_validate.py": "df6c02bcbae8df9260a9468bece1b290e72c90caa5c7b3c291705fde7a424a5b",
-    "tools/autoresearch/state_machine.py": "def5293ac51506460232c0b975214787c7ec7dde3519078df6fb5549777a5af6",
+    "tools/autoresearch/state_machine.py": "f41585b1c7aef429457042bb99e900cf9b183c385db9b4240f7e1061c3fc30fb",
     "tools/autoresearch/watchdog.py": "6b647ad86add49b96f1918fd50cd1cb9a4c0f92da7e02290859de3587500445b",
     "tools/autoresearch/worktree_gc.py": "e864e46d06b2e1b96484625c6efb8ad71191570704e05922eb3622e64ca1be04"
   },
   "generated_utc": "2026-12-24T03:35:03Z",
   "hash_mode": "sha256 of CRLF->LF normalized bytes",
-  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch | 2026-12-25 Stage 1A: refresh session_agent pin after queue transaction/lock hardening",
+  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch | 2026-12-25 Stage 1A: refresh session_agent pin after queue transaction/lock hardening | 2026-12-25 Stage 1B: refresh pins after lane state model/migration",
   "schema_version": 1
 }

@@ -400,11 +400,14 @@ def _load(path):
         return None
 
 
-def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1, ttl=DEFAULT_CLAIM_TTL):
+def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1, ttl=DEFAULT_CLAIM_TTL,
+               lane_id=None):
     """Create a pending task from the Controller's structured task payload."""
     task_id = "%s_%s_%02d_%s" % (kind, candidate_id or "unknown", int(attempt), uuid.uuid4().hex[:8])
+    lane = str(lane_id or (task or {}).get("lane_id") or "A")
     rec = {
         "task_id": task_id, "kind": kind, "candidate_id": candidate_id, "attempt": int(attempt),
+        "lane_id": lane,
         "status": "pending", "created_utc": _utc(), "claim_ttl_seconds": int(ttl),
         "claimed_by": None, "claimed_by_is_real": False, "claim_token": None,
         "claimed_utc": None, "lease_expires_epoch": None, "last_heartbeat_utc": None,
@@ -416,7 +419,7 @@ def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1
     return rec
 
 
-def list_tasks(lifecycle_dir, statuses=None):
+def list_tasks(lifecycle_dir, statuses=None, lane_id=None):
     d = tasks_dir(lifecycle_dir)
     out = []
     if not d.is_dir():
@@ -429,12 +432,14 @@ def list_tasks(lifecycle_dir, statuses=None):
             continue
         if statuses and rec.get("status") not in statuses:
             continue
+        if lane_id is not None and str(rec.get("lane_id") or "A") != str(lane_id):
+            continue
         out.append(rec)
     return out
 
 
-def list_pending(lifecycle_dir):
-    return [r for r in list_tasks(lifecycle_dir, statuses=("pending",))]
+def list_pending(lifecycle_dir, lane_id=None):
+    return [r for r in list_tasks(lifecycle_dir, statuses=("pending",), lane_id=lane_id)]
 
 
 def _lease_expiry(rec, now=None):
@@ -558,12 +563,12 @@ def prune_retired_worktrees(lifecycle_dir, min_age_seconds=3600, now=None):
     return removed
 
 
-def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
-    """Atomically claim the oldest pending task; returns a record with claim_token."""
+def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None, lane_id=None):
+    """Atomically claim the oldest pending task (optionally lane-scoped)."""
     with _cross_process_lock(_lock_path(lifecycle_dir), purpose="claim"):
         _recover_hanging_outputs_unlocked(lifecycle_dir)
         _reclaim_stale_unlocked(lifecycle_dir)
-        candidates = list_pending(lifecycle_dir)
+        candidates = list_pending(lifecycle_dir, lane_id=lane_id)
         if task_id:
             candidates = [r for r in candidates if r["task_id"] == task_id]
         if not candidates:
@@ -1041,7 +1046,7 @@ def task_status(lifecycle_dir, task_id):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
-        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
+        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--lane ID] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
         return 0
     cmd = argv[0]
     root = pathlib.Path(C.ROOT)
@@ -1049,12 +1054,14 @@ def main(argv=None):
         root = pathlib.Path(argv[argv.index("--root") + 1])
     life = root / "autoresearch-lifecycle"
     task_id = argv[argv.index("--task-id") + 1] if "--task-id" in argv else None
+    lane = argv[argv.index("--lane") + 1] if "--lane" in argv else None
     try:
         if cmd == "list":
-            print(json.dumps(list_tasks(life, statuses=("pending", "claimed")), indent=1, ensure_ascii=False))
+            print(json.dumps(list_tasks(life, statuses=("pending", "claimed"), lane_id=lane), indent=1, ensure_ascii=False))
             return 0
         if cmd == "claim":
-            rec = claim_task(life, task_id=task_id, agent_session_id=os.environ.get("CODEBUDDY_SESSION_ID"))
+            rec = claim_task(life, task_id=task_id, agent_session_id=os.environ.get("CODEBUDDY_SESSION_ID"),
+                             lane_id=lane)
             print(json.dumps(rec, indent=1, ensure_ascii=False) if rec else "{}")
             return 0 if rec else 1
         if cmd == "submit":

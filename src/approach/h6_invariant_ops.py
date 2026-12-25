@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C040: discriminative-subspace-aware transport decay.  At every task
+    # boundary the APG routing blend is scaled by g = 1 - (r_eff / S)^3, where
+    # r_eff is the effective rank of the stored old-class between-class scatter
+    # Sb (smallest r whose eigenvalues cover 90% of trace(Sb)).  r_eff measures
+    # how much of the 64-D feature space the old-class discriminative structure
+    # already occupies, instead of the raw class count of the C31 schedule.
+    # Off by default -> parent path untouched; appended last for layout stability.
+    use_apg_rank_transport_decay: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

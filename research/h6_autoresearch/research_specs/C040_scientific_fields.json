@@ -1,0 +1,104 @@
+{
+  "analysis_summary": "C039 failed P0 coverage 7/10 with active trace-normalized C_slow transport; covariance scale growth persisted. C038 failed P3 coverage 15/20 with thin F margin. C015 passed 10ep but collapsed at 30ep with transport covariance accumulation. The late-chain plasticity deficit (R115/R122/R123) is caused by transport strength, not distillation weight. C031's raw class fraction decay failed because raw count poorly proxies discriminative subspace occupancy. C040 addresses this with effective-rank-based transport decay.",
+  "validated_facts": [
+    "C039 10ep seed0: P0 d_A_last=+1.490, d_A_inc=+0.520, d_F_last=+1.650, coverage 7/10; P3 d_A_last=+1.760, d_A_inc=+0.974, d_F_last=+0.520, coverage 17/20",
+    "C039 diag_counts contain only generic apg/lebt/pgq/pgq_eval counters; no candidate-specific activation records",
+    "C015 10ep passed with P0 coverage 8/10 and P3 16/20; 30ep failed with P0 coverage 5/10 and P3 13/20",
+    "C015 30ep P0 raw old-class covariance trace grew from 273.6 (task5) to 605.2 (task9); P3 from 325.8 to 1984.6",
+    "C015's APG support calibration was active (support_installed=1 at all boundaries) but did not prevent covariance accumulation",
+    "R115: removing negative peak deficits on tasks 6-9 would leave zero tasks worse than baseline; A_last headroom +1.58 vs official",
+    "R123: transport causes late-chain deficit; aligned control without transport learns last two tasks +3.4..+4.0 pp better than official",
+    "C008 raw-displacement APG gate passed 10ep/30ep but failed 200ep with A_last=-1.475/-0.720 on P0/P3"
+  ],
+  "falsified_hypotheses": [
+    "C039: trace-normalized full-support QMC C_slow transport is sufficient for strict 10ep coverage — rejected by P0 coverage 7/10",
+    "C038: bounded target-residual mean/covariance augmentation is sufficient for strict 10ep coverage — rejected by P3 coverage 15/20",
+    "C015: max-normalized P_old calibration prevents 30ep coverage collapse — rejected by P0 5/10 and P3 13/20 at 30ep",
+    "C008: raw-displacement monotone APG release preserves A_last/A_inc at 200ep — rejected by P0 d_A_last=-1.475, P3 d_A_last=-0.720",
+    "Six positive aggregate signed deltas imply terminal task coverage — falsified by C037, C038, C039"
+  ],
+  "active_but_ineffective_mechanisms": "C039's trace-normalized C_slow transport was active (QMC-GC regeneration, covariance writes) but covariance scale growth persisted and P0 coverage failed. C015's max-normalized P_old calibration was active at all boundaries (support_installed=1, non-degenerate weights) but did not prevent 30ep coverage collapse or covariance trace growth. C038's RACE residual augmentation was active but produced only +0.10 d_F_last margin on P3 with 15/20 coverage.",
+  "short_vs_long_horizon": "C015 passed 10ep with full coverage but failed 30ep with three-task coverage loss on both protocols. C008 passed 10ep/30ep but failed 200ep with A_last/A_inc collapse. Short-horizon success does not predict long-horizon survival. Transport covariance accumulation and late-chain plasticity deficit are long-horizon phenomena that require long-horizon validation.",
+  "protocol_differences": "P0 (T10) shows late-chain plasticity deficit concentrated in tasks 6-9 with negative accuracy deltas. P3 (T20) shows broader coverage failures (15/20, 13/20) with interspersed old-task losses. P0's binding constraint is terminal coverage 7/10; P3's is 15/20. Transport covariance accumulation is worse on P3 (1984.6 vs 605.2 trace at final task). The raw class fraction decay in C031 affects protocols differently because class count grows at different rates.",
+  "lessons": [
+    "Transport strength decay must be based on discriminative subspace occupancy, not raw class count",
+    "Active mechanism != effective mechanism: verify both activation counters and terminal coverage",
+    "Covariance accumulation is a transport feedback effect, not a readout effect (readout is scale-invariant)",
+    "Late-chain plasticity deficit requires long-horizon validation; 10ep pass does not predict 30ep survival",
+    "Single-factor isolation is essential: C040 changes only the transport decay function, not support weights, losses, or evaluation",
+    "Eigenvalue analysis of between-class scatter provides a protocol-generic measure of discriminative subspace occupancy"
+  ],
+  "unresolved_questions": [
+    "Does effective rank of Sb eigenvalues provide a better decay signal than raw class fraction?",
+    "Will cubic decay on effective rank preserve early retention while recovering late plasticity?",
+    "Does the eigenvalue spectrum of Sb show meaningful discriminative structure across protocols?",
+    "Will transport decay reduce covariance accumulation at 30ep and 200ep?",
+    "Is the 90% coverage threshold for effective rank optimal, or does it need protocol-specific tuning?"
+  ],
+  "recommended_next_directions": [
+    "Test C040's effective-rank-based transport decay as single-factor change on C015 parent",
+    "Measure eigenvalue spectrum evolution across task boundaries to validate discriminative subspace hypothesis",
+    "Compare effective rank trajectory with raw class fraction to quantify the difference",
+    "If C040 succeeds, investigate whether the decay shape (cubic vs other powers) matters",
+    "If C040 fails, examine whether the issue is the decay function or the transport mechanism itself"
+  ],
+  "do_not_repeat": [
+    "Do not repeat C031's raw class fraction decay without subspace-aware modification",
+    "Do not repeat C008's raw-displacement monotone APG release",
+    "Do not repeat C039's trace-normalized C_slow transport without addressing covariance scale growth",
+    "Do not repeat C038's residual mean/covariance augmentation",
+    "Do not infer activation from generic counters alone; require candidate-specific diagnostics",
+    "Do not modify readout, evaluation, B0, Gate, or protected files"
+  ],
+  "scientific_hypothesis": "Transport decay based on effective discriminative rank of between-class scatter eigenvalues, rather than raw class count, recovers late-chain plasticity without sacrificing early retention. The effective rank measures actual discriminative subspace occupancy, providing a protocol-generic, scale-free signal for transport strength modulation.",
+  "mathematical_derivation": "Let Sb = Mc^T @ Mc / (C-1) be between-class scatter of stored means. Eigenvalues lambda_1 >= ... >= lambda_S >= 0. Effective rank r_eff(theta=0.90) = min{r : sum_{i=1..r} lambda_i / trace(Sb) >= 0.90}. Normalized occupancy f_eff = r_eff / S. Transport decay g(f_eff) = 1 - f_eff^3. Effective APG blend b_eff = b_base * g. Operator P_eff = (1 - b_eff) I + b_eff P_APG. This differs from C031's raw fraction f = n_old/(n_old+n_new) by measuring discriminative structure, not just count.",
+  "mechanism_design": "Compute effective rank from eigenvalues of between-class scatter at each task boundary. Apply cubic decay to APG blend factor based on normalized effective rank. Modify only _current_operator() in bicyc_lebt_apg.py. No changes to adapter training, loss computation, support priors, or evaluation. Eigenvalue analysis in float64 on CPU for numerical stability. All quantities computed on-the-fly from stored means; no new persistent state.",
+  "predicted_effects": {
+    "P0": "Tasks 6-9 accuracy delta improves by >= 1.0 pp vs C015 parent; F_last margin shrinks but stays positive; terminal coverage >= 8/10 maintained",
+    "P3": "Coverage improves from C039's 17/20 toward >= 16/20 with less interspersed old-task loss; A_last and A_inc maintain positive deltas",
+    "long_horizon": "At 30ep, P0 coverage >= 8/10 and P3 >= 16/20; covariance trace growth reduced vs C015; at 200ep, A_last and A_inc positive on both protocols"
+  },
+  "falsification_conditions": [
+    "P0/200ep tasks 6-9 accuracy delta does not improve (still negative) while F_last margin shrinks",
+    "r_eff saturates early (before task 5) and does not distinguish early vs late chain",
+    "At 30ep, P0 coverage drops below 8/10 or P3 below 16/20 with transport decay active",
+    "Eigenvalue spectrum of Sb shows no meaningful structure (all eigenvalues nearly equal)",
+    "Transport decay too aggressive: early retention lost (tasks 0-5 accuracy drops)",
+    "Transport decay too weak: late plasticity not recovered (tasks 6-9 still negative)"
+  ],
+  "implementation_summary": "Modify src/approach/bicyc_lebt_apg.py: add _compute_effective_rank() and _transport_decay_from_rank() methods; modify _current_operator() to compute effective rank from self.means and scale APG blend by cubic decay. Eigenvalue computation in float64 on CPU. Store diagnostics as attributes (_c040_r_eff, _c040_f_eff, _c040_g, _c040_b_eff) and emit them per boundary via _apg_emit as fields of event=c040_transport_decay records in diag/apg_s{seed}.jsonl (they raise the apg diag_counts line count; they are NOT diag_counts keys). No other files modified. Legacy mode bit-identical.",
+  "verification_plan": "Unit tests: effective rank computation with synthetic means, decay shape monotonicity, blend scaling, edge cases (empty means, single class, identical classes). Integration tests: operator activation across boundaries, bit-identity in legacy mode. Smoke test: 10ep P0 with C040 variant, verify training completes and diagnostics show varying r_eff. Canonical 10ep/30ep/200ep gates via Controller.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "Late-chain plasticity deficit is caused by transport strength, not distillation weight (R123)",
+      "Raw class fraction is a poor proxy for discriminative subspace occupancy (C031 failure)",
+      "Transport covariance accumulation is a feedback effect through QMC-GC regeneration, not a readout effect",
+      "APG support calibration does not prevent transport covariance accumulation (C015)"
+    ],
+    "new_hypotheses": [
+      "Effective rank of between-class scatter provides a better transport decay signal than raw class count",
+      "Cubic decay on normalized effective rank preserves early retention while recovering late plasticity",
+      "Eigenvalue spectrum of Sb contains meaningful discriminative structure across protocols"
+    ],
+    "unresolved_questions": [
+      "What is the optimal coverage threshold for effective rank computation?",
+      "Does the decay shape (cubic vs other powers) significantly affect the retention-plasticity tradeoff?",
+      "Will effective-rank-based decay reduce covariance accumulation at long horizons?"
+    ],
+    "do_not_repeat": [
+      "Raw class fraction transport decay (C031)",
+      "Raw-displacement monotone APG release (C008)",
+      "Trace-normalized C_slow transport without scale control (C039)",
+      "Residual mean/covariance augmentation (C038)"
+    ]
+  },
+  "research_notes": "Charter SHA256 verified: 8db8ff0bb7ba8b9e5ccc2f9716165137b55f4a52e57948156bb3e1394ddc2974. Protocol SHA256 verified: 603da8a05f5a59fd04ed555f48d9a7f9d48be834eccde1ba19d88e13700de5c3. Memory snapshot ms_e5e6694bb3f6c461: 47 files verified, all hashes match. Worktree base SHA becfdd0f5e627cb3a2746e1e6981c7eef268e96f verified clean. Parent C015 SHA 7dfec3241f237c271ae61f773497d01d52c36b6f. C039 evidence commit d595af556c3dc1dbdee008f457c49c78e8a50d4f verified. Key source anchors: bicyc_lebt_apg.py:566 (_current_operator), bicyc_lebt_apg.py:548 (_apg_frac_gain), lebt_controller.py:905 (C_slow update), h6_invariant_ops.py:155 (apg_support_confidence).",
+  "chosen_direction": "E/apg_long_horizon: discriminative-subspace-aware transport decay",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "Transport decay based on effective discriminative rank of between-class scatter eigenvalues recovers late-chain plasticity without sacrificing early retention. Effective rank measures actual discriminative subspace occupancy, providing a protocol-generic signal for transport strength modulation.",
+    "falsifier": "P0/200ep tasks 6-9 accuracy delta does not improve; r_eff saturates early; 30ep coverage drops below thresholds; eigenvalue spectrum shows no meaningful structure",
+    "activation_counts": ["apg", "pgq"],
+    "effect_counters": {}
+  }
+}

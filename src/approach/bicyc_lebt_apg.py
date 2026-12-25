@@ -244,6 +244,7 @@ class Appr(LEBTAppr, APGAppr):
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
         self._install_apg_support_prior(t)
+        self._emit_c040_diagnostics(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
 
@@ -563,6 +564,133 @@ class Appr(LEBTAppr, APGAppr):
         n_new = int(counts[-1]) if counts else 0
         return frac_dose(self.apg_frac_mode, self.apg_frac_kappa, n_old, n_new)
 
+    # ---- C040: discriminative-subspace-aware transport decay ---------------
+    # The C31 schedule (``_apg_frac_gain``) scaled the routing strength by the
+    # raw fraction of stored classes.  C040 replaces that proxy with the
+    # effective rank of the stored old-class between-class scatter Sb: the
+    # smallest r whose eigenvalues cover 90% of trace(Sb).  The blend is
+    # scaled by g = 1 - (r_eff / S)^3 (cubic, the C31 shape, evaluated on the
+    # subspace occupancy f_eff = r_eff / S).  Disabled by default; only the
+    # H6-AR candidate config sets ``use_apg_rank_transport_decay``.
+    _C040_RANK_THETA = 0.90
+
+    def _c040_rank_decay_enabled(self) -> bool:
+        _hooks = getattr(self, "_h6_hooks", None)
+        _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        return bool(getattr(_cfg, "use_apg_rank_transport_decay", False))
+
+    def _c040_scatter_eigenvalues(self, means):
+        """Descending float64 eigenvalues of the centred between-class scatter.
+
+        ``Sb = Mc^T Mc / (C - 1)`` for centred stored class means ``Mc``.  The
+        eigendecomposition runs on CPU in float64, the matrix is symmetrised
+        first and the eigenvalues are clamped to >= 0.  Returns None for a
+        degenerate or non-finite spectrum.
+        """
+        with torch.no_grad():
+            M = means.detach().float().cpu().numpy().astype(np.float64)
+        Mc = M - M.mean(axis=0, keepdims=True)
+        Sb = (Mc.T @ Mc) / float(M.shape[0] - 1)
+        Sb = 0.5 * (Sb + Sb.T)
+        try:
+            ev = np.linalg.eigvalsh(Sb)
+        except np.linalg.LinAlgError:
+            return None
+        ev = np.flip(ev)
+        ev = np.maximum(ev, 0.0)
+        if not np.isfinite(ev).all():
+            return None
+        return ev
+
+    def _compute_effective_rank(self, means, theta=0.90):
+        """Smallest r whose eigenvalues cover ``theta`` of trace(Sb)."""
+        if means is None or means.shape[0] < 2:
+            return 1
+        C, S = int(means.shape[0]), int(means.shape[1])
+        max_rank = min(C - 1, S)
+        ev = self._c040_scatter_eigenvalues(means)
+        if ev is None:
+            return 1
+        total = float(np.sum(ev))
+        if total <= 1e-12:
+            return 1
+        cumsum = np.cumsum(ev) / total
+        r_eff = int(np.searchsorted(cumsum, float(theta), side="left")) + 1
+        return int(max(1, min(r_eff, max_rank)))
+
+    def _transport_decay_from_rank(self, r_eff, S):
+        """Cubic transport decay g(f_eff) = 1 - f_eff^3, f_eff = r_eff / S."""
+        f_eff = float(r_eff) / float(S)
+        f_eff = max(0.0, min(1.0, f_eff))
+        g = 1.0 - f_eff ** 3
+        return float(max(0.0, min(1.0, g)))
+
+    def _c040_rank_transport_gain(self, dim):
+        """Rank-based blend gain (1.0 when the mechanism is off or undefined)."""
+        if not self._c040_rank_decay_enabled():
+            return 1.0
+        means = getattr(self, "means", None)
+        if means is None or means.shape[0] < 2:
+            return 1.0
+        r_eff = self._compute_effective_rank(means, theta=self._C040_RANK_THETA)
+        g = self._transport_decay_from_rank(r_eff, dim)
+        self._c040_r_eff = int(r_eff)
+        self._c040_f_eff = float(r_eff) / float(dim)
+        self._c040_g = float(g)
+        return float(g)
+
+    def _emit_c040_diagnostics(self, t):
+        """C040 telemetry: one c040_transport_decay record per task boundary.
+
+        Written through ``_apg_emit`` into diag/apg_s<seed>.jsonl; the record
+        raises the ``apg`` line count of the harness diag_counts, while
+        r_eff/f_eff/g/b_eff are per-record fields for offline reading.
+        """
+        if not self._c040_rank_decay_enabled():
+            return
+        means = getattr(self, "means", None)
+        dim = int(getattr(self, "S", 0) or 0)
+        if dim <= 0 and means is not None and int(getattr(means, "ndim", 0)) == 2:
+            dim = int(means.shape[1])
+        base_blend = float(self.apg_blend)
+        sb_trace = 0.0
+        top1 = top4 = top8 = 0.0
+        n_pos = 0
+        if means is not None and int(means.shape[0]) >= 2 and dim > 0:
+            ev = self._c040_scatter_eigenvalues(means)
+            r_eff = self._compute_effective_rank(means, theta=self._C040_RANK_THETA)
+            g = self._transport_decay_from_rank(r_eff, dim)
+            if ev is not None:
+                sb_trace = float(np.sum(ev))
+                n_pos = int(np.count_nonzero(ev > 1e-12))
+                if sb_trace > 0.0:
+                    top1 = float(np.sum(ev[:1]) / sb_trace)
+                    top4 = float(np.sum(ev[:4]) / sb_trace)
+                    top8 = float(np.sum(ev[:8]) / sb_trace)
+        else:
+            r_eff, g = 0, 1.0
+        f_eff = float(r_eff) / float(dim) if dim > 0 else 0.0
+        b_eff = float(base_blend * g)
+        self._c040_r_eff = int(r_eff)
+        self._c040_f_eff = float(f_eff)
+        self._c040_g = float(g)
+        self._c040_b_eff = float(b_eff)
+        self._c040_base_blend = float(base_blend)
+        self._apg_emit({
+            "event": "c040_transport_decay",
+            "task": int(t),
+            "r_eff": int(r_eff),
+            "f_eff": float(f_eff),
+            "g": float(g),
+            "b_eff": float(b_eff),
+            "base_blend": float(base_blend),
+            "sb_trace": float(sb_trace),
+            "eig_top1_frac": float(top1),
+            "eig_top4_frac": float(top4),
+            "eig_top8_frac": float(top8),
+            "eig_positive": int(n_pos),
+        })
+
     def _current_operator(self) -> np.ndarray:
         P = super()._current_operator()
         if self.fusion_arm != "lebt_apg_transport_aware":
@@ -573,6 +701,11 @@ class Appr(LEBTAppr, APGAppr):
         blend = (float(self._glia_action.get("apg_blend", self.apg_blend))
                  if getattr(self, "_glia_action", None) else self.apg_blend)
         blend = float(min(1.0, max(0.0, blend * self._apg_frac_gain())))
+        _g_rank = self._c040_rank_transport_gain(dim)
+        if _g_rank < 1.0:
+            self._c040_base_blend = float(blend)
+            blend = float(min(1.0, max(0.0, blend * _g_rank)))
+            self._c040_b_eff = float(blend)
         if blend < 1.0:
             P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:

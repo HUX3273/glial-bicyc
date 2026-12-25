@@ -51,3 +51,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C042 | C015 | C/transport_composition: variance-unbiased transport-map fitting | stage10_failed | `63e18f45e3e7` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C042.md | `5c19eec6b2b5` |
 | C043 | C015 | Retention-side covariance representation: cross-class pooled correlation-shape s | stage10_failed | `d79b64a78e74` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C043.md | `09664743511c` |
 | C044 | C015 | Transport-map estimator variance: within-boundary Polyak-Ruppert tail EMA of bou | stage10_failed | `a91dcbaba189` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C044.md | `d47193155ebc` |
+| C045 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C046 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

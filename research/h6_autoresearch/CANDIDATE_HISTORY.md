@@ -49,5 +49,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C040 | C015 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_failed | `aec7be4a4e4f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C040.md | `3dea9c09ec4e` |
 | C041 | C015 | F/open_direction: task-agnostic prototype-geometry acquisition objective | stage10_failed | `505a1652de79` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C041.md | `1d918749d21e` |
 | C042 | C015 | C/transport_composition: variance-unbiased transport-map fitting | stage10_failed | `63e18f45e3e7` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C042.md | `5c19eec6b2b5` |
-| C043 | C015 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
-| C044 | C015 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
+| C043 | C015 | Retention-side covariance representation: cross-class pooled correlation-shape s | stage10_running | `d79b64a78e74` | - | - | - | knowledge_archive/C043.md | `-` |
+| C044 | C015 | Transport-map estimator variance: within-boundary Polyak-Ruppert tail EMA of bou | stage10_running | `a91dcbaba189` | - | - | - | knowledge_archive/C044.md | `-` |

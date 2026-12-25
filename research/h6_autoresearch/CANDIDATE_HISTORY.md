@@ -52,4 +52,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C043 | C015 | Retention-side covariance representation: cross-class pooled correlation-shape s | stage10_failed | `d79b64a78e74` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C043.md | `09664743511c` |
 | C044 | C015 | Transport-map estimator variance: within-boundary Polyak-Ruppert tail EMA of bou | stage10_failed | `a91dcbaba189` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C044.md | `d47193155ebc` |
 | C045 | C015 | Training-path feature-gradient geometry: bypass-detached spectral new-to-old dis | stage10_running | `c5e63369d135` | - | - | - | knowledge_archive/C045.md | `-` |
-| C046 | C015 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_running | `52d1328fc20b` | - | - | - | knowledge_archive/C046.md | `-` |
+| C046 | C015 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | `52d1328fc20b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C046.md | `b7e337313742` |

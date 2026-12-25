@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T21:25:23Z
+Generated (snapshot): 2026-12-25T21:26:23Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-25T21:25:23Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T21:24:34Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T21:26:04Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `6f526490e971` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fd001855c919af4702884ee3858544d87ad8f344:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8c9a85a7266fb7cb433cec5726f46b3718b949f3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fd001855c919af4702884ee3858544d87ad8f344:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8c9a85a7266fb7cb433cec5726f46b3718b949f3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -137,11 +137,10 @@ Generated (snapshot): 2026-12-25T21:25:23Z
 | D0056 | 2026-12-25T20:05:12Z | C046 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b7e337313742` |
 | D0057 | 2026-12-25T20:06:58Z | C045 | 10ep | ALGORITHM_GATE_FAILED | 5 | `7c62d8027fae` |
 
-## Latest events (last 12 of 2977)
+## Latest events (last 12 of 2978)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17399 | 2026-12-25T20:07:25Z | CANDIDATE_CREATED | C047 | 10ep | None | created |
 | 17400 | 2026-12-25T20:07:27Z | EVOLVE_TASK_QUEUED | C047 | 10ep | None | WAITING |
 | 17401 | 2026-12-25T20:07:49Z | RESEARCH_MEMORY_SYNCED | C047 | 10ep | None | SYNCED |
 | 17402 | 2026-12-25T20:07:49Z | EVOLVE_TASK_WAITING | C047 | 10ep | None | WAITING |
@@ -153,6 +152,7 @@ Generated (snapshot): 2026-12-25T21:25:23Z
 | 17408 | 2026-12-25T21:06:09Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
 | 17409 | 2026-12-25T21:07:41Z | LIVE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
 | 17410 | 2026-12-25T21:25:23Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
+| 17411 | 2026-12-25T21:26:57Z | LIVE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

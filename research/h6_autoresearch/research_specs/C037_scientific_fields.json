@@ -1,0 +1,101 @@
+{
+  "analysis_summary": "C036 passed 10ep but failed 30ep with P0 d_F_last=-0.430 and coverage 5/10 plus P3 coverage 13/20. Its matrices are byte-identical to C015 at both stages and protocols, so the self-distance gauge changed no predictions and leaves the upstream retention defect unresolved. C037 therefore moves from readout scaling to adaptation-time A-map optimization: persistent diagonal gradient energy crosses boundaries, while momentum always resets. The intended distinction is curvature continuity without the stale-direction failure mode of C005/C020/C025.",
+  "validated_facts": [
+    "C036 30ep P0 signed deltas were d_A_last=+0.020, d_A_inc=+0.2681865079, d_F_last=-0.430 with coverage 5/10; P3 deltas were +1.350/+0.3458424192/+0.280 with coverage 13/20.",
+    "Read-only immutable-evidence diffs show C036 and C015 acc_tag matrices are byte-identical for P0 and P3 at both 10ep and 30ep.",
+    "C036 immutable diag_counts contain only generic apg/lebt/pgq/pgq_eval counters, so candidate-specific gauge activation cannot be established from the retained bundle.",
+    "The C036 source gauge scales only eval-time inverse covariances and leaves training, transport, and stored moments unchanged.",
+    "Current C015-base adaptation constructs a fresh SGD optimizer and MultiStepLR in both routed and unrouted routes, with momentum=0.9, weight_decay=5e-4, and no second-moment state.",
+    "C020 cosine-gated momentum carry and C025 support-projected momentum carry failed strict 10ep coverage; C030 identity-risk normalization also reduced coverage and damaged older P3 tasks."
+  ],
+  "falsified_hypotheses": [
+    "The specific claim that C036's clamped per-class self-distance gauge would improve terminal retention is falsified in effect: all archived C036 task accuracies equal C015 at 10ep and 30ep.",
+    "The assumption that implementing a per-class inverse-covariance gauge necessarily changes Mahalanobis decisions is falsified by the identical P0/P3 matrices; this does not settle whether self-distance miscalibration is a binding upstream cause.",
+    "The claim that full, cosine-gated, or support-projected momentum continuity is sufficient for strict terminal coverage is falsified by C005/C020/C025, without rejecting direction-free optimizer-state continuity.",
+    "The claim that identity-risk normalization of the A-map objective preserves C015's strict screen is falsified by C030's P3 d_F_last=-0.630 and reduced P0/P3 coverage."
+  ],
+  "active_but_ineffective_mechanisms": "C036's eval-only gauge was implemented on the live readout path, but retained generic counters cannot prove its numerical activation. The identical C036/C015 matrices prove zero measured prediction effect, so any non-unit gauge was decision-inert on these runs. C015's inherited APG support calibration was genuinely active yet failed the same 30ep retention cells. Previous momentum-carry variants were active enough to alter outcomes but did not satisfy coverage, motivating exclusion of all direction state from C037.",
+  "short_vs_long_horizon": "C036 reproduced C015's strict 10ep pass, then failed 30ep: P0 d_F_last changed from +1.730 to -0.430 and coverage fell from 8/10 to 5/10, while P3 coverage fell from 16/20 to 13/20. Because 10ep and 30ep matrices each match the parent, these are inherited long-horizon failures rather than measured gauge benefits or harms. No C036 200ep evidence exists. C037 makes an explicit age-tail prediction and does not infer 200ep robustness from screening.",
+  "protocol_differences": "At 30ep P0 has near-zero A_last benefit, negative d_F_last, and only 5/10 coverage, whereas P3 keeps all three aggregate deltas positive but only 13/20 coverage. P0 negative terminal tasks are broad; P3 losses include early and intermediate tasks alongside strong late-task gains. Thus aggregate P3 improvement does not establish task-level retention, and a single protocol-independent optimizer rule must be evaluated on full age-indexed matrices for both protocols.",
+  "lessons": [
+    "Diff complete acc_tag matrices before attributing benefit or harm to an eval-only mechanism; equal aggregates can hide zero prediction changes.",
+    "A per-class scaling is not automatically a decision-relevant intervention: common scaling leaves Mahalanobis argmin unchanged, and generic counters do not prove numerical activation.",
+    "Do not transport stale gradient direction merely to obtain optimizer continuity; test independent state components such as second moments with fresh momentum.",
+    "Preserve parent SGD exactly under uniform second moments and bound coordinate amplification so a new preconditioner does not become an uncontrolled global dose change.",
+    "Evaluate oldest-half and per-task terminal deltas alongside all six canonical deltas because late-task acquisition can conceal early-task damage."
+  ],
+  "unresolved_questions": [
+    "What were C036's actual per-class g and clamp distributions, and was the path disabled, commonly scaled, or simply unable to flip argmin decisions? The retained bundle cannot distinguish these possibilities.",
+    "Are real routed and unrouted A-map gradient second moments sufficiently anisotropic and persistent for curvature-only continuity to affect transport composition?",
+    "Does persistent curvature from the unrouted objective remain useful after LEBT routing begins, or does the change in gradient distribution make the shared metric harmful?",
+    "Can bounded second-moment continuity improve oldest-task retention at 30ep and 200ep without reducing newest-task acquisition or A_inc?"
+  ],
+  "recommended_next_directions": [
+    "Test C037 curvature-only A-map continuity as a single-factor adaptation-optimizer intervention with fresh momentum and raw gain/carry diagnostics.",
+    "Compare age-indexed terminal matrices and oldest-half means against C015 at matched budgets, and use raw non-unit gains to distinguish an inert experiment from a falsified mechanism.",
+    "If active curvature continuity fails due to routed/unrouted distribution mismatch, investigate a mathematically explicit route-invariant curvature alignment rather than retuning momentum or readout scales.",
+    "If gains are unit throughout real training, abandon this preconditioner as inert and investigate upstream transport geometry rather than lowering floors to force activation."
+  ],
+  "do_not_repeat": [
+    "Do not repeat C036's self-distance inverse-covariance gauge or infer its activation from generic counters after the byte-identical C015 matrices.",
+    "Do not repeat C035 min-max/clamped Ca distance gates or other readout scalings without first proving that predictions can change.",
+    "Do not repeat C005 unconditional, C020 cosine-gated, or C025 support-projected momentum carry; C037 exports no momentum.",
+    "Do not repeat C030 identity-risk A-loss normalization or another global dose rescaling and present it as curvature continuity.",
+    "Do not repeat scalar QMC covariance gauges, affine-anchor variants, or APG weight tweaks as a substitute for testing the new second-moment mechanism.",
+    "Do not use task IDs, protocol-specific parameters, future data, replay, fixed-epoch candidate rules, or changes to B0, canonical evaluation, Gate, or protected tools."
+  ],
+  "scientific_hypothesis": "A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. Applying a per-tensor-relative gain bounded in (0,2] to freshly initialized heavy-ball momentum should reduce anisotropic boundary-composition damage and improve old-task coverage without the stale-momentum and global-dose failures of prior candidates.",
+  "mathematical_derivation": "For clipped pre-weight-decay gradient g̃, persist v←ρv+(1-ρ)g̃² with ρ=0.99 and n for bias correction, v̂=v/(1-ρ^n). Fresh momentum is m←0.9m+(g̃+5e-4p). For per-tensor r=sqrt(mean(v̂)), set q=2(r+1e-8)/(sqrt(v̂)+r+2e-8) and p←p-ηq⊙m. If all v̂_j=r² or all are zero, q=1 exactly and parent SGD is recovered; in general 0<q≤2. The EMA prevents unbounded long-horizon gain accumulation, while exporting only (v,n) excludes stale direction.",
+  "mechanism_design": "Add CurvatureContinuitySGD and relative_curvature_gain in h6_amap_curvature.py. Enable it only in the existing H6-AR config for the two adaptation routes in bicyc_lebt.py. Keep adapter construction, warm start, losses, clipping, MultiStepLR, joint backbone training, LEBT/APG, QMC-GC, Gaussian state, and evaluation unchanged. After each adaptation loop, export CPU float32 (v,n), never momentum or scheduler state, and emit one c037_curvature_boundary record with step, carry, non-unit, gain, and update-norm fields into the existing APG JSONL stream.",
+  "predicted_effects": {
+    "P0": "Preserve a strict 10ep screen and, at 30ep, improve broad age-tail terminal retention relative to C015, moving coverage from 5/10 toward at least 8/10 while restoring positive d_F_last and retaining positive A_last/A_inc.",
+    "P3": "Retain positive aggregate acquisition and forgetting deltas while broadening terminal coverage from 13/20 toward at least 16/20; improvement must not come solely from late tasks while early tasks regress.",
+    "long_horizon": "Raw logs must show loaded (v,n), non-unit bounded gains, and zero momentum carry after the first boundary. At 200ep, oldest-half terminal deltas should improve relative to the matched parent and early-task collapse should be reduced, with all six two-seed mean deltas positive and every per-seed coverage threshold met; bounded q prevents cumulative optimizer-side amplification."
+  },
+  "falsification_conditions": [
+    "Verified non-unit q and cross-boundary (v,n) carry coexist with failure of any strict P0/P3 signed-delta or terminal-coverage requirement at 10ep or 30ep, falsifying sufficiency of this implementation.",
+    "At 30ep, active curvature continuity does not improve oldest-half terminal deltas or the age-tail profile relative to C015 and coverage remains below threshold, rejecting the predicted retention mechanism.",
+    "A_last/A_inc or newest-task acquisition degrades while F_last improves, indicating a stability-plasticity transfer rather than the intended joint improvement.",
+    "At 200ep, early tasks continue collapsing despite active bounded gains, or any two-seed mean signed delta or per-seed coverage condition fails, falsifying long-horizon robustness.",
+    "Unit-only gains or absent loaded state make the experiment mechanism-inconclusive rather than theoretical falsification; generic APG counts without raw C037 fields are insufficient attribution."
+  ],
+  "implementation_summary": "Implement a new torch optimizer and pure gain helper in src/approach/h6_amap_curvature.py; add default-off config fields in h6_invariant_ops.py and enable only curvature continuity for H6-AR in glia61/config.py. Override get_adapter_optimizer in bicyc_lebt.py and finalize state after both _adapt_unrouted_quadrature and _adapt_routed loops. Preserve all existing losses, gradient clipping, scheduler parameters, transport, and evaluation. Export versioned CPU (v,n) entries keyed by stable parameter order and emit c037_curvature_* diagnostics through the fused _apg_emit path. No runner, B0, canonical metric, or protected-tool change is part of the design.",
+  "verification_plan": "Verify closed-form uniform/zero q=1 identities, q bounds, the anisotropic [1,4] example, first-step bias correction, exact multi-step parity with torch SGD under per-tensor uniform gradients, and the independent p_new=p_old-ηq⊙m formula with nonzero weight decay. Test cross-boundary v/n carry with momentum reset, zero and None gradients, deterministic state schemas, atomic NaN/Inf/sparse rejection, unchanged MultiStepLR, legacy/QMC-GC disablement, and both finalizer call sites. Require positive raw steps and non-unit elements on anisotropic fixtures, 0<q≤2, correct update-norm accounting, and c037_curvature_momentum_carried=0. Run inherited PGQ and C015 tests in the independent pinned server copy. Formal scientific evaluation remains Controller-owned strict 10ep, 30ep, and 200ep matrices, signed deltas, coverage, age-tail analysis, and raw mechanism records; engineering tests are not Gate evidence.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C036 changed zero archived predictions relative to C015 at both 10ep and 30ep on P0 and P3.",
+      "C036's 30ep failure is therefore an inherited unresolved retention failure, not evidence of a measured gauge benefit or harm.",
+      "The current adaptation optimizer contains momentum but no persistent diagonal second-moment state.",
+      "Protected evidence sync retains generic JSONL line counts, so raw candidate-specific diagnostics must be explicitly required for attribution."
+    ],
+    "new_hypotheses": [
+      "Direction-free second-moment continuity with fresh momentum can stabilize A-map boundary composition without reproducing direction-carry failures.",
+      "A per-tensor-relative gain with exact uniform-energy identity and a hard upper bound of two can condition updates without uncontrolled global dose changes.",
+      "Age-indexed retention and raw non-unit gain trajectories can distinguish useful curvature continuity from inert or plasticity-suppressing preconditioning."
+    ],
+    "unresolved_questions": [
+      "Are real A-map second moments sufficiently anisotropic and persistent for the new state to matter?",
+      "Is one curvature metric compatible with both unrouted and routed adaptation objectives?",
+      "Does curvature-only continuity improve oldest-task retention at 200ep without hurting acquisition?"
+    ],
+    "do_not_repeat": [
+      "Do not repeat prediction-inert readout gauges or claim activation from generic counters alone.",
+      "Do not carry full, gated, or projected momentum across A-map boundaries as a new mechanism.",
+      "Do not replace the bounded relative gain with an unbounded Adam-style step or global loss normalization.",
+      "Do not infer long-horizon success from strict 10ep passage or aggregate P3 gains without terminal coverage."
+    ]
+  },
+  "research_notes": "Validated Charter SHA256 8db8ff0bb7ba8b9e5ccc2f9716165137b55f4a52e57948156bb3e1394ddc2974 and protocol SHA256 603da8a05f5a59fd04ed555f48d9a7f9d48be834eccde1ba19d88e13700de5c3. Memory snapshot ms_e258fd7705c95400 passed all 44 manifest hashes plus four core hashes and history_ref checks. Worktree HEAD matched 5a214ae103179c2aa5ce665f33c4144210aedd44 and was initially clean; its diff from C015 parent 7dfec3241f23 is harness-only. C036 evidence commit 2952f13c1781a45ee49860056b5ef8cf67695a21 and C015 commit f1c52725e45c6ede055e6f9ca15c93981cf1caee support the 30ep comparison; 10ep commits e140d6b950795ecdda6830a9ac367e713f473f46 and 9eb9dcb0cda05a874e3d034e1c8fa0d62366c7bd support the screening comparison. Source anchors: bicyc_lebt.py adaptation factory calls near 742/1243 and loops near 768-802/1323-1448; bicyc.py 261-266 adapter shapes and 673-676 parent optimizer; main_incremental.py 284-327 canonical acc_tag path; official_metrics.py 10-50 metric recomputation. Full provenance and non-blocking evidence gaps are indexed in C037_research_evidence.md.",
+  "chosen_direction": "A/a_map_continuity: curvature-only second-moment continuity with fresh momentum",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "Persistent diagonal A-map gradient energy with fresh momentum and a per-tensor-relative gain bounded in (0,2] reduces anisotropic boundary-composition damage without carrying stale direction or changing global loss dose. Uniform or zero second moments exactly recover parent SGD.",
+    "falsifier": "Raw C037 records show non-unit gains and loaded (v,n) after the first boundary, yet strict P0/P3 coverage or signed deltas fail, oldest-half retention does not improve at 30ep, or early-task collapse persists at 200ep. Unit-only gains or missing carry make the result mechanism-inconclusive.",
+    "activation_counts": [
+      "apg",
+      "lebt",
+      "pgq",
+      "pgq_eval"
+    ]
+  }
+}

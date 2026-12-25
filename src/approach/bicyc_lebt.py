@@ -40,6 +40,7 @@ TERMINOLOGY
 """
 from __future__ import annotations
 import hashlib   # used by the SHADOW=1 frozen-basis audit inside _adapt_routed
+import math
 import os
 import time
 
@@ -62,6 +63,7 @@ from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
+from approach.h6_amap_curvature import CurvatureContinuitySGD
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
@@ -487,6 +489,89 @@ class Appr(OfficialAppr):
                 laa_b3_seed=int(os.environ.get("GLIA_LAA_B3_SEED", 1993)),
             )
 
+        # ---- C037: curvature-only A-map optimizer continuity ----------------
+        # Lightweight Python containers even on legacy; no curvature tensor is
+        # allocated unless the enabled optimizer is constructed.
+        self._h6_amap_curvature_state = {"format_version": 1, "entries": {}}
+        self._h6_amap_curvature_boundaries = 0
+        self._h6_amap_curvature_steps_total = 0
+        self._h6_amap_curvature_nonunit_total = 0
+        self._h6_amap_curvature_carry_events = 0
+
+    # ------------------------------------------------------- C037 helpers
+    def _c037_amap_curvature_enabled(self) -> bool:
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        if cfg is None:
+            return False
+        return bool(getattr(cfg, "use_amap_curvature_continuity", False))
+
+    def get_adapter_optimizer(self, parameters, milestones=(30, 60, 90)):
+        if not self._c037_amap_curvature_enabled():
+            return super().get_adapter_optimizer(parameters, milestones=milestones)
+
+        param_list = list(parameters)
+        cfg = self._h6_hooks.cfg
+        optimizer = CurvatureContinuitySGD(
+            param_list,
+            lr=float(self.lr_adapter),
+            momentum=0.9,
+            weight_decay=5e-4,
+            rho=float(cfg.amap_curvature_rho),
+            eps=float(cfg.amap_curvature_eps),
+            curvature_state=self._h6_amap_curvature_state,
+        )
+        scheduler = torch.optim.lr_scheduler.MultiStepLR(
+            optimizer=optimizer,
+            milestones=milestones,
+            gamma=0.1,
+        )
+        return optimizer, scheduler
+
+    def _c037_finish_amap_optimizer(self, optimizer, t, route):
+        if not self._c037_amap_curvature_enabled():
+            return
+        if not isinstance(optimizer, CurvatureContinuitySGD):
+            raise RuntimeError("C037 enabled but adapter optimizer has the wrong type")
+
+        # Export only after a successful complete adaptation loop.
+        self._h6_amap_curvature_state = optimizer.export_curvature_state()
+        d = optimizer.diagnostics()
+        self._h6_amap_curvature_boundaries += 1
+        self._h6_amap_curvature_steps_total += int(d["steps"])
+        self._h6_amap_curvature_nonunit_total += int(d["nonunit_elements"])
+        if int(d["loaded_tensors"]) > 0:
+            self._h6_amap_curvature_carry_events += 1
+
+        record = {
+            "event": "c037_curvature_boundary",
+            "task": int(t),                              # diagnostic metadata only
+            "route": str(route),                         # "unrouted" or "routed"
+            "c037_curvature_enabled": True,
+            "c037_curvature_steps": int(d["steps"]),
+            "c037_curvature_steps_total": int(self._h6_amap_curvature_steps_total),
+            "c037_curvature_loaded_tensors": int(d["loaded_tensors"]),
+            "c037_curvature_carry_events": int(self._h6_amap_curvature_carry_events),
+            "c037_curvature_nonunit_elements": int(d["nonunit_elements"]),
+            "c037_curvature_nonunit_total": int(self._h6_amap_curvature_nonunit_total),
+            "c037_curvature_q_min": float(d["q_min"]),
+            "c037_curvature_q_max": float(d["q_max"]),
+            "c037_curvature_q_mean": float(d["q_mean"]),
+            "c037_curvature_log_gain_absmean": float(d["log_gain_absmean"]),
+            "c037_curvature_reference_update_norm": float(d["reference_update_norm"]),
+            "c037_curvature_actual_update_norm": float(d["actual_update_norm"]),
+            "c037_curvature_update_norm_ratio": float(d["update_norm_ratio"]),
+            "c037_curvature_momentum_carried": 0,
+        }
+        numeric_values = [v for v in record.values()
+                          if isinstance(v, (int, float)) and not isinstance(v, bool)]
+        if not all(math.isfinite(float(v)) for v in numeric_values):
+            raise FloatingPointError("non-finite C037 diagnostic")
+        emit = getattr(self, "_apg_emit", None)
+        if not callable(emit):
+            raise RuntimeError("C037 requires the fused APG diagnostic stream")
+        emit(record)
+
     # ---------------------------------------------------------------- hook 2
     def pre_train_process(self, t, trn_loader):
         """Official hook, then rebuild the spectral operator for this task."""
@@ -802,6 +887,7 @@ class Appr(OfficialAppr):
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        self._c037_finish_amap_optimizer(optimizer, t, "unrouted")
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1452,6 +1538,7 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        self._c037_finish_amap_optimizer(optimizer, t, "routed")
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

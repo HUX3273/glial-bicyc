@@ -147,6 +147,16 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C037 (direction A, a_map_continuity): curvature-only A-map optimizer
+    # continuity.  Persistent diagonal second moment of the clipped adaptation
+    # gradient crosses boundaries while heavy-ball momentum always starts
+    # fresh; a per-tensor-relative gain bounded in (0,2] scales the update and
+    # is exactly 1 under uniform/zero second moments.  Appended last to
+    # preserve positional dataclass layout.
+    use_amap_curvature_continuity: bool = False
+    amap_curvature_rho: float = 0.99
+    amap_curvature_eps: float = 1e-8
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

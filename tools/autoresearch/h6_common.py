@@ -13,6 +13,7 @@ import pathlib
 import subprocess
 import sys
 import time
+import uuid
 
 ROOT = pathlib.Path(os.environ.get("H6_AR_ROOT") or pathlib.Path(__file__).resolve().parents[2])
 # H6_AR_ROOT lets the controller be executed from an alternate code checkout
@@ -67,13 +68,24 @@ def json_pretty(obj) -> str:
 
 
 def write_json_atomic(path, obj) -> None:
+    """Atomic JSON write with fsync; propagate failures and clean temp files."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
-        fh.write("\n")
-    os.replace(str(tmp), str(path))
+    tmp = path.with_name("%s.tmp.%s" % (path.name, uuid.uuid4().hex[:8]))
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(str(tmp), str(path))
+    except Exception:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except Exception:
+            pass
+        raise
 
 
 def sha256_file(path) -> str:

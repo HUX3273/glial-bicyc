@@ -580,9 +580,22 @@ def log(msg):
 
 
 def load_state():
-    if STATE_PATH.is_file():
+    """Load state.json; on corruption recover from state.json.bak or fail closed."""
+    if not STATE_PATH.is_file():
+        return None
+    primary_err = None
+    try:
         return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    return None
+    except Exception as exc:
+        primary_err = exc
+    bak = STATE_PATH.with_name("state.json.bak")
+    if bak.is_file():
+        try:
+            return json.loads(bak.read_text(encoding="utf-8"))
+        except Exception as b_exc:
+            raise RuntimeError("state.json and backup both unreadable: %r / %r" % (
+                primary_err, b_exc))
+    raise RuntimeError("state.json unreadable and no backup exists: %r" % (primary_err,))
 
 
 _LAST_SAVED_CS = None
@@ -607,6 +620,10 @@ def save_state(state):
     state["last_heartbeat"] = (state.get("controller") or {}).get("last_heartbeat")
     _sync_legacy_lane_view(state)
     C.write_json_atomic(STATE_PATH, state)
+    try:
+        C.write_json_atomic(STATE_PATH.with_name("state.json.bak"), state)
+    except Exception as exc:
+        log("state backup write warning: %r" % (exc,))
     _LAST_SAVED_CS = state.get("controller_state")
     write_ledger(state)
 
@@ -2661,7 +2678,7 @@ def _fact_intent_fields(fact):
             "process_start_epoch", "started_utc", "started_epoch", "deadline_epoch",
             "log_path", "result_path", "created_epoch", "code_sha", "config_sha256",
             "dataset_identity", "baseline_identity", "experiment_identity_hash",
-            "resource_state", "lease_id", "resource_detail", "cmd")
+            "resource_state", "lease_id", "resource_detail", "cmd", "containment")
     return {k: fact.get(k) for k in keys if k in fact}
 
 
@@ -2725,13 +2742,19 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         rec["pid"] = handle.get("pid")
         rec["pgid"] = handle.get("pgid")
         rec["process_start_epoch"] = handle.get("process_start_epoch")
+        rec["containment"] = handle.get("containment")
         rec["started_utc"] = handle.get("started_utc") or rec["started_utc"]
         rec["started_epoch"] = handle.get("started_epoch")
         rec["state"] = "PROCESS_STARTED"
     except Exception as exc:
-        if isinstance(exc, ES.FactWriteError):
-            rec["fact_write_error"] = str(exc)[:400]
-            rec["fact_write_phase"] = getattr(exc, "phase", None)
+        if isinstance(exc, (ES.FactWriteError, ES.ContainmentError)):
+            if isinstance(exc, ES.FactWriteError):
+                rec["fact_write_error"] = str(exc)[:400]
+            else:
+                rec["containment_error"] = str(exc)[:400]
+            rec["error_phase"] = getattr(exc, "phase", None)
+            if getattr(exc, "containment", None):
+                rec["containment"] = exc.containment
             if getattr(exc, "pid", None):
                 rec["pid"] = exc.pid
                 rec["pgid"] = exc.pid
@@ -2739,13 +2762,16 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
                 rec["started_utc"] = utc()
             if getattr(exc, "pid", None) and not getattr(exc, "confirmed_dead", False):
                 rec["spawn_error"] = repr(exc)[:400]
-                _quarantine_experiment(state, rec, "fact_write_failed_process_unconfirmed")
-                log("experiment %s fact write failed with live/unconfirmed process pid=%s; quarantined" % (
+                reason = ("fact_write_failed_process_unconfirmed"
+                          if isinstance(exc, ES.FactWriteError)
+                          else "containment_failed_process_unconfirmed")
+                _quarantine_experiment(state, rec, reason)
+                log("experiment %s failed with unconfirmed process pid=%s; quarantined" % (
                     exp_id, rec.get("pid")))
                 return rec
             rec["state"] = "PROCESS_LOST"
             rec["spawn_error"] = repr(exc)[:400]
-            log("experiment spawn/fact failed %s: %r" % (exp_id, exc))
+            log("experiment spawn/fact/containment failed %s: %r" % (exp_id, exc))
         else:
             rec["state"] = "PROCESS_LOST"
             rec["spawn_error"] = repr(exc)[:400]
@@ -2937,7 +2963,10 @@ def _poll_experiments(state):
             dl = rec.get("deadline_epoch")
             if dl and now > float(dl):
                 dead = sup.cancel(eid, grace=2.0,
-                                  expected_start_epoch=rec.get("process_start_epoch"))
+                                  expected_start_epoch=rec.get("process_start_epoch"),
+                                  containment=rec.get("containment"))
+                rec["cancel_outcome"] = (dead.to_dict() if isinstance(dead, ES.KillResult)
+                                         else {"confirmed_dead": bool(dead)})
                 if dead:
                     rec["timeout_confirmed_dead"] = True
                     events.append({"event": "exited", "experiment_id": eid, "rc": 124,
@@ -2953,6 +2982,9 @@ def _poll_experiments(state):
         if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
             continue
         rec["finished_utc"] = utc()
+        if ev.get("containment_unknown"):
+            _quarantine_experiment(state, rec, "containment_state_unverifiable")
+            continue
         if ev.get("cancelled") or rec.get("state") == "CANCELLED":
             rec["state"] = "CANCELLED"
             rec["completion_handled"] = True
@@ -3082,10 +3114,12 @@ def _reconcile_experiment_handles(state):
             rec["started_epoch"] = rec.get("started_epoch") or fact.get("started_epoch")
             rec["state"] = "PROCESS_STARTED"
             start_epoch = rec.get("process_start_epoch")
+        if not rec.get("containment") and fact.get("containment"):
+            rec["containment"] = fact.get("containment")
             log_event(state, "experiment_adopted_from_fact", candidate_id=cid, stage=stage,
                       experiment_id=eid, pid=pid)
         rc = None
-        if not pid:
+        if not pid and not rec.get("containment"):
             if rec.get("state") == "PROCESS_LOST":
                 rc = -1
                 rec["state"] = "PROCESS_EXITED"
@@ -3099,32 +3133,33 @@ def _reconcile_experiment_handles(state):
                     reason = "missing_pid_with_fact"
                 _quarantine_experiment(state, rec, reason)
                 continue
-        else:
-            ident_state = ES.pid_identity_state(pid, start_epoch)
-            if ident_state == "alive_match":
-                att = sup.attach(rec)
-                if att.get("ok"):
-                    rec["state"] = "RUNNING"
-                    rec["reattached_utc"] = utc()
-                    log_event(state, "experiment_reattached", candidate_id=cid, stage=stage,
-                              code_sha=rec.get("candidate_sha"), experiment_id=eid, pid=pid,
-                              process_start_epoch=start_epoch)
-                else:
-                    _quarantine_experiment(state, rec, "attach_failed:%s" % att.get("reason"))
-                continue
-            if ident_state == "unknown":
-                _quarantine_experiment(state, rec, "process_identity_unverifiable")
-                continue
-            if ident_state == "alive_mismatch":
-                rec["pid_reused_detected"] = True
-                log_event(state, "experiment_pid_reused", candidate_id=cid, stage=stage,
-                          experiment_id=eid, pid=pid, process_start_epoch=start_epoch)
-            # dead or PID reused: original process is gone; consume verified result or retry infra.
-            rc, ver = _attached_exit_rc(cand, stage)
-            rec["state"] = "PROCESS_EXITED"
-            rec["rc"] = rc
-            rec["rc_source"] = "reconcile_result_identity_verification"
-            rec["attached_exit_verification"] = ver
+        dec = sup.reconcile_process_state(rec)
+        if dec["action"] == "quarantine":
+            _quarantine_experiment(state, rec, dec["reason"])
+            continue
+        if dec["action"] == "attach":
+            att = sup.attach(rec)
+            if att.get("ok"):
+                rec["state"] = "RUNNING"
+                rec["reattached_utc"] = utc()
+                rec["containment"] = att.get("containment") or rec.get("containment")
+                log_event(state, "experiment_reattached", candidate_id=cid, stage=stage,
+                          code_sha=rec.get("candidate_sha"), experiment_id=eid, pid=pid,
+                          process_start_epoch=rec.get("process_start_epoch"),
+                          reason=dec.get("reason"))
+            else:
+                _quarantine_experiment(state, rec, "attach_failed:%s" % att.get("reason"))
+            continue
+        if dec.get("reason") == "pid_reused":
+            rec["pid_reused_detected"] = True
+            log_event(state, "experiment_pid_reused", candidate_id=cid, stage=stage,
+                      experiment_id=eid, pid=pid,
+                      process_start_epoch=rec.get("process_start_epoch"))
+        rc, ver = _attached_exit_rc(cand, stage)
+        rec["state"] = "PROCESS_EXITED"
+        rec["rc"] = rc
+        rec["rc_source"] = "reconcile_result_identity_verification"
+        rec["attached_exit_verification"] = ver
         if rc is None:
             rc = -1
         try:
@@ -4447,7 +4482,10 @@ def _cancel_active_experiments_for_stop(state):
             if rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled"):
                 continue
             dead = sup.cancel(eid, grace=2.0,
-                              expected_start_epoch=rec.get("process_start_epoch"))
+                              expected_start_epoch=rec.get("process_start_epoch"),
+                              containment=rec.get("containment"))
+            rec["cancel_outcome"] = (dead.to_dict() if isinstance(dead, ES.KillResult)
+                                     else {"confirmed_dead": bool(dead)})
             if dead:
                 rec["state"] = "CANCELLED"
                 rec["cancel_confirmed_dead"] = True

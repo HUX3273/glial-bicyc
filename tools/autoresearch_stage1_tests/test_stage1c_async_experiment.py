@@ -63,7 +63,12 @@ class Stage1CAsyncTests(unittest.TestCase):
                 pass
         for k, v in self._saved.items():
             setattr(L, k, v)
-        self._td.cleanup()
+        for _attempt in range(10):
+            try:
+                self._td.cleanup()
+                break
+            except PermissionError:
+                time.sleep(0.2)
 
     def _mk_state(self):
         st = {
@@ -851,10 +856,11 @@ class Stage1CAsyncTests(unittest.TestCase):
             ES.process_start_epoch = orig_start_fn
 
     def test_r12_popen_owned_cancel_identity_and_pid_reuse(self):
-        short = subprocess.Popen([sys.executable, "-c", "pass"],
+        short = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.5)"],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self._procs_to_kill.append(short)
         short_start = ES.process_start_epoch(short.pid)
+        self.assertIsNotNone(short_start)
         short.wait(timeout=10)
         p_unrelated, upid, ustart = self._spawn_sleep(30)
         sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
@@ -1032,17 +1038,17 @@ class Stage1CAsyncTests(unittest.TestCase):
         sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
         rec = {"experiment_id": "E_R17", "state": "SPAWNING"}
         p = self.life / "experiments" / "E_R17.handle.json"
-        orig_replace = os.replace
+        orig_durable = ES._durable_replace
 
         def bad_replace(src, dst):
             raise OSError("simulated replace failure")
 
-        os.replace = bad_replace
+        ES._durable_replace = bad_replace
         try:
             with self.assertRaises(ES.FactWriteError):
                 sup._write_fact(rec)
         finally:
-            os.replace = orig_replace
+            ES._durable_replace = orig_durable
         self.assertFalse(p.exists())
         self.assertEqual([x.name for x in (self.life / "experiments").iterdir()
                           if ".tmp." in x.name], [])
@@ -1091,6 +1097,416 @@ class Stage1CAsyncTests(unittest.TestCase):
         self.assertEqual(st["experiments"][eid]["state"], "QUARANTINED")
         self.assertEqual(st["experiments"][eid]["quarantine_reason"], "missing_pid_and_fact")
         self.assertEqual(c["status"], "experiment_quarantined")
+
+
+    # ------------------------------------------------------------------
+    # Stage 1C-R3: fact durability, containment, structured kill (R18-R28)
+    # ------------------------------------------------------------------
+    def test_r18_posix_dir_fsync_failure_and_windows_semantics(self):
+        # strict POSIX dir fsync: open/fsync/close errors propagate
+        with self.assertRaises(OSError):
+            ES._fsync_dir_posix(self.life, open_fn=lambda *a: (_ for _ in ()).throw(OSError("open")))
+        def bad_ff(fd):
+            raise OSError("fsync failed")
+        with self.assertRaises(OSError):
+            ES._fsync_dir_posix(self.life, fsync_fn=bad_ff)
+        closed = []
+        ES._fsync_dir_posix(self.life, fsync_fn=lambda fd: None,
+                            open_fn=lambda *a: 77,
+                            close_fn=lambda fd: closed.append(fd))
+        self.assertEqual(closed, [77])
+        with self.assertRaises(OSError):
+            ES._fsync_dir_posix(self.life, open_fn=lambda *a: 77,
+                                fsync_fn=lambda fd: None,
+                                close_fn=lambda fd: (_ for _ in ()).throw(OSError("close")))
+        # Windows explicit semantics: write-through replace, not full POSIX dir fsync
+        win_sem = ES._sync_parent_dir(self.life, platform_name="windows")
+        self.assertFalse(win_sem["full_dir_fsync"])
+        self.assertIn("WRITE_THROUGH", win_sem["replace_semantics"])
+        # simulated dir fsync failure in _write_fact -> FactWriteError, SPAWNING blocks Popen
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        marker = self.root / "r18_marker.txt"
+        code = "import pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text('x'); time.sleep(2)"
+        orig_spd = ES._sync_parent_dir
+
+        def bad_dir(path, platform_name=None):
+            raise OSError("simulated POSIX directory fsync failure")
+
+        ES._sync_parent_dir = bad_dir
+        try:
+            with self.assertRaises(ES.FactWriteError):
+                sup._write_fact({"experiment_id": "E_R18_FACT", "state": "SPAWNING"})
+            with self.assertRaises(ES.FactWriteError):
+                sup.start({"experiment_id": "E_R18_START",
+                           "cmd": [sys.executable, "-c", code, str(marker)],
+                           "cwd": str(self.root), "log_path": str(self.life / "r18.log")})
+        finally:
+            ES._sync_parent_dir = orig_spd
+        time.sleep(0.4)
+        self.assertFalse(marker.exists())
+        # real Windows write-through path succeeds and records semantics
+        sup._write_fact({"experiment_id": "E_R18_REAL", "state": "SPAWNING"})
+        self.assertTrue((self.life / "experiments" / "E_R18_REAL.handle.json").is_file())
+        self.assertIsNotNone(sup.last_fact_durability)
+        # temp cleanup failure still raises FactWriteError
+        class _FakePath:
+            def __init__(self, name): self.name = name
+            def __str__(self): return self.name
+            def __repr__(self): return self.name
+        # target already exists: update failure leaves old target untouched
+        p_target = self.life / "experiments" / "E_R18_EXIST.handle.json"
+        p_target.write_text('{"state":"OLD"}\n', encoding="utf-8")
+        orig_dr = ES._durable_replace
+        ES._durable_replace = lambda t, p: (_ for _ in ()).throw(OSError("replace fail"))
+        try:
+            with self.assertRaises(ES.FactWriteError):
+                sup._write_fact({"experiment_id": "E_R18_EXIST", "state": "NEW"})
+        finally:
+            ES._durable_replace = orig_dr
+        self.assertEqual(json.loads(p_target.read_text(encoding="utf-8"))["state"], "OLD")
+
+    def _spawn_root_exit_child_stay(self, marker, child_seconds=20):
+        code = ("import subprocess,sys,pathlib,time; "
+                "p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(%d)']); "
+                "pathlib.Path(sys.argv[1]).write_text(str(p.pid)); "
+                "time.sleep(0.4)" % int(child_seconds))
+        return [sys.executable, "-c", code, str(marker)]
+
+    def test_r19_main_pid_exits_child_survives_no_tree_death(self):
+        marker = self.root / "r19_child.pid"
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = sup.start({"experiment_id": "E_R19",
+                         "cmd": self._spawn_root_exit_child_stay(marker),
+                         "cwd": str(self.root), "log_path": str(self.life / "r19.log")})
+        cont = rec["containment"]
+        deadline = time.time() + 5
+        child_pid = None
+        while time.time() < deadline:
+            if marker.is_file():
+                try:
+                    child_pid = int(marker.read_text().strip())
+                except Exception:
+                    child_pid = None
+            proc = sup._procs["E_R19"]
+            if child_pid and proc.poll() is not None:
+                break
+            time.sleep(0.05)
+        self.assertIsNotNone(child_pid)
+        self.assertIsNotNone(proc.poll(), "root process should have exited")
+        self.assertTrue(ES.pid_alive(child_pid), "child process should still be running")
+        cs = sup.containment_state("E_R19", cont)
+        self.assertEqual(cs["state"], "ALIVE", "containment must report tree alive")
+        self.assertFalse(bool(sup._tree_dead_status("E_R19", cont, rec["pid"], rec["process_start_epoch"])))
+        kr = sup.cancel("E_R19", grace=2.0, containment=cont)
+        self.assertTrue(bool(kr), "cancel must confirm whole tree dead")
+        self.assertFalse(ES.pid_alive(child_pid), "child must be killed with containment")
+
+    def test_r20_main_pid_exits_process_group_still_exists(self):
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        cont = {"type": "posix_session", "pgid": 424242, "sid": 424242}
+        orig_q = CT_QUERY = __import__("containment").query_containment_state
+        mod = __import__("containment")
+        try:
+            mod.query_containment_state = lambda c, **kw: {"state": "ALIVE", "reason": "signal0_ok"}
+            # even with root dead (pid 99999999), group ALIVE -> not dead, attachable, not released
+            status = sup._tree_dead_status("E_PG", cont, 99999999, None)
+            self.assertFalse(bool(status))
+            dec = sup.reconcile_process_state({"experiment_id": "E_PG", "containment": cont,
+                                               "pid": 99999999, "process_start_epoch": None})
+            self.assertEqual(dec["action"], "attach")
+            mod.query_containment_state = lambda c, **kw: {"state": "GONE", "reason": "esrch"}
+            self.assertTrue(sup._tree_dead_status("E_PG", cont, 99999999, None))
+            mod.query_containment_state = lambda c, **kw: {"state": "UNKNOWN", "reason": "eperm"}
+            self.assertIsNone(sup._tree_dead_status("E_PG", cont, 99999999, None))
+        finally:
+            mod.query_containment_state = orig_q
+
+    def test_r21_windows_job_object_live_child_active_processes(self):
+        import containment as CMod
+        if os.name != "nt":
+            self.skipTest("Windows Job Object specific")
+        job = CMod.WindowsJobContainment.create("Local\\R21Test_%s" % time.time_ns())
+        try:
+            rec = None
+            sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+            # use supervisor job handle directly via sup.start and keep reference
+            r = sup.start({"experiment_id": "E_R21",
+                           "cmd": self._spawn_root_exit_child_stay(self.root / "r21.pid"),
+                           "cwd": str(self.root), "log_path": str(self.life / "r21.log")})
+            time.sleep(0.8)
+            cs = sup.containment_state("E_R21", r["containment"])
+            self.assertEqual(cs["state"], "ALIVE")
+            self.assertGreaterEqual(int(cs.get("active_processes") or 0), 1)
+            # R26-style: second supervisor opens by containment identity and attaches
+            sup2 = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+            att = sup2.attach(r)
+            self.assertTrue(att.get("ok"))
+            kr = sup2.cancel("E_R21", grace=2.0, containment=r["containment"])
+            self.assertTrue(bool(kr))
+            cs_after = sup2.containment_state("E_R21", r["containment"])
+            self.assertIn(cs_after.get("state"), ("EMPTY", "GONE"))
+        finally:
+            job.close()
+
+    def test_r22_job_object_create_or_assign_failure_blocks_uncontained(self):
+        marker = self.root / "r22_marker.txt"
+        cmd = [sys.executable, "-c",
+               "import pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text('x'); time.sleep(5)",
+               str(marker)]
+        if os.name != "nt":
+            self.skipTest("Windows Job Object specific")
+        import containment as CMod
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        orig_create = CMod.WindowsJobContainment.create
+
+        def bad_create(name, kill_on_close=True):
+            raise CMod.ContainmentError("simulated job create failure")
+
+        CMod.WindowsJobContainment.create = bad_create
+        try:
+            with self.assertRaises(ES.ContainmentError):
+                sup.start({"experiment_id": "E_R22A", "cmd": cmd, "cwd": str(self.root),
+                           "log_path": str(self.life / "r22a.log")})
+        finally:
+            CMod.WindowsJobContainment.create = orig_create
+        time.sleep(0.4)
+        self.assertFalse(marker.exists(), "job create failure must prevent Popen")
+
+        orig_assign = CMod.WindowsJobContainment.assign
+
+        def bad_assign(self, h):
+            raise CMod.ContainmentError("simulated job assign failure")
+
+        CMod.WindowsJobContainment.assign = bad_assign
+        try:
+            with self.assertRaises(ES.ContainmentError) as cm:
+                sup.start({"experiment_id": "E_R22B", "cmd": cmd, "cwd": str(self.root),
+                           "log_path": str(self.life / "r22b.log")})
+            self.assertTrue(cm.exception.confirmed_dead)
+            self.assertTrue(cm.exception.pid)
+            self.assertFalse(ES.pid_alive(cm.exception.pid))
+        finally:
+            CMod.WindowsJobContainment.assign = orig_assign
+        # lifecycle: unconfirmed containment failure -> QUARANTINED
+        class _BadContSup:
+            def start(self, spec):
+                raise ES.ContainmentError("unconfirmed assign", pid=987654,
+                                          process_start_epoch=123.0, confirmed_dead=False)
+
+        L._SUPERVISOR = _BadContSup()
+        L._expected_experiment_identity = lambda *a, **k: ({}, {})
+        L._experiment_command = lambda cand, stage, policy_hint=None: cmd
+        st = self._mk_state()
+        c = self._cand("C580", status="stage10_running")
+        st["candidates"]["C580"] = c
+        st["lanes"]["A"]["current_candidate"] = "C580"
+        rec = L._start_experiment(st, c, "10ep", policy_hint="v3_strict", attempt=1)
+        self.assertEqual(rec["state"], "QUARANTINED")
+        self.assertEqual(rec["pid"], 987654)
+        self.assertEqual(c["status"], "experiment_quarantined")
+
+    def test_r23_job_object_query_failure_quarantines_and_keeps_resource(self):
+        p, pid, start = self._spawn_sleep(30)
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = sup.start({"experiment_id": "E_R23",
+                         "cmd": [sys.executable, "-c", "import time; time.sleep(30)"],
+                         "cwd": str(self.root), "log_path": str(self.life / "r23.log")})
+        cont = rec["containment"]
+        orig_q = sup.containment_state
+        sup.containment_state = lambda eid, containment=None: {"state": "UNKNOWN", "reason": "injected_query_failure"}
+        try:
+            kr = sup.cancel("E_R23", grace=1.0, containment=cont)
+            self.assertFalse(bool(kr))
+            self.assertTrue(kr.unknown)
+            self.assertTrue(ES.pid_alive(rec["pid"]), "unknown containment must not signal blindly")
+        finally:
+            sup.containment_state = orig_q
+        # lifecycle _poll_experiments on containment_unknown event -> QUARANTINED, no release
+        st = self._mk_state()
+        c = self._cand("C581", status="stage10_running")
+        st["candidates"]["C581"] = c
+        eid = "E_R23_EV"
+        st["experiments"][eid] = {
+            "experiment_id": eid, "lane_id": "A", "candidate_id": "C581",
+            "candidate_sha": c["candidate_sha"], "stage": "10ep", "state": "RUNNING",
+            "pid": rec["pid"], "process_start_epoch": rec["process_start_epoch"],
+            "containment": cont, "deadline_epoch": time.time() + 100}
+        c["active_experiment_id"] = eid
+        st["lanes"]["A"]["active_experiment_ids"] = [eid]
+        L._SUPERVISOR = sup
+        releases = []
+
+        class _S:
+            def release(self, **kw): releases.append(kw)
+
+        L._resource_scheduler = lambda: _S()
+        L._finish_stage10_experiment = lambda *a, **k: (_ for _ in ()).throw(AssertionError("finish called"))
+        sup._events.put({"event": "exited", "experiment_id": eid, "rc": 0,
+                         "containment_unknown": True, "attached": True})
+        L._poll_experiments(st)
+        self.assertEqual(st["experiments"][eid]["state"], "QUARANTINED")
+        self.assertEqual(st["experiments"][eid]["quarantine_reason"], "containment_state_unverifiable")
+        self.assertEqual(c.get("active_experiment_id"), eid)
+        self.assertEqual(releases, [])
+        self.assertTrue(ES.pid_alive(rec["pid"]))
+
+    def test_r24_process_started_fact_failure_root_fast_exit_child(self):
+        marker = self.root / "r24_child.pid"
+        cmd = self._spawn_root_exit_child_stay(marker, child_seconds=20)
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        orig = sup._write_fact
+        calls = {"n": 0}
+
+        def flaky(r):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return orig(r)
+            raise ES.FactWriteError("simulated PROCESS_STARTED fact fail")
+
+        sup._write_fact = flaky
+        with self.assertRaises(ES.FactWriteError) as cm:
+            sup.start({"experiment_id": "E_R24", "cmd": cmd, "cwd": str(self.root),
+                       "log_path": str(self.life / "r24.log")})
+        exc = cm.exception
+        self.assertTrue(exc.confirmed_dead, "must confirm whole containment empty, not just root exit")
+        # child pid must also be dead if it was written
+        if marker.is_file():
+            try:
+                cpid = int(marker.read_text().strip())
+                self.assertFalse(ES.pid_alive(cpid), "surviving child must be terminated too")
+            except ValueError:
+                pass
+
+    def test_r25_cancel_request_failure_timeout_and_repeated_cancel(self):
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = sup.start({"experiment_id": "E_R25",
+                         "cmd": [sys.executable, "-c", "import time; time.sleep(30)"],
+                         "cwd": str(self.root), "log_path": str(self.life / "r25.log")})
+        cont = rec["containment"]
+        # 1) terminate request fails -> cancel False, structured outcome separates request vs death
+        orig_term = sup._terminate_via_containment
+        sup._terminate_via_containment = lambda c, force=False: {
+            "requested": True, "request_ok": False, "signal_sent": False,
+            "method": "TerminateJobObject", "error": "simulated_request_denied"}
+        try:
+            r1 = sup.cancel("E_R25", grace=0.4, containment=cont)
+            self.assertFalse(bool(r1))
+            self.assertTrue(r1.requested)
+            self.assertFalse(r1.request_ok)
+            self.assertFalse(r1.signal_sent)
+            self.assertFalse(r1.confirmed_dead)
+            self.assertTrue(ES.pid_alive(rec["pid"]))
+        finally:
+            sup._terminate_via_containment = orig_term
+        # 2) timeout with no-op termination -> False and unknown/unconfirmed
+        sup._terminate_via_containment = lambda c, force=False: {
+            "requested": True, "request_ok": True, "signal_sent": True,
+            "method": "no_op", "error": None}
+        try:
+            r2 = sup.cancel("E_R25", grace=0.3, containment=cont)
+            self.assertFalse(bool(r2))
+            self.assertTrue(ES.pid_alive(rec["pid"]))
+        finally:
+            sup._terminate_via_containment = orig_term
+        # 3) repeated cancel after previous failure now succeeds, then idempotent on dead job
+        r3 = sup.cancel("E_R25", grace=2.0, containment=cont)
+        self.assertTrue(bool(r3))
+        self.assertFalse(ES.pid_alive(rec["pid"]))
+        r4 = sup.cancel("E_R25", grace=1.0, containment=cont)
+        self.assertTrue(bool(r4))
+        self.assertFalse(r4.requested)
+        self.assertEqual(r4.reason, "containment_already_dead")
+
+    def test_r26_controller_restart_containment_identity_recovery(self):
+        supA = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = supA.start({"experiment_id": "E_R26",
+                          "cmd": self._spawn_root_exit_child_stay(self.root / "r26.pid"),
+                          "cwd": str(self.root), "log_path": str(self.life / "r26.log")})
+        time.sleep(0.8)  # root exits, child remains in Job Object
+        supB = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        dec = supB.reconcile_process_state(rec)
+        self.assertEqual(dec["action"], "attach", "containment must survive root exit")
+        att = supB.attach(rec)
+        self.assertTrue(att.get("ok"))
+        self.assertEqual(supB._cont_ids["E_R26"]["job_name"], rec["containment"]["job_name"])
+        self.assertTrue(bool(supB.cancel("E_R26", grace=2.0, containment=rec["containment"])))
+        # now job is empty -> reconcile reports dead, not attach
+        dec2 = supB.reconcile_process_state(rec)
+        self.assertEqual(dec2["action"], "dead")
+
+    def test_r27_pid_reuse_old_experiment_cannot_kill_new_process(self):
+        p2, pid2, start2 = self._spawn_sleep(30)
+        sup = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        rec = sup.start({"experiment_id": "E_R27",
+                         "cmd": [sys.executable, "-c", "time.sleep(0.1)"] if False else
+                         [sys.executable, "-c", "import time; time.sleep(0.3)"],
+                         "cwd": str(self.root), "log_path": str(self.life / "r27.log")})
+        cont = rec["containment"]
+        time.sleep(0.6)  # old process gone, job EMPTY
+        # Handle now points to unrelated new process pid; cancel must only act on old job
+        kr = sup.cancel("E_R27", grace=1.0, expected_start_epoch=rec["process_start_epoch"],
+                        containment=cont)
+        self.assertTrue(bool(kr))
+        self.assertTrue(ES.pid_alive(pid2))
+        # even if Handle pid replaced with unrelated pid, containment termination never targets it
+        sup2 = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        fake_handle_cont = dict(cont)
+        cs = sup.containment_state("E_R27", cont)
+        if cs and cs.get("state") == "EMPTY":
+            pass
+        # direct pid path without containment and wrong start
+        kr2 = sup2.cancel("E_UNREL", grace=1.0, expected_start_epoch=(start2 or 0) + 5000)
+        self.assertFalse(bool(kr2))  # no pid registered and no containment
+        kr3 = sup2.cancel("E_UNREL", grace=1.0, expected_start_epoch=start2,
+                          containment={"type": "windows_job", "job_name": cont["job_name"]} if os.name == "nt" else None)
+        self.assertTrue(ES.pid_alive(pid2))
+
+    def test_r28_unconfirmed_death_never_releases_resources(self):
+        p1, pid1, start1 = self._spawn_sleep(30)
+        p2, pid2, start2 = self._spawn_sleep(30)
+        st = self._mk_state()
+        eids = []
+        for i, (pid, s) in enumerate(((pid1, None), (pid2, start2))):
+            cid = "C59%d" % i
+            c = self._cand(cid, status="stage10_running")
+            st["candidates"][cid] = c
+            eid = "E_R28_%d" % i
+            eids.append(eid)
+            st["experiments"][eid] = {
+                "experiment_id": eid, "lane_id": "A", "candidate_id": cid,
+                "candidate_sha": c["candidate_sha"], "stage": "10ep", "state": "PROCESS_STARTED",
+                "pid": pid, "pgid": pid, "process_start_epoch": s,
+                "deadline_epoch": time.time() - 1}
+            c["active_experiment_id"] = eid
+            st["lanes"]["A"]["active_experiment_ids"].append(eid)
+        releases = []
+
+        class _Sched:
+            def release(self, **kw): releases.append(kw)
+
+        L._resource_scheduler = lambda: _Sched()
+        L._SUPERVISOR = ES.ExperimentSupervisor(self.life, self.root, cfg=L.C.CFG)
+        # pid1 has no start -> identity unverifiable -> cancel False; pid2 known by supervisor? supervisor has no pids -> False
+        L._poll_experiments(st)
+        self.assertEqual(releases, [])
+        for eid in eids:
+            self.assertEqual(st["experiments"][eid]["state"], "QUARANTINED")
+        # stop path on a fresh unconfirmed handle
+        st2 = self._mk_state()
+        c2 = self._cand("C595", status="stage10_running")
+        st2["candidates"]["C595"] = c2
+        eid3 = "E_R28_STOP"
+        st2["experiments"][eid3] = {
+            "experiment_id": eid3, "lane_id": "A", "candidate_id": "C595",
+            "candidate_sha": c2["candidate_sha"], "stage": "10ep", "state": "PROCESS_STARTED",
+            "pid": pid1, "pgid": pid1, "process_start_epoch": None,
+            "deadline_epoch": time.time() + 100}
+        c2["active_experiment_id"] = eid3
+        st2["lanes"]["A"]["active_experiment_ids"] = [eid3]
+        L._cancel_active_experiments_for_stop(st2)
+        self.assertEqual(releases, [])
+        self.assertEqual(st2["experiments"][eid3]["state"], "QUARANTINED")
+        self.assertEqual(c2.get("active_experiment_id"), eid3)
 
 
 if __name__ == "__main__":

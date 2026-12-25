@@ -74,10 +74,22 @@ def _out_path(lifecycle_dir, task_id):
 
 
 def _atomic_write(path, obj):
+    """Atomic JSON write (unique temp + flush/fsync + os.replace); fail-closed."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(str(tmp), str(path))
+    tmp = path.with_name("%s.tmp.%s" % (path.name, uuid.uuid4().hex[:8]))
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(str(tmp), str(path))
+    except Exception:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except Exception:
+            pass
+        raise
 
 
 def _lock_path(lifecycle_dir, name="queue"):
@@ -387,10 +399,38 @@ def _recover_hanging_outputs_unlocked(lifecycle_dir):
     return out
 
 
+def _recover_corrupt_tasks_unlocked(lifecycle_dir):
+    """Quarantine unreadable/corrupt task JSON files instead of silently ignoring them."""
+    out = []
+    d = tasks_dir(lifecycle_dir)
+    if not d.is_dir():
+        return out
+    qdir = d / ".quarantine"
+    for p in sorted(d.glob("*.json")):
+        if p.name.endswith(".output.json"):
+            continue
+        rec = _load(p)
+        if isinstance(rec, dict) and rec.get("task_id") and rec.get("status"):
+            continue
+        try:
+            qdir.mkdir(parents=True, exist_ok=True)
+            dest = qdir / ("%s.corrupt.%s.json" % (p.stem, uuid.uuid4().hex[:6]))
+            os.replace(str(p), str(dest))
+            _audit_lock_event(_lock_path(lifecycle_dir), "task_corrupt_quarantined",
+                              path=str(p), quarantine=str(dest))
+            out.append({"task_id": p.stem, "action": "task_corrupt_quarantined",
+                        "path": str(dest)})
+        except Exception as exc:
+            out.append({"task_id": p.stem, "action": "task_corrupt_quarantine_failed",
+                        "error": repr(exc)[:200]})
+    return out
+
+
 def recover_task_state(lifecycle_dir):
     """Public crash-recovery entrypoint (queue lock protected)."""
     with _cross_process_lock(_lock_path(lifecycle_dir), purpose="recover"):
-        return _recover_hanging_outputs_unlocked(lifecycle_dir)
+        return (_recover_corrupt_tasks_unlocked(lifecycle_dir)
+                + _recover_hanging_outputs_unlocked(lifecycle_dir))
 
 
 def _load(path):
@@ -566,6 +606,7 @@ def prune_retired_worktrees(lifecycle_dir, min_age_seconds=3600, now=None):
 def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None, lane_id=None):
     """Atomically claim the oldest pending task (optionally lane-scoped)."""
     with _cross_process_lock(_lock_path(lifecycle_dir), purpose="claim"):
+        _recover_corrupt_tasks_unlocked(lifecycle_dir)
         _recover_hanging_outputs_unlocked(lifecycle_dir)
         _reclaim_stale_unlocked(lifecycle_dir)
         candidates = list_pending(lifecycle_dir, lane_id=lane_id)

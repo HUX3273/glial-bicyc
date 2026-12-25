@@ -13,6 +13,7 @@ import pathlib
 import subprocess
 import sys
 import time
+import uuid
 
 ROOT = pathlib.Path(os.environ.get("H6_AR_ROOT") or pathlib.Path(__file__).resolve().parents[2])
 # H6_AR_ROOT lets the controller be executed from an alternate code checkout
@@ -67,13 +68,47 @@ def json_pretty(obj) -> str:
 
 
 def write_json_atomic(path, obj) -> None:
+    """Atomic JSON write with fsync; propagate failures and clean temp files."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
-        fh.write("\n")
-    os.replace(str(tmp), str(path))
+    tmp = path.with_name("%s.tmp.%s" % (path.name, uuid.uuid4().hex[:8]))
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        last_err = None
+        for _try in range(6):
+            try:
+                os.replace(str(tmp), str(path))
+                last_err = None
+                break
+            except PermissionError as _pe:
+                last_err = _pe
+                time.sleep(0.04 * (_try + 1))
+        if last_err is not None:
+            raise last_err
+    except Exception:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except Exception:
+            pass
+        raise
+
+
+def spawn_detached(argv, cwd=None, creationflags=None):
+    """Start a detached fire-and-forget process (never blocks the caller)."""
+    return subprocess.Popen(
+        [str(a) for a in argv],
+        cwd=str(cwd) if cwd is not None else None,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=(NO_WINDOW if creationflags is None else creationflags),
+        start_new_session=True,
+    )
 
 
 def sha256_file(path) -> str:
@@ -101,6 +136,7 @@ def git(*args, cwd=None, check=True, timeout=1800):
         proc = subprocess.run(
             ["git"] + list(args),
             cwd=str(cwd or ROOT),
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,
@@ -147,6 +183,7 @@ def source_manifest_commit(sha: str, repo=None):
         if len(parts) < 3 or parts[1] != "blob":
             continue
         blob = subprocess.run(["git", "cat-file", "blob", parts[2]], cwd=str(repo),
+                              stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
         if blob.returncode == 0:
             files[rel] = hashlib.sha256(blob.stdout).hexdigest()
@@ -175,7 +212,8 @@ def source_manifest(repo=None):
             continue
         blob = subprocess.run(
             ["git", "cat-file", "blob", parts[1]],
-            cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
+            cwd=str(repo), stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
         )
         if blob.returncode == 0:
             files[rel] = hashlib.sha256(blob.stdout).hexdigest()
@@ -215,6 +253,7 @@ def protocol_class_counts(protocol: str):
 def ssh_run(cmd: str, timeout=180, check=True):
     proc = subprocess.run(
         SSH_BASE + [cmd],
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         timeout=timeout,
@@ -237,6 +276,7 @@ def ssh_run_stream(cmd: str, timeout: int, log_path=None, prefix: str = "[remote
     """Run a remote command, echo stdout lines, return (rc, stdout, stderr)."""
     proc = subprocess.Popen(
         SSH_BASE + [cmd],
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         creationflags=NO_WINDOW,

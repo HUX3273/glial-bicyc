@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T01:03:23Z
+Generated (snapshot): 2026-12-25T01:04:26Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T01:03:23Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-25T01:02:21Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T01:03:51Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `4a6306649e82` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `e223a2e5b3c4` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c0e7013516a38840f3fab80b75476fcc7a551b61:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -117,11 +117,10 @@ Generated (snapshot): 2026-12-25T01:03:23Z
 | D0045 | 2026-12-24T16:35:58Z | C035 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f1c52725e45c` |
 | D0046 | 2026-12-25T01:02:53Z | C036 | 10ep | STAGE_PASSED | 6 | `e140d6b95079` |
 
-## Latest events (last 12 of 2585)
+## Latest events (last 12 of 2586)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17007 | 2026-12-25T01:02:53Z | DECISION_RECORDED | C036 | 10ep | None | STAGE_PASSED |
 | 17008 | 2026-12-25T01:02:53Z | GATE_PASSED | C036 | 10ep | None | STAGE_PASSED |
 | 17009 | 2026-12-25T01:02:53Z | STATE_TRANSITION | C036 | 10ep | None | ERROR_RECOVERY |
 | 17010 | 2026-12-25T01:02:53Z | STATE_TRANSITION | C036 | 10ep | None | RUNNING_30EP |
@@ -133,6 +132,7 @@ Generated (snapshot): 2026-12-25T01:03:23Z
 | 17016 | 2026-12-25T01:03:23Z | CELL_QUEUED | C036 | 30ep | P3_s0 | QUEUED |
 | 17017 | 2026-12-25T01:03:23Z | CELL_STARTED | C036 | 30ep | P3_s0 | RUNNING |
 | 17018 | 2026-12-25T01:03:28Z | LIVE_SYNC_PENDING | C036 | 30ep | None | SYNC_PENDING |
+| 17019 | 2026-12-25T01:04:26Z | LIVE_SYNC_VERIFIED | C036 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

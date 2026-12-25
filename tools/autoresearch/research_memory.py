@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pathlib
 import re
 import time
@@ -267,7 +268,10 @@ def ensure_memory(lifecycle_dir, state=None):
     for name in MEMORY_FILES:
         p = d / name
         if not p.is_file():
-            p.write_text(defaults[name], encoding="utf-8")
+            txt = defaults[name]
+            if name == "RESEARCH_KNOWLEDGE.md" and state:
+                txt = insert_or_replace_frontier_block(txt, render_research_frontier_markdown(state))
+            p.write_text(txt, encoding="utf-8")
     return d
 
 
@@ -276,6 +280,12 @@ def refresh_history(lifecycle_dir, state):
     p = d / "CANDIDATE_HISTORY.md"
     p.write_text(_history_table(state, lifecycle_dir=lifecycle_dir), encoding="utf-8")
     return p
+
+
+def load_research_frontier(lifecycle_dir):
+    """Return just the marked CURRENT_RESEARCH_FRONTIER block (or '')."""
+    p = memory_dir(lifecycle_dir) / "RESEARCH_KNOWLEDGE.md"
+    return extract_frontier_block(p.read_text(encoding="utf-8", errors="replace") if p.is_file() else "")
 
 
 def load_memory(lifecycle_dir, max_chars=14000):
@@ -289,6 +299,184 @@ def load_memory(lifecycle_dir, max_chars=14000):
             text = text[:max_chars] + "\n...[truncated for prompt; full file on disk]...\n"
         out[name] = text
     return out
+
+
+# --------------------------------------------------------------------------
+# Cross-window research continuity: CURRENT_RESEARCH_FRONTIER
+# --------------------------------------------------------------------------
+
+FRONTIER_BUDGET = 3200
+_FRONTIER_BEGIN = "<!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->"
+_FRONTIER_END = "<!-- CURRENT_RESEARCH_FRONTIER_END -->"
+_FP_KEYS = (
+    "failure_source", "core_hypothesis", "intervened_mechanism",
+    "key_math_change", "expected_path", "falsifying_prediction", "verification_result",
+)
+_ACTIVE_STATUSES = (
+    "new", "agent_waiting", "agent_running", "agent_retry", "agent_paused",
+    "stage10_running", "stage10_verify_retry", "stage10_infra_retry",
+    "stage10_sync_pending", "stage10_paused", "stage30_running", "stage200_running",
+)
+
+
+def _fp_clip(value, limit=240):
+    if isinstance(value, (list, tuple)):
+        value = "; ".join(str(x).strip() for x in value if str(x).strip())
+    s = str(value or "").strip().replace("\r", " ").replace("\n", " ")
+    return s[:limit].strip()
+
+
+def extract_candidate_fingerprint(c):
+    """Return a compact 7-field mechanism fingerprint for a candidate record.
+
+    Uses the Worker-supplied `mechanism_fingerprint` dict when present and
+    deterministically synthesises missing fields from the candidate record so
+    even historical candidates carry a comparable mechanism signature.
+    """
+    c = c or {}
+    fp = c.get("mechanism_fingerprint") if isinstance(c.get("mechanism_fingerprint"), dict) else {}
+    hyp = _fp_clip(c.get("scientific_hypothesis") or c.get("hypothesis") or fp.get("core_hypothesis"), 260)
+    mech = _fp_clip(c.get("mechanism_design") or fp.get("intervened_mechanism"), 260)
+    math_ch = _fp_clip(c.get("mathematical_derivation") or c.get("implementation_summary") or fp.get("key_math_change"), 220)
+    fals = _fp_clip(c.get("falsification_conditions") or fp.get("falsifying_prediction"), 180)
+    fail = _fp_clip(c.get("failure_source") or c.get("failure_reason") or fp.get("failure_source"), 220)
+    out = {
+        "failure_source": _fp_clip(fp.get("failure_source") or fail, 220),
+        "core_hypothesis": _fp_clip(fp.get("core_hypothesis") or hyp, 260),
+        "intervened_mechanism": _fp_clip(fp.get("intervened_mechanism") or mech, 260),
+        "key_math_change": _fp_clip(fp.get("key_math_change") or math_ch, 220),
+        "expected_path": _fp_clip(fp.get("expected_path"), 200),
+        "falsifying_prediction": _fp_clip(fp.get("falsifying_prediction") or fals, 180),
+        "verification_result": _fp_clip(fp.get("verification_result"), 180),
+    }
+    return out
+
+
+def _verdict_line(c):
+    parts = []
+    for key, tag in (("stage10_summary", "10ep"), ("stage30_summary", "30ep"), ("stage200_summary", "200ep")):
+        s = c.get(key)
+        if isinstance(s, dict) and s.get("gate_verdict"):
+            parts.append("%s:%s" % (tag, str(s["gate_verdict"])))
+    return ",".join(parts) or "-"
+
+
+def render_research_frontier_markdown(state, max_chars=FRONTIER_BUDGET):
+    """Deterministic, bounded 'CURRENT_RESEARCH_FRONTIER' section for one state.
+
+    No wall-clock timestamps inside the block so identical research state
+    yields byte-identical text (content-addressed memory snapshots stay stable).
+    """
+    cands = (state or {}).get("candidates") or {}
+    cids = sorted(cands)
+    lines = [
+        _FRONTIER_BEGIN,
+        "## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)",
+        "- 状态边界: candidates=%d; latest=%s; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。"
+        % (len(cids), cids[-1] if cids else "none"),
+        "- 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。",
+        "",
+        "### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）",
+    ]
+    recent = [cid for cid in cids if (cands[cid] or {}).get("candidate_sha") or (cands[cid] or {}).get("hypothesis")][-8:]
+    for cid in recent:
+        c = cands[cid] or {}
+        fp = extract_candidate_fingerprint(c)
+        parts = [
+            "- %s [%s|%s] sha=%s" % (cid, c.get("status") or "-", _verdict_line(c),
+                                    str(c.get("candidate_sha") or "-")[:12]),
+            "因果: %s" % (fp["core_hypothesis"][:58] or "-"),
+            "干预: %s" % (fp["intervened_mechanism"][:62] or "-"),
+        ]
+        if fp["key_math_change"]:
+            parts.append("变化: %s" % fp["key_math_change"][:48])
+        lines.append(" | ".join(parts))
+    if not recent:
+        lines.append("- (尚无已记录候选)")
+
+    def _recent_pm_items(field, limit=3):
+        out, seen = [], set()
+        for cid in reversed(cids):
+            c = cands[cid] or {}
+            pm = c.get("postmortem")
+            if not isinstance(pm, dict):
+                continue
+            for item in (pm.get(field) or []):
+                s = _fp_clip(item, 130)
+                if s and s not in seen:
+                    seen.add(s)
+                    out.append("- [%s] %s" % (cid, s))
+                if len(out) >= limit:
+                    return out
+        return out
+
+    lines.append("")
+    lines.append("### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）")
+    bad = _recent_pm_items("falsified_hypotheses", 2) + _recent_pm_items("do_not_repeat", 2)
+    lines.extend(bad[:4] or ["- (尚无记录；见 `knowledge_archive/` 与 `curated_knowledge.json`)"])
+
+    lines.append("")
+    lines.append("### 未解决问题与新假设线索（下一轮输入，非方向指令）")
+    open_q = _recent_pm_items("unresolved_questions", 3)
+    lines.extend(open_q or ["- (尚无记录；自主提问并说明证据缺口)"])
+
+    lines.append("")
+    lines.append("### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）")
+    active = [cid for cid in cids if (cands[cid] or {}).get("status") in _ACTIVE_STATUSES][-4:]
+    for cid in active:
+        c = cands[cid] or {}
+        lines.append("- %s [%s]: %s" % (cid, c.get("status") or "-",
+                                       _fp_clip(c.get("scientific_hypothesis") or c.get("hypothesis"), 95) or "-"))
+    if not active:
+        lines.append("- (当前无在研候选)")
+
+    lines.append(_FRONTIER_END)
+    text = "\n".join(lines)
+    if len(text) > max_chars:
+        cut = text.rfind("\n", 0, max_chars - 120)
+        text = text[:cut if cut > max_chars // 2 else max_chars - 120] + \
+            "\n[frontier compacted; see mechanism_fingerprints.json]\n" + _FRONTIER_END
+    return text
+
+
+def extract_frontier_block(text):
+    """Return the existing marked CURRENT_RESEARCH_FRONTIER block, or ''."""
+    text = text or ""
+    i = text.find(_FRONTIER_BEGIN)
+    j = text.find(_FRONTIER_END)
+    if i < 0 or j < 0 or j <= i:
+        return ""
+    return text[i:j + len(_FRONTIER_END)]
+
+
+def insert_or_replace_frontier_block(knowledge_text, frontier_md):
+    """Idempotently place the frontier block right after the H1 title."""
+    text = knowledge_text or ""
+    old = extract_frontier_block(text)
+    if old:
+        text = text.replace(old, "", 1)
+    lines = text.lstrip("\n").splitlines()
+    if lines and lines[0].startswith("# "):
+        head = lines[0] + "\n\n"
+        rest = "\n".join(lines[1:]).lstrip("\n")
+    else:
+        head, rest = "", text.lstrip("\n")
+    return head + frontier_md + "\n\n" + rest
+
+
+def update_research_frontier_in_knowledge(lifecycle_dir, state):
+    """Keep live RESEARCH_KNOWLEDGE.md frontier current; return (frontier_md, changed)."""
+    ensure_memory(lifecycle_dir, state)
+    p = memory_dir(lifecycle_dir) / "RESEARCH_KNOWLEDGE.md"
+    frontier_md = render_research_frontier_markdown(state)
+    old = p.read_text(encoding="utf-8", errors="replace")
+    if extract_frontier_block(old) == frontier_md:
+        return frontier_md, False
+    new = insert_or_replace_frontier_block(old, frontier_md)
+    tmp = p.with_name(p.name + ".frontier.tmp")
+    tmp.write_text(new, encoding="utf-8", newline="\n")
+    os.replace(str(tmp), str(p))
+    return frontier_md, True
 
 
 # --------------------------------------------------------------------------
@@ -469,14 +657,27 @@ def sync_memory_branch(lifecycle_dir, repo_root, remote_url=None, branch=None,
 # --------------------------------------------------------------------------
 # Immutable memory snapshots + version-pinned protocol mirror (v3 hardening)
 # --------------------------------------------------------------------------
-def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None):
+def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None, state=None):
     """Persist an immutable, content-addressed snapshot of core + archive + briefs.
 
     Workers verify every file hash via manifest.json (stream-read, no context
     output), then read only Layer 1 core + needed Layer 2 archive/brief files.
     Core `memory_hashes` stays small (4 hashes); full hashes live in manifest.json.
+    When ``state`` is provided, the live CURRENT_RESEARCH_FRONTIER block is
+    refreshed first and a compact ``mechanism_fingerprints.json`` for all
+    candidates is bundled so cross-window novelty checks can script-query it.
     """
-    ensure_knowledge_architecture(lifecycle_dir, repo_root=repo_root)
+    ensure_knowledge_architecture(lifecycle_dir, state=state, repo_root=repo_root)
+    if state is not None:
+        frontier_md, _ = update_research_frontier_in_knowledge(lifecycle_dir, state)
+        extra = dict(extra_files or {})
+        extra.setdefault("mechanism_fingerprints.json", json.dumps(
+            {cid: extract_candidate_fingerprint(c)
+             for cid, c in sorted((state.get("candidates") or {}).items())},
+            ensure_ascii=False, indent=1))
+        extra_files = extra
+    else:
+        frontier_md = load_research_frontier(lifecycle_dir)
     mdir = memory_dir(lifecycle_dir)
     contents = {}
     core_hashes = {}
@@ -515,6 +716,8 @@ def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None):
             "schema_version": 2, "snapshot_id": snapshot_id, "created_utc": _utc(),
             "core_files": list(MEMORY_FILES), "core_hashes": core_hashes,
             "files": all_hashes, "immutable": True,
+            "frontier_sha256": hashlib.sha256(frontier_md.encode("utf-8")).hexdigest(),
+            "mechanism_fingerprints_path": "mechanism_fingerprints.json",
             "note": "verify hashes via streaming sha256 against files map; never print all files to context",
         }
         C.write_json_atomic(staging / "manifest.json", manifest)
@@ -532,6 +735,9 @@ def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None):
         "memory_hashes": core_hashes,
         "candidate_history_path": str(sdir / "candidate_history.json"),
         "manifest_path": str(sdir / "manifest.json"),
+        "frontier_sha256": hashlib.sha256(frontier_md.encode("utf-8")).hexdigest(),
+        "mechanism_fingerprints_path": str(sdir / "mechanism_fingerprints.json"),
+        "frontier_updated_utc": _utc(),
     }
 
 
@@ -684,6 +890,9 @@ def _render_bullets(entries, budget_chars, reserve_ratio=0.25):
 
 
 def _write_curated_knowledge(lifecycle_dir, store, state_candidates=None):
+    kp = memory_dir(lifecycle_dir) / "RESEARCH_KNOWLEDGE.md"
+    prev_frontier = extract_frontier_block(
+        kp.read_text(encoding="utf-8", errors="replace") if kp.is_file() else "")
     lines = [
         "# H6 Research Knowledge (curated core — bounded summary)",
         "",
@@ -741,7 +950,13 @@ def _write_curated_knowledge(lifecycle_dir, store, state_candidates=None):
         cut = text.rfind("\n- ", 0, CORE_KNOWLEDGE_BUDGET - 200)
         text = text[:cut if cut > CORE_KNOWLEDGE_BUDGET // 2 else CORE_KNOWLEDGE_BUDGET - 200] + \
             "\n\n[Older entries omitted from core budget; see knowledge_archive/ and curated_knowledge.json.]\n"
-    (memory_dir(lifecycle_dir) / "RESEARCH_KNOWLEDGE.md").write_text(text, encoding="utf-8")
+    # CURRENT_RESEARCH_FRONTIER lives outside the curated budget and is always
+    # preserved/refreshed through curated re-renders (idempotent marker block).
+    frontier = (render_research_frontier_markdown({"candidates": state_candidates})
+                if state_candidates is not None else prev_frontier)
+    if frontier:
+        text = insert_or_replace_frontier_block(text, frontier)
+    kp.write_text(text, encoding="utf-8")
     return text
 
 
@@ -866,6 +1081,8 @@ def ensure_knowledge_architecture(lifecycle_dir, state=None, repo_root=None, for
     marker_p = d / ARCH_V2_MARKER
     if marker_p.is_file() and _curated_store_path(lifecycle_dir).is_file() and not force:
         ensure_direction_briefs(lifecycle_dir, repo_root=repo_root)
+        if state is not None:
+            update_research_frontier_in_knowledge(lifecycle_dir, state)
         return {"migrated": False, "knowledge_chars": (d / "RESEARCH_KNOWLEDGE.md").stat().st_size}
 
     old_kp = d / "RESEARCH_KNOWLEDGE.md"

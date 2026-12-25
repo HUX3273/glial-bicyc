@@ -1155,6 +1155,28 @@ def ensure_trial_ref(sha):
         log("trial ref warning %s: %r" % (sha[:12], exc))
 
 
+# Paths whose exact bytes determine scientific evaluation semantics and must
+# stay byte-identical between a candidate commit and the running Controller.
+# `stage_config.json` and ops scripts (remote_runner/stage_validate/evidence_sync)
+# are intentionally excluded: their blob hashes are already bound inside each
+# candidate's commit-addressed experiment_identity, while seed policy is
+# separately enforced by `stage_variant_seeds` below.  This lets orchestration
+# and runner upgrades (e.g. per-GPU parallel locks) land mid-flight without
+# retroactively failing an in-flight candidate's prepromotion guard.
+_CRITICAL_PIN_PATHS = frozenset({
+    "fsccl74/run_b0_official.py",
+    "src/official_metrics.py",
+    "src/datasets/dataset_config.py",
+    "tools/autoresearch/h6_common.py",
+    "tools/autoresearch/h6_rules.py",
+    "tools/autoresearch/h6_verify.py",
+    "tools/autoresearch/h6_guard.py",
+    "tools/autoresearch/reference/b0_10ep.json",
+    "tools/autoresearch/reference/b0_30ep.json",
+    "tools/autoresearch/reference/b0_200ep.json",
+})
+
+
 def prepromotion_guard(cand, sha, res):
     """Lightweight identity/correctness guard required before promoting to 30ep.
 
@@ -1204,12 +1226,29 @@ def prepromotion_guard(cand, sha, res):
         ok_pins, bad_pins = check_identity_pins_tree(commit=sha, root=ROOT)
         ok = ok and add("identity_pins", ok_pins,
                         "modified: %s" % bad_pins[:5] if bad_pins else "protected files unchanged")
-        # Candidate commit must also carry the Controller's exact pins file (never a weakened pin set).
+        # Candidate commit must carry the Controller's critical scientific/evaluator
+        # pins (never a weakened pin set) and the same pin-key set; its own tree
+        # must satisfy its own pins (identity_pins above).  Pure orchestration
+        # pins may advance with a Controller upgrade without blocking in-flight
+        # candidates whose experiment identity is unchanged.
         p_committed = C.git("show", "%s:tools/autoresearch/identity_pins.json" % sha, cwd=ROOT, check=False)
-        p_ctrl = (HERE / "identity_pins.json").read_text(encoding="utf-8") if (HERE / "identity_pins.json").is_file() else ""
-        pins_same = bool(p_committed and p_ctrl and _sha256_normalized(p_committed.encode("utf-8")) == _sha256_normalized(p_ctrl.encode("utf-8")))
-        ok = ok and add("identity_pins_controller_match", pins_same,
-                        "candidate commit pins match controller" if pins_same else "candidate pins differ from controller")
+        ctrl_pins_p = HERE / "identity_pins.json"
+        p_ctrl = ctrl_pins_p.read_text(encoding="utf-8") if ctrl_pins_p.is_file() else ""
+        pins_same = False
+        pin_detail = "candidate pins differ from controller"
+        try:
+            cm = json.loads(p_committed) if p_committed else {}
+            ct = json.loads(p_ctrl) if p_ctrl else {}
+            cf = cm.get("files") or {}
+            tf = ct.get("files") or {}
+            crit_bad = [k for k in sorted(_CRITICAL_PIN_PATHS) if cf.get(k) != tf.get(k)]
+            key_diff = sorted(set(cf) ^ set(tf))
+            pins_same = bool(cf and tf and not crit_bad and not key_diff)
+            pin_detail = ("critical pins match controller" if pins_same
+                          else "critical_pin_mismatch=%s key_set_diff=%s" % (crit_bad[:4], key_diff[:4]))
+        except Exception as exc:  # noqa: BLE001
+            pin_detail = "pins parse error: %r" % exc
+        ok = ok and add("identity_pins_controller_match", pins_same, pin_detail)
     except Exception as exc:  # noqa: BLE001
         ok = ok and add("identity_pins", False, repr(exc))
     if names:
@@ -1449,9 +1488,18 @@ def sync_harness_into_branch(state, cand, snapshot=None):
             dst.write_bytes(data)
             changed.append("tools/autoresearch/" + rel)
     if not changed:
+        # Branch already carries the authoritative harness (e.g. candidate
+        # parent == current controller commit).  Still record the baseline SHA
+        # so worktree_base_ref / scope_base / pins are always well-defined.
+        cand["harness_sync_commit"] = C.git_head()
+        cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                                   + ["tools/autoresearch/" + rel for rel in snap]))
         return None
     C.git("add", "--", "tools/autoresearch")
     if not C.git("diff", "--cached", "--name-only", "--", "tools/autoresearch").strip():
+        cand["harness_sync_commit"] = C.git_head()
+        cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                                   + ["tools/autoresearch/" + rel for rel in snap]))
         return None
     msg = "chore(harness): sync Executor-native autoresearch tools %s" % harness_commit()[:12]
     C.git("commit", "-q", "-m", msg)
@@ -2098,7 +2146,7 @@ def prepare_task_refs(task, state, lane_id="A"):
     extra = {"candidate_history.json": json.dumps(_compact_candidates_for_agent(state),
                                                ensure_ascii=False, indent=1)}
     try:
-        ms = RM.write_memory_snapshot(LIFECYCLE, extra_files=extra)
+        ms = RM.write_memory_snapshot(LIFECYCLE, extra_files=extra, state=state)
     except Exception as exc:
         log("memory snapshot write warning (keeping inline memory fallback): %r" % exc)
         ms = None
@@ -2123,6 +2171,25 @@ def prepare_task_refs(task, state, lane_id="A"):
         bfile = RM.direction_brief_filename(cd.get("direction_id") or cd.get("direction") or "")
         task["direction_brief_path"] = str(pathlib.Path(ms["snapshot_dir"]) / "directions" / bfile)
         task["long_horizon_brief_path"] = str(pathlib.Path(ms["snapshot_dir"]) / "directions" / "LONG_HORIZON_BRIEF.md")
+        live_kp = RM.memory_dir(LIFECYCLE) / "RESEARCH_KNOWLEDGE.md"
+        task["research_frontier"] = RM.extract_frontier_block(
+            live_kp.read_text(encoding="utf-8", errors="replace") if live_kp.is_file() else "")
+        task["frontier_sha256"] = ms.get("frontier_sha256")
+        task["mechanism_fingerprints_path"] = ms.get("mechanism_fingerprints_path")
+        task["memory_live_path"] = str(live_kp)
+        task["memory_freshness"] = {
+            "snapshot_id": ms["snapshot_id"],
+            "frontier_sha256": ms.get("frontier_sha256"),
+            "frontier_updated_utc": ms.get("frontier_updated_utc"),
+            "live_memory_path": str(live_kp),
+            "stale": False,
+            "note": "snapshot written at task prepare; claim-time freshness verdict is recorded on claim",
+        }
+    try:
+        task["in_progress_research_intents"] = _in_progress_research_intents(
+            state, exclude_task_id=task.get("task_id"))
+    except Exception as exc:  # noqa: BLE001
+        log("in-progress intents attach warning: %r" % exc)
     if pm:
         task["protocol_version"] = pm.get("version")
         task["protocol_sha256"] = pm.get("sha256")
@@ -2138,6 +2205,41 @@ def prepare_task_refs(task, state, lane_id="A"):
     ln["worker_wakeup_requested"] = True
     ln["worker_wakeup_requested_utc"] = utc()
     return task
+
+
+def _refresh_pending_contexts(state):
+    """Refresh pending tasks' memory/frontier/intent refs atomically (pending only).
+
+    Called periodically by the Controller main loop so a task created long before
+    its claim still carries a fresh frontier snapshot.  Never touches claimed
+    tasks, generation counters or claim/lease fields.
+    """
+    extra = {"candidate_history.json": json.dumps(
+        _compact_candidates_for_agent(state), ensure_ascii=False, indent=1)}
+    ms = RM.write_memory_snapshot(LIFECYCLE, extra_files=extra, state=state)
+    live_kp = RM.memory_dir(LIFECYCLE) / "RESEARCH_KNOWLEDGE.md"
+    frontier_md = RM.extract_frontier_block(
+        live_kp.read_text(encoding="utf-8", errors="replace") if live_kp.is_file() else "")
+    patch = {
+        "memory_snapshot_id": ms["snapshot_id"],
+        "memory_snapshot_dir": ms["snapshot_dir"],
+        "memory_hashes": ms["memory_hashes"],
+        "memory_manifest_path": ms.get("manifest_path"),
+        "frontier_sha256": ms.get("frontier_sha256"),
+        "mechanism_fingerprints_path": ms.get("mechanism_fingerprints_path"),
+        "research_frontier": frontier_md,
+        "in_progress_research_intents": _in_progress_research_intents(state),
+        "memory_live_path": str(live_kp),
+        "memory_freshness": {
+            "snapshot_id": ms["snapshot_id"],
+            "frontier_sha256": ms.get("frontier_sha256"),
+            "frontier_updated_utc": ms.get("frontier_updated_utc"),
+            "live_memory_path": str(live_kp),
+            "stale": False,
+            "note": "Controller-refreshed; claim-time freshness verdict recorded on claim",
+        },
+    }
+    return SA.refresh_pending_task_context(LIFECYCLE, context_builder=lambda _rec: patch)
 
 
 def build_candidate_task(state, cand):
@@ -2221,6 +2323,61 @@ def _compact_candidates_for_agent(state, limit=10):
                                                     "coverage", "vector") if kk in s}
         out.append(row)
     return out
+
+
+def _in_progress_research_intents(state, exclude_task_id=None):
+    """Compact read-only intents of other in-progress / unlanded research.
+
+    Only scientific question, core hypothesis, intervened mechanism and status:
+    no full logs, no other worker's worktree/evidence.  Gives concurrent
+    Workers awareness of parallel intent without exposing mutable artifacts.
+    """
+    out = []
+    try:
+        for p in sorted(SA.tasks_dir(LIFECYCLE).glob("*.json")):
+            if p.name.endswith(".output.json"):
+                continue
+            rec = SA.read_task(LIFECYCLE, p.stem)
+            if not isinstance(rec, dict) or rec.get("status") not in ("pending", "claimed"):
+                continue
+            tid = rec.get("task_id")
+            if tid and tid == exclude_task_id:
+                continue
+            td = rec.get("task") or {}
+            c = td.get("candidate") or {}
+            fp = c.get("mechanism_fingerprint") or {}
+            out.append({
+                "task_id": tid,
+                "status": rec.get("status"),
+                "candidate_ids": (td.get("variant_candidates")
+                                  or ([c.get("candidate_id")] if c.get("candidate_id") else [])),
+                "scientific_question": (td.get("scientific_question") or c.get("scientific_question") or "")[:160],
+                "core_hypothesis": (fp.get("core_hypothesis") or c.get("scientific_hypothesis") or c.get("hypothesis") or "")[:160],
+                "intervened_mechanism": (fp.get("intervened_mechanism") or c.get("mechanism_design") or "")[:160],
+                "stage_summary": (td.get("stage_summary") or "")[:120],
+            })
+    except Exception as exc:  # noqa: BLE001
+        log("in-progress intents warning: %r" % exc)
+    try:
+        seen = set()
+        for row in out:
+            for cid in row.get("candidate_ids") or []:
+                seen.add(cid)
+        for cid in sorted((state or {}).get("candidates") or {}):
+            c = (state.get("candidates") or {}).get(cid) or {}
+            if c.get("status") not in RM._ACTIVE_STATUSES or cid in seen:
+                continue
+            fp = c.get("mechanism_fingerprint") or {}
+            out.append({
+                "candidate_ids": [cid], "status": c.get("status"),
+                "scientific_question": "",
+                "core_hypothesis": (fp.get("core_hypothesis") or c.get("scientific_hypothesis") or c.get("hypothesis") or "")[:160],
+                "intervened_mechanism": (fp.get("intervened_mechanism") or c.get("mechanism_design") or "")[:160],
+                "stage_summary": "",
+            })
+    except Exception:
+        pass
+    return out[:8]
 
 
 def _agent_mode():
@@ -4285,6 +4442,14 @@ def _apply_dual_variant_bundle(state, failed_cand, next_cand, out, task, attempt
     c1 = sib_cand
     c0["branch"] = c0.get("branch") or ("ar/%s-10ep" % vcids[0])
     c1["branch"] = c1.get("branch") or ("ar/%s-10ep" % vcids[1])
+    # Persist Worker-supplied mechanism fingerprints (when present) so the
+    # cross-window CURRENT_RESEARCH_FRONTIER and snapshot fingerprints reflect
+    # the actual causal hypothesis / intervened mechanism of each variant.
+    for _c, _vo in ((c0, v0_out), (c1, v1_out)):
+        _fp = _vo.get("mechanism_fingerprint")
+        if isinstance(_fp, dict) and _fp:
+            _c["mechanism_fingerprint"] = RM.extract_candidate_fingerprint(
+                {"mechanism_fingerprint": _fp})
     try:
         sha0, info0 = commit_candidate_changes(state, c0, v0_out, worktree=str(wt0),
                                                worktree_base_sha=base_sha, root_checkout=False,
@@ -4401,6 +4566,62 @@ def _sib_10ep_done(c):
         "stage10_failed", "stage10_paused", "agent_paused")
 
 
+_PARALLEL_CAP_CACHE = {}
+
+
+def _candidate_parallel_capable(cand):
+    """True iff the candidate commit's remote_runner uses per-GPU non-blocking locks.
+
+    Legacy commits whose remote_runner holds the server-wide stage flock return
+    False and are kept serial (never launched alongside another active handle).
+    Cached per candidate_sha so the main loop never shells git repeatedly.
+    """
+    sha = (cand or {}).get("candidate_sha")
+    if not sha:
+        return False
+    if sha in _PARALLEL_CAP_CACHE.get(str(ROOT), {}):
+        return _PARALLEL_CAP_CACHE[str(ROOT)][sha]
+    val = False
+    try:
+        blob = C.git("show", "%s:tools/autoresearch/remote_runner.py" % sha, cwd=ROOT, check=False) or ""
+        val = "per_gpu_flock_v1" in blob
+    except Exception:
+        val = False
+    _PARALLEL_CAP_CACHE.setdefault(str(ROOT), {})[sha] = val
+    return val
+
+
+def _parallel_launch_allowed(state, cand, active_recs, max_par):
+    """Decide whether candidate `cand` may start a new experiment right now.
+
+    max_par caps concurrent parallel-capable runs.  A legacy-runner candidate
+    (or a new candidate while any legacy-runner candidate is active) only starts
+    when the group has zero active handles, preventing server flock queueing
+    against 90-minute deadlines.
+    """
+    if len(active_recs) >= max(1, int(max_par)):
+        return False
+    active_cids = {h.get("candidate_id") for h in active_recs if isinstance(h, dict)}
+    active_cands = [(state.get("candidates") or {}).get(cid) or {} for cid in active_cids]
+    if not _candidate_parallel_capable(cand):
+        return len(active_recs) == 0
+    if any(not _candidate_parallel_capable(ac) for ac in active_cands):
+        return False
+    return True
+
+
+def _sib_active_handle_recs(state, cands):
+    """Active (non-terminal, unhandled) experiment handle dicts for group candidates."""
+    ids = set(c.get("id") for c in cands)
+    out = []
+    for rec in (state.get("experiments") or {}).values():
+        if not isinstance(rec, dict) or rec.get("candidate_id") not in ids:
+            continue
+        if rec.get("state") not in _EXP_TERMINAL_STATES and not rec.get("completion_handled"):
+            out.append(rec)
+    return out
+
+
 def _sib_step_needed(c, phase):
     st = c.get("status")
     if st == "stage10_running":
@@ -4515,8 +4736,9 @@ def _step_sibling_group(state, lane_id):
         if act is None:
             continue
         cur_active = _sib_active_handles(state, cands)
+        cur_active_recs = _sib_active_handle_recs(state, cands)
         if act in ("10ep", "30ep", "200ep"):
-            if len(cur_active) >= max_par:
+            if not _parallel_launch_allowed(state, c, cur_active_recs, max_par):
                 continue
             if act == "10ep":
                 _launch_stage10_experiment(state, c)
@@ -4527,7 +4749,7 @@ def _step_sibling_group(state, lane_id):
             ra = float(c.get("retry_after_epoch") or 0)
             if ra > time.time():
                 continue
-            if len(cur_active) >= max_par:
+            if not _parallel_launch_allowed(state, c, cur_active_recs, max_par):
                 continue
             c.pop("retry_after_epoch", None)
             c["status"] = "stage10_running"
@@ -5692,6 +5914,7 @@ def main():
     save_state(state)
 
     last_ledger_audit = time.time()
+    last_pending_refresh = time.time()
     loop = 0
     while True:
         loop += 1
@@ -5699,6 +5922,13 @@ def main():
         write_heartbeat(state)
         # ---- Research memory freshness watchdog (decoupled from fused postmortem) ----
         _maybe_sync_memory_outcome(state)
+        # ---- Pending task frontier/snapshot freshness (~20s; pending only) ----
+        if time.time() - last_pending_refresh >= 20.0:
+            last_pending_refresh = time.time()
+            try:
+                _refresh_pending_contexts(state)
+            except Exception as exc:  # noqa: BLE001
+                log("pending context refresh warning: %r" % exc)
         # ---- Graceful session stop (SIGINT/SIGTERM or STOP_CONTROLLER file) ----
         stop_reason = _consume_stop_file()
         if _STOP_EVENT.is_set() or stop_reason:

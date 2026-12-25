@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import calendar
 import contextlib
+import hashlib
 import json
 import os
 import pathlib
@@ -33,6 +34,7 @@ if str(HERE) not in sys.path:
 
 import h6_common as C  # noqa: E402
 import native_agent as NA  # noqa: E402
+import research_memory as RM  # noqa: E402
 
 TASKS_DIRNAME = "tasks"
 # Lease must be materially longer than the hourly automation interval.
@@ -479,6 +481,95 @@ def rewrite_pending_task_dual(lifecycle_dir, task_id, task_payload, variant_cand
         return True
 
 
+_FRESHNESS_TASK_KEYS = (
+    "memory_snapshot_id", "memory_snapshot_dir", "memory_hashes",
+    "memory_manifest_path", "frontier_sha256", "mechanism_fingerprints_path",
+    "research_frontier", "in_progress_research_intents", "memory_freshness",
+    "direction_brief_path", "long_horizon_brief_path",
+)
+
+
+def _claim_memory_freshness(lifecycle_dir, rec):
+    """Compare the claimed task's pinned memory/frontier with live read-only memory.
+
+    Pure read + sha256 (no snapshot writes, no Controller state mutation).  The
+    Worker uses this to decide whether its task snapshot is behind newer
+    completed results and must consult the live read-only frontier instead.
+    """
+    try:
+        live_kp = RM.memory_dir(lifecycle_dir) / "RESEARCH_KNOWLEDGE.md"
+        live_bytes = live_kp.read_bytes() if live_kp.is_file() else b""
+        live_text = live_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+        live_frontier = RM.extract_frontier_block(live_text)
+        live_frontier_sha = hashlib.sha256(live_frontier.encode("utf-8")).hexdigest()
+        live_knowledge_sha = hashlib.sha256(live_bytes).hexdigest()
+        pinned = (rec.get("task") or {}).get("memory_hashes") or rec.get("memory_hashes") or {}
+        pinned_knowledge_sha = pinned.get("RESEARCH_KNOWLEDGE.md")
+        pinned_frontier_sha = (rec.get("task") or {}).get("frontier_sha256") or rec.get("frontier_sha256")
+        stale = bool(pinned_knowledge_sha and pinned_knowledge_sha != live_knowledge_sha)
+        reasons = []
+        if stale:
+            reasons.append("live RESEARCH_KNOWLEDGE.md newer than task memory snapshot")
+        if pinned_frontier_sha and pinned_frontier_sha != live_frontier_sha:
+            reasons.append("live CURRENT_RESEARCH_FRONTIER newer than task frontier")
+            stale = True
+        return {
+            "checked_utc": _utc(),
+            "snapshot_id": (rec.get("task") or {}).get("memory_snapshot_id") or rec.get("memory_snapshot_id"),
+            "live_memory_path": str(live_kp),
+            "live_frontier_sha256": live_frontier_sha,
+            "live_knowledge_sha256": live_knowledge_sha,
+            "pinned_frontier_sha256": pinned_frontier_sha,
+            "pinned_knowledge_sha256": pinned_knowledge_sha,
+            "stale": stale,
+            "stale_reason": "; ".join(reasons),
+            "note": ("read the live memory/frontier before forming hypotheses; task snapshot may lag "
+                     "completed prior work") if stale else "task snapshot frontier matches live memory",
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"checked_utc": _utc(), "stale": True,
+                "stale_reason": "freshness check failed: %r" % exc,
+                "note": "cannot confirm full cross-window deduplication"}
+
+
+def refresh_pending_task_context(lifecycle_dir, task_id=None, context_builder=None):
+    """Atomically refresh memory/frontier/intent refs on pending tasks only.
+
+    Strictly touches ``status == 'pending'`` records under the queue lock;
+    preserves generation and all claim/lease/worktree fields.  ``context_builder``
+    receives the pending record and returns a dict of task-level context fields
+    to merge (both top-level and ``rec['task']``).  Returns refreshed task_ids.
+    """
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="context_refresh"):
+        refreshed = []
+        for p in sorted(tasks_dir(lifecycle_dir).glob("*.json")):
+            if p.name.endswith(".output.json"):
+                continue
+            rec = _load(p)
+            if not isinstance(rec, dict) or rec.get("status") != "pending":
+                continue
+            if task_id and rec.get("task_id") != task_id:
+                continue
+            old_gen = int(rec.get("generation", 0) or 0)
+            patch = context_builder(rec) if context_builder else {}
+            if not isinstance(patch, dict) or not patch:
+                continue
+            clean = {k: v for k, v in patch.items() if k in _FRESHNESS_TASK_KEYS}
+            if not clean:
+                continue
+            td = rec.get("task")
+            if not isinstance(td, dict):
+                td = {}
+                rec["task"] = td
+            td.update(clean)
+            rec.update(clean)
+            if rec.get("status") != "pending" or int(rec.get("generation", 0) or 0) != old_gen:
+                raise RuntimeError("pending context refresh violated status/generation invariant")
+            _write_task_locked(lifecycle_dir, rec, expected_generation=old_gen)
+            refreshed.append(rec.get("task_id"))
+        return refreshed
+
+
 def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1, ttl=DEFAULT_CLAIM_TTL,
                lane_id=None):
     """Create a pending task from the Controller's structured task payload."""
@@ -760,6 +851,19 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None, lan
                 rec["variant_candidates"] = _variant_candidate_ids(rec)
                 if isinstance(rec.get("task"), dict):
                     rec["task"]["variant_worktrees"] = [wt_path, vwt_path]
+        # Claim-time freshness verdict: compare pinned memory/frontier against
+        # live read-only memory so the Worker can detect a stale snapshot.
+        try:
+            fresh = _claim_memory_freshness(lifecycle_dir, rec)
+            rec["memory_freshness"] = fresh
+            if isinstance(rec.get("task"), dict):
+                rec["task"]["memory_freshness"] = fresh
+        except Exception as exc:  # noqa: BLE001
+            fresh = {"checked_utc": _utc(), "stale": True,
+                     "stale_reason": "freshness check failed: %r" % exc}
+            rec["memory_freshness"] = fresh
+            if isinstance(rec.get("task"), dict):
+                rec["task"]["memory_freshness"] = fresh
         _write_task_locked(lifecycle_dir, rec)
         return rec
 

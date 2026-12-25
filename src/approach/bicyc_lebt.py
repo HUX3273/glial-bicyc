@@ -366,6 +366,42 @@ class HarmonicBalance:
         return float(self._scale) if self.enabled else 1.0
 
 
+@torch.no_grad()
+def _c042_transport_moment_summary(old_covs, new_covs, new_means):
+    """C042 boundary telemetry: raw covariance trace ratio and old-class SNR."""
+    oc = old_covs.detach().float()
+    nc = new_covs.detach().float()
+    nm = new_means.detach().float()
+    n_old = int(nc.shape[0])
+    if n_old < 1:
+        return {"cov_trace_before": 0.0, "cov_trace_after": 0.0,
+                "cov_trace_ratio": 1.0, "between_trace_after": 0.0, "snr_after": 0.0}
+    old_trace = (float(torch.diagonal(oc, dim1=-2, dim2=-1).sum(dim=-1).mean())
+                 if int(oc.shape[0]) >= n_old else 0.0)
+    new_trace = float(torch.diagonal(nc, dim1=-2, dim2=-1).sum(dim=-1).mean())
+    mc = nm - nm.mean(dim=0, keepdim=True)
+    between = float((mc * mc).sum() / float(max(1, int(nm.shape[0]))))
+    return {"cov_trace_before": old_trace, "cov_trace_after": new_trace,
+            "cov_trace_ratio": new_trace / max(old_trace, 1e-12),
+            "between_trace_after": between, "snr_after": between / max(new_trace, 1e-12)}
+
+
+@torch.no_grad()
+def _c042_mapped_chol_std(features):
+    """Mean Cholesky diagonal of the mapped batch feature covariance (diagnostic)."""
+    x = features.detach().float()
+    if x.ndim != 2 or int(x.shape[0]) < 2 or int(x.shape[1]) < 1:
+        return 0.0
+    cov = torch.cov(x.t())
+    cov = 0.5 * (cov + cov.t())
+    eye = torch.eye(cov.shape[0], device=cov.device, dtype=cov.dtype)
+    try:
+        chol = torch.linalg.cholesky(cov + 1e-6 * eye)
+        return float(torch.diagonal(chol).mean())
+    except RuntimeError:
+        return float(torch.sqrt(torch.diagonal(cov).clamp_min(0.0)).mean())
+
+
 class Appr(OfficialAppr):
     """Official BiCyC Appr + LEBT spectral routing (drop-in for --approach)."""
 
@@ -706,6 +742,43 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    def _pure_transport_adapter_fit_enabled(self) -> bool:
+        """C042: drop the representation anti-collapse term from adapter fitting."""
+        _cfg = getattr(self, "_h6_cfg", None)
+        if _cfg is None:
+            _hooks = getattr(self, "_h6_hooks", None)
+            _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        if _cfg is None:
+            return False
+        return bool(getattr(_cfg, "use_pure_transport_adapter_fit", False))
+
+    def _c042_emit_transport_stats(self, t, phase, old_covs, skipped,
+                                   chols, outer_epochs):
+        """Record one boundary of pure-transport adapter fitting in apg JSONL."""
+        n_old = int(self.means.shape[0])
+        stats = _c042_transport_moment_summary(old_covs, self.covs[:n_old],
+                                               self.means[:n_old])
+        rec = {
+            "event": "c042_pure_transport_adapter_fit",
+            "phase": str(phase),
+            "task": int(t),
+            "active": 1,
+            "n_old": n_old,
+            "skipped_ac_steps": int(skipped),
+            "outer_epochs": int(outer_epochs),
+            "effective_alpha_ac": 0.0,
+            "mapped_chol_std_mean": (float(sum(chols)) / float(len(chols))
+                                     if chols else 0.0),
+        }
+        rec.update(stats)
+        self._c042_boundaries_active = int(
+            getattr(self, "_c042_boundaries_active", 0)) + 1
+        rec["c042_boundaries_active"] = int(self._c042_boundaries_active)
+        self._c042_last_transport_stats = rec
+        emit = getattr(self, "_apg_emit", None)
+        if callable(emit):
+            emit(dict(rec))
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -743,6 +816,9 @@ class Appr(OfficialAppr):
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c042_pure_fit = self._pure_transport_adapter_fit_enabled()
+        _c042_skipped_ac = 0
+        _c042_chol_means = []
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -790,9 +866,11 @@ class Appr(OfficialAppr):
                     _w_aff, _b_aff, _support_weight = _affine_support
                     loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
                         adapter, old_means, _w_aff, _b_aff)
-                if self.alpha > 0:
+                if self.alpha > 0 and not _c042_pure_fit:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
+                elif self.alpha > 0:
+                    _c042_skipped_ac += 1
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
@@ -800,6 +878,8 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _c042_pure_fit:
+                _c042_chol_means.append(_c042_mapped_chol_std(z_old_to_new))
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
         if _cap is not None:
@@ -853,6 +933,10 @@ class Appr(OfficialAppr):
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)
+        if _c042_pure_fit:
+            self._c042_emit_transport_stats(
+                t, "unrouted", old_covs, _c042_skipped_ac, _c042_chol_means,
+                self.nepochs // 2)
         return None
 
     # ---------------------------------------------------------------- hook 5
@@ -1249,6 +1333,9 @@ class Appr(OfficialAppr):
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c042_pure_fit = self._pure_transport_adapter_fit_enabled()
+        _c042_skipped_ac = 0
+        _c042_chol_means = []
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1363,9 +1450,11 @@ class Appr(OfficialAppr):
                         A_g, old_means, _w_aff, _b_aff)
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
-                if self.alpha > 0:
+                if self.alpha > 0 and not _c042_pure_fit:
                     ac, _ = loss_ac(z_old_to_new, self.beta)
                     loss = loss + self.alpha * ac
+                elif self.alpha > 0:
+                    _c042_skipped_ac += 1
                 # ECAF layer 5 in the ADAPTATION loop as well: this is where the old
                 # prototypes are actually re-mapped, so a geometry constraint living
                 # only in backbone training would be discarded by the fresh adapter.
@@ -1446,6 +1535,8 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _c042_pure_fit:
+                _c042_chol_means.append(_c042_mapped_chol_std(z_old_to_new))
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
                 ctl._sh_acc = torch.zeros_like(ctl._sh_acc)
@@ -1627,6 +1718,10 @@ class Appr(OfficialAppr):
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, ctl,
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)
+        if _c042_pure_fit:
+            self._c042_emit_transport_stats(
+                t, "routed", old_covs, _c042_skipped_ac, _c042_chol_means,
+                self.nepochs // 2)
 
     @torch.no_grad()
     def _transport_overlap(self, A_g, means, covs, n_per=8):

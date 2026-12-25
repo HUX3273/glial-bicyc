@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C042: variance-unbiased transport operator fitting.  Removes the
+    # representation anti-collapse term (alpha * loss_ac) only from the two
+    # boundary transport-adapter SGD loops, leaving backbone training, the
+    # QMC-GC pushforward and all moment writes unchanged.  Off by default ->
+    # parent path untouched; appended last for layout stability.
+    use_pure_transport_adapter_fit: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

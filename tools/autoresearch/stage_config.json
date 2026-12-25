@@ -33,8 +33,8 @@
     "algorithm_count": 2,
     "claim_ttl_seconds": 14400,
     "enabled": true,
-    "max_parallel_experiments": 1,
-    "rule": "One task -> two independent algorithms in two isolated worktrees -> preflight per variant or aggregate -> one bundle submit -> two sibling commits from same base -> independent Gate-driven 10ep/30ep/200ep progression. Experiments launch serially (max_parallel_experiments=1) because remote_runner.py holds a global exclusive per-stage GPU flock on the server; serial local launch avoids lock-wait deadline timeouts without reducing server throughput. 4h claim TTL with periodic Worker renew."
+    "max_parallel_experiments": 2,
+    "rule": "One task -> two independent algorithms in two isolated worktrees -> preflight per variant or aggregate -> one bundle submit -> two sibling commits from same base -> independent Gate-driven 10ep/30ep/200ep progression. Two candidates' experiments run concurrently (max_parallel_experiments=2) when candidate commits carry the per-GPU non-blocking lock runner (per_gpu_flock_v1); legacy global-flock runner commits are automatically kept serial (max 1, never mixed with concurrent runs) so they never stall behind a lock until the 90-min deadline. 4h claim TTL with periodic Worker renew."
   },
   "evidence_policy": {
     "branch": "autoresearch-evidence",

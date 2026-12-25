@@ -125,6 +125,7 @@ class DualCandidateBundleTests(unittest.TestCase):
             "sync_ev": L.sync_stage_evidence,
             "sync_ev_blk": L.sync_stage_evidence_blocking,
             "exp_cmd": L._experiment_command,
+            "finish_10": L._finish_stage10_experiment,
             "finish_val": L._finish_validation_experiment,
             "validate_step": L.validate_step,
         }
@@ -193,7 +194,9 @@ class DualCandidateBundleTests(unittest.TestCase):
         L.sync_stage_evidence_blocking = self._saved_fn["sync_ev_blk"]
         L._experiment_command = self._saved_fn["exp_cmd"]
         L._finish_validation_experiment = self._saved_fn["finish_val"]
+        L._finish_stage10_experiment = self._saved_fn["finish_10"]
         L.validate_step = self._saved_fn["validate_step"]
+        L._PARALLEL_CAP_CACHE.clear()
         L.C.ROOT = self._saved_CROOT
         if self._saved_cfg_dual is None:
             L.C.CFG.pop("dual_algorithm", None)

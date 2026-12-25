@@ -118,9 +118,7 @@ class TestParallelSchedulerCapability(unittest.TestCase):
         self.c_old = {"id": "O1", "candidate_sha": "old1"}
         self._saved_cache = dict(L._PARALLEL_CAP_CACHE)
         L._PARALLEL_CAP_CACHE.clear()
-        L._PARALLEL_CAP_CACHE["new1"] = True
-        L._PARALLEL_CAP_CACHE["new2"] = True
-        L._PARALLEL_CAP_CACHE["old1"] = False
+        L._PARALLEL_CAP_CACHE[str(L.ROOT)] = {"new1": True, "new2": True, "old1": False}
         self.state = {"candidates": {"N1": self.c_new, "N2": self.c_new2, "O1": self.c_old}}
 
     def tearDown(self):

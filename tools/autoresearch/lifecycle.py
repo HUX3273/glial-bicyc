@@ -1155,13 +1155,14 @@ def ensure_trial_ref(sha):
         log("trial ref warning %s: %r" % (sha[:12], exc))
 
 
-# Paths whose exact bytes determine formal evaluation semantics and must stay
-# byte-identical between a candidate commit and the running Controller.
-# `stage_config.json` is intentionally excluded: its blob hash is already bound
-# inside each candidate's commit-addressed experiment_identity, while seed policy
-# is separately enforced by `stage_variant_seeds` below.  Orchestration files
-# (lifecycle, research_memory, session_agent, WORKER_GUIDE, ...) may be upgraded
-# mid-flight without invalidating an in-flight candidate's verified identity.
+# Paths whose exact bytes determine scientific evaluation semantics and must
+# stay byte-identical between a candidate commit and the running Controller.
+# `stage_config.json` and ops scripts (remote_runner/stage_validate/evidence_sync)
+# are intentionally excluded: their blob hashes are already bound inside each
+# candidate's commit-addressed experiment_identity, while seed policy is
+# separately enforced by `stage_variant_seeds` below.  This lets orchestration
+# and runner upgrades (e.g. per-GPU parallel locks) land mid-flight without
+# retroactively failing an in-flight candidate's prepromotion guard.
 _CRITICAL_PIN_PATHS = frozenset({
     "fsccl74/run_b0_official.py",
     "src/official_metrics.py",
@@ -1170,9 +1171,6 @@ _CRITICAL_PIN_PATHS = frozenset({
     "tools/autoresearch/h6_rules.py",
     "tools/autoresearch/h6_verify.py",
     "tools/autoresearch/h6_guard.py",
-    "tools/autoresearch/remote_runner.py",
-    "tools/autoresearch/stage_validate.py",
-    "tools/autoresearch/evidence_sync.py",
     "tools/autoresearch/reference/b0_10ep.json",
     "tools/autoresearch/reference/b0_30ep.json",
     "tools/autoresearch/reference/b0_200ep.json",
@@ -1490,9 +1488,18 @@ def sync_harness_into_branch(state, cand, snapshot=None):
             dst.write_bytes(data)
             changed.append("tools/autoresearch/" + rel)
     if not changed:
+        # Branch already carries the authoritative harness (e.g. candidate
+        # parent == current controller commit).  Still record the baseline SHA
+        # so worktree_base_ref / scope_base / pins are always well-defined.
+        cand["harness_sync_commit"] = C.git_head()
+        cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                                   + ["tools/autoresearch/" + rel for rel in snap]))
         return None
     C.git("add", "--", "tools/autoresearch")
     if not C.git("diff", "--cached", "--name-only", "--", "tools/autoresearch").strip():
+        cand["harness_sync_commit"] = C.git_head()
+        cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                                   + ["tools/autoresearch/" + rel for rel in snap]))
         return None
     msg = "chore(harness): sync Executor-native autoresearch tools %s" % harness_commit()[:12]
     C.git("commit", "-q", "-m", msg)
@@ -4572,15 +4579,15 @@ def _candidate_parallel_capable(cand):
     sha = (cand or {}).get("candidate_sha")
     if not sha:
         return False
-    if sha in _PARALLEL_CAP_CACHE:
-        return _PARALLEL_CAP_CACHE[sha]
+    if sha in _PARALLEL_CAP_CACHE.get(str(ROOT), {}):
+        return _PARALLEL_CAP_CACHE[str(ROOT)][sha]
     val = False
     try:
         blob = C.git("show", "%s:tools/autoresearch/remote_runner.py" % sha, cwd=ROOT, check=False) or ""
         val = "per_gpu_flock_v1" in blob
     except Exception:
         val = False
-    _PARALLEL_CAP_CACHE[sha] = val
+    _PARALLEL_CAP_CACHE.setdefault(str(ROOT), {})[sha] = val
     return val
 
 

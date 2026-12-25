@@ -12,7 +12,7 @@
     "tools/autoresearch/h6_guard.py": "46dc75c59245a7d0e2424abda327239086c9953682391bfd610b85e058655190",
     "tools/autoresearch/h6_rules.py": "547c288f7563ec9cbe666f1cc4f68ce56c236d2499e8b453d74520ea7b6d8ae3",
     "tools/autoresearch/h6_verify.py": "b2d4a70f324f2f41b7851d0a87c570c78292e7c007974cdfad24b495a52e6330",
-    "tools/autoresearch/lifecycle.py": "76805039e46b7f2ec0ba3a16305e09a1730f404bddff92dd69a1192a66303083",
+    "tools/autoresearch/lifecycle.py": "b58ea2b3d43925bb70991e9c6be99a34a894666f3c4db022a40a34b9979fb764",
     "tools/autoresearch/native_agent.py": "756174976ab07944ff5c6dd83530702bfb58ed9fb1a339972e01bd034b51a597",
     "tools/autoresearch/provenance_graph.py": "bf438a341f257a166c977249b61ca1fe294ec8a813b4397eea8fb7df0acd1794",
     "tools/autoresearch/reference/b0_10ep.json": "ff9fc7b5b1330939246fb712cbc56bf4ef027863cad764dd7576faabdd5e9d50",

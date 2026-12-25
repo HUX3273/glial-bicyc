@@ -1,0 +1,22 @@
+{
+  "scientific_hypothesis": "Task-local CE on unnormalized features never penalizes angular proximity of new-task features to old-class prototypes, whereas the canonical acc_tag readout is a task-agnostic argmax over L2-normalized Mahalanobis distances to all stored class prototypes. A bounded, temperature-normalized cross-set log-mean-exp angular potential (XPAS) between current features and current-frame transported old prototype means reduces cross-task prototype crowding and raises terminal per-task coverage (including newest-task margins) without attenuating LEBT or APG routing.",
+  "mechanism_design": "Override distill_bidirectional in bicyc_lebt_apg.Appr. Compute total_parent, kd_parent via super().distill_bidirectional. When use_xproto_angular_separation is True and n_old >= 1 and features.requires_grad, map stored old means means[:n_old] into the current feature frame using no_grad A_g = ctl.wrap(adapter, 'A') (or adapter fallback) with detached outputs. Compute unit-normalized cosine similarities sim between features and detached old prototype targets. Add lambda_x * tau * mean_i(logsumexp(sim/tau) - log(n_old)) to total_parent and return kd_parent unchanged. Fixed protocol-generic constants lambda_x=0.5, tau=0.1. Emit per-task summary records c041_xpas_summary to apg JSONL via _apg_emit. Parent APG operator, QMC-GC, covariance writes and readout are untouched.",
+  "mathematical_derivation": "Let u_i = z_i/||z_i|| and m_c = normalize(A_g(mu_c)) (detached). L_xpas = (1/B) sum_i tau log((1/n_old) sum_c exp(u_i^T m_c / tau)) in [-1, 1]. Derivative w.r.t. cosine s_ic is p_ic/(B*tau) where p_ic = softmax(s_i/tau)_c, so sum_c partial(B*L_xpas)/partial s_ic = 1 for every sample and every n_old (protocol-generic budget invariant; unlike mean-cosine repulsion whose per-prototype weight decays as 1/n_old). Softmax weights concentrate on the nearest/most confusable old prototypes. On the unit sphere, exact per-sample unit gradient norm is || sum_c p_ic m_c - (sum_c p_ic s_ic) u_i ||, bounded and nonzero in non-collinear prototype geometry. Forward values of CE, KD, prototypes and covariances are unchanged; only backbone feature gradients gain an angular repulsion component.",
+  "predicted_effects": {
+    "P0": "At 10ep seed0, P0 terminal coverage >= 8/10 (target 9/10) by lifting thin tasks (t1/t5/t7/t8) or newest task t9 from its -2.0 baseline deficit toward >=0, keeping d_A_last, d_A_inc, d_F_last strictly > 0 and comparable to or above C015's +1.44/+0.469/+1.73.",
+    "P3": "At 10ep seed0, P3 terminal coverage >= 16/20 (target 17/20) with newest task t19 (-2.6 in C015) and borderline t5/t8/t11/t13/t14 benefiting from reduced confusion into old prototypes; six signed deltas remain strictly > 0 and d_F_last margin does not narrow below C015's +0.74.",
+    "long_horizon": "At 30ep seed0 and 200ep seeds [0,1] (Controller-gated promotion), sustained prototype separation reduces inter-task confusion accumulation so P0 F_last stays positive (avoiding C015's -0.43 sign flip) and terminal coverage stays >= 8/10 on P0 and >= 16/20 on P3 across all evaluated seeds."
+  },
+  "falsification_conditions": [
+    "XPAS fails to activate: _xpas_active_calls == 0 or mean unit_grad_norm_mean < 1e-5 on non-degenerate batches when the flag is enabled.",
+    "10ep formal Gate (Controller, seed 0, v3_strict): P0 terminal coverage < 8/10 or P3 terminal coverage < 16/20, or any of the six canonical signed deltas <= 0.",
+    "Causal channel falsifier: mean max cosine similarity to old prototypes decreases relative to C015 (separation achieved) yet newest-task terminal deltas do not improve and F_last margin narrows or turns negative.",
+    "30ep (if promoted by Controller): P0 d_F_last <= 0 or terminal coverage drops below 8/10 (P0) or 16/20 (P3), falsifying short-to-long horizon durability."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Task-local CE leaves new-task features unpenalized for angular crowding with old prototypes in the task-agnostic normalized-Mahalanobis readout; a temperature-normalized cross-set log-mean-exp angular repulsion against current-frame old prototype means reduces cross-task confusion and improves per-task terminal coverage.",
+    "falsifier": "XPAS activations and nonzero feature gradients occur while 10ep P0 coverage <8/10 or P3 coverage <16/20, or mean max cosine to old prototypes decreases but newest-task terminal deltas do not improve and F_last margin worsens.",
+    "activation_counts": ["apg", "pgq"],
+    "effect_counters": {}
+  }
+}

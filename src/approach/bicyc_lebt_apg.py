@@ -32,6 +32,7 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
+import math
 import os
 
 import numpy as np
@@ -53,6 +54,55 @@ _FUSION_TO_BASE = {
     "lebt_apg_transport_aware": "plastic",
     "lebt_apg_naive": "all",
 }
+
+
+def compute_xpas_potential(features, proto_means_cur, tau):
+    """C041: bounded cross-set log-mean-exp angular potential (XPAS).
+
+    features: [B, S] tensor (may require grad).
+    proto_means_cur: [n_old, S] current-frame prototype means (used detached).
+    tau: positive temperature on cosine similarities.
+
+    L = (1/B) sum_i tau * (logsumexp_c(sim_ic / tau) - log(n_old)).
+    The softmax weights p_ic = softmax(sim_i / tau)_c sum to one per sample for
+    every n_old, so the similarity-gradient budget is class-count invariant.
+    """
+    if not isinstance(tau, (int, float)) or not math.isfinite(float(tau)) or float(tau) <= 0.0:
+        raise ValueError("XPAS temperature tau must be finite and positive")
+    if features.ndim != 2 or proto_means_cur.ndim != 2:
+        raise ValueError("XPAS expects rank-2 features and prototype means")
+    if int(features.shape[1]) != int(proto_means_cur.shape[1]):
+        raise ValueError("XPAS feature and prototype dimensions differ")
+    n_old = int(proto_means_cur.shape[0])
+    if n_old < 1:
+        zero = features.new_zeros(())
+        return zero, {"active": 0, "mean_max_cos": 0.0, "mean_top5_cos": 0.0,
+                      "unit_grad_norm_mean": 0.0, "n_old": 0}
+    u = torch.nn.functional.normalize(features.float(), p=2, dim=-1)
+    m = torch.nn.functional.normalize(proto_means_cur.detach().float(), p=2, dim=-1)
+    sim = u @ m.t()
+    lse = torch.logsumexp(sim / float(tau), dim=1) - math.log(float(n_old))
+    loss = (float(tau) * lse).mean()
+    with torch.no_grad():
+        p = torch.softmax(sim.detach() / float(tau), dim=1)
+        u_d = u.detach()
+        m_d = m.detach()
+        sim_d = sim.detach()
+        soft_vec = p @ m_d
+        mean_score = (p * sim_d).sum(dim=1, keepdim=True)
+        tangent = soft_vec - mean_score * u_d
+        unit_grad_norm = tangent.norm(dim=1).mean()
+        max_cos = sim_d.max(dim=1).values.mean()
+        k_top = min(5, n_old)
+        topk_cos = sim_d.topk(k_top, dim=1).values.mean()
+    stats = {
+        "active": 1,
+        "mean_max_cos": float(max_cos),
+        "mean_top5_cos": float(topk_cos),
+        "unit_grad_norm_mean": float(unit_grad_norm),
+        "n_old": int(n_old),
+    }
+    return loss, stats
 
 
 class Appr(LEBTAppr, APGAppr):
@@ -476,6 +526,8 @@ class Appr(LEBTAppr, APGAppr):
             # evaluation-only telemetry is enabled only for that loop, not for
             # the per-epoch validation calls inside train_loop.
             self._pgq_stage_eval_active = True
+        if getattr(self, "_xpas_enabled", lambda: False)():
+            self._emit_xpas_summary(t)
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):
@@ -623,6 +675,95 @@ class Appr(LEBTAppr, APGAppr):
         rec["mode"] = self.fusion_arm
         rec["apg_base_mode"] = self.apg_mode
         super()._apg_emit(rec)
+
+    # ---- C041: cross-prototype angular separation (XPAS) -------------------
+    def _xpas_cfg(self):
+        cfg = getattr(self, "_h6_cfg", None)
+        if cfg is None:
+            hooks = getattr(self, "_h6_hooks", None)
+            cfg = getattr(hooks, "cfg", None) if hooks is not None else None
+        return cfg
+
+    def _xpas_enabled(self) -> bool:
+        cfg = self._xpas_cfg()
+        return bool(getattr(cfg, "use_xproto_angular_separation", False)) if cfg is not None else False
+
+    def _emit_xpas_summary(self, t):
+        """Emit one task-level XPAS summary record (apg JSONL) and reset task sums."""
+        if not self._xpas_enabled():
+            return
+        calls = int(getattr(self, "_xpas_task_calls", 0))
+        if calls <= 0:
+            return
+        cfg = self._xpas_cfg()
+        active = int(getattr(self, "_xpas_task_active", 0))
+        rec = {
+            "event": "c041_xpas_summary",
+            "task": int(t),
+            "xpas_task_calls": calls,
+            "xpas_task_active": active,
+            "xpas_total_calls": int(getattr(self, "_xpas_calls", 0)),
+            "xpas_total_active": int(getattr(self, "_xpas_active_calls", 0)),
+            "mean_loss": float(getattr(self, "_xpas_task_sum_loss", 0.0)) / float(calls),
+            "mean_max_cos": float(getattr(self, "_xpas_task_sum_max_cos", 0.0)) / float(calls),
+            "mean_top5_cos": float(getattr(self, "_xpas_task_sum_top5_cos", 0.0)) / float(calls),
+            "unit_grad_norm_mean": float(getattr(self, "_xpas_task_sum_grad_norm", 0.0)) / float(calls),
+            "lambda_x": float(getattr(cfg, "xproto_sep_lambda", 0.5)),
+            "tau": float(getattr(cfg, "xproto_sep_tau", 0.1)),
+        }
+        self._xpas_last_summary = rec
+        self._xpas_task_calls = 0
+        self._xpas_task_active = 0
+        self._xpas_task_sum_loss = 0.0
+        self._xpas_task_sum_max_cos = 0.0
+        self._xpas_task_sum_top5_cos = 0.0
+        self._xpas_task_sum_grad_norm = 0.0
+        self._apg_emit(rec)
+
+    def distill_bidirectional(self, t, base_loss, features, distiller, adapter, images):
+        """LEBT distillation plus optional XPAS cross-prototype repulsion."""
+        total_parent, kd_parent = super().distill_bidirectional(
+            t=t, base_loss=base_loss, features=features, distiller=distiller,
+            adapter=adapter, images=images)
+        if not self._xpas_enabled():
+            return total_parent, kd_parent
+        means = getattr(self, "means", None)
+        n_old = int(means.shape[0]) if means is not None else 0
+        if n_old < 1 or not bool(getattr(features, "requires_grad", False)):
+            return total_parent, kd_parent
+        cfg = self._xpas_cfg()
+        tau = float(getattr(cfg, "xproto_sep_tau", 0.1))
+        lam = float(getattr(cfg, "xproto_sep_lambda", 0.5))
+        with torch.no_grad():
+            ctl = getattr(self, "_lebt", None)
+            if ctl is not None and getattr(ctl, "P_A", None) is not None:
+                mapper = ctl.wrap(adapter, "A")
+            else:
+                mapper = adapter
+            if mapper is None:
+                return total_parent, kd_parent
+            proto_raw = mapper(means[:n_old].detach().float())
+            if not bool(torch.isfinite(proto_raw).all()):
+                return total_parent, kd_parent
+            proto_cur = proto_raw.detach()
+        l_xpas, stats = compute_xpas_potential(features, proto_cur, tau)
+        if not bool(torch.isfinite(l_xpas)):
+            return total_parent, kd_parent
+        total_out = total_parent + lam * l_xpas
+        self._xpas_calls = int(getattr(self, "_xpas_calls", 0)) + 1
+        self._xpas_active_calls = int(getattr(self, "_xpas_active_calls", 0)) + int(stats["active"])
+        self._xpas_task_calls = int(getattr(self, "_xpas_task_calls", 0)) + 1
+        self._xpas_task_active = int(getattr(self, "_xpas_task_active", 0)) + int(stats["active"])
+        self._xpas_task_sum_loss = float(getattr(self, "_xpas_task_sum_loss", 0.0)) + float(l_xpas.detach())
+        self._xpas_task_sum_max_cos = (float(getattr(self, "_xpas_task_sum_max_cos", 0.0))
+                                       + float(stats["mean_max_cos"]))
+        self._xpas_task_sum_top5_cos = (float(getattr(self, "_xpas_task_sum_top5_cos", 0.0))
+                                        + float(stats["mean_top5_cos"]))
+        self._xpas_task_sum_grad_norm = (float(getattr(self, "_xpas_task_sum_grad_norm", 0.0))
+                                         + float(stats["unit_grad_norm_mean"]))
+        self._xpas_last_stats = dict(stats)
+        self._xpas_last_loss = float(l_xpas.detach())
+        return total_out, kd_parent
 
     def adapt_distributions(self, t, trn_loader, val_loader):
         # C5 diagnostic: the naive arm also applies the *same* P to the adapter

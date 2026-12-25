@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C041: cross-prototype angular separation (XPAS).  Adds a bounded smooth
+    # cross-set log-mean-exp cosine potential between current-batch features
+    # and detached current-frame stored old-class prototype means, applied to
+    # backbone features inside distill_bidirectional.  Off by default ->
+    # parent path untouched; appended last for layout stability.
+    use_xproto_angular_separation: bool = False
+    xproto_sep_lambda: float = 0.5
+    xproto_sep_tau: float = 0.1
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

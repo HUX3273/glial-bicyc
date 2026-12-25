@@ -78,7 +78,17 @@ def write_json_atomic(path, obj) -> None:
             fh.write("\n")
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(str(tmp), str(path))
+        last_err = None
+        for _try in range(6):
+            try:
+                os.replace(str(tmp), str(path))
+                last_err = None
+                break
+            except PermissionError as _pe:
+                last_err = _pe
+                time.sleep(0.04 * (_try + 1))
+        if last_err is not None:
+            raise last_err
     except Exception:
         try:
             if tmp.exists():

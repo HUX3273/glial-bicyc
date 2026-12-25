@@ -506,5 +506,80 @@ class DualCandidateBundleTests(unittest.TestCase):
         self.assertFalse(nc.get("status") == "stage10_failed")
 
 
+    def test_7_single_flight_when_sibling_finishes_first(self):
+        # A sleeps 3.0s, B sleeps 0.5s; after B finishes while A is still running,
+        # scheduler must NEVER launch a second experiment for A.
+        st, nc, sc, tid, cids, out, tj, sub = self._land_pair("sf")
+        script = (
+            "import sys,time,os,json,pathlib; "
+            "root=pathlib.Path(os.environ['H6_AR_ROOT']); "
+            "sleep_s=float(sys.argv[1]); time.sleep(sleep_s); "
+            "d=root/'autoresearch-lifecycle'/'verify'/sys.argv[2][:12]; d.mkdir(parents=True, exist_ok=True); "
+            "(d/'result.json').write_text(json.dumps({'ok':False,'head':sys.argv[2],'stage':'10ep','marker':sleep_s}),encoding='utf-8')"
+        )
+        def slow_fast_cmd(cand, stage, policy_hint=None, root_dir=None):
+            slp = "3.0" if cand.get("sibling_role") == "A" else "0.5"
+            return [sys.executable, "-c", script, slp, cand["candidate_sha"]]
+        L._experiment_command = slow_fast_cmd
+        calls_a = []
+        orig_finish = L._finish_stage10_experiment
+        def rec_finish(state, cand, exp_rec, rc, timed_out=False):
+            if cand.get("sibling_role") == "A":
+                calls_a.append((exp_rec["experiment_id"], time.time()))
+            cand["status"] = "stage10_failed"
+            cand["stage_status"] = "ALGORITHM_GATE_FAILED"
+            cand["stage10_summary"] = {"gate_verdict": "ALGORITHM_GATE_FAILED"}
+            exp_rec["state"] = "GATE_EVALUATED"
+            return exp_rec
+        L._finish_stage10_experiment = rec_finish
+        L._step_lane(st, "A")  # launches both initially
+        self.assertEqual(len(st["experiments"]), 2)
+        # run for 2.0s while A (3s sleep) is still running after B (0.5s sleep) exited
+        t_end = time.time() + 2.0
+        max_a_handles_at_once = 0
+        while time.time() < t_end:
+            L._poll_experiments(st)
+            L._step_lane(st, "A")
+            live_a = [h for h in st["experiments"].values()
+                      if h.get("candidate_id") == nc["id"] and h.get("state") not in L._EXP_TERMINAL_STATES]
+            max_a_handles_at_once = max(max_a_handles_at_once, len(live_a))
+            time.sleep(0.05)
+        self.assertEqual(max_a_handles_at_once, 1, "at most one active handle per candidate allowed")
+        self.assertEqual(len(calls_a), 0, "A must still be running its first experiment, not finished/relaunched")
+        a_handles = [h for h in st["experiments"].values() if h.get("candidate_id") == nc["id"]]
+        self.assertEqual(len(a_handles), 1, "A must have exactly one Handle while first run is active")
+        L._finish_stage10_experiment = orig_finish
+        if L._SUPERVISOR is not None:
+            L._SUPERVISOR.cancel_all(grace=1.0)
+
+    def test_8_finish_handler_exception_enters_backoff_no_immediate_relaunch(self):
+        st, nc, sc, tid, cids, out, tj, sub = self._land_pair("exc")
+        self._use_fake_experiments(default_fixture=self.fail_fixture, sleep_s=0.2)
+        # restrict to single slot and only track A by letting B stay blocked via max_par=1
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 1
+        L._step_lane(st, "A")
+        self.assertEqual(len(st["experiments"]), 1)
+        launched_first = list(st["experiments"].keys())[0]
+        # make finish handler raise for this completion
+        def bad_finish(*a, **k):
+            raise RuntimeError("injected finish handler exception")
+        L._finish_stage10_experiment = bad_finish
+        deadline = time.time() + 15
+        while time.time() < deadline and not st["experiments"][launched_first].get("completion_handled"):
+            L._poll_experiments(st)
+            time.sleep(0.05)
+        self.assertTrue(st["experiments"][launched_first].get("completion_handled"))
+        owner_cand = st["candidates"][nc["id"] if st["experiments"][launched_first]["candidate_id"] == nc["id"] else sc["id"]]
+        self.assertIn(owner_cand["status"], ("stage10_verify_retry", "stage10_running"))
+        self.assertGreater(float(owner_cand.get("retry_after_epoch") or 0), time.time(),
+                           "exception path must set future retry_after_epoch backoff")
+        # Attempting immediate launch must be blocked by single-flight/backoff
+        n_before = len(st["experiments"])
+        L._step_lane(st, "A")
+        if owner_cand.get("status") == "stage10_verify_retry":
+            self.assertEqual(len(st["experiments"]), n_before, "must not relaunch before backoff expires")
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

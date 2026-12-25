@@ -2884,8 +2884,28 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
     return rec
 
 
+def _candidate_active_experiment(state, cand, stage=None):
+    """Scan ALL non-terminal handles for this candidate (not just pointer field)."""
+    cid = (cand or {}).get("id")
+    if not cid:
+        return None
+    for rec in (state.get("experiments") or {}).values():
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("candidate_id") != cid:
+            continue
+        if stage is not None and rec.get("stage") != stage:
+            continue
+        if rec.get("state") not in _EXP_TERMINAL_STATES and not rec.get("completion_handled"):
+            return rec
+    return None
+
+
 def _launch_stage10_experiment(state, cand):
     """Non-blocking 10ep launch (replaces the old blocking proc.wait path)."""
+    _already = _candidate_active_experiment(state, cand)
+    if _already is not None:
+        return _already
     cid = cand["id"]
     sha = cand["candidate_sha"]
     ok_cap, cap_ev = _gpu_capacity_gate(state, cand, "10ep")
@@ -3186,6 +3206,14 @@ def _poll_experiments(state):
         except Exception as exc:  # noqa: BLE001
             log("experiment completion handling error %s: %r" % (eid, exc))
             rec["state"] = "RESULT_INVALID"
+            cand["infra_retry_count"] = int(cand.get("infra_retry_count") or 0) + 1
+            _bd = _agent_backoff(max(1, int(cand.get("verify_attempts") or 1)))
+            cand["retry_after_epoch"] = time.time() + _bd
+            if stage == "10ep":
+                cand["status"] = "stage10_verify_retry"
+            elif stage in ("30ep", "200ep"):
+                cand["status"] = "stage30_running" if stage == "30ep" else "stage200_running"
+            save_state(state)
         _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
         if rec.get("state") != "QUARANTINED":
             _cleanup_experiment_worktree(rec)
@@ -4167,25 +4195,38 @@ def _sib_step_needed(c, phase):
     return None
 
 
-def _sib_active_handles(state, cands):
+def _sib_active_handles(state, cands, return_dirty=False):
+    """Active handles for ALL handles belonging to group candidates (incl. orphans)."""
     out = []
+    dirty = False
+    cids = {c.get("id") for c in cands}
+    for rec in (state.get("experiments") or {}).values():
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("candidate_id") not in cids:
+            continue
+        if rec.get("state") not in _EXP_TERMINAL_STATES and not rec.get("completion_handled"):
+            out.append(rec.get("experiment_id"))
     for c in cands:
         eid = c.get("active_experiment_id")
-        rec = (state.get("experiments") or {}).get(eid) if eid else None
-        if isinstance(rec, dict) and rec.get("state") not in _EXP_TERMINAL_STATES and not rec.get("completion_handled"):
-            out.append(eid)
-        elif eid and isinstance(rec, dict) and (rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled")):
-            c.pop("active_experiment_id", None)
+        live = _candidate_active_experiment(state, c)
+        if live is None:
+            if eid:
+                c.pop("active_experiment_id", None)
+                dirty = True
+        elif eid != live.get("experiment_id"):
+            c["active_experiment_id"] = live.get("experiment_id")
+            dirty = True
+    if return_dirty:
+        return out, dirty
     return out
 
 
 def _step_sibling_group(state, lane_id):
-    """Non-blocking per-lane sibling scheduler.
+    """Non-blocking per-lane sibling scheduler with per-candidate single-flight.
 
-    Both siblings run their 10ep screening first (phase '10ep'), each in its own
-    isolated experiment worktree and supervised asynchronously; after all 10ep
-    results/Gates are recorded, siblings that passed continue 30ep/200ep per their
-    own Gate ('followup').  Postmortem/evolve is deferred until BOTH siblings are done.
+    Never launches a second experiment for a candidate that still has any active
+    Handle (verified by scanning all handles by candidate_id, not pointer only).
     """
     ln = _lane(state, lane_id)
     g = ln.get("sibling_group") or {}
@@ -4195,6 +4236,7 @@ def _step_sibling_group(state, lane_id):
         ln.pop("sibling_group", None)
         save_state(state)
         return False
+    dirty = False
     if ln.get("pending_postmortem"):
         pm_id = ln["pending_postmortem"]
         df = list(g.get("deferred_failed") or [])
@@ -4202,12 +4244,17 @@ def _step_sibling_group(state, lane_id):
             df.append(pm_id)
         g["deferred_failed"] = df
         ln["pending_postmortem"] = None
+        dirty = True
     if state.get("status") == "ACCEPTED":
         state["status"] = "RUNNING"
+        dirty = True
     max_par = max(1, int((C.CFG.get("dual_algorithm") or {}).get("max_parallel_experiments", 2)))
     if g.get("phase", "10ep") == "10ep" and all(_sib_10ep_done(c) for c in cands):
         g["phase"] = "followup"
+        dirty = True
     for c in cands:
+        if _candidate_active_experiment(state, c) is not None:
+            continue
         act = _sib_step_needed(c, g.get("phase", "10ep"))
         if act is None:
             continue
@@ -4219,6 +4266,7 @@ def _step_sibling_group(state, lane_id):
                 _launch_stage10_experiment(state, c)
             else:
                 validate_step(state, c, act)
+            dirty = True
         elif act == "10ep_retry":
             ra = float(c.get("retry_after_epoch") or 0)
             if ra > time.time():
@@ -4227,11 +4275,11 @@ def _step_sibling_group(state, lane_id):
                 continue
             c.pop("retry_after_epoch", None)
             c["status"] = "stage10_running"
-            save_state(state)
+            dirty = True
             _launch_stage10_experiment(state, c)
         elif act == "10ep_sync":
             resume_stage10_sync_pending(state, c)
-            save_state(state)
+            dirty = True
     if ln.get("pending_postmortem"):
         pm_id = ln["pending_postmortem"]
         df = list(g.get("deferred_failed") or [])
@@ -4239,7 +4287,9 @@ def _step_sibling_group(state, lane_id):
             df.append(pm_id)
         g["deferred_failed"] = df
         ln["pending_postmortem"] = None
-    active = _sib_active_handles(state, cands)
+        dirty = True
+    active, pop_dirty = _sib_active_handles(state, cands, return_dirty=True)
+    dirty = dirty or pop_dirty
     any_runnable = any(_sib_step_needed(c, g.get("phase", "10ep")) is not None for c in cands)
     if not active and not any_runnable:
         summary = []
@@ -4296,8 +4346,10 @@ def _step_sibling_group(state, lane_id):
         log_event(state, "sibling_group_completed", candidate_id=ids[0],
                   event_result="SIBLING_GROUP_DONE", details={"summary": summary, "failed_ids": failed_ids})
         return False
-    save_state(state)
-    return False
+    if dirty:
+        save_state(state)
+    return dirty
+
 
 
 def build_evolve_task(state, failed_cand, next_cand, lane_id=None):
@@ -4591,6 +4643,9 @@ def _validation_result_artifact(cand, stage):
 
 def validate_step(state, cand, stage):
     """Non-blocking 30ep/200ep validation step (launch or wait on backoff)."""
+    _already_v = _candidate_active_experiment(state, cand)
+    if _already_v is not None:
+        return False
     policy = evaluation_policy(cand, stage)
     vstate = cand.setdefault("validation_state", {}).setdefault(
         stage, {"infra_attempts": 0, "attempt": 0})

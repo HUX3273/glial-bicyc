@@ -64,6 +64,7 @@ import state_machine as SM  # noqa: E402
 import native_agent as NA  # noqa: E402
 import session_agent as SA  # noqa: E402
 import research_memory as RM  # noqa: E402
+import experiment_supervisor as ES  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -75,6 +76,7 @@ HEARTBEAT = LIFECYCLE / "heartbeat.json"
 PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 LIVE = None  # explicit state machine + GitHub live observation interface
+_SUPERVISOR = None  # async ExperimentSupervisor (Stage 1C)
 ACTIVE_STATE = None  # lifecycle state dict currently managed by this process
 _PUBLISH_WAKE = threading.Event()
 _PUBLISH_STOP = threading.Event()
@@ -407,6 +409,7 @@ def _migrate_lanes(state):
         if isinstance(_c, dict) and not _c.get("lane_id"):
             _c["lane_id"] = "A"
     state.setdefault("controller_error", None)
+    state.setdefault("experiments", {})
     _sync_legacy_lane_view(state)
     return state
 
@@ -655,6 +658,20 @@ def write_heartbeat(state):
             }
     except Exception:
         lanes_view = {}
+    exp_view = {}
+    try:
+        for _eid, _rec in (state.get("experiments") or {}).items():
+            if not isinstance(_rec, dict):
+                continue
+            if _rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
+                                     "QUARANTINED", "TIMEOUT"):
+                continue
+            exp_view[_eid] = {"lane_id": _rec.get("lane_id"), "candidate_id": _rec.get("candidate_id"),
+                              "stage": _rec.get("stage"), "state": _rec.get("state"),
+                              "pid": _rec.get("pid"), "started_utc": _rec.get("started_utc"),
+                              "deadline_epoch": _rec.get("deadline_epoch")}
+    except Exception:
+        exp_view = {}
     try:
         C.write_json_atomic(HEARTBEAT, {
             "controller_run_id": ctl.get("run_id"), "pid": pid,
@@ -665,6 +682,7 @@ def write_heartbeat(state):
             "controller_state": state.get("controller_state"),
             "current_candidate": (lanes_view.get("A") or {}).get("current_candidate") if lanes_view else state.get("current_candidate"),
             "lanes": lanes_view,
+            "experiments": exp_view,
             "main_loop_iteration": state.get("main_loop_iteration"),
             "main_loop_last_iter_utc": state.get("main_loop_last_iter_utc"),
             "stale_after_seconds": int((C.CFG.get("live_policy") or {}).get("heartbeat_stale_seconds", 900)),
@@ -815,12 +833,18 @@ def reconcile_startup(state):
             elif st == "agent_retry":
                 lobs["reconcile"] = "agent_retry_preserved"
             elif st == "stage10_running":
-                lobs["reconcile"] = "verification_interrupted_retry_same_candidate"
-                cand["status"] = "stage10_verify_retry"
-                cand["retry_after_epoch"] = time.time()
-                cand["updated_at"] = utc()
-                log_event(state, "verification_interrupted", candidate_id=cid,
-                          event_result="RETRY_SAME_CANDIDATE")
+                _eid = cand.get("active_experiment_id")
+                _rec = (state.get("experiments") or {}).get(_eid) if _eid else None
+                if isinstance(_rec, dict) and _rec.get("state") not in (
+                        "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED", "TIMEOUT"):
+                    lobs["reconcile"] = "experiment_handle_reconcile"
+                else:
+                    lobs["reconcile"] = "verification_interrupted_retry_same_candidate"
+                    cand["status"] = "stage10_verify_retry"
+                    cand["retry_after_epoch"] = time.time()
+                    cand["updated_at"] = utc()
+                    log_event(state, "verification_interrupted", candidate_id=cid,
+                              event_result="RETRY_SAME_CANDIDATE")
             elif st == "agent_paused":
                 lobs["reconcile"] = "agent_paused_blocked"
                 if not str(state.get("status") or "").startswith("PAUSED"):
@@ -832,6 +856,10 @@ def reconcile_startup(state):
         elif cid:
             lobs["reconcile"] = "candidate_missing_from_map"
         obs["lanes"][lid] = lobs
+    try:
+        _reconcile_experiment_handles(state)
+    except Exception as exc:  # noqa: BLE001
+        log("experiment handle reconcile warning: %r" % (exc,))
     try:
         rec_cells = _live().recover_interrupted_cells(state)
         if rec_cells:
@@ -2476,30 +2504,130 @@ def run_agent_candidate(state, cand):
     apply_agent_output(state, cand, out, rec, attempt, meta=meta)
 
 
-def _execute_10ep_measurement(cid, sha, log_path, timeout):
-    """Launch the deterministic 10ep verify script; returns (rc, timed_out)."""
-    cmd = [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
-    log("starting 10ep verification for %s at %s" % (cid, sha[:12]))
-    with open(log_path, "a", encoding="utf-8") as lf:
-        lf.write("\n=== %s 10ep verification start %s ===\n" % (utc(), " ".join(cmd)))
-        lf.flush()
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT,
-                                creationflags=NO_WINDOW)
-        timed_out = False
-        try:
-            rc = proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            try:
-                proc.kill()
-            except Exception:
-                pass
-            rc = 124
-    return rc, timed_out
+def _supervisor():
+    """Lazy process-wide ExperimentSupervisor (background thread + queue only)."""
+    global _SUPERVISOR
+    if _SUPERVISOR is None:
+        _SUPERVISOR = ES.ExperimentSupervisor(LIFECYCLE, ROOT, cfg=C.CFG, log_fn=log)
+    return _SUPERVISOR
 
 
-def run_stage10_verification(state, cand):
-    """Run the registered 10ep screening (P0/P3 x seed0) and evaluate the configured gate policy."""
+def _resource_scheduler():
+    """Resource gateway (Stage 1: NullGpuScheduler; GPU UUID leases in Stage 3)."""
+    return ES.NullGpuScheduler()
+
+
+def _experiment_command(cand, stage, policy_hint=None):
+    if stage == "10ep":
+        return [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
+    return [PY, str(HERE / "stage_validate.py"), "--candidate", cand["candidate_sha"],
+            "--candidate-id", cand["id"], "--stage", stage,
+            "--gate-policy", policy_hint or "v3_strict"]
+
+
+def _experiment_identity_fields(cand, stage):
+    try:
+        seeds = [int(x) for x in R.seed_policy_for_stage(stage, C.CFG)]
+        ident, man = _expected_experiment_identity(cand["candidate_sha"], stage,
+                                                    C.CFG.get("candidate_variant"), seeds)
+    except Exception:
+        ident, man, seeds = {}, {}, []
+    fh = (ident or {}).get("file_hashes") or {}
+    return {
+        "code_sha": cand.get("candidate_sha"),
+        "config_sha256": fh.get("stage_config"),
+        "dataset_identity": fh.get("dataset_config"),
+        "baseline_identity": fh.get("b0_reference"),
+        "experiment_identity_hash": (ident or {}).get("identity_hash"),
+        "protocols": ["P0", "P3"], "seeds": seeds,
+        "epochs": int(((C.CFG.get("stages") or {}).get(stage) or {}).get("epochs") or 0),
+    }
+
+
+def _deactivate_experiment(state, cand, exp_rec, terminal_state=None):
+    eid = (exp_rec or {}).get("experiment_id")
+    if terminal_state:
+        exp_rec["state"] = terminal_state
+    if isinstance(cand, dict) and eid and cand.get("active_experiment_id") == eid:
+        cand.pop("active_experiment_id", None)
+    lid = (exp_rec or {}).get("lane_id") or (_lane_of_candidate(state, cand) if cand else "A")
+    try:
+        ln = _lane(state, lid)
+        ln["active_experiment_ids"] = [x for x in (ln.get("active_experiment_ids") or []) if x != eid]
+    except Exception:
+        pass
+
+
+def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
+    """Create an Experiment Handle and launch its subprocess asynchronously.
+
+    Main thread only: persists the handle into state["experiments"], records
+    the lane active list, and delegates spawning to the supervisor.
+    """
+    cid = cand["id"]
+    sha = cand["candidate_sha"]
+    lane_id = _lane_of_candidate(state, cand)
+    exp_id = "EXP-%s-%s-%d-%s" % (cid, stage, int(attempt), uuid.uuid4().hex[:8])
+    log_path = REPORTS / (("verify_10ep_%s.log" % cid) if stage == "10ep"
+                          else ("validation_%s_%s.log" % (cid, stage)))
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    if stage == "10ep":
+        result_path = LIFECYCLE / "verify" / sha[:12] / "result.json"
+        timeout_s = int(C.CFG["stages"]["10ep"].get("job_timeout_seconds", 3600)) + 1800
+    else:
+        result_path = LIFECYCLE / "validation" / cid / stage / "result.json"
+        timeout_s = max(24 * 3600, int(C.CFG["stages"][stage].get("job_timeout_seconds", 7200)) + 1800)
+    now = time.time()
+    rec = {
+        "experiment_id": exp_id,
+        "run_id": (state.get("controller") or {}).get("run_id"),
+        "lane_id": lane_id, "candidate_id": cid, "candidate_sha": sha,
+        "stage": stage, "attempt": int(attempt),
+        "pid": None, "pgid": None,
+        "started_utc": utc(), "deadline_epoch": now + float(timeout_s),
+        "log_path": str(log_path), "result_path": str(result_path),
+        "state": "CREATED", "resource_state": "CREATED", "lease_id": None,
+        "created_epoch": now,
+    }
+    rec.update(_experiment_identity_fields(cand, stage))
+    try:
+        grant = _resource_scheduler().request(lane_id=lane_id, candidate_id=cid, stage=stage,
+                                              experiment_id=exp_id)
+        rec["resource_state"] = grant.get("state") or "RESOURCE_GRANTED"
+        rec["lease_id"] = grant.get("lease_id")
+        rec["resource_detail"] = grant.get("detail")
+    except Exception as exc:
+        rec["resource_state"] = "RESOURCE_DENIED"
+        rec["resource_error"] = repr(exc)[:300]
+        rec["state"] = "PROCESS_LOST"
+        state.setdefault("experiments", {})[exp_id] = rec
+        return rec
+    rec["state"] = "RESOURCE_GRANTED"
+    spec = {"experiment_id": exp_id, "cmd": _experiment_command(cand, stage, policy_hint),
+            "cwd": str(ROOT), "log_path": str(log_path)}
+    try:
+        handle = _supervisor().start(spec)
+        rec["pid"] = handle.get("pid")
+        rec["pgid"] = handle.get("pgid")
+        rec["started_utc"] = handle.get("started_utc") or rec["started_utc"]
+        rec["started_epoch"] = handle.get("started_epoch")
+        rec["state"] = "PROCESS_STARTED"
+    except Exception as exc:
+        rec["state"] = "PROCESS_LOST"
+        rec["spawn_error"] = repr(exc)[:400]
+        log("experiment spawn failed %s: %r" % (exp_id, exc))
+    state.setdefault("experiments", {})[exp_id] = rec
+    cand["active_experiment_id"] = exp_id
+    ln = _lane(state, lane_id)
+    ln["active_experiment_ids"] = sorted(set((ln.get("active_experiment_ids") or []) + [exp_id]))
+    log_event(state, "experiment_started", candidate_id=cid, code_sha=sha, stage=stage,
+              experiment_id=exp_id, pid=rec.get("pid"), attempt=attempt, lane_id=lane_id,
+              deadline_epoch=rec.get("deadline_epoch"))
+    return rec
+
+
+def _launch_stage10_experiment(state, cand):
+    """Non-blocking 10ep launch (replaces the old blocking proc.wait path)."""
     cid = cand["id"]
     sha = cand["candidate_sha"]
     policy = evaluation_policy(cand, "10ep")
@@ -2507,26 +2635,38 @@ def run_stage10_verification(state, cand):
     cand["verify_attempts"] = attempt
     cand["status"] = "stage10_running"
     cand["updated_at"] = utc()
-    _lane_id = _lane_of_candidate(state, cand)
-    _set_lane_state(state, _lane_id, "10EP")
-    _lane_error_clear(state, _lane_id)
-    save_state(state)
-    live_transition(state, "RUNNING_10EP", detail={"verify_attempt": attempt})
+    lane_id = _lane_of_candidate(state, cand)
+    _set_lane_state(state, lane_id, "10EP")
+    _lane_error_clear(state, lane_id)
+    log("10ep verification attempt %d for %s at %s (async launch)" % (attempt, cid, sha[:12]))
     try:
         _live().start_stage_cells(cand, "10ep", reason="10ep_verification_launch")
         live_sync_candidate(cand, "10ep")
     except Exception as exc:  # noqa: BLE001
         log("live start 10ep cells warning: %r" % (exc,))
+    rec = _start_experiment(state, cand, "10ep", policy_hint=policy, attempt=attempt)
+    live_transition(state, "RUNNING_10EP", detail={"verify_attempt": attempt})
     live_event("STAGE_STARTED", candidate_id=cid, stage="10ep", code_sha=sha, outcome="RUNNING",
                details={"seeds": R.seed_policy_for_stage("10ep", C.CFG),
                         "protocols": ["P0", "P3"],
                         "cells": [list(x) for x in SM.cells_for_stage("10ep", C.CFG)],
-                        "execution": "executor-native-controller"})
-    max_timeout = int(C.CFG["stages"]["10ep"].get("job_timeout_seconds", 3600)) + 1800
-    log_path = REPORTS / ("verify_10ep_%s.log" % cid)
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    log("10ep verification attempt %d for %s at %s" % (attempt, cid, sha[:12]))
-    rc, timed_out = _execute_10ep_measurement(cid, sha, log_path, max_timeout)
+                        "execution": "executor-native-controller",
+                        "experiment_id": rec.get("experiment_id"), "pid": rec.get("pid"),
+                        "lane_id": lane_id})
+    save_state(state)
+    if rec.get("state") == "PROCESS_LOST":
+        _finish_stage10_experiment(state, cand, rec, -1, timed_out=False)
+        save_state(state)
+    return rec
+
+
+def _finish_stage10_experiment(state, cand, exp_rec, rc, timed_out=False):
+    """Main-thread completion handler for a finished 10ep experiment."""
+    cid = cand["id"]
+    sha = cand["candidate_sha"]
+    policy = evaluation_policy(cand, "10ep")
+    attempt = int(cand.get("verify_attempts", 1))
+    log_path = pathlib.Path(exp_rec.get("log_path") or (REPORTS / ("verify_10ep_%s.log" % cid)))
     res = stage10_gate_artifact(sha)
     if rc != 0 or res is None:
         log_text = ""
@@ -2638,7 +2778,136 @@ def run_stage10_verification(state, cand):
             "gate_verdict": gi.get("verdict"), "gate_reasons": gi.get("reasons"),
             "gate_pass": False, "vector": vec, "seeds": res.get("seeds")})
     save_state(state)
-    return _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
+    _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks)
+    exp_rec["state"] = "GATE_EVALUATED"
+    return exp_rec
+
+
+
+def run_stage10_verification(state, cand):
+    """Compatibility wrapper: non-blocking launch (main loop polls completion)."""
+    return _launch_stage10_experiment(state, cand)
+
+
+def _poll_experiments(state):
+    """Drain supervisor completion events + enforce deadlines (main loop only)."""
+    sup = _supervisor()
+    events = list(sup.poll_events())
+    now = time.time()
+    exps = state.get("experiments") or {}
+    for eid, rec in list(exps.items()):
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("state") in ("CREATED", "RESOURCE_WAIT", "RESOURCE_GRANTED",
+                                "PROCESS_STARTED", "RUNNING"):
+            dl = rec.get("deadline_epoch")
+            if dl and now > float(dl):
+                dead = sup.cancel(eid, grace=2.0)
+                rec["timeout_confirmed_dead"] = bool(dead)
+                events.append({"event": "exited", "experiment_id": eid, "rc": 124,
+                               "timed_out": True, "finished_epoch": now, "pid_gone": True})
+    for ev in events:
+        eid = ev.get("experiment_id")
+        rec = (state.get("experiments") or {}).get(eid)
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
+                                "QUARANTINED", "TIMEOUT"):
+            continue
+        rec["finished_utc"] = utc()
+        rec["rc"] = ev.get("rc")
+        if ev.get("cancelled") or rec.get("state") == "CANCELLED":
+            _deactivate_experiment(state, None, rec, terminal_state="CANCELLED")
+            continue
+        rec["state"] = "PROCESS_EXITED"
+        cid = rec.get("candidate_id")
+        cand = (state.get("candidates") or {}).get(cid)
+        if not isinstance(cand, dict):
+            rec["state"] = "RESULT_INVALID"
+            continue
+        stage = rec.get("stage")
+        try:
+            if stage == "10ep":
+                _finish_stage10_experiment(state, cand, rec, ev.get("rc"),
+                                           timed_out=bool(ev.get("timed_out")))
+                if rec.get("state") != "GATE_EVALUATED":
+                    after = cand.get("status")
+                    rec["state"] = ("GATE_EVALUATED"
+                                    if after in ("stage30_running", "stage10_failed",
+                                                 "stage10_sync_pending", "accepted")
+                                    else "RESULT_INVALID")
+            elif stage in ("30ep", "200ep"):
+                _finish_validation_experiment(state, cand, stage, rec, ev.get("rc"),
+                                              timed_out=bool(ev.get("timed_out")))
+            else:
+                rec["state"] = "RESULT_INVALID"
+        except Exception as exc:  # noqa: BLE001
+            log("experiment completion handling error %s: %r" % (eid, exc))
+            rec["state"] = "RESULT_INVALID"
+        _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
+        try:
+            _resource_scheduler().release(experiment_id=eid, reason="experiment_finished")
+        except Exception:
+            pass
+        save_state(state)
+
+
+def _reconcile_experiment_handles(state):
+    """Startup recovery for persisted Experiment Handles (no blind restart)."""
+    sup = _supervisor()
+    for eid, rec in list((state.get("experiments") or {}).items()):
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
+                                "QUARANTINED", "TIMEOUT"):
+            continue
+        pid = rec.get("pid")
+        cid = rec.get("candidate_id")
+        cand = (state.get("candidates") or {}).get(cid)
+        if not isinstance(cand, dict):
+            rec["state"] = "QUARANTINED"
+            continue
+        stage = rec.get("stage")
+        if not pid:
+            # Cannot determine process state -> fail closed, do not auto-restart.
+            rec["state"] = "QUARANTINED"
+            cand["status"] = "experiment_quarantined"
+            cand["failure_reason"] = "experiment %s has no pid; state unknown" % eid
+            _lane_error_set(state, _lane_of_candidate(state, cand), cid, stage or "10ep",
+                            "QUARANTINED", cand["failure_reason"], evidence_ref=None)
+            log_event(state, "experiment_quarantined", candidate_id=cid, stage=stage,
+                      experiment_id=eid, reason="missing_pid")
+            continue
+        if ES.pid_alive(pid):
+            sup.attach(rec)
+            rec["state"] = "RUNNING"
+            rec["reattached_utc"] = utc()
+            log_event(state, "experiment_reattached", candidate_id=cid, stage=stage,
+                      code_sha=rec.get("candidate_sha"), experiment_id=eid, pid=pid)
+            continue
+        # Process confirmed dead: consume complete result if present, else infra retry.
+        if stage == "10ep":
+            res = stage10_gate_artifact(cand.get("candidate_sha"))
+        else:
+            res = _validation_result_artifact(cand, stage)
+        rec["state"] = "PROCESS_EXITED"
+        rec["rc"] = 0 if (isinstance(res, dict) and res.get("ok")) else -1
+        try:
+            if stage == "10ep":
+                _finish_stage10_experiment(state, cand, rec, rec["rc"], timed_out=False)
+                if rec.get("state") != "GATE_EVALUATED":
+                    rec["state"] = "RESULT_INVALID"
+            elif stage in ("30ep", "200ep"):
+                _finish_validation_experiment(state, cand, stage, rec, rec["rc"], timed_out=False)
+            else:
+                rec["state"] = "QUARANTINED"
+        except Exception as exc:  # noqa: BLE001
+            log("experiment reconcile handling error %s: %r" % (eid, exc))
+            rec["state"] = "RESULT_INVALID"
+        _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
+        log_event(state, "experiment_reconciled", candidate_id=cid, stage=stage,
+                  experiment_id=eid, rc=rec.get("rc"), result_present=bool(isinstance(res, dict) and res.get("ok")))
+    save_state(state)
 
 
 def _canonical_sha256(obj):
@@ -3392,69 +3661,6 @@ def pick_next_from_failure(state, lane_id="A"):
 # --------------------------------------------------------------------------
 # Stage 30ep / 200ep validation
 # --------------------------------------------------------------------------
-def run_validation(state, cand, stage):
-    cid = cand["id"]
-    sha = cand["candidate_sha"]
-    report_dir = REPORTS
-    report_dir.mkdir(parents=True, exist_ok=True)
-    log_path = report_dir / ("validation_%s_%s.log" % (cid, stage))
-    policy_hint = evaluation_policy(cand, stage)
-    cmd = [PY, str(HERE / "stage_validate.py"), "--candidate", sha, "--candidate-id", cid,
-           "--stage", stage, "--gate-policy", policy_hint]
-    if stage == "10ep":
-        cmd = [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
-    log("starting %s validation for %s at %s" % (stage, cid, sha[:12]))
-    with open(log_path, "a", encoding="utf-8") as lf:
-        lf.write("\n=== %s start %s ===\n" % (utc(), " ".join(cmd)))
-        lf.flush()
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT,
-                                creationflags=NO_WINDOW)
-        rc = proc.wait()
-    res_path = LIFECYCLE / "validation" / cid / stage / "result.json"
-    res_obj = None
-    if res_path.is_file():
-        try:
-            res_obj = json.loads(res_path.read_text(encoding="utf-8"))
-        except Exception:
-            res_obj = None
-    identity_ok = False
-    if (res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
-            and res_obj.get("stage") == stage):
-        try:
-            seeds = [int(x) for x in (res_obj.get("seeds") or C.CFG["stages"][stage]["seeds"])]
-            ident, man = _expected_experiment_identity(sha, stage, res_obj.get("variant"), seeds)
-            identity_ok = (res_obj.get("manifest_sha256") == man.get("manifest_sha256")
-                           and bool(res_obj.get("experiment_identity_hash"))
-                           and res_obj.get("experiment_identity_hash") == ident.get("identity_hash"))
-        except Exception:
-            identity_ok = False
-        if not identity_ok and rc == 0:
-            res_obj["ok"] = False
-            res_obj["failure_class"] = R.IDENTITY_INVALID
-            res_obj["error"] = "result experiment_identity/manifest mismatch with current harness"
-            res_path.write_text(json.dumps(res_obj, indent=1), encoding="utf-8")
-    if (res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
-            and res_obj.get("stage") == stage and identity_ok):
-        return {"kind": "result", "result": res_obj, "rc": rc}
-    log_text = ""
-    try:
-        log_text = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
-    except Exception:
-        pass
-    if res_obj and res_obj.get("ok") and res_obj.get("candidate_sha") != sha:
-        fc = R.IDENTITY_INVALID
-    else:
-        fc = R.classify_measurement_failure(rc, res_obj, log_text)
-    if res_path.is_file():
-        try:
-            os.replace(str(res_path), str(res_path.with_name(
-                "result.invalid.%s.json" % time.strftime("%H%M%S"))))
-        except Exception:
-            pass
-    log("%s validation subprocess rc=%s classified %s" % (stage, rc, fc))
-    return {"kind": "failure", "failure_class": fc, "rc": rc, "log": str(log_path)}
-
-
 def summarize_validation(res):
     out = {"gate_pass": bool(res.get("gate_pass")), "score": 0.0, "delta": {}, "coverage": {},
            "gate_verdict": res.get("gate_verdict"), "vector": R.vector_from_result(res)}
@@ -3468,6 +3674,7 @@ def summarize_validation(res):
         ds.extend(md.values())
     out["score"] = sum(ds) / float(len(ds)) if ds else 0.0
     return out
+
 
 
 def write_candidate_report(cand):
@@ -3499,140 +3706,223 @@ def write_candidate_report(cand):
     (REPORTS / ("%s.md" % cand["id"])).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def validate_loop(state, cand, stage):
-    """Measurement loop with Stage-2 failure classification and explicit
-    state-machine ordering.
 
-    Infrastructure / incomplete / identity / result faults retry the SAME
-    candidate and experiment identity with backoff; they never become
-    ALGORITHM_GATE_FAILED.  Only a valid complete artifact can produce a
-    performance verdict.  Ordering for a valid stage end:
-      cells start -> measurement -> metrics (FINALIZING) -> cells completed ->
-      evidence bundle + local validation + push + remote read-back (ARCHIVING)
-      -> gate evaluation -> decision ledger -> promote / accept / next candidate.
-    """
+def _validation_result_artifact(cand, stage):
+    p = LIFECYCLE / "validation" / cand["id"] / stage / "result.json"
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def validate_step(state, cand, stage):
+    """Non-blocking 30ep/200ep validation step (launch or wait on backoff)."""
     policy = evaluation_policy(cand, stage)
-    infra_attempts = 0
-    backoff = list(C.CFG.get("infra_policy", {}).get("backoff_seconds", [60, 300, 600, 900]))
-    retire_after = int(C.CFG.get("infra_policy", {}).get("retire_after_attempts", 12))
+    vstate = cand.setdefault("validation_state", {}).setdefault(
+        stage, {"infra_attempts": 0, "attempt": 0})
+    eid = cand.get("active_experiment_id")
+    if eid:
+        rec = (state.get("experiments") or {}).get(eid)
+        if isinstance(rec, dict) and rec.get("state") not in (
+                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED", "TIMEOUT"):
+            return False
+        cand.pop("active_experiment_id", None)
+    ra = float(cand.get("retry_after_epoch") or 0)
+    if ra > time.time():
+        return False
+    cand.pop("retry_after_epoch", None)
+    lane_id = _lane_of_candidate(state, cand)
+    _set_lane_state(state, lane_id, "30EP" if stage == "30ep" else "200EP")
+    _lane_error_clear(state, lane_id)
     run_state = "RUNNING_30EP" if stage == "30ep" else "RUNNING_200EP"
-    fin_state = "FINALIZING_30EP" if stage == "30ep" else "FINALIZING_200EP"
-    arch_state = "ARCHIVING_30EP" if stage == "30ep" else "ARCHIVING_200EP"
-    eval_state = "EVALUATING_30EP_GATE" if stage == "30ep" else "EVALUATING_200EP_GATE"
     live_transition(state, run_state)
-    _lane_id = _lane_of_candidate(state, cand)
-    _set_lane_state(state, _lane_id, "30EP" if stage == "30ep" else "200EP")
-    _lane_error_clear(state, _lane_id)
+    try:
+        _live().start_stage_cells(cand, stage, reason="validation_batch_launch")
+        live_sync_candidate(cand, stage)
+    except Exception as exc:  # noqa: BLE001
+        log("live start cells warning: %r" % (exc,))
+    vstate["attempt"] = int(vstate.get("attempt", 0)) + 1
+    attempt = vstate["attempt"]
+    log("starting %s validation for %s at %s (async launch attempt=%d)" % (
+        stage, cand["id"], str(cand.get("candidate_sha"))[:12], attempt))
+    rec = _start_experiment(state, cand, stage, policy_hint=policy, attempt=attempt)
     live_event("STAGE_STARTED", candidate_id=cand["id"], stage=stage,
                code_sha=cand.get("candidate_sha"), outcome="RUNNING",
                details={"seed_policy": R.seed_policy_for_stage(stage, C.CFG),
                         "epochs": int(C.CFG["stages"][stage]["epochs"]),
-                        "cells": [list(x) for x in SM.cells_for_stage(stage, C.CFG)]})
-    while True:
-        try:
-            _live().start_stage_cells(cand, stage, reason="validation_batch_launch")
-            live_sync_candidate(cand, stage)
-        except Exception as exc:  # noqa: BLE001
-            log("live start cells warning: %r" % (exc,))
-        try:
-            out = run_validation(state, cand, stage)
-        except Exception as exc:  # noqa: BLE001
-            log("%s validation exception: %r" % (stage, exc))
-            out = {"kind": "failure", "failure_class": R.INFRA_RETRYING, "rc": None, "log": repr(exc)}
-        if out["kind"] == "failure":
-            infra_attempts += 1
-            fc = out["failure_class"]
-            cand["stage_status"] = fc
-            cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
-            cand["updated_at"] = utc()
-            log("%s validation %s attempt=%d failure_class=%s" % (stage, cand["id"], infra_attempts, fc))
-            log_event(state, "validation_failure_classified", candidate_id=cand["id"],
-                      code_sha=cand.get("candidate_sha"), stage=stage, event_result=fc,
-                      attempt=infra_attempts, detail=str(out.get("log"))[-200:])
-            cell_fail = ("FAILED_RESULT_VALIDATION"
-                         if fc in (R.IDENTITY_INVALID, R.RESULT_INVALID, R.GUARD_FAILED)
-                         else "FAILED_INFRA")
-            try:
-                _live().fail_stage_cells(cand, stage, cell_fail,
-                                         error="%s: %s" % (fc, str(out.get("log"))[-160:]),
-                                         then_retrying=True)
-                live_sync_candidate(cand, stage,
-                                    error="%s validation failure %s attempt=%d; retry same candidate" % (
-                                        stage, fc, infra_attempts))
-                live_card(cand)
-            except Exception as exc:  # noqa: BLE001
-                log("live validation failure cells warning: %r" % (exc,))
-            save_state(state)
-            write_candidate_report(cand)
-            delay = backoff[min(infra_attempts - 1, len(backoff) - 1)]
-            if infra_attempts >= retire_after:
-                log_event(state, "validation_infra_paused", candidate_id=cand["id"], stage=stage,
-                          code_sha=cand.get("candidate_sha"), event_result="PAUSED_INFRA",
-                          attempt=infra_attempts)
-                live_event("VALIDATION_INFRA_PAUSED", candidate_id=cand["id"], stage=stage,
-                           code_sha=cand.get("candidate_sha"), outcome="PAUSED_INFRA",
-                           details={"attempts": infra_attempts})
-                delay = max(delay, 3600)
-            if not _sleep_interruptible(delay):
-                live_event('HOLD_PENDING_DURING_RETRY', candidate_id=cand['id'], stage=stage,
-                           outcome='PAUSED_PENDING', details={'reason': 'brain hold/stop requested during infra backoff'})
-                return
-            continue
-        res = out["result"]
-        gi = R.evaluate_gate(stage, res, C.CFG, policy=policy)
-        if gi["verdict"] not in (R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED):
-            infra_attempts += 1
-            cand["stage_status"] = gi["verdict"]
-            log_event(state, "validation_artifact_invalid", candidate_id=cand["id"],
-                      code_sha=cand.get("candidate_sha"), stage=stage,
-                      event_result=gi["verdict"], reasons=gi.get("reasons"))
-            try:
-                _live().fail_stage_cells(cand, stage, "FAILED_RESULT_VALIDATION",
-                                         error="artifact invalid: %s" % gi["verdict"],
-                                         then_retrying=True)
-                live_event("VALIDATION_ARTIFACT_INVALID", candidate_id=cand["id"], stage=stage,
-                           code_sha=cand.get("candidate_sha"), outcome=gi["verdict"],
-                           error="; ".join(str(x) for x in (gi.get("reasons") or []))[:400],
-                           details={"attempt": infra_attempts,
-                                    "classification": "RESULT_VALIDATION_FAILURE",
-                                    "retry_same_candidate": True})
-                live_sync_candidate(cand, stage,
-                                    error="%s artifact invalid %s; retry" % (stage, gi["verdict"]))
-                live_card(cand)
-            except Exception as exc:  # noqa: BLE001
-                log("live artifact invalid warning: %r" % (exc,))
-            save_state(state)
-            if not _sleep_interruptible(backoff[min(infra_attempts - 1, len(backoff) - 1)]):
-                live_event('HOLD_PENDING_DURING_RETRY', candidate_id=cand['id'], stage=stage,
-                           outcome='PAUSED_PENDING', details={'reason': 'brain hold/stop requested during artifact retry'})
-                return
-            continue
-        break
+                        "cells": [list(x) for x in SM.cells_for_stage(stage, C.CFG)],
+                        "experiment_id": rec.get("experiment_id"), "pid": rec.get("pid"),
+                        "lane_id": lane_id})
+    save_state(state)
+    if rec.get("state") == "PROCESS_LOST":
+        _finish_validation_experiment(state, cand, stage, rec, -1, timed_out=False)
+        save_state(state)
+    return True
 
-    # valid complete artifact: finalize metrics + cells before evidence archive
+
+def _finish_validation_experiment(state, cand, stage, exp_rec, rc, timed_out=False):
+    """Main-thread completion handler for a finished 30ep/200ep experiment."""
+    cid = cand["id"]
+    sha = cand.get("candidate_sha")
+    policy = evaluation_policy(cand, stage)
+    vstate = cand.setdefault("validation_state", {}).setdefault(
+        stage, {"infra_attempts": 0, "attempt": 0})
+    log_path = pathlib.Path(exp_rec.get("log_path") or (REPORTS / ("validation_%s_%s.log" % (cid, stage))))
+    res_path = LIFECYCLE / "validation" / cid / stage / "result.json"
+    res_obj = None
+    identity_ok = False
+    if rc == 0 and res_path.is_file():
+        try:
+            res_obj = json.loads(res_path.read_text(encoding="utf-8"))
+        except Exception:
+            res_obj = None
+        if (isinstance(res_obj, dict) and res_obj.get("ok")
+                and res_obj.get("candidate_sha") == sha and res_obj.get("stage") == stage):
+            try:
+                seeds = [int(x) for x in (res_obj.get("seeds") or C.CFG["stages"][stage]["seeds"])]
+                ident, man = _expected_experiment_identity(sha, stage, res_obj.get("variant"), seeds)
+                identity_ok = (res_obj.get("manifest_sha256") == man.get("manifest_sha256")
+                               and bool(res_obj.get("experiment_identity_hash"))
+                               and res_obj.get("experiment_identity_hash") == ident.get("identity_hash"))
+            except Exception:
+                identity_ok = False
+            if not identity_ok:
+                res_obj["ok"] = False
+                res_obj["failure_class"] = R.IDENTITY_INVALID
+                res_obj["error"] = "result experiment_identity/manifest mismatch with current harness"
+                try:
+                    res_path.write_text(json.dumps(res_obj, indent=1), encoding="utf-8")
+                except Exception:
+                    pass
+    if (isinstance(res_obj, dict) and res_obj.get("ok") and res_obj.get("candidate_sha") == sha
+            and res_obj.get("stage") == stage and identity_ok):
+        out = {"kind": "result", "result": res_obj, "rc": rc}
+    else:
+        log_text = ""
+        try:
+            log_text = log_path.read_text(encoding="utf-8", errors="replace")[-4000:]
+        except Exception:
+            pass
+        if timed_out:
+            fc = R.INFRA_RETRYING
+        elif isinstance(res_obj, dict) and res_obj.get("ok") and res_obj.get("candidate_sha") != sha:
+            fc = R.IDENTITY_INVALID
+        else:
+            fc = R.classify_measurement_failure(rc, res_obj, log_text)
+        if res_path.is_file():
+            try:
+                os.replace(str(res_path), str(res_path.with_name(
+                    "result.invalid.%s.json" % time.strftime("%H%M%S"))))
+            except Exception:
+                pass
+        log("%s validation subprocess rc=%s classified %s" % (stage, rc, fc))
+        out = {"kind": "failure", "failure_class": fc, "rc": rc, "log": str(log_path)}
+
+    backoff = list(C.CFG.get("infra_policy", {}).get("backoff_seconds", [60, 300, 600, 900]))
+    retire_after = int(C.CFG.get("infra_policy", {}).get("retire_after_attempts", 12))
+    if out["kind"] == "failure":
+        vstate["infra_attempts"] = int(vstate.get("infra_attempts", 0)) + 1
+        infra_attempts = vstate["infra_attempts"]
+        fc = out["failure_class"]
+        cand["stage_status"] = fc
+        cand["infra_retry_count"] = cand.get("infra_retry_count", 0) + 1
+        cand["updated_at"] = utc()
+        log("%s validation %s attempt=%d failure_class=%s" % (stage, cid, infra_attempts, fc))
+        log_event(state, "validation_failure_classified", candidate_id=cid,
+                  code_sha=sha, stage=stage, event_result=fc,
+                  attempt=infra_attempts, detail=str(out.get("log"))[-200:])
+        cell_fail = ("FAILED_RESULT_VALIDATION"
+                     if fc in (R.IDENTITY_INVALID, R.RESULT_INVALID, R.GUARD_FAILED)
+                     else "FAILED_INFRA")
+        try:
+            _live().fail_stage_cells(cand, stage, cell_fail,
+                                     error="%s: %s" % (fc, str(out.get("log"))[-160:]),
+                                     then_retrying=True)
+            live_sync_candidate(cand, stage,
+                                error="%s validation failure %s attempt=%d; retry same candidate" % (
+                                    stage, fc, infra_attempts))
+            live_card(cand)
+        except Exception as exc:  # noqa: BLE001
+            log("live validation failure cells warning: %r" % (exc,))
+        delay = backoff[min(infra_attempts - 1, len(backoff) - 1)]
+        if infra_attempts >= retire_after:
+            log_event(state, "validation_infra_paused", candidate_id=cid, stage=stage,
+                      code_sha=sha, event_result="PAUSED_INFRA", attempt=infra_attempts)
+            live_event("VALIDATION_INFRA_PAUSED", candidate_id=cid, stage=stage,
+                       code_sha=sha, outcome="PAUSED_INFRA",
+                       details={"attempts": infra_attempts})
+            delay = max(delay, 3600)
+        cand["retry_after_epoch"] = time.time() + delay
+        cand["status"] = "stage30_running" if stage == "30ep" else "stage200_running"
+        exp_rec["state"] = "INFRA_RETRYING"
+        save_state(state)
+        write_candidate_report(cand)
+        return
+    res = out["result"]
+    gi = R.evaluate_gate(stage, res, C.CFG, policy=policy)
+    if gi["verdict"] not in (R.STAGE_PASSED, R.ALGORITHM_GATE_FAILED):
+        vstate["infra_attempts"] = int(vstate.get("infra_attempts", 0)) + 1
+        infra_attempts = vstate["infra_attempts"]
+        cand["stage_status"] = gi["verdict"]
+        log_event(state, "validation_artifact_invalid", candidate_id=cid,
+                  code_sha=sha, stage=stage,
+                  event_result=gi["verdict"], reasons=gi.get("reasons"))
+        try:
+            _live().fail_stage_cells(cand, stage, "FAILED_RESULT_VALIDATION",
+                                     error="artifact invalid: %s" % gi["verdict"],
+                                     then_retrying=True)
+            live_event("VALIDATION_ARTIFACT_INVALID", candidate_id=cid, stage=stage,
+                       code_sha=sha, outcome=gi["verdict"],
+                       error="; ".join(str(x) for x in (gi.get("reasons") or []))[:400],
+                       details={"attempt": infra_attempts,
+                                "classification": "RESULT_VALIDATION_FAILURE",
+                                "retry_same_candidate": True})
+            live_sync_candidate(cand, stage,
+                                error="%s artifact invalid %s; retry" % (stage, gi["verdict"]))
+            live_card(cand)
+        except Exception as exc:  # noqa: BLE001
+            log("live artifact invalid warning: %r" % (exc,))
+        cand["retry_after_epoch"] = time.time() + backoff[min(infra_attempts - 1, len(backoff) - 1)]
+        cand["status"] = "stage30_running" if stage == "30ep" else "stage200_running"
+        exp_rec["state"] = "RESULT_INVALID"
+        save_state(state)
+        return
+    _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec)
+    save_state(state)
+
+
+def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=None):
+    """Gate/evidence/decision finalization for a valid 30ep/200ep artifact."""
+    cid = cand["id"]
+    sha = cand.get("candidate_sha")
+    run_state = "RUNNING_30EP" if stage == "30ep" else "RUNNING_200EP"
+    fin_state = "FINALIZING_30EP" if stage == "30ep" else "FINALIZING_200EP"
+    arch_state = "ARCHIVING_30EP" if stage == "30ep" else "ARCHIVING_200EP"
+    eval_state = "EVALUATING_30EP_GATE" if stage == "30ep" else "EVALUATING_200EP_GATE"
     live_transition(state, fin_state)
     summary = summarize_validation(res)
     summary.update({
         "gate_verdict": gi["verdict"], "gate_reasons": gi.get("reasons"),
         "gate_policy": policy, "vector": gi.get("vector") or {},
         "seeds": res.get("seeds"), "evidence_scope": res.get("evidence_scope"),
-        "artifact": str(LIFECYCLE / "validation" / cand["id"] / stage / "result.json"),
+        "artifact": str(LIFECYCLE / "validation" / cid / stage / "result.json"),
         "gate_rule": res.get("gate_rule"),
     })
     key = "stage30" if stage == "30ep" else "stage200"
     try:
-        _live().complete_stage_cells(cand, stage, res, trial_sha=cand.get("candidate_sha"))
+        _live().complete_stage_cells(cand, stage, res, trial_sha=sha)
         live_sync_candidate(cand, stage)
     except Exception as exc:  # noqa: BLE001
         log("live complete cells warning: %r" % (exc,))
-    live_event("STAGE_FINALIZED", candidate_id=cand["id"], stage=stage,
-               code_sha=cand.get("candidate_sha"), outcome="metrics_computed",
+    live_event("STAGE_FINALIZED", candidate_id=cid, stage=stage, code_sha=sha,
+               outcome="metrics_computed",
                details={"vector": gi.get("vector") or {}, "seeds": res.get("seeds"),
                         "deltas": summary.get("delta") or {}, "coverage": summary.get("coverage") or {},
                         "gate_verdict_precheck": gi["verdict"],
                         "cells": [list(x) for x in SM.cells_for_stage(stage, C.CFG)]})
-
-    report_p = LIFECYCLE / "validation" / cand["id"] / stage / "report.md"
+    report_p = LIFECYCLE / "validation" / cid / stage / "report.md"
     live_transition(state, arch_state)
     ev = sync_stage_evidence_blocking(
         state, cand, stage, res=res,
@@ -3646,22 +3936,24 @@ def validate_loop(state, cand, stage):
         except Exception as exc:  # noqa: BLE001
             log("live evidence archived warning: %r" % (exc,))
     cand.pop("evidence_sync_pending", None)
-
-    # gate evaluation + decision after evidence is remotely archived
     live_transition(state, eval_state)
-    try:
-        res, gi_after, bind_extra = _verified_evidence_gate(stage, policy, ev, cand, res, gi)
-    except EvidenceBindingError as exc:
-        log("%s Gate-Evidence binding mismatch for %s; will retry sync/decision without promoting: %s" % (
-            stage, cand["id"], exc))
-        log_event(state, "gate_evidence_binding_mismatch", candidate_id=cand["id"], stage=stage,
-                  error=str(exc)[:400])
-        cand["evidence_binding_retries"] = int(cand.get("evidence_binding_retries") or 0) + 1
-        save_state(state)
-        time.sleep(_evidence_retry_sleep())
-        if cand["evidence_binding_retries"] > 20:
-            raise RuntimeError("Gate-Evidence binding repeatedly mismatched for %s %s" % (cand["id"], stage))
-        return validate_loop(state, cand, stage)
+    # Evidence-gate binding retry loop (bounded; no experiment relaunch).
+    for _try in range(25):
+        try:
+            res, gi_after, bind_extra = _verified_evidence_gate(stage, policy, ev, cand, res, gi)
+            break
+        except EvidenceBindingError as exc:
+            log("%s Gate-Evidence binding mismatch for %s; will retry sync/decision without promoting: %s" % (
+                stage, cid, exc))
+            log_event(state, "gate_evidence_binding_mismatch", candidate_id=cid, stage=stage,
+                      error=str(exc)[:400])
+            cand["evidence_binding_retries"] = int(cand.get("evidence_binding_retries") or 0) + 1
+            save_state(state)
+            if cand["evidence_binding_retries"] > 20:
+                raise RuntimeError("Gate-Evidence binding repeatedly mismatched for %s %s" % (cid, stage))
+            time.sleep(_evidence_retry_sleep())
+    else:
+        raise RuntimeError("Gate-Evidence binding retry loop exhausted for %s %s" % (cid, stage))
     summary.update({
         "gate_verdict": gi_after["verdict"], "gate_reasons": gi_after.get("reasons"),
         "vector": gi_after.get("vector") or gi.get("vector") or {},
@@ -3669,41 +3961,42 @@ def validate_loop(state, cand, stage):
     cand["stage_status"] = gi_after["verdict"]
     cand["%s_summary" % key] = summary
     cand["updated_at"] = utc()
-    log_event(state, "stage_gate_evaluated", candidate_id=cand["id"], code_sha=cand.get("candidate_sha"),
+    log_event(state, "stage_gate_evaluated", candidate_id=cid, code_sha=sha,
               stage=stage, event_result=gi_after["verdict"], vector=gi_after.get("vector"),
               reasons=gi_after.get("reasons"))
     dec = None
-    try:
+    for _try in range(25):
         try:
-            _live().archive_stage_cells(cand, stage)
+            try:
+                _live().archive_stage_cells(cand, stage)
+            except Exception as exc:  # noqa: BLE001
+                log("live archive cells warning: %r" % (exc,))
+            dec = _live().record_decision(
+                cand, stage, gi_after,
+                summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
+                         "seeds": res.get("seeds")},
+                evidence=ev,
+                meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
+                      "gate_rule": res.get("gate_rule"),
+                      **_decision_binding_meta(res, gi_after, stage, policy, ev=ev, extra=bind_extra)})
+            live_event("DECISION_PUBLISHED", candidate_id=cid, stage=stage, code_sha=sha,
+                       evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),
+                       outcome=dec.get("verdict"),
+                       details={"decision_id": dec.get("decision_id"),
+                                "gate_pass": dec.get("gate_pass")})
         except Exception as exc:  # noqa: BLE001
-            log("live archive cells warning: %r" % (exc,))
-        dec = _live().record_decision(
-            cand, stage, gi_after,
-            summary={"delta": summary.get("delta"), "coverage": summary.get("coverage"),
-                     "seeds": res.get("seeds")},
-            evidence=ev,
-            meta={"epochs": int(C.CFG["stages"][stage]["epochs"]),
-                  "gate_rule": res.get("gate_rule"),
-                  **_decision_binding_meta(res, gi_after, stage, policy, ev=ev, extra=bind_extra)})
-        live_event("DECISION_PUBLISHED", candidate_id=cand["id"], stage=stage,
-                   code_sha=cand.get("candidate_sha"),
-                   evidence_commit=(dec.get("evidence_sync") or {}).get("commit"),
-                   outcome=dec.get("verdict"),
-                   details={"decision_id": dec.get("decision_id"),
-                            "gate_pass": dec.get("gate_pass")})
-    except Exception as exc:  # noqa: BLE001
-        log("live decision warning: %r" % (exc,))
-    if not dec or not dec.get("decision_id"):
-        log("%s decision for %s was NOT persisted; blocking promotion/finalization and retrying" % (stage, cand["id"]))
-        save_state(state)
-        time.sleep(_evidence_retry_sleep())
+            log("live decision warning: %r" % (exc,))
+            dec = None
+        if dec and dec.get("decision_id"):
+            break
+        log("%s decision for %s was NOT persisted; blocking promotion/finalization and retrying" % (stage, cid))
         cand["decision_persist_retries"] = int(cand.get("decision_persist_retries") or 0) + 1
         save_state(state)
         if cand["decision_persist_retries"] > 20:
-            raise RuntimeError("decision persist repeatedly failed for %s %s" % (cand["id"], stage))
-        return validate_loop(state, cand, stage)
-
+            raise RuntimeError("decision persist repeatedly failed for %s %s" % (cid, stage))
+        time.sleep(_evidence_retry_sleep())
+    if exp_rec is not None:
+        exp_rec["state"] = "GATE_EVALUATED"
     if stage == "30ep":
         if gi_after["verdict"] == R.STAGE_PASSED:
             cand["status"] = "stage200_running"
@@ -3711,8 +4004,8 @@ def validate_loop(state, cand, stage):
             save_state(state)
             write_candidate_report(cand)
             live_transition(state, "RUNNING_200EP")
-            live_event("CANDIDATE_PROMOTED", candidate_id=cand["id"], stage="30ep",
-                       code_sha=cand.get("candidate_sha"),
+            live_event("CANDIDATE_PROMOTED", candidate_id=cid, stage="30ep",
+                       code_sha=sha,
                        evidence_commit=ev.get("remote_commit"),
                        outcome=R.STAGE_PASSED,
                        details={"next_stage": "200ep",
@@ -3720,53 +4013,53 @@ def validate_loop(state, cand, stage):
                                 "vector": gi_after.get("vector") or {}})
             live_sync_candidate(cand, "200ep")
             live_card(cand)
-            log("candidate %s passed 30ep -> stage200" % cand["id"])
+            log("candidate %s passed 30ep -> stage200" % cid)
         else:
             cand["status"] = "stage30_failed"
             cand["failure_reason"] = "30ep confirmation gate failed: %s" % json.dumps(summary["delta"], sort_keys=True)
             cand["failure_context"] = "%s failed 30ep gate: deltas %s coverage %s reasons=%s" % (
-                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
+                cid, json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
                 "; ".join(gi_after["reasons"])[:400])
             _ln = _lane(state, _lane_of_candidate(state, cand))
-            _ln["last_failed_candidate"] = cand["id"]
+            _ln["last_failed_candidate"] = cid
             _ln["current_candidate"] = None
-            _ln["pending_postmortem"] = cand["id"]
+            _ln["pending_postmortem"] = cid
             _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
-            _lane_error_set(state, _lane_of_candidate(state, cand), cand["id"], "30ep",
+            _lane_error_set(state, _lane_of_candidate(state, cand), cid, "30ep",
                             R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
                             evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "30ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
             write_candidate_report(cand)
-            log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
-                      code_sha=cand.get("candidate_sha"), stage="30ep",
+            log_event(state, "candidate_algorithm_failed", candidate_id=cid,
+                      code_sha=sha, stage="30ep",
                       event_result=R.ALGORITHM_GATE_FAILED)
             live_transition(state, "CREATING_NEXT_CANDIDATE")
-            live_event("CANDIDATE_ARCHIVED", candidate_id=cand["id"], stage="30ep",
-                       code_sha=cand.get("candidate_sha"),
+            live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage="30ep",
+                       code_sha=sha,
                        evidence_commit=ev.get("remote_commit"),
                        outcome=R.ALGORITHM_GATE_FAILED,
                        details={"failure_reason": cand["failure_reason"],
                                 "deltas": summary["delta"], "coverage": summary["coverage"]})
             live_sync_candidate(cand, "30ep", error=cand["failure_reason"])
             live_card(cand)
-            log("candidate %s failed 30ep" % cand["id"])
+            log("candidate %s failed 30ep" % cid)
     else:
         if gi_after["verdict"] == R.STAGE_PASSED:
             cand["status"] = "accepted"
             _set_lane_state(state, _lane_of_candidate(state, cand), "IDLE")
             state["status"] = "ACCEPTED"
-            state["accepted"] = {"candidate_id": cand["id"], "sha": cand["candidate_sha"], "at": utc(),
+            state["accepted"] = {"candidate_id": cid, "sha": sha, "at": utc(),
                                  "vector": gi_after.get("vector")}
             save_state(state)
             write_candidate_report(cand)
-            log_event(state, "research_accepted", candidate_id=cand["id"],
-                      code_sha=cand.get("candidate_sha"), stage="200ep",
+            log_event(state, "research_accepted", candidate_id=cid,
+                      code_sha=sha, stage="200ep",
                       event_result=R.STAGE_PASSED, vector=gi_after.get("vector"))
             live_transition(state, "SUCCESS")
-            live_event("RESEARCH_ACCEPTED", candidate_id=cand["id"], stage="200ep",
-                       code_sha=cand.get("candidate_sha"),
+            live_event("RESEARCH_ACCEPTED", candidate_id=cid, stage="200ep",
+                       code_sha=sha,
                        evidence_commit=ev.get("remote_commit"),
                        outcome=R.STAGE_PASSED,
                        details={"accepted": True,
@@ -3778,38 +4071,38 @@ def validate_loop(state, cand, stage):
                                 "decision_id": (dec or {}).get("decision_id")})
             live_sync_candidate(cand, "200ep")
             live_card(cand)
-            log("RESEARCH_ACCEPTED: candidate %s sha=%s" % (cand["id"], cand["candidate_sha"]))
+            log("RESEARCH_ACCEPTED: candidate %s sha=%s" % (cid, sha))
         else:
             cand["status"] = "stage200_failed"
             cand["failure_reason"] = "200ep final acceptance failed: %s" % json.dumps(summary["delta"], sort_keys=True)
             cand["failure_context"] = "%s failed 200ep gate: deltas %s coverage %s reasons=%s" % (
-                cand["id"], json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
+                cid, json.dumps(summary["delta"], sort_keys=True), json.dumps(summary["coverage"]),
                 "; ".join(gi_after["reasons"])[:400])
             _ln = _lane(state, _lane_of_candidate(state, cand))
-            _ln["last_failed_candidate"] = cand["id"]
+            _ln["last_failed_candidate"] = cid
             _ln["current_candidate"] = None
-            _ln["pending_postmortem"] = cand["id"]
+            _ln["pending_postmortem"] = cid
             _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
-            _lane_error_set(state, _lane_of_candidate(state, cand), cand["id"], "200ep",
+            _lane_error_set(state, _lane_of_candidate(state, cand), cid, "200ep",
                             R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
                             evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "200ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
             write_candidate_report(cand)
-            log_event(state, "candidate_algorithm_failed", candidate_id=cand["id"],
-                      code_sha=cand.get("candidate_sha"), stage="200ep",
+            log_event(state, "candidate_algorithm_failed", candidate_id=cid,
+                      code_sha=sha, stage="200ep",
                       event_result=R.ALGORITHM_GATE_FAILED)
             live_transition(state, "CREATING_NEXT_CANDIDATE")
-            live_event("CANDIDATE_ARCHIVED", candidate_id=cand["id"], stage="200ep",
-                       code_sha=cand.get("candidate_sha"),
+            live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage="200ep",
+                       code_sha=sha,
                        evidence_commit=ev.get("remote_commit"),
                        outcome=R.ALGORITHM_GATE_FAILED,
                        details={"failure_reason": cand["failure_reason"],
                                 "deltas": summary["delta"], "coverage": summary["coverage"]})
             live_sync_candidate(cand, "200ep", error=cand["failure_reason"])
             live_card(cand)
-            log("candidate %s failed 200ep -> next candidate" % cand["id"])
+            log("candidate %s failed 200ep -> next candidate" % cid)
 
 
 def request_graceful_stop(lifecycle_dir, reason="user_requested_stop"):
@@ -3913,6 +4206,25 @@ def _enter_recovery_required(state, reason, audit=None):
     log("RECOVERY_REQUIRED: %s (auto-promotion disabled)" % reason)
 
 
+def _cancel_active_experiments_for_stop(state):
+    """Stop: cancel all active experiments and persist recovery facts."""
+    try:
+        sup = _supervisor()
+        for eid, rec in list((state.get("experiments") or {}).items()):
+            if not isinstance(rec, dict):
+                continue
+            if rec.get("state") in ("GATE_EVALUATED", "RESULT_INVALID", "CANCELLED",
+                                    "QUARANTINED", "TIMEOUT"):
+                continue
+            dead = sup.cancel(eid, grace=2.0)
+            rec["state"] = "CANCELLED"
+            rec["cancel_confirmed_dead"] = bool(dead)
+            rec["cancelled_utc"] = utc()
+        save_state(state)
+    except Exception as exc:  # noqa: BLE001
+        log("cancel active experiments warning: %r" % (exc,))
+
+
 def _step_lane(state, lane_id):
     """Advance one lane's candidate state machine by at most one non-blocking step.
 
@@ -3965,7 +4277,11 @@ def _step_lane(state, lane_id):
             cand["status"] = "new"
             save_state(state)
     elif st == "stage10_running":
-        run_stage10_verification(state, cand)
+        _eid = cand.get("active_experiment_id")
+        _rec = (state.get("experiments") or {}).get(_eid) if _eid else None
+        if not (isinstance(_rec, dict) and _rec.get("state") not in (
+                "GATE_EVALUATED", "RESULT_INVALID", "CANCELLED", "QUARANTINED", "TIMEOUT")):
+            _launch_stage10_experiment(state, cand)
     elif st == "stage10_verify_retry":
         ra = float(cand.get("retry_after_epoch") or 0)
         if ra > time.time():
@@ -3986,9 +4302,13 @@ def _step_lane(state, lane_id):
         cand["status"] = "stage10_verify_retry"
         save_state(state)
     elif st == "stage30_running":
-        validate_loop(state, cand, "30ep")
+        validate_step(state, cand, "30ep")
     elif st == "stage200_running":
-        validate_loop(state, cand, "200ep")
+        validate_step(state, cand, "200ep")
+    elif st == "experiment_quarantined":
+        state["status"] = "PAUSED_EXPERIMENT_QUARANTINED"
+        state["pause_reason"] = cand.get("failure_reason") or "experiment process state unknown (quarantined)"
+        save_state(state)
     elif st == "accepted":
         state["status"] = "ACCEPTED"
         live_transition(state, "SUCCESS")
@@ -4028,7 +4348,7 @@ def main():
             "pareto_archive": [], "evidence_archive": {},
             "next_index": 1, "current_candidate": None, "candidates": {}, "accepted": None,
             "lanes": {"A": _new_lane("A", enabled=True), "B": _new_lane("B", enabled=False)},
-            "controller_error": None, "main_loop_iteration": 0,
+            "controller_error": None, "main_loop_iteration": 0, "experiments": {},
         }
     else:
         state = migrate_state(state)
@@ -4121,6 +4441,7 @@ def main():
         # ---- Graceful session stop (SIGINT/SIGTERM or STOP_CONTROLLER file) ----
         stop_reason = _consume_stop_file()
         if _STOP_EVENT.is_set() or stop_reason:
+            _cancel_active_experiments_for_stop(state)
             state["status"] = "STOPPED_BY_SESSION"
             state["shutdown_reason"] = _STOP_REASON or stop_reason or "graceful_stop"
             live_transition(state, "STOPPED", force=True, detail={"reason": state["shutdown_reason"]})
@@ -4146,6 +4467,7 @@ def main():
         # ---- Brain control interface (simple polled local file) ----
         ctl_req = SM.read_brain_control(LIFECYCLE, C.CFG)
         if ctl_req.get("stop_requested") and state["status"] != "STOPPED_BY_BRAIN":
+            _cancel_active_experiments_for_stop(state)
             state["status"] = "STOPPED_BY_BRAIN"
             state["stop_reason"] = "brain stop_requested: %s" % (ctl_req.get("stop_reason") or "")
             live_transition(state, "STOPPED", detail={"reason": "brain_stop"})
@@ -4194,6 +4516,10 @@ def main():
         try:
             state["main_loop_iteration"] = int(state.get("main_loop_iteration") or 0) + 1
             state["main_loop_last_iter_utc"] = utc()
+            try:
+                _poll_experiments(state)
+            except Exception as exc:  # noqa: BLE001
+                log("experiment poll warning: %r" % (exc,))
             for _lid in _lane_ids(state):
                 if _step_lane(state, _lid):
                     stepped = True

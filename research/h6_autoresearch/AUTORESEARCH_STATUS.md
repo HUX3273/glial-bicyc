@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T15:06:29Z
+Generated (snapshot): 2026-12-25T15:07:47Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `ffcdce99ed2e46f78c7fe65a683fa93f` |
+| controller_run_id | `5327cc98f3ca4cb3bad1607346eb1f65` |
 | controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-25T15:06:29Z |
+| heartbeat_utc | 2026-12-25T15:07:47Z |
 | heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c147306709bf` |
+| last_verified_live_commit (previous) | `56ccbbd72335` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -57,7 +57,6 @@ Generated (snapshot): 2026-12-25T15:06:29Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
@@ -65,6 +64,7 @@ Generated (snapshot): 2026-12-25T15:06:29Z
 | C039 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C040 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C041 | open_direction | agent_waiting | - | - | - |  |
+| C042 | open_direction | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -129,22 +129,22 @@ Generated (snapshot): 2026-12-25T15:06:29Z
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 | D0051 | 2026-12-25T07:21:33Z | C040 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3dea9c09ec4e` |
 
-## Latest events (last 12 of 2763)
+## Latest events (last 12 of 2774)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17185 | 2026-12-25T07:21:33Z | CANDIDATE_ARCHIVED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17186 | 2026-12-25T07:21:55Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
-| 17187 | 2026-12-25T07:21:55Z | STATE_TRANSITION | C040 | 10ep | None | DESIGNING_CANDIDATE |
-| 17188 | 2026-12-25T07:21:55Z | STATE_TRANSITION | C040 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17189 | 2026-12-25T07:21:55Z | CANDIDATE_CREATED | C041 | 10ep | None | created |
-| 17190 | 2026-12-25T07:21:58Z | EVOLVE_TASK_QUEUED | C041 | 10ep | None | WAITING |
-| 17191 | 2026-12-25T07:22:20Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
-| 17192 | 2026-12-25T07:22:20Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
-| 17193 | 2026-12-25T08:14:54Z | LIVE_SYNC_PENDING | C041 | 10ep | None | SYNC_PENDING |
-| 17194 | 2026-12-25T08:17:20Z | LIVE_SYNC_VERIFIED | C041 | 10ep | None | SYNCED |
-| 17195 | 2026-12-25T15:06:29Z | STATE_TRANSITION | C041 | 10ep | None | RECOVERING |
 | 17196 | 2026-12-25T15:06:29Z | CONTROLLER_STARTED | C041 | 10ep | None | RECOVERING |
+| 17197 | 2026-12-25T15:06:32Z | STATE_TRANSITION | C041 | 10ep | None | IDLE |
+| 17198 | 2026-12-25T15:06:37Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
+| 17199 | 2026-12-25T15:06:40Z | EVOLVE_TASK_QUEUED | C041 | 10ep | None | WAITING |
+| 17200 | 2026-12-25T15:06:42Z | STATE_TRANSITION | C041 | 10ep | None | DESIGNING_CANDIDATE |
+| 17201 | 2026-12-25T15:06:42Z | STATE_TRANSITION | C041 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 17202 | 2026-12-25T15:06:42Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
+| 17203 | 2026-12-25T15:07:13Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
+| 17204 | 2026-12-25T15:07:14Z | STATE_TRANSITION | C041 | 10ep | None | STOPPED |
+| 17205 | 2026-12-25T15:07:14Z | CONTROLLER_STOPPED | C041 | 10ep | None | STOPPED |
+| 17206 | 2026-12-25T15:07:47Z | STATE_TRANSITION | C041 | 10ep | None | RECOVERING |
+| 17207 | 2026-12-25T15:07:47Z | CONTROLLER_STARTED | C041 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

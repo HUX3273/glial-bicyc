@@ -40,7 +40,7 @@
  },
  "completed_cells": 2,
  "controller_error": null,
- "controller_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
+ "controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "controller_status": "RECOVERING",
  "current_candidate": "C041",
  "current_cell_status": "ARCHIVED",
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-25T15:06:29Z",
+ "heartbeat_utc": "2026-12-25T15:07:47Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -61,7 +61,7 @@
    "current_stage": null,
    "enabled": true,
    "error": null,
-   "evolve_task_id": "evolve_C041_01_7a4f055c",
+   "evolve_task_id": "evolve_C041_01_ec750c39",
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C040",
@@ -113,9 +113,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T15:06:30Z",
+ "last_updated_utc": "2026-12-25T15:07:48Z",
  "last_verified_evidence_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
- "last_verified_live_commit": "c147306709bfdd498c476224b4d904d4195e146e",
+ "last_verified_live_commit": "56ccbbd72335f62567654d0499bc93ada7b8882c",
  "last_verified_sync_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -123,11 +123,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
- "predecessor_run_id": "5bc3f61da2164e4d83a1d792871573eb",
+ "predecessor_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
  "schema_version": 1,
- "snapshot_controller_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
- "snapshot_event_seq": 17196,
- "snapshot_seq": 1541,
+ "snapshot_controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
+ "snapshot_event_seq": 17207,
+ "snapshot_seq": 1543,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T16:19:55Z
+Generated (snapshot): 2026-12-25T16:20:50Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5327cc98f3ca4cb3bad1607346eb1f65` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T16:18:21Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-25T16:19:51Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ca6a5182c8c5` |
+| last_verified_live_commit (previous) | `1c34f39a8569` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -129,13 +129,10 @@ Generated (snapshot): 2026-12-25T16:19:55Z
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 | D0051 | 2026-12-25T07:21:33Z | C040 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3dea9c09ec4e` |
 
-## Latest events (last 12 of 2786)
+## Latest events (last 12 of 2789)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17208 | 2026-12-25T15:07:51Z | STATE_TRANSITION | C041 | 10ep | None | IDLE |
-| 17209 | 2026-12-25T15:07:51Z | STATE_TRANSITION | C041 | 10ep | None | DESIGNING_CANDIDATE |
-| 17210 | 2026-12-25T15:07:51Z | STATE_TRANSITION | C041 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17211 | 2026-12-25T15:07:51Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
 | 17212 | 2026-12-25T15:52:57Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
 | 17213 | 2026-12-25T16:19:28Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
@@ -145,6 +142,9 @@ Generated (snapshot): 2026-12-25T16:19:55Z
 | 17217 | 2026-12-25T16:19:55Z | CELL_STARTED | C041 | 10ep | P0_s0 | RUNNING |
 | 17218 | 2026-12-25T16:19:55Z | CELL_QUEUED | C041 | 10ep | P3_s0 | QUEUED |
 | 17219 | 2026-12-25T16:19:55Z | CELL_STARTED | C041 | 10ep | P3_s0 | RUNNING |
+| 17220 | 2026-12-25T16:20:00Z | STATE_TRANSITION | C041 | 10ep | None | RUNNING_10EP |
+| 17221 | 2026-12-25T16:20:00Z | STAGE_STARTED | C041 | 10ep | None | RUNNING |
+| 17222 | 2026-12-25T16:20:06Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

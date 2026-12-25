@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
- "candidate_direction": "Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old",
- "candidate_hypothesis": "Old-class retention failure in H6 is driven by a codomain/metric mismatch in prototype estimation: the canonical readout compares L2-normalized feature directions u_i = Y_i/||Y_i|| against a unit prototype m_c with squared chordal distance, so the optimal single prototype direction is the spherical Frechet mean m* = normalize(mean_i u_i), not normalize(mean_i Y_i). The stored Euclidean pushforward mean of the QMC cloud weight high-norm quadrature points, and H6 systematically inflates radial dispersion through loss_ac's variance floor, the nonlinear boundary MLP and multi-hop covariance trace growth (C015 30ep: P0 2.2x, P3 6.1x). The resulting prototype-direction bias accumulates over hops for early and mid old classes and degrades argmin margins, producing the retention-limited thin-tail failures on P3; replacing the Euclidean mean by the spherical Frechet mean direction of the mapped cloud (norm preserved, cloud and covariances untouched) removes the radial-norm weighting and makes the stored prototype the exact optimum of the readout's chordal geometry.",
+ "candidate_code_sha": "6363456743f9af3b463bdd3808fd7addaac9eec6",
+ "candidate_direction": "Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n",
+ "candidate_hypothesis": "The frozen LEBT new-to-old objective L_new2old = MSE(D_g(z_new), z_old) penalises the raw coordinate difference between current backbone features z_new and frozen old-model features z_old, so a large part of the penalised difference is a global affine frame motion z_new ~ R(z_old) that prototype transport already reproduces and that is readout-neutral on L2-normalized features. This stale-frame coordinate pull suppresses late-task feature deformation needed for new-class acquisition (the C015 newest-task deficits), while C045's blanket removal of the D_g feature-gradient bypass freed all pointwise deformation and produced post-introduction drift on multi-hop P3 tasks. AFQC instead decomposes the boundary feature change into a closed-form ridge-affine frame map R(z_old) and a non-affine residual: backbone features are anchored to their current-frame affine-transported old features R(z_old), the D network is trained on detached features to keep its parameter trajectory, and global affine frame motion (rotation, anisotropic scaling, translation, radial rescaling) incurs zero feature penalty while non-affine deformation remains penalised.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
-    "updated_utc": "2026-12-25T22:22:29Z"
+    "trial_sha": "6363456743f9af3b463bdd3808fd7addaac9eec6",
+    "updated_utc": "2026-12-25T22:19:35Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,23 +33,23 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
-    "updated_utc": "2026-12-25T22:22:29Z"
+    "trial_sha": "6363456743f9af3b463bdd3808fd7addaac9eec6",
+    "updated_utc": "2026-12-25T22:19:35Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4041c029bd8669939c56ff9b5b8435a796312323:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git aeb6a5d00347778b1ce7de176727506fd1fdd355:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C048",
+ "current_candidate": "C047",
  "current_cell_status": "COMPLETED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d31a8152278256d3e872b106544b531ba6d04495:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1a6196ca8b777701cd0f35a6ebffcd6d17fcb071:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-25T22:32:37Z",
+ "heartbeat_utc": "2026-12-25T22:34:37Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
-      "updated_utc": "2026-12-25T22:22:29Z"
+      "trial_sha": "6363456743f9af3b463bdd3808fd7addaac9eec6",
+      "updated_utc": "2026-12-25T22:19:35Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,25 +75,25 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
-      "updated_utc": "2026-12-25T22:22:29Z"
+      "trial_sha": "6363456743f9af3b463bdd3808fd7addaac9eec6",
+      "updated_utc": "2026-12-25T22:19:35Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C048",
+   "current_candidate": "C047",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": {
-    "candidate_id": "C048",
+    "candidate_id": "C047",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
-    "message": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d31a8152278256d3e872b106544b531ba6d04495:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+    "message": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1a6196ca8b777701cd0f35a6ebffcd6d17fcb071:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
     "stage": "10ep",
-    "timestamp": "2026-12-25T22:32:31Z"
+    "timestamp": "2026-12-25T22:34:43Z"
    },
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
@@ -143,11 +143,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T22:33:01Z",
+ "last_updated_utc": "2026-12-25T22:34:52Z",
  "last_verified_evidence_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
  "last_verified_live_commit": "6f526490e971d3cdb2a9fb6b6a1285ce4dbf1198",
  "last_verified_sync_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4041c029bd8669939c56ff9b5b8435a796312323:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git aeb6a5d00347778b1ce7de176727506fd1fdd355:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -156,8 +156,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17502,
- "snapshot_seq": 2064,
+ "snapshot_event_seq": 17514,
+ "snapshot_seq": 2065,
  "stage_seed_policy": {
   "10ep": [
    0

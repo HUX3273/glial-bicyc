@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T20:54:25Z
+Generated (snapshot): 2026-12-25T20:56:08Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T20:54:25Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T20:54:03Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T20:55:03Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `427da3aa8926` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `9bb4c200151f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 35944b0a2ac5c64c30d3e9a5564fe948b7bdd390:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -137,11 +137,10 @@ Generated (snapshot): 2026-12-25T20:54:25Z
 | D0056 | 2026-12-25T20:05:12Z | C046 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b7e337313742` |
 | D0057 | 2026-12-25T20:06:58Z | C045 | 10ep | ALGORITHM_GATE_FAILED | 5 | `7c62d8027fae` |
 
-## Latest events (last 12 of 2972)
+## Latest events (last 12 of 2973)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17394 | 2026-12-25T20:06:58Z | STATE_TRANSITION | C045 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17395 | 2026-12-25T20:06:58Z | CANDIDATE_ARCHIVED | C045 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17396 | 2026-12-25T20:07:24Z | RESEARCH_MEMORY_SYNCED | C045 | 10ep | None | SYNCED |
 | 17397 | 2026-12-25T20:07:25Z | STATE_TRANSITION | C045 | 10ep | None | DESIGNING_CANDIDATE |
@@ -153,6 +152,7 @@ Generated (snapshot): 2026-12-25T20:54:25Z
 | 17403 | 2026-12-25T20:20:56Z | EVOLVE_TASK_WAITING | C047 | 10ep | None | WAITING |
 | 17404 | 2026-12-25T20:37:56Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
 | 17405 | 2026-12-25T20:39:28Z | LIVE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17406 | 2026-12-25T20:56:08Z | LIVE_SYNC_VERIFIED | C047 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

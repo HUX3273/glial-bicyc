@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T22:30:46Z
+Generated (snapshot): 2026-12-25T22:32:38Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-25T22:30:46Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-25T22:29:07Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T22:31:07Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `6f526490e971` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4eacab5880e8dc9b8518a65f8c2fca509c393474:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4041c029bd8669939c56ff9b5b8435a796312323:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e9d873c28a7718d666f2ecd801bb085e7482d2c6:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d31a8152278256d3e872b106544b531ba6d04495:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -45,7 +45,7 @@ Generated (snapshot): 2026-12-25T22:30:46Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C048 | 10ep | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e9d873c28a7718d666f2ecd801bb085e74 |
+| A | True | 10EP | C048 | 10ep | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d31a8152278256d3e872b106544b531ba6 |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -139,22 +139,22 @@ Generated (snapshot): 2026-12-25T22:30:46Z
 | D0056 | 2026-12-25T20:05:12Z | C046 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b7e337313742` |
 | D0057 | 2026-12-25T20:06:58Z | C045 | 10ep | ALGORITHM_GATE_FAILED | 5 | `7c62d8027fae` |
 
-## Latest events (last 12 of 3061)
+## Latest events (last 12 of 3069)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17483 | 2026-12-25T22:29:09Z | EVIDENCE_SYNC_PENDING | C048 | 10ep | None | SYNC_PENDING |
-| 17484 | 2026-12-25T22:29:13Z | RESEARCH_MEMORY_SYNCED | C048 | 10ep | None | SYNCED |
-| 17485 | 2026-12-25T22:29:17Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
-| 17486 | 2026-12-25T22:29:22Z | EVIDENCE_LOCAL_VALIDATED | C047 | 10ep | None | LOCAL_VALIDATED |
-| 17487 | 2026-12-25T22:29:38Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17488 | 2026-12-25T22:29:38Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
-| 17489 | 2026-12-25T22:29:43Z | EVIDENCE_GENERATING | C048 | 10ep | None | GENERATING |
-| 17490 | 2026-12-25T22:29:47Z | EVIDENCE_LOCAL_VALIDATED | C048 | 10ep | None | LOCAL_VALIDATED |
 | 17491 | 2026-12-25T22:30:39Z | EVIDENCE_SYNC_PENDING | C048 | 10ep | None | SYNC_PENDING |
 | 17492 | 2026-12-25T22:30:39Z | EVIDENCE_SYNC_PENDING | C048 | 10ep | None | SYNC_PENDING |
 | 17493 | 2026-12-25T22:30:43Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
 | 17494 | 2026-12-25T22:30:46Z | EVIDENCE_LOCAL_VALIDATED | C047 | 10ep | None | LOCAL_VALIDATED |
+| 17495 | 2026-12-25T22:31:34Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17496 | 2026-12-25T22:31:34Z | EVIDENCE_SYNC_PENDING | C047 | 10ep | None | SYNC_PENDING |
+| 17497 | 2026-12-25T22:31:38Z | EVIDENCE_GENERATING | C048 | 10ep | None | GENERATING |
+| 17498 | 2026-12-25T22:31:42Z | EVIDENCE_LOCAL_VALIDATED | C048 | 10ep | None | LOCAL_VALIDATED |
+| 17499 | 2026-12-25T22:32:31Z | EVIDENCE_SYNC_PENDING | C048 | 10ep | None | SYNC_PENDING |
+| 17500 | 2026-12-25T22:32:31Z | EVIDENCE_SYNC_PENDING | C048 | 10ep | None | SYNC_PENDING |
+| 17501 | 2026-12-25T22:32:35Z | EVIDENCE_GENERATING | C047 | 10ep | None | GENERATING |
+| 17502 | 2026-12-25T22:32:38Z | EVIDENCE_LOCAL_VALIDATED | C047 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

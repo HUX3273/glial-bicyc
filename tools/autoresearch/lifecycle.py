@@ -4222,6 +4222,32 @@ def _sib_active_handles(state, cands, return_dirty=False):
     return out
 
 
+def _spawn_async_worktree_cleanup(path, cand=None):
+    """Fire-and-forget detached git worktree removal (never blocks main loop).
+
+    Windows full worktree deletion can take >20s; run it in a detached helper
+    process.  Caller marks state; failures leave the directory for later prune.
+    """
+    try:
+        p = str(path)
+        if not p:
+            return False
+        if not pathlib.Path(p).is_dir():
+            if isinstance(cand, dict):
+                cand["experiment_worktree_cleaned_utc"] = utc()
+            return True
+        subprocess.Popen(["git", "worktree", "remove", "--force", p], cwd=str(ROOT),
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, creationflags=NO_WINDOW,
+                         start_new_session=True)
+        if isinstance(cand, dict):
+            cand["experiment_worktree_cleanup_spawned_utc"] = utc()
+        return True
+    except Exception as exc:
+        log("async worktree cleanup spawn warning: %r" % (exc,))
+        return False
+
+
 def _step_sibling_group(state, lane_id):
     """Non-blocking per-lane sibling scheduler with per-candidate single-flight.
 
@@ -4306,12 +4332,11 @@ def _step_sibling_group(state, lane_id):
             _ewt = _c.get("experiment_worktree")
             if _ewt and not any(h.get("state") not in _EXP_TERMINAL_STATES and h.get("exp_worktree") == _ewt
                                 for h in (state.get("experiments") or {}).values() if isinstance(h, dict)):
-                _remove_worktree(pathlib.Path(_ewt))
-                if not pathlib.Path(_ewt).is_dir():
-                    _c["experiment_worktree_cleaned_utc"] = utc()
+                _spawn_async_worktree_cleanup(_ewt, _c)
             for _h in (state.get("experiments") or {}).values():
                 if isinstance(_h, dict) and _h.get("exp_worktree") == _ewt:
-                    _cleanup_experiment_worktree(_h, remove_now=True)
+                    _cleanup_experiment_worktree(_h, remove_now=False)
+                    _h["exp_worktree_cleanup_deferred_utc"] = utc()
         ln["last_sibling_group"] = dict(g, summary=summary, finished_utc=utc())
         ln.pop("sibling_group", None)
         ln["current_candidate"] = None

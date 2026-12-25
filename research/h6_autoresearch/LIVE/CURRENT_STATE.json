@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "63e18f45e3e73aa5ff6a57f4a45bc8b8c64af229",
- "candidate_direction": "C/transport_composition: variance-unbiased transport-map fitting",
- "candidate_hypothesis": "边界 transport-adapter 的目标把点态搬运回归 MSE(A_g(z_old),z_new) 与表示反坍缩 alpha*loss_ac 混在一起；后者的 Cholesky 方差地板在与搬运目标无关的方向上向上推映射方差，并经多边界组合放大为旧类相关形 R_c 的漂移。C015 30ep 的 within-trace 增长 P0 2.2x、P3 6.1x 与旧类 SNR 减半是该通道的线索。C042 假设：只在两个 transport-adapter 拟合循环中移除 loss_ac，同时保留 pair MSE、affine support、QMC-GC 非线性 pushforward 和 cov(Y) 写入，可获得方差更无偏的搬运映射，从而改善 P0/P3 逐任务覆盖和长程保持。",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T16:53:36Z"
+    "state": "ARCHIVED",
+    "trial_sha": "c5e63369d135c5cd19f61a1c208b30d7c2d741d3",
+    "updated_utc": "2026-12-25T20:06:58Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,67 +32,40 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T16:53:36Z"
+    "state": "ARCHIVED",
+    "trial_sha": "c5e63369d135c5cd19f61a1c208b30d7c2d741d3",
+    "updated_utc": "2026-12-25T20:06:58Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_625e41cb failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C042",
- "current_cell_status": "RUNNING",
- "current_error": "git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_625e41cb failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "current_protocol": "P0",
+ "completed_cells": 2,
+ "controller_error": "live branch autoresearch-live conflict: remote=3b9e2ef74421 local=9abd7dbee6d1 expected_verified=f70b48b566e1 (single-writer violated)",
+ "controller_run_id": "c59745de6e954073a97231886b104f1e",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C047",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "live branch autoresearch-live conflict: remote=3b9e2ef74421 local=9abd7dbee6d1 expected_verified=f70b48b566e1 (single-writer violated)",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T17:15:24Z",
+ "heartbeat_utc": "2026-12-25T20:28:31Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-25T16:53:36Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-25T16:53:36Z"
-     }
-    }
-   },
+   "cells": {},
    "completed_cells": 0,
-   "current_candidate": "C042",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_candidate": "C047",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
-   "evolve_task_id": "evolve_C041_01_ec750c39",
+   "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
    "last_stage_gate": null,
-   "pending_postmortem": "C040",
-   "state": "10EP",
+   "pending_postmortem": "C042",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -119,38 +92,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-25T16:53:36Z",
-  "candidate": "C041",
-  "decision_id": "D0052",
-  "evidence_commit": "1d918749d21e7b80f6a275c8cd8e35aa0056aed2",
+  "at": "2026-12-25T20:06:58Z",
+  "candidate": "C045",
+  "decision_id": "D0057",
+  "evidence_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.5685357142857228,
-   "P0.d_A_last": 1.2099999999999973,
-   "P0.d_F_last": 1.2699999999999996,
-   "P3.d_A_inc": 0.9235241443283257,
-   "P3.d_A_last": 1.7300000000000004,
-   "P3.d_F_last": 0.41999999999999993
+   "P0.d_A_inc": 0.5261865079365116,
+   "P0.d_A_last": 1.6999999999999993,
+   "P0.d_F_last": 1.1400000000000006,
+   "P3.d_A_inc": 0.9559718032225781,
+   "P3.d_A_last": 1.6199999999999992,
+   "P3.d_F_last": -1.0
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T17:15:35Z",
- "last_verified_evidence_commit": "1d918749d21e7b80f6a275c8cd8e35aa0056aed2",
+ "last_updated_utc": "2026-12-25T20:28:56Z",
+ "last_verified_evidence_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
  "last_verified_live_commit": "f70b48b566e11fadc67fa691a83ea2557c337898",
- "last_verified_sync_commit": "1d918749d21e7b80f6a275c8cd8e35aa0056aed2",
- "live_sync_error": "git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_625e41cb failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "last_verified_sync_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
+ "live_sync_error": "live branch autoresearch-live conflict: remote=3b9e2ef74421 local=9abd7dbee6d1 expected_verified=f70b48b566e1 (single-writer violated)",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
- "predecessor_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
+ "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
- "snapshot_controller_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
- "snapshot_event_seq": 17250,
- "snapshot_seq": 1614,
+ "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
+ "snapshot_event_seq": 17403,
+ "snapshot_seq": 1966,
  "stage_seed_policy": {
   "10ep": [
    0

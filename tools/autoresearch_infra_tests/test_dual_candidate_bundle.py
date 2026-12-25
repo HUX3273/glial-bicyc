@@ -518,7 +518,7 @@ class DualCandidateBundleTests(unittest.TestCase):
             "(d/'result.json').write_text(json.dumps({'ok':False,'head':sys.argv[2],'stage':'10ep','marker':sleep_s}),encoding='utf-8')"
         )
         def slow_fast_cmd(cand, stage, policy_hint=None, root_dir=None):
-            slp = "3.0" if cand.get("sibling_role") == "A" else "0.5"
+            slp = "8.0" if cand.get("sibling_role") == "A" else "0.3"
             return [sys.executable, "-c", script, slp, cand["candidate_sha"]]
         L._experiment_command = slow_fast_cmd
         calls_a = []
@@ -574,10 +574,12 @@ class DualCandidateBundleTests(unittest.TestCase):
         self.assertGreater(float(owner_cand.get("retry_after_epoch") or 0), time.time(),
                            "exception path must set future retry_after_epoch backoff")
         # Attempting immediate launch must be blocked by single-flight/backoff
-        n_before = len(st["experiments"])
+        owner_handles_before = len([h for h in st["experiments"].values() if h.get("candidate_id") == owner_cand["id"]])
         L._step_lane(st, "A")
         if owner_cand.get("status") == "stage10_verify_retry":
-            self.assertEqual(len(st["experiments"]), n_before, "must not relaunch before backoff expires")
+            owner_handles_after = len([h for h in st["experiments"].values() if h.get("candidate_id") == owner_cand["id"]])
+            self.assertEqual(owner_handles_after, owner_handles_before,
+                             "owner candidate must not relaunch before backoff expires (sibling may proceed)")
         L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
 
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T17:01:19Z
+Generated (snapshot): 2026-12-25T17:02:20Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-25T17:01:19Z
 |---|---|
 | controller_run_id | `5327cc98f3ca4cb3bad1607346eb1f65` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-25T17:00:23Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T17:01:53Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `1fef652e70e5` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_e2e18403 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
+| current_error (lane A mirror) | git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_e2e18403 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -130,11 +132,10 @@ Generated (snapshot): 2026-12-25T17:01:19Z
 | D0051 | 2026-12-25T07:21:33Z | C040 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3dea9c09ec4e` |
 | D0052 | 2026-12-25T16:53:36Z | C041 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1d918749d21e` |
 
-## Latest events (last 12 of 2814)
+## Latest events (last 12 of 2815)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17236 | 2026-12-25T16:53:36Z | GATE_FAILED | C041 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17237 | 2026-12-25T16:53:36Z | STATE_TRANSITION | C041 | 10ep | None | EVALUATING_10EP_GATE |
 | 17238 | 2026-12-25T16:53:36Z | STATE_TRANSITION | C041 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17239 | 2026-12-25T16:53:36Z | CANDIDATE_ARCHIVED | C041 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -146,6 +147,7 @@ Generated (snapshot): 2026-12-25T17:01:19Z
 | 17245 | 2026-12-25T16:53:43Z | STATE_TRANSITION | C042 | 10ep | None | RUNNING_10EP |
 | 17246 | 2026-12-25T16:53:43Z | STAGE_STARTED | C042 | 10ep | None | RUNNING |
 | 17247 | 2026-12-25T16:54:14Z | RESEARCH_MEMORY_SYNCED | C042 | 10ep | None | SYNCED |
+| 17248 | 2026-12-25T17:03:15Z | LIVE_SYNC_PENDING | C042 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

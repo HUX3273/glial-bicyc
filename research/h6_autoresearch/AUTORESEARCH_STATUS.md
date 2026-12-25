@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T02:56:33Z
+Generated (snapshot): 2026-12-25T02:58:36Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T02:56:33Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T02:55:55Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T02:57:25Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `0c473db0ff5d` |
+| last_verified_live_commit (previous) | `2ff76ea903bc` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -27,8 +27,8 @@ Generated (snapshot): 2026-12-25T02:56:33Z
 |---|---|
 | current_candidate | **C037** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `d7aef4ab181d619e3519b168532bf6148a91dcdd` |
+| direction / hypothesis | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum / A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. A |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T02:56:33Z
 | C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
-| C037 | a_map_continuity | agent_waiting | - | - | - |  |
+| C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -117,14 +117,10 @@ Generated (snapshot): 2026-12-25T02:56:33Z
 | D0046 | 2026-12-25T01:02:53Z | C036 | 10ep | STAGE_PASSED | 6 | `e140d6b95079` |
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 
-## Latest events (last 12 of 2612)
+## Latest events (last 12 of 2616)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17034 | 2026-12-25T01:55:06Z | GATE_FAILED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 17035 | 2026-12-25T01:55:06Z | DECISION_PUBLISHED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 17036 | 2026-12-25T01:55:06Z | STATE_TRANSITION | C036 | 30ep | None | CREATING_NEXT_CANDIDATE |
-| 17037 | 2026-12-25T01:55:06Z | CANDIDATE_ARCHIVED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17038 | 2026-12-25T01:55:24Z | RESEARCH_MEMORY_SYNCED | C036 | 30ep | None | SYNCED |
 | 17039 | 2026-12-25T01:55:24Z | STATE_TRANSITION | C036 | 30ep | None | DESIGNING_CANDIDATE |
 | 17040 | 2026-12-25T01:55:24Z | STATE_TRANSITION | C036 | 30ep | None | IMPLEMENTING_CANDIDATE |
@@ -133,6 +129,10 @@ Generated (snapshot): 2026-12-25T02:56:33Z
 | 17043 | 2026-12-25T01:55:43Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
 | 17044 | 2026-12-25T01:55:43Z | EVOLVE_TASK_WAITING | C037 | 10ep | None | WAITING |
 | 17045 | 2026-12-25T02:17:26Z | EVOLVE_TASK_WAITING | C037 | 10ep | None | WAITING |
+| 17046 | 2026-12-25T02:58:03Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
+| 17047 | 2026-12-25T02:58:03Z | POSTMORTEM_RECORDED | C036 | 30ep | None | KNOWLEDGE_APPENDED |
+| 17048 | 2026-12-25T02:58:03Z | AGENT_OUTPUT_RECEIVED | C037 | 10ep | None | structured_output |
+| 17049 | 2026-12-25T02:58:36Z | CANDIDATE_CODE_COMMITTED | C037 | 10ep | None | IMPLEMENTATION_READY |
 
 ## Next planned transition / notes
 

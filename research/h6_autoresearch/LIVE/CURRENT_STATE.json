@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "d7aef4ab181d619e3519b168532bf6148a91dcdd",
+ "candidate_direction": "A/a_map_continuity: curvature-only second-moment continuity with fresh momentum",
+ "candidate_hypothesis": "A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. Applying a per-tensor-relative gain bounded in (0,2] to freshly initialized heavy-ball momentum should reduce anisotropic boundary-composition damage and improve old-task coverage without the stale-momentum and global-dose failures of prior candidates.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -74,7 +74,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T02:57:25Z",
+ "heartbeat_utc": "2026-12-25T02:58:25Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -98,9 +98,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T02:57:33Z",
+ "last_updated_utc": "2026-12-25T02:58:37Z",
  "last_verified_evidence_commit": "2952f13c1781a45ee49860056b5ef8cf67695a21",
- "last_verified_live_commit": "0c473db0ff5dc25e513c4b6056534547bab56af0",
+ "last_verified_live_commit": "2ff76ea903bc3dad28ee9259839b5f319d4b8086",
  "last_verified_sync_commit": "2952f13c1781a45ee49860056b5ef8cf67695a21",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -111,8 +111,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 17045,
- "snapshot_seq": 1306,
+ "snapshot_event_seq": 17049,
+ "snapshot_seq": 1307,
  "stage_seed_policy": {
   "10ep": [
    0

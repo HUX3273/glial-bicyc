@@ -704,9 +704,12 @@ class ExperimentSupervisor:
         lf.write("CMD: %s\n" % json.dumps(spec.get("cmd"), ensure_ascii=False))
         lf.flush()
         try:
+            env = dict(os.environ)
+            env.update(spec.get("env") or {})
+            env.setdefault("PYTHONIOENCODING", "utf-8")
             proc = subprocess.Popen(
                 spec["cmd"], cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf,
-                stderr=subprocess.STDOUT,
+                stderr=subprocess.STDOUT, env=env,
                 creationflags=(NO_WINDOW | CREATE_NEW_PROCESS_GROUP) if os.name == "nt" else 0,
                 start_new_session=(os.name != "nt"))
         except Exception as exc:

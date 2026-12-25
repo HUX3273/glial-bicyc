@@ -64,7 +64,8 @@ import state_machine as SM  # noqa: E402
 import native_agent as NA  # noqa: E402
 import session_agent as SA  # noqa: E402
 import research_memory as RM  # noqa: E402
-import experiment_supervisor as ES  # noqa: E402
+import experiment_supervisor as ES
+import gpu_check as GC  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -77,6 +78,7 @@ PY = sys.executable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 LIVE = None  # explicit state machine + GitHub live observation interface
 _SUPERVISOR = None  # async ExperimentSupervisor (Stage 1C)
+_GPU_PROBE_RUN_CMD = None  # test/staging nvidia-smi command injection hook
 ACTIVE_STATE = None  # lifecycle state dict currently managed by this process
 _PUBLISH_WAKE = threading.Event()
 _PUBLISH_STOP = threading.Event()
@@ -2567,6 +2569,8 @@ def _deactivate_experiment(state, cand, exp_rec, terminal_state=None):
         exp_rec["state"] = terminal_state
     if isinstance(cand, dict) and eid and cand.get("active_experiment_id") == eid:
         cand.pop("active_experiment_id", None)
+        cand.pop("_assigned_gpu_index", None)
+        cand.pop("waiting_resource_reason", None)
     lid = (exp_rec or {}).get("lane_id") or (_lane_of_candidate(state, cand) if cand else "A")
     try:
         ln = _lane(state, lid)
@@ -2682,7 +2686,35 @@ def _fact_intent_fields(fact):
     return {k: fact.get(k) for k in keys if k in fact}
 
 
-def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
+def _gpu_capacity_gate(state, cand, stage):
+    """Minimal Host Executor GPU idle/memory/disk check before experiment launch.
+
+    When policy enabled and no capacity: candidate keeps its stage_*_running
+    status (NOT failed) and gets retry_after_epoch for queued retry.
+    Returns (allowed_bool, evaluation_dict_or_None).
+    """
+    pol = GC.merged_policy(C.CFG)
+    if not pol.get("enabled"):
+        return True, None
+    ra = float(cand.get("retry_after_epoch") or 0)
+    if ra > time.time():
+        return False, {"allow_launch": False, "reason": "backoff_wait"}
+    ev = GC.evaluate_capacity(state, policy=pol, disk_path=str(ROOT),
+                              run_cmd=_GPU_PROBE_RUN_CMD)
+    if not ev.get("allow_launch"):
+        cand["waiting_resource_reason"] = ev.get("reason")
+        cand["retry_after_epoch"] = time.time() + float(pol.get("retry_poll_seconds", 20))
+        cand["updated_at"] = utc()
+        log("%s queued for resource (%s); retry in %ss" % (
+            cand.get("id"), ev.get("reason"), pol.get("retry_poll_seconds", 20)))
+        save_state(state)
+        return False, ev
+    cand.pop("waiting_resource_reason", None)
+    cand.pop("retry_after_epoch", None)
+    return True, ev
+
+
+def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=None):
     """Create a persistent Experiment Handle (launch intent) and start asynchronously.
 
     The intent record is committed to disk BEFORE spawning the subprocess, and
@@ -2735,8 +2767,15 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1):
         return rec
     rec["state"] = "RESOURCE_GRANTED"
     save_state(state)
+    if gpu_info and gpu_info.get("gpu"):
+        g = gpu_info["gpu"]
+        rec["assigned_gpu_index"] = g.get("index")
+        rec["assigned_gpu_uuid"] = g.get("uuid")
+        save_state(state)
     spec = {"experiment_id": exp_id, "cmd": _experiment_command(cand, stage, policy_hint),
             "cwd": str(ROOT), "log_path": str(log_path), "intent": dict(rec)}
+    if gpu_info and gpu_info.get("gpu"):
+        spec["env"] = {"CUDA_VISIBLE_DEVICES": str(gpu_info["gpu"].get("index"))}
     try:
         handle = _supervisor().start(spec)
         rec["pid"] = handle.get("pid")
@@ -2788,6 +2827,9 @@ def _launch_stage10_experiment(state, cand):
     """Non-blocking 10ep launch (replaces the old blocking proc.wait path)."""
     cid = cand["id"]
     sha = cand["candidate_sha"]
+    ok_cap, cap_ev = _gpu_capacity_gate(state, cand, "10ep")
+    if not ok_cap:
+        return None
     policy = evaluation_policy(cand, "10ep")
     attempt = int(cand.get("verify_attempts", 0)) + 1
     cand["verify_attempts"] = attempt
@@ -2802,7 +2844,8 @@ def _launch_stage10_experiment(state, cand):
         live_sync_candidate(cand, "10ep")
     except Exception as exc:  # noqa: BLE001
         log("live start 10ep cells warning: %r" % (exc,))
-    rec = _start_experiment(state, cand, "10ep", policy_hint=policy, attempt=attempt)
+    rec = _start_experiment(state, cand, "10ep", policy_hint=policy, attempt=attempt,
+                            gpu_info=cap_ev)
     live_transition(state, "RUNNING_10EP", detail={"verify_attempt": attempt})
     live_event("STAGE_STARTED", candidate_id=cid, stage="10ep", code_sha=sha, outcome="RUNNING",
                details={"seeds": R.seed_policy_for_stage("10ep", C.CFG),
@@ -4006,6 +4049,9 @@ def validate_step(state, cand, stage):
     if ra > time.time():
         return False
     cand.pop("retry_after_epoch", None)
+    ok_cap, cap_ev = _gpu_capacity_gate(state, cand, stage)
+    if not ok_cap:
+        return False
     lane_id = _lane_of_candidate(state, cand)
     _set_lane_state(state, lane_id, "30EP" if stage == "30ep" else "200EP")
     _lane_error_clear(state, lane_id)
@@ -4020,7 +4066,8 @@ def validate_step(state, cand, stage):
     attempt = vstate["attempt"]
     log("starting %s validation for %s at %s (async launch attempt=%d)" % (
         stage, cand["id"], str(cand.get("candidate_sha"))[:12], attempt))
-    rec = _start_experiment(state, cand, stage, policy_hint=policy, attempt=attempt)
+    rec = _start_experiment(state, cand, stage, policy_hint=policy, attempt=attempt,
+                            gpu_info=cap_ev)
     live_event("STAGE_STARTED", candidate_id=cand["id"], stage=stage,
                code_sha=cand.get("candidate_sha"), outcome="RUNNING",
                details={"seed_policy": R.seed_policy_for_stage(stage, C.CFG),
@@ -4551,6 +4598,8 @@ def _step_lane(state, lane_id):
             cand["status"] = "new"
             save_state(state)
     elif st == "stage10_running":
+        if float(cand.get("retry_after_epoch") or 0) > time.time():
+            return False
         _eid = cand.get("active_experiment_id")
         _rec = (state.get("experiments") or {}).get(_eid) if _eid else None
         if not (isinstance(_rec, dict) and _rec.get("state") not in (

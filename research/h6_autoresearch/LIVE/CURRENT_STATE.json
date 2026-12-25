@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "live branch autoresearch-live conflict: remote=fa8a36af4813 local=89d6558b173e expected_verified=6f526490e971 (single-writer violated)",
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6c28adf2a0b7062fb3fa73ae7b72b2a4d591347b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C049",
  "current_cell_status": "ARCHIVED",
- "current_error": "live branch autoresearch-live conflict: remote=fa8a36af4813 local=89d6558b173e expected_verified=6f526490e971 (single-writer violated)",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6c28adf2a0b7062fb3fa73ae7b72b2a4d591347b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T23:09:08Z",
+ "heartbeat_utc": "2026-12-25T23:10:08Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -109,11 +109,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T23:09:22Z",
+ "last_updated_utc": "2026-12-25T23:10:26Z",
  "last_verified_evidence_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
  "last_verified_live_commit": "6f526490e971d3cdb2a9fb6b6a1285ce4dbf1198",
  "last_verified_sync_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
- "live_sync_error": "live branch autoresearch-live conflict: remote=fa8a36af4813 local=89d6558b173e expected_verified=6f526490e971 (single-writer violated)",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6c28adf2a0b7062fb3fa73ae7b72b2a4d591347b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -123,7 +123,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
  "snapshot_event_seq": 17614,
- "snapshot_seq": 2087,
+ "snapshot_seq": 2088,
  "stage_seed_policy": {
   "10ep": [
    0

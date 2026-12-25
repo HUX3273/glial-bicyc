@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T06:46:19Z
+Generated (snapshot): 2026-12-25T06:46:59Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T06:44:34Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-25T06:46:05Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4960d65c6ad7` |
+| last_verified_live_commit (previous) | `e52cf883d642` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -30,9 +30,9 @@ Generated (snapshot): 2026-12-25T06:46:19Z
 | candidate_code_sha | `aec7be4a4e4f2d59ff76f2e94641ee3ddd8b8a00` |
 | direction / hypothesis | E/apg_long_horizon: discriminative-subspace-aware transport decay / Transport decay based on effective discriminative rank of between-class scatter eigenvalues, rather than raw class count, recovers late-chain plasticity without |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T05:56:44Z", "candidate": "C039", "decision_id": "D0050", "evidence_commit": "d595af556c3dc1dbdee008f457c49c78e8a50d4f", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.5198492063492068, "P0.d_A_last": 1.4899999999999984, "P0.d_F_last": 1.6500000000000004, "P3.d_A_inc": 0.9739113886629376, "P3.d_A_last": 1.7599999999999998, "P3.d_F_last": 0.5199999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-25T06:46:19Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `0d53e79455da` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `0d53e79455da` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -120,22 +120,22 @@ Generated (snapshot): 2026-12-25T06:46:19Z
 | D0049 | 2026-12-25T04:56:42Z | C038 | 10ep | ALGORITHM_GATE_FAILED | 6 | `426feb10b220` |
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 
-## Latest events (last 12 of 2728)
+## Latest events (last 12 of 2735)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17150 | 2026-12-25T05:57:02Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
-| 17151 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | DESIGNING_CANDIDATE |
-| 17152 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17153 | 2026-12-25T05:57:02Z | CANDIDATE_CREATED | C040 | 10ep | None | created |
-| 17154 | 2026-12-25T05:57:03Z | EVOLVE_TASK_QUEUED | C040 | 10ep | None | WAITING |
-| 17155 | 2026-12-25T05:57:20Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
-| 17156 | 2026-12-25T05:57:20Z | EVOLVE_TASK_WAITING | C040 | 10ep | None | WAITING |
 | 17157 | 2026-12-25T06:17:12Z | EVOLVE_TASK_WAITING | C040 | 10ep | None | WAITING |
 | 17158 | 2026-12-25T06:45:33Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
 | 17159 | 2026-12-25T06:45:33Z | POSTMORTEM_RECORDED | C039 | 10ep | None | KNOWLEDGE_APPENDED |
 | 17160 | 2026-12-25T06:45:33Z | AGENT_OUTPUT_RECEIVED | C040 | 10ep | None | structured_output |
 | 17161 | 2026-12-25T06:46:19Z | CANDIDATE_CODE_COMMITTED | C040 | 10ep | None | IMPLEMENTATION_READY |
+| 17162 | 2026-12-25T06:46:42Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
+| 17163 | 2026-12-25T06:46:42Z | STATE_TRANSITION | C040 | 10ep | None | RUNNING_10EP |
+| 17164 | 2026-12-25T06:46:42Z | CELL_QUEUED | C040 | 10ep | P0_s0 | QUEUED |
+| 17165 | 2026-12-25T06:46:42Z | CELL_STARTED | C040 | 10ep | P0_s0 | RUNNING |
+| 17166 | 2026-12-25T06:46:42Z | CELL_QUEUED | C040 | 10ep | P3_s0 | QUEUED |
+| 17167 | 2026-12-25T06:46:42Z | CELL_STARTED | C040 | 10ep | P3_s0 | RUNNING |
+| 17168 | 2026-12-25T06:46:42Z | STAGE_STARTED | C040 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

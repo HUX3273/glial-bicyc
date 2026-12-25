@@ -1701,7 +1701,7 @@ def _auto_repair_card(wt, cand, out, names):
 
 
 def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=None,
-                             root_checkout=True):
+                             root_checkout=True, remove_worktree=True):
     """Stage, sanitize, validate and commit Agent edits; returns (candidate_sha, info).
 
     Anti-waste policy: mechanical mistakes by the Worker (pre-committing work,
@@ -1797,7 +1797,9 @@ def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=
         # root_checkout=False so neither sibling overwrites the other's checkout.
         if root_checkout:
             C.git("reset", "--hard", sha, cwd=ROOT)
-        _remove_worktree(wt)
+        if remove_worktree:
+            _remove_worktree(wt)
+    info["worktree"] = str(wt)
     # Reproducibility: publish the candidate commit as a real remote branch
     # (best effort; evidence source snapshots remain the authoritative source
     # archive if the network is unavailable).
@@ -2769,7 +2771,10 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
     }
     rec.update(_experiment_identity_fields(cand, stage))
     iso_exp = bool(use_isolated_worktree or cand.get("sibling_group_id"))
-    exp_wt = (LIFECYCLE / "exp_worktrees" / exp_id) if iso_exp else None
+    exp_wt = None
+    if iso_exp:
+        preset = cand.get("experiment_worktree")
+        exp_wt = pathlib.Path(preset) if preset else (LIFECYCLE / "exp_worktrees" / str(cand["id"]))
     if exp_wt is not None:
         rec["exp_worktree"] = str(exp_wt)
     state.setdefault("experiments", {})[exp_id] = rec
@@ -2795,17 +2800,30 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
     spec_cwd = str(ROOT)
     spec_cmd = _experiment_command(cand, stage, policy_hint)
     if iso_exp:
-        exp_wt.parent.mkdir(parents=True, exist_ok=True)
-        wt_proc = subprocess.run(
-            ["git", "worktree", "add", "--detach", str(exp_wt), str(cand["candidate_sha"])],
-            cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, timeout=180, creationflags=NO_WINDOW)
-        if wt_proc.returncode != 0 or not exp_wt.is_dir():
-            rec["state"] = "PROCESS_LOST"
-            rec["spawn_error"] = "isolated experiment worktree failed: %s" % (
-                (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
-            save_state(state)
-            return rec
+        import shutil as _shutil
+        cand["experiment_worktree"] = str(exp_wt)
+        reuse = False
+        if exp_wt.is_dir():
+            h_proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(exp_wt),
+                                    capture_output=True, text=True, timeout=30)
+            if h_proc.returncode == 0 and (h_proc.stdout or "").strip() == str(cand["candidate_sha"]):
+                reuse = True
+        if not reuse:
+            exp_wt.parent.mkdir(parents=True, exist_ok=True)
+            _remove_worktree(exp_wt)
+            if exp_wt.exists():
+                _shutil.rmtree(str(exp_wt), ignore_errors=True)
+            wt_proc = subprocess.run(
+                ["git", "worktree", "add", "--detach", str(exp_wt), str(cand["candidate_sha"])],
+                cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, timeout=180, creationflags=NO_WINDOW)
+            if wt_proc.returncode != 0 or not exp_wt.is_dir():
+                rec["state"] = "PROCESS_LOST"
+                rec["spawn_error"] = "isolated experiment worktree failed: %s" % (
+                    (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
+                save_state(state)
+                return rec
+        rec["exp_worktree_reused"] = reuse
         spec_cwd = str(exp_wt)
         spec_cmd = _experiment_command(cand, stage, policy_hint, root_dir=str(exp_wt))
         spec_env["H6_AR_ROOT"] = str(exp_wt)
@@ -3070,16 +3088,19 @@ def _harvest_experiment_artifacts(state, rec):
     return {"harvested": bool(copied), "result_present": "result.json" in copied}
 
 
-def _cleanup_experiment_worktree(rec):
+def _cleanup_experiment_worktree(rec, remove_now=False):
+    """Per-experiment completion records harvest; worktree removal only when safe."""
     exp_wt = rec.get("exp_worktree")
-    if not exp_wt or rec.get("exp_worktree_cleaned_utc"):
+    if not exp_wt:
         return
-    try:
-        _remove_worktree(pathlib.Path(exp_wt))
-        if not pathlib.Path(exp_wt).is_dir():
-            rec["exp_worktree_cleaned_utc"] = utc()
-    except Exception as exc:
-        log("exp worktree cleanup warning: %r" % (exc,))
+    rec["exp_result_harvested_utc"] = rec.get("exp_result_harvested_utc") or utc()
+    if remove_now and not rec.get("exp_worktree_cleaned_utc"):
+        try:
+            _remove_worktree(pathlib.Path(exp_wt))
+            if not pathlib.Path(exp_wt).is_dir():
+                rec["exp_worktree_cleaned_utc"] = utc()
+        except Exception as exc:
+            log("exp worktree cleanup warning: %r" % (exc,))
 
 
 def _poll_experiments(state):
@@ -4061,9 +4082,11 @@ def _apply_dual_variant_bundle(state, failed_cand, next_cand, out, task, attempt
     c1["branch"] = c1.get("branch") or ("ar/%s-10ep" % vcids[1])
     try:
         sha0, info0 = commit_candidate_changes(state, c0, v0_out, worktree=str(wt0),
-                                               worktree_base_sha=base_sha, root_checkout=False)
+                                               worktree_base_sha=base_sha, root_checkout=False,
+                                               remove_worktree=False)
         sha1, info1 = commit_candidate_changes(state, c1, v1_out, worktree=str(wt1),
-                                               worktree_base_sha=base_sha, root_checkout=False)
+                                               worktree_base_sha=base_sha, root_checkout=False,
+                                               remove_worktree=False)
     except CandidateInvalid as exc:
         return _dual_bundle_fail_retry(state, next_cand, c1, str(exc), attempt, kind)
     except Exception as exc:
@@ -4087,6 +4110,8 @@ def _apply_dual_variant_bundle(state, failed_cand, next_cand, out, task, attempt
     lane_id = _lane_of_candidate(state, c0)
     c0["lane_id"] = lane_id
     c1["lane_id"] = lane_id
+    c0["experiment_worktree"] = str(wt0)
+    c1["experiment_worktree"] = str(wt1)
     c0["sibling_group_id"] = "SG-" + str((task_rec or {}).get("task_id") or next_cand.get("agent_task_id") or vcids[0])
     c1["sibling_group_id"] = c0["sibling_group_id"]
     _populate_committed_variant(state, c0, v0_out, sha0, info0, rec, attempt)
@@ -4227,6 +4252,16 @@ def _step_sibling_group(state, lane_id):
                 "stage30_gate_verdict": (c.get("stage30_summary") or {}).get("gate_verdict"),
                 "stage200_gate_verdict": (c.get("stage200_summary") or {}).get("gate_verdict"),
             })
+        for _c in cands:
+            _ewt = _c.get("experiment_worktree")
+            if _ewt and not any(h.get("state") not in _EXP_TERMINAL_STATES and h.get("exp_worktree") == _ewt
+                                for h in (state.get("experiments") or {}).values() if isinstance(h, dict)):
+                _remove_worktree(pathlib.Path(_ewt))
+                if not pathlib.Path(_ewt).is_dir():
+                    _c["experiment_worktree_cleaned_utc"] = utc()
+            for _h in (state.get("experiments") or {}).values():
+                if isinstance(_h, dict) and _h.get("exp_worktree") == _ewt:
+                    _cleanup_experiment_worktree(_h, remove_now=True)
         ln["last_sibling_group"] = dict(g, summary=summary, finished_utc=utc())
         ln.pop("sibling_group", None)
         ln["current_candidate"] = None

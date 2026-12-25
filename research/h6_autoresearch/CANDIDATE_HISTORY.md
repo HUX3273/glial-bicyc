@@ -53,5 +53,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C044 | C015 | Transport-map estimator variance: within-boundary Polyak-Ruppert tail EMA of bou | stage10_failed | `a91dcbaba189` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C044.md | `d47193155ebc` |
 | C045 | C015 | Training-path feature-gradient geometry: bypass-detached spectral new-to-old dis | stage10_failed | `c5e63369d135` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C045.md | `7c62d8027fae` |
 | C046 | C015 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | `52d1328fc20b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C046.md | `b7e337313742` |
-| C047 | C015 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_sync_pending | `6363456743f9` | - | - | - | knowledge_archive/C047.md | `-` |
+| C047 | C015 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | `6363456743f9` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C047.md | `6e7f05e4aabe` |
 | C048 | C015 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | `8e809b25315a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C048.md | `18a9081afea9` |

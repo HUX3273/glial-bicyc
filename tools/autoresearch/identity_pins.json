@@ -17,7 +17,7 @@
     "tools/autoresearch/reference/b0_30ep.json": "9eeea8fd411b63af90a240cc9c5a782416b94d27cb6d8f83427cff7cfa1004dc",
     "tools/autoresearch/remote_runner.py": "efd47c9a433585237d213e50e6af18fd301bf686ff69046c3598b666f6e75a80",
     "tools/autoresearch/research_memory.py": "e853d7e882ee68b7740d37130ff06b8c24459e9c4b47fc463ab6471ce35838cd",
-    "tools/autoresearch/session_agent.py": "d789a92e81d03774083c17b479f783a7f32b6f7a838b5f679788a18ee38c4fa7",
+    "tools/autoresearch/session_agent.py": "7acdbde2909a85045713f56e404f91f6382d582e62487e04ce5c5eb024264f36",
     "tools/autoresearch/stage_config.json": "16412d0db90a321e01268e5b979c38664cfd060c9eed5bef90588fe0e2e462d5",
     "tools/autoresearch/stage_validate.py": "df6c02bcbae8df9260a9468bece1b290e72c90caa5c7b3c291705fde7a424a5b",
     "tools/autoresearch/state_machine.py": "def5293ac51506460232c0b975214787c7ec7dde3519078df6fb5549777a5af6",
@@ -26,6 +26,6 @@
   },
   "generated_utc": "2026-12-24T03:35:03Z",
   "hash_mode": "sha256 of CRLF->LF normalized bytes",
-  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch",
+  "note": "sha256 of immutable evaluator/dataset/B0/harness files; guarded on every improving trial (CRLF normalized). Updated 2026-12-23 for harness snapshot + fused evolve boundary fix. | 2026-12-24: refreshed hashes after infra hardening (evidence_sync/h6_common/lifecycle/stage_config/state_machine) | 2026-12-24 hardening v2: refresh pins (h6_verify/lifecycle/session_agent/state_machine) | 2026-12-24: refresh lifecycle pin after memory-sync outcome watchdog patch | 2026-12-25 Stage 1A: refresh session_agent pin after queue transaction/lock hardening",
   "schema_version": 1
 }

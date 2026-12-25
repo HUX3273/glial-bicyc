@@ -23,6 +23,7 @@ import random
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -37,7 +38,23 @@ TASKS_DIRNAME = "tasks"
 # Lease must be materially longer than the hourly automation interval.
 DEFAULT_CLAIM_TTL = 7200
 LEASE_RENEW_SECONDS = 3600
+# Kept for diagnostics/backward compatibility only.  Mutual exclusion uses
+# OS-level locks (released by the kernel on process death), so a live holder
+# is never pre-empted by an age threshold.
 LOCK_STALE_SECONDS = 300
+LOCK_ACQUIRE_TIMEOUT = 30.0
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None
+try:  # Windows
+    import msvcrt
+except ImportError:  # pragma: no cover - POSIX
+    msvcrt = None
+
+_THREAD_LOCKS = {}
+_THREAD_LOCKS_GUARD = threading.Lock()
 
 
 def _utc():
@@ -67,48 +84,313 @@ def _lock_path(lifecycle_dir, name="queue"):
     return tasks_dir(lifecycle_dir) / (".%s.lock" % name)
 
 
-def _task_lock_path(lifecycle_dir, task_id):
-    return _lock_path(lifecycle_dir, "task_" + str(task_id).replace("/", "_"))
+def _thread_lock_for(path):
+    key = str(pathlib.Path(path).resolve())
+    with _THREAD_LOCKS_GUARD:
+        lk = _THREAD_LOCKS.get(key)
+        if lk is None:
+            lk = threading.RLock()
+            _THREAD_LOCKS[key] = lk
+        return lk
+
+
+def _process_start_epoch(pid):
+    """Best-effort process creation time (epoch seconds) for owner fencing."""
+    try:
+        pid = int(pid)
+    except Exception:
+        return None
+    if pid <= 0:
+        return None
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            h = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+            if not h:
+                return None
+            try:
+                creation = wintypes.FILETIME()
+                exit_t = wintypes.FILETIME()
+                kernel = wintypes.FILETIME()
+                user = wintypes.FILETIME()
+                ok = ctypes.windll.kernel32.GetProcessTimes(
+                    h, ctypes.byref(creation), ctypes.byref(exit_t),
+                    ctypes.byref(kernel), ctypes.byref(user))
+                if not ok:
+                    return None
+                val = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+                return float(val) / 1e7 - 11644473600.0
+            finally:
+                ctypes.windll.kernel32.CloseHandle(h)
+        except Exception:
+            return None
+    try:
+        with open("/proc/%d/stat" % pid, "r") as fh:
+            parts = fh.read().split()
+        start_ticks = int(parts[21])
+        hz = os.sysconf("SC_CLK_TCK")
+        btime = 0
+        with open("/proc/stat", "r") as fh:
+            for line in fh:
+                if line.startswith("btime "):
+                    btime = int(line.split()[1])
+                    break
+        return float(btime) + float(start_ticks) / float(hz)
+    except Exception:
+        return None
+
+
+def lock_owner_is_alive(meta):
+    """True only when the recorded owner PID is alive AND its start time matches.
+
+    Diagnostics/audit + PID-reuse fencing helper.  Mutual exclusion itself is
+    enforced by the OS lock; a dead holder's OS lock is released by the kernel.
+    """
+    if not isinstance(meta, dict):
+        return False
+    pid = meta.get("pid")
+    if not pid or not C.pid_alive(pid):
+        return False
+    recorded = meta.get("process_start_epoch")
+    if recorded is not None:
+        actual = _process_start_epoch(pid)
+        if actual is None:
+            return False
+        try:
+            if abs(float(actual) - float(recorded)) > 2.0:
+                return False
+        except Exception:
+            return False
+    return True
+
+
+def _audit_lock_event(lock_path, event, **fields):
+    try:
+        p = pathlib.Path(lock_path).parent / "locks_audit.jsonl"
+        rec = {"ts": _utc(), "event": event}
+        rec.update(fields)
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, sort_keys=True, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def _read_lock_meta(fd):
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        raw = os.read(fd, 4096)
+        first = raw.split(b"\n")[0].decode("utf-8", "replace").strip()
+        return json.loads(first) if first else {}
+    except Exception:
+        return {}
+
+
+def _write_lock_meta(fd, meta):
+    try:
+        data = (json.dumps(meta, sort_keys=True) + "\n").encode("utf-8")
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.write(fd, data)
+    except Exception:
+        pass
+
+
+def _release_lock_meta(fd, owner_token):
+    """Clear/annotate lock metadata only when it still belongs to owner_token.
+
+    Returns True when the caller owned the metadata (and it was marked
+    released), False when another owner's metadata was found (never cleared).
+    """
+    meta = _read_lock_meta(fd)
+    if meta.get("owner_token") and meta.get("owner_token") != owner_token:
+        return False
+    if meta.get("owner_token") == owner_token:
+        _write_lock_meta(fd, {"released": True, "owner_token": owner_token,
+                              "pid": os.getpid(), "released_epoch": time.time()})
+    return True
 
 
 @contextlib.contextmanager
-def _cross_process_lock(path, timeout=30.0):
-    """Cross-process exclusive lock via O_EXCL lock file (Windows-safe).
+def _cross_process_lock(path, timeout=None, purpose="queue"):
+    """Cross-process exclusive lock using OS-level file locking.
 
-    A stale lock file is broken only after LOCK_STALE_SECONDS, which covers a
-    crashed Agent session without allowing a live holder's lock to be stolen.
+    - POSIX: fcntl.flock(LOCK_EX | LOCK_NB)
+    - Windows: msvcrt.locking(LK_NBLCK, 1 byte at offset 0)
+
+    The OS releases the lock automatically when the holder exits/crashes, so a
+    live holder is never pre-empted by a time threshold and a dead holder needs
+    no takeover protocol.  Owner metadata (pid, process start time, owner
+    token, purpose) is recorded for audit; release verifies ownership.
     """
+    path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + float(timeout)
-    while True:
-        try:
-            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            os.write(fd, ("%s\n" % os.getpid()).encode("ascii"))
-            os.close(fd)
-            break
-        except FileExistsError:
-            try:
-                age = time.time() - path.stat().st_mtime
-            except Exception:
-                age = 0.0
-            if age > LOCK_STALE_SECONDS:
-                try:
-                    path.unlink()
-                except Exception:
-                    pass
-                continue
-            if time.time() >= deadline:
-                raise RuntimeError("timed out acquiring queue lock %s" % path.name)
-            time.sleep(0.05 + random.random() * 0.1)
-        except Exception:
-            raise
+    timeout = float(LOCK_ACQUIRE_TIMEOUT if timeout is None else timeout)
+    tlock = _thread_lock_for(path)
+    if not tlock.acquire(timeout=timeout):
+        _audit_lock_event(path, "thread_lock_timeout", purpose=purpose)
+        raise RuntimeError("timed out acquiring in-process lock %s" % path.name)
+    deadline = time.time() + timeout
+    waited_start = time.time()
+    fd = None
+    owner = {
+        "pid": os.getpid(),
+        "process_start_epoch": _process_start_epoch(os.getpid()),
+        "owner_token": uuid.uuid4().hex,
+        "acquired_epoch": time.time(),
+        "purpose": purpose,
+    }
     try:
-        yield
+        fd = os.open(str(path), os.O_RDWR | os.O_CREAT, 0o600)
+        if os.fstat(fd).st_size == 0:
+            try:
+                os.write(fd, b"\n")
+            except Exception:
+                pass
+        while True:
+            try:
+                if os.name == "nt" and msvcrt is not None:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                elif fcntl is not None:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                else:
+                    raise RuntimeError("no OS file-lock primitive available")
+                break
+            except OSError:
+                if time.time() >= deadline:
+                    meta = _read_lock_meta(fd)
+                    _audit_lock_event(path, "acquire_timeout", purpose=purpose,
+                                      waited_ms=int((time.time() - waited_start) * 1000),
+                                      holder_pid=meta.get("pid"),
+                                      holder_purpose=meta.get("purpose"))
+                    raise RuntimeError("timed out acquiring queue lock %s (holder=%s)" % (
+                        path.name, json.dumps(meta, ensure_ascii=False)[:200]))
+                time.sleep(0.02 + random.random() * 0.05)
+        waited = time.time() - waited_start
+        if waited > 0.5:
+            _audit_lock_event(path, "contention_acquired", purpose=purpose,
+                              waited_ms=int(waited * 1000))
+        _write_lock_meta(fd, owner)
+        yield owner
     finally:
+        if fd is not None:
+            if not _release_lock_meta(fd, owner["owner_token"]):
+                _audit_lock_event(path, "release_owner_mismatch", purpose=purpose,
+                                  expected=owner["owner_token"],
+                                  found=_read_lock_meta(fd).get("owner_token"))
+            try:
+                if os.name == "nt" and msvcrt is not None:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                elif fcntl is not None:
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                os.close(fd)
+            except Exception:
+                pass
         try:
-            path.unlink()
+            tlock.release()
         except Exception:
             pass
+
+
+def _write_task_locked(lifecycle_dir, rec, expected_generation=None):
+    """Atomic task write with monotonic generation fencing (caller holds queue lock)."""
+    path = _task_path(lifecycle_dir, rec["task_id"])
+    old = _load(path)
+    if isinstance(old, dict):
+        old_gen = int(old.get("generation", 0) or 0)
+        new_gen = int(rec.get("generation", 0) or 0)
+        if new_gen < old_gen:
+            _audit_lock_event(path, "generation_regression_refused",
+                              task_id=rec.get("task_id"), old_generation=old_gen,
+                              new_generation=new_gen)
+            raise RuntimeError("generation regression refused for %s: old=%d new=%d" % (
+                rec.get("task_id"), old_gen, new_gen))
+        if expected_generation is not None and old_gen != int(expected_generation):
+            raise RuntimeError("expected generation mismatch for %s: on_disk=%d expected=%d" % (
+                rec.get("task_id"), old_gen, int(expected_generation)))
+    _atomic_write(path, rec)
+    return rec
+
+
+def _quarantine_output(lifecycle_dir, task_id, out_path):
+    qdir = tasks_dir(lifecycle_dir) / ".quarantine"
+    qdir.mkdir(parents=True, exist_ok=True)
+    dst = qdir / ("%s.output.%s.quarantine.json" % (task_id, uuid.uuid4().hex[:8]))
+    try:
+        os.replace(str(out_path), str(dst))
+        return str(dst)
+    except Exception:
+        return None
+
+
+def _validate_existing_output(lifecycle_dir, rec, out_path):
+    """Validate an existing .output.json against the task record (for crash recovery)."""
+    try:
+        payload = json.loads(pathlib.Path(out_path).read_text(encoding="utf-8"))
+    except Exception as exc:
+        return False, "unreadable: %r" % (exc,)
+    if not isinstance(payload, dict):
+        return False, "not a JSON object"
+    if payload.get("task_id") != rec.get("task_id"):
+        return False, "task_id mismatch"
+    out = payload.get("output")
+    if not isinstance(out, dict):
+        return False, "missing output object"
+    try:
+        ok, errs = _validate_for_task(rec, out)
+    except Exception as exc:
+        return False, "validation error: %r" % (exc,)
+    if not ok:
+        return False, "schema: " + "; ".join(str(e) for e in errs[:3])
+    return True, ""
+
+
+def _recover_hanging_outputs_unlocked(lifecycle_dir):
+    """Converge tasks with an existing output file but non-done task state.
+
+    Crash window: output written (os.replace) then process died before task
+    JSON was marked done.  A valid output is promoted to done; an invalid or
+    mismatched output is quarantined so the task can be retried safely.
+    """
+    out = []
+    for p in sorted(tasks_dir(lifecycle_dir).glob("*.json")):
+        if p.name.endswith(".output.json"):
+            continue
+        rec = _load(p)
+        if not isinstance(rec, dict):
+            continue
+        tid = rec.get("task_id") or p.stem
+        if rec.get("status") == "done":
+            continue
+        op = _out_path(lifecycle_dir, tid)
+        if not op.exists():
+            continue
+        ok, why = _validate_existing_output(lifecycle_dir, rec, op)
+        if ok:
+            rec["status"] = "done"
+            rec["completed_utc"] = rec.get("completed_utc") or _utc()
+            rec["claim_token"] = None
+            rec["recovered_from_hanging_output"] = True
+            try:
+                _write_task_locked(lifecycle_dir, rec)
+                out.append({"task_id": tid, "action": "done_recovered"})
+            except Exception as exc:
+                out.append({"task_id": tid, "action": "recover_failed", "error": repr(exc)[:200]})
+        else:
+            q = _quarantine_output(lifecycle_dir, tid, op)
+            out.append({"task_id": tid, "action": "output_quarantined", "reason": why[:200], "path": q})
+    return out
+
+
+def recover_task_state(lifecycle_dir):
+    """Public crash-recovery entrypoint (queue lock protected)."""
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="recover"):
+        return _recover_hanging_outputs_unlocked(lifecycle_dir)
 
 
 def _load(path):
@@ -129,7 +411,8 @@ def write_task(lifecycle_dir, task, kind="candidate", candidate_id="", attempt=1
         "heartbeat_count": 0, "generation": 0, "completed_utc": None,
         "task": dict(task),
     }
-    _atomic_write(_task_path(lifecycle_dir, task_id), rec)
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="write_task"):
+        _write_task_locked(lifecycle_dir, rec)
     return rec
 
 
@@ -188,14 +471,14 @@ def _reclaim_stale_unlocked(lifecycle_dir, now=None):
                 rec["retired_worktrees"] = retired
                 rec["worktree"] = None
             rec["worktree_base_sha"] = None
-            _atomic_write(path, rec)
+            _write_task_locked(lifecycle_dir, rec)
             released.append(rec["task_id"])
     return released
 
 
 def reclaim_stale(lifecycle_dir, now=None):
     """Release claims whose lease expired without a valid renewal."""
-    with _cross_process_lock(_lock_path(lifecycle_dir)):
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="reclaim"):
         return _reclaim_stale_unlocked(lifecycle_dir, now=now)
 
 
@@ -236,46 +519,49 @@ def prune_retired_worktrees(lifecycle_dir, min_age_seconds=3600, now=None):
 
     Isolated old worktrees never affect the active candidate even before
     removal; this is housekeeping, not a correctness mechanism.  Skips any
-    worktree still referenced by an active claim.
+    worktree still referenced by an active claim.  Task JSON updates use the
+    same queue transaction lock as every other task write.
     """
     import time as _t
     now = float(_t.time() if now is None else now)
     life = pathlib.Path(lifecycle_dir)
     repo = life.resolve().parent
-    active = set()
-    for r in list_tasks(life, statuses=("claimed", "pending")):
-        if r.get("worktree"):
-            active.add(str(pathlib.Path(r["worktree"]).resolve()))
     removed = []
-    for rec in list_tasks(life):
-        changed = False
-        keep = []
-        for item in (rec.get("retired_worktrees") or []):
-            path = item.get("path")
-            age = now - float(item.get("retired_epoch") or 0)
-            if not path or age < float(min_age_seconds):
-                keep.append(item)
-                continue
-            rp = str(pathlib.Path(path).resolve())
-            if rp in active:
-                keep.append(item)
-                continue
-            subprocess.run(["git", "worktree", "remove", "--force", path], cwd=str(repo),
-                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if not pathlib.Path(path).exists():
-                removed.append(path)
-                changed = True
-            else:
-                keep.append(item)
-        if changed:
-            rec["retired_worktrees"] = keep
-            _atomic_write(_task_path(life, rec["task_id"]), rec)
+    with _cross_process_lock(_lock_path(life), purpose="prune_worktrees"):
+        active = set()
+        for r in list_tasks(life, statuses=("claimed", "pending")):
+            if r.get("worktree"):
+                active.add(str(pathlib.Path(r["worktree"]).resolve()))
+        for rec in list_tasks(life):
+            changed = False
+            keep = []
+            for item in (rec.get("retired_worktrees") or []):
+                path = item.get("path")
+                age = now - float(item.get("retired_epoch") or 0)
+                if not path or age < float(min_age_seconds):
+                    keep.append(item)
+                    continue
+                rp = str(pathlib.Path(path).resolve())
+                if rp in active:
+                    keep.append(item)
+                    continue
+                subprocess.run(["git", "worktree", "remove", "--force", path], cwd=str(repo),
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if not pathlib.Path(path).exists():
+                    removed.append(path)
+                    changed = True
+                else:
+                    keep.append(item)
+            if changed:
+                rec["retired_worktrees"] = keep
+                _write_task_locked(life, rec)
     return removed
 
 
 def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
     """Atomically claim the oldest pending task; returns a record with claim_token."""
-    with _cross_process_lock(_lock_path(lifecycle_dir)):
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="claim"):
+        _recover_hanging_outputs_unlocked(lifecycle_dir)
         _reclaim_stale_unlocked(lifecycle_dir)
         candidates = list_pending(lifecycle_dir)
         if task_id:
@@ -325,32 +611,39 @@ def claim_task(lifecycle_dir, task_id=None, agent_session_id=None, ttl=None):
                 rec["claimed_utc"] = None
                 rec["lease_expires_epoch"] = None
                 rec["last_heartbeat_utc"] = None
-                _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
+                _write_task_locked(lifecycle_dir, rec)
                 return None
             rec["worktree"] = wt_path
             rec["worktree_base_sha"] = base_sha
             if isinstance(rec.get("task"), dict):
                 rec["task"]["worktree"] = wt_path
-        _atomic_write(_task_path(lifecycle_dir, rec["task_id"]), rec)
+        _write_task_locked(lifecycle_dir, rec)
         return rec
 
 
-def renew_lease(lifecycle_dir, task_id, claim_token, extend_seconds=LEASE_RENEW_SECONDS):
-    """Agent heartbeat: extend the claim only while its token is still current."""
-    with _cross_process_lock(_lock_path(lifecycle_dir)):
+def renew_lease(lifecycle_dir, task_id, claim_token, extend_seconds=LEASE_RENEW_SECONDS,
+                generation=None, max_ttl_seconds=None):
+    """Agent heartbeat: fixed-TTL extension only while token (and generation) match."""
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="renew"):
         path = _task_path(lifecycle_dir, task_id)
         rec = _load(path)
         if rec is None or rec.get("status") != "claimed":
             return False
         if not claim_token or rec.get("claim_token") != claim_token:
             return False
+        if generation is not None and int(generation) != int(rec.get("generation", 0)):
+            return False
         now = time.time()
         if _lease_expiry(rec, now) <= now:
             return False
-        rec["lease_expires_epoch"] = max(now, float(rec.get("lease_expires_epoch") or now)) + float(extend_seconds)
+        ttl = float(extend_seconds)
+        if max_ttl_seconds is not None:
+            ttl = min(ttl, float(max_ttl_seconds))
+        # Fixed TTL: expires = now + TTL, never accumulates across renewals.
+        rec["lease_expires_epoch"] = now + ttl
         rec["last_heartbeat_utc"] = _utc()
         rec["heartbeat_count"] = int(rec.get("heartbeat_count", 0)) + 1
-        _atomic_write(path, rec)
+        _write_task_locked(lifecycle_dir, rec)
         return True
 
 
@@ -543,13 +836,16 @@ def _validate_for_task(rec, out):
 
 
 def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=None):
-    """Validate and persist one output for a claimed task; never overwrite.
+    """Validate and persist one output for a claimed task (single queue transaction).
 
-    Mechanical schema issues are auto-normalized; an expired lease is renewed
-    in place when the claim token + generation are still current (no rival
-    claim), so a completed Worker run is never discarded over a lease clock.
+    Fencing invariants are verified inside the queue lock against the latest
+    on-disk task record: status==claimed, claim_token match, generation match.
+    An expired lease is renewed in place when token+generation are still
+    current (no rival claim).  A pre-existing valid output (crash after output
+    write, before task done) is recovered to done; an invalid one is
+    quarantined and replaced.  Output is written via temp file + os.replace.
     """
-    with _cross_process_lock(_task_lock_path(lifecycle_dir, task_id)):
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="submit"):
         path = _task_path(lifecycle_dir, task_id)
         rec = _load(path)
         if rec is None:
@@ -561,7 +857,9 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=N
             return False, ["claim token mismatch (stale or concurrent Agent rejected)"]
         if not expected and not rec.get("legacy_claim"):
             return False, ["task has no active claim token"]
-        if generation is not None and int(generation) != int(rec.get("generation", 0)):
+        if generation is None:
+            return False, ["generation is required for submit fencing"]
+        if int(generation) != int(rec.get("generation", 0)):
             return False, ["claim generation mismatch (stale Agent rejected)"]
         lease_note = False
         if _lease_expiry(rec) <= time.time():
@@ -576,7 +874,17 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=N
             return False, errs
         out_path = _out_path(lifecycle_dir, task_id)
         if out_path.exists():
-            return False, ["output already submitted for %s" % task_id]
+            okx, why = _validate_existing_output(lifecycle_dir, rec, out_path)
+            if okx:
+                rec["status"] = "done"
+                rec["completed_utc"] = rec.get("completed_utc") or _utc()
+                rec["claim_token"] = None
+                rec["recovered_from_hanging_output"] = True
+                _write_task_locked(lifecycle_dir, rec, expected_generation=int(generation))
+                return True, []
+            q = _quarantine_output(lifecycle_dir, task_id, out_path)
+            if q is None:
+                return False, ["existing invalid output could not be quarantined for %s" % task_id]
         payload = {
             "task_id": task_id, "kind": kind, "candidate_id": rec.get("candidate_id"),
             "status": "submitted", "submitted_utc": _utc(), "claimed_by": rec.get("claimed_by"),
@@ -591,15 +899,22 @@ def submit_output(lifecycle_dir, task_id, output, claim_token=None, generation=N
         }
         if notes or lease_note:
             payload["auto_normalization"] = {"schema": notes, "lease_renewed": lease_note}
+        tmp_out = out_path.with_name(out_path.name + ".tmp." + uuid.uuid4().hex[:8])
         try:
-            with open(str(out_path), "x", encoding="utf-8") as fh:
-                fh.write(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-        except FileExistsError:
-            return False, ["output already submitted for %s" % task_id]
+            tmp_out.write_text(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+            os.replace(str(tmp_out), str(out_path))
+        except Exception as exc:
+            try:
+                if tmp_out.exists():
+                    tmp_out.unlink()
+            except Exception:
+                pass
+            return False, ["failed to persist output: %r" % (exc,)]
         rec["status"] = "done"
         rec["completed_utc"] = _utc()
         rec["claim_token"] = None
-        _atomic_write(path, rec)
+        _write_task_locked(lifecycle_dir, rec, expected_generation=int(generation))
         return True, []
 
 
@@ -726,7 +1041,7 @@ def task_status(lifecycle_dir, task_id):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
-        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status} [--root DIR] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
+        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--extend SEC]")
         return 0
     cmd = argv[0]
     root = pathlib.Path(C.ROOT)
@@ -745,9 +1060,11 @@ def main(argv=None):
         if cmd == "submit":
             if not task_id or "--output" not in argv:
                 print("submit requires --task-id and --output"); return 2
+            if "--generation" not in argv:
+                print(json.dumps({"ok": False, "errors": ["submit requires --generation (fencing)"]}, indent=1)); return 2
             out = json.loads(pathlib.Path(argv[argv.index("--output") + 1]).read_text(encoding="utf-8"))
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
-            gen = argv[argv.index("--generation") + 1] if "--generation" in argv else None
+            gen = int(argv[argv.index("--generation") + 1])
             ok, errs = submit_output(life, task_id, out, claim_token=token, generation=gen)
             print(json.dumps({"ok": ok, "errors": errs}, indent=1))
             return 0 if ok else 1
@@ -769,9 +1086,13 @@ def main(argv=None):
         if cmd == "renew":
             token = argv[argv.index("--claim-token") + 1] if "--claim-token" in argv else None
             ext = int(argv[argv.index("--extend") + 1]) if "--extend" in argv else LEASE_RENEW_SECONDS
-            ok = bool(task_id and token and renew_lease(life, task_id, token, ext))
+            gen = int(argv[argv.index("--generation") + 1]) if "--generation" in argv else None
+            ok = bool(task_id and token and renew_lease(life, task_id, token, ext, generation=gen))
             print(json.dumps({"ok": ok, "task_id": task_id}, indent=1))
             return 0 if ok else 1
+        if cmd == "recover":
+            print(json.dumps(recover_task_state(life), indent=1, ensure_ascii=False))
+            return 0
         if cmd == "status":
             print(json.dumps({"task_id": task_id, "status": task_status(life, task_id)}, indent=1))
             return 0

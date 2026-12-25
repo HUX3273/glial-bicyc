@@ -12,18 +12,17 @@
 - C044 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a91dcbaba189 | 因果: Within-boundary Polyak-Ruppert tail EMA of adapter paramet | 干预: Snapshot/update/install EMA of boundary-local adapter inside b | 变化: theta_bar_k=beta*theta_bar_{k-1}+(1-beta)*theta_
 - C045 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c5e63369d135 | 因果: The non-parametric identity-bypass Jacobian term (I - P_D) | 干预: Autograd Jacobian of the new-to-old distillation transport map | 变化: D_g^bd(x)=sg(x)+(D(x)-sg(x))P_D: forward identic
 - C046 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
-- C047 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C048 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C047 [stage10_running|-] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
+- C048 [stage10_running|-] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C043] C043 hypothesis that pooling each transported old-class correlation matrix halfway toward the equal-weight cross-class pooled corr
-- [C043] C043 implicit assumption that rewriting self.covs[:n_old] after transport affects only readout estimation noise: falsified behavio
-- [C043] Do not repeat C043's cross-class pooled correlation-shape rewrite of self.covs as if it were a covariance-noise fix: it lost P0 co
-- [C043] Do not repeat C044's within-boundary adapter-parameter EMA (beta=0.95) as a transport-map variance fix: it collapsed P3 d_F_last t
+- [C045] C045's hypothesis that removing the entire feature-gradient bypass would improve terminal coverage on both protocols is falsified
+- [C045] C046's hypothesis that equalizing per-class precision traces would preserve terminal coverage is falsified on P0: coverage fell to
+- [C045] Do not repeat C045's blanket removal of the (I-P_D) feature-gradient bypass without a replacement feature anchor; it produced P3 p
+- [C045] Do not repeat C046's eval-only precision trace equalization on covs_inverted; it distorted P0 newborn basins.
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C043] Which of the thin-tail failures are acquisition-limited (newest task t9/t19, P3 t10/t14 introduction deficits) versus retention-li
-- [C043] Does C015's 30ep collapse come mainly from transported covariance drift (trace 2.2x/6.1x), class-mean transport drift, adapter map
+- [C045] Which component dominates the 30ep collapse: transported covariance drift, class-mean transport drift, adapter map error, backbone
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

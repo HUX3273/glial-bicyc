@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+ "candidate_code_sha": "8e809b25315a11488a2a79fc79344867e0b01e15",
+ "candidate_direction": "Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old",
+ "candidate_hypothesis": "Old-class retention failure in H6 is driven by a codomain/metric mismatch in prototype estimation: the canonical readout compares L2-normalized feature directions u_i = Y_i/||Y_i|| against a unit prototype m_c with squared chordal distance, so the optimal single prototype direction is the spherical Frechet mean m* = normalize(mean_i u_i), not normalize(mean_i Y_i). The stored Euclidean pushforward mean of the QMC cloud weight high-norm quadrature points, and H6 systematically inflates radial dispersion through loss_ac's variance floor, the nonlinear boundary MLP and multi-hop covariance trace growth (C015 30ep: P0 2.2x, P3 6.1x). The resulting prototype-direction bias accumulates over hops for early and mid old classes and degrades argmin margins, producing the retention-limited thin-tail failures on P3; replacing the Euclidean mean by the spherical Frechet mean direction of the mapped cloud (norm preserved, cloud and covariances untouched) removes the radial-norm weighting and makes the stored prototype the exact optimum of the readout's chordal geometry.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "c5e63369d135c5cd19f61a1c208b30d7c2d741d3",
-    "updated_utc": "2026-12-25T20:06:58Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T21:44:29Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,32 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "c5e63369d135c5cd19f61a1c208b30d7c2d741d3",
-    "updated_utc": "2026-12-25T20:06:58Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-25T21:44:29Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d62426688751e550b24e18caf384939b63cadca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
+ "completed_cells": 0,
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3bf862a7cd6bdb5beccad3b49b991fed4d42e488:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C047",
- "current_cell_status": "ARCHIVED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d62426688751e550b24e18caf384939b63cadca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
- "current_protocol": "P3",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C048",
+ "current_cell_status": "RUNNING",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3bf862a7cd6bdb5beccad3b49b991fed4d42e488:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T21:43:35Z",
+ "heartbeat_utc": "2026-12-25T21:45:05Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-25T21:44:29Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-25T21:44:29Z"
+     }
+    }
+   },
    "completed_cells": 0,
-   "current_candidate": "C047",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_candidate": "C048",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -65,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -109,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T21:44:00Z",
+ "last_updated_utc": "2026-12-25T21:45:09Z",
  "last_verified_evidence_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
  "last_verified_live_commit": "6f526490e971d3cdb2a9fb6b6a1285ce4dbf1198",
  "last_verified_sync_commit": "7c62d8027fae452753fcbce1d08cdd3629c4389a",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d62426688751e550b24e18caf384939b63cadca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3bf862a7cd6bdb5beccad3b49b991fed4d42e488:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -122,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17411,
- "snapshot_seq": 2030,
+ "snapshot_event_seq": 17427,
+ "snapshot_seq": 2031,
  "stage_seed_policy": {
   "10ep": [
    0

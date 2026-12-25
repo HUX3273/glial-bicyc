@@ -1700,7 +1700,8 @@ def _auto_repair_card(wt, cand, out, names):
     return changed_rel
 
 
-def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=None):
+def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=None,
+                             root_checkout=True):
     """Stage, sanitize, validate and commit Agent edits; returns (candidate_sha, info).
 
     Anti-waste policy: mechanical mistakes by the Worker (pre-committing work,
@@ -1790,12 +1791,13 @@ def commit_candidate_changes(state, cand, out, worktree=None, worktree_base_sha=
     msg = "autoresearch: %s %s — %s" % (cid, cand.get("direction") or "research", hyp)
     C.git("commit", "-q", "-m", msg, cwd=wt)
     sha = C.git("rev-parse", "HEAD", cwd=wt).strip()
-    if isolated:
-        # Fast-forward the main candidate branch to the isolated commit, then
-        # retire the per-claim worktree.
-        C.git("reset", "--hard", sha, cwd=ROOT)
-        _remove_worktree(wt)
     ensure_trial_ref(sha)
+    if isolated:
+        # Single-candidate flow fast-forwards ROOT; dual sibling commits pass
+        # root_checkout=False so neither sibling overwrites the other's checkout.
+        if root_checkout:
+            C.git("reset", "--hard", sha, cwd=ROOT)
+        _remove_worktree(wt)
     # Reproducibility: publish the candidate commit as a real remote branch
     # (best effort; evidence source snapshots remain the authoritative source
     # archive if the network is unavailable).
@@ -2270,6 +2272,16 @@ def apply_agent_output(state, cand, out, rec, attempt, meta=None):
     the candidate SHA; Agent self-reported commits are never trusted.
     """
     meta = meta or {}
+    if isinstance(out, dict) and (isinstance(out.get("variants"), list)
+                                  or int(meta.get("algorithm_count") or 1) >= 2):
+        _cid = cand.get("agent_task_id") or meta.get("task_id")
+        _trec = SA.read_task(LIFECYCLE, _cid) if _cid else None
+        _task = (_trec or {}).get("task") or {"kind": "candidate", "algorithm_count": 2}
+        if "algorithm_count" not in _task:
+            _task = dict(_task, algorithm_count=int(meta.get("algorithm_count") or 2))
+        _apply_dual_variant_bundle(state, None, cand, out, _task, attempt,
+                                   rec=rec, meta=meta, task_rec=_trec)
+        return
     cid = cand["id"]
     cand["agent_session_id"] = rec.get("session_id") or meta.get("session_id") or cand.get("agent_session_id")
     cand["agent_last_record"] = {
@@ -2448,8 +2460,14 @@ def run_agent_candidate(state, cand):
     if _agent_mode() == "session":
         # No CLI discovery in session mode: the in-app Agent is the backend.
         lane_id = _lane_of_candidate(state, cand)
+        _sib_cd = _prepare_dual_sibling_for_task(state, cand, lane_id) if _dual_enabled() else None
+        if _sib_cd is not None:
+            _attach_dual_task_fields(task, cand, _sib_cd, "candidate")
+            _sib_cd["agent_attempts"] = attempt
         prepare_task_refs(task, state, lane_id=lane_id)
         sa_rec = SA.write_task(LIFECYCLE, task, kind="candidate", candidate_id=cid, attempt=attempt, lane_id=lane_id)
+        if _sib_cd is not None:
+            _sib_cd["agent_task_id"] = sa_rec["task_id"]
         cand["status"] = "agent_waiting"
         cand["agent_task_id"] = sa_rec["task_id"]
         cand["stage_status"] = "agent_task_queued"
@@ -2536,10 +2554,11 @@ def _resource_scheduler():
     return ES.NullGpuScheduler()
 
 
-def _experiment_command(cand, stage, policy_hint=None):
+def _experiment_command(cand, stage, policy_hint=None, root_dir=None):
+    tools_dir = (pathlib.Path(root_dir) / "tools" / "autoresearch") if root_dir else HERE
     if stage == "10ep":
-        return [PY, str(HERE / "h6_verify.py"), "--stage", "10ep"]
-    return [PY, str(HERE / "stage_validate.py"), "--candidate", cand["candidate_sha"],
+        return [PY, str(tools_dir / "h6_verify.py"), "--stage", "10ep"]
+    return [PY, str(tools_dir / "stage_validate.py"), "--candidate", cand["candidate_sha"],
             "--candidate-id", cand["id"], "--stage", stage,
             "--gate-policy", policy_hint or "v3_strict"]
 
@@ -2714,7 +2733,8 @@ def _gpu_capacity_gate(state, cand, stage):
     return True, ev
 
 
-def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=None):
+def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=None,
+                      use_isolated_worktree=False):
     """Create a persistent Experiment Handle (launch intent) and start asynchronously.
 
     The intent record is committed to disk BEFORE spawning the subprocess, and
@@ -2748,6 +2768,10 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
         "created_epoch": now,
     }
     rec.update(_experiment_identity_fields(cand, stage))
+    iso_exp = bool(use_isolated_worktree or cand.get("sibling_group_id"))
+    exp_wt = (LIFECYCLE / "exp_worktrees" / exp_id) if iso_exp else None
+    if exp_wt is not None:
+        rec["exp_worktree"] = str(exp_wt)
     state.setdefault("experiments", {})[exp_id] = rec
     cand["active_experiment_id"] = exp_id
     ln = _lane(state, lane_id)
@@ -2767,15 +2791,34 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
         return rec
     rec["state"] = "RESOURCE_GRANTED"
     save_state(state)
+    spec_env = {}
+    spec_cwd = str(ROOT)
+    spec_cmd = _experiment_command(cand, stage, policy_hint)
+    if iso_exp:
+        exp_wt.parent.mkdir(parents=True, exist_ok=True)
+        wt_proc = subprocess.run(
+            ["git", "worktree", "add", "--detach", str(exp_wt), str(cand["candidate_sha"])],
+            cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, timeout=180, creationflags=NO_WINDOW)
+        if wt_proc.returncode != 0 or not exp_wt.is_dir():
+            rec["state"] = "PROCESS_LOST"
+            rec["spawn_error"] = "isolated experiment worktree failed: %s" % (
+                (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
+            save_state(state)
+            return rec
+        spec_cwd = str(exp_wt)
+        spec_cmd = _experiment_command(cand, stage, policy_hint, root_dir=str(exp_wt))
+        spec_env["H6_AR_ROOT"] = str(exp_wt)
     if gpu_info and gpu_info.get("gpu"):
         g = gpu_info["gpu"]
         rec["assigned_gpu_index"] = g.get("index")
         rec["assigned_gpu_uuid"] = g.get("uuid")
-        save_state(state)
-    spec = {"experiment_id": exp_id, "cmd": _experiment_command(cand, stage, policy_hint),
-            "cwd": str(ROOT), "log_path": str(log_path), "intent": dict(rec)}
-    if gpu_info and gpu_info.get("gpu"):
-        spec["env"] = {"CUDA_VISIBLE_DEVICES": str(gpu_info["gpu"].get("index"))}
+        spec_env["CUDA_VISIBLE_DEVICES"] = str(g.get("index"))
+    save_state(state)
+    spec = {"experiment_id": exp_id, "cmd": spec_cmd,
+            "cwd": spec_cwd, "log_path": str(log_path), "intent": dict(rec)}
+    if spec_env:
+        spec["env"] = spec_env
     try:
         handle = _supervisor().start(spec)
         rec["pid"] = handle.get("pid")
@@ -2990,6 +3033,55 @@ def run_stage10_verification(state, cand):
     return _launch_stage10_experiment(state, cand)
 
 
+def _harvest_experiment_artifacts(state, rec):
+    """Copy isolated-worktree experiment result artifacts back to main lifecycle.
+
+    Safe only after the experiment process tree has exited (called by main thread
+    on exit/reconcile); keyed by candidate sha/cid so two siblings never collide.
+    """
+    exp_wt = rec.get("exp_worktree")
+    if not exp_wt or not pathlib.Path(exp_wt).is_dir():
+        return {"harvested": False, "result_present": False}
+    stage = rec.get("stage")
+    sha = str(rec.get("candidate_sha") or "")
+    cid = str(rec.get("candidate_id") or "")
+    if stage == "10ep":
+        rel = pathlib.Path("autoresearch-lifecycle") / "verify" / sha[:12]
+    else:
+        rel = pathlib.Path("autoresearch-lifecycle") / "validation" / cid / str(stage)
+    src_dir = pathlib.Path(exp_wt) / rel
+    sub_rel = pathlib.Path(*rel.parts[1:])
+    dst_dir = LIFECYCLE / sub_rel
+    copied = []
+    for fname in ("result.json", "report.md", "manifest.json"):
+        src = src_dir / fname
+        if src.is_file():
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            dst = dst_dir / fname
+            tmp = dst.with_name("%s.harvest.%s.tmp" % (dst.name, uuid.uuid4().hex[:6]))
+            try:
+                tmp.write_bytes(src.read_bytes())
+                os.replace(str(tmp), str(dst))
+                copied.append(fname)
+            except Exception as exc:
+                log("harvest copy warning %s: %r" % (dst, exc))
+    rec["artifacts_harvested_from"] = str(exp_wt)
+    rec["harvested_files"] = copied
+    return {"harvested": bool(copied), "result_present": "result.json" in copied}
+
+
+def _cleanup_experiment_worktree(rec):
+    exp_wt = rec.get("exp_worktree")
+    if not exp_wt or rec.get("exp_worktree_cleaned_utc"):
+        return
+    try:
+        _remove_worktree(pathlib.Path(exp_wt))
+        if not pathlib.Path(exp_wt).is_dir():
+            rec["exp_worktree_cleaned_utc"] = utc()
+    except Exception as exc:
+        log("exp worktree cleanup warning: %r" % (exc,))
+
+
 def _poll_experiments(state):
     """Drain supervisor completion events + enforce deadlines (main loop only)."""
     sup = _supervisor()
@@ -3053,6 +3145,7 @@ def _poll_experiments(state):
                 rec["rc_source"] = "missing_rc_fail_closed"
         rec["rc"] = rc
         rec["state"] = "PROCESS_EXITED"
+        _harvest_experiment_artifacts(state, rec)
         rec["completion_handled"] = True
         try:
             if stage == "10ep":
@@ -3073,6 +3166,8 @@ def _poll_experiments(state):
             log("experiment completion handling error %s: %r" % (eid, exc))
             rec["state"] = "RESULT_INVALID"
         _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
+        if rec.get("state") != "QUARANTINED":
+            _cleanup_experiment_worktree(rec)
         try:
             _resource_scheduler().release(experiment_id=eid, reason="experiment_finished")
         except Exception:
@@ -3198,6 +3293,7 @@ def _reconcile_experiment_handles(state):
             log_event(state, "experiment_pid_reused", candidate_id=cid, stage=stage,
                       experiment_id=eid, pid=pid,
                       process_start_epoch=rec.get("process_start_epoch"))
+        _harvest_experiment_artifacts(state, rec)
         rc, ver = _attached_exit_rc(cand, stage)
         rec["state"] = "PROCESS_EXITED"
         rec["rc"] = rc
@@ -3219,6 +3315,8 @@ def _reconcile_experiment_handles(state):
             rec["state"] = "RESULT_INVALID"
         rec["completion_handled"] = True
         _deactivate_experiment(state, cand, rec, terminal_state=rec.get("state"))
+        if rec.get("state") != "QUARANTINED":
+            _cleanup_experiment_worktree(rec)
         log_event(state, "experiment_reconciled", candidate_id=cid, stage=stage,
                   experiment_id=eid, rc=rec.get("rc"),
                   attached_exit_verification=rec.get("attached_exit_verification"))
@@ -3755,6 +3853,418 @@ def _fused_evolve_enabled():
     return _agent_mode() == "session" and bool((C.CFG.get("native_agent") or {}).get("fused_evolve", False))
 
 
+def _dual_enabled():
+    return bool((C.CFG.get("dual_algorithm") or {}).get("enabled", False))
+
+
+def _dual_algorithm_count(task_or_rec):
+    try:
+        t = task_or_rec or {}
+        if isinstance(t.get("task"), dict) and "algorithm_count" in t["task"]:
+            return int(t.get("algorithm_count") or t["task"].get("algorithm_count") or 1)
+        return int(t.get("algorithm_count") or 1)
+    except Exception:
+        return 1
+
+
+def _new_sibling_candidate_record(state, anchor_cand, lane_id):
+    """Pre-allocate a second candidate ID sharing the anchor's parent (sibling)."""
+    import copy as _copy
+    cid = "C%03d" % int(state["next_index"])
+    state["next_index"] = int(state["next_index"]) + 1
+    sib = {
+        "id": cid, "lane_id": lane_id,
+        "parent_sha": anchor_cand["parent_sha"],
+        "parent_candidate": anchor_cand.get("parent_candidate"),
+        "gate_policy": anchor_cand.get("gate_policy"),
+        "direction": anchor_cand.get("direction"),
+        "assigned_direction_clue": anchor_cand.get("assigned_direction_clue"),
+        "hypothesis": anchor_cand.get("hypothesis"),
+        "status": "agent_waiting", "stage_status": "agent_task_queued",
+        "branch": "ar/%s-10ep" % cid,
+        "controller_run_id": (state.get("controller") or {}).get("run_id"),
+        "trials_seen": [], "trials": [], "launch_attempts": 0, "infra_retry_count": 0,
+        "failure_context": anchor_cand.get("failure_context") or "",
+        "lineage": _copy.deepcopy(anchor_cand.get("lineage") or {}),
+    }
+    anchor_cand["sibling_candidate_id"] = cid
+    anchor_cand["sibling_role"] = "A"
+    sib["sibling_candidate_id"] = anchor_cand["id"]
+    sib["sibling_role"] = "B"
+    state.setdefault("candidates", {})[cid] = sib
+    return sib
+
+
+def _prepare_dual_sibling_for_task(state, anchor_cand, lane_id):
+    sid = anchor_cand.get("sibling_candidate_id")
+    sib = (state.get("candidates") or {}).get(sid) if sid else None
+    if sib is None or sib.get("candidate_sha"):
+        sib = _new_sibling_candidate_record(state, anchor_cand, lane_id)
+    sib["status"] = "agent_waiting"
+    sib["stage_status"] = "agent_task_queued"
+    sib["parent_sha"] = anchor_cand["parent_sha"]
+    anchor_cand["sibling_candidate_id"] = sib["id"]
+    return sib
+
+
+def _attach_dual_task_fields(task, anchor_cand, sib_cand, kind):
+    task["algorithm_count"] = 2
+    task["variant_candidates"] = [anchor_cand["id"], sib_cand["id"]]
+    task["worktree_isolation"] = True
+    task["variant_candidates_meta"] = [
+        {"variant_index": 0, "variant_key": "A", "candidate_id": anchor_cand["id"],
+         "branch": anchor_cand.get("branch")},
+        {"variant_index": 1, "variant_key": "B", "candidate_id": sib_cand["id"],
+         "branch": sib_cand.get("branch")},
+    ]
+    task["output_schema"] = {
+        "mode": "dual_variant_bundle",
+        "algorithm_count": 2,
+        "rule": ("Return ONE JSON object for ONE submit (never submit twice): "
+                 + ("shared postmortem fields at top level + " if kind == "evolve" else "")
+                 + "\"variants\": [variantA_out, variantB_out]. Each variant object has all "
+                 "candidate fields and its pre-assigned candidate_id from variant_candidates. "
+                 "Variant A code edits ONLY variant_worktrees[0] (from claim result), variant B "
+                 "edits ONLY variant_worktrees[1]; two candidate cards (one per worktree). "
+                 "Run preflight with --variant-index 0 and --variant-index 1 (or one aggregate "
+                 "preflight without --variant-index), then ONE bundle submit."),
+        "postmortem_fields": list(_EVOLVE_POSTMORTEM_KEYS) if kind == "evolve" else [],
+        "candidate_fields": list(_EVOLVE_CANDIDATE_KEYS),
+        "variant_candidates": [anchor_cand["id"], sib_cand["id"]],
+        "submit_calls": 1,
+        "preflight_variant_indices": [0, 1],
+    }
+
+
+def _populate_committed_variant(state, cand, out_v, sha, info, rec, attempt):
+    """Fill candidate metadata after its own worktree commit succeeded (no re-commit)."""
+    cid = cand["id"]
+    cand["candidate_sha"] = sha
+    cand["candidate_commit"] = sha
+    cand["candidate_card"] = info.get("card")
+    cand["mechanism_evidence"] = info.get("mechanism_evidence")
+    cand["changed_files"] = info.get("names")
+    for k in ("scientific_hypothesis", "mathematical_derivation", "mechanism_design",
+              "predicted_effects", "falsification_conditions", "implementation_summary",
+              "verification_plan", "research_notes", "knowledge_contribution"):
+        cand[k] = out_v.get(k)
+    cand["hypothesis"] = out_v.get("scientific_hypothesis") or cand.get("hypothesis")
+    assigned_clue = cand.get("assigned_direction_clue") or cand.get("direction")
+    cand["assigned_direction_clue"] = assigned_clue
+    chosen = str(out_v.get("chosen_direction") or out_v.get("direction_label") or "").strip()
+    if chosen:
+        cand["worker_chosen_direction"] = chosen[:80]
+        cand["direction"] = cand["worker_chosen_direction"]
+        cand["direction_source"] = "worker_chosen"
+    else:
+        cand["direction"] = assigned_clue
+        cand["direction_source"] = "worker_followed_clue"
+    cand["followed_assigned_clue"] = out_v.get("followed_assigned_clue")
+    cand["status"] = "stage10_running"
+    cand["stage_status"] = "10ep_screening"
+    cand["updated_at"] = utc()
+    cand["agent_result"] = {
+        "status": out_v.get("status"), "candidate_commit": sha,
+        "changed_files": info.get("names"), "candidate_card": info.get("card"),
+        "harness_sync_commit": cand.get("harness_sync_commit"),
+        "agent_binary": rec.get("agent_binary"), "agent_version": rec.get("agent_version"),
+        "session_id": cand.get("agent_session_id"), "attempt": attempt,
+        "completed_utc": utc(),
+    }
+    try:
+        RM.append_initial_knowledge_from_candidate(LIFECYCLE, cand, out_v, sha=sha)
+    except Exception as exc:
+        log("dual initial knowledge append warning: %r" % (exc,))
+    save_state(state)
+    write_candidate_report(cand)
+    log_event(state, "candidate_code_committed", candidate_id=cid, code_sha=sha,
+              event_result="committed", attempt=attempt,
+              changed_files=info.get("names"))
+
+
+def _dual_bundle_fail_retry(state, next_cand, sib_cand, msg, attempt, kind):
+    """Reject a dual bundle atomically before branch refs are published; fence retry."""
+    log_event(state, "dual_bundle_rejected", candidate_id=next_cand["id"],
+              event_result="INVALID", error=str(msg)[:600], attempt=attempt)
+    try:
+        live_event("AGENT_OUTPUT_REJECTED", candidate_id=next_cand["id"], stage="10ep",
+                   outcome="INVALID", error=str(msg)[:700], details={"attempt": attempt, "dual": True})
+    except Exception:
+        pass
+    if sib_cand is not None and not sib_cand.get("candidate_sha"):
+        state.get("candidates", {}).pop(sib_cand.get("id"), None)
+        next_cand.pop("sibling_candidate_id", None)
+    next_cand["agent_feedback"] = "dual bundle rejected: %s" % str(msg)[:2500]
+    next_cand["last_agent_error"] = {"kind": "DUAL_BUNDLE_REJECTED", "message": str(msg)[:1200],
+                                    "attempt": attempt, "utc": utc()}
+    if attempt >= _agent_max_attempts():
+        _pause_native_agent(state, next_cand, "AGENT_RETRY_EXHAUSTED",
+                            "dual bundle failed %d attempts: %s" % (attempt, str(msg)[:400]))
+        return False
+    delay = _agent_backoff(attempt)
+    next_cand["status"] = "agent_retry"
+    next_cand["retry_after_epoch"] = time.time() + delay
+    next_cand["updated_at"] = utc()
+    save_state(state)
+    return False
+
+
+def _apply_dual_variant_bundle(state, failed_cand, next_cand, out, task, attempt,
+                               rec=None, meta=None, task_rec=None):
+    """Validate a 2-variant bundle and land two sibling candidates (same parent)."""
+    rec = rec or {}
+    meta = meta or {}
+    task_rec = task_rec or {}
+    task = task or {}
+    kind = str(task.get("kind") or task_rec.get("kind") or "evolve")
+    vcids = list(task.get("variant_candidates") or task_rec.get("variant_candidates")
+                 or [next_cand["id"], next_cand.get("sibling_candidate_id")])
+    vc0 = str(vcids[0] or next_cand["id"])
+    vc1 = str(vcids[1] or next_cand.get("sibling_candidate_id") or "")
+    sib_cand = (state.get("candidates") or {}).get(vc1) if vc1 else None
+    if sib_cand is None:
+        new_sib = _new_sibling_candidate_record(state, next_cand, _lane_of_candidate(state, next_cand))
+        if vc1 and vc1 != new_sib["id"]:
+            state["candidates"].pop(new_sib["id"], None)
+            new_sib["id"] = vc1
+            new_sib["branch"] = "ar/%s-10ep" % vc1
+            state["candidates"][vc1] = new_sib
+        sib_cand = new_sib
+        sib_cand["parent_sha"] = next_cand["parent_sha"]
+        sib_cand["sibling_candidate_id"] = next_cand["id"]
+        sib_cand["sibling_role"] = "B"
+        next_cand["sibling_candidate_id"] = sib_cand["id"]
+        next_cand["sibling_role"] = "A"
+    vcids = [vc0, vc1]
+    pseudo_rec = {"kind": kind, "candidate_id": next_cand["id"], "task": dict(task)}
+    pseudo_rec["task"]["algorithm_count"] = 2
+    pseudo_rec["task"]["variant_candidates"] = vcids
+    norm_out, _notes = SA.normalize_task_output(pseudo_rec, out)
+    ok_b, errs_b = SA._validate_for_task(pseudo_rec, norm_out)
+    if not ok_b:
+        return _dual_bundle_fail_retry(state, next_cand, sib_cand, "; ".join(errs_b[:5]), attempt, kind)
+    v0_out, v1_out = norm_out["variants"][0], norm_out["variants"][1]
+    vws = (task.get("variant_worktrees") or meta.get("variant_worktrees")
+           or task_rec.get("variant_worktrees") or [])
+    if not isinstance(vws, list) or len(vws) < 2 or not vws[0] or not vws[1]:
+        return _dual_bundle_fail_retry(state, next_cand, sib_cand,
+                                       "dual bundle requires two variant_worktrees from claim", attempt, kind)
+    wt0, wt1 = pathlib.Path(vws[0]), pathlib.Path(vws[1])
+    if not wt0.is_dir() or not wt1.is_dir() or wt0.resolve() == wt1.resolve():
+        return _dual_bundle_fail_retry(state, next_cand, sib_cand,
+                                       "variant worktrees missing or identical", attempt, kind)
+    base_sha = (meta.get("worktree_base_sha") or task_rec.get("worktree_base_sha")
+                or next_cand.get("harness_sync_commit") or next_cand.get("parent_sha"))
+    c0 = state["candidates"].get(vcids[0]) or next_cand
+    c1 = sib_cand
+    c0["branch"] = c0.get("branch") or ("ar/%s-10ep" % vcids[0])
+    c1["branch"] = c1.get("branch") or ("ar/%s-10ep" % vcids[1])
+    try:
+        sha0, info0 = commit_candidate_changes(state, c0, v0_out, worktree=str(wt0),
+                                               worktree_base_sha=base_sha, root_checkout=False)
+        sha1, info1 = commit_candidate_changes(state, c1, v1_out, worktree=str(wt1),
+                                               worktree_base_sha=base_sha, root_checkout=False)
+    except CandidateInvalid as exc:
+        return _dual_bundle_fail_retry(state, next_cand, c1, str(exc), attempt, kind)
+    except Exception as exc:
+        return _dual_bundle_fail_retry(state, next_cand, c1, "commit error: %r" % (exc,), attempt, kind)
+    C.git("checkout", "--detach", sha0, cwd=ROOT, check=False)
+    for br, sh in ((c0["branch"], sha0), (c1["branch"], sha1)):
+        C.git("branch", "-f", br, sh, cwd=ROOT, check=False)
+    ref0 = C.git("rev-parse", "refs/heads/" + c0["branch"], cwd=ROOT, check=False).strip()
+    ref1 = C.git("rev-parse", "refs/heads/" + c1["branch"], cwd=ROOT, check=False).strip()
+    if ref0 != sha0 or ref1 != sha1:
+        return _dual_bundle_fail_retry(state, next_cand, c1,
+                                       "branch ref verification failed (%s, %s)" % (ref0[:12], ref1[:12]),
+                                       attempt, kind)
+    C.git("checkout", "-q", "-B", c0["branch"], sha0, cwd=ROOT, check=False)
+    if kind == "evolve" and failed_cand is not None and isinstance(task.get("postmortem"), dict):
+        pm_out = {k: norm_out.get(k) for k in _EVOLVE_POSTMORTEM_KEYS if k in norm_out}
+        try:
+            apply_postmortem_output(state, failed_cand, pm_out, task["postmortem"], attempt, rec=rec)
+        except Exception as exc:
+            log("dual postmortem apply warning: %r" % (exc,))
+    lane_id = _lane_of_candidate(state, c0)
+    c0["lane_id"] = lane_id
+    c1["lane_id"] = lane_id
+    c0["sibling_group_id"] = "SG-" + str((task_rec or {}).get("task_id") or next_cand.get("agent_task_id") or vcids[0])
+    c1["sibling_group_id"] = c0["sibling_group_id"]
+    _populate_committed_variant(state, c0, v0_out, sha0, info0, rec, attempt)
+    _populate_committed_variant(state, c1, v1_out, sha1, info1, rec, attempt)
+    ln = _lane(state, lane_id)
+    ln["sibling_group"] = {
+        "group_id": c0["sibling_group_id"],
+        "anchor_task_id": (task_rec or {}).get("task_id") or next_cand.get("agent_task_id"),
+        "kind": kind,
+        "candidate_ids": [vcids[0], vcids[1]],
+        "parent_sha": c0.get("parent_sha"),
+        "base_sha": base_sha,
+        "phase": "10ep",
+        "deferred_failed": [],
+        "created_utc": utc(),
+    }
+    ln["current_candidate"] = vcids[0]
+    ln["pending_postmortem"] = None
+    save_state(state)
+    log_event(state, "dual_siblings_landed", candidate_id=vcids[0], code_sha=sha0,
+              event_result="DUAL_LANDED",
+              details={"sibling_candidate_id": vcids[1], "sibling_sha": sha1,
+                       "group_id": c0["sibling_group_id"], "base_sha": base_sha})
+    return True
+
+
+def _has_active_sibling_group(state):
+    for ln in (state.get("lanes") or {}).values():
+        if isinstance(ln, dict) and isinstance(ln.get("sibling_group"), dict):
+            if ln["sibling_group"].get("phase") != "done":
+                return True
+    return False
+
+
+def _sib_10ep_done(c):
+    return c.get("stage10_summary") is not None or c.get("status") in (
+        "stage10_failed", "stage10_paused", "agent_paused")
+
+
+def _sib_step_needed(c, phase):
+    st = c.get("status")
+    if st == "stage10_running":
+        return "10ep"
+    if st == "stage10_verify_retry":
+        return "10ep_retry"
+    if st == "stage10_sync_pending":
+        return "10ep_sync"
+    if phase == "followup":
+        if st == "stage30_running":
+            return "30ep"
+        if st == "stage200_running":
+            return "200ep"
+    return None
+
+
+def _sib_active_handles(state, cands):
+    out = []
+    for c in cands:
+        eid = c.get("active_experiment_id")
+        rec = (state.get("experiments") or {}).get(eid) if eid else None
+        if isinstance(rec, dict) and rec.get("state") not in _EXP_TERMINAL_STATES and not rec.get("completion_handled"):
+            out.append(eid)
+        elif eid and isinstance(rec, dict) and (rec.get("state") in _EXP_TERMINAL_STATES or rec.get("completion_handled")):
+            c.pop("active_experiment_id", None)
+    return out
+
+
+def _step_sibling_group(state, lane_id):
+    """Non-blocking per-lane sibling scheduler.
+
+    Both siblings run their 10ep screening first (phase '10ep'), each in its own
+    isolated experiment worktree and supervised asynchronously; after all 10ep
+    results/Gates are recorded, siblings that passed continue 30ep/200ep per their
+    own Gate ('followup').  Postmortem/evolve is deferred until BOTH siblings are done.
+    """
+    ln = _lane(state, lane_id)
+    g = ln.get("sibling_group") or {}
+    ids = list(g.get("candidate_ids") or [])
+    cands = [state["candidates"][cid] for cid in ids if cid in state.get("candidates", {})]
+    if not cands:
+        ln.pop("sibling_group", None)
+        save_state(state)
+        return False
+    if ln.get("pending_postmortem"):
+        pm_id = ln["pending_postmortem"]
+        df = list(g.get("deferred_failed") or [])
+        if pm_id not in df:
+            df.append(pm_id)
+        g["deferred_failed"] = df
+        ln["pending_postmortem"] = None
+    if state.get("status") == "ACCEPTED":
+        state["status"] = "RUNNING"
+    max_par = max(1, int((C.CFG.get("dual_algorithm") or {}).get("max_parallel_experiments", 2)))
+    if g.get("phase", "10ep") == "10ep" and all(_sib_10ep_done(c) for c in cands):
+        g["phase"] = "followup"
+    for c in cands:
+        act = _sib_step_needed(c, g.get("phase", "10ep"))
+        if act is None:
+            continue
+        cur_active = _sib_active_handles(state, cands)
+        if act in ("10ep", "30ep", "200ep"):
+            if len(cur_active) >= max_par:
+                continue
+            if act == "10ep":
+                _launch_stage10_experiment(state, c)
+            else:
+                validate_step(state, c, act)
+        elif act == "10ep_retry":
+            ra = float(c.get("retry_after_epoch") or 0)
+            if ra > time.time():
+                continue
+            if len(cur_active) >= max_par:
+                continue
+            c.pop("retry_after_epoch", None)
+            c["status"] = "stage10_running"
+            save_state(state)
+            _launch_stage10_experiment(state, c)
+        elif act == "10ep_sync":
+            resume_stage10_sync_pending(state, c)
+            save_state(state)
+    if ln.get("pending_postmortem"):
+        pm_id = ln["pending_postmortem"]
+        df = list(g.get("deferred_failed") or [])
+        if pm_id not in df:
+            df.append(pm_id)
+        g["deferred_failed"] = df
+        ln["pending_postmortem"] = None
+    active = _sib_active_handles(state, cands)
+    any_runnable = any(_sib_step_needed(c, g.get("phase", "10ep")) is not None for c in cands)
+    if not active and not any_runnable:
+        summary = []
+        for c in cands:
+            summary.append({
+                "candidate_id": c["id"], "candidate_sha": c.get("candidate_sha"),
+                "status": c.get("status"), "stage_status": c.get("stage_status"),
+                "parent_sha": c.get("parent_sha"),
+                "stage10_gate_verdict": (c.get("stage10_summary") or {}).get("gate_verdict"),
+                "stage30_gate_verdict": (c.get("stage30_summary") or {}).get("gate_verdict"),
+                "stage200_gate_verdict": (c.get("stage200_summary") or {}).get("gate_verdict"),
+            })
+        ln["last_sibling_group"] = dict(g, summary=summary, finished_utc=utc())
+        ln.pop("sibling_group", None)
+        ln["current_candidate"] = None
+        accepted_sib = next((c for c in cands if c.get("status") == "accepted"), None)
+        failed_ids = []
+        for x in list(g.get("deferred_failed") or []) + [c["id"] for c in cands if str(c.get("status", "")).endswith("_failed")]:
+            if x in state["candidates"] and x not in failed_ids:
+                failed_ids.append(x)
+        if accepted_sib is not None:
+            ln["pending_postmortem"] = None
+            state["status"] = "ACCEPTED"
+        elif failed_ids:
+            primary = failed_ids[0]
+            pc = state["candidates"][primary]
+            sib_notes = []
+            for fid in failed_ids:
+                fc = state["candidates"].get(fid) or {}
+                sib_notes.append("%s (%s): %s | gate=%s | hyp=%s" % (
+                    fid, fc.get("status"), str(fc.get("failure_reason") or "")[:200],
+                    str((fc.get("stage10_summary") or fc.get("stage30_summary") or {}).get("gate_verdict")),
+                    str(fc.get("scientific_hypothesis") or fc.get("hypothesis") or "")[:200]))
+            pc["sibling_failure_summary"] = sib_notes
+            base_fc = str(pc.get("failure_context") or "")
+            pc["failure_context"] = (base_fc + "\n[Sibling failures in same task] " + " || ".join(sib_notes))[:6000]
+            ln["last_failed_candidate"] = primary
+            ln["pending_postmortem"] = primary
+            state["status"] = "RUNNING"
+        else:
+            ln["pending_postmortem"] = None
+            state["status"] = "RUNNING"
+        save_state(state)
+        log_event(state, "sibling_group_completed", candidate_id=ids[0],
+                  event_result="SIBLING_GROUP_DONE", details={"summary": summary, "failed_ids": failed_ids})
+        return False
+    save_state(state)
+    return False
+
+
 def build_evolve_task(state, failed_cand, next_cand, lane_id=None):
     """One task payload fusing the failed candidate's postmortem and the successor brief."""
     lane_id = lane_id or _lane_of_candidate(state, next_cand)
@@ -3795,6 +4305,11 @@ def _evolve_output_complete(out):
 
 def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=None, meta=None):
     """Atomically land the postmortem knowledge and apply the successor implementation."""
+    if (_dual_algorithm_count(task) >= 2 or (isinstance(out, dict) and isinstance(out.get("variants"), list))):
+        _tid = (meta or {}).get("task_id") or next_cand.get("agent_task_id")
+        _trec = SA.read_task(LIFECYCLE, _tid) if _tid else None
+        return _apply_dual_variant_bundle(state, failed_cand, next_cand, out, task, attempt,
+                                          rec=rec, meta=meta, task_rec=_trec)
     try:
         out, _notes = SA.normalize_task_output(
             {"kind": "evolve", "candidate_id": next_cand.get("id"),
@@ -3885,11 +4400,18 @@ def maybe_run_evolve(state, lane_id="A"):
     next_cand["stage_status"] = "agent_task_queued"
     next_cand["updated_at"] = utc()
     task = build_evolve_task(state, failed_cand, next_cand, lane_id=lane_id)
+    _sib_ev = _prepare_dual_sibling_for_task(state, next_cand, lane_id) if _dual_enabled() else None
+    if _sib_ev is not None:
+        _attach_dual_task_fields(task, next_cand, _sib_ev, "evolve")
+        _sib_ev["agent_attempts"] = attempt
     prepare_task_refs(task, state, lane_id=lane_id)
     sa_rec = SA.write_task(LIFECYCLE, task, kind="evolve", candidate_id=next_cand["id"], attempt=attempt, lane_id=lane_id)
     ln["evolve_task_id"] = sa_rec["task_id"]
     next_cand["agent_task_id"] = sa_rec["task_id"]
     next_cand["postmortem_task_id"] = sa_rec["task_id"]
+    if _sib_ev is not None:
+        _sib_ev["agent_task_id"] = sa_rec["task_id"]
+        _sib_ev["postmortem_task_id"] = sa_rec["task_id"]
     _set_lane_state(state, lane_id, "IMPLEMENTING")
     save_state(state)
     live_event("EVOLVE_TASK_QUEUED", candidate_id=next_cand["id"], stage="10ep", outcome="WAITING",
@@ -4555,6 +5077,8 @@ def _step_lane(state, lane_id):
     ln = _lane(state, lane_id)
     if not ln.get("enabled"):
         return False
+    if isinstance(ln.get("sibling_group"), dict) and ln["sibling_group"].get("phase") != "done":
+        return _step_sibling_group(state, lane_id)
     stepped = False
     cid = ln.get("current_candidate")
     pm = ln.get("pending_postmortem")
@@ -4827,7 +5351,7 @@ def main():
             save_state(state)
             log("controller resumed after brain hold")
             continue
-        if (state["status"] in ("ACCEPTED", "BLOCKED")
+        if (state["status"] in ("BLOCKED",) or (state["status"] == "ACCEPTED" and not _has_active_sibling_group(state))
                 or str(state["status"]).startswith("PAUSED")
                 or str(state["status"]).startswith("STOPPED")):
             live_maybe_publish(force=True)

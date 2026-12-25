@@ -44,3 +44,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C035 | C015 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | `5dbac51ba52e` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C035.md | `2642d2609e4c` |
 | C036 | C015 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | `aec5e32e504e` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C036.md | `e140d6b95079` |
 | C037 | C015 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | `d7aef4ab181d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C037.md | `397aab21d756` |
+| C038 | C015 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |

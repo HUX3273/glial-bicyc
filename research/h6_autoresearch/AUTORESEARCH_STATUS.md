@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T01:55:24Z
+Generated (snapshot): 2026-12-25T01:55:56Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T01:55:24Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T01:54:23Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T01:55:23Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `bb1b687f7d43` |
+| last_verified_live_commit (previous) | `08a0b504c368` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T01:55:24Z
 | C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
-| C037 | a_map_continuity | new | - | - | - |  |
+| C037 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -117,13 +117,10 @@ Generated (snapshot): 2026-12-25T01:55:24Z
 | D0046 | 2026-12-25T01:02:53Z | C036 | 10ep | STAGE_PASSED | 6 | `e140d6b95079` |
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 
-## Latest events (last 12 of 2608)
+## Latest events (last 12 of 2611)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17030 | 2026-12-25T01:55:06Z | CELL_ARCHIVED | C036 | 30ep | P0_s0 | ARCHIVED |
-| 17031 | 2026-12-25T01:55:06Z | CELL_ARCHIVED | C036 | 30ep | P3_s0 | ARCHIVED |
-| 17032 | 2026-12-25T01:55:06Z | GATE_EVALUATED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17033 | 2026-12-25T01:55:06Z | DECISION_RECORDED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17034 | 2026-12-25T01:55:06Z | GATE_FAILED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17035 | 2026-12-25T01:55:06Z | DECISION_PUBLISHED | C036 | 30ep | None | ALGORITHM_GATE_FAILED |
@@ -133,6 +130,9 @@ Generated (snapshot): 2026-12-25T01:55:24Z
 | 17039 | 2026-12-25T01:55:24Z | STATE_TRANSITION | C036 | 30ep | None | DESIGNING_CANDIDATE |
 | 17040 | 2026-12-25T01:55:24Z | STATE_TRANSITION | C036 | 30ep | None | IMPLEMENTING_CANDIDATE |
 | 17041 | 2026-12-25T01:55:24Z | CANDIDATE_CREATED | C037 | 10ep | None | created |
+| 17042 | 2026-12-25T01:55:26Z | EVOLVE_TASK_QUEUED | C037 | 10ep | None | WAITING |
+| 17043 | 2026-12-25T01:55:43Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
+| 17044 | 2026-12-25T01:55:43Z | EVOLVE_TASK_WAITING | C037 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

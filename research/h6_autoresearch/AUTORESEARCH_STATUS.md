@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T00:05:38Z
+Generated (snapshot): 2026-12-25T00:07:04Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T00:05:38Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T00:04:48Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T00:06:18Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `17e1ca8e0a66` |
+| last_verified_live_commit (previous) | `f32b1eb24813` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999999999999602, "d_F_last": -0.4299999999999997}, "P3": {"d_A_inc": 0.3458424192336693, "d_A_last": 1.3499999999999979, "d_F_last": 0.27999999999999936}} |
 
@@ -115,11 +115,10 @@ Generated (snapshot): 2026-12-25T00:05:38Z
 | D0044 | 2026-12-24T15:48:47Z | C035 | 10ep | STAGE_PASSED | 6 | `2642d2609e4c` |
 | D0045 | 2026-12-24T16:35:58Z | C035 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f1c52725e45c` |
 
-## Latest events (last 12 of 2548)
+## Latest events (last 12 of 2549)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 16970 | 2026-12-24T16:35:58Z | DECISION_RECORDED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 16971 | 2026-12-24T16:35:58Z | GATE_FAILED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 16972 | 2026-12-24T16:35:58Z | DECISION_PUBLISHED | C035 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 16973 | 2026-12-24T16:35:58Z | STATE_TRANSITION | C035 | 30ep | None | CREATING_NEXT_CANDIDATE |
@@ -131,6 +130,7 @@ Generated (snapshot): 2026-12-25T00:05:38Z
 | 16979 | 2026-12-24T16:36:16Z | EVOLVE_TASK_QUEUED | C036 | 10ep | None | WAITING |
 | 16980 | 2026-12-24T16:36:32Z | RESEARCH_MEMORY_SYNCED | C036 | 10ep | None | SYNCED |
 | 16981 | 2026-12-24T16:36:33Z | EVOLVE_TASK_WAITING | C036 | 10ep | None | WAITING |
+| 16982 | 2026-12-25T00:07:57Z | EVOLVE_TASK_WAITING | C036 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

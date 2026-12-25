@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T22:07:04Z
+Generated (snapshot): 2026-12-25T22:11:17Z
 
 ## Controller
 
@@ -13,16 +13,14 @@ Generated (snapshot): 2026-12-25T22:07:04Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-25T22:06:36Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T22:11:06Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `6f526490e971` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 111f3e08bff32162ef4b039b8c7c8396e4fb315f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 111f3e08bff32162ef4b039b8c7c8396e4fb315f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | live branch autoresearch-live conflict: remote=fa8a36af4813 local=4db43796d994 expected_verified=6f526490e971 (single-writer violated) |
+| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=fa8a36af4813 local=4db43796d994 expected_verified=6f526490e971 (single-writer violated) |
 
 ## Current candidate & experiment
 

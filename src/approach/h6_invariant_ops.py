@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C036: eval-only Mahalanobis self-distance gauge on the LEBT raw readout
+    # inverse covariance.  Per seen class c, g_c = tr(S_c^{-1} Sigma_c) / D
+    # (clamped to [0.25, 4.0]) and the calibrated readout uses S_c^{-1} / g_c,
+    # which re-pins the expected self-distance tr((g_c S_c)^{-1} Sigma_c) to D.
+    # Only the new eval buffer covs_inverted_readout is written; stored
+    # statistics, transport and every loss stay untouched.  Off by default.
+    use_readout_selfdist_gauge: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

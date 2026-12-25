@@ -451,6 +451,14 @@ class Appr(OfficialAppr):
         self.tctc_geom_start = int(os.environ.get("GLIA_TCTC_GEOM_START", "0") or 0)
         self.tctc_geom_end = int(os.environ.get("GLIA_TCTC_GEOM_END", "999999") or 999999)
         self.class_ca_states = torch.zeros(100, device=self.device)
+        # C036: eval-only calibrated readout inverse covariance. None => inactive.
+        self.covs_inverted_readout = None
+        # C036 per-boundary diagnostics (rebuilt at each readout boundary).
+        self._c036_diag = {
+            "enabled": False, "classes": 0, "g_mean": 0.0, "g_min": 0.0,
+            "g_max": 0.0, "g_std": 0.0, "clipped": 0, "fallback": 0,
+            "logit_shift_absmean": 0.0,
+        }
         # CYCLE-03 / C004: persistent per-class hop/sample counters for the
         # covariance shrink operator.  Inert unless a h6 variant with
         # use_cov_shrinkage is active; legacy never reads these buffers.
@@ -1016,6 +1024,11 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        # C036: invalidate the eval-only readout calibration at every boundary.
+        # The protected train_loop recomputes self.covs_inverted AFTER this
+        # method returns, so the calibrated inverse covariance is rebuilt lazily
+        # on the first readout call of the new boundary (see _evaluate_raw_gate).
+        self.covs_inverted_readout = None
         return out
 
     # ------------------------------------------------------------------------
@@ -1707,6 +1720,96 @@ class Appr(OfficialAppr):
         sim = (z @ m.t()).clamp_min(0)                       # (B, C)
         return sim.max(0).values                             # (C,) reactivation strength
 
+    # ---------------------------------------------------------------- C036
+    def _c036_selfdist_gauge_enabled(self) -> bool:
+        """True when the H6 config requests the eval-only self-distance gauge."""
+        hooks = getattr(self, "_h6_hooks", None)
+        cfg = getattr(hooks, "cfg", None)
+        if cfg is None:
+            return False
+        return bool(getattr(cfg, "use_readout_selfdist_gauge", False))
+
+    @torch.no_grad()
+    def _c036_build_readout_cov(self) -> None:
+        """Build the calibrated readout inverse covariance from stored stats.
+
+        Per seen class c: g_c = tr(S_c^{-1} Sigma_c) / D with
+        S_c^{-1} = self.covs_inverted[c] and Sigma_c = self.covs[c].  The gauge
+        is clamped to [0.25, 4.0] and the calibrated readout uses
+        self.covs_inverted_readout = self.covs_inverted / g_c, so the expected
+        self-distance tr((g_c S_c)^{-1} Sigma_c) is re-pinned to D.  Only the
+        new readout buffer and diagnostics are written; stored covariances and
+        the training/transport path stay untouched.
+        """
+        if not self._c036_selfdist_gauge_enabled():
+            self.covs_inverted_readout = None
+            return
+        if self.covs is None or self.covs_inverted is None:
+            self.covs_inverted_readout = None
+            return
+        if int(self.covs.shape[0]) == 0:
+            self.covs_inverted_readout = None
+            return
+        with torch.no_grad():
+            C = int(self.covs.shape[0])
+            D = int(self.covs.shape[-1])
+            dtype = self.covs_inverted.dtype
+            device = self.covs_inverted.device
+            prod = torch.matmul(self.covs_inverted, self.covs)
+            tr = torch.diagonal(prod, dim1=1, dim2=2).sum(dim=1)
+            g = tr.to(torch.float64) / float(D)
+            finite_pos = torch.isfinite(g) & (g > 0)
+            n_fallback = int((~finite_pos).sum().item())
+            g = torch.where(finite_pos, g, torch.ones_like(g))
+            g_clamped = g.clamp(min=0.25, max=4.0)
+            n_clipped = int((g_clamped != g).sum().item())
+            g_out = g_clamped.to(dtype=dtype, device=device)
+            inv_cal = self.covs_inverted / g_out.view(C, 1, 1)
+            if not bool(torch.isfinite(inv_cal).all()):
+                inv_cal = self.covs_inverted.clone()
+                g_out = torch.ones_like(g_out)
+            self.covs_inverted_readout = inv_cal
+            g_cpu = g_clamped
+            logit_shift = (g_cpu.log2().abs()).mean().item() if C > 0 else 0.0
+            self._c036_diag = {
+                "enabled": True,
+                "classes": C,
+                "g_mean": float(g_cpu.mean().item()),
+                "g_min": float(g_cpu.min().item()),
+                "g_max": float(g_cpu.max().item()),
+                "g_std": float(g_cpu.std(unbiased=False).item()),
+                "clipped": n_clipped,
+                "fallback": n_fallback,
+                "logit_shift_absmean": float(logit_shift),
+            }
+        self._c036_emit_diagnostics()
+
+    def _c036_emit_diagnostics(self) -> None:
+        """Append one mechanism-specific JSONL record per boundary."""
+        if not self._c036_diag.get("enabled", False):
+            return
+        path = str(os.environ.get("GLIA_DIAG_PATH", "") or "").strip()
+        if not path:
+            return
+        import json
+        import math
+        record = {"event": "c036_selfdist_gauge"}
+        for k, v in self._c036_diag.items():
+            if k == "enabled":
+                continue
+            record["c036_selfdist_gauge_" + k] = (
+                int(v) if k in ("classes", "clipped", "fallback") else float(v)
+            )
+        record["c036_selfdist_gauge_enabled"] = True
+        for k, v in record.items():
+            if isinstance(v, float) and not math.isfinite(v):
+                raise FloatingPointError("non-finite C036 diagnostic: " + k)
+        parent = os.path.dirname(os.path.abspath(path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
     def _evaluate_raw_gate(self, t, val_loader):
         """PRIMARY readout: raw-feature Mahalanobis + Ca protect gate.
 
@@ -1720,11 +1823,20 @@ class Appr(OfficialAppr):
         taw_acc = _AccND("multiclass", num_classes=self.classes_in_tasks[t])
         offset = self.task_offset[t]
         n = self.means.shape[0]
+        # C036: select the calibrated readout inverse covariance when enabled
+        # (lazy rebuild on the first readout call of each boundary).
+        inv_for_readout = self.covs_inverted
+        _c036_gate = getattr(self, "_c036_selfdist_gauge_enabled", None)
+        if _c036_gate is not None and _c036_gate():
+            if getattr(self, "covs_inverted_readout", None) is None:
+                self._c036_build_readout_cov()
+            if getattr(self, "covs_inverted_readout", None) is not None:
+                inv_for_readout = self.covs_inverted_readout
         for images, target in val_loader:
             images = images.to(self.device, non_blocking=True)
             features = self.model(images)
             diff = features.unsqueeze(1) - self.means.unsqueeze(0)
-            res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)
+            res = diff.unsqueeze(2) @ inv_for_readout.unsqueeze(0)
             res = res @ diff.unsqueeze(3)
             dist = res.squeeze(2).squeeze(2).clamp_min(0)
             beta = float(__import__('os').environ.get("GLIA_ASG_PROT", 0.08))

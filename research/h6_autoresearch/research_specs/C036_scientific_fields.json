@@ -1,0 +1,93 @@
+{
+  "analysis_summary": "C035 (reactivation-Ca readout) failed 30ep with P0 d_F_last=-0.43, P0 coverage 5/10, P3 13/20. Decisive new finding: C035's 30ep P0 and P3 acc_tag matrices are identical cell-for-cell to its parent C015, so its Ca mechanism changed zero predictions. Source math explains why: ca_protect_gate is min-max normalized and clamped to [0.92,1] (beta=0.08), so it can flip an argmax only when competing raw Mahalanobis distances lie within ~8.7%, and near-uniform reactivation collapses norm_ca to ~1. The recurring old-class terminal-coverage collapse is therefore unaddressed. C036 targets the live, untouched decision variable: per-class Mahalanobis self-distance mis-calibration in the LEBT raw readout, via an eval-only scalar gauge on the readout inverse covariance that re-pins E[self-dist]=D.",
+  "validated_facts": [
+    "C035 30ep P0 and P3 acc_tag_matrix are identical cell-for-cell to C015 30ep (Evidence commits e046e0ba and f1c52725); C035 changed zero predictions.",
+    "C035 30ep failed v3_strict: P0 d_A_last=+0.020, d_A_inc=+0.268187, d_F_last=-0.430, coverage 5/10; P3 +1.350/+0.345842/+0.280, coverage 13/20.",
+    "C035's immutable diag_counts.json contains only generic apg/lebt/pgq/pgq_eval counters; no c035_reactivation_ca_* diagnostic survives.",
+    "ca_protect_gate (bicyc_lebt.py:70) is clamp(1-0.08*minmax(ca),0.5,1); gate in [0.92,1.0], min-max normalized so only Ca ranking matters.",
+    "In the current worktree class_ca_states=zeros(100) has no production writer (C035's writer was reverted), so the Ca gate is exactly 1 on the C015 base.",
+    "C015 30ep old-class covariance trace grew (P0 273.6->605.2, P3 325.8->1984.6) with flat between-class scatter; old SNR fell (P0 0.525->0.265).",
+    "C016's scalar covariance birth-trace gauge on the QMC cloud was active from task 5 yet reduced 10ep coverage to P0 7/10, P3 12/20.",
+    "C015 per-task 30ep terminal deltas are broad: P0 [1.7,-0.8,1.4,-1.7,0.6,-1.2,-2.2,2.7,0.2,-0.5] with five negative tasks."
+  ],
+  "falsified_hypotheses": [
+    "C035's hypothesis that recomputing old-class Ca from reactivation and assigning newborns a median prior would improve terminal coverage is falsified in effect: its 30ep matrices are identical to C015, so the mechanism was inert, not beneficial.",
+    "The assumption that a min-max-normalized, clamp(beta=0.08) multiplicative distance gate can materially change Mahalanobis argmax readout is falsified: it only acts when competing raw distances are within ~8.7%.",
+    "C016's hypothesis that scalar covariance scale is the binding retention lever is falsified at 10ep: active cloud gauge reduced coverage."
+  ],
+  "active_but_ineffective_mechanisms": "C035's reactivation-Ca writer executed on the live run but produced byte-identical terminal matrices to C015, i.e. active-yet-fully-inert rather than merely weak; the min-max+clamp gate neutralized the signal. C016's covariance gauge was active (applied_count=n_old, zero clipping) but coverage fell, confirming scalar scale on the sampling cloud is the wrong lever.",
+  "short_vs_long_horizon": "C015 passed 10ep (P0 8/10, P3 16/20) but failed 30ep (P0 5/10, P3 13/20, P0 d_F_last sign flip +1.730->-0.430); C035 reproduced the identical 30ep failure. Short-budget success does not predict 30ep survival. C036's eval-only gauge is recomputed fresh each boundary and includes an explicit 30ep/200ep falsifier.",
+  "protocol_differences": "P0 fails harder than P3 at 30ep (P0 d_F_last=-0.43 and 5/10 vs P3 +0.28 and 13/20), and P0 shows broad per-task terminal losses; P3 retains more but still below the 16/20 gate. C036's gauge is protocol-generic (depends only on feature dimension D and stored covariances, no task/protocol conditioning).",
+  "lessons": [
+    "Byte-identical terminal matrices are the strongest possible evidence that a readout mechanism is inert; always diff acc_tag against the parent before mechanistic attribution.",
+    "A min-max-normalized, tightly clamped multiplicative gate on distances is mathematically near-inert for argmax readout; verify a mechanism can actually flip predictions before running it.",
+    "The live readout decision variable is the per-class Mahalanobis covariance normalization, not the Ca gate or the QMC cloud scale.",
+    "Eval-only interventions cannot degrade acquisition the way sampling-cloud perturbations (C016) did; isolate retention fixes from the training/transport path.",
+    "Every new mechanism needs candidate-specific diagnostics that survive evidence sync; generic counters cannot establish activation."
+  ],
+  "unresolved_questions": [
+    "Does the readout covariance S_c=norm_cov(sym(shrink_cov(Sigma,3))) actually produce self-distances that depart from D on real P0/P3 data (i.e. is g_c materially non-unit)?",
+    "Is self-distance mis-calibration a binding cause of the 30ep coverage collapse, or only a downstream symptom of upstream representation drift?",
+    "Does the correlation (norm_cov) normalization preserve the tr(S^-1 Sigma)=D identity, or must the gauge target be re-derived under correlation scaling?"
+  ],
+  "recommended_next_directions": [
+    "C036: eval-only Mahalanobis self-distance gauge on the readout inverse covariance; verify g_c is non-unit and coverage improves at 10ep before 30ep/200ep.",
+    "If g_c is ~1 everywhere (mechanism absent), pivot to upstream representation/transport drift rather than readout geometry.",
+    "If the gauge helps 10ep but not 30ep/200ep, treat it as a symptom correction and investigate the upstream driver separately."
+  ],
+  "do_not_repeat": [
+    "Do not repeat C035-style min-max+clamp multiplicative distance gates for readout retention; they are provably near-inert.",
+    "Do not repeat C016 scalar covariance-scale gauges on the QMC sampling cloud; active but coverage-reducing.",
+    "Do not re-enter closed families (affine anchors C001-C004, basis geometry C007/C012/C017, APG release C008, separability gate C009, transport residuals C010/C011, QMC closure C026/C032, C_slow transport C033, TCP-APG C034) without a materially new mathematical object.",
+    "Do not infer mechanism activation or benefit from generic counters or positive aggregate deltas; require candidate-specific diagnostics and per-task terminal coverage.",
+    "Do not use task_id, task position, protocol label, future info, replay, or fixed-epoch schedules; do not modify protected evaluator/B0/Gate/Controller files."
+  ],
+  "scientific_hypothesis": "Old-class terminal-coverage loss is partly driven by per-class Mahalanobis self-distance mis-calibration: after A-map transport the readout covariance S_c drifts so E[(x-mu_c)^T S_c^-1 (x-mu_c)] departs from D, asymmetrically shifting the argmin boundary. Re-pinning it to D via a per-class scalar gauge on the eval-time readout inverse covariance (training untouched) should restore calibrated decision boundaries and lift terminal coverage without harming plasticity.",
+  "mathematical_derivation": "For x~N(mu_c,Sigma_c) with S_c=Sigma_c, E[dist_c]=tr(Sigma_c^-1 Sigma_c)=D. After transport S_c=norm_cov(sym(shrink_cov(Sigma_c,3)))!=Sigma_c, so E[dist_c]=tr(S_c^-1 Sigma_c)!=D. Define g_c=tr(S_c^-1 Sigma_c)/D, clamp to [0.25,4], set readout inverse to S_c^-1/g_c so tr((g_c S_c)^-1 Sigma_c)=(1/g_c)*g_c*D=D. The gauge is scale-invariant (Sigma_c->k Sigma_c leaves g_c unchanged), correcting shrink/normalize shape distortion rather than C016's scalar scale; it is an absolute per-class logit rescale (factor 1/g_c), not C035's bounded 8% ranking tweak.",
+  "mechanism_design": "At each task boundary, after the protected covs_inverted block, compute g_c=tr(covs_inverted[c]@covs[c])/D per seen class, clamp to [0.25,4], and store covs_inverted_readout=covs_inverted/g_c. Only the LEBT raw readout _evaluate_raw_gate consumes this buffer; means/covs/covs_inverted/A-map/LEBT/APG/PGQ and all losses stay byte-identical to C015. Applied uniformly to all seen classes (no age/task/protocol conditioning); new classes have g_c~1. Gated by use_readout_selfdist_gauge (default off; on for H6-AR). Emits c036_selfdist_gauge_* per-boundary diagnostics.",
+  "predicted_effects": {
+    "P0": "Terminal coverage rises toward >=8/10 and d_F_last returns positive at 30ep as inflated old-class covariances are re-calibrated, reducing old-to-new logit leak; A_inc preserved (eval-only).",
+    "P3": "Terminal coverage rises toward >=16/20 while keeping the six signed deltas positive; gauge is protocol-generic via feature dimension D only.",
+    "long_horizon": "Because g_c is recomputed fresh each boundary it does not accumulate drift; predicted to hold P0 d_F_last>0 and >=80% coverage at 30ep and 200ep, else the robustness claim is falsified."
+  },
+  "falsification_conditions": [
+    "With g_c confirmed non-unit and active, 10ep terminal coverage does not improve over C015's P0 8/10 and P3 16/20 -> mechanism falsified at screening.",
+    "If c036_selfdist_gauge_g_std~0 and g_mean~1 across all boundaries, the hypothesized distortion is absent and the mechanism is vacuous.",
+    "Long-horizon: 10ep improvement followed by 30ep/200ep P0 d_F_last<0 or coverage collapse falsifies the robustness claim.",
+    "If new-class (taw) accuracy or A_inc drops materially despite eval-only isolation, the uniform old+new gauge interferes with acquisition."
+  ],
+  "implementation_summary": "Add use_readout_selfdist_gauge to H6InvariantConfig (default False) and to the H6-AR entry in candidate_h6_config. In bicyc_lebt.Appr add covs_inverted_readout=None, _c036_selfdist_gauge_enabled(), _c036_build_readout_cov() (computes g_c=tr(covs_inverted@covs)/D, clamps, writes covs_inverted_readout, emits diagnostics), call it at the end of create_distributions (with a lazy guard), and make _evaluate_raw_gate use covs_inverted_readout when enabled. bicyc.py and all protected files unchanged; official secondary readout keeps covs_inverted as a control.",
+  "verification_plan": "CPU/jittor_env unit tests: (1) identity gauge g_c~1 when S_c=Sigma_c; (2) exact repair of scale distortion tr(covs_inverted_readout@Sigma)=D for k in {0.5,2}; (3) clamp to [0.25,4] and fallback to 1.0 for degenerate g_c with counters; (4) readout argmin follows calibrated matrix only when flag on; (5) flag-off bit-identity to parent; (6) covs/covs_inverted/means unchanged after build (eval-only isolation); (7) static check no task/protocol/epoch conditioning. jittor_env dispatch smoke: an H6-AR boundary record in diag/lebt_s{seed}.jsonl contains finite c036_selfdist_gauge_* fields with classes==n_seen and increments the generic lebt line count; these custom fields are evidence-audit fields, not diag_counts keys. Existing C015 tests (support_pold, r341_pgq) must still pass with flag off.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C035's reactivation-Ca readout is empirically inert: its 30ep P0/P3 acc_tag matrices are identical cell-for-cell to C015.",
+      "ca_protect_gate's min-max+clamp(beta=0.08) form can flip a Mahalanobis argmax only when competing raw distances are within ~8.7%.",
+      "The per-class Mahalanobis covariance normalization is the live, previously-untouched readout decision variable."
+    ],
+    "new_hypotheses": [
+      "Per-class Mahalanobis self-distance mis-calibration (E[dist_c]!=D after transport) contributes to old-class terminal-coverage loss and is correctable by an eval-only scalar gauge on the readout inverse covariance."
+    ],
+    "unresolved_questions": [
+      "Is g_c materially non-unit on real P0/P3 readout covariances, and does the correlation (norm_cov) normalization preserve the tr(S^-1 Sigma)=D identity?",
+      "Is self-distance mis-calibration a binding cause or a downstream symptom of upstream representation drift?"
+    ],
+    "do_not_repeat": [
+      "Do not repeat min-max+clamp multiplicative distance gates (C035) or scalar covariance-cloud gauges (C016) for retention.",
+      "Do not claim activation/benefit from generic counters or aggregate deltas; require candidate-specific diagnostics and per-task coverage."
+    ]
+  },
+  "research_notes": "Charter sha256 verified (8db8ff0b...); protocol sha256 verified (603da8a0...); memory snapshot ms_67029a25676b5d50 manifest 43 files OK, core memory_hashes OK, history_ref exists. Worktree HEAD==base 4b4a073, clean. Source audit: ca_protect_gate bicyc_lebt.py:70, _evaluate_raw_gate:1710, _reactivation:1703, class_ca_states init:453 (no live writer); covs_inverted built in protected bicyc.py:359-365; shrink_cov/norm_cov bicyc.py:719-733. Decisive evidence: C035 vs C015 30ep matrices identical (commits f1c52725, e046e0ba). Key math: E[self-dist]=D for calibrated Gaussian; gauge g_c=tr(S_c^-1 Sigma_c)/D re-pins it and is scale-invariant (distinct from C016). Evidence gap: C035 per-class Ca JSONL not retained, but identical matrices + source math make inertness decisive without it.",
+  "chosen_direction": "pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covariance (eval-only)",
+  "followed_assigned_clue": false,
+  "mechanism_evidence": {
+    "hypothesis": "Old-class terminal-coverage loss is partly caused by per-class Mahalanobis self-distance mis-calibration after A-map transport (E[dist_c]!=D). Re-pinning E[dist_c]=D via a per-class scalar gauge g_c=tr(S_c^-1 Sigma_c)/D on the eval-time readout inverse covariance (clamped [0.25,4], training untouched) restores calibrated decision boundaries and lifts coverage without harming plasticity.",
+    "falsifier": "Falsified if (a) with g_c non-unit and active, 10ep coverage does not beat C015's P0 8/10 and P3 16/20; (b) g_std~0 and g_mean~1 everywhere (distortion absent); (c) long-horizon 30ep/200ep P0 d_F_last<0 or coverage collapse despite 10ep gains; (d) A_inc/taw drops despite eval-only isolation.",
+    "activation_counts": [
+      "lebt",
+      "apg",
+      "pgq",
+      "pgq_eval"
+    ],
+    "effect_counters": {}
+  }
+}

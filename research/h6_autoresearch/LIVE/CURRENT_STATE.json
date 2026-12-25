@@ -39,16 +39,53 @@
   }
  },
  "completed_cells": 2,
- "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_error": null,
+ "controller_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
+ "controller_status": "RECOVERING",
  "current_candidate": "C041",
  "current_cell_status": "ARCHIVED",
- "current_error": "git fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_81792061 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T08:39:39Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-25T15:06:29Z",
+ "lanes": {
+  "A": {
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C041",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
+   "current_stage": null,
+   "enabled": true,
+   "error": null,
+   "evolve_task_id": "evolve_C041_01_7a4f055c",
+   "lane_id": "A",
+   "last_stage_gate": null,
+   "pending_postmortem": "C040",
+   "state": "IMPLEMENTING",
+   "total_cells": 0
+  },
+  "B": {
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": null,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
+   "current_stage": null,
+   "enabled": false,
+   "error": null,
+   "evolve_task_id": null,
+   "lane_id": "B",
+   "last_stage_gate": null,
+   "pending_postmortem": null,
+   "state": "IDLE",
+   "total_cells": 0
+  }
+ },
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -61,6 +98,10 @@
   "evidence_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
   "gate_pass": false,
   "gate_policy": "v3_strict",
+  "reasons": [
+   "coverage P0 seed0 7/10 < 8/10 (80%)",
+   "coverage P3 seed0 15/20 < 16/20 (80%)"
+  ],
   "stage": "10ep",
   "vector": {
    "P0.d_A_inc": 0.45090079365079916,
@@ -72,9 +113,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T08:39:43Z",
+ "last_updated_utc": "2026-12-25T15:06:30Z",
  "last_verified_evidence_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
- "last_verified_live_commit": "4d83332f0b19551b36ea666f2447953b0c194ba0",
+ "last_verified_live_commit": "c147306709bfdd498c476224b4d904d4195e146e",
  "last_verified_sync_commit": "3dea9c09ec4ebbbaadf9d2131a2aa23a7802b498",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -82,11 +123,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
- "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
+ "predecessor_run_id": "5bc3f61da2164e4d83a1d792871573eb",
  "schema_version": 1,
- "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 17194,
- "snapshot_seq": 1539,
+ "snapshot_controller_run_id": "ffcdce99ed2e46f78c7fe65a683fa93f",
+ "snapshot_event_seq": 17196,
+ "snapshot_seq": 1541,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -99,6 +140,6 @@
    0
   ]
  },
- "total_cells": 2,
+ "total_cells": 0,
  "worker_wakeup_requested": true
 }

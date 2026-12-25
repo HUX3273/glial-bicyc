@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T05:56:44Z
+Generated (snapshot): 2026-12-25T05:57:16Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T05:56:03Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-25T05:56:33Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `82f10c371ca8` |
+| last_verified_live_commit (previous) | `5cdc7bdca370` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 
@@ -25,10 +25,10 @@ Generated (snapshot): 2026-12-25T05:56:44Z
 
 | field | value |
 |---|---|
-| current_candidate | **C039** |
+| current_candidate | **C040** |
 | parent_candidate | C015 |
-| candidate_code_sha | `0d53e79455da5545c7373b1584c6bffeec69aa24` |
-| direction / hypothesis | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr / A trace-one full-support QMC pushforward of persistent LEBT C_slow through the actual routed A_g can remove mixed-frame routing drift while preventing covarianc |
+| candidate_code_sha | `-` |
+| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -49,7 +49,6 @@ Generated (snapshot): 2026-12-25T05:56:44Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C032 | C/transport_composition: synchronous raw-moment closure | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C033 | D/lebt_temporal_geometry: boundary-covariant C_slow transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C034 | E/apg_transport_conflict_geometry: per-sample TCP-APG | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C035 | F/open_direction: neutral-birth reactivation-Ca readout | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
@@ -57,6 +56,7 @@ Generated (snapshot): 2026-12-25T05:56:44Z
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C038 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C039 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
+| C040 | apg_long_horizon | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -120,22 +120,22 @@ Generated (snapshot): 2026-12-25T05:56:44Z
 | D0049 | 2026-12-25T04:56:42Z | C038 | 10ep | ALGORITHM_GATE_FAILED | 6 | `426feb10b220` |
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 
-## Latest events (last 12 of 2716)
+## Latest events (last 12 of 2723)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17138 | 2026-12-25T05:56:24Z | EVIDENCE_GENERATING | C039 | 10ep | None | GENERATING |
-| 17139 | 2026-12-25T05:56:26Z | EVIDENCE_LOCAL_VALIDATED | C039 | 10ep | None | LOCAL_VALIDATED |
-| 17140 | 2026-12-25T05:56:44Z | EVIDENCE_REMOTE_VERIFIED | C039 | 10ep | None | REMOTE_VERIFIED |
-| 17141 | 2026-12-25T05:56:44Z | EVIDENCE_ARCHIVED | C039 | 10ep | None | ARCHIVED |
-| 17142 | 2026-12-25T05:56:44Z | CELL_ARCHIVED | C039 | 10ep | P0_s0 | ARCHIVED |
-| 17143 | 2026-12-25T05:56:44Z | CELL_ARCHIVED | C039 | 10ep | P3_s0 | ARCHIVED |
-| 17144 | 2026-12-25T05:56:44Z | GATE_EVALUATED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17145 | 2026-12-25T05:56:44Z | DECISION_RECORDED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17146 | 2026-12-25T05:56:44Z | GATE_FAILED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17147 | 2026-12-25T05:56:44Z | STATE_TRANSITION | C039 | 10ep | None | EVALUATING_10EP_GATE |
 | 17148 | 2026-12-25T05:56:44Z | STATE_TRANSITION | C039 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17149 | 2026-12-25T05:56:44Z | CANDIDATE_ARCHIVED | C039 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 17150 | 2026-12-25T05:57:02Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
+| 17151 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | DESIGNING_CANDIDATE |
+| 17152 | 2026-12-25T05:57:02Z | STATE_TRANSITION | C039 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 17153 | 2026-12-25T05:57:02Z | CANDIDATE_CREATED | C040 | 10ep | None | created |
+| 17154 | 2026-12-25T05:57:03Z | EVOLVE_TASK_QUEUED | C040 | 10ep | None | WAITING |
+| 17155 | 2026-12-25T05:57:20Z | RESEARCH_MEMORY_SYNCED | C040 | 10ep | None | SYNCED |
+| 17156 | 2026-12-25T05:57:20Z | EVOLVE_TASK_WAITING | C040 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "0d53e79455da5545c7373b1584c6bffeec69aa24",
- "candidate_direction": "D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr",
- "candidate_hypothesis": "A trace-one full-support QMC pushforward of persistent LEBT C_slow through the actual routed A_g can remove mixed-frame routing drift while preventing covariance-scale growth from becoming an uncontrolled distillation dose, thereby improving terminal retention without changing training or readout.",
+ "candidate_code_sha": null,
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -40,15 +40,15 @@
  },
  "completed_cells": 2,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C039",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C040",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T05:56:33Z",
+ "heartbeat_utc": "2026-12-25T05:57:03Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T05:56:45Z",
+ "last_updated_utc": "2026-12-25T05:57:20Z",
  "last_verified_evidence_commit": "d595af556c3dc1dbdee008f457c49c78e8a50d4f",
- "last_verified_live_commit": "82f10c371ca850d99911345fa610d927ea8b34f3",
+ "last_verified_live_commit": "5cdc7bdca3707db92bbfd146a4948966d9f4af8f",
  "last_verified_sync_commit": "d595af556c3dc1dbdee008f457c49c78e8a50d4f",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 17149,
- "snapshot_seq": 1431,
+ "snapshot_event_seq": 17156,
+ "snapshot_seq": 1432,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -100,5 +100,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

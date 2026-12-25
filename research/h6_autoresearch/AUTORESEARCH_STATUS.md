@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T05:21:24Z
+Generated (snapshot): 2026-12-25T05:22:14Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T05:20:01Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-25T05:21:01Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `02175f3c9d60` |
+| last_verified_live_commit (previous) | `4ccad982a849` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -25,14 +25,14 @@ Generated (snapshot): 2026-12-25T05:21:24Z
 
 | field | value |
 |---|---|
-| current_candidate | **C038** |
+| current_candidate | **C039** |
 | parent_candidate | C015 |
-| candidate_code_sha | `e15c7d1de77ac4e04d2696d5739d369c924338f6` |
-| direction / hypothesis | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) / A bounded correction from the final raw adapter's residual against current new-backbone targets can improve old-class Gaussian transport while preserving QMC-GC |
+| candidate_code_sha | `0d53e79455da5545c7373b1584c6bffeec69aa24` |
+| direction / hypothesis | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr / A trace-one full-support QMC pushforward of persistent LEBT C_slow through the actual routed A_g can remove mixed-frame routing drift while preventing covarianc |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T04:56:42Z", "candidate": "C038", "decision_id": "D0049", "evidence_commit": "426feb10b2200c3e661963ce2cefe67a5981c2a1", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.32132539682540084, "P0.d_A_last": 1.1600000000000001, "P0.d_F_last": 1.120000000000001, "P3.d_A_inc": 0.8044937397913401, "P3.d_A_last": 1.42, "P3.d_F_last": 0.09999999999999964}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -42,8 +42,8 @@ Generated (snapshot): 2026-12-25T05:21:24Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `e15c7d1de77a` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `e15c7d1de77a` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-25T05:21:24Z
 | C036 | pivot: decision-aware Mahalanobis self-distance gauge on old-class readout covar | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.26818650793650534, "d_A_last": 0.01999 |
 | C037 | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C038 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C039 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C039 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -119,22 +119,22 @@ Generated (snapshot): 2026-12-25T05:21:24Z
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 | D0049 | 2026-12-25T04:56:42Z | C038 | 10ep | ALGORITHM_GATE_FAILED | 6 | `426feb10b220` |
 
-## Latest events (last 12 of 2691)
+## Latest events (last 12 of 2699)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17113 | 2026-12-25T04:56:42Z | CANDIDATE_ARCHIVED | C038 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17114 | 2026-12-25T04:56:59Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
-| 17115 | 2026-12-25T04:56:59Z | STATE_TRANSITION | C038 | 10ep | None | DESIGNING_CANDIDATE |
-| 17116 | 2026-12-25T04:56:59Z | STATE_TRANSITION | C038 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17117 | 2026-12-25T04:56:59Z | CANDIDATE_CREATED | C039 | 10ep | None | created |
-| 17118 | 2026-12-25T04:57:01Z | EVOLVE_TASK_QUEUED | C039 | 10ep | None | WAITING |
-| 17119 | 2026-12-25T04:57:19Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
-| 17120 | 2026-12-25T04:57:19Z | EVOLVE_TASK_WAITING | C039 | 10ep | None | WAITING |
 | 17121 | 2026-12-25T05:00:47Z | EVOLVE_TASK_WAITING | C039 | 10ep | None | WAITING |
 | 17122 | 2026-12-25T05:21:24Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
 | 17123 | 2026-12-25T05:21:24Z | POSTMORTEM_RECORDED | C038 | 10ep | None | KNOWLEDGE_APPENDED |
 | 17124 | 2026-12-25T05:21:24Z | AGENT_OUTPUT_RECEIVED | C039 | 10ep | None | structured_output |
+| 17125 | 2026-12-25T05:21:54Z | CANDIDATE_CODE_COMMITTED | C039 | 10ep | None | IMPLEMENTATION_READY |
+| 17126 | 2026-12-25T05:22:14Z | RESEARCH_MEMORY_SYNCED | C039 | 10ep | None | SYNCED |
+| 17127 | 2026-12-25T05:22:14Z | STATE_TRANSITION | C039 | 10ep | None | RUNNING_10EP |
+| 17128 | 2026-12-25T05:22:14Z | CELL_QUEUED | C039 | 10ep | P0_s0 | QUEUED |
+| 17129 | 2026-12-25T05:22:14Z | CELL_STARTED | C039 | 10ep | P0_s0 | RUNNING |
+| 17130 | 2026-12-25T05:22:14Z | CELL_QUEUED | C039 | 10ep | P3_s0 | QUEUED |
+| 17131 | 2026-12-25T05:22:14Z | CELL_STARTED | C039 | 10ep | P3_s0 | RUNNING |
+| 17132 | 2026-12-25T05:22:14Z | STAGE_STARTED | C039 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

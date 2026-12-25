@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T23:01:11Z
+Generated (snapshot): 2026-12-25T23:08:50Z
 
 ## Controller
 
@@ -13,14 +13,14 @@ Generated (snapshot): 2026-12-25T23:01:11Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T23:01:08Z |
-| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T23:08:38Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `6f526490e971` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | live branch autoresearch-live conflict: remote=fa8a36af4813 local=b68ec19ecd46 expected_verified=6f526490e971 (single-writer violated) |
-| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=fa8a36af4813 local=b68ec19ecd46 expected_verified=6f526490e971 (single-writer violated) |
+| controller_error | live branch autoresearch-live conflict: remote=fa8a36af4813 local=89d6558b173e expected_verified=6f526490e971 (single-writer violated) |
+| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=fa8a36af4813 local=89d6558b173e expected_verified=6f526490e971 (single-writer violated) |
 
 ## Current candidate & experiment
 
@@ -137,11 +137,10 @@ Generated (snapshot): 2026-12-25T23:01:11Z
 | D0058 | 2026-12-25T22:36:37Z | C048 | 10ep | ALGORITHM_GATE_FAILED | 1 | `18a9081afea9` |
 | D0059 | 2026-12-25T22:52:08Z | C047 | 10ep | ALGORITHM_GATE_FAILED | 5 | `6e7f05e4aabe` |
 
-## Latest events (last 12 of 3180)
+## Latest events (last 12 of 3181)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17602 | 2026-12-25T22:52:08Z | GATE_FAILED | C047 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17603 | 2026-12-25T22:52:08Z | STATE_TRANSITION | C047 | 10ep | None | EVALUATING_10EP_GATE |
 | 17604 | 2026-12-25T22:52:08Z | STATE_TRANSITION | C047 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17605 | 2026-12-25T22:52:08Z | CANDIDATE_ARCHIVED | C047 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -153,6 +152,7 @@ Generated (snapshot): 2026-12-25T23:01:11Z
 | 17611 | 2026-12-25T22:53:36Z | RESEARCH_MEMORY_SYNC_PENDING | C049 | 10ep | None | SYNC_PENDING |
 | 17612 | 2026-12-25T22:53:36Z | EVOLVE_TASK_WAITING | C049 | 10ep | None | WAITING |
 | 17613 | 2026-12-25T22:53:42Z | RESEARCH_MEMORY_SYNCED | C049 | 10ep | None | SYNCED |
+| 17614 | 2026-12-25T23:03:22Z | EVOLVE_TASK_WAITING | C049 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

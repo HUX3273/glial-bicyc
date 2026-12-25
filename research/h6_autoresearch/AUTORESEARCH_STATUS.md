@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T04:11:13Z
+Generated (snapshot): 2026-12-25T04:12:14Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-25T04:11:13Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T04:10:28Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T04:11:59Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `33cc296d4c97` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c1410b8dc6d2b8b1adcbbe75b1f4bd9d87a01287:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
 
 ## Current candidate & experiment
 
@@ -118,11 +119,10 @@ Generated (snapshot): 2026-12-25T04:11:13Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2648)
+## Latest events (last 12 of 2649)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17070 | 2026-12-25T03:34:05Z | GATE_FAILED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17071 | 2026-12-25T03:34:05Z | STATE_TRANSITION | C037 | 10ep | None | EVALUATING_10EP_GATE |
 | 17072 | 2026-12-25T03:34:05Z | STATE_TRANSITION | C037 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17073 | 2026-12-25T03:34:05Z | CANDIDATE_ARCHIVED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -134,6 +134,7 @@ Generated (snapshot): 2026-12-25T04:11:13Z
 | 17079 | 2026-12-25T03:34:42Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
 | 17080 | 2026-12-25T03:34:42Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
 | 17081 | 2026-12-25T03:40:41Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
+| 17082 | 2026-12-25T04:12:48Z | LIVE_SYNC_PENDING | C038 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

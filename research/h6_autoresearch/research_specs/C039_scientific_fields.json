@@ -1,0 +1,103 @@
+{
+  "analysis_summary": "C038 passed all six 10ep signed deltas but failed P3 terminal coverage at 15/20, with a thin +0.10 d_F_last margin and interspersed old-task losses; its retained generic counters cannot establish RACE activation or a causal residual failure model. C015 remains the stronger parent and still fails 30ep coverage. C039 therefore changes a distinct state object: it transports LEBT C_slow through the actual routed full-support QMC map and normalizes its trace, rather than modifying Gaussian moments, bases, masks, losses or readout.",
+  "validated_facts": [
+    "C038 10ep seed0 produced P0 deltas +1.160/+0.321325/+1.120 with 8/10 coverage and P3 deltas +1.420/+0.804494/+0.100 with 15/20 coverage; only P3 coverage failed v3_strict.",
+    "C038's immutable diag_counts contain generic apg/lebt/pgq/pgq_eval counters but no RACE-specific residual activation/effect records.",
+    "C015 passed 10ep with 8/10 and 16/20 coverage but failed 30ep with P0 d_F_last=-0.43 and coverage 5/10 plus P3 coverage 13/20.",
+    "C033 centre-Jacobian C_slow transport produced 10ep P0 coverage 8/10 and P3 14/20; P3 newest-task terminal delta was -3.8.",
+    "The current build blends prior C_slow with current normalized within-class scatter, while routed adaptation transports means/covs/covs_raw through the actual A_g before the next build.",
+    "The current source's QMC-GC map uses fixed Z, per-class safe Cholesky and A_g under no-grad; the official normalized-Mahalanobis readout is separately preserved by run_h6_reset."
+  ],
+  "falsified_hypotheses": [
+    "The specific C038 hypothesis that bounded target-residual mean/covariance augmentation is sufficient for strict 10ep coverage is rejected by P3 coverage 15/20, without claiming verified residual activation or rejecting every residual statistic.",
+    "C033's centre-Jacobian C_slow transport was sufficient to preserve C015 terminal coverage: rejected by P3 14/20 and newest-task loss, not a rejection of all covariant slow-state updates.",
+    "Six positive aggregate signed deltas imply terminal task coverage: falsified again by C038 and C033.",
+    "C015's 10ep pass is sufficient evidence of 30ep durability: falsified by its P0 sign flip and coverage collapse."
+  ],
+  "active_but_ineffective_mechanisms": "C038 has no retained candidate-specific records, so its residual correction cannot honestly be classified as verified active; generic module counts only establish that parent modules ran. C033 changed C_slow by source construction and retained six positive aggregates but failed P3 coverage, while its centre-Jacobian effect counters were not retained. C015 APG support calibration was genuinely active at 30ep yet did not prevent coverage collapse. These distinctions prohibit equating dispatch, activation and scientific benefit.",
+  "short_vs_long_horizon": "C038 and C033 have only single-seed 10ep evidence, so no 30ep/200ep conclusion is available for them. C015's 10ep pass degraded at 30ep to P0 d_F_last=-0.43 and 5/10 coverage, with P3 13/20. C039 predicts unit-trace, finite shape updates at every active boundary but treats 30ep and two-seed 200ep as independent falsification stages, not extrapolations from screening.",
+  "protocol_differences": "C038 retained P0 8/10 but lost P3 coverage to 15/20 and left only +0.10 d_F_last margin, showing greater fragility on the longer, finer-grained chain. C033 also retained P0 8/10 while P3 fell to 14/20 and its newest task lost 3.8 points versus B0. C039 uses the same trace-one rule and current active route for both protocols; no protocol label or task-position parameter is introduced.",
+  "lessons": [
+    "Require candidate-specific serialized state/effect counters before assigning causal failure or benefit.",
+    "Separate full-support orientation transport from scalar-dose normalization when updating persistent routing covariance.",
+    "Do not replace Gaussian means/covariances with centre, tangent-Jacobian or scalar-gauge surrogates to repair routing history.",
+    "Inspect oldest/interspersed and newest terminal task deltas alongside all six canonical metrics at every budget.",
+    "Keep C015's training, QMC-GC, APG and official readout intact when testing a single LEBT state object."
+  ],
+  "unresolved_questions": [
+    "How large is the mixed-frame C_slow error on real P0/P3 boundaries, and is it a binding cause of terminal coverage loss?",
+    "Does full-support QMC orientation transport avoid C033's P3 newest-task and F_last costs once trace is normalized?",
+    "Do finite unit-trace C_slow updates improve oldest/interspersed terminal tasks at 30ep and on both 200ep seeds?",
+    "Will the retained evidence path preserve complete c039 records, unlike C033/C038's generic-only bundles?"
+  ],
+  "recommended_next_directions": [
+    "Test trace-normalized full-support QMC C_slow transport as the isolated C039 mechanism, with complete per-boundary JSONL evidence.",
+    "If C039 is active but ineffective, compare measured frame-correction and shape-change trajectories with task-age terminal losses before selecting another state object.",
+    "Do not add APG, readout or Gaussian-moment changes to C039; use later single-factor evidence to decide whether the routing-history hypothesis is binding."
+  ],
+  "do_not_repeat": [
+    "Do not repeat C038 residual mean/covariance augmentation or infer its activation from generic counters.",
+    "Do not repeat C033 centre-Jacobian C_slow transport or an unnormalized scalar-dose variant.",
+    "Do not repeat C016 scalar covariance gauges, C021 tangent covariance replacement, C026 mean closure or C032 raw-moment synchronization.",
+    "Do not repeat C007/C012/C017 basis changes or C022 SNR mask reweighting as a new candidate.",
+    "Do not introduce task IDs, protocol-specific parameters, replay, future information, extra seeds, readout changes or protected-file edits."
+  ],
+  "scientific_hypothesis": "A trace-one full-support QMC pushforward of persistent LEBT C_slow through the actual routed A_g can remove mixed-frame routing drift while preventing covariance-scale growth from becoming an uncontrolled distillation dose, thereby improving terminal retention without changing training or readout.",
+  "mathematical_derivation": "For fixed QMC Z and each old Gaussian, X_c=mu_c+Z L_c^T with safe_cholesky_pgq(Sigma_c)=L_c. Compute T=mean_c Cov(A_g(X_c)) as a Gram covariance, N(T)=T/max(tr(T),1e-12), and Sn=Sig/max(tr(Sig),1e-12) from post-adapt unshrunk covs_raw. Commit C_slow=sym(tau N(T)+(1-tau) Sn), tau=0.5. Each T_c is PSD, convex mixing preserves PSD, and both normalized terms have unit trace, hence tr(C_slow)=1. Identity A_g recovers normalized current scatter up to QMC error; no centre Jacobian or mean displacement enters.",
+  "mechanism_design": "After the parent's routed QMC-GC state write, evaluate the same A_g on every old class's existing full QMC support, average empirical mapped covariances, independently normalize that operator and current raw Sig, blend with the existing tau, and write only C_slow. The next build consumes the aligned operator for v_old/v_new and P_A/P_D. A default-off H6-AR config flag isolates the change; same-task glial_diag emits commit, shape, trace, PSD and numerical-fallback evidence.",
+  "predicted_effects": {
+    "P0": "Unit-trace, finite C_slow updates at all five active boundaries, with improved or preserved strict 10ep metrics/coverage and better older/interspersed terminal tasks at longer budgets rather than only aggregate gains.",
+    "P3": "All fifteen active boundaries serialize nonzero shape/effect evidence and trace_after=1; terminal coverage and F_last should avoid C033/C038's one-to-two-task loss and thin retention margin without sacrificing the newest task.",
+    "long_horizon": "At 30ep and 200ep, every C_slow remains finite, symmetric PSD within tolerance and trace-one across compositions; oldest/interspersed terminal losses should decrease while A_inc and newest acquisition remain positive, on both final seeds."
+  },
+  "falsification_conditions": [
+    "Any active formal boundary lacks complete serialized c039 evidence, has zero commits, unchanged C_slow under nontrivial mapping, or incorrect activation counts, making activation unverified.",
+    "Trace_after differs from one beyond 2e-5, asymmetry exceeds 1e-6, PSD minimum eigenvalue is below -2e-5, or updates become non-finite.",
+    "At 10ep or 30ep any P0/P3 signed delta is non-positive or terminal coverage falls below 8/10 or 16/20; a C033-like newest-task decline or P3 F_last erosion particularly rejects the normalization-safety claim.",
+    "At 200ep either seed misses terminal coverage or any two-seed mean signed delta is non-positive.",
+    "Nonzero bounded shape updates leave old/interspersed terminal tails and routing benefit unchanged or worse, showing mixed-frame drift is not a binding retention mechanism."
+  ],
+  "implementation_summary": "Add default-off use_qmc_slow_operator_transport to H6InvariantConfig and enable only H6-AR. Implement pure full-support covariance and trace-normalization helpers plus one controller commit in lebt_controller.py; call once after _adapt_routed's normal QMC-GC state write in bicyc_lebt.py using the same A_g and pre-adapt old means/covs. Preserve pre-onset behavior and parent disabled recurrence. Merge complete c039 records into same-task glial_diag JSONL; no pgq_state, runner, evaluator or protected-file changes are required.",
+  "verification_plan": "Outer CPU tests must assert identity and affine QMC closure within 2e-5, bias invariance, actual nonlinear routed-support equivalence, PSD/symmetry/unit trace, exact tau EMA, disabled parent parity, one-commit lifecycle, safe-Cholesky counters, fail-closed degeneracies, no-grad behavior and same-task JSONL evidence. Formal Controller evaluation must verify commit counts 5 P0 and 15 P3 under the existing onset, complete finite c039 fields and nonzero shape change, then inspect all six canonical deltas and oldest/interspersed/newest task vectors at unchanged v3_strict stages. Unit tests are not Gate evidence.",
+  "knowledge_contribution": {
+    "validated_facts": [
+      "C038 failed strict 10ep solely on P3 coverage 15/20 despite six positive deltas and lacks candidate-specific retained activation records.",
+      "C033's centre-Jacobian C_slow transport failed P3 coverage 14/20 and damaged the newest task.",
+      "Current C_slow recurrence and routed QMC state transport define a concrete mixed-frame state object without changing the readout."
+    ],
+    "new_hypotheses": [
+      "Full-support QMC orientation transport with independent trace-one normalization may correct C_slow frame drift without C033's scalar-dose/plasticity cost.",
+      "Serialized shape_change_rel, frame_correction_rel and trace/PSD trajectories can test whether mixed-frame drift is a binding retention mechanism."
+    ],
+    "unresolved_questions": [
+      "Is mixed-frame C_slow error causally responsible for C015's long-horizon terminal loss?",
+      "Does trace normalization avoid C033's P3 newest-task and F_last degradation at 30ep and 200ep?"
+    ],
+    "do_not_repeat": [
+      "Do not repeat residual moment augmentation, centre-Jacobian C_slow transport, scalar covariance gauges or basis/mask swaps.",
+      "Do not claim activation or long-horizon benefit from generic counters, config flags or short single-seed aggregates."
+    ]
+  },
+  "research_notes": "Charter and protocol hashes matched; all 46 memory manifest files, four core hashes and history_ref were verified in snapshot ms_c0c99f9e8aff4756. Worktree HEAD 51b4c770668521a1ae5c3915b0234b76cd552cde matched the assigned base and was initially clean. Key source anchors: lebt_controller.py:440-446 routed map, :450-479 C_slow state, :779-1031 build recurrence and consumers; bicyc_lebt.py:1226-1552 routed training/QMC state write and :953-962 JSONL; pgq_state.py safe Cholesky/map_class; run_h6_reset.py:81-101 official eval. C038 immutable evidence commit 426feb10b2200c3e661963ce2cefe67a5981c2a1 and C033 commit 673811d25f10 were read only. Evidence gap: no raw C_slow trajectory or C033 effect counters are retained, so causal benefit is a testable hypothesis, not a premise; no implementation-blocking scientific ambiguity remains.",
+  "chosen_direction": "D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance transport",
+  "followed_assigned_clue": true,
+  "mechanism_evidence": {
+    "hypothesis": "Full-support QMC transport of C_slow through the actual routed A_g, normalized to trace one before the existing EMA, aligns routing history with the transported frame while preventing scalar-dose growth and improving terminal retention.",
+    "falsifier": "Missing/incomplete per-boundary c039 records, trace_after!=1 beyond tolerance, PSD/NaN failure, non-positive strict metrics or coverage loss, C033-like newest-task/P3 F_last erosion, or bounded shape updates without old/interspersed terminal improvement falsifies the candidate or its mechanism claim, including at 30ep and two-seed 200ep.",
+    "activation_counts": [
+      "lebt",
+      "apg",
+      "pgq",
+      "c039_tnsc_applied",
+      "c039_tnsc_commit_count"
+    ],
+    "effect_counters": {
+      "c039_tnsc_shape_change_rel": "relative Frobenius orientation change after trace normalization",
+      "c039_tnsc_frame_correction_rel": "relative pre-normalization frame correction",
+      "c039_tnsc_trace_after": "final C_slow trace, required within 2e-5 of one",
+      "c039_tnsc_psd_min_eig": "minimum eigenvalue, required >=-2e-5",
+      "c039_tnsc_n_classes": "old classes included in full QMC covariance",
+      "c039_tnsc_diag_complete": "complete same-task JSONL mechanism record"
+    }
+  }
+}

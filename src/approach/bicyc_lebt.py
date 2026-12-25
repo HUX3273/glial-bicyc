@@ -63,7 +63,7 @@ from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
 
-from .lebt_controller import LEBTController, gauss_stats, relational_kl
+from .lebt_controller import LEBTController, gauss_stats, relational_kl, c039_enabled
 from .dose_schedule import frac_dose
 
 
@@ -1223,6 +1223,17 @@ class Appr(OfficialAppr):
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 
+    def _c039_finish_slow_transport(self, old_means, old_covs, A_g):
+        """C039: one trace-normalized QMC pushforward of C_slow per active boundary.
+
+        Called only after the parent's normal QMC-GC state writes, with the same
+        routed A_g and the pre-adaptation old means/covariances.  Does not call a
+        second adaptation or optimizer step and writes only controller.C_slow.
+        """
+        if not c039_enabled(self):
+            return None
+        return self._lebt.c039_commit_slow_operator(old_means, old_covs, A_g)
+
     def _adapt_routed(self, t, trn_loader, val_loader):
         """Official adapt_distributions with the adapter routed through A_g (old -> new)."""
         _pgq = getattr(self, "_pgq", None)
@@ -1595,6 +1606,8 @@ class Appr(OfficialAppr):
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
                 })
+            if c039_enabled(self):
+                self._c039_finish_slow_transport(old_means, old_covs, A_g)
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

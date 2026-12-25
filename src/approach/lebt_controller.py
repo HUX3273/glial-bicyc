@@ -25,6 +25,223 @@ import torch
 import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
+from .pgq_state import safe_cholesky_pgq
+
+
+# =============================================================================
+# C039 — Trace-Normalized QMC Slow-State Covariance (TNSC)
+# -----------------------------------------------------------------------------
+# Routed adaptation transports the stored class Gaussians (means/covs/covs_raw)
+# through the actual deployed map A_g, while the persistent LEBT slow operator
+# C_slow stayed in the pre-transport frame until the next build() blended it
+# with the new-frame within-class scatter.  C039 pushes C_slow through the same
+# full-support QMC map A_g over every old class, renormalizes the transported
+# operator to unit trace (orientation transport without scalar dose), and
+# blends it with the normalized post-transport raw scatter via the existing tau.
+# Default-off; the H6-AR config enables the flag.
+# =============================================================================
+C039_TRACE_EPS = 1e-12
+C039_PSD_ATOL = 2e-5
+C039_ASYM_ATOL = 1e-6
+C039_TRACE_ATOL = 2e-5
+
+
+def c039_enabled(appr) -> bool:
+    if os.environ.get("GLIA_H6_VARIANT", "legacy").strip() != "H6-AR":
+        return False
+    hooks = getattr(appr, "_h6_hooks", None)
+    cfg = getattr(hooks, "cfg", None)
+    return bool(cfg is not None and getattr(cfg, "use_qmc_slow_operator_transport", False))
+
+
+def c039_sym(M):
+    return 0.5 * (M + M.transpose(-1, -2))
+
+
+def c039_trace_normalize(M, eps=C039_TRACE_EPS):
+    """Return (M / tr(M), tr(M)) for a detached float32 operator; never mutates M."""
+    M = c039_sym(M.detach().float())
+    trace = torch.diagonal(M, dim1=-2, dim2=-1).sum()
+    if not bool(torch.isfinite(trace)):
+        raise FloatingPointError("C039 non-finite operator trace")
+    if float(trace) <= eps:
+        raise RuntimeError("C039 cannot normalize a zero/near-zero operator")
+    out = M / trace
+    if not bool(torch.isfinite(out).all()):
+        raise FloatingPointError("C039 non-finite normalized operator")
+    return out, float(trace)
+
+
+def c039_scalar_stats(C, T, Tn, after, stats):
+    """Add the trace/shape/PSD scalar diagnostics of one commit to ``stats``."""
+    Cn, _ = c039_trace_normalize(C)
+    stats["c039_tnsc_shape_change_rel"] = float(
+        torch.linalg.matrix_norm(Tn - Cn, ord="fro")
+        / torch.linalg.matrix_norm(Cn, ord="fro").clamp_min(C039_TRACE_EPS))
+    stats["c039_tnsc_frame_correction_rel"] = float(
+        torch.linalg.matrix_norm(T - C, ord="fro")
+        / torch.linalg.matrix_norm(C, ord="fro").clamp_min(C039_TRACE_EPS))
+    stats["c039_tnsc_trace_before"] = float(torch.diagonal(C).sum())
+    stats["c039_tnsc_trace_transport_raw"] = float(torch.diagonal(T).sum())
+    stats["c039_tnsc_trace_transport_normalized"] = float(torch.diagonal(Tn).sum())
+    stats["c039_tnsc_trace_after"] = float(torch.diagonal(after).sum())
+    stats["c039_tnsc_psd_min_eig"] = float(torch.linalg.eigvalsh(c039_sym(after)).min())
+    stats["c039_tnsc_asymmetry"] = float((after - after.t()).abs().max())
+    return stats
+
+
+@torch.no_grad()
+def c039_qmc_covariance_pushforward(A_g, old_means, old_covs, quadrature_state, device):
+    """Return T = mean_c Cov(A_g(mu_c + Z L_c^T)) and compact diagnostics.
+
+    ``A_g`` is the actual deployed routed LEBTSpectralTransport (already eval).
+    ``old_means`` is [C,S], ``old_covs`` is [C,S,S] pre-adaptation stored
+    Gaussian covariances, ``quadrature_state`` is the registered QMC-GC state
+    owning the fixed design Z.  The mean displacement is intentionally absent:
+    C_slow is an energy/covariance operator, not a distribution mean.
+    """
+    if A_g is None or old_means is None or old_covs is None or quadrature_state is None:
+        raise RuntimeError("C039 requires A_g, old_means, old_covs and quadrature_state")
+    if old_covs.ndim != 3 or old_covs.shape[-1] != old_covs.shape[-2]:
+        raise ValueError("C039 old_covs must be [C,S,S]")
+    if old_means.ndim != 2:
+        raise ValueError("C039 old_means must be [C,S]")
+    n_classes, dim = int(old_covs.shape[0]), int(old_covs.shape[-1])
+    if int(old_means.shape[0]) != n_classes or int(old_means.shape[1]) != dim:
+        raise ValueError("C039 old_means/old_covs shape mismatch")
+    if n_classes < 1 or dim < 1:
+        raise ValueError("C039 requires at least one class and positive feature dimension")
+    if not bool(torch.isfinite(old_covs).all()):
+        raise FloatingPointError("C039 non-finite old covariance")
+    if not bool(torch.isfinite(old_means).all()):
+        raise FloatingPointError("C039 non-finite old mean")
+    if hasattr(A_g, "training") and bool(A_g.training):
+        A_g.eval()
+    Z = quadrature_state._Z_on(device).detach().float()
+    if Z.ndim != 2 or int(Z.shape[0]) <= 1 or int(Z.shape[1]) != dim:
+        raise ValueError("C039 QMC design must be [N>1,S]")
+    if not bool(torch.isfinite(Z).all()):
+        raise FloatingPointError("C039 non-finite QMC design")
+    n_points = int(Z.shape[0])
+    total = torch.zeros((dim, dim), dtype=torch.float32, device=device)
+    jitter_count = 0
+    fallback_count = 0
+    jitter_max = 0.0
+    for c in range(n_classes):
+        mu_c = old_means[c].detach().to(device=device, dtype=torch.float32)
+        Sigma_c = c039_sym(old_covs[c].detach().to(device=device, dtype=torch.float32))
+        L_c, jitter, fallback = safe_cholesky_pgq(Sigma_c)
+        jitter_count += int(float(jitter) > 0.0)
+        fallback_count += int(bool(fallback))
+        jitter_max = max(jitter_max, float(jitter))
+        X_c = mu_c.unsqueeze(0) + Z @ L_c.t()          # [N,S]
+        Y_c = A_g(X_c)                                 # actual routed map, no Jacobian
+        if tuple(Y_c.shape) != (n_points, dim):
+            raise RuntimeError("C039 mapped cloud shape mismatch")
+        if not bool(torch.isfinite(Y_c).all()):
+            raise FloatingPointError("C039 non-finite mapped cloud")
+        centered_Y = Y_c - Y_c.mean(dim=0, keepdim=True)
+        T_c = (centered_Y.t() @ centered_Y) / float(n_points - 1)
+        total += c039_sym(T_c)
+    T = c039_sym(total / float(n_classes))
+    if not bool(torch.isfinite(T).all()):
+        raise FloatingPointError("C039 non-finite transported operator")
+    stats = {
+        "c039_tnsc_n_classes": n_classes,
+        "c039_tnsc_qmc_points": n_points,
+        "c039_tnsc_jitter_count": int(jitter_count),
+        "c039_tnsc_fallback_count": int(fallback_count),
+        "c039_tnsc_jitter_max": float(jitter_max),
+    }
+    return T.detach(), stats
+
+
+@torch.no_grad()
+def c039_commit_slow_operator(controller, old_means, old_covs, A_g):
+    """Transport an existing C_slow exactly once at an active boundary."""
+    appr = controller.appr
+    if not c039_enabled(appr):
+        return None
+    if old_means is None or old_covs is None or A_g is None:
+        raise RuntimeError("C039 active boundary lacks old state or routed map")
+    if int(old_means.shape[0]) != int(old_covs.shape[0]):
+        raise ValueError("C039 old mean/covariance class count mismatch")
+    n_old = int(old_covs.shape[0])
+    pgq = getattr(appr, "_pgq", None)
+    if pgq is None or pgq.mode != "qmc_gaussian_closure":
+        raise RuntimeError("C039 requires the registered QMC-GC state")
+    if controller.C_slow is None:
+        # Pre-onset is intentionally parent-identical. This is a skip, not init.
+        return {
+            "c039_tnsc_applied": 0,
+            "c039_tnsc_skip_reason": "missing_previous_slow_operator",
+            "c039_tnsc_commit_count": int(controller._c039_tnsc_commit_count),
+            "c039_tnsc_n_classes": n_old,
+            "c039_tnsc_qmc_points": int(pgq.N),
+            "c039_tnsc_diag_complete": True,
+        }
+    if appr.covs_raw is None or int(appr.covs_raw.shape[0]) < n_old:
+        raise RuntimeError("C039 post-adapt raw covariance state is missing")
+
+    C = c039_sym(controller.C_slow.detach().float())
+    T, stats = c039_qmc_covariance_pushforward(
+        A_g, old_means, old_covs, pgq, C.device)
+    Tn, raw_trace_T = c039_trace_normalize(T)
+
+    # Post-adapt unshrunk raw covariance in the new feature frame.
+    Sig = appr.covs_raw[:n_old].detach().to(device=C.device, dtype=torch.float32).mean(dim=0)
+    Sig = c039_sym(Sig)
+    Sn, raw_trace_Sig = c039_trace_normalize(Sig)
+    tau = float(controller.tau)
+    after = c039_sym(tau * Tn + (1.0 - tau) * Sn)
+
+    stats = c039_scalar_stats(C, T, Tn, after, stats)
+    stats["c039_tnsc_trace_current_raw"] = float(raw_trace_Sig)
+    stats["c039_tnsc_trace_after_error"] = abs(stats["c039_tnsc_trace_after"] - 1.0)
+    if not bool(torch.isfinite(after).all()):
+        raise FloatingPointError("C039 non-finite updated C_slow")
+    if stats["c039_tnsc_psd_min_eig"] < -C039_PSD_ATOL:
+        raise RuntimeError("C039 final C_slow violates PSD tolerance")
+    if stats["c039_tnsc_asymmetry"] > C039_ASYM_ATOL:
+        raise RuntimeError("C039 final C_slow is not symmetric")
+    if stats["c039_tnsc_trace_after_error"] > C039_TRACE_ATOL:
+        raise RuntimeError("C039 final C_slow is not trace normalized")
+
+    # Only this persistent state is modified. Do not touch means/covs/covs_raw,
+    # model/adapter parameters, P_A/P_D, optimizers or class-hop counters.
+    controller.C_slow = after.detach()
+    controller._c039_tnsc_commit_count += 1
+    stats.update({
+        "c039_tnsc_applied": 1,
+        "c039_tnsc_skip_reason": None,
+        "c039_tnsc_commit_count": int(controller._c039_tnsc_commit_count),
+        "c039_tnsc_diag_complete": True,
+    })
+    controller._c039_tnsc_last_record = dict(stats)
+
+    # The build record for this task is already present. Merge for glial_diag;
+    # do not append a duplicate basis record.
+    for rec in reversed(controller.records):
+        if int(rec.get("task", -1)) == int(getattr(controller, "_r1_task", -1)):
+            rec.update(stats)
+            break
+    return dict(stats)
+
+
+C039_REQUIRED_DIAG_KEYS = (
+    "c039_tnsc_applied", "c039_tnsc_commit_count",
+    "c039_tnsc_n_classes", "c039_tnsc_qmc_points",
+    "c039_tnsc_trace_before", "c039_tnsc_trace_transport_raw",
+    "c039_tnsc_trace_transport_normalized", "c039_tnsc_trace_after",
+    "c039_tnsc_shape_change_rel", "c039_tnsc_frame_correction_rel",
+    "c039_tnsc_psd_min_eig", "c039_tnsc_asymmetry",
+    "c039_tnsc_jitter_count", "c039_tnsc_fallback_count",
+    "c039_tnsc_diag_complete",
+)
+C039_OPTIONAL_DIAG_KEYS = (
+    "c039_tnsc_skip_reason", "c039_tnsc_jitter_max",
+    "c039_tnsc_trace_current_raw", "c039_tnsc_trace_after_error",
+)
 
 
 # =============================================================================
@@ -464,6 +681,9 @@ class LEBTController(torch.nn.Module):
         self.shared = bool(shared); self.shuffle = bool(shuffle); self.seed = int(seed)
         self.device = appr.device
         self.C_slow = None          # (S,S) slow Ca trace as an ambient operator
+        # C039 trace-normalized QMC slow-state transport (detached diagnostics only)
+        self._c039_tnsc_last_record = None
+        self._c039_tnsc_commit_count = 0
         self.U_old = None; self.U_new = None
         self.ca = None; self.ov = None; self.core = None; self.bridge = None
         self.ca_new = None; self.ov_new = None
@@ -2279,6 +2499,12 @@ class LEBTController(torch.nn.Module):
         self._ecafr_logs.append(rec)
         return rec
 
+    # ---------------------------------------------------------------- C039 TNSC
+    @torch.no_grad()
+    def c039_commit_slow_operator(self, old_means, old_covs, A_g):
+        """C039: one trace-normalized QMC pushforward of C_slow per active boundary."""
+        return c039_commit_slow_operator(self, old_means, old_covs, A_g)
+
     # ---------------------------------------------------------------- routing
     @torch.no_grad()
     def glial_diag(self, t):
@@ -2305,6 +2531,27 @@ class LEBTController(torch.nn.Module):
                     "c020_posterior_n_old", "c022_angular_target",
                     "c023_angular_dose_matched"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
+        # C039 fail-closed evidence: every eligible active boundary must have
+        # serialized its trace-normalized QMC slow-operator transport record.
+        if c039_enabled(self.appr):
+            _c039_matching = None
+            for _c039_r in reversed(self.records):
+                if int(_c039_r.get("task", -1)) == int(t) and "c039_tnsc_applied" in _c039_r:
+                    _c039_matching = _c039_r
+                    break
+            if _c039_matching is None:
+                if basis_record is not None and int(basis_record.get("n_old", 0)) > 0:
+                    raise RuntimeError("C039 active boundary has no serialized transport record")
+            else:
+                for _c039_key in C039_REQUIRED_DIAG_KEYS:
+                    if _c039_key not in _c039_matching or _c039_matching[_c039_key] is None:
+                        raise RuntimeError("C039 incomplete diagnostic: " + _c039_key)
+                    if (_c039_key not in ("c039_tnsc_diag_complete",)
+                            and not math.isfinite(float(_c039_matching[_c039_key]))):
+                        raise RuntimeError("C039 non-finite diagnostic: " + _c039_key)
+                for _c039_key in C039_REQUIRED_DIAG_KEYS + C039_OPTIONAL_DIAG_KEYS:
+                    if _c039_key in _c039_matching:
+                        rec[_c039_key] = _c039_matching[_c039_key]
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.
         _c018_req = os.environ.get("GLIA_H6_VARIANT", "legacy").strip() == "C018"

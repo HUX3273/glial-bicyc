@@ -147,6 +147,11 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C039: trace-normalized full-support QMC transport of LEBT's persistent
+    # slow-state covariance C_slow through the actual routed A_g at each active
+    # boundary.  Off by default -> parent C_slow recurrence untouched.
+    use_qmc_slow_operator_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

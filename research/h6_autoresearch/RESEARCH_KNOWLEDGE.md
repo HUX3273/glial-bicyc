@@ -12,22 +12,17 @@
 - C040 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=aec7be4a4e4f | 因果: Transport decay based on effective discriminative rank of  | 干预: Compute effective rank from eigenvalues of between-class scatt | 变化: Let Sb = Mc^T @ Mc / (C-1) be between-class scat
 - C041 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=505a1652de79 | 因果: Task-local CE 只对当前任务 local_C 类的随机线性头优化未归一化特征，不惩罚新类特征与旧类原型的 | 干预: 在 bicyc_lebt_apg.Appr 覆写 distill_bidirectional：先调用 super() 得到  | 变化: 令 u_i=z_i/||z_i||，m_c=normalize(A_g(mu_c))（detac
 - C042 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=63e18f45e3e7 | 因果: 边界 transport-adapter 的目标把点态搬运回归 MSE(A_g(z_old),z_new) 与表示反 | 干预: 在 bicyc_lebt.Appr 增加 _pure_transport_adapter_fit_enabled（读 _h6 | 变化: 父适配损失为 L_parent(θ)=MSE(A_g(z^-),z^+)+αL_ac(A_g(Z
-- C043 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C044 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C043 [stage10_running|-] sha=d79b64a78e74 | 因果: Pooling each transported old-class correlation halfway to  | 干预: Post-boundary rewrite of self.covs[:n_old] correlation shapes  | 变化: Sigma~_c=diag(s_c)[(1-rho)R_c+rho R_pool]diag(s_
+- C044 [stage10_running|-] sha=a91dcbaba189 | 因果: Within-boundary Polyak-Ruppert tail EMA of adapter paramet | 干预: Snapshot/update/install EMA of boundary-local adapter inside b | 变化: theta_bar_k=beta*theta_bar_{k-1}+(1-beta)*theta_
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C040] C040 的“基于 S_b 有效秩的三次 APG blend 衰减可在不牺牲早期保持的情况下恢复后段塑性并满足严格覆盖”被 10ep P0 7/10、P3 15/20 否证；这是对该具体实现的否证，不是对所有子空间统计的普遍否定。
-- [C040] “六项聚合 signed deltas 全正意味着 terminal task coverage 达标”再次被 C040 否证；其六个 delta 全正而 P0/P3 各少 1 个覆盖任务。
-- [C040] 不要把 APG blend 的缩放直接称为 Gaussian transport 强度调节，也不要再用 C040 的 effective-rank blend 衰减或 C031 的 class-fraction 变体冒充跨协议新机制。
-- [C040] 不要重复 C034 的 per-sample 梯度投影、C008 的 raw-displacement monotone release 或 C009 的全局 separability 标量门控，除非出现新的数学对象与独立因果证据。
+- [C042] C042 hypothesis that removing alpha*loss_ac only from both boundary transport-adapter loops yields a variance-unbiased map that im
+- [C042] Implicit C042 assumption that a more variance-unbiased adapter objective preserves A_last while improving F_last: falsified on P0
+- [C042] Do not repeat C042's deletion of loss_ac from adapter fitting as if it were a coverage fix; it improved P0 F_last but lost P0 A_la
+- [C042] Do not repeat C041 XPAS cross-prototype angular repulsion or earlier APG scalar/rank/fraction decay, per-sample projection, moment
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C040] 最新任务负 delta 中，task-local CE 的原型拥挤与 backbone 表征漂移各占多少？C041 需要观察 mean_max_cos 下降是否伴随 t9/t19 终态改善，而非只发生特征离散。
-- [C040] loss_ac 对真实 64 维多层 adapter 的相关系数形状 R_c 漂移贡献多大？C042 的玩具线性映射只证明偏置方向，正式实验仍需检查每边界 cov_trace_ratio 与 canonical 覆盖。
-- [C040] C015 10ep 的 razor-thin tasks 是否会在任何非恒等干预下都近似随机翻转，还是存在能系统性抬升多个弱任务的机制？这需要分别由 A/B 的独立正式 10ep 证据判断。
-
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C043 [agent_waiting]: [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics
+- [C042] Does C015's 30ep coverage collapse come mainly from old-class covariance-shape noise, class-mean transport drift, adapter-map esti
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

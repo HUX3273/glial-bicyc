@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T00:27:29Z"
+    "state": "COMPLETED",
+    "trial_sha": "aec5e32e504e472c80e3c633ff8b5dc28303d068",
+    "updated_utc": "2026-12-25T01:02:32Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,23 +32,23 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T00:27:29Z"
+    "state": "COMPLETED",
+    "trial_sha": "aec5e32e504e472c80e3c633ff8b5dc28303d068",
+    "updated_utc": "2026-12-25T01:02:32Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C036",
- "current_cell_status": "RUNNING",
- "current_error": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 0.26818650793650534, \"d_A_last\": 0.01999999999999602, \"d_F_last\": -0.4299999999999997}, \"P3\": {\"d_A_inc\": 0.3458424192336693, \"d_A_last\": 1.3499999999999979, \"d_F_last\": 0.27999999999999936}}",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-25T01:01:51Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-25T01:02:21Z",
  "last_event_log_rotation": {
   "archive": "events_000000016277_20261223T191532Z.jsonl",
   "last_seq": 16277,
@@ -72,9 +72,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-25T01:02:11Z",
+ "last_updated_utc": "2026-12-25T01:02:36Z",
  "last_verified_evidence_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
- "last_verified_live_commit": "fda772fcbfe1d5df00030f2f8beedfd461792eee",
+ "last_verified_live_commit": "4a6306649e82d3fb850aa904ab2375c5990ddf86",
  "last_verified_sync_commit": "f1c52725e45c6ede055e6f9ca15c93981cf1caee",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -85,8 +85,8 @@
  "predecessor_run_id": "8e7f421777144dfd8715d1e6309a6a94",
  "schema_version": 1,
  "snapshot_controller_run_id": "5bc3f61da2164e4d83a1d792871573eb",
- "snapshot_event_seq": 16993,
- "snapshot_seq": 1226,
+ "snapshot_event_seq": 17000,
+ "snapshot_seq": 1227,
  "stage_seed_policy": {
   "10ep": [
    0

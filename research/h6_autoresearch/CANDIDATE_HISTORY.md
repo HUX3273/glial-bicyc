@@ -47,5 +47,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C038 | C015 | C/transport_composition: target-residual augmented QMC Gaussian closure (RACE) | stage10_failed | `e15c7d1de77a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C038.md | `426feb10b220` |
 | C039 | C015 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | `0d53e79455da` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C039.md | `d595af556c3d` |
 | C040 | C015 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_failed | `aec7be4a4e4f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C040.md | `3dea9c09ec4e` |
-| C041 | C015 | F/open_direction: task-agnostic prototype-geometry acquisition objective | stage10_running | `505a1652de79` | - | - | - | knowledge_archive/C041.md | `-` |
+| C041 | C015 | F/open_direction: task-agnostic prototype-geometry acquisition objective | stage10_failed | `505a1652de79` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C041.md | `1d918749d21e` |
 | C042 | C015 | C/transport_composition: variance-unbiased transport-map fitting | stage10_running | `63e18f45e3e7` | - | - | - | knowledge_archive/C042.md | `-` |

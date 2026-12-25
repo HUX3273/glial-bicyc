@@ -48,3 +48,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C039 | C015 | D/lebt_temporal_geometry: trace-normalized full-support QMC C_slow covariance tr | stage10_failed | `0d53e79455da` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C039.md | `d595af556c3d` |
 | C040 | C015 | E/apg_long_horizon: discriminative-subspace-aware transport decay | stage10_failed | `aec7be4a4e4f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C040.md | `3dea9c09ec4e` |
 | C041 | C015 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
+| C042 | C015 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |

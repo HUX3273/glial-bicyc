@@ -1062,6 +1062,92 @@ class DualLifecycleFlowsTests(unittest.TestCase):
         self.assertIn("scope_paths", names_ok, checks)
         self.assertIn("algorithm_change_present", names_ok, checks)
 
+    def test_15_parallel_both_pass_10ep_30ep_200ep_concurrently(self):
+        """With parallel-capable runner + max_par=2, both siblings advance all
+        stages concurrently (2 active handles at once) and the group closes cleanly."""
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("pboth")
+        self._use_fake_fixtures({
+            ("A", "10ep"): "pass", ("A", "30ep"): "pass", ("A", "200ep"): "pass",
+            ("B", "10ep"): "pass", ("B", "30ep"): "pass", ("B", "200ep"): "pass",
+        }, sleep_s=0.35)
+        peak_active = 0
+        active_by_stage = {}
+
+        def observe(s):
+            nonlocal peak_active
+            active = [h for h in s["experiments"].values()
+                      if h.get("state") not in L._EXP_TERMINAL_STATES and not h.get("completion_handled")]
+            peak_active = max(peak_active, len(active))
+            for h in active:
+                active_by_stage.setdefault(h.get("stage"), 0)
+                active_by_stage[h["stage"]] = max(active_by_stage[h["stage"]], sum(
+                    1 for x in active if x.get("stage") == h.get("stage")))
+            return s.get("status") == "ACCEPTED" and not L._has_active_sibling_group(s)
+
+        ok_done = self._drive_until(st, observe, timeout=180)
+        self.assertTrue(ok_done, "both-pass parallel sibling group did not reach accepted in time")
+        self.assertGreaterEqual(peak_active, 2, "parallel mode must run 2 handles concurrently")
+        for stage in ("10ep", "30ep", "200ep"):
+            self.assertGreaterEqual(active_by_stage.get(stage, 0), 2,
+                                    "both siblings must run %s concurrently" % stage)
+            self.assertLessEqual(active_by_stage.get(stage, 0), 2, "must never exceed max_par=2")
+        for cand in (nc, sc):
+            self.assertEqual(cand["status"], "accepted")
+            for k in ("stage10_summary", "stage30_summary", "stage200_summary"):
+                self.assertEqual((cand.get(k) or {}).get("gate_verdict"), R.STAGE_PASSED, (k, cand.get(k)))
+        self.assertIsNone(st["lanes"]["A"].get("sibling_group"))
+        self.assertIsNone(st["lanes"]["A"].get("pending_postmortem"))
+
+    def test_16_parallel_one_infra_retry_does_not_block_sibling(self):
+        """A in stage10_verify_retry backoff must NOT block B's parallel 10ep
+        launch/progress (per-candidate single-flight, not group-wide stall)."""
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("pinfra")
+        # Put A into infra verify_retry backoff directly (as after a classified rc!=0).
+        nc["status"] = "stage10_verify_retry"
+        nc["retry_after_epoch"] = time.time() + 3600
+        nc["infra_retry_count"] = 1
+        self._use_fake_fixtures({("B", "10ep"): "pass", ("B", "30ep"): "pass",
+                                 ("B", "200ep"): "pass"}, sleep_s=0.15)
+        ok_b = self._drive_until(
+            st, lambda s: sc["status"] in ("stage30_running", "stage30_failed", "accepted"), timeout=90)
+        self.assertTrue(ok_b, "B must progress while A is in infra verify_retry backoff")
+        self.assertEqual((sc.get("stage10_summary") or {}).get("gate_verdict"), R.STAGE_PASSED)
+        self.assertEqual(nc["status"], "stage10_verify_retry", "A must stay in backoff, not be relaunched")
+        a_handles = [h for h in st["experiments"].values() if h["candidate_id"] == nc["id"]]
+        self.assertEqual(len(a_handles), 0, "A must not be relaunched before backoff expires")
+        self.assertFalse(str(st.get("status", "")).startswith("PAUSED"), "A infra retry must not pause global")
+
+    def test_17_parallel_restart_reconcile_two_live_handles(self):
+        """Restart with TWO parallel 10ep handles in flight: startup reconciliation
+        must recover both, harvest both results, and never double-launch either."""
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("prst")
+        self._use_fake_fixtures({(None, "10ep"): "fail"}, sleep_s=0.8)
+        L._step_lane(st, "A")
+        # Both handles launched concurrently.
+        self.assertEqual(len(st["experiments"]), 2)
+        L._poll_experiments(st)
+        L.save_state(st)
+        for h in st["experiments"].values():
+            self.assertEqual(h.get("state"), "PROCESS_STARTED")
+        # Simulate restart from disk.
+        st2 = self._reload_state(st)
+        self._init_live(st2)
+        L.reconcile_startup(st2)
+        self._use_fake_fixtures({(None, "10ep"): "fail"}, sleep_s=0.15)
+        ok_done = self._drive_until(st2, lambda s: s["lanes"]["A"].get("sibling_group") is None, timeout=120)
+        self.assertTrue(ok_done, "parallel handles did not reconcile to group completion")
+        self.assertEqual(len(st2["experiments"]), 2, "restart must not double-launch either sibling")
+        for cand in (nc, sc):
+            c2 = st2["candidates"][cand["id"]]
+            self.assertEqual(c2["status"], "stage10_failed")
+            self.assertTrue((self.life / "verify" / c2["candidate_sha"][:12] / "result.json").is_file())
+        self.assertEqual(st2["status"], "RUNNING")
+        self.assertIsNone(st2["lanes"]["A"].get("sibling_group"))
+        self.assertIn(st2["lanes"]["A"]["pending_postmortem"], cids)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

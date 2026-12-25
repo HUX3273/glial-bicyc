@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C043: cross-class pooled correlation-shape shrinkage of transported
+    # old-class Gaussians.  After each boundary transport, blend every old
+    # class's correlation matrix toward the equal-weight pooled correlation of
+    # all stored Gaussians while preserving its diagonal variance profile and
+    # trace exactly.  Off by default -> parent path untouched.
+    use_transported_cov_pooling: bool = False
+    transported_cov_pool_rho: float = 0.5
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -250,6 +258,79 @@ def amap_separability_loss(old_means, new_means, old_covs):
         if r_before <= 0.0:
             return 0.0
         return float(max(0.0, min(1.0, 1.0 - r_after / r_before)))
+
+
+@torch.no_grad()
+def pool_correlation_shapes(covs, rho: float = 0.5, eps: float = 1e-8):
+    """C043: hierarchical cross-class shrinkage of covariance correlation shapes.
+
+    For ``C >= 2`` stored class covariances ``Sigma_c`` of dimension ``D``,
+    let ``s_ci = sqrt(max(Sigma_c,ii, eps))`` and
+    ``R_c = diag(s_c)^-1 Sigma_c diag(s_c)^-1`` be each class's Pearson
+    correlation matrix.  The population correlation is the equal-weight
+    average ``R_pool = (1/C) sum_c R_c`` (itself symmetric positive
+    semidefinite).  C043 replaces only the correlation shape:
+
+        R~_c = (1 - rho) R_c + rho R_pool,
+        Sigma~_c = diag(s_c) R~_c diag(s_c).
+
+    Every class keeps its exact diagonal variances and hence its trace; only
+    off-diagonal correlations are regularized toward the cross-class common
+    correlation.  Both a convex combination of PSD matrices and a diagonal
+    congruence of a PSD matrix are PSD, so ``Sigma~_c`` remains a valid
+    Gaussian covariance.  No class means, task index, protocol label or
+    held-out data enter the computation.
+    """
+    if not isinstance(covs, torch.Tensor) or covs.ndim != 3 or covs.shape[1] != covs.shape[2]:
+        raise ValueError("pool_correlation_shapes expects a C x D x D covariance tensor")
+    if int(covs.shape[0]) < 2 or int(covs.shape[1]) < 1:
+        raise ValueError("pool_correlation_shapes needs at least two classes and one dimension")
+    if not isinstance(rho, (int, float)) or not bool(torch.isfinite(torch.tensor(float(rho)))):
+        raise ValueError("pooling coefficient rho must be finite")
+    rho = float(rho)
+    if rho < 0.0 or rho > 1.0:
+        raise ValueError("pooling coefficient rho must lie in [0, 1]")
+    if not bool(torch.isfinite(covs).all()):
+        raise ValueError("covariances must be finite")
+    x = covs.float()
+    sym = 0.5 * (x + x.transpose(-1, -2))
+    diag = torch.diagonal(sym, dim1=-2, dim2=-1)
+    if not bool((diag > 0.0).all()):
+        raise ValueError("covariance diagonals must be strictly positive")
+    std = torch.sqrt(diag.clamp_min(float(eps)))
+    corr = sym / (std.unsqueeze(2) * std.unsqueeze(1))
+    # Enforce exact unit diagonal against floating-point round-off before pooling.
+    corr = torch.clamp(corr, -1.0, 1.0)
+    eye = torch.eye(int(sym.shape[-1]), device=sym.device, dtype=sym.dtype).unsqueeze(0)
+    corr = corr * (1.0 - eye) + eye
+    pooled = corr.mean(dim=0, keepdim=True)
+    blended = (1.0 - rho) * corr + rho * pooled
+    blended = 0.5 * (blended + blended.transpose(-1, -2))
+    out = blended * (std.unsqueeze(2) * std.unsqueeze(1))
+    out = 0.5 * (out + out.transpose(-1, -2))
+    # Restore the exact original diagonal (trace / per-feature scale invariant).
+    out_diag = torch.diagonal(out, dim1=-2, dim2=-1)
+    out_diag.copy_(diag)
+    stats = {
+        "n_classes": int(sym.shape[0]),
+        "dim": int(sym.shape[1]),
+        "rho": rho,
+        "mean_abs_corr_shift": float((blended - corr).abs().mean()),
+        "mean_offdiag_before": float((corr.sum() - float(sym.shape[0] * sym.shape[1]))
+                                    / max(1, int(sym.shape[0]) * int(sym.shape[1]) * (int(sym.shape[1]) - 1))),
+        "mean_offdiag_after": float((blended.sum() - float(sym.shape[0] * sym.shape[1]))
+                                   / max(1, int(sym.shape[0]) * int(sym.shape[1]) * (int(sym.shape[1]) - 1))),
+        "mean_rel_fro_change": float(
+            ((out - sym).flatten(1).norm(dim=1)
+             / sym.flatten(1).norm(dim=1).clamp_min(float(eps))).mean()),
+        "max_rel_fro_change": float(
+            ((out - sym).flatten(1).norm(dim=1)
+             / sym.flatten(1).norm(dim=1).clamp_min(float(eps))).max()),
+        "trace_preserved_max_abs": float(
+            (torch.diagonal(out, dim1=-2, dim2=-1).sum(-1)
+             - torch.diagonal(sym, dim1=-2, dim2=-1).sum(-1)).abs().max()),
+    }
+    return out.to(dtype=covs.dtype), stats
 
 
 def compute_effective_rank(features: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:

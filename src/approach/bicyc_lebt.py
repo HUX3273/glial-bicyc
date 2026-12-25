@@ -62,6 +62,7 @@ from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
+from approach.h6_invariant_ops import pool_correlation_shapes
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
@@ -706,6 +707,74 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    # ------------------------------------------------- C043 covariance pooling
+    def _c043_cfg(self):
+        """Resolve the active H6 invariant config without creating a cycle."""
+        cfg = getattr(self, "_h6_cfg", None)
+        if cfg is None:
+            hooks = getattr(self, "_h6_hooks", None)
+            cfg = getattr(hooks, "cfg", None) if hooks is not None else None
+        return cfg
+
+    def _c043_cov_pool_enabled(self) -> bool:
+        cfg = self._c043_cfg()
+        return bool(getattr(cfg, "use_transported_cov_pooling", False)) if cfg is not None else False
+
+    @torch.no_grad()
+    def _c043_apply_transported_cov_pooling(self, t, phase, n_old):
+        """Pool transported old-class correlation shapes after one boundary.
+
+        Only ``self.covs[:n_old]`` is rewritten.  Class means, ``covs_raw``,
+        every LEBT/APG basis and the frozen evaluation code stay untouched.
+        """
+        if not self._c043_cov_pool_enabled():
+            return
+        n = int(n_old)
+        if n < 2:
+            return
+        cfg = self._c043_cfg()
+        rho = float(getattr(cfg, "transported_cov_pool_rho", 0.5))
+        emit = getattr(self, "_apg_emit", None)
+        try:
+            old = self.covs[:n]
+            if old.ndim != 3 or int(old.shape[0]) != n:
+                raise RuntimeError("stored covariance slice does not match old-class count")
+            pooled, stats = pool_correlation_shapes(old, rho=rho)
+            if pooled.shape != old.shape or not bool(torch.isfinite(pooled).all()):
+                raise RuntimeError("pooled covariance failed shape/finiteness check")
+            self.covs[:n].copy_(pooled)
+            self._c043_pooling_boundaries_active = int(
+                getattr(self, "_c043_pooling_boundaries_active", 0)) + 1
+            self._c043_pooling_total_classes_pooled = int(
+                getattr(self, "_c043_pooling_total_classes_pooled", 0)) + n
+            rec = {
+                "event": "c043_transported_cov_pooling",
+                "phase": str(phase),
+                "task": int(t),
+                "active": 1,
+                "n_old": n,
+                "c043_boundaries_active": int(self._c043_pooling_boundaries_active),
+                "c043_total_classes_pooled": int(self._c043_pooling_total_classes_pooled),
+            }
+            rec.update(stats)
+            self._c043_last_pool_stats = rec
+        except Exception as exc:                       # diagnostics never break training
+            self._c043_pooling_errors = int(getattr(self, "_c043_pooling_errors", 0)) + 1
+            rec = {
+                "event": "c043_transported_cov_pooling",
+                "phase": str(phase),
+                "task": int(t),
+                "active": 0,
+                "n_old": n,
+                "rho": rho,
+                "c043_boundaries_active": int(
+                    getattr(self, "_c043_pooling_boundaries_active", 0)),
+                "c043_pooling_errors": int(self._c043_pooling_errors),
+                "error": repr(exc)[:200],
+            }
+        if callable(emit):
+            emit(dict(rec))
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -839,6 +908,8 @@ class Appr(OfficialAppr):
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
                     # that exact semantics here (no new state-write behaviour).
+                self._c043_apply_transported_cov_pooling(
+                    t, "unrouted", int(old_covs.shape[0]))
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
@@ -1583,6 +1654,8 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+            self._c043_apply_transported_cov_pooling(
+                t, "routed", int(old_covs.shape[0]))
             if _pgq is not None:
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),

@@ -4236,10 +4236,7 @@ def _spawn_async_worktree_cleanup(path, cand=None):
             if isinstance(cand, dict):
                 cand["experiment_worktree_cleaned_utc"] = utc()
             return True
-        subprocess.Popen(["git", "worktree", "remove", "--force", p], cwd=str(ROOT),
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, creationflags=NO_WINDOW,
-                         start_new_session=True)
+        C.spawn_detached(["git", "worktree", "remove", "--force", p], cwd=ROOT)
         if isinstance(cand, dict):
             cand["experiment_worktree_cleanup_spawned_utc"] = utc()
         return True

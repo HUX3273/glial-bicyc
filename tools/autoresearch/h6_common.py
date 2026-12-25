@@ -98,6 +98,19 @@ def write_json_atomic(path, obj) -> None:
         raise
 
 
+def spawn_detached(argv, cwd=None, creationflags=None):
+    """Start a detached fire-and-forget process (never blocks the caller)."""
+    return subprocess.Popen(
+        [str(a) for a in argv],
+        cwd=str(cwd) if cwd is not None else None,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=(NO_WINDOW if creationflags is None else creationflags),
+        start_new_session=True,
+    )
+
+
 def sha256_file(path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:

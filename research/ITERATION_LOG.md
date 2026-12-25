@@ -5385,3 +5385,13 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - 审计结论：**STAGE_0_PASS**（附 10 项 UNKNOWN 待 Stage 3/4 受控验证）。全程只读，未改动 C040 / Controller / 队列 / Prompt / 服务器。
 - 交付物：`research/audits/STAGE0_NLANE_AUDIT_REPORT.md`（A–P 全量报告：真实架构图、调用链、Shared Mutable Resource Inventory、GPU/CPU/RAM/I/O 画像、Lock/Lease/Fencing 审计、Event/State/Snapshot 一致性、Worktree/Cache/Evidence 隔离、30 项 P0/P1/P2 Hazard Register、N-lane 最小侵入目标设计、Worker Prompt VNext 草案、Stage 1–6 拆解与验收标准、回滚方案、UNKNOWN 清单）；`research/audits/STAGE0_worker_prompt_current.md`（从 WorkBuddy DB 只读提取的现行生效 Worker Prompt，14,203 字符，3 份自动化字节一致）。
 - 关键发现：① GPU 无租约账本，`remote_runner.py` 以整 stage 全局 flock 串行所有实验，选卡仅按 `memory.used<=800MiB`+硬编码顺序，无 UUID/利用率/进程身份；② WorkBuddy 同 workspace 自动化会话串行（44 runs 0 重叠）且锁屏暂停调度；③ 队列 `submit_output` 用每任务锁而 `claim/renew/reclaim` 用队列锁（P0 跨锁竞态）；④ 事件/状态/记忆严格单 Controller 单 writer；⑤ `CURRENT_STATE.current_error` 跨候选残留（C040 带 C039 错误）确认为真实字段 Bug；⑥ 现行 Worker Prompt 依赖 Kimi 子代理，与 VNext「无子代理、Worker 自主科研」冲突，且外层模型是否改为强模型需用户拍板。
+
+## 2026-12-25 15:22 — Stage 0 Addendum A1（Controller 同步阻塞/队列事务/单例字段/环境更正）
+
+- 按 Research Brain 复核意见做只读补审，交付 `research/audits/STAGE0_ADDENDUM_A1_CONTROLLER_BLOCKING_AND_FIELD_AUDIT.md`：
+  ① 确认 Controller 主循环同步阻塞（`run_stage10_verification`→`proc.wait(5400s)` L2156；`run_validation`→`proc.wait()` 无超时 L3052；阻塞期间主循环无法处理 stop/brain_control/其他 lane/ledger 审计，仅独立心跳线程维持存活），给出异步 Experiment 监督目标模型与约束；
+  ② 补全队列跨锁 lost-update、`_cross_process_lock` stale 强拆、`renew_lease` 累加、J27 output 崩溃窗口精确行号与目标事务语义；
+  ③ 更正训练环境版本（jittor_env 为 torch 1.12.1+cu102、jittor 1.3.8.1；torch 1.3.0 是系统 python3），实测该版 `CudaDeviceProperties` 无 uuid 属性、pynvml 未装，改用 `nvidia-smi --query-compute-apps=pid,gpu_uuid` 做两阶段核对；定义 GPU lease 单写者协议（Controller 唯一写、Runner 只报事实、释放前进程确认、QUARANTINED、磁盘硬门槛）；
+  ④ 给出 `state.json` 45 个顶层字段的 lane 归属分类全集与必须按 lane 迭代的代码点清单；
+  ⑤ 给出跨 lane 只读研究注册表 schema 草案。
+- 本轮未启动 Stage 1、未安装 VNext、未修改 Controller/Runner/Prompt/实验；C040 未触碰。

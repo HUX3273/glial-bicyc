@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C044: Polyak-Ruppert iterate averaging of the boundary transport adapter.
+    # During both adapter-fitting loops, maintain an exponential moving average
+    # of the floating-point adapter tensors and install it after the last step
+    # so QMC transport uses the averaged map rather than the noisy last SGD
+    # iterate.  Off by default -> parent path untouched.
+    use_ema_transport_adapter: bool = False
+    transport_adapter_ema_decay: float = 0.95
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -250,6 +258,62 @@ def amap_separability_loss(old_means, new_means, old_covs):
         if r_before <= 0.0:
             return 0.0
         return float(max(0.0, min(1.0, 1.0 - r_after / r_before)))
+
+
+@torch.no_grad()
+def snapshot_ema_state(module):
+    """C044: detached floating-point state snapshot for iterate averaging."""
+    return {k: v.detach().clone()
+            for k, v in module.state_dict().items()
+            if torch.is_floating_point(v)}
+
+
+@torch.no_grad()
+def update_ema_state(ema_state, module, decay: float) -> None:
+    """C044: theta_ema <- beta * theta_ema + (1 - beta) * theta."""
+    if not isinstance(decay, (int, float)) or not (0.0 <= float(decay) < 1.0):
+        raise ValueError("EMA decay must lie in [0, 1)")
+    beta = float(decay)
+    state = module.state_dict()
+    for k, avg in ema_state.items():
+        cur = state.get(k)
+        if cur is None or cur.shape != avg.shape or not torch.is_floating_point(cur):
+            raise RuntimeError(f"EMA state key {k!r} no longer matches the module")
+        avg.mul_(beta).add_(cur.detach().to(device=avg.device, dtype=avg.dtype),
+                            alpha=1.0 - beta)
+
+
+@torch.no_grad()
+def install_ema_state(module, ema_state) -> None:
+    """C044: copy an averaged state back into the live module tensors."""
+    state = module.state_dict()
+    for k, avg in ema_state.items():
+        cur = state.get(k)
+        if cur is None or cur.shape != avg.shape:
+            raise RuntimeError(f"EMA state key {k!r} cannot be installed")
+        cur.copy_(avg.to(device=cur.device, dtype=cur.dtype))
+
+
+@torch.no_grad()
+def ema_relative_distance(module, ema_state, eps: float = 1e-12) -> dict:
+    """C044 diagnostic: relative distance between live and averaged tensors."""
+    state = module.state_dict()
+    diff_sq = 0.0
+    ref_sq = 0.0
+    max_rel = 0.0
+    for k, avg in ema_state.items():
+        cur = state.get(k)
+        if cur is None or cur.shape != avg.shape:
+            continue
+        d = cur.detach().float() - avg.detach().float()
+        diff_sq += float(d.pow(2).sum())
+        ref_sq += float(cur.detach().float().pow(2).sum())
+        denom = max(float(cur.detach().float().norm()), float(eps))
+        max_rel = max(max_rel, float(d.norm()) / denom)
+    return {
+        "param_rel_distance": float((diff_sq ** 0.5) / max(ref_sq ** 0.5, eps)),
+        "max_tensor_rel_distance": float(max_rel),
+    }
 
 
 def compute_effective_rank(features: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:

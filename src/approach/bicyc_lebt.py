@@ -62,6 +62,10 @@ from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
+from approach.h6_invariant_ops import (
+    snapshot_ema_state, update_ema_state, install_ema_state,
+    ema_relative_distance,
+)
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
@@ -706,6 +710,58 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    # ------------------------------------------------- C044 EMA adapter fit
+    def _c044_cfg(self):
+        cfg = getattr(self, "_h6_cfg", None)
+        if cfg is None:
+            hooks = getattr(self, "_h6_hooks", None)
+            cfg = getattr(hooks, "cfg", None) if hooks is not None else None
+        return cfg
+
+    def _c044_ema_enabled(self) -> bool:
+        cfg = self._c044_cfg()
+        return bool(getattr(cfg, "use_ema_transport_adapter", False)) if cfg is not None else False
+
+    def _c044_ema_decay(self) -> float:
+        cfg = self._c044_cfg()
+        return float(getattr(cfg, "transport_adapter_ema_decay", 0.95)) if cfg is not None else 0.95
+
+    @torch.no_grad()
+    def _c044_install_ema_adapter(self, adapter, ema_state, ema_steps, t, phase, decay):
+        """Install the averaged adapter and emit one boundary telemetry record."""
+        rec = {
+            "event": "c044_ema_transport_adapter",
+            "phase": str(phase),
+            "task": int(t),
+            "ema_decay": float(decay),
+            "ema_steps": int(ema_steps),
+        }
+        if int(ema_steps) <= 0 or ema_state is None:
+            rec["active"] = 0
+            rec["error"] = "no_optimizer_steps"
+        else:
+            try:
+                dist = ema_relative_distance(adapter, ema_state)
+                install_ema_state(adapter, ema_state)
+                self._c044_ema_boundaries_active = int(
+                    getattr(self, "_c044_ema_boundaries_active", 0)) + 1
+                self._c044_ema_total_steps = int(
+                    getattr(self, "_c044_ema_total_steps", 0)) + int(ema_steps)
+                rec.update({
+                    "active": 1,
+                    "c044_boundaries_active": int(self._c044_ema_boundaries_active),
+                    "c044_total_ema_steps": int(self._c044_ema_total_steps),
+                })
+                rec.update(dist)
+                self._c044_last_ema_stats = rec
+            except Exception as exc:                   # diagnostics never break training
+                self._c044_ema_errors = int(getattr(self, "_c044_ema_errors", 0)) + 1
+                rec.update({"active": 0, "c044_ema_errors": int(self._c044_ema_errors),
+                            "error": repr(exc)[:200]})
+        emit = getattr(self, "_apg_emit", None)
+        if callable(emit):
+            emit(dict(rec))
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -743,6 +799,10 @@ class Appr(OfficialAppr):
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c044_ema_on = self._c044_ema_enabled()
+        _c044_ema_decay = self._c044_ema_decay() if _c044_ema_on else 0.0
+        _c044_ema_state = snapshot_ema_state(adapter) if _c044_ema_on else None
+        _c044_ema_steps = 0
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -799,9 +859,16 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c044_ema_on:
+                    update_ema_state(_c044_ema_state, adapter, _c044_ema_decay)
+                    _c044_ema_steps += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _c044_ema_on:
+            self._c044_install_ema_adapter(
+                adapter, _c044_ema_state, _c044_ema_steps, t,
+                "unrouted", _c044_ema_decay)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1249,6 +1316,10 @@ class Appr(OfficialAppr):
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c044_ema_on = self._c044_ema_enabled()
+        _c044_ema_decay = self._c044_ema_decay() if _c044_ema_on else 0.0
+        _c044_ema_state = snapshot_ema_state(adapter) if _c044_ema_on else None
+        _c044_ema_steps = 0
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1445,6 +1516,9 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c044_ema_on:
+                    update_ema_state(_c044_ema_state, adapter, _c044_ema_decay)
+                    _c044_ema_steps += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1452,6 +1526,10 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _c044_ema_on:
+            self._c044_install_ema_adapter(
+                adapter, _c044_ema_state, _c044_ema_steps, t,
+                "routed", _c044_ema_decay)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

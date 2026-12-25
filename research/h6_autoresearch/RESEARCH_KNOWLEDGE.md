@@ -13,7 +13,7 @@
 - C045 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c5e63369d135 | 因果: The non-parametric identity-bypass Jacobian term (I - P_D) | 干预: Autograd Jacobian of the new-to-old distillation transport map | 变化: D_g^bd(x)=sg(x)+(D(x)-sg(x))P_D: forward identic
 - C046 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
 - C047 [stage10_sync_pending|-] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
-- C048 [stage10_sync_pending|-] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
+- C048 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C045] C045's hypothesis that removing the entire feature-gradient bypass would improve terminal coverage on both protocols is falsified

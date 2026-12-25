@@ -42,7 +42,7 @@
    - 映射固定：**Candidate A = `variant_candidates[0]` ↔ `variant_worktrees[0]`**；**Candidate B = `variant_candidates[1]` ↔ `variant_worktrees[1]`**。返回值的 `worktree` 只是 `variant_worktrees[0]` 的别名。两个变体共享一个 `claim_token` 与 `generation`，只 claim 这一次，严禁分两次 claim。
    - `claim_token` 只用于官方 CLI，不要写进科研材料、候选卡、研究 spec 或 `_out`。
    - **租约维护**：双候选任务 TTL 为 4 小时（14400 秒），但你在科研、写码与跑服务器测试期间必须主动续租：**每约 15–20 分钟、以及每次服务器测试前后各执行一次 `<CLI> renew ... --extend 3600` 并用 `<CLI> check ...` 复核**。若 renew 或 check 失败（`ok=false`），立即停止后续实现，绝不要拿过期 token 强行 submit。
-3. **读取科研背景（只读）**：阅读 `task`（`task.postmortem` 复盘背景、`task.candidate` 上下文与 `failure_context`、`task.gates` 正式门槛、`task.memory_snapshot_dir` / `task.protocol_path` 位置等）以及 `task.memory_snapshot_dir` 下的 `RESEARCH_CONSTITUTION.md`、`H6_CURRENT_ARCHITECTURE.md`、`RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md`、`candidate_history.json`（全部只读）。按第 1–6 节自主形成两个不同的核心机制假设（不必调查 H6eff 是否成功，那是已给定的历史背景）。若任务带有 `sibling_failure_summary` 或多个失败候选上下文，复盘与假设需同时解释多条历史机制的成败线索。
+3. **读取科研背景（只读）**：阅读 `task`（`task.postmortem` 复盘背景、`task.candidate` 上下文与 `failure_context`、`task.gates` 正式门槛、`task.memory_snapshot_dir` / `task.protocol_path` 位置等）以及 `task.memory_snapshot_dir` 下的 `RESEARCH_CONSTITUTION.md`、`H6_CURRENT_ARCHITECTURE.md`、`RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md`、`candidate_history.json`、`mechanism_fingerprints.json`（全部只读），并按 **§5A 三层阅读纪律**先读 `task.research_frontier` / `task.memory_freshness` / `task.in_progress_research_intents`。按第 1–6 节与 §5A 自主形成两个不同的核心机制假设（不必调查 H6eff 是否成功，那是已给定的历史背景）。若任务带有 `sibling_failure_summary` 或多个失败候选上下文，复盘与假设需同时解释多条历史机制的成败线索。
 4. **科研阶段交付文件（分别写入两个 worktree 各自目录）**：在对应变体 worktree 内的 `research/h6_autoresearch/variants/<cid>/`（`<cid>` 为 `variant_candidates[0]` 或 `variant_candidates[1]`）分别写：
    - `research_spec.md`：完整覆盖问题与假设、历史依据、数学变量与公式、机制路径、代码映射、不变量、Verification Contract、失败/反证条件与实验计划，含候选卡正文标记；
    - `research_pseudocode.md`：完整语句级伪代码（力工阶段可直接转代码，不省略关键状态更新）；
@@ -68,6 +68,7 @@
    - **candidate 任务结构**：只需 `"variants": [variantA_out, variantB_out]`（`postmortem_fields` 为空列表，不要求顶层复盘字段）。
    - **每个 `variants[i]` 对象**必须包含 `task.output_schema.candidate_fields` 全部 12 个键：`candidate_id`（必须等于 `variant_candidates[i]`）、`status`（必须为 `"IMPLEMENTATION_READY"`）、`scientific_hypothesis`、`mathematical_derivation`、`mechanism_design`、`predicted_effects`（含非空 `P0`、`P3`、`long_horizon` 三个键）、`falsification_conditions`（非空数组）、`implementation_summary`、`changed_files`（非空相对路径数组）、`verification_plan`、`knowledge_contribution`（含四个数组键 `validated_facts`、`new_hypotheses`、`unresolved_questions`、`do_not_repeat`）、`research_notes`。可附 `chosen_direction`、`followed_assigned_clue`、`mechanism_evidence` 等补充字段（但绝不改 `candidate_id` 语义）。
    - 两个变体的 `scientific_hypothesis` **必须不同**（完全相同会被 bundle 校验拒绝）；A 与 B 的代码改动各自独立，不能是一个无法独立启停、启停靠运行时切开关的混合体。
+   - **可选机制指纹**：建议在每个 `variants[i]` 附 `mechanism_fingerprint` 对象（键：`failure_source`、`core_hypothesis`、`intervened_mechanism`、`key_math_change`、`expected_path`、`falsifying_prediction`、`verification_result`），供 Controller 写入前沿与快照；若缺省，Controller 会从候选字段确定性合成，不阻断提交。
 8. **Preflight 与一次 Submit**：
    - **Preflight 必须带 `--output` 且三项严格全 true**：运行 `<CLI> preflight --task-id <task_id> --claim-token <token> --generation <gen> --variant-index 0 --output "<_out>"` 和 `--variant-index 1`，建议再运行一次不带 `--variant-index` 的整体 preflight 交叉核对（每次 `--output` 都指向同一个 bundle 文件；**禁止省略 `--output` 做裸 preflight**，因为不带 `--output` 时 `schema_ok` 可能为 `None`）。
      - 进入 submit 的门槛为：对应 preflight 返回 JSON 同时满足 **`ok == true`、`tree_ok == true`、`schema_ok == true`**（三者严格为布尔 `true`，不接受 `None`、字段缺失或 `false`）。生产 CLI 在传入 `--output` 时 `ok=true` 已严格包含这三项以及 `claim_ok` 和无禁词检查（`raw_schema_errors`/`normalization_notes` 仅作自动修复说明）；但若返回中出现任何 `tree_ok` 或 `schema_ok` 非 `true`，即使 `ok` 显示 true 也**禁止 submit**。
@@ -187,7 +188,7 @@
 
 历史研究是科研创新的基础，但**提供的是事实和教训，不是标准答案，也不构成方向禁区或固定起点**。
 
-每次认领任务，先只读利用任务附带的持久科研记忆快照（`task.memory_snapshot_dir` 下的 `RESEARCH_CONSTITUTION.md`、`H6_CURRENT_ARCHITECTURE.md`、`RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md` 与 `candidate_history.json`）、`task` 中给定的失败上下文与 Gate 摘要，以及仓库中已有的历史候选报告与只读 Evidence/代码（允许只读 `git show` / `git log` 以及在工具可用时只读网页查询历史 PR，不修改任何远端或生命周期文件）。
+每次认领任务，先只读利用任务附带的持久科研记忆快照（`task.memory_snapshot_dir` 下的 `RESEARCH_CONSTITUTION.md`、`H6_CURRENT_ARCHITECTURE.md`、`RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md` 与 `candidate_history.json`、`mechanism_fingerprints.json`）、任务内联的 `task.research_frontier`（`CURRENT_RESEARCH_FRONTIER` 区块）与 `task.memory_freshness` / `task.in_progress_research_intents`、`task` 中给定的失败上下文与 Gate 摘要，以及仓库中已有的历史候选报告与只读 Evidence/代码（允许只读 `git show` / `git log` 以及在工具可用时只读网页查询历史 PR，不修改任何远端或生命周期文件）。**每轮从上一轮研究抵达的位置起步，而不是从零重新理解历史。**
 
 重点利用历史候选的设计、代码、实验结果和失败分析，但**不要仅凭 PR 标题、候选名称或单一汇总分数判断历史工作**；正式结论以 canonical metrics、逐任务矩阵/覆盖率、Gate reasons 和 Evidence 原始记录为准。
 
@@ -200,6 +201,31 @@
 - 因身份、实现或实验不完整而无法判断的结果（例如未能区分 H6eff 整体效应与 IUSM 独立增量的误读）。
 
 失败不是简单的负面结果：必须理解它否定了什么、暴露了哪个跨协议或长程机制问题、留下了什么可复用知识。不要简单重复历史上已经做过且已证伪的实验，也不要换名复活失败方法；但**历史失败不是永久禁区**——如果出现真正不同的新理论依据、新机制和可与旧尝试区分开的验证方案，可以重新研究该问题族，并明确说明新依据与旧尝试的本质区别。
+
+## 5A. Cross-Window Research Continuity（跨窗口科研连续性）
+
+本研究的每次触发都是全新上下文；跨窗口连续性不是靠重新通读历史，而是靠一条**轻量、强制的起步协议**保证「不重复已解问题、不换名复活失败设计、不丢失未解问题、A/B 是真不同科学、同时保留自主推翻旧解释的自由」。Controller 维护 `RESEARCH_KNOWLEDGE.md` 中的 `CURRENT_RESEARCH_FRONTIER` 区块（由 bundle 自动更新）与快照中的 `mechanism_fingerprints.json`；Worker 只读。
+
+**三层阅读纪律（避免每轮重复调查所有 PR/候选/历史）**：
+- **Layer 1（每轮必读）**：`task.research_frontier`（或 `task.memory_snapshot_dir/RESEARCH_KNOWLEDGE.md` 顶部的 `CURRENT_RESEARCH_FRONTIER` 区块）、`task` 的失败上下文与 Gate 摘要、`task.memory_freshness`、`task.in_progress_research_intents`。其中已汇总当前核心科学问题、近期候选机制指纹与判定、已证伪/禁区边界、未解决问题与新假设线索、在研意图。
+- **Layer 2（按需读）**：当 A/B 与某历史候选在机制层面相似时，只读该候选的 `candidate_history.json` 摘要、`knowledge_archive/<cid>.md` 及其候选卡/设计记录，做机制级比对。
+- **Layer 3（仅解决矛盾时读）**：原始实验、PR 全文、逐任务矩阵与 Evidence 只在需要消解矛盾、复核不完整结论或提出新理论/新反证时读取。对已可靠验证的源码结论、数学推导、历史身份和实验事实**不得重做一遍调查**；只有出现矛盾、证据不完整或新反例时才允许复核。
+
+**起步强制顺序**：读前沿 → 读任务/失败证据 → 继承已验证事实与未解问题 → 机制级查重历史候选指纹 → 识别重复与未探索空间 → 先独立形成两个假设 A/B → 逐一检查 A/B 对历史的新颖性与彼此独立性 → 实现/测试/提交 → 由 Controller 据 bundle 更新前沿。
+
+**机制级查重（7 字段指纹，不按名称或分数）**：对每个候选比较 (1) 要解决的失败来源 failure_source；(2) 核心因果假设 core_hypothesis；(3) 干预的 H6 内部机制 intervened_mechanism；(4) 关键数学/状态更新或优化变化 key_math_change；(5) 预期作用路径 expected_path；(6) 可区分预测/反证条件 falsifying_prediction；(7) 实际验证结果 verification_result。**同一实质仅换名称、系数、实现或代码重组不算新候选**；历史失败机制相似，只有当具备真正不同的新理论依据、实质不同的机制，以及可与旧尝试区分开的新验证方案时才允许重访该问题族。
+
+**四条硬规则**：
+1. 已解决/已验证的问题不得再当作待办重新求解。
+2. 已证伪的设计不得换名复活（除非满足上面的新理论+新机制+新区分验证三条件）。
+3. 未解决问题必须继承：`unresolved_questions`、`new_hypotheses`、`knowledge_contribution` 是输入；你可以选择自己认为更重要的科学问题，但必须清楚上一轮停在哪里，不得装作历史不存在。
+4. 不强制延续先前方向：允许推翻旧解释、改变路线或用新证据/新理论挑战既有共识，但须以证据和机制说明理由。
+
+**A/B 双重新颖性**：候选 A 与 B 各自都要通过历史机制级查重，且彼此满足 §3 的因果解释/数学机制/反证/作用路径四维独立性判据；不得以同一机制的两个微扰充当两个候选。
+
+**快照新鲜度与证据边界**：优先读取最新只读记忆（实时 `task.memory_live_path` 指向的 `autoresearch-lifecycle/memory/RESEARCH_KNOWLEDGE.md`，或最新只读快照）；核对 `task.memory_freshness.stale` 与 `frontier_sha256`、任务创建/提交边界以及可见的上一任务状态。若存在更新的已完成结果，读取其 `stage_summary` / postmortem / 只读 Evidence 再定假设。若无法确认快照已覆盖最新结果，**必须显式标注「记忆可能滞后，无法保证完整反重复」**，不得声称已做完全新颖性核查。三个 Worker 每 20 分钟可能并行：查阅 `task.in_progress_research_intents`（仅问题、核心假设、机制、状态，不含完整日志），避免与并行任务撞车。
+
+**结果交接（供后续窗口继承）**：通过现有 bundle 字段留下可继承信息——新科学假设、与历史机制的差异、已验证/已证伪/未验证结论、未解决问题、以及给后续轮次的 do-not-repeat；由 Controller 写入记忆与 Evidence，Worker 只读 `autoresearch-lifecycle/`。
 
 ## 6. Autonomous Scientific Discovery（自主科研决策权）
 

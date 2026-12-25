@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T04:18:18Z
+Generated (snapshot): 2026-12-25T04:20:32Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-25T04:18:18Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T04:17:29Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T04:18:59Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `fb16f67de0d4` |
+| last_verified_live_commit (previous) | `d655a5a0593c` |
 | brain hold_requested / stop_requested | False / False |
 | current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c1410b8dc6d2b8b1adcbbe75b1f4bd9d87a01287:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-25T04:18:18Z
 
 | field | value |
 |---|---|
-| current_candidate | **C038** |
+| current_candidate | **C037** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `d7aef4ab181d619e3519b168532bf6148a91dcdd` |
+| direction / hypothesis | A/a_map_continuity: curvature-only second-moment continuity with fresh momentum / A persistent, bias-corrected diagonal second moment of clipped A-map adaptation gradients provides direction-free optimizer continuity across task boundaries. A |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -119,13 +119,10 @@ Generated (snapshot): 2026-12-25T04:18:18Z
 | D0047 | 2026-12-25T01:55:06Z | C036 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2952f13c1781` |
 | D0048 | 2026-12-25T03:34:05Z | C037 | 10ep | ALGORITHM_GATE_FAILED | 6 | `397aab21d756` |
 
-## Latest events (last 12 of 2650)
+## Latest events (last 12 of 2653)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17072 | 2026-12-25T03:34:05Z | STATE_TRANSITION | C037 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 17073 | 2026-12-25T03:34:05Z | CANDIDATE_ARCHIVED | C037 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17074 | 2026-12-25T03:34:22Z | RESEARCH_MEMORY_SYNCED | C037 | 10ep | None | SYNCED |
 | 17075 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | DESIGNING_CANDIDATE |
 | 17076 | 2026-12-25T03:34:22Z | STATE_TRANSITION | C037 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17077 | 2026-12-25T03:34:22Z | CANDIDATE_CREATED | C038 | 10ep | None | created |
@@ -135,6 +132,9 @@ Generated (snapshot): 2026-12-25T04:18:18Z
 | 17081 | 2026-12-25T03:40:41Z | EVOLVE_TASK_WAITING | C038 | 10ep | None | WAITING |
 | 17082 | 2026-12-25T04:12:48Z | LIVE_SYNC_PENDING | C038 | 10ep | None | SYNC_PENDING |
 | 17083 | 2026-12-25T04:13:49Z | LIVE_SYNC_VERIFIED | C038 | 10ep | None | SYNCED |
+| 17084 | 2026-12-25T04:20:32Z | RESEARCH_MEMORY_SYNCED | C038 | 10ep | None | SYNCED |
+| 17085 | 2026-12-25T04:20:32Z | POSTMORTEM_RECORDED | C037 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17086 | 2026-12-25T04:20:32Z | AGENT_OUTPUT_RECEIVED | C038 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

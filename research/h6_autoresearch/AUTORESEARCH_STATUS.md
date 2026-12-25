@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T08:13:19Z
+Generated (snapshot): 2026-12-25T08:14:19Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-25T08:13:19Z
 |---|---|
 | controller_run_id | `5bc3f61da2164e4d83a1d792871573eb` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T08:12:38Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-25T08:14:08Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `f26b74a49a4e` |
 | brain hold_requested / stop_requested | False / False |
-| current_error | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
+| current_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2f14831430f655168ddcc3a1c5132adc35d3b491:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
 
 ## Current candidate & experiment
 
@@ -121,11 +122,10 @@ Generated (snapshot): 2026-12-25T08:13:19Z
 | D0050 | 2026-12-25T05:56:44Z | C039 | 10ep | ALGORITHM_GATE_FAILED | 6 | `d595af556c3d` |
 | D0051 | 2026-12-25T07:21:33Z | C040 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3dea9c09ec4e` |
 
-## Latest events (last 12 of 2759)
+## Latest events (last 12 of 2760)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17181 | 2026-12-25T07:21:33Z | DECISION_RECORDED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17182 | 2026-12-25T07:21:33Z | GATE_FAILED | C040 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17183 | 2026-12-25T07:21:33Z | STATE_TRANSITION | C040 | 10ep | None | EVALUATING_10EP_GATE |
 | 17184 | 2026-12-25T07:21:33Z | STATE_TRANSITION | C040 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -137,6 +137,7 @@ Generated (snapshot): 2026-12-25T08:13:19Z
 | 17190 | 2026-12-25T07:21:58Z | EVOLVE_TASK_QUEUED | C041 | 10ep | None | WAITING |
 | 17191 | 2026-12-25T07:22:20Z | RESEARCH_MEMORY_SYNCED | C041 | 10ep | None | SYNCED |
 | 17192 | 2026-12-25T07:22:20Z | EVOLVE_TASK_WAITING | C041 | 10ep | None | WAITING |
+| 17193 | 2026-12-25T08:14:54Z | LIVE_SYNC_PENDING | C041 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T17:19:22Z
+Generated (snapshot): 2026-12-26T17:21:21Z
 
 ## Controller
 
@@ -13,21 +13,15 @@ Generated (snapshot): 2026-12-26T17:19:22Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T17:16:45Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T17:19:15Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `bfda93348ae7` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ed2eb42d01b9b8c7f7278e05f834eb67d772960:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 266bf065e04134bb6137e3c39122a91d366b035b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ed2eb42d01b9b8c7f7278e05f834eb67d772960:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 266bf065e04134bb6137e3c39122a91d366b035b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -163,22 +157,22 @@ fatal: the remote end hung up unexpectedly
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 
-## Latest events (last 12 of 3953)
+## Latest events (last 12 of 3961)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18375 | 2026-12-26T17:16:21Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
-| 18376 | 2026-12-26T17:16:43Z | LIVE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18377 | 2026-12-26T17:16:48Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18378 | 2026-12-26T17:16:49Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18379 | 2026-12-26T17:18:04Z | RESEARCH_MEMORY_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18380 | 2026-12-26T17:18:16Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
-| 18381 | 2026-12-26T17:18:26Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
-| 18382 | 2026-12-26T17:18:53Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
 | 18383 | 2026-12-26T17:18:53Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
 | 18384 | 2026-12-26T17:19:05Z | RESEARCH_MEMORY_SYNCED | C066 | 10ep | None | SYNCED |
 | 18385 | 2026-12-26T17:19:15Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
 | 18386 | 2026-12-26T17:19:22Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
+| 18387 | 2026-12-26T17:19:50Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18388 | 2026-12-26T17:19:50Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18389 | 2026-12-26T17:20:11Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
+| 18390 | 2026-12-26T17:20:21Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
+| 18391 | 2026-12-26T17:20:52Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18392 | 2026-12-26T17:20:52Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18393 | 2026-12-26T17:21:12Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
+| 18394 | 2026-12-26T17:21:21Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

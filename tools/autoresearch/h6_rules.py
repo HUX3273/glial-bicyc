@@ -7,6 +7,8 @@ lifecycle.py.  stage_config.json is the only place thresholds live.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from statistics import mean, pstdev
 
@@ -143,6 +145,66 @@ def positive_count(vec):
     return sum(1 for v in vec.values() if float(v) > 0.0)
 
 
+import hashlib as _hl_unused
+
+
+def gate_policy_spec(stage, cfg=None, policy=None):
+    """Canonical machine-readable Gate policy specification for ``stage``.
+
+    This object is the formal engineering contract (not prose).  Its canonical
+    SHA256 is recorded on every Gate decision.
+    """
+    cfg = get_cfg(cfg)
+    policy = str(policy or cfg.get("gate_policy_version") or "v3_strict")
+    seeds = [int(x) for x in (cfg["stages"][stage]["seeds"] if policy != "legacy_v1" else [0, 1])]
+    cov_req = ((cfg["gates"][stage].get("coverage_required") or cfg.get("coverage_required"))
+               if policy == "v3_strict" else (cfg["gates"][stage].get("coverage_required") or cfg.get("coverage_required")))
+    protos = {}
+    for proto in PROTOCOLS:
+        num = int(cfg["protocols"][proto]["num_tasks"])
+        need = int((cov_req or {}).get(proto, 8 if proto == "P0" else 16))
+        protos[proto] = {"num_tasks": num, "coverage_min_count": need,
+                         "coverage_min_ratio": round(need / float(num), 6)}
+    multi = len(seeds) > 1
+    if policy == "v3_strict":
+        agg = {
+            "metric_computation": "official_metrics(per_seed_candidate_matrix) computed independently per seed, and official_metrics(per_seed_frozen_b0_matrix) per seed; never official_metrics(mean_of_matrices)",
+            "per_seed_signed_delta": {
+                "d_A_last": "A_last_cand(seed) - A_last_B0(seed)",
+                "d_A_inc": "A_inc_cand(seed) - A_inc_B0(seed)",
+                "d_F_last": "F_last_B0(seed) - F_last_cand(seed) (positive means less forgetting)",
+            },
+            "six_delta_formula": ("mean_over_seeds(per_seed_signed_delta)" if multi
+                                  else "per_seed0_signed_delta"),
+            "six_delta_threshold": "strictly_greater_than_zero (6/6 cells must pass; no cross-cell compensation)",
+            "per_seed_delta_must_be_positive_individually": False,
+            "aggregate_example": "allowed: seed0 d_A_last>0 and seed1 d_A_last<0 as long as mean>0 (and coverage passes per seed)",
+            "coverage_formula": "count(matrix[-1][i] >= B0_matrix[-1][i]) from raw final-task row vs frozen matched-seed B0 row",
+            "coverage_scope": "EVERY seed individually on EACH protocol independently" if multi else "seed0 on each protocol independently",
+            "coverage_min": protos,
+        }
+        ties = {"six_deltas": "tie (==0) fails", "coverage": "tie (==B0 task accuracy) counts toward coverage"}
+        ok_rule = ("integrity ok AND all 6 mean-of-per-seed signed deltas > 0 AND every seed's P0 coverage >= 8/10 AND every seed's P3 coverage >= 16/20")
+    else:
+        agg = {"legacy_policy": policy}
+        ties = {}
+        ok_rule = "legacy policy rule (non-v3_strict)"
+    spec = {
+        "schema_version": 1,
+        "policy_version": policy,
+        "stage": stage,
+        "seeds_required": seeds,
+        "protocols": list(PROTOCOLS),
+        "aggregation": agg,
+        "ties": ties,
+        "pass_condition": ok_rule,
+    }
+    spec["spec_sha256"] = hashlib.sha256(
+        json.dumps({k: v for k, v in spec.items() if k != "spec_sha256"}, sort_keys=True,
+                   separators=(",", ":")).encode("utf-8")).hexdigest()
+    return spec
+
+
 def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True):
     """Classify one completed measurement artifact.
 
@@ -163,9 +225,14 @@ def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True
     cfg = get_cfg(cfg)
     if policy is None:
         policy = str(cfg.get("gate_policy_version") or "v2")
+    try:
+        _spec = gate_policy_spec(stage, cfg, policy)
+    except Exception:
+        _spec = None
     out = {"verdict": EXPERIMENT_INCOMPLETE, "reasons": [], "vector": {},
            "metrics_positive": 0, "coverage": {}, "checked_stage": stage,
-           "policy": policy}
+           "policy": policy, "gate_policy_spec": _spec,
+           "gate_policy_spec_sha256": (_spec or {}).get("spec_sha256")}
     if not isinstance(result, dict) or not result:
         out["reasons"].append("missing result artifact")
         return out

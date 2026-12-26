@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "affine_support_anchor",
- "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
+ "candidate_code_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+ "candidate_direction": "autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr",
+ "candidate_hypothesis": "Backbone anti-collapse in H6-AR (alpha*loss_ac(features_cls, beta=1) in train_backbone) is a canonical-coordinate Cholesky variance hinge on unnormalized features: its gradient is identically zero once every Cholesky diagonal exceeds beta=1 (while feature second moment grows 3.4x T10 / 6x T20 along a chain), below beta it carries 1/L_kk backprop amplification and no singular fallback, and its absolute variance target mixes radial feature-norm variance discarded by the unit-sphere readout with tangent variance, exerting stronger relative pressure on 5-class P3 batches and coinciding with 2.2x P0 / 6.1x P3 within-class trace inflation at 30ep. Replacing it on LEBT-active tasks with a unit-sphere, trace-normalized, rotation-equivariant covariance-spectrum isotropy penalty L_USIA = -(gain/D) logdet(I+M), M = D*S/tr(S), keeps a strictly non-zero, Lipschitz-bounded isotropic-spreading gradient at every feature scale, never calls Cholesky, and should reduce trace/norm inflation and improve LEBT-era acquisition and terminal coverage across protocols and budgets.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b7cf3414f9ed4652a25f09ebe9a9e787836a9ccc",
-    "updated_utc": "2026-12-26T04:09:32Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T05:17:32Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,32 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b7cf3414f9ed4652a25f09ebe9a9e787836a9ccc",
-    "updated_utc": "2026-12-26T04:09:32Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T05:17:32Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C055",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T05:16:00Z",
+ "heartbeat_utc": "2026-12-26T05:17:30Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T05:17:32Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T05:17:32Z"
+     }
+    }
+   },
    "completed_cells": 0,
    "current_candidate": "C055",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -65,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -109,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T05:16:13Z",
+ "last_updated_utc": "2026-12-26T05:17:32Z",
  "last_verified_evidence_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
- "last_verified_live_commit": "d4ef4f0af74803031748ccb5ef76f6bc48afc4ac",
+ "last_verified_live_commit": "81250268f35b4619110ba0924e30b6f7d41aee11",
  "last_verified_sync_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -122,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17858,
- "snapshot_seq": 2306,
+ "snapshot_event_seq": 17865,
+ "snapshot_seq": 2307,
  "stage_seed_policy": {
   "10ep": [
    0

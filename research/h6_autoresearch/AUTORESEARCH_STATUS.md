@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T05:15:12Z
+Generated (snapshot): 2026-12-26T05:17:32Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T05:15:12Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T05:14:00Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T05:16:00Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d4ef4f0af748` |
+| last_verified_live_commit (previous) | `81250268f35b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -28,12 +28,12 @@ Generated (snapshot): 2026-12-26T05:15:12Z
 |---|---|
 | current_candidate | **C055** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
+| candidate_code_sha | `10c5dc0b95cd76346fff1963a0f6f15f02df00a2` |
+| direction / hypothesis | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr / Backbone anti-collapse in H6-AR (alpha*loss_ac(features_cls, beta=1) in train_backbone) is a canonical-coordinate Cholesky variance hinge on unnormalized featur |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T04:09:32Z", "candidate": "C054", "decision_id": "D0066", "evidence_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.3119285714285738, "P0.d_A_last": 1.0599999999999987, "P0.d_F_last": 0.370000000000001, "P3.d_A_inc": 0.5655481590562879, "P3.d_A_last": 1.3000000000000007, "P3.d_F_last": 0.06999999999999851}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-26T05:15:12Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C055 | 10ep | - |
+| A | True | 10EP | C055 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b7cf3414f9ed` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b7cf3414f9ed` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-26T05:15:12Z
 | C052 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C053 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C054 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C055 | affine_support_anchor | agent_waiting | - | - | - |  |
-| C056 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C055 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_running | - | - | - |  |
+| C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -144,22 +144,22 @@ Generated (snapshot): 2026-12-26T05:15:12Z
 | D0065 | 2026-12-26T03:51:49Z | C053 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0b0407ddbcb2` |
 | D0066 | 2026-12-26T04:09:32Z | C054 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8fe94fa3cf56` |
 
-## Latest events (last 12 of 3425)
+## Latest events (last 12 of 3432)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17847 | 2026-12-26T04:09:32Z | GATE_FAILED | C054 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17848 | 2026-12-26T04:09:32Z | STATE_TRANSITION | C054 | 10ep | None | EVALUATING_10EP_GATE |
-| 17849 | 2026-12-26T04:09:32Z | STATE_TRANSITION | C054 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 17850 | 2026-12-26T04:09:32Z | CANDIDATE_ARCHIVED | C054 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17851 | 2026-12-26T04:10:21Z | RESEARCH_MEMORY_SYNCED | C054 | 10ep | None | SYNCED |
-| 17852 | 2026-12-26T04:10:22Z | STATE_TRANSITION | C054 | 10ep | None | DESIGNING_CANDIDATE |
-| 17853 | 2026-12-26T04:10:22Z | STATE_TRANSITION | C054 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 17854 | 2026-12-26T04:10:22Z | CANDIDATE_CREATED | C055 | 10ep | None | created |
 | 17855 | 2026-12-26T04:10:26Z | EVOLVE_TASK_QUEUED | C055 | 10ep | None | WAITING |
 | 17856 | 2026-12-26T04:11:10Z | RESEARCH_MEMORY_SYNCED | C055 | 10ep | None | SYNCED |
 | 17857 | 2026-12-26T04:11:11Z | EVOLVE_TASK_WAITING | C055 | 10ep | None | WAITING |
 | 17858 | 2026-12-26T04:21:02Z | EVOLVE_TASK_WAITING | C055 | 10ep | None | WAITING |
+| 17859 | 2026-12-26T05:16:59Z | RESEARCH_MEMORY_SYNCED | C055 | 10ep | None | SYNCED |
+| 17860 | 2026-12-26T05:16:59Z | POSTMORTEM_RECORDED | C054 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17861 | 2026-12-26T05:17:31Z | RESEARCH_MEMORY_SYNCED | C054 | 10ep | None | SYNCED |
+| 17862 | 2026-12-26T05:17:32Z | CELL_QUEUED | C055 | 10ep | P0_s0 | QUEUED |
+| 17863 | 2026-12-26T05:17:32Z | CELL_STARTED | C055 | 10ep | P0_s0 | RUNNING |
+| 17864 | 2026-12-26T05:17:32Z | CELL_QUEUED | C055 | 10ep | P3_s0 | QUEUED |
+| 17865 | 2026-12-26T05:17:32Z | CELL_STARTED | C055 | 10ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

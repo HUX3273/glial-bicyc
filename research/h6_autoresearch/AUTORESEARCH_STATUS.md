@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T05:17:32Z
+Generated (snapshot): 2026-12-26T05:18:34Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T05:16:00Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-26T05:17:30Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `81250268f35b` |
+| last_verified_live_commit (previous) | `4c788b506d5b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-26T05:17:32Z
 
 | field | value |
 |---|---|
-| current_candidate | **C055** |
+| current_candidate | **C056** |
 | parent_candidate | C015 |
-| candidate_code_sha | `10c5dc0b95cd76346fff1963a0f6f15f02df00a2` |
-| direction / hypothesis | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr / Backbone anti-collapse in H6-AR (alpha*loss_ac(features_cls, beta=1) in train_backbone) is a canonical-coordinate Cholesky variance hinge on unnormalized featur |
+| candidate_code_sha | `7218be86dadeaac8152d015c6e9313711eac375b` |
+| direction / hypothesis | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) / In H6-AR the new-space cycle residual r_new = A_g(D_g(z_new)) - z_new is computed on live backbone features but its inner map z_old_hat = D_g(z_new) is detached |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-26T05:17:32Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C055 | 10ep | - |
+| A | True | 10EP | C056 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -144,22 +144,22 @@ Generated (snapshot): 2026-12-26T05:17:32Z
 | D0065 | 2026-12-26T03:51:49Z | C053 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0b0407ddbcb2` |
 | D0066 | 2026-12-26T04:09:32Z | C054 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8fe94fa3cf56` |
 
-## Latest events (last 12 of 3432)
+## Latest events (last 12 of 3440)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17854 | 2026-12-26T04:10:22Z | CANDIDATE_CREATED | C055 | 10ep | None | created |
-| 17855 | 2026-12-26T04:10:26Z | EVOLVE_TASK_QUEUED | C055 | 10ep | None | WAITING |
-| 17856 | 2026-12-26T04:11:10Z | RESEARCH_MEMORY_SYNCED | C055 | 10ep | None | SYNCED |
-| 17857 | 2026-12-26T04:11:11Z | EVOLVE_TASK_WAITING | C055 | 10ep | None | WAITING |
-| 17858 | 2026-12-26T04:21:02Z | EVOLVE_TASK_WAITING | C055 | 10ep | None | WAITING |
-| 17859 | 2026-12-26T05:16:59Z | RESEARCH_MEMORY_SYNCED | C055 | 10ep | None | SYNCED |
-| 17860 | 2026-12-26T05:16:59Z | POSTMORTEM_RECORDED | C054 | 10ep | None | KNOWLEDGE_APPENDED |
-| 17861 | 2026-12-26T05:17:31Z | RESEARCH_MEMORY_SYNCED | C054 | 10ep | None | SYNCED |
 | 17862 | 2026-12-26T05:17:32Z | CELL_QUEUED | C055 | 10ep | P0_s0 | QUEUED |
 | 17863 | 2026-12-26T05:17:32Z | CELL_STARTED | C055 | 10ep | P0_s0 | RUNNING |
 | 17864 | 2026-12-26T05:17:32Z | CELL_QUEUED | C055 | 10ep | P3_s0 | QUEUED |
 | 17865 | 2026-12-26T05:17:32Z | CELL_STARTED | C055 | 10ep | P3_s0 | RUNNING |
+| 17866 | 2026-12-26T05:17:38Z | STATE_TRANSITION | C055 | 10ep | None | RUNNING_10EP |
+| 17867 | 2026-12-26T05:17:38Z | STAGE_STARTED | C055 | 10ep | None | RUNNING |
+| 17868 | 2026-12-26T05:17:38Z | CELL_QUEUED | C056 | 10ep | P0_s0 | QUEUED |
+| 17869 | 2026-12-26T05:17:38Z | CELL_STARTED | C056 | 10ep | P0_s0 | RUNNING |
+| 17870 | 2026-12-26T05:17:38Z | CELL_QUEUED | C056 | 10ep | P3_s0 | QUEUED |
+| 17871 | 2026-12-26T05:17:38Z | CELL_STARTED | C056 | 10ep | P3_s0 | RUNNING |
+| 17872 | 2026-12-26T05:17:45Z | STAGE_STARTED | C056 | 10ep | None | RUNNING |
+| 17873 | 2026-12-26T05:18:17Z | RESEARCH_MEMORY_SYNCED | C056 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -62,4 +62,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C053 | C015 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_failed | `3d290c178ebc` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C053.md | `0b0407ddbcb2` |
 | C054 | C015 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_failed | `b7cf3414f9ed` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C054.md | `8fe94fa3cf56` |
 | C055 | C015 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | `10c5dc0b95cd` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C055.md | `57b586298301` |
-| C056 | C015 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_running | `7218be86dade` | - | - | - | knowledge_archive/C056.md | `-` |
+| C056 | C015 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | `7218be86dade` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C056.md | `2d8ee9f9a8a5` |

@@ -5548,3 +5548,18 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   1. 新增 **§5B. Runtime Crash ≠ Algorithm Failure（运行崩溃归因与修复优先）**：① 只做运行崩溃归因（异常类型、traceback 最内层候选 frame、`file:line`、协议/task 边界、状态尺度/条件数/范数遥测），禁止仅凭崩溃写进 `falsified_hypotheses` 或描述为 Gate 失败（无 canonical metrics，`evidence_scope=none_crashed`）；② 可修复的工程/数值缺陷须针对根因明确修复并作为新候选重跑（写明原崩溃点、修复内容、为何不再触发、与原候选关系），不直接写进 `do_not_repeat`；③ 仅被证明为内生不可修复的算法缺陷才允许进 `do_not_repeat` 并附数学/遥测依据；④ 与 §5A 规则 2 的关系：运行崩溃候选不算「已证伪设计」，修复重跑不受「不得换名复活」限制（仍须过 §3 A/B 独立性与 §5A 机制级查重）。
   2. §0.4 第 7 步 evolve postmortem 要求、§5A 硬规则 2、§7 复盘要求同步加入 §5B 交叉引用。
 - **同步**：3 个常驻自动化 `539764b5`(:00)/`9e8dc947`(:20)/`7044be3d`(:40) 逐字节更新（仅传 `id`/`prompt`，`ACTIVE` 与 `nextRunAt` 未顺延），归档 `research/audits/infra-v1/protocol_generalization_worker_prompt.md`。
+
+
+## 2026-12-26 20:05 — Worker 提示词 §5B 补强：故障分类、机制证据、根因修复验证、A/B 独立身份与 do_not_repeat 边界
+
+- **背景**：Brain/评审确认前版 §5B 方向正确（崩溃 ≠ 算法失败、不凭崩溃写 falsified_hypotheses 或 do_not_repeat），但指出四个需补强边界：① 未区分候选故障与基础设施故障；②「只做运行崩溃归因」措辞过于绝对（C058 遥测如 cycle residual 降/尺度膨胀本身是机制失稳证据）；③ 未规定「修复后值得重跑」的根因标准（clamp/fallback/提精度不能当已解决）；④ 修复候选与另一独立候选的 A/B 关系未明确。
+- **改动**（`h6-worker-gate/protocol_generalization_worker_prompt.md`，25,097 字符，去尾换行 sha256 `c476ba1c38da6e2aabeff51e9e7462b345f54591c2e68a06d08696454e479d71`；§5B 在原有基础上扩展为 A–F 子节，不新增独立章节）：
+  - 总纲加入完整闭环：崩溃 → 故障分类 → 数值与机制取证 → 根因数学分析 → 判断可修复性 → 新候选修复实现 → 独立测试 → 正式实验 → 根据真实指标重新裁决。
+  - **A. 故障来源四分类**：基础设施/环境故障；候选实现错误；候选诱发数值不稳定；算法机制内生缺陷；无法确定标 `UNRESOLVED_RUNTIME_FAILURE`。
+  - **B. 保留崩溃中的科学证据**：不构成 Gate failure、禁止凭崩溃写 `falsified_hypotheses`/称 Gate 失败，但须区分记录「已观察遥测事实 / 有证据支持的机制解释 / 未验证性能假设」；例：residual 降而 covariance trace 爆可记为机制失稳证据。
+  - **C. 根因修复标准**：修复前说明原始失稳路径与数学原因；修复后说明改了哪个数学量/状态更新/数值路径、为何阻断失稳路径、是否改变原假设、如何用局部/数值边界测试与遥测验证、是否保留原机制功能；禁止把 clamp/fallback/异常捕获/提精度/缩系数本身视为解决。
+  - **D. 修复候选独立身份与 A/B**：修复版可作 A 或 B 之一，另一个仍须独立科学假设与机制（不允许 A/B 都成同一机制数值补丁）；独立实现/测试/提交/调度，重新产生 canonical metrics，不继承原崩溃结果；基础设施故障则恢复原实验不改算法。
+  - **E. `do_not_repeat` 严格边界**：仅数学上不可消除的内生缺陷可列入并附依据；实现错误/数值不稳定/基础设施/未查明中断不得永久封禁。
+  - **F. 与 §5A 规则 2 关系**：保留运行崩溃候选不算已证伪设计、修复重跑合规（仍须过 A/B 独立性与机制级查重）。
+  - §0.4 第 7 步、§5A 硬规则 2、§7 复盘三处交叉引用同步改为「先区分故障来源并做崩溃/机制取证与根因分析」。
+- **同步**：3 个常驻自动化 `539764b5`/`9e8dc947`/`7044be3d` 逐字节更新（仅传 `id`/`prompt`，`ACTIVE` 与 `nextRunAt` 未顺延）；归档 `research/audits/infra-v1/protocol_generalization_worker_prompt.md`。

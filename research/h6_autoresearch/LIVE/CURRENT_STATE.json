@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
- "candidate_direction": "Direction D (LEBT spectral transport dynamics), autonomously focused on branch p",
- "candidate_hypothesis": "The polarity of the identity and learned branches in the LEBT D_g spectral transport is inverted relative to continual-learning needs: D_g(x)=x+(D(x)-x)P_D applies the direct identity anchor on modes with small P_D (the plastic directions that need to deform for new-task acquisition) and routes consolidated core modes (large P_D) almost entirely through the fresh MLP Jacobian. Removing that identity bypass globally (C045) frees acquisition but loses retention; relaxing its target to an affine quotient (C047) also loses P3 retention. Swapping the two branches by the same mask, D_g^swap(x) = x P_D + D(x)(I - P_D), places a direct well-conditioned coordinate anchor on consolidated modes and delegates plastic-mode compensation to the learned distiller while keeping every branch weight a nonnegative convex weight.",
+ "candidate_code_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+ "candidate_direction": "Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column",
+ "candidate_hypothesis": "The LEBT old-space routing mask in H6-AR is misallocated in metric: the active build path scores the D-mask consolidation (ca_old) from the raw within-class covariance C_slow projected onto the returned old-space basis, while the mode label and basis intent are a within-class-whitened Fisher geometry. On the active base path the returned U_old is actually an unwhitened between-class scatter eigenbasis, and high-variance nuisance directions can receive near-full D protection (M_D close to 1) while low-variance class-separating directions sit near the plastic floor. Scoring each actual returned column u_j by its Fisher Rayleigh quotient r_j = u_j^T S_b u_j / (u_j^T A u_j), with A = S_w + (fisher_reg_rel*tr(S_w)/D + eps)I, and measuring current-task overlap in the same whitened metric g_j = Var(z^T u_j)/(u_j^T A u_j), reallocates D protection from raw variance to actual discriminability and should improve both retention-limited and acquisition-limited terminal tasks without changing basis directions, rank, APG, QMC-GC, adapter fitting or the loss.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
-    "updated_utc": "2026-12-26T00:32:59Z"
+    "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+    "updated_utc": "2026-12-26T00:34:13Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
-    "updated_utc": "2026-12-26T00:32:59Z"
+    "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+    "updated_utc": "2026-12-26T00:34:13Z"
    }
   }
  },
@@ -42,14 +42,14 @@
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C050",
+ "current_candidate": "C049",
  "current_cell_status": "COMPLETED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-26T00:32:42Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-26T00:34:12Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
-      "updated_utc": "2026-12-26T00:32:59Z"
+      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+      "updated_utc": "2026-12-26T00:34:13Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,13 +75,13 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
-      "updated_utc": "2026-12-26T00:32:59Z"
+      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+      "updated_utc": "2026-12-26T00:34:13Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C050",
+   "current_candidate": "C049",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -136,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T00:33:05Z",
+ "last_updated_utc": "2026-12-26T00:34:15Z",
  "last_verified_evidence_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
  "last_verified_live_commit": "cfca57ea282a58c24ff38abb693bf746b390c4c0",
  "last_verified_sync_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1584236d61382b2f8989a5ae0548c3e57d71ee02:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d3c2fc6685b74649b5cf132b5e9d79567ad82675:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17647,
- "snapshot_seq": 2152,
+ "snapshot_event_seq": 17662,
+ "snapshot_seq": 2153,
  "stage_seed_policy": {
   "10ep": [
    0

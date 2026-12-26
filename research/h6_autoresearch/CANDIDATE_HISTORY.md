@@ -56,4 +56,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C047 | C015 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | `6363456743f9` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C047.md | `6e7f05e4aabe` |
 | C048 | C015 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | `8e809b25315a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C048.md | `18a9081afea9` |
 | C049 | C015 | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column | stage10_running | `011f30d245cc` | - | - | - | knowledge_archive/C049.md | `-` |
-| C050 | C015 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_running | `0a743e5134d4` | - | - | - | knowledge_archive/C050.md | `-` |
+| C050 | C015 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_sync_pending | `0a743e5134d4` | - | - | - | knowledge_archive/C050.md | `-` |

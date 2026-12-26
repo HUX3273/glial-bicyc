@@ -142,6 +142,9 @@ class Appr(LEBTAppr, APGAppr):
         if not (0.0 <= self.apg_old_mix <= 1.0):
             raise ValueError(f"GLIA_APG_OLD_MIX must be in [0,1], got {self.apg_old_mix}")
         self._apg_old_q = None
+        # C052: live-frame protection-basis rotation state (None -> old basis).
+        self._c052_rot = None
+        self._c052_acc = None
         self._h6_apg_support_conf = None
         self._h6_apg_pold_weights = None
         self._h6_apg_support_install_events = 0
@@ -243,6 +246,9 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_glia40", None) is not None:
             self._glia40.on_task_boundary(self, task_for_log_only=int(t))
         self._apg_old_q = self._build_old_class_basis()
+        # C052: a new task starts from the un-rotated stored old-class basis.
+        self._c052_rot = None
+        self._c052_acc = None
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
@@ -420,6 +426,36 @@ class Appr(LEBTAppr, APGAppr):
         super().post_train_process(t, trn_loader)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
+        # C052: task-level telemetry for the live-frame basis rotation.
+        _c052_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        if (_c052_cfg is not None
+                and getattr(_c052_cfg, "use_live_frame_protection_basis", False)):
+            _acc = getattr(self, "_c052_acc", None)
+            _rot = getattr(self, "_c052_rot", None)
+            _shift = None
+            if _rot is not None and self._apg_old_q is not None:
+                try:
+                    from approach.h6_c052_frame_basis import (
+                        rotate_basis, basis_subspace_distance)
+                    _q_live = rotate_basis(self._apg_old_q, _rot)
+                    _shift = basis_subspace_distance(self._apg_old_q, _q_live)
+                except Exception as _c052_e:
+                    _shift = None
+                    print(f"[c052-frame] shift skipped: {_c052_e!r}", flush=True)
+            if _acc is not None and int(_acc.get("events", 0)) > 0:
+                _n = float(_acc["events"])
+                self._apg_emit({
+                    "event": "c052_live_frame_basis",
+                    "task": int(t),
+                    "rotation_events": int(_acc["events"]),
+                    "frob_dev_mean": float(_acc["frob_sum"] / _n),
+                    "frob_dev_max": float(_acc["frob_max"]),
+                    "resid_mean": float(_acc["resid_sum"] / _n),
+                    "orth_err_max": float(_acc["orth_max"]),
+                    "basis_subspace_shift": _shift,
+                    "batch_size_last": int(_acc["batch_last"]),
+                })
+            self._c052_acc = None
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
                 and _apg is not None):
             _conf = getattr(self, "_h6_apg_support_conf", None)
@@ -577,6 +613,16 @@ class Appr(LEBTAppr, APGAppr):
             P = (1.0 - blend) * np.eye(dim) + blend * P
         if self.apg_old_proj > 0.0 and self._apg_old_q is not None:
             Q = self._apg_old_q
+            # C052: rotate the stored old-frame protection basis into the live
+            # frame with the tracked orthogonal Procrustes rotation.
+            _c052_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+            _rot = getattr(self, "_c052_rot", None)
+            if (_rot is not None and _c052_cfg is not None
+                    and getattr(_c052_cfg, "use_live_frame_protection_basis", False)):
+                from approach.h6_c052_frame_basis import rotate_basis
+                _q_live = rotate_basis(Q, _rot)
+                if _q_live.shape == Q.shape and np.isfinite(_q_live).all():
+                    Q = _q_live
             _proj = float(self.apg_old_proj)
             _hooks = getattr(self, "_h6_hooks", None)
             if _hooks is not None and getattr(_hooks.cfg, "use_amap_separability_apg", False):

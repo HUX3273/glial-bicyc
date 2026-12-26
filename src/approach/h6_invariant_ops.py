@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C052: live-frame tracking of the APG old-class protection subspace.
+    # The stored old-class means (and the protection basis built from them)
+    # live in the previous backbone frame, while the CE feature gradient they
+    # precondition lives in the moving live frame.  When enabled, the
+    # protection basis is rotated by the orthogonal Procrustes rotation
+    # estimated on the current batch's paired (old_model, live) features.
+    # Off by default -> parent path untouched.
+    use_live_frame_protection_basis: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

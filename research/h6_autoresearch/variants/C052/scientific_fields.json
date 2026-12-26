@@ -1,0 +1,32 @@
+{
+  "candidate_id": "C052",
+  "scientific_hypothesis": "During a routed task the dominant component of the APG plastic-channel operator is the old-class projector whose basis Q is built from the stored old-class prototypes in the previous (old_model) feature frame, while the CE feature gradient it preconditions lives in the moving live frame; rotating Q into the live frame by the orthogonal Procrustes rotation R = U V^T of the paired (old_model, live) minibatch features (Q_live = R^T Q) keeps the protection aligned with the old-class directions the live backbone actually uses, improving LEBT-era acquisition and retention without changing projector rank, weights or strength.",
+  "mathematical_derivation": "For the paired features a_i = z_old_i (old frame) and b_i = z_new_i (live frame), the best orthogonal map b ~ a R minimises ||A_c R - B_c||_F^2 where A_c, B_c are the column-centred minibatches; with C = A_c^T B_c = U diag(S) V^T the optimum is R = U V^T (max tr(R^T C)). A direction q (column) in old coordinates acts on row features as a q; after the drift b = a R so a q = b (R^T q), hence the live-frame direction is q_live = R^T q and Q_live = R^T Q. Q^T Q = I and R^T R = I imply Q_live^T Q_live = I, so P_old = I - proj (Q_live sqrt(w))(Q_live sqrt(w))^T keeps the parent spectrum bounds [1-proj, 1]; the composite P = 0.25*((1-b)I + b P_APG) + 0.75 P_old stays symmetric with the same eigenvalue box. R = I exactly when the batch has no frame drift, so the mechanism starts from and collapses to the parent operator; R = R0 exactly for a pure orthogonal drift b = a R0. Degenerate batches return R = None and freeze the last estimate.",
+  "mechanism_design": "New module src/approach/h6_c052_frame_basis.py provides procrustes_rotation(old_feats, new_feats), rotate_basis(Q, R) = R^T Q and basis_subspace_distance. H6InvariantConfig gains appended default-false field use_live_frame_protection_basis; candidate_h6_config('H6-AR') enables it in the candidate worktree only. bicyc_lebt.Appr._distill_routed updates self._c052_rot from (z_old, features) right after the frozen old-model forward and accumulates per-task telemetry through _c052_update_frame_rotation. bicyc_lebt_apg.Appr resets the rotation in __init__/pre_train_process, rotates Q in _current_operator when the flag is on and a rotation exists, and emits one c052_live_frame_basis record per task in post_train_process.",
+  "predicted_effects": {
+    "P0": "The old-class projector removes live-frame gradient components along the true transported old-class discriminants, giving better protection and less wasted plasticity on LEBT-era tasks (t5-t9) -> terminal coverage rises from C015's 8/10 with all six signed deltas > 0.",
+    "P3": "With 19 routed boundaries the accumulated frame rotation grows with task index; aligned protection should lift the thin LEBT-era tasks (t8, t13, t14, t19) and P3 d_F_last should stay >= C015 (+0.74) with coverage >= 16/20.",
+    "long_horizon": "basis_subspace_shift grows monotonically along the chain as the backbone drifts further from old_model; the 30ep mid-chain birth deficits (t4, t10, t12) should shrink because the projector no longer suppresses live directions that no longer overlap old ones."
+  },
+  "falsification_conditions": [
+    "Empty-op falsifier: rotation_events > 0 on routed tasks but frob_dev_max < 1e-3 and basis_subspace_shift < 1e-3 on every task (frame does not rotate in this regime) -> hypothesis not testable with this estimator.",
+    "Screening falsifier (10ep seed0 v3_strict, Controller): verified non-trivial rotation (basis_subspace_shift > 1e-3) yet any of the six signed deltas <= 0, P0 coverage < 8/10 or P3 coverage < 16/20 -> falsified at screening.",
+    "Confirmation falsifier (30ep seed0): verified active yet coverage or any signed delta fails -> frame alignment of Q is not the binding factor.",
+    "Invariance falsifier: if the composite operator's spectrum leaves the parent box (symmetric PSD, min eig < 0.2) or flag-off differs from parent, implementation is invalid."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Rotating the stored old-class protection basis Q into the live feature frame with the minibatch orthogonal Procrustes rotation R^T (estimated from paired old_model/live features) aligns the APG old-class projector with the drifting backbone and improves LEBT-era coverage and retention.",
+    "falsifier": "With c052_live_frame_basis records verified on every routed task (rotation_events > 0, finite frob_dev_mean, basis_subspace_shift > 1e-3), 10ep seed0 v3_strict still fails coverage (P0 < 8/10 or P3 < 16/20) or any signed delta <= 0; or every task is near-identity (frob_dev_max < 1e-3).",
+    "activation_counts": ["apg", "lebt"],
+    "effect_counters": {}
+  },
+  "mechanism_fingerprint": {
+    "failure_source": "The APG old-class projector Q is built once per task in the previous backbone frame (old_model), while the CE feature gradient it preconditions is computed in the moving live frame; as the backbone drifts the rank-16 protection direction set goes stale, under-protecting true old-class directions and suppressing unrelated live ones on LEBT-era tasks.",
+    "core_hypothesis": "Re-expressing the protection basis in the live frame by the paired-feature orthogonal Procrustes rotation keeps the projector aligned with the old-class discriminants the live backbone actually uses, improving LEBT-era acquisition and retention at unchanged rank, weights and projection strength.",
+    "intervened_mechanism": "bicyc_lebt_apg._current_operator old-class projector basis Q only (Q -> R^T Q); rotation estimated inside bicyc_lebt._distill_routed from paired (z_old, features); no other mask, loss, state or readout change.",
+    "key_math_change": "Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_new_c = U S V^T (orthogonal Procrustes of centred paired minibatch features); R = I when frames coincide; Q_live keeps orthonormal columns so P_old spectrum stays [1-proj, 1].",
+    "expected_path": "Aligned old-class protection in the live frame -> less mis-aimed gradient suppression on LEBT-era tasks -> higher terminal coverage and better F_last on both protocols.",
+    "falsifying_prediction": "Non-trivial rotation telemetry (rotation_events > 0, basis_subspace_shift > 1e-3) yet 10ep fails coverage or any signed delta <= 0, or P3 d_F_last degrades below the C015 parent.",
+    "verification_result": "Implementation ready; local + server CPU tests pass; Controller 10ep/30ep/200ep experiments pending."
+  }
+}

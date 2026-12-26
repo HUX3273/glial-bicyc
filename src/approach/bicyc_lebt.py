@@ -1021,6 +1021,26 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------------------
     # Routed implementations (verbatim from code_v1, only names changed)
     # ------------------------------------------------------------------------
+    def _c052_update_frame_rotation(self, z_old, z_new):
+        """C052: update the old->live orthogonal Procrustes rotation."""
+        from approach.h6_c052_frame_basis import procrustes_rotation
+        R, st = procrustes_rotation(z_old, z_new)
+        if R is None:
+            return False
+        acc = getattr(self, "_c052_acc", None)
+        if acc is None:
+            acc = {"events": 0, "frob_sum": 0.0, "frob_max": 0.0,
+                   "resid_sum": 0.0, "orth_max": 0.0, "batch_last": 0}
+            self._c052_acc = acc
+        acc["events"] += 1
+        acc["frob_sum"] += float(st["frob_dev"])
+        acc["frob_max"] = max(acc["frob_max"], float(st["frob_dev"]))
+        acc["resid_sum"] += float(st["resid"])
+        acc["orth_max"] = max(acc["orth_max"], float(st["orth_err"]))
+        acc["batch_last"] = int(st["batch"])
+        self._c052_rot = R
+        return True
+
     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
@@ -1040,6 +1060,15 @@ class Appr(OfficialAppr):
                 self.lambda_bi = _old_lam
         with torch.no_grad():
             z_old = self.old_model(images)
+        # C052: track the orthogonal Procrustes rotation between the frozen
+        # old-frame features and the live backbone features of this batch.
+        _c052_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if (_c052_cfg is not None
+                and getattr(_c052_cfg, "use_live_frame_protection_basis", False)):
+            try:
+                self._c052_update_frame_rotation(z_old, features)
+            except Exception as _c052_e:
+                print(f"[c052-frame] skipped: {_c052_e!r}", flush=True)
         ctl._laa_batch(t, base_loss, z_old)
         # ECAF layers 2-4: class-conditional re-touch of the old engrams, event-gated
         # capture, and the resulting PSD-bounded opening of the D router. Runs BEFORE

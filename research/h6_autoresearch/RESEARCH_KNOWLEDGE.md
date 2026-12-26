@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=50; latest=C050; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=52; latest=C052; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C043 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d79b64a78e74 | 因果: Pooling each transported old-class correlation halfway to  | 干预: Post-boundary rewrite of self.covs[:n_old] correlation shapes  | 变化: Sigma~_c=diag(s_c)[(1-rho)R_c+rho R_pool]diag(s_
-- C044 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a91dcbaba189 | 因果: Within-boundary Polyak-Ruppert tail EMA of adapter paramet | 干预: Snapshot/update/install EMA of boundary-local adapter inside b | 变化: theta_bar_k=beta*theta_bar_{k-1}+(1-beta)*theta_
 - C045 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c5e63369d135 | 因果: The non-parametric identity-bypass Jacobian term (I - P_D) | 干预: Autograd Jacobian of the new-to-old distillation transport map | 变化: D_g^bd(x)=sg(x)+(D(x)-sg(x))P_D: forward identic
 - C046 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
 - C047 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
 - C048 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
-- C049 [stage10_sync_pending|-] sha=011f30d245cc | 因果: Scoring actual returned U_old columns by Fisher Rayleigh q | 干预: LEBTController.build ca_old/ov_old routing energy profiles (an | 变化: v_old = diag(U_old^T C_slow U_old) for ca_old re
+- C049 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=011f30d245cc | 因果: Scoring actual returned U_old columns by Fisher Rayleigh q | 干预: LEBTController.build ca_old/ov_old routing energy profiles (an | 变化: v_old = diag(U_old^T C_slow U_old) for ca_old re
 - C050 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0a743e5134d4 | 因果: Swapping branch weights to x P_D + D(x)(I-P_D) anchors con | 干预: LEBTSpectralTransport.forward branch weights on D only (via LE | 变化: D_g(x)=(1-m)x+m D(x) replaced by D_g^swap(x)=m x
+- C051 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
+- C052 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C047] C047's hypothesis that anchoring features to a closed-form affine frame map R(z_old) while D trains on detached features would pre
@@ -22,6 +22,10 @@
 - [C047] Do not repeat C048's spherical Frechet prototype rewrite, C046's readout precision trace equalization, C043's correlation pooling
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C047] Can routing-energy alignment (C049) or branch-polarity allocation (C050) lift thin terminal coverage without the P3 forgetting pen
+- [C047] At 30ep, does the C015 P0 collapse persist even when D protection follows Fisher Rayleigh quotients (C049) or core identity anchor
+- [C047] How do fmrp_md_l1 / FMRP route protected mass (C049) and PSST identity-gate trace fraction / feature-gradient norms (C050) relate
+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

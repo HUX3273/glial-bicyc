@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T20:46:56Z
+Generated (snapshot): 2026-12-26T20:50:33Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T20:46:56Z
 |---|---|
 | controller_run_id | `8997821830514a198a7aaf9da4065b8c` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T20:46:33Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T20:48:33Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `8fc55b1a1ec0` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `9381e2653a05` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 508bfcae8ba83a7979ebcbb5213a31ac2e9cdf63:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
  |
@@ -157,11 +157,10 @@ Generated (snapshot): 2026-12-26T20:46:56Z
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 | D0077 | 2026-12-26T17:32:46Z | C066 | 10ep | ALGORITHM_GATE_FAILED | 0 | `42d4401da645` |
 
-## Latest events (last 12 of 4042)
+## Latest events (last 12 of 4043)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18464 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | IDLE |
 | 18465 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | DESIGNING_CANDIDATE |
 | 18466 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 18467 | 2026-12-26T18:41:35Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
@@ -173,6 +172,7 @@ Generated (snapshot): 2026-12-26T20:46:56Z
 | 18473 | 2026-12-26T20:02:50Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
 | 18474 | 2026-12-26T20:07:10Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
 | 18475 | 2026-12-26T20:09:31Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
+| 18476 | 2026-12-26T20:50:33Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

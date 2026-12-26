@@ -1459,7 +1459,7 @@ def task_status(lifecycle_dir, task_id):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
-        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover} [--root DIR] [--lane ID] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--worktree DIR] [--variant-index N] [--extend SEC]")
+        print("usage: session_agent.py {list|claim|renew|submit|preflight|check|status|recover|reclaim} [--root DIR] [--lane ID] [--task-id ID] [--claim-token TOKEN] [--generation N] [--output FILE] [--worktree DIR] [--variant-index N] [--extend SEC]")
         return 0
     cmd = argv[0]
     root = pathlib.Path(C.ROOT)
@@ -1469,7 +1469,16 @@ def main(argv=None):
     task_id = argv[argv.index("--task-id") + 1] if "--task-id" in argv else None
     lane = argv[argv.index("--lane") + 1] if "--lane" in argv else None
     try:
+        if cmd == "reclaim":
+            # Explicit stale-lease release (generation fencing, old worktrees retired).
+            released = reclaim_stale(life)
+            print(json.dumps({"ok": True, "released": released}, indent=1, ensure_ascii=False))
+            return 0
         if cmd == "list":
+            # Release expired claims before listing so a crashed/interrupted Worker
+            # session can never permanently strand a task in `claimed` forever.
+            # Active lease holders renew well before TTL and are never reclaimed.
+            reclaim_stale(life)
             print(json.dumps(list_tasks(life, statuses=("pending", "claimed"), lane_id=lane), indent=1, ensure_ascii=False))
             return 0
         if cmd == "claim":

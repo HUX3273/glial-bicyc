@@ -69,3 +69,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C060 | C015 | Autonomous (cross-task prototype interference from view-mismatched birth suffici | stage10_failed | `76967ced9bb5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C060.md | `1458e54ab404` |
 | C061 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `58969ef08ad1` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C061.md | `f1c5d95d6a5f` |
 | C062 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `1bb6e9c46347` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C062.md | `2fb35a5cbee0` |
+| C063 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C064 | C015 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |

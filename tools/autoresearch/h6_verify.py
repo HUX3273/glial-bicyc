@@ -18,10 +18,13 @@ line is a JSON object with a finite ``search_score`` field.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import pathlib
+import shlex
 import statistics
+import subprocess
 import sys
 import time
 
@@ -32,15 +35,133 @@ if str(HERE) not in sys.path:
 import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
 
+# Keep in sync with remote_runner.CANDIDATE_CRASH_EXIT.  A non-zero exit code
+# from the remote runner that carries a deterministic candidate-code exception
+# is a candidate defect, NOT an infra fault, so no retry can ever fix it.
+CANDIDATE_CRASH_EXIT = 77
+
 STAGE = "10ep"
 PROTOCOLS = ("P0", "P3")
 METRICS = ("A_last", "A_inc", "F_last")
 DELTA_KEYS = ("d_A_last", "d_A_inc", "d_F_last")
 
 
+def _commit_blob_sha(commit, rel):
+    """CRLF-normalized sha256 of a file's exact git blob bytes at ``commit``."""
+    proc = subprocess.run(
+        ["git", "show", "%s:%s" % (commit, rel)], cwd=str(C.ROOT),
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    if proc.returncode != 0:
+        return None
+    return hashlib.sha256(proc.stdout.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def experiment_identity(manifest, stage, variant, seeds, commit=None):
+    """Complete identity of a formal measurement for cache safety.
+
+    A result may only be reused when the algorithm source manifest, stage
+    config, canonical evaluator, dataset config, B0 reference, harness code,
+    stage, variant and seed set are all identical.  The legacy cache keyed only
+    on candidate source manifest could reuse a stale result after a config or
+    evaluator change.
+
+    When ``commit`` is given, harness/evaluator hashes are read from that exact
+    commit's git blobs (not from any mutable working tree), so the Controller
+    and isolated candidate worktrees always compute the identical identity.
+    """
+    def _norm_sha(path):
+        p = pathlib.Path(path)
+        if not p.is_file():
+            return None
+        return C.sha256_text_normalized(p)
+
+    if commit is not None:
+        file_hashes = {
+            "stage_config": _commit_blob_sha(commit, "tools/autoresearch/stage_config.json"),
+            "evaluator": _commit_blob_sha(commit, "src/official_metrics.py"),
+            "dataset_config": _commit_blob_sha(commit, "src/datasets/dataset_config.py"),
+            "h6_common": _commit_blob_sha(commit, "tools/autoresearch/h6_common.py"),
+            "h6_rules": _commit_blob_sha(commit, "tools/autoresearch/h6_rules.py"),
+            "h6_verify": _commit_blob_sha(commit, "tools/autoresearch/h6_verify.py"),
+            "remote_runner": _commit_blob_sha(commit, "tools/autoresearch/remote_runner.py"),
+            "b0_reference": _commit_blob_sha(commit, "tools/autoresearch/reference/b0_%s.json" % stage),
+        }
+    else:
+        file_hashes = {
+            "stage_config": _norm_sha(C.TOOLS / "stage_config.json"),
+            "evaluator": _norm_sha(C.ROOT / "src" / "official_metrics.py"),
+            "dataset_config": _norm_sha(C.ROOT / "src" / "datasets" / "dataset_config.py"),
+            "h6_common": _norm_sha(C.TOOLS / "h6_common.py"),
+            "h6_rules": _norm_sha(C.TOOLS / "h6_rules.py"),
+            "h6_verify": _norm_sha(C.TOOLS / "h6_verify.py"),
+            "remote_runner": _norm_sha(C.TOOLS / "remote_runner.py"),
+            "b0_reference": _norm_sha(C.TOOLS / "reference" / ("b0_%s.json" % stage)),
+        }
+    payload = {
+        "schema_version": 1,
+        "stage": stage,
+        "variant": variant,
+        "seeds": [int(s) for s in seeds],
+        "source_manifest_sha256": manifest.get("manifest_sha256"),
+        "source_manifest_n_files": manifest.get("n_files"),
+        "file_hashes": file_hashes,
+        "gate_policy_version": str(C.CFG.get("gate_policy_version") or "v3_strict"),
+    }
+    payload["identity_hash"] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return payload
+
+
 def fail(msg: str, code: int = 2):
     print("[h6_verify] ERROR: " + msg, flush=True)
     raise SystemExit(code)
+
+
+def cleanup_remote_for_sha(short):
+    """Best-effort kill of leftover remote_runner / training processes for this
+    candidate sha on the GPU server.
+
+    A local timeout kills only the SSH client; the remote runner and its child
+    training processes otherwise survive, and a subsequent Controller retry
+    starts a SECOND runner on the same worktree / output dir (duplicate GPU
+    training + result races).  Call before launching a new remote run AND in a
+    finally block after any remote run exits or times out.  Scoped strictly to
+    this candidate's worktree/run-root paths so concurrent candidates and other
+    users' jobs are never touched.
+    """
+    script = (
+        "import os,sys,signal,time\n"
+        "short=sys.argv[1]\n"
+        "pats=['ar_worktrees/'+short,'ar_runs/'+short+'/']\n"
+        "me=os.getpid();pp=os.getppid()\n"
+        "def hit(pid):\n"
+        " try:\n"
+        "  f=open('/proc/'+str(pid)+'/cmdline','rb')\n"
+        "  c=f.read().replace(b'\\x00',b' ').decode('utf-8','replace');f.close()\n"
+        " except Exception: return False\n"
+        " return any(p in c for p in pats)\n"
+        "pids=[]\n"
+        "for n in os.listdir('/proc'):\n"
+        " if not n.isdigit(): continue\n"
+        " pid=int(n)\n"
+        " if pid in (me,pp): continue\n"
+        " if hit(pid): pids.append(pid)\n"
+        "if pids:\n"
+        " print('[remote-cleanup] killing '+str(pids),flush=True)\n"
+        "for sig in (signal.SIGTERM,signal.SIGKILL):\n"
+        " for pid in pids:\n"
+        "  try: os.kill(pid,sig)\n"
+        "  except Exception: pass\n"
+        " time.sleep(0.5)\n"
+        " pids=[p for p in pids if os.path.exists('/proc/'+str(p))]\n"
+        " if not pids: break\n"
+    )
+    try:
+        cmd = "python3 -c %s %s" % (shlex.quote(script), shlex.quote(str(short)))
+        C.ssh_run(cmd, timeout=60, check=False)
+    except Exception as exc:  # noqa: BLE001
+        print("[h6_verify] remote cleanup warning (%s): %r" % (short, exc), flush=True)
 
 
 def metrics_close(a, b, tol=2e-3):
@@ -227,16 +348,18 @@ def main():
     if not C.repo_clean():
         fail("working tree is not clean; refusing to measure uncommitted source")
     manifest = C.source_manifest()
-    print("[h6_verify] head=%s branch=%s manifest=%s n_files=%d seeds=%s" % (
-        head, branch, manifest["manifest_sha256"][:16], manifest["n_files"], seeds), flush=True)
+    identity = experiment_identity(manifest, STAGE, args.variant, seeds, commit=head)
+    print("[h6_verify] head=%s branch=%s manifest=%s n_files=%d seeds=%s identity=%s" % (
+        head, branch, manifest["manifest_sha256"][:16], manifest["n_files"], seeds,
+        identity["identity_hash"][:16]), flush=True)
 
     art_dir = C.ROOT / "autoresearch-lifecycle" / "verify" / head[:12]
     art_dir.mkdir(parents=True, exist_ok=True)
     result_path = art_dir / "result.json"
 
-    # Idempotent reuse: verify is a pure function of (algorithm source manifest,
-    # stage, variant, seed policy).  Old-schema (seed-0-only) artifacts are
-    # never reused.
+    # Idempotent reuse only when the COMPLETE experiment identity matches
+    # (source manifest + config + evaluator + dataset + B0 + harness + seeds).
+    # Old artifacts lacking identity_hash are never reused.
     def _cache_candidate():
         if result_path.is_file():
             try:
@@ -246,6 +369,7 @@ def main():
             if (cached0 and cached0.get("ok") and cached0.get("schema_version") in (2, 3, 4)
                     and cached0.get("head") == head
                     and set(seeds).issubset(set(int(x) for x in (cached0.get("seeds") or [])))
+                    and cached0.get("experiment_identity_hash") == identity["identity_hash"]
                     and cached0.get("manifest_sha256") == manifest["manifest_sha256"]
                     and cached0.get("variant") == args.variant and cached0.get("stage") == STAGE):
                 return cached0, False
@@ -261,6 +385,7 @@ def main():
                     continue
                 if (c.get("ok") and c.get("schema_version") in (2, 3, 4)
                         and set(seeds).issubset(set(int(x) for x in (c.get("seeds") or [])))
+                        and c.get("experiment_identity_hash") == identity["identity_hash"]
                         and c.get("manifest_sha256") == manifest["manifest_sha256"]
                         and c.get("variant") == args.variant and c.get("stage") == STAGE
                         and c.get("head") != head):
@@ -296,6 +421,8 @@ def main():
         cached["schema_version"] = 4
         cached["seed_policy_version"] = "v3_stage_dependent"
         cached["evidence_scope"] = "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation"
+        cached["experiment_identity"] = identity
+        cached["experiment_identity_hash"] = identity["identity_hash"]
         apply_gate_policy(cached)
         C.write_json_atomic(result_path, cached)
         write_report(result_path, cached, head)
@@ -308,10 +435,14 @@ def main():
 
     # 1) Sync exact commit to server, run all (protocol, seed) cells.
     print("[h6_verify] %s begin stage=%s head=%s" % (C.utc_now(), STAGE, head[:12]), flush=True)
+    short = head[:12]
+    # Kill any leftover remote runner for this sha from a prior timed-out /
+    # cancelled attempt BEFORE touching the worktree so two runners never share
+    # the same worktree / output dir.
+    cleanup_remote_for_sha(short)
     t_sync = time.time()
     wt = C.sync_worktree(head)
     print("[h6_verify] worktree ready in %.1fs: %s" % (time.time() - t_sync, wt), flush=True)
-    short = head[:12]
     remote_out = "%s/%s/verify_%s_summary.json" % (C.SERVER["run_root"], short, STAGE)
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
     py = C.server_python()
@@ -321,7 +452,16 @@ def main():
         "--gpu-wait-seconds 7200"
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=py, stage=STAGE, variant=args.variant, out=remote_out,
              protos=",".join(PROTOCOLS), seeds=",".join(str(s) for s in seeds))
-    rc, out, err = C.ssh_run_stream(cmd, timeout=7000, log_path=str(art_dir / "remote.log"))
+    try:
+        rc, out, err = C.ssh_run_stream(cmd, timeout=7000, log_path=str(art_dir / "remote.log"))
+    finally:
+        # Local SSH client death / timeout does NOT kill the remote runner.
+        # Always reap remote processes for this sha on exit so retries never
+        # start a duplicate runner (duplicate training + result races).
+        cleanup_remote_for_sha(short)
+    if rc == CANDIDATE_CRASH_EXIT:
+        fail("CANDIDATE_RUNTIME_ERROR: deterministic candidate-code exception on server (see %s)" % (
+            art_dir / "remote.log"))
     if rc != 0:
         fail("remote stage run exited %s; see %s" % (rc, art_dir / "remote.log"))
     try:
@@ -415,6 +555,7 @@ def main():
         "evidence_scope": "single_seed_screening" if len(seeds) == 1 else "two_seed_confirmation",
         "seeds": seeds, "head": head, "branch": branch,
         "manifest_sha256": manifest["manifest_sha256"], "manifest_n_files": manifest["n_files"],
+        "experiment_identity": identity, "experiment_identity_hash": identity["identity_hash"],
         "worktree": wt,
         "remote_run": {"run_root": C.SERVER["run_root"], "started_utc": remote.get("started_utc"),
                        "finished_utc": remote.get("finished_utc")},

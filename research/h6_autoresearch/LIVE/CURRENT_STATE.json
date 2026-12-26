@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T15:07:35Z",
+ "heartbeat_utc": "2026-12-26T15:10:35Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -109,9 +109,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T15:08:01Z",
+ "last_updated_utc": "2026-12-26T15:10:43Z",
  "last_verified_evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
- "last_verified_live_commit": "cdd34d90ffc3fc88582aab8caa3ddce4d1ffcbae",
+ "last_verified_live_commit": "b397f7472017d4be90712417f715d64e577434f6",
  "last_verified_sync_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -123,7 +123,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
  "snapshot_event_seq": 18164,
- "snapshot_seq": 2514,
+ "snapshot_seq": 2515,
  "stage_seed_policy": {
   "10ep": [
    0

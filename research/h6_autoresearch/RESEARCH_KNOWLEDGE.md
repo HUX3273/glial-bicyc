@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=60; latest=C060; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=62; latest=C062; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C053 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=3d290c178ebc | 因果: Feeding the CE head radially equalised features (cosine cl | 干预: CE criterion input geometry on the LEBT-routed path (criterion | 变化: f~_i = (r_bar/r_i) f_i with r_bar = mean_j ||f_j
-- C054 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
 - C055 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=10c5dc0b95cd | 因果: A unit-sphere trace-normalized rotation-equivariant covari | 干预: Backbone anti-collapse scalar alpha*loss_ac(features_cls, beta | 变化: loss_ac = -mean min(L_kk, beta) on raw Cholesky 
 - C056 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=7218be86dade | 因果: Removing only the inner detach of L_cycle_new keeps forwar | 干预: Autograd connectivity of L_cycle_new in bicyc_lebt.Appr._disti | 变化: r_new = A_g(D_g(z_new)) - sg(z_new) instead of A
 - C057 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=123d95c8bcf1 | 因果: Making the boundary A-map optimizer schedule horizon-relat | 干预: bicyc_lebt.Appr.get_adapter_optimizer schedule (MultiStepLR mi | 变化: M_p=(30,60,90) absolute -> M(n)=(int(0.3H),int(0
 - C058 [stage10_failed|10ep:CANDIDATE_RUNTIME_ERROR] sha=b7739d2f85a8 | 因果: Adding a frozen-distiller cycle-closure penalty ||D_g(A_g( | 干预: Boundary-local adapter refit loss in bicyc_lebt.Appr._adapt_un | 变化: L_refit += (lambda_cycle/lambda_bi) * mean_{c, l
 - C059 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=098e865b1b19 | 因果: Adding a gauge-free (translation-, rotation- and scale-inv | 干预: Boundary-local adapter refit loss only (bicyc_lebt.Appr._adapt | 变化: L_refit_new = L_refit_parent + w * ||G(Y) - G(M)
-- C060 [stage10_running|-] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
+- C060 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
+- C061 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C062 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C058] C057 HRS hypothesis ('boundary refit is over-driven at 10/30ep by non-horizon-relative milestones so cutting its integrated LR 3.3
@@ -22,6 +22,8 @@
 - [C058] Do not repeat C058-style unnormalized raw-feature cycle-closure penalties ||D_g(A(u)) - u||^2 on stored Gaussian probes (caused 43
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C058] Does reducing off-support prototype constellation shape distortion (C059 PGST) actually reduce canonical dgap (cross-task tag-taw
+- [C058] Does view-matched newborn moment initialization (C060 VMWB) measurably improve canonical dgap relative to pooled birth, and does i
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

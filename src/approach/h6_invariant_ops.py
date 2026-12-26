@@ -147,6 +147,11 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C059 PGST: gauge-free prototype-constellation Gram shape regularization of
+    # the boundary transport map. Default off preserves every non-H6-AR path.
+    use_prototype_gram_shape_transport: bool = False
+    prototype_gram_shape_weight: float = 2.0
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

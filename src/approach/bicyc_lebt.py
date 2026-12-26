@@ -706,6 +706,55 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    # ---------------------------------------------------- C059 PGST helpers
+    def _c059_start_boundary(self, old_means, map_fn, params_owner):
+        """Build PGST shape context for one boundary refit (None when off)."""
+        from approach.h6_c059_pgst import (
+            build_pgst_context, pgst_raw_loss, snapshot_params)
+        cfg = getattr(self, "_h6_cfg", None)
+        ctx = build_pgst_context(cfg, old_means)
+        if ctx is None:
+            return None
+        was_training = bool(getattr(params_owner, "training", False))
+        params_owner.eval()
+        try:
+            with torch.no_grad():
+                ctx["warm_loss"] = float(pgst_raw_loss(map_fn, ctx).detach().item())
+        finally:
+            params_owner.train(was_training)
+        plist = [p for p in params_owner.parameters() if p.requires_grad]
+        ctx["param_list"] = plist
+        ctx["param_init"] = snapshot_params(plist)
+        return ctx
+
+    def _c059_emit_boundary(self, t, ctx, map_fn, params_owner):
+        """Emit one write-only c059_pgst JSONL record per active boundary."""
+        from approach.h6_c059_pgst import pgst_finalize
+        try:
+            rec = dict(pgst_finalize(map_fn, params_owner, ctx))
+            rec.update({
+                "event": "c059_pgst",
+                "task": int(t),
+                "enabled": 1,
+                "n_old": int(ctx["M"].shape[0]),
+                "weight": float(ctx["weight"]),
+                "calls": int(ctx["calls"]),
+                "steps": int(ctx["steps"]),
+                "pgst_applied": int(int(ctx["calls"]) > 0 and int(ctx["steps"]) > 0),
+            })
+            self._c059_last_record = rec
+            _emit = getattr(self, "_apg_emit", None)
+            if callable(_emit):
+                _emit(rec)
+            else:
+                _p = os.environ.get("GLIA_DIAG_PATH", "").strip()
+                if _p:
+                    import json as _json
+                    with open(_p, "a", encoding="utf-8") as _fh:
+                        _fh.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception as _exc:
+            print(f"[c059] telemetry skipped: {_exc!r}", flush=True)
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -743,6 +792,7 @@ class Appr(OfficialAppr):
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c059_ctx = self._c059_start_boundary(old_means, adapter, adapter)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -796,9 +846,14 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c059_ctx is not None:
+                    from approach.h6_c059_pgst import pgst_add_loss
+                    loss = pgst_add_loss(loss, adapter, _c059_ctx)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c059_ctx is not None:
+                    _c059_ctx["steps"] += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
@@ -816,6 +871,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c059_ctx is not None:
+            self._c059_emit_boundary(t, _c059_ctx, adapter, adapter)
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = adapter(self.means)
@@ -1264,6 +1321,7 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        _c059_ctx = self._c059_start_boundary(old_means, A_g, adapter)
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1442,9 +1500,14 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c059_ctx is not None:
+                    from approach.h6_c059_pgst import pgst_add_loss
+                    loss = pgst_add_loss(loss, A_g, _c059_ctx)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c059_ctx is not None:
+                    _c059_ctx["steps"] += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1466,6 +1529,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c059_ctx is not None:
+            self._c059_emit_boundary(t, _c059_ctx, A_g, adapter)
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns
         # None and writes nothing), so the frozen path is untouched.

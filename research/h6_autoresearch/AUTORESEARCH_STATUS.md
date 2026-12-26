@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T13:31:40Z
+Generated (snapshot): 2026-12-26T13:34:13Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T13:28:28Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-26T13:31:28Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `485c2969c5f7` |
+| last_verified_live_commit (previous) | `1bdaf18e3813` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep screening gate failed: P3.d_F_last not > 0 (-1.2900); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%) |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C061** |
+| current_candidate | **C063** |
 | parent_candidate | C015 |
-| candidate_code_sha | `58969ef08ad1efa823c0dcd625f75c9f652a44e9` |
-| direction / hypothesis | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t / In H6-AR the two LEBT transport maps are spectrally gated in incompatible bases: the new-to-old map D_g is gated in the consolidated old-space discriminative ba |
+| candidate_code_sha | `-` |
+| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-26T13:31:40Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C061 | 10ep | 10ep screening gate failed: P3.d_F_last not > 0 (-1.2900); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 13/20  |
+| A | True | IMPLEMENTING | C063 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-26T13:31:40Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C055 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
-| C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0731); P3.d_A_last not > 0 (-0.1300); P |
 | C057 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P |
 | C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | CANDIDATE_RUNTIME_ERROR | - | - | 10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error  |
 | C059 | Autonomous (cross-task prototype interference in boundary transport map geometry | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.3900); coverage P0 seed0 6/10 < 8/10 ( |
 | C060 | Autonomous (cross-task prototype interference from view-mismatched birth suffici | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C061 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.2900); coverage P0 seed0 5/10 < 8/10 ( |
 | C062 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
+| C063 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C064 | apg_long_horizon | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -151,22 +151,22 @@ Generated (snapshot): 2026-12-26T13:31:40Z
 | D0072 | 2026-12-26T13:29:37Z | C062 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2fb35a5cbee0` |
 | D0073 | 2026-12-26T13:31:40Z | C061 | 10ep | ALGORITHM_GATE_FAILED | 5 | `f1c5d95d6a5f` |
 
-## Latest events (last 12 of 3664)
+## Latest events (last 12 of 3671)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18086 | 2026-12-26T13:30:47Z | EVIDENCE_GENERATING | C061 | 10ep | None | GENERATING |
-| 18087 | 2026-12-26T13:30:56Z | EVIDENCE_LOCAL_VALIDATED | C061 | 10ep | None | LOCAL_VALIDATED |
-| 18088 | 2026-12-26T13:31:39Z | EVIDENCE_REMOTE_VERIFIED | C061 | 10ep | None | REMOTE_VERIFIED |
-| 18089 | 2026-12-26T13:31:39Z | EVIDENCE_ARCHIVED | C061 | 10ep | None | ARCHIVED |
-| 18090 | 2026-12-26T13:31:40Z | CELL_ARCHIVED | C061 | 10ep | P0_s0 | ARCHIVED |
-| 18091 | 2026-12-26T13:31:40Z | CELL_ARCHIVED | C061 | 10ep | P3_s0 | ARCHIVED |
-| 18092 | 2026-12-26T13:31:40Z | GATE_EVALUATED | C061 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18093 | 2026-12-26T13:31:40Z | DECISION_RECORDED | C061 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18094 | 2026-12-26T13:31:40Z | GATE_FAILED | C061 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18095 | 2026-12-26T13:31:40Z | STATE_TRANSITION | C061 | 10ep | None | EVALUATING_10EP_GATE |
 | 18096 | 2026-12-26T13:31:40Z | STATE_TRANSITION | C061 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18097 | 2026-12-26T13:31:40Z | CANDIDATE_ARCHIVED | C061 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 18098 | 2026-12-26T13:33:09Z | RESEARCH_MEMORY_SYNCED | C061 | 10ep | None | SYNCED |
+| 18099 | 2026-12-26T13:33:11Z | STATE_TRANSITION | C061 | 10ep | None | DESIGNING_CANDIDATE |
+| 18100 | 2026-12-26T13:33:11Z | STATE_TRANSITION | C061 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 18101 | 2026-12-26T13:33:11Z | CANDIDATE_CREATED | C063 | 10ep | None | created |
+| 18102 | 2026-12-26T13:33:15Z | EVOLVE_TASK_QUEUED | C063 | 10ep | None | WAITING |
+| 18103 | 2026-12-26T13:34:14Z | RESEARCH_MEMORY_SYNCED | C063 | 10ep | None | SYNCED |
+| 18104 | 2026-12-26T13:34:15Z | EVOLVE_TASK_WAITING | C063 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

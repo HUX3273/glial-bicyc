@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T07:34:40Z
+Generated (snapshot): 2026-12-26T07:36:16Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T07:34:40Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T07:34:10Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T07:35:10Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `8bb6731b78ac` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `b76d0c21a0c4` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file
  |
@@ -148,11 +148,10 @@ Generated (snapshot): 2026-12-26T07:34:40Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3519)
+## Latest events (last 12 of 3520)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17941 | 2026-12-26T07:01:11Z | EVIDENCE_REMOTE_VERIFIED | C057 | 10ep | None | REMOTE_VERIFIED |
 | 17942 | 2026-12-26T07:01:11Z | EVIDENCE_ARCHIVED | C057 | 10ep | None | ARCHIVED |
 | 17943 | 2026-12-26T07:01:11Z | CELL_ARCHIVED | C057 | 10ep | P0_s0 | ARCHIVED |
 | 17944 | 2026-12-26T07:01:11Z | CELL_ARCHIVED | C057 | 10ep | P3_s0 | ARCHIVED |
@@ -164,6 +163,7 @@ Generated (snapshot): 2026-12-26T07:34:40Z
 | 17950 | 2026-12-26T07:01:12Z | CANDIDATE_ARCHIVED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17951 | 2026-12-26T07:01:47Z | RESEARCH_MEMORY_SYNCED | C057 | 10ep | None | SYNCED |
 | 17952 | 2026-12-26T07:34:44Z | LIVE_SYNC_PENDING | C057 | 10ep | None | SYNC_PENDING |
+| 17953 | 2026-12-26T07:36:16Z | LIVE_SYNC_VERIFIED | C057 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

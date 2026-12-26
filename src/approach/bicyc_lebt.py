@@ -706,6 +706,60 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    # ---------------------------------------------------- C057 HRS schedule
+    def get_adapter_optimizer(self, parameters, milestones=(30, 60, 90)):
+        """Boundary-local adapter refit optimizer (C057 HRS when enabled).
+
+        H6-AR enables the horizon-relative boundary schedule: the same SGD
+        recipe with MultiStepLR milestones expressed as 0.3/0.6/0.9 of the
+        boundary horizon ``nepochs // 2`` (exactly the parent tuple at
+        nepochs == 200).  Every other variant keeps the parent builder
+        verbatim, so its optimizer is bit-identical.
+        """
+        _cfg = getattr(self, "_h6_cfg", None)
+        if _cfg is not None and bool(getattr(
+                _cfg, "use_horizon_relative_boundary_schedule", False)):
+            from approach.h6_c057_boundary_schedule import boundary_milestones
+            _ms = boundary_milestones(self.nepochs)
+            optimizer = torch.optim.SGD(parameters, lr=self.lr_adapter,
+                                        weight_decay=5e-4, momentum=0.9)
+            scheduler = torch.optim.lr_scheduler.MultiStepLR(
+                optimizer=optimizer, milestones=_ms, gamma=0.1)
+            return optimizer, scheduler
+        return super().get_adapter_optimizer(parameters, milestones=milestones)
+
+    def _c057_emit_boundary(self, t, steps, theta0, A_map, old_means):
+        """Write-only HRS boundary telemetry (never changes training)."""
+        _cfg = getattr(self, "_h6_cfg", None)
+        if _cfg is None or not bool(getattr(
+                _cfg, "use_horizon_relative_boundary_schedule", False)):
+            return
+        try:
+            from approach.h6_c057_boundary_schedule import (
+                schedule_summary, param_update_norm)
+            _summ = schedule_summary(self.nepochs, self.lr_adapter)
+            _upd = float(param_update_norm(A_map, theta0))
+            _disp = 0.0
+            if old_means is not None and old_means.numel() > 0:
+                with torch.no_grad():
+                    _om = old_means.detach()
+                    _disp = float((A_map(_om) - _om).norm(dim=1).mean().item())
+            _rec = {
+                "event": "c057_boundary_schedule",
+                "task": int(t),
+                "nepochs": int(self.nepochs),
+                "boundary_steps": int(steps),
+                "adapter_update_norm": _upd,
+                "proto_disp_mean": _disp,
+                "schedule_active": 1,
+            }
+            _rec.update(_summ)
+            _emit = getattr(self, "_apg_emit", None)
+            if callable(_emit):
+                _emit(_rec)
+        except Exception as _exc:  # diagnostics never break training
+            print(f"[c057] boundary telemetry skipped: {_exc!r}", flush=True)
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -740,6 +794,13 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _c057_on = bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_horizon_relative_boundary_schedule", False))
+        _c057_theta0 = None
+        _c057_steps = 0
+        if _c057_on:
+            from approach.h6_c057_boundary_schedule import param_vector
+            _c057_theta0 = param_vector(adapter)
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
@@ -799,6 +860,7 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _c057_steps += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
@@ -816,6 +878,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c057_on:
+            self._c057_emit_boundary(t, _c057_steps, _c057_theta0, adapter, old_means)
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = adapter(self.means)
@@ -1241,6 +1305,13 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[LEBT adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        _c057_on = bool(getattr(getattr(self, "_h6_cfg", None),
+                                "use_horizon_relative_boundary_schedule", False))
+        _c057_theta0 = None
+        _c057_steps = 0
+        if _c057_on:
+            from approach.h6_c057_boundary_schedule import param_vector
+            _c057_theta0 = param_vector(adapter)
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         old_means = self.means.clone()
@@ -1445,6 +1516,7 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _c057_steps += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1466,6 +1538,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c057_on:
+            self._c057_emit_boundary(t, _c057_steps, _c057_theta0, A_g, old_means)
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns
         # None and writes nothing), so the frozen path is untouched.

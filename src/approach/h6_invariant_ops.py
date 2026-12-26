@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C057 (HRS): make the boundary-local A-map refit's optimizer schedule
+    # horizon-relative with the backbone's own 0.3/0.6/0.9 fractional
+    # milestones over H = nepochs // 2 epochs.  At nepochs == 200 this is
+    # exactly the frozen parent tuple (30, 60, 90); at 10ep/30ep it removes
+    # the 3x budget-dependent boundary dose.  Off by default -> parent path
+    # bit-identical.  Appended last to preserve positional dataclass layout.
+    use_horizon_relative_boundary_schedule: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

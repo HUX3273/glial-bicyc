@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=54; latest=C054; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=56; latest=C056; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C047 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
-- C048 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
 - C049 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=011f30d245cc | 因果: Scoring actual returned U_old columns by Fisher Rayleigh q | 干预: LEBTController.build ca_old/ov_old routing energy profiles (an | 变化: v_old = diag(U_old^T C_slow U_old) for ca_old re
 - C050 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0a743e5134d4 | 因果: Swapping branch weights to x P_D + D(x)(I-P_D) anchors con | 干预: LEBTSpectralTransport.forward branch weights on D only (via LE | 变化: D_g(x)=(1-m)x+m D(x) replaced by D_g^swap(x)=m x
 - C051 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=8093fe68a0ed | 因果: The retention value of the LEBT new->old anchor is concent | 干预: Per-sample weighting of L_new2old inside bicyc_lebt._distill_r | 变化: L_new2old := mean_i w_i * mean_s (D_g(z_new_i)_s
 - C052 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
 - C053 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=3d290c178ebc | 因果: Feeding the CE head radially equalised features (cosine cl | 干预: CE criterion input geometry on the LEBT-routed path (criterion | 变化: f~_i = (r_bar/r_i) f_i with r_bar = mean_j ||f_j
-- C054 [stage10_running|-] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
+- C054 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
+- C055 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C056 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C051] C051 hypothesis that per-sample old-support-relevance reallocation of the LEBT new->old anchor lifts LEBT-era terminal coverage is
@@ -22,6 +22,8 @@
 - [C051] Do not rely on _evaluate_raw_gate-only state (class_ca_states, covs_inverted_readout); rewrite only state consumed by the patched
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C051] Does the 30ep P0 acquisition deficit come from per-sample radial/norm drift of CE-trained features (C053) or from the raw-coordina
+- [C051] Does transport-induced radial covariance inflation (trace 2.2x P0, 6.1x P3) deform the old-class readout metric enough to matter (
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

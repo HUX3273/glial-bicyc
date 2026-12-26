@@ -61,3 +61,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C052 | C015 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | `05d40a109505` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C052.md | `7b5d93e7631a` |
 | C053 | C015 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_failed | `3d290c178ebc` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C053.md | `0b0407ddbcb2` |
 | C054 | C015 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_failed | `b7cf3414f9ed` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C054.md | `8fe94fa3cf56` |
+| C055 | C015 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
+| C056 | C015 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |

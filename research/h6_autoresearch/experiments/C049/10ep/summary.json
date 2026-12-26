@@ -33,10 +33,10 @@
   "branch": "autoresearch-evidence",
   "bundle_manifest": "manifest.json",
   "bundle_root": "research/h6_autoresearch/candidates/C049/10ep/",
-  "commit": "a10082656d36517a74fd91ff47ef62afcfa43f7e",
+  "commit": "eb80ab8cc43174c237f968ba16745aa896fb6207",
   "file_count": 68,
   "files": {
-   "manifest.json": "6abcb75160b6e75c0c62ea891bc7bc0508f34ca88d2522db5d7d5e4675979e70",
+   "manifest.json": "3e5f63609bb0ea4106cb104118d7cbb7621d1152930b3fdcb4255062c0a76b52",
    "mechanism_diagnostics/diag_counts.json": "ecc023a33752e0536855cc2bee7a47c00f76c3f50770043f744d40f1ebcf673f",
    "per_seed/P0/seed0/acc_tag_matrix.json": "d05d9130b9653dc61f04fd842ba851e4f51687be8f9c7a093e4d71dc76fcd80c",
    "per_seed/P0/seed0/b0_acc_tag_matrix.json": "08c199d272b7ba42646ac31727c9b6a89de0ddf33db409bf0296b7955b695ebe",
@@ -106,10 +106,10 @@
    "source_snapshot/src/utils.py": "7903b2c9cc38d6fa8bf0f4675c252cce57322c4aa8bb9015b0d97adad79252f3"
   },
   "metrics": "per_seed/<protocol>/seed<seed>/metrics.json",
-  "ok": false,
+  "ok": true,
   "raw_matrices": "per_seed/<protocol>/seed<seed>/acc_tag_matrix.json",
-  "remote_verified": false,
-  "status": "SYNC_PENDING"
+  "remote_verified": true,
+  "status": "SYNCED"
  },
  "note": "Immutable raw results/matrices/metrics live on branch autoresearch-evidence under bundle_root; this directory is only a small index/summary.",
  "parent_sha": "7dfec3241f237c271ae61f773497d01d52c36b6f",
@@ -118,5 +118,5 @@
  ],
  "schema_version": 1,
  "stage": "10ep",
- "updated_utc": "2026-12-26T00:36:40Z"
+ "updated_utc": "2026-12-26T00:37:31Z"
 }

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T21:57:17Z
+Generated (snapshot): 2026-12-26T23:23:45Z
 
 ## Controller
 
@@ -13,58 +13,58 @@ Generated (snapshot): 2026-12-26T21:57:17Z
 |---|---|
 | controller_run_id | `8997821830514a198a7aaf9da4065b8c` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T21:57:07Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T23:23:42Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `d590ed40eb6b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | live branch autoresearch-live conflict: remote=6c75475b9d8e local=741e1287dabb expected_verified=d590ed40eb6b (single-writer violated) |
-| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=6c75475b9d8e local=741e1287dabb expected_verified=d590ed40eb6b (single-writer violated) |
+| controller_error | live branch autoresearch-live conflict: remote=6c75475b9d8e local=4042510ac574 expected_verified=d590ed40eb6b (single-writer violated) |
+| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=6c75475b9d8e local=4042510ac574 expected_verified=d590ed40eb6b (single-writer violated) |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C067** |
+| current_candidate | **C069** |
 | parent_candidate | C015 |
 | candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
+| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-26T17:32:46Z", "candidate": "C066", "decision_id": "D0077", "evidence_commit": "42d4401da645acea35cce4559bb8f5a7a79f285e", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_A_inc not > 0 (-4.1175)", "P0.d_A_last not > 0 (-8.2000)", "P0.d_F_last not > 0 (-8.9100)", "P3.d_A_inc not > 0 (-6.4370)"], "stage": "10ep", "vector": {"P0.d_A_inc": -4.117484126984124, "P0.d_A_last": -8.200000000000001, "P0.d_F_last": -8.909999999999998, "P3.d_A_inc": -6.436951574741048, "P3.d_A_last": -5.04, "P3.d_F_last": -15.65}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
-| last_verified_evidence_commit | `42d4401da645` |
+| last_stage_gate | `{"at": "2026-12-26T23:15:55Z", "candidate": "C067", "decision_id": "D0079", "evidence_commit": "fd981be1798cea1668b0de4f364a0255c55459ff", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4392023809523877, "P0.d_A_last": 1.4499999999999993, "P0.d_F_last": 1.2200000000000006, "P3.d_A_inc": 0.4393257098508663, "P3.d_A_last": 0.9299999999999997, "P3.d_F_last": -0.370000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `fd981be1798c` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C067 | - | - |
+| A | True | IMPLEMENTING | C069 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `0165607eed31` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `0165607eed31` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9c3ca4a67505` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9c3ca4a67505` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C061 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.2900); coverage P0 seed0 5/10 < 8/10 ( |
-| C062 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C063 | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C064 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C065 | autonomous (open direction F): gradient-interference geometry at the shared feat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C066 | autonomous (open direction F): normalization-frame state hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-4.1175); P0.d_A_last not > 0 (-8.2000); P |
-| C067 | affine_support_anchor | agent_waiting | - | - | - |  |
-| C068 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C067 | autonomous (open direction): teacher-evaluation-frame hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.3700); coverage P0 seed0 7/10 < 8/10 ( |
+| C068 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-6.2800); P3.d_F_last not > 0 (-14.2200); |
+| C069 | a_map_continuity | agent_waiting | - | - | - |  |
+| C070 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -139,13 +139,13 @@ Generated (snapshot): 2026-12-26T21:57:17Z
 | C064 | 10ep | SYNCED | True | `422c9cbb196b` | 68 |
 | C065 | 10ep | SYNCED | True | `6463df648149` | 68 |
 | C066 | 10ep | SYNCED | True | `42d4401da645` | 68 |
+| C067 | 10ep | SYNCED | True | `fd981be1798c` | 68 |
+| C068 | 10ep | SYNCED | True | `62e4769dc2c2` | 68 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
-| D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 | D0070 | 2026-12-26T11:26:00Z | C059 | 10ep | ALGORITHM_GATE_FAILED | 5 | `ca4a0818b08d` |
 | D0071 | 2026-12-26T11:42:40Z | C060 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1458e54ab404` |
 | D0072 | 2026-12-26T13:29:37Z | C062 | 10ep | ALGORITHM_GATE_FAILED | 6 | `2fb35a5cbee0` |
@@ -154,23 +154,25 @@ Generated (snapshot): 2026-12-26T21:57:17Z
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 | D0077 | 2026-12-26T17:32:46Z | C066 | 10ep | ALGORITHM_GATE_FAILED | 0 | `42d4401da645` |
+| D0078 | 2026-12-26T23:14:21Z | C068 | 10ep | ALGORITHM_GATE_FAILED | 4 | `62e4769dc2c2` |
+| D0079 | 2026-12-26T23:15:55Z | C067 | 10ep | ALGORITHM_GATE_FAILED | 5 | `fd981be1798c` |
 
-## Latest events (last 12 of 4046)
+## Latest events (last 12 of 4106)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18468 | 2026-12-26T19:00:56Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
-| 18469 | 2026-12-26T19:07:11Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
-| 18470 | 2026-12-26T19:19:43Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
-| 18471 | 2026-12-26T19:22:15Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
-| 18472 | 2026-12-26T20:00:21Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
-| 18473 | 2026-12-26T20:02:50Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
-| 18474 | 2026-12-26T20:07:10Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
-| 18475 | 2026-12-26T20:09:31Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
-| 18476 | 2026-12-26T20:50:33Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
-| 18477 | 2026-12-26T21:37:29Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
-| 18478 | 2026-12-26T21:41:01Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
-| 18479 | 2026-12-26T21:42:31Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
+| 18528 | 2026-12-26T23:15:55Z | GATE_FAILED | C067 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 18529 | 2026-12-26T23:15:55Z | STATE_TRANSITION | C067 | 10ep | None | EVALUATING_10EP_GATE |
+| 18530 | 2026-12-26T23:15:55Z | STATE_TRANSITION | C067 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 18531 | 2026-12-26T23:15:55Z | CANDIDATE_ARCHIVED | C067 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 18532 | 2026-12-26T23:16:58Z | RESEARCH_MEMORY_SYNCED | C067 | 10ep | None | SYNCED |
+| 18533 | 2026-12-26T23:16:58Z | STATE_TRANSITION | C067 | 10ep | None | DESIGNING_CANDIDATE |
+| 18534 | 2026-12-26T23:16:59Z | STATE_TRANSITION | C067 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 18535 | 2026-12-26T23:16:59Z | CANDIDATE_CREATED | C069 | 10ep | None | created |
+| 18536 | 2026-12-26T23:17:02Z | EVOLVE_TASK_QUEUED | C069 | 10ep | None | WAITING |
+| 18537 | 2026-12-26T23:17:51Z | RESEARCH_MEMORY_SYNCED | C069 | 10ep | None | SYNCED |
+| 18538 | 2026-12-26T23:17:52Z | EVOLVE_TASK_WAITING | C069 | 10ep | None | WAITING |
+| 18539 | 2026-12-26T23:20:39Z | EVOLVE_TASK_WAITING | C069 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

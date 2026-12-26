@@ -3,15 +3,15 @@
  "controller_pid": 50948,
  "controller_run_id": "8997821830514a198a7aaf9da4065b8c",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C067",
+ "current_candidate": "C069",
  "current_cell_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T21:57:37Z",
- "last_verified_evidence_commit": "42d4401da645acea35cce4559bb8f5a7a79f285e",
+ "heartbeat_utc": "2026-12-26T23:24:12Z",
+ "last_verified_evidence_commit": "fd981be1798cea1668b0de4f364a0255c55459ff",
  "last_verified_live_commit": "d590ed40eb6b2a54ab6eddceed09947dd55e1d9c",
  "note": "Heartbeat is refreshed only by the live controller process; GitHub age > stale_after_seconds means state is STALE.",
  "process_alive": true,
  "schema_version": 1,
  "stage": "10ep",
  "stale_after_seconds": 900,
- "total_cells": 0
+ "total_cells": 2
 }

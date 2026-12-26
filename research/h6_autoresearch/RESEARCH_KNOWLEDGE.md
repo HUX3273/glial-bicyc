@@ -12,19 +12,17 @@
 - C064 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
 - C065 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a2b55c392c62 | 因果: Removing only the component of d(kd)/dz that opposes d(CE+ | 干预: Feature-level gradient direction of the routed KD term inside  | 变化: g_stab_i' = g_stab_i + c_i, m_i = 1[<g_stab_i,g_
 - C066 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0165607eed31 | 因果: Replacing the exponential BatchNorm running-statistic esti | 干预: BatchNorm running-statistics estimator of the ResNet18 backbon | 变化: r_k = (1-m) r_{k-1} + m b_k (m=0.1, residual (1-
-- C067 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C068 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C067 [stage10_running|-] sha=9c3ca4a67505 | 因果: Removing the teacher-side frame-offset component of the an | 干预: Evaluation of the frozen old_model inside bicyc_lebt._distill_ | 变化: z_old = f_{theta_prev}^{eval}(x) replaced by z_o
+- C068 [stage10_running|-] sha=c87b30de3ce2 | 因果: Replacing the default random initialization of the fresh c | 干预: Initialization of the fresh companion operators in bicyc_apg.A | 变化: D(z) = W2 GELU(W1 z) with random W1, W2 replaced
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C064] C064 KDR hypothesis (weak early-epoch KD anchor separates acquisition from consolidation and recovers the LEBT-era peak deficit) i
-- [C064] C063 DRA hypothesis (bounding backbone parameter drift relative to the previous task's drift reduces transport misalignment) is fa
-- [C064] Do not repeat C063's drift-ratio parameter anchor or C064's within-task epoch ramp as coverage fixes; both kept six positive delta
-- [C064] Do not repeat the exhausted spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covaria
+- [C066] C066 BNC hypothesis (the exponential BatchNorm running-statistic estimator resets the shared eval-mode frame at every boundary, an
+- [C066] C065 FGC hypothesis (the persistent LEBT-era acquisition deficit is caused by destructive per-sample gradient interference at the
+- [C066] Do not repeat C066's student-side BatchNorm estimator change (cumulative running statistics): it collapsed both protocols catastro
+- [C066] Do not repeat C065's per-sample gradient-conflict projection or C063/C064's parameter/dose anchors as coverage fixes; all kept six
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C064] Are the routed-KD and acquisition feature gradients actually conflicting per sample on LEBT-era tasks, and how much of the stabili
-- [C064] How large is the eval-mode BatchNorm frame drift between task boundaries, and does cumulative averaging reduce it over the chain?
-- [C064] Which per-task margins are irreducible single-seed noise versus systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fa
+- [C066] How large is the measured teacher frame-offset (fatd_offset_norm_mean) on LEBT-active tasks, and does removing it shift the acquis
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

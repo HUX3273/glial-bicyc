@@ -5525,3 +5525,17 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **真实日志验证**：`classify_runner_failure` 对 C058 真实 `attempt1.log` 精确输出 `torch._C._LinAlgError: ... not positive-definite`；`cleanup_remote_for_sha` 服务器实测清除 11 个残留进程、释放 GPU2/3/5/6。
 - **回归**：`test_dual_candidate_bundle` 8/8、`test_dual_lifecycle_flows` 19/19（新增 `test_18` 候选崩溃快速失败无重试）、`test_parallel_runner`+`test_research_continuity`+`test_gpu_queue_check`+新增 `test_candidate_runtime_crash` 18/18，全绿；`identity_pins.json` 26 项刷新自检通过。
 - **生产处置与部署**：停旧 Controller（PID 61644，STOP_CONTROLLER 优雅退出）→ 清理服务器孤儿进程 → 停机态用新 `_fail_candidate_runtime` 将 C058 落地为终态 `CANDIDATE_RUNTIME_ERROR` → `_controller_wt` detached 推进到 `8dba6035`、生产 harness 同步提交 `527d7dda` → 会话后台任务 `4mkXgK` 重启 Controller（PID 68880，run_id `f6030852…`，`status=RUNNING`、`consecutive_errors=0`）。兄弟组 `SG-evolve_C057_01_0ce7cbba` 正常收尾，派发 `evolve_C059_01_0ad8ebff`（C059/C060），其基线 `2e38e36b` 已携带新 runner 与自洽 pins，前沿快照新鲜（`stale=False`）。
+
+
+## 2026-12-26 19:10 — remote_runner 调度升级为持续 worker 池（即时补位）
+
+- **动机**：旧调度为批量 join 式（抢一批卡 → 起线程 → join 全部跑完才进入下一轮）。C060 启动瞬间只抢到 1 张卡（GPU0），之后 GPU6 空出也无法立即补位，P3 要等 P0 整轮跑完才启动（C060 墙钟时间被拉长约一倍）。
+- **改动（`_infra_v1_wt` @ `0d4b0dac`，push `executor/h6-infrastructure-v1` 远端一致；仅改 `remote_runner.py` + `identity_pins.json` + 测试）**：
+  1. 单一 `Condition(RLock)` 保护全部调度状态（`work` 队列、`in_flight` 集合、`cells`/`payload` 写入、`fatal_candidate_error`）；绝不在持锁时 join/sleep，消除多锁顺序死锁。
+  2. 主循环每次唤醒（worker 完成 `cv.notify_all()` 立即唤醒 + 1.5s 轮询兜底外部释放的卡）都执行 top-up：只要队列非空且有空闲可锁卡就立即派发；多抢到的卡立刻 `release_gpu_lock` 归还。
+  3. worker 外层 `finally` 统一保证：释放卡锁 → 移出 `in_flight` → 刷新 `last_progress` → `notify_all()`，即使记录/写盘/释放锁异常也不泄漏卡槽或锁；`run_job` 异常兜底为可重试失败。
+  4. 非致命失败重试追加到队列**尾部**（FIFO 公平，不饿死未跑过的 cell）；`max_attempts` 语义不变；`max_concurrent` 并发上限保留。
+  5. 保留候选崩溃快速失败：`fatal` 立即置标志、不重试；主循环停止派发并对在跑兄弟 cell 的进程组发 `SIGKILL`（`job["proc"]` 由 `run_job` 暴露）后 join 退出，`CANDIDATE_CRASH_EXIT=77` 语义不变、退出前不残留训练子进程。
+  6. GPU 等待超时仅在「有 pending 且无在跑任务」时按 `last_progress` 计时（任务完成也算进展），避免刚释放卡的显存回收延迟造成误报。
+- **测试**：`test_parallel_runner` 新增 5 个调度池专项用例并全绿（11/11）：外部释放卡后 P3 在 P0 结束前于另一张卡启动（真补位）、多余卡锁立即归还、`max_concurrent` 与同卡不双占、瞬时失败重试不饿死且次数精确、致命崩溃 3.5s 内中止兄弟并退出 77 且零重试；`test_parallel_runner`+`test_candidate_runtime_crash`+`test_gpu_queue_check`+`test_research_continuity` 23/23 OK；pins 26 项刷新自检通过。
+- **部署（不打断在跑实验）**：`_controller_wt` detached → `0d4b0dac`；生产 `glial-bicyc/tools/autoresearch` 同步提交 `a08113ef`；未重启 Controller（`_harness_snapshot()` 仅在新候选建分支时读取磁盘，C059/C060 在途 commit 自带旧 runner 不受影响，`remote_runner.py` 不在 `_CRITICAL_PIN_PATHS` 不触发 prepromotion guard 误拦）。新调度池将从下一轮新候选（C061/C062）起生效。

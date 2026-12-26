@@ -63,5 +63,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C054 | C015 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_failed | `b7cf3414f9ed` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C054.md | `8fe94fa3cf56` |
 | C055 | C015 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | `10c5dc0b95cd` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C055.md | `57b586298301` |
 | C056 | C015 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | `7218be86dade` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C056.md | `2d8ee9f9a8a5` |
-| C057 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
-| C058 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C057 | C015 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_running | `123d95c8bcf1` | - | - | - | knowledge_archive/C057.md | `-` |
+| C058 | C015 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_running | `b7739d2f85a8` | - | - | - | knowledge_archive/C058.md | `-` |

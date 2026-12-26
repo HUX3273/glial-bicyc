@@ -3,9 +3,10 @@
 
 Runs on the GPU server inside a clean worktree of the candidate commit.
 Schedules the required (protocol, seed) training cells on free GPUs, one
-process per GPU, serialising the whole stage with a file lock so two stages
-never contend for the same cards.  Writes a JSON summary consumed by the
-local verify / stage-validate scripts.
+process per GPU, serialising access to each individual GPU card via a
+per-card non-blocking file lock (so multiple independent candidates can
+run stages concurrently on different cards without a stage-wide lock).
+Writes a JSON summary consumed by the local verify / stage-validate scripts.
 
 The runner never edits tracked files: all outputs go under the configured
 run root.  Completed cells are reused by deterministic (sha, stage, cell)
@@ -34,10 +35,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 RUNNER = os.path.join(REPO, "fsccl74", "run_h6_reset.py")
 
+# Capability marker checked by lifecycle Controller to know this runner uses
+# per-GPU non-blocking file locks and is safe to run concurrently with other
+# candidates (legacy runners held a stage-wide exclusive flock).
+PARALLEL_RUNNER_MARKER = "per_gpu_flock_v1"
+
 SERVER = {
     "base": "/data/hxz/fsccl74_h6_autoresearch",
     "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
     "lock": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/.gpu_scheduler.lock",
+    "gpu_lock_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/.gpu_locks",
     "python": "/home/hxz/miniconda3/envs/jittor_env/bin/python",
     "env_lib": "/home/hxz/miniconda3/envs/jittor_env/lib",
 }
@@ -138,15 +145,159 @@ def wait_for_gpus(stage, free_mib, want, wait_seconds):
         time.sleep(15)
 
 
+# Windows / non-POSIX fallback registry (only used when fcntl is unavailable).
+_INPROC_LOCKS = set()
+_INPROC_GUARD = threading.Lock()
+
+
+def _gpu_lock_path(gpu, lock_dir=None):
+    base = lock_dir or SERVER.get("gpu_lock_dir") or os.path.join(SERVER["run_root"], ".gpu_locks")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, "gpu_%d.lock" % int(gpu))
+
+
+def try_acquire_gpu_lock(gpu, lock_dir=None):
+    """Non-blocking exclusive lock on one GPU card.
+
+    Returns an open file handle on success (caller must hold it for the whole
+    duration of work on that card) or None if another process holds the card.
+    On POSIX uses fcntl.flock(LOCK_EX | LOCK_NB); kernel releases the lock on
+    process exit/crash so no stale deadlocks are possible.
+    """
+    path = _gpu_lock_path(gpu, lock_dir)
+    if fcntl is not None:
+        fh = open(path, "a+")
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return fh
+        except OSError:
+            try:
+                fh.close()
+            except Exception:
+                pass
+            return None
+    # Non-POSIX fallback (local dev / unit tests only).
+    with _INPROC_GUARD:
+        key = os.path.abspath(path)
+        if key in _INPROC_LOCKS:
+            return None
+        _INPROC_LOCKS.add(key)
+        return open(path, "a+")
+
+
+def release_gpu_lock(fh):
+    """Release a lock handle obtained from try_acquire_gpu_lock."""
+    if fh is None:
+        return
+    try:
+        if fcntl is not None:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+        else:
+            with _INPROC_GUARD:
+                _INPROC_LOCKS.discard(os.path.abspath(fh.name))
+    finally:
+        try:
+            fh.close()
+        except Exception:
+            pass
+
+
+def acquire_free_gpu_items(stage, free_mib, max_cards, lock_dir=None):
+    """Return [(gpu_idx, lock_fh), ...] for currently idle AND lock-acquirable cards."""
+    items = []
+    seen = set()
+    for g in free_gpus(stage, free_mib):
+        if g in seen:
+            continue
+        seen.add(g)
+        fh = try_acquire_gpu_lock(g, lock_dir=lock_dir)
+        if fh is not None:
+            items.append((int(g), fh))
+            if len(items) >= max_cards:
+                break
+    return items
+
+
+def wait_for_gpu_items(stage, free_mib, want, max_cards, wait_seconds, poll_seconds=15, lock_dir=None):
+    """Wait until at least ``want`` free+unlocked GPUs can be locked (up to max_cards)."""
+    deadline = time.time() + float(wait_seconds)
+    last_log = 0.0
+    target = max(1, min(int(want), int(max_cards)))
+    while True:
+        items = acquire_free_gpu_items(stage, free_mib, max_cards, lock_dir=lock_dir)
+        if len(items) >= target:
+            return items
+        now = time.time()
+        if now > deadline:
+            for _g, fh in items:
+                release_gpu_lock(fh)
+            raise RuntimeError(
+                "no free unlocked GPUs: need %d, have %d (idle candidates %s) after waiting %ss"
+                % (target, len(items), free_gpus(stage, free_mib), wait_seconds)
+            )
+        for _g, fh in items:
+            release_gpu_lock(fh)
+        if now - last_log > 60:
+            print("[remote_runner] waiting for %d free unlocked GPUs (idle candidates %s)"
+                  % (target, free_gpus(stage, free_mib)), flush=True)
+            last_log = now
+        time.sleep(max(1.0, float(poll_seconds)))
+
+
+CANDIDATE_CRASH_EXIT = 77
+
+
+def classify_runner_failure(log_path: str):
+    """Return a short description iff a cell log shows a deterministic candidate-code
+    Python exception (traceback from src/approach/ ending in an Error/Exception).
+
+    Returns None for infrastructure faults (SSH/connection/gpu-wait/timeout/OOM)
+    and for incomplete runs without a Python traceback, so those keep retrying.
+    """
+    try:
+        with open(log_path, "rb") as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            fh.seek(max(0, size - 12000))
+            text = fh.read().decode("utf-8", "replace")
+    except Exception:
+        return None
+    tb = "Traceback (most recent call last):"
+    pos = text.rfind(tb)
+    if pos < 0:
+        return None
+    tail = text[pos:]
+    low = tail.lower()
+    # GPU OOM / resource exhaustion is transient infra, not a deterministic
+    # candidate algorithm defect; leave it to the normal retry policy.
+    if "out of memory" in low or "cuda error" in low:
+        return None
+    if "src/approach/" not in tail:
+        return None
+    exc = None
+    for line in reversed([x.strip() for x in tail.splitlines() if x.strip()]):
+        m = re.match(r"^([A-Za-z_][\w.]*(?:Error|Exception)):\s*(.*)$", line)
+        if m:
+            exc = ("%s: %s" % (m.group(1), m.group(2)))[:260]
+            break
+    return exc or "candidate Python exception in src/approach/"
+
+
 ATTEMPT_DIR_RE = re.compile(r"^attempt(\d+)$")
 
 
-def next_attempt_number(cell_dir: str, max_attempts: int) -> int:
+def next_attempt_number(cell_dir: str) -> int:
     """Resume attempt numbering from the highest REAL attempt directory.
 
     Log files, temporary files and unrelated `attempt*` names must not consume
-    retry budget.  A successful attempt is reused by find_reusable() upstream;
-    here we only return the next attempt for failed/incomplete attempts.
+    retry budget, and the number is intentionally NOT capped at max_attempts:
+    callers compare against max_attempts so budget exhaustion is detected on
+    every invocation rather than silently replaying the last attempt index
+    forever (the old `min(best+1, max_attempts)` made the exhaustion branch
+    unreachable across Controller restarts).
     """
     best = 0
     for name in os.listdir(cell_dir):
@@ -156,7 +307,7 @@ def next_attempt_number(cell_dir: str, max_attempts: int) -> int:
         n = int(m.group(1))
         if n > 0:
             best = max(best, n)
-    return min(best + 1, int(max_attempts))
+    return best + 1
 
 
 def diag_counts(run_dir, seed):
@@ -263,6 +414,8 @@ def run_job(job, gpu, args, variant):
     timed_out = False
     with open(log_path, "w", encoding="utf-8", errors="replace") as lf:
         proc = subprocess.Popen(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT, env=env, preexec_fn=os.setsid)
+        job["proc"] = proc
+        job["t_start"] = started
         try:
             rc = proc.wait(timeout=args.job_timeout)
         except subprocess.TimeoutExpired:
@@ -300,6 +453,12 @@ def run_job(job, gpu, args, variant):
             result["error"] = "extract failed: %r" % (exc,)
     else:
         result["error"] = "runner rc=%s timed_out=%s log=%s" % (rc, timed_out, log_path)
+        if not timed_out:
+            crash = classify_runner_failure(log_path)
+            if crash:
+                result["fatal"] = True
+                result["failure_class"] = "CANDIDATE_RUNTIME_ERROR"
+                result["error"] = "CANDIDATE_RUNTIME_ERROR: %s (log=%s)" % (crash, log_path)
     return result
 
 
@@ -348,9 +507,8 @@ def main():
     manifest_sha, n_files = source_manifest_sha()
 
     os.makedirs(SERVER["run_root"], exist_ok=True)
-    lock_fh = open(SERVER["lock"], "a+")
-    if fcntl is not None:
-        fcntl.flock(lock_fh, fcntl.LOCK_EX)
+    # No stage-wide lock: concurrent candidates run in parallel on distinct
+    # GPUs, coordinated per card via try_acquire_gpu_lock (per_gpu_flock_v1).
 
     payload = {
         "schema_version": 1,
@@ -378,11 +536,13 @@ def main():
                 print("[remote_runner] REUSE %s %s s%d" % (args.stage, proto, seed), flush=True)
                 cells.append(reuse)
             else:
-                attempt = next_attempt_number(cell_dir, args.max_attempts)
+                attempt = next_attempt_number(cell_dir)
                 if attempt > int(args.max_attempts):
-                    print("[remote_runner] RETRY BUDGET EXHAUSTED %s s%d" % (proto, seed), flush=True)
+                    print("[remote_runner] RETRY BUDGET EXHAUSTED %s s%d (next=%d budget=%d)" % (
+                        proto, seed, attempt, args.max_attempts), flush=True)
                     payload.setdefault("failed", []).append({
                         "protocol": proto, "seed": seed, "attempt": attempt,
+                        "failure_class": "RETRY_BUDGET_EXHAUSTED",
                         "error": "retry budget exhausted after controller restart"})
                     continue
                 pending.append({"protocol": proto, "seed": seed, "cell_dir": cell_dir, "attempt": attempt,
@@ -391,89 +551,172 @@ def main():
     write_json_atomic(args.out, payload)
 
     if pending:
-        gpus = wait_for_gpus(args.stage, args.gpu_free_mib, 1, args.gpu_wait_seconds)
-        n_workers = max(1, min(len(gpus), len(pending), args.max_concurrent))
-        gpu_queue = list(gpus[:n_workers])
-        q_lock = threading.Lock()
-        results_lock = threading.Lock()
-        retry_queue = []
+        # Single lock/condition guards ALL shared scheduler state (work queue,
+        # in-flight set, cells/payload lists, fatal flag).  Never join threads or
+        # sleep while holding it.  `run_job` and `write_json_atomic` never call
+        # back into scheduler state, so holding it for JSON writes is safe.
+        cv = threading.Condition(threading.RLock())
+        work = list(pending)
+        in_flight = {}            # Thread -> job dict (for in-flight inspection/abort)
+        fatal_candidate_error = [False]
 
-        def worker(job):
-            gpu = None
-            with q_lock:
-                if gpu_queue:
-                    gpu = gpu_queue.pop(0)
-            if gpu is None:
-                with q_lock:
-                    retry_queue.append(job)
-                return
+        def _record_failed(job, res):
+            payload.setdefault("failed", []).append({
+                "protocol": job["protocol"], "seed": job["seed"],
+                "attempt": job["attempt"], "error": res.get("error"), "log": res.get("log"),
+            })
+
+        last_progress = [time.time()]
+
+        def worker(job, gpu_item):
+            gpu, lock_fh = gpu_item
+            res = None
             try:
-                res = run_job(job, gpu, args, args.variant)
-            finally:
-                with q_lock:
-                    gpu_queue.append(gpu)
-            if res.get("ok"):
-                with results_lock:
-                    cells.append(res["cell"])
-                    payload["cells"] = cells
-                    write_json_atomic(args.out, payload)
-            else:
-                print("[remote_runner] FAILED %s s%d: %s" % (job["protocol"], job["seed"], res.get("error")), flush=True)
-                if job["attempt"] < args.max_attempts:
-                    nxt = dict(job)
-                    nxt["attempt"] = job["attempt"] + 1
-                    with q_lock:
-                        retry_queue.append(nxt)
-                else:
-                    with results_lock:
+                try:
+                    res = run_job(job, gpu, args, args.variant)
+                except Exception as exc:  # noqa: BLE001
+                    res = {"ok": False, "error": "runner internal exception: %r" % (exc,),
+                           "log": None, "rc": None}
+                if not isinstance(res, dict):
+                    res = {"ok": False, "error": "runner returned non-dict result", "log": None}
+                err_msg = res.get("error")
+                with cv:
+                    if res.get("ok"):
+                        cells.append(res["cell"])
+                        payload["cells"] = list(cells)
+                    elif job.get("aborted"):
+                        # Killed by us because a sibling hit a fatal candidate crash.
+                        pass
+                    elif res.get("fatal"):
+                        # Deterministic candidate-code exception: NEVER retry the same
+                        # broken candidate.  Record and trigger immediate stage abort.
+                        fatal_candidate_error[0] = True
                         payload.setdefault("failed", []).append({
                             "protocol": job["protocol"], "seed": job["seed"],
-                            "attempt": job["attempt"], "error": res.get("error"), "log": res.get("log"),
+                            "attempt": job["attempt"], "failure_class": res.get("failure_class"),
+                            "error": err_msg, "log": res.get("log"),
                         })
-                        write_json_atomic(args.out, payload)
+                        payload["candidate_runtime_error"] = True
+                    elif int(job.get("attempt", 1)) < int(args.max_attempts):
+                        # Requeue retry at the BACK of the pending queue so never-run
+                        # cells get their turn first (fair FIFO, no starvation).
+                        nxt = {k: v for k, v in job.items() if k not in ("proc", "t_start", "aborted")}
+                        nxt["attempt"] = int(job["attempt"]) + 1
+                        work.append(nxt)
+                    else:
+                        _record_failed(job, res)
+                    write_json_atomic(args.out, payload)
+                if not res.get("ok") and not job.get("aborted"):
+                    print("[remote_runner] FAILED %s s%d: %s" % (
+                        job["protocol"], job["seed"], err_msg), flush=True)
+            except Exception as exc:  # noqa: BLE001
+                print("[remote_runner] worker bookkeeping error: %r" % exc, flush=True)
+            finally:
+                # GUARANTEED cleanup on every path (even bookkeeping/release
+                # exceptions): release the card lock, return the slot, and wake
+                # the scheduler so the freed card is backfilled immediately.
+                try:
+                    release_gpu_lock(lock_fh)
+                except Exception:
+                    pass
+                with cv:
+                    in_flight.pop(threading.current_thread(), None)
+                    last_progress[0] = time.time()
+                    cv.notify_all()
 
-        # Round-based scheduling: every concurrently free GPU takes one job.
-        work = list(pending)
+        def _abort_running_jobs():
+            """Stop launching new work and kill in-flight training process groups."""
+            for th, job in list(in_flight.items()):
+                job["aborted"] = True
+                pr = job.get("proc")
+                if pr is not None and pr.poll() is None:
+                    try:
+                        os.killpg(os.getpgid(pr.pid), signal.SIGKILL)
+                    except Exception:
+                        try:
+                            pr.kill()
+                        except Exception:
+                            pass
+
+        max_workers = max(1, int(args.max_concurrent or 1))
+        # Worker completion wakes cv immediately (instant backfill on freed card);
+        # this timeout only bounds how fast EXTERNALLY freed cards are noticed
+        # (no event source for other users'/candidates' jobs finishing).
+        poll_interval = 1.5
+        last_log = time.time()
         guard = 0
-        while work or retry_queue:
+        while True:
             guard += 1
-            if guard > 1000:
+            if guard > 200000:
                 raise RuntimeError("scheduler loop guard exceeded")
-            with q_lock:
-                batch = work[:n_workers]
-                work = work[n_workers:]
-            threads = [threading.Thread(target=worker, args=(job,)) for job in batch]
-            for th in threads:
-                th.start()
-            for th in threads:
-                th.join()
-            with q_lock:
-                if retry_queue:
-                    work = retry_queue + work
-                    retry_queue = []
-            # If more jobs remain but all GPUs were busy with a single batch,
-            # wait briefly for the cards to free up between rounds.
-            if work or retry_queue or any(True for _ in []):
-                pass
-            if (work or retry_queue) and guard > 1:
-                # Ensure at least one GPU is free before the next round; the
-                # worker functions returned their GPU only after process exit.
-                pass
-            if work or retry_queue:
-                # If the previous round produced no usable GPU (e.g. job
-                # requeued without running), wait for one to become free.
-                with q_lock:
-                    have = len(gpu_queue)
-                if have == 0:
-                    fresh = wait_for_gpus(args.stage, args.gpu_free_mib, 1, args.gpu_wait_seconds)
-                    with q_lock:
-                        gpu_queue.extend(fresh[:max(1, n_workers - len(gpu_queue))])
+            dispatched_now = 0
+            with cv:
+                # Immediate backfill: keep grabbing free+unlocked cards and starting
+                # jobs until either no pending jobs remain, no free cards remain, or
+                # max_workers is reached.  Runs on EVERY wake (job completion notifies
+                # cv, plus a short poll so newly freed cards are picked up promptly).
+                while work and not fatal_candidate_error[0] and len(in_flight) < max_workers:
+                    want = min(len(work), max_workers - len(in_flight))
+                    items = acquire_free_gpu_items(args.stage, args.gpu_free_mib, want)
+                    if not items:
+                        break
+                    for item in items:
+                        if not work or fatal_candidate_error[0] or len(in_flight) >= max_workers:
+                            # Extra cards (or fatal just happened) -> release immediately.
+                            release_gpu_lock(item[1])
+                            continue
+                        job = work.pop(0)
+                        th = threading.Thread(target=worker, args=(job, item), daemon=False)
+                        in_flight[th] = job
+                        dispatched_now += 1
+                        last_progress[0] = time.time()
+                        th.start()
+                n_pending = len(work)
+                n_active = len(in_flight)
+                is_fatal = bool(fatal_candidate_error[0])
+                if is_fatal:
+                    _abort_running_jobs()
+            if n_pending == 0 and n_active == 0:
+                break
+            if is_fatal:
+                # Fatal candidate crash: never wait indefinitely on a hung sibling;
+                # give running jobs a short grace to observe kill, then exit loop.
+                if n_active == 0:
+                    print("[remote_runner] ABORT remaining cells after candidate runtime error", flush=True)
+                    break
+                # Still running (kill signal sent) -> bounded wait below, never re-dispatch.
+                with cv:
+                    if in_flight:
+                        cv.wait(timeout=1.0)
+                continue
+            now = time.time()
+            # GPU-wait deadline applies only when NOTHING is running and pending jobs
+            # are starved of free cards for gpu_wait_seconds (unchanged semantics).
+            # last_progress is refreshed by both dispatch and job completion, so a
+            # just-finished job whose card's GPU memory takes a moment to clear never
+            # trips a false stall timeout.
+            if n_pending > 0 and n_active == 0 and (now - last_progress[0]) > float(args.gpu_wait_seconds):
+                raise RuntimeError(
+                    "no free unlocked GPUs for %d pending cells after waiting %ss (idle candidates %s)"
+                    % (n_pending, args.gpu_wait_seconds, free_gpus(args.stage, args.gpu_free_mib)))
+            if n_pending > 0 and now - last_log > 60:
+                print("[remote_runner] pool status: %d queued, %d running, free gpus=%s" % (
+                    n_pending, n_active, free_gpus(args.stage, args.gpu_free_mib)), flush=True)
+                last_log = now
+            # Event-driven wake: worker completion notifies immediately (instant backfill);
+            # timeout also polls periodically so newly-freed external cards get picked up.
+            with cv:
+                if work or in_flight:
+                    cv.wait(timeout=poll_interval)
         payload.pop("planned", None)
 
     payload["finished_utc"] = utc()
     payload["ok"] = (len(cells) == len(protocols) * len(seeds)) and not payload.get("failed")
     write_json_atomic(args.out, payload)
-    print("[remote_runner] DONE ok=%s cells=%d/%d" % (payload["ok"], len(cells), len(protocols) * len(seeds)), flush=True)
+    print("[remote_runner] DONE ok=%s cells=%d/%d candidate_runtime_error=%s" % (
+        payload["ok"], len(cells), len(protocols) * len(seeds), bool(payload.get("candidate_runtime_error"))), flush=True)
+    if payload.get("candidate_runtime_error"):
+        return CANDIDATE_CRASH_EXIT
     return 0 if payload["ok"] else 1
 
 

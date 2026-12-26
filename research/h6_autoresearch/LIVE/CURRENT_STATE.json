@@ -7,27 +7,81 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
- "cells": {},
+ "candidate_code_sha": "b7739d2f85a8141faaa112117b663ac8ceff7f10",
+ "candidate_direction": "Direction A (followed): boundary-local A-map dynamics — old-support cycle closur",
+ "candidate_hypothesis": "The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constraint on the stored old-class support where the map is actually applied. During backbone training the adapter is jointly trained with lambda_bi=2.95 on ||A_g(z_old)-z_new||^2, lambda_cycle=2.0 on the inverse-consistency cycle ||A_g(stop(D_g(z_new)))-z_new||^2 and lambda_pair=0.05 on old-prototype angular geometry, so the jointly trained map satisfies D_g(A_g(z)) ~ z on the current-task support. The boundary refit keeps only current-task MSE (+ alpha*loss_ac + a weak linear affine anchor at class centers, weight n_old/n_pairs ~ 0.01-0.04) and drops the cycle term, then moves the map with more integrated LR than the whole backbone task; on the stored old-class Gaussians the map is therefore unconstrained and drifts off the D_g o A_g = id manifold. Closing the cycle on the old-class support - sampling u ~ N(mu_c, Sigma_c) from the stored Gaussians and penalising ||D_g(A_g(u)) - u||^2 with the frozen config's own lambda_cycle/lambda_bi balance - pins the transported prototypes to the frozen distiller's preimage of the stored prototypes, reduces per-hop transport drift that compounds over boundaries (P3 19 vs P0 9), and improves long-horizon old-task retention without touching backbone acquisition.",
+ "cells": {
+  "10ep": {
+   "P0_s0": {
+    "attempt": 2,
+    "cell_id": "P0_s0",
+    "epochs": 10,
+    "error": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_r",
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "FAILED_RESULT_VALIDATION",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T09:30:01Z"
+   },
+   "P3_s0": {
+    "attempt": 2,
+    "cell_id": "P3_s0",
+    "epochs": 10,
+    "error": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_r",
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "10ep",
+    "state": "FAILED_RESULT_VALIDATION",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T09:30:01Z"
+   }
+  }
+ },
  "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "f60308520627495da46da350da5c5e87",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C059",
- "current_cell_status": null,
+ "current_candidate": "C058",
+ "current_cell_status": "FAILED_RESULT_VALIDATION",
  "current_error": null,
- "current_protocol": null,
- "current_seed": null,
+ "current_protocol": "P3",
+ "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T10:44:17Z",
+ "heartbeat_utc": "2026-12-26T10:46:47Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 2,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_r",
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "FAILED_RESULT_VALIDATION",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T09:30:01Z"
+     },
+     "P3_s0": {
+      "attempt": 2,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_r",
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "FAILED_RESULT_VALIDATION",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T09:30:01Z"
+     }
+    }
+   },
    "completed_cells": 0,
-   "current_candidate": "C059",
+   "current_candidate": "C058",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -36,9 +90,18 @@
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-26T09:30:01Z",
+    "candidate": "C058",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": null,
+    "stage": "10ep",
+    "vector": {},
+    "verdict": "CANDIDATE_RUNTIME_ERROR"
+   },
    "pending_postmortem": "C058",
-   "state": "IMPLEMENTING",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -74,9 +137,9 @@
   "vector": {},
   "verdict": "CANDIDATE_RUNTIME_ERROR"
  },
- "last_updated_utc": "2026-12-26T10:44:31Z",
+ "last_updated_utc": "2026-12-26T10:46:55Z",
  "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "93fcbe204a1ca01c0fd34b218da31d34e8ffc1c2",
+ "last_verified_live_commit": "b1346ad66cf03e6b12b16404c536c3d02f3722a5",
  "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -87,8 +150,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 17983,
- "snapshot_seq": 2416,
+ "snapshot_event_seq": 17985,
+ "snapshot_seq": 2417,
  "stage_seed_policy": {
   "10ep": [
    0

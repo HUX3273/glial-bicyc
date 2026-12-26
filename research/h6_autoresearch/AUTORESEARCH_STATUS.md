@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T10:43:31Z
+Generated (snapshot): 2026-12-26T10:46:55Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T10:41:47Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T10:44:17Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `93fcbe204a1c` |
+| last_verified_live_commit (previous) | `b1346ad66cf0` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 
 | field | value |
 |---|---|
-| current_candidate | **C059** |
+| current_candidate | **C058** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `b7739d2f85a8141faaa112117b663ac8ceff7f10` |
+| direction / hypothesis | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur / The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constrai |
 | current_stage | 10ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P3 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | None |
+| current_cell_status | FAILED_RESULT_VALIDATION |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T09:30:01Z", "candidate": "C058", "evidence_commit": null, "gate_pass": false, "gate_policy": null, "stage": "10ep", "vector": {}, "verdict": "CANDIDATE_RUNTIME_ERROR"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,8 +43,15 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C059 | 10ep | - |
+| A | True | POSTMORTEM | C058 | 10ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (10ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | FAILED_RESULT_VALIDATION | 2 | `` | 10ep candidate runtime error (deterministic training crash): |
+| P3_s0 | P3 | 0 | FAILED_RESULT_VALIDATION | 2 | `` | 10ep candidate runtime error (deterministic training crash): |
 
 ## Recent candidate outcomes
 
@@ -56,7 +63,7 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 | C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0731); P3.d_A_last not > 0 (-0.1300); P |
 | C057 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P |
 | C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | CANDIDATE_RUNTIME_ERROR | - | - | 10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error  |
-| C059 | transport_composition | agent_waiting | - | - | - |  |
+| C059 | Autonomous (cross-task prototype interference in boundary transport map geometry | stage10_running | - | - | - |  |
 | C060 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -140,12 +147,10 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3550)
+## Latest events (last 12 of 3552)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17972 | 2026-12-26T09:30:01Z | CANDIDATE_ARCHIVED | C058 | 10ep | None | CANDIDATE_RUNTIME_ERROR |
-| 17973 | 2026-12-26T09:30:41Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
 | 17974 | 2026-12-26T09:30:41Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
 | 17975 | 2026-12-26T09:30:50Z | STATE_TRANSITION | None | 10ep | None | IDLE |
 | 17976 | 2026-12-26T09:31:42Z | RESEARCH_MEMORY_SYNCED | None | 10ep | None | SYNCED |
@@ -156,6 +161,8 @@ Generated (snapshot): 2026-12-26T10:43:31Z
 | 17981 | 2026-12-26T09:33:11Z | RESEARCH_MEMORY_SYNCED | C059 | 10ep | None | SYNCED |
 | 17982 | 2026-12-26T09:33:13Z | EVOLVE_TASK_WAITING | C059 | 10ep | None | WAITING |
 | 17983 | 2026-12-26T09:40:54Z | EVOLVE_TASK_WAITING | C059 | 10ep | None | WAITING |
+| 17984 | 2026-12-26T10:46:54Z | RESEARCH_MEMORY_SYNCED | C059 | 10ep | None | SYNCED |
+| 17985 | 2026-12-26T10:46:55Z | POSTMORTEM_RECORDED | C058 | 10ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

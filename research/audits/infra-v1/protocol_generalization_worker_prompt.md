@@ -63,7 +63,7 @@
 7. **组装 bundle JSON（放在所有 worktree 之外）**：
    - 将交付 JSON 写到所有 git worktree 之外的临时文件，例如 `D:/Desktop/H6 generalization/_out_<task_id>.json`，不要留在任何 worktree 内。
    - **evolve 任务结构**：顶层放共享 postmortem 字段 + `"variants": [variantA_out, variantB_out]`：
-     - 10 个共享 postmortem 字段（见 `task.output_schema.postmortem_fields`）：`analysis_summary`（非空且 ≥20 字符的真实复盘总结）、`validated_facts`、`falsified_hypotheses`、`active_but_ineffective_mechanisms`、`short_vs_long_horizon`、`protocol_differences`、`lessons`（非空字符串数组，至少一条具体科学教训）、`unresolved_questions`、`recommended_next_directions`、`do_not_repeat`。复盘必须针对 `task.postmortem` 对应的失败候选（以及任务给出的兄弟候选失败摘要）基于真实 Gate/指标证据展开，**禁止无内容或空洞占位文本**——无真实复盘内容会被 schema 直接拒绝。
+     - 10 个共享 postmortem 字段（见 `task.output_schema.postmortem_fields`）：`analysis_summary`（非空且 ≥20 字符的真实复盘总结）、`validated_facts`、`falsified_hypotheses`、`active_but_ineffective_mechanisms`、`short_vs_long_horizon`、`protocol_differences`、`lessons`（非空字符串数组，至少一条具体科学教训）、`unresolved_questions`、`recommended_next_directions`、`do_not_repeat`。复盘必须针对 `task.postmortem` 对应的失败候选（以及任务给出的兄弟候选失败摘要）基于真实 Gate/指标证据展开，**禁止无内容或空洞占位文本**——无真实复盘内容会被 schema 直接拒绝。若失败候选是**运行崩溃**（`CANDIDATE_RUNTIME_ERROR` / 候选代码 Python traceback）而非 Gate 判定失败，必须按 **§5B** 只做运行崩溃归因并优先给出「修复崩溃后作为新候选重跑」的方案：不得把它记为算法假设证伪（`falsified_hypotheses`），不得直接列入 `do_not_repeat`（仅真正不可修复的算法内生缺陷才可列入并说明理由）。
      - `variants` 数组长度恰为 2，按 `[A, B]` 顺序排列。
    - **candidate 任务结构**：只需 `"variants": [variantA_out, variantB_out]`（`postmortem_fields` 为空列表，不要求顶层复盘字段）。
    - **每个 `variants[i]` 对象**必须包含 `task.output_schema.candidate_fields` 全部 12 个键：`candidate_id`（必须等于 `variant_candidates[i]`）、`status`（必须为 `"IMPLEMENTATION_READY"`）、`scientific_hypothesis`、`mathematical_derivation`、`mechanism_design`、`predicted_effects`（含非空 `P0`、`P3`、`long_horizon` 三个键）、`falsification_conditions`（非空数组）、`implementation_summary`、`changed_files`（非空相对路径数组）、`verification_plan`、`knowledge_contribution`（含四个数组键 `validated_facts`、`new_hypotheses`、`unresolved_questions`、`do_not_repeat`）、`research_notes`。可附 `chosen_direction`、`followed_assigned_clue`、`mechanism_evidence` 等补充字段（但绝不改 `candidate_id` 语义）。
@@ -217,7 +217,7 @@
 
 **四条硬规则**：
 1. 已解决/已验证的问题不得再当作待办重新求解。
-2. 已证伪的设计不得换名复活（除非满足上面的新理论+新机制+新区分验证三条件）。
+2. 已证伪的设计不得换名复活（除非满足上面的新理论+新机制+新区分验证三条件）。（注意：因运行崩溃而未产生有效指标的候选不属于已证伪设计，按 §5B 处理——先归因并尝试修复后作为新候选重跑，仅不可修复的算法内生缺陷才进 `do_not_repeat`。）
 3. 未解决问题必须继承：`unresolved_questions`、`new_hypotheses`、`knowledge_contribution` 是输入；你可以选择自己认为更重要的科学问题，但必须清楚上一轮停在哪里，不得装作历史不存在。
 4. 不强制延续先前方向：允许推翻旧解释、改变路线或用新证据/新理论挑战既有共识，但须以证据和机制说明理由。
 
@@ -226,6 +226,15 @@
 **快照新鲜度与证据边界**：优先读取最新只读记忆（实时 `task.memory_live_path` 指向的 `autoresearch-lifecycle/memory/RESEARCH_KNOWLEDGE.md`，或最新只读快照）；核对 `task.memory_freshness.stale` 与 `frontier_sha256`、任务创建/提交边界以及可见的上一任务状态。若存在更新的已完成结果，读取其 `stage_summary` / postmortem / 只读 Evidence 再定假设。若无法确认快照已覆盖最新结果，**必须显式标注「记忆可能滞后，无法保证完整反重复」**，不得声称已做完全新颖性核查。三个 Worker 每 20 分钟可能并行：查阅 `task.in_progress_research_intents`（仅问题、核心假设、机制、状态，不含完整日志），避免与并行任务撞车。
 
 **结果交接（供后续窗口继承）**：通过现有 bundle 字段留下可继承信息——新科学假设、与历史机制的差异、已验证/已证伪/未验证结论、未解决问题、以及给后续轮次的 do-not-repeat；由 Controller 写入记忆与 Evidence，Worker 只读 `autoresearch-lifecycle/`。
+
+## 5B. Runtime Crash ≠ Algorithm Failure（运行崩溃归因与修复优先）
+
+正式实验中出现**运行崩溃**（`CANDIDATE_RUNTIME_ERROR`、训练脚本 rc≠0 且日志为候选代码的 Python traceback，如 `LinAlgError`/非正定 Cholesky、数值 NaN/Inf 崩溃、shape/dtype 异常、确定性 OOM 等）时，**它不是算法假设被实验证伪，也不能按算法失败处理**：
+
+1. **只做运行崩溃归因，不做算法失败归因**：`analysis_summary` / `lessons` 必须定位精确崩溃点（异常类型与 traceback 最内层候选代码 frame、`file:line`、触发协议与 task 边界、当时的状态尺度/条件数/范数等遥测证据）。**禁止**仅凭崩溃就把该机制的科学假设写进 `falsified_hypotheses`，也**禁止**把它描述为「Gate 失败 / 指标不达标」（它没有 canonical metrics 结果，`evidence_scope=none_crashed`）。
+2. **先尝试修复崩溃，再作为新候选重跑**：若崩溃来自可修复的工程/数值缺陷（未归一化惩罚耦合全局尺度、缺少正定/条件数守护、未 clamp、精度/稳定性不足、实现细节错误等），下一轮应**针对崩溃根因给出明确修复**并把修复后的机制作为**新候选**提交（在 hypothesis/mechanism_design/research_notes 中写明：原崩溃点、修复内容、为何修复后不再触发、以及与原崩溃候选的本质关系），而不是把该机制直接写进 `do_not_repeat` 封死。
+3. **只有真正无法解决的算法内生缺陷才进 `do_not_repeat`**：仅当崩溃被证明是该机制数学结构的**内生、不可修复**后果（例如无论怎样归一化/守护都会在真实训练动力学下必然产生非正定协方差或发散，且给不出数学上自洽的稳定化改写）时，才允许写入 `do_not_repeat`，并必须附上具体数学/遥测依据说明「为什么不可修复」。
+4. **与 §5A 规则 2 的关系**：运行崩溃的候选不算「已证伪设计」；「修复崩溃后作为新候选重跑」属于合规的新候选路径，不受「已证伪设计不得换名复活」限制（但仍需通过 §3 的 A/B 独立性判据与 §5A 的机制级查重）。
 
 ## 6. Autonomous Scientific Discovery（自主科研决策权）
 
@@ -250,7 +259,7 @@
 - **独立实验与结果隔离**：Candidate A 与 Candidate B 分别进入 Controller 的实验流程，身份、分支、代码快照、产物目录和 Evidence 完全独立，严禁混淆身份或合并结果。Worker 不得继承另一个候选的测量结果来宣称自己的结果。
 - **知识闭环**：每轮研究在交付时都应完整呈现这条链路——
   **科学假设 → 数学推导 → 两个独立候选（A/B）→ 各自实现与测试 → 独立正式实验（由 Controller 执行）→ 机制解释（结合返回的真实 Gate/指标证据）→ 知识更新（通过 postmortem 与 `knowledge_contribution` 交付给 Controller 入库）→ 下一轮自主研究。**
-- 当任务包含上一阶段失败候选的复盘要求时（`kind == "evolve"`），必须在共享 postmortem 中如实整理（并在后续候选的 `knowledge_contribution` 中延续相关教训）：两个历史/失败候选的核心假设、数学设计与预期作用路径、修改的 H6 代码路径与精确父/子 commit 身份、协议/预算/seed 和 Evidence 引用、canonical metrics 与逐任务覆盖、机制是否真正激活及其计数证据、哪些假设被支持/被否定/仍无法判断、失败的具体机制层面原因与可复用发现、下一轮值得研究的问题（作为建议线索而非新硬菜单）。成功和失败都要沉淀为可复用知识，避免下一轮重走弯路。
+- 当任务包含上一阶段失败候选的复盘要求时（`kind == "evolve"`），必须在共享 postmortem 中如实整理（并在后续候选的 `knowledge_contribution` 中延续相关教训）：两个历史/失败候选的核心假设、数学设计与预期作用路径、修改的 H6 代码路径与精确父/子 commit 身份、协议/预算/seed 和 Evidence 引用、canonical metrics 与逐任务覆盖、机制是否真正激活及其计数证据、哪些假设被支持/被否定/仍无法判断、失败的具体机制层面原因与可复用发现、下一轮值得研究的问题（作为建议线索而非新硬菜单）。**若失败候选属于运行崩溃（`CANDIDATE_RUNTIME_ERROR`），按 §5B 只做运行崩溃归因（精确定位崩溃点与数值/工程根因），不得当作算法假设被证伪，也不得直接加入 `do_not_repeat`；应优先给出修复后重跑的方案（除非证明为不可修复的算法内生缺陷）。** 成功和失败都要沉淀为可复用知识，避免下一轮重走弯路。
 
 ## 8. Engineering Contract（工程契约入口）
 

@@ -5539,3 +5539,12 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   6. GPU 等待超时仅在「有 pending 且无在跑任务」时按 `last_progress` 计时（任务完成也算进展），避免刚释放卡的显存回收延迟造成误报。
 - **测试**：`test_parallel_runner` 新增 5 个调度池专项用例并全绿（11/11）：外部释放卡后 P3 在 P0 结束前于另一张卡启动（真补位）、多余卡锁立即归还、`max_concurrent` 与同卡不双占、瞬时失败重试不饿死且次数精确、致命崩溃 3.5s 内中止兄弟并退出 77 且零重试；`test_parallel_runner`+`test_candidate_runtime_crash`+`test_gpu_queue_check`+`test_research_continuity` 23/23 OK；pins 26 项刷新自检通过。
 - **部署（不打断在跑实验）**：`_controller_wt` detached → `0d4b0dac`；生产 `glial-bicyc/tools/autoresearch` 同步提交 `a08113ef`；未重启 Controller（`_harness_snapshot()` 仅在新候选建分支时读取磁盘，C059/C060 在途 commit 自带旧 runner 不受影响，`remote_runner.py` 不在 `_CRITICAL_PIN_PATHS` 不触发 prepromotion guard 误拦）。新调度池将从下一轮新候选（C061/C062）起生效。
+
+
+## 2026-12-26 19:55 — Worker 提示词新增 §5B：运行崩溃 ≠ 算法失败（归因与修复优先）
+
+- **动机**：C058（OSCC old-support cycle closure）因未归一化惩罚导致 434x 协方差轨迹爆炸与确定性 Cholesky 非正定崩溃（`CANDIDATE_RUNTIME_ERROR`），下一轮 Worker 将其当作「算法假设证伪」写入 `falsified_hypotheses` 并直接列入 `do_not_repeat`，转而设计 C059/C060 两个别的机制，没有先尝试修复崩溃后作为新候选重跑。用户要求补充规则：运行崩溃只做崩溃归因、不算算法失败，应优先修复崩溃后作为新候选重跑，仅真正不可修复的算法内生缺陷才进 `do_not_repeat`。
+- **改动**（`h6-worker-gate/protocol_generalization_worker_prompt.md`，23,988 字符，去尾换行 sha256 `71febc2a34564474d4cf822d725ad0d381393ee79c1a8c3147fb6cc717568879`）：
+  1. 新增 **§5B. Runtime Crash ≠ Algorithm Failure（运行崩溃归因与修复优先）**：① 只做运行崩溃归因（异常类型、traceback 最内层候选 frame、`file:line`、协议/task 边界、状态尺度/条件数/范数遥测），禁止仅凭崩溃写进 `falsified_hypotheses` 或描述为 Gate 失败（无 canonical metrics，`evidence_scope=none_crashed`）；② 可修复的工程/数值缺陷须针对根因明确修复并作为新候选重跑（写明原崩溃点、修复内容、为何不再触发、与原候选关系），不直接写进 `do_not_repeat`；③ 仅被证明为内生不可修复的算法缺陷才允许进 `do_not_repeat` 并附数学/遥测依据；④ 与 §5A 规则 2 的关系：运行崩溃候选不算「已证伪设计」，修复重跑不受「不得换名复活」限制（仍须过 §3 A/B 独立性与 §5A 机制级查重）。
+  2. §0.4 第 7 步 evolve postmortem 要求、§5A 硬规则 2、§7 复盘要求同步加入 §5B 交叉引用。
+- **同步**：3 个常驻自动化 `539764b5`(:00)/`9e8dc947`(:20)/`7044be3d`(:40) 逐字节更新（仅传 `id`/`prompt`，`ACTIVE` 与 `nextRunAt` 未顺延），归档 `research/audits/infra-v1/protocol_generalization_worker_prompt.md`。

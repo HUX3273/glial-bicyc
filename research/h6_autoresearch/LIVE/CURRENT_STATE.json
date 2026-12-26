@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b7cf3414f9ed4652a25f09ebe9a9e787836a9ccc",
- "candidate_direction": "Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi",
- "candidate_hypothesis": "The canonical BiCyC readout compares L2-normalised features with L2-normalised prototypes, so its quadratic form only evaluates the tangent block of the precision matrix; yet that precision is built from the stored RAW-feature covariance, whose radial component (feature-norm variance and radial-tangent covariance along the class mean direction) the readout never compares. In the parent metric that radial component enters the tangent block of the inverse as a Schur-complement term (the precision conditioned on the discarded radial coordinate), and boundary transport inflates it along a task chain (mean within-class trace P0 273.6->605.2, P3 325.8->1984.6 at 30ep). Replacing the stored covariance by its tangent projection Pi Sigma Pi (Pi = I - u u^T at the class mean direction) before the unchanged shrink_cov -> norm_cov -> inv pipeline gives the marginal tangent precision, preserves the tangent second moment exactly, and makes the old-class readout metric exactly invariant to radial covariance inflation, so terminal retention of transported old tasks is no longer eroded by norm drift.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,81 +41,31 @@
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C054",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C055",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T04:09:56Z",
+ "heartbeat_utc": "2026-12-26T04:12:26Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b7cf3414f9ed4652a25f09ebe9a9e787836a9ccc",
-      "updated_utc": "2026-12-26T04:09:32Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b7cf3414f9ed4652a25f09ebe9a9e787836a9ccc",
-      "updated_utc": "2026-12-26T04:09:32Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C054",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C055",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C054",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-26T04:09:32Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T04:09:32Z",
-    "candidate": "C054",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.3119285714285738,
-     "P0.d_A_last": 1.0599999999999987,
-     "P0.d_F_last": 0.370000000000001,
-     "P3.d_A_inc": 0.5655481590562879,
-     "P3.d_A_last": 1.3000000000000007,
-     "P3.d_F_last": 0.06999999999999851
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -159,9 +109,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T04:10:21Z",
+ "last_updated_utc": "2026-12-26T04:12:44Z",
  "last_verified_evidence_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
- "last_verified_live_commit": "a7942e743705785f3346e2f50a7e4f66134870ca",
+ "last_verified_live_commit": "e1eb01dff763aedb96921ff1118bef546b5d3e99",
  "last_verified_sync_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -172,8 +122,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17851,
- "snapshot_seq": 2273,
+ "snapshot_event_seq": 17857,
+ "snapshot_seq": 2274,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

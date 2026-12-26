@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T17:16:49Z
+Generated (snapshot): 2026-12-26T17:19:22Z
 
 ## Controller
 
@@ -13,15 +13,21 @@ Generated (snapshot): 2026-12-26T17:16:49Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T17:14:14Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T17:16:45Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `bfda93348ae7` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a82b2461366293f28062aa4dacb6af70bfb87153:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Recv failure: Connection was reset
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ed2eb42d01b9b8c7f7278e05f834eb67d772960:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c67260b415a71c685eaa8b3a07e01f164c4f5759:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ed2eb42d01b9b8c7f7278e05f834eb67d772960:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
  |
 
 ## Current candidate & experiment
@@ -38,14 +44,14 @@ Generated (snapshot): 2026-12-26T17:16:49Z
 | current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T17:12:47Z", "candidate": "C065", "decision_id": "D0076", "evidence_commit": "6463df648149d6a332751a6ed44c6f7d70d77e45", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4555119047619023, "P0.d_A_last": 1.2999999999999972, "P0.d_F_last": 1.5299999999999994, "P3.d_A_inc": 0.927049610692027, "P3.d_A_last": 1.5999999999999996, "P3.d_F_last": 0.34999999999999964}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `6463df648149` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C066 | 10ep | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c67260b415a71c685eaa8b3a07e01f164c |
+| A | True | 10EP | C066 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -157,22 +163,22 @@ Generated (snapshot): 2026-12-26T17:16:49Z
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 
-## Latest events (last 12 of 3945)
+## Latest events (last 12 of 3953)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18367 | 2026-12-26T17:12:48Z | CANDIDATE_ARCHIVED | C065 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18368 | 2026-12-26T17:12:57Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
-| 18369 | 2026-12-26T17:13:05Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
-| 18370 | 2026-12-26T17:13:35Z | LIVE_SYNC_VERIFIED | C065 | 10ep | None | SYNCED |
-| 18371 | 2026-12-26T17:14:32Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18372 | 2026-12-26T17:14:32Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18373 | 2026-12-26T17:16:02Z | RESEARCH_MEMORY_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
-| 18374 | 2026-12-26T17:16:12Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
 | 18375 | 2026-12-26T17:16:21Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
 | 18376 | 2026-12-26T17:16:43Z | LIVE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
 | 18377 | 2026-12-26T17:16:48Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
 | 18378 | 2026-12-26T17:16:49Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18379 | 2026-12-26T17:18:04Z | RESEARCH_MEMORY_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18380 | 2026-12-26T17:18:16Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
+| 18381 | 2026-12-26T17:18:26Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
+| 18382 | 2026-12-26T17:18:53Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18383 | 2026-12-26T17:18:53Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18384 | 2026-12-26T17:19:05Z | RESEARCH_MEMORY_SYNCED | C066 | 10ep | None | SYNCED |
+| 18385 | 2026-12-26T17:19:15Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
+| 18386 | 2026-12-26T17:19:22Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

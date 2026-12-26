@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T16:38:27Z
+Generated (snapshot): 2026-12-26T16:40:14Z
 
 ## Controller
 
@@ -13,47 +13,47 @@ Generated (snapshot): 2026-12-26T16:38:27Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-26T16:36:41Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T16:38:41Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `5aee41363c0a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 597789c5617952b662ef9b8ed6965dde9815459e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2ef84891c84d583b1747c10ec299672e531dded0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 299c6806537b6b7eb4c78439489798ee8dbc8050:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8bbc0274987d6b52d75c83c3801ba0e6e73f15eb:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C065** |
+| current_candidate | **C066** |
 | parent_candidate | C015 |
-| candidate_code_sha | `a2b55c392c626437f06307f33cab905424fbac75` |
-| direction / hypothesis | autonomous (open direction F): gradient-interference geometry at the shared feat / At LEBT-active tasks the routed stability anchor kd and the acquisition objective (CE + alpha*L_ac on the APG-routed feature view) both send gradients into the  |
+| candidate_code_sha | `0165607eed31c4cd35f2b40e906abdf78641bf65` |
+| direction / hypothesis | autonomous (open direction F): normalization-frame state hypothesis / The shared eval-mode feature frame of H6-AR is defined by the backbone's BatchNorm running statistics, whose default exponential estimator (momentum 0.1, effect |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T15:02:51Z", "candidate": "C064", "decision_id": "D0075", "evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.43095238095238386, "P0.d_A_last": 1.379999999999999, "P0.d_F_last": 1.67, "P3.d_A_inc": 0.8625726729840508, "P3.d_A_last": 1.6999999999999993, "P3.d_F_last": 0.5899999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `422c9cbb196b` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C065 | 10ep | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 299c6806537b6b7eb4c78439489798ee8d |
+| A | True | 10EP | C066 | 10ep | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8bbc0274987d6b52d75c83c3801ba0e6e7 |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `a2b55c392c62` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `a2b55c392c62` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `0165607eed31` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `0165607eed31` |  |
 
 ## Recent candidate outcomes
 
@@ -66,7 +66,7 @@ Generated (snapshot): 2026-12-26T16:38:27Z
 | C063 | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C064 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C065 | autonomous (open direction F): gradient-interference geometry at the shared feat | stage10_sync_pending | - | - | - |  |
-| C066 | autonomous (open direction F): normalization-frame state hypothesis | stage10_running | - | - | - |  |
+| C066 | autonomous (open direction F): normalization-frame state hypothesis | stage10_sync_pending | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -140,6 +140,7 @@ Generated (snapshot): 2026-12-26T16:38:27Z
 | C063 | 10ep | SYNCED | True | `aa7e018404ba` | 68 |
 | C064 | 10ep | SYNCED | True | `422c9cbb196b` | 68 |
 | C065 | 10ep | SYNC_PENDING | False | `None` | 68 |
+| C066 | 10ep | SYNC_PENDING | False | `None` | 68 |
 
 ## Recent gate decisions
 
@@ -156,22 +157,22 @@ Generated (snapshot): 2026-12-26T16:38:27Z
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 
-## Latest events (last 12 of 3763)
+## Latest events (last 12 of 3777)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18185 | 2026-12-26T16:37:00Z | CELL_COMPLETED | C065 | 10ep | P3_s0 | COMPLETED |
-| 18186 | 2026-12-26T16:37:00Z | STAGE_FINALIZED | C065 | 10ep | None | metrics_computed |
-| 18187 | 2026-12-26T16:37:01Z | STATE_TRANSITION | C065 | 10ep | None | ARCHIVING_10EP |
-| 18188 | 2026-12-26T16:37:01Z | EVIDENCE_GENERATING | C065 | 10ep | None | GENERATING |
-| 18189 | 2026-12-26T16:37:09Z | EVIDENCE_LOCAL_VALIDATED | C065 | 10ep | None | LOCAL_VALIDATED |
-| 18190 | 2026-12-26T16:37:38Z | EVIDENCE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
-| 18191 | 2026-12-26T16:37:38Z | EVIDENCE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
-| 18192 | 2026-12-26T16:37:48Z | EVIDENCE_GENERATING | C065 | 10ep | None | GENERATING |
-| 18193 | 2026-12-26T16:37:57Z | EVIDENCE_LOCAL_VALIDATED | C065 | 10ep | None | LOCAL_VALIDATED |
-| 18194 | 2026-12-26T16:38:14Z | LIVE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
-| 18195 | 2026-12-26T16:38:27Z | EVIDENCE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
-| 18196 | 2026-12-26T16:38:27Z | EVIDENCE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
+| 18199 | 2026-12-26T16:39:17Z | STATE_TRANSITION | C065 | 10ep | None | RUNNING_10EP |
+| 18200 | 2026-12-26T16:39:17Z | STATE_TRANSITION | C065 | 10ep | None | FINALIZING_10EP |
+| 18201 | 2026-12-26T16:39:17Z | CELL_COMPLETED | C066 | 10ep | P0_s0 | COMPLETED |
+| 18202 | 2026-12-26T16:39:17Z | CELL_COMPLETED | C066 | 10ep | P3_s0 | COMPLETED |
+| 18203 | 2026-12-26T16:39:17Z | STAGE_FINALIZED | C066 | 10ep | None | metrics_computed |
+| 18204 | 2026-12-26T16:39:18Z | STATE_TRANSITION | C066 | 10ep | None | ARCHIVING_10EP |
+| 18205 | 2026-12-26T16:39:18Z | EVIDENCE_GENERATING | C066 | 10ep | None | GENERATING |
+| 18206 | 2026-12-26T16:39:26Z | EVIDENCE_LOCAL_VALIDATED | C066 | 10ep | None | LOCAL_VALIDATED |
+| 18207 | 2026-12-26T16:39:56Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18208 | 2026-12-26T16:39:56Z | EVIDENCE_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
+| 18209 | 2026-12-26T16:40:06Z | EVIDENCE_GENERATING | C065 | 10ep | None | GENERATING |
+| 18210 | 2026-12-26T16:40:14Z | EVIDENCE_LOCAL_VALIDATED | C065 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

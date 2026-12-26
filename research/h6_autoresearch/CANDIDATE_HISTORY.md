@@ -57,5 +57,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C048 | C015 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | `8e809b25315a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C048.md | `18a9081afea9` |
 | C049 | C015 | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column | stage10_failed | `011f30d245cc` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C049.md | `eb80ab8cc431` |
 | C050 | C015 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_failed | `0a743e5134d4` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C050.md | `ebd23dd4383d` |
-| C051 | C015 | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp | stage30_running | `8093fe68a0ed` | STAGE_PASSED | - | - | knowledge_archive/C051.md | `59dbf8cbee09` |
+| C051 | C015 | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp | stage30_failed | `8093fe68a0ed` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C051.md | `59dbf8cbee09` |
 | C052 | C015 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | `05d40a109505` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C052.md | `7b5d93e7631a` |

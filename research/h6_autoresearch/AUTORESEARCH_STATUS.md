@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T17:34:37Z
+Generated (snapshot): 2026-12-26T17:35:04Z
 
 ## Controller
 
@@ -13,21 +13,15 @@ Generated (snapshot): 2026-12-26T17:34:37Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T17:31:46Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T17:34:46Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `bfda93348ae7` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 33584181b15f9fd1c4cfa4565a61e45e4aa5c4f2:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0c942ca4fc487c98f81e474d7eb06ab34d624a8b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 33584181b15f9fd1c4cfa4565a61e45e4aa5c4f2:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0c942ca4fc487c98f81e474d7eb06ab34d624a8b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -163,13 +157,10 @@ fatal: the remote end hung up unexpectedly
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 | D0077 | 2026-12-26T17:32:46Z | C066 | 10ep | ALGORITHM_GATE_FAILED | 0 | `42d4401da645` |
 
-## Latest events (last 12 of 4018)
+## Latest events (last 12 of 4021)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18440 | 2026-12-26T17:32:46Z | CELL_ARCHIVED | C066 | 10ep | P3_s0 | ARCHIVED |
-| 18441 | 2026-12-26T17:32:46Z | GATE_EVALUATED | C066 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18442 | 2026-12-26T17:32:46Z | DECISION_RECORDED | C066 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18443 | 2026-12-26T17:32:46Z | GATE_FAILED | C066 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18444 | 2026-12-26T17:32:47Z | STATE_TRANSITION | C066 | 10ep | None | EVALUATING_10EP_GATE |
 | 18445 | 2026-12-26T17:32:47Z | STATE_TRANSITION | C066 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -179,6 +170,9 @@ fatal: the remote end hung up unexpectedly
 | 18449 | 2026-12-26T17:34:33Z | STATE_TRANSITION | C066 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 18450 | 2026-12-26T17:34:33Z | CANDIDATE_CREATED | C067 | 10ep | None | created |
 | 18451 | 2026-12-26T17:34:37Z | EVOLVE_TASK_QUEUED | C067 | 10ep | None | WAITING |
+| 18452 | 2026-12-26T17:35:23Z | RESEARCH_MEMORY_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
+| 18453 | 2026-12-26T17:35:25Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
+| 18454 | 2026-12-26T17:35:45Z | RESEARCH_MEMORY_SYNCED | C067 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

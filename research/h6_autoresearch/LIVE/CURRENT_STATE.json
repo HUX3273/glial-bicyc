@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T01:52:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+    "updated_utc": "2026-12-26T02:44:10Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,24 +58,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T01:52:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+    "updated_utc": "2026-12-26T02:44:10Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8f3c01f30a1af91b6de4fd4f48c1dfd9078a504b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "RUNNING_30EP",
+ "controller_status": "ARCHIVING_30EP",
  "current_candidate": "C051",
- "current_cell_status": "RUNNING",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8f3c01f30a1af91b6de4fd4f48c1dfd9078a504b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T02:42:20Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-26T02:43:50Z",
  "lanes": {
   "A": {
    "cells": {
@@ -114,9 +114,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T01:52:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+      "updated_utc": "2026-12-26T02:44:10Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -126,17 +126,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T01:52:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+      "updated_utc": "2026-12-26T02:44:10Z"
      }
     }
    },
-   "completed_cells": 0,
+   "completed_cells": 2,
    "current_candidate": "C051",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "30ep",
    "enabled": true,
    "error": null,
@@ -204,9 +204,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-26T02:42:44Z",
+ "last_updated_utc": "2026-12-26T02:44:11Z",
  "last_verified_evidence_commit": "59dbf8cbee0927ba25c094f09baeb094b3be84f4",
- "last_verified_live_commit": "5bf72bf7e33a31c95810d30e49d34485d859b742",
+ "last_verified_live_commit": "f3cd7bbe1a9e8f159d762a6b22787a489d98cc2a",
  "last_verified_sync_commit": "59dbf8cbee0927ba25c094f09baeb094b3be84f4",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -217,8 +217,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17772,
- "snapshot_seq": 2226,
+ "snapshot_event_seq": 17778,
+ "snapshot_seq": 2227,
  "stage_seed_policy": {
   "10ep": [
    0

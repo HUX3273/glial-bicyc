@@ -12,18 +12,17 @@
 - C060 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
 - C061 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=58969ef08ad1 | 因果: A_g and D_g must be gated in the same consolidated old-spa | 干预: LEBTController.build() routing basis for the A-map: U_new (and | 变化: U_new := U_old => v_new = v_old, ca_new = ca_old
 - C062 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
-- C063 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
-- C064 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
+- C063 [stage10_running|-] sha=25ec89a9a704 | 因果: Bounding the backbone's per-task parameter-space displacem | 干预: Backbone parameter optimization in bicyc_apg.train_backbone: a | 变化: Add L_DRA(theta) = (rho/2) ||theta - theta^(t)||
+- C064 [stage10_running|-] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C060] C060 VMWB hypothesis ('replacing pooled unflipped+flipped newborn moments with view-matched mu* = mean(F0), cov* = 0.5*(Cov(F0)+Co
-- [C060] C059 PGST hypothesis ('adding a gauge-free centred trace-normalised Gram shape penalty w=2.0 on A_map(old_means) during boundary r
-- [C060] Do not repeat C059-style gauge-free Gram shape penalties on A_g(old_means) in boundary refit or C060-style newborn moment-estimato
-- [C060] Do not repeat boundary adapter LR dose cuts (C057), raw cycle-closure penalties on stored Gaussian probes (C058), QMC pushforward
+- [C061] C061 RRB hypothesis (gating A_g in U_new:=U_old restores spectral reciprocity and reduces per-hop prototype misalignment and cross
+- [C061] C062 ACB hypothesis (unit-sphere class-centre scatter S_b^ang for U_old removes per-class radial norm heterogeneity and lifts cove
+- [C061] Do not repeat C061's U_new:=U_old reciprocal routing basis or C062's unit-sphere class-centre scatter basis for U_old.
+- [C061] Do not repeat the falsified spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covaria
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C060] Does restoring A/D spectral reciprocity (C061: U_new := U_old, ca_new = ca_old, W_cyc_new = W_cyc) make the cycle A_g(D_g(x)) = x
-- [C060] Does building U_old from the unit-sphere class-centre scatter S_b^ang (C062) actually remove basis rotation from per-class norm he
+- [C061] What is the actual per-task backbone parameter drift in H6-AR, and does it compound across tasks / grow with epochs per task?
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

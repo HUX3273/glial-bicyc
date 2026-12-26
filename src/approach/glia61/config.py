@@ -358,7 +358,8 @@ def candidate_h6_config(name: str):
                       use_soft_spectral_mask=True,
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
-                      use_apg_support_refresh=True),
+                      use_apg_support_refresh=True,
+                      use_normalized_center_basis=True),
     }
     if key not in table:
         raise ValueError(

@@ -828,6 +828,8 @@ class LEBTController(torch.nn.Module):
                     _covs = appr.covs_raw[:n_old].detach().float()
                     _disc = _hooks.discriminative_old_basis(_centres, covs=_covs)
                     _basis_geometry = "whitened_centers_fisher"
+                    if bool(getattr(_cfg, "use_normalized_center_basis", False)):
+                        _basis_geometry = "normalized_center_scatter"
                 elif _cfg.spectral_basis_mode == "mahalanobis_predictive_fisher":
                     # C016: sensitivity of the exact BiCyc Mahalanobis readout.
                     # Its precision matrices are already regularized for eval; use them
@@ -860,6 +862,33 @@ class LEBTController(torch.nn.Module):
         if _disc is not None:
             U_old, e_old = _disc[0], _disc[1]
             _basis_src = _cfg.spectral_basis_mode
+        # ---- C062 telemetry: unit-sphere class-centre routing basis ----------
+        # Diagnostic only.  Records (a) the coefficient of variation of the stored
+        # class-mean norms (the radial heterogeneity that the raw Euclidean S_b
+        # scatter weights by squared norm while the normalised readout discards),
+        # and (b) how far the raw Euclidean scatter eigenbasis is from the
+        # normalised-centre basis actually used (mean over raw-basis columns of
+        # the max |cosine| with the active U_old).
+        _c062_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _c062_on = bool(_c062_cfg is not None
+                        and getattr(_c062_cfg, "use_normalized_center_basis", False)
+                        and _disc is not None)
+        _c062_norm_cv = None
+        _c062_basis_overlap = None
+        if _c062_on:
+            try:
+                _c062_c = appr.means[:n_old].detach().float()
+                _c062_norms = _c062_c.norm(dim=1).clamp_min(1e-8)
+                _c062_norm_cv = float(_c062_norms.std(unbiased=False) / _c062_norms.mean())
+                _c062_zc = _c062_c - _c062_c.mean(0, keepdim=True)
+                _c062_sb = (_c062_zc.t() @ _c062_zc) / float(max(1, n_old))
+                _c062_sb = 0.5 * (_c062_sb + _c062_sb.t())
+                _c062_ur = torch.linalg.eigh(_c062_sb)[1].flip(1)
+                _c062_cos = (_c062_ur.t() @ U_old.detach().float()).abs()
+                _c062_basis_overlap = float(_c062_cos.max(dim=1).values.mean())
+            except Exception:
+                _c062_norm_cv = None
+                _c062_basis_overlap = None
         # R76: persist the old-space spectrum so a readiness statistic can be
         # tested from logs instead of requiring a new instrumented run.
         self._e_old = e_old.detach().clone()
@@ -1154,6 +1183,9 @@ class LEBTController(torch.nn.Module):
             "e_old_top5": [float(x) for x in e_old[:5]],
             "old_basis_src": _basis_src,
             "old_basis_geometry": _basis_geometry,
+            "c062_normalized_center_basis": bool(_c062_on),
+            "c062_mean_norm_cv": _c062_norm_cv,
+            "c062_norm_vs_raw_basis_overlap": _c062_basis_overlap,
             "old_basis_rank": int((e_old > 0).sum().item()),
             "old_basis_entropy": float(
                 -(e_old.clamp_min(1e-12) * e_old.clamp_min(1e-12).log()).sum()
@@ -2303,7 +2335,9 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched"):
+                    "c023_angular_dose_matched",
+                    "c062_normalized_center_basis", "c062_mean_norm_cv",
+                    "c062_norm_vs_raw_basis_overlap"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.

@@ -147,6 +147,16 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C062: angular (unit-sphere) class-centre routing basis.  The canonical H6-AR
+    # readout compares L2-normalised features to L2-normalised stored class means
+    # (is_normalization=True: F.normalize(features) - F.normalize(self.means)),
+    # while the old-space routing basis U_old is the eigenbasis of the raw
+    # Euclidean class-mean scatter S_b, which weights classes by squared mean
+    # norm.  Normalising each stored class centre before centring builds the
+    # routing basis in the readout's own unit-sphere geometry.  Off by default ->
+    # parent arithmetic is bit-identical.
+    use_normalized_center_basis: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
@@ -732,6 +742,15 @@ class DiscriminativeSpectralRouter(nn.Module):
                     s_w = s_w + (d_w.transpose(0, 1) @ d_w) / max(B, 1)
                 scatter = s_b - self.cfg.sb_within_alpha * s_w
             else:
+                # C062: the canonical readout compares L2-normalised features to
+                # L2-normalised stored class means (is_normalization=True), so the
+                # discriminative class-centre scatter belongs on the unit sphere:
+                # normalise every stored class centre before centring, removing the
+                # per-class norm heterogeneity (which grows with transport hops)
+                # from the routing basis.  Flag off -> verbatim parent arithmetic.
+                if getattr(self.cfg, "use_normalized_center_basis", False):
+                    zf = F.normalize(zf, p=2, dim=-1, eps=1e-8)
+                    zc = zf - zf.mean(dim=0, keepdim=True)
                 scatter = (zc.transpose(0, 1) @ zc) / max(B, 1)
             evals, evecs = safe_sym_eigh(scatter, eps=1e-6)
             if self.cfg.use_adaptive_rank:

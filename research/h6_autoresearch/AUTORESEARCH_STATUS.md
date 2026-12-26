@@ -5,53 +5,53 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T14:59:34Z
+Generated (snapshot): 2026-12-26T15:02:50Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T14:57:34Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-26T15:00:34Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e21d84dcc526` |
+| last_verified_live_commit (previous) | `0f06653a21e2` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C063** |
+| current_candidate | **C064** |
 | parent_candidate | C015 |
-| candidate_code_sha | `25ec89a9a704e3b3f77e9a18cecd8b865737e5f3` |
-| direction / hypothesis | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor / H6-AR has no parameter-space stability channel: every stability mechanism (routed bidirectional distillation anchor, LEBT spectral gates P_A/P_D, APG old-class  |
+| candidate_code_sha | `8a7d44ee8efddfcb657e25663abad41c904ec1bd` |
+| direction / hypothesis | autonomous (stability-plasticity temporal allocation audit); assigned direction_ / H6-AR's LEBT-era acquisition (peak) deficit is a within-task temporal allocation problem: the routed bidirectional distillation anchor is applied at constant re |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T14:57:44Z", "candidate": "C063", "decision_id": "D0074", "evidence_commit": "aa7e018404baa42707719e428e362db826120483", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.44653174603174506, "P0.d_A_last": 1.3599999999999994, "P0.d_F_last": 1.6899999999999995, "P3.d_A_inc": 0.8918674006162384, "P3.d_A_last": 1.6600000000000001, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
-| last_verified_evidence_commit | `aa7e018404ba` |
+| evidence_sync_status | **REMOTE_VERIFIED** |
+| last_verified_evidence_commit | `422c9cbb196b` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C063 | 10ep | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
+| A | True | 10EP | C064 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `25ec89a9a704` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `25ec89a9a704` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `8a7d44ee8efd` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `8a7d44ee8efd` |  |
 
 ## Recent candidate outcomes
 
@@ -136,6 +136,7 @@ Generated (snapshot): 2026-12-26T14:59:34Z
 | C061 | 10ep | SYNCED | True | `f1c5d95d6a5f` | 67 |
 | C062 | 10ep | SYNCED | True | `2fb35a5cbee0` | 67 |
 | C063 | 10ep | SYNCED | True | `aa7e018404ba` | 68 |
+| C064 | 10ep | SYNCED | True | `422c9cbb196b` | 68 |
 
 ## Recent gate decisions
 
@@ -152,22 +153,22 @@ Generated (snapshot): 2026-12-26T14:59:34Z
 | D0073 | 2026-12-26T13:31:40Z | C061 | 10ep | ALGORITHM_GATE_FAILED | 5 | `f1c5d95d6a5f` |
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 
-## Latest events (last 12 of 3705)
+## Latest events (last 12 of 3715)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18127 | 2026-12-26T14:56:55Z | EVIDENCE_LOCAL_VALIDATED | C063 | 10ep | None | LOCAL_VALIDATED |
-| 18128 | 2026-12-26T14:57:44Z | EVIDENCE_REMOTE_VERIFIED | C063 | 10ep | None | REMOTE_VERIFIED |
-| 18129 | 2026-12-26T14:57:44Z | EVIDENCE_ARCHIVED | C063 | 10ep | None | ARCHIVED |
-| 18130 | 2026-12-26T14:57:44Z | CELL_ARCHIVED | C063 | 10ep | P0_s0 | ARCHIVED |
-| 18131 | 2026-12-26T14:57:44Z | CELL_ARCHIVED | C063 | 10ep | P3_s0 | ARCHIVED |
-| 18132 | 2026-12-26T14:57:44Z | GATE_EVALUATED | C063 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18133 | 2026-12-26T14:57:44Z | DECISION_RECORDED | C063 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18134 | 2026-12-26T14:57:44Z | GATE_FAILED | C063 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18135 | 2026-12-26T14:57:44Z | STATE_TRANSITION | C063 | 10ep | None | EVALUATING_10EP_GATE |
-| 18136 | 2026-12-26T14:57:44Z | STATE_TRANSITION | C063 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18137 | 2026-12-26T14:57:44Z | CANDIDATE_ARCHIVED | C063 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18138 | 2026-12-26T14:58:44Z | RESEARCH_MEMORY_SYNCED | C063 | 10ep | None | SYNCED |
+| 18139 | 2026-12-26T15:02:03Z | STATE_TRANSITION | C063 | 10ep | None | ERROR_RECOVERY |
+| 18140 | 2026-12-26T15:02:03Z | STATE_TRANSITION | C063 | 10ep | None | RUNNING_10EP |
+| 18141 | 2026-12-26T15:02:03Z | STATE_TRANSITION | C063 | 10ep | None | FINALIZING_10EP |
+| 18142 | 2026-12-26T15:02:03Z | CELL_COMPLETED | C064 | 10ep | P0_s0 | COMPLETED |
+| 18143 | 2026-12-26T15:02:03Z | CELL_COMPLETED | C064 | 10ep | P3_s0 | COMPLETED |
+| 18144 | 2026-12-26T15:02:03Z | STAGE_FINALIZED | C064 | 10ep | None | metrics_computed |
+| 18145 | 2026-12-26T15:02:03Z | STATE_TRANSITION | C064 | 10ep | None | ARCHIVING_10EP |
+| 18146 | 2026-12-26T15:02:03Z | EVIDENCE_GENERATING | C064 | 10ep | None | GENERATING |
+| 18147 | 2026-12-26T15:02:11Z | EVIDENCE_LOCAL_VALIDATED | C064 | 10ep | None | LOCAL_VALIDATED |
+| 18148 | 2026-12-26T15:02:50Z | EVIDENCE_REMOTE_VERIFIED | C064 | 10ep | None | REMOTE_VERIFIED |
 
 ## Next planned transition / notes
 

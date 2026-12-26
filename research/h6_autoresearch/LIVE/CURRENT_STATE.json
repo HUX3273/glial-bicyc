@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
- "candidate_direction": "autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor",
- "candidate_hypothesis": "H6-AR has no parameter-space stability channel: every stability mechanism (routed bidirectional distillation anchor, LEBT spectral gates P_A/P_D, APG old-class projector, QMC-GC Gaussian transport) lives in feature/state space, so the backbone's per-task weight displacement is unconstrained and grows with the number of optimizer steps per task (190 at 10ep vs 570 at 30ep). Because each boundary transport map A_g is fitted on current-task paired features and must extrapolate to the stored old-class Gaussian support, compounding backbone drift increases off-support transport error at every hop and is the driver of the 30ep coverage collapse. A self-calibrated quadratic anchor on backbone parameters whose reference radius is the observed relative drift of the immediately preceding task (L_DRA = rho/2 * ||theta - theta^(t)||^2 / d_t, d_t = r_t ||theta^(t)||, rho = 0.5) bounds the drift-growth ratio without any absolute radius, task index or protocol constant, reducing per-boundary frame change and transport extrapolation error while keeping sub-reference drift cheap.",
+ "candidate_code_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
+ "candidate_direction": "autonomous (stability-plasticity temporal allocation audit); assigned direction_",
+ "candidate_hypothesis": "H6-AR's LEBT-era acquisition (peak) deficit is a within-task temporal allocation problem: the routed bidirectional distillation anchor is applied at constant relative strength from the first optimizer step of each task, when the backbone still equals old_model, the distiller/adapter MLPs are freshly random, and the learning rate is at its largest. The KD feature gradient therefore competes with the new-task CE gradient exactly during the high-LR acquisition phase, producing negative peak (diag) deltas on LEBT-era tasks (C051 30ep P0 t5..t9 all negative; newest tasks P0 t9 -2.0 and P3 t19 -2.6 at 10ep have no forgetting component). Scaling the whole routed KD term by a parameter-free linear epoch ramp m(e) = 0.5 + 0.5*e/(N-1) (half strength at epoch 0, full strength at the final epoch) separates acquisition (early, low anchor weight) from consolidation (late, full anchor weight) in time rather than space, leaves the end-of-task consolidated state identical to the parent, and is protocol-generic because it is defined on the epoch fraction.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
-    "updated_utc": "2026-12-26T14:57:44Z"
+    "state": "COMPLETED",
+    "trial_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
+    "updated_utc": "2026-12-26T15:02:03Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
-    "updated_utc": "2026-12-26T14:57:44Z"
+    "state": "COMPLETED",
+    "trial_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
+    "updated_utc": "2026-12-26T15:02:03Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "f60308520627495da46da350da5c5e87",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C063",
- "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C064",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T15:00:34Z",
+ "evidence_sync_status": "REMOTE_VERIFIED",
+ "heartbeat_utc": "2026-12-26T15:02:35Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
-      "updated_utc": "2026-12-26T14:57:44Z"
+      "state": "COMPLETED",
+      "trial_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
+      "updated_utc": "2026-12-26T15:02:03Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,48 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
-      "updated_utc": "2026-12-26T14:57:44Z"
+      "state": "COMPLETED",
+      "trial_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
+      "updated_utc": "2026-12-26T15:02:03Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C063",
+   "current_candidate": "C064",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C063",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-26T14:57:44Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T14:57:44Z",
-    "candidate": "C063",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.44653174603174506,
-     "P0.d_A_last": 1.3599999999999994,
-     "P0.d_F_last": 1.6899999999999995,
-     "P3.d_A_inc": 0.8918674006162384,
-     "P3.d_A_last": 1.6600000000000001,
-     "P3.d_F_last": 0.4399999999999995
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C058",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -159,10 +136,10 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T15:00:35Z",
- "last_verified_evidence_commit": "aa7e018404baa42707719e428e362db826120483",
- "last_verified_live_commit": "e21d84dcc526c5dbfc6e227d084d34da86aa4d63",
- "last_verified_sync_commit": "aa7e018404baa42707719e428e362db826120483",
+ "last_updated_utc": "2026-12-26T15:02:51Z",
+ "last_verified_evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
+ "last_verified_live_commit": "0f06653a21e24848e8b5450bddd932e8db69b3d2",
+ "last_verified_sync_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -172,8 +149,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18138,
- "snapshot_seq": 2511,
+ "snapshot_event_seq": 18148,
+ "snapshot_seq": 2512,
  "stage_seed_policy": {
   "10ep": [
    0

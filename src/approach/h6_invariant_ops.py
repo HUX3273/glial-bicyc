@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C065 (FGC): feature-level gradient-conflict projection between the
+    # acquisition objective (CE + alpha*L_ac on the APG-routed feature view)
+    # and the routed stability anchor kd.  When enabled (H6-AR only) the
+    # per-sample component of d(kd)/dz that opposes d(acq)/dz is removed by a
+    # PCGrad-style orthogonal projection, realised as the linear loss term
+    # <stopgrad(corr), z>.  Appended last to preserve positional layout;
+    # default off keeps every other variant bit-identical to its parent.
+    use_feature_grad_conflict_projection: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

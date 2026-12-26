@@ -47,6 +47,7 @@ from approach.h6_invariant_ops import (
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
+from approach.h6_c065_fgc import FGCTracker
 
 
 _FUSION_TO_BASE = {
@@ -177,6 +178,15 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C065 (FGC): per-task tracker for the feature-level gradient-conflict
+        # projection.  Created only when H6-AR enables the flag; inert otherwise.
+        if (self._h6_cfg is not None
+                and bool(getattr(self._h6_cfg, "use_feature_grad_conflict_projection", False))):
+            self._h6_fgc_tracker = FGCTracker()
+        else:
+            self._h6_fgc_tracker = None
+        self._h6_fgc_raw_features = None
+        self._h6_fgc_features_cls = None
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -209,10 +219,31 @@ class Appr(LEBTAppr, APGAppr):
                 diag_path=os.environ.get("GLIA_PGQ_DIAG_PATH", ""),
                 eval_diag_path=os.environ.get("GLIA_PGQ_EVAL_DIAG_PATH", ""))
 
+    def _route_features(self, features, t, P_np):
+        """C065: remember this batch's raw feature tensor and APG-routed view.
+
+        ``bicyc_lebt._distill_routed`` needs the gradient of the acquisition
+        objective (CE + alpha*L_ac) with respect to the raw feature tensor to
+        project the routed stability gradient away from it.  The stashed
+        references are read only when the H6-AR conflict-projection flag is on
+        and are cleared after use; for every other variant this method is the
+        parent implementation plus two reference assignments.
+        """
+        out = super()._route_features(features, t, P_np)
+        self._h6_fgc_raw_features = features
+        if isinstance(out, tuple) and len(out) > 0:
+            self._h6_fgc_features_cls = out[0]
+        else:
+            self._h6_fgc_features_cls = features
+        return out
+
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
+        _fgc_tracker = getattr(self, "_h6_fgc_tracker", None)
+        if _fgc_tracker is not None:
+            _fgc_tracker.reset()
         super().pre_train_process(t, trn_loader)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
@@ -418,6 +449,28 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        _fgc_tracker = getattr(self, "_h6_fgc_tracker", None)
+        if _fgc_tracker is not None:
+            _fgc_summ = _fgc_tracker.summary()
+            self._apg_emit({
+                "event": "h6_c065_fgc",
+                "phase": "task_end",
+                "task": int(t),
+                "lebt_active": bool(getattr(self, "lebt_active", False)),
+                "calls": int(_fgc_summ["calls"]),
+                "samples": int(_fgc_summ["samples"]),
+                "conflict_samples": int(_fgc_summ["conflict_samples"]),
+                "conflict_batches": int(_fgc_summ["conflict_batches"]),
+                "conflict_sample_fraction": float(_fgc_summ["conflict_sample_fraction"]),
+                "conflict_batch_fraction": float(_fgc_summ["conflict_batch_fraction"]),
+                "cosine_mean": _fgc_summ["cosine_mean"],
+                "cosine_conflict_mean": _fgc_summ["cosine_conflict_mean"],
+                "removed_frac_mean": _fgc_summ["removed_frac_mean"],
+                "removed_frac_conflict_mean": _fgc_summ["removed_frac_conflict_mean"],
+                "stab_norm_mean": _fgc_summ["stab_norm_mean"],
+                "corr_norm_mean": _fgc_summ["corr_norm_mean"],
+                "skipped": int(_fgc_summ["skipped"]),
+            })
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

@@ -62,6 +62,7 @@ from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
+from approach.h6_c065_fgc import apply_feature_conflict_projection
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
@@ -1221,7 +1222,38 @@ class Appr(OfficialAppr):
         if L_engram is not None:
             kd = kd + ctl.ecaf_leng * L_engram
         ctl.log_cycle(r_new, r_old)
-        return base_loss + kd, kd
+        # C065 (FGC): feature-level gradient-conflict projection between the
+        # acquisition objective and the routed stability anchor.  H6-AR only
+        # (flag off -> the parent loss is returned untouched).  g_acq is the
+        # gradient of CE + alpha*L_ac on the APG-routed feature view, g_stab the
+        # gradient of the routed KD term; the conflicting component of g_stab
+        # is removed per sample through the linear term <stopgrad(c), z_new>,
+        # whose gradient w.r.t. z_new is exactly c.
+        _fgc_total = base_loss + kd
+        _fgc_hooks = getattr(self, "_h6_hooks", None)
+        _fgc_cfg = getattr(_fgc_hooks, "cfg", None) if _fgc_hooks is not None else None
+        if (_fgc_cfg is not None
+                and bool(getattr(_fgc_cfg, "use_feature_grad_conflict_projection", False))):
+            _fgc_trk = getattr(self, "_h6_fgc_tracker", None)
+            _fgc_corr, _fgc_stats = apply_feature_conflict_projection(
+                base_loss=base_loss,
+                kd=kd,
+                z_new=z_new,
+                raw_features=getattr(self, "_h6_fgc_raw_features", None),
+                features_cls=getattr(self, "_h6_fgc_features_cls", None),
+                alpha=float(getattr(self, "alpha", 0.0)),
+                beta=float(getattr(self, "beta", 1.0)),
+                loss_ac_fn=loss_ac,
+            )
+            if _fgc_corr is not None:
+                _fgc_total = _fgc_total + _fgc_corr
+                if _fgc_trk is not None:
+                    _fgc_trk.observe(_fgc_stats)
+            elif _fgc_trk is not None:
+                _fgc_trk.note_skip()
+            self._h6_fgc_raw_features = None
+            self._h6_fgc_features_cls = None
+        return _fgc_total, kd
 
     def _adapt_routed(self, t, trn_loader, val_loader):
         """Official adapt_distributions with the adapter routed through A_g (old -> new)."""

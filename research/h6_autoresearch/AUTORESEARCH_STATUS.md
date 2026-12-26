@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T11:43:47Z
+Generated (snapshot): 2026-12-26T11:45:58Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T11:43:47Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T11:41:50Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T11:43:50Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `b3a6b4c20b5c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `da5e27f871b2` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -149,13 +149,10 @@ Generated (snapshot): 2026-12-26T11:43:47Z
 | D0070 | 2026-12-26T11:26:00Z | C059 | 10ep | ALGORITHM_GATE_FAILED | 5 | `ca4a0818b08d` |
 | D0071 | 2026-12-26T11:42:40Z | C060 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1458e54ab404` |
 
-## Latest events (last 12 of 3608)
+## Latest events (last 12 of 3611)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18030 | 2026-12-26T11:42:40Z | GATE_EVALUATED | C060 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18031 | 2026-12-26T11:42:40Z | DECISION_RECORDED | C060 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18032 | 2026-12-26T11:42:40Z | GATE_FAILED | C060 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18033 | 2026-12-26T11:42:40Z | STATE_TRANSITION | C060 | 10ep | None | EVALUATING_10EP_GATE |
 | 18034 | 2026-12-26T11:42:40Z | STATE_TRANSITION | C060 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18035 | 2026-12-26T11:42:40Z | CANDIDATE_ARCHIVED | C060 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -165,6 +162,9 @@ Generated (snapshot): 2026-12-26T11:43:47Z
 | 18039 | 2026-12-26T11:43:45Z | STATE_TRANSITION | C060 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 18040 | 2026-12-26T11:43:45Z | CANDIDATE_CREATED | C061 | 10ep | None | created |
 | 18041 | 2026-12-26T11:43:47Z | EVOLVE_TASK_QUEUED | C061 | 10ep | None | WAITING |
+| 18042 | 2026-12-26T11:44:33Z | RESEARCH_MEMORY_SYNCED | C061 | 10ep | None | SYNCED |
+| 18043 | 2026-12-26T11:44:34Z | EVOLVE_TASK_WAITING | C061 | 10ep | None | WAITING |
+| 18044 | 2026-12-26T11:45:58Z | LIVE_SYNC_VERIFIED | C061 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

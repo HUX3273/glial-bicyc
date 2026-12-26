@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:23:57Z
+Generated (snapshot): 2026-12-26T00:26:06Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T00:23:57Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-26T00:23:41Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T00:25:11Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `1c745549d577` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `cfca57ea282a` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eacdf4950d73e99421da56bef8e62c415ec8eb00:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
 fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
@@ -141,11 +141,10 @@ fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
 | D0058 | 2026-12-25T22:36:37Z | C048 | 10ep | ALGORITHM_GATE_FAILED | 1 | `18a9081afea9` |
 | D0059 | 2026-12-25T22:52:08Z | C047 | 10ep | ALGORITHM_GATE_FAILED | 5 | `6e7f05e4aabe` |
 
-## Latest events (last 12 of 3205)
+## Latest events (last 12 of 3206)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17627 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P0_s0 | RUNNING |
 | 17628 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P3_s0 | QUEUED |
 | 17629 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P3_s0 | RUNNING |
 | 17630 | 2026-12-25T23:59:48Z | STAGE_STARTED | C050 | 10ep | None | RUNNING |
@@ -157,6 +156,7 @@ fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
 | 17636 | 2026-12-26T00:19:22Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
 | 17637 | 2026-12-26T00:20:40Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
 | 17638 | 2026-12-26T00:22:19Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
+| 17639 | 2026-12-26T00:26:06Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -38,6 +38,9 @@
   },
   "evidence_policy": {
     "branch": "autoresearch-evidence",
+    "continue_when_github_blocked": true,
+    "deferred_sync_max_backoff_seconds": 900,
+    "deferred_sync_retry_seconds": 30,
     "mandatory_stages": [
       "10ep",
       "30ep",
@@ -46,9 +49,9 @@
     "require_remote_readback": true,
     "retry_sleep_seconds": 10,
     "root": "research/h6_autoresearch/candidates",
-    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle and pushes it to the evidence branch, reads it back from GitHub for content verification, and records remote commit + status in the lifecycle ledger. A stage cannot advance until sync is verified; failures retry and show SYNC_PENDING.",
+    "rule": "Every stage end (pass or fail) exports a complete versioned evidence bundle, validates it and commits it to the local evidence branch, then pushes it to GitHub and reads it back for content verification. A stage cannot advance until its evidence bundle is validated and locally committed (or remotely verified). When GitHub is unreachable, Gate decisions proceed on the immutable local evidence commit with sync_deferred=true / remote_verified=false recorded honestly, and the background deferred outbox retries the same commit SHA with exponential backoff until remote verification succeeds; only a genuine local bundle failure blocks the stage (SYNC_PENDING).",
     "sync_pending_status": "SYNC_PENDING",
-    "version": "v1"
+    "version": "v2"
   },
   "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
   "gate_policy_note": "v3_strict (effective 2026-12-23): formal strict gate supersedes v2 staged thresholds (catastrophic margins / partial positive-signal counts / 50% coverage). gates = active v3_strict definitions; gates_v2 = frozen v2 snapshot used only when evaluate_gate is explicitly called with policy=v2 to re-judge historical artifacts; legacy_v1 stays in code for pre-repair artifacts. All new verdicts must carry gate_policy_version=v3_strict.",

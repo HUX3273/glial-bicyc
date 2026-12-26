@@ -1559,7 +1559,13 @@ class LiveState:
 
     def record_decision(self, cand, stage, gi, summary=None, evidence=None,
                         historical=False, meta=None):
-        """Append a gate decision (after remote evidence verification) + events."""
+        """Append a gate decision (after remote evidence verification).
+
+        When GitHub is unreachable, a complete evidence bundle committed on the
+        local evidence branch may back the decision with ``sync_deferred``
+        (recorded honestly as ``remote_verified=false``); the same immutable
+        commit SHA is pushed and verified later by the deferred outbox retry.
+        """
         with self._lock:
             cid = (cand or {}).get("id") or self._current.get("current_candidate")
             existing = self.has_decision(cid, stage)
@@ -1567,16 +1573,22 @@ class LiveState:
                 return existing
             if not historical:
                 ev_chk = evidence or {}
-                if not (ev_chk.get("ok") and ev_chk.get("remote_verified")):
+                remote_ok = bool(ev_chk.get("ok") and ev_chk.get("remote_verified"))
+                local_deferred = bool(
+                    ev_chk.get("sync_deferred") and ev_chk.get("local_commit_verified")
+                    and ev_chk.get("commit") and (ev_chk.get("files") or {}))
+                if not (remote_ok or local_deferred):
                     raise RuntimeError(
                         "gate decision for %s %s requires remotely verified evidence "
+                        "or a locally-committed deferred evidence bundle "
                         "(SYNC_PENDING blocks promotion/acceptance)" % (cid, stage))
             self.emit("GATE_EVALUATED", candidate_id=cid, stage=stage,
                       code_sha=(cand or {}).get("candidate_sha"),
-                      evidence_commit=(evidence or {}).get("remote_commit"),
+                      evidence_commit=(evidence or {}).get("remote_commit") or (evidence or {}).get("commit"),
                       outcome=gi.get("verdict"),
                       details={"reasons": gi.get("reasons"), "vector": gi.get("vector"),
-                               "gate_policy": (cand or {}).get("gate_policy")})
+                               "gate_policy": (cand or {}).get("gate_policy"),
+                               "evidence_sync_deferred": bool((evidence or {}).get("sync_deferred"))})
             rows = _read_jsonl(self.decisions_path)
             did = "D%04d" % (len(rows) + 1)
             ev = evidence or {}
@@ -1602,6 +1614,8 @@ class LiveState:
                     "branch": ev.get("branch", "autoresearch-evidence"),
                     "commit": ev.get("remote_commit") or ev.get("commit"),
                     "remote_verified": bool(ev.get("remote_verified")),
+                    "sync_deferred": bool(ev.get("sync_deferred")),
+                    "local_commit_verified": bool(ev.get("local_commit_verified")),
                     "bundle_root": ev.get("bundle_root"),
                     "file_count": ev.get("file_count"),
                 },

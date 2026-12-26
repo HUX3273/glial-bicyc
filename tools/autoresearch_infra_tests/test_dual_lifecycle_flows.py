@@ -388,6 +388,30 @@ class DualLifecycleFlowsTests(unittest.TestCase):
                     "--candidate-id", cand["id"], "--sleep", str(sleep_s)]
         L._experiment_command = fake_cmd
 
+    def _use_deferred_sync(self):
+        """Simulate GitHub unreachable: bundle is locally committed, push fails.
+
+        Only sync_stage_evidence is wrapped; the real sync_stage_evidence_blocking
+        runs and must return the locally-committed bundle as deferred evidence.
+        """
+        base_sync = L.sync_stage_evidence
+
+        def deferred_sync(state, cand, stage, res=None, report_path=None,
+                          meta_extra=None, pre_ev=None, failure=None):
+            rec = dict(base_sync(state, cand, stage, res=res, report_path=report_path,
+                                 meta_extra=meta_extra, pre_ev=pre_ev))
+            rec.update({
+                "ok": False, "status": "SYNC_PENDING", "remote_verified": False,
+                "remote_commit": None,
+                "error": ("git push failed (128): fatal: unable to access "
+                          "'https://github.com/HUX3273/glial-bicyc.git/': "
+                          "OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443"),
+            })
+            return rec
+
+        L.sync_stage_evidence = deferred_sync
+        L.sync_stage_evidence_blocking = self._saved_fn["sync_ev_blk"]
+
     def _drive_until(self, st, cond, timeout=120.0):
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -1192,6 +1216,64 @@ class DualLifecycleFlowsTests(unittest.TestCase):
         etid = st["lanes"]["A"].get("evolve_task_id")
         self.assertTrue(etid, "postmortem/evolve must continue after crash")
         self.assertEqual(SA.read_task(str(self.life), etid)["task"]["algorithm_count"], 2)
+
+    def test_19_github_outage_deferred_evidence_both_fail_group_continues(self):
+        """Both siblings fail 10ep while GitHub is unreachable: Gate decisions are
+        recorded on the locally-committed evidence bundles (sync_deferred=true,
+        remote_verified=false), the sibling group completes, and the next fused
+        evolve task is queued with two fresh variants."""
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("outage")
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        self._use_deferred_sync()
+        self._use_fake_fixtures({(None, "10ep"): "fail"}, sleep_s=0.2)
+        ok_done = self._drive_until(st, lambda s: s["lanes"]["A"].get("sibling_group") is None, timeout=120)
+        self.assertTrue(ok_done, "GitHub outage must not block sibling group completion")
+        for cand in (nc, sc):
+            self.assertEqual(cand["status"], "stage10_failed")
+            rec = st["evidence_archive"][cand["id"]]["10ep"]
+            self.assertTrue(rec.get("sync_deferred"))
+            self.assertFalse(rec.get("ok"))
+            self.assertFalse(rec.get("remote_verified"))
+            dec = L._live().has_decision(cand["id"], "10ep")
+            self.assertIsNotNone(dec, "decision must be recorded on local evidence")
+            self.assertTrue(dec["evidence_sync"]["sync_deferred"])
+            self.assertFalse(dec["evidence_sync"]["remote_verified"])
+            self.assertEqual(dec["evidence_sync"]["commit"], rec["commit"])
+        self.assertEqual(st["status"], "RUNNING")
+        pm_id = st["lanes"]["A"]["pending_postmortem"]
+        self.assertIn(pm_id, cids)
+        L._step_lane(st, "A")
+        etid = st["lanes"]["A"].get("evolve_task_id")
+        self.assertTrue(etid, "research must continue with the next evolve task")
+        et = SA.read_task(str(self.life), etid)["task"]
+        self.assertEqual(et["algorithm_count"], 2)
+        self.assertEqual(len(et["variant_candidates"]), 2)
+
+    def test_20_github_outage_deferred_evidence_full_acceptance(self):
+        """Survivor passes 10ep/30ep/200ep while GitHub is unreachable: all three
+        Gate decisions bind to local evidence commits and research reaches ACCEPTED."""
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("outagepass")
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        self._use_deferred_sync()
+        self._use_fake_fixtures({("A", "10ep"): "pass", ("A", "30ep"): "pass",
+                                 ("A", "200ep"): "pass", ("B", "10ep"): "fail"}, sleep_s=0.2)
+        ok_done = self._drive_until(
+            st, lambda s: s.get("status") == "ACCEPTED" and not L._has_active_sibling_group(s), timeout=150)
+        self.assertTrue(ok_done, "GitHub outage must not block promotion/acceptance")
+        self.assertEqual(nc["status"], "accepted")
+        for k in ("stage10_summary", "stage30_summary", "stage200_summary"):
+            self.assertEqual((nc.get(k) or {}).get("gate_verdict"), R.STAGE_PASSED, k)
+        for stage in ("10ep", "30ep", "200ep"):
+            rec = st["evidence_archive"][nc["id"]][stage]
+            self.assertTrue(rec.get("sync_deferred"), stage)
+            self.assertFalse(rec.get("ok"), stage)
+            self.assertFalse(rec.get("remote_verified"), stage)
+            dec = L._live().has_decision(nc["id"], stage)
+            self.assertIsNotNone(dec, stage)
+            self.assertTrue(dec["gate_pass"], stage)
+            self.assertTrue(dec["evidence_sync"]["sync_deferred"], stage)
+            self.assertFalse(dec["evidence_sync"]["remote_verified"], stage)
+            self.assertEqual(dec["evidence_sync"]["commit"], rec["commit"], stage)
 
 
 if __name__ == "__main__":

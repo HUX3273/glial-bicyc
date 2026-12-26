@@ -170,6 +170,105 @@ def _evidence_retry_sleep():
         return 10.0
 
 
+def _github_continue_enabled():
+    """Whether research continues on locally-committed evidence when GitHub is blocked."""
+    try:
+        return bool((C.CFG.get("evidence_policy") or {}).get("continue_when_github_blocked", True))
+    except Exception:
+        return True
+
+
+def _deferred_sync_retry_seconds():
+    try:
+        v = float((C.CFG.get("evidence_policy") or {}).get("deferred_sync_retry_seconds", 30))
+        return max(5.0, v)
+    except Exception:
+        return 30.0
+
+
+def _deferred_sync_max_backoff_seconds():
+    try:
+        v = float((C.CFG.get("evidence_policy") or {}).get("deferred_sync_max_backoff_seconds", 900))
+        return max(60.0, v)
+    except Exception:
+        return 900.0
+
+
+def _evidence_local_ready(ev):
+    """True when a not-yet-pushed sync record has a complete locally-committed bundle.
+
+    A GitHub push/readback failure returns ok=False, but the bundle has already
+    been validated and committed on the local evidence branch.  Gate decisions
+    may be evaluated against those immutable commit bytes while the remote push
+    is deferred and retried in the background.
+    """
+    if not isinstance(ev, dict) or ev.get("ok"):
+        return False
+    files = ev.get("files") or {}
+    return bool(ev.get("commit")) and bool(ev.get("bundle_root")) and \
+        bool(files) and "manifest.json" in files
+
+
+def _evidence_usable(ev):
+    return isinstance(ev, dict) and (bool(ev.get("ok")) or _evidence_local_ready(ev))
+
+
+def _evidence_local_commit_check(ev):
+    """Cheap fail-closed check: local evidence commit exists and core blobs match record."""
+    try:
+        commit = ev.get("commit")
+        broot = (ev.get("bundle_root") or "").rstrip("/") + "/"
+        files = ev.get("files") or {}
+        if not commit or not broot or not files:
+            return False
+        for rel in ("result.json", "manifest.json"):
+            want = files.get(rel)
+            if not want:
+                return False
+            proc = subprocess.run(["git", "show", "%s:%s%s" % (commit, broot, rel)],
+                                  cwd=str(ROOT), stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  timeout=30, creationflags=NO_WINDOW)
+            if proc.returncode != 0:
+                return False
+            if hashlib.sha256(proc.stdout).hexdigest() != want:
+                return False
+        return True
+    except Exception:
+        return False
+
+
+def _mark_evidence_deferred(state, cand, stage, ev):
+    """Record a locally-committed evidence bundle whose GitHub push is deferred.
+
+    Gate decisions proceed on the immutable local commit; the background
+    outbox retry pushes the same commit SHA when GitHub is reachable again and
+    only then flips remote_verified=True.
+    """
+    cid = cand["id"]
+    ev = dict(ev or {})
+    ev["sync_deferred"] = True
+    ev["local_commit_verified"] = True
+    ev.setdefault("deferred_since_utc", utc())
+    ev["updated_utc"] = utc()
+    state.setdefault("evidence_archive", {}).setdefault(cid, {})[stage] = ev
+    cand["evidence_deferred_remote_sync"] = {
+        "stage": stage, "commit": ev.get("commit"),
+        "since_utc": ev.get("deferred_since_utc"),
+    }
+    log_event(state, "evidence_sync_deferred", candidate_id=cid, stage=stage,
+              event_result="LOCAL_EVIDENCE_DEFERRED_REMOTE_SYNC",
+              commit=ev.get("commit"), error=str(ev.get("error") or "")[:400])
+    live_event("EVIDENCE_SYNC_DEFERRED", candidate_id=cid, stage=stage,
+               evidence_commit=ev.get("commit"), outcome="DEFERRED_REMOTE_SYNC",
+               error=str(ev.get("error") or "")[:400],
+               details={"local_commit": ev.get("commit"), "branch": ev.get("branch")})
+    log("evidence remote sync deferred for %s %s (local commit %s verified; research continues): %s" % (
+        cid, stage, str(ev.get("commit"))[:12], str(ev.get("error") or "")[:200]))
+    save_state(state)
+    return ev
+
+
 def _loop_idle_sleep():
     """Seconds slept by the main loop when one pass made no progress."""
     try:
@@ -1372,13 +1471,20 @@ def sync_stage_evidence(state, cand, stage, res=None, failure=None,
 
 
 def sync_stage_evidence_blocking(state, cand, stage, res=None, failure=None, report_path=None, meta_extra=None):
-    """Retry SYNC_PENDING with persisted status/heartbeat until verified."""
+    """Sync evidence; under a GitHub outage continue once the local bundle is committed.
+
+    Remote verification is deferred to the background outbox retry when the
+    bundle has been validated and locally committed.  Only genuine local bundle
+    failures (no local commit produced) keep retrying here.
+    """
     attempt = 0
     while True:
         rec = sync_stage_evidence(state, cand, stage, res=res, failure=failure,
                                   report_path=report_path, meta_extra=meta_extra)
         if rec.get("ok"):
             return rec
+        if _evidence_local_ready(rec) and _github_continue_enabled() and _evidence_local_commit_check(rec):
+            return _mark_evidence_deferred(state, cand, stage, rec)
         attempt += 1
         cand["stage_status"] = "SYNC_PENDING"
         cand["evidence_sync_pending"] = {"stage": stage, "attempt": attempt, "error": rec.get("error")}
@@ -1922,8 +2028,9 @@ def _sync_memory_to_github(state):
         RM.refresh_history(LIFECYCLE, state)
         rec = RM.sync_memory_branch(LIFECYCLE, ROOT, branch=cfg.get("branch"),
                                     require_remote_readback=bool(cfg.get("require_remote_readback", True)))
-        state["memory_sync"] = {"status": rec.get("status"), "commit": rec.get("commit"),
-                                "updated_utc": utc(), "error": rec.get("error")}
+        ms = state.setdefault("memory_sync", {})
+        ms.update({"status": rec.get("status"), "commit": rec.get("commit"),
+                   "updated_utc": utc(), "error": rec.get("error")})
         live_event("RESEARCH_MEMORY_SYNCED" if rec.get("ok") else "RESEARCH_MEMORY_SYNC_PENDING",
                    outcome=rec.get("status"), evidence_commit=rec.get("commit"), error=rec.get("error"),
                    details={"branch": rec.get("branch"), "file_count": rec.get("file_count")})
@@ -1989,17 +2096,130 @@ def _maybe_sync_memory_outcome(state):
         now = time.time()
         if now - float(ms.get("last_attempt_epoch") or 0) < 15.0:
             return
+        if ms.get("status") == "SYNC_PENDING" and now < float(ms.get("next_attempt_epoch") or 0):
+            return
         rec = _sync_memory_to_github(state)
         ms2 = state.setdefault("memory_sync", {})
         ms2["fingerprint"] = fp if rec.get("ok") else ms.get("fingerprint")
         ms2["last_attempt_epoch"] = now
         if rec.get("ok"):
             ms2["last_synced_utc"] = utc()
+            ms2["attempts"] = 0
+            ms2["next_attempt_epoch"] = 0
+            ms2["last_error"] = None
+        else:
+            att = int(ms2.get("attempts") or 0) + 1
+            ms2["attempts"] = att
+            delay = min(_deferred_sync_max_backoff_seconds(), 15.0 * (2 ** min(att - 1, 6)))
+            ms2["next_attempt_epoch"] = now + delay
+            ms2["last_error"] = str(rec.get("error") or rec.get("status"))[:300]
         save_state(state)
         if not rec.get("ok"):
             log("memory outcome sync pending: %s" % str(rec.get("error") or rec.get("status"))[:200])
     except Exception as exc:  # noqa: BLE001
         log("memory outcome sync warning: %r" % (exc,))
+
+
+def _pending_deferred_evidence(state):
+    """Evidence records with a complete local commit whose remote push is pending."""
+    out = []
+    for cid, stages in sorted((state.get("evidence_archive") or {}).items()):
+        if not isinstance(stages, dict):
+            continue
+        for stage, rec in sorted(stages.items()):
+            if isinstance(rec, dict) and _evidence_local_ready(rec):
+                out.append((cid, stage, rec))
+    return out
+
+
+def _retry_deferred_evidence_sync(state):
+    """Push deferred evidence commits to GitHub when reachable; never blocks research.
+
+    One fast-forward push of the local evidence branch tip covers all pending
+    bundles; each pending record is byte-verified against the fetched remote
+    tree before it flips to SYNCED/remote_verified.  Exponential backoff bounds
+    network attempts during a GitHub outage.
+    """
+    pending = _pending_deferred_evidence(state)
+    ds = state.setdefault("deferred_sync", {})
+    ds["pending_count"] = len(pending)
+    if not pending:
+        if ds.get("attempts") or ds.get("next_attempt_epoch"):
+            ds["attempts"] = 0
+            ds["next_attempt_epoch"] = 0
+            ds["last_error"] = None
+        return False
+    now = time.time()
+    if now < float(ds.get("next_attempt_epoch") or 0):
+        return False
+    ds["last_attempt_epoch"] = now
+    default_branch = str((C.CFG.get("evidence_policy") or {}).get("branch") or "autoresearch-evidence")
+    eligible = [(i, rec) for i, (_cid, _stage, rec) in enumerate(pending)
+                if (rec.get("branch") or default_branch) == default_branch]
+    try:
+        res = E.push_branch_tip_and_verify_bundles(
+            default_branch, [rec for _i, rec in eligible], repo=ROOT)
+    except Exception as exc:  # noqa: BLE001
+        res = {"ok": False, "status": "SYNC_PENDING", "verified": [], "unverified": [],
+               "error": repr(exc)[:400]}
+    if res.get("ok"):
+        verified_pos = set(res.get("verified") or [])
+        now_utc = utc()
+        n_ok = 0
+        for pos, (i, rec) in enumerate(eligible):
+            if pos not in verified_pos:
+                continue
+            cid, stage, _ = pending[i]
+            rec2 = dict(rec)
+            rec2.update({
+                "ok": True, "status": "SYNCED", "remote_verified": True,
+                "remote_commit": rec.get("commit"), "error": None,
+                "updated_utc": now_utc, "remote_verified_utc": now_utc,
+                "deferred_remote_sync_resolved_utc": now_utc,
+            })
+            state.setdefault("evidence_archive", {}).setdefault(cid, {})[stage] = rec2
+            cand = (state.get("candidates") or {}).get(cid)
+            if isinstance(cand, dict):
+                ed = cand.get("evidence_deferred_remote_sync")
+                if isinstance(ed, dict) and ed.get("stage") == stage:
+                    cand.pop("evidence_deferred_remote_sync", None)
+                    cand["evidence_deferred_resolved_utc"] = now_utc
+            log_event(state, "evidence_sync", candidate_id=cid, stage=stage,
+                      event_result="SYNCED", remote_commit=rec.get("commit"),
+                      remote_verified=True, error=None)
+            live_event("EVIDENCE_REMOTE_VERIFIED", candidate_id=cid, stage=stage,
+                       evidence_commit=rec.get("commit"), outcome="REMOTE_VERIFIED",
+                       details={"deferred": True, "branch": default_branch,
+                                "remote_tip": res.get("remote_tip")})
+            try:
+                live_evidence("ARCHIVED", {"id": cid}, stage, commit=rec.get("commit"), force=True)
+            except Exception:  # noqa: BLE001
+                pass
+            n_ok += 1
+        unverified = res.get("unverified") or []
+        if n_ok:
+            log("deferred evidence sync verified %d bundle(s) -> %s@%s" % (
+                n_ok, default_branch, str(res.get("remote_tip"))[:12]))
+        ds["attempts"] = 0
+        ds["pending_count"] = len(pending) - n_ok
+        ds["last_error"] = (str(unverified[0].get("error"))[:300] if unverified else None)
+        ds["last_success_utc"] = now_utc
+        ds["next_attempt_epoch"] = (now + _deferred_sync_retry_seconds()) if unverified else 0
+        if unverified:
+            log("deferred evidence sync partial: %d verified, %d unverified (%s)" % (
+                n_ok, len(unverified), ds["last_error"]))
+        save_state(state)
+        return bool(n_ok)
+    attempts = int(ds.get("attempts") or 0) + 1
+    ds["attempts"] = attempts
+    delay = min(_deferred_sync_max_backoff_seconds(),
+                _deferred_sync_retry_seconds() * (2 ** min(attempts - 1, 6)))
+    ds["next_attempt_epoch"] = now + delay
+    ds["last_error"] = str(res.get("error") or res.get("status") or "sync failed")[:400]
+    save_state(state)
+    log("deferred evidence sync pending (%d bundle(s), attempt %d, next in %ds): %s" % (
+        len(pending), attempts, int(delay), ds["last_error"][:220]))
+    return False
 
 
 def _git_blob_text(sha, rel):
@@ -3746,6 +3966,8 @@ def _verified_evidence_gate(stage, policy, ev, cand, res_local, gi_local):
             return res_local, gi_v, {
                 "gate_input_source": "in_memory_sync_record", "evidence_commit_sha": commit,
                 "evidence_remote_verified": bool(ev.get("remote_verified")),
+                "evidence_sync_deferred": bool(ev.get("sync_deferred")),
+                "evidence_local_commit_verified": bool(ev.get("local_commit_verified")),
                 "evidence_result_sha256": hashlib.sha256(
                     json.dumps(res_local, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
             }
@@ -3780,6 +4002,8 @@ def _verified_evidence_gate(stage, policy, ev, cand, res_local, gi_local):
         "gate_input_source": source_desc,
         "evidence_commit_sha": commit,
         "evidence_remote_verified": bool(ev.get("remote_verified")),
+        "evidence_sync_deferred": bool(ev.get("sync_deferred")),
+        "evidence_local_commit_verified": bool(ev.get("local_commit_verified")),
         "evidence_result_sha256": res_v_sha,
         "evidence_manifest_sha256": (hashlib.sha256(manifest_bytes).hexdigest() if manifest_bytes else None),
     }
@@ -3849,7 +4073,7 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
     policy = evaluation_policy(cand, "10ep")
     live_transition(state, "ARCHIVING_10EP")
     report_p = LIFECYCLE / "verify" / sha[:12] / "report.md"
-    if pre_ev is not None and pre_ev.get("ok"):
+    if pre_ev is not None and _evidence_usable(pre_ev):
         ev = pre_ev
     else:
         ev = sync_stage_evidence(state, cand, stage, res=res,
@@ -3858,23 +4082,27 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
                                              "notes": {"gate_verdict": gi.get("verdict"),
                                                        "gate_reasons": gi.get("reasons")}})
     if not ev.get("ok"):
-        cand["status"] = "stage10_sync_pending"
-        cand["stage_status"] = "SYNC_PENDING"
-        cand["pending_evidence_stage"] = "10ep"
-        cand["updated_at"] = utc()
-        save_state(state)
-        write_candidate_report(cand)
+        if _evidence_local_ready(ev) and _github_continue_enabled() and _evidence_local_commit_check(ev):
+            ev = _mark_evidence_deferred(state, cand, stage, ev)
+        else:
+            cand["status"] = "stage10_sync_pending"
+            cand["stage_status"] = "SYNC_PENDING"
+            cand["pending_evidence_stage"] = "10ep"
+            cand["updated_at"] = utc()
+            save_state(state)
+            write_candidate_report(cand)
+            try:
+                live_sync_candidate(cand, stage, error=ev.get("error"))
+                live_card(cand)
+            except Exception:
+                pass
+            log("candidate %s 10ep evidence SYNC_PENDING; promotion blocked until remote verified" % cid)
+            return
+    if ev.get("ok"):
         try:
-            live_sync_candidate(cand, stage, error=ev.get("error"))
-            live_card(cand)
-        except Exception:
-            pass
-        log("candidate %s 10ep evidence SYNC_PENDING; promotion blocked until remote verified" % cid)
-        return
-    try:
-        live_evidence("ARCHIVED", cand, stage, commit=ev.get("remote_commit") or ev.get("commit"), force=True)
-    except Exception as exc:  # noqa: BLE001
-        log("live evidence archived warning: %r" % (exc,))
+            live_evidence("ARCHIVED", cand, stage, commit=ev.get("remote_commit") or ev.get("commit"), force=True)
+        except Exception as exc:  # noqa: BLE001
+            log("live evidence archived warning: %r" % (exc,))
     try:
         res, gi, bind_extra = _verified_evidence_gate(stage, policy, ev, cand, res, gi)
     except EvidenceBindingError as exc:
@@ -3928,10 +4156,10 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
         write_candidate_report(cand)
         log_event(state, "candidate_promoted", candidate_id=cid, code_sha=sha, stage=stage,
                   event_result="STAGE_PASSED", vector=gi.get("vector", {}),
-                  evidence_commit=ev.get("remote_commit"))
+                  evidence_commit=ev.get("remote_commit") or ev.get("commit"))
         live_transition(state, "RUNNING_30EP")
         live_event("CANDIDATE_PROMOTED", candidate_id=cid, stage=stage, code_sha=sha,
-                   evidence_commit=ev.get("remote_commit"), outcome=R.STAGE_PASSED,
+                   evidence_commit=ev.get("remote_commit") or ev.get("commit"), outcome=R.STAGE_PASSED,
                    details={"next_stage": "30ep", "next_seeds": R.seed_policy_for_stage("30ep", C.CFG),
                             "vector": gi.get("vector", {}),
                             "decision_id": (dec or {}).get("decision_id")})
@@ -3987,9 +4215,10 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
               event_result=verdict_used, reasons=reasons[:8])
     live_transition(state, "CREATING_NEXT_CANDIDATE")
     live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage=stage, code_sha=sha,
-               evidence_commit=ev.get("remote_commit"), outcome=verdict_used,
+               evidence_commit=ev.get("remote_commit") or ev.get("commit"), outcome=verdict_used,
                details={"failure_reason": cand["failure_reason"], "reasons": reasons[:8],
-                        "postmortem_pending": True})
+                        "postmortem_pending": True,
+                        "evidence_sync_deferred": bool(ev.get("sync_deferred"))})
     live_sync_candidate(cand, stage, error=cand["failure_reason"])
     live_card(cand)
     log("candidate %s failed 10ep (%s)" % (cid, verdict_used))
@@ -4015,20 +4244,40 @@ def resume_stage10_sync_pending(state, cand):
     if gi.get("verdict") == R.STAGE_PASSED:
         guard_ok, guard_checks = prepromotion_guard(cand, sha, res)
     report_p = LIFECYCLE / "verify" / sha[:12] / "report.md"
-    ev = sync_stage_evidence(state, cand, "10ep", res=res,
-                             report_path=str(report_p) if report_p.is_file() else None,
-                             meta_extra={"label": "stage_passed" if gi.get("verdict") == R.STAGE_PASSED else "stage_failed",
-                                         "notes": {"gate_verdict": gi.get("verdict"),
-                                                   "gate_reasons": gi.get("reasons")}})
+    prev = (((state.get("evidence_archive") or {}).get(cid) or {}).get("10ep"))
+    if (isinstance(prev, dict) and _evidence_local_ready(prev)
+            and _github_continue_enabled() and _evidence_local_commit_check(prev)):
+        # Reuse the already locally-committed bundle instead of minting a new
+        # evidence commit on every retry; push that exact commit if GitHub is
+        # reachable, otherwise continue on the local immutable evidence bytes.
+        try:
+            ev = E.retry_stage_bundle_sync(prev, repo=ROOT)
+        except Exception as exc:  # noqa: BLE001
+            ev = dict(prev)
+            ev.update({"ok": False, "status": "SYNC_PENDING", "error": str(exc)[:400]})
+        if not ev.get("ok"):
+            ev["sync_deferred"] = True
+            ev["local_commit_verified"] = True
+            ev.setdefault("deferred_since_utc", prev.get("deferred_since_utc") or utc())
+        state.setdefault("evidence_archive", {}).setdefault(cid, {})["10ep"] = ev
+    else:
+        ev = sync_stage_evidence(state, cand, "10ep", res=res,
+                                 report_path=str(report_p) if report_p.is_file() else None,
+                                 meta_extra={"label": "stage_passed" if gi.get("verdict") == R.STAGE_PASSED else "stage_failed",
+                                             "notes": {"gate_verdict": gi.get("verdict"),
+                                                       "gate_reasons": gi.get("reasons")}})
     if not ev.get("ok"):
-        save_state(state)
-        log("candidate %s 10ep evidence SYNC_PENDING; retry later" % cid)
-        if cand.get("sibling_group_id"):
-            cand["retry_after_epoch"] = time.time() + _evidence_retry_sleep()
-            save_state(state)
+        if _evidence_local_ready(ev) and _github_continue_enabled() and _evidence_local_commit_check(ev):
+            pass  # _archive_and_complete_stage10 marks deferred and continues on local evidence
         else:
-            time.sleep(_evidence_retry_sleep())
-        return
+            save_state(state)
+            log("candidate %s 10ep evidence SYNC_PENDING; retry later" % cid)
+            if cand.get("sibling_group_id"):
+                cand["retry_after_epoch"] = time.time() + _evidence_retry_sleep()
+                save_state(state)
+            else:
+                time.sleep(_evidence_retry_sleep())
+            return
     cand.pop("pending_evidence_stage", None)
     cand.pop("retry_after_epoch", None)
     _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, pre_ev=ev)
@@ -5527,7 +5776,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             live_transition(state, "RUNNING_200EP")
             live_event("CANDIDATE_PROMOTED", candidate_id=cid, stage="30ep",
                        code_sha=sha,
-                       evidence_commit=ev.get("remote_commit"),
+                       evidence_commit=ev.get("remote_commit") or ev.get("commit"),
                        outcome=R.STAGE_PASSED,
                        details={"next_stage": "200ep",
                                 "next_seeds": R.seed_policy_for_stage("200ep", C.CFG),
@@ -5548,7 +5797,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
             _lane_error_set(state, _lane_of_candidate(state, cand), cid, "30ep",
                             R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
-                            evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
+                            evidence_ref=(ev.get("remote_commit") or ev.get("commit")) if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "30ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
@@ -5559,7 +5808,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             live_transition(state, "CREATING_NEXT_CANDIDATE")
             live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage="30ep",
                        code_sha=sha,
-                       evidence_commit=ev.get("remote_commit"),
+                       evidence_commit=ev.get("remote_commit") or ev.get("commit"),
                        outcome=R.ALGORITHM_GATE_FAILED,
                        details={"failure_reason": cand["failure_reason"],
                                 "deltas": summary["delta"], "coverage": summary["coverage"]})
@@ -5581,7 +5830,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             live_transition(state, "SUCCESS")
             live_event("RESEARCH_ACCEPTED", candidate_id=cid, stage="200ep",
                        code_sha=sha,
-                       evidence_commit=ev.get("remote_commit"),
+                       evidence_commit=ev.get("remote_commit") or ev.get("commit"),
                        outcome=R.STAGE_PASSED,
                        details={"accepted": True,
                                 "all_six_mean_deltas_positive":
@@ -5606,7 +5855,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             _set_lane_state(state, _lane_of_candidate(state, cand), "POSTMORTEM")
             _lane_error_set(state, _lane_of_candidate(state, cand), cid, "200ep",
                             R.ALGORITHM_GATE_FAILED, cand["failure_reason"],
-                            evidence_ref=ev.get("remote_commit") if isinstance(ev, dict) else None)
+                            evidence_ref=(ev.get("remote_commit") or ev.get("commit")) if isinstance(ev, dict) else None)
             cand["postmortem_stage"] = "200ep"
             cand["postmortem_verdict"] = R.ALGORITHM_GATE_FAILED
             save_state(state)
@@ -5617,7 +5866,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
             live_transition(state, "CREATING_NEXT_CANDIDATE")
             live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage="200ep",
                        code_sha=sha,
-                       evidence_commit=ev.get("remote_commit"),
+                       evidence_commit=ev.get("remote_commit") or ev.get("commit"),
                        outcome=R.ALGORITHM_GATE_FAILED,
                        details={"failure_reason": cand["failure_reason"],
                                 "deltas": summary["delta"], "coverage": summary["coverage"]})
@@ -5701,6 +5950,7 @@ def run_startup_recovery_audit(state, previous_run_id=None):
     audit["evidence_commit_missing_local_count"] = len(ev_missing)
     if ev_missing:
         audit["evidence_commit_missing_local_sample"] = ev_missing[:5]
+    audit["deferred_evidence_pending_count"] = len(_pending_deferred_evidence(state))
     audit["queue_reconcile"] = qr
     audit["resumed_from_run_id"] = previous_run_id
     audit["checked_utc"] = utc()
@@ -5984,6 +6234,11 @@ def main():
         write_heartbeat(state)
         # ---- Research memory freshness watchdog (decoupled from fused postmortem) ----
         _maybe_sync_memory_outcome(state)
+        # ---- Deferred GitHub evidence sync outbox (bounded backoff; never blocks research) ----
+        try:
+            _retry_deferred_evidence_sync(state)
+        except Exception as exc:  # noqa: BLE001
+            log("deferred evidence sync warning: %r" % (exc,))
         # ---- Pending task frontier/snapshot freshness (~20s; pending only) ----
         if time.time() - last_pending_refresh >= 20.0:
             last_pending_refresh = time.time()

@@ -35,6 +35,10 @@ import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
 
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+# Network git operations must fail fast when GitHub is unreachable/hanging:
+# abort a transfer that stays below 1 KB/s for 30 s instead of stalling the
+# caller for the full subprocess timeout.
+NET_OPTS = ["-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=30"]
 BRANCH_DEFAULT = "autoresearch-evidence"
 EVIDENCE_ROOT_REL = "research/h6_autoresearch/candidates"
 REPO_SLUG = "HUX3273/glial-bicyc"
@@ -518,7 +522,7 @@ def _make_commit(repo, branch, files_fullpath, message):
         trc, tout, _terr = _git(["rev-parse", "--verify", "refs/remotes/origin/" + branch],
                                 repo, check=False)
         if trc != 0:
-            _git(["fetch", "--quiet", "origin",
+            _git(NET_OPTS + ["fetch", "--quiet", "origin",
                   "+refs/heads/%s:refs/remotes/origin/%s" % (branch, branch)],
                  repo, check=False, timeout=120)
             trc, tout, _terr = _git(["rev-parse", "--verify", "refs/remotes/origin/" + branch],
@@ -583,12 +587,12 @@ def _push_and_verify(repo, commit, branch, full_files, remote_url=None, token=No
         url = "https://x-access-token:%s@github.com/%s.git" % (token, REPO_SLUG)
         temp_token = True
     try:
-        _git(["push", "--quiet", url, "%s:refs/heads/%s" % (commit, branch)], repo, timeout=300)
+        _git(NET_OPTS + ["push", "--quiet", url, "%s:refs/heads/%s" % (commit, branch)], repo, timeout=300)
         verified = False
         if verify:
             tmp_ref = "refs/remotes/evidence_verify_%s" % uuid.uuid4().hex[:8]
             try:
-                _git(["fetch", "--quiet", url, "+refs/heads/%s:%s" % (branch, tmp_ref)], repo, timeout=180)
+                _git(NET_OPTS + ["fetch", "--quiet", url, "+refs/heads/%s:%s" % (branch, tmp_ref)], repo, timeout=180)
                 remote_commit = _git_out(["rev-parse", tmp_ref], repo)
                 if remote_commit != commit:
                     raise RuntimeError("remote commit mismatch: local %s remote %s" % (commit, remote_commit))
@@ -628,17 +632,17 @@ def publish_branch_ref(commit, branch, repo=None, remote_url=None, token=None):
         url = "https://x-access-token:%s@github.com/%s.git" % (token, REPO_SLUG)
         temp_token = True
     try:
-        rc, out, _ = _git(["ls-remote", url, "refs/heads/" + branch], repo,
+        rc, out, _ = _git(NET_OPTS + ["ls-remote", url, "refs/heads/" + branch], repo,
                           check=False, timeout=120)
         cur = ""
         if rc == 0 and out.strip():
             cur = out.decode("utf-8", "replace").strip().split()[0]
-        args = ["push", "--quiet"]
+        args = NET_OPTS + ["push", "--quiet"]
         if cur:
             args.append("--force-with-lease=refs/heads/%s:%s" % (branch, cur))
         args += [url, "%s:refs/heads/%s" % (commit, branch)]
         _git(args, repo, timeout=300)
-        rc, out, _ = _git(["ls-remote", url, "refs/heads/" + branch], repo,
+        rc, out, _ = _git(NET_OPTS + ["ls-remote", url, "refs/heads/" + branch], repo,
                           check=False, timeout=120)
         remote = out.decode("utf-8", "replace").strip().split()[0] if out.strip() else ""
         if remote != commit:
@@ -648,6 +652,137 @@ def publish_branch_ref(commit, branch, repo=None, remote_url=None, token=None):
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "status": "SYNC_PENDING", "branch": branch,
                 "commit": commit, "error": _redact(str(exc), token if temp_token else "")[:500]}
+
+
+def _resolve_remote_url(remote_url=None, token=None):
+    token = token if token is not None else _load_token()
+    if remote_url:
+        return remote_url, token, False
+    if not token:
+        return None, token, False
+    return "https://x-access-token:%s@github.com/%s.git" % (token, REPO_SLUG), token, True
+
+
+def retry_stage_bundle_sync(record, repo=None, remote_url=None, token=None, verify=True):
+    """Push an already locally-committed evidence bundle and verify remote bytes.
+
+    Retrying a SYNC_PENDING stage must reuse the exact local evidence commit
+    instead of regenerating a new bundle commit on every attempt.  The local
+    commit tree is re-read and checked against the recorded file manifest before
+    any network call, then the same commit SHA is pushed and read back.
+    """
+    rec = dict(record or {})
+    repo = pathlib.Path(repo or C.ROOT)
+    commit = rec.get("commit")
+    branch = rec.get("branch") or _evidence_config()["branch"]
+    broot = (rec.get("bundle_root") or "").rstrip("/") + "/"
+    files = rec.get("files") or {}
+    if not commit or not files or not rec.get("bundle_root"):
+        out = dict(rec)
+        out.update({"ok": False, "status": "SYNC_PENDING", "updated_utc": utc(),
+                    "error": "record missing local commit/files; cannot retry push"})
+        return out
+    try:
+        tree = _read_tree_files(repo, commit)
+        full = {}
+        for rel, digest in files.items():
+            data = tree.get(broot + rel)
+            if data is None:
+                raise RuntimeError("local evidence commit %s missing %s" % (str(commit)[:12], rel))
+            if sha256_bytes(data) != digest:
+                raise RuntimeError("local evidence commit %s hash mismatch for %s" % (
+                    str(commit)[:12], rel))
+            full[broot + rel] = data
+    except Exception as exc:  # noqa: BLE001
+        out = dict(rec)
+        out.update({"ok": False, "status": "SYNC_PENDING", "updated_utc": utc(),
+                    "error": _redact(str(exc))[:500]})
+        return out
+    res = _push_and_verify(repo, commit, branch, full, remote_url=remote_url,
+                           token=token, verify=verify)
+    out = dict(rec)
+    out.update({
+        "ok": bool(res.get("ok")),
+        "status": res.get("status", "SYNC_PENDING"),
+        "remote_verified": bool(res.get("remote_verified")),
+        "remote_commit": res.get("remote_commit"),
+        "error": res.get("error"),
+        "updated_utc": utc(),
+    })
+    if res.get("ok"):
+        out["remote_verified_utc"] = utc()
+    return out
+
+
+def push_branch_tip_and_verify_bundles(branch, records, repo=None, remote_url=None,
+                                       token=None, verify=True):
+    """Push the local evidence branch tip once and verify pending bundles on remote.
+
+    ``records`` are previously-committed bundle sync records (commit /
+    bundle_root / files).  One fast-forward push of the branch tip covers every
+    pending local commit; the remote branch is then fetched and each record's
+    commit reachability and file bytes are verified against the fetched tree.
+    Returns ``{"ok", "status", "remote_tip", "verified": [record indexes],
+    "unverified": [{"index", "error"}], "error"}``.  ``ok=True`` means the
+    push + remote tip read-back succeeded; individual record verification is
+    reported separately.
+    """
+    repo = pathlib.Path(repo or C.ROOT)
+    url, token, temp_token = _resolve_remote_url(remote_url, token)
+    if not url:
+        return {"ok": False, "status": "SYNC_PENDING", "verified": [], "unverified": [],
+                "error": "no GitHub token available"}
+    redact_tok = token if temp_token else ""
+    tmp_ref = None
+    try:
+        rc, out, _ = _git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)
+        if rc != 0 or not out.strip():
+            return {"ok": False, "status": "SYNC_PENDING", "verified": [], "unverified": [],
+                    "error": _redact("local evidence branch missing: %s" % branch, redact_tok)}
+        tip = out.decode().strip()
+        _git(NET_OPTS + ["push", "--quiet", url, "%s:refs/heads/%s" % (tip, branch)], repo, timeout=300)
+        if not verify:
+            return {"ok": True, "status": "SYNCED", "remote_tip": tip,
+                    "remote_verified": False, "verified": list(range(len(records))),
+                    "unverified": []}
+        tmp_ref = "refs/remotes/evidence_verify_%s" % uuid.uuid4().hex[:8]
+        _git(NET_OPTS + ["fetch", "--quiet", url, "+refs/heads/%s:%s" % (branch, tmp_ref)], repo, timeout=180)
+        remote_tip = _git_out(["rev-parse", tmp_ref], repo)
+        if remote_tip != tip:
+            raise RuntimeError("remote commit mismatch: local %s remote %s" % (tip, remote_tip))
+        verified, unverified = [], []
+        for idx, rec in enumerate(records):
+            rec = rec or {}
+            commit = rec.get("commit")
+            broot = (rec.get("bundle_root") or "").rstrip("/")
+            files = rec.get("files") or {}
+            try:
+                if not commit or not broot or not files:
+                    raise RuntimeError("record missing commit/bundle_root/files")
+                anc = _git(["merge-base", "--is-ancestor", commit, tmp_ref], repo, check=False)
+                if anc[0] != 0:
+                    raise RuntimeError("commit %s not reachable from remote tip" % str(commit)[:12])
+                # Verify the record's own immutable commit tree (not the tip tree,
+                # which may have been overwritten by a newer bundle at the same
+                # path).  The commit is an ancestor of the fetched remote tip, so
+                # its objects were transferred by the same fetch.
+                for rel, digest in files.items():
+                    blob = _git(["cat-file", "blob", "%s:%s/%s" % (commit, broot, rel)],
+                                repo, timeout=60)[1]
+                    if sha256_bytes(blob) != digest:
+                        raise RuntimeError("remote content differs for %s" % rel)
+                verified.append(idx)
+            except Exception as exc:  # noqa: BLE001
+                unverified.append({"index": idx, "error": _redact(str(exc), redact_tok)[:300]})
+        return {"ok": True, "status": "SYNCED", "remote_tip": tip,
+                "remote_verified": True, "verified": verified,
+                "unverified": unverified, "files_verified": len(verified)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "status": "SYNC_PENDING", "verified": [], "unverified": [],
+                "error": _redact(str(exc), redact_tok)[:500]}
+    finally:
+        if tmp_ref:
+            _git(["update-ref", "-d", tmp_ref], repo, check=False)
 
 
 def sync_stage_bundle(candidate_id, stage, result=None, cand=None, failure=None,

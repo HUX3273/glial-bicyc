@@ -636,8 +636,18 @@ def sync_memory_branch(lifecycle_dir, repo_root, remote_url=None, branch=None,
         old = E._git(["rev-parse", "--verify", "refs/heads/" + branch], repo, check=False)[1].decode().strip() or None
         current = E._read_tree_files(repo, old)
         if all(current.get(k) == v for k, v in files.items()) and old:
+            # Local snapshot unchanged, but the remote branch may still lag
+            # behind (e.g. pushes failed during a GitHub outage).  Push the
+            # existing local commit and verify remote read-back instead of
+            # reporting SYNCED without contacting GitHub.
+            res = E._push_and_verify(repo, old, branch, files, remote_url=remote_url,
+                                     token=token_override, verify=bool(require_remote_readback))
+            if not res.get("ok"):
+                raise RuntimeError(res.get("error") or "push/verify failed")
             return {"ok": True, "status": "SYNCED", "unchanged": True,
-                    "branch": branch, "commit": old, "remote_verified": True}
+                    "branch": branch, "commit": res.get("remote_commit") or old,
+                    "remote_verified": bool(res.get("remote_verified")),
+                    "file_count": len(files)}
         # only write when content changes
         msg = "research memory snapshot (%s)" % _utc()
         commit, prev = E._make_commit(repo, branch, files, msg)

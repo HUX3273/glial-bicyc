@@ -13,7 +13,7 @@
 - C063 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=25ec89a9a704 | 因果: Bounding the backbone's per-task parameter-space displacem | 干预: Backbone parameter optimization in bicyc_apg.train_backbone: a | 变化: Add L_DRA(theta) = (rho/2) ||theta - theta^(t)||
 - C064 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
 - C065 [stage10_sync_pending|-] sha=a2b55c392c62 | 因果: Removing only the component of d(kd)/dz that opposes d(CE+ | 干预: Feature-level gradient direction of the routed KD term inside  | 变化: g_stab_i' = g_stab_i + c_i, m_i = 1[<g_stab_i,g_
-- C066 [stage10_running|-] sha=0165607eed31 | 因果: Replacing the exponential BatchNorm running-statistic esti | 干预: BatchNorm running-statistics estimator of the ResNet18 backbon | 变化: r_k = (1-m) r_{k-1} + m b_k (m=0.1, residual (1-
+- C066 [stage10_sync_pending|-] sha=0165607eed31 | 因果: Replacing the exponential BatchNorm running-statistic esti | 干预: BatchNorm running-statistics estimator of the ResNet18 backbon | 变化: r_k = (1-m) r_{k-1} + m b_k (m=0.1, residual (1-
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C064] C064 KDR hypothesis (weak early-epoch KD anchor separates acquisition from consolidation and recovers the LEBT-era peak deficit) i

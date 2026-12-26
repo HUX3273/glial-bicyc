@@ -147,6 +147,16 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C064: within-task temporal separation of the LEBT routed distillation
+    # anchor.  When enabled (H6-AR only), the whole routed KD term in
+    # bicyc_lebt._distill_routed is multiplied by a linear epoch ramp
+    #   m(e) = kd_ramp_floor + (1 - kd_ramp_floor) * e / (nepochs - 1)
+    # (half strength at epoch 0, full strength at the final epoch).  Appended
+    # last to preserve positional dataclass layout; default off keeps every
+    # other variant bit-identical.
+    use_kd_within_task_ramp: bool = False
+    kd_ramp_floor: float = 0.5
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

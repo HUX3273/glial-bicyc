@@ -65,6 +65,7 @@ from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
+from approach.h6_c064_kd_ramp import kd_ramp_multiplier
 
 
 def ca_protect_gate(dists, ca_states, beta=0.08):
@@ -1213,9 +1214,23 @@ class Appr(OfficialAppr):
             lam_bi *= self._task_scale(t)
         lam_bi *= self._bh.scale
         lam_bi *= self._frac_gain()
-        kd = lam_bi * (L_new2old + L_old2new) \
-           + self.lambda_cycle * (L_cycle_new + L_cycle_old) \
-           + self.lambda_pair * L_pair
+        # C064: within-task linear epoch ramp of the whole routed KD term
+        # (half strength at epoch 0 -> full strength at the final epoch).
+        # Inert (m == 1.0) unless H6-AR enables the flag.
+        _kd_ramp = 1.0
+        _ramp_hooks = getattr(self, "_h6_hooks", None)
+        _ramp_cfg = getattr(_ramp_hooks, "cfg", None) if _ramp_hooks is not None else None
+        if _ramp_cfg is not None and getattr(_ramp_cfg, "use_kd_within_task_ramp", False):
+            _kd_ramp = kd_ramp_multiplier(
+                int(getattr(self, "_apg_epoch", 0)),
+                int(self.nepochs),
+                float(getattr(_ramp_cfg, "kd_ramp_floor", 0.5)))
+            _ramp_tracker = getattr(self, "_h6_kd_ramp", None)
+            if _ramp_tracker is not None:
+                _ramp_tracker.observe(_kd_ramp)
+        kd = _kd_ramp * (lam_bi * (L_new2old + L_old2new)
+                         + self.lambda_cycle * (L_cycle_new + L_cycle_old)
+                         + self.lambda_pair * L_pair)
         if L_tctc_geom is not None:
             kd = kd + self.tctc_geom * L_tctc_geom
         if L_engram is not None:

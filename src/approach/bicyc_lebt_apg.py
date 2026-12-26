@@ -47,6 +47,7 @@ from approach.h6_invariant_ops import (
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
+from approach.h6_c064_kd_ramp import KDRampTracker
 
 
 _FUSION_TO_BASE = {
@@ -177,6 +178,14 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C064: within-task epoch ramp tracker for the routed KD anchor
+        # (H6-AR only; inert for legacy/other variants).
+        if (self._h6_cfg is not None
+                and getattr(self._h6_cfg, "use_kd_within_task_ramp", False)):
+            self._h6_kd_ramp = KDRampTracker(
+                floor=float(getattr(self._h6_cfg, "kd_ramp_floor", 0.5)))
+        else:
+            self._h6_kd_ramp = None
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -214,6 +223,10 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        # C064: reset the per-task KD-ramp telemetry accumulator.
+        _ramp_tracker = getattr(self, "_h6_kd_ramp", None)
+        if _ramp_tracker is not None:
+            _ramp_tracker.reset()
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no
@@ -418,6 +431,22 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        _ramp_tracker = getattr(self, "_h6_kd_ramp", None)
+        if _ramp_tracker is not None:
+            _ramp_summ = _ramp_tracker.summary()
+            self._apg_emit({
+                "event": "h6_c064_kd_ramp",
+                "phase": "task_end",
+                "task": int(t),
+                "calls": int(_ramp_summ["calls"]),
+                "min": _ramp_summ["min"],
+                "max": _ramp_summ["max"],
+                "mean": _ramp_summ["mean"],
+                "last": _ramp_summ["last"],
+                "floor": float(_ramp_summ["floor"]),
+                "nepochs": int(self.nepochs),
+                "lebt_active": bool(getattr(self, "lebt_active", False)),
+            })
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

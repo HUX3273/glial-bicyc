@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
- "candidate_direction": "autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG)",
- "candidate_hypothesis": "In H6-AR the new-space cycle residual r_new = A_g(D_g(z_new)) - z_new is computed on live backbone features but its inner map z_old_hat = D_g(z_new) is detached before entering A_g, so L_cycle_new sends gradient only to outer adapter A while live backbone features z_new and inner distiller D receive exactly zero cycle gradient. Live features can therefore drift off the fixed-point manifold of C = A_g o D_g while stored prototypes are placed at A_g(u), creating a frame mismatch between live features and transported prototypes. Removing only the inner detach keeps the forward loss value and every hyperparameter bit-identical while closing the cycle gradient on z_new and D: gradient descent moves z_new toward fixed points A_g(D_g(z)) = z, which contain forward-transported old prototypes A_g(u) whenever D_g(A_g(u)) = u (trained by L_cycle_old), and vanishes identically on cycle-consistent features instead of imposing L_new2old's permanent coordinate pull.",
+ "candidate_code_sha": "b7739d2f85a8141faaa112117b663ac8ceff7f10",
+ "candidate_direction": "Direction A (followed): boundary-local A-map dynamics — old-support cycle closur",
+ "candidate_hypothesis": "The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constraint on the stored old-class support where the map is actually applied. During backbone training the adapter is jointly trained with lambda_bi=2.95 on ||A_g(z_old)-z_new||^2, lambda_cycle=2.0 on the inverse-consistency cycle ||A_g(stop(D_g(z_new)))-z_new||^2 and lambda_pair=0.05 on old-prototype angular geometry, so the jointly trained map satisfies D_g(A_g(z)) ~ z on the current-task support. The boundary refit keeps only current-task MSE (+ alpha*loss_ac + a weak linear affine anchor at class centers, weight n_old/n_pairs ~ 0.01-0.04) and drops the cycle term, then moves the map with more integrated LR than the whole backbone task; on the stored old-class Gaussians the map is therefore unconstrained and drifts off the D_g o A_g = id manifold. Closing the cycle on the old-class support - sampling u ~ N(mu_c, Sigma_c) from the stored Gaussians and penalising ||D_g(A_g(u)) - u||^2 with the frozen config's own lambda_cycle/lambda_bi balance - pins the transported prototypes to the frozen distiller's preimage of the stored prototypes, reduces per-hop transport drift that compounds over boundaries (P3 19 vs P0 9), and improves long-horizon old-task retention without touching backbone acquisition.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
-    "updated_utc": "2026-12-26T05:54:24Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T06:24:31Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
-    "updated_utc": "2026-12-26T05:54:24Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T06:24:31Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C056",
- "current_cell_status": "ARCHIVED",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C058",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T06:24:05Z",
+ "heartbeat_utc": "2026-12-26T06:26:35Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
-      "updated_utc": "2026-12-26T05:54:24Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T06:24:31Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,41 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
-      "updated_utc": "2026-12-26T05:54:24Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T06:24:31Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C056",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "completed_cells": 0,
+   "current_candidate": "C058",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T05:54:24Z",
-    "candidate": "C056",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.18270238095238156,
-     "P0.d_A_last": 0.5599999999999987,
-     "P0.d_F_last": 1.5099999999999998,
-     "P3.d_A_inc": -0.07306914495033112,
-     "P3.d_A_last": -0.1299999999999999,
-     "P3.d_F_last": -0.22000000000000064
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -152,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T06:24:21Z",
+ "last_updated_utc": "2026-12-26T06:26:43Z",
  "last_verified_evidence_commit": "2d8ee9f9a8a56c62855a0f40b6e02c11dce62ab9",
- "last_verified_live_commit": "bcc2dea3ed8b94c03de81d28f3de8cb5c2242972",
+ "last_verified_live_commit": "cbdd733e1f445633fa2eb8e0972c5aae956fc6e7",
  "last_verified_sync_commit": "2d8ee9f9a8a56c62855a0f40b6e02c11dce62ab9",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -165,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17921,
- "snapshot_seq": 2340,
+ "snapshot_event_seq": 17933,
+ "snapshot_seq": 2341,
  "stage_seed_policy": {
   "10ep": [
    0

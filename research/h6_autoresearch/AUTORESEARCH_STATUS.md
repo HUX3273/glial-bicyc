@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:43:11Z
+Generated (snapshot): 2026-12-26T00:44:12Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-26T00:43:11Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T00:42:12Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T00:43:42Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `50bc44595cfe` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e74378067f2750deb03bd51c2a41fb48b44c23c4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e74378067f2750deb03bd51c2a41fb48b44c23c4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -139,12 +141,10 @@ Generated (snapshot): 2026-12-26T00:43:11Z
 | D0060 | 2026-12-26T00:35:34Z | C050 | 10ep | ALGORITHM_GATE_FAILED | 5 | `ebd23dd4383d` |
 | D0061 | 2026-12-26T00:37:31Z | C049 | 10ep | ALGORITHM_GATE_FAILED | 5 | `eb80ab8cc431` |
 
-## Latest events (last 12 of 3275)
+## Latest events (last 12 of 3277)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17697 | 2026-12-26T00:37:31Z | DECISION_RECORDED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17698 | 2026-12-26T00:37:31Z | GATE_FAILED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17699 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | EVALUATING_10EP_GATE |
 | 17700 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17701 | 2026-12-26T00:37:31Z | CANDIDATE_ARCHIVED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -155,6 +155,8 @@ Generated (snapshot): 2026-12-26T00:43:11Z
 | 17706 | 2026-12-26T00:38:20Z | EVOLVE_TASK_QUEUED | C051 | 10ep | None | WAITING |
 | 17707 | 2026-12-26T00:38:54Z | RESEARCH_MEMORY_SYNCED | C051 | 10ep | None | SYNCED |
 | 17708 | 2026-12-26T00:38:55Z | EVOLVE_TASK_WAITING | C051 | 10ep | None | WAITING |
+| 17709 | 2026-12-26T00:45:02Z | LIVE_SYNC_PENDING | C051 | 10ep | None | SYNC_PENDING |
+| 17710 | 2026-12-26T00:45:09Z | EVOLVE_TASK_WAITING | C051 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

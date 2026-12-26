@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T15:29:12Z
+Generated (snapshot): 2026-12-26T15:32:38Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T15:29:12Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T15:29:06Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T15:30:36Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `88d52f3dbcd8` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `fe94308895b1` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -155,11 +155,10 @@ Generated (snapshot): 2026-12-26T15:29:12Z
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 
-## Latest events (last 12 of 3733)
+## Latest events (last 12 of 3734)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18155 | 2026-12-26T15:02:51Z | STATE_TRANSITION | C064 | 10ep | None | EVALUATING_10EP_GATE |
 | 18156 | 2026-12-26T15:02:51Z | STATE_TRANSITION | C064 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18157 | 2026-12-26T15:02:51Z | CANDIDATE_ARCHIVED | C064 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18158 | 2026-12-26T15:04:06Z | RESEARCH_MEMORY_SYNCED | C064 | 10ep | None | SYNCED |
@@ -171,6 +170,7 @@ Generated (snapshot): 2026-12-26T15:29:12Z
 | 18164 | 2026-12-26T15:05:11Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
 | 18165 | 2026-12-26T15:21:27Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
 | 18166 | 2026-12-26T15:30:31Z | LIVE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
+| 18167 | 2026-12-26T15:32:38Z | LIVE_SYNC_VERIFIED | C065 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

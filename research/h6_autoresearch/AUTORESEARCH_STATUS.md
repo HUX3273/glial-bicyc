@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T03:14:35Z
+Generated (snapshot): 2026-12-26T03:16:37Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T03:13:22Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T03:15:22Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3bb5d10048af` |
+| last_verified_live_commit (previous) | `445f82f0525c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,11 +26,11 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 
 | field | value |
 |---|---|
-| current_candidate | **C053** |
+| current_candidate | **C051** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
-| current_stage | 10ep |
+| candidate_code_sha | `8093fe68a0edf387ae27ce76a1b64125c921d8eb` |
+| direction / hypothesis | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp / The LEBT new->old distillation anchor allocates an equal plasticity cost to every current-task sample although its retention value is concentrated on samples wh |
+| current_stage | 30ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -43,10 +43,10 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C053 | 10ep | - |
+| A | True | POSTMORTEM | C051 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 | C050 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.4900); coverage P0 seed0 5/10 < 8/10 ( |
 | C051 | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2294404761904758, "d_A_last": -0.14999 |
 | C052 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C053 | open_direction | agent_waiting | - | - | - |  |
-| C054 | open_direction | agent_waiting | - | - | - |  |
+| C053 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_running | - | - | - |  |
+| C054 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -142,13 +142,10 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 | D0063 | 2026-12-26T01:52:57Z | C051 | 10ep | STAGE_PASSED | 6 | `59dbf8cbee09` |
 | D0064 | 2026-12-26T02:44:50Z | C051 | 30ep | ALGORITHM_GATE_FAILED | 4 | `6d86d3bec6c8` |
 
-## Latest events (last 12 of 3365)
+## Latest events (last 12 of 3368)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17787 | 2026-12-26T02:44:50Z | GATE_FAILED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 17788 | 2026-12-26T02:44:50Z | DECISION_PUBLISHED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 17789 | 2026-12-26T02:44:50Z | STATE_TRANSITION | C051 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 17790 | 2026-12-26T02:44:50Z | CANDIDATE_ARCHIVED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17791 | 2026-12-26T02:45:34Z | RESEARCH_MEMORY_SYNCED | C051 | 30ep | None | SYNCED |
 | 17792 | 2026-12-26T02:45:35Z | STATE_TRANSITION | C051 | 30ep | None | DESIGNING_CANDIDATE |
@@ -158,6 +155,9 @@ Generated (snapshot): 2026-12-26T03:14:35Z
 | 17796 | 2026-12-26T02:46:19Z | RESEARCH_MEMORY_SYNCED | C053 | 10ep | None | SYNCED |
 | 17797 | 2026-12-26T02:46:20Z | EVOLVE_TASK_WAITING | C053 | 10ep | None | WAITING |
 | 17798 | 2026-12-26T02:51:27Z | EVOLVE_TASK_WAITING | C053 | 10ep | None | WAITING |
+| 17799 | 2026-12-26T03:16:26Z | RESEARCH_MEMORY_SYNCED | C053 | 10ep | None | SYNCED |
+| 17800 | 2026-12-26T03:16:27Z | POSTMORTEM_RECORDED | C051 | 30ep | None | KNOWLEDGE_APPENDED |
+| 17801 | 2026-12-26T03:16:55Z | RESEARCH_MEMORY_SYNCED | C051 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

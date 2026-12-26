@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:22:50Z
+Generated (snapshot): 2026-12-26T00:23:57Z
 
 ## Controller
 
@@ -13,15 +13,17 @@ Generated (snapshot): 2026-12-26T00:22:50Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-26T00:22:41Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T00:23:41Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `1c745549d577` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8881e2d5573863464a7516d253efbb84c0fa18ec:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eacdf4950d73e99421da56bef8e62c415ec8eb00:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8881e2d5573863464a7516d253efbb84c0fa18ec:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eacdf4950d73e99421da56bef8e62c415ec8eb00:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
+fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
  |
 
 ## Current candidate & experiment

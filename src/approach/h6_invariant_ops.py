@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C051 (SRWA): support-relevance weighting of the LEBT new->old anchor.
+    # Each current-task sample's anchor residual is weighted by its old-frame
+    # alignment with the nearest stored old-class prototype direction, with
+    # the batch mean weight fixed to one (same total anchor dose as parent).
+    # Off by default -> parent path untouched.
+    use_support_relevance_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

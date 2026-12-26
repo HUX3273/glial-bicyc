@@ -213,6 +213,8 @@ class Appr(LEBTAppr, APGAppr):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
+        # C051: per-task SRWA telemetry accumulator starts fresh at each task.
+        self._c051_acc = None
         super().pre_train_process(t, trn_loader)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
@@ -420,6 +422,26 @@ class Appr(LEBTAppr, APGAppr):
         super().post_train_process(t, trn_loader)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
+        # C051 (SRWA): task-level mechanism telemetry for the weighted anchor.
+        _c051_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        if (_c051_cfg is not None
+                and getattr(_c051_cfg, "use_support_relevance_anchor", False)):
+            _acc = getattr(self, "_c051_acc", None)
+            if _acc is not None and int(_acc.get("calls", 0)) > 0:
+                _n = float(_acc["calls"])
+                self._apg_emit({
+                    "event": "c051_srwa_anchor",
+                    "task": int(t),
+                    "anchored_batches": int(_acc["calls"]),
+                    "weight_mean": float(_acc["w_mean_sum"] / _n),
+                    "weight_min": float(_acc["w_min"]),
+                    "weight_max": float(_acc["w_max"]),
+                    "weight_std_mean": float(_acc["w_std_sum"] / _n),
+                    "support_cos_mean": float(_acc["s_mean_sum"] / _n),
+                    "degenerate_batches": int(_acc["degenerate"]),
+                    "batch_size_last": int(_acc["batch_n_last"]),
+                })
+            self._c051_acc = None
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
                 and _apg is not None):
             _conf = getattr(self, "_h6_apg_support_conf", None)

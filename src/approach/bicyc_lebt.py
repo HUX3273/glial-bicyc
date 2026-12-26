@@ -1021,6 +1021,23 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------------------
     # Routed implementations (verbatim from code_v1, only names changed)
     # ------------------------------------------------------------------------
+    def _c051_accumulate(self, stats: dict) -> None:
+        """Accumulate C051 SRWA batch statistics for one task (telemetry only)."""
+        acc = getattr(self, "_c051_acc", None)
+        if acc is None:
+            acc = {"calls": 0, "w_mean_sum": 0.0, "w_min": 1e30, "w_max": 0.0,
+                   "w_std_sum": 0.0, "s_mean_sum": 0.0, "degenerate": 0,
+                   "batch_n_last": 0}
+            self._c051_acc = acc
+        acc["calls"] += 1
+        acc["w_mean_sum"] += float(stats["mean"])
+        acc["w_min"] = min(acc["w_min"], float(stats["min"]))
+        acc["w_max"] = max(acc["w_max"], float(stats["max"]))
+        acc["w_std_sum"] += float(stats["std"])
+        acc["s_mean_sum"] += float(stats["s_mean"])
+        acc["degenerate"] += int(bool(stats["degenerate"]))
+        acc["batch_n_last"] = int(stats["n"])
+
     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
@@ -1136,7 +1153,28 @@ class Appr(OfficialAppr):
                 if "scale" in _angst:
                     ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
-                L_new2old = F.mse_loss(z_old_hat, z_old)
+                # C051 (SRWA): H6-AR-only support-relevance re-allocation of the
+                # new->old anchor dose.  Off -> verbatim parent MSE.
+                _c051_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                _c051_on = bool(_c051_cfg is not None
+                                and getattr(_c051_cfg, "use_support_relevance_anchor", False))
+                _c051_done = False
+                if _c051_on:
+                    try:
+                        from approach.h6_c051_srwa import (
+                            support_relevance_weights, weighted_anchor_loss)
+                        _old_means = getattr(self, "means", None)
+                        if _old_means is not None and int(_old_means.shape[0]) > 0:
+                            _w_srwa, _st_srwa = support_relevance_weights(z_old, _old_means)
+                            if _w_srwa is not None:
+                                L_new2old = weighted_anchor_loss(
+                                    z_old_hat, z_old, _w_srwa)
+                                _c051_done = True
+                                self._c051_accumulate(_st_srwa)
+                    except Exception as _c051_e:
+                        print(f"[c051-srwa] skipped: {_c051_e!r}", flush=True)
+                if not _c051_done:
+                    L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())

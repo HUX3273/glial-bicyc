@@ -147,6 +147,14 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C053 RAH: readout-aligned radial-equalized acquisition head.  When True
+    # and the LEBT routed path is active, the CE criterion receives features
+    # whose per-sample L2 norm has been equalised to the batch mean norm
+    # (cosine classifier with the batch mean norm as temperature).  Appended
+    # last to preserve the positional dataclass layout; default False leaves
+    # every other arm bit-identical.
+    use_readout_aligned_ce: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

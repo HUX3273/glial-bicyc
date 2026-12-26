@@ -853,7 +853,13 @@ class Appr(OfficialAppr):
 
         distiller = self._build_mlp().to(self.device, non_blocking=True)
         adapter = self._build_mlp().to(self.device, non_blocking=True)
-        criterion = self.criterion(local_C, self.S, self.device, smoothing=0.0)
+        _rah = bool(getattr(self, "_c053_rah_active", False))
+        criterion = self.criterion(local_C, self.S, self.device, smoothing=0.0,
+                                   radial_equalize=_rah)
+        if _rah:
+            # C053: keep the active criterion so post_train_process can emit
+            # its activation statistics (diagnostic only).
+            self._c053_criterion = criterion
 
         flat_params = list(self.model.parameters()) + list(criterion.parameters()) \
                     + list(distiller.parameters()) + list(adapter.parameters())

@@ -196,6 +196,10 @@ class Appr(LEBTAppr, APGAppr):
         self._pgq = None
         self._pgq_stage_eval_active = False
         self._pgq_eval_calls = {}
+        # C053 RAH: active only when the H6 config requests it and the LEBT
+        # routed path is live (set in pre_train_process).
+        self._c053_rah_active = False
+        self._c053_criterion = None
         _mode = (getattr(self._h6_cfg, "quadrature_state_mode", "off")
                  if self._h6_cfg is not None else "off")
         _vcfg = validate_quadrature_config(
@@ -246,6 +250,13 @@ class Appr(LEBTAppr, APGAppr):
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+        # C053 RAH: the readout-aligned equalised acquisition head is active
+        # only on the LEBT routed path (state lebt_active, no task index read)
+        # and only when the H6 config carries use_readout_aligned_ce.
+        from approach.h6_c053_rah import rah_enabled
+        self._c053_rah_active = bool(rah_enabled(
+            getattr(self, "_h6_cfg", None), getattr(self, "lebt_active", False)))
+        self._c053_criterion = None
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -418,6 +429,19 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # C053 RAH telemetry: one record per task on the routed path so the
+        # activation (and any inert dispatch) is auditable in apg_s*.jsonl.
+        _crit = getattr(self, "_c053_criterion", None)
+        if getattr(self, "_c053_rah_active", False):
+            _stats = (_crit.rah_stats() if _crit is not None
+                      else {"calls": 0, "batches": 0, "mean_norm_mean": 0.0,
+                            "norm_cv_mean": 0.0, "scale_min": 0.0, "scale_max": 0.0,
+                            "nonunit_fraction_mean": 0.0, "zero_rows": 0})
+            _rec = {"event": "c053_rah", "phase": "task_end", "task": int(t),
+                    "rah_enabled": 1, "criterion_present": int(_crit is not None)}
+            _rec.update(_stats)
+            self._apg_emit(_rec)
+            self._c053_criterion = None
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

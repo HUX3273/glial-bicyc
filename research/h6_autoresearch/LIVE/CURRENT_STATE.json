@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
- "candidate_direction": "Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column",
- "candidate_hypothesis": "The LEBT old-space routing mask in H6-AR is misallocated in metric: the active build path scores the D-mask consolidation (ca_old) from the raw within-class covariance C_slow projected onto the returned old-space basis, while the mode label and basis intent are a within-class-whitened Fisher geometry. On the active base path the returned U_old is actually an unwhitened between-class scatter eigenbasis, and high-variance nuisance directions can receive near-full D protection (M_D close to 1) while low-variance class-separating directions sit near the plastic floor. Scoring each actual returned column u_j by its Fisher Rayleigh quotient r_j = u_j^T S_b u_j / (u_j^T A u_j), with A = S_w + (fisher_reg_rel*tr(S_w)/D + eps)I, and measuring current-task overlap in the same whitened metric g_j = Var(z^T u_j)/(u_j^T A u_j), reallocates D protection from raw variance to actual discriminability and should improve both retention-limited and acquisition-limited terminal tasks without changing basis directions, rank, APG, QMC-GC, adapter fitting or the loss.",
+ "candidate_code_sha": null,
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -41,81 +41,31 @@
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C049",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C051",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T00:38:12Z",
+ "heartbeat_utc": "2026-12-26T00:40:12Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
-      "updated_utc": "2026-12-26T00:37:31Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
-      "updated_utc": "2026-12-26T00:37:31Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C049",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C051",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C049",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-26T00:37:31Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T00:37:31Z",
-    "candidate": "C049",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.5395357142857158,
-     "P0.d_A_last": 1.5199999999999996,
-     "P0.d_F_last": 1.6799999999999997,
-     "P3.d_A_inc": 1.0083306752586942,
-     "P3.d_A_last": 1.8200000000000003,
-     "P3.d_F_last": -0.0600000000000005
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -159,9 +109,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T00:38:15Z",
+ "last_updated_utc": "2026-12-26T00:40:20Z",
  "last_verified_evidence_commit": "eb80ab8cc43174c237f968ba16745aa896fb6207",
- "last_verified_live_commit": "c3ff9a7847154b25d830f1768d168202305c743a",
+ "last_verified_live_commit": "822128df5ee5004e52788364a91079ee1b43fab4",
  "last_verified_sync_commit": "eb80ab8cc43174c237f968ba16745aa896fb6207",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -172,8 +122,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17702,
- "snapshot_seq": 2156,
+ "snapshot_event_seq": 17708,
+ "snapshot_seq": 2157,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

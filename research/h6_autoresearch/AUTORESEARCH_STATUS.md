@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:37:49Z
+Generated (snapshot): 2026-12-26T00:39:20Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T00:36:12Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-26T00:38:12Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c3ff9a784715` |
+| last_verified_live_commit (previous) | `822128df5ee5` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%) |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C049** |
+| current_candidate | **C051** |
 | parent_candidate | C015 |
-| candidate_code_sha | `011f30d245cc738027e623127243b9f7bf09fc50` |
-| direction / hypothesis | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column / The LEBT old-space routing mask in H6-AR is misallocated in metric: the active build path scores the D-mask consolidation (ca_old) from the raw within-class cov |
+| candidate_code_sha | `-` |
+| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-26T00:37:49Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C049 | 10ep | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20  |
+| A | True | IMPLEMENTING | C051 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-26T00:37:49Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C043 | Retention-side covariance representation: cross-class pooled correlation-shape s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.2954); P0.d_A_last not > 0 (-0.1100); P |
-| C044 | Transport-map estimator variance: within-boundary Polyak-Ruppert tail EMA of bou | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.2732); P3.d_F_last not > 0 (-2.9200); c |
 | C045 | Training-path feature-gradient geometry: bypass-detached spectral new-to-old dis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0000); coverage P3 seed0 14/20 < 16/20 |
 | C046 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%) |
 | C047 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-3.8300); coverage P3 seed0 12/20 < 16/20 |
 | C048 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.1503); P0.d_F_last not > 0 (-2.1900); P |
 | C049 | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 ( |
 | C050 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.4900); coverage P0 seed0 5/10 < 8/10 ( |
+| C051 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C052 | apg_long_horizon | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -139,22 +139,22 @@ Generated (snapshot): 2026-12-26T00:37:49Z
 | D0060 | 2026-12-26T00:35:34Z | C050 | 10ep | ALGORITHM_GATE_FAILED | 5 | `ebd23dd4383d` |
 | D0061 | 2026-12-26T00:37:31Z | C049 | 10ep | ALGORITHM_GATE_FAILED | 5 | `eb80ab8cc431` |
 
-## Latest events (last 12 of 3269)
+## Latest events (last 12 of 3275)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17691 | 2026-12-26T00:37:31Z | EVIDENCE_ARCHIVED | C049 | 10ep | None | ARCHIVED |
-| 17692 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | PAUSED |
-| 17693 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | ARCHIVING_10EP |
-| 17694 | 2026-12-26T00:37:31Z | CELL_ARCHIVED | C049 | 10ep | P0_s0 | ARCHIVED |
-| 17695 | 2026-12-26T00:37:31Z | CELL_ARCHIVED | C049 | 10ep | P3_s0 | ARCHIVED |
-| 17696 | 2026-12-26T00:37:31Z | GATE_EVALUATED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17697 | 2026-12-26T00:37:31Z | DECISION_RECORDED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17698 | 2026-12-26T00:37:31Z | GATE_FAILED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17699 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | EVALUATING_10EP_GATE |
 | 17700 | 2026-12-26T00:37:31Z | STATE_TRANSITION | C049 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17701 | 2026-12-26T00:37:31Z | CANDIDATE_ARCHIVED | C049 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17702 | 2026-12-26T00:38:14Z | RESEARCH_MEMORY_SYNCED | C049 | 10ep | None | SYNCED |
+| 17703 | 2026-12-26T00:38:16Z | STATE_TRANSITION | C049 | 10ep | None | DESIGNING_CANDIDATE |
+| 17704 | 2026-12-26T00:38:16Z | STATE_TRANSITION | C049 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 17705 | 2026-12-26T00:38:16Z | CANDIDATE_CREATED | C051 | 10ep | None | created |
+| 17706 | 2026-12-26T00:38:20Z | EVOLVE_TASK_QUEUED | C051 | 10ep | None | WAITING |
+| 17707 | 2026-12-26T00:38:54Z | RESEARCH_MEMORY_SYNCED | C051 | 10ep | None | SYNCED |
+| 17708 | 2026-12-26T00:38:55Z | EVOLVE_TASK_WAITING | C051 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

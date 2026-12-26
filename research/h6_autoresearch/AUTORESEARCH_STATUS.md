@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T17:57:14Z
+Generated (snapshot): 2026-12-26T18:02:11Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T17:57:14Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T17:56:48Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T17:59:48Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `b4a92e000ded` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `c8b2ff55d94f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d9335bcc87af674c03a46953ba1b3d4c27178fe4:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
 error: RPC failed; curl 16 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
@@ -163,11 +163,10 @@ fatal: the remote end hung up unexpectedly
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 | D0077 | 2026-12-26T17:32:46Z | C066 | 10ep | ALGORITHM_GATE_FAILED | 0 | `42d4401da645` |
 
-## Latest events (last 12 of 4024)
+## Latest events (last 12 of 4025)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18446 | 2026-12-26T17:32:47Z | CANDIDATE_ARCHIVED | C066 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18447 | 2026-12-26T17:34:31Z | RESEARCH_MEMORY_SYNC_PENDING | C066 | 10ep | None | SYNC_PENDING |
 | 18448 | 2026-12-26T17:34:32Z | STATE_TRANSITION | C066 | 10ep | None | DESIGNING_CANDIDATE |
 | 18449 | 2026-12-26T17:34:33Z | STATE_TRANSITION | C066 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -179,6 +178,7 @@ fatal: the remote end hung up unexpectedly
 | 18455 | 2026-12-26T17:40:49Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
 | 18456 | 2026-12-26T17:56:13Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
 | 18457 | 2026-12-26T17:59:19Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
+| 18458 | 2026-12-26T18:02:11Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

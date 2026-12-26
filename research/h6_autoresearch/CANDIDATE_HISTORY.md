@@ -75,3 +75,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C066 | C015 | autonomous (open direction F): normalization-frame state hypothesis | stage10_failed | `0165607eed31` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C066.md | `42d4401da645` |
 | C067 | C015 | autonomous (open direction): teacher-evaluation-frame hypothesis | stage10_failed | `9c3ca4a67505` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C067.md | `fd981be1798c` |
 | C068 | C015 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | `c87b30de3ce2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C068.md | `62e4769dc2c2` |
+| C069 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C070 | C015 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

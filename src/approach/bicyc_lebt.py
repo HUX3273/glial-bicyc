@@ -885,6 +885,95 @@ class Appr(OfficialAppr):
             pass
         return out
 
+    # ---------------------------------------------------- C060 VMWB birth helpers
+    def _c060_birth_override_active(self, trn_loader, num_classes_in_t):
+        """True only for H6-AR VMWB flag and non-degenerate train dataset metadata."""
+        from approach.h6_c060_vmwb import vmwb_enabled
+        cfg = getattr(self, "_h6_cfg", None)
+        if not vmwb_enabled(cfg):
+            return False
+        if int(num_classes_in_t or 0) <= 0 or trn_loader is None:
+            return False
+        ds = getattr(trn_loader, "dataset", None)
+        if ds is None or not hasattr(ds, "labels") or not hasattr(ds, "images"):
+            return False
+        try:
+            if len(ds) <= 0:
+                return False
+        except Exception:
+            return False
+        return True
+
+    @torch.no_grad()
+    def _c060_create_birth_moments(self, t, trn_loader, val_loader, num_classes_in_t):
+        """Append view-matched newborn Gaussian moments; caller runs parent tail."""
+        from itertools import compress as _compress
+        from approach.mvgb import ClassMemoryDataset, ClassDirectoryDataset
+        from approach.h6_c060_vmwb import (
+            compute_view_matched_moments, summarize_birth_records)
+        self.model.eval()
+        transforms = val_loader.dataset.transform
+        n_new = int(num_classes_in_t)
+        new_means = torch.zeros((n_new, self.S), device=self.device)
+        new_covs = torch.zeros((n_new, self.S, self.S), device=self.device)
+        new_covs_raw = torch.zeros((n_new, self.S, self.S), device=self.device)
+        rows = []
+        for c in range(n_new):
+            train_indices = torch.tensor(trn_loader.dataset.labels) == c + self.task_offset[t]
+            if isinstance(trn_loader.dataset.images, list):
+                train_images = list(_compress(trn_loader.dataset.images, train_indices))
+                ds = ClassDirectoryDataset(train_images, transforms)
+            else:
+                ds = ClassMemoryDataset(trn_loader.dataset.images[train_indices], transforms)
+            loader = torch.utils.data.DataLoader(
+                ds, batch_size=128, num_workers=trn_loader.num_workers, shuffle=False)
+            f0_chunks, f1_chunks = [], []
+            for images in loader:
+                images = images.to(self.device, non_blocking=True)
+                f0_chunks.append(self.model(images))
+                f1_chunks.append(self.model(torch.flip(images, dims=(3,))))
+            f0 = torch.cat(f0_chunks, dim=0)
+            f1 = torch.cat(f1_chunks, dim=0)
+            if int(f0.shape[0]) < 2:
+                return super().create_distributions(
+                    t, trn_loader, val_loader, num_classes_in_t)
+            mu, cov_raw, st = compute_view_matched_moments(f0, f1)
+            cov = self.shrink_cov(cov_raw, self.shrink)
+            if self.adaptation_strategy == "diag":
+                cov = torch.diag(torch.diag(cov))
+            new_means[c] = mu.to(device=new_means.device, dtype=new_means.dtype)
+            new_covs[c] = cov.to(device=new_covs.device, dtype=new_covs.dtype)
+            new_covs_raw[c] = cov_raw.to(device=new_covs_raw.device, dtype=new_covs_raw.dtype)
+            rows.append(st)
+        self.means = torch.cat([self.means, new_means], dim=0)
+        self.covs = torch.cat([self.covs, new_covs], dim=0)
+        self.covs_raw = torch.cat([self.covs_raw, new_covs_raw], dim=0)
+        self._c060_last_birth_stats = rows
+        try:
+            summary = summarize_birth_records(rows) or {}
+            rec = dict(summary)
+            rec.update({
+                "event": "c060_view_matched_birth",
+                "task": int(t),
+                "enabled": 1,
+                "calls": int(n_new),
+                "vmwb_applied": int(n_new > 0),
+                "covs_raw_appended": 1,
+            })
+            self._c060_last_birth_record = rec
+            _emit = getattr(self, "_apg_emit", None)
+            if callable(_emit):
+                _emit(rec)
+            else:
+                _p = os.environ.get("GLIA_DIAG_PATH", "").strip()
+                if _p:
+                    import json as _json
+                    with open(_p, "a", encoding="utf-8") as _fh:
+                        _fh.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception as _exc:
+            print(f"[c060] birth telemetry skipped: {_exc!r}", flush=True)
+        return None
+
     # ---------------------------------------------------------------- hook 6
     @torch.no_grad()
     def create_distributions(self, t, trn_loader, val_loader, num_classes_in_t):
@@ -893,7 +982,10 @@ class Appr(OfficialAppr):
         if (ctl is not None and ctl.r1_arm != "off" and ctl._r1_task == int(t)
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
-        out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        if self._c060_birth_override_active(trn_loader, num_classes_in_t):
+            out = self._c060_create_birth_moments(t, trn_loader, val_loader, num_classes_in_t)
+        else:
+            out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
         # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
         # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
         # create_distributions has already appended this task's new means/covs;

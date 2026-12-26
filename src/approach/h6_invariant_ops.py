@@ -147,6 +147,11 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C060 VMWB: view-matched (single-view unflipped mean + average within-view
+    # covariance) newborn Gaussian moments instead of flip-pooled moments.
+    # Default off preserves every non-H6-AR path.
+    use_view_matched_birth_moments: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

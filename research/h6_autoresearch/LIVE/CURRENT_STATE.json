@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "f60308520627495da46da350da5c5e87",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C065",
  "current_cell_status": "ARCHIVED",
- "current_error": null,
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T15:29:06Z",
+ "heartbeat_utc": "2026-12-26T15:30:36Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -109,21 +109,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T15:29:12Z",
+ "last_updated_utc": "2026-12-26T15:31:02Z",
  "last_verified_evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
  "last_verified_live_commit": "88d52f3dbcd86f4f86fd79e44aa00da6409d1282",
  "last_verified_sync_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18165,
- "snapshot_seq": 2522,
+ "snapshot_event_seq": 18166,
+ "snapshot_seq": 2523,
  "stage_seed_policy": {
   "10ep": [
    0

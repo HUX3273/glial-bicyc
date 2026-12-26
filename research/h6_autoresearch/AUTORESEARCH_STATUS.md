@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T06:21:51Z
+Generated (snapshot): 2026-12-26T06:24:15Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T06:20:35Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T06:22:35Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `41d0e96f28bd` |
+| last_verified_live_commit (previous) | `bcc2dea3ed8b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 
 | field | value |
 |---|---|
-| current_candidate | **C057** |
+| current_candidate | **C056** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `7218be86dadeaac8152d015c6e9313711eac375b` |
+| direction / hypothesis | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) / In H6-AR the new-space cycle residual r_new = A_g(D_g(z_new)) - z_new is computed on live backbone features but its inner map z_old_hat = D_g(z_new) is detached |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C057 | 10ep | - |
+| A | True | POSTMORTEM | C056 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 | C054 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C055 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0731); P3.d_A_last not > 0 (-0.1300); P |
-| C057 | a_map_continuity | agent_waiting | - | - | - |  |
-| C058 | a_map_continuity | agent_waiting | - | - | - |  |
+| C057 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_running | - | - | - |  |
+| C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -146,13 +146,10 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 | D0067 | 2026-12-26T05:52:40Z | C055 | 10ep | ALGORITHM_GATE_FAILED | 6 | `57b586298301` |
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 
-## Latest events (last 12 of 3485)
+## Latest events (last 12 of 3488)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17907 | 2026-12-26T05:54:24Z | GATE_FAILED | C056 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17908 | 2026-12-26T05:54:24Z | STATE_TRANSITION | C056 | 10ep | None | EVALUATING_10EP_GATE |
-| 17909 | 2026-12-26T05:54:24Z | STATE_TRANSITION | C056 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17910 | 2026-12-26T05:54:25Z | CANDIDATE_ARCHIVED | C056 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17911 | 2026-12-26T05:55:19Z | RESEARCH_MEMORY_SYNCED | C056 | 10ep | None | SYNCED |
 | 17912 | 2026-12-26T05:55:21Z | STATE_TRANSITION | C056 | 10ep | None | DESIGNING_CANDIDATE |
@@ -162,6 +159,9 @@ Generated (snapshot): 2026-12-26T06:21:51Z
 | 17916 | 2026-12-26T05:56:11Z | RESEARCH_MEMORY_SYNCED | C057 | 10ep | None | SYNCED |
 | 17917 | 2026-12-26T05:56:12Z | EVOLVE_TASK_WAITING | C057 | 10ep | None | WAITING |
 | 17918 | 2026-12-26T06:00:55Z | EVOLVE_TASK_WAITING | C057 | 10ep | None | WAITING |
+| 17919 | 2026-12-26T06:23:40Z | RESEARCH_MEMORY_SYNCED | C057 | 10ep | None | SYNCED |
+| 17920 | 2026-12-26T06:23:40Z | POSTMORTEM_RECORDED | C056 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17921 | 2026-12-26T06:24:21Z | RESEARCH_MEMORY_SYNCED | C056 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

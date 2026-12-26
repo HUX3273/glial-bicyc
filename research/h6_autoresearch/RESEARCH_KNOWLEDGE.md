@@ -38,20 +38,18 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C056 10ep (ALGORITHM_GATE_FAILED)): "C056 (CCFG, cycle-closed feature gradient on the LEBT new-space cycle, sha 7218be86dade, parent C015 7dfec3241f23) failed the 10ep seed0 v3_strict screen: gate reasons P3.d_A_inc -0.0731, P3.d_A_last -0.1300, P3.d_F_last -0.2200, coverage P0 7/10 < 8/10 and P3 9/20 < 16/20. Its P0 vector stayed positive (+0.560/+0.183/+1.510) with terminal deltas [3.2,0.0,2."
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C058 10ep (CANDIDATE_RUNTIME_ERROR)): "Task evolve_C059_01_0ad8ebff evolves from failed siblings C057 (HRS, sha 123d95c8bcf1, parent C015 7dfec3241f23) and C058 (OSCC, sha b7739d2f85a8, parent C015) at stage 10ep (seed0, v3_strict, matched official B0). C057 failed ALGORITHM_GATE_FAILED catastrophically: P0 d_A_last +0.13, d_A_inc -0.5522, d_F_last -1.23, coverage 5/10; P3 d_A_last -1.29, d_A_inc"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- 没有 C007 200ep 结果，也没有 10ep/30ep seed1 结果；不能把这些结果描述为跨种子稳健性或统计显著性证据。 [ref: C007 30ep]
-- C042 (remove adapter loss_ac in boundary fit only) 10ep: P0 +1.07/+0.26/+2.01 coverage 7/10; P3 +1.79/+0.879/+0.60 coverage 15/20. [ref: C054 10ep]
-- C055 10ep seed0: P0 +1.48/+0.559/+1.52 cov 7/10 terminal deltas [3.5,-0.1,2.4,1.4,2.4,-0.9,6.0,0.0,2.0,-1.9]; P3 +1.64/+0.971/+0.33 cov 16/20 terminal deltas [2.0,1.4,1.2,2.0,5.2,0.6,6.6,1.6,-1.4,3.0,0.6,0.0,8.6,-2.6,-2.8,1.8,2.0,0.8,5.2,-3.0]; only gate reason P0 coverage 7/10. [ref: C056 10ep]
-- C015 parent 10ep seed0: P0 8/10 (+1.44/+0.469/+1.73) terminal deltas [3.4,0.0,3.2,1.0,2.7,-0.3,5.8,0.2,0.4,-2.0]; P3 16/20 (+1.94/+0.909/+0.74) terminal deltas [2.6,2.4,1.4,2.0,5.2,0.2,6.6,1.6,-0.8,3.6,1.2,0.4,8.8,-2.0,-2.4,1.4,3.0,1.2,5.0,-2.6]; 30ep: P0 5/10 (+0.02/+0.268/-0.43), P3 13/20 (+1.35/+0.346/+0.28) with early P3 tasks t1..t5 at ... [ref: C056 10ep]
-- C051 30ep seed0 (SRWA): P0 -0.15/+0.229/-0.35 cov 5/10; P3 +1.53/+0.363/+0.67 cov 13/20; P0 LEBT-era diag t5 -0.4, t6 -3.3, t7 -0.4, t8 -1.4, t9 -1.2. [ref: C056 10ep]
-- C015 30ep within-class covariance trace grew P0 273.6->605.2 (2.2x, 9 boundaries) and P3 325.8->1984.6 (6.1x, 19 boundaries) with flat between-class scatter; per-hop factor 1.092 (P0) vs 1.100 (P3). [ref: C056 10ep]
-- R358 forensics: 30ep boundary A optimizer steps 255 (P0) vs 120 (P3); boundaries 9 vs 19; total A steps ~2295 vs ~2280; class transports 450 vs 950. [ref: C056 10ep]
-- Source audit (base ce092b7b): bicyc.Appr.get_optimizer is horizon-relative (0.3/0.6/0.9 x nepochs), bicyc.Appr.get_adapter_optimizer is absolute (30,60,90) = 0.3/0.6/0.9 x (200//2); boundary/backbone integrated LR ratio 1.50 at 10/30ep vs 0.50 at 200ep. [ref: C056 10ep]
-- Source audit (base ce092b7b): the boundary refit in both _adapt_unrouted_quadrature and _adapt_routed keeps only MSE + alpha*loss_ac + affine-center anchor (weight n_old/n_pairs) and drops lambda_cycle=2.0 and lambda_pair=0.05; no C001-C056 candidate changed get_adapter_optimizer or that refit objective. [ref: C056 10ep]
+- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
+- C045 (bypass-detached D_g) 10ep: P0 +1.70/+0.526/+1.14 coverage 9/10; P3 +1.62/+0.956/-1.00 coverage 14/20. [ref: C054 10ep]
+- Canonical acc_tag readout identity verified in source: run_h6_reset.patch_eval_official (lines 81-101) routes lebt_active evaluations to super(bicyc_lebt.Appr, self).eval which via MRO resolves to bicyc.Appr.eval (lines 681-714): L2-normalized chord diff, P_c = inv(norm_cov(shrink_cov(self.covs[c],3))), argmin distance. Hence C035 (class_ca_states) and C036 ... [ref: C058 10ep]
+- New canonical decomposition from immutable acc_tag and acc_taw files vs B0 seed0 (b0_10ep.json / b0_30ep.json): 10ep P0 mean dtaw=+2.35 (10/10 tasks positive) and mean dgap=-0.91; 10ep P3 mean dtaw=+3.98 and mean dgap=-2.04 (t8 dtaw +13.6 / dgap -14.4 / dtag -0.8; t19 +11.0 / -13.6 / -2.6). 30ep P3 early tasks t1..t5 have dtaw [-0.2,0.0,2.2,-0.6,-0.6] but ... [ref: C058 10ep]
+- Source-verified newborn prototype pooling (bicyc.py:549-594, never modified by C001-C058 per AST diff touch map): create_distributions uses val_loader.dataset.transform (val_dset and tst_dset both built with tst_transform in data_loader.py:351-352, no flip transform), stacks f(images) and f(torch.flip(images,dims=(3,))) into 2n rows and takes ... [ref: C058 10ep]
+- Memory snapshot and live policy consistency: snapshot ms_3c5db4b701a5ee6c passed all four memory_hashes SHA256 checks and task.memory_freshness.stale == false with frontier sha256 3b76c898... matching live RESEARCH_KNOWLEDGE.md at claim check. Live task.gates and stage_config.json match prompt's v3_strict summary (10/30ep seeds [0], 200ep seeds [0,1], ... [ref: C058 10ep]
+- C015 APG/separability telemetry from server apg_s0.jsonl: use_amap_separability_apg exposure_gain equaled exactly 1.0 (sep_loss 0.0) on 6/9 P0 boundaries (t1-t6) and 13/19 P3 boundaries, and on other boundaries stayed in [0.9205, 0.9882]; P_old uses ~0.75 weight in _current_operator with apg_old_mix=0.75 while P_APG has effective blend weight ... [ref: C058 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -60,34 +58,28 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- = [ref: C035 30ep]
-- : [ref: C037 10ep]
-- 9 [ref: C039 10ep]
-- C015 APG support-refresh prior was active at every post-task-0 boundary (support_installed=1, non-degenerate pold weights) yet did not prevent the 30ep P0 coverage collapse (5/10). [ref: C054 10ep]
-- C056 CCFG hypothesis that closing the inner detach of L_cycle_new (route cycle gradients into backbone features and inner D via (J_Ag J_Dg - I)) improves LEBT-era terminal coverage without hurting retention is falsified at 10ep: P3 aggregate deltas turned negative (-0.130/-0.073/-0.220) and P3 coverage fell to 9/20, while P0 improved only modestly (cov 7/10 ... [ref: C056 10ep]
-- C055 USIA hypothesis that replacing the saturated raw-Cholesky loss_ac by a unit-sphere trace-normalised logdet isotropy penalty lifts LEBT-era acquisition across protocols is falsified at 10ep on P0 coverage (7/10 < 8/10, t1 -0.1, t5 -0.9, t9 -1.9) despite passing P3 (16/20) and keeping all six deltas positive. [ref: C056 10ep]
 - The recurring assumption that any verified, active single-term perturbation on the C015 lineage preserves its 10ep coverage margin (8/10, 16/20) is falsified again by both C055 and C056. [ref: C056 10ep]
-- C056 CCFG: verified forward-identical, gradient-active change on the LEBT new-space cycle (parent gradient [z_new, D, A] = [None, None, non-None], closed path non-zero on all three in the C056 validation), yet the 10ep gate failed with P3 aggregate deltas negative and P3 coverage 9/20. [ref: C056 10ep]
-- C055 USIA: backbone isotropy penalty active on LEBT-era tasks (gradient_norm telemetry non-zero where parent loss_ac saturates), yet P0 coverage stayed 7/10 with t1/t5/t9 negative while P3 stayed 16/20. [ref: C056 10ep]
-- C015's APG support-refresh calibration and separability gate remain active (support_installed=1 at every post-task-0 boundary) yet did not prevent the 30ep P0 collapse (5/10) nor the 10ep zero-margin cliff. [ref: C056 10ep]
+- C057 HRS: MultiStepLR milestones verifiably changed ((1,3,4) at 10ep) and boundary updates executed every step, yet the resulting smaller, annealed boundary updates were strongly harmful to cross-task prototype separation rather than beneficial. [ref: C058 10ep]
+- C058 OSCC: c058_support_cycle records show calls/steps executed and cycle_res_final consistently below cycle_res_warm on every completed boundary (penalty gradient genuinely active and optimizing its target), yet it failed to stabilize transported state and produced scale blow-up and crash — textbook proof that 'target loss decreased' != 'mechanism ... [ref: C058 10ep]
+- C015 amap separability exposure gain (use_amap_separability_apg): flag enabled and code path runs at every boundary, but sep_loss is exactly 0 (gain=1.0) on 13/19 P3 boundaries and 6/9 P0 boundaries and <=0.08 loss otherwise (gain >= 0.92), so its effective modulation of proj is tiny most of the time (amap_separability_loss reuses pre-transport sw and ... [ref: C058 10ep]
+- C015 APG support-refresh prior and P_old: active with support_installed=1 at all post-task-0 boundaries (C015 task_end free_gain_removed_total reaches 7.34 on P0 10ep and 18.13 on P3 10ep), and P_old has 0.75 mix weight, yet they coexist with systematic negative dgap (cross-task interference) and 30ep coverage collapse — active protection is not preventing ... [ref: C058 10ep]
+- Parent affine support center anchor in boundary refit (_h6_affine_support_teacher, active on H6-AR with weight n_old/n_pairs): active on every refit step, but weight ~0.01-0.04 anchors point positions toward a current-pair ridge teacher without controlling relational prototype constellation shape or birth view-pooling bias. [ref: C058 10ep]
 
 ## Cross-experiment lessons
 - **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
 - 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
 - APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- 表示学习的反坍缩正则与 transport-map 拟合不是同一目标。C042 的数值测试显示 alpha*loss_ac 会抬高低方差映射坐标的方差，而纯 pair-MSE 仍能学习映射，提供了可检验的方差偏置通道。 [ref: C040 10ep]
-- Cycle/composition gradients on the backbone are protocol-fragile: closing the inner detach of L_cycle_new (C056) flipped P3 aggregates negative and cut P3 coverage to 9/20 while P0 stayed positive, showing that changing backbone feature gradients at LEBT-era tasks is not a stable lever across task granularity. [ref: C056 10ep]
-- The boundary-local A-map refit is a distinct, less explored channel: it is the only phase acting once per boundary on every stored old-class Gaussian, its optimizer schedule is budget-dependent (absolute milestones 30/60/90 vs horizon-relative backbone), and its objective drops the joint cycle term on the old-class support; both are source-verified and ... [ref: C056 10ep]
-- Both active candidates (C055, C056) still show the classic pattern: positive P0 aggregates coexist with coverage failure, and P3 behaves differently from P0; future candidates must state per-task terminal predictions rather than aggregate expectations. [ref: C056 10ep]
+- Active mechanism != effective mechanism: verify both activation counters and terminal coverage [ref: C039 10ep]
+- Statistical estimators at state birth must match the distribution consumed at inference: pooling augmented/flipped views into one Gaussian when evaluation is single-view injects an exact ANOVA between-group variance term alpha_n*d*d^T and mean bias -d/2. Birth moments are algorithm state, not just a readout detail. [ref: C058 10ep]
+- Verify the production readout call chain before designing or claiming readout mechanisms: run_h6_reset.patch_eval_official bypasses _evaluate_raw_gate on lebt_active stages and uses OfficialAppr.eval with self.means and self.covs_inverted. C035/C036's 10ep inertness was a direct consequence of editing unused state paths. [ref: C058 10ep]
+- Keep Worker unit tests decoupled from private test-harness assumptions (no __new__ fixtures missing real __init__ buffers, no re-backward through freed graphs, no zero weight into builders that reject zero weight) and verify the complete payload SHA256 manifest on an independent base tree on server CPU. [ref: C058 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Does the old-class protection basis Q stay aligned with the live backbone frame within a routed task? [ref: C049 10ep]
-- Does the boundary A-map refit's 3x budget-dependent LR dose (absolute milestones 30/60/90) or its missing old-support cycle consistency contribute to the 30ep coverage collapse (P0 5/10, P3 13/20) and per-hop covariance expansion (2.2x/6.1x)? [ref: C056 10ep]
-- Why does P3 keep F_last positive at 30ep while P0 turns negative, and why do early pre-onset P3 tasks erode at 30ep (-3.4 t1, -4.0 t2) after being positive at 10ep? [ref: C056 10ep]
-- Does the frozen distiller D_g extrapolate usefully on stored old-class support, or is its extrapolation too biased to serve as a prototype target? [ref: C056 10ep]
-- Can any boundary-local perturbation keep the exact 10ep margin while systematically lifting the borderline tasks rather than reshuffling them? [ref: C056 10ep]
+- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
+- Does view-matched newborn moment initialization (C060 VMWB) measurably improve canonical dgap relative to pooled birth, and does its cohort telemetry show that flip asymmetry norm ||d|| / between_var_frac varies systematically across task cohorts or budgets (10 vs 30ep)? [ref: C058 10ep]
+- Why does P3 30ep produce strong positive terminal gains on late tasks t13..t19 (+5.8..+8.2) while early tasks t1..t5 erode specifically through cross-task gap dgap (-1.0..-4.0) with non-negative dtaw? Does old-cohort precision anisotropy make early prototypes absorb late-task features? [ref: C058 10ep]
+- Which H6-internal mechanism lifts BOTH LEBT-era acquisition (diag margins) and terminal coverage simultaneously at 30ep/200ep without touching the repeatedly falsified QMC closure, loss_ac, cycle-gradient connectivity or readout precision write families? [ref: C058 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
@@ -95,15 +87,11 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
 - Do not repeat CE-head radial equalization (C053) or cross-set angular repulsion (C041). [ref: C054 10ep]
-- Do not repeat closing/altering the autograd connectivity of L_cycle_new in backbone training (C056 CCFG, C027) or bypass-detaching D_g (C045). [ref: C056 10ep]
-- Do not repeat backbone loss_ac replacements (C055 USIA) or readout covariance/precision/prototype writes (C036 inert, C043, C046, C048, C054). [ref: C056 10ep]
-- Do not repeat optimizer-state carry on the boundary adapter (C005, C020, C025, C037, C044) or anchor dose/geometry variants (C029, C045, C047, C051) as if untried. [ref: C056 10ep]
-- Do not repeat mask/profile edits of LEBT routing or D_g (C049, C050), QMC/transport closures (C011, C016, C026, C028, C032, C033, C039, C042, C043, C044, C048) or APG projector-basis/free-gain edits (C024, C040, C052). [ref: C056 10ep]
-- Do not interpret six positive aggregate deltas as terminal coverage; do not add task-index or protocol-literal branches, modify protected harness/evaluator/B0/pins files, run extra seeds/budgets, or push Worker branches to GitHub. [ref: C056 10ep]
+- Do not repeat LEBT mask/profile/basis polarity edits (C010, C012, C017, C022, C049, C050), APG projector-basis/free-gain/frame-rotation/effective-rank edits (C008, C009, C013, C024, C040, C052), optimizer-state/momentum/curvature carry on boundary adapter (C005, C020, C025, C037, C044) or affine anchor reparameterizations / anchor dose & geometry variants ... [ref: C058 10ep]
+- Do not edit only state variables not consumed by canonical OfficialAppr.eval (covs_inverted_readout, class_ca_states, _official_history) and claim a readout mechanism; always verify patch_eval_official path first. [ref: C058 10ep]
+- Do not interpret six positive aggregate deltas as terminal coverage or module activation as mechanism benefit; do not describe single-seed 10/30ep results as cross-seed robustness; do not add task-index/protocol-literal/num_tasks branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF, run Worker GPU training or extra seeds, or push Worker ... [ref: C058 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C045 -> knowledge_archive/C045.md
-- C046 -> knowledge_archive/C046.md
 - C047 -> knowledge_archive/C047.md
 - C048 -> knowledge_archive/C048.md
 - C049 -> knowledge_archive/C049.md
@@ -114,3 +102,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C054 -> knowledge_archive/C054.md
 - C055 -> knowledge_archive/C055.md
 - C056 -> knowledge_archive/C056.md
+- C057 -> knowledge_archive/C057.md
+- C058 -> knowledge_archive/C058.md

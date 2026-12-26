@@ -12,20 +12,17 @@
 - C050 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0a743e5134d4 | 因果: Swapping branch weights to x P_D + D(x)(I-P_D) anchors con | 干预: LEBTSpectralTransport.forward branch weights on D only (via LE | 变化: D_g(x)=(1-m)x+m D(x) replaced by D_g^swap(x)=m x
 - C051 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=8093fe68a0ed | 因果: The retention value of the LEBT new->old anchor is concent | 干预: Per-sample weighting of L_new2old inside bicyc_lebt._distill_r | 变化: L_new2old := mean_i w_i * mean_s (D_g(z_new_i)_s
 - C052 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
-- C053 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C054 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C053 [stage10_running|-] sha=3d290c178ebc | 因果: Feeding the CE head radially equalised features (cosine cl | 干预: CE criterion input geometry on the LEBT-routed path (criterion | 变化: f~_i = (r_bar/r_i) f_i with r_bar = mean_j ||f_j
+- C054 [stage10_running|-] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C049] FMRP (C049): reallocating LEBT D-mask protection from raw C_slow variance to actual-column Fisher Rayleigh quotients fails to impr
-- [C049] PSST (C050): inverting the branch weights of D_g so consolidated modes take the identity anchor and plastic modes delegate to D we
-- [C049] Do not repeat Fisher-Rayleigh routing-profile reallocation (C049) or D_g branch-polarity swap (C050), or any further mask/profile
-- [C049] Do not use the dynamic APG activity state channel (K, P_APG) as the carrier of an expected effect: its composite weight is 0.025.
+- [C051] C051 hypothesis that per-sample old-support-relevance reallocation of the LEBT new->old anchor lifts LEBT-era terminal coverage is
+- [C051] C052 hypothesis that rotating the APG old-class projector basis into the live frame by paired-feature orthogonal Procrustes lifts
+- [C051] Do not repeat mask/profile re-parameterisations of LEBT routing or D_g (C049, C050), anchor dose/geometry variants (C045, C047, C0
+- [C051] Do not rely on _evaluate_raw_gate-only state (class_ca_states, covs_inverted_readout); rewrite only state consumed by the patched
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C049] Is the LEBT-era acquisition deficit (P0 t9 -2.0, P3 t19 -2.6 at 10ep; P3 30ep birth deltas t4 -3.4, t10 -6.4) set by the new->old
-- [C049] Does the old-class protection basis Q stay aligned with the live backbone frame within a routed task?
-- [C049] Can any non-inert mechanism on the C015 lineage keep the exact 10ep margin (8/10, 16/20) and also survive 30ep, where the parent P
-
+- [C051] Does the 30ep P0 acquisition deficit come from per-sample radial/norm drift of CE-trained features (C053) or from the raw-coordina
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

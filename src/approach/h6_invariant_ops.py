@@ -147,6 +147,12 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C055 USIA: unit-sphere trace-normalized spectral isotropy anti-collapse on
+    # LEBT-active backbone steps.  Appended last to preserve positional layout;
+    # default False leaves every other arm bit-identical.
+    use_unit_sphere_spectral_ac: bool = False
+    unit_sphere_ac_gain: float = 3.0
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

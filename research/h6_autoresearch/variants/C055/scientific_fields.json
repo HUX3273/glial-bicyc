@@ -1,0 +1,32 @@
+{
+  "candidate_id": "C055",
+  "scientific_hypothesis": "Backbone anti-collapse in H6-AR is a canonical-coordinate Cholesky variance hinge on unnormalized features whose gradient vanishes above beta=1 and explodes below it, and whose absolute variance target ignores feature-scale drift. Under different task granularities and longer budgets this drives feature-norm and within-class covariance trace inflation (P0 2.2x, P3 6.1x at 30ep) and leaves anisotropic collapse unopposed once feature scales exceed beta, contributing to LEBT-era acquisition deficits and terminal coverage loss. Replacing it on LEBT-active tasks with a unit-sphere, trace-normalized, rotation-equivariant covariance-spectrum isotropy penalty -gain/D * logdet(I + M), M = D*S/tr(S), keeps a bounded, never-shut-off isotropic-spreading gradient that is invariant to feature scale and frame rotation, improving LEBT-era acquisition and terminal coverage without touching transport or readout.",
+  "mathematical_derivation": "For F in R^{BxD}, let r = sqrt(mean(F^2)).detach(), Z = F/r, S = Cov(Z), M = D*S/(tr(S)+eps). tr(M) <= D and eigenvalues lambda_k >= 0. L_USIA = -(gain/D) logdet(I+M). Since phi(lambda) = -log(1+lambda) is strictly convex, under sum lambda_k = D it is minimized uniquely at all lambda_k = 1 (Jensen), so minimizing L_USIA drives the normalized covariance spectrum toward isotropy without increasing trace beyond the unit-RMS budget. Orthogonal rotation Q leaves L_USIA invariant: S(ZQ)=Q^T S(Z) Q and det(I+Q^T M Q)=det(I+M). Positive scaling c leaves the value invariant (Z(cF)=Z(F)) and scales the gradient by 1/c by homogeneity. dL/dM = -(gain/D)(I+M)^{-1} has eigenvalues in [-gain/D, 0] because lambda_k(I+M) >= 1, so gradients are Lipschitz-bounded and finite for every PSD S, including zero/constant/rank-1 covariance (no Cholesky). At M=I (exact whitened cloud) dL/dS = 0 (stationary isotropic point). In train_backbone, replacing only the scalar ac keeps features_cls = route_gradient(features, P) and its P^T backward for both CE and anti-collapse.",
+  "mechanism_design": "New src/approach/h6_c055_usia.py provides usia_enabled(cfg, lebt_active), unit_sphere_spectral_ac(features, gain=3.0), unit_sphere_spectral_stats, and backbone_ac_term(features, beta, cfg, lebt_active). H6InvariantConfig appends use_unit_sphere_spectral_ac=False and unit_sphere_ac_gain=3.0; candidate_h6_config('H6-AR') sets use_unit_sphere_spectral_ac=True only. bicyc_apg.Appr.train_backbone replaces the alpha*loss_ac(features_cls, beta) call with backbone_ac_term, which returns parent loss_ac(...)[0] unchanged unless both the H6 config flag and self.lebt_active are true. On active LEBT tasks it accumulates detached rms/trace/eigenvalue diagnostics and probes the exact feature-gradient norm of USIA and parent loss_ac on batch_idx==0 each epoch via retain_graph=True autograd.grad, emitting one c055_usia summary record per task through _apg_emit into apg_s0.jsonl. L_new2old, L_old2new, cycles, L_pair, LEBT masks, QMC-GC transport, adapter fit, means/covs/covs_inverted and eval are untouched.",
+  "predicted_effects": {
+    "P0": "On LEBT-active tasks (t>=5), feature second-moment and covariance-trace inflation slows relative to C015; LEBT-era tag diagonals (t5-t9) and terminal coverage rise above C015's 8/10 at 10ep with all six signed deltas positive, while pre-LEBT rows t0-t4 stay bit-identical to C015.",
+    "P3": "Because P3 has the steeper trace growth (6.1x at 30ep) and larger absolute variance-floor pressure from beta=1 on 5-class batches, USIA should reduce trace inflation more strongly on P3 and lift failing LEBT-era tasks (t8/t13/t14/t19 at 10ep) while preserving F_last via unchanged transport and readout.",
+    "long_horizon": "Unlike parent loss_ac, whose gradient is exactly zero once Cholesky diagonals exceed beta=1, USIA stays active at every feature scale (gradient ~1/rms) and bounded for all spectra; at 30ep/200ep this is expected to prevent the anisotropic collapse / covariance inflation drift that coincides with C015's 30ep P0 coverage collapse (5/10) and C051's negative LEBT-era diag deltas, sustaining P0/P3 coverage and positive six-delta margins over longer budgets."
+  },
+  "falsification_conditions": [
+    "Dispatch invalid: any LEBT-active task lacks a c055_usia record, or probes==0, or grad_norm_mean==0 on all active tasks (mechanism inert).",
+    "Mechanism falsified: with active nonzero USIA feature gradient and measured rms/trace diagnostics, LEBT-era tag diagonals (matrix[t][t] vs B0) and terminal coverage do not improve relative to C015 at 10ep/30ep.",
+    "10ep seed0 fails any of the six signed deltas (P0/P3 A_last, A_inc, F_last not all strictly >0) or terminal coverage P0<8/10 or P3<16/20.",
+    "30ep seed0 fails any signed delta or coverage threshold, or 200ep seeds [0,1] mean signed deltas are not all >0 or per-seed terminal coverage <80% on either protocol."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Replacing the raw Cholesky variance hinge with a unit-sphere trace-normalized logdet(I+M) spectral isotropy penalty removes the hard gradient shut-off above beta, the singular-Cholesky gradient blow-up, and the non-equivariant absolute scale target, reducing feature-norm/covariance inflation and lifting LEBT-era acquisition and terminal coverage across protocols and budgets.",
+    "falsifier": "If c055_usia telemetry shows inactive/zero USIA gradient on LEBT-active tasks, or active telemetry with nonzero gradient fails to reduce trace/norm inflation or improve LEBT-era diag/coverage, or 10ep/30ep/200ep gates fail, the hypothesis is falsified.",
+    "activation_counts": ["pgq", "lebt", "apg"],
+    "effect_counters": {}
+  },
+  "experimental_plan": {
+    "owner": "Controller",
+    "stages": [
+      {"stage": "10ep", "seeds": [0], "protocols": ["P0", "P3"], "gate": "v3_strict"},
+      {"stage": "30ep", "seeds": [0], "protocols": ["P0", "P3"], "gate": "v3_strict"},
+      {"stage": "200ep", "seeds": [0, 1], "protocols": ["P0", "P3"], "gate": "v3_strict"}
+    ],
+    "diagnostics": ["diag/apg_s0.jsonl c055_usia records: usia_enabled=1, batches>0, probes>0, grad_norm_mean>0, rms_mean>0, trace_s_mean in (0,D], eig_cv_mean finite, parent_grad_norm_mean comparison", "per-task terminal and diagonal deltas vs matched B0 on P0/P3"]
+  }
+}

@@ -32,6 +32,12 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach.h6_c055_usia import (
+    usia_enabled,
+    unit_sphere_spectral_ac,
+    unit_sphere_spectral_stats,
+    backbone_ac_term,
+)
 
 from approach.apg_geometry import (
     APG,
@@ -873,6 +879,16 @@ class Appr(OfficialAppr):
             param_groups if self.pretrained else flat_params, t, self.wd
         )
 
+        _usia_cfg = getattr(self, "_h6_cfg", None)
+        _usia_on = usia_enabled(_usia_cfg, getattr(self, "lebt_active", False))
+        _usia = None
+        if _usia_on:
+            _usia = {
+                "batches": 0, "loss_sum": 0.0, "rms_sum": 0.0,
+                "trace_s_sum": 0.0, "eig_cv_sum": 0.0, "probes": 0,
+                "grad_norm_sum": 0.0, "parent_grad_norm_sum": 0.0,
+            }
+
         # theta_{j,0}: state before the first update of this task.  For j>0
         # this is the post-previous-task model with its old-class readout.
         if 0 in self._func_ckpt_epochs:
@@ -948,8 +964,33 @@ class Appr(OfficialAppr):
                                 total_loss = total_loss + self.lambda_fp_gn * gn
 
                     if self.alpha > 0:
-                        ac, _ = loss_ac(features_cls, self.beta)
+                        ac, _used_usia = backbone_ac_term(
+                            features_cls, self.beta, _usia_cfg,
+                            getattr(self, "lebt_active", False), loss_ac)
                         total_loss = total_loss + self.alpha * ac
+                        if _used_usia and _usia is not None and features_cls.requires_grad:
+                            _usia["batches"] += 1
+                            _usia["loss_sum"] += float(ac.detach())
+                            _st = unit_sphere_spectral_stats(features_cls)
+                            _usia["rms_sum"] += _st["rms_scale"]
+                            _usia["trace_s_sum"] += _st["trace_s"]
+                            _usia["eig_cv_sum"] += _st["eig_cv"]
+                            if batch_idx == 0:
+                                try:
+                                    _g_new = torch.autograd.grad(
+                                        self.alpha * ac, features_cls,
+                                        retain_graph=True, allow_unused=True)[0]
+                                    _probe_det = features_cls.detach().clone().requires_grad_(True)
+                                    _lp, _ = loss_ac(_probe_det, self.beta)
+                                    _g_old = torch.autograd.grad(
+                                        _lp, _probe_det, allow_unused=True)[0]
+                                    _usia["probes"] += 1
+                                    _usia["grad_norm_sum"] += (
+                                        float(_g_new.norm()) if _g_new is not None else 0.0)
+                                    _usia["parent_grad_norm_sum"] += (
+                                        float(_g_old.norm()) if _g_old is not None else 0.0)
+                                except Exception:
+                                    pass
 
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")
@@ -1075,6 +1116,25 @@ class Appr(OfficialAppr):
             })
             if int(epoch + 1) in self._func_ckpt_epochs:
                 self._save_func_checkpoint(t, int(epoch + 1))
+
+        if _usia_on and _usia is not None and _usia["batches"] > 0:
+            _nb = max(int(_usia["batches"]), 1)
+            _np = max(int(_usia["probes"]), 1)
+            self._apg_emit({
+                "event": "c055_usia",
+                "phase": "task_end",
+                "task": int(t),
+                "usia_enabled": 1,
+                "gain": float(getattr(_usia_cfg, "unit_sphere_ac_gain", 3.0)),
+                "batches": int(_usia["batches"]),
+                "loss_mean": float(_usia["loss_sum"] / _nb),
+                "rms_mean": float(_usia["rms_sum"] / _nb),
+                "trace_s_mean": float(_usia["trace_s_sum"] / _nb),
+                "eig_cv_mean": float(_usia["eig_cv_sum"] / _nb),
+                "probes": int(_usia["probes"]),
+                "grad_norm_mean": float(_usia["grad_norm_sum"] / _np),
+                "parent_grad_norm_mean": float(_usia["parent_grad_norm_sum"] / _np),
+            })
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()

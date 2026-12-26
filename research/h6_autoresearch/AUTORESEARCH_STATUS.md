@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T07:38:19Z
+Generated (snapshot): 2026-12-26T07:40:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T07:38:19Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T07:37:10Z |
-| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T07:39:10Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `81e1891951e6` |
+| last_verified_live_commit (previous) | `e4518a8892ec` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file
  |

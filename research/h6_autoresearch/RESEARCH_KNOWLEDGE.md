@@ -13,7 +13,7 @@
 - C059 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=098e865b1b19 | 因果: Adding a gauge-free (translation-, rotation- and scale-inv | 干预: Boundary-local adapter refit loss only (bicyc_lebt.Appr._adapt | 变化: L_refit_new = L_refit_parent + w * ||G(Y) - G(M)
 - C060 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
 - C061 [stage10_running|-] sha=58969ef08ad1 | 因果: A_g and D_g must be gated in the same consolidated old-spa | 干预: LEBTController.build() routing basis for the A-map: U_new (and | 变化: U_new := U_old => v_new = v_old, ca_new = ca_old
-- C062 [stage10_running|-] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
+- C062 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C060] C060 VMWB hypothesis ('replacing pooled unflipped+flipped newborn moments with view-matched mu* = mean(F0), cov* = 0.5*(Cov(F0)+Co
@@ -22,7 +22,6 @@
 - [C060] Do not repeat boundary adapter LR dose cuts (C057), raw cycle-closure penalties on stored Gaussian probes (C058), QMC pushforward
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C060] Does restoring A/D spectral reciprocity (C061: U_new := U_old, ca_new = ca_old, W_cyc_new = W_cyc) make the cycle A_g(D_g(x)) = x
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

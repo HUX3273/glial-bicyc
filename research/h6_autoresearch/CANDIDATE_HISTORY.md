@@ -67,5 +67,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C058 | C015 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | `b7739d2f85a8` | CANDIDATE_RUNTIME_ERROR | - | - | knowledge_archive/C058.md | `-` |
 | C059 | C015 | Autonomous (cross-task prototype interference in boundary transport map geometry | stage10_failed | `098e865b1b19` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C059.md | `ca4a0818b08d` |
 | C060 | C015 | Autonomous (cross-task prototype interference from view-mismatched birth suffici | stage10_failed | `76967ced9bb5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C060.md | `1458e54ab404` |
-| C061 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_running | `58969ef08ad1` | - | - | - | knowledge_archive/C061.md | `-` |
+| C061 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `58969ef08ad1` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C061.md | `f1c5d95d6a5f` |
 | C062 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `1bb6e9c46347` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C062.md | `2fb35a5cbee0` |

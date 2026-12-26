@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C061: reciprocal LEBT routing basis.  Gate the old->new transport map A_g
+    # in the SAME consolidated old-space discriminative basis (U_old, ca_old)
+    # that gates the new->old map D_g, instead of the unsupervised new-space
+    # co-activation basis U_new.  D_g's identity bypass already restricts the
+    # frame movement to the consolidated old-space modes; A_g must act in that
+    # same subspace for transported prototypes to follow the frame.  Off by
+    # default -> parent arithmetic is bit-identical.
+    use_reciprocal_routing_basis: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

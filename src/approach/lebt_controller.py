@@ -906,6 +906,36 @@ class LEBTController(torch.nn.Module):
         # --- new-space structure from current-task TRAIN activity ---
         Z = self._collect(appr, trn_loader)
         U_new, _ = self._hypergraph_basis(Z, self.k_act)
+        # ---- C061: reciprocal routing basis ----------------------------------
+        # Parent: the old->new transport map A_g is spectrally gated in the
+        # unsupervised new-space co-activation basis U_new (P_A = U_new M_A U_new^T,
+        # M_A = floor_A + (1-floor_A) ca_new with ca_new = consolidation of
+        # diag(U_new^T C_slow U_new)), while the new->old map D_g is gated in the
+        # consolidated old-space discriminative basis U_old (P_D = U_old M_D U_old^T
+        # with M_D built from ca_old).  D_g's identity bypass (I - P_D) is what
+        # anchors the backbone to the old frame outside the consolidated modes, so
+        # the frame is allowed to move ONLY along the consolidated old-space modes.
+        # With U_new != U_old the transport map acts in an unrelated rotation, so
+        # transported prototypes do not follow the frame in the subspace where the
+        # frame actually moves and the cycle A_g(D_g(.)) cannot close there.
+        # C061 makes the two maps spectrally reciprocal: A_g is gated in the SAME
+        # consolidated old-space basis (U_new := U_old, so ca_new == ca_old,
+        # W_cyc_new == W_cyc and M_A = floor_A + (1-floor_A) ca_old).  Only the
+        # routing basis of the A-map changes; U_old, ca_old, P_D, M_D, the losses,
+        # the APG operator and the readout are untouched.  Off by default ->
+        # parent arithmetic is bit-identical.
+        _rrb_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _rrb_on = bool(_rrb_cfg is not None
+                       and getattr(_rrb_cfg, "use_reciprocal_routing_basis", False))
+        _rrb_parent_overlap = None
+        if _rrb_on:
+            try:
+                _u_par = U_new.detach().float()
+                _u_old = U_old.detach().float()
+                _rrb_parent_overlap = float((_u_old.t() @ _u_par).abs().max(dim=1).values.mean())
+            except Exception:
+                _rrb_parent_overlap = None
+            U_new = U_old
         Zc = Z - Z.mean(0, keepdim=True)
         # Per-basis profiles: old-knowledge energy (slow Ca) and new-task energy.
         v_old = torch.diagonal(U_old.t() @ self.C_slow @ U_old).clamp_min(0)
@@ -1137,10 +1167,28 @@ class LEBTController(torch.nn.Module):
             self._ecaf_task_init(appr, n_old, t)
         self.version += 1
         self._wrap_cache = {}
+        # ---- C061 telemetry: is the A-map routing basis the consolidated one? ----
+        _rrb_ca_maxdiff = None
+        _rrb_pa_maxdiff = None
+        if _rrb_on:
+            try:
+                _rrb_ca_maxdiff = float((ca_new - ca_old).abs().max())
+                _eye_rrb = torch.eye(self.S, device=U_new.device, dtype=U_new.dtype)
+                _pa_exp = (self.floor_A * _eye_rrb
+                           + (1.0 - self.floor_A) * ((U_new * ca_new) @ U_new.t()))
+                _rrb_pa_maxdiff = float((self.P_A - _pa_exp).abs().max())
+            except Exception:
+                _rrb_ca_maxdiff = None
+                _rrb_pa_maxdiff = None
         self.records.append({
             "task": int(t), "n_old": n_old, "n_samples": int(Z.shape[0]),
             "K90_old": int(K_old), "K90_new": int(K_new),
             "ca_old_mean": float(ca_old.mean()), "ca_new_mean": float(ca_new.mean()),
+            "c061_reciprocal_basis": bool(_rrb_on),
+            "c061_reciprocal_applied": bool(_rrb_on and _rrb_parent_overlap is not None),
+            "c061_parent_basis_overlap": _rrb_parent_overlap,
+            "c061_ca_new_minus_ca_old_max": _rrb_ca_maxdiff,
+            "c061_pa_minus_reciprocal_max": _rrb_pa_maxdiff,
             "n_core": int(((ca_old > 0.5) & (ov_old < 0.5)).sum()),
             "n_bridge": int(((ca_old > 0.5) & (ov_old >= 0.5)).sum()),
             "n_plastic": int((ca_old <= 0.5).sum()),
@@ -2303,7 +2351,10 @@ class LEBTController(torch.nn.Module):
                     "c018_metric_cond",
                     "c020_posterior_active", "c020_posterior_tau",
                     "c020_posterior_n_old", "c022_angular_target",
-                    "c023_angular_dose_matched"):
+                    "c023_angular_dose_matched",
+                    "c061_reciprocal_basis", "c061_reciprocal_applied",
+                    "c061_parent_basis_overlap", "c061_ca_new_minus_ca_old_max",
+                    "c061_pa_minus_reciprocal_max"):
             rec[key] = basis_record.get(key) if basis_record is not None else None
         # C018 fail-closed evidence: an eligible build must have produced the
         # readout metric, with finite statistics and a trace-normalised matrix.

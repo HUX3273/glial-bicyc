@@ -8,7 +8,7 @@
  "code_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
  "code_source_manifest_n_files": 53,
  "code_source_manifest_sha256": "b2313d8fa02c17f9262b2aba001435616f3a6db96766f2a8766960c52f43fa37",
- "created_utc": "2026-12-26T00:34:40Z",
+ "created_utc": "2026-12-26T00:36:10Z",
  "epochs": 10,
  "evaluator": {
   "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",

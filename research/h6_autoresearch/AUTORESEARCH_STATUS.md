@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T07:31:37Z
+Generated (snapshot): 2026-12-26T07:34:40Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-26T07:31:37Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T07:30:10Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T07:34:10Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4dd5ed5a3dab` |
+| live_sync_status | SYNC_PENDING |
+| last_verified_live_commit (previous) | `8bb6731b78ac` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
+| controller_error | git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file
+ |
 | current_error (lane A mirror) | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P3.d_A_inc not > 0 (-2.7465); P3.d_A_last not > 0 (-1.2900); P3.d_F_last not > 0 (-11.0200) |
 
 ## Current candidate & experiment
@@ -147,11 +148,10 @@ Generated (snapshot): 2026-12-26T07:31:37Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3518)
+## Latest events (last 12 of 3519)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17940 | 2026-12-26T07:00:36Z | EVIDENCE_LOCAL_VALIDATED | C057 | 10ep | None | LOCAL_VALIDATED |
 | 17941 | 2026-12-26T07:01:11Z | EVIDENCE_REMOTE_VERIFIED | C057 | 10ep | None | REMOTE_VERIFIED |
 | 17942 | 2026-12-26T07:01:11Z | EVIDENCE_ARCHIVED | C057 | 10ep | None | ARCHIVED |
 | 17943 | 2026-12-26T07:01:11Z | CELL_ARCHIVED | C057 | 10ep | P0_s0 | ARCHIVED |
@@ -163,6 +163,7 @@ Generated (snapshot): 2026-12-26T07:31:37Z
 | 17949 | 2026-12-26T07:01:12Z | STATE_TRANSITION | C057 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17950 | 2026-12-26T07:01:12Z | CANDIDATE_ARCHIVED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17951 | 2026-12-26T07:01:47Z | RESEARCH_MEMORY_SYNCED | C057 | 10ep | None | SYNCED |
+| 17952 | 2026-12-26T07:34:44Z | LIVE_SYNC_PENDING | C057 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

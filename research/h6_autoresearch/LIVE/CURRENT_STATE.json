@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "apg_long_horizon",
- "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
+ "candidate_code_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+ "candidate_direction": "Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column",
+ "candidate_hypothesis": "The LEBT old-space routing mask in H6-AR is misallocated in metric: the active build path scores the D-mask consolidation (ca_old) from the raw within-class covariance C_slow projected onto the returned old-space basis, while the mode label and basis intent are a within-class-whitened Fisher geometry. On the active base path the returned U_old is actually an unwhitened between-class scatter eigenbasis, and high-variance nuisance directions can receive near-full D protection (M_D close to 1) while low-variance class-separating directions sit near the plastic floor. Scoring each actual returned column u_j by its Fisher Rayleigh quotient r_j = u_j^T S_b u_j / (u_j^T A u_j), with A = S_w + (fisher_reg_rel*tr(S_w)/D + eps)I, and measuring current-task overlap in the same whitened metric g_j = Var(z^T u_j)/(u_j^T A u_j), reallocates D protection from raw variance to actual discriminability and should improve both retention-limited and acquisition-limited terminal tasks without changing basis directions, rank, APG, QMC-GC, adapter fitting or the loss.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -42,19 +42,46 @@
  "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 236b8c9ee4e06cc0d0c0f47b492538a9c92809de:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C051",
+ "current_candidate": "C049",
  "current_cell_status": "ARCHIVED",
  "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 236b8c9ee4e06cc0d0c0f47b492538a9c92809de:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T01:15:14Z",
+ "heartbeat_utc": "2026-12-26T01:16:14Z",
  "lanes": {
   "A": {
-   "cells": {},
-   "completed_cells": 0,
-   "current_candidate": "C051",
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+      "updated_utc": "2026-12-26T00:37:31Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "011f30d245cc738027e623127243b9f7bf09fc50",
+      "updated_utc": "2026-12-26T00:37:31Z"
+     }
+    }
+   },
+   "completed_cells": 2,
+   "current_candidate": "C049",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -63,9 +90,25 @@
    "error": null,
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-26T00:37:31Z",
+    "candidate": "C049",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.5395357142857158,
+     "P0.d_A_last": 1.5199999999999996,
+     "P0.d_F_last": 1.6799999999999997,
+     "P3.d_A_inc": 1.0083306752586942,
+     "P3.d_A_last": 1.8200000000000003,
+     "P3.d_F_last": -0.0600000000000005
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C042",
-   "state": "IMPLEMENTING",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -109,9 +152,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T01:15:34Z",
+ "last_updated_utc": "2026-12-26T01:16:42Z",
  "last_verified_evidence_commit": "eb80ab8cc43174c237f968ba16745aa896fb6207",
- "last_verified_live_commit": "db020a5d5edb9b3b63644165ffe61183def85ad2",
+ "last_verified_live_commit": "090bf57e1e64c70266feb3db0a12a1e61db25b63",
  "last_verified_sync_commit": "eb80ab8cc43174c237f968ba16745aa896fb6207",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -122,8 +165,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17711,
- "snapshot_seq": 2179,
+ "snapshot_event_seq": 17713,
+ "snapshot_seq": 2180,
  "stage_seed_policy": {
   "10ep": [
    0

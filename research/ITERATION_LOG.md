@@ -5583,3 +5583,16 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **A/B 独立性**：FGC 干预训练期共享特征张量上的梯度方向几何（逐样本投影冲突分量，优化几何机制）；BNC 干预推理/原型帧的归一化状态估计器（指数遗忘→累积平均，状态更新规则）。因果解释、数学对象、梯度/状态通道、反证观测均不同（FGC 看 conflict_batches/cosine_conflict/removed_frac 与获取格；BNC 看 BN 帧相对变化与高跳旧任务/F_last）；二者互不依赖、legacy/其他变体位一致。
 - **工程验证**：本地 AST/JSON/禁词检查全过；服务器 CPU 各自独立精确命名临时目录（base `git archive 7df25908`，C065 11 payload / C066 10 payload 文件 SHA256 0 mismatch，AST rc=0）：C065 新测 9/9、C066 新测 10/10（含 momentum=None 累积均值/无偏方差精确性、跨任务 carry-over 对照、训练前向逐位不变、投影正交性/非放大/尺度不变、线性项梯度恒等 autograd 验证），13 模块回归 95/95 均 rc=0，远端目录清理 rc=0。
 - **交付**：preflight variant 0 / variant 1 / aggregate 三项 `ok/tree_ok/schema_ok=true` 无 warnings/raw_schema_errors/forbidden_hits；一次 submit `ok=true, errors=[]`；`status=done`；`_out` 与临时检查脚本已删除；Controller 已提交 C065 `a2b55c39`、C066 `0165607e`。未跑 GPU/正式训练、未改受保护文件、未推送 Worker 分支。证据 `_evidence_evolve_C065_01_1147eb8d/`。
+
+## 2026-12-27 02:41 — Controller 基础设施：GitHub 阻塞时本地优先继续科研（deferred evidence sync outbox）
+
+- **动机**：C065/C066 10ep 于 16:36/16:39Z 完成后，GitHub TLS 持续 `SSL_ERROR_SYSCALL` / `unexpected eof while reading`，Controller 卡在 `ARCHIVING_10EP` 反复 `evidence_sync SYNC_PENDING`（~50 分钟、每次重试还重造新的本地 evidence commit），完全阻断晋级/复盘/evolve；证据本身已本地验证并落盘。
+- **改动**（`executor/h6-infrastructure-v1` @ `65e39efa`，生产 harness `glial-bicyc` @ `005dc099`）：
+  - **本地优先证据 + 延迟同步**：每个阶段 bundle 先校验并本地提交到 `autoresearch-evidence` 分支；远程推送失败时，只要本地 commit 存在且 `result.json`/`manifest.json` 哈希与记录一致，即以 `sync_deferred=true, remote_verified=false` 诚实记录并在本地不可变证据字节上完成 Gate 决策、晋级/归档、postmortem/evolve。仅真正的本地 bundle 失败（无 commit）才阻塞为 `SYNC_PENDING`。
+  - **Gate 决策绑定**：`state_machine.record_decision` 接受「远程已验证」或「本地提交且 `sync_deferred`+`local_commit_verified`」两类证据，决策元数据如实带 `evidence_remote_verified`/`evidence_sync_deferred`，`evidence_commit_sha` 仍绑定同一不可变 commit。
+  - **后台 outbox 重试**：`_retry_deferred_evidence_sync` 每轮主循环调用，一次性快进推送本地 evidence 分支 tip 并回读逐文件校验（`push_branch_tip_and_verify_bundles`），成功后把所有 pending 记录翻为 `SYNCED/remote_verified=true` 并补发 `EVIDENCE_REMOTE_VERIFIED`；失败按 30s→900s 指数退避，网络 I/O 有界（`http.lowSpeedLimit=1000, lowSpeedTime=30`）。
+  - **去提交churn**：`resume_stage10_sync_pending` 复用已本地提交的 evidence commit（`retry_stage_bundle_sync`），不再每次重试重造 commit；`research_memory.sync_memory_branch` 修复「内容未变但远端落后时误报 SYNCED」；`_maybe_sync_memory_outcome` 同样指数退避。
+  - `stage_config.json` evidence_policy 升 v2（新增 `continue_when_github_blocked=true` 等）；刷新 26 项 `identity_pins.json`。
+- **测试**：新增 `test_github_outage_continuation.py`（8 单元）+ `test_dual_lifecycle_flows.py` test_19/20（2 端到端，覆盖双候选均 fail 与 survivor 10ep/30ep/200ep ACCEPTED 全程 GitHub 阻塞）；回归 8+11+5+4+3+21 全绿（2 个并发负载导致的时序 flaky 串行复跑通过）。
+- **部署**：写 `STOP_CONTROLLER` 优雅停止旧 PID 68880（后清理），`_controller_wt` detached @ `65e39efa`，生产 `glial-bicyc` harness 同步 `005dc099`，会话后台重启新 Controller PID 50948（run_id `89978218…`），`status=RUNNING`，`consecutive_errors=0`，`deferred_sync.pending_count=0`，recovery audit 通过。C065/C066 已自然同步并完成 10ep 失败，当前 C067/C068 evolve 任务排队中。
+- **同步状态**：本机到 github.com:443 TLS 仍间歇中断，infra 分支与 executor-log 远端待连通性恢复后补推（不阻塞科研）。

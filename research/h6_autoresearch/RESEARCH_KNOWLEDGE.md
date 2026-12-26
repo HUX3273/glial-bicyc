@@ -38,17 +38,20 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C060 10ep (ALGORITHM_GATE_FAILED)): "Task evolve_C061_01_6e01556d evolves from failed siblings C059 (PGST, sha 098e865b1b19) and C060 (VMWB, sha 76967ced9bb5), both children of C015 (7dfec3241f23), at the 10ep seed0 v3_strict screening stage against the matched official B0. C060 replaced the pooled two-view newborn moment estimator with the view-matched estimator mu* = mean(F0), cov* = 0.5*(Cov"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C061 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for failed candidate C061 with sibling C062 (both C015-parent, 10ep seed0, ALGORITHM_GATE_FAILED with canonical acc_tag matrices - not runtime crashes). C061 (RRB: U_new:=U_old spectral reciprocity of the A/D gates) kept six positive aggregate deltas but weakened them and broke P3 forgetting: P0 +0.56/+0.113/+1.02 coverage 5/10, P3 +0.49/+0.265/-"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C059 (PGST, 098e865b1b19) 10ep seed0 result: ALGORITHM_GATE_FAILED with P0 d_A_last +1.23, d_A_inc +0.3643, d_F_last +1.34, coverage 6/10 (terminal [1.8, -0.4, 3.5, 1.2, 3.0, -0.9, 5.4, -0.3, 0.7, -1.7]) and P3 d_A_last +1.47, d_A_inc +0.6457, d_F_last -0.39, coverage 15/20 (terminal [0.4, 0.2, 0.6, 1.0, 4.2, -3.2, 8.0, 1.4, 1.6, 3.2, -3.4, 0.2, 8.8, -1.6, ... [ref: C060 10ep]
+- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
 - C059 and C060 are ALGORITHM_GATE_FAILED (canonical acc_tag matrices exist, evidence bundles synced), not CANDIDATE_RUNTIME_ERROR; their hypotheses were tested on valid metrics. [ref: C060 10ep]
-- Canonical decomposition from immutable acc_tag/acc_taw vs B0 seed0 (C058/C059 archives): 10ep P0 mean dtaw +2.35 (all 10 tasks positive) vs mean dgap -0.91; 10ep P3 mean dtaw +3.98 vs mean dgap -2.04 (P3 t8 dtaw +13.6 / dgap -14.4; t19 +11.0/-13.6); 30ep P3 early tasks t1..t5 dtaw [-0.2, 0.0, 2.2, -0.6, -0.6] but dgap [-3.2, -4.0, -2.4, -1.4, -1.0]. [ref: C060 10ep]
-- Source facts (parent base d7dbe41f, / C015 7dfec3241f23): LEBTController.build() sets U_old from stored old class means via discriminative_old_basis(_centres, covs=_covs) (lebt_controller.py:829; whitened_centers_fisher with grad_z=None falls to scatter = zc^T zc / B at h6_invariant_ops.py:745); U_new, _ = self._hypergraph_basis(Z, self.k_act) ... [ref: C060 10ep]
-- Canonical H6-AR readout is L2-normalised: run_h6_reset.py:432 passes --normalize; bicyc.py:168 is_normalization=bool(normalize); bicyc.py:699-700 diff = F.normalize(features) - F.normalize(self.means); run_h6_reset.patch_eval_official routes lebt_active eval to bicyc.Appr.eval (normalized Mahalanobis P_c = inv(norm_cov(shrink_cov(covs[c],3)))). [ref: C060 10ep]
 - Live task.gates and stage_config.json confirm v3_strict (10/30ep seeds [0], 200ep seeds [0,1], coverage 8/10 P0 and 16/20 P3, frozen_base_hash 2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287); task.memory_freshness.stale=false and snapshot frontier sha256 a28f3bf1... matches live memory at claim. [ref: C060 10ep]
+- C061 (sha 58969ef08ad1, RRB) 10ep seed0: P0 d_A_last +0.56, d_A_inc +0.113, d_F_last +1.02, coverage 5/10; P3 +0.49/+0.265/-1.29, coverage 13/20; gate reasons P3.d_F_last not >0 (-1.29), coverage P0 5/10, P3 13/20; ALGORITHM_GATE_FAILED (valid canonical metrics, not a crash). [ref: C061 10ep]
+- C062 (sha 1bb6e9c46347, ACB) 10ep seed0: P0 +1.28/+0.502/+1.16, coverage 9/10; P3 +1.45/+0.858/+0.01, coverage 12/20; gate reason coverage P3 12/20; ALGORITHM_GATE_FAILED. [ref: C061 10ep]
+- C061 P3 terminal deltas [-7.8,-2.4,0.2,0.6,0.0,-5.4,6.0,1.8,-1.8,-0.4,-2.6,1.4,6.0,0.4,-0.8,2.8,4.4,1.6,1.0,4.8]; C062 P3 terminal deltas [1.8,-0.2,0.8,1.6,5.4,-1.0,7.6,1.2,-0.8,5.0,-0.4,-0.8,7.8,-4.2,-3.0,1.4,2.4,2.4,4.0,-2.0]. [ref: C061 10ep]
+- C015 parent 10ep seed0: P0 +1.44/+0.469/+1.73 coverage 8/10; P3 +1.94/+0.909/+0.74 coverage 16/20; 30ep: P0 +0.02/+0.268/-0.43 coverage 5/10, P3 +1.35/+0.346/+0.28 coverage 13/20. [ref: C061 10ep]
+- H6-AR canonical readout: L2-normalised Mahalanobis, covs_inverted = inv(norm_cov(shrink_cov(covs, 3))); newest tasks have no forgetting term so negative newest-task deltas (P0 t9 -2.0, P3 t19 -2.6) are acquisition deficits. [ref: C061 10ep]
+- Source facts: no H6-AR component bounds backbone parameter-space displacement; routed KD term is applied at constant relative strength from the first optimizer step of every LEBT-active task (bicyc_lebt._distill_routed:1206-1218). [ref: C061 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -57,41 +60,46 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- C059 PGST hypothesis ('adding a gauge-free centred trace-normalised Gram shape penalty w=2.0 on A_map(old_means) during boundary refit reduces off-support constellation warping and lifts coverage') is falsified at 10ep seed0 v3_strict: P3 d_F_last -0.39 (not > 0), coverage P0 6/10, P3 15/20. [ref: C060 10ep]
-- Inherited falsifications confirmed: six positive aggregate deltas do not imply terminal coverage (C060 P3 has six positive deltas yet 14/20; C032/C038/C053/C054/C055 similarly); 10ep screening passes do not predict 30ep (C015 30ep P0 5/10, P3 13/20; C051 30ep 5/10, 13/20). [ref: C060 10ep]
-- C060 VMWB (view-matched birth moments): according to its candidate design it computes unflipped mean mu0 = mean(F0) and average within-view covariance 0.5*(Cov(F0)+Cov(F1)) for every newborn class in create_distributions, with exact ANOVA diagnostics; its 10ep canonical result (six positive deltas, coverage 7/10 and 14/20) shows that whatever moment ... [ref: C060 10ep]
-- C059 PGST (Gram shape penalty w=2.0 in boundary refit): the penalty is applied to the exact deployed boundary transport map on detached old means; its 10ep canonical result (P0 6/10, P3 15/20, P3 d_F_last -0.39) shows that regularising the relational shape of A_g(old_means) does not improve coverage. [ref: C060 10ep]
 - C015 parent mechanisms still active but not preventing cross-task interference: APG support-refresh prior with P_old mix weight 0.75 (support_installed=1 at all post-task-0 boundaries), amap_separability_apg exposure gate (sep_loss=0 on most boundaries), and affine support anchor in boundary refit (weight ~0.01-0.04) coexist with systematic negative dgap. [ref: C060 10ep]
 - Note: exact activation counters of C059/C060 are in their evidence bundles (mechanism_diagnostics/diag_counts.json, c059_pgst / c060_view_matched_birth records); the postmortem data given to this task carries canonical matrices and gate verdicts only. [ref: C060 10ep]
+- C061 RRB hypothesis (gating A_g in U_new:=U_old restores spectral reciprocity and reduces per-hop prototype misalignment and cross-task interference) is falsified at 10ep seed0: P3 d_F_last -1.29 (more forgetting than B0), P0 coverage 5/10, P3 coverage 13/20, with early P3 cohorts losing 2.4-7.8 pp. [ref: C061 10ep]
+- C062 ACB hypothesis (unit-sphere class-centre scatter S_b^ang for U_old removes per-class radial norm heterogeneity and lifts coverage) is falsified at 10ep seed0 on P3: coverage 12/20 and d_F_last +0.01, with t13 -4.2, t14 -3.0, t19 -2.0 despite P0 9/10. [ref: C061 10ep]
+- C061 reciprocal basis was installed at every LEBT boundary (U_new:=U_old, ca_new:=ca_old, P_A rebuilt in U_old) yet lowered P0/P3 aggregate deltas below the parent and broke P3 forgetting; activation of a spectral alignment does not imply retention benefit. [ref: C061 10ep]
+- C062 angular U_old basis was active at every boundary (overlap < 1, P_D spectrum in [0.15,1]) yet P3 coverage fell 4 tasks below the parent; changing the D-side basis alone is not a cross-protocol fix. [ref: C061 10ep]
+- C015 inherited APG support-refresh prior (P_old mix 0.75) and amap separability gate (sep_loss=0 on most boundaries) stayed active in both siblings without preventing the coverage failures. [ref: C061 10ep]
 
 ## Cross-experiment lessons
-- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- Source-level geometry audits are more productive than further dose/loss tuning: the LEBT pipeline gates A_g in an unsupervised hypergraph basis U_new while D_g is gated in the consolidated old-space discriminative basis U_old (C061), and builds U_old from raw Euclidean class-mean scatter while the canonical readout compares L2-normalised features and means ... [ref: C060 10ep]
-- Coverage failures cluster on a small set of razor-thin tasks (P0 t1 0.0 tie, t5 -0.3, t7 +0.2, t8 +0.4, t9 -2.0; P3 t5 +0.2, t11 +0.4, t8/t13/t14/t19 negative); always inspect per-task terminal deltas and dgap decomposition, not only the six means. [ref: C060 10ep]
+- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
+- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
+- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
 - Keep the gate policy live: task.gates/stage_config.json matched v3_strict (10/30ep seed0; 200ep seeds [0,1]); single-seed 10ep/30ep results must never be described as cross-seed robustness. [ref: C060 10ep]
-- Engineering verification must stay decoupled from GPU training: server CPU tests in fresh precisely named remote dirs with base git archive + per-file SHA256 and full regression (95/95) are necessary but not Gate evidence. [ref: C060 10ep]
+- Six positive aggregate deltas do not imply terminal coverage: C061 had +0.56/+0.113/+1.02 and +0.49/+0.265/-1.29 yet covered only 5/10 and 13/20 tasks; always read the per-task terminal delta vector before claiming a mechanism works. [ref: C061 10ep]
+- Spatial alignment of the two LEBT routing bases (U_new:=U_old) is not a free improvement: the independent new-activity gate protects early cohorts, and forcing reciprocity cost 2.4-7.8 pp on P3 t0/t1/t5. [ref: C061 10ep]
+- Dropping the radial component of the old-class basis (C062) trades P3 for P0 (P0 9/10, P3 12/20); protocol-generic fixes must not privilege one protocol's geometry. [ref: C061 10ep]
+- The C016-C062 lineage has exhausted feature-space basis/mask/projector/readout-covariance edits; the untouched channels are parameter-space drift control (C063) and within-task temporal allocation of the stability anchor (C064). [ref: C061 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Quantitative ov_new distribution difference between P0 and P3. [ref: C010 design]
-- Can any boundary-local perturbation keep the exact 10ep margin while systematically lifting the borderline tasks rather than reshuffling them? [ref: C056 10ep]
-- What is the relative contribution to cross-task interference of (a) A/D routing-basis mismatch, (b) raw-vs-angular class-centre geometry, (c) prototype direction drift, (d) correlation precision anisotropy after norm_cov? [ref: C060 10ep]
-- Why do C059/C060 keep aggregate deltas positive while coverage stays at 14-15/20 on P3 — which exact tasks fall below B0 and are they the same thin tasks (t5/t8/t11/t13/t14/t19)? [ref: C060 10ep]
+- How to measure composition error of Gaussian transport chains directly (optimizer continuity vs transport composition vs expressive basis)? [ref: legacy baseline/R3xx synthesis]
 - If C061/C062 both fail 10ep coverage, is the failure driven by the same razor-thin margins (reshuffling) or by a systematic loss of taw (within-task accuracy) that would point to another channel? [ref: C060 10ep]
+- What is the actual per-task backbone parameter drift in H6-AR, and does it compound across tasks / grow with epochs per task? [ref: C061 10ep]
+- Is the LEBT-era peak deficit caused by the constant within-task KD/CE balance or by the absolute anchor dose? [ref: C061 10ep]
+- Does bounding parameter drift (C063) or temporally separating the anchor (C064) move the terminal coverage of LEBT-era tasks above 80% at 10ep and 30ep under one shared configuration? [ref: C061 10ep]
+- Which per-task margins are irreducible noise versus systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail across all candidates? [ref: C061 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not repeat already-falsified old-space basis/mask edits (C007/C012 whitened Fisher, C017 basis inertia, C022 SNR mask, C049 FMRP Rayleigh rescoring, C050 D-map polarity swap, C010 ov_new attenuation) as if untried; C061 (A-map basis U_new) and C062 (unit-sphere class-centre scatter, exact per-class positive-scale invariance) are distinct objects and must ... [ref: C060 10ep]
-- Do not repeat APG projector-basis/free-gain/frame-rotation/effective-rank edits (C008, C009, C013, C024, C040, C052), optimizer-state/momentum/curvature carry on boundary adapter (C005, C020, C025, C037, C044) or affine anchor reparameterizations / anchor dose & geometry variants (C001-C004, C029, C030, C045, C047, C051). [ref: C060 10ep]
-- Do not interpret six positive aggregate deltas as terminal coverage, or module activation as mechanism benefit; do not describe single-seed 10/30ep results as cross-seed robustness; do not add task-index/protocol-literal/num_tasks branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF, run Worker GPU training or extra seeds, or push Worker ... [ref: C060 10ep]
+- Do not repeat CE-head radial equalization (C053) or cross-set angular repulsion (C041). [ref: C054 10ep]
+- Do not repeat QMC/transport moment closures or C_slow transport (C011, C016, C019, C021, C026, C028, C032, C033, C038, C039, C042, C043, C044, C048). [ref: C060 10ep]
+- Do not repeat C061's U_new:=U_old reciprocal routing basis or C062's unit-sphere class-centre scatter basis for U_old. [ref: C061 10ep]
+- Do not repeat the falsified spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covariance edits, readout precision edits) or boundary-adapter optimizer/momentum carry without a materially new mathematical object and distinguishing test. [ref: C061 10ep]
+- Do not describe single-seed 10ep screening as cross-seed robustness; do not run seeds 2/3 or extra budgets; do not treat six positive deltas or module activation as coverage/mechanism success. [ref: C061 10ep]
+- Do not add task-index/protocol-literal branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF, run Worker GPU training, or push Worker branches to GitHub. [ref: C061 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C049 -> knowledge_archive/C049.md
-- C050 -> knowledge_archive/C050.md
 - C051 -> knowledge_archive/C051.md
 - C052 -> knowledge_archive/C052.md
 - C053 -> knowledge_archive/C053.md
@@ -102,3 +110,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C058 -> knowledge_archive/C058.md
 - C059 -> knowledge_archive/C059.md
 - C060 -> knowledge_archive/C060.md
+- C061 -> knowledge_archive/C061.md
+- C062 -> knowledge_archive/C062.md

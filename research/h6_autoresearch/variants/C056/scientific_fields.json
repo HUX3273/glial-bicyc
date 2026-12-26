@@ -1,0 +1,32 @@
+{
+  "candidate_id": "C056",
+  "scientific_hypothesis": "In H6-AR the forward new-space cycle residual L_cycle_new = ||A_g(D_g(z_new)) - z_new||^2_{U_new,W_cyc_new} is computed on live backbone features z_new but the inner map z_old_hat = D_g(z_new) is detached before entering A_g, so its gradient reaches only the outer adapter A; backbone features and inner distiller D receive exactly zero cycle gradient. Live features can therefore drift off the fixed-point manifold of the transport cycle C = A_g o D_g while stored prototypes are placed at A_g(u), creating a frame mismatch between live features and transported prototypes. Removing only the inner detach (keeping forward loss value and all hyperparameters bit-identical) closes the cycle gradient on backbone features and inner D: gradient descent moves z_new toward fixed points A_g(D_g(z)) = z, which include the forward-transported old frame A_g(u) whenever D_g(A_g(u)) = u (trained by L_cycle_old), and vanishes identically on cycle-consistent features instead of imposing L_new2old's permanent coordinate pull.",
+  "mathematical_derivation": "Let z = z_new, u = D_g(z), r = A_g(u) - sg(z), M_w = U_new diag(W_cyc_new) U_new^T PSD. L_cycle_new = (1/(B S)) sum_i r_i M_w r_i^T. With u detached, dL/dz = 0, dL/dtheta_D = 0, only dL/dtheta_A != 0. With u attached, g_z = (2/(B S)) (r M_w) (J_{A_g}(u) J_{D_g}(z) - I), g_D = (2/(B S)) (r M_w) J_{A_g}(u) (dD_g/dtheta_D), while g_A is identical to parent because it depends only on the forward value of u. J_{D_g}(z) = (I-P_D) + J_D(z) P_D and J_{A_g}(u) = (I-P_A) + J_A(u) P_A. At any fixed point A_g(D_g(z)) = z, r = 0 so g_z = g_D = g_A = 0: zero force on cycle-consistent features, unlike L_new2old = ||D_g(z) - z_old||^2 whose gradient is non-zero at z = A_g(z_old) != z_old. Whenever D_g(A_g(u)) = u, applying A_g yields A_g(D_g(A_g(u))) = A_g(u), so forward-transported old features/prototypes lie on the fixed-point manifold. Forward value L_closed equals L_open bit-for-bit, and W_cyc_new is mean-normalized in LEBTController.build; no new hyperparameter or scale enters.",
+  "mechanism_design": "New src/approach/h6_c056_ccfg.py provides ccfg_enabled(cfg), cycle_residual(z_new, z_old_hat, A_g, close_inner), new_space_cycle_loss(z_new, z_old_hat, A_g, U_new, W_cyc_new, close_inner=True), and cycle_relative_residual. H6InvariantConfig appends use_cycle_closed_feature_grad=False; candidate_h6_config('H6-AR') sets it True only. In bicyc_lebt.Appr._distill_routed, when the flag is on, r_new is computed as A_g(z_old_hat) - z_new.detach() (inner z_old_hat attached) instead of A_g(z_old_hat.detach()) - z_new.detach(); r_old, L_cycle_old, L_new2old, L_old2new, L_pair, kd weights, LEBT masks, QMC transport, adapter fit, loss_ac, readout state and eval are untouched. Per-task summary records (c056_ccfg) and per-epoch probes (c056_ccfg_probe) report calls, cycle_loss_mean, round_trip_rel_err and the exact backbone cycle-gradient norm measured via autograd.grad(L_cycle_new, z_new, retain_graph=True) once per epoch, emitted through _apg_emit into apg_s0.jsonl.",
+  "predicted_effects": {
+    "P0": "LEBT-routed tasks (t>=5) receive a non-zero cycle gradient on backbone features and inner D, reducing detached round-trip residual ||A_g(D_g(z_new))-z_new||/||z_new|| and aligning live features with A_g-transported prototypes; LEBT-era tag diagonals (t5-t9) and terminal coverage improve over C015's 8/10 at 10ep without changing forward loss values; pre-LEBT rows t0-t4 stay bit-identical to C015.",
+    "P3": "Because W_cyc_new is mean-normalized and the fixed-point manifold is defined solely by the transport pair, the same closed gradient applies unchanged to 5-class tasks; expect lower round-trip residual and improved failing LEBT-era tasks (t8/t13/t14/t19 at 10ep) while L_new2old and transport/readout remain untouched so F_last is not mechanically inflated by peak-only gains.",
+    "long_horizon": "As tasks accumulate, parent's detached cycle leaves A chasing a drifting backbone frame while L_new2old holds z_new near old coordinates; closing the cycle makes backbone features and both maps co-adapt to a common fixed-point manifold, which should reduce cumulative frame mismatch at 30ep/200ep (targeting C015/C051 30ep P0 5/10 and negative LEBT-era diag deltas) and sustain positive six-delta margins and coverage."
+  },
+  "falsification_conditions": [
+    "Dispatch invalid: no c056_ccfg/c056_ccfg_probe records on LEBT-active tasks, or cycle_feat_grad_norm_mean == 0 on all active tasks, or forward cycle_loss differs from the parent expression.",
+    "Mechanism falsified: active closed cycle gradient (cycle_feat_grad_norm_mean > 0) but detached round-trip relative residual is not lower than parent and LEBT-era acquisition / terminal coverage does not improve at 10ep/30ep.",
+    "10ep seed0 fails any of the six signed deltas (P0/P3 A_last, A_inc, F_last not all strictly >0) or terminal coverage P0<8/10 or P3<16/20.",
+    "30ep seed0 fails any signed delta or coverage threshold, or 200ep seeds [0,1] mean signed deltas are not all >0 or per-seed terminal coverage <80% on either protocol."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Closing the inner detach of the LEBT new-space cycle loss L_cycle_new routes its existing gradient to live backbone features z_new and inner distiller D through (J_{A_g} J_{D_g} - I), pulling features onto the fixed-point manifold of A_g o D_g (which contains forward-transported old prototypes) without altering forward loss values or adding L_new2old-style coordinate pull.",
+    "falsifier": "If c056_ccfg telemetry shows zero backbone cycle gradient on LEBT-active tasks, or active nonzero gradient fails to reduce round-trip residual and improve LEBT-era diag/coverage relative to C015, or formal 10ep/30ep/200ep gates fail, the hypothesis is falsified.",
+    "activation_counts": ["pgq", "lebt", "apg"],
+    "effect_counters": {}
+  },
+  "experimental_plan": {
+    "owner": "Controller",
+    "stages": [
+      {"stage": "10ep", "seeds": [0], "protocols": ["P0", "P3"], "gate": "v3_strict"},
+      {"stage": "30ep", "seeds": [0], "protocols": ["P0", "P3"], "gate": "v3_strict"},
+      {"stage": "200ep", "seeds": [0, 1], "protocols": ["P0", "P3"], "gate": "v3_strict"}
+    ],
+    "diagnostics": ["diag/apg_s0.jsonl c056_ccfg and c056_ccfg_probe records: closed=1, calls>0, probes>0, cycle_feat_grad_norm>0, round_trip_rel_err finite and decreasing vs parent", "per-task terminal and diagonal deltas vs matched B0 on P0/P3"]
+  }
+}

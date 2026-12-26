@@ -62,6 +62,12 @@ from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
+from approach.h6_c056_ccfg import (
+    ccfg_enabled,
+    new_space_cycle_residual,
+    new_space_cycle_loss,
+    cycle_relative_residual,
+)
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
 from .dose_schedule import frac_dose
@@ -1166,9 +1172,70 @@ class Appr(OfficialAppr):
             ctl.probe("tctc_geom", float(L_tctc_geom.detach()))
         if ctl.ecafr or ctl.ecafr2:
             ctl.probe("mse_A", float(L_old2new.detach()))
-        r_new = A_g(z_old_hat.detach()) - z_new.detach()        # cycle residual, NEW space
+        _ccfg_on = ccfg_enabled(getattr(self, "_h6_cfg", None))
+        r_new = new_space_cycle_residual(z_new, z_old_hat, A_g, _ccfg_on)
         r_old = D_g(z_new_hat.detach()) - z_old.detach()        # cycle residual, OLD space
-        L_cycle_new = (((r_new @ ctl.U_new) ** 2) * ctl.W_cyc_new).mean()
+        L_cycle_new = new_space_cycle_loss(r_new, ctl.U_new, ctl.W_cyc_new)
+        if _ccfg_on:
+            _task_now = int(t)
+            _prev_task = getattr(self, "_c056_last_task", None)
+            _emit = getattr(self, "_apg_emit", None)
+            if _prev_task is not None and _prev_task != _task_now:
+                _st_prev = getattr(self, "_c056_stats", None)
+                if _st_prev is not None and _st_prev["calls"] > 0 and callable(_emit):
+                    _np = max(int(_st_prev["probes"]), 1)
+                    _emit({
+                        "event": "c056_ccfg",
+                        "phase": "task_end",
+                        "task": int(_prev_task),
+                        "closed": 1,
+                        "calls": int(_st_prev["calls"]),
+                        "cycle_loss_mean": float(
+                            _st_prev["cycle_loss_sum"] / _st_prev["calls"]),
+                        "probes": int(_st_prev["probes"]),
+                        "round_trip_rel_err_mean": float(
+                            _st_prev["rel_res_sum"] / _np),
+                        "cycle_feat_grad_norm_mean": float(
+                            _st_prev["feat_grad_sum"] / _np),
+                    })
+                self._c056_stats = None
+            if _prev_task != _task_now:
+                self._c056_last_task = _task_now
+            _st = getattr(self, "_c056_stats", None)
+            if _st is None:
+                _st = {
+                    "calls": 0, "cycle_loss_sum": 0.0, "probes": 0,
+                    "rel_res_sum": 0.0, "feat_grad_sum": 0.0,
+                }
+                self._c056_stats = _st
+            _st["calls"] += 1
+            _st["cycle_loss_sum"] += float(L_cycle_new.detach())
+            if z_new.requires_grad:
+                _ep = int(getattr(self, "_apg_epoch", 0))
+                if getattr(self, "_c056_probe_epoch", -1) != _ep:
+                    self._c056_probe_epoch = _ep
+                    try:
+                        _gz = torch.autograd.grad(
+                            L_cycle_new, z_new, retain_graph=True,
+                            allow_unused=True)[0]
+                        _gn = float(_gz.norm()) if _gz is not None else 0.0
+                        _rel = cycle_relative_residual(r_new, z_new)
+                        _st["probes"] += 1
+                        _st["rel_res_sum"] += _rel
+                        _st["feat_grad_sum"] += _gn
+                        if callable(_emit):
+                            _emit({
+                                "event": "c056_ccfg_probe",
+                                "phase": "train",
+                                "task": _task_now,
+                                "epoch": _ep,
+                                "closed": 1,
+                                "cycle_loss": float(L_cycle_new.detach()),
+                                "round_trip_rel_err": _rel,
+                                "cycle_feat_grad_norm": _gn,
+                            })
+                    except Exception:
+                        pass
         if ctl.ecafr_crel and st_old:
             # same relational object on the old-space cycle: D(A(z_o)) must keep the
             # posterior of z_o; the inner map is detached exactly as in the official

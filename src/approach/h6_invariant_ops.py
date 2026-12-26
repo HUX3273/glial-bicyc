@@ -147,6 +147,11 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C056 CCFG: close the inner detach of the LEBT new-space cycle residual so its
+    # gradient reaches live backbone features z_new and inner distiller D.  Appended
+    # last to preserve positional layout; default False leaves other arms bit-identical.
+    use_cycle_closed_feature_grad: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

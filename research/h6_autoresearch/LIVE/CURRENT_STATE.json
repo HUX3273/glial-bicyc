@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "8a7d44ee8efddfcb657e25663abad41c904ec1bd",
- "candidate_direction": "autonomous (stability-plasticity temporal allocation audit); assigned direction_",
- "candidate_hypothesis": "H6-AR's LEBT-era acquisition (peak) deficit is a within-task temporal allocation problem: the routed bidirectional distillation anchor is applied at constant relative strength from the first optimizer step of each task, when the backbone still equals old_model, the distiller/adapter MLPs are freshly random, and the learning rate is at its largest. The KD feature gradient therefore competes with the new-task CE gradient exactly during the high-LR acquisition phase, producing negative peak (diag) deltas on LEBT-era tasks (C051 30ep P0 t5..t9 all negative; newest tasks P0 t9 -2.0 and P3 t19 -2.6 at 10ep have no forgetting component). Scaling the whole routed KD term by a parameter-free linear epoch ramp m(e) = 0.5 + 0.5*e/(N-1) (half strength at epoch 0, full strength at the final epoch) separates acquisition (early, low anchor weight) from consolidation (late, full anchor weight) in time rather than space, leaves the end-of-task consolidated state identical to the parent, and is protocol-generic because it is defined on the epoch fraction.",
+ "candidate_code_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
+ "candidate_direction": "autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor",
+ "candidate_hypothesis": "H6-AR has no parameter-space stability channel: every stability mechanism (routed bidirectional distillation anchor, LEBT spectral gates P_A/P_D, APG old-class projector, QMC-GC Gaussian transport) lives in feature/state space, so the backbone's per-task weight displacement is unconstrained and grows with the number of optimizer steps per task (190 at 10ep vs 570 at 30ep). Because each boundary transport map A_g is fitted on current-task paired features and must extrapolate to the stored old-class Gaussian support, compounding backbone drift increases off-support transport error at every hop and is the driver of the 30ep coverage collapse. A self-calibrated quadratic anchor on backbone parameters whose reference radius is the observed relative drift of the immediately preceding task (L_DRA = rho/2 * ||theta - theta^(t)||^2 / d_t, d_t = r_t ||theta^(t)||, rho = 0.5) bounds the drift-growth ratio without any absolute radius, task index or protocol constant, reducing per-boundary frame change and transport extrapolation error while keeping sub-reference drift cheap.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T14:19:36Z"
+    "state": "ARCHIVED",
+    "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
+    "updated_utc": "2026-12-26T14:57:44Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T14:19:36Z"
+    "state": "ARCHIVED",
+    "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
+    "updated_utc": "2026-12-26T14:57:44Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "f60308520627495da46da350da5c5e87",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C064",
- "current_cell_status": "RUNNING",
- "current_error": null,
- "current_protocol": "P0",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C063",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T14:55:34Z",
+ "heartbeat_utc": "2026-12-26T14:57:34Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T14:19:36Z"
+      "state": "ARCHIVED",
+      "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
+      "updated_utc": "2026-12-26T14:57:44Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T14:19:36Z"
+      "state": "ARCHIVED",
+      "trial_sha": "25ec89a9a704e3b3f77e9a18cecd8b865737e5f3",
+      "updated_utc": "2026-12-26T14:57:44Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C064",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C063",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C063",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-26T14:57:44Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-26T14:57:44Z",
+    "candidate": "C063",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.44653174603174506,
+     "P0.d_A_last": 1.3599999999999994,
+     "P0.d_F_last": 1.6899999999999995,
+     "P3.d_A_inc": 0.8918674006162384,
+     "P3.d_A_last": 1.6600000000000001,
+     "P3.d_F_last": 0.4399999999999995
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C058",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,27 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-26T13:31:40Z",
-  "candidate": "C061",
-  "decision_id": "D0073",
-  "evidence_commit": "f1c5d95d6a5f02b2d16e885dd920e5f70e966729",
+  "at": "2026-12-26T14:57:44Z",
+  "candidate": "C063",
+  "decision_id": "D0074",
+  "evidence_commit": "aa7e018404baa42707719e428e362db826120483",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.11303968253967867,
-   "P0.d_A_last": 0.5599999999999987,
-   "P0.d_F_last": 1.0199999999999996,
-   "P3.d_A_inc": 0.26526791457596843,
-   "P3.d_A_last": 0.4900000000000002,
-   "P3.d_F_last": -1.290000000000001
+   "P0.d_A_inc": 0.44653174603174506,
+   "P0.d_A_last": 1.3599999999999994,
+   "P0.d_F_last": 1.6899999999999995,
+   "P3.d_A_inc": 0.8918674006162384,
+   "P3.d_A_last": 1.6600000000000001,
+   "P3.d_F_last": 0.4399999999999995
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T14:55:49Z",
- "last_verified_evidence_commit": "f1c5d95d6a5f02b2d16e885dd920e5f70e966729",
- "last_verified_live_commit": "bf11878f33866755b91439577512ae86f4646748",
- "last_verified_sync_commit": "f1c5d95d6a5f02b2d16e885dd920e5f70e966729",
+ "last_updated_utc": "2026-12-26T14:57:45Z",
+ "last_verified_evidence_commit": "aa7e018404baa42707719e428e362db826120483",
+ "last_verified_live_commit": "e4590bdba96962c6bf741e03e38c71cb177c3be0",
+ "last_verified_sync_commit": "aa7e018404baa42707719e428e362db826120483",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +172,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18120,
- "snapshot_seq": 2509,
+ "snapshot_event_seq": 18137,
+ "snapshot_seq": 2510,
  "stage_seed_policy": {
   "10ep": [
    0

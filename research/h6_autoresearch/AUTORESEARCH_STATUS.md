@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T15:55:31Z
+Generated (snapshot): 2026-12-26T15:58:46Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T15:55:31Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T15:53:38Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T15:56:08Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2eba10a6b57e` |
+| last_verified_live_commit (previous) | `35d679c53a88` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -30,12 +30,12 @@ Generated (snapshot): 2026-12-26T15:55:31Z
 |---|---|
 | current_candidate | **C065** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `a2b55c392c626437f06307f33cab905424fbac75` |
+| direction / hypothesis | autonomous (open direction F): gradient-interference geometry at the shared feat / At LEBT-active tasks the routed stability anchor kd and the acquisition objective (CE + alpha*L_ac on the APG-routed feature view) both send gradients into the  |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T15:02:51Z", "candidate": "C064", "decision_id": "D0075", "evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.43095238095238386, "P0.d_A_last": 1.379999999999999, "P0.d_F_last": 1.67, "P3.d_A_inc": 0.8625726729840508, "P3.d_A_last": 1.6999999999999993, "P3.d_F_last": 0.5899999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +45,15 @@ Generated (snapshot): 2026-12-26T15:55:31Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C065 | 10ep | - |
+| A | True | 10EP | C065 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `8a7d44ee8efd` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `8a7d44ee8efd` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +65,8 @@ Generated (snapshot): 2026-12-26T15:55:31Z
 | C062 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C063 | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C064 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C065 | open_direction | agent_waiting | - | - | - |  |
-| C066 | open_direction | agent_waiting | - | - | - |  |
+| C065 | autonomous (open direction F): gradient-interference geometry at the shared feat | stage10_running | - | - | - |  |
+| C066 | autonomous (open direction F): normalization-frame state hypothesis | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -155,22 +155,22 @@ Generated (snapshot): 2026-12-26T15:55:31Z
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 
-## Latest events (last 12 of 3734)
+## Latest events (last 12 of 3741)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18156 | 2026-12-26T15:02:51Z | STATE_TRANSITION | C064 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 18157 | 2026-12-26T15:02:51Z | CANDIDATE_ARCHIVED | C064 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18158 | 2026-12-26T15:04:06Z | RESEARCH_MEMORY_SYNCED | C064 | 10ep | None | SYNCED |
-| 18159 | 2026-12-26T15:04:08Z | STATE_TRANSITION | C064 | 10ep | None | DESIGNING_CANDIDATE |
-| 18160 | 2026-12-26T15:04:08Z | STATE_TRANSITION | C064 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 18161 | 2026-12-26T15:04:08Z | CANDIDATE_CREATED | C065 | 10ep | None | created |
-| 18162 | 2026-12-26T15:04:11Z | EVOLVE_TASK_QUEUED | C065 | 10ep | None | WAITING |
 | 18163 | 2026-12-26T15:05:10Z | RESEARCH_MEMORY_SYNCED | C065 | 10ep | None | SYNCED |
 | 18164 | 2026-12-26T15:05:11Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
 | 18165 | 2026-12-26T15:21:27Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
 | 18166 | 2026-12-26T15:30:31Z | LIVE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
 | 18167 | 2026-12-26T15:32:38Z | LIVE_SYNC_VERIFIED | C065 | 10ep | None | SYNCED |
+| 18168 | 2026-12-26T15:57:40Z | RESEARCH_MEMORY_SYNCED | C065 | 10ep | None | SYNCED |
+| 18169 | 2026-12-26T15:57:40Z | POSTMORTEM_RECORDED | C064 | 10ep | None | KNOWLEDGE_APPENDED |
+| 18170 | 2026-12-26T15:58:44Z | RESEARCH_MEMORY_SYNCED | C064 | 10ep | None | SYNCED |
+| 18171 | 2026-12-26T15:58:46Z | CELL_QUEUED | C065 | 10ep | P0_s0 | QUEUED |
+| 18172 | 2026-12-26T15:58:46Z | CELL_STARTED | C065 | 10ep | P0_s0 | RUNNING |
+| 18173 | 2026-12-26T15:58:46Z | CELL_QUEUED | C065 | 10ep | P3_s0 | QUEUED |
+| 18174 | 2026-12-26T15:58:46Z | CELL_STARTED | C065 | 10ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

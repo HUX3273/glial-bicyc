@@ -12,21 +12,17 @@
 - C062 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
 - C063 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=25ec89a9a704 | 因果: Bounding the backbone's per-task parameter-space displacem | 干预: Backbone parameter optimization in bicyc_apg.train_backbone: a | 变化: Add L_DRA(theta) = (rho/2) ||theta - theta^(t)||
 - C064 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
-- C065 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C066 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C065 [stage10_running|-] sha=a2b55c392c62 | 因果: Removing only the component of d(kd)/dz that opposes d(CE+ | 干预: Feature-level gradient direction of the routed KD term inside  | 变化: g_stab_i' = g_stab_i + c_i, m_i = 1[<g_stab_i,g_
+- C066 [stage10_running|-] sha=0165607eed31 | 因果: Replacing the exponential BatchNorm running-statistic esti | 干预: BatchNorm running-statistics estimator of the ResNet18 backbon | 变化: r_k = (1-m) r_{k-1} + m b_k (m=0.1, residual (1-
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C061] C061 RRB hypothesis (gating A_g in U_new:=U_old restores spectral reciprocity and reduces per-hop prototype misalignment and cross
-- [C061] C062 ACB hypothesis (unit-sphere class-centre scatter S_b^ang for U_old removes per-class radial norm heterogeneity and lifts cove
-- [C061] Do not repeat C061's U_new:=U_old reciprocal routing basis or C062's unit-sphere class-centre scatter basis for U_old.
-- [C061] Do not repeat the falsified spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covaria
+- [C064] C064 KDR hypothesis (weak early-epoch KD anchor separates acquisition from consolidation and recovers the LEBT-era peak deficit) i
+- [C064] C063 DRA hypothesis (bounding backbone parameter drift relative to the previous task's drift reduces transport misalignment) is fa
+- [C064] Do not repeat C063's drift-ratio parameter anchor or C064's within-task epoch ramp as coverage fixes; both kept six positive delta
+- [C064] Do not repeat the exhausted spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covaria
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C061] What is the actual per-task backbone parameter drift in H6-AR, and does it compound across tasks / grow with epochs per task?
-- [C061] Is the LEBT-era peak deficit caused by the constant within-task KD/CE balance or by the absolute anchor dose?
-- [C061] Does bounding parameter drift (C063) or temporally separating the anchor (C064) move the terminal coverage of LEBT-era tasks above
-
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
+- [C064] Are the routed-KD and acquisition feature gradients actually conflicting per sample on LEBT-era tasks, and how much of the stabili
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

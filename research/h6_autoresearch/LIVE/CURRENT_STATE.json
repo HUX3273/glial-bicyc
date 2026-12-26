@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
- "candidate_direction": "Autonomous (cross-task prototype interference from view-mismatched birth suffici",
- "candidate_hypothesis": "H6 initializes newborn class prototypes by pooling unflipped features f(x) (preprocessed with the deterministic test transform val_loader.dataset.transform) together with horizontally flipped features f(flip(x)) into a single 2n-row sample before computing mean and torch.cov, whereas canonical OfficialAppr.eval classifies only single-view unflipped test features. By the exact two-group ANOVA/Bessel identity, pooled moments equal mu_pool = (mu0+mu1)/2 and cov_pool = [2(n-1)/(2n-1)]*cov_within + [n/(2(2n-1))]*d*d^T (d = mu0 - mu1): they carry a half-view-shift prototype direction bias and a rank-1 phantom variance direction along view discrepancy that unflipped test features do not exhibit, perturbing correlation precision P_c in a cohort-dependent way and increasing cross-task interference (dgap < 0). Replacing H6-AR's newborn moment estimator at birth with the unflipped mean mu* = mean(F0) and the average within-view covariance cov* = 0.5*(Cov(F0)+Cov(F1)) (keeping shrink_cov, covs_raw append, QMC transport, training losses, LEBT/APG masks and readout code unchanged) aligns newborn prototype centers and precision ellipsoids with the evaluated feature distribution, reduces cross-task interference while preserving within-task separability, and improves terminal coverage on both P0 and P3 under one shared configuration.",
+ "candidate_code_sha": "098e865b1b19b8a2aa53cd553d409bbaf7559455",
+ "candidate_direction": "Autonomous (cross-task prototype interference in boundary transport map geometry",
+ "candidate_hypothesis": "Cross-task prototype interference (worsening tag-minus-taw gap relative to B0, which cancels C015's positive within-task taw gains on failing tasks such as P0 t5/t7/t8/t9 and P3 t8/t13/t14/t19) arises in part because the boundary adapter refit constrains A_g pointwise only on narrow current-task pairs, leaving the relative Gram shape of the stored old-prototype constellation warped off pair support as it is composed across boundaries. Adding a gauge-free (exactly invariant to global translation, orthogonal rotation and global scale) centered trace-normalized Gram shape penalty w*||G(A_map(M)) - G(M)||_F^2 / ||G(M)||_F^2 with a single fixed weight w=2.0 to boundary refit constrains only anisotropic off-support shape deformation of the deployed transport map, without opposing global frame tracking, without touching backbone losses/gradients, QMC moment writes, optimizer schedule, masks or readout state. This reduces cross-task interference while preserving C015's within-task separability gains and improves terminal coverage on both P0 and P3 under one shared configuration.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T10:48:15Z"
+    "state": "ARCHIVED",
+    "trial_sha": "098e865b1b19b8a2aa53cd553d409bbaf7559455",
+    "updated_utc": "2026-12-26T11:26:00Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T10:48:15Z"
+    "state": "ARCHIVED",
+    "trial_sha": "098e865b1b19b8a2aa53cd553d409bbaf7559455",
+    "updated_utc": "2026-12-26T11:26:00Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "f60308520627495da46da350da5c5e87",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C060",
- "current_cell_status": "RUNNING",
- "current_error": null,
- "current_protocol": "P0",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C059",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P3.d_F_last not > 0 (-0.3900); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T11:24:49Z",
+ "heartbeat_utc": "2026-12-26T11:27:19Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T10:48:15Z"
+      "state": "ARCHIVED",
+      "trial_sha": "098e865b1b19b8a2aa53cd553d409bbaf7559455",
+      "updated_utc": "2026-12-26T11:26:00Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T10:48:15Z"
+      "state": "ARCHIVED",
+      "trial_sha": "098e865b1b19b8a2aa53cd553d409bbaf7559455",
+      "updated_utc": "2026-12-26T11:26:00Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C060",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C059",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C059",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: P3.d_F_last not > 0 (-0.3900); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-26T11:26:00Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-26T11:26:00Z",
+    "candidate": "C059",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.3642698412698486,
+     "P0.d_A_last": 1.2300000000000004,
+     "P0.d_F_last": 1.3399999999999999,
+     "P3.d_A_inc": 0.6456576073994817,
+     "P3.d_A_last": 1.4700000000000006,
+     "P3.d_F_last": -0.39000000000000057
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C058",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,19 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-26T09:30:01Z",
-  "candidate": "C058",
-  "evidence_commit": null,
+  "at": "2026-12-26T11:26:00Z",
+  "candidate": "C059",
+  "decision_id": "D0070",
+  "evidence_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
   "gate_pass": false,
-  "gate_policy": null,
+  "gate_policy": "v3_strict",
   "stage": "10ep",
-  "vector": {},
-  "verdict": "CANDIDATE_RUNTIME_ERROR"
+  "vector": {
+   "P0.d_A_inc": 0.3642698412698486,
+   "P0.d_A_last": 1.2300000000000004,
+   "P0.d_F_last": 1.3399999999999999,
+   "P3.d_A_inc": 0.6456576073994817,
+   "P3.d_A_last": 1.4700000000000006,
+   "P3.d_F_last": -0.39000000000000057
+  },
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T11:25:16Z",
- "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "a4e0fb74ce0b756a43354bac35b723b402cc4408",
- "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
+ "last_updated_utc": "2026-12-26T11:27:44Z",
+ "last_verified_evidence_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
+ "last_verified_live_commit": "ce0f5e7a75f42c973c676ab201eb0f7e509077bf",
+ "last_verified_sync_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -141,8 +172,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 17998,
- "snapshot_seq": 2432,
+ "snapshot_event_seq": 18016,
+ "snapshot_seq": 2433,
  "stage_seed_policy": {
   "10ep": [
    0

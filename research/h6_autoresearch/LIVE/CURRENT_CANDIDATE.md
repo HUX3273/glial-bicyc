@@ -1,20 +1,28 @@
-# Candidate C058
+# Candidate C059
 
-- status: `stage10_failed`  stage_status: `CANDIDATE_RUNTIME_ERROR`
-- direction: `Direction A (followed): boundary-local A-map dynamics — old-support cycle closur`  gate_policy: `v3_strict`
-- parent: `C015` (C058)  parent_sha: `7dfec3241f23`
-- branch: `ar/C058-10ep`  candidate_code_sha: `b7739d2f85a8141faaa112117b663ac8ceff7f10`
-- hypothesis: The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constraint on the stored old-class support where the map is actually applied. During backbone training the adapter is jointly trained with lambda_bi=2.95 on ||A_g(z_old)-z_new||^2, lambda_cycle=2.0 on the inverse-consistency cycle ||A_g(stop(D_g(z_new)))-z_new||^2 and lambda_pair=0.05 on old-prototype angular geometry, so the jointly trained map satisfies D_g(A_g(z)) ~ z on the current-task support. The boundary refit keeps only current-task MSE (+ alpha*loss_ac + a weak linear affine anchor at class centers, weight n_old/n_pairs ~ 0.01-0.04) and drops the cycle term, then moves the map with more integrated LR than the whole backbone task; on the stored old-class Gaussians the map is therefore unconstrained and drifts off the D_g o A_g = id manifold. Closing the cycle on the old-class support - sampling u ~ N(mu_c, Sigma_c) from the stored Gaussians and penalising ||D_g(A_g(u)) - u||^2 with the frozen config's own lambda_cycle/lambda_bi balance - pins the transported prototypes to the frozen distiller's preimage of the stored prototypes, reduces per-hop transport drift that compounds over boundaries (P3 19 vs P0 9), and improves long-horizon old-task retention without touching backbone acquisition.
-- created_utc: None  updated_utc: 2026-12-26T09:30:01Z
+- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
+- direction: `Autonomous (cross-task prototype interference in boundary transport map geometry`  gate_policy: `v3_strict`
+- parent: `C015` (C059)  parent_sha: `7dfec3241f23`
+- branch: `ar/C059-10ep`  candidate_code_sha: `098e865b1b19b8a2aa53cd553d409bbaf7559455`
+- hypothesis: Cross-task prototype interference (worsening tag-minus-taw gap relative to B0, which cancels C015's positive within-task taw gains on failing tasks such as P0 t5/t7/t8/t9 and P3 t8/t13/t14/t19) arises in part because the boundary adapter refit constrains A_g pointwise only on narrow current-task pairs, leaving the relative Gram shape of the stored old-prototype constellation warped off pair support as it is composed across boundaries. Adding a gauge-free (exactly invariant to global translation, orthogonal rotation and global scale) centered trace-normalized Gram shape penalty w*||G(A_map(M)) - G(M)||_F^2 / ||G(M)||_F^2 with a single fixed weight w=2.0 to boundary refit constrains only anisotropic off-support shape deformation of the deployed transport map, without opposing global frame tracking, without touching backbone losses/gradients, QMC moment writes, optimizer schedule, masks or readout state. This reduces cross-task interference while preserving C015's within-task separability gains and improves terminal coverage on both P0 and P3 under one shared configuration.
+- created_utc: 2026-12-26T09:31:46Z  updated_utc: 2026-12-26T11:26:00Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | FAILED_RESULT_VALIDATION | 2 | `` |
-| P3_s0 | P3 | 0 | FAILED_RESULT_VALIDATION | 2 | `` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `098e865b1b19` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `098e865b1b19` |
 
-- gate_verdict: **CANDIDATE_RUNTIME_ERROR**  pass: False  score: n/a
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 0.7767
+- deltas: `{"P0": {"d_A_inc": 0.3642698412698486, "d_A_last": 1.2300000000000004, "d_F_last": 1.3399999999999999}, "P3": {"d_A_inc": 0.6456576073994817, "d_A_last": 1.4700000000000006, "d_F_last": -0.39000000000000057}}`
+- coverage: `{"P0": "6/10", "P3": "15/20"}`
+- vector: `{"P0.d_A_inc": 0.3642698412698486, "P0.d_A_last": 1.2300000000000004, "P0.d_F_last": 1.3399999999999999, "P3.d_A_inc": 0.6456576073994817, "P3.d_A_last": 1.4700000000000006, "P3.d_F_last": -0.39000000000000057}`
 
 ## Failure reason
-10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_routed; attempt1..9 identical rc=1 across P0/P3
+10ep screening gate failed: P3.d_F_last not > 0 (-0.3900); coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)
+
+## Inner trials (10ep screening)
+| # | trial sha | outcome | search_score | gate verdict | description |
+|---|---|---|---|---|---|
+| 1 | `098e865b1b19` | keep_or_complete | 0.7767 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

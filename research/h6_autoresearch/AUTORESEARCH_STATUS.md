@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T14:57:44Z
+Generated (snapshot): 2026-12-26T14:59:34Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T14:57:44Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T14:55:34Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T14:57:34Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e4590bdba969` |
+| last_verified_live_commit (previous) | `e21d84dcc526` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%) |
@@ -152,11 +152,10 @@ Generated (snapshot): 2026-12-26T14:57:44Z
 | D0073 | 2026-12-26T13:31:40Z | C061 | 10ep | ALGORITHM_GATE_FAILED | 5 | `f1c5d95d6a5f` |
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 
-## Latest events (last 12 of 3704)
+## Latest events (last 12 of 3705)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18126 | 2026-12-26T14:56:46Z | EVIDENCE_GENERATING | C063 | 10ep | None | GENERATING |
 | 18127 | 2026-12-26T14:56:55Z | EVIDENCE_LOCAL_VALIDATED | C063 | 10ep | None | LOCAL_VALIDATED |
 | 18128 | 2026-12-26T14:57:44Z | EVIDENCE_REMOTE_VERIFIED | C063 | 10ep | None | REMOTE_VERIFIED |
 | 18129 | 2026-12-26T14:57:44Z | EVIDENCE_ARCHIVED | C063 | 10ep | None | ARCHIVED |
@@ -168,6 +167,7 @@ Generated (snapshot): 2026-12-26T14:57:44Z
 | 18135 | 2026-12-26T14:57:44Z | STATE_TRANSITION | C063 | 10ep | None | EVALUATING_10EP_GATE |
 | 18136 | 2026-12-26T14:57:44Z | STATE_TRANSITION | C063 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18137 | 2026-12-26T14:57:44Z | CANDIDATE_ARCHIVED | C063 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 18138 | 2026-12-26T14:58:44Z | RESEARCH_MEMORY_SYNCED | C063 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

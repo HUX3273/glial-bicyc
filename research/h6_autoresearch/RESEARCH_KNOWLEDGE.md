@@ -12,18 +12,17 @@
 - C052 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
 - C053 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=3d290c178ebc | 因果: Feeding the CE head radially equalised features (cosine cl | 干预: CE criterion input geometry on the LEBT-routed path (criterion | 变化: f~_i = (r_bar/r_i) f_i with r_bar = mean_j ||f_j
 - C054 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
-- C055 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C056 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C055 [stage10_running|-] sha=10c5dc0b95cd | 因果: A unit-sphere trace-normalized rotation-equivariant covari | 干预: Backbone anti-collapse scalar alpha*loss_ac(features_cls, beta | 变化: loss_ac = -mean min(L_kk, beta) on raw Cholesky 
+- C056 [stage10_running|-] sha=7218be86dade | 因果: Removing only the inner detach of L_cycle_new keeps forwar | 干预: Autograd connectivity of L_cycle_new in bicyc_lebt.Appr._disti | 变化: r_new = A_g(D_g(z_new)) - sg(z_new) instead of A
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C051] C051 hypothesis that per-sample old-support-relevance reallocation of the LEBT new->old anchor lifts LEBT-era terminal coverage is
-- [C051] C052 hypothesis that rotating the APG old-class projector basis into the live frame by paired-feature orthogonal Procrustes lifts
-- [C051] Do not repeat mask/profile re-parameterisations of LEBT routing or D_g (C049, C050), anchor dose/geometry variants (C045, C047, C0
-- [C051] Do not rely on _evaluate_raw_gate-only state (class_ca_states, covs_inverted_readout); rewrite only state consumed by the patched
+- [C054] C054 TPRC hypothesis that tangent-projecting stored readout covariances removes radial covariance inflation as a binding cause of
+- [C054] C053 RAH hypothesis that radial-equalized CE head features fix LEBT-era newest-task acquisition is falsified at 10ep: P0 t9 tag di
+- [C054] Do not repeat readout covariance/precision shape, trace, tangent-projection or self-distance edits (C036 inert, C043, C046, C054)
+- [C054] Do not repeat CE-head radial equalization (C053) or cross-set angular repulsion (C041).
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C051] Does the 30ep P0 acquisition deficit come from per-sample radial/norm drift of CE-trained features (C053) or from the raw-coordina
-- [C051] Does transport-induced radial covariance inflation (trace 2.2x P0, 6.1x P3) deform the old-class readout metric enough to matter (
+- [C054] Which H6-internal mechanism lifts both LEBT-era acquisition (tag diagonals) and terminal coverage simultaneously on P0 (>=8/10) an
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

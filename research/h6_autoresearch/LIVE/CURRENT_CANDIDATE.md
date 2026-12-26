@@ -1,28 +1,25 @@
-# Candidate C052
+# Candidate C051
 
-- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `Autonomous: within-task frame tracking of the old-class protection subspace (ort`  gate_policy: `v3_strict`
-- parent: `C015` (C052)  parent_sha: `7dfec3241f23`
-- branch: `ar/C052-10ep`  candidate_code_sha: `05d40a109505445a4cbf9453f2c12773b69516af`
-- hypothesis: During a routed task the dominant component of the APG plastic-channel operator is the old-class projector whose basis Q is built from the stored old-class prototypes in the previous (old_model) feature frame, while the CE feature gradient it preconditions lives in the moving live frame; rotating Q into the live frame by the orthogonal Procrustes rotation R = U V^T of the paired (old_model, live) minibatch features (Q_live = R^T Q) keeps the protection aligned with the old-class directions the live backbone actually uses, improving LEBT-era acquisition and retention without changing projector rank, weights or strength.
-- created_utc: None  updated_utc: 2026-12-26T01:51:07Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp`  gate_policy: `v3_strict`
+- parent: `C015` (C051)  parent_sha: `7dfec3241f23`
+- branch: `ar/C051-10ep`  candidate_code_sha: `8093fe68a0edf387ae27ce76a1b64125c921d8eb`
+- hypothesis: The LEBT new->old distillation anchor allocates an equal plasticity cost to every current-task sample although its retention value is concentrated on samples whose frozen old-frame feature is aligned with a stored old-class prototype direction; re-allocating the same total anchor dose by old-support relevance (unit-mean per-sample weights from the max cosine between z_old and stored old means) keeps the old-class readout geometry where it is exposed and returns plasticity to unsupported directions, improving LEBT-era terminal coverage without altering the anchor's mean strength.
+- created_utc: 2026-12-26T00:38:16Z  updated_utc: 2026-12-26T01:52:57Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `05d40a109505` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `05d40a109505` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `8093fe68a0ed` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `8093fe68a0ed` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.1893
-- deltas: `{"P0": {"d_A_inc": 0.4527103174603191, "d_A_last": 1.3699999999999974, "d_F_last": 1.75}, "P3": {"d_A_inc": 0.8931549699440566, "d_A_last": 1.9100000000000001, "d_F_last": 0.7599999999999998}}`
-- coverage: `{"P0": "6/10", "P3": "14/20"}`
-- vector: `{"P0.d_A_inc": 0.4527103174603191, "P0.d_A_last": 1.3699999999999974, "P0.d_F_last": 1.75, "P3.d_A_inc": 0.8931549699440566, "P3.d_A_last": 1.9100000000000001, "P3.d_F_last": 0.7599999999999998}`
-
-## Failure reason
-10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.1613
+- deltas: `{"P0": {"d_A_inc": 0.46913492063491447, "d_A_last": 1.4399999999999977, "d_F_last": 1.790000000000001}, "P3": {"d_A_inc": 0.8784595164467461, "d_A_last": 1.6999999999999993, "d_F_last": 0.6899999999999995}}`
+- coverage: `{"P0": "8/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.46913492063491447, "P0.d_A_last": 1.4399999999999977, "P0.d_F_last": 1.790000000000001, "P3.d_A_inc": 0.8784595164467461, "P3.d_A_last": 1.6999999999999993, "P3.d_F_last": 0.6899999999999995}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `05d40a109505` | keep_or_complete | 1.1893 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 1 | `8093fe68a0ed` | keep | 1.1613 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

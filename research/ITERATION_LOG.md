@@ -5508,3 +5508,20 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **Candidate B（C044，worktree 1）**：边界 adapter 的 within-boundary Polyak-Ruppert EMA（`beta=0.95`）。两 adapter 拟合循环每步 `optimizer.step()` 后更新状态并最终安装平均权重再执行 QMC 搬运，不改损失/优化器/预算/骨干特征/新生原型；修改同三源码文件（EMA helpers + 两路集成 + `c044_ema_transport_adapter` 遥测），新增 9 个单测与 4 科研文件/候选卡。
 - **服务器 CPU 验证**：两候选各自在独立全新远程目录上传基线 archive + 9 个 payload 文件，SHA256 全匹配；AST rc=0；新测试均 9/9 OK（C043/C044），目标相关回归均 65/65 OK（7 个模块）；未启动正式 GPU 训练，测完精确清理临时目录。本地 torch CPU dry-run 亦均 9/9。
 - **交付**：C043 与 C044 分别 preflight（`--variant-index 0`、`--variant-index 1`、整体）均 `ok=true/tree_ok=true/schema_ok=true` 且无 warnings/errors/forbidden_hits；一次 bundle submit 返回 `ok=true, errors=[]`，status 已确认 `done`；临时 `_out` 已删除。正式 10ep/30ep/200ep 实验由 Controller 调度，尚未运行。
+
+
+## 2026-12-26 17:32 — 修复候选确定性运行时崩溃导致的 INFRA_RETRYING 死循环与服务器孤儿 runner
+
+- **问题实证**：C058（OSCC support-cycle，`b7739d2f85a8`）在 10ep 训练中确定性抛 `torch._C._LinAlgError: torch.linalg_cholesky ... not positive-definite (leading minor order 48/45)`（`src/approach/pgq_state.py safe_cholesky_pgq` via `bicyc_lebt._adapt_routed`）；attempt1–9 每次 P0≈745s/P3≈350s 必崩 rc=1。链式暴露 4 个真实 bug：
+  1. `remote_runner.py` 对确定性候选崩溃也按 `--max-attempts 12` 重跑；`next_attempt_number` 用 `min(best+1, max_attempts)` 封顶导致 "RETRY BUDGET EXHAUSTED" 分支永不可达、每次重启反复重放 attempt12。
+  2. `h6_verify`/`stage_validate` 与 Controller 无法把崩溃与基础设施故障区分，rc=124 归类 `INFRA_RETRYING` 反复重试。
+  3. 本地超时/被杀只杀 SSH 客户端，不杀服务器 `remote_runner` 与训练子进程；重试在同一 worktree/`ar_runs/<sha>` 目录启动第二个 runner，形成双 runner 重复训练（C058 同时占 GPU2/3/6/7 四张卡、重复写 attempt9/10 目录与 summary）与结果写竞态。
+  4. 服务器曾同时出现 2 个 C058 remote_runner（旧 PID 34512 孤儿、新 PID 5910）。
+- **修复（_infra_v1_wt @ `8dba6035`，push `executor/h6-infrastructure-v1` 远端 tip 一致）**：
+  1. `h6_rules.py` 新增 `CANDIDATE_RUNTIME_ERROR` 失败类，`classify_measurement_failure` 中候选崩溃标记优先于日志中偶发的 infra 词。
+  2. `remote_runner.py`：`classify_runner_failure` 从 attempt log 识别 `src/approach/` 的 Python 异常 traceback（排除 OOM/CUDA 等瞬态 infra）；`run_job` 标 `fatal`+`failure_class`；worker 命中即 `fatal_candidate_error` 中止所有剩余 cell、不重试、设 `candidate_runtime_error=True`，进程退出码 `CANDIDATE_CRASH_EXIT=77`；`next_attempt_number` 去掉封顶，使预算耗尽分支可达。
+  3. `h6_verify.py` / `stage_validate.py`：新增 `cleanup_remote_for_sha`（按 `ar_worktrees/<sha>` 与 `ar_runs/<sha>/` 精确清理本候选远端残留进程），在启动前和 `finally` 中调用；识别 rc=77 直接报 `CANDIDATE_RUNTIME_ERROR`。
+  4. `lifecycle.py`：新增 `_fail_candidate_runtime`，`_finish_stage10_experiment` 与 `_finish_validation_experiment` 收到 `CANDIDATE_RUNTIME_ERROR` 即终态 `stage10_failed`/`stage30_failed`/`stage200_failed`（`postmortem_verdict=CANDIDATE_RUNTIME_ERROR`、`infra_retry_count` 不增、无 retry_after_epoch），兄弟组与 postmortem/evolve 正常推进。
+- **真实日志验证**：`classify_runner_failure` 对 C058 真实 `attempt1.log` 精确输出 `torch._C._LinAlgError: ... not positive-definite`；`cleanup_remote_for_sha` 服务器实测清除 11 个残留进程、释放 GPU2/3/5/6。
+- **回归**：`test_dual_candidate_bundle` 8/8、`test_dual_lifecycle_flows` 19/19（新增 `test_18` 候选崩溃快速失败无重试）、`test_parallel_runner`+`test_research_continuity`+`test_gpu_queue_check`+新增 `test_candidate_runtime_crash` 18/18，全绿；`identity_pins.json` 26 项刷新自检通过。
+- **生产处置与部署**：停旧 Controller（PID 61644，STOP_CONTROLLER 优雅退出）→ 清理服务器孤儿进程 → 停机态用新 `_fail_candidate_runtime` 将 C058 落地为终态 `CANDIDATE_RUNTIME_ERROR` → `_controller_wt` detached 推进到 `8dba6035`、生产 harness 同步提交 `527d7dda` → 会话后台任务 `4mkXgK` 重启 Controller（PID 68880，run_id `f6030852…`，`status=RUNNING`、`consecutive_errors=0`）。兄弟组 `SG-evolve_C057_01_0ce7cbba` 正常收尾，派发 `evolve_C059_01_0ad8ebff`（C059/C060），其基线 `2e38e36b` 已携带新 runner 与自洽 pins，前沿快照新鲜（`stale=False`）。

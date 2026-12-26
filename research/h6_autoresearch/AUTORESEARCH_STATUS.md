@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T01:57:48Z
+Generated (snapshot): 2026-12-26T02:00:08Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T01:57:48Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-26T01:57:47Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T01:58:47Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `1cd041759dfa` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `5f1966a19eb0` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8f3c01f30a1af91b6de4fd4f48c1dfd9078a504b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -143,11 +143,10 @@ Generated (snapshot): 2026-12-26T01:57:48Z
 | D0062 | 2026-12-26T01:51:07Z | C052 | 10ep | ALGORITHM_GATE_FAILED | 6 | `7b5d93e7631a` |
 | D0063 | 2026-12-26T01:52:57Z | C051 | 10ep | STAGE_PASSED | 6 | `59dbf8cbee09` |
 
-## Latest events (last 12 of 3338)
+## Latest events (last 12 of 3339)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17760 | 2026-12-26T01:52:57Z | DECISION_RECORDED | C051 | 10ep | None | STAGE_PASSED |
 | 17761 | 2026-12-26T01:52:57Z | GATE_PASSED | C051 | 10ep | None | STAGE_PASSED |
 | 17762 | 2026-12-26T01:52:57Z | STATE_TRANSITION | C051 | 10ep | None | ERROR_RECOVERY |
 | 17763 | 2026-12-26T01:52:57Z | STATE_TRANSITION | C051 | 10ep | None | RUNNING_30EP |
@@ -159,6 +158,7 @@ Generated (snapshot): 2026-12-26T01:57:48Z
 | 17769 | 2026-12-26T01:53:05Z | STAGE_STARTED | C051 | 30ep | None | RUNNING |
 | 17770 | 2026-12-26T01:53:43Z | RESEARCH_MEMORY_SYNCED | C051 | 30ep | None | SYNCED |
 | 17771 | 2026-12-26T01:58:31Z | LIVE_SYNC_PENDING | C051 | 30ep | None | SYNC_PENDING |
+| 17772 | 2026-12-26T02:00:08Z | LIVE_SYNC_VERIFIED | C051 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

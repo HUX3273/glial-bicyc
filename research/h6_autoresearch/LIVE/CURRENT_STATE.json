@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9da066399fc964e15c7bdb4c41b4aa803af25564:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f113a075283db045dfea5c1a92561db47aa4d26c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "f60308520627495da46da350da5c5e87",
  "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C066",
  "current_cell_status": "COMPLETED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 728d26603a896f63be6534031f93ae8b95666480:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c7293598fdb8badfc66b269cd3246671c117e7d9:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-26T16:54:12Z",
+ "heartbeat_utc": "2026-12-26T16:56:13Z",
  "lanes": {
   "A": {
    "cells": {
@@ -91,9 +91,9 @@
     "candidate_id": "C066",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
-    "message": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 728d26603a896f63be6534031f93ae8b95666480:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+    "message": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c7293598fdb8badfc66b269cd3246671c117e7d9:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
     "stage": "10ep",
-    "timestamp": "2026-12-26T16:53:59Z"
+    "timestamp": "2026-12-26T16:56:11Z"
    },
    "evolve_task_id": null,
    "lane_id": "A",
@@ -143,11 +143,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T16:54:33Z",
+ "last_updated_utc": "2026-12-26T16:56:41Z",
  "last_verified_evidence_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
  "last_verified_live_commit": "5aee41363c0a2722f6c4b622554bb11736776926",
  "last_verified_sync_commit": "422c9cbb196b8561b507dfb2127b86eddbd36673",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9da066399fc964e15c7bdb4c41b4aa803af25564:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f113a075283db045dfea5c1a92561db47aa4d26c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -156,8 +156,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18277,
- "snapshot_seq": 2556,
+ "snapshot_event_seq": 18285,
+ "snapshot_seq": 2557,
  "stage_seed_policy": {
   "10ep": [
    0

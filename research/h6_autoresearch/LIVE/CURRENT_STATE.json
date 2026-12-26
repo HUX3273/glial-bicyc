@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "7218be86dadeaac8152d015c6e9313711eac375b",
- "candidate_direction": "autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG)",
- "candidate_hypothesis": "In H6-AR the new-space cycle residual r_new = A_g(D_g(z_new)) - z_new is computed on live backbone features but its inner map z_old_hat = D_g(z_new) is detached before entering A_g, so L_cycle_new sends gradient only to outer adapter A while live backbone features z_new and inner distiller D receive exactly zero cycle gradient. Live features can therefore drift off the fixed-point manifold of C = A_g o D_g while stored prototypes are placed at A_g(u), creating a frame mismatch between live features and transported prototypes. Removing only the inner detach keeps the forward loss value and every hyperparameter bit-identical while closing the cycle gradient on z_new and D: gradient descent moves z_new toward fixed points A_g(D_g(z)) = z, which contain forward-transported old prototypes A_g(u) whenever D_g(A_g(u)) = u (trained by L_cycle_old), and vanishes identically on cycle-consistent features instead of imposing L_new2old's permanent coordinate pull.",
+ "candidate_code_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+ "candidate_direction": "autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr",
+ "candidate_hypothesis": "Backbone anti-collapse in H6-AR (alpha*loss_ac(features_cls, beta=1) in train_backbone) is a canonical-coordinate Cholesky variance hinge on unnormalized features: its gradient is identically zero once every Cholesky diagonal exceeds beta=1 (while feature second moment grows 3.4x T10 / 6x T20 along a chain), below beta it carries 1/L_kk backprop amplification and no singular fallback, and its absolute variance target mixes radial feature-norm variance discarded by the unit-sphere readout with tangent variance, exerting stronger relative pressure on 5-class P3 batches and coinciding with 2.2x P0 / 6.1x P3 within-class trace inflation at 30ep. Replacing it on LEBT-active tasks with a unit-sphere, trace-normalized, rotation-equivariant covariance-spectrum isotropy penalty L_USIA = -(gain/D) logdet(I+M), M = D*S/tr(S), keeps a strictly non-zero, Lipschitz-bounded isotropic-spreading gradient at every feature scale, never calls Cholesky, and should reduce trace/norm inflation and improve LEBT-era acquisition and terminal coverage across protocols and budgets.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T05:17:38Z"
+    "state": "COMPLETED",
+    "trial_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+    "updated_utc": "2026-12-26T05:52:05Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T05:17:38Z"
+    "state": "COMPLETED",
+    "trial_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+    "updated_utc": "2026-12-26T05:52:05Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C056",
- "current_cell_status": "RUNNING",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C055",
+ "current_cell_status": "COMPLETED",
  "current_error": null,
- "current_protocol": "P0",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T05:51:02Z",
+ "heartbeat_utc": "2026-12-26T05:52:32Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T05:17:38Z"
+      "state": "COMPLETED",
+      "trial_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+      "updated_utc": "2026-12-26T05:52:05Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T05:17:38Z"
+      "state": "COMPLETED",
+      "trial_sha": "10c5dc0b95cd76346fff1963a0f6f15f02df00a2",
+      "updated_utc": "2026-12-26T05:52:05Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C056",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C055",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,10 +136,10 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T05:51:13Z",
- "last_verified_evidence_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
- "last_verified_live_commit": "fdcc2d541978782982fa261f4f0fc6d051093dba",
- "last_verified_sync_commit": "8fe94fa3cf564bb7738fb136014c9ac14467d5ae",
+ "last_updated_utc": "2026-12-26T05:52:40Z",
+ "last_verified_evidence_commit": "57b5862983015be37037adb5e7ab0ca005e8fc0e",
+ "last_verified_live_commit": "7fb2fef349e1bbf2bf1593b209c6510d65315ac0",
+ "last_verified_sync_commit": "57b5862983015be37037adb5e7ab0ca005e8fc0e",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17873,
- "snapshot_seq": 2324,
+ "snapshot_event_seq": 17882,
+ "snapshot_seq": 2325,
  "stage_seed_policy": {
   "10ep": [
    0

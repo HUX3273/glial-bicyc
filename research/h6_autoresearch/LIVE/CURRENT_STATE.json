@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "0165607eed31c4cd35f2b40e906abdf78641bf65",
- "candidate_direction": "autonomous (open direction F): normalization-frame state hypothesis",
- "candidate_hypothesis": "The shared eval-mode feature frame of H6-AR is defined by the backbone's BatchNorm running statistics, whose default exponential estimator (momentum 0.1, effective memory 10 training batches) retains at most 0.9^90 = 7.6e-5 (P3) or 0.9^190 = 2.1e-9 (P0) of every previous task's statistics by the time a boundary is reached: the normalisation frame used by prototype creation (create_distributions), by the old_model/model feature pairs of the boundary adapter, by the LEBT new-space basis collection and by evaluation is effectively reset on every task. This recency-biased frame reset is an unmodelled, compounding component of the representation drift that the boundary transport A_g must absorb, and it feeds back into every stored old-class Gaussian. Replacing the exponential estimator with PyTorch's exact cumulative moving average (momentum=None, batch weight 1/k, persistent batch counter) makes the running statistics the batch-balanced mean over all batches seen so far: past tasks are never erased, the per-boundary frame increment shrinks as O(1/k), and accumulated old-prototype misalignment should decrease, improving high-hop old-task terminal accuracy, F_last and coverage on both protocols with no new parameter and no training-forward change.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "0165607eed31c4cd35f2b40e906abdf78641bf65",
-    "updated_utc": "2026-12-26T16:39:17Z"
+    "updated_utc": "2026-12-26T17:32:46Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,56 +32,29 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "0165607eed31c4cd35f2b40e906abdf78641bf65",
-    "updated_utc": "2026-12-26T16:39:17Z"
+    "updated_utc": "2026-12-26T17:32:46Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 46b63da3f4572eaf396d5afa5a52ee15520f2d1e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 33584181b15f9fd1c4cfa4565a61e45e4aa5c4f2:refs/heads/autoresearch-live failed (1): 'D:\\brain-bridge\\tools\\gh\\bin\\gh.exe' auth git-credential store: line 1: D:\\brain-bridge\\tools\\gh\\bin\\gh.exe: No such file or directory\nerror: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "controller_run_id": "f60308520627495da46da350da5c5e87",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C066",
- "current_cell_status": "COMPLETED",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 46b63da3f4572eaf396d5afa5a52ee15520f2d1e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C067",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 33584181b15f9fd1c4cfa4565a61e45e4aa5c4f2:refs/heads/autoresearch-live failed (1): 'D:\\brain-bridge\\tools\\gh\\bin\\gh.exe' auth git-credential store: line 1: D:\\brain-bridge\\tools\\gh\\bin\\gh.exe: No such file or directory\nerror: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-26T17:31:46Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-26T17:34:46Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "0165607eed31c4cd35f2b40e906abdf78641bf65",
-      "updated_utc": "2026-12-26T16:39:17Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "0165607eed31c4cd35f2b40e906abdf78641bf65",
-      "updated_utc": "2026-12-26T16:39:17Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C066",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C067",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -92,7 +65,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C058",
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -119,28 +92,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-26T17:12:47Z",
-  "candidate": "C065",
-  "decision_id": "D0076",
-  "evidence_commit": "6463df648149d6a332751a6ed44c6f7d70d77e45",
+  "at": "2026-12-26T17:32:46Z",
+  "candidate": "C066",
+  "decision_id": "D0077",
+  "evidence_commit": "42d4401da645acea35cce4559bb8f5a7a79f285e",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4555119047619023,
-   "P0.d_A_last": 1.2999999999999972,
-   "P0.d_F_last": 1.5299999999999994,
-   "P3.d_A_inc": 0.927049610692027,
-   "P3.d_A_last": 1.5999999999999996,
-   "P3.d_F_last": 0.34999999999999964
+   "P0.d_A_inc": -4.117484126984124,
+   "P0.d_A_last": -8.200000000000001,
+   "P0.d_F_last": -8.909999999999998,
+   "P3.d_A_inc": -6.436951574741048,
+   "P3.d_A_last": -5.04,
+   "P3.d_F_last": -15.65
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T17:31:58Z",
- "last_verified_evidence_commit": "6463df648149d6a332751a6ed44c6f7d70d77e45",
+ "last_updated_utc": "2026-12-26T17:35:04Z",
+ "last_verified_evidence_commit": "42d4401da645acea35cce4559bb8f5a7a79f285e",
  "last_verified_live_commit": "bfda93348ae7e7693733bde43894d61429837ff1",
- "last_verified_sync_commit": "6463df648149d6a332751a6ed44c6f7d70d77e45",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 46b63da3f4572eaf396d5afa5a52ee15520f2d1e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "last_verified_sync_commit": "42d4401da645acea35cce4559bb8f5a7a79f285e",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 33584181b15f9fd1c4cfa4565a61e45e4aa5c4f2:refs/heads/autoresearch-live failed (1): 'D:\\brain-bridge\\tools\\gh\\bin\\gh.exe' auth git-credential store: line 1: D:\\brain-bridge\\tools\\gh\\bin\\gh.exe: No such file or directory\nerror: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +122,8 @@
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18434,
- "snapshot_seq": 2573,
+ "snapshot_event_seq": 18451,
+ "snapshot_seq": 2574,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -164,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

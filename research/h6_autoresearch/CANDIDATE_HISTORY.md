@@ -66,4 +66,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C057 | C015 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | `123d95c8bcf1` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C057.md | `f4c52a22a889` |
 | C058 | C015 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | `b7739d2f85a8` | CANDIDATE_RUNTIME_ERROR | - | - | knowledge_archive/C058.md | `-` |
 | C059 | C015 | Autonomous (cross-task prototype interference in boundary transport map geometry | stage10_failed | `098e865b1b19` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C059.md | `ca4a0818b08d` |
-| C060 | C015 | Autonomous (cross-task prototype interference from view-mismatched birth suffici | stage10_running | `76967ced9bb5` | - | - | - | knowledge_archive/C060.md | `-` |
+| C060 | C015 | Autonomous (cross-task prototype interference from view-mismatched birth suffici | stage10_failed | `76967ced9bb5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C060.md | `1458e54ab404` |

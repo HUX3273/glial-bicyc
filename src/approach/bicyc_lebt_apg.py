@@ -196,6 +196,9 @@ class Appr(LEBTAppr, APGAppr):
         self._pgq = None
         self._pgq_stage_eval_active = False
         self._pgq_eval_calls = {}
+        # C054 TPRC: active only when the H6 config requests it and the LEBT
+        # routed path is live (set in pre_train_process).
+        self._c054_tprc_active = False
         _mode = (getattr(self._h6_cfg, "quadrature_state_mode", "off")
                  if self._h6_cfg is not None else "off")
         _vcfg = validate_quadrature_config(
@@ -246,6 +249,12 @@ class Appr(LEBTAppr, APGAppr):
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+        # C054 TPRC: the tangent-projected readout covariance is active only on
+        # the LEBT routed path (state lebt_active, no task index read) and only
+        # when the H6 config carries use_tangent_readout_covariance.
+        from approach.h6_c054_tprc import tprc_enabled
+        self._c054_tprc_active = bool(tprc_enabled(
+            getattr(self, "_h6_cfg", None), getattr(self, "lebt_active", False)))
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -416,8 +425,60 @@ class Appr(LEBTAppr, APGAppr):
             print(f"[h6-telemetry] eval task {t} skipped: {_te!r}", flush=True)
         return out
 
+    @torch.no_grad()
+    def _c054_recompute_readout_precision(self):
+        """C054 TPRC: rebuild covs_inverted from tangent-projected covariances.
+
+        Mirrors exactly the parent readout construction in ``train_loop``
+        (``symmetrize(shrink_cov(cov, 3))`` -> ``norm_cov`` -> ``inv``) with the
+        stored raw covariance of each seen class replaced by ``Pi Sigma Pi``
+        (``Pi = I - u u^T`` at the class mean direction).  Only
+        ``self.covs_inverted`` is rewritten; ``self.covs`` / ``self.covs_raw``
+        stay parent-identical so transport, LEBT masks and APG support
+        statistics are untouched.
+        """
+        from approach.h6_c054_tprc import tangent_project_covariance
+        covs = self.covs.clone()
+        n = int(covs.shape[0])
+        radial = []
+        fallbacks = 0
+        trace_ratio = []
+        for i in range(n):
+            c_t, meta = tangent_project_covariance(self.means[i], covs[i])
+            if meta.get("fallback"):
+                fallbacks += 1
+            radial.append(float(meta.get("radial_fraction", 0.0)))
+            trace_ratio.append(float(meta.get("trace_ratio", 1.0)))
+            covs[i] = self._symmetrize(self.shrink_cov(c_t, 3))
+        if self.is_normalization:
+            covs = self.norm_cov(covs)
+        new_inv = torch.linalg.inv(covs)
+        old_inv = getattr(self, "covs_inverted", None)
+        if old_inv is not None and tuple(old_inv.shape) == tuple(new_inv.shape):
+            denom = float(old_inv.detach().float().norm().clamp_min(1e-12))
+            rel_change = float((new_inv - old_inv).detach().float().norm()) / denom
+        else:
+            rel_change = float("nan")
+        self.covs_inverted = new_inv
+        return {
+            "n_classes": n,
+            "fallbacks": int(fallbacks),
+            "radial_fraction_mean": float(sum(radial) / max(n, 1)),
+            "radial_fraction_max": float(max(radial) if radial else 0.0),
+            "trace_ratio_mean": float(sum(trace_ratio) / max(n, 1)),
+            "precision_rel_change": float(rel_change),
+        }
+
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # C054 TPRC: rewrite the readout precision state before any eval and
+        # emit one audit record per routed task into apg_s*.jsonl.
+        if getattr(self, "_c054_tprc_active", False):
+            _stats = self._c054_recompute_readout_precision()
+            _rec = {"event": "c054_tprc", "phase": "task_end", "task": int(t),
+                    "tprc_enabled": 1}
+            _rec.update(_stats)
+            self._apg_emit(_rec)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

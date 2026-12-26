@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C054 TPRC: tangent-projected readout covariance.  When True and the LEBT
+    # routed path is active, the readout precision matrices are rebuilt from
+    # the tangent-projected covariance Pi Sigma Pi (Pi = I - u u^T at the class
+    # mean direction) instead of the raw-feature covariance, so the metric is
+    # the marginal tangent precision of the normalised readout geometry.
+    # Appended last to preserve the positional dataclass layout; default False
+    # leaves every other arm bit-identical.
+    use_tangent_readout_covariance: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

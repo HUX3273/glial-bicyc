@@ -70,4 +70,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C061 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `58969ef08ad1` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C061.md | `f1c5d95d6a5f` |
 | C062 | C015 | Direction D (discriminative LEBT routing-basis dynamics), autonomously refined t | stage10_failed | `1bb6e9c46347` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C062.md | `2fb35a5cbee0` |
 | C063 | C015 | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor | stage10_failed | `25ec89a9a704` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C063.md | `aa7e018404ba` |
-| C064 | C015 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_running | `8a7d44ee8efd` | - | - | - | knowledge_archive/C064.md | `-` |
+| C064 | C015 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | `8a7d44ee8efd` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C064.md | `422c9cbb196b` |

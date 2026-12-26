@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=64; latest=C064; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=66; latest=C066; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C057 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=123d95c8bcf1 | 因果: Making the boundary A-map optimizer schedule horizon-relat | 干预: bicyc_lebt.Appr.get_adapter_optimizer schedule (MultiStepLR mi | 变化: M_p=(30,60,90) absolute -> M(n)=(int(0.3H),int(0
-- C058 [stage10_failed|10ep:CANDIDATE_RUNTIME_ERROR] sha=b7739d2f85a8 | 因果: Adding a frozen-distiller cycle-closure penalty ||D_g(A_g( | 干预: Boundary-local adapter refit loss in bicyc_lebt.Appr._adapt_un | 变化: L_refit += (lambda_cycle/lambda_bi) * mean_{c, l
 - C059 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=098e865b1b19 | 因果: Adding a gauge-free (translation-, rotation- and scale-inv | 干预: Boundary-local adapter refit loss only (bicyc_lebt.Appr._adapt | 变化: L_refit_new = L_refit_parent + w * ||G(Y) - G(M)
 - C060 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
 - C061 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=58969ef08ad1 | 因果: A_g and D_g must be gated in the same consolidated old-spa | 干预: LEBTController.build() routing basis for the A-map: U_new (and | 变化: U_new := U_old => v_new = v_old, ca_new = ca_old
 - C062 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
 - C063 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=25ec89a9a704 | 因果: Bounding the backbone's per-task parameter-space displacem | 干预: Backbone parameter optimization in bicyc_apg.train_backbone: a | 变化: Add L_DRA(theta) = (rho/2) ||theta - theta^(t)||
-- C064 [stage10_running|-] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
+- C064 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
+- C065 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C066 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C061] C061 RRB hypothesis (gating A_g in U_new:=U_old restores spectral reciprocity and reduces per-hop prototype misalignment and cross
@@ -23,6 +23,10 @@
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
 - [C061] What is the actual per-task backbone parameter drift in H6-AR, and does it compound across tasks / grow with epochs per task?
+- [C061] Is the LEBT-era peak deficit caused by the constant within-task KD/CE balance or by the absolute anchor dose?
+- [C061] Does bounding parameter drift (C063) or temporally separating the anchor (C064) move the terminal coverage of LEBT-era tasks above
+
+### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

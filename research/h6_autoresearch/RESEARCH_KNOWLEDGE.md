@@ -12,20 +12,17 @@
 - C046 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=52d1328fc20b | 因果: In dist_c = (u-m_c)^T P_c (u-m_c) on unit vectors, the ori | 干预: Eval-only rescaled precision matrices: at the end of post_trai | 变化: P'_c = (tau*/tau_c) P_c with tau_c = tr(P_c), ta
 - C047 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6363456743f9 | 因果: Decompose the boundary feature change into a closed-form r | 干预: _distill_routed feature-facing L_new2old (the only LEBT term t | 变化: L_new2old_eff = MSE(D_g(z_new.detach()), z_old) 
 - C048 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8e809b25315a | 因果: The exact optimum of the mean squared chordal distance on  | 干预: QMC prototype write in _adapt_unrouted_quadrature and _adapt_r | 变化: mu_new = (s/||s||) * ||mean_i Y_i|| with s = mea
-- C049 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C050 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C049 [stage10_running|-] sha=011f30d245cc | 因果: Scoring actual returned U_old columns by Fisher Rayleigh q | 干预: LEBTController.build ca_old/ov_old routing energy profiles (an | 变化: v_old = diag(U_old^T C_slow U_old) for ca_old re
+- C050 [stage10_running|-] sha=0a743e5134d4 | 因果: Swapping branch weights to x P_D + D(x)(I-P_D) anchors con | 干预: LEBTSpectralTransport.forward branch weights on D only (via LE | 变化: D_g(x)=(1-m)x+m D(x) replaced by D_g^swap(x)=m x
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C045] C045's hypothesis that removing the entire feature-gradient bypass would improve terminal coverage on both protocols is falsified
-- [C045] C046's hypothesis that equalizing per-class precision traces would preserve terminal coverage is falsified on P0: coverage fell to
-- [C045] Do not repeat C045's blanket removal of the (I-P_D) feature-gradient bypass without a replacement feature anchor; it produced P3 p
-- [C045] Do not repeat C046's eval-only precision trace equalization on covs_inverted; it distorted P0 newborn basins.
+- [C047] C047's hypothesis that anchoring features to a closed-form affine frame map R(z_old) while D trains on detached features would pre
+- [C047] C048's hypothesis that replacing QMC prototype means by spherical Frechet directions (preserving norms/clouds/covariances) would i
+- [C047] Do not repeat C045's blanket removal of the identity bypass or C047's affine-target relaxation without a mechanism that explicitly
+- [C047] Do not repeat C048's spherical Frechet prototype rewrite, C046's readout precision trace equalization, C043's correlation pooling
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C045] Which component dominates the 30ep collapse: transported covariance drift, class-mean transport drift, adapter map error, backbone
-- [C045] Can thin coverage be lifted while all six signed deltas stay positive on both protocols simultaneously, or are A_last/A_inc/F_last
-- [C045] How large is the affine-explained fraction of the boundary feature change on real late tasks, and how large is the angular correct
-
+- [C047] Can routing-energy alignment (C049) or branch-polarity allocation (C050) lift thin terminal coverage without the P3 forgetting pen
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

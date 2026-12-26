@@ -706,6 +706,72 @@ class Appr(OfficialAppr):
               f"weight={loss_weight:.6g}", flush=True)
         return weight, bias, loss_weight
 
+    # ---------------------------------------------------- C058 OSCC support cycle
+    def _build_c058_context(self, old_means, old_covs, A_map):
+        """Frozen-distiller old-support cycle closure context (C058 OSCC).
+
+        Returns None when the H6-AR flag is off or the task distiller is
+        unavailable, so every other path stays bit-identical to the parent.
+        """
+        import copy as _copy
+        from approach.h6_c058_support_cycle import (
+            support_cycle_enabled, support_cycle_weight, build_support_probes,
+            support_cycle_penalty, support_cycle_residual)
+        _cfg = getattr(self, "_h6_cfg", None)
+        if not support_cycle_enabled(_cfg):
+            return None
+        _Dmod = getattr(self, "distiller_module", None)
+        if _Dmod is None or old_means is None or int(old_means.shape[0]) == 0:
+            return None
+        try:
+            _Df = _copy.deepcopy(_Dmod).to(self.device).eval()
+            for _p in _Df.parameters():
+                _p.requires_grad_(False)
+            _ctl = getattr(self, "_lebt", None)
+            _Dg = _ctl.wrap(_Df, "D") if _ctl is not None else _Df
+            _probes, _meta = build_support_probes(old_means, old_covs)
+            if _probes is None:
+                return None
+            _w = support_cycle_weight(getattr(self, "lambda_cycle", 1.0),
+                                      getattr(self, "lambda_bi", 1.0))
+            if _w <= 0.0:
+                return None
+            _warm = support_cycle_residual(A_map, _Dg, _probes)
+            return {"D": _Dg, "probes": _probes, "weight": float(_w),
+                    "warm_res": float(_warm), "meta": _meta, "calls": 0,
+                    "steps": 0, "penalty": support_cycle_penalty,
+                    "residual": support_cycle_residual}
+        except Exception as _exc:
+            print(f"[c058] support-cycle context skipped: {_exc!r}", flush=True)
+            return None
+
+    def _c058_emit_boundary(self, t, ctx, A_map):
+        """Write-only OSCC boundary telemetry (never changes training)."""
+        if ctx is None:
+            return
+        try:
+            _final = float(ctx["residual"](A_map, ctx["D"], ctx["probes"]))
+            _warm = float(ctx["warm_res"])
+            _rec = {
+                "event": "c058_support_cycle",
+                "task": int(t),
+                "enabled": 1,
+                "n_old": int(ctx["meta"]["n_classes"]),
+                "n_probes": int(ctx["meta"]["n_probes"]),
+                "weight": float(ctx["weight"]),
+                "cycle_res_warm": _warm,
+                "cycle_res_final": _final,
+                "cycle_res_reduction": float(_warm - _final),
+                "calls": int(ctx["calls"]),
+                "steps": int(ctx["steps"]),
+                "support_cycle_applied": 1,
+            }
+            _emit = getattr(self, "_apg_emit", None)
+            if callable(_emit):
+                _emit(_rec)
+        except Exception as _exc:
+            print(f"[c058] boundary telemetry skipped: {_exc!r}", flush=True)
+
     # ---------------------------------------------------- R341 PGQ (unrouted)
     # NOTE: no @torch.no_grad() here: the adapter training loop must retain
     # gradients. The quadrature state write below has its own no_grad block.
@@ -743,6 +809,7 @@ class Appr(OfficialAppr):
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _c058_ctx = self._build_c058_context(old_means, old_covs, adapter)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -796,9 +863,16 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c058_ctx is not None:
+                    _c058_loss, _c058_st = _c058_ctx["penalty"](
+                        adapter, _c058_ctx["D"], _c058_ctx["probes"])
+                    loss = loss + _c058_ctx["weight"] * _c058_loss
+                    _c058_ctx["calls"] += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c058_ctx is not None:
+                    _c058_ctx["steps"] += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
@@ -816,6 +890,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c058_ctx is not None:
+            self._c058_emit_boundary(t, _c058_ctx, adapter)
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = adapter(self.means)
@@ -1264,6 +1340,7 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        _c058_ctx = self._build_c058_context(old_means, old_covs, A_g)
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1442,9 +1519,16 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c058_ctx is not None:
+                    _c058_loss, _c058_st = _c058_ctx["penalty"](
+                        A_g, _c058_ctx["D"], _c058_ctx["probes"])
+                    loss = loss + _c058_ctx["weight"] * _c058_loss
+                    _c058_ctx["calls"] += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                if _c058_ctx is not None:
+                    _c058_ctx["steps"] += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1466,6 +1550,8 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _c058_ctx is not None:
+            self._c058_emit_boundary(t, _c058_ctx, A_g)
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns
         # None and writes nothing), so the frozen path is untouched.

@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C058 (OSCC): add an old-support cycle-closure penalty to the
+    # boundary-local adapter refit: (lambda_cycle/lambda_bi) * mean ||
+    # D_g(A_g(u)) - u ||^2 over deterministic probes drawn from the stored
+    # old-class Gaussians, with D_g the frozen task distiller.  Off by default
+    # -> parent boundary refit bit-identical.  Appended last for layout.
+    use_boundary_support_cycle: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -5,37 +5,37 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T08:07:58Z
+Generated (snapshot): 2026-12-26T09:30:41Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **STOPPED** |
-| heartbeat_utc | 2026-12-26T08:05:15Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| controller_run_id | `f60308520627495da46da350da5c5e87` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-26T09:30:41Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b37bdb26ce60` |
+| last_verified_live_commit (previous) | `35a995e16dcd` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
+| current_error (lane A mirror) | 10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_routed; attempt1..9 identical rc=1 across P0/P3 |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C058** |
+| current_candidate | **None** |
 | parent_candidate | C015 |
 | candidate_code_sha | `b7739d2f85a8141faaa112117b663ac8ceff7f10` |
 | direction / hypothesis | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur / The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constrai |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **0 / 0** |
+| current_cell_status | FAILED_RESULT_VALIDATION |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-26T07:01:11Z", "candidate": "C057", "decision_id": "D0069", "evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -0.5521944444444387, "P0.d_A_last": 0.129999999999999, "P0.d_F_last": -1.2300000000000004, "P3.d_A_inc": -2.7464960740583777, "P3.d_A_last": -1.29, "P3.d_F_last": -11.020000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| last_stage_gate | `{"at": "2026-12-26T09:30:01Z", "candidate": "C058", "evidence_commit": null, "gate_pass": false, "gate_policy": null, "stage": "10ep", "vector": {}, "verdict": "CANDIDATE_RUNTIME_ERROR"}` |
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `f4c52a22a889` |
 
@@ -43,15 +43,8 @@ Generated (snapshot): 2026-12-26T08:07:58Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C058 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
+| A | True | POSTMORTEM | - | - | 10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash) |
 | B | False | IDLE | - | - | - |
-
-### Cells (10ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 2 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 2 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -64,7 +57,7 @@ Generated (snapshot): 2026-12-26T08:07:58Z
 | C055 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0731); P3.d_A_last not > 0 (-0.1300); P |
 | C057 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P |
-| C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_running | - | - | - |  |
+| C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | CANDIDATE_RUNTIME_ERROR | - | - | 10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -147,15 +140,10 @@ Generated (snapshot): 2026-12-26T08:07:58Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3536)
+## Latest events (last 12 of 3541)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17958 | 2026-12-26T07:54:32Z | CELL_RETRYING | C058 | 10ep | P3_s0 | RETRYING |
-| 17959 | 2026-12-26T07:55:13Z | RESEARCH_MEMORY_SYNCED | C058 | 10ep | None | SYNCED |
-| 17960 | 2026-12-26T07:55:15Z | CELL_QUEUED | C058 | 10ep | P0_s0 | QUEUED |
-| 17961 | 2026-12-26T07:55:15Z | CELL_STARTED | C058 | 10ep | P0_s0 | RUNNING |
-| 17962 | 2026-12-26T07:55:15Z | CELL_QUEUED | C058 | 10ep | P3_s0 | QUEUED |
 | 17963 | 2026-12-26T07:55:15Z | CELL_STARTED | C058 | 10ep | P3_s0 | RUNNING |
 | 17964 | 2026-12-26T07:55:25Z | STATE_TRANSITION | C058 | 10ep | None | ERROR_RECOVERY |
 | 17965 | 2026-12-26T07:55:25Z | STATE_TRANSITION | C058 | 10ep | None | RUNNING_10EP |
@@ -163,6 +151,11 @@ Generated (snapshot): 2026-12-26T08:07:58Z
 | 17967 | 2026-12-26T07:56:18Z | RESEARCH_MEMORY_SYNCED | C058 | 10ep | None | SYNCED |
 | 17968 | 2026-12-26T08:07:58Z | STATE_TRANSITION | C058 | 10ep | None | STOPPED |
 | 17969 | 2026-12-26T08:07:58Z | CONTROLLER_STOPPED | C058 | 10ep | None | STOPPED |
+| 17970 | 2026-12-26T09:30:01Z | CELL_FAILED | C058 | 10ep | P0_s0 | FAILED_RESULT_VALIDATION |
+| 17971 | 2026-12-26T09:30:01Z | CELL_FAILED | C058 | 10ep | P3_s0 | FAILED_RESULT_VALIDATION |
+| 17972 | 2026-12-26T09:30:01Z | CANDIDATE_ARCHIVED | C058 | 10ep | None | CANDIDATE_RUNTIME_ERROR |
+| 17973 | 2026-12-26T09:30:41Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
+| 17974 | 2026-12-26T09:30:41Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

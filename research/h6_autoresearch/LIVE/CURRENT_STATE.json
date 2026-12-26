@@ -10,97 +10,43 @@
  "candidate_code_sha": "b7739d2f85a8141faaa112117b663ac8ceff7f10",
  "candidate_direction": "Direction A (followed): boundary-local A-map dynamics — old-support cycle closur",
  "candidate_hypothesis": "The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constraint on the stored old-class support where the map is actually applied. During backbone training the adapter is jointly trained with lambda_bi=2.95 on ||A_g(z_old)-z_new||^2, lambda_cycle=2.0 on the inverse-consistency cycle ||A_g(stop(D_g(z_new)))-z_new||^2 and lambda_pair=0.05 on old-prototype angular geometry, so the jointly trained map satisfies D_g(A_g(z)) ~ z on the current-task support. The boundary refit keeps only current-task MSE (+ alpha*loss_ac + a weak linear affine anchor at class centers, weight n_old/n_pairs ~ 0.01-0.04) and drops the cycle term, then moves the map with more integrated LR than the whole backbone task; on the stored old-class Gaussians the map is therefore unconstrained and drifts off the D_g o A_g = id manifold. Closing the cycle on the old-class support - sampling u ~ N(mu_c, Sigma_c) from the stored Gaussians and penalising ||D_g(A_g(u)) - u||^2 with the frozen config's own lambda_cycle/lambda_bi balance - pins the transported prototypes to the frozen distiller's preimage of the stored prototypes, reduces per-hop transport drift that compounds over boundaries (P3 19 vs P0 9), and improves long-horizon old-task retention without touching backbone acquisition.",
- "cells": {
-  "10ep": {
-   "P0_s0": {
-    "attempt": 2,
-    "cell_id": "P0_s0",
-    "epochs": 10,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T07:55:15Z"
-   },
-   "P3_s0": {
-    "attempt": 2,
-    "cell_id": "P3_s0",
-    "epochs": 10,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-26T07:55:15Z"
-   }
-  }
- },
+ "cells": {},
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "STOPPED",
- "current_candidate": "C058",
- "current_cell_status": "RUNNING",
- "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
- "current_protocol": "P0",
+ "controller_run_id": "f60308520627495da46da350da5c5e87",
+ "controller_status": "RECOVERING",
+ "current_candidate": null,
+ "current_cell_status": "FAILED_RESULT_VALIDATION",
+ "current_error": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_routed; attempt1..9 identical rc=1 across P0/P3",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T08:07:45Z",
+ "heartbeat_utc": "2026-12-26T09:30:41Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 2,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T07:55:15Z"
-     },
-     "P3_s0": {
-      "attempt": 2,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-26T07:55:15Z"
-     }
-    }
-   },
+   "cells": {},
    "completed_cells": 0,
-   "current_candidate": "C058",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
-   "current_stage": "10ep",
+   "current_candidate": null,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
+   "current_stage": null,
    "enabled": true,
    "error": {
     "candidate_id": "C058",
-    "category": "STAGE_ERROR",
+    "category": "CANDIDATE_RUNTIME_ERROR",
     "evidence_ref": null,
-    "message": "10ep verification failure INFRA_RETRYING; retry same candidate",
+    "message": "10ep candidate runtime error (deterministic training crash): 10ep candidate runtime error (deterministic training crash): torch._C._LinAlgError: torch.linalg_cholesky: input is not positive-definite (leading minor of order 48/45) in src/approach/pgq_state.py safe_cholesky_pgq via bicyc_lebt._adapt_routed; attempt1..9 identical rc=1 across P0/P3",
     "stage": "10ep",
-    "timestamp": "2026-12-26T07:54:32Z"
+    "timestamp": "2026-12-26T09:30:01Z"
    },
-   "evolve_task_id": "evolve_C043_01_bbe3977b",
+   "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": null,
-   "pending_postmortem": "C042",
-   "state": "10EP",
-   "total_cells": 2
+   "pending_postmortem": "C058",
+   "state": "POSTMORTEM",
+   "total_cells": 0
   },
   "B": {
    "cells": {},
@@ -126,26 +72,18 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-26T07:01:11Z",
-  "candidate": "C057",
-  "decision_id": "D0069",
-  "evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
+  "at": "2026-12-26T09:30:01Z",
+  "candidate": "C058",
+  "evidence_commit": null,
   "gate_pass": false,
-  "gate_policy": "v3_strict",
+  "gate_policy": null,
   "stage": "10ep",
-  "vector": {
-   "P0.d_A_inc": -0.5521944444444387,
-   "P0.d_A_last": 0.129999999999999,
-   "P0.d_F_last": -1.2300000000000004,
-   "P3.d_A_inc": -2.7464960740583777,
-   "P3.d_A_last": -1.29,
-   "P3.d_F_last": -11.020000000000001
-  },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "vector": {},
+  "verdict": "CANDIDATE_RUNTIME_ERROR"
  },
- "last_updated_utc": "2026-12-26T08:07:58Z",
+ "last_updated_utc": "2026-12-26T09:30:42Z",
  "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "b37bdb26ce6053e92e1081020d1e18b0441c0a62",
+ "last_verified_live_commit": "35a995e16dcd52826c50dbca88a2e821298fc671",
  "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -153,11 +91,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
- "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
+ "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
- "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17969,
- "snapshot_seq": 2388,
+ "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
+ "snapshot_event_seq": 17974,
+ "snapshot_seq": 2389,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -170,6 +108,6 @@
    0
   ]
  },
- "total_cells": 2,
+ "total_cells": 0,
  "worker_wakeup_requested": false
 }

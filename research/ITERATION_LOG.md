@@ -5596,3 +5596,12 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **测试**：新增 `test_github_outage_continuation.py`（8 单元）+ `test_dual_lifecycle_flows.py` test_19/20（2 端到端，覆盖双候选均 fail 与 survivor 10ep/30ep/200ep ACCEPTED 全程 GitHub 阻塞）；回归 8+11+5+4+3+21 全绿（2 个并发负载导致的时序 flaky 串行复跑通过）。
 - **部署**：写 `STOP_CONTROLLER` 优雅停止旧 PID 68880（后清理），`_controller_wt` detached @ `65e39efa`，生产 `glial-bicyc` harness 同步 `005dc099`，会话后台重启新 Controller PID 50948（run_id `89978218…`），`status=RUNNING`，`consecutive_errors=0`，`deferred_sync.pending_count=0`，recovery audit 通过。C065/C066 已自然同步并完成 10ep 失败，当前 C067/C068 evolve 任务排队中。
 - **同步状态**：本机到 github.com:443 TLS 仍间歇中断，infra 分支与 executor-log 远端待连通性恢复后补推（不阻塞科研）。
+
+## 2026-12-27 05:40 — Controller/Worker 基础设施：Worker CLI 过期租约回收（解除 C067/C068 死锁）
+
+- **问题**：`evolve_C067_01_ed5156cf`（C067/C068）于 17:40:41Z 被真实 Worker 会话 `3ae4df9b-…` 认领后中断（仅 1 次心跳 18:15:03Z，未 submit），租约 19:15:03Z 过期但状态仍 `claimed`。3 个 Worker 自动化每次只运行 `session_agent.py list --root glial-bicyc`（列出 pending+claimed，不回收过期租约），而 `_reclaim_stale_unlocked` 仅在 `claim_task` 内部调用 → 过期租约永不释放，自动科研停摆约 3 小时。Controller 侧 `maybe_run_evolve` 对 `claimed` 也只持续等待，不主动回收。
+- **永久修复**（`executor/h6-infrastructure-v1` @ `651b82dc`，生产 harness `glial-bicyc` @ `0301019e`）：`session_agent.py` 的 CLI `list` 入口先调用 `reclaim_stale(life)` 再列出任务；新增显式 `reclaim` 子命令。活跃未过期租约不受影响（fencing 依赖 token+generation）。刷新 `session_agent.py` 的 identity pin（26 项）。
+- **测试**：新增 `test_worker_cli_stale_lease.py`（3 测试：`list` 回收过期 claim 后新 Worker 可认领、活跃 claim 不被误回收、显式 `reclaim` 命令），3/3 通过。
+- **立即解锁**：`session_agent.py reclaim --root glial-bicyc` 释放 `evolve_C067_01_ed5156cf`，`claimed(gen1)` → `pending(gen2)`，旧 token 清空、2 个旧工作树作废；Worker 入口 `list` 已能返回 `pending gen=2`，下个 :00/:20/:40 自动化可重新认领。
+- **部署**：`_controller_wt` detached @ `651b82dc`，生产 harness `0301019e`，Controller PID 50948 保持 RUNNING 无需重启（`consecutive_errors=0`，`deferred_sync.pending_count=0`）。
+- **同步**：GitHub TLS 恢复，`executor/h6-infrastructure-v1` 推送远端 tip `651b82dc` 核对一致；本条 ITERATION_LOG 推送 `executor/h6-autoresearch`。

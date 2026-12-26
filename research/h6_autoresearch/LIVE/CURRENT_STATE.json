@@ -13,76 +13,76 @@
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 1,
+    "attempt": 2,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": "INFRA_RETRYING: verify rc=124",
+    "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-26T07:54:32Z"
+    "updated_utc": "2026-12-26T07:55:15Z"
    },
    "P3_s0": {
-    "attempt": 1,
+    "attempt": 2,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": "INFRA_RETRYING: verify rc=124",
+    "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-26T07:54:32Z"
+    "updated_utc": "2026-12-26T07:55:15Z"
    }
   }
  },
  "completed_cells": 0,
- "controller_error": "git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file\n",
+ "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "CREATING_NEXT_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C058",
- "current_cell_status": "RETRYING",
+ "current_cell_status": "RUNNING",
  "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T07:55:12Z",
+ "heartbeat_utc": "2026-12-26T07:57:42Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 1,
+      "attempt": 2,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": "INFRA_RETRYING: verify rc=124",
+      "error": null,
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-26T07:54:32Z"
+      "updated_utc": "2026-12-26T07:55:15Z"
      },
      "P3_s0": {
-      "attempt": 1,
+      "attempt": 2,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": "INFRA_RETRYING: verify rc=124",
+      "error": null,
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-26T07:54:32Z"
+      "updated_utc": "2026-12-26T07:55:15Z"
      }
     }
    },
    "completed_cells": 0,
    "current_candidate": "C058",
-   "current_cell_status": "RETRYING",
+   "current_cell_status": "RUNNING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
@@ -143,9 +143,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T07:55:14Z",
+ "last_updated_utc": "2026-12-26T07:57:52Z",
  "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "60c181ec09743d2cf949a96f6a6e26dd105e0e5e",
+ "last_verified_live_commit": "c5dcd5c17b8c3909428be64320089ac198d467a4",
  "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -156,8 +156,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17959,
- "snapshot_seq": 2383,
+ "snapshot_event_seq": 17967,
+ "snapshot_seq": 2384,
  "stage_seed_policy": {
   "10ep": [
    0

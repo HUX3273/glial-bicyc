@@ -147,6 +147,17 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C063: self-calibrated parameter-space drift-ratio anchor on the H6-AR
+    # backbone.  When enabled (H6-AR only), a quadratic penalty
+    #   L_DRA(theta) = (rho / 2) * ||theta - theta^(t)||^2 / d_t
+    # is added once per batch before gradient clipping, where d_t is the
+    # absolute drift scale observed on the immediately preceding task
+    # (r_t * ||theta^(t)|| with r_t = ||theta^(t)-theta^(t-1)||/||theta^(t-1)||).
+    # Appended last to preserve positional dataclass layout; default off keeps
+    # every other variant bit-identical.
+    use_drift_ratio_anchor: bool = False
+    drift_anchor_rho: float = 0.5
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

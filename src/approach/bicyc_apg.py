@@ -967,6 +967,15 @@ class Appr(OfficialAppr):
                         # H6 loss or optimizer.
                         self._glia40.prepare_gradients(
                             self, cls_loss, kd_loss, flat_params, batch_idx)
+                    # C063: self-calibrated parameter-space drift-ratio anchor
+                    # on the backbone (inert unless H6-AR enables it and the
+                    # LEBT transport is active).  Added before backward/clip.
+                    _h6_dra = getattr(self, "_h6_drift_anchor", None)
+                    if _h6_dra is not None:
+                        _h6_pen = _h6_dra.penalty(
+                            self.model, active=bool(getattr(self, "lebt_active", False)))
+                        if _h6_pen is not None:
+                            total_loss = total_loss + _h6_pen
                     total_loss.backward()
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)

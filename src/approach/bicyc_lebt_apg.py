@@ -47,6 +47,7 @@ from approach.h6_invariant_ops import (
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
+from approach.h6_c063_drift_anchor import DriftRatioAnchor
 
 
 _FUSION_TO_BASE = {
@@ -177,6 +178,14 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C063: self-calibrated parameter-space drift-ratio anchor (H6-AR only;
+        # legacy/other variants keep _h6_cfg None or flag False -> no anchor).
+        if (self._h6_cfg is not None
+                and getattr(self._h6_cfg, "use_drift_ratio_anchor", False)):
+            self._h6_drift_anchor = DriftRatioAnchor(
+                rho=float(getattr(self._h6_cfg, "drift_anchor_rho", 0.5)))
+        else:
+            self._h6_drift_anchor = None
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -214,6 +223,21 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        # C063: measure the just-finished task's backbone parameter drift and
+        # re-anchor the drift-ratio penalty to the current task-start weights.
+        _dra = getattr(self, "_h6_drift_anchor", None)
+        if _dra is not None:
+            _dra_obs = _dra.observe_task_start(self.model, int(t))
+            self._apg_emit({
+                "event": "h6_c063_drift_anchor",
+                "phase": "task_start",
+                "task": int(t),
+                "rho": float(_dra.rho),
+                "drift": _dra_obs["drift"],
+                "radius": _dra_obs["radius"],
+                "prev_norm2": _dra_obs["prev_norm2"],
+                "lebt_active": bool(getattr(self, "lebt_active", False)),
+            })
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no
@@ -418,6 +442,20 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        _dra = getattr(self, "_h6_drift_anchor", None)
+        if _dra is not None:
+            _dra_state = _dra.state()
+            self._apg_emit({
+                "event": "h6_c063_drift_anchor",
+                "phase": "task_end",
+                "task": int(t),
+                "rho": float(_dra_state["rho"]),
+                "drift": _dra_state["drift"],
+                "radius": _dra_state["radius"],
+                "penalty_calls": int(_dra_state["penalty_calls"]),
+                "last_penalty": float(_dra_state["last_penalty"]),
+                "lebt_active": bool(getattr(self, "lebt_active", False)),
+            })
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

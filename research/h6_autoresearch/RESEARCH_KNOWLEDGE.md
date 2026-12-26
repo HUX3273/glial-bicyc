@@ -13,7 +13,7 @@
 - C049 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=011f30d245cc | 因果: Scoring actual returned U_old columns by Fisher Rayleigh q | 干预: LEBTController.build ca_old/ov_old routing energy profiles (an | 变化: v_old = diag(U_old^T C_slow U_old) for ca_old re
 - C050 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0a743e5134d4 | 因果: Swapping branch weights to x P_D + D(x)(I-P_D) anchors con | 干预: LEBTSpectralTransport.forward branch weights on D only (via LE | 变化: D_g(x)=(1-m)x+m D(x) replaced by D_g^swap(x)=m x
 - C051 [stage10_running|-] sha=8093fe68a0ed | 因果: The retention value of the LEBT new->old anchor is concent | 干预: Per-sample weighting of L_new2old inside bicyc_lebt._distill_r | 变化: L_new2old := mean_i w_i * mean_s (D_g(z_new_i)_s
-- C052 [stage10_running|-] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
+- C052 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C049] FMRP (C049): reallocating LEBT D-mask protection from raw C_slow variance to actual-column Fisher Rayleigh quotients fails to impr

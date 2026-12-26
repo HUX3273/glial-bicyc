@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T23:59:42Z"
+    "state": "COMPLETED",
+    "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
+    "updated_utc": "2026-12-26T00:32:59Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-25T23:59:42Z"
+    "state": "COMPLETED",
+    "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
+    "updated_utc": "2026-12-26T00:32:59Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 330de8038e09e1c9dfe2a097b2301f050166c599:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "ARCHIVING_10EP",
  "current_candidate": "C050",
- "current_cell_status": "RUNNING",
- "current_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 330de8038e09e1c9dfe2a097b2301f050166c599:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T00:31:42Z",
+ "evidence_sync_status": "LOCAL_VALIDATED",
+ "heartbeat_utc": "2026-12-26T00:32:42Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-25T23:59:42Z"
+      "state": "COMPLETED",
+      "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
+      "updated_utc": "2026-12-26T00:32:59Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-25T23:59:42Z"
+      "state": "COMPLETED",
+      "trial_sha": "0a743e5134d425094f936f57bdcfdf9cf4a0d65e",
+      "updated_utc": "2026-12-26T00:32:59Z"
      }
     }
    },
-   "completed_cells": 0,
+   "completed_cells": 2,
    "current_candidate": "C050",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T00:31:59Z",
+ "last_updated_utc": "2026-12-26T00:33:05Z",
  "last_verified_evidence_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
  "last_verified_live_commit": "cfca57ea282a58c24ff38abb693bf746b390c4c0",
  "last_verified_sync_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6",
- "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 330de8038e09e1c9dfe2a097b2301f050166c599:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1584236d61382b2f8989a5ae0548c3e57d71ee02:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17640,
- "snapshot_seq": 2151,
+ "snapshot_event_seq": 17647,
+ "snapshot_seq": 2152,
  "stage_seed_policy": {
   "10ep": [
    0

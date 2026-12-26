@@ -59,5 +59,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C050 | C015 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_failed | `0a743e5134d4` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C050.md | `ebd23dd4383d` |
 | C051 | C015 | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp | stage30_failed | `8093fe68a0ed` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C051.md | `59dbf8cbee09` |
 | C052 | C015 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | `05d40a109505` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C052.md | `7b5d93e7631a` |
-| C053 | C015 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_running | `3d290c178ebc` | - | - | - | knowledge_archive/C053.md | `-` |
+| C053 | C015 | Autonomous: readout-aligned radial-equalized acquisition head (RAH, cosine class | stage10_failed | `3d290c178ebc` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C053.md | `0b0407ddbcb2` |
 | C054 | C015 | Autonomous: tangent-projected readout covariance (TPRC, marginal tangent precisi | stage10_running | `b7cf3414f9ed` | - | - | - | knowledge_archive/C054.md | `-` |

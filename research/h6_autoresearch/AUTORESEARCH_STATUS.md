@@ -5,33 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T15:58:46Z
+Generated (snapshot): 2026-12-26T16:00:49Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T15:56:08Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-26T15:58:39Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `35d679c53a88` |
+| last_verified_live_commit (previous) | `ad9eea8a5fc1` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09b3bba6e4671a08a3823141ccd5513ac15195ca:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C065** |
+| current_candidate | **C066** |
 | parent_candidate | C015 |
-| candidate_code_sha | `a2b55c392c626437f06307f33cab905424fbac75` |
-| direction / hypothesis | autonomous (open direction F): gradient-interference geometry at the shared feat / At LEBT-active tasks the routed stability anchor kd and the acquisition objective (CE + alpha*L_ac on the APG-routed feature view) both send gradients into the  |
+| candidate_code_sha | `0165607eed31c4cd35f2b40e906abdf78641bf65` |
+| direction / hypothesis | autonomous (open direction F): normalization-frame state hypothesis / The shared eval-mode feature frame of H6-AR is defined by the backbone's BatchNorm running statistics, whose default exponential estimator (momentum 0.1, effect |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -45,7 +43,7 @@ Generated (snapshot): 2026-12-26T15:58:46Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C065 | 10ep | - |
+| A | True | 10EP | C066 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -155,22 +153,22 @@ Generated (snapshot): 2026-12-26T15:58:46Z
 | D0074 | 2026-12-26T14:57:44Z | C063 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa7e018404ba` |
 | D0075 | 2026-12-26T15:02:51Z | C064 | 10ep | ALGORITHM_GATE_FAILED | 6 | `422c9cbb196b` |
 
-## Latest events (last 12 of 3741)
+## Latest events (last 12 of 3749)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18163 | 2026-12-26T15:05:10Z | RESEARCH_MEMORY_SYNCED | C065 | 10ep | None | SYNCED |
-| 18164 | 2026-12-26T15:05:11Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
-| 18165 | 2026-12-26T15:21:27Z | EVOLVE_TASK_WAITING | C065 | 10ep | None | WAITING |
-| 18166 | 2026-12-26T15:30:31Z | LIVE_SYNC_PENDING | C065 | 10ep | None | SYNC_PENDING |
-| 18167 | 2026-12-26T15:32:38Z | LIVE_SYNC_VERIFIED | C065 | 10ep | None | SYNCED |
-| 18168 | 2026-12-26T15:57:40Z | RESEARCH_MEMORY_SYNCED | C065 | 10ep | None | SYNCED |
-| 18169 | 2026-12-26T15:57:40Z | POSTMORTEM_RECORDED | C064 | 10ep | None | KNOWLEDGE_APPENDED |
-| 18170 | 2026-12-26T15:58:44Z | RESEARCH_MEMORY_SYNCED | C064 | 10ep | None | SYNCED |
 | 18171 | 2026-12-26T15:58:46Z | CELL_QUEUED | C065 | 10ep | P0_s0 | QUEUED |
 | 18172 | 2026-12-26T15:58:46Z | CELL_STARTED | C065 | 10ep | P0_s0 | RUNNING |
 | 18173 | 2026-12-26T15:58:46Z | CELL_QUEUED | C065 | 10ep | P3_s0 | QUEUED |
 | 18174 | 2026-12-26T15:58:46Z | CELL_STARTED | C065 | 10ep | P3_s0 | RUNNING |
+| 18175 | 2026-12-26T15:58:56Z | STATE_TRANSITION | C065 | 10ep | None | RUNNING_10EP |
+| 18176 | 2026-12-26T15:58:56Z | STAGE_STARTED | C065 | 10ep | None | RUNNING |
+| 18177 | 2026-12-26T15:58:56Z | CELL_QUEUED | C066 | 10ep | P0_s0 | QUEUED |
+| 18178 | 2026-12-26T15:58:56Z | CELL_STARTED | C066 | 10ep | P0_s0 | RUNNING |
+| 18179 | 2026-12-26T15:58:56Z | CELL_QUEUED | C066 | 10ep | P3_s0 | QUEUED |
+| 18180 | 2026-12-26T15:58:56Z | CELL_STARTED | C066 | 10ep | P3_s0 | RUNNING |
+| 18181 | 2026-12-26T15:59:10Z | STAGE_STARTED | C066 | 10ep | None | RUNNING |
+| 18182 | 2026-12-26T16:00:12Z | RESEARCH_MEMORY_SYNCED | C066 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

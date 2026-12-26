@@ -189,6 +189,16 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("C019 requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_c019_apg_off"
 
+        # C067 (FATD): build the frame-aligned-teacher tracker for the H6-AR
+        # variant only. Flag off / non-H6-AR -> tracker disabled, every added
+        # line in the routed path is inert.
+        from approach import h6_c067_fatd as _fatd
+        _fatd_flag = bool(
+            getattr(self, "_h6_hooks", None) is not None
+            and getattr(getattr(self, "_h6_hooks", None), "cfg", None) is not None
+            and bool(getattr(self._h6_hooks.cfg, "use_frame_aligned_teacher", False)))
+        self._c067_fatd = _fatd.FATDTracker(enabled=_fatd_flag)
+
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.
         # It is created for the two registered variants and is strictly off for
@@ -476,6 +486,12 @@ class Appr(LEBTAppr, APGAppr):
             # evaluation-only telemetry is enabled only for that loop, not for
             # the per-epoch validation calls inside train_loop.
             self._pgq_stage_eval_active = True
+        # C067 (FATD): emit the per-task frame-alignment telemetry and reset the
+        # per-task counters. Flag off -> tracker disabled -> entirely inert.
+        _fatd_tr = getattr(self, "_c067_fatd", None)
+        if _fatd_tr is not None and _fatd_tr.enabled:
+            _fatd_tr.record(self, int(t))
+            _fatd_tr.reset_task()
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

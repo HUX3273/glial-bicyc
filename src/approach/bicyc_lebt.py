@@ -1039,7 +1039,25 @@ class Appr(OfficialAppr):
             finally:
                 self.lambda_bi = _old_lam
         with torch.no_grad():
-            z_old = self.old_model(images)
+            # C067 (FATD): evaluate the frozen teacher under the SAME BatchNorm
+            # regime as the student (train mode, batch statistics) so the
+            # anchor error contains no train/eval frame-offset component. All
+            # BN buffers and flags are restored bit-identically. Flag off or
+            # tracker missing -> the exact parent expression.
+            fatd = getattr(self, "_c067_fatd", None)
+            if fatd is not None and fatd.enabled:
+                from approach import h6_c067_fatd as _fatd
+                z_old = _fatd.teacher_features_aligned(self, images)
+                if z_old is None:
+                    z_old = self.old_model(images)
+                if fatd.should_sample():
+                    with torch.no_grad():
+                        z_old_eval = self.old_model(images)
+                    fatd.on_distill_batch(int(t), z_old_eval, z_old, sample=True)
+                else:
+                    fatd.on_distill_batch(int(t), None, z_old, sample=False)
+            else:
+                z_old = self.old_model(images)
         ctl._laa_batch(t, base_loss, z_old)
         # ECAF layers 2-4: class-conditional re-touch of the old engrams, event-gated
         # capture, and the resulting PSD-bounded opening of the D router. Runs BEFORE

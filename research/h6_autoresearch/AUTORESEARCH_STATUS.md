@@ -5,37 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T01:16:42Z
+Generated (snapshot): 2026-12-26T01:17:33Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T01:15:14Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-26T01:16:14Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `090bf57e1e64` |
+| last_verified_live_commit (previous) | `69c55acb9907` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 236b8c9ee4e06cc0d0c0f47b492538a9c92809de:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 236b8c9ee4e06cc0d0c0f47b492538a9c92809de:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C049** |
+| current_candidate | **C052** |
 | parent_candidate | C015 |
-| candidate_code_sha | `011f30d245cc738027e623127243b9f7bf09fc50` |
-| direction / hypothesis | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column / The LEBT old-space routing mask in H6-AR is misallocated in metric: the active build path scores the D-mask consolidation (ca_old) from the raw within-class cov |
+| candidate_code_sha | `05d40a109505445a4cbf9453f2c12773b69516af` |
+| direction / hypothesis | Autonomous: within-task frame tracking of the old-class protection subspace (ort / During a routed task the dominant component of the APG plastic-channel operator is the old-class projector whose basis Q is built from the stored old-class prot |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T00:37:31Z", "candidate": "C049", "decision_id": "D0061", "evidence_commit": "eb80ab8cc43174c237f968ba16745aa896fb6207", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.5395357142857158, "P0.d_A_last": 1.5199999999999996, "P0.d_F_last": 1.6799999999999997, "P3.d_A_inc": 1.0083306752586942, "P3.d_A_last": 1.8200000000000003, "P3.d_F_last": -0.0600000000000005}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-26T01:16:42Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C049 | 10ep | - |
+| A | True | 10EP | C052 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `011f30d245cc` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `011f30d245cc` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -141,22 +139,22 @@ Generated (snapshot): 2026-12-26T01:16:42Z
 | D0060 | 2026-12-26T00:35:34Z | C050 | 10ep | ALGORITHM_GATE_FAILED | 5 | `ebd23dd4383d` |
 | D0061 | 2026-12-26T00:37:31Z | C049 | 10ep | ALGORITHM_GATE_FAILED | 5 | `eb80ab8cc431` |
 
-## Latest events (last 12 of 3280)
+## Latest events (last 12 of 3293)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17702 | 2026-12-26T00:38:14Z | RESEARCH_MEMORY_SYNCED | C049 | 10ep | None | SYNCED |
-| 17703 | 2026-12-26T00:38:16Z | STATE_TRANSITION | C049 | 10ep | None | DESIGNING_CANDIDATE |
-| 17704 | 2026-12-26T00:38:16Z | STATE_TRANSITION | C049 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17705 | 2026-12-26T00:38:16Z | CANDIDATE_CREATED | C051 | 10ep | None | created |
-| 17706 | 2026-12-26T00:38:20Z | EVOLVE_TASK_QUEUED | C051 | 10ep | None | WAITING |
-| 17707 | 2026-12-26T00:38:54Z | RESEARCH_MEMORY_SYNCED | C051 | 10ep | None | SYNCED |
-| 17708 | 2026-12-26T00:38:55Z | EVOLVE_TASK_WAITING | C051 | 10ep | None | WAITING |
-| 17709 | 2026-12-26T00:45:02Z | LIVE_SYNC_PENDING | C051 | 10ep | None | SYNC_PENDING |
-| 17710 | 2026-12-26T00:45:09Z | EVOLVE_TASK_WAITING | C051 | 10ep | None | WAITING |
-| 17711 | 2026-12-26T00:53:24Z | LIVE_SYNC_VERIFIED | C051 | 10ep | None | SYNCED |
-| 17712 | 2026-12-26T01:16:42Z | RESEARCH_MEMORY_SYNCED | C051 | 10ep | None | SYNCED |
-| 17713 | 2026-12-26T01:16:42Z | POSTMORTEM_RECORDED | C049 | 10ep | None | KNOWLEDGE_APPENDED |
+| 17715 | 2026-12-26T01:17:10Z | CELL_QUEUED | C051 | 10ep | P0_s0 | QUEUED |
+| 17716 | 2026-12-26T01:17:10Z | CELL_STARTED | C051 | 10ep | P0_s0 | RUNNING |
+| 17717 | 2026-12-26T01:17:10Z | CELL_QUEUED | C051 | 10ep | P3_s0 | QUEUED |
+| 17718 | 2026-12-26T01:17:10Z | CELL_STARTED | C051 | 10ep | P3_s0 | RUNNING |
+| 17719 | 2026-12-26T01:17:15Z | STATE_TRANSITION | C051 | 10ep | None | RUNNING_10EP |
+| 17720 | 2026-12-26T01:17:15Z | STAGE_STARTED | C051 | 10ep | None | RUNNING |
+| 17721 | 2026-12-26T01:17:15Z | CELL_QUEUED | C052 | 10ep | P0_s0 | QUEUED |
+| 17722 | 2026-12-26T01:17:15Z | CELL_STARTED | C052 | 10ep | P0_s0 | RUNNING |
+| 17723 | 2026-12-26T01:17:15Z | CELL_QUEUED | C052 | 10ep | P3_s0 | QUEUED |
+| 17724 | 2026-12-26T01:17:15Z | CELL_STARTED | C052 | 10ep | P3_s0 | RUNNING |
+| 17725 | 2026-12-26T01:17:21Z | STAGE_STARTED | C052 | 10ep | None | RUNNING |
+| 17726 | 2026-12-26T01:17:45Z | RESEARCH_MEMORY_SYNCED | C052 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

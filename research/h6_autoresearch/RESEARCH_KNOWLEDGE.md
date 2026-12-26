@@ -12,18 +12,17 @@
 - C058 [stage10_failed|10ep:CANDIDATE_RUNTIME_ERROR] sha=b7739d2f85a8 | 因果: Adding a frozen-distiller cycle-closure penalty ||D_g(A_g( | 干预: Boundary-local adapter refit loss in bicyc_lebt.Appr._adapt_un | 变化: L_refit += (lambda_cycle/lambda_bi) * mean_{c, l
 - C059 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=098e865b1b19 | 因果: Adding a gauge-free (translation-, rotation- and scale-inv | 干预: Boundary-local adapter refit loss only (bicyc_lebt.Appr._adapt | 变化: L_refit_new = L_refit_parent + w * ||G(Y) - G(M)
 - C060 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=76967ced9bb5 | 因果: Estimating newborn prototypes at birth with the unflipped  | 干预: Newborn sufficient-statistic estimation at class birth in H6-A | 变化: mu_new_birth = mean(F0) instead of 0.5*(mean(F0)
-- C061 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C062 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C061 [stage10_running|-] sha=58969ef08ad1 | 因果: A_g and D_g must be gated in the same consolidated old-spa | 干预: LEBTController.build() routing basis for the A-map: U_new (and | 变化: U_new := U_old => v_new = v_old, ca_new = ca_old
+- C062 [stage10_running|-] sha=1bb6e9c46347 | 因果: Per-class norm heterogeneity (feature norms grow along the | 干预: DiscriminativeSpectralRouter.build_full_discriminative_basis c | 变化: S_b = (1/n) sum_c (mu_c - mu_bar)(mu_c - mu_bar)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C058] C057 HRS hypothesis ('boundary refit is over-driven at 10/30ep by non-horizon-relative milestones so cutting its integrated LR 3.3
-- [C058] C058 OSCC hypothesis ('adding frozen-D cycle-closure ||D_g(A_g(u))-u||^2 with weight lambda_cycle/lambda_bi on stored Gaussian pro
-- [C058] Do not repeat C057-style horizon-relative or otherwise reduced boundary adapter LR dose (cutting integrated LR at 10/30ep collapse
-- [C058] Do not repeat C058-style unnormalized raw-feature cycle-closure penalties ||D_g(A(u)) - u||^2 on stored Gaussian probes (caused 43
+- [C060] C060 VMWB hypothesis ('replacing pooled unflipped+flipped newborn moments with view-matched mu* = mean(F0), cov* = 0.5*(Cov(F0)+Co
+- [C060] C059 PGST hypothesis ('adding a gauge-free centred trace-normalised Gram shape penalty w=2.0 on A_map(old_means) during boundary r
+- [C060] Do not repeat C059-style gauge-free Gram shape penalties on A_g(old_means) in boundary refit or C060-style newborn moment-estimato
+- [C060] Do not repeat boundary adapter LR dose cuts (C057), raw cycle-closure penalties on stored Gaussian probes (C058), QMC pushforward
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C058] Does reducing off-support prototype constellation shape distortion (C059 PGST) actually reduce canonical dgap (cross-task tag-taw
-- [C058] Does view-matched newborn moment initialization (C060 VMWB) measurably improve canonical dgap relative to pooled birth, and does i
+- [C060] Does restoring A/D spectral reciprocity (C061: U_new := U_old, ca_new = ca_old, W_cyc_new = W_cyc) make the cycle A_g(D_g(x)) = x
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

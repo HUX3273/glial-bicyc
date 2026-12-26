@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T07:52:08Z
+Generated (snapshot): 2026-12-26T07:54:33Z
 
 ## Controller
 
@@ -13,28 +13,28 @@ Generated (snapshot): 2026-12-26T07:52:08Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T07:50:12Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T07:52:42Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `beee9cd566df` |
+| last_verified_live_commit (previous) | `60c181ec0974` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file
  |
-| current_error (lane A mirror) | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P3.d_A_inc not > 0 (-2.7465); P3.d_A_last not > 0 (-1.2900); P3.d_F_last not > 0 (-11.0200) |
+| current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C057** |
+| current_candidate | **C058** |
 | parent_candidate | C015 |
-| candidate_code_sha | `123d95c8bcf114d537735dbd6198d316a260dcdf` |
-| direction / hypothesis | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui / The boundary-local A-map refit is the only optimization phase in H6-AR whose learning-rate schedule is not horizon-relative: bicyc.Appr.get_adapter_optimizer ha |
+| candidate_code_sha | `b7739d2f85a8141faaa112117b663ac8ceff7f10` |
+| direction / hypothesis | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur / The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constrai |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T07:01:11Z", "candidate": "C057", "decision_id": "D0069", "evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -0.5521944444444387, "P0.d_A_last": 0.129999999999999, "P0.d_F_last": -1.2300000000000004, "P3.d_A_inc": -2.7464960740583777, "P3.d_A_last": -1.29, "P3.d_F_last": -11.020000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -44,15 +44,15 @@ Generated (snapshot): 2026-12-26T07:52:08Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C057 | 10ep | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P3.d_A_inc not > 0 (-2.7465); P |
+| A | True | 10EP | C058 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `123d95c8bcf1` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `123d95c8bcf1` |  |
+| P0_s0 | P0 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: verify rc=124 |
+| P3_s0 | P3 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: verify rc=124 |
 
 ## Recent candidate outcomes
 
@@ -65,7 +65,7 @@ Generated (snapshot): 2026-12-26T07:52:08Z
 | C055 | autonomous: backbone anti-collapse spectrum geometry (unit-sphere spectral isotr | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%) |
 | C056 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0731); P3.d_A_last not > 0 (-0.1300); P |
 | C057 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P |
-| C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_running | - | - | - |  |
+| C058 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -148,22 +148,22 @@ Generated (snapshot): 2026-12-26T07:52:08Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3520)
+## Latest events (last 12 of 3526)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17942 | 2026-12-26T07:01:11Z | EVIDENCE_ARCHIVED | C057 | 10ep | None | ARCHIVED |
-| 17943 | 2026-12-26T07:01:11Z | CELL_ARCHIVED | C057 | 10ep | P0_s0 | ARCHIVED |
-| 17944 | 2026-12-26T07:01:11Z | CELL_ARCHIVED | C057 | 10ep | P3_s0 | ARCHIVED |
-| 17945 | 2026-12-26T07:01:11Z | GATE_EVALUATED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17946 | 2026-12-26T07:01:11Z | DECISION_RECORDED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17947 | 2026-12-26T07:01:11Z | GATE_FAILED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17948 | 2026-12-26T07:01:12Z | STATE_TRANSITION | C057 | 10ep | None | EVALUATING_10EP_GATE |
 | 17949 | 2026-12-26T07:01:12Z | STATE_TRANSITION | C057 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 17950 | 2026-12-26T07:01:12Z | CANDIDATE_ARCHIVED | C057 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 17951 | 2026-12-26T07:01:47Z | RESEARCH_MEMORY_SYNCED | C057 | 10ep | None | SYNCED |
 | 17952 | 2026-12-26T07:34:44Z | LIVE_SYNC_PENDING | C057 | 10ep | None | SYNC_PENDING |
 | 17953 | 2026-12-26T07:36:16Z | LIVE_SYNC_VERIFIED | C057 | 10ep | None | SYNCED |
+| 17954 | 2026-12-26T07:54:32Z | VALIDATION_FAILURE_CLASSIFIED | C058 | 10ep | None | INFRA_RETRYING |
+| 17955 | 2026-12-26T07:54:32Z | CELL_FAILED | C058 | 10ep | P0_s0 | FAILED_INFRA |
+| 17956 | 2026-12-26T07:54:32Z | CELL_RETRYING | C058 | 10ep | P0_s0 | RETRYING |
+| 17957 | 2026-12-26T07:54:32Z | CELL_FAILED | C058 | 10ep | P3_s0 | FAILED_INFRA |
+| 17958 | 2026-12-26T07:54:32Z | CELL_RETRYING | C058 | 10ep | P3_s0 | RETRYING |
+| 17959 | 2026-12-26T07:55:13Z | RESEARCH_MEMORY_SYNCED | C058 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

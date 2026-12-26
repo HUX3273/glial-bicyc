@@ -7,49 +7,49 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "123d95c8bcf114d537735dbd6198d316a260dcdf",
- "candidate_direction": "Direction A (followed): boundary-local A-map dynamics / optimizer-state continui",
- "candidate_hypothesis": "The boundary-local A-map refit is the only optimization phase in H6-AR whose learning-rate schedule is not horizon-relative: bicyc.Appr.get_adapter_optimizer hard-codes MultiStepLR milestones (30, 60, 90), which equal 0.3/0.6/0.9 of the 200-episode boundary horizon (200//2 = 100) written as absolute epoch numbers. Because the boundary refit runs H = nepochs//2 epochs, the milestones are never reached at 10ep (H=5) or 30ep (H=15): the refit runs at constant lr 0.01 with fresh momentum 0.9 for 95/285 steps on P0 (45/135 on P3) directly after the backbone has annealed to 1e-5, applying an integrated LR of 1.5x the entire backbone task's integrated LR at 10/30ep versus 0.5x at 200ep (a 3x budget-dependent boundary dose). The over-driven, unannealed refit moves the adapter off the jointly trained map (which balanced MSE with cycle consistency and old-prototype geometry) and applies a high-LR momentum iterate to every stored old-class Gaussian at every boundary; the resulting per-hop transport drift compounds with the number of boundaries (P3 19 vs P0 9; per-hop covariance trace factor 1.092 P0 vs 1.100 P3) and produces the 30ep retention loss (C015 30ep P0 F_last -0.43 / cov 5/10; P3 cov 13/20 with early-task erosion). Making the boundary refit schedule horizon-relative with the backbone's own fractional convention removes the 3x budget discontinuity, restores an annealed boundary map at 10/30ep, leaves the 200ep trajectory bit-identical, and improves long-horizon old-task retention without touching acquisition.",
+ "candidate_code_sha": "b7739d2f85a8141faaa112117b663ac8ceff7f10",
+ "candidate_direction": "Direction A (followed): boundary-local A-map dynamics — old-support cycle closur",
+ "candidate_hypothesis": "The boundary-local A-map refit optimises an objective inconsistent with the joint backbone-training objective that shaped its warm start and imposes no constraint on the stored old-class support where the map is actually applied. During backbone training the adapter is jointly trained with lambda_bi=2.95 on ||A_g(z_old)-z_new||^2, lambda_cycle=2.0 on the inverse-consistency cycle ||A_g(stop(D_g(z_new)))-z_new||^2 and lambda_pair=0.05 on old-prototype angular geometry, so the jointly trained map satisfies D_g(A_g(z)) ~ z on the current-task support. The boundary refit keeps only current-task MSE (+ alpha*loss_ac + a weak linear affine anchor at class centers, weight n_old/n_pairs ~ 0.01-0.04) and drops the cycle term, then moves the map with more integrated LR than the whole backbone task; on the stored old-class Gaussians the map is therefore unconstrained and drifts off the D_g o A_g = id manifold. Closing the cycle on the old-class support - sampling u ~ N(mu_c, Sigma_c) from the stored Gaussians and penalising ||D_g(A_g(u)) - u||^2 with the frozen config's own lambda_cycle/lambda_bi balance - pins the transported prototypes to the frozen distiller's preimage of the stored prototypes, reduces per-hop transport drift that compounds over boundaries (P3 19 vs P0 9), and improves long-horizon old-task retention without touching backbone acquisition.",
  "cells": {
   "10ep": {
    "P0_s0": {
     "attempt": 1,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": null,
+    "error": "INFRA_RETRYING: verify rc=124",
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "123d95c8bcf114d537735dbd6198d316a260dcdf",
-    "updated_utc": "2026-12-26T07:01:11Z"
+    "state": "RETRYING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T07:54:32Z"
    },
    "P3_s0": {
     "attempt": 1,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": null,
+    "error": "INFRA_RETRYING: verify rc=124",
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "123d95c8bcf114d537735dbd6198d316a260dcdf",
-    "updated_utc": "2026-12-26T07:01:11Z"
+    "state": "RETRYING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-26T07:54:32Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": "git update-index --add --cacheinfo 100644,156e1a23c3ab7a1f9e5db77ead34ae80c5ee644a,research/h6_autoresearch/LIVE/EVENT_LOG_ARCHIVE/events_000000034865_20261223T192451Z.jsonl failed (128): fatal: Unable to write new index file\n",
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
  "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C057",
- "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P3.d_A_inc not > 0 (-2.7465); P3.d_A_last not > 0 (-1.2900); P3.d_F_last not > 0 (-11.0200)",
- "current_protocol": "P3",
+ "current_candidate": "C058",
+ "current_cell_status": "RETRYING",
+ "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T07:52:42Z",
+ "heartbeat_utc": "2026-12-26T07:55:12Z",
  "lanes": {
   "A": {
    "cells": {
@@ -58,64 +58,48 @@
       "attempt": 1,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": null,
+      "error": "INFRA_RETRYING: verify rc=124",
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "123d95c8bcf114d537735dbd6198d316a260dcdf",
-      "updated_utc": "2026-12-26T07:01:11Z"
+      "state": "RETRYING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T07:54:32Z"
      },
      "P3_s0": {
       "attempt": 1,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": null,
+      "error": "INFRA_RETRYING: verify rc=124",
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "123d95c8bcf114d537735dbd6198d316a260dcdf",
-      "updated_utc": "2026-12-26T07:01:11Z"
+      "state": "RETRYING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-26T07:54:32Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C057",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "completed_cells": 0,
+   "current_candidate": "C058",
+   "current_cell_status": "RETRYING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": {
-    "candidate_id": "C057",
+    "candidate_id": "C058",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
-    "message": "10ep screening gate failed: P0.d_A_inc not > 0 (-0.5522); P0.d_F_last not > 0 (-1.2300); P3.d_A_inc not > 0 (-2.7465); P3.d_A_last not > 0 (-1.2900); P3.d_F_last not > 0 (-11.0200)",
+    "message": "10ep verification failure INFRA_RETRYING; retry same candidate",
     "stage": "10ep",
-    "timestamp": "2026-12-26T07:01:12Z"
+    "timestamp": "2026-12-26T07:54:32Z"
    },
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T07:01:11Z",
-    "candidate": "C057",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": -0.5521944444444387,
-     "P0.d_A_last": 0.129999999999999,
-     "P0.d_F_last": -1.2300000000000004,
-     "P3.d_A_inc": -2.7464960740583777,
-     "P3.d_A_last": -1.29,
-     "P3.d_F_last": -11.020000000000001
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -159,9 +143,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T07:53:09Z",
+ "last_updated_utc": "2026-12-26T07:55:14Z",
  "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "beee9cd566df4277289840bdc3a690f85cf5e7f3",
+ "last_verified_live_commit": "60c181ec09743d2cf949a96f6a6e26dd105e0e5e",
  "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -172,8 +156,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17953,
- "snapshot_seq": 2382,
+ "snapshot_event_seq": 17959,
+ "snapshot_seq": 2383,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -853,6 +853,19 @@ class Appr(OfficialAppr):
 
         distiller = self._build_mlp().to(self.device, non_blocking=True)
         adapter = self._build_mlp().to(self.device, non_blocking=True)
+        # C068 (IWO): warm-start the fresh companion operators deterministically
+        # (block-replication + block-mean so the forward equals GELU(z)) instead
+        # of the default random init, when the H6-AR flag is on. Flag off /
+        # tracker missing -> operators keep the exact default initialization.
+        _iwo = getattr(self, "_c068_iwo", None)
+        if _iwo is not None and _iwo.enabled:
+            from approach import h6_c068_iwo as _iwo_mod
+            _gen = torch.Generator(device=self.device).manual_seed(0)
+            _probe = torch.randn(8, self.S, device=self.device, generator=_gen)
+            for _op in (distiller, adapter):
+                _ok = _iwo_mod.warm_start_mlp(_op, multiplier=self.multiplier)
+                _dev = _iwo_mod.identity_deviation(_op, _probe)
+                _iwo.on_warm_start(_ok, _dev)
         criterion = self.criterion(local_C, self.S, self.device, smoothing=0.0)
 
         flat_params = list(self.model.parameters()) + list(criterion.parameters()) \

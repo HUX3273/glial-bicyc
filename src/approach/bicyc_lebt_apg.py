@@ -189,6 +189,16 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("C019 requires the LEBT transport to remain active")
             self.fusion_arm = "lebt_apg_c019_apg_off"
 
+        # C068 (IWO): build the identity-warm-start-operator tracker for the
+        # H6-AR variant only. Flag off / non-H6-AR -> tracker disabled, the
+        # companion operators keep the exact default initialization.
+        from approach import h6_c068_iwo as _iwo
+        _iwo_flag = bool(
+            getattr(self, "_h6_hooks", None) is not None
+            and getattr(getattr(self, "_h6_hooks", None), "cfg", None) is not None
+            and bool(getattr(self._h6_hooks.cfg, "use_identity_warm_start_operator", False)))
+        self._c068_iwo = _iwo.IWOTracker(enabled=_iwo_flag)
+
         # ---- R341 PGQ / QMC-GC --------------------------------------------
         # The quadrature state is a H6-internal transport-state change only.
         # It is created for the two registered variants and is strictly off for
@@ -476,6 +486,12 @@ class Appr(LEBTAppr, APGAppr):
             # evaluation-only telemetry is enabled only for that loop, not for
             # the per-epoch validation calls inside train_loop.
             self._pgq_stage_eval_active = True
+        # C068 (IWO): emit the per-task warm-start telemetry and reset the
+        # per-task counters. Flag off -> tracker disabled -> entirely inert.
+        _iwo_tr = getattr(self, "_c068_iwo", None)
+        if _iwo_tr is not None and _iwo_tr.enabled:
+            _iwo_tr.record(self, int(t))
+            _iwo_tr.reset_task()
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

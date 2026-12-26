@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T18:32:31Z
+Generated (snapshot): 2026-12-26T18:33:23Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-26T18:32:31Z
 |---|---|
 | controller_run_id | `f60308520627495da46da350da5c5e87` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T18:32:21Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T18:33:21Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ace8c4c5429d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git update-index --add --cacheinfo 100644,02e62e75545986a8384090fb5a530c960f2aa40c,research/h6_autoresearch/candidate_cards/C023.md failed (128): fatal: Unable to write new index file
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f568e7cf8af998aa590f257218882697484a4a28:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git update-index --add --cacheinfo 100644,02e62e75545986a8384090fb5a530c960f2aa40c,research/h6_autoresearch/candidate_cards/C023.md failed (128): fatal: Unable to write new index file
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f568e7cf8af998aa590f257218882697484a4a28:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment

@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=58; latest=C058; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=60; latest=C060; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C051 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=8093fe68a0ed | 因果: The retention value of the LEBT new->old anchor is concent | 干预: Per-sample weighting of L_new2old inside bicyc_lebt._distill_r | 变化: L_new2old := mean_i w_i * mean_s (D_g(z_new_i)_s
-- C052 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=05d40a109505 | 因果: Re-expressing the protection basis in the live frame by th | 干预: bicyc_lebt_apg._current_operator old-class projector basis Q o | 变化: Q_live = R^T Q with R = U V^T, C = Z_old_c^T Z_n
 - C053 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=3d290c178ebc | 因果: Feeding the CE head radially equalised features (cosine cl | 干预: CE criterion input geometry on the LEBT-routed path (criterion | 变化: f~_i = (r_bar/r_i) f_i with r_bar = mean_j ||f_j
 - C054 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b7cf3414f9ed | 因果: Tangent-projecting the stored covariance at the class mean | 干预: Readout state only: self.covs_inverted rebuilt from Pi Sigma P | 变化: Sigma~_c = Pi_c Sigma_c Pi_c with Pi_c = I - u_c
 - C055 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=10c5dc0b95cd | 因果: A unit-sphere trace-normalized rotation-equivariant covari | 干预: Backbone anti-collapse scalar alpha*loss_ac(features_cls, beta | 变化: loss_ac = -mean min(L_kk, beta) on raw Cholesky 
 - C056 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=7218be86dade | 因果: Removing only the inner detach of L_cycle_new keeps forwar | 干预: Autograd connectivity of L_cycle_new in bicyc_lebt.Appr._disti | 变化: r_new = A_g(D_g(z_new)) - sg(z_new) instead of A
 - C057 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=123d95c8bcf1 | 因果: Making the boundary A-map optimizer schedule horizon-relat | 干预: bicyc_lebt.Appr.get_adapter_optimizer schedule (MultiStepLR mi | 变化: M_p=(30,60,90) absolute -> M(n)=(int(0.3H),int(0
-- C058 [stage10_running|-] sha=b7739d2f85a8 | 因果: Adding a frozen-distiller cycle-closure penalty ||D_g(A_g( | 干预: Boundary-local adapter refit loss in bicyc_lebt.Appr._adapt_un | 变化: L_refit += (lambda_cycle/lambda_bi) * mean_{c, l
+- C058 [stage10_failed|10ep:CANDIDATE_RUNTIME_ERROR] sha=b7739d2f85a8 | 因果: Adding a frozen-distiller cycle-closure penalty ||D_g(A_g( | 干预: Boundary-local adapter refit loss in bicyc_lebt.Appr._adapt_un | 变化: L_refit += (lambda_cycle/lambda_bi) * mean_{c, l
+- C059 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C060 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C056] C056 CCFG hypothesis that closing the inner detach of L_cycle_new (route cycle gradients into backbone features and inner D via (J
@@ -22,6 +22,8 @@
 - [C056] Do not repeat backbone loss_ac replacements (C055 USIA) or readout covariance/precision/prototype writes (C036 inert, C043, C046,
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C056] Which H6-internal mechanism lifts both LEBT-era acquisition (tag diagonals) and terminal coverage simultaneously on P0 (>=8/10) an
+- [C056] Does the boundary A-map refit's 3x budget-dependent LR dose (absolute milestones 30/60/90) or its missing old-support cycle consis
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

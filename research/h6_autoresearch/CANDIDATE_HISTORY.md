@@ -65,3 +65,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C056 | C015 | autonomous: cycle-closed feature gradient on LEBT new-space cycle (CCFG) | stage10_failed | `7218be86dade` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C056.md | `2d8ee9f9a8a5` |
 | C057 | C015 | Direction A (followed): boundary-local A-map dynamics / optimizer-state continui | stage10_failed | `123d95c8bcf1` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C057.md | `f4c52a22a889` |
 | C058 | C015 | Direction A (followed): boundary-local A-map dynamics — old-support cycle closur | stage10_failed | `b7739d2f85a8` | CANDIDATE_RUNTIME_ERROR | - | - | knowledge_archive/C058.md | `-` |
+| C059 | C015 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
+| C060 | C015 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |

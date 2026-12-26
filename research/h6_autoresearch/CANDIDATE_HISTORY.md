@@ -73,5 +73,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C064 | C015 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | `8a7d44ee8efd` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C064.md | `422c9cbb196b` |
 | C065 | C015 | autonomous (open direction F): gradient-interference geometry at the shared feat | stage10_failed | `a2b55c392c62` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C065.md | `6463df648149` |
 | C066 | C015 | autonomous (open direction F): normalization-frame state hypothesis | stage10_failed | `0165607eed31` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C066.md | `42d4401da645` |
-| C067 | C015 | autonomous (open direction): teacher-evaluation-frame hypothesis | stage10_running | `9c3ca4a67505` | - | - | - | knowledge_archive/C067.md | `-` |
+| C067 | C015 | autonomous (open direction): teacher-evaluation-frame hypothesis | stage10_failed | `9c3ca4a67505` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C067.md | `fd981be1798c` |
 | C068 | C015 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | `c87b30de3ce2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C068.md | `62e4769dc2c2` |

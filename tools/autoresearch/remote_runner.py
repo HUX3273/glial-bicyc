@@ -247,15 +247,57 @@ def wait_for_gpu_items(stage, free_mib, want, max_cards, wait_seconds, poll_seco
         time.sleep(max(1.0, float(poll_seconds)))
 
 
+CANDIDATE_CRASH_EXIT = 77
+
+
+def classify_runner_failure(log_path: str):
+    """Return a short description iff a cell log shows a deterministic candidate-code
+    Python exception (traceback from src/approach/ ending in an Error/Exception).
+
+    Returns None for infrastructure faults (SSH/connection/gpu-wait/timeout/OOM)
+    and for incomplete runs without a Python traceback, so those keep retrying.
+    """
+    try:
+        with open(log_path, "rb") as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            fh.seek(max(0, size - 12000))
+            text = fh.read().decode("utf-8", "replace")
+    except Exception:
+        return None
+    tb = "Traceback (most recent call last):"
+    pos = text.rfind(tb)
+    if pos < 0:
+        return None
+    tail = text[pos:]
+    low = tail.lower()
+    # GPU OOM / resource exhaustion is transient infra, not a deterministic
+    # candidate algorithm defect; leave it to the normal retry policy.
+    if "out of memory" in low or "cuda error" in low:
+        return None
+    if "src/approach/" not in tail:
+        return None
+    exc = None
+    for line in reversed([x.strip() for x in tail.splitlines() if x.strip()]):
+        m = re.match(r"^([A-Za-z_][\w.]*(?:Error|Exception)):\s*(.*)$", line)
+        if m:
+            exc = ("%s: %s" % (m.group(1), m.group(2)))[:260]
+            break
+    return exc or "candidate Python exception in src/approach/"
+
+
 ATTEMPT_DIR_RE = re.compile(r"^attempt(\d+)$")
 
 
-def next_attempt_number(cell_dir: str, max_attempts: int) -> int:
+def next_attempt_number(cell_dir: str) -> int:
     """Resume attempt numbering from the highest REAL attempt directory.
 
     Log files, temporary files and unrelated `attempt*` names must not consume
-    retry budget.  A successful attempt is reused by find_reusable() upstream;
-    here we only return the next attempt for failed/incomplete attempts.
+    retry budget, and the number is intentionally NOT capped at max_attempts:
+    callers compare against max_attempts so budget exhaustion is detected on
+    every invocation rather than silently replaying the last attempt index
+    forever (the old `min(best+1, max_attempts)` made the exhaustion branch
+    unreachable across Controller restarts).
     """
     best = 0
     for name in os.listdir(cell_dir):
@@ -265,7 +307,7 @@ def next_attempt_number(cell_dir: str, max_attempts: int) -> int:
         n = int(m.group(1))
         if n > 0:
             best = max(best, n)
-    return min(best + 1, int(max_attempts))
+    return best + 1
 
 
 def diag_counts(run_dir, seed):
@@ -409,6 +451,12 @@ def run_job(job, gpu, args, variant):
             result["error"] = "extract failed: %r" % (exc,)
     else:
         result["error"] = "runner rc=%s timed_out=%s log=%s" % (rc, timed_out, log_path)
+        if not timed_out:
+            crash = classify_runner_failure(log_path)
+            if crash:
+                result["fatal"] = True
+                result["failure_class"] = "CANDIDATE_RUNTIME_ERROR"
+                result["error"] = "CANDIDATE_RUNTIME_ERROR: %s (log=%s)" % (crash, log_path)
     return result
 
 
@@ -486,11 +534,13 @@ def main():
                 print("[remote_runner] REUSE %s %s s%d" % (args.stage, proto, seed), flush=True)
                 cells.append(reuse)
             else:
-                attempt = next_attempt_number(cell_dir, args.max_attempts)
+                attempt = next_attempt_number(cell_dir)
                 if attempt > int(args.max_attempts):
-                    print("[remote_runner] RETRY BUDGET EXHAUSTED %s s%d" % (proto, seed), flush=True)
+                    print("[remote_runner] RETRY BUDGET EXHAUSTED %s s%d (next=%d budget=%d)" % (
+                        proto, seed, attempt, args.max_attempts), flush=True)
                     payload.setdefault("failed", []).append({
                         "protocol": proto, "seed": seed, "attempt": attempt,
+                        "failure_class": "RETRY_BUDGET_EXHAUSTED",
                         "error": "retry budget exhausted after controller restart"})
                     continue
                 pending.append({"protocol": proto, "seed": seed, "cell_dir": cell_dir, "attempt": attempt,
@@ -502,6 +552,7 @@ def main():
         results_lock = threading.Lock()
         retry_lock = threading.Lock()
         retry_queue = []
+        fatal_candidate_error = [False]
 
         def worker(job, gpu_item):
             gpu, lock_fh = gpu_item
@@ -518,6 +569,21 @@ def main():
                     write_json_atomic(args.out, payload)
             else:
                 print("[remote_runner] FAILED %s s%d: %s" % (job["protocol"], job["seed"], res.get("error")), flush=True)
+                if res.get("fatal"):
+                    # Deterministic candidate-code exception: NEVER retry the same
+                    # broken candidate and never replay sibling cells.  Fail fast
+                    # so the Controller can classify it immediately instead of
+                    # burning retry budget / GPUs as INFRA_RETRYING.
+                    fatal_candidate_error[0] = True
+                    with results_lock:
+                        payload.setdefault("failed", []).append({
+                            "protocol": job["protocol"], "seed": job["seed"],
+                            "attempt": job["attempt"], "failure_class": res.get("failure_class"),
+                            "error": res.get("error"), "log": res.get("log"),
+                        })
+                        payload["candidate_runtime_error"] = True
+                        write_json_atomic(args.out, payload)
+                    return
                 if job["attempt"] < args.max_attempts:
                     nxt = dict(job)
                     nxt["attempt"] = job["attempt"] + 1
@@ -541,6 +607,11 @@ def main():
             guard += 1
             if guard > 1000:
                 raise RuntimeError("scheduler loop guard exceeded")
+            if fatal_candidate_error[0]:
+                # A sibling cell hit a deterministic candidate-code exception;
+                # abort all remaining work immediately (no retry, no wasted GPU).
+                print("[remote_runner] ABORT remaining cells after candidate runtime error", flush=True)
+                break
             with retry_lock:
                 if retry_queue:
                     work = retry_queue + work
@@ -577,7 +648,10 @@ def main():
     payload["finished_utc"] = utc()
     payload["ok"] = (len(cells) == len(protocols) * len(seeds)) and not payload.get("failed")
     write_json_atomic(args.out, payload)
-    print("[remote_runner] DONE ok=%s cells=%d/%d" % (payload["ok"], len(cells), len(protocols) * len(seeds)), flush=True)
+    print("[remote_runner] DONE ok=%s cells=%d/%d candidate_runtime_error=%s" % (
+        payload["ok"], len(cells), len(protocols) * len(seeds), bool(payload.get("candidate_runtime_error"))), flush=True)
+    if payload.get("candidate_runtime_error"):
+        return CANDIDATE_CRASH_EXIT
     return 0 if payload["ok"] else 1
 
 

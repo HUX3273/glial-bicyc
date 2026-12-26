@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import pathlib
+import shlex
 import statistics
 import subprocess
 import sys
@@ -33,6 +34,11 @@ if str(HERE) not in sys.path:
 
 import h6_common as C  # noqa: E402
 import h6_rules as R  # noqa: E402
+
+# Keep in sync with remote_runner.CANDIDATE_CRASH_EXIT.  A non-zero exit code
+# from the remote runner that carries a deterministic candidate-code exception
+# is a candidate defect, NOT an infra fault, so no retry can ever fix it.
+CANDIDATE_CRASH_EXIT = 77
 
 STAGE = "10ep"
 PROTOCOLS = ("P0", "P3")
@@ -110,6 +116,52 @@ def experiment_identity(manifest, stage, variant, seeds, commit=None):
 def fail(msg: str, code: int = 2):
     print("[h6_verify] ERROR: " + msg, flush=True)
     raise SystemExit(code)
+
+
+def cleanup_remote_for_sha(short):
+    """Best-effort kill of leftover remote_runner / training processes for this
+    candidate sha on the GPU server.
+
+    A local timeout kills only the SSH client; the remote runner and its child
+    training processes otherwise survive, and a subsequent Controller retry
+    starts a SECOND runner on the same worktree / output dir (duplicate GPU
+    training + result races).  Call before launching a new remote run AND in a
+    finally block after any remote run exits or times out.  Scoped strictly to
+    this candidate's worktree/run-root paths so concurrent candidates and other
+    users' jobs are never touched.
+    """
+    script = (
+        "import os,sys,signal,time\n"
+        "short=sys.argv[1]\n"
+        "pats=['ar_worktrees/'+short,'ar_runs/'+short+'/']\n"
+        "me=os.getpid();pp=os.getppid()\n"
+        "def hit(pid):\n"
+        " try:\n"
+        "  f=open('/proc/'+str(pid)+'/cmdline','rb')\n"
+        "  c=f.read().replace(b'\\x00',b' ').decode('utf-8','replace');f.close()\n"
+        " except Exception: return False\n"
+        " return any(p in c for p in pats)\n"
+        "pids=[]\n"
+        "for n in os.listdir('/proc'):\n"
+        " if not n.isdigit(): continue\n"
+        " pid=int(n)\n"
+        " if pid in (me,pp): continue\n"
+        " if hit(pid): pids.append(pid)\n"
+        "if pids:\n"
+        " print('[remote-cleanup] killing '+str(pids),flush=True)\n"
+        "for sig in (signal.SIGTERM,signal.SIGKILL):\n"
+        " for pid in pids:\n"
+        "  try: os.kill(pid,sig)\n"
+        "  except Exception: pass\n"
+        " time.sleep(0.5)\n"
+        " pids=[p for p in pids if os.path.exists('/proc/'+str(p))]\n"
+        " if not pids: break\n"
+    )
+    try:
+        cmd = "python3 -c %s %s" % (shlex.quote(script), shlex.quote(str(short)))
+        C.ssh_run(cmd, timeout=60, check=False)
+    except Exception as exc:  # noqa: BLE001
+        print("[h6_verify] remote cleanup warning (%s): %r" % (short, exc), flush=True)
 
 
 def metrics_close(a, b, tol=2e-3):
@@ -383,10 +435,14 @@ def main():
 
     # 1) Sync exact commit to server, run all (protocol, seed) cells.
     print("[h6_verify] %s begin stage=%s head=%s" % (C.utc_now(), STAGE, head[:12]), flush=True)
+    short = head[:12]
+    # Kill any leftover remote runner for this sha from a prior timed-out /
+    # cancelled attempt BEFORE touching the worktree so two runners never share
+    # the same worktree / output dir.
+    cleanup_remote_for_sha(short)
     t_sync = time.time()
     wt = C.sync_worktree(head)
     print("[h6_verify] worktree ready in %.1fs: %s" % (time.time() - t_sync, wt), flush=True)
-    short = head[:12]
     remote_out = "%s/%s/verify_%s_summary.json" % (C.SERVER["run_root"], short, STAGE)
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
     py = C.server_python()
@@ -396,7 +452,16 @@ def main():
         "--gpu-wait-seconds 7200"
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=py, stage=STAGE, variant=args.variant, out=remote_out,
              protos=",".join(PROTOCOLS), seeds=",".join(str(s) for s in seeds))
-    rc, out, err = C.ssh_run_stream(cmd, timeout=7000, log_path=str(art_dir / "remote.log"))
+    try:
+        rc, out, err = C.ssh_run_stream(cmd, timeout=7000, log_path=str(art_dir / "remote.log"))
+    finally:
+        # Local SSH client death / timeout does NOT kill the remote runner.
+        # Always reap remote processes for this sha on exit so retries never
+        # start a duplicate runner (duplicate training + result races).
+        cleanup_remote_for_sha(short)
+    if rc == CANDIDATE_CRASH_EXIT:
+        fail("CANDIDATE_RUNTIME_ERROR: deterministic candidate-code exception on server (see %s)" % (
+            art_dir / "remote.log"))
     if rc != 0:
         fail("remote stage run exited %s; see %s" % (rc, art_dir / "remote.log"))
     try:

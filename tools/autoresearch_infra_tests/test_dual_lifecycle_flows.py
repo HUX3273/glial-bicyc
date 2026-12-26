@@ -1148,6 +1148,51 @@ class DualLifecycleFlowsTests(unittest.TestCase):
         self.assertIsNone(st2["lanes"]["A"].get("sibling_group"))
         self.assertIn(st2["lanes"]["A"]["pending_postmortem"], cids)
 
+    def test_18_candidate_runtime_crash_fails_fast_no_infra_retry(self):
+        """A deterministic candidate-code exception (rc=77 / CANDIDATE_RUNTIME_ERROR
+        marker in log) must fail the candidate terminally on 10ep, never enter
+        stage10_verify_retry / INFRA_RETRYING, must not spawn a second attempt,
+        and must let the sibling group finish + postmortem/evolve continue."""
+        L.C.CFG["dual_algorithm"]["max_parallel_experiments"] = 2
+        st, nc, sc, cids, tid, c, out = self._land_default_pair("crash")
+        crash_log = ("[h6_verify] ERROR: CANDIDATE_RUNTIME_ERROR: deterministic candidate-code exception\n"
+                     "Traceback (most recent call last):\n"
+                     "  File '.../src/approach/pgq_state.py', line 152, in safe_cholesky_pgq\n"
+                     "torch._C._LinAlgError: not positive-definite\n")
+        log_path = L.REPORTS / ("verify_10ep_%s.log" % nc["id"])
+        log_path.write_text(crash_log, encoding="utf-8")
+
+        rec = {"experiment_id": "EXP-CRASH-10ep-1", "candidate_id": nc["id"],
+               "stage": "10ep", "state": "PROCESS_STARTED", "log_path": str(log_path)}
+        st["experiments"]["EXP-CRASH-10ep-1"] = rec
+        nc["active_experiment_id"] = "EXP-CRASH-10ep-1"
+        st["lanes"]["A"]["active_experiment_ids"] = ["EXP-CRASH-10ep-1"]
+
+        L._finish_stage10_experiment(st, nc, rec, 77, timed_out=False)
+        self.assertEqual(nc["status"], "stage10_failed")
+        self.assertEqual(nc["stage_status"], R.CANDIDATE_RUNTIME_ERROR)
+        self.assertNotIn(nc["status"], ("stage10_verify_retry", "stage10_infra_retry", "stage10_paused"))
+        self.assertIsNone(nc.get("retry_after_epoch"))
+        self.assertEqual(nc["infra_retry_count"], 0)
+        self.assertEqual(nc["postmortem_verdict"], R.CANDIDATE_RUNTIME_ERROR)
+        self.assertTrue((nc.get("stage10_summary") or {}).get("candidate_runtime_error"))
+        self.assertIn("CANDIDATE_RUNTIME_ERROR", nc["failure_reason"])
+        self.assertEqual(rec["state"], "RESULT_INVALID")
+        L.save_state(st)
+
+        # No retry launched for the crashed candidate; sibling still completes.
+        self._use_fake_fixtures({(None, "10ep"): "fail"}, sleep_s=0.15)
+        ok_done = self._drive_until(st, lambda s: s["lanes"]["A"].get("sibling_group") is None, timeout=120)
+        self.assertTrue(ok_done, "sibling group did not finish after candidate crash")
+        crash_handles = [h for h in st["experiments"].values() if h["candidate_id"] == nc["id"]]
+        self.assertEqual(len(crash_handles), 1, "crashed candidate must never be relaunched")
+        self.assertEqual(st["status"], "RUNNING")
+        self.assertIn(st["lanes"]["A"]["pending_postmortem"], cids)
+        L._step_lane(st, "A")
+        etid = st["lanes"]["A"].get("evolve_task_id")
+        self.assertTrue(etid, "postmortem/evolve must continue after crash")
+        self.assertEqual(SA.read_task(str(self.life), etid)["task"]["algorithm_count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

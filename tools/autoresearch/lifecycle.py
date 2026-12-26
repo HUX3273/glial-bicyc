@@ -3192,6 +3192,62 @@ def _launch_stage10_experiment(state, cand):
     return rec
 
 
+def _fail_candidate_runtime(state, cand, exp_rec, stage, log_text=""):
+    """Fail a candidate immediately on a deterministic candidate-code crash.
+
+    A Python exception raised from candidate training code (e.g. LinAlgError in
+    src/approach/) cannot be fixed by retrying the same commit with the same
+    harness/seeds.  Treat it as a candidate failure (terminal, postmortem-ready)
+    rather than INFRA_RETRYING so the sibling group / lane advances and never
+    burns retry budget or GPU time on a broken candidate.
+    """
+    cid = cand["id"]
+    sha = cand.get("candidate_sha")
+    snippet = str(log_text or "")[-500:].replace("\n", " ").strip()
+    reason = "%s candidate runtime error (deterministic training crash): %s" % (stage, snippet[:300])
+    cand["status"] = {"10ep": "stage10_failed", "30ep": "stage30_failed",
+                      "200ep": "stage200_failed"}.get(stage, "stage10_failed")
+    cand["stage_status"] = R.CANDIDATE_RUNTIME_ERROR
+    cand["failure_reason"] = reason
+    cand["failure_context"] = "%s failed %s: %s" % (cid, stage, reason)
+    cand["updated_at"] = utc()
+    cand["postmortem_stage"] = stage
+    cand["postmortem_verdict"] = R.CANDIDATE_RUNTIME_ERROR
+    cand.pop("retry_after_epoch", None)
+    cand.pop("pending_evidence_stage", None)
+    key = {"10ep": "stage10_summary", "30ep": "stage30_summary",
+           "200ep": "stage200_summary"}.get(stage)
+    if key:
+        cand[key] = {"gate_verdict": R.CANDIDATE_RUNTIME_ERROR, "gate_pass": False,
+                     "gate_reasons": [reason[:300]],
+                     "candidate_runtime_error": True, "evidence_scope": "none_crashed"}
+    lane_id = _lane_of_candidate(state, cand)
+    ln = _lane(state, lane_id)
+    ln["last_failed_candidate"] = cid
+    ln["current_candidate"] = None
+    ln["pending_postmortem"] = cid
+    _set_lane_state(state, lane_id, "POSTMORTEM")
+    _lane_error_set(state, lane_id, cid, stage, R.CANDIDATE_RUNTIME_ERROR, reason)
+    if isinstance(exp_rec, dict):
+        exp_rec["state"] = "RESULT_INVALID"
+    log_event(state, "candidate_runtime_failed", candidate_id=cid, code_sha=sha,
+              stage=stage, event_result=R.CANDIDATE_RUNTIME_ERROR, detail=reason[:300])
+    try:
+        _live().fail_stage_cells(cand, stage, "FAILED_RESULT_VALIDATION",
+                                 error=reason[:300], then_retrying=False)
+        live_event("CANDIDATE_ARCHIVED", candidate_id=cid, stage=stage, code_sha=sha,
+                   outcome=R.CANDIDATE_RUNTIME_ERROR,
+                   details={"failure_reason": reason[:300], "postmortem_pending": True})
+        live_transition(state, "CREATING_NEXT_CANDIDATE")
+        live_sync_candidate(cand, stage, error=reason[:300])
+        live_card(cand)
+    except Exception as exc:  # noqa: BLE001
+        log("live runtime-failure event warning: %r" % (exc,))
+    save_state(state)
+    write_candidate_report(cand)
+    log("candidate %s failed %s (%s; no retry)" % (cid, stage, R.CANDIDATE_RUNTIME_ERROR))
+
+
 def _finish_stage10_experiment(state, cand, exp_rec, rc, timed_out=False):
     """Main-thread completion handler for a finished 10ep experiment."""
     cid = cand["id"]
@@ -3219,6 +3275,9 @@ def _finish_stage10_experiment(state, cand, exp_rec, rc, timed_out=False):
             fc = R.IDENTITY_INVALID
         else:
             fc = R.classify_measurement_failure(rc, raw_res, log_text)
+        if fc == R.CANDIDATE_RUNTIME_ERROR:
+            _fail_candidate_runtime(state, cand, exp_rec, "10ep", log_text)
+            return
         cell_fail = ("FAILED_RESULT_VALIDATION"
                      if fc in (R.IDENTITY_INVALID, R.RESULT_INVALID, R.GUARD_FAILED)
                      else "FAILED_INFRA")
@@ -5270,6 +5329,9 @@ def _finish_validation_experiment(state, cand, stage, exp_rec, rc, timed_out=Fal
             fc = R.IDENTITY_INVALID
         else:
             fc = R.classify_measurement_failure(rc, res_obj, log_text)
+        if fc == R.CANDIDATE_RUNTIME_ERROR:
+            _fail_candidate_runtime(state, cand, exp_rec, stage, log_text)
+            return
         if res_path.is_file():
             try:
                 os.replace(str(res_path), str(res_path.with_name(

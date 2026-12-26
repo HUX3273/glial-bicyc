@@ -115,6 +115,7 @@ def main():
                 ident_local["identity_hash"][:16]), flush=True)
             return
 
+    V.cleanup_remote_for_sha(short)
     wt = C.sync_worktree(sha)
     remote_out = "%s/%s/validate_%s_summary.json" % (C.SERVER["run_root"], short, stage)
     C.ssh_run("mkdir -p %s/%s" % (C.SERVER["run_root"], short), timeout=60)
@@ -124,7 +125,13 @@ def main():
         "--gpu-wait-seconds 604800"
     ).format(wt=wt, lib=C.SERVER["env_lib"], py=C.server_python(), stage=stage,
              variant=args.variant, out=remote_out, seeds=",".join(str(s) for s in SEEDS))
-    rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
+    try:
+        rc, out, err = C.ssh_run_stream(cmd, timeout=8 * 24 * 3600, log_path=str(out_dir / "remote.log"))
+    finally:
+        V.cleanup_remote_for_sha(short)
+    if rc == V.CANDIDATE_CRASH_EXIT:
+        fail("CANDIDATE_RUNTIME_ERROR: deterministic candidate-code exception on server (see %s)" % (
+            out_dir / "remote.log"), failure_class=R.CANDIDATE_RUNTIME_ERROR)
     if rc != 0:
         fail("remote validation stage exited %s; see %s" % (rc, out_dir / "remote.log"),
              failure_class=R.INFRA_RETRYING)

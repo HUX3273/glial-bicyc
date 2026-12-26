@@ -59,6 +59,12 @@ IDENTITY_INVALID = "IDENTITY_INVALID"
 RESULT_INVALID = "RESULT_INVALID"
 GUARD_FAILED = "GUARD_FAILED"
 STAGE_PASSED = "STAGE_PASSED"
+# Deterministic Python exception raised from candidate training code during a
+# formal run (e.g. torch.linalg.LinAlgError in src/approach/...).  This is a
+# CANDIDATE defect, not an infrastructure fault: retrying the same candidate
+# cannot succeed, so the Controller fails the candidate immediately instead of
+# burning retry budget / GPUs as INFRA_RETRYING.
+CANDIDATE_RUNTIME_ERROR = "CANDIDATE_RUNTIME_ERROR"
 
 
 def get_cfg(cfg=None):
@@ -490,8 +496,13 @@ def classify_measurement_failure(rc, result_obj, error_text=""):
     """Map a failed/incomplete measurement run to a Stage-2 failure class."""
     err = (error_text or "").lower()
     if isinstance(result_obj, dict) and result_obj.get("failure_class") in (
-            INFRA_RETRYING, EXPERIMENT_INCOMPLETE, IDENTITY_INVALID, RESULT_INVALID):
+            INFRA_RETRYING, EXPERIMENT_INCOMPLETE, IDENTITY_INVALID, RESULT_INVALID,
+            CANDIDATE_RUNTIME_ERROR):
         return result_obj["failure_class"]
+    # Candidate runtime crash must win over generic infra markers: the training
+    # log of a crashed cell can contain incidental words like "timeout".
+    if rc != 0 and ("candidate_runtime_error" in err or "candidate runtime error" in err):
+        return CANDIDATE_RUNTIME_ERROR
     infra_markers = ("ssh", "connection", "timed out", "timeout", "network", "gpu-wait",
                      "temporarily", "connection refused", "no route", "reset by peer",
                      "broken pipe", "remote command failed")

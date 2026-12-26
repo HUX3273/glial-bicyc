@@ -5,37 +5,37 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-25T23:57:37Z
+Generated (snapshot): 2026-12-25T23:59:42Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-25T23:57:10Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-25T23:59:10Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `be087796ecd3` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1cf747fa0228bde5a93cbdd098bb8f0aad377657:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 107f3d5bfa1f8ad4f735970e5845e4c068da266d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1cf747fa0228bde5a93cbdd098bb8f0aad377657:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 107f3d5bfa1f8ad4f735970e5845e4c068da266d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C049** |
+| current_candidate | **C050** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `0a743e5134d425094f936f57bdcfdf9cf4a0d65e` |
+| direction / hypothesis | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p / The polarity of the identity and learned branches in the LEBT D_g spectral transport is inverted relative to continual-learning needs: D_g(x)=x+(D(x)-x)P_D appl |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-25T22:52:08Z", "candidate": "C047", "decision_id": "D0059", "evidence_commit": "6e7f05e4aabe958ad25595463caa2d37abdbefe6", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.49946031746032205, "P0.d_A_last": 1.6499999999999986, "P0.d_F_last": 0.45000000000000107, "P3.d_A_inc": 1.3482309636957481, "P3.d_A_last": 1.8900000000000006, "P3.d_F_last": -3.83}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +45,15 @@ Generated (snapshot): 2026-12-25T23:57:37Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C049 | 10ep | - |
+| A | True | 10EP | C050 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6363456743f9` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6363456743f9` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +65,8 @@ Generated (snapshot): 2026-12-25T23:57:37Z
 | C046 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%) |
 | C047 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-3.8300); coverage P3 seed0 12/20 < 16/20 |
 | C048 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.1503); P0.d_F_last not > 0 (-2.1900); P |
-| C049 | lebt_basis_geometry | agent_waiting | - | - | - |  |
-| C050 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C049 | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column | stage10_running | - | - | - |  |
+| C050 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -139,22 +139,22 @@ Generated (snapshot): 2026-12-25T23:57:37Z
 | D0058 | 2026-12-25T22:36:37Z | C048 | 10ep | ALGORITHM_GATE_FAILED | 1 | `18a9081afea9` |
 | D0059 | 2026-12-25T22:52:08Z | C047 | 10ep | ALGORITHM_GATE_FAILED | 5 | `6e7f05e4aabe` |
 
-## Latest events (last 12 of 3183)
+## Latest events (last 12 of 3199)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17605 | 2026-12-25T22:52:08Z | CANDIDATE_ARCHIVED | C047 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 17606 | 2026-12-25T22:52:38Z | RESEARCH_MEMORY_SYNCED | C047 | 10ep | None | SYNCED |
-| 17607 | 2026-12-25T22:52:39Z | STATE_TRANSITION | C047 | 10ep | None | DESIGNING_CANDIDATE |
-| 17608 | 2026-12-25T22:52:39Z | STATE_TRANSITION | C047 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 17609 | 2026-12-25T22:52:39Z | CANDIDATE_CREATED | C049 | 10ep | None | created |
-| 17610 | 2026-12-25T22:52:41Z | EVOLVE_TASK_QUEUED | C049 | 10ep | None | WAITING |
-| 17611 | 2026-12-25T22:53:36Z | RESEARCH_MEMORY_SYNC_PENDING | C049 | 10ep | None | SYNC_PENDING |
-| 17612 | 2026-12-25T22:53:36Z | EVOLVE_TASK_WAITING | C049 | 10ep | None | WAITING |
-| 17613 | 2026-12-25T22:53:42Z | RESEARCH_MEMORY_SYNCED | C049 | 10ep | None | SYNCED |
-| 17614 | 2026-12-25T23:03:22Z | EVOLVE_TASK_WAITING | C049 | 10ep | None | WAITING |
-| 17615 | 2026-12-25T23:47:55Z | LIVE_SYNC_VERIFIED | C049 | 10ep | None | SYNCED |
-| 17616 | 2026-12-25T23:50:09Z | LIVE_SYNC_PENDING | C049 | 10ep | None | SYNC_PENDING |
+| 17621 | 2026-12-25T23:59:37Z | CELL_STARTED | C049 | 10ep | P0_s0 | RUNNING |
+| 17622 | 2026-12-25T23:59:37Z | CELL_QUEUED | C049 | 10ep | P3_s0 | QUEUED |
+| 17623 | 2026-12-25T23:59:37Z | CELL_STARTED | C049 | 10ep | P3_s0 | RUNNING |
+| 17624 | 2026-12-25T23:59:42Z | STATE_TRANSITION | C049 | 10ep | None | RUNNING_10EP |
+| 17625 | 2026-12-25T23:59:42Z | STAGE_STARTED | C049 | 10ep | None | RUNNING |
+| 17626 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P0_s0 | QUEUED |
+| 17627 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P0_s0 | RUNNING |
+| 17628 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P3_s0 | QUEUED |
+| 17629 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P3_s0 | RUNNING |
+| 17630 | 2026-12-25T23:59:48Z | STAGE_STARTED | C050 | 10ep | None | RUNNING |
+| 17631 | 2026-12-26T00:00:06Z | RESEARCH_MEMORY_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
+| 17632 | 2026-12-26T00:00:12Z | RESEARCH_MEMORY_SYNCED | C050 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

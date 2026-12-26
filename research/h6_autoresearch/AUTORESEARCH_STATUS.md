@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:26:06Z
+Generated (snapshot): 2026-12-26T00:27:07Z
 
 ## Controller
 
@@ -13,17 +13,15 @@ Generated (snapshot): 2026-12-26T00:26:06Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-26T00:25:11Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T00:26:41Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `cfca57ea282a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eacdf4950d73e99421da56bef8e62c415ec8eb00:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
+| controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ded131d02c9061f53aad38da6a87d0ca7396fb4a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eacdf4950d73e99421da56bef8e62c415ec8eb00:refs/heads/autoresearch-live failed (128): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential erase: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
+| current_error (lane A mirror) | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ded131d02c9061f53aad38da6a87d0ca7396fb4a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -141,11 +139,10 @@ fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
 | D0058 | 2026-12-25T22:36:37Z | C048 | 10ep | ALGORITHM_GATE_FAILED | 1 | `18a9081afea9` |
 | D0059 | 2026-12-25T22:52:08Z | C047 | 10ep | ALGORITHM_GATE_FAILED | 5 | `6e7f05e4aabe` |
 
-## Latest events (last 12 of 3206)
+## Latest events (last 12 of 3207)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17628 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P3_s0 | QUEUED |
 | 17629 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P3_s0 | RUNNING |
 | 17630 | 2026-12-25T23:59:48Z | STAGE_STARTED | C050 | 10ep | None | RUNNING |
 | 17631 | 2026-12-26T00:00:06Z | RESEARCH_MEMORY_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
@@ -157,6 +154,7 @@ fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
 | 17637 | 2026-12-26T00:20:40Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
 | 17638 | 2026-12-26T00:22:19Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
 | 17639 | 2026-12-26T00:26:06Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
+| 17640 | 2026-12-26T00:28:12Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

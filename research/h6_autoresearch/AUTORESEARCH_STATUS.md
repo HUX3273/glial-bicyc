@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T00:18:53Z
+Generated (snapshot): 2026-12-26T00:20:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-26T00:18:53Z
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-26T00:18:41Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-26T00:19:41Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `82962ffaa684` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `1c745549d577` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fd68423b5eb23d244f56cd9b28e67997d47d9ddc:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Recv failure: Connection was reset
  |
@@ -139,11 +139,10 @@ Generated (snapshot): 2026-12-26T00:18:53Z
 | D0058 | 2026-12-25T22:36:37Z | C048 | 10ep | ALGORITHM_GATE_FAILED | 1 | `18a9081afea9` |
 | D0059 | 2026-12-25T22:52:08Z | C047 | 10ep | ALGORITHM_GATE_FAILED | 5 | `6e7f05e4aabe` |
 
-## Latest events (last 12 of 3203)
+## Latest events (last 12 of 3204)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17625 | 2026-12-25T23:59:42Z | STAGE_STARTED | C049 | 10ep | None | RUNNING |
 | 17626 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P0_s0 | QUEUED |
 | 17627 | 2026-12-25T23:59:42Z | CELL_STARTED | C050 | 10ep | P0_s0 | RUNNING |
 | 17628 | 2026-12-25T23:59:42Z | CELL_QUEUED | C050 | 10ep | P3_s0 | QUEUED |
@@ -155,6 +154,7 @@ Generated (snapshot): 2026-12-26T00:18:53Z
 | 17634 | 2026-12-26T00:09:08Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
 | 17635 | 2026-12-26T00:17:52Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
 | 17636 | 2026-12-26T00:19:22Z | LIVE_SYNC_PENDING | C050 | 10ep | None | SYNC_PENDING |
+| 17637 | 2026-12-26T00:20:40Z | LIVE_SYNC_VERIFIED | C050 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -5,32 +5,32 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T02:45:35Z
+Generated (snapshot): 2026-12-26T02:46:49Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **DESIGNING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T02:43:50Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-26T02:45:20Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e889ec404e2a` |
+| last_verified_live_commit (previous) | `f7fdb5323c4b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2294404761904758, "d_A_last": -0.14999999999999858, "d_F_last": -0.34999999999999964}, "P3": {"d_A_inc": 0.3632656032907562, "d_A_last": 1.5300000000000011, "d_F_last": 0.6699999999999999}} |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C051** |
+| current_candidate | **C053** |
 | parent_candidate | C015 |
-| candidate_code_sha | `8093fe68a0edf387ae27ce76a1b64125c921d8eb` |
-| direction / hypothesis | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp / The LEBT new->old distillation anchor allocates an equal plasticity cost to every current-task sample although its retention value is concentrated on samples wh |
-| current_stage | 30ep |
+| candidate_code_sha | `-` |
+| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -43,10 +43,10 @@ Generated (snapshot): 2026-12-26T02:45:35Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C051 | 30ep | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2294404761904758, "d_A_last": -0.14999999999999858, "d_F_last": -0.3 |
+| A | True | IMPLEMENTING | C053 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-26T02:45:35Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C045 | Training-path feature-gradient geometry: bypass-detached spectral new-to-old dis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-1.0000); coverage P3 seed0 14/20 < 16/20 |
-| C046 | Eval-only readout decision metric: per-class precision-trace equalization on sel | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%) |
 | C047 | Autonomous pivot: AFQC - affine-frame-quotient feature consistency in the LEBT n | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-3.8300); coverage P3 seed0 12/20 < 16/20 |
 | C048 | Autonomous pivot: SFPC - spherical Frechet prototype closure for transported old | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-0.1503); P0.d_F_last not > 0 (-2.1900); P |
 | C049 | Direction D (LEBT basis/routing dynamics), autonomously refined to actual-column | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0600); coverage P0 seed0 7/10 < 8/10 ( |
 | C050 | Direction D (LEBT spectral transport dynamics), autonomously focused on branch p | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.4900); coverage P0 seed0 5/10 < 8/10 ( |
 | C051 | Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.2294404761904758, "d_A_last": -0.14999 |
 | C052 | Autonomous: within-task frame tracking of the old-class protection subspace (ort | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
+| C053 | open_direction | agent_waiting | - | - | - |  |
+| C054 | open_direction | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -142,15 +142,10 @@ Generated (snapshot): 2026-12-26T02:45:35Z
 | D0063 | 2026-12-26T01:52:57Z | C051 | 10ep | STAGE_PASSED | 6 | `59dbf8cbee09` |
 | D0064 | 2026-12-26T02:44:50Z | C051 | 30ep | ALGORITHM_GATE_FAILED | 4 | `6d86d3bec6c8` |
 
-## Latest events (last 12 of 3359)
+## Latest events (last 12 of 3364)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17781 | 2026-12-26T02:44:50Z | EVIDENCE_ARCHIVED | C051 | 30ep | None | ARCHIVED |
-| 17782 | 2026-12-26T02:44:50Z | STATE_TRANSITION | C051 | 30ep | None | EVALUATING_30EP_GATE |
-| 17783 | 2026-12-26T02:44:50Z | CELL_ARCHIVED | C051 | 30ep | P0_s0 | ARCHIVED |
-| 17784 | 2026-12-26T02:44:50Z | CELL_ARCHIVED | C051 | 30ep | P3_s0 | ARCHIVED |
-| 17785 | 2026-12-26T02:44:50Z | GATE_EVALUATED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17786 | 2026-12-26T02:44:50Z | DECISION_RECORDED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17787 | 2026-12-26T02:44:50Z | GATE_FAILED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17788 | 2026-12-26T02:44:50Z | DECISION_PUBLISHED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
@@ -158,6 +153,11 @@ Generated (snapshot): 2026-12-26T02:45:35Z
 | 17790 | 2026-12-26T02:44:50Z | CANDIDATE_ARCHIVED | C051 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 17791 | 2026-12-26T02:45:34Z | RESEARCH_MEMORY_SYNCED | C051 | 30ep | None | SYNCED |
 | 17792 | 2026-12-26T02:45:35Z | STATE_TRANSITION | C051 | 30ep | None | DESIGNING_CANDIDATE |
+| 17793 | 2026-12-26T02:45:35Z | STATE_TRANSITION | C051 | 30ep | None | IMPLEMENTING_CANDIDATE |
+| 17794 | 2026-12-26T02:45:35Z | CANDIDATE_CREATED | C053 | 10ep | None | created |
+| 17795 | 2026-12-26T02:45:39Z | EVOLVE_TASK_QUEUED | C053 | 10ep | None | WAITING |
+| 17796 | 2026-12-26T02:46:19Z | RESEARCH_MEMORY_SYNCED | C053 | 10ep | None | SYNCED |
+| 17797 | 2026-12-26T02:46:20Z | EVOLVE_TASK_WAITING | C053 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

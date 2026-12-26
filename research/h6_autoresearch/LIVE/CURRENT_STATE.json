@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
- "candidate_direction": "Autonomous (cross-task prototype interference from view-mismatched birth suffici",
- "candidate_hypothesis": "H6 initializes newborn class prototypes by pooling unflipped features f(x) (preprocessed with the deterministic test transform val_loader.dataset.transform) together with horizontally flipped features f(flip(x)) into a single 2n-row sample before computing mean and torch.cov, whereas canonical OfficialAppr.eval classifies only single-view unflipped test features. By the exact two-group ANOVA/Bessel identity, pooled moments equal mu_pool = (mu0+mu1)/2 and cov_pool = [2(n-1)/(2n-1)]*cov_within + [n/(2(2n-1))]*d*d^T (d = mu0 - mu1): they carry a half-view-shift prototype direction bias and a rank-1 phantom variance direction along view discrepancy that unflipped test features do not exhibit, perturbing correlation precision P_c in a cohort-dependent way and increasing cross-task interference (dgap < 0). Replacing H6-AR's newborn moment estimator at birth with the unflipped mean mu* = mean(F0) and the average within-view covariance cov* = 0.5*(Cov(F0)+Cov(F1)) (keeping shrink_cov, covs_raw append, QMC transport, training losses, LEBT/APG masks and readout code unchanged) aligns newborn prototype centers and precision ellipsoids with the evaluated feature distribution, reduces cross-task interference while preserving within-task separability, and improves terminal coverage on both P0 and P3 under one shared configuration.",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
-    "updated_utc": "2026-12-26T11:41:55Z"
+    "updated_utc": "2026-12-26T11:42:40Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,56 +32,29 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
-    "updated_utc": "2026-12-26T11:41:55Z"
+    "updated_utc": "2026-12-26T11:42:40Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "f60308520627495da46da350da5c5e87",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C060",
- "current_cell_status": "COMPLETED",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C061",
+ "current_cell_status": "ARCHIVED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-26T11:41:50Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-26T11:43:50Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
-      "updated_utc": "2026-12-26T11:41:55Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "76967ced9bb56a8edecc406db883d3cac46c3323",
-      "updated_utc": "2026-12-26T11:41:55Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C060",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C061",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -92,7 +65,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C058",
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -119,38 +92,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-26T11:26:00Z",
-  "candidate": "C059",
-  "decision_id": "D0070",
-  "evidence_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
+  "at": "2026-12-26T11:42:40Z",
+  "candidate": "C060",
+  "decision_id": "D0071",
+  "evidence_commit": "1458e54ab4048a1511bfdc5e8c82397511d6c31b",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.3642698412698486,
-   "P0.d_A_last": 1.2300000000000004,
-   "P0.d_F_last": 1.3399999999999999,
-   "P3.d_A_inc": 0.6456576073994817,
-   "P3.d_A_last": 1.4700000000000006,
-   "P3.d_F_last": -0.39000000000000057
+   "P0.d_A_inc": 0.422373015873017,
+   "P0.d_A_last": 1.3699999999999974,
+   "P0.d_F_last": 1.7400000000000002,
+   "P3.d_A_inc": 0.8549421557974242,
+   "P3.d_A_last": 1.4900000000000002,
+   "P3.d_F_last": 0.21999999999999886
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T11:41:55Z",
- "last_verified_evidence_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
+ "last_updated_utc": "2026-12-26T11:44:15Z",
+ "last_verified_evidence_commit": "1458e54ab4048a1511bfdc5e8c82397511d6c31b",
  "last_verified_live_commit": "b3a6b4c20b5cb1df509ced72ba530c0024123106",
- "last_verified_sync_commit": "ca4a0818b08d5b82df11c1d2cb4e3929d0cf55a4",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "last_verified_sync_commit": "1458e54ab4048a1511bfdc5e8c82397511d6c31b",
+ "live_sync_error": "git push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 889571c9278bc05b8650ec114de59959cf21f3fb:refs/heads/autoresearch-live failed (1): 'D:\\brain-bridge\\tools\\gh\\bin\\gh.exe' auth git-credential store: line 1: D:\\brain-bridge\\tools\\gh\\bin\\gh.exe: No such file or directory\nerror: RPC failed; curl 56 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "c59745de6e954073a97231886b104f1e",
  "schema_version": 1,
  "snapshot_controller_run_id": "f60308520627495da46da350da5c5e87",
- "snapshot_event_seq": 18024,
- "snapshot_seq": 2439,
+ "snapshot_event_seq": 18041,
+ "snapshot_seq": 2440,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -164,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

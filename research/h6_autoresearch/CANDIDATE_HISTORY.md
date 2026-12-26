@@ -72,4 +72,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C063 | C015 | autonomous (stability-channel audit); assigned direction_id=E clue (APG long-hor | stage10_failed | `25ec89a9a704` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C063.md | `aa7e018404ba` |
 | C064 | C015 | autonomous (stability-plasticity temporal allocation audit); assigned direction_ | stage10_failed | `8a7d44ee8efd` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C064.md | `422c9cbb196b` |
 | C065 | C015 | autonomous (open direction F): gradient-interference geometry at the shared feat | stage10_failed | `a2b55c392c62` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C065.md | `6463df648149` |
-| C066 | C015 | autonomous (open direction F): normalization-frame state hypothesis | stage10_sync_pending | `0165607eed31` | - | - | - | knowledge_archive/C066.md | `-` |
+| C066 | C015 | autonomous (open direction F): normalization-frame state hypothesis | stage10_failed | `0165607eed31` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C066.md | `42d4401da645` |

@@ -33,10 +33,10 @@
   "branch": "autoresearch-evidence",
   "bundle_manifest": "manifest.json",
   "bundle_root": "research/h6_autoresearch/candidates/C066/10ep/",
-  "commit": "061422168d6962effabe31720a1b8577e7aed6c3",
+  "commit": "783b988f59bf3572a5f9cc7122e98afef34a368a",
   "file_count": 68,
   "files": {
-   "manifest.json": "327126959e6e5c192c3cd1fc83137b847687c7101e6e91731499e9f6d5eb83cc",
+   "manifest.json": "73328eb24ecfaee9853aa66b9b3b7498e43078d71059cf508e241445ed732662",
    "mechanism_diagnostics/diag_counts.json": "e0540ea26d24429186fda4a7a252b4305001200e0beaa9db68b71e6fd67f15fa",
    "per_seed/P0/seed0/acc_tag_matrix.json": "8d9b8cbf7247f49f25fbb6cc785aa35a2f9a12d1f5811bc8bf4450d7bf6a62e4",
    "per_seed/P0/seed0/b0_acc_tag_matrix.json": "08c199d272b7ba42646ac31727c9b6a89de0ddf33db409bf0296b7955b695ebe",
@@ -118,5 +118,5 @@
  ],
  "schema_version": 1,
  "stage": "10ep",
- "updated_utc": "2026-12-26T16:59:08Z"
+ "updated_utc": "2026-12-26T17:02:16Z"
 }

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T08:04:42Z
+Generated (snapshot): 2026-12-26T08:07:58Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c59745de6e954073a97231886b104f1e` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-26T08:02:44Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| controller_status | **STOPPED** |
+| heartbeat_utc | 2026-12-26T08:05:15Z |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2dcc8863b3bc` |
+| last_verified_live_commit (previous) | `b37bdb26ce60` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
@@ -147,12 +147,10 @@ Generated (snapshot): 2026-12-26T08:04:42Z
 | D0068 | 2026-12-26T05:54:24Z | C056 | 10ep | ALGORITHM_GATE_FAILED | 3 | `2d8ee9f9a8a5` |
 | D0069 | 2026-12-26T07:01:11Z | C057 | 10ep | ALGORITHM_GATE_FAILED | 1 | `f4c52a22a889` |
 
-## Latest events (last 12 of 3534)
+## Latest events (last 12 of 3536)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 17956 | 2026-12-26T07:54:32Z | CELL_RETRYING | C058 | 10ep | P0_s0 | RETRYING |
-| 17957 | 2026-12-26T07:54:32Z | CELL_FAILED | C058 | 10ep | P3_s0 | FAILED_INFRA |
 | 17958 | 2026-12-26T07:54:32Z | CELL_RETRYING | C058 | 10ep | P3_s0 | RETRYING |
 | 17959 | 2026-12-26T07:55:13Z | RESEARCH_MEMORY_SYNCED | C058 | 10ep | None | SYNCED |
 | 17960 | 2026-12-26T07:55:15Z | CELL_QUEUED | C058 | 10ep | P0_s0 | QUEUED |
@@ -163,6 +161,8 @@ Generated (snapshot): 2026-12-26T08:04:42Z
 | 17965 | 2026-12-26T07:55:25Z | STATE_TRANSITION | C058 | 10ep | None | RUNNING_10EP |
 | 17966 | 2026-12-26T07:55:25Z | STAGE_STARTED | C058 | 10ep | None | RUNNING |
 | 17967 | 2026-12-26T07:56:18Z | RESEARCH_MEMORY_SYNCED | C058 | 10ep | None | SYNCED |
+| 17968 | 2026-12-26T08:07:58Z | STATE_TRANSITION | C058 | 10ep | None | STOPPED |
+| 17969 | 2026-12-26T08:07:58Z | CONTROLLER_STOPPED | C058 | 10ep | None | STOPPED |
 
 ## Next planned transition / notes
 

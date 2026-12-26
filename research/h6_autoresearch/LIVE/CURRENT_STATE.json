@@ -41,7 +41,7 @@
  "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "RUNNING_10EP",
+ "controller_status": "STOPPED",
  "current_candidate": "C058",
  "current_cell_status": "RUNNING",
  "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T08:05:15Z",
+ "heartbeat_utc": "2026-12-26T08:07:45Z",
  "lanes": {
   "A": {
    "cells": {
@@ -143,9 +143,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T08:05:43Z",
+ "last_updated_utc": "2026-12-26T08:07:58Z",
  "last_verified_evidence_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
- "last_verified_live_commit": "2dcc8863b3bce4deffc422fcabea141f5ccc8ec4",
+ "last_verified_live_commit": "b37bdb26ce6053e92e1081020d1e18b0441c0a62",
  "last_verified_sync_commit": "f4c52a22a88919b3bd9b24ffe78831e6685f730a",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -156,8 +156,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17967,
- "snapshot_seq": 2387,
+ "snapshot_event_seq": 17969,
+ "snapshot_seq": 2388,
  "stage_seed_policy": {
   "10ep": [
    0

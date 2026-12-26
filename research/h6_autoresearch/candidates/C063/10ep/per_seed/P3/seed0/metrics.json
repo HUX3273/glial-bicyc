@@ -1,0 +1,58 @@
+{
+ "acc_tag_sha256": "6d0763d9f730bb23e66b901cc04eb6329cff399c08e87c43d8183ce04d8b7aaa",
+ "b0_metrics": {
+  "A_inc": 20.94738622952555,
+  "A_last": 7.42,
+  "F_last": 12.78
+ },
+ "budget": "10ep",
+ "candidate_metrics": {
+  "A_inc": 21.839253630141787,
+  "A_last": 9.08,
+  "F_last": 12.34
+ },
+ "diag_counts": {
+  "apg": 738,
+  "lebt": 20,
+  "pgq": 39,
+  "pgq_eval": 210
+ },
+ "epochs": 10,
+ "identity_audit_subset": {
+  "candidate_keys": {
+   "GLIA_H6_VARIANT": "H6-AR"
+  },
+  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+ },
+ "protocol": "P3",
+ "run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/25ec89a9a704/10ep/P3_s0/attempt1/H6-RESET_s0_25ec89a9a704_0d81adeab69c_AR10ep_25ec89a_P3_s0",
+ "seed": 0,
+ "signed_deltas": {
+  "d_A_inc": 0.8918674006162384,
+  "d_A_last": 1.6600000000000001,
+  "d_F_last": 0.4399999999999995
+ },
+ "terminal_coverage_count": 15,
+ "terminal_deltas": [
+  2.599999999999998,
+  1.5999999999999996,
+  1.2000000000000002,
+  1.9999999999999996,
+  5.0,
+  0.3999999999999986,
+  6.3999999999999995,
+  1.6000000000000005,
+  -0.3999999999999986,
+  3.200000000000001,
+  -0.3999999999999986,
+  0.20000000000000018,
+  8.8,
+  -2.6000000000000005,
+  -2.5999999999999996,
+  2.1999999999999993,
+  2.000000000000001,
+  0.9999999999999991,
+  4.4,
+  -3.4000000000000004
+ ]
+}

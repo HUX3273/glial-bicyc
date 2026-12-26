@@ -5,22 +5,24 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T18:41:25Z
+Generated (snapshot): 2026-12-26T18:41:35Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8997821830514a198a7aaf9da4065b8c` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-26T18:41:25Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ace8c4c5429d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4c1ec28a1d77e0d725b666186f87e88bb7a09b56:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4c1ec28a1d77e0d725b666186f87e88bb7a09b56:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -155,14 +157,10 @@ Generated (snapshot): 2026-12-26T18:41:25Z
 | D0076 | 2026-12-26T17:12:47Z | C065 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6463df648149` |
 | D0077 | 2026-12-26T17:32:46Z | C066 | 10ep | ALGORITHM_GATE_FAILED | 0 | `42d4401da645` |
 
-## Latest events (last 12 of 4030)
+## Latest events (last 12 of 4034)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18452 | 2026-12-26T17:35:23Z | RESEARCH_MEMORY_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
-| 18453 | 2026-12-26T17:35:25Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
-| 18454 | 2026-12-26T17:35:45Z | RESEARCH_MEMORY_SYNCED | C067 | 10ep | None | SYNCED |
-| 18455 | 2026-12-26T17:40:49Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
 | 18456 | 2026-12-26T17:56:13Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
 | 18457 | 2026-12-26T17:59:19Z | LIVE_SYNC_PENDING | C067 | 10ep | None | SYNC_PENDING |
 | 18458 | 2026-12-26T18:02:11Z | LIVE_SYNC_VERIFIED | C067 | 10ep | None | SYNCED |
@@ -171,6 +169,10 @@ Generated (snapshot): 2026-12-26T18:41:25Z
 | 18461 | 2026-12-26T18:39:25Z | CONTROLLER_STOPPED | C067 | 10ep | None | STOPPED |
 | 18462 | 2026-12-26T18:41:25Z | STATE_TRANSITION | C067 | 10ep | None | RECOVERING |
 | 18463 | 2026-12-26T18:41:25Z | CONTROLLER_STARTED | C067 | 10ep | None | RECOVERING |
+| 18464 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | IDLE |
+| 18465 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | DESIGNING_CANDIDATE |
+| 18466 | 2026-12-26T18:41:35Z | STATE_TRANSITION | C067 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 18467 | 2026-12-26T18:41:35Z | EVOLVE_TASK_WAITING | C067 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

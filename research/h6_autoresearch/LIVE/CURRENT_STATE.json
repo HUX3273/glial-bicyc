@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "05d40a109505445a4cbf9453f2c12773b69516af",
- "candidate_direction": "Autonomous: within-task frame tracking of the old-class protection subspace (ort",
- "candidate_hypothesis": "During a routed task the dominant component of the APG plastic-channel operator is the old-class projector whose basis Q is built from the stored old-class prototypes in the previous (old_model) feature frame, while the CE feature gradient it preconditions lives in the moving live frame; rotating Q into the live frame by the orthogonal Procrustes rotation R = U V^T of the paired (old_model, live) minibatch features (Q_live = R^T Q) keeps the protection aligned with the old-class directions the live backbone actually uses, improving LEBT-era acquisition and retention without changing projector rank, weights or strength.",
+ "candidate_code_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+ "candidate_direction": "Autonomous: sample-conditional anchor-dose allocation (L_new2old per-sample supp",
+ "candidate_hypothesis": "The LEBT new->old distillation anchor allocates an equal plasticity cost to every current-task sample although its retention value is concentrated on samples whose frozen old-frame feature is aligned with a stored old-class prototype direction; re-allocating the same total anchor dose by old-support relevance (unit-mean per-sample weights from the max cosine between z_old and stored old means) keeps the old-class readout geometry where it is exposed and returns plasticity to unsupported directions, improving LEBT-era terminal coverage without altering the anchor's mean strength.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "05d40a109505445a4cbf9453f2c12773b69516af",
-    "updated_utc": "2026-12-26T01:51:07Z"
+    "state": "COMPLETED",
+    "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+    "updated_utc": "2026-12-26T01:52:12Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "05d40a109505445a4cbf9453f2c12773b69516af",
-    "updated_utc": "2026-12-26T01:51:07Z"
+    "state": "COMPLETED",
+    "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+    "updated_utc": "2026-12-26T01:52:13Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "c59745de6e954073a97231886b104f1e",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C052",
- "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C051",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T01:50:46Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-26T01:52:16Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "05d40a109505445a4cbf9453f2c12773b69516af",
-      "updated_utc": "2026-12-26T01:51:07Z"
+      "state": "COMPLETED",
+      "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+      "updated_utc": "2026-12-26T01:52:12Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,48 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "05d40a109505445a4cbf9453f2c12773b69516af",
-      "updated_utc": "2026-12-26T01:51:07Z"
+      "state": "COMPLETED",
+      "trial_sha": "8093fe68a0edf387ae27ce76a1b64125c921d8eb",
+      "updated_utc": "2026-12-26T01:52:13Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C052",
+   "current_candidate": "C051",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C052",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-26T01:51:08Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C043_01_bbe3977b",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-26T01:51:07Z",
-    "candidate": "C052",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.4527103174603191,
-     "P0.d_A_last": 1.3699999999999974,
-     "P0.d_F_last": 1.75,
-     "P3.d_A_inc": 0.8931549699440566,
-     "P3.d_A_last": 1.9100000000000001,
-     "P3.d_F_last": 0.7599999999999998
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C042",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -159,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T01:51:08Z",
+ "last_updated_utc": "2026-12-26T01:52:21Z",
  "last_verified_evidence_commit": "7b5d93e7631a9ce17d057636a3012adab295bd61",
- "last_verified_live_commit": "fb5b5b494aa86bcb8486d7df9052675c92a71b54",
+ "last_verified_live_commit": "c2c3a1dc15841fa3d71b5539ef5becde9912aa2c",
  "last_verified_sync_commit": "7b5d93e7631a9ce17d057636a3012adab295bd61",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -172,8 +149,8 @@
  "predecessor_run_id": "5327cc98f3ca4cb3bad1607346eb1f65",
  "schema_version": 1,
  "snapshot_controller_run_id": "c59745de6e954073a97231886b104f1e",
- "snapshot_event_seq": 17743,
- "snapshot_seq": 2199,
+ "snapshot_event_seq": 17753,
+ "snapshot_seq": 2200,
  "stage_seed_policy": {
   "10ep": [
    0

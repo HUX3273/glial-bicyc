@@ -4,6 +4,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import threading
 import time
 import unittest
 
@@ -149,6 +150,233 @@ class TestParallelSchedulerCapability(unittest.TestCase):
         rr_src = (TOOLS / "remote_runner.py").read_text(encoding="utf-8")
         self.assertIn("per_gpu_flock_v1", rr_src)
         self.assertNotIn("fcntl.flock(lock_fh, fcntl.LOCK_EX)", rr_src)
+
+
+class _FakeGpuPool:
+    """Simulates free-GPU visibility + non-blocking per-card locks (one per card)."""
+
+    def __init__(self, free_cards, preference=None):
+        self.free_cards = set(free_cards)
+        self.external_locked = set()
+        self.held = {}               # gpu -> token
+        self.tokens = {}             # token -> gpu
+        self.max_simultaneous_per_gpu = {}
+        self.lock = __import__("threading").Lock()
+        self.preference = preference or [2, 3, 4, 5, 6, 7, 1, 0]
+
+    def free_gpus(self, stage, free_mib):
+        return [g for g in self.preference if g in self.free_cards and g not in self.external_locked]
+
+    def acquire(self, stage, free_mib, max_cards, allow_over_return=False):
+        with self.lock:
+            out = []
+            # allow_over_return simulates a buggy/oversized probe returning extras
+            limit = max_cards if not allow_over_return else max(max_cards, 4)
+            for g in self.preference:
+                if g in self.free_cards and g not in self.external_locked and g not in self.held:
+                    tok = object()
+                    self.held[g] = tok
+                    self.tokens[tok] = g
+                    self.max_simultaneous_per_gpu[g] = 1
+                    out.append((g, tok))
+                    if len(out) >= limit:
+                        break
+            return out
+
+    def release(self, tok):
+        with self.lock:
+            g = self.tokens.pop(tok, None)
+            if g is not None and self.held.get(g) is tok:
+                del self.held[g]
+
+
+class TestContinuousWorkerPoolScheduler(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._td.name)
+        self.pool = _FakeGpuPool([2])
+        self._saved = {}
+        for name in ("git_out", "source_manifest_sha", "find_reusable", "acquire_free_gpu_items",
+                     "release_gpu_lock", "free_gpus", "run_job", "write_json_atomic"):
+            self._saved[name] = getattr(RR, name)
+        self._saved_run_root = RR.SERVER["run_root"]
+        self._saved_argv = list(sys.argv)
+        RR.SERVER["run_root"] = str(self.tmp / "runs")
+        RR.git_out = lambda *a: ("a" * 40 if a and a[0] == "rev-parse" else "")
+        RR.source_manifest_sha = lambda: ("m" * 64, 53)
+        RR.find_reusable = lambda cell_dir, manifest_sha, variant: None
+        RR.acquire_free_gpu_items = self.pool.acquire
+        RR.release_gpu_lock = self.pool.release
+        RR.free_gpus = self.pool.free_gpus
+        self._summary_writes = []
+        orig_wja = self._saved["write_json_atomic"]
+
+        def spy_wja(path, payload):
+            self._summary_writes.append(dict(payload))
+            return orig_wja(path, str(self.tmp / "last_summary.json"))
+
+        RR.write_json_atomic = spy_wja
+
+    def tearDown(self):
+        for name, val in self._saved.items():
+            setattr(RR, name, val)
+        RR.SERVER["run_root"] = self._saved_run_root
+        sys.argv = self._saved_argv
+        self._td.cleanup()
+
+    def _run_main(self, stage="10ep", protocols="P0,P3", seeds="0", max_attempts=12, max_concurrent=6,
+                  run_job=None, timeout=40.0):
+        import threading
+        sys.argv = ["remote_runner.py", "--stage", stage, "--out", str(self.tmp / "out.json"),
+                    "--protocols", protocols, "--seeds", seeds,
+                    "--max-attempts", str(max_attempts), "--max-concurrent", str(max_concurrent)]
+        RR.run_job = run_job
+        rc_box = []
+
+        def _m():
+            rc_box.append(RR.main())
+
+        t = threading.Thread(target=_m)
+        t.start()
+        t.join(timeout=timeout)
+        self.assertFalse(t.is_alive(), "scheduler did not terminate within %ss" % timeout)
+        return rc_box[0], self._summary_writes[-1]
+
+    @staticmethod
+    def _ok_cell(job):
+        return {"protocol": job["protocol"], "seed": job["seed"], "ok": True}
+
+    def test_a_overlap_proof_via_timestamps(self):
+        events = {}
+        lock = threading.Lock()
+
+        def run_job(job, gpu, args, variant):
+            with lock:
+                events[job["protocol"]] = {"start": time.time(), "gpu": gpu}
+            time.sleep(3.0 if job["protocol"] == "P0" else 0.4)
+            with lock:
+                events[job["protocol"]]["end"] = time.time()
+            return {"ok": True, "cell": self._ok_cell(job)}
+
+        # Card 2 is the only free card at dispatch time; card 6 becomes free
+        # (e.g. another process releases it) while P0 is still running (~0.3s in).
+        self.pool.free_cards.add(6)
+        self.pool.external_locked.add(6)
+        threading.Timer(0.3, lambda: self.pool.external_locked.discard(6)).start()
+        t0 = time.time()
+        rc, summary = self._run_main(run_job=run_job, timeout=15.0)
+        elapsed = time.time() - t0
+        self.assertEqual(rc, 0)
+        p0, p3 = events["P0"], events["P3"]
+        self.assertEqual(len({p0["gpu"], p3["gpu"]}), 2, "must run on two different cards")
+        self.assertLess(p3["start"], p0["end"] - 0.5, "P3 must start BEFORE P0 finishes (true backfill)")
+        self.assertLess(elapsed, 3.8, "wall time must reflect overlap (P0 3.0s + P3 0.4s), got %.2fs" % elapsed)
+        self.assertFalse(self.pool.held, "all card locks must be released at exit")
+
+    def test_b_extra_returned_cards_are_released_immediately(self):
+        # Simulate buggy probe returning 3 cards even though only 1 job is queued.
+        orig_acquire = self.pool.acquire
+        RR.acquire_free_gpu_items = lambda s, m, w: orig_acquire(s, m, w, allow_over_return=True)
+        self.pool.free_cards.update([3, 4, 5])
+
+        def run_job(job, gpu, args, variant):
+            time.sleep(0.05)
+            return {"ok": True, "cell": self._ok_cell(job)}
+
+        rc, summary = self._run_main(protocols="P0", run_job=run_job)
+        self.assertEqual(rc, 0)
+        self.assertFalse(self.pool.held, "extra card locks leaked: %s" % self.pool.held)
+        self.assertTrue(summary["ok"])
+
+    def test_c_max_concurrent_respected_and_no_double_card_use(self):
+        self.pool.free_cards.update([2, 3, 4])
+        concurrent = [0, 0]  # cur, max_seen
+        lock = __import__("threading").Lock()
+        used_cards = {}
+
+        def run_job(job, gpu, args, variant):
+            with lock:
+                concurrent[0] += 1
+                concurrent[1] = max(concurrent[1], concurrent[0])
+                used_cards.setdefault(gpu, 0)
+                used_cards[gpu] += 1
+                self.assertEqual(used_cards[gpu], 1, "same GPU double-booked concurrently")
+            time.sleep(0.15)
+            with lock:
+                used_cards[gpu] -= 1
+                concurrent[0] -= 1
+            return {"ok": True, "cell": self._ok_cell(job)}
+
+        rc, summary = self._run_main(stage="200ep", protocols="P0,P3", seeds="0,1",
+                                     max_concurrent=2, run_job=run_job)
+        self.assertEqual(rc, 0)
+        self.assertTrue(summary["ok"])
+        self.assertEqual(len(summary["cells"]), 4)
+        self.assertLessEqual(concurrent[1], 2)
+        self.assertFalse(self.pool.held)
+
+    def test_d_transient_failure_retries_without_starving_never_run_cells(self):
+        self.pool.free_cards.update([2, 3])
+        calls = {}
+        order = []
+        lock = __import__("threading").Lock()
+
+        def run_job(job, gpu, args, variant):
+            key = (job["protocol"], job["seed"], int(job["attempt"]))
+            with lock:
+                calls[key] = calls.get(key, 0) + 1
+                order.append((job["protocol"], job["seed"], int(job["attempt"])))
+                n = sum(1 for k in calls if k[0] == job["protocol"] and k[1] == job["seed"])
+            time.sleep(0.08)
+            # First attempt of P0 s0 fails transiently; everything else succeeds.
+            if (job["protocol"], job["seed"]) == ("P0", 0) and n == 1:
+                return {"ok": False, "error": "transient infra", "log": None}
+            return {"ok": True, "cell": self._ok_cell(job)}
+
+        rc, summary = self._run_main(stage="200ep", protocols="P0,P3", seeds="0,1",
+                                     max_attempts=3, run_job=run_job)
+        self.assertEqual(rc, 0, summary)
+        self.assertTrue(summary["ok"], summary)
+        self.assertEqual(len(summary["cells"]), 4)
+        self.assertNotIn("failed", summary)
+        # Retried P0 s0 exactly once (2 total calls for it); every other cell called once.
+        self.assertEqual(calls.get(("P0", 0, 1)), 1)
+        self.assertEqual(calls.get(("P0", 0, 2)), 1)
+        self.assertEqual(len(calls), 5)
+        self.assertFalse(self.pool.held)
+
+    def test_e_fatal_crash_aborts_sibling_and_exits_77_without_retry(self):
+        self.pool.free_cards.update([2, 3])
+        calls = {}
+        lock = __import__("threading").Lock()
+
+        def run_job(job, gpu, args, variant):
+            key = (job["protocol"], int(job["attempt"]))
+            with lock:
+                calls[key] = calls.get(key, 0) + 1
+            if job["protocol"] == "P0":
+                # Simulate a crash log written during run_job.
+                time.sleep(0.1)
+                return {"ok": False, "fatal": True, "failure_class": "CANDIDATE_RUNTIME_ERROR",
+                        "error": "CANDIDATE_RUNTIME_ERROR: torch._C._LinAlgError",
+                        "log": "attempt.log"}
+            # Sibling long-running job: must be aborted promptly via job['aborted'].
+            t_end = time.time() + 8.0
+            while time.time() < t_end and not job.get("aborted"):
+                time.sleep(0.05)
+            return {"ok": False, "error": "killed after abort", "log": None}
+
+        t0 = time.time()
+        rc, summary = self._run_main(run_job=run_job, timeout=6.0)
+        elapsed = time.time() - t0
+        self.assertEqual(rc, RR.CANDIDATE_CRASH_EXIT, summary)
+        self.assertTrue(summary.get("candidate_runtime_error"))
+        self.assertFalse(summary["ok"])
+        self.assertLess(elapsed, 3.5, "fatal crash must abort sibling quickly, took %.2fs" % elapsed)
+        self.assertEqual(calls.get(("P0", 1)), 1, "crashed cell must never be retried")
+        self.assertEqual(calls.get(("P0", 2), 0), 0)
+        self.assertEqual(len(summary["failed"]), 1)
+        self.assertFalse(self.pool.held, "all card locks must be released after fatal abort")
 
 
 if __name__ == "__main__":

@@ -147,6 +147,16 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C066 (BNC): task-balanced cumulative BatchNorm running statistics.
+    # When enabled (H6-AR only) every running-stat BatchNorm module of the
+    # backbone is switched to PyTorch's cumulative moving average
+    # (momentum = None), so the shared normalisation frame used by eval and
+    # by prototype creation becomes the exact average over every training
+    # batch seen so far instead of an exponential average with a 10-batch
+    # memory that is reset on every task.  Appended last to preserve
+    # positional layout; default off keeps every other variant bit-identical.
+    use_bn_cumulative_stats: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

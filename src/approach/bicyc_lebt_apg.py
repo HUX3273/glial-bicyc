@@ -47,6 +47,12 @@ from approach.h6_invariant_ops import (
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
+from approach.h6_c066_bn_cumulative import (
+    BNCTracker,
+    bn_stat_change,
+    enable_cumulative_bn_stats,
+    snapshot_bn_stats,
+)
 
 
 _FUSION_TO_BASE = {
@@ -177,6 +183,23 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C066 (BNC): task-balanced cumulative BatchNorm running statistics.
+        # H6-AR only; fail closed if any eligible BatchNorm layer is not on the
+        # cumulative average.  Every other variant keeps the parent path.
+        self._h6_bnc = None
+        self._h6_bnc_activation = None
+        self._h6_bnc_snapshot = None
+        if (self._h6_cfg is not None
+                and bool(getattr(self._h6_cfg, "use_bn_cumulative_stats", False))):
+            _bnc_act = enable_cumulative_bn_stats(self.model)
+            if (int(_bnc_act["eligible_layers"]) <= 0
+                    or int(_bnc_act["momentum_none_layers"])
+                    != int(_bnc_act["eligible_layers"])):
+                raise RuntimeError(
+                    "C066 cumulative BN statistics failed closed: not every "
+                    f"eligible BatchNorm layer switched ({_bnc_act!r})")
+            self._h6_bnc = BNCTracker()
+            self._h6_bnc_activation = _bnc_act
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -213,6 +236,16 @@ class Appr(LEBTAppr, APGAppr):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
+        # C066 (BNC): snapshot the eval-mode normalization frame at task start
+        # and reset the per-task telemetry accumulator (H6-AR only).
+        _bnc = getattr(self, "_h6_bnc", None)
+        if _bnc is not None:
+            _bnc.reset()
+            try:
+                self._h6_bnc_snapshot = snapshot_bn_stats(self.model)
+            except Exception as _bnc_e:
+                raise RuntimeError(
+                    "C066 cumulative BN snapshot failed") from _bnc_e
         super().pre_train_process(t, trn_loader)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
@@ -418,6 +451,32 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        _bnc = getattr(self, "_h6_bnc", None)
+        if _bnc is not None:
+            _act = getattr(self, "_h6_bnc_activation", None) or {}
+            _prev = getattr(self, "_h6_bnc_snapshot", None)
+            try:
+                _curr = snapshot_bn_stats(self.model)
+                _chg = bn_stat_change(_prev, _curr)
+            except Exception as _bnc_e:
+                raise RuntimeError(
+                    "C066 cumulative BN telemetry failed") from _bnc_e
+            _bnc.observe(_act, _chg)
+            self._apg_emit({
+                "event": "h6_c066_bn_cumulative",
+                "phase": "task_end",
+                "task": int(t),
+                "lebt_active": bool(getattr(self, "lebt_active", False)),
+                "cumulative_layers": int(_act.get("momentum_none_layers", 0)),
+                "eligible_layers": int(_act.get("eligible_layers", 0)),
+                "layers_compared": int(_chg.get("layers_compared", 0)),
+                "num_batches_tracked_max": int(_chg.get("num_batches_tracked_max", 0)),
+                "batches_delta_max": int(_chg.get("batches_delta_max", 0)),
+                "bn_mean_rel_delta_mean": float(_chg.get("mean_rel_mean", 0.0)),
+                "bn_mean_rel_delta_max": float(_chg.get("mean_rel_max", 0.0)),
+                "bn_var_rel_delta_mean": float(_chg.get("var_rel_mean", 0.0)),
+                "bn_var_rel_delta_max": float(_chg.get("var_rel_max", 0.0)),
+            })
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

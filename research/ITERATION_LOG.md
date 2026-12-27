@@ -5663,3 +5663,11 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **A/B 独立性与去重**：C081 改训练期 D 门控蒸馏锚的**度量**（算子谱掩码二次型），C082 改 LEBT/APG 状态**充分统计量**的逐类协方差规范；因果解释（锚度量与算子可达子空间错配→塑性补集坐标钉扎 vs 逐跳协方差膨胀→最老类别主导跨类平均）、数学对象、作用通道、反证观测（spma_ratio/trace_scale/weight_core/plastic vs gbls_gauge_cv/sw_delta_rel/site counts）均不同，互不依赖。去重：未见任何历史候选把 `P_D` 作为 `L_new2old` 的度量（区别于 C045 bypass-detach、C050 极性交换、C047 仿射商锚、C051 逐样本权重、C065 梯度投影、C049 掩码能量重分配）；未见任何历史候选对 LEBT 活跃跨类协方差平均做逐类规范固定（C016/C043/C046/C054 为读出侧，C033/C039 为 C_slow 传输/整体迹归一）。
 - **工程验证**：本地 AST rc=0；服务器 CPU 各自独立精确命名临时目录（base `git archive 22650455`，各 11 payload 文件 SHA256 0 mismatch，AST rc=0）：C081 新测 10/10 OK、C082 新测 9/9 OK，13 模块回归 95/95 OK 均 rc=0，远端目录清理 rc=0。证据 `_evidence_evolve_C081_01_fab96388/`（server_test_C081_r1.json、server_test_C082_r1.json、preflight_v0/v1/agg.json、submit_result.json、status_result.json）。
 - **交付**：preflight variant 0 / variant 1 / aggregate 三项 `ok/tree_ok/schema_ok=true` 无 warnings/raw_schema_errors；一次 submit `ok=true, errors=[]`；`status=done`；`_out` 已删。未跑 GPU/正式训练、未改受保护文件、未推送 Worker 分支。
+
+## 2026-12-27 18:30 — C076 200ep 零缺失仪表化诊断重跑与证据归档（aea505e8）
+
+- 用户不接受任何遥测缺失，选择“新增只读遥测全字段重跑（新 SHA）”。停止并取消原 C076 200ep（`EXP-C076-200ep-1-69f243c4`），清理其 4 个孤儿训练子进程（PID 9032–9035）。
+- 基于 C076 commit `6cbba1d9` 新增默认关闭只读诊断模块 `h6_full_diag.py` 与 16 行零算术改动钩子（完整 K/P 特征值谱、optimizer/LR/buffer、LEBT/Gaussian/VMMP 边界状态，并开启 R358/Stage A/R359），经 10ep P0 smoke 验证后压缩采样体积；新分支 `executor/h6-c076-full-diag` @ `aea505e871621d41796ae34b7b3a9eea48af8a4f`。
+- 服务器独立运行全量 200ep 4 cell（P0/P3 × seed0/1，GPU 2–5，持有 per-GPU flock），全部 `COMPLETED rc=0`；Controller 保持自动科研运行（PID 55716，GPU 0/1/6/7 独立作业，C081/C082/C083/C084/C085 自动推进），两流程无冲突。
+- 证据归档：`autoresearch-evidence` @ `10352d8b`（双父合并 5ad619ec + fa03a0f4，解决 Controller 并行证据提交分叉），路径 `research/h6_autoresearch/candidates/C076/200ep_full_diag/`，含 408 个源文件 SHA-256、4 cell 矩阵、双基线（B0-H6WEIGHT 与 Official-B0）逐任务 I/P_C/P_B/R/D 分解、全字段遥测清单（missing=none）、边界张量清单（2.7GB 原样保留于服务器并逐文件 SHA-256），以及对照/结论报告。
+- 直接证据要点：P3 即时获取 I 前段 −1.97、T11–T19 −13.06；P3 终态覆盖 7/9（vs B0-H6WEIGHT）、C074 200ep 为 9/10；VMMP 30ep 的 18/20 覆盖优势未在 200ep 保持；APG/LEBT/优化冲突全序列遥测已归档供相关性分析，未做因果断言，未启动新训练或算法改动。

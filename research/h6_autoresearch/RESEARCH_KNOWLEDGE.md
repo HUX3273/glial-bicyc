@@ -12,20 +12,17 @@
 - C068 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c87b30de3ce2 | 因果: Replacing the default random initialization of the fresh c | 干预: Initialization of the fresh companion operators in bicyc_apg.A | 变化: D(z) = W2 GELU(W1 z) with random W1, W2 replaced
 - C069 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=891605f7965f | 因果: The cross-task competition deficit of the C015 lineage is  | 干预: Boundary state write in bicyc_lebt._adapt_routed: the stored o | 变化: mu_c^new = mean(A_g(X_c)) replaced by mean(A_g(X
 - C070 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
-- C071 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C072 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C071 [stage10_running|-] sha=6588746eee75 | 因果: Completing the discriminant with b_c = log det C_c = -log  | 干预: Canonical normalized Mahalanobis readout score in bicyc.Appr.e | 变化: s_c(u) = (u-m_c)^T P_c (u-m_c) + log det C_c = d
+- C072 [stage10_running|-] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C067] C067 FATD hypothesis (the persistent LEBT-era acquisition deficit is caused by the train/eval BatchNorm frame-offset component of
-- [C067] C068 IWO hypothesis (the random-direction amplification of the freshly initialised companion MLPs at task onset taxes acquisition;
-- [C067] Do not repeat C067's teacher train-mode BatchNorm frame re-parameterisation or C068's deterministic identity-structured companion
-- [C067] Do not repeat the exhausted families (LEBT basis/mask edits, APG projector/exposure edits, transport moment-closure/covariance edi
+- [C069] C069 TRD hypothesis (the A_g-vs-affine-teacher centroid discrepancy is a pure per-hop additive translation bias removable by subtr
+- [C069] C070 GACC hypothesis (a scale-free angular cycle closure mean_c[1 - cos(D_g(A_g(mu_c)), mu_c)] at the boundary A-refit pins transp
+- [C069] Do not repeat C069 boundary transport-write centroid subtraction or C070 angular cycle closure / C058 raw-coordinate cycle penalty
+- [C069] Do not repeat readout metric-matrix edits (C046 precision trace equalisation, C054 tangent projection, C043 pooled correlation) or
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C067] Does the deployed boundary map A_g differ systematically from its own ridge-affine drift teacher on the stored old-class centres,
-- [C067] Does the scale-free angular cycle closure reduce the per-hop angular drift of transported prototype directions without reviving C0
-- [C067] Which per-task margins are irreducible single-seed noise vs systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail a
-
+- [C069] Are the stored class correlation determinants log det C_c systematically different between the newborn cohort and the transported
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

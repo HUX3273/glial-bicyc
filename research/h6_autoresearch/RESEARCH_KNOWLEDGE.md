@@ -41,19 +41,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C083 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed candidate C083 (DSR: discriminative-subspace release of the LEBT D-anchor bypass) and its sibling C084 (FDT: frame-decomposed boundary transport) on parent C074 (TTFC, base 3e2b5361 / harness c69709ac), single-seed seed0 v3_strict 10ep screen. C083 failed 10ep: P0 passed (d_A_inc +0.7472, d_A_last +1.7700, d_F_last +1.6500, coverag"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C082 10ep (GUARD_FAILED)): "Evolve task for the failed candidate C082 (GBLS, gauge-balanced LEBT sufficient statistics) and its sibling C081 (SPMA, P_D-metric new->old anchor) on parent C074 (TTFC, base 3e2b5361), single-seed seed0 v3_strict. C082 is NOT an algorithm gate failure: its 10ep canonical result satisfies the strict gate (verify f51e37762ae0 result.json gate_verdict STAGE_PA"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
 - C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。 [ref: C009 30ep]
-- Parent C074 10ep: P0 +0.7666/+1.9900/+1.7400 cov 8/10 (misses t5, t9); P3 +0.9240/+1.7800/+0.6800 cov 16/20 (misses t8, t13, t14, t19). C074 30ep failed (P0 cov 7/10, d_F_last -0.23; P3 cov 14/20) and 200ep failed both protocols with a LEBT-era diagonal acquisition collapse (P3 t5 -3.2 -> t18 -22.4; P0 t7 -5.7; B0 flat). [ref: C083 10ep]
-- C083's DSR release produced lower A_inc than the parent on both protocols (P0 0.7472 vs 0.7666; P3 0.7676 vs 0.9240), turned P3 d_F_last from +0.68 to -0.08 and lost 3 P3 coverage cells (16 -> 13): opening the anchor pin on the current-task discriminant subspace did not relieve acquisition at 10ep and weakened P3 retention. [ref: C083 10ep]
-- C084's frame-decomposed boundary transport reduced coverage on both protocols (P0 8 -> 7, P3 16 -> 15) and flipped P3 d_F_last to -0.66: replacing the P_A-routed transport write by an affine frame carrier plus routed residual cost coverage at 10ep. [ref: C083 10ep]
+- Source fact: H6-AR active build() uses the class-centre scatter (grad_z=None) for U_old; whitened_centers_fisher_basis is not on the active path. [ref: C082 10ep]
 - C082 GBLS 10ep canonical metrics satisfied the strict gate (P0 +0.736/+1.78/+1.68 cov 8/10; P3 +0.896/+1.51/+0.44 cov 16/20) but the bundle failed the evidence-schema guard because activation_counts contained gbls_sites_total (not a diag_counts key) and effect_counters was a list; GBLS is explicitly NOT falsified. [ref: C083 10ep]
 - Source facts (base c69709ac): H6-AR active build() calls build_full_discriminative_basis with grad_z=None, which falls to the raw class-centre scatter and does not invoke whitened_centers_fisher_basis; D_g(x)=x+(D(x)-x)P_D with M_D=0.15+0.85 core+0.55 bridge; A_g(x)=x+(A(x)-x)P_A with M_A=0.15+0.85 ca_new; APG operator P=(I+beta K)^(-1/2)+free_gain F ... [ref: C083 10ep]
 - Gate policy live in task.gates: 10ep/30ep seed0 v3_strict (six signed deltas strictly > 0 and terminal coverage P0 >= 8/10, P3 >= 16/20); 200ep seeds [0,1] two-seed mean six deltas > 0 and per-seed coverage >= 8/10 and >= 16/20. [ref: C083 10ep]
+- C082 10ep canonical result f51e37762ae0 is STAGE_PASSED: P0 d_A_inc +0.7364 / d_A_last +1.78 / d_F_last +1.68, coverage 8/10; P3 +0.8962 / +1.51 / +0.44, coverage 16/20 (all six deltas > 0). [ref: C082 10ep_guard_bug_remediated]
+- C082 10ep GUARD_FAILED was a harness schema bug, not an algorithm failure: prepromotion_guard.json had 9/10 checks true and mechanism_evidence AttributeError("'list' object has no attribute 'items'") from list-form effect_counters on the candidate card. [ref: C082 10ep_guard_bug_remediated]
+- C082 server h6_c082_gbls telemetry is active on both cells (P0 s0 gbls_gauge_cv 0.2696, gbls_sw_delta_rel 0.9235, gbls_sites_total 14; P3 s0 0.3414, 0.9672, 34). Read-only replay with df2d45ed guard passes 10/10 (evidence _c082_guard_replay.json). [ref: C082 10ep_guard_bug_remediated]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -72,14 +72,12 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - The inherited C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC two-view readout) stayed active in both siblings without preventing the gate failures. [ref: C083 10ep]
 
 ## Cross-experiment lessons
-- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
-- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
-- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- 表示学习的反坍缩正则与 transport-map 拟合不是同一目标。C042 的数值测试显示 alpha*loss_ac 会抬高低方差映射坐标的方差，而纯 pair-MSE 仍能学习映射，提供了可检验的方差偏置通道。 [ref: C040 10ep]
-- With the parent C074 at exactly 16/20 P3 coverage, a training-path change must be judged on per-cell margin, not only on aggregate deltas; both siblings kept positive deltas while failing coverage. [ref: C083 10ep]
-- The evidence-schema guard is part of the gate: a candidate whose 10ep canonical metrics pass (C082) can still be rejected if the mechanism-evidence block names non-diag_counts keys in activation_counts or uses a list for effect_counters; use activation_counts subset of {pgq, pgq_eval, lebt, apg} and effect_counters as a dict ({}). [ref: C083 10ep]
+- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
+- 融合 evolve 任务首次在 C009 失败后正确创建（C010），复盘与新候选在同一任务中完成。 [ref: C009 30ep]
 - A dead code path (DriftAdaptiveRefresher/use_drift_refresh, no caller in src/) is not an active mechanism; wiring it with an explicit scale-free same-input probe drift measure (C086) is a genuinely untested lever, distinct from the anchor/transport families that just failed. [ref: C083 10ep]
 - Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
+- H6_MECHANISM_EVIDENCE effect_counters must be a dict {counter_name: minimum} (or legacy list-of-names coerced to strictly positive), not a raw JSON list; activation_counts must list diag_counts keys. Submission-time card validation must match the post-training guard schema so malformed cards fail before GPU training. [ref: C082 10ep_guard_bug_remediated]
+- Candidate-specific counters emitted into h6_* telemetry JSONL must be aggregated into diag_counts; otherwise mechanism-effect guards cannot verify them and active mechanisms are misclassified as inert. [ref: C082 10ep_guard_bug_remediated]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
@@ -95,16 +93,14 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not treat a 10ep/30ep pass or positive aggregate deltas as predicting 200ep success. [ref: C074 200ep]
-- Do not repeat C083 DSR (P_D bypass release on an online between-class discriminant subspace) or C084 FDT (frame-decomposed boundary transport) as 10ep/30ep coverage fixes without a materially new mechanism. [ref: C083 10ep]
+- 不要用 10ep 全正推断 30ep 或 200ep 收益；不要用单 seed 声称跨种子稳健性。 [ref: C009 30ep]
 - Do not treat C082 GBLS as falsified or exhausted: it passed the 10ep metric gate, was rejected only by the evidence-schema guard, and is being resubmitted as C085 with a compliant evidence block. [ref: C083 10ep]
 - Do not put candidate-specific counter names in activation_counts or a JSON list in effect_counters: use activation_counts in {pgq, pgq_eval, lebt, apg} and effect_counters as a dict over the same keys (or {}), emitting custom counters only to the telemetry JSONL. [ref: C083 10ep]
 - Do not repeat C074 TTFC alone, C073 CVT, C069/C070/C071/C072 or C081 SPMA as coverage fixes (carried forward). [ref: C083 10ep]
 - Do not add task-index or protocol-literal branches, modify protected files, run Worker GPU training, or push Worker branches to GitHub. [ref: C083 10ep]
+- Do not record C082 GBLS as algorithm-falsified at 10ep: its canonical gate passed and the GUARD_FAILED was a harness schema/telemetry-aggregation bug fixed in df2d45ed; await real 30ep/200ep results before any falsification claim. [ref: C082 10ep_guard_bug_remediated]
 
 ## Evidence index (knowledge_archive refs)
-- C069 -> knowledge_archive/C069.md
-- C070 -> knowledge_archive/C070.md
 - C071 -> knowledge_archive/C071.md
 - C072 -> knowledge_archive/C072.md
 - C073 -> knowledge_archive/C073.md
@@ -115,3 +111,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C082 -> knowledge_archive/C082.md
 - C083 -> knowledge_archive/C083.md
 - C084 -> knowledge_archive/C084.md
+- C085 -> knowledge_archive/C085.md
+- C086 -> knowledge_archive/C086.md

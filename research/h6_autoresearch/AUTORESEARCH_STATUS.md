@@ -5,37 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-26T23:27:52Z
+Generated (snapshot): 2026-12-27T00:34:59Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `8997821830514a198a7aaf9da4065b8c` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-26T23:27:42Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-27T00:34:46Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `d590ed40eb6b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e18974a139029faebee59bdbf671944c8d6e37ae:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e18974a139029faebee59bdbf671944c8d6e37ae:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | live branch autoresearch-live conflict: remote=6c75475b9d8e local=fba80c973deb expected_verified=d590ed40eb6b (single-writer violated) |
+| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=6c75475b9d8e local=fba80c973deb expected_verified=d590ed40eb6b (single-writer violated) |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C069** |
+| current_candidate | **C070** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `b57061efb2afeb7d0c479d3a55c548a4267bf491` |
+| direction / hypothesis | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy / The boundary A-map refit (bicyc_lebt._adapt_routed) drops the cycle terms of the joint objective (lambda_cycle=2.0) and optimises only current-task pair MSE plu |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-26T23:15:55Z", "candidate": "C067", "decision_id": "D0079", "evidence_commit": "fd981be1798cea1668b0de4f364a0255c55459ff", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.4392023809523877, "P0.d_A_last": 1.4499999999999993, "P0.d_F_last": 1.2200000000000006, "P3.d_A_inc": 0.4393257098508663, "P3.d_A_last": 0.9299999999999997, "P3.d_F_last": -0.370000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-26T23:27:52Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C069 | 10ep | - |
+| A | True | 10EP | C070 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9c3ca4a67505` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9c3ca4a67505` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +63,8 @@ Generated (snapshot): 2026-12-26T23:27:52Z
 | C066 | autonomous (open direction F): normalization-frame state hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-4.1175); P0.d_A_last not > 0 (-8.2000); P |
 | C067 | autonomous (open direction): teacher-evaluation-frame hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.3700); coverage P0 seed0 7/10 < 8/10 ( |
 | C068 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-6.2800); P3.d_F_last not > 0 (-14.2200); |
-| C069 | a_map_continuity | agent_waiting | - | - | - |  |
-| C070 | a_map_continuity | agent_waiting | - | - | - |  |
+| C069 | autonomous (open direction): boundary transport-write centroid gauge | stage10_running | - | - | - |  |
+| C070 | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -159,22 +157,22 @@ Generated (snapshot): 2026-12-26T23:27:52Z
 | D0078 | 2026-12-26T23:14:21Z | C068 | 10ep | ALGORITHM_GATE_FAILED | 4 | `62e4769dc2c2` |
 | D0079 | 2026-12-26T23:15:55Z | C067 | 10ep | ALGORITHM_GATE_FAILED | 5 | `fd981be1798c` |
 
-## Latest events (last 12 of 4106)
+## Latest events (last 12 of 4121)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18528 | 2026-12-26T23:15:55Z | GATE_FAILED | C067 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18529 | 2026-12-26T23:15:55Z | STATE_TRANSITION | C067 | 10ep | None | EVALUATING_10EP_GATE |
-| 18530 | 2026-12-26T23:15:55Z | STATE_TRANSITION | C067 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 18531 | 2026-12-26T23:15:55Z | CANDIDATE_ARCHIVED | C067 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18532 | 2026-12-26T23:16:58Z | RESEARCH_MEMORY_SYNCED | C067 | 10ep | None | SYNCED |
-| 18533 | 2026-12-26T23:16:58Z | STATE_TRANSITION | C067 | 10ep | None | DESIGNING_CANDIDATE |
-| 18534 | 2026-12-26T23:16:59Z | STATE_TRANSITION | C067 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 18535 | 2026-12-26T23:16:59Z | CANDIDATE_CREATED | C069 | 10ep | None | created |
-| 18536 | 2026-12-26T23:17:02Z | EVOLVE_TASK_QUEUED | C069 | 10ep | None | WAITING |
-| 18537 | 2026-12-26T23:17:51Z | RESEARCH_MEMORY_SYNCED | C069 | 10ep | None | SYNCED |
-| 18538 | 2026-12-26T23:17:52Z | EVOLVE_TASK_WAITING | C069 | 10ep | None | WAITING |
-| 18539 | 2026-12-26T23:20:39Z | EVOLVE_TASK_WAITING | C069 | 10ep | None | WAITING |
+| 18543 | 2026-12-27T00:08:05Z | CELL_QUEUED | C069 | 10ep | P0_s0 | QUEUED |
+| 18544 | 2026-12-27T00:08:05Z | CELL_STARTED | C069 | 10ep | P0_s0 | RUNNING |
+| 18545 | 2026-12-27T00:08:05Z | CELL_QUEUED | C069 | 10ep | P3_s0 | QUEUED |
+| 18546 | 2026-12-27T00:08:05Z | CELL_STARTED | C069 | 10ep | P3_s0 | RUNNING |
+| 18547 | 2026-12-27T00:08:14Z | STATE_TRANSITION | C069 | 10ep | None | RUNNING_10EP |
+| 18548 | 2026-12-27T00:08:14Z | STAGE_STARTED | C069 | 10ep | None | RUNNING |
+| 18549 | 2026-12-27T00:08:14Z | CELL_QUEUED | C070 | 10ep | P0_s0 | QUEUED |
+| 18550 | 2026-12-27T00:08:14Z | CELL_STARTED | C070 | 10ep | P0_s0 | RUNNING |
+| 18551 | 2026-12-27T00:08:14Z | CELL_QUEUED | C070 | 10ep | P3_s0 | QUEUED |
+| 18552 | 2026-12-27T00:08:14Z | CELL_STARTED | C070 | 10ep | P3_s0 | RUNNING |
+| 18553 | 2026-12-27T00:08:24Z | STAGE_STARTED | C070 | 10ep | None | RUNNING |
+| 18554 | 2026-12-27T00:09:15Z | RESEARCH_MEMORY_SYNCED | C070 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

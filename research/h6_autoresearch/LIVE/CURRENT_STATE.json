@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
+ "candidate_direction": "autonomous (open direction): section 5B root-cause repair of the crashed C058 cy",
+ "candidate_hypothesis": "The boundary A-map refit (bicyc_lebt._adapt_routed) drops the cycle terms of the joint objective (lambda_cycle=2.0) and optimises only current-task pair MSE plus a tiny affine support anchor (weight n_centres/n_pairs ~ 0.01-0.04), so the map that transports every stored old-class Gaussian is unconstrained on the old-class support and the transported prototypes drift in DIRECTION per hop; the canonical L2-normalised correlation-normalised readout consumes only prototype directions, so this drift degrades the cross-task decision competition (dgap < 0 with dtaw > 0) while leaving within-task accuracy intact. Replacing C058's crashed raw-coordinate cycle-closure penalty by the exact scale-free angular closure L_GACC = w * mean_c [1 - cos(D_g(A_g(mu_c)), mu_c)] with the frozen task-trained routed distiller D_g and w = lambda_cycle / lambda_bi closes the radial descent path identically (the loss is invariant to positive rescaling of the distiller output and its gradient is orthogonal to that output) and pins transported prototype directions onto the distiller-consistent rays, lifting the thin retention/competition cells without the coverage collapse of dose/anchor interventions.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "9c3ca4a67505d3d261e2b72e465a79a32359d7d3",
-    "updated_utc": "2026-12-26T23:15:55Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T00:08:14Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,32 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "9c3ca4a67505d3d261e2b72e465a79a32359d7d3",
-    "updated_utc": "2026-12-26T23:15:55Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T00:08:14Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e18974a139029faebee59bdbf671944c8d6e37ae:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "completed_cells": 0,
+ "controller_error": "live branch autoresearch-live conflict: remote=6c75475b9d8e local=fba80c973deb expected_verified=d590ed40eb6b (single-writer violated)",
  "controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C069",
- "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e18974a139029faebee59bdbf671944c8d6e37ae:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "current_protocol": "P3",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C070",
+ "current_cell_status": "RUNNING",
+ "current_error": "live branch autoresearch-live conflict: remote=6c75475b9d8e local=fba80c973deb expected_verified=d590ed40eb6b (single-writer violated)",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-26T23:30:43Z",
+ "heartbeat_utc": "2026-12-27T00:35:16Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T00:08:14Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T00:08:14Z"
+     }
+    }
+   },
    "completed_cells": 0,
-   "current_candidate": "C069",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_candidate": "C070",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -65,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C066",
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -109,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-26T23:30:50Z",
+ "last_updated_utc": "2026-12-27T00:35:32Z",
  "last_verified_evidence_commit": "fd981be1798cea1668b0de4f364a0255c55459ff",
  "last_verified_live_commit": "d590ed40eb6b2a54ab6eddceed09947dd55e1d9c",
  "last_verified_sync_commit": "fd981be1798cea1668b0de4f364a0255c55459ff",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e18974a139029faebee59bdbf671944c8d6e37ae:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "live branch autoresearch-live conflict: remote=6c75475b9d8e local=fba80c973deb expected_verified=d590ed40eb6b (single-writer violated)",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -122,8 +149,8 @@
  "predecessor_run_id": "f60308520627495da46da350da5c5e87",
  "schema_version": 1,
  "snapshot_controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "snapshot_event_seq": 18539,
- "snapshot_seq": 2842,
+ "snapshot_event_seq": 18554,
+ "snapshot_seq": 2955,
  "stage_seed_policy": {
   "10ep": [
    0

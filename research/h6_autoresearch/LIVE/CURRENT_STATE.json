@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
- "candidate_direction": "transport_composition (direction C): frame-decomposed boundary transport",
- "candidate_hypothesis": "At every boundary the stored old-class Gaussians are transported by the routed adapter A_g(x) = x + (A(x)-x)P_A with P_A = U_new diag(M_A) U_new^T and M_A = 0.15 + 0.85 ca_new. On the P_A-closed modes (ca_new <= 0.5, M_A down to 0.15) the adapter displacement is damped to 15%, and the adapter itself is trained only through the routed map, so its output there is (nearly) untrained: the transported prototype follows 0.85x + 0.15(untrained MLP) ~ x and lags the global frame motion. The frame map f_t o f_{t-1}^{-1} is dominated by a global affine motion R_t that the code already fits on current-task pairs (ridge-affine teacher) but uses only as a weak loss anchor. The per-hop lag compounds as prod_u (1 - (1-m)(g_u - 1)) over hops (15 on P3 vs 5 on P0) and grows with the per-hop frame expansion (budget), distorting old-class prototype directions and covariances. Decomposing the transport map into the affine frame carrier carried with unit gain on every mode plus the P_A-routed nonlinear residual, A_g^FDT(x) = R_t(x) + (A(x) - R_t(x)) P_A, removes the under-transport while leaving the training trajectory, masks, D-anchor, cycles and readout untouched.",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
-    "updated_utc": "2026-12-27T17:54:46Z"
+    "trial_sha": "b19f9be15545218b8bad0b6f23497793c8005fe6",
+    "updated_utc": "2026-12-27T17:56:27Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,89 +33,39 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
-    "updated_utc": "2026-12-27T17:54:46Z"
+    "trial_sha": "b19f9be15545218b8bad0b6f23497793c8005fe6",
+    "updated_utc": "2026-12-27T17:56:27Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 478ff29093de52e89a890855c52edc844899ffad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e2e2e612574c8e052edf75d0a16b05349b3371d4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "controller_run_id": "4806768a535047349c22c8093a073747",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C084",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C085",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e2e2e612574c8e052edf75d0a16b05349b3371d4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T17:55:23Z",
+ "heartbeat_utc": "2026-12-27T17:56:53Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
-      "updated_utc": "2026-12-27T17:54:46Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
-      "updated_utc": "2026-12-27T17:54:46Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C084",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C085",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C084",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-27T17:54:46Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-27T17:54:46Z",
-    "candidate": "C084",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.701722222222223,
-     "P0.d_A_last": 1.6199999999999974,
-     "P0.d_F_last": 0.7399999999999984,
-     "P3.d_A_inc": 0.8658677245956667,
-     "P3.d_A_last": 1.540000000000001,
-     "P3.d_F_last": -0.6600000000000001
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C076",
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -142,28 +92,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T17:54:46Z",
-  "candidate": "C084",
-  "decision_id": "D0093",
-  "evidence_commit": "90a4610775dc50e4ae7daf405ea124616f278ceb",
+  "at": "2026-12-27T17:56:28Z",
+  "candidate": "C083",
+  "decision_id": "D0094",
+  "evidence_commit": "48e1b771d3ca4f1642526e116d6b7b884ff76f15",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.701722222222223,
-   "P0.d_A_last": 1.6199999999999974,
-   "P0.d_F_last": 0.7399999999999984,
-   "P3.d_A_inc": 0.8658677245956667,
-   "P3.d_A_last": 1.540000000000001,
-   "P3.d_F_last": -0.6600000000000001
+   "P0.d_A_inc": 0.7471984126984168,
+   "P0.d_A_last": 1.7699999999999996,
+   "P0.d_F_last": 1.6499999999999986,
+   "P3.d_A_inc": 0.7676220420016833,
+   "P3.d_A_last": 1.1999999999999993,
+   "P3.d_F_last": -0.08000000000000007
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T17:55:27Z",
+ "last_updated_utc": "2026-12-27T17:57:10Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 478ff29093de52e89a890855c52edc844899ffad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e2e2e612574c8e052edf75d0a16b05349b3371d4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -172,8 +122,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
- "snapshot_event_seq": 19132,
- "snapshot_seq": 3443,
+ "snapshot_event_seq": 19157,
+ "snapshot_seq": 3444,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

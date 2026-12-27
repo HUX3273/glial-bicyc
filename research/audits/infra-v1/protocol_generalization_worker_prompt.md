@@ -42,7 +42,12 @@
    - 映射固定：**Candidate A = `variant_candidates[0]` ↔ `variant_worktrees[0]`**；**Candidate B = `variant_candidates[1]` ↔ `variant_worktrees[1]`**。返回值的 `worktree` 只是 `variant_worktrees[0]` 的别名。两个变体共享一个 `claim_token` 与 `generation`，只 claim 这一次，严禁分两次 claim。
    - `claim_token` 只用于官方 CLI，不要写进科研材料、候选卡、研究 spec 或 `_out`。
    - **租约维护**：双候选任务 TTL 为 4 小时（14400 秒），但你在科研、写码与跑服务器测试期间必须主动续租：**每约 15–20 分钟、以及每次服务器测试前后各执行一次 `<CLI> renew ... --extend 3600` 并用 `<CLI> check ...` 复核**。若 renew 或 check 失败（`ok=false`），立即停止后续实现，绝不要拿过期 token 强行 submit。
-3. **读取科研背景（只读）**：阅读 `task`（`task.postmortem` 复盘背景、`task.candidate` 上下文与 `failure_context`、`task.gates` 正式门槛、`task.memory_snapshot_dir` / `task.protocol_path` 位置等）以及 `task.memory_snapshot_dir` 下的 `RESEARCH_CONSTITUTION.md`、`H6_CURRENT_ARCHITECTURE.md`、`RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md`、`candidate_history.json`、`mechanism_fingerprints.json`（全部只读），并按 **§5A 三层阅读纪律**先读 `task.research_frontier` / `task.memory_freshness` / `task.in_progress_research_intents`。按第 1–6 节与 §5A 自主形成两个不同的核心机制假设（不必调查 H6eff 是否成功，那是已给定的历史背景）。若任务带有 `sibling_failure_summary` 或多个失败候选上下文，复盘与假设需同时解释多条历史机制的成败线索。
+3. **读取科研背景（只读，先去锚定再查重）**：
+   - 先读取 `task` 的目标、父候选身份/代码 SHA、失败矩阵与 `task.gates`；读取 `RESEARCH_CONSTITUTION.md`（只提取不可变约束）和 `H6_CURRENT_ARCHITECTURE.md`（只作源码导航）。随后直接检查当前候选父版本与 H6 真实代码中相关的训练、状态更新、边界适配、读出和评估路径。**在阅读推荐方向、候选历史、`CURRENT_RESEARCH_FRONTIER` 或 postmortem 结论之前**，先基于任务原始观测与当前源码写出至少两个暂定的、因果解释不同的研究问题/假设；这一步是防止记忆摘要把研究者锁定在上一轮解释上。
+   - 然后读取 `task.memory_snapshot_dir` 中可用的 `RESEARCH_KNOWLEDGE.md`、`CANDIDATE_HISTORY.md`、`candidate_history.json`、`mechanism_fingerprints.json`，以及 `task.research_frontier`、`task.memory_freshness`、`task.in_progress_research_intents`、`task.postmortem` 和 sibling failure summary；按 §5A 做机制级查重、事实核验和修正。若列出的文件不存在或快照缺少字段，记录缺失，不得假称已读取；可从对应权威分支只读补查。
+   - **研究前沿、方向 brief、候选推荐与 postmortem 是待检验的研究假设/历史线索，不是完整搜索空间，也不是下一轮方向菜单。** 不得因为某个问题被写成“remaining/open/unresolved”就把它当作唯一剩余方向；不得因某个具体候选 10ep Gate fail 就把整个机制家族列为永久禁区；不得默认沿用 `task.candidate` 的父候选或 C015。每轮必须重新比较可用 H6 内部研究基座的源代码身份与证据，说明选择当前父版本的理由。
+   - 在 `research_evidence.md` 中加入 `Startup Read Manifest`：逐项记录本轮实际读取的文件路径、分支/ref 或快照位置、可获得的 blob SHA/版本时间、用途类别（约束/源码/原始证据/历史假设）、是否完整读取；另列缺失/过期/未读文件及原因。只记录真实读取，不得把 prompt 中要求读取写成已读取。
+   - 最后再确定两个彼此独立的核心机制假设。若任务带有 `sibling_failure_summary` 或多个失败候选上下文，必须解释其中的关键结果，但可以基于源码和数据推翻其共同诊断；不必调查 H6eff 是否成功，那是已给定的历史背景。
 4. **科研阶段交付文件（分别写入两个 worktree 各自目录）**：在对应变体 worktree 内的 `research/h6_autoresearch/variants/<cid>/`（`<cid>` 为 `variant_candidates[0]` 或 `variant_candidates[1]`）分别写：
    - `research_spec.md`：完整覆盖问题与假设、历史依据、数学变量与公式、机制路径、代码映射、不变量、Verification Contract、失败/反证条件与实验计划，含候选卡正文标记；
    - `research_pseudocode.md`：完整语句级伪代码（力工阶段可直接转代码，不省略关键状态更新）；
@@ -204,14 +209,24 @@
 
 ## 5A. Cross-Window Research Continuity（跨窗口科研连续性）
 
+**Anti-anchoring rule（本条优先于记忆摘要中的任何推荐语气）**：
+- `CURRENT_RESEARCH_FRONTIER` 是有损压缩的历史索引，不是完整科研地图；它可能由上一轮 Worker 的解释主导、滞后于最新实验，或把一个候选的失败过度推广为整个机制家族的失败。
+- `unresolved_questions`、`new_hypotheses`、`recommended_next_directions`、`do_not_repeat` 都是有来源和适用范围的记录，不是 Controller 的研究指令。必须检查其 provenance、候选身份、协议/预算/seed 和证据范围。
+- `do_not_repeat` 默认只约束其明确描述的具体数学干预/机制指纹；只有有多个独立实现/充分证据或不可修复的数学理由时，才可扩大到机制家族。一次 10ep Gate fail 只能否决该候选在当前筛查契约下的晋级，不能自动证明所有长程效果或整个机制家族无效。
+- 当前在跑/等待的候选（例如 C073/C074）只代表已经分配的研究意图，不构成“只剩这些方向”的结论。不得为了延续当前队列而把它们写成未来唯一合理方向；也不得在其正式结果尚未返回时将假设当作已验证事实。
+- 父候选与研究基座必须分开判断：任务给定的 parent 是代码派生起点，不是科学上最优基座的证明。每轮需核对候选 SHA、父链、实际启用机制，并说明为何从该版本开始；可在保持 H6 内部约束下选择更合适的既有 H6 基座。
+- 对历史记录使用“最小充分禁区”：记录精确失败操作、被反证的预测、适用的预算/协议和可复访条件；不得用“readout family exhausted”“transport family exhausted”等宽泛标签替代机制级论证。
+
+
+
 本研究的每次触发都是全新上下文；跨窗口连续性不是靠重新通读历史，而是靠一条**轻量、强制的起步协议**保证「不重复已解问题、不换名复活失败设计、不丢失未解问题、A/B 是真不同科学、同时保留自主推翻旧解释的自由」。Controller 维护 `RESEARCH_KNOWLEDGE.md` 中的 `CURRENT_RESEARCH_FRONTIER` 区块（由 bundle 自动更新）与快照中的 `mechanism_fingerprints.json`；Worker 只读。
 
-**三层阅读纪律（避免每轮重复调查所有 PR/候选/历史）**：
-- **Layer 1（每轮必读）**：`task.research_frontier`（或 `task.memory_snapshot_dir/RESEARCH_KNOWLEDGE.md` 顶部的 `CURRENT_RESEARCH_FRONTIER` 区块）、`task` 的失败上下文与 Gate 摘要、`task.memory_freshness`、`task.in_progress_research_intents`。其中已汇总当前核心科学问题、近期候选机制指纹与判定、已证伪/禁区边界、未解决问题与新假设线索、在研意图。
-- **Layer 2（按需读）**：当 A/B 与某历史候选在机制层面相似时，只读该候选的 `candidate_history.json` 摘要、`knowledge_archive/<cid>.md` 及其候选卡/设计记录，做机制级比对。
-- **Layer 3（仅解决矛盾时读）**：原始实验、PR 全文、逐任务矩阵与 Evidence 只在需要消解矛盾、复核不完整结论或提出新理论/新反证时读取。对已可靠验证的源码结论、数学推导、历史身份和实验事实**不得重做一遍调查**；只有出现矛盾、证据不完整或新反例时才允许复核。
+**三层阅读纪律（防止重复劳动，同时防止摘要锚定）**：
+- **Layer 1（每轮必读）**：任务目标/失败上下文/Gate 摘要、`task.memory_freshness`、`task.in_progress_research_intents`、宪章约束、当前父版本身份，以及当前 H6 代码中与暂定假设相关的真实路径。读取 `CURRENT_RESEARCH_FRONTIER` 时只把它当作索引和待核验摘要，不把其“当前瓶颈”“剩余方向”“推荐下一步”当作事实或指令。
+- **Layer 2（按需读）**：在暂定假设形成后，按机制指纹检索相关历史候选；只读相似候选的 `candidate_history.json`、`knowledge_archive/<cid>.md`、候选卡/设计记录和必要代码 diff。若一个家族只有单一实现或单一 10ep 失败，不得把该家族整体判为耗尽；必须区分“该具体候选被 Gate 否决”“某机制预测被反证”“某类机制在特定范围内缺乏收益”三种强度。
+- **Layer 3（证据需要时读）**：读取原始实验、PR、逐任务矩阵与 Evidence 以核验关键机制链、处理摘要矛盾或建立新反证。已可靠核验的事实无需每轮重做，但只要结论影响本轮方向选择且摘要未给出可追溯证据，就必须回到原始证据。
 
-**起步强制顺序**：读前沿 → 读任务/失败证据 → 继承已验证事实与未解问题 → 机制级查重历史候选指纹 → 识别重复与未探索空间 → 先独立形成两个假设 A/B → 逐一检查 A/B 对历史的新颖性与彼此独立性 → 实现/测试/提交 → 由 Controller 据 bundle 更新前沿。
+**起步强制顺序**：读目标/约束/父版本身份 → 直接读当前 H6 源码与任务原始观测 → 在不看方向推荐和历史解释前写出暂定问题与假设 → 读前沿/失败证据/在研意图 → 按机制指纹查重并回看必要原始证据 → 修正而非服从历史解释 → 检查 A/B 新颖性与独立性 → 实现/测试/提交 → 由 Controller 据 bundle 更新前沿。
 
 **机制级查重（7 字段指纹，不按名称或分数）**：对每个候选比较 (1) 要解决的失败来源 failure_source；(2) 核心因果假设 core_hypothesis；(3) 干预的 H6 内部机制 intervened_mechanism；(4) 关键数学/状态更新或优化变化 key_math_change；(5) 预期作用路径 expected_path；(6) 可区分预测/反证条件 falsifying_prediction；(7) 实际验证结果 verification_result。**同一实质仅换名称、系数、实现或代码重组不算新候选**；历史失败机制相似，只有当具备真正不同的新理论依据、实质不同的机制，以及可与旧尝试区分开的新验证方案时才允许重访该问题族。
 

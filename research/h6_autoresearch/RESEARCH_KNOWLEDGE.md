@@ -12,7 +12,7 @@
 - C078 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 - C079 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C080 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C081 [stage10_running|-] sha=b95457ee4e68 | 因果: The mismatch between the anchor's Euclidean metric and the | 干预: Training-time new-to-old distillation anchor inside bicyc_lebt | 变化: L_new2old = mean e^2 -> (S / tr P_D) * mean e^T 
+- C081 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b95457ee4e68 | 因果: The mismatch between the anchor's Euclidean metric and the | 干预: Training-time new-to-old distillation anchor inside bicyc_lebt | 变化: L_new2old = mean e^2 -> (S / tr P_D) * mean e^T 
 - C082 [stage10_running|-] sha=f51e37762ae0 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
@@ -27,7 +27,6 @@
 - [C076] Is the 200ep P3 second-half immediate collapse driven mainly by the D-anchor identity pin (C081) or by age-biased routing masks (C
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C081 [stage10_running]: On H6-AR's LEBT-active tasks the new-to-old distillation anchor L_new2old = mean_b ||D_g(z_new)
 - C082 [stage10_running]: The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

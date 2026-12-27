@@ -10,22 +10,20 @@
 - C072 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
 - C073 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0139ce87b95e | 因果: Fitting the deployed boundary adapter on the clean view of | 干预: Boundary adapter refit pair source in bicyc_lebt._adapt_routed | 变化: A* = argmin_A E_{x~D_aug}||A(f_old(x))-f_new(x)|
 - C074 [stage200_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED,200ep:ALGORITHM_GATE_FAILED] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
-- C075 [stage10_running|-] sha=ef8a149bf8db | 因果: Replacing the frozen terminal backbone state with its equa | 干预: H6-AR backbone task-boundary state transition in bicyc_apg.App | 变化: theta_{N-1} -> theta_bar = (1/tail(N)) sum_{e=st
-- C076 [stage10_running|-] sha=6cbba1d98c55 | 因果: Representing each class as two view-conditioned Gaussian c | 干预: Auxiliary two-component view prototype state (self._vmmp_means | 变化: s_c(x)=0.5[d_c^pool(u_+)+d_c^pool(u_-)] (pooled 
+- C075 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ef8a149bf8db | 因果: Replacing the frozen terminal backbone state with its equa | 干预: H6-AR backbone task-boundary state transition in bicyc_apg.App | 变化: theta_{N-1} -> theta_bar = (1/tail(N)) sum_{e=st
+- C076 [stage30_running|10ep:STAGE_PASSED] sha=6cbba1d98c55 | 因果: Representing each class as two view-conditioned Gaussian c | 干预: Auxiliary two-component view prototype state (self._vmmp_means | 变化: s_c(x)=0.5[d_c^pool(u_+)+d_c^pool(u_-)] (pooled 
 - C077 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 - C078 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C074] C074 hypothesis that TTFC pooled two-view readout alignment is sufficient to pass the 30ep confirmation gate is falsified at 30ep
-- [C074] C074's implicit claim that aligning the query view convention removes the long-horizon cross-task competition deficit on thin cell
-- [C074] Do not repeat C074 TTFC alone as a claimed fix for 30ep P0 d_F_last/coverage or P3 coverage; it is already active in the base and
-- [C074] Do not repeat C073 CVT clean-view boundary refit alone as a P3 coverage fix; it failed 10ep with coverage 13/20 despite positive d
+- [C074] C074 200ep two-seed FAILS both protocols: P0 A_last -0.16 cov 6/10+6/10; P3 cov 9/20+10/20; TTFC pooled two-view readout alignment
+- [C074] C074 200ep P3 second-half immediate (diag) accuracy collapses (mean -8.2/-8.9, t17/t18 -15..-23) while early P3 t0-t4 gain +7..+19
+- [C074] Do not repeat C074 TTFC alone as a 200ep fix: already fails 30ep and 200ep two-seed; next work must target boundary-accumulated pl
+- [C074] Do not treat 10ep/30ep pass or positive aggregate deltas as predicting 200ep success; C074 coverage degrades 8/10,16/20 (10ep) ->
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C074] Does C074's 30ep P0 d_F_last -0.23 and coverage shortfall come from terminal backbone-iterate noise/frame variance (tested by C075
-- [C074] Why do specific early/mid cells (P0 t3/t5/t6; P3 t1/t2/t4/t5/t7/t12) remain below B0 at 30ep while late P3 tasks improve strongly?
-- [C074] Is the pooled single Gaussian's flip-dispersion term measurable as a nonzero view shift and decision change on real H6-AR states,
-
+- [C074] C074 200ep late-gain anomaly: on P3 t14-t18 terminal > its own immediate (up to +12.2) while immediate learning is far below B0; w
+- [C074] Why does P3 immediate (diag) accuracy collapse progressively after ~t10 (-8 to -23) while P0 only mildly declines (-1 to -6)?
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

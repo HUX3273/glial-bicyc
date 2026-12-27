@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T15:41:02Z
+Generated (snapshot): 2026-12-27T15:42:36Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-27T15:41:02Z
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T15:40:47Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T15:42:17Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a6d4809c33f52bc001229180ace12e46712ba0a8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff935da2588a19d167ca91842023dbb085ef696b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
  |
 | current_error (lane A mirror) | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
@@ -170,11 +170,10 @@ Generated (snapshot): 2026-12-27T15:41:02Z
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 | D0091 | 2026-12-27T15:34:58Z | C081 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e96f12d23b2b` |
 
-## Latest events (last 12 of 4632)
+## Latest events (last 12 of 4633)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19054 | 2026-12-27T15:34:39Z | EVIDENCE_LOCAL_VALIDATED | C081 | 10ep | None | LOCAL_VALIDATED |
 | 19055 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
 | 19056 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
 | 19057 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_DEFERRED | C081 | 10ep | None | DEFERRED_REMOTE_SYNC |
@@ -186,6 +185,7 @@ Generated (snapshot): 2026-12-27T15:41:02Z
 | 19063 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | EVALUATING_10EP_GATE |
 | 19064 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19065 | 2026-12-27T15:34:58Z | CANDIDATE_ARCHIVED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19066 | 2026-12-27T15:44:05Z | RESEARCH_MEMORY_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

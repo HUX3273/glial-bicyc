@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
- "candidate_direction": "autonomous (open direction): boundary transport-write centroid gauge",
- "candidate_hypothesis": "A significant part of the persistent cross-task competition deficit of the C015 lineage (negative dgap change vs B0 on the thin cells P0 t5/t9, P3 t8/t13/t14/t19 while within-task dtaw is strongly positive, plus the 30ep early-task erosion) is caused by a systematic per-boundary translation discrepancy between the deployed boundary transport map A_g and its own ridge-affine drift teacher T_aff evaluated on the stored old-class centres; the discrepancy is applied to every transported prototype and compounds additively over hops. Subtracting the measured mean discrepancy delta from every transported class mean at the boundary state write (pure translation gauge fix; refit map, losses, masks, covariance write and readout untouched) removes the linear-in-hops component of the transport drift and should lift the thin cross-task cells without the coverage collapse of dose/anchor interventions.",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -39,83 +39,33 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff38abc4cfa3a2eb50db765cb717e260c7a8c179:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ed760c4749f654b824e5da7a8a1f1583c180968c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C069",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C071",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P0.d_F_last not > 0 (-1.9800); P3.d_A_inc not > 0 (-0.3066); P3.d_A_last not > 0 (-0.2000); P3.d_F_last not > 0 (-11.0700); coverage P0 seed0 5/10 < 8/10 (80%)",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ed760c4749f654b824e5da7a8a1f1583c180968c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T00:47:47Z",
+ "heartbeat_utc": "2026-12-27T00:49:47Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
-      "updated_utc": "2026-12-27T00:47:06Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
-      "updated_utc": "2026-12-27T00:47:06Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C069",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C071",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C069",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: P0.d_F_last not > 0 (-1.9800); P3.d_A_inc not > 0 (-0.3066); P3.d_A_last not > 0 (-0.2000); P3.d_F_last not > 0 (-11.0700); coverage P0 seed0 5/10 < 8/10 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-27T00:47:06Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C067_01_ed5156cf",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-27T00:47:06Z",
-    "candidate": "C069",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.29574603174603453,
-     "P0.d_A_last": 0.9199999999999982,
-     "P0.d_F_last": -1.9800000000000004,
-     "P3.d_A_inc": -0.30663702607162335,
-     "P3.d_A_last": -0.20000000000000018,
-     "P3.d_F_last": -11.070000000000002
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C066",
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -159,11 +109,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T00:48:11Z",
+ "last_updated_utc": "2026-12-27T00:50:10Z",
  "last_verified_evidence_commit": "bf68754db079f38b13ee1d30676b53039cfb4e5a",
  "last_verified_live_commit": "d590ed40eb6b2a54ab6eddceed09947dd55e1d9c",
  "last_verified_sync_commit": "bf68754db079f38b13ee1d30676b53039cfb4e5a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff38abc4cfa3a2eb50db765cb717e260c7a8c179:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ed760c4749f654b824e5da7a8a1f1583c180968c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -172,8 +122,8 @@
  "predecessor_run_id": "f60308520627495da46da350da5c5e87",
  "schema_version": 1,
  "snapshot_controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "snapshot_event_seq": 18593,
- "snapshot_seq": 2961,
+ "snapshot_event_seq": 18600,
+ "snapshot_seq": 2962,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

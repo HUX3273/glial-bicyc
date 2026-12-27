@@ -1,0 +1,36 @@
+{
+ "backbone_sha256": "eef0b925f2c0b31d6e185ba404dd0a3b0be8c1acb02fa7850e54cc939c652699",
+ "old_n": 90,
+ "readout_config": {
+  "GLIA_ASG_PROT": "0.08",
+  "GLIA_EVAL_HYBRID_EARLY_TASKS": "0",
+  "GLIA_EVAL_HYBRID_WEIGHT": "1.0",
+  "classes_in_tasks": [
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "lebt_active": true,
+  "task_offset": [
+   0,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100
+  ]
+ },
+ "task": 9
+}

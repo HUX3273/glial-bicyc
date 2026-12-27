@@ -1,0 +1,1052 @@
+{
+ "cells": {
+  "P0_0": {
+   "apg_batches_by_task": {},
+   "cell_remote_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/aea505e87162/200ep/P0_s0/attempt1/H6-RESET_s0_aea505e87162_0d81adeab69c_AR200ep_aea505e_P0_s0",
+   "events": {
+    "apg_s0.jsonl": {
+     "batch": 4000,
+     "epoch_end": 2000,
+     "h6_apg_separability": 9,
+     "h6_apg_support_refresh": 19,
+     "h6_c074_ttfc": 10,
+     "h6_c076_vmmp": 10,
+     "init": 1,
+     "task_boundary": 9,
+     "task_end": 10
+    },
+    "lebt_s0.jsonl": {
+     "<none>": 10
+    },
+    "pgq_eval_s0.jsonl": {
+     "<none>": 55
+    },
+    "pgq_s0.jsonl": {
+     "<none>": 19
+    }
+   },
+   "files": {
+    "apg_s0.jsonl": {
+     "events": {
+      "batch": 4000,
+      "epoch_end": 2000,
+      "h6_apg_separability": 9,
+      "h6_apg_support_refresh": 19,
+      "h6_c074_ttfc": 10,
+      "h6_c076_vmmp": 10,
+      "init": 1,
+      "task_boundary": 9,
+      "task_end": 10
+     },
+     "lines": 6068,
+     "size": 7575298
+    },
+    "diag_full/full_apg_spectrum.jsonl": {
+     "events": {
+      "apg_spectrum": 2380
+     },
+     "fields": {
+      "apg_spectrum": [
+       "K",
+       "P",
+       "P_delta_fro",
+       "apg_refreshed",
+       "batch",
+       "epoch",
+       "event",
+       "grad_cls_norm_after",
+       "grad_cls_norm_before",
+       "grad_distill_norm_after",
+       "grad_distill_norm_before",
+       "op_refresh_count",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 2380,
+     "size": 14442976
+    },
+    "diag_full/full_boundary_state.jsonl": {
+     "events": {
+      "boundary_state": 48
+     },
+     "fields": {
+      "boundary_state": [
+       "_vmmp_covs",
+       "_vmmp_eval_changed",
+       "_vmmp_eval_queries",
+       "_vmmp_eval_view_disagree",
+       "_vmmp_means",
+       "_vmmp_reported_changed",
+       "_vmmp_reported_disagree",
+       "_vmmp_reported_queries",
+       "apg_support",
+       "class_ca_states",
+       "class_counts",
+       "classes_in_tasks",
+       "covs",
+       "covs_inverted",
+       "covs_raw",
+       "event",
+       "lebt_active",
+       "lebt_ctl",
+       "lebt_scope",
+       "means",
+       "phase",
+       "task",
+       "task_offset",
+       "utc_epoch"
+      ]
+     },
+     "lines": 48,
+     "size": 4252197
+    },
+    "diag_full/full_optimizer_state.jsonl": {
+     "events": {
+      "optimizer_state": 2900
+     },
+     "fields": {
+      "optimizer_state": [
+       "batch",
+       "epoch",
+       "event",
+       "param_groups",
+       "scheduler_last_lr",
+       "state_buffers",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 2900,
+     "size": 11272848
+    },
+    "diag_full/r358_boundary.jsonl": {
+     "events": {
+      "<none>": 9
+     },
+     "fields": {
+      "<none>": [
+       "E_A",
+       "E_A_g",
+       "E_route_gap",
+       "P_A_effective_rank",
+       "P_A_eig_max",
+       "P_A_eig_min",
+       "P_A_fro",
+       "P_A_trace",
+       "R_atten_learned",
+       "R_atten_target",
+       "floor_A",
+       "k_act",
+       "learned_residual_energy",
+       "lebt_active",
+       "n_pairs",
+       "protocol",
+       "target_energy",
+       "task_1based",
+       "task_index"
+      ]
+     },
+     "lines": 9,
+     "size": 4476
+    },
+    "diag_full/stage_a.jsonl": {
+     "events": {
+      "stage_a_update": 1800
+     },
+     "fields": {
+      "stage_a_update": [
+       "batch",
+       "cls_loss_after",
+       "cls_loss_before",
+       "delta_cls_loss",
+       "delta_n_old_val",
+       "delta_old_mean_dist",
+       "delta_old_src0_margin",
+       "delta_old_src0_n",
+       "delta_old_src0_tag_acc",
+       "delta_old_src1_margin",
+       "delta_old_src1_n",
+       "delta_old_src1_tag_acc",
+       "delta_old_src2_margin",
+       "delta_old_src2_n",
+       "delta_old_src2_tag_acc",
+       "delta_old_src3_margin",
+       "delta_old_src3_n",
+       "delta_old_src3_tag_acc",
+       "delta_old_src4_margin",
+       "delta_old_src4_n",
+       "delta_old_src4_tag_acc",
+       "delta_old_src5_margin",
+       "delta_old_src5_n",
+       "delta_old_src5_tag_acc",
+       "delta_old_src6_margin",
+       "delta_old_src6_n",
+       "delta_old_src6_tag_acc",
+       "delta_old_src7_margin",
+       "delta_old_src7_n",
+       "delta_old_src7_tag_acc",
+       "delta_old_src8_margin",
+       "delta_old_src8_n",
+       "delta_old_src8_tag_acc",
+       "delta_old_val_margin",
+       "delta_old_val_tag_acc",
+       "delta_old_val_taw_acc",
+       "epoch",
+       "event",
+       "feature_batch_std",
+       "feature_drift",
+       "feature_norm",
+       "g_cos",
+       "g_dot",
+       "g_new_norm",
+       "g_old_norm",
+       "kd_loss_before",
+       "n_old_val",
+       "n_old_val_after",
+       "old_mean_min_dist",
+       "old_mean_min_dist_after",
+       "old_src0_margin",
+       "old_src0_margin_after",
+       "old_src0_n",
+       "old_src0_n_after",
+       "old_src0_tag_acc",
+       "old_src0_tag_acc_after",
+       "old_src1_margin",
+       "old_src1_margin_after",
+       "old_src1_n",
+       "old_src1_n_after",
+       "old_src1_tag_acc",
+       "old_src1_tag_acc_after",
+       "old_src2_margin",
+       "old_src2_margin_after",
+       "old_src2_n",
+       "old_src2_n_after",
+       "old_src2_tag_acc",
+       "old_src2_tag_acc_after",
+       "old_src3_margin",
+       "old_src3_margin_after",
+       "old_src3_n",
+       "old_src3_n_after",
+       "old_src3_tag_acc",
+       "old_src3_tag_acc_after",
+       "old_src4_margin",
+       "old_src4_margin_after",
+       "old_src4_n",
+       "old_src4_n_after",
+       "old_src4_tag_acc",
+       "old_src4_tag_acc_after",
+       "old_src5_margin",
+       "old_src5_margin_after",
+       "old_src5_n",
+       "old_src5_n_after",
+       "old_src5_tag_acc",
+       "old_src5_tag_acc_after",
+       "old_src6_margin",
+       "old_src6_margin_after",
+       "old_src6_n",
+       "old_src6_n_after",
+       "old_src6_tag_acc",
+       "old_src6_tag_acc_after",
+       "old_src7_margin",
+       "old_src7_margin_after",
+       "old_src7_n",
+       "old_src7_n_after",
+       "old_src7_tag_acc",
+       "old_src7_tag_acc_after",
+       "old_src8_margin",
+       "old_src8_margin_after",
+       "old_src8_n",
+       "old_src8_n_after",
+       "old_src8_tag_acc",
+       "old_src8_tag_acc_after",
+       "old_val_margin",
+       "old_val_margin_after",
+       "old_val_tag_acc",
+       "old_val_tag_acc_after",
+       "old_val_taw_acc",
+       "old_val_taw_acc_after",
+       "proj_coef",
+       "task"
+      ]
+     },
+     "lines": 1800,
+     "size": 4664927
+    },
+    "lebt_s0.jsonl": {
+     "events": {
+      "<none>": 10
+     },
+     "lines": 10,
+     "size": 10592
+    },
+    "pgq_eval_s0.jsonl": {
+     "events": {
+      "<none>": 55
+     },
+     "lines": 55,
+     "size": 103889
+    },
+    "pgq_s0.jsonl": {
+     "events": {
+      "<none>": 19
+     },
+     "lines": 19,
+     "size": 89846
+    }
+   },
+   "vmmp_events": 0
+  },
+  "P0_1": {
+   "apg_batches_by_task": {},
+   "cell_remote_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/aea505e87162/200ep/P0_s1/attempt1/H6-RESET_s1_aea505e87162_0d81adeab69c_AR200ep_aea505e_P0_s1",
+   "events": {
+    "apg_s1.jsonl": {
+     "batch": 4000,
+     "epoch_end": 2000,
+     "h6_apg_separability": 9,
+     "h6_apg_support_refresh": 19,
+     "h6_c074_ttfc": 10,
+     "h6_c076_vmmp": 10,
+     "init": 1,
+     "task_boundary": 9,
+     "task_end": 10
+    },
+    "lebt_s1.jsonl": {
+     "<none>": 10
+    },
+    "pgq_eval_s1.jsonl": {
+     "<none>": 55
+    },
+    "pgq_s1.jsonl": {
+     "<none>": 19
+    }
+   },
+   "files": {
+    "apg_s1.jsonl": {
+     "events": {
+      "batch": 4000,
+      "epoch_end": 2000,
+      "h6_apg_separability": 9,
+      "h6_apg_support_refresh": 19,
+      "h6_c074_ttfc": 10,
+      "h6_c076_vmmp": 10,
+      "init": 1,
+      "task_boundary": 9,
+      "task_end": 10
+     },
+     "lines": 6068,
+     "size": 7576479
+    },
+    "diag_full/full_apg_spectrum.jsonl": {
+     "events": {
+      "apg_spectrum": 2380
+     },
+     "fields": {
+      "apg_spectrum": [
+       "K",
+       "P",
+       "P_delta_fro",
+       "apg_refreshed",
+       "batch",
+       "epoch",
+       "event",
+       "grad_cls_norm_after",
+       "grad_cls_norm_before",
+       "grad_distill_norm_after",
+       "grad_distill_norm_before",
+       "op_refresh_count",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 2380,
+     "size": 14442135
+    },
+    "diag_full/full_boundary_state.jsonl": {
+     "events": {
+      "boundary_state": 48
+     },
+     "fields": {
+      "boundary_state": [
+       "_vmmp_covs",
+       "_vmmp_eval_changed",
+       "_vmmp_eval_queries",
+       "_vmmp_eval_view_disagree",
+       "_vmmp_means",
+       "_vmmp_reported_changed",
+       "_vmmp_reported_disagree",
+       "_vmmp_reported_queries",
+       "apg_support",
+       "class_ca_states",
+       "class_counts",
+       "classes_in_tasks",
+       "covs",
+       "covs_inverted",
+       "covs_raw",
+       "event",
+       "lebt_active",
+       "lebt_ctl",
+       "lebt_scope",
+       "means",
+       "phase",
+       "task",
+       "task_offset",
+       "utc_epoch"
+      ]
+     },
+     "lines": 48,
+     "size": 4255293
+    },
+    "diag_full/full_optimizer_state.jsonl": {
+     "events": {
+      "optimizer_state": 2900
+     },
+     "fields": {
+      "optimizer_state": [
+       "batch",
+       "epoch",
+       "event",
+       "param_groups",
+       "scheduler_last_lr",
+       "state_buffers",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 2900,
+     "size": 11272286
+    },
+    "diag_full/r358_boundary.jsonl": {
+     "events": {
+      "<none>": 9
+     },
+     "fields": {
+      "<none>": [
+       "E_A",
+       "E_A_g",
+       "E_route_gap",
+       "P_A_effective_rank",
+       "P_A_eig_max",
+       "P_A_eig_min",
+       "P_A_fro",
+       "P_A_trace",
+       "R_atten_learned",
+       "R_atten_target",
+       "floor_A",
+       "k_act",
+       "learned_residual_energy",
+       "lebt_active",
+       "n_pairs",
+       "protocol",
+       "target_energy",
+       "task_1based",
+       "task_index"
+      ]
+     },
+     "lines": 9,
+     "size": 4477
+    },
+    "diag_full/stage_a.jsonl": {
+     "events": {
+      "stage_a_update": 1800
+     },
+     "fields": {
+      "stage_a_update": [
+       "batch",
+       "cls_loss_after",
+       "cls_loss_before",
+       "delta_cls_loss",
+       "delta_n_old_val",
+       "delta_old_mean_dist",
+       "delta_old_src0_margin",
+       "delta_old_src0_n",
+       "delta_old_src0_tag_acc",
+       "delta_old_src1_margin",
+       "delta_old_src1_n",
+       "delta_old_src1_tag_acc",
+       "delta_old_src2_margin",
+       "delta_old_src2_n",
+       "delta_old_src2_tag_acc",
+       "delta_old_src3_margin",
+       "delta_old_src3_n",
+       "delta_old_src3_tag_acc",
+       "delta_old_src4_margin",
+       "delta_old_src4_n",
+       "delta_old_src4_tag_acc",
+       "delta_old_src5_margin",
+       "delta_old_src5_n",
+       "delta_old_src5_tag_acc",
+       "delta_old_src6_margin",
+       "delta_old_src6_n",
+       "delta_old_src6_tag_acc",
+       "delta_old_src7_margin",
+       "delta_old_src7_n",
+       "delta_old_src7_tag_acc",
+       "delta_old_src8_margin",
+       "delta_old_src8_n",
+       "delta_old_src8_tag_acc",
+       "delta_old_val_margin",
+       "delta_old_val_tag_acc",
+       "delta_old_val_taw_acc",
+       "epoch",
+       "event",
+       "feature_batch_std",
+       "feature_drift",
+       "feature_norm",
+       "g_cos",
+       "g_dot",
+       "g_new_norm",
+       "g_old_norm",
+       "kd_loss_before",
+       "n_old_val",
+       "n_old_val_after",
+       "old_mean_min_dist",
+       "old_mean_min_dist_after",
+       "old_src0_margin",
+       "old_src0_margin_after",
+       "old_src0_n",
+       "old_src0_n_after",
+       "old_src0_tag_acc",
+       "old_src0_tag_acc_after",
+       "old_src1_margin",
+       "old_src1_margin_after",
+       "old_src1_n",
+       "old_src1_n_after",
+       "old_src1_tag_acc",
+       "old_src1_tag_acc_after",
+       "old_src2_margin",
+       "old_src2_margin_after",
+       "old_src2_n",
+       "old_src2_n_after",
+       "old_src2_tag_acc",
+       "old_src2_tag_acc_after",
+       "old_src3_margin",
+       "old_src3_margin_after",
+       "old_src3_n",
+       "old_src3_n_after",
+       "old_src3_tag_acc",
+       "old_src3_tag_acc_after",
+       "old_src4_margin",
+       "old_src4_margin_after",
+       "old_src4_n",
+       "old_src4_n_after",
+       "old_src4_tag_acc",
+       "old_src4_tag_acc_after",
+       "old_src5_margin",
+       "old_src5_margin_after",
+       "old_src5_n",
+       "old_src5_n_after",
+       "old_src5_tag_acc",
+       "old_src5_tag_acc_after",
+       "old_src6_margin",
+       "old_src6_margin_after",
+       "old_src6_n",
+       "old_src6_n_after",
+       "old_src6_tag_acc",
+       "old_src6_tag_acc_after",
+       "old_src7_margin",
+       "old_src7_margin_after",
+       "old_src7_n",
+       "old_src7_n_after",
+       "old_src7_tag_acc",
+       "old_src7_tag_acc_after",
+       "old_src8_margin",
+       "old_src8_margin_after",
+       "old_src8_n",
+       "old_src8_n_after",
+       "old_src8_tag_acc",
+       "old_src8_tag_acc_after",
+       "old_val_margin",
+       "old_val_margin_after",
+       "old_val_tag_acc",
+       "old_val_tag_acc_after",
+       "old_val_taw_acc",
+       "old_val_taw_acc_after",
+       "proj_coef",
+       "task"
+      ]
+     },
+     "lines": 1800,
+     "size": 4690724
+    },
+    "lebt_s1.jsonl": {
+     "events": {
+      "<none>": 10
+     },
+     "lines": 10,
+     "size": 10638
+    },
+    "pgq_eval_s1.jsonl": {
+     "events": {
+      "<none>": 55
+     },
+     "lines": 55,
+     "size": 103824
+    },
+    "pgq_s1.jsonl": {
+     "events": {
+      "<none>": 19
+     },
+     "lines": 19,
+     "size": 89847
+    }
+   },
+   "vmmp_events": 0
+  },
+  "P3_0": {
+   "apg_batches_by_task": {},
+   "cell_remote_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/aea505e87162/200ep/P3_s0/attempt1/H6-RESET_s0_aea505e87162_0d81adeab69c_AR200ep_aea505e_P3_s0",
+   "events": {
+    "apg_s0.jsonl": {
+     "batch": 8000,
+     "epoch_end": 4000,
+     "h6_apg_separability": 19,
+     "h6_apg_support_refresh": 39,
+     "h6_c074_ttfc": 20,
+     "h6_c076_vmmp": 20,
+     "init": 1,
+     "task_boundary": 19,
+     "task_end": 20
+    },
+    "lebt_s0.jsonl": {
+     "<none>": 20
+    },
+    "pgq_eval_s0.jsonl": {
+     "<none>": 210
+    },
+    "pgq_s0.jsonl": {
+     "<none>": 39
+    }
+   },
+   "files": {
+    "apg_s0.jsonl": {
+     "events": {
+      "batch": 8000,
+      "epoch_end": 4000,
+      "h6_apg_separability": 19,
+      "h6_apg_support_refresh": 39,
+      "h6_c074_ttfc": 20,
+      "h6_c076_vmmp": 20,
+      "init": 1,
+      "task_boundary": 19,
+      "task_end": 20
+     },
+     "lines": 12138,
+     "size": 15260641
+    },
+    "diag_full/full_apg_spectrum.jsonl": {
+     "events": {
+      "apg_spectrum": 4860
+     },
+     "fields": {
+      "apg_spectrum": [
+       "K",
+       "P",
+       "P_delta_fro",
+       "apg_refreshed",
+       "batch",
+       "epoch",
+       "event",
+       "grad_cls_norm_after",
+       "grad_cls_norm_before",
+       "grad_distill_norm_after",
+       "grad_distill_norm_before",
+       "op_refresh_count",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 4860,
+     "size": 29563858
+    },
+    "diag_full/full_boundary_state.jsonl": {
+     "events": {
+      "boundary_state": 68
+     },
+     "fields": {
+      "boundary_state": [
+       "_vmmp_covs",
+       "_vmmp_eval_changed",
+       "_vmmp_eval_queries",
+       "_vmmp_eval_view_disagree",
+       "_vmmp_means",
+       "_vmmp_reported_changed",
+       "_vmmp_reported_disagree",
+       "_vmmp_reported_queries",
+       "apg_support",
+       "class_ca_states",
+       "class_counts",
+       "classes_in_tasks",
+       "covs",
+       "covs_inverted",
+       "covs_raw",
+       "event",
+       "lebt_active",
+       "lebt_ctl",
+       "lebt_scope",
+       "means",
+       "phase",
+       "task",
+       "task_offset",
+       "utc_epoch"
+      ]
+     },
+     "lines": 68,
+     "size": 2503740
+    },
+    "diag_full/full_optimizer_state.jsonl": {
+     "events": {
+      "optimizer_state": 5900
+     },
+     "fields": {
+      "optimizer_state": [
+       "batch",
+       "epoch",
+       "event",
+       "param_groups",
+       "scheduler_last_lr",
+       "state_buffers",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 5900,
+     "size": 22762493
+    },
+    "diag_full/r358_boundary.jsonl": {
+     "events": {
+      "<none>": 19
+     },
+     "fields": {
+      "<none>": [
+       "E_A",
+       "E_A_g",
+       "E_route_gap",
+       "P_A_effective_rank",
+       "P_A_eig_max",
+       "P_A_eig_min",
+       "P_A_fro",
+       "P_A_trace",
+       "R_atten_learned",
+       "R_atten_target",
+       "floor_A",
+       "k_act",
+       "learned_residual_energy",
+       "lebt_active",
+       "n_pairs",
+       "protocol",
+       "target_energy",
+       "task_1based",
+       "task_index"
+      ]
+     },
+     "lines": 19,
+     "size": 9948
+    },
+    "diag_full/stage_a.jsonl": {
+     "events": {
+      "stage_a_update": 3800
+     },
+     "fields": {
+      "stage_a_update": [
+       "batch",
+       "cls_loss_after",
+       "cls_loss_before",
+       "delta_cls_loss",
+       "delta_n_old_val",
+       "delta_old_mean_dist",
+       "delta_old_src0_margin",
+       "delta_old_src0_n",
+       "delta_old_src0_tag_acc",
+       "delta_old_val_margin",
+       "delta_old_val_tag_acc",
+       "delta_old_val_taw_acc",
+       "epoch",
+       "event",
+       "feature_batch_std",
+       "feature_drift",
+       "feature_norm",
+       "g_cos",
+       "g_dot",
+       "g_new_norm",
+       "g_old_norm",
+       "kd_loss_before",
+       "n_old_val",
+       "n_old_val_after",
+       "old_mean_min_dist",
+       "old_mean_min_dist_after",
+       "old_src0_margin",
+       "old_src0_margin_after",
+       "old_src0_n",
+       "old_src0_n_after",
+       "old_src0_tag_acc",
+       "old_src0_tag_acc_after",
+       "old_val_margin",
+       "old_val_margin_after",
+       "old_val_tag_acc",
+       "old_val_tag_acc_after",
+       "old_val_taw_acc",
+       "old_val_taw_acc_after",
+       "proj_coef",
+       "task"
+      ]
+     },
+     "lines": 3800,
+     "size": 5100258
+    },
+    "lebt_s0.jsonl": {
+     "events": {
+      "<none>": 20
+     },
+     "lines": 20,
+     "size": 23336
+    },
+    "pgq_eval_s0.jsonl": {
+     "events": {
+      "<none>": 210
+     },
+     "lines": 210,
+     "size": 279947
+    },
+    "pgq_s0.jsonl": {
+     "events": {
+      "<none>": 39
+     },
+     "lines": 39,
+     "size": 180602
+    }
+   },
+   "vmmp_events": 0
+  },
+  "P3_1": {
+   "apg_batches_by_task": {},
+   "cell_remote_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/aea505e87162/200ep/P3_s1/attempt1/H6-RESET_s1_aea505e87162_0d81adeab69c_AR200ep_aea505e_P3_s1",
+   "events": {
+    "apg_s1.jsonl": {
+     "batch": 8000,
+     "epoch_end": 4000,
+     "h6_apg_separability": 19,
+     "h6_apg_support_refresh": 39,
+     "h6_c074_ttfc": 20,
+     "h6_c076_vmmp": 20,
+     "init": 1,
+     "task_boundary": 19,
+     "task_end": 20
+    },
+    "lebt_s1.jsonl": {
+     "<none>": 20
+    },
+    "pgq_eval_s1.jsonl": {
+     "<none>": 210
+    },
+    "pgq_s1.jsonl": {
+     "<none>": 39
+    }
+   },
+   "files": {
+    "apg_s1.jsonl": {
+     "events": {
+      "batch": 8000,
+      "epoch_end": 4000,
+      "h6_apg_separability": 19,
+      "h6_apg_support_refresh": 39,
+      "h6_c074_ttfc": 20,
+      "h6_c076_vmmp": 20,
+      "init": 1,
+      "task_boundary": 19,
+      "task_end": 20
+     },
+     "lines": 12138,
+     "size": 15258566
+    },
+    "diag_full/full_apg_spectrum.jsonl": {
+     "events": {
+      "apg_spectrum": 4860
+     },
+     "fields": {
+      "apg_spectrum": [
+       "K",
+       "P",
+       "P_delta_fro",
+       "apg_refreshed",
+       "batch",
+       "epoch",
+       "event",
+       "grad_cls_norm_after",
+       "grad_cls_norm_before",
+       "grad_distill_norm_after",
+       "grad_distill_norm_before",
+       "op_refresh_count",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 4860,
+     "size": 29565394
+    },
+    "diag_full/full_boundary_state.jsonl": {
+     "events": {
+      "boundary_state": 68
+     },
+     "fields": {
+      "boundary_state": [
+       "_vmmp_covs",
+       "_vmmp_eval_changed",
+       "_vmmp_eval_queries",
+       "_vmmp_eval_view_disagree",
+       "_vmmp_means",
+       "_vmmp_reported_changed",
+       "_vmmp_reported_disagree",
+       "_vmmp_reported_queries",
+       "apg_support",
+       "class_ca_states",
+       "class_counts",
+       "classes_in_tasks",
+       "covs",
+       "covs_inverted",
+       "covs_raw",
+       "event",
+       "lebt_active",
+       "lebt_ctl",
+       "lebt_scope",
+       "means",
+       "phase",
+       "task",
+       "task_offset",
+       "utc_epoch"
+      ]
+     },
+     "lines": 68,
+     "size": 2502819
+    },
+    "diag_full/full_optimizer_state.jsonl": {
+     "events": {
+      "optimizer_state": 5900
+     },
+     "fields": {
+      "optimizer_state": [
+       "batch",
+       "epoch",
+       "event",
+       "param_groups",
+       "scheduler_last_lr",
+       "state_buffers",
+       "task",
+       "utc_epoch"
+      ]
+     },
+     "lines": 5900,
+     "size": 22760748
+    },
+    "diag_full/r358_boundary.jsonl": {
+     "events": {
+      "<none>": 19
+     },
+     "fields": {
+      "<none>": [
+       "E_A",
+       "E_A_g",
+       "E_route_gap",
+       "P_A_effective_rank",
+       "P_A_eig_max",
+       "P_A_eig_min",
+       "P_A_fro",
+       "P_A_trace",
+       "R_atten_learned",
+       "R_atten_target",
+       "floor_A",
+       "k_act",
+       "learned_residual_energy",
+       "lebt_active",
+       "n_pairs",
+       "protocol",
+       "target_energy",
+       "task_1based",
+       "task_index"
+      ]
+     },
+     "lines": 19,
+     "size": 9952
+    },
+    "diag_full/stage_a.jsonl": {
+     "events": {
+      "stage_a_update": 3800
+     },
+     "fields": {
+      "stage_a_update": [
+       "batch",
+       "cls_loss_after",
+       "cls_loss_before",
+       "delta_cls_loss",
+       "delta_n_old_val",
+       "delta_old_mean_dist",
+       "delta_old_src0_margin",
+       "delta_old_src0_n",
+       "delta_old_src0_tag_acc",
+       "delta_old_val_margin",
+       "delta_old_val_tag_acc",
+       "delta_old_val_taw_acc",
+       "epoch",
+       "event",
+       "feature_batch_std",
+       "feature_drift",
+       "feature_norm",
+       "g_cos",
+       "g_dot",
+       "g_new_norm",
+       "g_old_norm",
+       "kd_loss_before",
+       "n_old_val",
+       "n_old_val_after",
+       "old_mean_min_dist",
+       "old_mean_min_dist_after",
+       "old_src0_margin",
+       "old_src0_margin_after",
+       "old_src0_n",
+       "old_src0_n_after",
+       "old_src0_tag_acc",
+       "old_src0_tag_acc_after",
+       "old_val_margin",
+       "old_val_margin_after",
+       "old_val_tag_acc",
+       "old_val_tag_acc_after",
+       "old_val_taw_acc",
+       "old_val_taw_acc_after",
+       "proj_coef",
+       "task"
+      ]
+     },
+     "lines": 3800,
+     "size": 5133385
+    },
+    "lebt_s1.jsonl": {
+     "events": {
+      "<none>": 20
+     },
+     "lines": 20,
+     "size": 23355
+    },
+    "pgq_eval_s1.jsonl": {
+     "events": {
+      "<none>": 210
+     },
+     "lines": 210,
+     "size": 279776
+    },
+    "pgq_s1.jsonl": {
+     "events": {
+      "<none>": 39
+     },
+     "lines": 39,
+     "size": 180568
+    }
+   },
+   "vmmp_events": 0
+  }
+ },
+ "generated_utc": "2026-12-27T18:19:06Z",
+ "missing_field_inventory": [
+  "(none required: full K/P spectra, CE/KD conflict, LEBT/Gaussian/VMMP boundary states, optimizer/LR state and R359 boundary tensors are all captured; raw .pt tensors retained on server, manifest in boundary_tensor_manifest.json)"
+ ]
+}

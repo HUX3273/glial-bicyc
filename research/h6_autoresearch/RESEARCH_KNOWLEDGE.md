@@ -40,19 +40,21 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C067 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed sibling pair C067 (FATD, teacher train-mode frame re-parameterisation) and C068 (IWO, deterministic identity-structured companion warm start); both C015-parent, 10ep seed0 v3_strict, ALGORITHM_GATE_FAILED with valid canonical acc_tag matrices (not runtime crashes). C067 removed the train/eval BatchNorm frame-offset component from t"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C069 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed sibling pair C069 (TRD: boundary transport-write centroid translation gauge) and C070 (GACC: gauge-fixed angular cycle closure at the boundary A-refit); both C015-parent, 10ep seed0 v3_strict, ALGORITHM_GATE_FAILED with valid canonical matrices (not runtime crashes). C069 failed hard: P0 +0.92/+0.296/-1.98 coverage 5/10, P3 -0.20/-"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C045 (bypass-detached D_g) 10ep: P0 +1.70/+0.526/+1.14 coverage 9/10; P3 +1.62/+0.956/-1.00 coverage 14/20. [ref: C054 10ep]
-- C068 (IWO) 10ep seed0: P0.d_F_last not > 0 (-6.2800), P3.d_F_last not > 0 (-14.2200), coverage P0 7/10 < 8/10, coverage P3 9/20 < 16/20; gate verdict ALGORITHM_GATE_FAILED (sibling failure summary; the A_last/A_inc values are not in the provided task summary). [ref: C067 10ep]
+- 没有 C007 200ep 结果，也没有 10ep/30ep seed1 结果；不能把这些结果描述为跨种子稳健性或统计显著性证据。 [ref: C007 30ep]
 - C015 parent 10ep seed0: P0 +1.44/+0.469/+1.73, coverage 8/10; P3 +1.94/+0.909/+0.74, coverage 16/20; C015 30ep seed0 FAILED: P0 +0.02/+0.268/-0.43, coverage 5/10; P3 +1.35/+0.346/+0.28, coverage 13/20. [ref: C067 10ep]
-- Canonical H6-AR readout: run_h6_reset.patch_eval_official routes lebt_active eval to bicyc.Appr.eval; diff = F.normalize(features) - F.normalize(self.means) with covs_inverted = inv(norm_cov(shrink_cov(covs, 3))) computed once per task-end in train_loop; norm_cov is a correlation normalisation and shrink_cov(cov, 3) = cov + 3*mean(diag)*I + 1e-8 I. [ref: C067 10ep]
-- Boundary adapter refit (_adapt_routed): MSE(A_g(z_old), z_new) + alpha*loss_ac + ridge-affine support anchor with weight n_centres/n_pairs (~0.01-0.04); the joint objective's cycle terms (lambda_cycle = 2.0) are dropped at the boundary refit; the state write is mu_new = mean(A_g(QMC cloud)), cov_new = cov(A_g(QMC cloud)). [ref: C067 10ep]
-- Immutable dtaw/dgap decomposition (archives C058/C059/C064): 10ep P0 mean dtaw +2.35 vs dgap -0.91; 10ep P3 mean dtaw +3.98 vs dgap -2.04 (P3 t8 +13.6/-14.4, t19 +11.0/-13.6): H6-AR wins within-task but loses the cross-task decision competition. [ref: C067 10ep]
 - The same thin cells fail under every C016-C068 mechanism: P0 t1 (0.0 tie)/t5/t7/t8/t9; P3 t5/t8/t11/t13/t14/t19. [ref: C067 10ep]
 - C058 (OSCC) crashed deterministically (CANDIDATE_RUNTIME_ERROR): raw-coordinate cycle-closure penalty on Gaussian probes inflated scales (lebt_old_sig_trace 330,923.8 vs C015 761.9; Cholesky non-PD at t7); no canonical metrics exist (evidence_scope none_crashed). [ref: C067 10ep]
+- C069 10ep seed0 v3_strict: P0 d_A_last +0.92, d_A_inc +0.296, d_F_last -1.98, coverage 5/10; P3 d_A_last -0.20, d_A_inc -0.307, d_F_last -11.07, coverage 6/20; gate reasons include P0.d_F_last <= 0, P3 d_A_inc/d_A_last/d_F_last <= 0 and coverage shortfalls. [ref: C069 10ep]
+- C070 10ep seed0 v3_strict: P0 +1.31/+0.421/+1.35 coverage 6/10; P3 +1.59/+0.785/+0.04 coverage 14/20; gate reasons are coverage only (all six signed deltas positive, P3 d_F_last only +0.04). [ref: C069 10ep]
+- C015 parent 10ep seed0: P0 +1.44/+0.469/+1.73 coverage 8/10; P3 +1.94/+0.909/+0.74 coverage 16/20; terminal thin cells P0 t5 -0.3, t9 -2.0 and P3 t8 -0.8, t13 -2.0, t14 -2.4, t19 -2.6. [ref: C069 10ep]
+- Canonical H6-AR readout is bicyc.Appr.eval on L2-normalised features and means with covs_inverted = inv(norm_cov(sym(shrink_cov(covs, 3)))) built once per task-end in train_loop; the LEBT raw readout (_evaluate_raw_gate) is not the canonical path. [ref: C069 10ep]
+- C035/C036 10ep results equal the C015 parent vector [1.44, 0.47, 1.73, 1.94, 0.91, 0.74] bit-for-bit because they modified only the non-canonical raw readout buffer. [ref: C069 10ep]
+- diag_counts emitted by the harness contains only the four keys {pgq, pgq_eval, lebt, apg}; activation_counts in H6_MECHANISM_EVIDENCE must be a subset of these keys (C040 resume lesson). [ref: C069 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -60,44 +62,43 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
-- 9 [ref: C039 10ep]
-- C067 FATD hypothesis (the persistent LEBT-era acquisition deficit is caused by the train/eval BatchNorm frame-offset component of the routed anchor z_old = old_model(images); re-expressing the same frozen teacher under the student's train-mode batch-statistic regime removes it and recovers acquisition without weakening retention) is falsified at 10ep seed0 ... [ref: C067 10ep]
-- C068 IWO hypothesis (the random-direction amplification of the freshly initialised companion MLPs at task onset taxes acquisition; a deterministic identity-structured warm start removes it) is falsified at 10ep seed0 v3_strict: P0 d_F_last -6.28 and P3 d_F_last -14.22 (retention collapsed on both protocols), coverage 7/10 and 9/20. [ref: C067 10ep]
-- The shared implicit assumption that the LEBT-era acquisition deficit is a pure anchor-error term removable without touching the retention balance is not supported: both C067 (frame-offset removal) and C068 (init transient removal) degraded P3/retention relative to the C015 parent. [ref: C067 10ep]
-- C067 FATD was wired into every routed task by design (its telemetry contract requires fatd_calls > 0 with non-zero offset norm and restored BN state on every routed task) and ran to valid canonical matrices, yet P3 coverage fell to 10/20 and P3 d_F_last went negative: removing the frame-offset component did not lift the thin cells and hurt the P3 balance. ... [ref: C067 10ep]
-- C068 IWO was wired on every task birth by design (identity-structured companion operators) and ran to valid canonical matrices, yet forgetting worsened catastrophically (P0 -6.28, P3 -14.22): the random companion init transient is not a removable acquisition tax. [ref: C067 10ep]
+- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
+- C040 的 activation_counts 只声明通用 apg/pgq，effect_counters={}；通用行数无法区分父机制和 C040 自身贡献，后续候选必须提供独立的结构化边界/任务记录。 [ref: C040 10ep]
 - The inherited C015 mechanisms (APG support-refresh prior, amap separability gate, affine support anchor weight ~0.01-0.04) stayed active in both siblings without preventing the coverage failures. [ref: C067 10ep]
+- C069 TRD hypothesis (the A_g-vs-affine-teacher centroid discrepancy is a pure per-hop additive translation bias removable by subtracting delta from the transport write) is falsified at 10ep seed0: P0 +0.92/+0.296/-1.98 cov 5/10, P3 -0.20/-0.307/-11.07 cov 6/20; the correction changed late cells massively (P0 t8/t9 +6.6/+6.5, P3 t18/t19 +21.0/+13.0) and ... [ref: C069 10ep]
+- C070 GACC hypothesis (a scale-free angular cycle closure mean_c[1 - cos(D_g(A_g(mu_c)), mu_c)] at the boundary A-refit pins transported prototype directions and lifts the thin cells) is not supported at 10ep seed0: all six deltas positive but coverage 6/10 and 14/20 (P0 t1/t7/t5 and P3 t5/t11/t10/t19 degrade by 0.4-1.6 pp). [ref: C069 10ep]
+- The shared implication that a boundary-write or boundary-refit constraint on the old-class support is the binding coverage lever for the C015 lineage is not supported: C058 (crash), C059 (Gram shape), C069 (translation) and C070 (angular cycle) all failed to hold coverage at the parent level. [ref: C069 10ep]
+- C070 GACC was wired into every routed task's boundary refit with the frozen routed distiller and the lambda_cycle/lambda_bi dose and ran to valid canonical matrices, yet produced near-parent deltas with coverage 6/10 / 14/20: the angular closure did not convert into coverage. [ref: C069 10ep]
+- C069 TRD was active on every routed boundary and strongly shifted prototype means, yet its net effect was harmful on P3 (d_F_last -11.07): the measured A_g-vs-teacher centroid discrepancy carries decision-relevant signal rather than a removable bias. [ref: C069 10ep]
 
 ## Cross-experiment lessons
-- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- Dropping the radial component of the old-class basis (C062) trades P3 for P0 (P0 9/10, P3 12/20); protocol-generic fixes must not privilege one protocol's geometry. [ref: C061 10ep]
-- After C063-C068, every anchor-side, frame-side, init-side and gradient-direction channel is falsified; the canonical readout is L2-normalised and correlation-normalised (prototype directions are the consumed coordinate), and the only remaining un-intervened state-side object is the boundary transport write geometry itself (C069: centroid translation gauge ... [ref: C067 10ep]
-- A deterministic runtime crash is not a falsified hypothesis (section 5B): C058's raw-norm cycle penalty failed by radial inflation (trace 435x, Cholesky non-PD), so the angular, exactly scale-free form (C070) is the legitimate root-cause-fixed re-run rather than a new dose of the same penalty. [ref: C067 10ep]
+- **R368 clean foundation:** QMC-GC + C003 class-centre discriminative LEBT basis + native H6 APG ON, registered as H6-AR. It is the clean source identity; do not silently substitute SGCP/ODGP/SBGCP/C019 trees or infer source identity from a PR title. Its 10ep signal was mixed: P0 A_last/A_inc/F_last deltas +1.330/+0.372/+1.290, coverage 8/10; P3 ... [ref: legacy baseline/R3xx synthesis]
 - Always read the per-task terminal delta vector and the dtaw/dgap decomposition, not only the six aggregate signed deltas (repeatedly six positive deltas coexist with coverage 6-7/10 and 13-15/20). [ref: C067 10ep]
+- A boundary-refit constraint that keeps all six aggregate deltas positive (C070) can still lose coverage (6/10, 14/20): with the parent at exactly 8/10 and 16/20, coverage is the binding gate and any +-1-2 pp shift on a thin cell decides it. [ref: C069 10ep]
+- Readout-only candidates do not perturb the deterministic training trajectory; C035/C036 appeared to pass 10ep only because they were inert on the canonical readout (they modified _evaluate_raw_gate, not bicyc.Appr.eval). The canonical discriminant itself is still largely untested territory. [ref: C069 10ep]
+- The Gaussian discriminant used by the canonical readout is the quadratic form d_c = (u-m_c)^T P_c (u-m_c) only: both the heteroscedastic normaliser log det C_c and the arbitrary additive origin of the L2 normalisation are unaddressed and each is a parameter-free, measurable, readout-only hypothesis. [ref: C069 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- Which per-task margins are irreducible single-seed noise versus systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail across all candidates? [ref: C064 10ep]
-- Does the scale-free angular cycle closure reduce the per-hop angular drift of transported prototype directions without reviving C058's radial inflation? (C070 h6_c070_gacc telemetry: gacc_calls, gacc_ang_before/after, gacc_probe_norm_ratio_before/after, gacc_old_trace_ratio_mean.) [ref: C067 10ep]
-- Which per-task margins are irreducible single-seed noise vs systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail across all candidates? [ref: C067 10ep]
-- If both boundary-write candidates fail the 10ep coverage screen, is the remaining cross-task competition deficit driven by the feature-side geometry (backbone drift across tasks) rather than the stored-prototype state? [ref: C067 10ep]
+- How to measure composition error of Gaussian transport chains directly (optimizer continuity vs transport composition vs expressive basis)? [ref: legacy baseline/R3xx synthesis]
+- Are the stored class correlation determinants log det C_c systematically different between the newborn cohort and the transported old cohort, and does completing the discriminant (C071) change thin-cell decisions? [ref: C069 10ep]
+- Does the stored prototype cloud carry a large common mean direction (mcc_center_rel close to 1) and is the resulting angular compression (pair cosine gap) the binding constraint on the thin cells (C072)? [ref: C069 10ep]
+- Which per-task margins are irreducible single-seed noise versus systematic: why do P0 t5/t9 and P3 t8/t13/t14/t19 fail across all candidates? [ref: C069 10ep]
+- If both readout completions fail, is the remaining cross-task competition deficit caused by prototype transport error (direction drift of the stored means) rather than by readout geometry or training dynamics? [ref: C069 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
+- 不要只以 30ep 覆盖达标推断 200ep 终验。 [ref: C008 200ep]
 - Do not repeat C061's U_new:=U_old reciprocal routing basis or C062's unit-sphere class-centre scatter basis for U_old. [ref: C061 10ep]
-- Do not repeat the exhausted families (LEBT basis/mask edits, APG projector/exposure edits, transport moment-closure/covariance edits, readout precision edits, boundary-adapter optimizer/momentum carry, affine anchor reparameterisations or dose/geometry, gradient-conflict projection, parameter anchors, epoch ramps, student BN estimator) without a materially ... [ref: C067 10ep]
-- Do not revive C058's raw-coordinate cycle-closure penalty on Gaussian probes (radial inflation crash); the angular, exactly scale-free form (C070) is the only admissible re-visit. [ref: C067 10ep]
-- Do not describe single-seed 10ep screening as cross-seed robustness; do not run seeds 2/3 or extra budgets; do not treat six positive deltas or module activation as coverage success. [ref: C067 10ep]
-- Do not add task-index/protocol-literal branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF files, run Worker GPU training, or push Worker branches to GitHub. [ref: C067 10ep]
+- Do not repeat C069 boundary transport-write centroid subtraction or C070 angular cycle closure / C058 raw-coordinate cycle penalty on the old-class support: both failed the 10ep coverage screen (C069 P0 5/10 P3 6/20, d_F_last -11.07 on P3; C070 6/10, 14/20). [ref: C069 10ep]
+- Do not repeat readout metric-matrix edits (C046 precision trace equalisation, C054 tangent projection, C043 pooled correlation) or LEBT-raw-readout-only edits that never reach the canonical acc_tag path (C035/C036). [ref: C069 10ep]
+- Do not treat six positive aggregate deltas as coverage success or module activation as benefit; always read the per-task terminal delta vector and the dtaw/dgap decomposition. [ref: C069 10ep]
+- Do not describe single-seed 10ep screening as cross-seed robustness; do not run extra seeds, Worker GPU training, or push branches to GitHub; do not modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF files. [ref: C069 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C057 -> knowledge_archive/C057.md
-- C058 -> knowledge_archive/C058.md
 - C059 -> knowledge_archive/C059.md
 - C060 -> knowledge_archive/C060.md
 - C061 -> knowledge_archive/C061.md
@@ -108,3 +109,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C066 -> knowledge_archive/C066.md
 - C067 -> knowledge_archive/C067.md
 - C068 -> knowledge_archive/C068.md
+- C069 -> knowledge_archive/C069.md
+- C070 -> knowledge_archive/C070.md

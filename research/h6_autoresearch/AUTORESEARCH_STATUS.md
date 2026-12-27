@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T19:12:21Z
+Generated (snapshot): 2026-12-27T19:13:56Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-27T19:12:21Z
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T19:11:56Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T19:13:26Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git afb59ac1ba3291bc137875bdf086c3da92955d80:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e238636faa73cceaf940fd16ac534a5b71f52e17:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git afb59ac1ba3291bc137875bdf086c3da92955d80:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e238636faa73cceaf940fd16ac534a5b71f52e17:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
  |
 
 ## Current candidate & experiment
@@ -174,11 +174,10 @@ Generated (snapshot): 2026-12-27T19:12:21Z
 | D0093 | 2026-12-27T17:54:46Z | C084 | 10ep | ALGORITHM_GATE_FAILED | 5 | `90a4610775dc` |
 | D0094 | 2026-12-27T17:56:28Z | C083 | 10ep | ALGORITHM_GATE_FAILED | 5 | `48e1b771d3ca` |
 
-## Latest events (last 12 of 4730)
+## Latest events (last 12 of 4731)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19152 | 2026-12-27T17:56:28Z | CANDIDATE_ARCHIVED | C083 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19153 | 2026-12-27T17:56:31Z | STATE_TRANSITION | C083 | 10ep | None | DESIGNING_CANDIDATE |
 | 19154 | 2026-12-27T17:56:31Z | STATE_TRANSITION | C083 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 19155 | 2026-12-27T17:56:31Z | CANDIDATE_CREATED | C085 | 10ep | None | created |
@@ -190,6 +189,7 @@ Generated (snapshot): 2026-12-27T19:12:21Z
 | 19161 | 2026-12-27T18:29:02Z | RESEARCH_MEMORY_SYNC_PENDING | C085 | 10ep | None | SYNC_PENDING |
 | 19162 | 2026-12-27T18:43:59Z | RESEARCH_MEMORY_SYNC_PENDING | C085 | 10ep | None | SYNC_PENDING |
 | 19163 | 2026-12-27T18:59:01Z | RESEARCH_MEMORY_SYNC_PENDING | C085 | 10ep | None | SYNC_PENDING |
+| 19164 | 2026-12-27T19:14:00Z | RESEARCH_MEMORY_SYNC_PENDING | C085 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

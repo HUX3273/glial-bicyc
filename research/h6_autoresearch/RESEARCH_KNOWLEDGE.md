@@ -12,23 +12,23 @@
 - C078 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 - C079 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C080 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C081 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C082 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C081 [stage10_running|-] sha=b95457ee4e68 | 因果: The mismatch between the anchor's Euclidean metric and the | 干预: Training-time new-to-old distillation anchor inside bicyc_lebt | 变化: L_new2old = mean e^2 -> (S / tr P_D) * mean e^T 
+- C082 [stage10_running|-] sha=f51e37762ae0 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C074] C074 200ep two-seed FAILS both protocols: P0 A_last -0.16 cov 6/10+6/10; P3 cov 9/20+10/20; TTFC pooled two-view readout alignment
-- [C074] C074 200ep P3 second-half immediate (diag) accuracy collapses (mean -8.2/-8.9, t17/t18 -15..-23) while early P3 t0-t4 gain +7..+19
-- [C074] Do not repeat C074 TTFC alone as a 200ep fix: already fails 30ep and 200ep two-seed; next work must target boundary-accumulated pl
-- [C074] Do not treat 10ep/30ep pass or positive aggregate deltas as predicting 200ep success; C074 coverage degrades 8/10,16/20 (10ep) ->
+- [C076] C076 VMMP hypothesis (collapsing two deterministic view-conditioned feature distributions into one pooled Gaussian mixes the view
+- [C076] C075 BTWA hypothesis (averaging the backbone floating state over the final low-LR epoch tail before prototype creation/transport r
+- [C076] Do not repeat C076 VMMP (two-component view mixture prototype state + matched-view readout) or C074 TTFC as standalone fixes for 3
+- [C076] Do not repeat C075 BTWA (boundary tail weight averaging) as a P3 coverage fix: 10ep coverage 15/20 despite six positive deltas.
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C074] C074 200ep late-gain anomaly: on P3 t14-t18 terminal > its own immediate (up to +12.2) while immediate learning is far below B0; w
-- [C074] Why does P3 immediate (diag) accuracy collapse progressively after ~t10 (-8 to -23) while P0 only mildly declines (-1 to -6)?
-- [C074] Can a mechanism preserve C074's early P3 forgetting gain (F_last +5.19) while restoring late-task acquisition across 20 boundaries
+- [C076] Does re-measuring the anchor in the P_D metric (C081 SPMA) lift the immediate accuracy on LEBT-active tasks (t>=5) at 30ep and 200
+- [C076] How large is the per-class covariance gauge spread on real H6-AR states at 30ep/200ep (gbls_gauge_cv), and how much does gauge bal
+- [C076] Is the 200ep P3 second-half immediate collapse driven mainly by the D-anchor identity pin (C081) or by age-biased routing masks (C
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C081 [agent_waiting]: [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries
-- C082 [agent_waiting]: [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries
+- C081 [stage10_running]: On H6-AR's LEBT-active tasks the new-to-old distillation anchor L_new2old = mean_b ||D_g(z_new)
+- C082 [stage10_running]: The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 
 Layer-1 summary only. Full candidate postmortems and unvalidated design

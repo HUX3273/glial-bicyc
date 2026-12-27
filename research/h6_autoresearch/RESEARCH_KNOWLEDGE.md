@@ -13,7 +13,7 @@
 - C067 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=9c3ca4a67505 | 因果: Removing the teacher-side frame-offset component of the an | 干预: Evaluation of the frozen old_model inside bicyc_lebt._distill_ | 变化: z_old = f_{theta_prev}^{eval}(x) replaced by z_o
 - C068 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c87b30de3ce2 | 因果: Replacing the default random initialization of the fresh c | 干预: Initialization of the fresh companion operators in bicyc_apg.A | 变化: D(z) = W2 GELU(W1 z) with random W1, W2 replaced
 - C069 [stage10_running|-] sha=891605f7965f | 因果: The cross-task competition deficit of the C015 lineage is  | 干预: Boundary state write in bicyc_lebt._adapt_routed: the stored o | 变化: mu_c^new = mean(A_g(X_c)) replaced by mean(A_g(X
-- C070 [stage10_running|-] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
+- C070 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C067] C067 FATD hypothesis (the persistent LEBT-era acquisition deficit is caused by the train/eval BatchNorm frame-offset component of

@@ -13,6 +13,7 @@ from .mvgb import ClassMemoryDataset, ClassDirectoryDataset
 from .models.resnet18 import resnet18
 from .incremental_learning import Inc_Learning_Appr
 from .criterions.ce import CE
+from . import h6_c074_ttfc
 
 
 # -------------------- Rotation augmentation (PASS-style) --------------------
@@ -696,14 +697,41 @@ class Appr(Inc_Learning_Appr):
                 tag_preds = torch.argmax(logits, dim=1)
                 taw_preds = torch.argmax(logits[:, offset: offset + self.classes_in_tasks[t]], dim=1) + offset
             else:
-                if self.is_normalization:
-                    diff = F.normalize(features.unsqueeze(1), p=2, dim=-1) - F.normalize(self.means.unsqueeze(0), p=2, dim=-1)
+                # C074 TTFC: two-view flip-consistent readout.  The stored
+                # prototypes are two-view pooled means (create_distributions
+                # pools f(x) and f(flip(x))), while the parent readout scores
+                # each query with the single unflipped view.  When the H6-AR
+                # flag is on, score the query by the mean of the parent
+                # quadratic form over its two views (same prototypes, same
+                # metric matrices).  Flag off (or attribute absent) keeps the
+                # parent arithmetic bit-for-bit.
+                _ttfc_hooks = getattr(self, "_h6_hooks", None)
+                _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
+                if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+                    _z_pos = features
+                    _z_neg = self.model(torch.flip(images, dims=(3,)))
+                    dist, (_d_pos, _d_neg) = h6_c074_ttfc.two_view_dist(
+                        _z_pos, _z_neg, self.means, self.covs_inverted,
+                        self.is_normalization)
+                    try:
+                        _st = h6_c074_ttfc.flip_displacement_stats(_z_pos, _z_neg)
+                        _nb = int(_z_pos.shape[0])
+                        self._ttfc_eval_queries = float(getattr(self, "_ttfc_eval_queries", 0.0)) + float(_nb)
+                        self._ttfc_eval_pair_sum = float(getattr(self, "_ttfc_eval_pair_sum", 0.0)) \
+                            + float(_st["ttfc_flip_dist_mean"]) * float(_nb)
+                        self._ttfc_eval_changed = float(getattr(self, "_ttfc_eval_changed", 0.0)) \
+                            + float((torch.argmin(_d_pos, dim=1) != torch.argmin(dist, dim=1)).float().sum())
+                    except Exception:
+                        pass
                 else:
-                    diff = features.unsqueeze(1) - self.means.unsqueeze(0)
+                    if self.is_normalization:
+                        diff = F.normalize(features.unsqueeze(1), p=2, dim=-1) - F.normalize(self.means.unsqueeze(0), p=2, dim=-1)
+                    else:
+                        diff = features.unsqueeze(1) - self.means.unsqueeze(0)
 
-                res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)
-                res = res @ diff.unsqueeze(3)
-                dist = res.squeeze(2).squeeze(2)
+                    res = diff.unsqueeze(2) @ self.covs_inverted.unsqueeze(0)
+                    res = res @ diff.unsqueeze(3)
+                    dist = res.squeeze(2).squeeze(2)
 
                 tag_preds = torch.argmin(dist, dim=1)
                 taw_preds = torch.argmin(dist[:, offset: offset + self.classes_in_tasks[t]], dim=1) + offset

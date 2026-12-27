@@ -147,6 +147,15 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C074 TTFC: two-view flip-consistent readout.  Stored prototypes are
+    # two-view pooled means (f(x) and f(flip(x)) in create_distributions)
+    # while the canonical eval classifies each query with a single unflipped
+    # view.  Score each query by the mean of the parent quadratic form over
+    # its two views (same prototypes, same metric matrices).  Eval readout
+    # only; no training, prototype, transport, covariance or hyper-parameter
+    # change.  Appended last to preserve positional dataclass layout.
+    use_two_view_flip_consistent_readout: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

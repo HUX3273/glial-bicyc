@@ -47,6 +47,7 @@ from approach.h6_invariant_ops import (
 )
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
+from approach import h6_c074_ttfc
 
 
 _FUSION_TO_BASE = {
@@ -418,6 +419,42 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
+        # Emit the query-side flip displacement and the fraction of eval
+        # decisions changed by the two-view readout since the previous stage.
+        # Telemetry only; the readout itself runs inside bicyc.Appr.eval.
+        _ttfc_hooks = getattr(self, "_h6_hooks", None)
+        _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
+        if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+            try:
+                _q_tot = float(getattr(self, "_ttfc_eval_queries", 0.0))
+                _ch_tot = float(getattr(self, "_ttfc_eval_changed", 0.0))
+                _pair_tot = float(getattr(self, "_ttfc_eval_pair_sum", 0.0))
+                _q_prev = float(getattr(self, "_ttfc_reported_queries", 0.0))
+                _ch_prev = float(getattr(self, "_ttfc_reported_changed", 0.0))
+                _pair_prev = float(getattr(self, "_ttfc_reported_pair_sum", 0.0))
+                _dq = max(0.0, _q_tot - _q_prev)
+                _dch = max(0.0, _ch_tot - _ch_prev)
+                _dpair = max(0.0, _pair_tot - _pair_prev)
+                self._ttfc_reported_queries = _q_tot
+                self._ttfc_reported_changed = _ch_tot
+                self._ttfc_reported_pair_sum = _pair_tot
+                _rec = {
+                    "event": "h6_c074_ttfc",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "ttfc_active": 1,
+                    "ttfc_queries_delta": _dq,
+                    "ttfc_changed_delta": _dch,
+                    "ttfc_changed_frac_delta": (_dch / _dq) if _dq > 0 else 0.0,
+                    "ttfc_flip_dist_mean_delta": (_dpair / _dq) if _dq > 0 else 0.0,
+                }
+                self._apg_emit(_rec)
+                print(f"[c074-ttfc] task {int(t)} queries_delta={_dq:.0f} "
+                      f"changed_frac={_rec['ttfc_changed_frac_delta']:.4g} "
+                      f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+            except Exception as _ttfc_e:      # telemetry must never break a run
+                print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T02:29:27Z
+Generated (snapshot): 2026-12-27T02:30:27Z
 
 ## Controller
 
@@ -13,21 +13,15 @@ Generated (snapshot): 2026-12-27T02:29:27Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-27T02:27:27Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T02:29:58Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `32ef787b4f1b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6df0c3f6f1a284a774d27864fa4e814edbd1b94a:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2543651071d4143720ad654e6d46d69ce41fd72e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6df0c3f6f1a284a774d27864fa4e814edbd1b94a:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 35 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2543651071d4143720ad654e6d46d69ce41fd72e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -167,11 +161,10 @@ fatal: the remote end hung up unexpectedly
 | D0080 | 2026-12-27T00:44:55Z | C070 | 10ep | ALGORITHM_GATE_FAILED | 6 | `bf68754db079` |
 | D0081 | 2026-12-27T00:47:06Z | C069 | 10ep | ALGORITHM_GATE_FAILED | 2 | `49dd41715c4d` |
 
-## Latest events (last 12 of 4213)
+## Latest events (last 12 of 4214)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18635 | 2026-12-27T02:05:37Z | CELL_QUEUED | C072 | 10ep | P3_s0 | QUEUED |
 | 18636 | 2026-12-27T02:05:37Z | CELL_STARTED | C072 | 10ep | P3_s0 | RUNNING |
 | 18637 | 2026-12-27T02:05:51Z | STAGE_STARTED | C072 | 10ep | None | RUNNING |
 | 18638 | 2026-12-27T02:06:45Z | RESEARCH_MEMORY_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
@@ -183,6 +176,7 @@ fatal: the remote end hung up unexpectedly
 | 18644 | 2026-12-27T02:21:43Z | LIVE_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
 | 18645 | 2026-12-27T02:22:09Z | RESEARCH_MEMORY_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
 | 18646 | 2026-12-27T02:29:27Z | LIVE_SYNC_VERIFIED | C072 | 10ep | None | SYNCED |
+| 18647 | 2026-12-27T02:32:27Z | LIVE_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

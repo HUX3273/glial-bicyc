@@ -61,6 +61,7 @@ from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
+from approach import h6_c076_vmmp
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -742,6 +743,25 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        # C076 VMMP: snapshot the old-class two-view mixture state before the
+        # parent pooled transport loop; the view state is transported
+        # independently through the same adapter below.
+        _vmmp_hooks = getattr(self, "_h6_hooks", None)
+        _vmmp_cfg = getattr(_vmmp_hooks, "cfg", None) if _vmmp_hooks is not None else None
+        _vmmp_on = h6_c076_vmmp.flag_enabled(_vmmp_cfg)
+        _old_vm = _old_vc = None
+        _old_n = int(old_means.shape[0])
+        if _vmmp_on and _old_n > 0:
+            _old_vm, _old_vc = h6_c076_vmmp.snapshot_old_views(
+                old_means, old_covs,
+                getattr(self, "_vmmp_means", None),
+                getattr(self, "_vmmp_covs", None))
+            if (getattr(self, "_vmmp_means", None) is None
+                    or getattr(self, "_vmmp_covs", None) is None
+                    or int(self._vmmp_means.shape[0]) < _old_n
+                    or int(self._vmmp_covs.shape[0]) < _old_n):
+                self._vmmp_means = _old_vm.clone()
+                self._vmmp_covs = _old_vc.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
@@ -839,6 +859,16 @@ class Appr(OfficialAppr):
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
                     # that exact semantics here (no new state-write behaviour).
+                if _vmmp_on and _old_vm is not None and _pgq is not None and _old_n > 0:
+                    if self.adaptation_strategy == "mean":
+                        self._vmmp_means[:_old_n] = adapter(_old_vm)
+                    else:
+                        _new_vm, _new_vc = h6_c076_vmmp.transport_view_moments(
+                            _old_vm, _old_vc, adapter, _pgq.cloud_from_gaussian,
+                            self.shrink_cov, self.shrink,
+                            diag=(self.adaptation_strategy == "diag"))
+                        self._vmmp_means[:_old_n] = _new_vm
+                        self._vmmp_covs[:_old_n] = _new_vc
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
@@ -1245,6 +1275,24 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        # C076 VMMP: snapshot old-class view state before the parent pooled
+        # transport loop; both view components will be transported through A_g.
+        _vmmp_hooks = getattr(self, "_h6_hooks", None)
+        _vmmp_cfg = getattr(_vmmp_hooks, "cfg", None) if _vmmp_hooks is not None else None
+        _vmmp_on = h6_c076_vmmp.flag_enabled(_vmmp_cfg)
+        _old_vm = _old_vc = None
+        _old_n = int(old_means.shape[0])
+        if _vmmp_on and _old_n > 0:
+            _old_vm, _old_vc = h6_c076_vmmp.snapshot_old_views(
+                old_means, old_covs,
+                getattr(self, "_vmmp_means", None),
+                getattr(self, "_vmmp_covs", None))
+            if (getattr(self, "_vmmp_means", None) is None
+                    or getattr(self, "_vmmp_covs", None) is None
+                    or int(self._vmmp_means.shape[0]) < _old_n
+                    or int(self._vmmp_covs.shape[0]) < _old_n):
+                self._vmmp_means = _old_vm.clone()
+                self._vmmp_covs = _old_vc.clone()
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -1583,6 +1631,16 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+            if _vmmp_on and _old_vm is not None and _pgq is not None and _old_n > 0:
+                if self.adaptation_strategy == "mean":
+                    self._vmmp_means[:_old_n] = A_g(_old_vm)
+                else:
+                    _new_vm, _new_vc = h6_c076_vmmp.transport_view_moments(
+                        _old_vm, _old_vc, A_g, _pgq.cloud_from_gaussian,
+                        self.shrink_cov, self.shrink,
+                        diag=(self.adaptation_strategy == "diag"))
+                    self._vmmp_means[:_old_n] = _new_vm
+                    self._vmmp_covs[:_old_n] = _new_vc
             if _pgq is not None:
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),

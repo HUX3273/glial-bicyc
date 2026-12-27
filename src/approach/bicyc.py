@@ -14,6 +14,7 @@ from .models.resnet18 import resnet18
 from .incremental_learning import Inc_Learning_Appr
 from .criterions.ce import CE
 from . import h6_c074_ttfc
+from . import h6_c076_vmmp
 
 
 # -------------------- Rotation augmentation (PASS-style) --------------------
@@ -365,6 +366,19 @@ class Appr(Inc_Learning_Appr):
             covs = self.norm_cov(covs)
         self.covs_inverted = torch.linalg.inv(covs)
 
+        # C076 VMMP: build the auxiliary per-view readout precisions with the
+        # exact parent pipeline (shrink_cov(3) -> sym -> norm_cov -> inv).
+        _vmmp_hooks = getattr(self, "_h6_hooks", None)
+        _vmmp_cfg = getattr(_vmmp_hooks, "cfg", None) if _vmmp_hooks is not None else None
+        if (h6_c076_vmmp.flag_enabled(_vmmp_cfg)
+                and getattr(self, "_vmmp_covs", None) is not None
+                and int(self._vmmp_covs.shape[0]) == int(self.means.shape[0])):
+            self._vmmp_prec = h6_c076_vmmp.build_view_precisions(
+                self._vmmp_covs, self.shrink_cov, self._symmetrize,
+                self.norm_cov, self.is_normalization)
+        else:
+            self._vmmp_prec = None
+
         # Optional linear classifier
         if self.classifier == "linear":
             self.train_linear_head()
@@ -554,6 +568,12 @@ class Appr(Inc_Learning_Appr):
         new_means = torch.zeros((num_classes_in_t, self.S), device=self.device)
         new_covs = torch.zeros((num_classes_in_t, self.S, self.S), device=self.device)
         new_covs_raw = torch.zeros((num_classes_in_t, self.S, self.S), device=self.device)
+        _vmmp_hooks = getattr(self, "_h6_hooks", None)
+        _vmmp_cfg = getattr(_vmmp_hooks, "cfg", None) if _vmmp_hooks is not None else None
+        _vmmp_on = h6_c076_vmmp.flag_enabled(_vmmp_cfg)
+        _vmmp_old_n = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+        _vmmp_new_means = []
+        _vmmp_new_covs = []
 
         for c in range(num_classes_in_t):
             train_indices = torch.tensor(trn_loader.dataset.labels) == c + self.task_offset[t]
@@ -568,6 +588,9 @@ class Appr(Inc_Learning_Appr):
 
             from_ = 0
             class_features = torch.full((2 * len(ds), self.S), fill_value=0.0, device=self.device)
+            if _vmmp_on:
+                _f0_parts = []
+                _f1_parts = []
             for images in loader:
                 bsz = images.size(0)
                 images = images.to(self.device, non_blocking=True)
@@ -577,6 +600,9 @@ class Appr(Inc_Learning_Appr):
 
                 feats_flip = self.model(torch.flip(images, dims=(3,)))
                 class_features[from_ + bsz:from_ + 2 * bsz] = feats_flip
+                if _vmmp_on:
+                    _f0_parts.append(feats.detach())
+                    _f1_parts.append(feats_flip.detach())
                 from_ += 2 * bsz
 
             mu = class_features.mean(dim=0)
@@ -588,10 +614,32 @@ class Appr(Inc_Learning_Appr):
             new_means[c] = mu
             new_covs[c] = cov
             new_covs_raw[c] = cov_raw
+            if _vmmp_on:
+                _vm, _vc, _vcr = h6_c076_vmmp.compute_view_moments(
+                    torch.cat(_f0_parts, dim=0), torch.cat(_f1_parts, dim=0),
+                    self.shrink_cov, self.shrink,
+                    diag=(self.adaptation_strategy == "diag"))
+                _vmmp_new_means.append(_vm)
+                _vmmp_new_covs.append(_vc)
 
         self.means = torch.cat([self.means, new_means], dim=0)
         self.covs = torch.cat([self.covs, new_covs], dim=0)
         self.covs_raw = torch.cat([self.covs_raw, new_covs_raw], dim=0)
+        if _vmmp_on:
+            _nm = torch.stack(_vmmp_new_means, dim=0)
+            _nc = torch.stack(_vmmp_new_covs, dim=0)
+            _em = getattr(self, "_vmmp_means", None)
+            _ec = getattr(self, "_vmmp_covs", None)
+            if (_em is None or _ec is None
+                    or int(_em.shape[0]) != _vmmp_old_n
+                    or int(_ec.shape[0]) != _vmmp_old_n):
+                if _vmmp_old_n > 0:
+                    _em = self.means[:_vmmp_old_n].unsqueeze(1).expand(-1, 2, -1).clone()
+                    _ec = self.covs[:_vmmp_old_n].unsqueeze(1).expand(-1, 2, -1, -1).clone()
+                else:
+                    _em, _ec = None, None
+            self._vmmp_means, self._vmmp_covs = h6_c076_vmmp.append_view_state(
+                _em, _ec, _nm, _nc)
 
     def adapt_distributions(self, t, trn_loader, val_loader):
         trn_loader = torch.utils.data.DataLoader(
@@ -707,7 +755,38 @@ class Appr(Inc_Learning_Appr):
                 # parent arithmetic bit-for-bit.
                 _ttfc_hooks = getattr(self, "_h6_hooks", None)
                 _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
-                if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+                _vmmp_ready = (
+                    h6_c076_vmmp.flag_enabled(_ttfc_cfg)
+                    and getattr(self, "_vmmp_means", None) is not None
+                    and getattr(self, "_vmmp_prec", None) is not None
+                    and int(self._vmmp_means.shape[0]) == int(self.means.shape[0])
+                    and int(self._vmmp_prec.shape[0]) == int(self.means.shape[0])
+                )
+                if _vmmp_ready:
+                    # C076 VMMP: matched-view two-component mixture readout.
+                    _z_pos = features
+                    _z_neg = self.model(torch.flip(images, dims=(3,)))
+                    dist, (_d_plus, _d_minus) = h6_c076_vmmp.two_view_mixture_dist(
+                        _z_pos, _z_neg, self._vmmp_means, self._vmmp_prec,
+                        self.is_normalization)
+                    try:
+                        _ref = h6_c076_vmmp.parent_single_view_dist(
+                            _z_pos, self.means, self.covs_inverted,
+                            self.is_normalization)
+                        _nb = int(_z_pos.shape[0])
+                        self._vmmp_eval_queries = float(
+                            getattr(self, "_vmmp_eval_queries", 0.0)) + float(_nb)
+                        self._vmmp_eval_changed = float(
+                            getattr(self, "_vmmp_eval_changed", 0.0)) + float(
+                            (torch.argmin(_ref, dim=1)
+                             != torch.argmin(dist, dim=1)).float().sum())
+                        self._vmmp_eval_view_disagree = float(
+                            getattr(self, "_vmmp_eval_view_disagree", 0.0)) + float(
+                            (torch.argmin(_d_plus, dim=1)
+                             != torch.argmin(_d_minus, dim=1)).float().sum())
+                    except Exception:
+                        pass
+                elif h6_c074_ttfc.flag_enabled(_ttfc_cfg):
                     _z_pos = features
                     _z_neg = self.model(torch.flip(images, dims=(3,)))
                     dist, (_d_pos, _d_neg) = h6_c074_ttfc.two_view_dist(

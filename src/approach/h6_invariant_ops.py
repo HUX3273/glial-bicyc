@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C076 VMMP: view-matched two-component mixture prototypes.  Keep an
+    # auxiliary per-view mean/covariance state built from the clean-view
+    # unflipped/flipped features, transport both components through every
+    # boundary A-map, and score queries by matching each view to its own
+    # component with the canonical normalized Mahalanobis form.  Pooled
+    # self.means/covs and the backbone training trajectory are unchanged.
+    # Appended last for positional layout stability.
+    use_two_view_mixture_prototypes: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c076_vmmp
 
 
 _FUSION_TO_BASE = {
@@ -455,6 +456,43 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C076 VMMP: per-stage matched-view mixture telemetry ------------
+        _vmmp_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
+        if h6_c076_vmmp.flag_enabled(_vmmp_cfg):
+            try:
+                _q_tot = float(getattr(self, "_vmmp_eval_queries", 0.0))
+                _ch_tot = float(getattr(self, "_vmmp_eval_changed", 0.0))
+                _dis_tot = float(getattr(self, "_vmmp_eval_view_disagree", 0.0))
+                _q_prev = float(getattr(self, "_vmmp_reported_queries", 0.0))
+                _ch_prev = float(getattr(self, "_vmmp_reported_changed", 0.0))
+                _dis_prev = float(getattr(self, "_vmmp_reported_disagree", 0.0))
+                _dq = max(0.0, _q_tot - _q_prev)
+                _dch = max(0.0, _ch_tot - _ch_prev)
+                _ddis = max(0.0, _dis_tot - _dis_prev)
+                self._vmmp_reported_queries = _q_tot
+                self._vmmp_reported_changed = _ch_tot
+                self._vmmp_reported_disagree = _dis_tot
+                _st = h6_c076_vmmp.view_shift_stats(
+                    getattr(self, "_vmmp_means", None), self.is_normalization)
+                _rec = {
+                    "event": "h6_c076_vmmp",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "vmmp_active": 1,
+                    "vmmp_queries_delta": _dq,
+                    "vmmp_changed_delta": _dch,
+                    "vmmp_changed_frac_delta": (_dch / _dq) if _dq > 0 else 0.0,
+                    "vmmp_view_disagree_delta": _ddis,
+                    "vmmp_view_disagree_frac_delta": (_ddis / _dq) if _dq > 0 else 0.0,
+                    "vmmp_view_shift_mean": float(_st["vmmp_view_shift_mean"]),
+                    "vmmp_view_shift_max": float(_st["vmmp_view_shift_max"]),
+                    "vmmp_classes": int(_st["vmmp_classes"]),
+                }
+                self._apg_emit(_rec)
+                print(f"[c076-vmmp] task {int(t)} changed_frac={_rec['vmmp_changed_frac_delta']:.4g} "
+                      f"view_shift={_st['vmmp_view_shift_mean']:.4g}", flush=True)
+            except Exception as _vmmp_e:       # telemetry must never break a run
+                print(f"[c076-vmmp] telemetry skipped: {_vmmp_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

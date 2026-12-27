@@ -87,3 +87,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C078 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
 | C079 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C080 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
+| C081 | C074 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C082 | C074 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

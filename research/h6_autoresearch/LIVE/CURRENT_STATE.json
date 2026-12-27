@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+ "candidate_direction": "autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics (",
+ "candidate_hypothesis": "The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "6cbba1d98c55f1ba7178ab6be4ef6823d5005454",
-    "updated_utc": "2026-12-27T11:26:22Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T14:53:08Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,108 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "6cbba1d98c55f1ba7178ab6be4ef6823d5005454",
-    "updated_utc": "2026-12-27T11:26:22Z"
-   }
-  },
-  "200ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 200,
-    "error": "controller interrupted; retry same cell",
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-27T14:13:13Z"
-   },
-   "P0_s1": {
-    "attempt": 1,
-    "cell_id": "P0_s1",
-    "epochs": 200,
-    "error": "controller interrupted; retry same cell",
-    "protocol": "P0",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "RETRYING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-27T14:13:13Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 200,
-    "error": "controller interrupted; retry same cell",
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "RETRYING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-27T14:13:13Z"
-   },
-   "P3_s1": {
-    "attempt": 1,
-    "cell_id": "P3_s1",
-    "epochs": 200,
-    "error": "controller interrupted; retry same cell",
-    "protocol": "P3",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "RETRYING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-27T14:13:13Z"
-   }
-  },
-  "30ep": {
-   "P0_s0": {
-    "attempt": 2,
-    "cell_id": "P0_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "6cbba1d98c55f1ba7178ab6be4ef6823d5005454",
-    "updated_utc": "2026-12-27T12:24:09Z"
-   },
-   "P3_s0": {
-    "attempt": 2,
-    "cell_id": "P3_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "6cbba1d98c55f1ba7178ab6be4ef6823d5005454",
-    "updated_utc": "2026-12-27T12:24:09Z"
+    "updated_utc": "2026-12-27T14:53:08Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f43b08b3d602b2aa82be73bad95eeb66935ccb23:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "completed_cells": 0,
+ "controller_error": null,
  "controller_run_id": "4806768a535047349c22c8093a073747",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C081",
- "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f43b08b3d602b2aa82be73bad95eeb66935ccb23:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
- "current_protocol": "P3",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C082",
+ "current_cell_status": "RUNNING",
+ "current_error": null,
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-27T14:51:15Z",
+ "heartbeat_utc": "2026-12-27T14:53:15Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T14:53:08Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T14:53:08Z"
+     }
+    }
+   },
    "completed_cells": 0,
-   "current_candidate": "C081",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_candidate": "C082",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -141,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C076",
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -189,11 +140,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T14:51:19Z",
+ "last_updated_utc": "2026-12-27T14:53:25Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f43b08b3d602b2aa82be73bad95eeb66935ccb23:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bf58a0acd1f80213d5223fc75e06f33cf20c285c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -202,8 +153,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
- "snapshot_event_seq": 19031,
- "snapshot_seq": 3329,
+ "snapshot_event_seq": 19044,
+ "snapshot_seq": 3330,
  "stage_seed_policy": {
   "10ep": [
    0

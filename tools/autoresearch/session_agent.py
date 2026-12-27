@@ -481,6 +481,30 @@ def rewrite_pending_task_dual(lifecycle_dir, task_id, task_payload, variant_cand
         return True
 
 
+def attach_manual_research_to_pending(lifecycle_dir, task_id, manual_payload):
+    """Attach user manual-research requirements to an unclaimed PENDING task.
+
+    Preserves task_id/generation/claim fields; refuses if the task is already
+    claimed/done or already carries manual_research.  Atomic under the queue lock.
+    """
+    payload = dict(manual_payload or {})
+    if not payload or not str(payload.get("requirements") or "").strip():
+        return False
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="attach_manual"):
+        rec = read_task(lifecycle_dir, task_id)
+        if not isinstance(rec, dict) or rec.get("status") != "pending":
+            return False
+        td = rec.get("task")
+        if not isinstance(td, dict) or td.get("manual_research"):
+            return False
+        td["manual_research"] = payload
+        td["user_requirements"] = payload.get("requirements")
+        rec["task"] = td
+        rec["manual_research_request_id"] = payload.get("request_id")
+        _write_task_locked(lifecycle_dir, rec, expected_generation=int(rec.get("generation", 0) or 0))
+        return True
+
+
 _FRESHNESS_TASK_KEYS = (
     "memory_snapshot_id", "memory_snapshot_dir", "memory_hashes",
     "memory_manifest_path", "frontier_sha256", "mechanism_fingerprints_path",

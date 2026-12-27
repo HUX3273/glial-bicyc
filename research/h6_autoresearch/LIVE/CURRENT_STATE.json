@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "0139ce87b95e7436532dd2304e896f9d42917be1",
- "candidate_direction": "autonomous (open): boundary transport refit covariate-view consistency (clean va",
- "candidate_hypothesis": "H6-AR's stored class memory (means/covs/covs_raw, built by bicyc.Appr.create_distributions with the clean val/test transform of the task's training images) lives in the clean-view feature domain, but the deployed boundary transport A is refit at every boundary on (old_model -> model) feature pairs produced from the augmented train transform (RandomCrop + RandomHorizontalFlip + TrivialAugmentWide). The refit therefore solves a covariate-shifted regression: A is never trained on the clean manifold it is applied to, so every boundary composes an uncontrolled domain-offset error into the stored old-class state (P0: 5 LEBT-active boundaries, P3: 15), driving the C015 lineage's cross-task competition deficit (dtaw > 0, dgap < 0; thin cells P0 t5/t9, P3 t8/t13/t14/t19). Refitting the boundary adapter on the clean view of the same current-task training images (same objective, same dose, same anchors, same optimizer, same moment write) removes the covariate mismatch at its source; it is parameter-free, task/protocol agnostic, and leaves the backbone training path and readout untouched.",
+ "candidate_code_sha": "3e2b536147e670a70c746673df5307fc30363518",
+ "candidate_direction": "autonomous (open): query/prototype view-convention alignment (two-view flip-cons",
+ "candidate_hypothesis": "H6-AR's stored class prototypes are built by bicyc.Appr.create_distributions from the pooled two-view features of the training images (f(x) and f(flip(x)) in the same per-class buffer: mu_pool = mu0 - d/2, d = E[f(flip x)] - E[f(x)]), while the canonical readout (bicyc.Appr.eval via patch_eval_official) classifies each query with a single unflipped view f(x). Query and prototype therefore live in different view conventions, so every class with a nonzero flip displacement d_c carries a systematic query-prototype view offset (the -d/2 centre correction) and the full single-view query variance in the cross-task decision competition (dtaw > 0, dgap < 0). Scoring each query by the mean of the parent quadratic form over its two views — 0.5*(d_c(u_+) + d_c(u_-)) with the same stored prototypes, metric matrices and quadratic form — aligns the query convention with the stored prototype convention, parameter-free, task/protocol agnostic, readout-only.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "0139ce87b95e7436532dd2304e896f9d42917be1",
-    "updated_utc": "2026-12-27T05:34:13Z"
+    "state": "ARCHIVED",
+    "trial_sha": "3e2b536147e670a70c746673df5307fc30363518",
+    "updated_utc": "2026-12-27T05:32:52Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "0139ce87b95e7436532dd2304e896f9d42917be1",
-    "updated_utc": "2026-12-27T05:34:13Z"
+    "state": "ARCHIVED",
+    "trial_sha": "3e2b536147e670a70c746673df5307fc30363518",
+    "updated_utc": "2026-12-27T05:32:52Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T05:34:47Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T05:34:47Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": null,
+ "completed_cells": 0,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e19977bee222f4d5d5dd98b6456943a8b106b980:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C073",
- "current_cell_status": "COMPLETED",
- "current_error": null,
- "current_protocol": "P3",
+ "controller_status": "RUNNING_30EP",
+ "current_candidate": "C074",
+ "current_cell_status": "RUNNING",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e19977bee222f4d5d5dd98b6456943a8b106b980:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-27T05:34:11Z",
+ "current_stage": "30ep",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-27T05:37:11Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +88,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "0139ce87b95e7436532dd2304e896f9d42917be1",
-      "updated_utc": "2026-12-27T05:34:13Z"
+      "state": "ARCHIVED",
+      "trial_sha": "3e2b536147e670a70c746673df5307fc30363518",
+      "updated_utc": "2026-12-27T05:32:52Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +100,67 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "0139ce87b95e7436532dd2304e896f9d42917be1",
-      "updated_utc": "2026-12-27T05:34:13Z"
+      "state": "ARCHIVED",
+      "trial_sha": "3e2b536147e670a70c746673df5307fc30363518",
+      "updated_utc": "2026-12-27T05:32:52Z"
+     }
+    },
+    "30ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T05:34:47Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T05:34:47Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C073",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": "10ep",
+   "completed_cells": 0,
+   "current_candidate": "C074",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "30ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C071_01_11c6e6e9",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-27T05:32:52Z",
+    "candidate": "C074",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.7665992063492126,
+     "P0.d_A_last": 1.9899999999999984,
+     "P0.d_F_last": 1.7399999999999984,
+     "P3.d_A_inc": 0.9239747554217317,
+     "P3.d_A_last": 1.7799999999999994,
+     "P3.d_F_last": 0.6799999999999979
+    },
+    "verdict": "STAGE_PASSED"
+   },
    "pending_postmortem": "C069",
-   "state": "10EP",
+   "state": "30EP",
    "total_cells": 2
   },
   "B": {
@@ -119,28 +187,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T05:32:52Z",
-  "candidate": "C074",
-  "decision_id": "D0084",
-  "evidence_commit": "7fe1d03e739596856db87f217659fd7049299b24",
-  "gate_pass": true,
+  "at": "2026-12-27T05:34:47Z",
+  "candidate": "C073",
+  "decision_id": "D0085",
+  "evidence_commit": "5c69d095bd0128458c374fe716fe8f98ab136ecd",
+  "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.7665992063492126,
-   "P0.d_A_last": 1.9899999999999984,
-   "P0.d_F_last": 1.7399999999999984,
-   "P3.d_A_inc": 0.9239747554217317,
-   "P3.d_A_last": 1.7799999999999994,
-   "P3.d_F_last": 0.6799999999999979
+   "P0.d_A_inc": 0.45139682539683434,
+   "P0.d_A_last": 1.4699999999999989,
+   "P0.d_F_last": 2.1899999999999995,
+   "P3.d_A_inc": 0.8181830021973227,
+   "P3.d_A_last": 1.2300000000000004,
+   "P3.d_F_last": 1.0
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T05:34:19Z",
+ "last_updated_utc": "2026-12-27T05:37:18Z",
  "last_verified_evidence_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86",
  "last_verified_live_commit": "0edeb2481734bb9ad7f1527c9e6f51966a159252",
  "last_verified_sync_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39b5d0de9acf4a7f9ae149d87ae0439d860f751e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e19977bee222f4d5d5dd98b6456943a8b106b980:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +217,8 @@
  "predecessor_run_id": "8997821830514a198a7aaf9da4065b8c",
  "schema_version": 1,
  "snapshot_controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "snapshot_event_seq": 18753,
- "snapshot_seq": 3076,
+ "snapshot_event_seq": 18774,
+ "snapshot_seq": 3077,
  "stage_seed_policy": {
   "10ep": [
    0

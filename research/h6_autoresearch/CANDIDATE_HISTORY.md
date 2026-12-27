@@ -80,4 +80,6 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C071 | C015 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_failed | `6588746eee75` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C071.md | `6a9e15c1ad4c` |
 | C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_failed | `d7d403bd03bb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C072.md | `b1db913bbfdc` |
 | C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `-` |
-| C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage30_running | `3e2b536147e6` | STAGE_PASSED | - | - | knowledge_archive/C074.md | `-` |
+| C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage30_failed | `3e2b536147e6` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C074.md | `-` |
+| C075 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C076 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |

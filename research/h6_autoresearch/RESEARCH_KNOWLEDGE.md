@@ -1,21 +1,19 @@
 # H6 Research Knowledge (curated core — bounded summary)
 
-> **Researcher anti-anchoring notice (2026-12-27):** This file is a lossy, curated index of prior observations, not a complete map of H6's design space and not a direction-setting authority. Form hypotheses from the current task observations and actual H6 source before reading the frontier's recommendations. Treat each “open/unresolved/remaining” item as a sourced hypothesis, not an exhaustive list. Apply `do_not_repeat` to the exact tested intervention unless stronger evidence justifies a family-wide exclusion. A single 10ep Gate failure rejects that candidate for promotion under that screen; it does not automatically falsify every mechanism in its family or prove long-horizon behavior. Always verify provenance, parent/code identity, protocol, budget, seed, and raw evidence for claims that determine the next direction.
-
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=74; latest=C074; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=76; latest=C076; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C067 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=9c3ca4a67505 | 因果: Removing the teacher-side frame-offset component of the an | 干预: Evaluation of the frozen old_model inside bicyc_lebt._distill_ | 变化: z_old = f_{theta_prev}^{eval}(x) replaced by z_o
-- C068 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c87b30de3ce2 | 因果: Replacing the default random initialization of the fresh c | 干预: Initialization of the fresh companion operators in bicyc_apg.A | 变化: D(z) = W2 GELU(W1 z) with random W1, W2 replaced
 - C069 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=891605f7965f | 因果: The cross-task competition deficit of the C015 lineage is  | 干预: Boundary state write in bicyc_lebt._adapt_routed: the stored o | 变化: mu_c^new = mean(A_g(X_c)) replaced by mean(A_g(X
 - C070 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
 - C071 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6588746eee75 | 因果: Completing the discriminant with b_c = log det C_c = -log  | 干预: Canonical normalized Mahalanobis readout score in bicyc.Appr.e | 变化: s_c(u) = (u-m_c)^T P_c (u-m_c) + log det C_c = d
 - C072 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
 - C073 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0139ce87b95e | 因果: Fitting the deployed boundary adapter on the clean view of | 干预: Boundary adapter refit pair source in bicyc_lebt._adapt_routed | 变化: A* = argmin_A E_{x~D_aug}||A(f_old(x))-f_new(x)|
-- C074 [stage30_running|10ep:STAGE_PASSED] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
+- C074 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
+- C075 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
+- C076 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C071] C071 LVC hypothesis (adding the exact heteroscedastic Gaussian normaliser b_c = log det C_c = -log det P_c restores the Bayes rule
@@ -24,8 +22,16 @@
 - [C071] Do not add per-class additive readout biases derived from stored correlation determinants without direct measurement of changed de
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C071] Is prototype transport error (direction drift of the stored means) the remaining driver of dgap < 0 and the razor-thin cells? (C07
+- [C071] Does the query/prototype view-convention mismatch (pooled two-view prototypes mu_pool = mu0 - d/2 vs single-view queries) matter a
+- [C071] Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)?
+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
+
+> **Researcher anti-anchoring notice (2026-12-27):** This file is a lossy, curated index of prior observations, not a complete map of H6's design space and not a direction-setting authority. Form hypotheses from the current task observations and actual H6 source before reading the frontier's recommendations. Treat each “open/unresolved/remaining” item as a sourced hypothesis, not an exhaustive list. Apply `do_not_repeat` to the exact tested intervention unless stronger evidence justifies a family-wide exclusion. A single 10ep Gate failure rejects that candidate for promotion under that screen; it does not automatically falsify every mechanism in its family or prove long-horizon behavior. Always verify provenance, parent/code identity, protocol, budget, seed, and raw evidence for claims that determine the next direction.
+
+
 
 Layer-1 summary only. Full candidate postmortems and unvalidated design
 records live in `knowledge_archive/<cid>.md` (read selectively on demand);

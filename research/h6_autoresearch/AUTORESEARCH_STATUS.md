@@ -5,54 +5,53 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T15:44:10Z
+Generated (snapshot): 2026-12-27T15:47:13Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T15:43:47Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-27T15:45:17Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0d81a4c9d57175046a42004fb9939d936c66083d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
- |
-| current_error (lane A mirror) | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C081** |
+| current_candidate | **C082** |
 | parent_candidate | C074 |
-| candidate_code_sha | `b95457ee4e68863215951f566da9d6da7f1b968e` |
-| direction / hypothesis | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill / On H6-AR's LEBT-active tasks the new-to-old distillation anchor L_new2old = mean_b ||D_g(z_new) - z_old||^2 is measured in the raw Euclidean feature metric over |
+| candidate_code_sha | `f51e37762ae0afc1c8e590f9e2eb938c23cc2602` |
+| direction / hypothesis | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( / The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T15:34:58Z", "candidate": "C081", "decision_id": "D0091", "evidence_commit": "e96f12d23b2bd09b98e5d2843a7787044e0baaad", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.6431031746031834, "P0.d_A_last": 1.259999999999998, "P0.d_F_last": 1.5500000000000007, "P3.d_A_inc": 0.5672738459940447, "P3.d_A_last": 1.0099999999999998, "P3.d_F_last": 0.5}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `b1db913bbfdc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C081 | 10ep | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
+| A | True | 10EP | C082 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b95457ee4e68` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b95457ee4e68` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
 
 ## Recent candidate outcomes
 
@@ -170,22 +169,22 @@ Generated (snapshot): 2026-12-27T15:44:10Z
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 | D0091 | 2026-12-27T15:34:58Z | C081 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e96f12d23b2b` |
 
-## Latest events (last 12 of 4633)
+## Latest events (last 12 of 4642)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19055 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
-| 19056 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
-| 19057 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_DEFERRED | C081 | 10ep | None | DEFERRED_REMOTE_SYNC |
-| 19058 | 2026-12-27T15:34:58Z | CELL_ARCHIVED | C081 | 10ep | P0_s0 | ARCHIVED |
-| 19059 | 2026-12-27T15:34:58Z | CELL_ARCHIVED | C081 | 10ep | P3_s0 | ARCHIVED |
-| 19060 | 2026-12-27T15:34:58Z | GATE_EVALUATED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19061 | 2026-12-27T15:34:58Z | DECISION_RECORDED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19062 | 2026-12-27T15:34:58Z | GATE_FAILED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19063 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | EVALUATING_10EP_GATE |
 | 19064 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19065 | 2026-12-27T15:34:58Z | CANDIDATE_ARCHIVED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19066 | 2026-12-27T15:44:05Z | RESEARCH_MEMORY_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
+| 19067 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | ERROR_RECOVERY |
+| 19068 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | RUNNING_10EP |
+| 19069 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | FINALIZING_10EP |
+| 19070 | 2026-12-27T15:47:04Z | CELL_COMPLETED | C082 | 10ep | P0_s0 | COMPLETED |
+| 19071 | 2026-12-27T15:47:04Z | CELL_COMPLETED | C082 | 10ep | P3_s0 | COMPLETED |
+| 19072 | 2026-12-27T15:47:04Z | STAGE_FINALIZED | C082 | 10ep | None | metrics_computed |
+| 19073 | 2026-12-27T15:47:13Z | PREPROMOTION_GUARD | C082 | 10ep | None | GUARD_FAILED |
+| 19074 | 2026-12-27T15:47:13Z | STATE_TRANSITION | C082 | 10ep | None | ARCHIVING_10EP |
+| 19075 | 2026-12-27T15:47:13Z | EVIDENCE_GENERATING | C082 | 10ep | None | GENERATING |
 
 ## Next planned transition / notes
 

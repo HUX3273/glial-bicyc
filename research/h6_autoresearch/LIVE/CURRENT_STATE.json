@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b95457ee4e68863215951f566da9d6da7f1b968e",
- "candidate_direction": "autonomous (training-path anchor metric): spectral-mask-aligned new->old distill",
- "candidate_hypothesis": "On H6-AR's LEBT-active tasks the new-to-old distillation anchor L_new2old = mean_b ||D_g(z_new) - z_old||^2 is measured in the raw Euclidean feature metric over all S modes, while the transport operator D_g(x) = x + (D(x)-x) P_D can only move features where the LEBT D-router mask P_D has mass (eigenvalues in [0.15, 1]). On the plastic majority of modes (M_D ~ floor_D = 0.15) D_g = 0.85x + 0.15 D(x) degenerates to a raw coordinate pin z_new ~ z_old: the Euclidean anchor penalises those directions with full weight even though the LEBT mask itself declares them free, and under-weights the consolidated modes relative to their protection. Measuring the same anchor error in the operator's own PSD spectral metric, L_SPMA = (S / tr P_D) * mean_b [e_b^T P_D e_b] with e = D_g(z_new) - z_old, keeps the scalar anchor dose identical (mean mode weight = 1) and reallocates it in proportion to the operator's reach: consolidated modes are anchored more strongly and the plastic complement is released in proportion to m_j, which should improve new-task acquisition on LEBT-active tasks (the 200ep immediate-accuracy collapse that starts exactly at LEBT onset and deepens with task index) while preserving or improving consolidation.",
+ "candidate_code_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+ "candidate_direction": "autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics (",
+ "candidate_hypothesis": "The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b95457ee4e68863215951f566da9d6da7f1b968e",
-    "updated_utc": "2026-12-27T15:34:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+    "updated_utc": "2026-12-27T15:47:04Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b95457ee4e68863215951f566da9d6da7f1b968e",
-    "updated_utc": "2026-12-27T15:34:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+    "updated_utc": "2026-12-27T15:47:04Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0d81a4c9d57175046a42004fb9939d936c66083d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "controller_error": null,
  "controller_run_id": "4806768a535047349c22c8093a073747",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C081",
- "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C082",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T15:45:17Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-27T15:46:47Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b95457ee4e68863215951f566da9d6da7f1b968e",
-      "updated_utc": "2026-12-27T15:34:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+      "updated_utc": "2026-12-27T15:47:04Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,48 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b95457ee4e68863215951f566da9d6da7f1b968e",
-      "updated_utc": "2026-12-27T15:34:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+      "updated_utc": "2026-12-27T15:47:04Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C081",
+   "current_candidate": "C082",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C081",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-27T15:34:58Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-27T15:34:58Z",
-    "candidate": "C081",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.6431031746031834,
-     "P0.d_A_last": 1.259999999999998,
-     "P0.d_F_last": 1.5500000000000007,
-     "P3.d_A_inc": 0.5672738459940447,
-     "P3.d_A_last": 1.0099999999999998,
-     "P3.d_F_last": 0.5
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C076",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -159,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T15:45:43Z",
+ "last_updated_utc": "2026-12-27T15:47:15Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0d81a4c9d57175046a42004fb9939d936c66083d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 7376b7882c49a515b4b496cc21b68e838c852e24:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -172,8 +149,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
- "snapshot_event_seq": 19066,
- "snapshot_seq": 3363,
+ "snapshot_event_seq": 19075,
+ "snapshot_seq": 3364,
  "stage_seed_policy": {
   "10ep": [
    0

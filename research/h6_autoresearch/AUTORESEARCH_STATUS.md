@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T03:42:44Z
+Generated (snapshot): 2026-12-27T03:48:13Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-27T03:42:44Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T03:42:33Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T03:45:03Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `2d88a5045e4d` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `fe65500145c9` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 54a6822e2d43887f577fcd3ac89550edf96a7992:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -163,11 +163,10 @@ Generated (snapshot): 2026-12-27T03:42:44Z
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 
-## Latest events (last 12 of 4263)
+## Latest events (last 12 of 4264)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18685 | 2026-12-27T02:46:36Z | STATE_TRANSITION | C071 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 18686 | 2026-12-27T02:46:36Z | CANDIDATE_ARCHIVED | C071 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 18687 | 2026-12-27T02:47:33Z | STATE_TRANSITION | C071 | 10ep | None | DESIGNING_CANDIDATE |
 | 18688 | 2026-12-27T02:47:33Z | STATE_TRANSITION | C071 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -179,6 +178,7 @@ Generated (snapshot): 2026-12-27T03:42:44Z
 | 18694 | 2026-12-27T02:52:41Z | RESEARCH_MEMORY_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
 | 18695 | 2026-12-27T03:00:44Z | EVOLVE_TASK_WAITING | C073 | 10ep | None | WAITING |
 | 18696 | 2026-12-27T03:07:31Z | RESEARCH_MEMORY_SYNCED | C073 | 10ep | None | SYNCED |
+| 18697 | 2026-12-27T03:48:13Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

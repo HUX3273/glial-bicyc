@@ -1,28 +1,25 @@
-# Candidate C071
+# Candidate C074
 
-- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `autonomous (open direction): canonical readout discriminant completion (log-volu`  gate_policy: `v3_strict`
-- parent: `C015` (C071)  parent_sha: `7dfec3241f23`
-- branch: `ar/C071-10ep`  candidate_code_sha: `6588746eee7560dad3c11cd1565f4b69831d4674`
-- hypothesis: The canonical H6-AR readout (bicyc.Appr.eval) scores class c by the quadratic form d_c(u) = (u - m_c)^T P_c (u - m_c) with u = normalize(feature), m_c = normalize(mu_c) and P_c = C_c^{-1} where C_c = norm_cov(sym(shrink_cov(Sigma_c, 3))) is the stored unit-diagonal correlation metric. This is the negative log-density of the class-conditional Gaussian u | y=c ~ N(m_c, C_c) with the normalisation constant log det C_c dropped: the exact Bayes rule for heteroscedastic classes is argmin_c [d_c(u) + log det C_c]. H6-AR's stored covariances are heteroscedastic and cohort dependent (newborn classes carry a raw feature covariance, old classes the covariance of a composition of nonlinear QMC-GC boundary transports), so the omitted log det C_c is an uncontrolled class-specific prior term. Completing the discriminant with b_c = log det C_c = -log det P_c (mean-centred over classes, computed once per stage from covs_inverted) restores the exact Gaussian Bayes rule on the very same stored statistics; it is scale-free, parameter-free, task- and protocol-agnostic and changes only the readout score (no training loss, prototype, transport, covariance, metric P_c or hyper-parameter is modified).
-- created_utc: 2026-12-27T00:48:13Z  updated_utc: 2026-12-27T02:46:36Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `autonomous (open): query/prototype view-convention alignment (two-view flip-cons`  gate_policy: `v3_strict`
+- parent: `C015` (C074)  parent_sha: `7dfec3241f23`
+- branch: `ar/C074-10ep`  candidate_code_sha: `3e2b536147e670a70c746673df5307fc30363518`
+- hypothesis: H6-AR's stored class prototypes are built by bicyc.Appr.create_distributions from the pooled two-view features of the training images (f(x) and f(flip(x)) in the same per-class buffer: mu_pool = mu0 - d/2, d = E[f(flip x)] - E[f(x)]), while the canonical readout (bicyc.Appr.eval via patch_eval_official) classifies each query with a single unflipped view f(x). Query and prototype therefore live in different view conventions, so every class with a nonzero flip displacement d_c carries a systematic query-prototype view offset (the -d/2 centre correction) and the full single-view query variance in the cross-task decision competition (dtaw > 0, dgap < 0). Scoring each query by the mean of the parent quadratic form over its two views — 0.5*(d_c(u_+) + d_c(u_-)) with the same stored prototypes, metric matrices and quadratic form — aligns the query convention with the stored prototype convention, parameter-free, task/protocol agnostic, readout-only.
+- created_utc: None  updated_utc: 2026-12-27T05:32:52Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6588746eee75` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6588746eee75` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `3e2b536147e6` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `3e2b536147e6` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: -5.5391
-- deltas: `{"P0": {"d_A_inc": -24.517888888888884, "d_A_last": -11.96, "d_F_last": 10.030000000000001}, "P3": {"d_A_inc": -11.54680653273455, "d_A_last": -3.21, "d_F_last": 7.97}}`
-- coverage: `{"P0": "0/10", "P3": "3/20"}`
-- vector: `{"P0.d_A_inc": -24.517888888888884, "P0.d_A_last": -11.96, "P0.d_F_last": 10.030000000000001, "P3.d_A_inc": -11.54680653273455, "P3.d_A_last": -3.21, "P3.d_F_last": 7.97}`
-
-## Failure reason
-10ep screening gate failed: P0.d_A_inc not > 0 (-24.5179); P0.d_A_last not > 0 (-11.9600); P3.d_A_inc not > 0 (-11.5468); P3.d_A_last not > 0 (-3.2100); coverage P0 seed0 0/10 < 8/10 (80%)
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.3134
+- deltas: `{"P0": {"d_A_inc": 0.7665992063492126, "d_A_last": 1.9899999999999984, "d_F_last": 1.7399999999999984}, "P3": {"d_A_inc": 0.9239747554217317, "d_A_last": 1.7799999999999994, "d_F_last": 0.6799999999999979}}`
+- coverage: `{"P0": "8/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.7665992063492126, "P0.d_A_last": 1.9899999999999984, "P0.d_F_last": 1.7399999999999984, "P3.d_A_inc": 0.9239747554217317, "P3.d_A_last": 1.7799999999999994, "P3.d_F_last": 0.6799999999999979}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `6588746eee75` | keep_or_complete | -5.5391 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 1 | `3e2b536147e6` | keep | 1.3134 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

@@ -42,19 +42,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C082 10ep (GUARD_FAILED)): "Evolve task for the failed candidate C082 (GBLS, gauge-balanced LEBT sufficient statistics) and its sibling C081 (SPMA, P_D-metric new->old anchor) on parent C074 (TTFC, base 3e2b5361), single-seed seed0 v3_strict. C082 is NOT an algorithm gate failure: its 10ep canonical result satisfies the strict gate (verify f51e37762ae0 result.json gate_verdict STAGE_PA"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C083 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed candidate C083 (DSR: discriminative-subspace release of the LEBT D-anchor bypass) and its sibling C084 (FDT: frame-decomposed boundary transport) on parent C074 (TTFC, base 3e2b5361 / harness c69709ac), single-seed seed0 v3_strict 10ep screen. C083 failed 10ep: P0 passed (d_A_inc +0.7472, d_A_last +1.7700, d_F_last +1.6500, coverag"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- 没有 C007 200ep 结果，也没有 10ep/30ep seed1 结果；不能把这些结果描述为跨种子稳健性或统计显著性证据。 [ref: C007 30ep]
-- C081 terminal deltas: P0 [4.6,0.4,2.3,1.7,3.2,-1.1,5.1,-0.4,-0.5,-2.7] (misses t5,t7,t8,t9); P3 [-3.0,3.8,-0.2,1.8,8.4,0.8,0.4,2.0,2.4,1.0,-1.0,0.4,9.2,-2.2,-3.0,1.4,0.6,1.8,1.4,-5.8] (misses t0,t2,t10,t13,t14,t19). [ref: C082 10ep]
-- Source fact: the boundary transport is A_g(x) = x + (A(x)-x)P_A with P_A = U_new diag(M_A) U_new^T, M_A = 0.15 + 0.85 ca_new; the adapter is trained only through the routed map; the ridge-affine teacher R_t = x W + b exists in _adapt_routed but enters only a weak loss anchor with weight n_centres/n_pairs (~0.01-0.04). [ref: C082 10ep]
-- Source fact: H6-AR active build() uses the class-centre scatter (grad_z=None) for U_old; whitened_centers_fisher_basis is not on the active path. [ref: C082 10ep]
-- C076 200ep full-diag (aea505e8; 4 cells COMPLETED rc=0, zero-missing telemetry) vs B0-H6WEIGHT 2-seed mean: P0 A_last -0.055 / A_inc +0.890 / F_last +0.785 (less forgetting), coverage 7/10 & 5/10; P3 -1.240 / -0.144 / +2.645, coverage 7/20 & 9/20 (thresholds 8/10, 16/20). [ref: C076 200ep_full_diag]
-- C076 200ep P3 immediate (I) collapse: t0-t9 mean -1.97 vs t10-t18 -13.06 (t18 -19.20/-21.40, t17 -14.60/-19.80); terminal early gains t0-t4 (+12.0/+11.4, +6.8/+3.2, +9.4/+2.8, +11.4/+9.2, +7.0/+7.4) turn mostly negative from t6; deepest terminal deficits t19 -14.20/-11.60, t17 -10.00/-12.40. P0 immediate negative on every task t5-t9 in both seeds. [ref: C076 200ep_full_diag]
-- C076 200ep vs Official-B0 2-seed mean: P0 A_last +0.865 / A_inc +2.282 / F_last -1.105 (more forgetting), coverage 7/10 & 7/10; P3 -0.965 / +1.406 / -1.195, coverage 7/20 & 11/20. Diagnostic SHA aea505e8 is not official Gate evidence. [ref: C076 200ep_full_diag]
-- vs C074 200ep: P3 terminal mean -1.240 (C074 +0.200), coverage 7/9 (C074 9/10), I mean -7.505 (C074 -8.540; late -13.06 vs -14.78), official F_last delta +2.645 (C074 +5.190), mean R +6.265 (C074 +8.745). VMMP 30ep P3 18/20 coverage did not persist at 200ep. [ref: C076 200ep_full_diag]
+- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
+- C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。 [ref: C009 30ep]
+- Parent C074 10ep: P0 +0.7666/+1.9900/+1.7400 cov 8/10 (misses t5, t9); P3 +0.9240/+1.7800/+0.6800 cov 16/20 (misses t8, t13, t14, t19). C074 30ep failed (P0 cov 7/10, d_F_last -0.23; P3 cov 14/20) and 200ep failed both protocols with a LEBT-era diagonal acquisition collapse (P3 t5 -3.2 -> t18 -22.4; P0 t7 -5.7; B0 flat). [ref: C083 10ep]
+- C083's DSR release produced lower A_inc than the parent on both protocols (P0 0.7472 vs 0.7666; P3 0.7676 vs 0.9240), turned P3 d_F_last from +0.68 to -0.08 and lost 3 P3 coverage cells (16 -> 13): opening the anchor pin on the current-task discriminant subspace did not relieve acquisition at 10ep and weakened P3 retention. [ref: C083 10ep]
+- C084's frame-decomposed boundary transport reduced coverage on both protocols (P0 8 -> 7, P3 16 -> 15) and flipped P3 d_F_last to -0.66: replacing the P_A-routed transport write by an affine frame carrier plus routed residual cost coverage at 10ep. [ref: C083 10ep]
+- C082 GBLS 10ep canonical metrics satisfied the strict gate (P0 +0.736/+1.78/+1.68 cov 8/10; P3 +0.896/+1.51/+0.44 cov 16/20) but the bundle failed the evidence-schema guard because activation_counts contained gbls_sites_total (not a diag_counts key) and effect_counters was a list; GBLS is explicitly NOT falsified. [ref: C083 10ep]
+- Source facts (base c69709ac): H6-AR active build() calls build_full_discriminative_basis with grad_z=None, which falls to the raw class-centre scatter and does not invoke whitened_centers_fisher_basis; D_g(x)=x+(D(x)-x)P_D with M_D=0.15+0.85 core+0.55 bridge; A_g(x)=x+(A(x)-x)P_A with M_A=0.15+0.85 ca_new; APG operator P=(I+beta K)^(-1/2)+free_gain F ... [ref: C083 10ep]
+- Gate policy live in task.gates: 10ep/30ep seed0 v3_strict (six signed deltas strictly > 0 and terminal coverage P0 >= 8/10, P3 >= 16/20); 200ep seeds [0,1] two-seed mean six deltas > 0 and per-seed coverage >= 8/10 and >= 16/20. [ref: C083 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -62,42 +62,46 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- = [ref: C035 30ep]
-- : [ref: C037 10ep]
+- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
 - 9 [ref: C039 10ep]
-- The inherited C015/C074 stack (QMC-GC quadrature state, whitened-Fisher-configured LEBT basis [active path = class-centre scatter], APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings without preventing the coverage failures. [ref: C076 30ep]
-- Explicitly NOT falsified: the C082 GBLS hypothesis (gauge-fixing covariance traces inside the slow-Ca mean and the APG support-confidence within term). C082 was rejected by the evidence-schema guard after its canonical metrics satisfied the strict 10ep gate; there is no 30ep/200ep evidence and no algorithmic refutation. It should be treated as an untested ... [ref: C082 10ep]
-- The recurring assumption that six positive aggregate signed deltas imply coverage is again refuted by C081 (all six > 0, coverage 6/10 and 14/20); coverage remains an independent binding gate at the razor-thin thresholds of this lineage (P0 8/10, P3 16/20). [ref: C082 10ep]
-- C081 SPMA was metric-moving: its canonical deltas and per-task profile changed relative to its parent in the direction predicted by a weaker anchor (lower A_last/A_inc and lower F_last), yet coverage dropped on both protocols; per-batch SPMA counters are not recoverable from diag_counts (only the four generic keys are archived). [ref: C082 10ep]
-- C082 GBLS: its 10ep metrics moved slightly below the C074 parent on all six cells (P0 +0.736/+1.78/+1.68 vs +0.767/+1.99/+1.74; P3 +0.896/+1.51/+0.44 vs +0.924/+1.78/+0.68) while keeping coverage at 8/10 and 16/20; whether that is a real small effect or seed noise cannot be separated without 30ep, which the guard failure blocked. [ref: C082 10ep]
 - The inherited C015/C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings. [ref: C082 10ep]
+- C083 DSR hypothesis (releasing the D-anchor bypass pin on the current task's online between-class discriminant subspace Q, rank <= C-1, lifts LEBT-era acquisition while the complement keeps retention) is not supported at 10ep seed0: A_inc fell below the parent on both protocols, P3 d_F_last turned negative (-0.08 vs +0.68) and P3 coverage dropped 16 -> 13. ... [ref: C083 10ep]
+- C084 FDT hypothesis (decomposing the boundary transport into a unit-gain ridge-affine frame carrier plus P_A-routed residual removes the closed-mode frame lag without cost) is not supported at 10ep seed0: coverage fell on both protocols (P0 7/10, P3 15/20) and P3 d_F_last was -0.66. Scope: single-seed 10ep screening. [ref: C083 10ep]
+- The recurring assumption that a training-path change to the LEBT/APG boundary geometry preserves the parent's zero-margin P3 coverage (16/20) is again refuted: both C083 and C084 kept some positive aggregate deltas while losing coverage cells. [ref: C083 10ep]
+- C083 DSR was active on the training path (online discriminant projector installed and its released P_D used by the D anchor) and moved all six canonical cells below the parent; active but ineffective/harmful at 10ep. [ref: C083 10ep]
+- C084 FDT was active on the boundary write map (old Gaussians transported by the frame-decomposed map) and moved metrics below the parent on both protocols; active but ineffective at 10ep. [ref: C083 10ep]
+- The inherited C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC two-view readout) stayed active in both siblings without preventing the gate failures. [ref: C083 10ep]
 
 ## Cross-experiment lessons
-- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- The C074 parent's 10ep coverage sits exactly at the thresholds (P0 8/10, P3 16/20) and has zero margin on P3; every new mechanism must preserve or lift the thin cells (P0 t5/t9, P3 t8/t13/t14/t19), not merely the aggregate deltas. [ref: C082 10ep]
-- The boundary transport damps the adapter displacement by the P_A eigenvalue and relies on an adapter trained only through the routed map on P_A-closed modes; the affine frame teacher is already fitted at every boundary, so the frame-motion lag is directly correctable without touching the training trajectory (motivating C084). [ref: C082 10ep]
-- Do not extrapolate 30ep P3 coverage gains to 200ep: C076 VMMP 30ep P3 18/20 became 7/20 & 9/20 at 200ep with full telemetry; the LEBT-era immediate acquisition collapse persists at long horizon. [ref: C076 200ep_full_diag]
-- R = P_C - P_B is diagonal->terminal relative advantage, not recovery and not official F_last; late P3 R>0 in C076/C074 partly reflects collapsed candidate diagonals (P_C>0), so report official peak->final F_last separately. [ref: C076 200ep_full_diag]
+- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
+- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
+- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
+- 表示学习的反坍缩正则与 transport-map 拟合不是同一目标。C042 的数值测试显示 alpha*loss_ac 会抬高低方差映射坐标的方差，而纯 pair-MSE 仍能学习映射，提供了可检验的方差偏置通道。 [ref: C040 10ep]
+- With the parent C074 at exactly 16/20 P3 coverage, a training-path change must be judged on per-cell margin, not only on aggregate deltas; both siblings kept positive deltas while failing coverage. [ref: C083 10ep]
+- The evidence-schema guard is part of the gate: a candidate whose 10ep canonical metrics pass (C082) can still be rejected if the mechanism-evidence block names non-diag_counts keys in activation_counts or uses a list for effect_counters; use activation_counts subset of {pgq, pgq_eval, lebt, apg} and effect_counters as a dict ({}). [ref: C083 10ep]
+- A dead code path (DriftAdaptiveRefresher/use_drift_refresh, no caller in src/) is not an active mechanism; wiring it with an explicit scale-free same-input probe drift measure (C086) is a genuinely untested lever, distinct from the anchor/transport families that just failed. [ref: C083 10ep]
+- Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- How to measure composition error of Gaussian transport chains directly (optimizer continuity vs transport composition vs expressive basis)? [ref: legacy baseline/R3xx synthesis]
-- Do C082's GBLS gauge-balanced statistics pass the 30ep/200ep confirmation stages once resubmitted with a valid evidence block (effect_counters dict, activation_counts subset of the four diag_counts keys)? [ref: C082 10ep]
-- What are the typical values of dsr_trace_delta / dsr_pin_removed_q / dsr_rank (C083) and fdt_closed_frame_motion / fdt_gain_ratio (C084) on real H6-AR states at 10/30/200ep, and do they grow with task index and budget as predicted? [ref: C082 10ep]
-- Does the 200ep collapse vanish or persist if the released subspace is widened beyond rank C-1, or if the APG P_old attenuation is released on the same subspace? [ref: C082 10ep]
-- Can C081-C086 state-side mechanisms lift the 200ep P3 t10-t19 immediate collapse (I mean -13.06 for C076, -14.78 for C074) without losing P3 forgetting reduction? [ref: C076 200ep_full_diag]
+- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
+- Can a mechanism preserve C074's early P3 forgetting gain (F_last +5.19) while restoring late-task acquisition across 20 boundaries? [ref: C076 30ep]
+- Does GBLS (resubmitted as C085 with a compliant evidence block) pass the 30ep and 200ep confirmation stages, given C082 passed the strict 10ep metric gate? [ref: C083 10ep]
+- Does the drift-triggered APG refresh (C086) actually fire on real H6-AR runs (drf_events > 0), and does it improve the thin P3 late cells without losing retention? [ref: C083 10ep]
+- What is the actual per-class covariance gauge spread (g085_gauge_cv, g085_sw_delta_rel) on real H6-AR states at 10/30/200ep, and does it grow with task index as predicted? [ref: C083 10ep]
+- Is the D-anchor pin's retention benefit separable from its acquisition cost at 200ep (e.g., releasing only after a budget threshold or on a different subspace than rank C-1)? [ref: C083 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- 不要在 A/B 独立正式实验前合并 XPAS 与 pure-transport adapter fitting，也不要让一个候选依赖另一个候选的开关才能工作。 [ref: C040 10ep]
-- Do not repeat C081's uniform P_D-metric reweighting of the anchor as a coverage fix: all six deltas stayed positive yet coverage fell to 6/10 and 14/20. [ref: C082 10ep]
-- Do not list C082's GBLS hypothesis as falsified or exhausted: it was rejected by the evidence schema after passing the 10ep metric gate and has no 30ep/200ep evidence. [ref: C082 10ep]
-- Do not repeat C074 TTFC or C076 VMMP as standalone 30ep/200ep fixes; do not repeat C075 BTWA, C069 centroid subtraction, C071 log-volume bias, C072 centroid centring, C073 clean-view refit, C043/C046/C054 readout precision edits, C045/C047/C050 global anchor releases or C058/C070 coordinate cycle closures without a materially new mathematical object. [ref: C082 10ep]
-- Do not repeat C076 VMMP (two-component view mixture prototype state + matched-view readout) or C074 TTFC as standalone 200ep fixes; C076 diagnostic aea505e8 is not official Gate evidence and does not overturn its 30ep P0 d_F_last -0.35 / coverage 7/10 failure. [ref: C076 200ep_full_diag]
+- Do not treat a 10ep/30ep pass or positive aggregate deltas as predicting 200ep success. [ref: C074 200ep]
+- Do not repeat C083 DSR (P_D bypass release on an online between-class discriminant subspace) or C084 FDT (frame-decomposed boundary transport) as 10ep/30ep coverage fixes without a materially new mechanism. [ref: C083 10ep]
+- Do not treat C082 GBLS as falsified or exhausted: it passed the 10ep metric gate, was rejected only by the evidence-schema guard, and is being resubmitted as C085 with a compliant evidence block. [ref: C083 10ep]
+- Do not put candidate-specific counter names in activation_counts or a JSON list in effect_counters: use activation_counts in {pgq, pgq_eval, lebt, apg} and effect_counters as a dict over the same keys (or {}), emitting custom counters only to the telemetry JSONL. [ref: C083 10ep]
+- Do not repeat C074 TTFC alone, C073 CVT, C069/C070/C071/C072 or C081 SPMA as coverage fixes (carried forward). [ref: C083 10ep]
+- Do not add task-index or protocol-literal branches, modify protected files, run Worker GPU training, or push Worker branches to GitHub. [ref: C083 10ep]
 
 ## Evidence index (knowledge_archive refs)
 - C069 -> knowledge_archive/C069.md

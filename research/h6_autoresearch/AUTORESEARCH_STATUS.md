@@ -5,66 +5,68 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T15:47:13Z
+Generated (snapshot): 2026-12-27T15:47:48Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-27T15:45:17Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-27T15:46:47Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ca2dbbbe86b9ac9af0c85e608f8cb64b2ad18499:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ca2dbbbe86b9ac9af0c85e608f8cb64b2ad18499:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C082** |
+| current_candidate | **C083** |
 | parent_candidate | C074 |
-| candidate_code_sha | `f51e37762ae0afc1c8e590f9e2eb938c23cc2602` |
-| direction / hypothesis | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( / The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian  |
+| candidate_code_sha | `-` |
+| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
-| current_cell_status | COMPLETED |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-27T15:34:58Z", "candidate": "C081", "decision_id": "D0091", "evidence_commit": "e96f12d23b2bd09b98e5d2843a7787044e0baaad", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.6431031746031834, "P0.d_A_last": 1.259999999999998, "P0.d_F_last": 1.5500000000000007, "P3.d_A_inc": 0.5672738459940447, "P3.d_A_last": 1.0099999999999998, "P3.d_F_last": 0.5}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **GENERATING** |
+| last_stage_gate | `{"at": "2026-12-27T15:47:41Z", "candidate": "C082", "decision_id": "D0092", "evidence_commit": "ff11ad3f8cda13933384c84fb31db9e0ad28e601", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7363730158730206, "P0.d_A_last": 1.7799999999999976, "P0.d_F_last": 1.6799999999999997, "P3.d_A_inc": 0.8961924472156717, "P3.d_A_last": 1.5099999999999998, "P3.d_F_last": 0.4399999999999995}, "verdict": "GUARD_FAILED"}` |
+| evidence_sync_status | **SYNC_PENDING** |
 | last_verified_evidence_commit | `b1db913bbfdc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C082 | 10ep | - |
+| A | True | IMPLEMENTING | C083 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `f51e37762ae0` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `f51e37762ae0` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C075 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C076 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.174555555555557, "d_A_last": 1.1599999 |
 | C077 | open_direction | superseded | - | - | - |  |
 | C078 | open_direction | superseded | - | - | - |  |
 | C079 | affine_support_anchor | superseded | - | - | - |  |
 | C080 | affine_support_anchor | superseded | - | - | - |  |
 | C081 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_running | - | - | - |  |
+| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
+| C083 | transport_composition | agent_waiting | - | - | - |  |
+| C084 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -153,12 +155,12 @@ Generated (snapshot): 2026-12-27T15:47:13Z
 | C076 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C076 | 30ep | SYNC_PENDING | False | `None` | 69 |
 | C081 | 10ep | SYNC_PENDING | False | `None` | 69 |
+| C082 | 10ep | SYNC_PENDING | False | `None` | 69 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 | D0084 | 2026-12-27T05:32:52Z | C074 | 10ep | STAGE_PASSED | 6 | `7fe1d03e7395` |
 | D0085 | 2026-12-27T05:34:47Z | C073 | 10ep | ALGORITHM_GATE_FAILED | 6 | `5c69d095bd01` |
@@ -168,23 +170,24 @@ Generated (snapshot): 2026-12-27T15:47:13Z
 | D0089 | 2026-12-27T11:26:22Z | C076 | 10ep | STAGE_PASSED | 6 | `ea46f2e8711f` |
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 | D0091 | 2026-12-27T15:34:58Z | C081 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e96f12d23b2b` |
+| D0092 | 2026-12-27T15:47:41Z | C082 | 10ep | GUARD_FAILED | 6 | `ff11ad3f8cda` |
 
-## Latest events (last 12 of 4642)
+## Latest events (last 12 of 4659)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19064 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 19065 | 2026-12-27T15:34:58Z | CANDIDATE_ARCHIVED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19066 | 2026-12-27T15:44:05Z | RESEARCH_MEMORY_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
-| 19067 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | ERROR_RECOVERY |
-| 19068 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | RUNNING_10EP |
-| 19069 | 2026-12-27T15:47:04Z | STATE_TRANSITION | C081 | 10ep | None | FINALIZING_10EP |
-| 19070 | 2026-12-27T15:47:04Z | CELL_COMPLETED | C082 | 10ep | P0_s0 | COMPLETED |
-| 19071 | 2026-12-27T15:47:04Z | CELL_COMPLETED | C082 | 10ep | P3_s0 | COMPLETED |
-| 19072 | 2026-12-27T15:47:04Z | STAGE_FINALIZED | C082 | 10ep | None | metrics_computed |
-| 19073 | 2026-12-27T15:47:13Z | PREPROMOTION_GUARD | C082 | 10ep | None | GUARD_FAILED |
-| 19074 | 2026-12-27T15:47:13Z | STATE_TRANSITION | C082 | 10ep | None | ARCHIVING_10EP |
-| 19075 | 2026-12-27T15:47:13Z | EVIDENCE_GENERATING | C082 | 10ep | None | GENERATING |
+| 19081 | 2026-12-27T15:47:41Z | CELL_ARCHIVED | C082 | 10ep | P3_s0 | ARCHIVED |
+| 19082 | 2026-12-27T15:47:41Z | GATE_EVALUATED | C082 | 10ep | None | GUARD_FAILED |
+| 19083 | 2026-12-27T15:47:41Z | DECISION_RECORDED | C082 | 10ep | None | GUARD_FAILED |
+| 19084 | 2026-12-27T15:47:41Z | GATE_FAILED | C082 | 10ep | None | GUARD_FAILED |
+| 19085 | 2026-12-27T15:47:41Z | STATE_TRANSITION | C082 | 10ep | None | EVALUATING_10EP_GATE |
+| 19086 | 2026-12-27T15:47:41Z | STATE_TRANSITION | C082 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 19087 | 2026-12-27T15:47:41Z | CANDIDATE_ARCHIVED | C082 | 10ep | None | GUARD_FAILED |
+| 19088 | 2026-12-27T15:47:44Z | STATE_TRANSITION | C082 | 10ep | None | DESIGNING_CANDIDATE |
+| 19089 | 2026-12-27T15:47:45Z | STATE_TRANSITION | C082 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 19090 | 2026-12-27T15:47:45Z | CANDIDATE_CREATED | C083 | 10ep | None | created |
+| 19091 | 2026-12-27T15:47:48Z | EVOLVE_TASK_QUEUED | C083 | 10ep | None | WAITING |
+| 19092 | 2026-12-27T15:47:50Z | EVOLVE_TASK_WAITING | C083 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

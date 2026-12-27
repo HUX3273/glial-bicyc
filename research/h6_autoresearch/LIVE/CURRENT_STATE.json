@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+ "candidate_direction": "autonomous: boundary backbone state transition / tail weight averaging (C075 BTW",
+ "candidate_hypothesis": "H6-AR freezes the last SGD iterate of the backbone at each task boundary as the feature frame for newborn prototypes, boundary A-map transport and the next task's frozen teacher. That last iterate carries avoidable mini-batch/terminal noise, which composes across the 5 (P0) or 15 (P3) routed boundaries and contributes to the C074 30ep P0 forgetting (-0.23) and coverage shortfall (P0 7/10, P3 14/20). Replacing the frozen terminal state with the equal-weight average of the backbone's floating state (parameters and floating BN buffers) over the final low-LR tail of epochs, installed before prototype creation and boundary adaptation, is a budget-relative, task-agnostic state-transition change that lowers boundary feature-frame variance and accumulated forgetting without changing any loss, optimizer, routing, prototype or readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -115,22 +115,22 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f2baffed52f608ce504fe72d883babb58e17bbbe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
- "controller_run_id": "a3aa03bd90ce4577ad2564d2646a8be2",
- "controller_status": "STOPPED",
- "current_candidate": "C077",
+ "controller_error": null,
+ "controller_run_id": "3d5ca1b1524e4318b20b267f0259d034",
+ "controller_status": "RECOVERING",
+ "current_candidate": "C075",
  "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f2baffed52f608ce504fe72d883babb58e17bbbe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T10:32:35Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-27T10:43:42Z",
  "lanes": {
   "A": {
    "cells": {},
    "completed_cells": 0,
-   "current_candidate": "C077",
+   "current_candidate": "C075",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -141,7 +141,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -174,6 +174,12 @@
   "evidence_commit": "7f08d218edd52c9876ed68630384dcdbde3f1044",
   "gate_pass": false,
   "gate_policy": "v3_strict",
+  "reasons": [
+   "P0.d_A_last not > 0 (-0.1600)",
+   "coverage P0 seed0 6/10 < 8/10 (80%)",
+   "coverage P0 seed1 6/10 < 8/10 (80%)",
+   "coverage P3 seed0 9/20 < 16/20 (80%)"
+  ],
   "stage": "200ep",
   "vector": {
    "P0.d_A_inc": 0.8974484126984095,
@@ -185,11 +191,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T10:32:40Z",
+ "last_updated_utc": "2026-12-27T10:43:43Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f2baffed52f608ce504fe72d883babb58e17bbbe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c4cca2a334cf1b0662a692dbc55a67537277f451:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -197,9 +203,9 @@
  "parent_candidate": "C074",
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
- "snapshot_controller_run_id": "a3aa03bd90ce4577ad2564d2646a8be2",
- "snapshot_event_seq": 18877,
- "snapshot_seq": 3213,
+ "snapshot_controller_run_id": "3d5ca1b1524e4318b20b267f0259d034",
+ "snapshot_event_seq": 18882,
+ "snapshot_seq": 3214,
  "stage_seed_policy": {
   "10ep": [
    0

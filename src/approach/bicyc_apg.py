@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_full_diag
 
 from approach.apg_geometry import (
     APG,
@@ -576,6 +577,7 @@ class Appr(OfficialAppr):
         if self._apg_group_metrics is not None:
             rec["param_groups"] = self._apg_group_metrics
         self._apg_prev_P = P_np.copy()
+        h6_full_diag.apg_batch(rec, K, P_np, t, epoch, batch, bool(refreshed_delta > 0))
         return rec
 
     # --------------------------------------------------------- Stage A probe
@@ -986,6 +988,7 @@ class Appr(OfficialAppr):
                 if getattr(self, "_glia40", None) is not None:
                     self._glia40.apply_layer_scales(self, self._glia40_action or {})
                 optimizer.step()
+                h6_full_diag.optimizer_state(t, epoch, batch_idx, optimizer)
                 if _glia_lr != 1.0:
                     for g, old_lr in zip(optimizer.param_groups, _old_lrs):
                         g["lr"] = old_lr

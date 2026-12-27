@@ -308,6 +308,13 @@ def main() -> int:
     run_id = make_run_id(args.arm, args.seed, repo["commit"], run_cfg_hash, args.tag)
     run_root = pathlib.Path(args.run_root).resolve()
     run_dir = pathlib.Path(reserve_run_dir(str(run_root), run_id))
+    if str(os.environ.get("GLIA_FULL_DIAG_ENABLED", "") or "").strip() == "1":
+        _fd = (run_dir / "diag_full").resolve()
+        _fd.mkdir(parents=True, exist_ok=True)
+        os.environ["GLIA_FULL_DIAG_DIR"] = str(_fd)
+        os.environ["GLIA_R359_STATE_DIR"] = str(_fd / "state")
+        os.environ["GLIA_R358_DIAG_PATH"] = str(_fd / "r358")
+        os.environ["GLIA_STAGE_A_PATH"] = str(_fd / "stage_a.jsonl")
 
     # Freeze the base before training.  ``bicyc_lebt_apg`` calls the same
     # apply_policy61() when PURE_BASE is set; this call also writes the

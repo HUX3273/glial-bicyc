@@ -61,6 +61,7 @@ from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
+from approach import h6_full_diag
 from approach import h6_c076_vmmp
 from approach.apg_geometry import route_gradient
 
@@ -646,6 +647,7 @@ class Appr(OfficialAppr):
         """
         old_n = int(self.task_offset[int(t)])
         r359_state.capture_pre(self, t, trn_loader, val_loader)
+        h6_full_diag.boundary_state(self, t, "pre")
         old_mu = self.means[:old_n].detach().clone() if old_n > 0 else None
         old_cov = self.covs[:old_n].detach().clone() if old_n > 0 else None
         _pgq = getattr(self, "_pgq", None)
@@ -662,6 +664,7 @@ class Appr(OfficialAppr):
         else:
             out = self._adapt_routed(t, trn_loader, val_loader)
         r359_state.capture_mid(self, t, old_n)
+        h6_full_diag.boundary_state(self, t, "mid")
         if old_mu is not None and old_mu.shape[0] > 0:
             self._bh.observe_drift(old_mu, old_cov,
                                    self.means[:old_n], self.covs[:old_n], t,
@@ -820,6 +823,7 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            h6_full_diag.optimizer_state(t, epoch, 0, optimizer, lr_scheduler)
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
         if _cap is not None:
@@ -894,6 +898,7 @@ class Appr(OfficialAppr):
         `aia` / `last` have always meant.
         """
         r359_state.capture_post(self, t, val_loader)
+        h6_full_diag.boundary_state(self, t, "post")
         if not self.lebt_active or self.lebt_scope == "train":
             # C27: "train" keeps the routed distillation and the statistical transport
             # but reads out with the official classifier, completing the 3-way
@@ -1494,6 +1499,7 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            h6_full_diag.optimizer_state(t, epoch, 0, optimizer, lr_scheduler)
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
                 ctl._sh_acc = torch.zeros_like(ctl._sh_acc)

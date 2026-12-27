@@ -12,20 +12,17 @@
 - C070 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
 - C071 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6588746eee75 | 因果: Completing the discriminant with b_c = log det C_c = -log  | 干预: Canonical normalized Mahalanobis readout score in bicyc.Appr.e | 变化: s_c(u) = (u-m_c)^T P_c (u-m_c) + log det C_c = d
 - C072 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
-- C073 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C074 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C073 [stage10_running|-] sha=0139ce87b95e | 因果: Fitting the deployed boundary adapter on the clean view of | 干预: Boundary adapter refit pair source in bicyc_lebt._adapt_routed | 变化: A* = argmin_A E_{x~D_aug}||A(f_old(x))-f_new(x)|
+- C074 [stage10_running|-] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C069] C069 TRD hypothesis (the A_g-vs-affine-teacher centroid discrepancy is a pure per-hop additive translation bias removable by subtr
-- [C069] C070 GACC hypothesis (a scale-free angular cycle closure mean_c[1 - cos(D_g(A_g(mu_c)), mu_c)] at the boundary A-refit pins transp
-- [C069] Do not repeat C069 boundary transport-write centroid subtraction or C070 angular cycle closure / C058 raw-coordinate cycle penalty
-- [C069] Do not repeat readout metric-matrix edits (C046 precision trace equalisation, C054 tangent projection, C043 pooled correlation) or
+- [C071] C071 LVC hypothesis (adding the exact heteroscedastic Gaussian normaliser b_c = log det C_c = -log det P_c restores the Bayes rule
+- [C071] C072 MCC hypothesis (subtracting the stored-prototype centroid from queries and prototypes removes the common-mode angular compres
+- [C071] Do not repeat C071 log-volume readout completion (mean-centred b_c = log det C_c = -log det P_c additive bias) or C072 prototype-c
+- [C071] Do not add per-class additive readout biases derived from stored correlation determinants without direct measurement of changed de
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C069] Are the stored class correlation determinants log det C_c systematically different between the newborn cohort and the transported
-- [C069] Does the stored prototype cloud carry a large common mean direction (mcc_center_rel close to 1) and is the resulting angular compr
-- [C069] Which per-task margins are irreducible single-seed noise versus systematic: why do P0 t5/t9 and P3 t8/t13/t14/t19 fail across all
-
+- [C071] Is prototype transport error (direction drift of the stored means) the remaining driver of dgap < 0 and the razor-thin cells? (C07
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

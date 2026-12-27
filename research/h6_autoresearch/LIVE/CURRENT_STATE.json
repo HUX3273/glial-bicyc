@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
- "candidate_direction": "autonomous (open direction): readout coordinate centring (prototype-centroid cos",
- "candidate_hypothesis": "The canonical H6-AR readout (bicyc.Appr.eval) compares L2-normalised query features u = z/||z|| with L2-normalised stored prototypes m_c = mu_c/||mu_c|| through the near-identity correlation metric P_c = C_c^{-1}. L2 normalisation removes radial scale but is NOT translation invariant: if the stored prototypes share a common mean direction (a feature cone), all pairwise prototype cosines are high, the angular contrast between classes is compressed and the cross-task decision margins that decide the thin cells (P0 t5/t9, P3 t8/t13/t14/t19; dgap < 0 with dtaw > 0) shrink. Centring the readout coordinates on the stored-prototype centroid c_t = mean_c mu_c -- subtracting c_t from both the query feature and the stored means before L2 normalisation, with the same P_c -- makes the readout invariant to an arbitrary additive origin (indeed affine-equivariant: x -> a x + delta with a > 0 leaves centred directions unchanged), is parameter-free and task/protocol agnostic, leaves training, prototypes, transport, covariances and the metric P_c untouched, and strictly generalises the parent (zero centroid -> identical decisions).",
+ "candidate_code_sha": null,
+ "candidate_direction": "lebt_basis_geometry",
+ "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-    "updated_utc": "2026-12-27T02:42:27Z"
+    "trial_sha": "6588746eee7560dad3c11cd1565f4b69831d4674",
+    "updated_utc": "2026-12-27T02:46:36Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,89 +33,39 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-    "updated_utc": "2026-12-27T02:42:27Z"
+    "trial_sha": "6588746eee7560dad3c11cd1565f4b69831d4674",
+    "updated_utc": "2026-12-27T02:46:36Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2dd0550f22b50f6188f2ef3eebca9e43776f1e27:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "controller_error": null,
  "controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C072",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C073",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P0.d_F_last not > 0 (-0.2000); P3.d_F_last not > 0 (-0.9100); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T02:45:28Z",
+ "heartbeat_utc": "2026-12-27T02:48:59Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-      "updated_utc": "2026-12-27T02:42:27Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-      "updated_utc": "2026-12-27T02:42:27Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C072",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C073",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C072",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: P0.d_F_last not > 0 (-0.2000); P3.d_F_last not > 0 (-0.9100); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-27T02:42:27Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C071_01_11c6e6e9",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-27T02:42:27Z",
-    "candidate": "C072",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.4676349206349286,
-     "P0.d_A_last": 1.0199999999999996,
-     "P0.d_F_last": -0.1999999999999993,
-     "P3.d_A_inc": 1.162292355735083,
-     "P3.d_A_last": 1.6799999999999997,
-     "P3.d_F_last": -0.9100000000000001
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C069",
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -142,38 +92,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T02:42:27Z",
-  "candidate": "C072",
-  "decision_id": "D0082",
-  "evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
+  "at": "2026-12-27T02:46:36Z",
+  "candidate": "C071",
+  "decision_id": "D0083",
+  "evidence_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4676349206349286,
-   "P0.d_A_last": 1.0199999999999996,
-   "P0.d_F_last": -0.1999999999999993,
-   "P3.d_A_inc": 1.162292355735083,
-   "P3.d_A_last": 1.6799999999999997,
-   "P3.d_F_last": -0.9100000000000001
+   "P0.d_A_inc": -24.517888888888884,
+   "P0.d_A_last": -11.96,
+   "P0.d_F_last": 10.030000000000001,
+   "P3.d_A_inc": -11.54680653273455,
+   "P3.d_A_last": -3.21,
+   "P3.d_F_last": 7.97
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T02:45:31Z",
+ "last_updated_utc": "2026-12-27T02:49:06Z",
  "last_verified_evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
- "last_verified_live_commit": "32ef787b4f1b1c2b4226fd8da40655798dca7f73",
+ "last_verified_live_commit": "2d88a5045e4ddf2cf5f1a8791f85a35864e3d7f1",
  "last_verified_sync_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2dd0550f22b50f6188f2ef3eebca9e43776f1e27:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "8997821830514a198a7aaf9da4065b8c",
  "schema_version": 1,
  "snapshot_controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "snapshot_event_seq": 18666,
- "snapshot_seq": 3012,
+ "snapshot_event_seq": 18692,
+ "snapshot_seq": 3013,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

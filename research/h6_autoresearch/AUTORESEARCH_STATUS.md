@@ -5,33 +5,33 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T02:05:26Z
+Generated (snapshot): 2026-12-27T02:05:37Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T02:01:26Z |
-| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-27T02:05:26Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c42fd97bf41a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6a92cc8071b8e7026da1811dfddc1e4ab111b07f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db71ddb6b204217029530bfe69bb010b4be3c645:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6a92cc8071b8e7026da1811dfddc1e4ab111b07f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db71ddb6b204217029530bfe69bb010b4be3c645:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C071** |
+| current_candidate | **C072** |
 | parent_candidate | C015 |
-| candidate_code_sha | `6588746eee7560dad3c11cd1565f4b69831d4674` |
-| direction / hypothesis | autonomous (open direction): canonical readout discriminant completion (log-volu / The canonical H6-AR readout (bicyc.Appr.eval) scores class c by the quadratic form d_c(u) = (u - m_c)^T P_c (u - m_c) with u = normalize(feature), m_c = normali |
+| candidate_code_sha | `d7d403bd03bb68b5027f1f502379e749b00e293b` |
+| direction / hypothesis | autonomous (open direction): readout coordinate centring (prototype-centroid cos / The canonical H6-AR readout (bicyc.Appr.eval) compares L2-normalised query features u = z/||z|| with L2-normalised stored prototypes m_c = mu_c/||mu_c|| through |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -45,7 +45,7 @@ Generated (snapshot): 2026-12-27T02:05:26Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C071 | 10ep | - |
+| A | True | 10EP | C072 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -161,22 +161,22 @@ Generated (snapshot): 2026-12-27T02:05:26Z
 | D0080 | 2026-12-27T00:44:55Z | C070 | 10ep | ALGORITHM_GATE_FAILED | 6 | `bf68754db079` |
 | D0081 | 2026-12-27T00:47:06Z | C069 | 10ep | ALGORITHM_GATE_FAILED | 2 | `49dd41715c4d` |
 
-## Latest events (last 12 of 4197)
+## Latest events (last 12 of 4206)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18619 | 2026-12-27T01:48:40Z | STATE_TRANSITION | C071 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 18620 | 2026-12-27T01:48:40Z | EVOLVE_TASK_WAITING | C071 | 10ep | None | WAITING |
-| 18621 | 2026-12-27T01:54:17Z | LIVE_SYNC_VERIFIED | C071 | 10ep | None | SYNCED |
-| 18622 | 2026-12-27T01:58:54Z | RESEARCH_MEMORY_SYNCED | C071 | 10ep | None | SYNCED |
-| 18623 | 2026-12-27T02:01:05Z | LIVE_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
-| 18624 | 2026-12-27T02:03:51Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
-| 18625 | 2026-12-27T02:03:51Z | POSTMORTEM_RECORDED | C069 | 10ep | None | KNOWLEDGE_APPENDED |
-| 18626 | 2026-12-27T02:05:24Z | RESEARCH_MEMORY_SYNC_PENDING | C069 | 10ep | None | SYNC_PENDING |
-| 18627 | 2026-12-27T02:05:26Z | CELL_QUEUED | C071 | 10ep | P0_s0 | QUEUED |
 | 18628 | 2026-12-27T02:05:26Z | CELL_STARTED | C071 | 10ep | P0_s0 | RUNNING |
 | 18629 | 2026-12-27T02:05:26Z | CELL_QUEUED | C071 | 10ep | P3_s0 | QUEUED |
 | 18630 | 2026-12-27T02:05:26Z | CELL_STARTED | C071 | 10ep | P3_s0 | RUNNING |
+| 18631 | 2026-12-27T02:05:36Z | STATE_TRANSITION | C071 | 10ep | None | RUNNING_10EP |
+| 18632 | 2026-12-27T02:05:36Z | STAGE_STARTED | C071 | 10ep | None | RUNNING |
+| 18633 | 2026-12-27T02:05:37Z | CELL_QUEUED | C072 | 10ep | P0_s0 | QUEUED |
+| 18634 | 2026-12-27T02:05:37Z | CELL_STARTED | C072 | 10ep | P0_s0 | RUNNING |
+| 18635 | 2026-12-27T02:05:37Z | CELL_QUEUED | C072 | 10ep | P3_s0 | QUEUED |
+| 18636 | 2026-12-27T02:05:37Z | CELL_STARTED | C072 | 10ep | P3_s0 | RUNNING |
+| 18637 | 2026-12-27T02:05:51Z | STAGE_STARTED | C072 | 10ep | None | RUNNING |
+| 18638 | 2026-12-27T02:06:45Z | RESEARCH_MEMORY_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
+| 18639 | 2026-12-27T02:07:09Z | RESEARCH_MEMORY_SYNC_PENDING | C072 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

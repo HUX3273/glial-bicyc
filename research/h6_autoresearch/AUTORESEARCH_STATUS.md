@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T04:54:15Z
+Generated (snapshot): 2026-12-27T04:56:33Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-27T04:54:15Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-27T04:51:08Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T04:54:08Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c53f71a09a98` |
+| last_verified_live_commit (previous) | `a2f8a1e81c5f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -161,11 +161,10 @@ Generated (snapshot): 2026-12-27T04:54:15Z
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 
-## Latest events (last 12 of 4290)
+## Latest events (last 12 of 4291)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18712 | 2026-12-27T04:53:52Z | CELL_QUEUED | C073 | 10ep | P0_s0 | QUEUED |
 | 18713 | 2026-12-27T04:53:52Z | CELL_STARTED | C073 | 10ep | P0_s0 | RUNNING |
 | 18714 | 2026-12-27T04:53:52Z | CELL_QUEUED | C073 | 10ep | P3_s0 | QUEUED |
 | 18715 | 2026-12-27T04:53:52Z | CELL_STARTED | C073 | 10ep | P3_s0 | RUNNING |
@@ -177,6 +176,7 @@ Generated (snapshot): 2026-12-27T04:54:15Z
 | 18721 | 2026-12-27T04:54:08Z | CELL_STARTED | C074 | 10ep | P3_s0 | RUNNING |
 | 18722 | 2026-12-27T04:54:15Z | LIVE_SYNC_VERIFIED | C074 | 10ep | None | SYNCED |
 | 18723 | 2026-12-27T04:54:22Z | STAGE_STARTED | C074 | 10ep | None | RUNNING |
+| 18724 | 2026-12-27T04:55:30Z | RESEARCH_MEMORY_SYNCED | C074 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

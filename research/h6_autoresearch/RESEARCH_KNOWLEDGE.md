@@ -39,19 +39,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C066 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for failed candidate C066 (BNC, cumulative BatchNorm running statistics) with sibling C065 (FGC, per-sample gradient-conflict removal); both C015-parent, 10ep seed0, ALGORITHM_GATE_FAILED with valid canonical acc_tag matrices (not runtime crashes). C066 changed the student's own BN estimator and collapsed both protocols catastrophically (P0 d_A_i"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C067 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed sibling pair C067 (FATD, teacher train-mode frame re-parameterisation) and C068 (IWO, deterministic identity-structured companion warm start); both C015-parent, 10ep seed0 v3_strict, ALGORITHM_GATE_FAILED with valid canonical acc_tag matrices (not runtime crashes). C067 removed the train/eval BatchNorm frame-offset component from t"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
-- R358 forensics: 30ep boundary A optimizer steps 255 (P0) vs 120 (P3); boundaries 9 vs 19; total A steps ~2295 vs ~2280; class transports 450 vs 950. [ref: C056 10ep]
-- Canonical readout at LEBT-active stages is raw-feature Mahalanobis with precision inv(norm_cov(shrink_cov(covs,3))) (bicyc_lebt._evaluate_raw_gate); newest task has no forgetting component so P0 t9 -2.0 / P3 t19 -4.0 are acquisition deficits. [ref: C064 10ep]
-- Source facts: only L_new2old (via D_g(z_new)) and L_pair (via z_old_hat) depend on the shared feature tensor z_new; the ResNet18 backbone has 20 BatchNorm2d layers with momentum 0.1 and 90 (P3) / 190 (P0) batches per task after task 0 (task 0 rotation loader 1560/3120), so 0.9^N leaves 7.6e-5 (P3) / 2.1e-9 (P0) of previous-task statistics at each boundary. [ref: C064 10ep]
-- C066 (BNC) 10ep seed0: P0 d_A_inc -4.1175, d_A_last -8.20, d_F_last -8.91, coverage 2/10; P3 -6.4370/-5.04/-15.65, coverage 1/20; gate verdict ALGORITHM_GATE_FAILED; changing the student's own BN running-statistic estimator (momentum=None cumulative) collapses both protocols. [ref: C066 10ep]
-- C065 (FGC) 10ep seed0: P0 +0.4555/+1.30/+1.53, P3 +0.927/+1.60/+0.35, coverage 6/10 and 13/20; ALGORITHM_GATE_FAILED on coverage only; per-sample gradient-conflict removal kept six positive deltas but did not lift the razor-thin cells. [ref: C066 10ep]
-- Source facts: the routed KD anchor target z_old = old_model(images) is eval-mode (stale BatchNorm running statistics, momentum 0.1, 20 BatchNorm2d layers, 90/190 batches per P3/P0 task after task 0) while z_new = features is train-mode batch-statistic; the fresh companion MLPs (distiller/adapter, S -> 32S -> S with GELU, multiplier 32) are built per task in ... [ref: C066 10ep]
-- Canonical readout at LEBT-active stages is raw-feature Mahalanobis with precision inv(norm_cov(shrink_cov(covs,3))) (bicyc_lebt._evaluate_raw_gate); newest task has no forgetting component so P0 t9 -2.0 / P3 t19 -2.6 are acquisition deficits. [ref: C066 10ep]
+- C045 (bypass-detached D_g) 10ep: P0 +1.70/+0.526/+1.14 coverage 9/10; P3 +1.62/+0.956/-1.00 coverage 14/20. [ref: C054 10ep]
+- C068 (IWO) 10ep seed0: P0.d_F_last not > 0 (-6.2800), P3.d_F_last not > 0 (-14.2200), coverage P0 7/10 < 8/10, coverage P3 9/20 < 16/20; gate verdict ALGORITHM_GATE_FAILED (sibling failure summary; the A_last/A_inc values are not in the provided task summary). [ref: C067 10ep]
+- C015 parent 10ep seed0: P0 +1.44/+0.469/+1.73, coverage 8/10; P3 +1.94/+0.909/+0.74, coverage 16/20; C015 30ep seed0 FAILED: P0 +0.02/+0.268/-0.43, coverage 5/10; P3 +1.35/+0.346/+0.28, coverage 13/20. [ref: C067 10ep]
+- Canonical H6-AR readout: run_h6_reset.patch_eval_official routes lebt_active eval to bicyc.Appr.eval; diff = F.normalize(features) - F.normalize(self.means) with covs_inverted = inv(norm_cov(shrink_cov(covs, 3))) computed once per task-end in train_loop; norm_cov is a correlation normalisation and shrink_cov(cov, 3) = cov + 3*mean(diag)*I + 1e-8 I. [ref: C067 10ep]
+- Boundary adapter refit (_adapt_routed): MSE(A_g(z_old), z_new) + alpha*loss_ac + ridge-affine support anchor with weight n_centres/n_pairs (~0.01-0.04); the joint objective's cycle terms (lambda_cycle = 2.0) are dropped at the boundary refit; the state write is mu_new = mean(A_g(QMC cloud)), cov_new = cov(A_g(QMC cloud)). [ref: C067 10ep]
+- Immutable dtaw/dgap decomposition (archives C058/C059/C064): 10ep P0 mean dtaw +2.35 vs dgap -0.91; 10ep P3 mean dtaw +3.98 vs dgap -2.04 (P3 t8 +13.6/-14.4, t19 +11.0/-13.6): H6-AR wins within-task but loses the cross-task decision competition. [ref: C067 10ep]
+- The same thin cells fail under every C016-C068 mechanism: P0 t1 (0.0 tie)/t5/t7/t8/t9; P3 t5/t8/t11/t13/t14/t19. [ref: C067 10ep]
+- C058 (OSCC) crashed deterministically (CANDIDATE_RUNTIME_ERROR): raw-coordinate cycle-closure penalty on Gaussian probes inflated scales (lebt_old_sig_trace 330,923.8 vs C015 761.9; Cholesky non-PD at t7); no canonical metrics exist (evidence_scope none_crashed). [ref: C067 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -59,47 +59,42 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- C053 RAH criterion path was active (calls>0, nonunit_fraction>0) yet LEBT-era newest-task diag deficits were unchanged. [ref: C054 10ep]
-- C063's drift-ratio parameter anchor was active in the LEBT-active regime (diag_counts lebt 10/20, apg 368/718, pgq 19/39) yet coverage fell to 6/10 and 15/20 with deltas slightly below the parent. [ref: C064 10ep]
-- The inherited C015 APG support-refresh prior and amap separability gate stayed active in both siblings without preventing the coverage failures. [ref: C064 10ep]
-- C066 BNC hypothesis (the exponential BatchNorm running-statistic estimator resets the shared eval-mode frame at every boundary, and replacing it with the exact cumulative moving average reduces per-boundary frame drift and improves high-hop old-task accuracy) is falsified at 10ep seed0: the student-side frame change collapsed both protocols (P0 2/10, P3 ... [ref: C066 10ep]
-- C065 FGC hypothesis (the persistent LEBT-era acquisition deficit is caused by destructive per-sample gradient interference at the shared feature tensor between the acquisition gradient and the routed KD gradient, removable by projecting out only the conflicting component) is falsified at 10ep seed0: six deltas stayed positive yet coverage fell to P0 6/10 ... [ref: C066 10ep]
-- C065's per-sample gradient-conflict projection was wired into every routed task (its design telemetry contract requires conflict_batches>0 on routed tasks; the public diag_counts confirm lebt/apg/pgq active), yet coverage fell to 6/10 and 13/20 with six positive deltas; the gradient-direction channel is not the binding acquisition tax. [ref: C066 10ep]
-- C066's cumulative BN estimator was active on all 20 BN layers (its telemetry requires cumulative_layers==eligible_layers==20) yet it catastrophically degraded both protocols, showing that the student-side normalization frame is a high-leverage, high-risk channel that must not be moved casually. [ref: C066 10ep]
+- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
+- 9 [ref: C039 10ep]
+- C067 FATD hypothesis (the persistent LEBT-era acquisition deficit is caused by the train/eval BatchNorm frame-offset component of the routed anchor z_old = old_model(images); re-expressing the same frozen teacher under the student's train-mode batch-statistic regime removes it and recovers acquisition without weakening retention) is falsified at 10ep seed0 ... [ref: C067 10ep]
+- C068 IWO hypothesis (the random-direction amplification of the freshly initialised companion MLPs at task onset taxes acquisition; a deterministic identity-structured warm start removes it) is falsified at 10ep seed0 v3_strict: P0 d_F_last -6.28 and P3 d_F_last -14.22 (retention collapsed on both protocols), coverage 7/10 and 9/20. [ref: C067 10ep]
+- The shared implicit assumption that the LEBT-era acquisition deficit is a pure anchor-error term removable without touching the retention balance is not supported: both C067 (frame-offset removal) and C068 (init transient removal) degraded P3/retention relative to the C015 parent. [ref: C067 10ep]
+- C067 FATD was wired into every routed task by design (its telemetry contract requires fatd_calls > 0 with non-zero offset norm and restored BN state on every routed task) and ran to valid canonical matrices, yet P3 coverage fell to 10/20 and P3 d_F_last went negative: removing the frame-offset component did not lift the thin cells and hurt the P3 balance. ... [ref: C067 10ep]
+- C068 IWO was wired on every task birth by design (identity-structured companion operators) and ran to valid canonical matrices, yet forgetting worsened catastrophically (P0 -6.28, P3 -14.22): the random companion init transient is not a removable acquisition tax. [ref: C067 10ep]
+- The inherited C015 mechanisms (APG support-refresh prior, amap separability gate, affine support anchor weight ~0.01-0.04) stayed active in both siblings without preventing the coverage failures. [ref: C067 10ep]
 
 ## Cross-experiment lessons
-- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
-- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
-- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- A changed optimization dose is not a substitute for preserving old-class decision geometry. [ref: C030 10ep]
-- Six positive aggregate deltas do not imply terminal coverage: C065 kept all six P0/P3 deltas strictly positive yet covered only 6/10 and 13/20 tasks; always read the per-task terminal delta vector before claiming a mechanism works. [ref: C066 10ep]
-- Moving the student's own normalization frame (C066) is catastrophic (P0 2/10, P3 1/20); if a frame-level channel is to be addressed, it must be the frozen teacher's evaluation frame, not the student's (C067's inverse direction). [ref: C066 10ep]
-- The same razor-thin acquisition-bound cells (P0 t9, P3 t19/t14) survive dose (C064), parameter anchor (C063), gradient-direction (C065) and spatial (C016-C062) interventions; any viable mechanism must add margin on those cells rather than reshuffle them. [ref: C066 10ep]
-- The fresh companion operators are rebuilt with default random init at every task onset; this initialization transient is a distinct, previously unexplored channel from the anchor target frame and the gradient direction. [ref: C066 10ep]
+- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
+- Dropping the radial component of the old-class basis (C062) trades P3 for P0 (P0 9/10, P3 12/20); protocol-generic fixes must not privilege one protocol's geometry. [ref: C061 10ep]
+- After C063-C068, every anchor-side, frame-side, init-side and gradient-direction channel is falsified; the canonical readout is L2-normalised and correlation-normalised (prototype directions are the consumed coordinate), and the only remaining un-intervened state-side object is the boundary transport write geometry itself (C069: centroid translation gauge ... [ref: C067 10ep]
+- A deterministic runtime crash is not a falsified hypothesis (section 5B): C058's raw-norm cycle penalty failed by radial inflation (trace 435x, Cholesky non-PD), so the angular, exactly scale-free form (C070) is the legitimate root-cause-fixed re-run rather than a new dose of the same penalty. [ref: C067 10ep]
+- Always read the per-task terminal delta vector and the dtaw/dgap decomposition, not only the six aggregate signed deltas (repeatedly six positive deltas coexist with coverage 6-7/10 and 13-15/20). [ref: C067 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
 - Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- Is the LEBT-era peak deficit caused by the constant within-task KD/CE balance or by the absolute anchor dose? [ref: C061 10ep]
-- If both new channels fail, is the remaining ceiling set by the frozen H6-AR readout switch (raw Mahalanobis for LEBT stages vs normalised Mahalanobis for B0), which no candidate has yet been allowed to alter? [ref: C064 10ep]
-- How large is the measured teacher frame-offset (fatd_offset_norm_mean) on LEBT-active tasks, and does removing it shift the acquisition-bound cells (P0 t9, P3 t19/t14) toward B0? (C067 h6_c067_fatd telemetry answers this.) [ref: C066 10ep]
-- How large is the initial companion-operator identity deviation (iwo_identity_deviation_mean) versus the default random init, and does the deterministic warm start change the first-epoch anchor gradient alignment? (C068 h6_c068_iwo telemetry answers this.) [ref: C066 10ep]
+- Which per-task margins are irreducible single-seed noise versus systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail across all candidates? [ref: C064 10ep]
+- Does the scale-free angular cycle closure reduce the per-hop angular drift of transported prototype directions without reviving C058's radial inflation? (C070 h6_c070_gacc telemetry: gacc_calls, gacc_ang_before/after, gacc_probe_norm_ratio_before/after, gacc_old_trace_ratio_mean.) [ref: C067 10ep]
+- Which per-task margins are irreducible single-seed noise vs systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail across all candidates? [ref: C067 10ep]
+- If both boundary-write candidates fail the 10ep coverage screen, is the remaining cross-task competition deficit driven by the feature-side geometry (backbone drift across tasks) rather than the stored-prototype state? [ref: C067 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not repeat CE-head radial equalization (C053) or cross-set angular repulsion (C041). [ref: C054 10ep]
-- Do not repeat the exhausted spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covariance edits, readout precision edits) or boundary-adapter optimizer/momentum carry without a materially new mathematical object and distinguishing test. [ref: C064 10ep]
-- Do not repeat C066's student-side BatchNorm estimator change (cumulative running statistics): it collapsed both protocols catastrophically (P0 2/10, P3 1/20); the normalization frame must not be moved on the student side. [ref: C066 10ep]
-- Do not repeat C065's per-sample gradient-conflict projection or C063/C064's parameter/dose anchors as coverage fixes; all kept six positive deltas yet failed coverage (6/10, 13-15/20). [ref: C066 10ep]
-- Do not repeat the exhausted spatial families (LEBT basis/mask edits, APG projector-basis/exposure edits, transport closure/covariance edits, readout precision edits) without a materially new mathematical object and distinguishing test. [ref: C066 10ep]
+- Do not repeat C061's U_new:=U_old reciprocal routing basis or C062's unit-sphere class-centre scatter basis for U_old. [ref: C061 10ep]
+- Do not repeat the exhausted families (LEBT basis/mask edits, APG projector/exposure edits, transport moment-closure/covariance edits, readout precision edits, boundary-adapter optimizer/momentum carry, affine anchor reparameterisations or dose/geometry, gradient-conflict projection, parameter anchors, epoch ramps, student BN estimator) without a materially ... [ref: C067 10ep]
+- Do not revive C058's raw-coordinate cycle-closure penalty on Gaussian probes (radial inflation crash); the angular, exactly scale-free form (C070) is the only admissible re-visit. [ref: C067 10ep]
+- Do not describe single-seed 10ep screening as cross-seed robustness; do not run seeds 2/3 or extra budgets; do not treat six positive deltas or module activation as coverage success. [ref: C067 10ep]
+- Do not add task-index/protocol-literal branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF files, run Worker GPU training, or push Worker branches to GitHub. [ref: C067 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C055 -> knowledge_archive/C055.md
-- C056 -> knowledge_archive/C056.md
 - C057 -> knowledge_archive/C057.md
 - C058 -> knowledge_archive/C058.md
 - C059 -> knowledge_archive/C059.md
@@ -110,3 +105,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C064 -> knowledge_archive/C064.md
 - C065 -> knowledge_archive/C065.md
 - C066 -> knowledge_archive/C066.md
+- C067 -> knowledge_archive/C067.md
+- C068 -> knowledge_archive/C068.md

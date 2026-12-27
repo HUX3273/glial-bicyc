@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-    "updated_utc": "2026-12-27T02:41:54Z"
+    "updated_utc": "2026-12-27T02:42:27Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-    "updated_utc": "2026-12-27T02:41:55Z"
+    "updated_utc": "2026-12-27T02:42:27Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 633bb36df477ad8145736ff8d880f2beb60a9916:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "controller_status": "ARCHIVING_10EP",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
  "current_candidate": "C072",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: P0.d_F_last not > 0 (-0.2000); P3.d_F_last not > 0 (-0.9100); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-27T02:41:58Z",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-27T02:43:28Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-      "updated_utc": "2026-12-27T02:41:54Z"
+      "updated_utc": "2026-12-27T02:42:27Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,9 +74,9 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "d7d403bd03bb68b5027f1f502379e749b00e293b",
-      "updated_utc": "2026-12-27T02:41:55Z"
+      "updated_utc": "2026-12-27T02:42:27Z"
      }
     }
    },
@@ -87,12 +87,35 @@
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C072",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: P0.d_F_last not > 0 (-0.2000); P3.d_F_last not > 0 (-0.9100); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-27T02:42:27Z"
+   },
    "evolve_task_id": "evolve_C071_01_11c6e6e9",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-27T02:42:27Z",
+    "candidate": "C072",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.4676349206349286,
+     "P0.d_A_last": 1.0199999999999996,
+     "P0.d_F_last": -0.1999999999999993,
+     "P3.d_A_inc": 1.162292355735083,
+     "P3.d_A_last": 1.6799999999999997,
+     "P3.d_F_last": -0.9100000000000001
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C069",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,34 +142,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T00:47:06Z",
-  "candidate": "C069",
-  "decision_id": "D0081",
-  "evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
+  "at": "2026-12-27T02:42:27Z",
+  "candidate": "C072",
+  "decision_id": "D0082",
+  "evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "P0.d_F_last not > 0 (-1.9800)",
-   "P3.d_A_inc not > 0 (-0.3066)",
-   "P3.d_A_last not > 0 (-0.2000)",
-   "P3.d_F_last not > 0 (-11.0700)"
-  ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.29574603174603453,
-   "P0.d_A_last": 0.9199999999999982,
-   "P0.d_F_last": -1.9800000000000004,
-   "P3.d_A_inc": -0.30663702607162335,
-   "P3.d_A_last": -0.20000000000000018,
-   "P3.d_F_last": -11.070000000000002
+   "P0.d_A_inc": 0.4676349206349286,
+   "P0.d_A_last": 1.0199999999999996,
+   "P0.d_F_last": -0.1999999999999993,
+   "P3.d_A_inc": 1.162292355735083,
+   "P3.d_A_last": 1.6799999999999997,
+   "P3.d_F_last": -0.9100000000000001
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T02:42:10Z",
+ "last_updated_utc": "2026-12-27T02:43:52Z",
  "last_verified_evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
  "last_verified_live_commit": "32ef787b4f1b1c2b4226fd8da40655798dca7f73",
  "last_verified_sync_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 34a25257fe3aa85eefb91f1ab85ab9fb42b574ad:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 633bb36df477ad8145736ff8d880f2beb60a9916:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -155,8 +172,8 @@
  "predecessor_run_id": "8997821830514a198a7aaf9da4065b8c",
  "schema_version": 1,
  "snapshot_controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "snapshot_event_seq": 18655,
- "snapshot_seq": 3010,
+ "snapshot_event_seq": 18666,
+ "snapshot_seq": 3011,
  "stage_seed_policy": {
   "10ep": [
    0

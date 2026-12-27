@@ -5,22 +5,24 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T06:54:17Z
+Generated (snapshot): 2026-12-27T06:54:33Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `a3aa03bd90ce4577ad2564d2646a8be2` |
-| controller_status | **RECOVERING** |
+| controller_status | **RUNNING_200EP** |
 | heartbeat_utc | 2026-12-27T06:54:17Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ce008d1ec39452878d5e14d72effbae4226cefd0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ce008d1ec39452878d5e14d72effbae4226cefd0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
 
 ## Current candidate & experiment
 
@@ -31,9 +33,9 @@ Generated (snapshot): 2026-12-27T06:54:17Z
 | candidate_code_sha | `3e2b536147e670a70c746673df5307fc30363518` |
 | direction / hypothesis | autonomous (open): query/prototype view-convention alignment (two-view flip-cons / H6-AR's stored class prototypes are built by bicyc.Appr.create_distributions from the pooled two-view features of the training images (f(x) and f(flip(x)) in th |
 | current_stage | 200ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 4** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T06:51:20Z", "candidate": "C074", "decision_id": "D0086", "evidence_commit": "2624a7a9ae74b314804d437e162a9bbf3bc0020b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.2300)", "coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1979404761904675, "P0.d_A_last": 1.3599999999999994, "P0.d_F_last": -0.23000000000000043, "P3.d_A_inc": 1.192374699346061, "P3.d_A_last": 2.41, "P3.d_F_last": 0.5199999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -45,6 +47,15 @@ Generated (snapshot): 2026-12-27T06:54:17Z
 |---|---|---|---|---|---|
 | A | True | 200EP | C074 | 200ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (200ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -157,22 +168,22 @@ Generated (snapshot): 2026-12-27T06:54:17Z
 | D0085 | 2026-12-27T05:34:47Z | C073 | 10ep | ALGORITHM_GATE_FAILED | 6 | `5c69d095bd01` |
 | D0086 | 2026-12-27T06:29:06Z | C074 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2624a7a9ae74` |
 
-## Latest events (last 12 of 4388)
+## Latest events (last 12 of 4400)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18810 | 2026-12-27T06:51:20Z | MANUAL_PROMOTION | C074 | 200ep | None | MANUAL_OVERRIDE |
-| 18811 | 2026-12-27T06:51:45Z | STATE_TRANSITION | C074 | 200ep | None | RECOVERING |
-| 18812 | 2026-12-27T06:51:45Z | CONTROLLER_STARTED | C074 | 200ep | None | RECOVERING |
-| 18813 | 2026-12-27T06:52:02Z | STATE_TRANSITION | C074 | 200ep | None | IDLE |
-| 18814 | 2026-12-27T06:53:03Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 200ep | None | SYNC_PENDING |
-| 18815 | 2026-12-27T06:53:07Z | STATE_TRANSITION | C074 | 200ep | None | DESIGNING_CANDIDATE |
-| 18816 | 2026-12-27T06:53:07Z | STATE_TRANSITION | C074 | 200ep | None | IMPLEMENTING_CANDIDATE |
-| 18817 | 2026-12-27T06:53:07Z | EVOLVE_TASK_WAITING | C074 | 10ep | None | WAITING |
-| 18818 | 2026-12-27T06:53:32Z | STATE_TRANSITION | C074 | 200ep | None | STOPPED |
-| 18819 | 2026-12-27T06:53:32Z | CONTROLLER_STOPPED | C074 | 200ep | None | STOPPED |
-| 18820 | 2026-12-27T06:54:17Z | STATE_TRANSITION | C074 | 200ep | None | RECOVERING |
-| 18821 | 2026-12-27T06:54:17Z | CONTROLLER_STARTED | C074 | 200ep | None | RECOVERING |
+| 18822 | 2026-12-27T06:54:33Z | STATE_TRANSITION | C074 | 200ep | None | IDLE |
+| 18823 | 2026-12-27T06:54:33Z | STATE_TRANSITION | C074 | 200ep | None | ERROR_RECOVERY |
+| 18824 | 2026-12-27T06:54:33Z | STATE_TRANSITION | C074 | 200ep | None | RUNNING_200EP |
+| 18825 | 2026-12-27T06:54:33Z | CELL_QUEUED | C074 | 200ep | P0_s0 | QUEUED |
+| 18826 | 2026-12-27T06:54:33Z | CELL_STARTED | C074 | 200ep | P0_s0 | RUNNING |
+| 18827 | 2026-12-27T06:54:33Z | CELL_QUEUED | C074 | 200ep | P0_s1 | QUEUED |
+| 18828 | 2026-12-27T06:54:33Z | CELL_STARTED | C074 | 200ep | P0_s1 | RUNNING |
+| 18829 | 2026-12-27T06:54:33Z | CELL_QUEUED | C074 | 200ep | P3_s0 | QUEUED |
+| 18830 | 2026-12-27T06:54:33Z | CELL_STARTED | C074 | 200ep | P3_s0 | RUNNING |
+| 18831 | 2026-12-27T06:54:33Z | CELL_QUEUED | C074 | 200ep | P3_s1 | QUEUED |
+| 18832 | 2026-12-27T06:54:33Z | CELL_STARTED | C074 | 200ep | P3_s1 | RUNNING |
+| 18833 | 2026-12-27T06:55:10Z | STAGE_STARTED | C074 | 200ep | None | RUNNING |
 
 ## Next planned transition / notes
 

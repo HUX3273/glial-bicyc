@@ -81,7 +81,7 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_failed | `d7d403bd03bb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C072.md | `b1db913bbfdc` |
 | C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `-` |
 | C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage200_failed | `3e2b536147e6` | STAGE_PASSED | ALGORITHM_GATE_FAILED | ALGORITHM_GATE_FAILED | knowledge_archive/C074.md | `-` |
-| C075 | C074 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_verify_retry | `ef8a149bf8db` | - | - | - | knowledge_archive/C075.md | `-` |
+| C075 | C074 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_running | `ef8a149bf8db` | - | - | - | knowledge_archive/C075.md | `-` |
 | C076 | C074 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage10_running | `6cbba1d98c55` | - | - | - | knowledge_archive/C076.md | `-` |
 | C077 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
 | C078 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |

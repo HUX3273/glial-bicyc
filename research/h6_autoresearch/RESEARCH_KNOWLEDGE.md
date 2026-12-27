@@ -10,25 +10,23 @@
 - C072 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
 - C073 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0139ce87b95e | 因果: Fitting the deployed boundary adapter on the clean view of | 干预: Boundary adapter refit pair source in bicyc_lebt._adapt_routed | 变化: A* = argmin_A E_{x~D_aug}||A(f_old(x))-f_new(x)|
 - C074 [stage200_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED,200ep:ALGORITHM_GATE_FAILED] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
-- C075 [superseded|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
-- C076 [superseded|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
-- C077 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C078 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C075 [stage10_running|-] sha=ef8a149bf8db | 因果: Replacing the frozen terminal backbone state with its equa | 干预: H6-AR backbone task-boundary state transition in bicyc_apg.App | 变化: theta_{N-1} -> theta_bar = (1/tail(N)) sum_{e=st
+- C076 [stage10_running|-] sha=6cbba1d98c55 | 因果: Representing each class as two view-conditioned Gaussian c | 干预: Auxiliary two-component view prototype state (self._vmmp_means | 变化: s_c(x)=0.5[d_c^pool(u_+)+d_c^pool(u_-)] (pooled 
+- C077 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C078 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C071] C071 LVC hypothesis (adding the exact heteroscedastic Gaussian normaliser b_c = log det C_c = -log det P_c restores the Bayes rule
-- [C071] C072 MCC hypothesis (subtracting the stored-prototype centroid from queries and prototypes removes the common-mode angular compres
-- [C071] Do not repeat C071 log-volume readout completion (mean-centred b_c = log det C_c = -log det P_c additive bias) or C072 prototype-c
-- [C071] Do not add per-class additive readout biases derived from stored correlation determinants without direct measurement of changed de
+- [C074] C074 hypothesis that TTFC pooled two-view readout alignment is sufficient to pass the 30ep confirmation gate is falsified at 30ep
+- [C074] C074's implicit claim that aligning the query view convention removes the long-horizon cross-task competition deficit on thin cell
+- [C074] Do not repeat C074 TTFC alone as a claimed fix for 30ep P0 d_F_last/coverage or P3 coverage; it is already active in the base and
+- [C074] Do not repeat C073 CVT clean-view boundary refit alone as a P3 coverage fix; it failed 10ep with coverage 13/20 despite positive d
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C071] Is prototype transport error (direction drift of the stored means) the remaining driver of dgap < 0 and the razor-thin cells? (C07
-- [C071] Does the query/prototype view-convention mismatch (pooled two-view prototypes mu_pool = mu0 - d/2 vs single-view queries) matter a
-- [C071] Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)?
+- [C074] Does C074's 30ep P0 d_F_last -0.23 and coverage shortfall come from terminal backbone-iterate noise/frame variance (tested by C075
+- [C074] Why do specific early/mid cells (P0 t3/t5/t6; P3 t1/t2/t4/t5/t7/t12) remain below B0 at 30ep while late P3 tasks improve strongly?
+- [C074] Is the pooled single Gaussian's flip-dispersion term measurable as a nonzero view shift and decision change on real H6-AR states,
 
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C077 [agent_waiting]: [direction F] New source-grounded mechanisms beyond the fixed directions
-- C078 [agent_waiting]: [direction F] New source-grounded mechanisms beyond the fixed directions
+[frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 
 Layer-1 summary only. Full candidate postmortems and unvalidated design

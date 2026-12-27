@@ -5638,3 +5638,10 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - Worker prompt 更新 §0.3 第 6 条与 §5C（约束性但非越权、Startup Read Manifest 记 `user_requirements`、两候选逐条回应、仍须 A/B 独立），已同步 3 个常驻自动化与归档副本。
   - 刷新 26 项 `identity_pins.json`；新增 `test_manual_research.py` 4 项 hermetic 测试 4/4 通过。
 - **生效时机**：当前运行中的 Controller PID 83160 为旧代码；在 C074 200ep 结束、自动交接守护重启 Controller 后加载新代码生效（200ep 期间不重启以免中断本地 job）。
+
+## 2026-12-27 19:55 — Stage A 只读审计：R371/C008/C074 P3 200ep 边界状态快照不存在
+
+- 上游 Brain 任务书 `research/late-acquisition-cross-eval-diagnostics` @ `b48f2eb6ae5b` 要求先做 Stage A（只读检查 R371/C008/C074 的历史运行目录与 R359/R346 状态快照），在无合格历史检查点时停止并报告，不训练、不改算法、不启动新候选。
+- 服务器只读审计：7 个 P3 200ep 运行目录全部存在且身份文件完整（各 24 文件），但 `GLIA_R359_STATE_DIR` / `GLIA_H6_CAPSULE_DIR` 均未设置，`task*` 目录、R359 五类状态张量与 R346 capsule 文件均为 0；0/7 合格、0/140 后半任务 F_t/R_t 对合格。C074 P3 运行路径由服务器 `validate_200ep_summary.json` 精确确认并与 `result.json` 指标一致，非猜测。
+- 全局搜索仅发现 R359 诊断运行（30ep、QMC-GC、commit `aab77199`）的 `r359_runs/{D-P0-ON,D-P0-OFF,D-P3-ON,D-P3-OFF}/state` 快照，不能替代 R371/C008/C074 200ep 历史因果结论。
+- 报告：`research/diagnostics/stage_a_artifact_audit_20261227.md`；建议（需另行授权）：单次 R371 P3 200ep 最小化 diagnostic-only 运行 + 默认关闭的边界快照开关，再执行 2×2 离线交叉评估。未启动训练、未改算法/提示词。

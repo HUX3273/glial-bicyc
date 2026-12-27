@@ -1,0 +1,23 @@
+{
+ "artifacts": [
+  "result.json",
+  "taskwise_decomposition.json",
+  "telemetry_field_inventory.json",
+  "source_artifact_integrity.json",
+  "boundary_tensor_manifest.json",
+  "comparative_report.md",
+  "conclusion_report.md",
+  "per_seed/",
+  "telemetry/"
+ ],
+ "baseline_identities": [
+  "B0-H6WEIGHT",
+  "Official-B0"
+ ],
+ "candidate_id": "C076",
+ "candidate_sha": "aea505e871621d41796ae34b7b3a9eea48af8a4f",
+ "created_utc": "2026-12-27T18:19:06Z",
+ "diagnostic": true,
+ "source_count": 408,
+ "stage": "200ep"
+}

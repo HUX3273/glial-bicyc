@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=70; latest=C070; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=72; latest=C072; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C063 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=25ec89a9a704 | 因果: Bounding the backbone's per-task parameter-space displacem | 干预: Backbone parameter optimization in bicyc_apg.train_backbone: a | 变化: Add L_DRA(theta) = (rho/2) ||theta - theta^(t)||
-- C064 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8a7d44ee8efd | 因果: Allocating the stability anchor in time (half strength ear | 干预: Scalar weight of the existing routed KD term inside bicyc_lebt | 变化: kd_eff(e) = m(e) * [lam_bi*(L_new2old+L_old2new)
 - C065 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a2b55c392c62 | 因果: Removing only the component of d(kd)/dz that opposes d(CE+ | 干预: Feature-level gradient direction of the routed KD term inside  | 变化: g_stab_i' = g_stab_i + c_i, m_i = 1[<g_stab_i,g_
 - C066 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0165607eed31 | 因果: Replacing the exponential BatchNorm running-statistic esti | 干预: BatchNorm running-statistics estimator of the ResNet18 backbon | 变化: r_k = (1-m) r_{k-1} + m b_k (m=0.1, residual (1-
 - C067 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=9c3ca4a67505 | 因果: Removing the teacher-side frame-offset component of the an | 干预: Evaluation of the frozen old_model inside bicyc_lebt._distill_ | 变化: z_old = f_{theta_prev}^{eval}(x) replaced by z_o
 - C068 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c87b30de3ce2 | 因果: Replacing the default random initialization of the fresh c | 干预: Initialization of the fresh companion operators in bicyc_apg.A | 变化: D(z) = W2 GELU(W1 z) with random W1, W2 replaced
-- C069 [stage10_running|-] sha=891605f7965f | 因果: The cross-task competition deficit of the C015 lineage is  | 干预: Boundary state write in bicyc_lebt._adapt_routed: the stored o | 变化: mu_c^new = mean(A_g(X_c)) replaced by mean(A_g(X
+- C069 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=891605f7965f | 因果: The cross-task competition deficit of the C015 lineage is  | 干预: Boundary state write in bicyc_lebt._adapt_routed: the stored o | 变化: mu_c^new = mean(A_g(X_c)) replaced by mean(A_g(X
 - C070 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b57061efb2af | 因果: A scale-free angular cycle closure mean_c[1 - cos(D_g(A_g( | 干预: Boundary adapter refit objective in bicyc_lebt._adapt_routed:  | 变化: C058 raw residual ||D_g(A_g(u)) - u||^2 on Gauss
+- C071 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C072 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C067] C067 FATD hypothesis (the persistent LEBT-era acquisition deficit is caused by the train/eval BatchNorm frame-offset component of
@@ -23,6 +23,9 @@
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
 - [C067] Does the deployed boundary map A_g differ systematically from its own ridge-affine drift teacher on the stored old-class centres,
+- [C067] Does the scale-free angular cycle closure reduce the per-hop angular drift of transported prototype directions without reviving C0
+- [C067] Which per-task margins are irreducible single-seed noise vs systematic: why do the same tasks (P0 t5/t9, P3 t8/t13/t14/t19) fail a
+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

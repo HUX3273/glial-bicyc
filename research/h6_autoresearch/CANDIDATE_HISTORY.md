@@ -82,8 +82,8 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `-` |
 | C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage200_failed | `3e2b536147e6` | STAGE_PASSED | ALGORITHM_GATE_FAILED | ALGORITHM_GATE_FAILED | knowledge_archive/C074.md | `-` |
 | C075 | C074 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_failed | `ef8a149bf8db` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C075.md | `-` |
-| C076 | C074 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage30_failed | `6cbba1d98c55` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C076.md | `-` |
+| C076 | C074 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage200_running | `6cbba1d98c55` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C076.md | `-` |
 | C077 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
 | C078 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
-| C079 | C074 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
-| C080 | C074 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
+| C079 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
+| C080 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |

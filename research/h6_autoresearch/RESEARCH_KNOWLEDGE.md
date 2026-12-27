@@ -13,7 +13,7 @@
 - C071 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6588746eee75 | 因果: Completing the discriminant with b_c = log det C_c = -log  | 干预: Canonical normalized Mahalanobis readout score in bicyc.Appr.e | 变化: s_c(u) = (u-m_c)^T P_c (u-m_c) + log det C_c = d
 - C072 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=d7d403bd03bb | 因果: Subtracting the stored-prototype centroid from both query  | 干预: Canonical normalized Mahalanobis readout in bicyc.Appr.eval (b | 变化: u'(z) = normalize(z - c_t), m'_c = normalize(mu_
 - C073 [stage10_running|-] sha=0139ce87b95e | 因果: Fitting the deployed boundary adapter on the clean view of | 干预: Boundary adapter refit pair source in bicyc_lebt._adapt_routed | 变化: A* = argmin_A E_{x~D_aug}||A(f_old(x))-f_new(x)|
-- C074 [stage10_running|-] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
+- C074 [stage30_running|10ep:STAGE_PASSED] sha=3e2b536147e6 | 因果: Scoring each query by the mean of the parent quadratic for | 干预: Canonical readout query scoring in bicyc.Appr.eval (bayes bran | 变化: s_c(x) = d_c(u_+)  ->  0.5*[d_c(u_+) + d_c(u_-)]
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C071] C071 LVC hypothesis (adding the exact heteroscedastic Gaussian normaliser b_c = log det C_c = -log det P_c restores the Bayes rule

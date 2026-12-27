@@ -79,5 +79,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C070 | C015 | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy | stage10_failed | `b57061efb2af` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C070.md | `bf68754db079` |
 | C071 | C015 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_failed | `6588746eee75` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C071.md | `6a9e15c1ad4c` |
 | C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_failed | `d7d403bd03bb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C072.md | `b1db913bbfdc` |
-| C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_running | `0139ce87b95e` | - | - | - | knowledge_archive/C073.md | `-` |
+| C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `-` |
 | C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage30_running | `3e2b536147e6` | STAGE_PASSED | - | - | knowledge_archive/C074.md | `-` |

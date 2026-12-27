@@ -145,7 +145,7 @@ These can be captured as low-dimensional summaries; no full replay buffer or val
 
 ## 7. Decision
 
-The next mainline is **current-task-demand-aware old-support allocation inside the existing APG geometry**. The evidence does not yet justify a code change. First use C076's existing 30ep logs if they are available; otherwise instrument the next short run with a minimal directional probe. This avoids another round of blind APG scalar tuning and avoids confusing reduced forgetting with successful continual learning.
+Old-support overlap remains a **testable mechanism hypothesis**, not yet the selected mainline. The newly verified C074 30ep vs 200ep comparison shows that severe P3 immediate-acquisition collapse emerges mainly after extending the budget: C074 T11–T19 immediate-gap mean shifts from +1.53 pp at 30ep to -14.78 pp at 200ep. The next mainline is therefore **long-budget acquisition stability**, with old-support overlap and CE/KD directional conflict as competing mechanisms to test. See `research/analysis/C074_C076_30ep_vs_200ep_taskwise_budget_effect.md`. Before designing a code change, recover the existing C074/C076 30ep raw telemetry and compare it to C074 200ep; no new training is needed for that step.
 
 ## Provenance
 

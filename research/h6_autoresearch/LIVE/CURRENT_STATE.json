@@ -65,17 +65,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5088ec3b6c2335b86273fb9edf10f17b8def2adb:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3ee46deef6b640a7e257dd8a6b0b02cfc62fed27:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "controller_run_id": "aeda9f89c8964488826910abe84b338e",
  "controller_status": "RUNNING_30EP",
  "current_candidate": "C076",
  "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5088ec3b6c2335b86273fb9edf10f17b8def2adb:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3ee46deef6b640a7e257dd8a6b0b02cfc62fed27:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-27T12:09:53Z",
+ "heartbeat_utc": "2026-12-27T12:11:23Z",
  "lanes": {
   "A": {
    "cells": {
@@ -207,11 +207,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-27T12:09:59Z",
+ "last_updated_utc": "2026-12-27T12:11:32Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5088ec3b6c2335b86273fb9edf10f17b8def2adb:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3ee46deef6b640a7e257dd8a6b0b02cfc62fed27:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -221,7 +221,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "aeda9f89c8964488826910abe84b338e",
  "snapshot_event_seq": 18961,
- "snapshot_seq": 3263,
+ "snapshot_seq": 3264,
  "stage_seed_policy": {
   "10ep": [
    0

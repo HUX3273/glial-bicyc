@@ -1,5 +1,7 @@
 # H6 Research Knowledge (curated core — bounded summary)
 
+> **Researcher anti-anchoring notice (2026-12-27):** This file is a lossy, curated index of prior observations, not a complete map of H6's design space and not a direction-setting authority. Form hypotheses from the current task observations and actual H6 source before reading the frontier's recommendations. Treat each “open/unresolved/remaining” item as a sourced hypothesis, not an exhaustive list. Apply `do_not_repeat` to the exact tested intervention unless stronger evidence justifies a family-wide exclusion. A single 10ep Gate failure rejects that candidate for promotion under that screen; it does not automatically falsify every mechanism in its family or prove long-horizon behavior. Always verify provenance, parent/code identity, protocol, budget, seed, and raw evidence for claims that determine the next direction.
+
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
 - 状态边界: candidates=74; latest=C074; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
@@ -31,9 +33,11 @@ direction briefs in `directions/`. Raw matrices live on `autoresearch-evidence`.
 Provenance: [ref: Cxxx <stage>] are Worker postmortem reports linked to archived
 evidence (attributed research reports to re-check, not Controller-invented theories);
 [ref: legacy ...] are curated historical priors. Controller only archives/indexes.
-Budget cap: 12000 chars.
+Budget target: 12000 chars. Current file exceeds target; Controller should compact
+the snapshot without dropping the anti-anchoring notice, current frontier,
+provenance, or exact-variant failure boundaries.
 
-## Current scientific bottleneck (goal constraint vs attributed diagnosis)
+## Current C015-lineage diagnostic hypothesis (not an established global bottleneck)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
 - Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C071 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed sibling pair C071 (LVC: log-volume completion of the canonical normalized Mahalanobis readout) and C072 (MCC: prototype-centroid mean-centred cosine readout); both C015-parent, 10ep seed0 v3_strict, ALGORITHM_GATE_FAILED with valid canonical matrices (not runtime crashes). C071 added the exact heteroscedastic Gaussian normaliser b_"
@@ -69,17 +73,16 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
 - Always read the per-task terminal delta vector and the dtaw/dgap decomposition, not only the six aggregate signed deltas (repeatedly six positive deltas coexist with coverage 6-7/10 and 13-15/20). [ref: C067 10ep]
 - The canonical readout is not a homoscedastic Gaussian model on the stored statistics: exact Bayes completion is empirically catastrophic; the parent's unnormalised quadratic form is better calibrated than its 'exact' completion. [ref: C071 10ep]
-- After two readout completions fail at 10ep, the remaining un-falsified classes are the boundary transport/refit covariate domain (C073) and the query/prototype view convention (C074); both are parameter-free and protocol-generic. [ref: C071 10ep]
+- C073 (boundary-refit covariate-view) and C074 (query/prototype two-view convention) are two hypotheses already allocated for screening, not an exhaustive list of remaining mechanisms and not privileged recommendations for subsequent rounds. Their 10ep outcomes must be read before any conclusion; other H6-internal explanations remain open if supported by fresh source-level reasoning. [ref: C071 10ep; pending C073/C074]
 - Engineering: local integration tests need torchmetrics (installed 1.9.0 locally); on the server jittor_env, tests importing PIL need LD_LIBRARY_PATH=$CONDA/lib and older test modules need PYTHONPATH=src; the single remaining regression failure (test_h6_ar_foundation foundation config equality) is pre-existing on the pristine base (whitened_centers_fisher vs ... [ref: C071 10ep]
 
-## Open questions
-- Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- If both readout completions fail, is the remaining cross-task competition deficit caused by prototype transport error (direction drift of the stored means) rather than by readout geometry or training dynamics? [ref: C069 10ep]
-- Is prototype transport error (direction drift of the stored means) the remaining driver of dgap < 0 and the razor-thin cells? (C073 tests the refit covariate-view channel.) [ref: C071 10ep]
-- Does the query/prototype view-convention mismatch (pooled two-view prototypes mu_pool = mu0 - d/2 vs single-view queries) matter at 10ep? (C074) [ref: C071 10ep]
-- Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)? [ref: C071 10ep]
-- Is any readout invariant able to help at all, or is the stored statistics geometry itself miscalibrated by transport (so only state-side fixes can work)? [ref: C071 10ep]
+## Open questions (non-exhaustive; do not treat as a direction menu)
+- Which coupled state/update processes explain loss of protocol invariance as boundary count, local optimization horizon, state-transport composition and task granularity change? [ref: legacy R3xx synthesis]
+- Which mechanisms jointly preserve acquisition, retention and terminal task coverage at long budgets, rather than trading one aggregate metric for another? [ref: legacy R3xx synthesis]
+- Which observed diagnostics are causal or predictive across budgets: per-task acc_tag/acc_taw, dtaw/dgap, A-map support displacement, Gaussian state drift, gradient alignment, feature-frame drift, optimizer state and APG exposure? Their causal status remains open unless directly tested.
+- C073 tests a specific boundary-refit covariate-view hypothesis; C074 tests a specific query/prototype two-view convention hypothesis. They are in-progress candidate intents, not the only remaining explanations. [ref: C071 10ep; pending C073/C074]
+- Why do some terminal tasks remain below B0 across the C015 lineage, and does the same pattern persist on a different verified H6 research foundation? [ref: C063-C072]
+- Which readout, state-transport, representation-learning, optimization, or mechanism-interaction explanations survive direct source-level and task-matrix tests? This space is intentionally open; no family is presumed viable or exhausted.
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
@@ -90,7 +93,7 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - Do not describe single-seed 10ep screening as cross-seed robustness; do not run extra seeds, Worker GPU training, or push branches to GitHub; do not modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF files. [ref: C069 10ep]
 - Do not repeat C071 log-volume readout completion (mean-centred b_c = log det C_c = -log det P_c additive bias) or C072 prototype-centroid centring; both failed 10ep seed0 v3_strict. [ref: C071 10ep]
 - Do not add per-class additive readout biases derived from stored correlation determinants without direct measurement of changed decisions; the O(10) determinant spread can flip every cell. [ref: C071 10ep]
-- Do not repeat the exhausted families documented in C069/C070/C059/C060 archives: boundary refit constraints (C058/C059/C069/C070), LR dose (C057), birth moment swaps (C060), basis/mask edits (C007/C012/C017/C049/C050/C061/C062), APG projector edits, transport closures, metric-matrix edits (C043/C046/C054), optimizer/momentum carry, affine anchor variants, ... [ref: C071 10ep]
+- Exact-variant exclusions (not family-wide bans): do not repeat C057's tested LR-dose schedule; C059's tested prototype-constellation Gram-shape penalty; C060's tested newborn-moment view swap; C069's tested boundary-write centroid-offset subtraction; C070's tested frozen-distiller angular cycle-closure objective; C071's additive log-volume readout correction; or C072's prototype-centroid readout centring, unless a new mathematical mechanism and a discriminating falsifier are supplied. These single implementations/10ep screens do not establish that all A-map, transport, basis, APG, covariance, readout, optimizer, or gradient-interaction mechanisms are exhausted. For C058, preserve the separate runtime-crash rule: the crashed raw-coordinate cycle closure was not performance-falsified; any revisit must solve its scale/positive-definiteness root cause rather than repeat the unstable raw penalty. [ref: C057-C072]
 
 ## Evidence index (knowledge_archive refs)
 - C061 -> knowledge_archive/C061.md

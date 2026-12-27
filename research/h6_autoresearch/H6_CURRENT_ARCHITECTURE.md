@@ -8,8 +8,13 @@ read the actual files before designing a mechanism.  Reading discipline: read on
 
 ## Entry and arm identity
 - `fsccl74/run_h6_reset.py` constructs the H6 arm; `--h6-variant H6-AR` is the
-  research entry.  The clean foundation is QMC-GC + C003 discriminative LEBT
-  basis + native APG ON.  Any algorithm change must preserve the registered
+  current research entry. The QMC-GC + C003 discriminative LEBT basis + native
+  APG ON combination is a historically selected **working foundation**, not a
+  proven optimum, immutable architecture, or mandatory parent for every future
+  candidate. Re-check its exact source ancestry and compare it with other valid
+  H6-internal bases when task evidence warrants it. A task's supplied parent
+  SHA is an implementation starting point, not evidence that the parent is the
+  best scientific foundation. Any algorithm change must preserve the registered
   variant key `GLIA_H6_VARIANT` identity for the official metrics audit.
 
 ## Mechanism modules (inspect current code for exact signatures)

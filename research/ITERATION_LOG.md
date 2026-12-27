@@ -5627,3 +5627,14 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   3. 下一轮 evolve 任务创建时 `prepare_task_refs` 自动把更新后的本地记忆写入新快照；无需重启 Controller（PID 80352 健康，`RUNNING_30EP`）。
 - **进行中**：C074 10ep `STAGE_PASSED`（P0 +0.767/+1.990/+1.740 cov 8/10，P3 +0.924/+1.780/+0.680 cov 16/20，score 1.3134），30ep P0 已 rc=0、P3 在跑；本次 prompt/memory 修改不追溯改变已启动的 C074 会话。
 - **GitHub 同步收尾**：`executor/h6-autoresearch` 快进审计作者 `fcab6e21` 后推送 `4aaf84d7`；`autoresearch-memory` 本地 Controller 快照 `349e7365` 与审计作者 `09dc928e` 分叉，构造双父合并提交 `ef88c255`（工作树去锚定记忆 + 最新 frontier）并推送远端，使后续 Controller memory 推送为快进、不再被非快进阻断。本机 git 需 `-c http.sslVerify=false` 绕过本地 CA 链问题（`unable to get local issuer certificate`），Controller 自身网络重试保持不阻塞科研。
+
+## 2026-12-27 18:25 — 手动科研入口（一次性 Worker + 用户额外要求注入）
+
+- **需求**：支持从自动科研切换到手动科研；手动科研同样是一次性 Worker 轮次，但用户提出的算法想法/要求必须被 Worker 认真考虑。
+- **实现**（`executor/h6-infrastructure-v1` @ `3cbe9e39`，生产 harness `glial-bicyc` @ `a1a5ff1b`，`_controller_wt` detached @ `3cbe9e39`）：
+  - 控制 inbox `autoresearch-lifecycle/manual_research_request.json` + CLI `tools/autoresearch/manual_research.py`（`start --requirements-file/--requirements [--hold-auto]`, `status`, `cancel`, `auto`）；请求原文另归档到 `manual_research/<request_id>.md`。
+  - `lifecycle.py` 主循环每轮 `_maybe_handle_manual_research`：在下一个 Worker 任务创建时或附加到已排队未认领任务，注入绑定字段 `task.manual_research`（`binding=true`, `request_id`, `title`, `requirements`, `created_utc`, `note`）并镜像 `task.user_requirements`；bundle 重试自动保留要求；两候选落库后请求置 `completed`；`--hold-auto` 可阻塞自动派发直到 `manual_research.py auto`。
+  - `session_agent.py` 新增 `attach_manual_research_to_pending`（队列锁 + generation fencing，已认领任务不可改）。
+  - Worker prompt 更新 §0.3 第 6 条与 §5C（约束性但非越权、Startup Read Manifest 记 `user_requirements`、两候选逐条回应、仍须 A/B 独立），已同步 3 个常驻自动化与归档副本。
+  - 刷新 26 项 `identity_pins.json`；新增 `test_manual_research.py` 4 项 hermetic 测试 4/4 通过。
+- **生效时机**：当前运行中的 Controller PID 83160 为旧代码；在 C074 200ep 结束、自动交接守护重启 Controller 后加载新代码生效（200ep 期间不重启以免中断本地 job）。

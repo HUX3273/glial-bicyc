@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C070 GACC: gauge-fixed angular cycle closure at the boundary A-map refit
+    # (scale-free repair of the crashed C058 raw-coordinate cycle penalty):
+    # add w * mean_c [1 - cos(D_g(A_g(mu_c)), mu_c)] with the frozen routed
+    # distiller and w = lambda_cycle / lambda_bi on the stored old-class means.
+    # Appended last to preserve positional dataclass layout.
+    use_gacc_angular_cycle_closure: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

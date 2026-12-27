@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c070_gacc
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1264,6 +1265,33 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # ---- C070 GACC: gauge-fixed angular cycle closure (H6-AR only) ----
+        # Root-cause repair of C058: scale-free penalty
+        #   mean_c [1 - cos(D_g(A_g(mu_c)), mu_c)]
+        # on the stored old-class means with the frozen routed distiller D_g
+        # (params frozen, input Jacobian kept) and dose lambda_cycle/lambda_bi.
+        # Flag off -> _gacc_net is None and the refit is the exact parent path.
+        _gacc_net = None
+        _gacc_restore = None
+        _gacc_w = 0.0
+        _gacc_before = None
+        _gacc_after = None
+        _gacc_calls = 0
+        _gacc_on = bool(h6_c070_gacc.flag_enabled(
+            getattr(getattr(self, "_h6_hooks", None), "cfg", None)))
+        if _gacc_on and old_means.shape[0] > 0:
+            _gacc_dnet = getattr(self, "distiller_module", None)
+            _gacc_pd = getattr(ctl, "P_D", None)
+            if _gacc_dnet is not None and _gacc_pd is not None:
+                _gacc_w = float(self.lambda_cycle) / max(float(self.lambda_bi), 1e-8)
+                _gacc_restore = h6_c070_gacc.freeze_parameters(_gacc_dnet)
+                _gacc_net = _gacc_dnet
+                with torch.no_grad():
+                    _gacc_before = h6_c070_gacc.angular_cycle_metrics(
+                        A_g(old_means), _gacc_net, _gacc_pd, old_means)
+                print(f"[c070-gacc] task {t} classes={old_means.shape[0]} "
+                      f"weight={_gacc_w:.4g} ang_before={_gacc_before['ang_mean']:.4g}",
+                      flush=True)
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1361,6 +1389,11 @@ class Appr(OfficialAppr):
                     _w_aff, _b_aff, _support_weight = _affine_support
                     loss = loss + _support_weight * h6_affine_support.support_anchor_loss(
                         A_g, old_means, _w_aff, _b_aff)
+                if _gacc_net is not None:
+                    _gacc_loss, _ = h6_c070_gacc.angular_cycle_loss(
+                        A_g(old_means), _gacc_net, ctl.P_D, old_means)
+                    loss = loss + _gacc_w * _gacc_loss
+                    _gacc_calls += 1
                 if ctl.ecafr or ctl.ecafr2:
                     ctl.probe("mse_old2new", float(loss.detach()))
                 if self.alpha > 0:
@@ -1466,6 +1499,14 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        if _gacc_restore is not None:
+            try:
+                with torch.no_grad():
+                    _gacc_after = h6_c070_gacc.angular_cycle_metrics(
+                        A_g(old_means), _gacc_net, ctl.P_D, old_means)
+            finally:
+                _gacc_restore()
+                _gacc_restore = None
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns
         # None and writes nothing), so the frozen path is untouched.
@@ -1623,6 +1664,33 @@ class Appr(OfficialAppr):
                 ctl.transport_drift = ((disp @ ctl.U_new) ** 2).mean(0).sqrt().detach()
             if sh is not None:
                 ctl.shadow["tasks"].append(sh)
+
+        if _gacc_before is not None and _gacc_after is not None:
+            try:
+                with torch.no_grad():
+                    _gacc_n = int(old_means.shape[0])
+                    _gacc_old_tr = torch.diagonal(
+                        old_covs, dim1=1, dim2=2).sum(1).clamp_min(1e-12)
+                    _gacc_new_tr = torch.diagonal(
+                        self.covs[:_gacc_n], dim1=1, dim2=2).sum(1)
+                    _gacc_tr_ratio = float((_gacc_new_tr / _gacc_old_tr).mean())
+                _gacc_trk = getattr(self, "_c070_gacc_tracker", None)
+                if _gacc_trk is None:
+                    _gacc_trk = h6_c070_gacc.GACCTracker()
+                    self._c070_gacc_tracker = _gacc_trk
+                _gacc_rec = _gacc_trk.on_boundary(
+                    task=int(t), before=_gacc_before, after=_gacc_after,
+                    calls=int(_gacc_calls), weight=float(_gacc_w),
+                    n_classes=int(old_means.shape[0]), trace_ratio=_gacc_tr_ratio)
+                self._apg_emit(dict(_gacc_rec))
+                print(f"[c070-gacc] task {t} ang {_gacc_before['ang_mean']:.4g}->"
+                      f"{_gacc_after['ang_mean']:.4g} norm_ratio "
+                      f"{_gacc_before['norm_ratio_mean']:.3g}->"
+                      f"{_gacc_after['norm_ratio_mean']:.3g} "
+                      f"trace_ratio={_gacc_tr_ratio:.3g} calls={_gacc_calls}",
+                      flush=True)
+            except Exception as _gacc_e:
+                print(f"[c070-gacc] telemetry skipped: {_gacc_e!r}", flush=True)
 
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, ctl,

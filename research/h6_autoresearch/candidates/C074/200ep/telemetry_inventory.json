@@ -1,0 +1,139 @@
+{
+ "available": {
+  "P0/seed0": [
+   {
+    "filename": "apg_s0.jsonl",
+    "lines": 6058,
+    "sha256": "5c0d6e52864a7b00b57a6bad87633eb194753f9d49a7d86748033b918832e837",
+    "size": 7568217
+   },
+   {
+    "filename": "lebt_s0.jsonl",
+    "lines": 10,
+    "sha256": "06eac7310ebe1de5e292d3e414e18a0e3ed6806c2bae4313bb9f68d799daae06",
+    "size": 10606
+   },
+   {
+    "filename": "pgq_eval_s0.jsonl",
+    "lines": 55,
+    "sha256": "46c7ea7e918e476bd9f350286cd72660ad0137cca56afd6df909b62e058ef25d",
+    "size": 103910
+   },
+   {
+    "filename": "pgq_s0.jsonl",
+    "lines": 19,
+    "sha256": "95a2089e46d588eadf6b9e535677758cee7e80bd1db6b693e106a4f4ec1a42c1",
+    "size": 89844
+   },
+   {
+    "filename": "telemetry.json",
+    "lines": null,
+    "sha256": "f7f382dece29cb00db2afee9ef65ad42d622cd08d09255ad60c29fda4dc7c92b",
+    "size": 27237
+   }
+  ],
+  "P0/seed1": [
+   {
+    "filename": "apg_s1.jsonl",
+    "lines": 6058,
+    "sha256": "5dd185e61a0d997cc4530ec9eb448fb7be83d27dbde035728e6b828ce85ee727",
+    "size": 7570188
+   },
+   {
+    "filename": "lebt_s1.jsonl",
+    "lines": 10,
+    "sha256": "c215480c97789d6594c89fae9c675cef0b3e141645803a3f153708f46dab3bae",
+    "size": 10622
+   },
+   {
+    "filename": "pgq_eval_s1.jsonl",
+    "lines": 55,
+    "sha256": "0f1e9e07e6c92105d3e62b2fa40bebb26f885520b1151a72deddcc3dd3aab13e",
+    "size": 103786
+   },
+   {
+    "filename": "pgq_s1.jsonl",
+    "lines": 19,
+    "sha256": "5e6fbeaeb2526b706282c5fd7c3727f6c53dd812017db4f47a3093af305ff2ba",
+    "size": 89844
+   },
+   {
+    "filename": "telemetry.json",
+    "lines": null,
+    "sha256": "af6c328730ab96bf2dd8a97333bb0c5ce003b79b7eb78f11d86ee032f0e1484c",
+    "size": 27242
+   }
+  ],
+  "P3/seed0": [
+   {
+    "filename": "apg_s0.jsonl",
+    "lines": 12118,
+    "sha256": "8192b44fc29b52adcde2b3669513a9f158322b5aff8a1266520bd8d73a3a3c41",
+    "size": 15248240
+   },
+   {
+    "filename": "lebt_s0.jsonl",
+    "lines": 20,
+    "sha256": "efef5870dc9430af1d3791615dd5780543c4d84a772f3366fdcee6cd2bb8a903",
+    "size": 23341
+   },
+   {
+    "filename": "pgq_eval_s0.jsonl",
+    "lines": 210,
+    "sha256": "941f38fe1088d029f16f3ef92336685c80da4b2fb94efba07adeb7818c8bb672",
+    "size": 279981
+   },
+   {
+    "filename": "pgq_s0.jsonl",
+    "lines": 39,
+    "sha256": "724226eaee81b25ff9e035e0a8d4d60b6d71804d1e9095941fcaffed296751bb",
+    "size": 180608
+   },
+   {
+    "filename": "telemetry.json",
+    "lines": null,
+    "sha256": "08bd0ddaddecd2650f3eae54d503101b4fbfeca272e0c64e48a34e25361dd540",
+    "size": 113670
+   }
+  ],
+  "P3/seed1": [
+   {
+    "filename": "apg_s1.jsonl",
+    "lines": 12118,
+    "sha256": "1a25620a7dc87f34af31f7965d86d4cc68f6d2e3095e5df523d7a6c5fdd77962",
+    "size": 15248799
+   },
+   {
+    "filename": "lebt_s1.jsonl",
+    "lines": 20,
+    "sha256": "dc5d1f9c3f8203c638b6fc3a52b6b48dd03717d00e1af83306c4c29835a1566f",
+    "size": 23336
+   },
+   {
+    "filename": "pgq_eval_s1.jsonl",
+    "lines": 210,
+    "sha256": "340926c4df736059583cccdfb841d3a4caa88d9545ec32061dc9ad286daa0491",
+    "size": 279697
+   },
+   {
+    "filename": "pgq_s1.jsonl",
+    "lines": 39,
+    "sha256": "19042ffeab45c6eda88e9c48d3bc933c8e3d0d9f6713a5c82eceb43fdce91762",
+    "size": 180587
+   },
+   {
+    "filename": "telemetry.json",
+    "lines": null,
+    "sha256": "8921887c420e2ebe019a311356063c4d882f01947dc97f2c8b4d4318e8724c1b",
+    "size": 113773
+   }
+  ]
+ },
+ "missing": [
+  "R359/R346 boundary checkpoint tensors (backbone.pt, pre_state.pt, mid_state.pt, post_state.pt, val_features.pt, capsule manifests) — absent in all 4 C074 200ep runs (Stage A)",
+  "Full K/P eigenvalue spectra (only K_min/max_eig, K_trace, K_fro_norm, P_min/max_eig, P_trace, P_fro_norm, P_is_identity summaries in apg_s*.jsonl)",
+  "CE/KD routed-gradient pre/post direction or cosine (only grad_cls_norm_before/after, grad_distill_norm_before/after, P_delta_fro in apg_s*.jsonl)",
+  "Current-task discriminative statistics G_new and old-class support U_old projections / Fisher summaries",
+  "Saved APG inference-time transform state (APG telemetry is training-batch only)"
+ ]
+}

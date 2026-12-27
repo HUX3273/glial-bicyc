@@ -43,3 +43,18 @@ They do **not** by themselves establish broad statistical significance or
 robustness across the full random-seed distribution; every individual
 seed, paired delta and complete acc_tag matrix is reported so the evidence
 can be audited without hiding single-seed regressions.
+
+---
+
+## Read-only raw-artifact recovery addendum (2026-12-27, taskbook a819b571)
+
+- Execution class: **read-only archival/export only**; no training, no algorithm/code edits, no GPU use.
+- Comparator identity preserved: **B0-H6WEIGHT** (NOT official B0); `lambda_bi=2.95` on both candidate and baseline, P0/P3 seeds 0/1.
+- Recovered authoritative 200ep artifacts already existed locally in evidence commit `7f08d218` (unpushed due to TLS), plus server `summary.json` / `b0_summary.json` / run manifests / diag telemetry; all 4 cells verified matrix-equal, finite, and canonical-metric-equal to archived values (max discrepancy < 1e-6).
+- Exact paired matrix source paths and SHA-256 (canonical matrix JSON SHA-256, and raw file SHA-256 in `source_artifact_integrity.json`):
+- P0 seed0 candidate `/data/hxz/fsccl74_h6_autoresearch/ar_runs/3e2b536147e6/200ep/P0_s0/attempt1/H6-RESET_s0_3e2b536147e6_0d81adeab69c_AR200ep_3e2b536_P0_s0/summary.json` / B0-H6WEIGHT `/data/hxz/fsccl74_h6_autoresearch/runs/B0H6W_200ep_20261213/B0-H6WEIGHT-P0_s0_73c9717621cf_H6W200_20261213/b0_summary.json`
+- P0 seed1 candidate `/data/hxz/fsccl74_h6_autoresearch/ar_runs/3e2b536147e6/200ep/P0_s1/attempt1/H6-RESET_s1_3e2b536147e6_0d81adeab69c_AR200ep_3e2b536_P0_s1/summary.json` / B0-H6WEIGHT `/data/hxz/fsccl74_h6_autoresearch/runs/B0H6W_200ep_20261213/B0-H6WEIGHT-P0_s1_73c9717621cf_H6W200_20261213/b0_summary.json`
+- P3 seed0 candidate `/data/hxz/fsccl74_h6_autoresearch/ar_runs/3e2b536147e6/200ep/P3_s0/attempt1/H6-RESET_s0_3e2b536147e6_0d81adeab69c_AR200ep_3e2b536_P3_s0/summary.json` / B0-H6WEIGHT `/data/hxz/fsccl74_h6_autoresearch/runs/ALIGNED200_P3_20261214/B0-H6WEIGHT-P3_s0_73c9717621cf_ALIGNP3200/b0_summary.json`
+- P3 seed1 candidate `/data/hxz/fsccl74_h6_autoresearch/ar_runs/3e2b536147e6/200ep/P3_s1/attempt1/H6-RESET_s1_3e2b536147e6_0d81adeab69c_AR200ep_3e2b536_P3_s1/summary.json` / B0-H6WEIGHT `/data/hxz/fsccl74_h6_autoresearch/runs/ALIGNED200_P3_20261214/B0-H6WEIGHT-P3_s1_73c9717621cf_ALIGNP3200/b0_summary.json`
+- Derived taskwise vectors `I`, `P_C`, `P_B`, `R`, `D` (both seeds, seed mean, sign agreement, coverage) are in `taskwise_decomposition.json`; `R` is named *relative post-training advantage*, not recovery.
+- Existing APG/LEBT/PGQ telemetry exported byte-for-byte under `telemetry/{P0,P3}/seed{0,1}/`; missing items listed explicitly in `telemetry_inventory.json`. R359/R346 boundary state tensors remain absent (Stage A).

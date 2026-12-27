@@ -44,6 +44,22 @@
   "P0",
   "P3"
  ],
+ "recovery_addendum": {
+  "baseline_identity": "B0-H6WEIGHT (NOT official B0)",
+  "execution_class": "read-only archival/export only",
+  "generated_utc": "2026-12-27T20:40:00Z",
+  "missing_telemetry": 5,
+  "pairing_status": "4/4 RESOLVED (lambda_bi=2.95 both sides, matrix shape/finite/canonical metric check passed)",
+  "source_artifact_integrity": "source_artifact_integrity.json",
+  "taskwise_decomposition": "taskwise_decomposition.json",
+  "telemetry_indexes": [
+   "telemetry/P0/seed0/telemetry_index.json",
+   "telemetry/P0/seed1/telemetry_index.json",
+   "telemetry/P3/seed0/telemetry_index.json",
+   "telemetry/P3/seed1/telemetry_index.json"
+  ],
+  "telemetry_inventory": "telemetry_inventory.json"
+ },
  "remote_run": null,
  "schema_version": 1,
  "search_score": null,

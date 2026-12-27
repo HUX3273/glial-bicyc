@@ -147,6 +147,13 @@ class H6InvariantConfig:
     # directions release plasticity.  Off by default -> parent path untouched.
     use_apg_support_refresh: bool = False
 
+    # C069 TRD: subtract the mean discrepancy between the deployed boundary
+    # transport map A_g and its ridge-affine drift teacher T_aff evaluated on
+    # the stored old-class centres from every transported class mean at the
+    # boundary state write (pure translation gauge fix; refit map unchanged).
+    # Appended last to preserve positional dataclass layout.
+    use_trd_transport_debias: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

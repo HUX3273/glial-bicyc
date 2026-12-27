@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c069_trd
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1466,6 +1467,38 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        # ---- C069 TRD: centroid-consistent transport write (H6-AR only) ----
+        # Pure translation gauge fix of the state write: subtract the mean
+        # discrepancy between the deployed map A_g and its ridge-affine drift
+        # teacher on the stored old-class centres from every transported class
+        # mean.  The refit map, loss, optimiser and covariance write are
+        # untouched; flag off -> _trd_shift stays None (exact parent path).
+        _trd_shift = None
+        _trd_on = bool(h6_c069_trd.flag_enabled(
+            getattr(getattr(self, "_h6_hooks", None), "cfg", None)))
+        if _trd_on and _affine_support is not None and old_means.shape[0] > 0:
+            try:
+                _trd_w, _trd_b, _ = _affine_support
+                with torch.no_grad():
+                    _trd_mapped = A_g(old_means)
+                _trd_shift, _trd_per_class = h6_c069_trd.centroid_shift(
+                    lambda _x: A_g(_x), old_means, _trd_w, _trd_b)
+                _trd_rec = h6_c069_trd.make_record(
+                    task=int(t), delta=_trd_shift, per_class=_trd_per_class,
+                    old_means=old_means, mapped_old_means=_trd_mapped)
+                _trd_trk = getattr(self, "_c069_trd_tracker", None)
+                if _trd_trk is None:
+                    _trd_trk = h6_c069_trd.TRDTracker()
+                    self._c069_trd_tracker = _trd_trk
+                _trd_trk.on_boundary(_trd_rec)
+                self._apg_emit(dict(_trd_rec))
+                print(f"[c069-trd] task {t} classes={_trd_rec['trd_classes']} "
+                      f"shift_norm={_trd_rec['trd_shift_norm']:.4g} "
+                      f"shift_rel={_trd_rec['trd_shift_rel']:.4g} "
+                      f"cos_disp={_trd_rec['trd_shift_cos_disp']:.3f}", flush=True)
+            except Exception as _trd_e:
+                _trd_shift = None
+                print(f"[c069-trd] skipped: {_trd_e!r}", flush=True)
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns
         # None and writes nothing), so the frozen path is untouched.
@@ -1489,7 +1522,8 @@ class Appr(OfficialAppr):
                 print(f"[h6-telemetry] adapt task {t} skipped: {_cov_e!r}", flush=True)
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
-                self.means = A_g(self.means)
+                self.means = h6_c069_trd.apply_debias(
+                    A_g(self.means), _trd_shift, enabled=(_trd_shift is not None))
             if self.adaptation_strategy in ("full", "diag"):
                 _t0 = time.time() if _pgq is not None else 0.0
                 _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
@@ -1508,6 +1542,8 @@ class Appr(OfficialAppr):
                         samples = dist.sample((self.N,))
                         samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
+                    if _trd_shift is not None:
+                        mu_new = h6_c069_trd.apply_debias(mu_new, _trd_shift, enabled=True)
                     cov_raw_new = torch.cov(samples_new.t())
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":

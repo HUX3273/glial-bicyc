@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T04:29:10Z
+Generated (snapshot): 2026-12-27T04:34:54Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-27T04:29:10Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T04:29:06Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T04:32:06Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `65f18ced7c43` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `1d1e5e170d01` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f4f1f5cc18902a170d697afd9675f7c7b14ed72f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -163,11 +163,10 @@ Generated (snapshot): 2026-12-27T04:29:10Z
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 
-## Latest events (last 12 of 4273)
+## Latest events (last 12 of 4274)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18695 | 2026-12-27T03:00:44Z | EVOLVE_TASK_WAITING | C073 | 10ep | None | WAITING |
 | 18696 | 2026-12-27T03:07:31Z | RESEARCH_MEMORY_SYNCED | C073 | 10ep | None | SYNCED |
 | 18697 | 2026-12-27T03:48:13Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 | 18698 | 2026-12-27T03:51:01Z | LIVE_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
@@ -179,6 +178,7 @@ Generated (snapshot): 2026-12-27T04:29:10Z
 | 18704 | 2026-12-27T04:03:00Z | LIVE_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
 | 18705 | 2026-12-27T04:05:57Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 | 18706 | 2026-12-27T04:13:12Z | LIVE_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
+| 18707 | 2026-12-27T04:34:54Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

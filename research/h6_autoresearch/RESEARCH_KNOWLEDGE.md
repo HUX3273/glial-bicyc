@@ -42,20 +42,18 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C074 200ep (ALGORITHM_GATE_FAILED)): "C074 TTFC (pooled two-view readout alignment, parent C015) 200ep two-seed confirmation FAILED both protocols. P0: A_last 52.82 vs B0 52.98 (d -0.16), A_inc +0.90, F_last +0.83, coverage 6/10 (s0) and 6/10 (s1). P3: A_last 43.26 vs B0 43.06 (+0.20), A_inc +0.28, F_last +5.19, coverage 9/20 (s0) and 10/20 (s1). Gate reasons: P0 d_A_last not >0; P0/P3 coverage"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C076 30ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed candidate C076 (VMMP, view-conditioned two-component mixture prototype state + matched-view readout) and its sibling C075 (BTWA, boundary tail weight averaging of the backbone floating state), both parented on C074 (TTFC two-view readout, base 3e2b5361) and both single-seed seed0 v3_strict. C076 PASSED the 10ep screen (P0 +0.767/+1"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- Canonical H6-AR readout is bicyc.Appr.eval routed by patch_eval_official for LEBT-active stages; covs_inverted is built once per task end from covs via sym(shrink_cov(covs,3)) -> norm_cov -> inv. [ref: C074 30ep]
-- P0 200ep (seeds 0/1): A_last 53.05->52.28 (-0.77) / 52.91->53.36 (+0.45); A_inc +0.654/+1.141; F_last +0.250/+1.400 (less forgetting); terminal coverage 6/10 both seeds. [ref: C074 200ep]
-- P3 200ep (seeds 0/1): A_last 42.72->43.16 (+0.44) / 43.39->43.35 (-0.04); A_inc +0.387/+0.167; F_last +5.010/+5.370; terminal coverage 9/20 and 10/20. [ref: C074 200ep]
-- P0 per-task terminal deltas s0/s1: t0 +5.1/+1.1, t2 +3.9/+3.1, t4 +0.1/+5.4, t5 +1.7/+4.1, t7 -8.1/-6.5, t8 -3.7/-0.7, t9 -4.4/-4.0; t9 is the newest task with immediate=terminal. [ref: C074 200ep]
-- P3 per-task terminal deltas s0/s1: t0 +19.0/+15.2, t1 +7.8/+6.8, t2 +12.6/+7.0, t3 +13.4/+8.4, t4 +9.2/+13.4; late t13 -8.0/-2.2, t16 -5.8/-8.2, t17 -10.0/-15.0, t18 -4.8/-8.6, t19 -15.6/-19.8. [ref: C074 200ep]
-- Immediate (diagonal) mean delta: P0 -1.29 (s0) / -1.38 (s1); P3 -8.23 (s0) / -8.86 (s1). P3 late immediate deltas reach -15..-23 (t17/t18) showing boundary-accumulated plasticity loss. [ref: C074 200ep]
-- Positive late gain (terminal - immediate) for C074 in P3 second half: s0 t14 +0.8, t15 +4.6, t16 +12.2, t17 +1.0, t18 +11.8; s1 t15 +4.6, t16 +2.2, t17 +3.2, t18 +8.6. C074 late-gain>0 on 5/20 (s0) and 4/20 (s1) tasks vs B0 1/20 (s0, +0.2) and 0/20 (s1). Peak gain over later stages >0 for C074 on nearly all P3 t10-t18 (up to +14.8) vs ~0 for B0. [ref: C074 200ep]
-- Aligned relative-position comparison (10 bins, P0 task b vs P3 tasks 2b,2b+1): terminal delta thirds P0 +1.46/+2.08/-4.57 vs P3 +7.39/-1.43/-7.75; cross-protocol bin correlation final r=0.50, immediate r=0.88, forgetting r=0.05. [ref: C074 200ep]
-- C074's 200ep evidence decision D0087 recorded (ALGORITHM_GATE_FAILED); 30ep postmortem in archive predates 200ep and its statement that late P3 tasks improve strongly does not hold at 200ep. [ref: C074 200ep]
+- C076 (VMMP) 10ep seed0 STAGE_PASSED: P0 d_A_inc +0.7671, d_A_last +1.94, d_F_last +1.77, coverage 8/10; P3 +0.9738, +1.77, +0.59, coverage 16/20 (evidence commit ea46f2e8). [ref: C076 30ep]
+- C074 200ep immediate (diagonal) deltas from raw acc_tag matrices: P0 s0 [0.1,2.5,0.9,0.8,2.2,-1.2,-3.9,-5.7,-4.2,-4.4]; P0 s1 [0.0,2.2,1.7,2.4,1.0,-1.4,-2.3,-5.7,-7.7,-4.0]; P3 s0 [0.6,0.8,-4.4,0.8,2.6,-3.2,-2.6,1.4,-6.0,-6.8,-5.8,-15.2,-10.6,-14.6,-13.8,-16.4,-17.8,-15.6,-22.4,-15.6]; P3 s1 ... [ref: C076 30ep]
+- Source fact (base 22650455): on LEBT-active tasks the backbone feature gradient has exactly two channels - CE+loss_ac routed by the APG operator P on features_cls, and L_new2old = mean ||D_g(z_new)-z_old||^2 via D_g = ctl.wrap(distiller,'D') with D_g(x) = x + (D(x)-x) P_D; the default MSE metric branch is the one H6-AR uses. [ref: C076 30ep]
+- Source fact: P_D = U_old diag(M_D) U_old^T with M_D = 0.15 + 0.85*core + 0.55*bridge (floors floor_A=floor_D=0.15, bridge_D=0.55), so on plastic modes D_g(x)=0.85x+0.15D(x) and the Euclidean anchor is a raw coordinate pin z_new~z_old there. [ref: C076 30ep]
+- Source fact: lebt_controller.build sets Sig = appr.covs_raw[:n_old].mean(0) -> trace-normalised Sig_n -> C_slow (EMA tau=0.5) -> v_old/v_new -> ca/ov -> M_A/M_D/P_A/P_D/W_cyc; apg_support_confidence uses within = mean_c q_j^T Sigma_c q_j on self.covs -> conf -> pold_w. Per-hop covariance trace grows ~1.09-1.10x (C069 archive), so older classes carry larger ... [ref: C076 30ep]
+- Source fact: H6-AR active build() calls build_full_discriminative_basis(centres, covs=...) with grad_z=None -> class-centre scatter zc^T zc/B; whitened_centers_fisher_basis is NOT on the active build path (only reachable through extract_subspace_and_weights). [ref: C076 30ep]
+- Activation counts (C076 30ep diag_counts): P0 apg 968 / lebt 10 / pgq 19 / pgq_eval 55; P3 apg 1938 / lebt 20 / pgq 39 / pgq_eval 210 (VMMP telemetry was emitted into the apg JSONL; the inherited stack ran to valid matrices). [ref: C076 30ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -64,49 +62,41 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- + [ref: C035 30ep]
-- 6 [ref: C035 30ep]
-- = [ref: C035 30ep]
-- : [ref: C037 10ep]
-- 9 [ref: C039 10ep]
-- C074 TTFC was active on the canonical eval path and moved decisions/metrics (10ep passed both protocols; 30ep P3 A_last +2.41), but it did not achieve the 30ep gate: P0 d_F_last -0.23 and coverage 7/10, P3 coverage 14/20; active but not sufficient. [ref: C074 30ep]
-- C073 CVT was active in the boundary refit view path and produced six positive 10ep deltas, but P3 coverage stayed 13/20 and the candidate failed the screen; active but not sufficient for P3 coverage. [ref: C074 30ep]
-- Inherited C015 mechanisms (QMC-GC quadrature state, whitened Fisher LEBT basis, APG support refresh, amap separability gating, ridge-affine support anchor) remained active in both siblings without preventing gate failure; no claim is made that they are individually ineffective, only that the combined current stack is insufficient. [ref: C074 30ep]
-- C074 TTFC leaves the training trajectory bit-identical to the parent (readout-only), so its limitation at 30ep cannot be attributed to a changed training-state trajectory; boundary state accumulation remains unaddressed. [ref: C074 30ep]
-- TTFC pooled two-view readout alignment alone is sufficient for 200ep cross-protocol generalization (fails P0 A_last and both-protocol coverage at seeds 0/1). [ref: C074 200ep]
-- TTFC's implicit claim that aligning query view convention removes long-horizon cross-task competition deficit fails at 200ep: P0 t7/t9 and P3 second-half tasks remain strongly negative. [ref: C074 200ep]
-- 10ep/30ep positive deltas or a 10ep STAGE_PASSED cannot be extrapolated to 200ep success (C074 passes 10ep, fails 30ep and 200ep with worsening coverage). [ref: C074 200ep]
+- C051 SRWA anchor weighting was active at 30ep (anchored_batches>0, unit-mean weights) yet P0 coverage stayed 5/10 and P3 13/20. [ref: C054 10ep]
 - TTFC is active on the canonical readout path and reduces forgetting (P3 F_last +5.19, early-task terminal gains) but does not protect late-task acquisition at 200ep; net coverage fails. [ref: C074 200ep]
+- C075 BTWA hypothesis (averaging the backbone floating state over the final low-LR epoch tail before prototype creation/transport reduces terminal frame variance and composed boundary transport drift) is falsified at 10ep seed0 v3_strict: P3 coverage 15/20 < 16/20 despite all six signed deltas positive - tail averaging did not lift the thin P3 cells (t13 ... [ref: C076 30ep]
+- The shared assumption of C074/C076 that further readout/view-representation alignment (query two-view mean, then per-view mixture components) is sufficient for the coverage gate is not supported: both 30ep runs fail P0 coverage (7/10) and P0 F_last, and C074 200ep shows the residual deficit is an acquisition collapse on LEBT-active tasks (diag -3..-23), not ... [ref: C076 30ep]
+- C076 VMMP was active on the canonical eval path and in the prototype state (telemetry emitted per stage; diag_counts show the inherited stack running to valid matrices; P3 coverage rose 14/20 -> 18/20 vs C074 30ep), yet P0 d_F_last (-0.35) and P0 coverage (7/10) failed: active but not sufficient on P0 retention. [ref: C076 30ep]
+- C075 BTWA was wired at every task boundary and ran to valid matrices with all six 10ep deltas positive, yet P3 coverage stayed 15/20: active but not sufficient for coverage. [ref: C076 30ep]
+- The inherited C015/C074 stack (QMC-GC quadrature state, whitened-Fisher-configured LEBT basis [active path = class-centre scatter], APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings without preventing the coverage failures. [ref: C076 30ep]
 
 ## Cross-experiment lessons
-- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- Coverage and per-task terminal delta vectors must be inspected alongside the six canonical signed deltas; single-seed 10ep/30ep evidence must be labelled single_seed. [ref: C074 30ep]
-- A 10ep/30ep pass is only a screen: 200ep exposes accumulated plasticity loss and coverage collapse invisible at shorter budgets. [ref: C074 200ep]
-- Readout-only view alignment buys early-task forgetting reduction but progressively impairs new-task acquisition as boundaries accumulate; evaluate per-position immediate accuracy across the whole sequence, not only aggregate A_last. [ref: C074 200ep]
-- Late tasks can show terminal accuracy above their own immediate accuracy (positive delayed consolidation / backward transfer) while immediate learning is far below baseline; track diagonal and terminal separately and do not read terminal gains as acquisition. [ref: C074 200ep]
+- **R368 clean foundation:** QMC-GC + C003 class-centre discriminative LEBT basis + native H6 APG ON, registered as H6-AR. It is the clean source identity; do not silently substitute SGCP/ODGP/SBGCP/C019 trees or infer source identity from a PR title. Its 10ep signal was mixed: P0 A_last/A_inc/F_last deltas +1.330/+0.372/+1.290, coverage 8/10; P3 ... [ref: legacy baseline/R3xx synthesis]
 - P0 t7/t9 and P3 second-half t10-t19 are the hard coverage cells at 200ep; mechanism design must target boundary-accumulated state/representation drift rather than further readout alignment. [ref: C074 200ep]
+- Per-hop boundary transport dilates the stored covariance trace (~1.09-1.10x/hop); because classes born at different tasks carry different gauges, the active cross-class covariance averages (slow-Ca Sig, APG support-confidence within term) are age-weighted - the oldest classes dominate the LEBT mask geometry and pold_w as boundaries accumulate. [ref: C076 30ep]
+- The H6-AR active build path uses the class-centre scatter (grad_z=None -> build_full_discriminative_basis else-branch), not whitened_centers_fisher_basis; mechanism claims must be checked against the code path actually executed, not the configured basis name. [ref: C076 30ep]
+- Per-task terminal deltas at 30ep are noisy (SE ~1.5 pp per task); coverage >= 8/10 needs a broad positive shift, so narrow single-cell fixes are not enough - mechanisms should shift the whole per-task profile in a protocol-generic way. [ref: C076 30ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
 - A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Does boundary tail weight averaging (C075) reduce feature-frame drift without lagging acquisition, and does its relative tail rule behave consistently at 10/30/200ep? [ref: C074 30ep]
-- Do C075 and C076 remain complementary or conflict when formally evaluated? They must not be merged before independent evidence exists. [ref: C074 30ep]
-- What mechanism causes C074's positive late gain (terminal > immediate on P3 t14-t18) while its immediate accuracy is much lower than B0? Does later boundary transport/readout geometry shift old-class scores upward over subsequent tasks? [ref: C074 200ep]
-- Why does P3 immediate accuracy collapse progressively after ~t10 (diag delta -8 to -20) while P0 only mildly declines (-1 to -6)? [ref: C074 200ep]
+- Will transport decay reduce covariance accumulation at 30ep and 200ep? [ref: C039 10ep]
 - Can a mechanism preserve C074's early forgetting gains while restoring late-task acquisition/plasticity across 20 boundaries? [ref: C074 200ep]
+- How large is the per-class covariance gauge spread on real H6-AR states at 30ep/200ep (gbls_gauge_cv), and how much does gauge balancing change the slow-Ca mean covariance (gbls_sw_delta_rel) and the APG support confidence? Does it lift the thin cells (C082 GBLS)? [ref: C076 30ep]
+- Is the 200ep P3 second-half immediate collapse driven mainly by the D-anchor identity pin (C081) or by age-biased routing masks (C082), or by neither (remaining: backbone parameter drift / APG projection)? [ref: C076 30ep]
+- Can a mechanism preserve C074's early P3 forgetting gain (F_last +5.19) while restoring late-task acquisition across 20 boundaries? [ref: C076 30ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- 不要用 10ep 全正推断 30ep 或 200ep 收益；不要用单 seed 声称跨种子稳健性。 [ref: C009 30ep]
-- Do not repeat C073 CVT clean-view boundary refit alone as a P3 coverage fix; it failed 10ep with coverage 13/20 despite positive deltas. [ref: C074 30ep]
-- Do not treat a six-positive 10ep screen as 30ep success; require 30ep confirmation and 200ep two-seed evidence where applicable. [ref: C074 30ep]
-- Do not repeat C071 log-volume additive readout bias, C072 prototype-centroid readout centring, C069 boundary-write centroid subtraction, or C070 angular cycle closure without a materially new mathematical object; keep their exact-variant boundaries. [ref: C074 30ep]
-- Do not merge C075 and C076 before separate formal evaluation, do not add protocol-specific parameters or task-index branches, and do not run Worker GPU training, extra seeds, or GitHub pushes. [ref: C074 30ep]
 - Do not repeat C074 TTFC pooled two-view readout alignment alone as a claimed fix for 200ep A_last/coverage; it already fails 30ep and 200ep. [ref: C074 200ep]
 - Do not treat a 10ep/30ep pass or positive aggregate deltas as predicting 200ep success. [ref: C074 200ep]
+- Do not repeat C075 BTWA (boundary tail weight averaging) as a P3 coverage fix: 10ep coverage 15/20 despite six positive deltas. [ref: C076 30ep]
+- Do not repeat C071 log-volume readout bias, C072 prototype-centroid centring, C069 boundary-write centroid subtraction, C070 angular cycle closure, C073 clean-view boundary refit, C043/C046/C054 readout precision edits or C058 raw-coordinate cycle closure without a materially new mathematical object. [ref: C076 30ep]
+- Do not treat a 10ep/30ep pass or positive aggregate deltas as predicting 200ep success; do not describe single-seed 10ep/30ep evidence as cross-seed robustness. [ref: C076 30ep]
+- Do not add task-index or protocol-literal branches, modify protected harness/evaluator/B0/pins/FROZEN_H6_EFF files, run Worker GPU training, or push Worker branches to GitHub. [ref: C076 30ep]
 
 ## Evidence index (knowledge_archive refs)
 - C065 -> knowledge_archive/C065.md

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
- "candidate_direction": "autonomous (open direction): section 5B root-cause repair of the crashed C058 cy",
- "candidate_hypothesis": "The boundary A-map refit (bicyc_lebt._adapt_routed) drops the cycle terms of the joint objective (lambda_cycle=2.0) and optimises only current-task pair MSE plus a tiny affine support anchor (weight n_centres/n_pairs ~ 0.01-0.04), so the map that transports every stored old-class Gaussian is unconstrained on the old-class support and the transported prototypes drift in DIRECTION per hop; the canonical L2-normalised correlation-normalised readout consumes only prototype directions, so this drift degrades the cross-task decision competition (dgap < 0 with dtaw > 0) while leaving within-task accuracy intact. Replacing C058's crashed raw-coordinate cycle-closure penalty by the exact scale-free angular closure L_GACC = w * mean_c [1 - cos(D_g(A_g(mu_c)), mu_c)] with the frozen task-trained routed distiller D_g and w = lambda_cycle / lambda_bi closes the radial descent path identically (the loss is invariant to positive rescaling of the distiller output and its gradient is orthogonal to that output) and pins transported prototype directions onto the distiller-consistent rays, lifting the thin retention/competition cells without the coverage collapse of dose/anchor interventions.",
+ "candidate_code_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
+ "candidate_direction": "autonomous (open direction): boundary transport-write centroid gauge",
+ "candidate_hypothesis": "A significant part of the persistent cross-task competition deficit of the C015 lineage (negative dgap change vs B0 on the thin cells P0 t5/t9, P3 t8/t13/t14/t19 while within-task dtaw is strongly positive, plus the 30ep early-task erosion) is caused by a systematic per-boundary translation discrepancy between the deployed boundary transport map A_g and its own ridge-affine drift teacher T_aff evaluated on the stored old-class centres; the discrepancy is applied to every transported prototype and compounds additively over hops. Subtracting the measured mean discrepancy delta from every transported class mean at the boundary state write (pure translation gauge fix; refit map, losses, masks, covariance write and readout untouched) removes the linear-in-hops component of the transport drift and should lift the thin cross-task cells without the coverage collapse of dose/anchor interventions.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
-    "updated_utc": "2026-12-27T00:44:55Z"
+    "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
+    "updated_utc": "2026-12-27T00:47:06Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,23 +33,23 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
-    "updated_utc": "2026-12-27T00:44:55Z"
+    "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
+    "updated_utc": "2026-12-27T00:47:06Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff38abc4cfa3a2eb50db765cb717e260c7a8c179:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
  "controller_run_id": "8997821830514a198a7aaf9da4065b8c",
  "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C070",
+ "current_candidate": "C069",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
+ "current_error": "10ep screening gate failed: P0.d_F_last not > 0 (-1.9800); P3.d_A_inc not > 0 (-0.3066); P3.d_A_last not > 0 (-0.2000); P3.d_F_last not > 0 (-11.0700); coverage P0 seed0 5/10 < 8/10 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-27T00:44:47Z",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-27T00:47:47Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
-      "updated_utc": "2026-12-27T00:44:55Z"
+      "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
+      "updated_utc": "2026-12-27T00:47:06Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,42 +75,42 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "b57061efb2afeb7d0c479d3a55c548a4267bf491",
-      "updated_utc": "2026-12-27T00:44:55Z"
+      "trial_sha": "891605f7965fcdbdd46ae5fb3617bf9a62e1fee2",
+      "updated_utc": "2026-12-27T00:47:06Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C070",
+   "current_candidate": "C069",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": {
-    "candidate_id": "C070",
+    "candidate_id": "C069",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
-    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%)",
+    "message": "10ep screening gate failed: P0.d_F_last not > 0 (-1.9800); P3.d_A_inc not > 0 (-0.3066); P3.d_A_last not > 0 (-0.2000); P3.d_F_last not > 0 (-11.0700); coverage P0 seed0 5/10 < 8/10 (80%)",
     "stage": "10ep",
-    "timestamp": "2026-12-27T00:44:55Z"
+    "timestamp": "2026-12-27T00:47:06Z"
    },
    "evolve_task_id": "evolve_C067_01_ed5156cf",
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-27T00:44:55Z",
-    "candidate": "C070",
+    "at": "2026-12-27T00:47:06Z",
+    "candidate": "C069",
     "evidence_commit": null,
     "gate_pass": false,
     "gate_policy": "v3_strict",
     "stage": "10ep",
     "vector": {
-     "P0.d_A_inc": 0.4209960317460322,
-     "P0.d_A_last": 1.3099999999999987,
-     "P0.d_F_last": 1.3500000000000014,
-     "P3.d_A_inc": 0.7845565799010075,
-     "P3.d_A_last": 1.5899999999999999,
-     "P3.d_F_last": 0.03999999999999915
+     "P0.d_A_inc": 0.29574603174603453,
+     "P0.d_A_last": 0.9199999999999982,
+     "P0.d_F_last": -1.9800000000000004,
+     "P3.d_A_inc": -0.30663702607162335,
+     "P3.d_A_last": -0.20000000000000018,
+     "P3.d_F_last": -11.070000000000002
     },
     "verdict": "ALGORITHM_GATE_FAILED"
    },
@@ -142,28 +142,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T00:44:55Z",
-  "candidate": "C070",
-  "decision_id": "D0080",
-  "evidence_commit": "bf68754db079f38b13ee1d30676b53039cfb4e5a",
+  "at": "2026-12-27T00:47:06Z",
+  "candidate": "C069",
+  "decision_id": "D0081",
+  "evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.4209960317460322,
-   "P0.d_A_last": 1.3099999999999987,
-   "P0.d_F_last": 1.3500000000000014,
-   "P3.d_A_inc": 0.7845565799010075,
-   "P3.d_A_last": 1.5899999999999999,
-   "P3.d_F_last": 0.03999999999999915
+   "P0.d_A_inc": 0.29574603174603453,
+   "P0.d_A_last": 0.9199999999999982,
+   "P0.d_F_last": -1.9800000000000004,
+   "P3.d_A_inc": -0.30663702607162335,
+   "P3.d_A_last": -0.20000000000000018,
+   "P3.d_F_last": -11.070000000000002
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T00:44:59Z",
+ "last_updated_utc": "2026-12-27T00:48:11Z",
  "last_verified_evidence_commit": "bf68754db079f38b13ee1d30676b53039cfb4e5a",
  "last_verified_live_commit": "d590ed40eb6b2a54ab6eddceed09947dd55e1d9c",
  "last_verified_sync_commit": "bf68754db079f38b13ee1d30676b53039cfb4e5a",
- "live_sync_error": "live branch autoresearch-live conflict: remote=6c75475b9d8e local=cc139c247101 expected_verified=d590ed40eb6b (single-writer violated)",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff38abc4cfa3a2eb50db765cb717e260c7a8c179:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -172,8 +172,8 @@
  "predecessor_run_id": "f60308520627495da46da350da5c5e87",
  "schema_version": 1,
  "snapshot_controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "snapshot_event_seq": 18571,
- "snapshot_seq": 2960,
+ "snapshot_event_seq": 18593,
+ "snapshot_seq": 2961,
  "stage_seed_policy": {
   "10ep": [
    0

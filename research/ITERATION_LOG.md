@@ -5645,3 +5645,11 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - 服务器只读审计：7 个 P3 200ep 运行目录全部存在且身份文件完整（各 24 文件），但 `GLIA_R359_STATE_DIR` / `GLIA_H6_CAPSULE_DIR` 均未设置，`task*` 目录、R359 五类状态张量与 R346 capsule 文件均为 0；0/7 合格、0/140 后半任务 F_t/R_t 对合格。C074 P3 运行路径由服务器 `validate_200ep_summary.json` 精确确认并与 `result.json` 指标一致，非猜测。
 - 全局搜索仅发现 R359 诊断运行（30ep、QMC-GC、commit `aab77199`）的 `r359_runs/{D-P0-ON,D-P0-OFF,D-P3-ON,D-P3-OFF}/state` 快照，不能替代 R371/C008/C074 200ep 历史因果结论。
 - 报告：`research/diagnostics/stage_a_artifact_audit_20261227.md`；建议（需另行授权）：单次 R371 P3 200ep 最小化 diagnostic-only 运行 + 默认关闭的边界快照开关，再执行 2×2 离线交叉评估。未启动训练、未改算法/提示词。
+
+## 2026-12-27 20:45 — C074 200ep 只读原始数据恢复与任务书交付（a819b571）
+
+- 任务书：`research/long-horizon-acquisition-vs-backward-transfer` @ `a819b571`（仅只读归档/导出；禁训练、禁算法/代码修改）。
+- **关键发现**：C074 200ep 完整矩阵此前已由 Controller 本地证据分支存档（commit `7f08d218`，因 GitHub TLS 证书问题未推送），并非 absent；本次已快进推送 `autoresearch-evidence` @ `5ad619ec`，GitHub 现在可复核 C074 200ep 全部 P0/P3 seed0/seed1 原始矩阵。
+- 4/4 单元严格校验通过：证据矩阵 == 服务器 `summary.json` / `b0_summary.json` == `b0_200ep.json` 参考；双方 `lambda_bi=2.95`、形状 10×10/20×20、全有限；canonical evaluator 重算 A_last/A_inc/F_last 与归档值差 <1e-6；配对身份 `B0-H6WEIGHT`（非官方 B0）全程保留。
+- 新增 `taskwise_decomposition.json`（I/P_C/P_B/R/D、双 seed、均值、符号一致性、覆盖）、`source_artifact_integrity.json`（60 个源文件路径/大小/mtime/SHA-256/导出映射）、`telemetry_inventory.json` 与 `telemetry/{P0,P3}/seed{0,1}/` 字节级 APG/LEBT/PGQ 遥测副本及索引；R 命名严格为 relative post-training advantage，不称 recovery。
+- 缺失项明确记录：R359/R346 边界状态张量、K/P 完整谱（仅 min/max/trace/fro）、CE/KD 路由方向余弦、G_new/U_old 判别统计、APG 推理变换状态。未训练、未改候选状态或生产 Worker/Controller 配置。

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T05:37:18Z
+Generated (snapshot): 2026-12-27T05:42:35Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-27T05:37:18Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-27T05:37:11Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T05:40:11Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `0edeb2481734` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0225817bd31b9ad85a30b8047e2c08a5aca67131:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -165,12 +165,10 @@ Generated (snapshot): 2026-12-27T05:37:18Z
 | D0084 | 2026-12-27T05:32:52Z | C074 | 10ep | STAGE_PASSED | 6 | `7fe1d03e7395` |
 | D0085 | 2026-12-27T05:34:47Z | C073 | 10ep | ALGORITHM_GATE_FAILED | 6 | `5c69d095bd01` |
 
-## Latest events (last 12 of 4343)
+## Latest events (last 12 of 4345)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18765 | 2026-12-27T05:34:47Z | CANDIDATE_ARCHIVED | C073 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 18766 | 2026-12-27T05:34:47Z | STATE_TRANSITION | C073 | 10ep | None | ERROR_RECOVERY |
 | 18767 | 2026-12-27T05:34:47Z | STATE_TRANSITION | C073 | 10ep | None | RUNNING_30EP |
 | 18768 | 2026-12-27T05:34:47Z | CELL_QUEUED | C074 | 30ep | P0_s0 | QUEUED |
 | 18769 | 2026-12-27T05:34:47Z | CELL_STARTED | C074 | 30ep | P0_s0 | RUNNING |
@@ -181,6 +179,8 @@ Generated (snapshot): 2026-12-27T05:37:18Z
 | 18774 | 2026-12-27T05:36:47Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 30ep | None | SYNC_PENDING |
 | 18775 | 2026-12-27T05:37:51Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 30ep | None | SYNC_PENDING |
 | 18776 | 2026-12-27T05:39:47Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 30ep | None | SYNC_PENDING |
+| 18777 | 2026-12-27T05:42:35Z | LIVE_SYNC_VERIFIED | C074 | 30ep | None | SYNCED |
+| 18778 | 2026-12-27T05:43:15Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 30ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

@@ -77,5 +77,7 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C068 | C015 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | `c87b30de3ce2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C068.md | `62e4769dc2c2` |
 | C069 | C015 | autonomous (open direction): boundary transport-write centroid gauge | stage10_failed | `891605f7965f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C069.md | `49dd41715c4d` |
 | C070 | C015 | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy | stage10_failed | `b57061efb2af` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C070.md | `bf68754db079` |
-| C071 | C015 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_running | `6588746eee75` | - | - | - | knowledge_archive/C071.md | `-` |
-| C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_running | `d7d403bd03bb` | - | - | - | knowledge_archive/C072.md | `-` |
+| C071 | C015 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_failed | `6588746eee75` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C071.md | `-` |
+| C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_failed | `d7d403bd03bb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C072.md | `-` |
+| C073 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C074 | C015 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |

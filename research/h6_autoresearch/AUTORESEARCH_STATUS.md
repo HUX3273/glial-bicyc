@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T03:56:56Z
+Generated (snapshot): 2026-12-27T04:00:31Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-27T03:56:56Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T03:54:34Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T03:57:34Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `28435f4103d2` |
+| last_verified_live_commit (previous) | `7e41acb62b31` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9298471476ddad89d2a53905d5577bb16abca06f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -38,8 +38,8 @@ Generated (snapshot): 2026-12-27T03:56:56Z
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T02:46:36Z", "candidate": "C071", "decision_id": "D0083", "evidence_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -24.517888888888884, "P0.d_A_last": -11.96, "P0.d_F_last": 10.030000000000001, "P3.d_A_inc": -11.54680653273455, "P3.d_A_last": -3.21, "P3.d_F_last": 7.97}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `49dd41715c4d` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `6a9e15c1ad4c` |
 
 ## Lanes
 
@@ -145,8 +145,8 @@ Generated (snapshot): 2026-12-27T03:56:56Z
 | C068 | 10ep | SYNCED | True | `62e4769dc2c2` | 68 |
 | C069 | 10ep | SYNCED | True | `49dd41715c4d` | 68 |
 | C070 | 10ep | SYNCED | True | `bf68754db079` | 68 |
-| C071 | 10ep | SYNC_PENDING | False | `None` | 68 |
-| C072 | 10ep | SYNC_PENDING | False | `None` | 68 |
+| C071 | 10ep | SYNCED | True | `6a9e15c1ad4c` | 68 |
+| C072 | 10ep | SYNCED | True | `b1db913bbfdc` | 68 |
 
 ## Recent gate decisions
 
@@ -163,14 +163,10 @@ Generated (snapshot): 2026-12-27T03:56:56Z
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 
-## Latest events (last 12 of 4266)
+## Latest events (last 12 of 4270)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18688 | 2026-12-27T02:47:33Z | STATE_TRANSITION | C071 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 18689 | 2026-12-27T02:47:33Z | CANDIDATE_CREATED | C073 | 10ep | None | created |
-| 18690 | 2026-12-27T02:47:37Z | EVOLVE_TASK_QUEUED | C073 | 10ep | None | WAITING |
-| 18691 | 2026-12-27T02:47:40Z | EVOLVE_TASK_WAITING | C073 | 10ep | None | WAITING |
 | 18692 | 2026-12-27T02:48:05Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 | 18693 | 2026-12-27T02:50:57Z | LIVE_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
 | 18694 | 2026-12-27T02:52:41Z | RESEARCH_MEMORY_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
@@ -179,6 +175,10 @@ Generated (snapshot): 2026-12-27T03:56:56Z
 | 18697 | 2026-12-27T03:48:13Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
 | 18698 | 2026-12-27T03:51:01Z | LIVE_SYNC_PENDING | C073 | 10ep | None | SYNC_PENDING |
 | 18699 | 2026-12-27T03:56:56Z | LIVE_SYNC_VERIFIED | C073 | 10ep | None | SYNCED |
+| 18700 | 2026-12-27T03:59:24Z | EVIDENCE_REMOTE_VERIFIED | C071 | 10ep | None | REMOTE_VERIFIED |
+| 18701 | 2026-12-27T03:59:24Z | EVIDENCE_ARCHIVED | C071 | 10ep | None | ARCHIVED |
+| 18702 | 2026-12-27T03:59:24Z | EVIDENCE_REMOTE_VERIFIED | C072 | 10ep | None | REMOTE_VERIFIED |
+| 18703 | 2026-12-27T04:00:39Z | RESEARCH_MEMORY_SYNCED | C073 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

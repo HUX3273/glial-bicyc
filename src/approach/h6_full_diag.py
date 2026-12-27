@@ -169,7 +169,7 @@ def boundary_state(appr, task: int, phase: str) -> None:
             # full covariance eigen spectra for all classes (S<=128)
             if val.ndim == 3 and val.shape[0] <= 200 and val.shape[1] <= 128:
                 rec[attr] = {"shape": list(val.shape),
-                             "per_class": [np_matrix_stats(val[i].numpy(), full_spectrum=True)
+                             "per_class": [np_matrix_stats(val[i].detach().cpu().numpy(), full_spectrum=True)
                                            for i in range(val.shape[0])]}
             else:
                 rec[attr] = tensor_stats(val, full_spectrum=False)

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "6cbba1d98c55f1ba7178ab6be4ef6823d5005454",
- "candidate_direction": "autonomous: view-conditioned mixture prototype state and matched-view readout (C",
- "candidate_hypothesis": "H6-AR's class memory collapses two deterministic view-conditioned feature distributions (f(x) and f(flip(x))) into one pooled Gaussian, so the pooled mean mixes the two view modes and the pooled covariance adds 0.25*d*d^T flip-dispersion; C074's two-view query averaging cancels the first-order offset but still scores a unimodal pooled object and transports only that pooled Gaussian across boundaries. Representing each class as a two-component view mixture, transporting both view components through every boundary A-map, and scoring a query by matching its unflipped/flipped views to the corresponding components with the canonical normalized Mahalanobis form removes the single-Gaussian view bias and tracks view-specific long-horizon drift without changing the pooled training state or backbone trajectory.",
+ "candidate_code_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+ "candidate_direction": "autonomous: boundary backbone state transition / tail weight averaging (C075 BTW",
+ "candidate_hypothesis": "H6-AR freezes the last SGD iterate of the backbone at each task boundary as the feature frame for newborn prototypes, boundary A-map transport and the next task's frozen teacher. That last iterate carries avoidable mini-batch/terminal noise, which composes across the 5 (P0) or 15 (P3) routed boundaries and contributes to the C074 30ep P0 forgetting (-0.23) and coverage shortfall (P0 7/10, P3 14/20). Replacing the frozen terminal state with the equal-weight average of the backbone's floating state (parameters and floating BN buffers) over the final low-LR tail of epochs, installed before prototype creation and boundary adaptation, is a budget-relative, task-agnostic state-transition change that lowers boundary feature-frame variance and accumulated forgetting without changing any loss, optimizer, routing, prototype or readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-27T10:44:58Z"
+    "state": "ARCHIVED",
+    "trial_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+    "updated_utc": "2026-12-27T11:24:38Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-27T10:44:58Z"
+    "state": "ARCHIVED",
+    "trial_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+    "updated_utc": "2026-12-27T11:24:38Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eff8916268367195be2121d397f0b4f5e2fb30c8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "completed_cells": 2,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8e47343a49bb83cdf7165ccd4e22c2f4cbe5f5c4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "controller_run_id": "3d5ca1b1524e4318b20b267f0259d034",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C076",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eff8916268367195be2121d397f0b4f5e2fb30c8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
- "current_protocol": "P0",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C075",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-27T11:23:17Z",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-27T11:24:48Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-27T10:44:58Z"
+      "state": "ARCHIVED",
+      "trial_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+      "updated_utc": "2026-12-27T11:24:38Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-27T10:44:58Z"
+      "state": "ARCHIVED",
+      "trial_sha": "ef8a149bf8db341507d0d44408f1c7b51c1e5357",
+      "updated_utc": "2026-12-27T11:24:38Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C076",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C075",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C075",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-27T11:24:38Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-27T11:24:38Z",
+    "candidate": "C075",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.7467857142857213,
+     "P0.d_A_last": 1.8599999999999994,
+     "P0.d_F_last": 1.6899999999999995,
+     "P3.d_A_inc": 0.8897371880785201,
+     "P3.d_A_last": 1.5700000000000003,
+     "P3.d_F_last": 0.5099999999999998
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": null,
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,34 +142,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-27T10:32:19Z",
-  "candidate": "C074",
-  "decision_id": "D0087",
-  "evidence_commit": "7f08d218edd52c9876ed68630384dcdbde3f1044",
+  "at": "2026-12-27T11:24:38Z",
+  "candidate": "C075",
+  "decision_id": "D0088",
+  "evidence_commit": "6b921fa3bbd6cfec23efaf456b8708efc16a4a89",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "P0.d_A_last not > 0 (-0.1600)",
-   "coverage P0 seed0 6/10 < 8/10 (80%)",
-   "coverage P0 seed1 6/10 < 8/10 (80%)",
-   "coverage P3 seed0 9/20 < 16/20 (80%)"
-  ],
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.8974484126984095,
-   "P0.d_A_last": -0.1599999999999966,
-   "P0.d_F_last": 0.8250000000000011,
-   "P3.d_A_inc": 0.27716623497331483,
-   "P3.d_A_last": 0.1999999999999993,
-   "P3.d_F_last": 5.1899999999999995
+   "P0.d_A_inc": 0.7467857142857213,
+   "P0.d_A_last": 1.8599999999999994,
+   "P0.d_F_last": 1.6899999999999995,
+   "P3.d_A_inc": 0.8897371880785201,
+   "P3.d_A_last": 1.5700000000000003,
+   "P3.d_F_last": 0.5099999999999998
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T11:23:31Z",
+ "last_updated_utc": "2026-12-27T11:25:17Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eff8916268367195be2121d397f0b4f5e2fb30c8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8e47343a49bb83cdf7165ccd4e22c2f4cbe5f5c4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -155,8 +172,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "3d5ca1b1524e4318b20b267f0259d034",
- "snapshot_event_seq": 18898,
- "snapshot_seq": 3234,
+ "snapshot_event_seq": 18916,
+ "snapshot_seq": 3235,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,35 +5,37 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T14:13:13Z
+Generated (snapshot): 2026-12-27T14:14:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-27T14:13:12Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 60b248e2cef0407c06e6cb04689c3b3ebe1fe236:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 60b248e2cef0407c06e6cb04689c3b3ebe1fe236:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C076** |
+| current_candidate | **C081** |
 | parent_candidate | C074 |
-| candidate_code_sha | `6cbba1d98c55f1ba7178ab6be4ef6823d5005454` |
-| direction / hypothesis | autonomous: view-conditioned mixture prototype state and matched-view readout (C / H6-AR's class memory collapses two deterministic view-conditioned feature distributions (f(x) and f(flip(x))) into one pooled Gaussian, so the pooled mean mixes |
-| current_stage | 200ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 4** |
-| current_cell_status | RETRYING |
+| candidate_code_sha | `-` |
+| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| current_stage | 10ep |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T13:07:22Z", "candidate": "C076", "decision_id": "D0090", "evidence_commit": "63c974e3d0cd765690eed050525beaa97d177687", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3500)", "coverage P0 seed0 7/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1745555555555498, "P0.d_A_last": 1.1599999999999966, "P0.d_F_last": -0.34999999999999964, "P3.d_A_inc": 1.1381680027059247, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.47999999999999865}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,30 +45,28 @@ Generated (snapshot): 2026-12-27T14:13:13Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IDLE | - | - | - |
+| A | True | IMPLEMENTING | C081 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (200ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 1 | `` | controller interrupted; retry same cell |
-| P0_s1 | P0 | 1 | RETRYING | 1 | `` | controller interrupted; retry same cell |
-| P3_s0 | P3 | 0 | RETRYING | 1 | `` | controller interrupted; retry same cell |
-| P3_s1 | P3 | 1 | RETRYING | 1 | `` | controller interrupted; retry same cell |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6cbba1d98c55` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6cbba1d98c55` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C073 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 13/20 < 16/20 (80%) |
-| C074 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage200_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.8974484126984095, "d_A_last": -0.15999 |
 | C075 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C076 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.174555555555557, "d_A_last": 1.1599999 |
 | C077 | open_direction | superseded | - | - | - |  |
 | C078 | open_direction | superseded | - | - | - |  |
 | C079 | affine_support_anchor | superseded | - | - | - |  |
 | C080 | affine_support_anchor | superseded | - | - | - |  |
+| C081 | a_map_continuity | agent_waiting | - | - | - |  |
+| C082 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -170,22 +170,22 @@ Generated (snapshot): 2026-12-27T14:13:13Z
 | D0089 | 2026-12-27T11:26:22Z | C076 | 10ep | STAGE_PASSED | 6 | `ea46f2e8711f` |
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 
-## Latest events (last 12 of 4588)
+## Latest events (last 12 of 4595)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19010 | 2026-12-27T13:33:04Z | STATE_TRANSITION | C076 | 200ep | None | STOPPED |
-| 19011 | 2026-12-27T13:33:04Z | CONTROLLER_STOPPED | C076 | 200ep | None | STOPPED |
-| 19012 | 2026-12-27T14:13:12Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
-| 19013 | 2026-12-27T14:13:12Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
-| 19014 | 2026-12-27T14:13:13Z | CELL_FAILED | C076 | 200ep | P0_s0 | FAILED_INFRA |
-| 19015 | 2026-12-27T14:13:13Z | CELL_RETRYING | C076 | 200ep | P0_s0 | RETRYING |
-| 19016 | 2026-12-27T14:13:13Z | CELL_FAILED | C076 | 200ep | P0_s1 | FAILED_INFRA |
 | 19017 | 2026-12-27T14:13:13Z | CELL_RETRYING | C076 | 200ep | P0_s1 | RETRYING |
 | 19018 | 2026-12-27T14:13:13Z | CELL_FAILED | C076 | 200ep | P3_s0 | FAILED_INFRA |
 | 19019 | 2026-12-27T14:13:13Z | CELL_RETRYING | C076 | 200ep | P3_s0 | RETRYING |
 | 19020 | 2026-12-27T14:13:13Z | CELL_FAILED | C076 | 200ep | P3_s1 | FAILED_INFRA |
 | 19021 | 2026-12-27T14:13:13Z | CELL_RETRYING | C076 | 200ep | P3_s1 | RETRYING |
+| 19022 | 2026-12-27T14:13:25Z | STATE_TRANSITION | C076 | 200ep | None | IDLE |
+| 19023 | 2026-12-27T14:14:16Z | RESEARCH_MEMORY_SYNC_PENDING | C076 | 200ep | None | SYNC_PENDING |
+| 19024 | 2026-12-27T14:14:18Z | STATE_TRANSITION | C076 | 200ep | None | DESIGNING_CANDIDATE |
+| 19025 | 2026-12-27T14:14:18Z | STATE_TRANSITION | C076 | 200ep | None | IMPLEMENTING_CANDIDATE |
+| 19026 | 2026-12-27T14:14:18Z | CANDIDATE_CREATED | C081 | 10ep | None | created |
+| 19027 | 2026-12-27T14:14:24Z | EVOLVE_TASK_QUEUED | C081 | 10ep | None | WAITING |
+| 19028 | 2026-12-27T14:14:26Z | EVOLVE_TASK_WAITING | C081 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

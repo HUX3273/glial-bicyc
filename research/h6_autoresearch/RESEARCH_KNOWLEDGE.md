@@ -12,23 +12,23 @@
 - C080 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C081 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b95457ee4e68 | 因果: The mismatch between the anchor's Euclidean metric and the | 干预: Training-time new-to-old distillation anchor inside bicyc_lebt | 变化: L_new2old = mean e^2 -> (S / tr P_D) * mean e^T 
 - C082 [stage10_failed|10ep:GUARD_FAILED] sha=f51e37762ae0 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
-- C083 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C084 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C083 [stage10_running|-] sha=b19f9be15545 | 因果: Releasing the anchor bypass pin exactly on the current tas | 干预: D-router matrix of the new->old anchor inside bicyc_lebt._dist | 变化: P_D -> P_D^rel = P_D + (I-P_D)^{1/2} Q (I-P_D)^{
+- C084 [stage10_running|-] sha=c6455cdf17a3 | 因果: Decomposing the boundary transport into the ridge-affine f | 干预: Boundary state write map in bicyc_lebt._adapt_routed: old Gaus | 变化: A_g(x) = x + (A(x)-x)P_A  ->  A_g^FDT(x) = x + (
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C076] C076 VMMP hypothesis (collapsing two deterministic view-conditioned feature distributions into one pooled Gaussian mixes the view
-- [C076] C075 BTWA hypothesis (averaging the backbone floating state over the final low-LR epoch tail before prototype creation/transport r
-- [C076] Do not repeat C076 VMMP (two-component view mixture prototype state + matched-view readout) or C074 TTFC as standalone fixes for 3
-- [C076] Do not repeat C075 BTWA (boundary tail weight averaging) as a P3 coverage fix: 10ep coverage 15/20 despite six positive deltas.
+- [C082] C081 SPMA hypothesis that re-measuring L_new2old globally in the normalised P_D metric ((S/tr P_D) * mean e^T P_D e) releases the
+- [C082] Explicitly NOT falsified: the C082 GBLS hypothesis (gauge-fixing covariance traces inside the slow-Ca mean and the APG support-con
+- [C082] Do not put a JSON list in effect_counters or name non-diag_counts keys (e.g. candidate-specific counters) in activation_counts; us
+- [C082] Do not repeat C081's uniform P_D-metric reweighting of the anchor as a coverage fix: all six deltas stayed positive yet coverage f
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C076] Does re-measuring the anchor in the P_D metric (C081 SPMA) lift the immediate accuracy on LEBT-active tasks (t>=5) at 30ep and 200
-- [C076] How large is the per-class covariance gauge spread on real H6-AR states at 30ep/200ep (gbls_gauge_cv), and how much does gauge bal
-- [C076] Is the 200ep P3 second-half immediate collapse driven mainly by the D-anchor identity pin (C081) or by age-biased routing masks (C
+- [C082] Is the 200ep LEBT-era diagonal acquisition collapse driven by the D-anchor bypass pin on the current task's discriminant direction
+- [C082] Do C082's GBLS gauge-balanced statistics pass the 30ep/200ep confirmation stages once resubmitted with a valid evidence block (eff
+- [C082] What are the typical values of dsr_trace_delta / dsr_pin_removed_q / dsr_rank (C083) and fdt_closed_frame_motion / fdt_gain_ratio
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C083 [agent_waiting]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
-- C084 [agent_waiting]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
+- C083 [stage10_running]: On H6-AR's LEBT-active tasks the new->old distillation anchor D_g(x) = x + (D(x)-x)P_D has a by
+- C084 [stage10_running]: At every boundary the stored old-class Gaussians are transported by the routed adapter A_g(x) =
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 
 Layer-1 summary only. Full candidate postmortems and unvalidated design

@@ -34,9 +34,9 @@ direction briefs in `directions/`. Raw matrices live on `autoresearch-evidence`.
 Provenance: [ref: Cxxx <stage>] are Worker postmortem reports linked to archived
 evidence (attributed research reports to re-check, not Controller-invented theories);
 [ref: legacy ...] are curated historical priors. Controller only archives/indexes.
-Budget cap: 12000 chars.
+Budget target: 12000 chars. Current file exceeds target; Controller should compact the snapshot without dropping the anti-anchoring notice, current frontier, provenance, or exact-variant failure boundaries.
 
-## Current scientific bottleneck (goal constraint vs attributed diagnosis)
+## Current C015-lineage diagnostic hypothesis (not an established global bottleneck)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
 - Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C071 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for the failed sibling pair C071 (LVC: log-volume completion of the canonical normalized Mahalanobis readout) and C072 (MCC: prototype-centroid mean-centred cosine readout); both C015-parent, 10ep seed0 v3_strict, ALGORITHM_GATE_FAILED with valid canonical matrices (not runtime crashes). C071 added the exact heteroscedastic Gaussian normaliser b_"
@@ -75,14 +75,13 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C073 (boundary-refit covariate-view) and C074 (query/prototype two-view convention) are two hypotheses already allocated for screening, not an exhaustive list of remaining mechanisms and not privileged recommendations for subsequent rounds. Their 10ep outcomes must be read before any conclusion; other H6-internal explanations remain open if supported by fresh source-level reasoning. [ref: C071 10ep; pending C073/C074]
 - Engineering: local integration tests need torchmetrics (installed 1.9.0 locally); on the server jittor_env, tests importing PIL need LD_LIBRARY_PATH=$CONDA/lib and older test modules need PYTHONPATH=src; the single remaining regression failure (test_h6_ar_foundation foundation config equality) is pre-existing on the pristine base (whitened_centers_fisher vs ... [ref: C071 10ep]
 
-## Open questions
-- Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- If both readout completions fail, is the remaining cross-task competition deficit caused by prototype transport error (direction drift of the stored means) rather than by readout geometry or training dynamics? [ref: C069 10ep]
-- Is prototype transport error (direction drift of the stored means) the remaining driver of dgap < 0 and the razor-thin cells? (C073 tests the refit covariate-view channel.) [ref: C071 10ep]
-- Does the query/prototype view-convention mismatch (pooled two-view prototypes mu_pool = mu0 - d/2 vs single-view queries) matter at 10ep? (C074) [ref: C071 10ep]
-- Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)? [ref: C071 10ep]
-- Is any readout invariant able to help at all, or is the stored statistics geometry itself miscalibrated by transport (so only state-side fixes can work)? [ref: C071 10ep]
+## Open questions (non-exhaustive; do not treat as a direction menu)
+- Which coupled state/update processes explain loss of protocol invariance as boundary count, local optimization horizon, state-transport composition and task granularity change? [ref: legacy R3xx synthesis]
+- Which mechanisms jointly preserve acquisition, retention and terminal task coverage at long budgets, rather than trading one aggregate metric for another? [ref: legacy R3xx synthesis]
+- Which observed diagnostics are causal or predictive across budgets: per-task acc_tag/acc_taw, dtaw/dgap, A-map support displacement, Gaussian state drift, gradient alignment, feature-frame drift, optimizer state and APG exposure? Their causal status remains open unless directly tested.
+- C073 tests a specific boundary-refit covariate-view hypothesis; C074 tests a specific query/prototype two-view convention hypothesis. They are in-progress candidate intents, not the only remaining explanations. [ref: C071 10ep; pending C073/C074]
+- Why do some terminal tasks remain below B0 across the C015 lineage, and does the same pattern persist on a different verified H6 research foundation? [ref: C063-C072]
+- Which readout, state-transport, representation-learning, optimization, or mechanism-interaction explanations survive direct source-level and task-matrix tests? This space is intentionally open; no family is presumed viable or exhausted.
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]

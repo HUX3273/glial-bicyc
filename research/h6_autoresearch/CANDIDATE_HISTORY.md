@@ -88,4 +88,6 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C079 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C080 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C081 | C074 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | `b95457ee4e68` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C081.md | `-` |
-| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_running | `f51e37762ae0` | - | - | - | knowledge_archive/C082.md | `-` |
+| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_failed | `f51e37762ae0` | GUARD_FAILED | - | - | knowledge_archive/C082.md | `-` |
+| C083 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
+| C084 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |

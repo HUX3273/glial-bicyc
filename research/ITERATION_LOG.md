@@ -5615,3 +5615,14 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **A/B 独立性与去重**：C069 干预状态写（后验加性平移去偏，refit 映射原样），C070 干预 refit 目标（尺度自由角闭合，改映射）；因果解释（逐跳加性质心平移偏置 vs 旧类支撑方向漂移）、数学对象、作用通道、反证观测（trd_shift_rel/cos_disp vs gacc_ang 前后/范数迹比）均不同，互不依赖。去重：均不在已耗尽家族（基/掩码、APG、传输矩闭合/协方差、读出精度、动量携带、仿射锚重参/剂量、梯度冲突投影、参数锚、epoch 斜坡、BN 帧、伴随初始化）内；C070 与 C058（原始范数探针惩罚→崩溃）、C059（无蒸馏器参照的 Gram 形状惩罚）机制级不同。
 - **工程验证**：本地 AST rc=0；服务器 CPU 各自独立精确命名临时目录（base `git archive 14e1fdc2`，各 10 payload 文件 SHA256 0 mismatch，AST rc=0）：C069 新测 11/11 OK、C070 新测 11/11 OK，13 模块回归 95/95 OK 均 rc=0，远端目录清理 rc=0。证据 `_evidence_evolve_C069_01_d53981eb/`（server_test_C069_r1.json、server_test_C070_r1.json、preflight_v0/v1/agg.json、submit_result.json、status_result.json）。
 - **交付**：preflight variant 0 / variant 1 / aggregate 三项 `ok/tree_ok/schema_ok=true` 无 warnings/raw_schema_errors；一次 submit `ok=true, errors=[]`；`status=done`；`_out` 已删；Controller 已提交 C069 `891605f7`、C070 `b57061ef`。未跑 GPU/正式训练、未改受保护文件、未推送 Worker 分支。
+
+## 2026-12-27 14:25 — 生产启动链对齐：Worker 去锚定 prompt + 两份科研记忆去偏
+
+- **审计发现**：GitHub 上的三处修改（prompt `fcab6e21`、RESEARCH_KNOWLEDGE `09dc928e`、H6_CURRENT_ARCHITECTURE `c5695f4d`）此前只落在 GitHub 可见分支，并未进入生产启动链。代码级核验确认：
+  - 生产 Worker 实际执行 prompt = 3 个常驻自动化的 `prompt` 字段（本地源 `h6-worker-gate/protocol_generalization_worker_prompt.md`），而 `task.protocol_path` 指向版本固定的 `autoresearch-lifecycle/protocol/executor_protocol.md`（不是 Worker prompt）；
+  - 生产记忆 = `autoresearch-lifecycle/memory/` 四文件 → `prepare_task_refs`/`_refresh_pending_contexts` 调用 `RM.write_memory_snapshot` 生成不可变快照，任务注入 `memory_snapshot_dir`/`memory_hashes`/`research_frontier`/`memory_freshness`/`in_progress_research_intents`/`mechanism_fingerprints_path`；Controller `_sync_memory_to_github` 是本地→GitHub 方向，GitHub 改动不会自动反向进入本地。
+- **本轮落地**：
+  1. 本地 `h6-worker-gate/protocol_generalization_worker_prompt.md` 同步 §0.4.3（先去锚定再查重 + Startup Read Manifest + 父基座重审）与 §5A（Anti-anchoring Rule + 三层阅读纪律 + 起步强制顺序 + 最小充分禁区）；逐字节更新 3 个自动化 `539764b5`/`9e8dc947`/`7044be3d`（仅传 `id`/`prompt`，`ACTIVE` 与 `nextRunAt` 未顺延）。
+  2. 本地生产 `autoresearch-lifecycle/memory/RESEARCH_KNOWLEDGE.md` 与 `H6_CURRENT_ARCHITECTURE.md` 同步去锚定修改：顶部 researcher anti-anchoring notice、C073/C074 降回在途假设、`Current C015-lineage diagnostic hypothesis (not an established global bottleneck)`、Open questions 非方向菜单、Do-not-repeat 改精确变体排除、工作基座≠固定父版本；保留本地最新 frontier 与历史证据。
+  3. 下一轮 evolve 任务创建时 `prepare_task_refs` 自动把更新后的本地记忆写入新快照；无需重启 Controller（PID 80352 健康，`RUNNING_30EP`）。
+- **进行中**：C074 10ep `STAGE_PASSED`（P0 +0.767/+1.990/+1.740 cov 8/10，P3 +0.924/+1.780/+0.680 cov 16/20，score 1.3134），30ep P0 已 rc=0、P3 在跑；本次 prompt/memory 修改不追溯改变已启动的 C074 会话。

@@ -1,11 +1,11 @@
 {
  "completed_cells": 2,
- "controller_pid": 50948,
- "controller_run_id": "8997821830514a198a7aaf9da4065b8c",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_pid": 80352,
+ "controller_run_id": "c343105beff54de8b72fe60f95f7e025",
+ "controller_status": "RECOVERING",
  "current_candidate": "C071",
  "current_cell_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-27T01:40:51Z",
+ "heartbeat_utc": "2026-12-27T01:48:24Z",
  "last_verified_evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d",
  "last_verified_live_commit": "d590ed40eb6b2a54ab6eddceed09947dd55e1d9c",
  "note": "Heartbeat is refreshed only by the live controller process; GitHub age > stale_after_seconds means state is STALE.",
@@ -13,5 +13,5 @@
  "schema_version": 1,
  "stage": "10ep",
  "stale_after_seconds": 900,
- "total_cells": 2
+ "total_cells": 0
 }

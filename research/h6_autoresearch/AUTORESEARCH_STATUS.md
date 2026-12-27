@@ -5,30 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T01:33:36Z
+Generated (snapshot): 2026-12-27T01:48:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `8997821830514a198a7aaf9da4065b8c` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T01:33:20Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-27T01:48:24Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `d590ed40eb6b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9062c4785a56e2b91177c3545289e9f4d87c3413:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 56 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9062c4785a56e2b91177c3545289e9f4d87c3413:refs/heads/autoresearch-live failed (1): 'D:\brain-bridge\tools\gh\bin\gh.exe' auth git-credential store: line 1: D:\brain-bridge\tools\gh\bin\gh.exe: No such file or directory
-error: RPC failed; curl 56 OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -40,18 +32,18 @@ fatal: the remote end hung up unexpectedly
 | direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| cells completed / total | **2 / 0** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-27T00:47:06Z", "candidate": "C069", "decision_id": "D0081", "evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.29574603174603453, "P0.d_A_last": 0.9199999999999982, "P0.d_F_last": -1.9800000000000004, "P3.d_A_inc": -0.30663702607162335, "P3.d_A_last": -0.20000000000000018, "P3.d_F_last": -11.070000000000002}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-27T00:47:06Z", "candidate": "C069", "decision_id": "D0081", "evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-1.9800)", "P3.d_A_inc not > 0 (-0.3066)", "P3.d_A_last not > 0 (-0.2000)", "P3.d_F_last not > 0 (-11.0700)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.29574603174603453, "P0.d_A_last": 0.9199999999999982, "P0.d_F_last": -1.9800000000000004, "P3.d_A_inc": -0.30663702607162335, "P3.d_A_last": -0.20000000000000018, "P3.d_F_last": -11.070000000000002}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `49dd41715c4d` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C071 | 10ep | - |
+| A | True | IMPLEMENTING | C071 | - | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -167,13 +159,10 @@ fatal: the remote end hung up unexpectedly
 | D0080 | 2026-12-27T00:44:55Z | C070 | 10ep | ALGORITHM_GATE_FAILED | 6 | `bf68754db079` |
 | D0081 | 2026-12-27T00:47:06Z | C069 | 10ep | ALGORITHM_GATE_FAILED | 2 | `49dd41715c4d` |
 
-## Latest events (last 12 of 4180)
+## Latest events (last 12 of 4183)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18602 | 2026-12-27T00:55:46Z | RESEARCH_MEMORY_SYNCED | C071 | 10ep | None | SYNCED |
-| 18603 | 2026-12-27T00:56:23Z | EVIDENCE_REMOTE_VERIFIED | C069 | 10ep | None | REMOTE_VERIFIED |
-| 18604 | 2026-12-27T00:56:23Z | EVIDENCE_ARCHIVED | C069 | 10ep | None | ARCHIVED |
 | 18605 | 2026-12-27T00:57:40Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
 | 18606 | 2026-12-27T00:58:01Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
 | 18607 | 2026-12-27T00:58:47Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
@@ -183,6 +172,9 @@ fatal: the remote end hung up unexpectedly
 | 18611 | 2026-12-27T01:13:32Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
 | 18612 | 2026-12-27T01:19:02Z | EVOLVE_TASK_WAITING | C071 | 10ep | None | WAITING |
 | 18613 | 2026-12-27T01:29:12Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
+| 18614 | 2026-12-27T01:44:38Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
+| 18615 | 2026-12-27T01:48:24Z | STATE_TRANSITION | C071 | 10ep | None | RECOVERING |
+| 18616 | 2026-12-27T01:48:24Z | CONTROLLER_STARTED | C071 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

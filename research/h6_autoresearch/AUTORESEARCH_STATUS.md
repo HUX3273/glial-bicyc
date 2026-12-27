@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T01:58:41Z
+Generated (snapshot): 2026-12-27T02:05:26Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-27T01:58:41Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-27T01:58:25Z |
+| heartbeat_utc | 2026-12-27T02:01:26Z |
 | heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c42fd97bf41a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e81932fb213fb799be0e92951bb43114a0eacd4f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6a92cc8071b8e7026da1811dfddc1e4ab111b07f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e81932fb213fb799be0e92951bb43114a0eacd4f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6a92cc8071b8e7026da1811dfddc1e4ab111b07f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
 
 ## Current candidate & experiment
@@ -30,12 +30,12 @@ Generated (snapshot): 2026-12-27T01:58:41Z
 |---|---|
 | current_candidate | **C071** |
 | parent_candidate | C015 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `6588746eee7560dad3c11cd1565f4b69831d4674` |
+| direction / hypothesis | autonomous (open direction): canonical readout discriminant completion (log-volu / The canonical H6-AR readout (bicyc.Appr.eval) scores class c by the quadratic form d_c(u) = (u - m_c)^T P_c (u - m_c) with u = normalize(feature), m_c = normali |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T00:47:06Z", "candidate": "C069", "decision_id": "D0081", "evidence_commit": "49dd41715c4d2fd09dff046cca56848c8c675d7d", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-1.9800)", "P3.d_A_inc not > 0 (-0.3066)", "P3.d_A_last not > 0 (-0.2000)", "P3.d_F_last not > 0 (-11.0700)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.29574603174603453, "P0.d_A_last": 0.9199999999999982, "P0.d_F_last": -1.9800000000000004, "P3.d_A_inc": -0.30663702607162335, "P3.d_A_last": -0.20000000000000018, "P3.d_F_last": -11.070000000000002}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -45,15 +45,15 @@ Generated (snapshot): 2026-12-27T01:58:41Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C071 | - | - |
+| A | True | 10EP | C071 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `891605f7965f` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `891605f7965f` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +65,8 @@ Generated (snapshot): 2026-12-27T01:58:41Z
 | C068 | autonomous (open direction): companion-operator-initialization hypothesis | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-6.2800); P3.d_F_last not > 0 (-14.2200); |
 | C069 | autonomous (open direction): boundary transport-write centroid gauge | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-1.9800); P3.d_A_inc not > 0 (-0.3066); P |
 | C070 | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C071 | transport_composition | agent_waiting | - | - | - |  |
-| C072 | transport_composition | agent_waiting | - | - | - |  |
+| C071 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_running | - | - | - |  |
+| C072 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -161,22 +161,22 @@ Generated (snapshot): 2026-12-27T01:58:41Z
 | D0080 | 2026-12-27T00:44:55Z | C070 | 10ep | ALGORITHM_GATE_FAILED | 6 | `bf68754db079` |
 | D0081 | 2026-12-27T00:47:06Z | C069 | 10ep | ALGORITHM_GATE_FAILED | 2 | `49dd41715c4d` |
 
-## Latest events (last 12 of 4190)
+## Latest events (last 12 of 4197)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18612 | 2026-12-27T01:19:02Z | EVOLVE_TASK_WAITING | C071 | 10ep | None | WAITING |
-| 18613 | 2026-12-27T01:29:12Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
-| 18614 | 2026-12-27T01:44:38Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
-| 18615 | 2026-12-27T01:48:24Z | STATE_TRANSITION | C071 | 10ep | None | RECOVERING |
-| 18616 | 2026-12-27T01:48:24Z | CONTROLLER_STARTED | C071 | 10ep | None | RECOVERING |
-| 18617 | 2026-12-27T01:48:40Z | STATE_TRANSITION | C071 | 10ep | None | IDLE |
-| 18618 | 2026-12-27T01:48:40Z | STATE_TRANSITION | C071 | 10ep | None | DESIGNING_CANDIDATE |
 | 18619 | 2026-12-27T01:48:40Z | STATE_TRANSITION | C071 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 18620 | 2026-12-27T01:48:40Z | EVOLVE_TASK_WAITING | C071 | 10ep | None | WAITING |
 | 18621 | 2026-12-27T01:54:17Z | LIVE_SYNC_VERIFIED | C071 | 10ep | None | SYNCED |
 | 18622 | 2026-12-27T01:58:54Z | RESEARCH_MEMORY_SYNCED | C071 | 10ep | None | SYNCED |
 | 18623 | 2026-12-27T02:01:05Z | LIVE_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
+| 18624 | 2026-12-27T02:03:51Z | RESEARCH_MEMORY_SYNC_PENDING | C071 | 10ep | None | SYNC_PENDING |
+| 18625 | 2026-12-27T02:03:51Z | POSTMORTEM_RECORDED | C069 | 10ep | None | KNOWLEDGE_APPENDED |
+| 18626 | 2026-12-27T02:05:24Z | RESEARCH_MEMORY_SYNC_PENDING | C069 | 10ep | None | SYNC_PENDING |
+| 18627 | 2026-12-27T02:05:26Z | CELL_QUEUED | C071 | 10ep | P0_s0 | QUEUED |
+| 18628 | 2026-12-27T02:05:26Z | CELL_STARTED | C071 | 10ep | P0_s0 | RUNNING |
+| 18629 | 2026-12-27T02:05:26Z | CELL_QUEUED | C071 | 10ep | P3_s0 | QUEUED |
+| 18630 | 2026-12-27T02:05:26Z | CELL_STARTED | C071 | 10ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

@@ -107,7 +107,7 @@ def tensor_stats(T, full_spectrum: bool = True) -> dict:
 def apg_batch(rec: dict, K, P, task: int, epoch: int, batch: int, refreshed: bool) -> None:
     if not enabled():
         return
-    every = max(1, int(os.environ.get("GLIA_FULL_DIAG_EVERY", "100") or "100"))
+    every = max(1, int(os.environ.get("GLIA_FULL_DIAG_EVERY", "1000") or "1000"))
     if not refreshed and (batch % every != 0):
         return
     emit("full_apg_spectrum.jsonl", {
@@ -127,7 +127,7 @@ def apg_batch(rec: dict, K, P, task: int, epoch: int, batch: int, refreshed: boo
 def optimizer_state(task: int, epoch: int, batch: int, optimizer, scheduler=None) -> None:
     if not enabled() or optimizer is None:
         return
-    every = max(1, int(os.environ.get("GLIA_FULL_DIAG_OPT_EVERY", "100") or "100"))
+    every = max(1, int(os.environ.get("GLIA_FULL_DIAG_OPT_EVERY", "500") or "500"))
     if batch % every != 0:
         return
     groups = []
@@ -157,6 +157,7 @@ def optimizer_state(task: int, epoch: int, batch: int, optimizer, scheduler=None
 def boundary_state(appr, task: int, phase: str) -> None:
     if not enabled():
         return
+    post = str(phase) == "post"
     rec = {"event": "boundary_state", "task": int(task), "phase": str(phase),
            "lebt_active": bool(getattr(appr, "lebt_active", False)),
            "lebt_scope": getattr(appr, "lebt_scope", None),
@@ -166,18 +167,28 @@ def boundary_state(appr, task: int, phase: str) -> None:
     for attr in ("means", "covs", "covs_raw", "covs_inverted", "class_ca_states"):
         val = getattr(appr, attr, None)
         if torch.is_tensor(val):
-            # full covariance eigen spectra for all classes (S<=128)
-            if val.ndim == 3 and val.shape[0] <= 200 and val.shape[1] <= 128:
+            if post and attr == "covs" and val.ndim == 3 and val.shape[0] <= 200 and val.shape[1] <= 128:
                 rec[attr] = {"shape": list(val.shape),
                              "per_class": [np_matrix_stats(val[i].detach().cpu().numpy(), full_spectrum=True)
                                            for i in range(val.shape[0])]}
+            elif val.ndim == 3:
+                tr = val.detach().float().cpu()
+                rec[attr] = {"shape": list(val.shape),
+                             "mean_norm": _clean(tr.flatten(1).norm(dim=1).mean()),
+                             "max_norm": _clean(tr.flatten(1).norm(dim=1).max()),
+                             "finite": bool(torch.isfinite(tr).all()),
+                             "first_class": np_matrix_stats(tr[0].numpy(), full_spectrum=post),
+                             "last_class": np_matrix_stats(tr[-1].numpy(), full_spectrum=post)}
             else:
-                rec[attr] = tensor_stats(val, full_spectrum=False)
+                rec[attr] = tensor_stats(val, full_spectrum=post)
     for attr in ("_vmmp_means", "_vmmp_covs", "_vmmp_view_means"):
         val = getattr(appr, attr, None)
         if torch.is_tensor(val):
-            rec[attr] = {"shape": list(val.shape),
-                         "per_class": [tensor_stats(val[i], full_spectrum=True) for i in range(min(val.shape[0], 200))]}
+            x = val.detach().float().cpu()
+            rec[attr] = {"shape": list(val.shape), "mean": _clean(x.mean()), "std": _clean(x.std()),
+                         "norm": _clean(x.norm()), "finite": bool(torch.isfinite(x).all()),
+                         "per_class": ([tensor_stats(x[i], full_spectrum=False) for i in range(min(x.shape[0], 200))]
+                                       if post else None)}
     for attr in ("_vmmp_eval_queries", "_vmmp_eval_changed", "_vmmp_eval_view_disagree",
                  "_vmmp_reported_queries", "_vmmp_reported_changed", "_vmmp_reported_disagree"):
         if hasattr(appr, attr):
@@ -188,7 +199,7 @@ def boundary_state(appr, task: int, phase: str) -> None:
         for attr in ("P_A", "P_D", "P_A_base", "P_D_base", "U_old", "U_new", "M_A", "M_D", "A", "D"):
             val = getattr(ctl, attr, None)
             if val is not None:
-                ctl_rec[attr] = tensor_stats(val, full_spectrum=True) if torch.is_tensor(val) else str(val)
+                ctl_rec[attr] = tensor_stats(val, full_spectrum=post) if torch.is_tensor(val) else str(val)
         rec["lebt_ctl"] = ctl_rec
     apg = getattr(appr, "_apg", None)
     if apg is not None:
@@ -196,7 +207,7 @@ def boundary_state(appr, task: int, phase: str) -> None:
         for attr in ("U", "U_old", "u", "v", "K", "P", "Q", "rho"):
             val = getattr(apg, attr, None)
             if val is not None:
-                apg_rec[attr] = tensor_stats(val, full_spectrum=True) if torch.is_tensor(val) else (
-                    np_matrix_stats(val, full_spectrum=True) if isinstance(val, np.ndarray) else str(val))
+                apg_rec[attr] = tensor_stats(val, full_spectrum=post) if torch.is_tensor(val) else (
+                    np_matrix_stats(val, full_spectrum=post) if isinstance(val, np.ndarray) else str(val))
         rec["apg_support"] = apg_rec
     emit("full_boundary_state.jsonl", rec)

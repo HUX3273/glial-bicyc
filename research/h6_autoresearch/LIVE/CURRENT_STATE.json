@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+ "candidate_code_sha": "c6455cdf17a3f9c69c1bc4acf73c7c61df342e82",
+ "candidate_direction": "transport_composition (direction C): frame-decomposed boundary transport",
+ "candidate_hypothesis": "At every boundary the stored old-class Gaussians are transported by the routed adapter A_g(x) = x + (A(x)-x)P_A with P_A = U_new diag(M_A) U_new^T and M_A = 0.15 + 0.85 ca_new. On the P_A-closed modes (ca_new <= 0.5, M_A down to 0.15) the adapter displacement is damped to 15%, and the adapter itself is trained only through the routed map, so its output there is (nearly) untrained: the transported prototype follows 0.85x + 0.15(untrained MLP) ~ x and lags the global frame motion. The frame map f_t o f_{t-1}^{-1} is dominated by a global affine motion R_t that the code already fits on current-task pairs (ridge-affine teacher) but uses only as a weak loss anchor. The per-hop lag compounds as prod_u (1 - (1-m)(g_u - 1)) over hops (15 on P3 vs 5 on P0) and grows with the per-hop frame expansion (budget), distorting old-class prototype directions and covariances. Decomposing the transport map into the affine frame carrier carried with unit gain on every mode plus the P_A-routed nonlinear residual, A_g^FDT(x) = R_t(x) + (A(x) - R_t(x)) P_A, removes the under-transport while leaving the training trajectory, masks, D-anchor, cycles and readout untouched.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
-    "updated_utc": "2026-12-27T15:47:41Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T17:01:09Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,32 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
-    "updated_utc": "2026-12-27T15:47:41Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-27T17:01:09Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git cddada4fa9b3717eed0ac2b9bf87c745c951d00a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "completed_cells": 0,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 52e987687ac895a2b4b920764881aac17133938d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "controller_run_id": "4806768a535047349c22c8093a073747",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C083",
- "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git cddada4fa9b3717eed0ac2b9bf87c745c951d00a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
- "current_protocol": "P3",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C084",
+ "current_cell_status": "RUNNING",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 52e987687ac895a2b4b920764881aac17133938d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-27T16:59:50Z",
+ "heartbeat_utc": "2026-12-27T17:01:21Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T17:01:09Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-27T17:01:09Z"
+     }
+    }
+   },
    "completed_cells": 0,
-   "current_candidate": "C083",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_candidate": "C084",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -65,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C076",
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -109,11 +136,11 @@
   },
   "verdict": "GUARD_FAILED"
  },
- "last_updated_utc": "2026-12-27T16:59:51Z",
+ "last_updated_utc": "2026-12-27T17:01:48Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git cddada4fa9b3717eed0ac2b9bf87c745c951d00a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 52e987687ac895a2b4b920764881aac17133938d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -122,8 +149,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
- "snapshot_event_seq": 19098,
- "snapshot_seq": 3408,
+ "snapshot_event_seq": 19111,
+ "snapshot_seq": 3409,
  "stage_seed_policy": {
   "10ep": [
    0

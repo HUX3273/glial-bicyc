@@ -5,22 +5,24 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T13:07:30Z
+Generated (snapshot): 2026-12-27T13:07:44Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `1c5a4f021e8542d7afc5fc5a268a3e30` |
-| controller_status | **RECOVERING** |
+| controller_status | **RUNNING_200EP** |
 | heartbeat_utc | 2026-12-27T13:07:30Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git adc8a42c46cb45e7fa8363365a03090f934ec0a9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git adc8a42c46cb45e7fa8363365a03090f934ec0a9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
 
 ## Current candidate & experiment
 
@@ -31,9 +33,9 @@ Generated (snapshot): 2026-12-27T13:07:30Z
 | candidate_code_sha | `6cbba1d98c55f1ba7178ab6be4ef6823d5005454` |
 | direction / hypothesis | autonomous: view-conditioned mixture prototype state and matched-view readout (C / H6-AR's class memory collapses two deterministic view-conditioned feature distributions (f(x) and f(flip(x))) into one pooled Gaussian, so the pooled mean mixes |
 | current_stage | 200ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 4** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-27T13:07:22Z", "candidate": "C076", "decision_id": "D0090", "evidence_commit": "63c974e3d0cd765690eed050525beaa97d177687", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3500)", "coverage P0 seed0 7/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1745555555555498, "P0.d_A_last": 1.1599999999999966, "P0.d_F_last": -0.34999999999999964, "P3.d_A_inc": 1.1381680027059247, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.47999999999999865}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -45,6 +47,15 @@ Generated (snapshot): 2026-12-27T13:07:30Z
 |---|---|---|---|---|---|
 | A | True | 200EP | C076 | 200ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (200ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -161,22 +172,22 @@ Generated (snapshot): 2026-12-27T13:07:30Z
 | D0089 | 2026-12-27T11:26:22Z | C076 | 10ep | STAGE_PASSED | 6 | `ea46f2e8711f` |
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 
-## Latest events (last 12 of 4562)
+## Latest events (last 12 of 4574)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18984 | 2026-12-27T12:24:13Z | CANDIDATE_CREATED | C079 | 10ep | None | created |
-| 18985 | 2026-12-27T12:24:17Z | EVOLVE_TASK_QUEUED | C079 | 10ep | None | WAITING |
-| 18986 | 2026-12-27T12:24:19Z | EVOLVE_TASK_WAITING | C079 | 10ep | None | WAITING |
-| 18987 | 2026-12-27T12:29:38Z | RESEARCH_MEMORY_SYNC_PENDING | C079 | 10ep | None | SYNC_PENDING |
-| 18988 | 2026-12-27T12:42:25Z | EVOLVE_TASK_WAITING | C079 | 10ep | None | WAITING |
-| 18989 | 2026-12-27T12:44:21Z | RESEARCH_MEMORY_SYNC_PENDING | C079 | 10ep | None | SYNC_PENDING |
-| 18990 | 2026-12-27T12:59:19Z | RESEARCH_MEMORY_SYNC_PENDING | C079 | 10ep | None | SYNC_PENDING |
-| 18991 | 2026-12-27T13:04:41Z | STATE_TRANSITION | C079 | 10ep | None | STOPPED |
-| 18992 | 2026-12-27T13:04:41Z | CONTROLLER_STOPPED | C079 | 10ep | None | STOPPED |
-| 18993 | 2026-12-27T13:07:23Z | MANUAL_PROMOTION | C076 | 200ep | None | MANUAL_OVERRIDE |
-| 18994 | 2026-12-27T13:07:30Z | STATE_TRANSITION | C076 | 200ep | None | RECOVERING |
-| 18995 | 2026-12-27T13:07:30Z | CONTROLLER_STARTED | C076 | 200ep | None | RECOVERING |
+| 18996 | 2026-12-27T13:07:43Z | STATE_TRANSITION | C076 | 200ep | None | IDLE |
+| 18997 | 2026-12-27T13:07:44Z | STATE_TRANSITION | C076 | 200ep | None | ERROR_RECOVERY |
+| 18998 | 2026-12-27T13:07:44Z | STATE_TRANSITION | C076 | 200ep | None | RUNNING_200EP |
+| 18999 | 2026-12-27T13:07:44Z | CELL_QUEUED | C076 | 200ep | P0_s0 | QUEUED |
+| 19000 | 2026-12-27T13:07:44Z | CELL_STARTED | C076 | 200ep | P0_s0 | RUNNING |
+| 19001 | 2026-12-27T13:07:44Z | CELL_QUEUED | C076 | 200ep | P0_s1 | QUEUED |
+| 19002 | 2026-12-27T13:07:44Z | CELL_STARTED | C076 | 200ep | P0_s1 | RUNNING |
+| 19003 | 2026-12-27T13:07:44Z | CELL_QUEUED | C076 | 200ep | P3_s0 | QUEUED |
+| 19004 | 2026-12-27T13:07:44Z | CELL_STARTED | C076 | 200ep | P3_s0 | RUNNING |
+| 19005 | 2026-12-27T13:07:44Z | CELL_QUEUED | C076 | 200ep | P3_s1 | QUEUED |
+| 19006 | 2026-12-27T13:07:44Z | CELL_STARTED | C076 | 200ep | P3_s1 | RUNNING |
+| 19007 | 2026-12-27T13:08:17Z | STAGE_STARTED | C076 | 200ep | None | RUNNING |
 
 ## Next planned transition / notes
 

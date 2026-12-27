@@ -5,15 +5,15 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T06:51:45Z
+Generated (snapshot): 2026-12-27T06:54:17Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `9bea88f0869e4b458642cd977bed5d26` |
+| controller_run_id | `a3aa03bd90ce4577ad2564d2646a8be2` |
 | controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-27T06:51:45Z |
+| heartbeat_utc | 2026-12-27T06:54:17Z |
 | heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
@@ -157,22 +157,22 @@ Generated (snapshot): 2026-12-27T06:51:45Z
 | D0085 | 2026-12-27T05:34:47Z | C073 | 10ep | ALGORITHM_GATE_FAILED | 6 | `5c69d095bd01` |
 | D0086 | 2026-12-27T06:29:06Z | C074 | 30ep | ALGORITHM_GATE_FAILED | 5 | `2624a7a9ae74` |
 
-## Latest events (last 12 of 4379)
+## Latest events (last 12 of 4388)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18801 | 2026-12-27T06:29:06Z | CANDIDATE_ARCHIVED | C074 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 18802 | 2026-12-27T06:29:13Z | STATE_TRANSITION | C074 | 30ep | None | DESIGNING_CANDIDATE |
-| 18803 | 2026-12-27T06:29:14Z | STATE_TRANSITION | C074 | 30ep | None | IMPLEMENTING_CANDIDATE |
-| 18804 | 2026-12-27T06:29:14Z | CANDIDATE_CREATED | C075 | 10ep | None | created |
-| 18805 | 2026-12-27T06:29:25Z | EVOLVE_TASK_QUEUED | C075 | 10ep | None | WAITING |
-| 18806 | 2026-12-27T06:29:27Z | EVOLVE_TASK_WAITING | C075 | 10ep | None | WAITING |
-| 18807 | 2026-12-27T06:37:13Z | RESEARCH_MEMORY_SYNC_PENDING | C075 | 10ep | None | SYNC_PENDING |
-| 18808 | 2026-12-27T06:45:40Z | STATE_TRANSITION | C075 | 10ep | None | STOPPED |
-| 18809 | 2026-12-27T06:45:40Z | CONTROLLER_STOPPED | C075 | 10ep | None | STOPPED |
 | 18810 | 2026-12-27T06:51:20Z | MANUAL_PROMOTION | C074 | 200ep | None | MANUAL_OVERRIDE |
 | 18811 | 2026-12-27T06:51:45Z | STATE_TRANSITION | C074 | 200ep | None | RECOVERING |
 | 18812 | 2026-12-27T06:51:45Z | CONTROLLER_STARTED | C074 | 200ep | None | RECOVERING |
+| 18813 | 2026-12-27T06:52:02Z | STATE_TRANSITION | C074 | 200ep | None | IDLE |
+| 18814 | 2026-12-27T06:53:03Z | RESEARCH_MEMORY_SYNC_PENDING | C074 | 200ep | None | SYNC_PENDING |
+| 18815 | 2026-12-27T06:53:07Z | STATE_TRANSITION | C074 | 200ep | None | DESIGNING_CANDIDATE |
+| 18816 | 2026-12-27T06:53:07Z | STATE_TRANSITION | C074 | 200ep | None | IMPLEMENTING_CANDIDATE |
+| 18817 | 2026-12-27T06:53:07Z | EVOLVE_TASK_WAITING | C074 | 10ep | None | WAITING |
+| 18818 | 2026-12-27T06:53:32Z | STATE_TRANSITION | C074 | 200ep | None | STOPPED |
+| 18819 | 2026-12-27T06:53:32Z | CONTROLLER_STOPPED | C074 | 200ep | None | STOPPED |
+| 18820 | 2026-12-27T06:54:17Z | STATE_TRANSITION | C074 | 200ep | None | RECOVERING |
+| 18821 | 2026-12-27T06:54:17Z | CONTROLLER_STARTED | C074 | 200ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

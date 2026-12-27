@@ -5682,3 +5682,17 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **逐任务直接证据**：P0 即时（对角）Δ 在 t5–t9 两 seed 全负（s0 −1.6/−4.5/−4.9/−7.1/−3.7；s1 −0.9/−2.3/−3.9/−7.9/−3.4），终态短板 t7（−6.10/−6.50）、t9（−3.70/−3.40）、t1（−1.90/−1.80）。P3 前段 t0–t4 终态 +12.0/+11.4、+6.8/+3.2、+9.4/+2.8、+11.4/+9.2、+7.0/+7.4，t6 后普遍转负，最深 t19（−14.20/−11.60）、t17（−10.00/−12.40）、t18（−10.40/−8.00）、t10（−4.60/−12.00）；即时 I 前 10 任务均值 −1.97、t10–t18 均值 −13.06（t18 −19.20/−21.40、t17 −14.60/−19.80）。
 - **vs C074 200ep**：P3 终态均值 −1.240（C074 +0.200）、覆盖 7/9（C074 9/10）；P3 即时均值 −7.505（C074 −8.540；后段 −13.06 vs C074 −14.78，获取崩塌仅略浅于 C074）；官方 F_last 优势由 +5.190 降至 +2.645，均值 R 由 +8.745 降至 +6.265；R 为相对对角→终态变化（非 recovery），其后段为正部分是候选即时崩塌所致，不可读作保持性收益。P0 终态均值 −0.055（C074 −0.160），覆盖 7/5（C074 6/6）。
 - **同步**：逐任务可读报告 `research/h6_autoresearch/candidates/C076/200ep_full_diag/taskwise_report.md`（含 B0-H6WEIGHT、Official-B0 与 C074 三套逐任务表、定义与直接观察）已加入 `autoresearch-evidence` @ `fb0a27ca`（父 `10352d8b`）；原始矩阵/全字段遥测/分解仍在 `10352d8b` 路径下。诊断 SHA 不改写 C076 官方 30ep/10ep 状态与 frontier，未启动新训练或算法改动。
+
+## 2026-12-28 07:55 — 修复 C082 10ep 通过 Gate 却被 GUARD_FAILED 拦住的机制证据守卫 bug（df2d45ed）
+
+- **现象**：C082（GBLS，commit `f51e37762ae0`）10ep canonical 结果为 `STAGE_PASSED`（P0 d_A_inc +0.7364 / d_A_last +1.78 / d_F_last +1.68、覆盖 8/10；P3 +0.8962 / +1.51 / +0.44、覆盖 16/20，六项全正且覆盖率达标），但 `prepromotion_guard.json` 10 项中 9 项全过、仅 `mechanism_evidence` 失败，detail 为 `AttributeError("'list' object has no attribute 'items'")`，于是 `_archive_and_complete_stage10` 把 `STAGE_PASSED` 改写成 `GUARD_FAILED` 并归档为 `stage10_failed`，C082 从未进入 30ep；C082 的 GBLS 假设并未被证伪。
+- **根因链（三层）**：
+  1. 候选卡 `C082-impl.md` 的 `H6_MECHANISM_EVIDENCE` 把 `effect_counters` 写成 JSON 字符串数组（`["gbls_gauge_cv", ...]`），且 `activation_counts` 混入自定义名字 `gbls_sites_total`；而 `h6_rules.evaluate_mechanism_evidence` 约定 `effect_counters` 为 `{name: min_value}` 字典，直接 `eff.items()` → `AttributeError`。
+  2. 提交时校验 `lifecycle._parse_card_spec` 只检查 `activation_counts or effect_counters` 非空、不校验类型，所以错误卡片在提交时通过，直到 50 分钟 GPU 训练结束后才由 `prepromotion_guard` 崩溃式拒绝（校验不对称）。
+  3. `remote_runner.diag_counts` 只统计 `pgq/pgq_eval/lebt/apg` 四个 JSONL 行数，而 C082 的自定义计数器（`gbls_gauge_cv` 0.2696/0.3414、`gbls_sw_delta_rel` 0.9235/0.9672、`gbls_sites_total` 14/34 等）写在 `h6_*` 遥测 JSONL 中，守卫无法读取，导致 Worker 声明这些计数器时即使类型正确也会被判 0。
+- **修复（`executor/h6-infrastructure-v1` @ `df2d45ed`，生产 harness 同步 `glial-bicyc` @ `4422ae25`，`_controller_wt` detached @ `df2d45ed`）**：
+  - `lifecycle.py` 新增 `_normalize_mechanism_spec`（绝不抛 AttributeError；字典规范化，旧列表形式 coercion 为 `{name: 1e-9}` 严格正值以同时兼容比率与整数计数器；拒绝 NaN/Inf 与非法类型），同时接入 `_parse_card_spec`（提交前即校验）、`prepromotion_guard`（合规守卫防御式归一化，并输出可用计数器清单）与 `_synthesize_mechanism_spec`（自动修复卡片写出规范 dict）。
+  - `remote_runner.py` 的 `diag_counts` 在保留四键行数的同时，聚合 `h6_*` 遥测 JSONL 中的数值字段最大值（排除结构字段、跳过坏行），使候选自定义计数器可被守卫验证。
+  - 新增 `tools/autoresearch_infra_tests/test_mechanism_evidence_guard.py` 5 项 hermetic 回归（5/5 通过），覆盖 C082 卡片、列表 coercion、非法类型、诊断计数聚合与惰性候选仍判失败。
+  - 未改 `_CRITICAL_PIN_PATHS` 内任何文件（h6_rules/h6_guard 字节不变），无需刷新 `identity_pins.json`，在途候选身份不受影响。
+- **C082 复核与恢复**：只读回放守卫（`_c082_guard_replay.json`，用 df2d45ed 逻辑 + 服务器 `apg_s0.jsonl` 聚合的 `diag_counts`）10/10 检查全过；C082 10ep 应判 `STAGE_PASSED` 并晋级 30ep。因 C085/C086 10ep 正在运行，禁止重启 Controller；已备好 fail-closed 恢复脚本 `_restore_c082_promotion.py`（仅在无在途实验且 Controller 停止后 `--apply`），待 C085/C086 结束后执行并重启 Controller 续跑 C082 30ep。

@@ -1,23 +1,28 @@
-# Candidate C082
+# Candidate C084
 
-- status: `stage10_failed`  stage_status: `GUARD_FAILED`
-- direction: `autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics (`  gate_policy: `v3_strict`
-- parent: `C074` (C082)  parent_sha: `3e2b536147e6`
-- branch: `ar/C082-10ep`  candidate_code_sha: `f51e37762ae0afc1c8e590f9e2eb938c23cc2602`
-- hypothesis: The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched.
-- created_utc: None  updated_utc: 2026-12-27T15:47:41Z
+- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
+- direction: `transport_composition (direction C): frame-decomposed boundary transport`  gate_policy: `v3_strict`
+- parent: `C074` (C084)  parent_sha: `3e2b536147e6`
+- branch: `ar/C084-10ep`  candidate_code_sha: `c6455cdf17a3f9c69c1bc4acf73c7c61df342e82`
+- hypothesis: At every boundary the stored old-class Gaussians are transported by the routed adapter A_g(x) = x + (A(x)-x)P_A with P_A = U_new diag(M_A) U_new^T and M_A = 0.15 + 0.85 ca_new. On the P_A-closed modes (ca_new <= 0.5, M_A down to 0.15) the adapter displacement is damped to 15%, and the adapter itself is trained only through the routed map, so its output there is (nearly) untrained: the transported prototype follows 0.85x + 0.15(untrained MLP) ~ x and lags the global frame motion. The frame map f_t o f_{t-1}^{-1} is dominated by a global affine motion R_t that the code already fits on current-task pairs (ridge-affine teacher) but uses only as a weak loss anchor. The per-hop lag compounds as prod_u (1 - (1-m)(g_u - 1)) over hops (15 on P3 vs 5 on P0) and grows with the per-hop frame expansion (budget), distorting old-class prototype directions and covariances. Decomposing the transport map into the affine frame carrier carried with unit gain on every mode plus the P_A-routed nonlinear residual, A_g^FDT(x) = R_t(x) + (A(x) - R_t(x)) P_A, removes the under-transport while leaving the training trajectory, masks, D-anchor, cycles and readout untouched.
+- created_utc: None  updated_utc: 2026-12-27T17:54:46Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `f51e37762ae0` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `f51e37762ae0` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `c6455cdf17a3` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `c6455cdf17a3` |
 
-- gate_verdict: **GUARD_FAILED**  pass: False  score: 1.1738
-- deltas: `{"P0": {"d_A_inc": 0.7363730158730206, "d_A_last": 1.7799999999999976, "d_F_last": 1.6799999999999997}, "P3": {"d_A_inc": 0.8961924472156717, "d_A_last": 1.5099999999999998, "d_F_last": 0.4399999999999995}}`
-- coverage: `{"P0": "8/10", "P3": "16/20"}`
-- vector: `{"P0.d_A_inc": 0.7363730158730206, "P0.d_A_last": 1.7799999999999976, "P0.d_F_last": 1.6799999999999997, "P3.d_A_inc": 0.8961924472156717, "P3.d_A_last": 1.5099999999999998, "P3.d_F_last": 0.4399999999999995}`
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 0.8013
+- deltas: `{"P0": {"d_A_inc": 0.701722222222223, "d_A_last": 1.6199999999999974, "d_F_last": 0.7399999999999984}, "P3": {"d_A_inc": 0.8658677245956667, "d_A_last": 1.540000000000001, "d_F_last": -0.6600000000000001}}`
+- coverage: `{"P0": "7/10", "P3": "15/20"}`
+- vector: `{"P0.d_A_inc": 0.701722222222223, "P0.d_A_last": 1.6199999999999974, "P0.d_F_last": 0.7399999999999984, "P3.d_A_inc": 0.8658677245956667, "P3.d_A_last": 1.540000000000001, "P3.d_F_last": -0.6600000000000001}`
 
 ## Failure reason
-10ep compliance guard failed: mechanism_evidence
+10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)
+
+## Inner trials (10ep screening)
+| # | trial sha | outcome | search_score | gate verdict | description |
+|---|---|---|---|---|---|
+| 1 | `c6455cdf17a3` | keep_or_complete | 0.8013 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

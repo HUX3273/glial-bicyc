@@ -5,22 +5,23 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T15:34:39Z
+Generated (snapshot): 2026-12-27T15:34:58Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-27T15:33:17Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| controller_status | **CREATING_NEXT_CANDIDATE** |
+| heartbeat_utc | 2026-12-27T15:34:47Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d52758d691a56a116b388403a553a5ac10cdbe59:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
+| current_error (lane A mirror) | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 
 ## Current candidate & experiment
 
@@ -33,25 +34,25 @@ Generated (snapshot): 2026-12-27T15:34:39Z
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
-| current_cell_status | COMPLETED |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-27T13:07:22Z", "candidate": "C076", "decision_id": "D0090", "evidence_commit": "63c974e3d0cd765690eed050525beaa97d177687", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3500)", "coverage P0 seed0 7/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1745555555555498, "P0.d_A_last": 1.1599999999999966, "P0.d_F_last": -0.34999999999999964, "P3.d_A_inc": 1.1381680027059247, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.47999999999999865}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **LOCAL_VALIDATED** |
+| last_stage_gate | `{"at": "2026-12-27T15:34:58Z", "candidate": "C081", "decision_id": "D0091", "evidence_commit": "e96f12d23b2bd09b98e5d2843a7787044e0baaad", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.6431031746031834, "P0.d_A_last": 1.259999999999998, "P0.d_F_last": 1.5500000000000007, "P3.d_A_inc": 0.5672738459940447, "P3.d_A_last": 1.0099999999999998, "P3.d_F_last": 0.5}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **SYNC_PENDING** |
 | last_verified_evidence_commit | `b1db913bbfdc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C081 | 10ep | - |
+| A | True | POSTMORTEM | C081 | 10ep | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < 16/20 (80%) |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `b95457ee4e68` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `b95457ee4e68` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b95457ee4e68` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b95457ee4e68` |  |
 
 ## Recent candidate outcomes
 
@@ -63,7 +64,7 @@ Generated (snapshot): 2026-12-27T15:34:39Z
 | C078 | open_direction | superseded | - | - | - |  |
 | C079 | affine_support_anchor | superseded | - | - | - |  |
 | C080 | affine_support_anchor | superseded | - | - | - |  |
-| C081 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_running | - | - | - |  |
+| C081 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
 | C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -152,12 +153,12 @@ Generated (snapshot): 2026-12-27T15:34:39Z
 | C075 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C076 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C076 | 30ep | SYNC_PENDING | False | `None` | 69 |
+| C081 | 10ep | SYNC_PENDING | False | `None` | 69 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0081 | 2026-12-27T00:47:06Z | C069 | 10ep | ALGORITHM_GATE_FAILED | 2 | `49dd41715c4d` |
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 | D0084 | 2026-12-27T05:32:52Z | C074 | 10ep | STAGE_PASSED | 6 | `7fe1d03e7395` |
@@ -167,23 +168,24 @@ Generated (snapshot): 2026-12-27T15:34:39Z
 | D0088 | 2026-12-27T11:24:38Z | C075 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6b921fa3bbd6` |
 | D0089 | 2026-12-27T11:26:22Z | C076 | 10ep | STAGE_PASSED | 6 | `ea46f2e8711f` |
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
+| D0091 | 2026-12-27T15:34:58Z | C081 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e96f12d23b2b` |
 
-## Latest events (last 12 of 4621)
+## Latest events (last 12 of 4632)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19043 | 2026-12-27T14:53:08Z | CELL_STARTED | C082 | 10ep | P3_s0 | RUNNING |
-| 19044 | 2026-12-27T14:53:20Z | STAGE_STARTED | C082 | 10ep | None | RUNNING |
-| 19045 | 2026-12-27T14:59:10Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 10ep | None | SYNC_PENDING |
-| 19046 | 2026-12-27T15:13:43Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 10ep | None | SYNC_PENDING |
-| 19047 | 2026-12-27T15:28:42Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 10ep | None | SYNC_PENDING |
-| 19048 | 2026-12-27T15:34:33Z | STATE_TRANSITION | C082 | 10ep | None | FINALIZING_10EP |
-| 19049 | 2026-12-27T15:34:33Z | CELL_COMPLETED | C081 | 10ep | P0_s0 | COMPLETED |
-| 19050 | 2026-12-27T15:34:33Z | CELL_COMPLETED | C081 | 10ep | P3_s0 | COMPLETED |
-| 19051 | 2026-12-27T15:34:33Z | STAGE_FINALIZED | C081 | 10ep | None | metrics_computed |
-| 19052 | 2026-12-27T15:34:33Z | STATE_TRANSITION | C081 | 10ep | None | ARCHIVING_10EP |
-| 19053 | 2026-12-27T15:34:33Z | EVIDENCE_GENERATING | C081 | 10ep | None | GENERATING |
 | 19054 | 2026-12-27T15:34:39Z | EVIDENCE_LOCAL_VALIDATED | C081 | 10ep | None | LOCAL_VALIDATED |
+| 19055 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
+| 19056 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_PENDING | C081 | 10ep | None | SYNC_PENDING |
+| 19057 | 2026-12-27T15:34:57Z | EVIDENCE_SYNC_DEFERRED | C081 | 10ep | None | DEFERRED_REMOTE_SYNC |
+| 19058 | 2026-12-27T15:34:58Z | CELL_ARCHIVED | C081 | 10ep | P0_s0 | ARCHIVED |
+| 19059 | 2026-12-27T15:34:58Z | CELL_ARCHIVED | C081 | 10ep | P3_s0 | ARCHIVED |
+| 19060 | 2026-12-27T15:34:58Z | GATE_EVALUATED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19061 | 2026-12-27T15:34:58Z | DECISION_RECORDED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19062 | 2026-12-27T15:34:58Z | GATE_FAILED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19063 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | EVALUATING_10EP_GATE |
+| 19064 | 2026-12-27T15:34:58Z | STATE_TRANSITION | C081 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 19065 | 2026-12-27T15:34:58Z | CANDIDATE_ARCHIVED | C081 | 10ep | None | ALGORITHM_GATE_FAILED |
 
 ## Next planned transition / notes
 

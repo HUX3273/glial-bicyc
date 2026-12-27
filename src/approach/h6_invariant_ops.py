@@ -23,6 +23,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+try:  # C082 GBLS gauge-balanced sufficient statistics helper
+    from . import h6_c082_gbls
+except ImportError:  # pragma: no cover - direct module import fallback
+    import h6_c082_gbls
+
 
 @dataclass
 class H6InvariantConfig:
@@ -156,12 +161,22 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C082 GBLS: gauge-balance the cross-class covariance sufficient statistics
+    # used by the LEBT/APG state (whitened Fisher S_w, APG support confidence
+    # within term, slow-Ca mean covariance) by normalising each class's
+    # covariance to unit mean diagonal before averaging.  Removes the
+    # per-hop covariance-trace gauge drift (older classes inflated ~1.1^hops)
+    # so class influence no longer grows with class age.  State statistics
+    # only; raw stored means/covs/covs_raw and the readout are untouched.
+    # Appended last to preserve positional dataclass layout.
+    use_gauge_balanced_lebt_stats: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
 # ==============================================================================
 
-def apg_support_confidence(old_means, old_covs, basis):
+def apg_support_confidence(old_means, old_covs, basis, gauge_normalize=False):
     """Per-direction Fisher confidence of stored old-class support.
 
     ``basis`` has orthonormal columns q_j.  With stored old-class means mu_c
@@ -178,6 +193,10 @@ def apg_support_confidence(old_means, old_covs, basis):
     1 (well determined, should stay protected); a direction dominated by
     spread gets c_j near 0 (released).  Degenerate or non-finite inputs return
     an empty tensor so callers can fail closed.
+
+    ``gauge_normalize`` (C082 GBLS): normalise each class's covariance to unit
+    mean diagonal before the cross-class ``w_j`` average, so a class's weight
+    in the within-class term does not grow with its transport age.
     """
     with torch.no_grad():
         om = torch.as_tensor(old_means, dtype=torch.float32)
@@ -196,6 +215,8 @@ def apg_support_confidence(old_means, old_covs, basis):
         centered = om - om.mean(dim=0, keepdim=True)
         between = ((centered @ q) ** 2).mean(dim=0)
         cov_sym = 0.5 * (oc + oc.transpose(-1, -2))
+        if bool(gauge_normalize):
+            cov_sym = h6_c082_gbls.gauge_normalize_covs(cov_sym)
         within_all = torch.einsum("sa,cst,ta->ca", q, cov_sym, q)
         within = within_all.mean(dim=0).clamp_min(0.0)
         conf = between / (between + within + 1e-8)

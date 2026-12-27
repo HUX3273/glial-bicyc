@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c082_gbls
 
 
 _FUSION_TO_BASE = {
@@ -272,7 +273,15 @@ class Appr(LEBTAppr, APGAppr):
             self._h6_apg_pold_weights = None
             _apg.set_support_prior(None, None)
             return
-        _conf = apg_support_confidence(self.means, self.covs, self._apg_old_q)
+        # C082 GBLS: when the gauge-balanced sufficient-statistics flag is on,
+        # the per-class covariance gauge is removed before the cross-class
+        # within-term average, so a class's weight in the support confidence
+        # does not grow with its transport age.  Off -> parent arithmetic.
+        _gbls_on = h6_c082_gbls.flag_enabled(getattr(_hooks, "cfg", None))
+        _conf = apg_support_confidence(self.means, self.covs, self._apg_old_q,
+                                       gauge_normalize=_gbls_on)
+        if _gbls_on:
+            self._g082_conf_calls = int(getattr(self, "_g082_conf_calls", 0)) + 1
         if _conf.numel() != int(self._apg_old_q.shape[1]):
             raise RuntimeError(
                 "C014 support confidence unavailable: "
@@ -455,6 +464,47 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C082 GBLS: per-stage gauge-balance telemetry ----
+        # Emits the per-class covariance gauge spread, the relative change of
+        # the cross-class mean covariance under the gauge fix, and per-site
+        # call counts.  Read-only; the statistics themselves are computed inside
+        # h6_invariant_ops / lebt_controller when the flag is on.
+        _gbls_hooks = getattr(self, "_h6_hooks", None)
+        _gbls_cfg = getattr(_gbls_hooks, "cfg", None) if _gbls_hooks is not None else None
+        if h6_c082_gbls.flag_enabled(_gbls_cfg):
+            try:
+                _gbls_means = getattr(self, "means", None)
+                _gbls_raw = getattr(self, "covs_raw", None)
+                _gbls_n = 0
+                if _gbls_means is not None and _gbls_raw is not None:
+                    _gbls_n = int(min(_gbls_means.shape[0], int(_gbls_raw.shape[0])))
+                _gbls_cv = 0.0
+                _gbls_dsw = 0.0
+                if _gbls_n >= 1:
+                    _gbls_covs = _gbls_raw[:_gbls_n]
+                    _gbls_cv = h6_c082_gbls.gauge_cv(_gbls_covs)
+                    _gbls_dsw = h6_c082_gbls.sw_relative_change(_gbls_covs)
+                _gbls_conf_n = int(getattr(self, "_g082_conf_calls", 0))
+                _gbls_sig_n = int(getattr(getattr(self, "_lebt", None),
+                                          "_gbls_sig_applied", 0))
+                _gbls_rec = {
+                    "event": "h6_c082_gbls",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "gbls_active": 1,
+                    "gbls_classes": int(_gbls_n),
+                    "gbls_gauge_cv": float(_gbls_cv),
+                    "gbls_sw_delta_rel": float(_gbls_dsw),
+                    "gbls_conf_site_calls": _gbls_conf_n,
+                    "gbls_slow_ca_site_calls": _gbls_sig_n,
+                    "gbls_sites_total": int(_gbls_conf_n + _gbls_sig_n),
+                }
+                self._apg_emit(_gbls_rec)
+                print(f"[c082-gbls] task {int(t)} classes={_gbls_n} "
+                      f"gauge_cv={_gbls_cv:.4g} sw_delta_rel={_gbls_dsw:.4g} "
+                      f"sites={_gbls_rec['gbls_sites_total']}", flush=True)
+            except Exception as _gbls_tele:   # telemetry must never break a run
+                print(f"[c082-gbls] telemetry skipped: {_gbls_tele!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

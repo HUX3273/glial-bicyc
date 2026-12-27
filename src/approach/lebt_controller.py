@@ -25,6 +25,10 @@ import torch
 import torch.nn.functional as F
 
 from .glial_mask import build_from_env as _build_glial
+try:  # C082 GBLS gauge-balanced sufficient statistics helper
+    from . import h6_c082_gbls
+except ImportError:  # pragma: no cover - direct module import fallback
+    import h6_c082_gbls
 
 
 # =============================================================================
@@ -791,7 +795,16 @@ class LEBTController(torch.nn.Module):
         if t == 0 or n_old == 0 or appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
             return False
         # --- old-space structure from stored engrams (exemplar-free) ---
-        Sig = appr.covs_raw[:n_old].mean(0)
+        # C082 GBLS: when enabled, average the per-class covariance *shapes*
+        # (each class's covariance normalised to unit mean diagonal) so the
+        # slow-Ca direction profile is not dominated by classes whose stored
+        # covariance gauge has been inflated by more boundary transports.
+        _gbls_cfg = getattr(getattr(appr, "_h6_hooks", None), "cfg", None)
+        if h6_c082_gbls.flag_enabled(_gbls_cfg):
+            Sig = h6_c082_gbls.gauge_balanced_mean_cov(appr.covs_raw[:n_old])
+            self._gbls_sig_applied = int(getattr(self, "_gbls_sig_applied", 0)) + 1
+        else:
+            Sig = appr.covs_raw[:n_old].mean(0)
         Sig = 0.5 * (Sig + Sig.t())
         Sig_n = Sig / torch.diagonal(Sig).clamp_min(1e-8).sum()
         lam, U_old = torch.linalg.eigh(Sig_n)

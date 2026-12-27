@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6e40bc439c2791bd29058590c718e481b6fbdfd3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "c343105beff54de8b72fe60f95f7e025",
  "controller_status": "RUNNING_10EP",
  "current_candidate": "C074",
  "current_cell_status": "RUNNING",
- "current_error": null,
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6e40bc439c2791bd29058590c718e481b6fbdfd3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-27T05:09:09Z",
+ "heartbeat_utc": "2026-12-27T05:12:40Z",
  "lanes": {
   "A": {
    "cells": {
@@ -136,21 +136,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-27T05:09:32Z",
+ "last_updated_utc": "2026-12-27T05:13:02Z",
  "last_verified_evidence_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86",
  "last_verified_live_commit": "0edeb2481734bb9ad7f1527c9e6f51966a159252",
  "last_verified_sync_commit": "6a9e15c1ad4c6f5385e063cd766c1305a4bfbc86",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6e40bc439c2791bd29058590c718e481b6fbdfd3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C015",
  "predecessor_run_id": "8997821830514a198a7aaf9da4065b8c",
  "schema_version": 1,
  "snapshot_controller_run_id": "c343105beff54de8b72fe60f95f7e025",
- "snapshot_event_seq": 18724,
- "snapshot_seq": 3067,
+ "snapshot_event_seq": 18725,
+ "snapshot_seq": 3068,
  "stage_seed_policy": {
   "10ep": [
    0

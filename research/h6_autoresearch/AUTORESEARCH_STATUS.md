@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-27T05:08:31Z
+Generated (snapshot): 2026-12-27T05:09:32Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-27T05:08:31Z
 |---|---|
 | controller_run_id | `c343105beff54de8b72fe60f95f7e025` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-27T05:06:09Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-27T05:09:09Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `0edeb2481734` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6e40bc439c2791bd29058590c718e481b6fbdfd3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6e40bc439c2791bd29058590c718e481b6fbdfd3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -161,11 +163,10 @@ Generated (snapshot): 2026-12-27T05:08:31Z
 | D0082 | 2026-12-27T02:42:27Z | C072 | 10ep | ALGORITHM_GATE_FAILED | 4 | `b1db913bbfdc` |
 | D0083 | 2026-12-27T02:46:36Z | C071 | 10ep | ALGORITHM_GATE_FAILED | 2 | `6a9e15c1ad4c` |
 
-## Latest events (last 12 of 4291)
+## Latest events (last 12 of 4292)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 18713 | 2026-12-27T04:53:52Z | CELL_STARTED | C073 | 10ep | P0_s0 | RUNNING |
 | 18714 | 2026-12-27T04:53:52Z | CELL_QUEUED | C073 | 10ep | P3_s0 | QUEUED |
 | 18715 | 2026-12-27T04:53:52Z | CELL_STARTED | C073 | 10ep | P3_s0 | RUNNING |
 | 18716 | 2026-12-27T04:54:07Z | STATE_TRANSITION | C073 | 10ep | None | RUNNING_10EP |
@@ -177,6 +178,7 @@ Generated (snapshot): 2026-12-27T05:08:31Z
 | 18722 | 2026-12-27T04:54:15Z | LIVE_SYNC_VERIFIED | C074 | 10ep | None | SYNCED |
 | 18723 | 2026-12-27T04:54:22Z | STAGE_STARTED | C074 | 10ep | None | RUNNING |
 | 18724 | 2026-12-27T04:55:30Z | RESEARCH_MEMORY_SYNCED | C074 | 10ep | None | SYNCED |
+| 18725 | 2026-12-27T05:12:32Z | LIVE_SYNC_PENDING | C074 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

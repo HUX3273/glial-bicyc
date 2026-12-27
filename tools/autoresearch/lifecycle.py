@@ -1401,11 +1401,18 @@ def prepromotion_guard(cand, sha, res):
         if spec is not None and "__parse_error__" in spec:
             ok = ok and add("mechanism_evidence", False, "malformed block: %s" % spec["__parse_error__"])
         else:
-            mok, mdet = R.evaluate_mechanism_evidence(spec, cells)
-            if spec is None:
-                add("mechanism_evidence", True, "no block declared; generic activation checked")
+            spec_norm, spec_err = _normalize_mechanism_spec(spec)
+            if spec_err:
+                ok = ok and add("mechanism_evidence", False, spec_err)
             else:
-                ok = ok and add("mechanism_evidence", mok, "; ".join(mdet))
+                mok, mdet = R.evaluate_mechanism_evidence(spec_norm, cells)
+                if spec_norm is None:
+                    add("mechanism_evidence", True, "no block declared; generic activation checked")
+                else:
+                    avail = sorted({k for c in cells for k in (c.get("diag_counts") or {})})
+                    mdet = [("%s (available counters: %s)" % (d, ",".join(avail[:24])) if "=0" in d else d)
+                            for d in mdet]
+                    ok = ok and add("mechanism_evidence", mok, "; ".join(mdet))
     except Exception as exc:  # noqa: BLE001
         ok = ok and add("mechanism_evidence", False, repr(exc))
     try:
@@ -1687,6 +1694,69 @@ def check_identity_pins_tree(commit=None, root=None):
     return (not bad), bad
 
 
+def _normalize_mechanism_spec(spec):
+    """Normalize a candidate-card H6_MECHANISM_EVIDENCE block before guard use.
+
+    Returns (normalized_spec, error).  Never raises on malformed user JSON.
+    Canonical form:
+      activation_counts: [str]   (diag_counts keys that must be > 0)
+      effect_counters:   {str: number}  (counter -> minimum value)
+    Legacy Worker cards sometimes emit ``effect_counters`` as a list of
+    counter names; coerce that form to ``{name: 1e-9}`` (strictly positive,
+    so both ratio statistics and integer counters are accepted while inert
+    zero counters still fail) instead of letting ``dict.items()`` crash the
+    post-training guard.  Custom counters emitted inside ``h6_*`` telemetry
+    JSONL are aggregated into ``diag_counts`` by remote_runner.diag_counts,
+    so they are valid here too.
+    """
+    if spec is None:
+        return None, None
+    if not isinstance(spec, dict):
+        return None, "H6_MECHANISM_EVIDENCE must be an object"
+    if "__parse_error__" in spec:
+        return None, "malformed block: %s" % spec["__parse_error__"]
+    if not str(spec.get("hypothesis", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing hypothesis"
+    if not str(spec.get("falsifier", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing falsifier"
+    ac = spec.get("activation_counts") or []
+    ec = spec.get("effect_counters") or {}
+    if isinstance(ac, str):
+        ac = [ac]
+    elif isinstance(ac, dict):
+        ac = list(ac.keys())
+    elif not isinstance(ac, (list, tuple)):
+        return None, "H6_MECHANISM_EVIDENCE activation_counts must be a list of counter names"
+    if not all(isinstance(x, str) and x.strip() for x in ac):
+        return None, "H6_MECHANISM_EVIDENCE activation_counts entries must be strings"
+    ac = [x.strip() for x in ac]
+    if isinstance(ec, dict):
+        eff = {}
+        for k, v in ec.items():
+            if not isinstance(k, str) or not k.strip():
+                return None, "H6_MECHANISM_EVIDENCE effect_counters keys must be strings"
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                return None, "H6_MECHANISM_EVIDENCE effect_counters[%r] must be a number" % (k,)
+            if fv != fv or fv in (float("inf"), float("-inf")):
+                return None, "H6_MECHANISM_EVIDENCE effect_counters[%r] must be finite" % (k,)
+            eff[k.strip()] = fv
+    elif isinstance(ec, (list, tuple)):
+        if not all(isinstance(x, str) and x.strip() for x in ec):
+            return None, "H6_MECHANISM_EVIDENCE effect_counters list entries must be counter names"
+        eff = {x.strip(): 1e-9 for x in ec}
+    elif isinstance(ec, str):
+        eff = {ec.strip(): 1e-9}
+    else:
+        return None, "H6_MECHANISM_EVIDENCE effect_counters must be an object {name: min_value} or a list of names"
+    if not ac and not eff:
+        return None, "H6_MECHANISM_EVIDENCE needs activation_counts or effect_counters"
+    return {"hypothesis": str(spec["hypothesis"]).strip(),
+            "falsifier": str(spec["falsifier"]).strip(),
+            "activation_counts": ac, "effect_counters": eff}, None
+
+
 def _parse_card_spec(text):
     import re as _re
     m = _re.search(r"<!--\s*H6_MECHANISM_EVIDENCE\s*(\{.*?\})\s*-->", text or "", _re.S)
@@ -1696,15 +1766,7 @@ def _parse_card_spec(text):
         spec = json.loads(m.group(1))
     except Exception as exc:  # noqa: BLE001
         return None, "candidate card H6_MECHANISM_EVIDENCE invalid JSON: %r" % (exc,)
-    if not isinstance(spec, dict):
-        return None, "H6_MECHANISM_EVIDENCE must be an object"
-    if not str(spec.get("hypothesis", "")).strip():
-        return None, "H6_MECHANISM_EVIDENCE missing hypothesis"
-    if not str(spec.get("falsifier", "")).strip():
-        return None, "H6_MECHANISM_EVIDENCE missing falsifier"
-    if not (spec.get("activation_counts") or spec.get("effect_counters")):
-        return None, "H6_MECHANISM_EVIDENCE needs activation_counts or effect_counters"
-    return spec, None
+    return _normalize_mechanism_spec(spec)
 
 
 def _diff_added_lines(diff_text):
@@ -1846,6 +1908,13 @@ def _synthesize_mechanism_spec(cand, out):
     # activation counters (lebt/apg) are always emitted by the H6 harness.
     ac = m_ev.get("activation_counts") or out.get("activation_counts")
     ec = m_ev.get("effect_counters") or out.get("effect_counters")
+    if isinstance(ac, str):
+        ac = [ac]
+    if isinstance(ec, (list, tuple)):
+        # Canonicalise legacy list-of-names form into {name: 1e-9} (strictly
+        # positive) before writing the card so the post-training guard never
+        # sees a list here.
+        ec = {str(x).strip(): 1e-9 for x in ec if isinstance(x, str) and x.strip()}
     if isinstance(ac, list) and ac:
         spec["activation_counts"] = ac
         spec["effect_counters"] = ec if isinstance(ec, dict) else {}

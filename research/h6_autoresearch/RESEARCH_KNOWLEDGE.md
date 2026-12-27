@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=84; latest=C084; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=86; latest=C086; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C077 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C078 [superseded|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 - C079 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C080 [superseded|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C081 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b95457ee4e68 | 因果: The mismatch between the anchor's Euclidean metric and the | 干预: Training-time new-to-old distillation anchor inside bicyc_lebt | 变化: L_new2old = mean e^2 -> (S / tr P_D) * mean e^T 
 - C082 [stage10_failed|10ep:GUARD_FAILED] sha=f51e37762ae0 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
-- C083 [stage10_running|-] sha=b19f9be15545 | 因果: Releasing the anchor bypass pin exactly on the current tas | 干预: D-router matrix of the new->old anchor inside bicyc_lebt._dist | 变化: P_D -> P_D^rel = P_D + (I-P_D)^{1/2} Q (I-P_D)^{
-- C084 [stage10_running|-] sha=c6455cdf17a3 | 因果: Decomposing the boundary transport into the ridge-affine f | 干预: Boundary state write map in bicyc_lebt._adapt_routed: old Gaus | 变化: A_g(x) = x + (A(x)-x)P_A  ->  A_g^FDT(x) = x + (
+- C083 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b19f9be15545 | 因果: Releasing the anchor bypass pin exactly on the current tas | 干预: D-router matrix of the new->old anchor inside bicyc_lebt._dist | 变化: P_D -> P_D^rel = P_D + (I-P_D)^{1/2} Q (I-P_D)^{
+- C084 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c6455cdf17a3 | 因果: Decomposing the boundary transport into the ridge-affine f | 干预: Boundary state write map in bicyc_lebt._adapt_routed: old Gaus | 变化: A_g(x) = x + (A(x)-x)P_A  ->  A_g^FDT(x) = x + (
+- C085 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C086 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C082] C081 SPMA hypothesis that re-measuring L_new2old globally in the normalised P_D metric ((S/tr P_D) * mean e^T P_D e) releases the
@@ -27,8 +27,8 @@
 - [C082] What are the typical values of dsr_trace_delta / dsr_pin_removed_q / dsr_rank (C083) and fdt_closed_frame_motion / fdt_gain_ratio
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C083 [stage10_running]: On H6-AR's LEBT-active tasks the new->old distillation anchor D_g(x) = x + (D(x)-x)P_D has a by
-- C084 [stage10_running]: At every boundary the stored old-class Gaussians are transported by the routed adapter A_g(x) =
+- C085 [agent_waiting]: [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/ran
+- C086 [agent_waiting]: [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/ran
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 
 Layer-1 summary only. Full candidate postmortems and unvalidated design

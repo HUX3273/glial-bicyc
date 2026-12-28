@@ -28,13 +28,14 @@ means (both already in the old frame at the start of the task) and both are
 detached targets.  The term pulls the current model's feature-to-memory
 similarity profile back to the pre-task profile on the current-task batch:
 it preserves exactly the readout-relevant relation of features to stored old
-prototypes, is invariant to a common positive rescaling of features (the
-readout normalises), averages over all old classes (scale-free in the class
-count and protocol-generic), and carries no task index, class count,
-protocol literal or tuned scalar.  It is added to the routed KD total with a
-fixed unit weight (``ANCHOR_WEIGHT = 1.0``) on LEBT-active tasks only, and
-only when the H6-AR config flag ``use_mraa_anchor`` is on; flag off is
-bit-identical to the parent.
+prototypes and is invariant to a common positive rescaling of features (the
+readout normalises). C095 adds a state-derived cardinality compensation
+``sqrt(n_old / n_reference)`` to counter the expected 1/sqrt(C) feature-gradient
+dilution under weakly-correlated prototype contributions. The reference count is
+captured from the first active memory in the run; no task/protocol schedule or
+tuned scalar is used. The term is added to routed KD with fixed unit weight
+(``ANCHOR_WEIGHT = 1.0``) on LEBT-active tasks only, and only when the H6-AR
+config flags are on; flag off is bit-identical to the parent.
 """
 from __future__ import annotations
 
@@ -66,8 +67,9 @@ def memory_referenced_anchor(
 
     ``z_new`` carries the gradient (shared feature tensor); ``z_old`` and
     ``old_means`` are detached targets.  Returns ``(loss, stats)`` where
-    ``loss = weight * mean_{i,c} (cos(z_new_i, mu_c) - cos(z_old_i, mu_c))^2``
-    and ``stats`` holds raw (unweighted) observables for telemetry.
+    ``loss = weight * sqrt(n_old/reference_classes) * mean_{i,c} delta[i,c]^2``.
+    With ``reference_classes=None`` the scale is exactly 1 (C094 behavior).
+    ``stats`` distinguishes raw and effective loss and reports the multiplier.
     """
     if z_new.ndim != 2 or z_old.ndim != 2 or old_means.ndim != 2:
         raise ValueError(

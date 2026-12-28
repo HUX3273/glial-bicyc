@@ -100,4 +100,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C091 | C074 | autonomous: LEBT D-router core/bridge overlap reference support (FSOR) | stage10_failed | `dfd61c3e5a77` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C091.md | `84baa89fa74e` |
 | C092 | C074 | autonomous: readout-geometry old-prototype competition margin (CMG) | stage10_failed | `0ebde93260a2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C092.md | `f9b4298e8b43` |
 | C093 | C074 | manual research MR-20261228T092122Z-794da3: DABC dominance-aware block clipping  | stage10_failed | `a951d35178db` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C093.md | `3edfcd95da0a` |
-| C094 | C074 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_running | `f8a563fabb51` | - | - | - | knowledge_archive/C094.md | `-` |
+| C094 | C074 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_failed | `f8a563fabb51` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C094.md | `a0d50337a127` |

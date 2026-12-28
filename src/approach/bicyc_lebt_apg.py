@@ -714,7 +714,8 @@ class Appr(LEBTAppr, APGAppr):
             # GradientPrecondition applies the P_np passed to this batch.
             # The closure owns an immutable batch snapshot; it never reads tracker state.
             def _rgc_bound_probe(grad, snap=snapshot, probe=probe_cls,
-                                 version_match=version_match_at_bind):
+                                 version_match=version_match_at_bind,
+                                 tracker_version=tracker_version_at_bind):
                 g_in = grad.detach().float()
                 p = torch.as_tensor(np.array(snap.composed), device=grad.device,
                                     dtype=torch.float32)
@@ -731,7 +732,7 @@ class Appr(LEBTAppr, APGAppr):
                 probe["rgc_ce_norm_ratio"] = float(g_out.norm() / (g_in.norm() + eps))
                 probe["rgc_snapshot_version"] = int(snap.version)
                 probe["rgc_snapshot_batch_id"] = int(snap.telemetry["rgc_batch_id"])
-                probe["rgc_tracker_version_at_bind"] = int(tracker_version_at_bind)
+                probe["rgc_tracker_version_at_bind"] = int(tracker_version)
                 probe["rgc_version_match"] = int(version_match)
                 return grad
             handles.append(features_cls.register_hook(_rgc_bound_probe))

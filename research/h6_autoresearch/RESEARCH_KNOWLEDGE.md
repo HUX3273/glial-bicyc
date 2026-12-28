@@ -12,20 +12,17 @@
 - C090 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
 - C091 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=dfd61c3e5a77 | 因果: The old-memory overlap reference for the D-router core/bri | 干预: LEBTController.build() D-router core/bridge gating: ov_old = _ | 变化: ov_old reference e_old (zero outside top k_eff<=
 - C092 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0ebde93260a2 | 因果: A one-sided competition margin relu(d_own - d_old_min) on  | 干预: Training loss on the raw feature tensor in bicyc_apg.Appr.trai | 变化: total_loss += 1.0 * mean_i relu( (u_i - mhat_{y_
-- C093 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C094 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C093 [stage10_running|-] sha=a951d35178db | 因果: Dominance-aware reallocation of the same global gradient b | 干预: bicyc_apg.Appr.train_backbone gradient clipping: single clip_g | 变化: g' = min(1, tau/(n+1e-6)) g  ->  if n>tau and n_
+- C094 [stage10_running|-] sha=f8a563fabb51 | 因果: Matching the new model's cosine profile to all stored old- | 干预: Training loss in bicyc_lebt._distill_routed on LEBT-active tas | 变化: kd -> kd + 1.0 * mean_{i,c}(u_new_i . m_c - u_ol
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C087] C087 AR-APG hypothesis (reserving the current task's online generalized-Fisher subspace inside the APG plastic operator via P_acq
-- [C087] C088 AQW hypothesis (global current-task within-class inverse-square-root whitening of the CE feature gradient) is not supported a
-- [C087] Do not repeat C087 AR-APG's hard orthogonal projection P_acq = U_t U_t^T + Q_t P Q_t without a materially new mechanism; it failed
-- [C087] Do not repeat C088 AQW's global within-class inverse-square-root whitening M~ P of the CE feature gradient without a materially ne
+- [C092] C092 hypothesis that a one-sided readout-geometry competition-margin hinge relu(d_own - d_old_min) on current-task features alone
+- [C092] C091 hypothesis that restoring the full-support slow-Ca energy share as the ov_old reference (raising M_D on bulk modes) alone lif
+- [C092] Do not repeat C092 CMG's one-sided competition-margin hinge relu(d_own - d_old_min) in readout geometry without a materially new m
+- [C092] Do not repeat C091 FSOR's full-support slow-Ca ov_old reference change for the LEBT D-router without a materially new mechanism.
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C087] Does C089 RGC-APG pass the 10ep seed0 P0/P3 strict coverage gate (P0 >=8/10, P3 >=16/20) and keep rgc_version_mismatches=0 with rg
-- [C087] Does C090 SPTR activate on real H6-AR boundaries (c090_snr_ratio_max > 1) and preserve or improve terminal coverage on the thin ce
-- [C087] Which channel dominates the long-horizon coverage bottleneck: CE plastic-channel attenuation (C087/C088/C089), boundary transport
-
+- [C092] Does DABC (shared/private clipping reallocation, C093) lift immediate acquisition cells (t19/t14) and P3 terminal coverage to >= 1
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

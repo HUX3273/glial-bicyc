@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T08:29:25Z
+Generated (snapshot): 2026-12-28T08:31:27Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T08:29:25Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2026-12-28T08:26:41Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T08:29:12Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `87ca39568c8c` |
+| last_verified_live_commit (previous) | `a053d3e79aaa` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
 | current_error (lane A mirror) | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
@@ -180,14 +180,10 @@ Generated (snapshot): 2026-12-28T08:29:25Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5048)
+## Latest events (last 12 of 5052)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19470 | 2026-12-28T08:26:54Z | DECISION_RECORDED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19471 | 2026-12-28T08:26:54Z | GATE_FAILED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19472 | 2026-12-28T08:26:54Z | STATE_TRANSITION | C089 | 10ep | None | EVALUATING_10EP_GATE |
-| 19473 | 2026-12-28T08:26:54Z | STATE_TRANSITION | C089 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19474 | 2026-12-28T08:26:54Z | CANDIDATE_ARCHIVED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19475 | 2026-12-28T08:28:14Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
 | 19476 | 2026-12-28T08:28:16Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
@@ -196,6 +192,10 @@ Generated (snapshot): 2026-12-28T08:29:25Z
 | 19479 | 2026-12-28T08:28:18Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19480 | 2026-12-28T08:28:18Z | STATE_TRANSITION | C091 | 10ep | None | ERROR_RECOVERY |
 | 19481 | 2026-12-28T08:29:28Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
+| 19482 | 2026-12-28T08:29:31Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19483 | 2026-12-28T08:29:52Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19484 | 2026-12-28T08:30:34Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19485 | 2026-12-28T08:31:35Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 
 ## Next planned transition / notes
 

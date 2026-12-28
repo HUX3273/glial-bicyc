@@ -698,11 +698,18 @@ class Appr(LEBTAppr, APGAppr):
         result = super()._route_features(features, t, P_np)
         features_cls, features_kd, probe_cls, probe_kd, handles = result
         snapshot = getattr(self, "_rgc_active_snapshot", None)
+        tracker = getattr(self, "_rgc_tracker", None)
+        # Capture the live version before forward/backward; the closure below
+        # never dereferences the mutable tracker.
+        version_match_at_bind = bool(
+            tracker is not None and snapshot is not None
+            and int(snapshot.version) == int(tracker.version))
         if snapshot is not None and features_cls is not features:
             # This hook sees the exact upstream CE+AC gradient immediately before
             # GradientPrecondition applies the P_np passed to this batch.
             # The closure owns an immutable batch snapshot; it never reads tracker state.
-            def _rgc_bound_probe(grad, snap=snapshot, probe=probe_cls):
+            def _rgc_bound_probe(grad, snap=snapshot, probe=probe_cls,
+                                 version_match=version_match_at_bind):
                 g_in = grad.detach().float()
                 p = torch.as_tensor(np.array(snap.composed), device=grad.device,
                                     dtype=torch.float32)
@@ -719,9 +726,8 @@ class Appr(LEBTAppr, APGAppr):
                 probe["rgc_ce_norm_ratio"] = float(g_out.norm() / (g_in.norm() + eps))
                 probe["rgc_snapshot_version"] = int(snap.version)
                 probe["rgc_snapshot_batch_id"] = int(snap.telemetry["rgc_batch_id"])
-                probe["rgc_tracker_version_at_use"] = int(snap.version)
-                probe["rgc_version_match"] = int(
-                    snap.version == int(snap.telemetry["rgc_version"]))
+                probe["rgc_tracker_version_at_bind"] = int(snap.version)
+                probe["rgc_version_match"] = int(version_match)
                 return grad
             handles.append(features_cls.register_hook(_rgc_bound_probe))
         return features_cls, features_kd, probe_cls, probe_kd, handles

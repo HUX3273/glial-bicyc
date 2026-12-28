@@ -66,16 +66,16 @@
  },
  "completed_cells": 2,
  "controller_error": null,
- "controller_run_id": "4806768a535047349c22c8093a073747",
- "controller_status": "STOPPED",
+ "controller_run_id": "5b00484e2c63499a80fd365a89c3a511",
+ "controller_status": "RECOVERING",
  "current_candidate": "C082",
  "current_cell_status": "ARCHIVED",
- "current_error": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 1.1836468253968206, \"d_A_last\": 1.1499999999999986, \"d_F_last\": -0.33000000000000185}, \"P3\": {\"d_A_inc\": 1.2017636076513725, \"d_A_last\": 2.289999999999999, \"d_F_last\": 0.4399999999999995}}",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-28T00:59:14Z",
+ "heartbeat_utc": "2026-12-28T01:01:52Z",
  "lanes": {
   "A": {
    "cells": {
@@ -183,11 +183,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T00:59:52Z",
+ "last_updated_utc": "2026-12-28T01:01:53Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git cee6598f812b6ba67f3cde9cb492fb5e233e9208:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a1155131c75dfa290dff0c44838d814d4bfd771e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -195,9 +195,9 @@
  "parent_candidate": "C074",
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
- "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
- "snapshot_event_seq": 19269,
- "snapshot_seq": 3693,
+ "snapshot_controller_run_id": "5b00484e2c63499a80fd365a89c3a511",
+ "snapshot_event_seq": 19271,
+ "snapshot_seq": 3694,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,22 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T00:59:52Z
+Generated (snapshot): 2026-12-28T01:01:52Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **STOPPED** |
-| heartbeat_utc | 2026-12-28T00:59:14Z |
-| heartbeat freshness | **FRESH** (age 38 s, stale after 900 s) |
+| controller_run_id | `5b00484e2c63499a80fd365a89c3a511` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-28T01:01:52Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.1499999999999986, "d_F_last": -0.33000000000000185}, "P3": {"d_A_inc": 1.2017636076513725, "d_A_last": 2.289999999999999, "d_F_last": 0.4399999999999995}} |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -175,12 +175,10 @@ Generated (snapshot): 2026-12-28T00:59:52Z
 | D0096 | 2026-12-28T00:02:05Z | C086 | 10ep | ALGORITHM_GATE_FAILED | 6 | `71c058e521be` |
 | D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
 
-## Latest events (last 12 of 4836)
+## Latest events (last 12 of 4838)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19258 | 2026-12-28T00:55:51Z | EVIDENCE_SYNC_DEFERRED | C085 | 30ep | None | DEFERRED_REMOTE_SYNC |
-| 19259 | 2026-12-28T00:55:51Z | STATE_TRANSITION | C085 | 30ep | None | EVALUATING_30EP_GATE |
 | 19260 | 2026-12-28T00:55:51Z | CELL_ARCHIVED | C085 | 30ep | P0_s0 | ARCHIVED |
 | 19261 | 2026-12-28T00:55:51Z | CELL_ARCHIVED | C085 | 30ep | P3_s0 | ARCHIVED |
 | 19262 | 2026-12-28T00:55:51Z | GATE_EVALUATED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
@@ -191,6 +189,8 @@ Generated (snapshot): 2026-12-28T00:59:52Z
 | 19267 | 2026-12-28T00:55:52Z | CANDIDATE_ARCHIVED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 19268 | 2026-12-28T00:55:55Z | STATE_TRANSITION | C085 | 30ep | None | STOPPED |
 | 19269 | 2026-12-28T00:55:55Z | CONTROLLER_STOPPED | C085 | 30ep | None | STOPPED |
+| 19270 | 2026-12-28T01:01:52Z | STATE_TRANSITION | C082 | 30ep | None | RECOVERING |
+| 19271 | 2026-12-28T01:01:52Z | CONTROLLER_STARTED | C082 | 30ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

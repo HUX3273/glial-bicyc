@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=100; latest=C100; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=102; latest=C102; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C093 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a951d35178db | 因果: Dominance-aware reallocation of the same global gradient b | 干预: bicyc_apg.Appr.train_backbone gradient clipping: single clip_g | 变化: g' = min(1, tau/(n+1e-6)) g  ->  if n>tau and n_
-- C094 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=f8a563fabb51 | 因果: Matching the new model's cosine profile to all stored old- | 干预: Training loss in bicyc_lebt._distill_routed on LEBT-active tas | 变化: kd -> kd + 1.0 * mean_{i,c}(u_new_i . m_c - u_ol
 - C095 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=e82121891343 | 因果: MRAA feature-gradient norm decays as ~1/sqrt(C) with old-c | 干预: Scalar rescaling of the existing MRAA loss in bicyc_lebt._dist | 变化: L_MRAA -> sqrt(C/C0) * L_MRAA, with C0 = stored 
 - C096 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
 - C097 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ff3b4d0e093d | 因果: Expressing the backbone anchor in feature-scale-relative u | 干预: The LEBT new->old anchor term L_new2old in bicyc_lebt.Appr._di | 变化: L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 
 - C098 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
 - C099 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
-- C100 [stage10_running|-] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
+- C100 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
+- C101 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C102 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C098] C098 hypothesis that evaluating the APG separability gate in a common gauge restores late-task release and lifts P3 terminal cover
@@ -22,6 +22,8 @@
 - [C098] Do not re-submit MRAA/MRAA-CC/fixed-unit control (C094/C095/C096) or DABC clip reallocation (C093) without new theory; DABC falsif
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C098] What is the actual incidence, cosine distribution and alpha of CE/KD feature-gradient conflict on LEBT-active batches in H6-AR (C0
+- [C098] If conflict is frequent, does the norm-preserving merge improve P3 t14/t19 and P0 t9 diagonals and preserve P3 t8/t13 relative ret
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

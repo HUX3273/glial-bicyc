@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import asdict
+import numpy as np
 from types import SimpleNamespace
 
 import torch
@@ -73,6 +74,13 @@ class TestDABCGeometry(unittest.TestCase):
         self.assertAlmostEqual(trace["shared_post_norm"], 2 ** -0.5, places=6)
         self.assertAlmostEqual(trace["private_post_norm"], 2 ** -0.5, places=6)
 
+    def test_shared_only_uses_original_full_radius(self):
+        shared = [_parameter_with_grad([0.0, 2.0])]
+        private = [_parameter_with_grad([0.0, 0.0])]
+        trace = dominance_aware_block_clip(shared + private, shared, private)
+        self.assertEqual(trace["strategy"], "global")
+        self.assertAlmostEqual(trace["shared_post_norm"], 1.0, places=6)
+
     def test_nonfinite_gradient_fails_before_scaling(self):
         shared = [_parameter_with_grad([float("nan"), 1.0])]
         private = [_parameter_with_grad([1.0, 0.0])]
@@ -128,6 +136,23 @@ class TestDABCProductionWiring(unittest.TestCase):
         self.assertEqual(trace["batch"], 0)
         self.assertTrue(appr._dabc_partition_validated)
 
+    def test_batch_record_binds_dabc_clip_to_enclosing_batch_identity(self):
+        appr = APGAppr.__new__(APGAppr)
+        appr.S = 2
+        appr._apg = SimpleNamespace(K=np.zeros((2, 2)))
+        appr._apg_prev_P = None
+        appr._apg_group_metrics = None
+        appr._dabc_last_clip = {
+            "task": 4, "epoch": 6, "batch": 7,
+            "strategy": "private_dominant_balanced",
+        }
+        rec = APGAppr._apg_batch_record(
+            appr, 4, 6, 7, np.zeros(2), np.eye(2), {}, {}, 0
+        )
+        self.assertEqual(rec["dabc_clip"]["task"], rec["task"])
+        self.assertEqual(rec["dabc_clip"]["epoch"], rec["epoch"])
+        self.assertEqual(rec["dabc_clip"]["batch"], rec["batch"])
+
     def test_legacy_dispatch_remains_global_and_inert(self):
         appr = APGAppr.__new__(APGAppr)
         appr.model = nn.Linear(2, 2)
@@ -144,6 +169,8 @@ class TestDABCProductionWiring(unittest.TestCase):
         )
         self.assertIsNone(trace)
         self.assertIsNone(appr._dabc_last_clip)
+        total = torch.sqrt(sum(p.grad.pow(2).sum() for p in flat))
+        self.assertLessEqual(float(total), 1.0 + 1e-6)
 
 
 if __name__ == "__main__":

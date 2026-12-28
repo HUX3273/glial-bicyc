@@ -161,7 +161,7 @@ DABC emits every batch, plus one `h6_dabc_task_summary` per task. Required invar
 
 ## 5. Executor handoff — required order
 
-1. Checkout `candidate/H6-AR-DABC` at its exact branch head; do not rebase onto another candidate or modify the frozen H6 base.
+1. Checkout `candidate/H6-AR-DABC` at its exact branch head; do not rebase onto another candidate or modify the frozen H6 base. Keep the current Executor infrastructure/harness from `executor/h6-infrastructure-v1@b54ff770`; this candidate branch contains model-code changes only and must not roll back the repaired identity-pin snapshot handling.
 2. Run:
    ```bash
    python -m unittest discover -s tests -p 'test_h6_dabc_clip.py' -v

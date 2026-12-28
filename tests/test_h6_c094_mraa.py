@@ -103,6 +103,27 @@ class TestMRAAGeometry(unittest.TestCase):
             z_new, z_old, torch.cat([means, means], 0), normalize=True)
         self.assertAlmostEqual(float(l1), float(l2), places=6)
 
+    def test_cardinality_compensation_uses_sqrt_relative_class_count(self):
+        torch.manual_seed(41)
+        z_new = torch.randn(4, 7, requires_grad=True)
+        z_old = torch.randn(4, 7)
+        means = torch.randn(8, 7)
+        loss, st = memory_referenced_anchor(
+            z_new, z_old, means, normalize=True, reference_classes=2)
+        un = torch.nn.functional.normalize(z_new, dim=-1)
+        uo = torch.nn.functional.normalize(z_old, dim=-1)
+        um = torch.nn.functional.normalize(means, dim=-1)
+        raw = ((un @ um.t() - uo @ um.t()) ** 2).mean()
+        self.assertAlmostEqual(float(loss), float(raw) * 2.0, places=6)
+        self.assertAlmostEqual(st["mraa_cardinality_scale"], 2.0, places=6)
+        self.assertEqual(st["mraa_reference_classes"], 2)
+
+    def test_cardinality_reference_must_be_positive(self):
+        z = torch.randn(2, 4)
+        with self.assertRaises(ValueError):
+            memory_referenced_anchor(z, z.clone(), torch.randn(3, 4),
+                                     normalize=True, reference_classes=0)
+
     def test_shape_validation(self):
         z = torch.randn(3, 5)
         means = torch.randn(2, 5)
@@ -122,7 +143,10 @@ class TestMRAAProductionWiring(unittest.TestCase):
         # The Controller runs --h6-variant H6-AR: MRAA must be active on the
         # registered H6-AR entry itself; H6-AR-MRAA is an identical alias.
         self.assertTrue(base["use_mraa_anchor"])
+        self.assertTrue(base["use_mraa_cardinality_compensation"])
         self.assertEqual(alias, base)
+        cc_alias = asdict(candidate_h6_config("H6-AR-MRAA-CC"))
+        self.assertEqual(cc_alias, base)
         self.assertEqual(VARIANT_TO_MODE["H6-AR"], "qmc_gaussian_closure")
         self.assertEqual(VARIANT_TO_MODE["H6-AR-MRAA"], "qmc_gaussian_closure")
         resolved = validate_quadrature_config(
@@ -145,7 +169,8 @@ class TestMRAAProductionWiring(unittest.TestCase):
 
     def test_hook_accumulates_stats_and_resets_per_task(self):
         fake = LEBTAppr.__new__(LEBTAppr)
-        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(use_mraa_anchor=True))
+        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(
+            use_mraa_anchor=True, use_mraa_cardinality_compensation=True))
         fake.means = torch.randn(3, 6)
         fake.is_normalization = True
         z_new = torch.randn(4, 6, requires_grad=True)
@@ -156,6 +181,11 @@ class TestMRAAProductionWiring(unittest.TestCase):
         self.assertEqual(fake._c094_stats["c094_mraa_batches"], 1.0)
         self.assertEqual(fake._c094_stats["c094_mraa_pairs"], 12.0)
         self.assertGreater(fake._c094_stats["c094_mraa_loss_sum"], 0.0)
+        self.assertEqual(fake._c095_mraa_reference_classes, 3)
+        self.assertAlmostEqual(fake._c094_stats["c095_mraa_cardinality_scale_sum"], 1.0)
+        fake.means = torch.randn(12, 6)
+        LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
+        self.assertAlmostEqual(fake._c094_stats["c095_mraa_cardinality_scale_sum"], 3.0)
         LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
         self.assertEqual(fake._c094_stats["c094_mraa_batches"], 2.0)
         LEBTAppr._c094_mraa_term(fake, 4, z_new, z_old)

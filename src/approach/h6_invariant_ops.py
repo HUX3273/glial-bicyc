@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C102 WCA: whitened current-batch anchor.  Replace the isotropic
+    # coordinate MSE of the backbone-reaching new->old anchor by the
+    # Mahalanobis quadratic form of the same paired residual under the
+    # canonical readout precision of the frozen teacher batch distribution
+    # (shrink 3, correlation-normalised, trace-normalised to mean eigenvalue
+    # 1).  Dose-calibrated: isotropic teacher covariance reduces exactly to
+    # the parent MSE.  Appended last to preserve positional dataclass layout.
+    use_whitened_batch_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

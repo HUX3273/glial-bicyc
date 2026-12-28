@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c102_wca
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1136,7 +1137,19 @@ class Appr(OfficialAppr):
                 if "scale" in _angst:
                     ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
-                L_new2old = F.mse_loss(z_old_hat, z_old)
+                _wca_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                if h6_c102_wca.flag_enabled(_wca_cfg):
+                    # C102 WCA: measure the same paired new->old residual in
+                    # the Mahalanobis metric of the frozen teacher batch
+                    # distribution (canonical readout covariance pipeline,
+                    # trace-normalised mean eigenvalue 1).
+                    L_new2old, _wca_stats = h6_c102_wca.whitened_anchor(
+                        z_old_hat, z_old)
+                    _wca_acc = getattr(self, "_c102_acc", None)
+                    if _wca_acc is not None:
+                        _wca_acc.update(_wca_stats)
+                else:
+                    L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())

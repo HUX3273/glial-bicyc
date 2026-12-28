@@ -569,6 +569,17 @@ class Appr(OfficialAppr):
             "grad_cls_norm_after": float(probe_cls.get("after", 0.0)),
             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
+            "pareto_active": float(probe_cls.get("pareto_active", 0.0)),
+            "pareto_degenerate": float(probe_cls.get("pareto_degenerate", 0.0)),
+            "pareto_cos": float(probe_cls.get("pareto_cos", 0.0)),
+            "pareto_alpha_ce": float(probe_cls.get("pareto_alpha_ce", 0.5)),
+            "pareto_ce_norm": float(probe_cls.get("pareto_ce_norm", 0.0)),
+            "pareto_kd_norm": float(probe_cls.get("pareto_kd_norm", 0.0)),
+            "pareto_original_norm": float(probe_cls.get("pareto_original_norm", 0.0)),
+            "pareto_merged_norm": float(probe_cls.get("pareto_merged_norm", 0.0)),
+            "pareto_norm_ratio": float(probe_cls.get("pareto_norm_ratio", 1.0)),
+            "pareto_dot_ce_after": float(probe_cls.get("pareto_dot_ce_after", 0.0)),
+            "pareto_dot_kd_after": float(probe_cls.get("pareto_dot_kd_after", 0.0)),
         }
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0

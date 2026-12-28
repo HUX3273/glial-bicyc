@@ -40,18 +40,18 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C094 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for failed reference C094 (MRAA, 10ep seed0 vs B0-H6WEIGHT diagnostic screening) and sibling C093 (DABC). C094 produced six positive aggregate signed deltas but failed the strict gate only on P3 terminal coverage 15/20 < 16/20 (P0 d_A_last +1.860, d_A_inc +0.756, d_F_last +1.750, coverage 8/10; P3 d_A_last +1.580, d_A_inc +0.941, d_F_last +0.590"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C095 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for failed reference C095 (MRAA-CC, sha e8212189) and sibling C096 (fixed-unit cardinality control, sha 33bb31f1), both 10ep seed0 v3_strict ALGORITHM_GATE_FAILED on the single reason 'coverage P3 seed0 15/20 < 16/20 (80%)' with all six signed deltas positive (C095 P0 +1.780/+0.742/+1.730 cov 8/10, P3 +1.690/+0.951/+0.700 cov 15/20; C096 P0 +1.8"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C089 P3 feature-level APG probes: grad_cls_norm_before ~0.01 vs grad_distill_norm_before ~0.08-0.12 on LEBT-active tasks (KD anchor dominates the shared feature gradient). [ref: C092 10ep]
-- C093 DABC 10ep seed0 was active (per Brain design record: P0 2,230 batch traces and 1,530 private-dominant balanced clips; P3 1,870 traces and 1,520 balanced clips; global post-norm <= 1; P3 shared scaling up to 15.82x) yet P0 d_A_inc -1.9737, d_A_last -2.3200, coverage 1/10 and P3 d_A_inc -3.1964, d_A_last -2.4300, coverage 6/20; gradient-norm dominance is ... [ref: C094 10ep]
-- Brain design record for C095 reports P3 old-memory geometry at task boundaries as old classes grow: t5 C=25 SNR 0.66625 within energy 160.79 P_D trace 30.53; t19 C=95 SNR 0.42234 within energy 1078.25 P_D trace 11.13 (source: manual research / H6_AR_MRAA_CC_BRAIN_DESIGN.md; raw per-batch JSONL not present in the immutable evidence bundle). [ref: C094 10ep]
-- Parent C074 TTFC passed 10ep seed0 (P0 +1.990/+0.767/+1.740 cov 8/10; P3 +1.780/+0.924/+0.680 cov 16/20) but failed 30ep and 200ep; P3 thin cells t8/t13/t14/t19 recur across C074/C089-C094; 10ep single-seed screening is not long-horizon evidence. [ref: C094 10ep]
-- Baseline identity caveat: the 10ep reference used by the harness in this lineage is B0-H6WEIGHT, not Official-B0; all C093/C094 numbers and any C095/C096 screen are diagnostic screening unless the Controller confirms matched Official-B0 identity. [ref: C094 10ep]
-- C095 is a faithful port of candidate/H6-AR-MRAA-CC @ 26ffb626 (parent C094 f8a563fa) onto base fc93a035: L_MRAA-CC = sqrt(C/C0) * L_MRAA with C0 captured at first active MRAA batch, plus exact analytical feature-gradient norm telemetry verified against autograd; server CPU 15/15 new tests OK. [ref: C094 10ep]
-- C096 is the paired fixed-unit-cardinality ablation control: L_CTRL = 1.0 * L_MRAA with the same run-fixed C0, counterfactual sqrt(C/C0) scale and analytical feature-gradient telemetry; server CPU 16/16 new tests OK. [ref: C094 10ep]
+- C088 AQW sibling 10ep seed0 failed only on P3 coverage 15/20 < 16/20 with all six signed deltas positive (task failure_context). [ref: C087 10ep]
+- Per-task P3 terminal deltas (candidate - B0, pp) for C095: [+2.0,+2.4,+1.2,+1.6,+5.0,-0.2,+7.2,+2.0,-1.2,+4.6,+0.8,0.0,+8.2,-2.2,-1.4,+0.4,+2.0,+1.2,+4.0,-3.8]; the aggregate gain is redistributive (wins of +5..+8 on some tasks, losses of 0.2..3.8 on others). [ref: C095 10ep]
+- Immediate (diagonal) accuracy deficits at P3 t14 (-4.2) and t19 (-3.8) and P0 t9 (-2.0) are acquisition-shaped (t19's terminal equals its diagonal); t8 (diag +2.8 -> terminal -1.2) and t13 (diag +3.0 -> terminal -2.2) are relative-retention-shaped. [ref: C095 10ep]
+- Source facts: L_new2old = MSE(D_g(z_new), z_old) is the only KD term whose gradient reaches the backbone (bicyc_lebt.py _distill_routed); the canonical readout normalises queries and prototypes (scale-gauge invariant) and P_c = inv(norm_cov(cov + 3 d I)) is invariant to per-class scalar covariance scaling; the stored within-class energy grows 160.79 (P3 t5) ... [ref: C095 10ep]
+- Source facts: the APG exposure gate exposure_gain = 1/(1+sep_loss) is emitted as 1.0 at late tasks (apg_old_proj_eff = 0.5), while amap_separability_loss compares post-transport sbn with pre-transport sw (h6_invariant_ops.py:246-261); the gate hence cannot see damage smaller than the dilation. [ref: C095 10ep]
+- Parent C074 TTFC passed 10ep (P0 8/10, P3 16/20) but failed 30ep (P0 d_F_last -0.23 cov 7/10; P3 +1.192/+2.410/+0.520 cov 14/20) and 200ep (P0 d_A_last -0.16 cov 6/10; P3 A_last +0.20, F_last +5.19, cov 9-10/20, t16-t19 immediate -12..-23); C085 GBLS passed 10ep (P0 8/10, P3 16/20). [ref: C095 10ep]
+- This round's engineering: C097 SGNA and C098 GSG each verified in an independent fresh server CPU directory (payload SHA256 0 mismatches, remote AST rc=0, new tests 7/7 each, 16-module related regression 112/112 rc=0, directories removed); local identical results; no GPU training; no GitHub push. [ref: C095 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -59,49 +59,48 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- The assumption that six positive aggregate deltas plus an active thin-cell-targeted mechanism preserve or restore P3 coverage is again not supported by C091 and C092. [ref: C092 10ep]
-- C092 CMG hinge active (violation fraction 0.937/0.978, hinge mean 0.341/0.489) but P3 coverage stayed 14/20. [ref: C092 10ep]
-- C091 FSOR ov_old reference active (ov_before 0.948/0.973, md_delta_mean 0.088/0.101, core mass 3.9->22.0 / 2.1->23.3) but P3 coverage stayed 14/20. [ref: C092 10ep]
-- Inherited C074 stack (QMC-GC quadrature state, whitened_centers_fisher LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings without preventing the coverage failures. [ref: C092 10ep]
+- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
+- 6 [ref: C035 30ep]
+- = [ref: C035 30ep]
+- : [ref: C037 10ep]
+- 9 [ref: C039 10ep]
 - C074 TTFC readout-only alignment was active and passed 10ep but was insufficient at 30ep/200ep (P0 d_F_last -0.23, P0/P3 coverage shortfalls). [ref: C092 10ep]
-- C094 hypothesis that adding the unit-weight MRAA angular anchor is sufficient to keep P3 terminal coverage >= 16/20 and restore late retention cells is not supported at 10ep seed0: MRAA was active yet P3 coverage was 15/20 and t8/t13 had negative relative retention (R -4.4/-4.8). This rejects the tested fixed-weight dose at this screen, not the entire MRAA ... [ref: C094 10ep]
-- C093 DABC hypothesis that private-block gradient-norm dominance justifies reallocating the shared/private update budget under the same global clip bound is falsified at 10ep seed0: despite strong activation and norm bounds, six signed deltas were negative and coverage collapsed to 1/10 (P0) and 6/20 (P3). [ref: C094 10ep]
-- The proxy assumption that a nonzero MRAA scalar loss or nonzero activation count implies sufficient feature-gradient protection strength is not supported: C094 remained active on every P3 LEBT task while the target geometry continued to degrade; direct gradient-norm telemetry is required. [ref: C094 10ep]
 - < [ref: C094 10ep]
+- C095's cardinality-dilution hypothesis that the class-averaged MRAA feature-gradient norm decays approximately as 1/sqrt(C) is falsified by C096's direct analytical measurement (0.000248 at C<=90 P0, 0.000460 at C<=95 P3: growth, not decay) and by C095's applied sqrt(C/C0) compensation (mean 1.34/1.95, loss x1.09/x1.52) leaving the coverage set and the gate ... [ref: C095 10ep]
+- The claim that cardinality compensation of the MRAA angular anchor restores P3 terminal coverage at the 10ep seed0 screen is not supported: C095 coverage P3 15/20 (identical uncovered set to C094/C096 apart from the t5 marginal shift), P0 8/10. [ref: C095 10ep]
+- The proxy assumption that activation counters and nonzero auxiliary loss values establish effective protection strength is again not supported: MRAA-CC was active on all late LEBT tasks while P3 t8/t13 relative retention stayed negative. [ref: C095 10ep]
+- C095 MRAA-CC was active (170 P0 / 80 P3 batches; scale mean 1.342 / 1.949; effective loss sum 1.638 / 5.678; analytical feature-gradient norm mean 0.000271 / 0.000784) yet P3 coverage stayed 15/20 and P0 8/10. [ref: C095 10ep]
+- C096 fixed-unit control was active (same batches/pairs; gradient norm 0.000248 / 0.000460) and reproduced C094 exactly, so its telemetry is a valid null measurement of the uncompensated norm. [ref: C095 10ep]
+- The inherited C074 stack (QMC-GC quadrature state, whitened_centers_fisher-requested LEBT basis that actually dispatches the class-centre scatter, APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings without preventing the P3 coverage shortfall. [ref: C095 10ep]
 
 ## Cross-experiment lessons
 - **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- Six positive aggregate signed deltas do not imply terminal coverage gate success: C094 passed all six metric deltas yet failed only P3 coverage 15/20; taskwise diagonal/terminal decomposition is required to separate retention-shaped (t8/t13) from acquisition-shaped (t14/t19) failures. [ref: C094 10ep]
-- Strong activation with negative metrics is a mechanism falsification, not an activation bug: C093 DABC reached up to 15.82x shared-block scaling on P3 and still collapsed coverage, so norm dominance is not a valid reallocation criterion and radius tuning should not continue. [ref: C094 10ep]
-- A paired fixed-unit ablation (C096) with identical base objective and telemetry is the clean way to attribute any C095 change to cardinality compensation rather than to instrumentation or objective differences; however, it intentionally conflicts with the general A/B independence rule and must be reported as C095 plus control. [ref: C094 10ep]
-- Single-seed 10ep is screening only: C074 passed 10ep and failed 30ep/200ep, so no long-horizon claim may be made before those stages run. [ref: C094 10ep]
+- Two distinct failure shapes coexist and need different mechanisms: acquisition deficits at the newest tasks (P0 t9, P3 t14/t19, terminal == diagonal for t19) and relative-retention deficits of LEBT-era tasks (P3 t8/t13, positive diagonal but negative terminal). [ref: C095 10ep]
+- Feature-scale gauge drift is a concrete, measurable cross-protocol confound: the raw-coordinate anchor scales as alpha^2 while the readout/CE are scale-invariant, and the transport dilates the stored statistics ~1.145x per hop (6.7x on P3 vs 1.7x on P0 at 10ep); any statistic that mixes pre- and post-transport frames (such as the APG separability ratio ... [ref: C095 10ep]
+- Active-but-insufficient is the norm in this lineage (C091, C092, C094, C095 all had positive deltas, active telemetry and P3 coverage 14-15/20): the report must separate activation from protection strength and from coverage. [ref: C095 10ep]
+- Single-seed 10ep remains a screen: C074 passed 10ep and failed 30ep/200ep, so neither new candidate may be described as validated beyond implementation. [ref: C095 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- 衰减重叠模态的 A-map 输运强度能否同时保住 P0 覆盖与 P3 正收益。 [ref: C009 30ep]
-- Does sqrt(C/C0) compensation restore the effective feature-gradient scale and improve late retention cells t8/t13 and F_last without degrading immediate acquisition cells t14/t19? [ref: C094 10ep]
-- Do t14/t19 acquisition failures share any causal relation to MRAA cardinality, or do they require a separate acquisition-side mechanism independent of MRAA? [ref: C094 10ep]
-- Does C096 exactly reproduce C094's 10ep canonical metrics (control check) and does C095 differ from C096 only in the predicted retention/gradient direction? [ref: C094 10ep]
+- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
 - Will any 10ep pass survive 30ep seed0 and 200ep seeds [0,1], given C074's 10ep-to-long-horizon degradation? [ref: C094 10ep]
-- When will the Controller resolve the B0-H6WEIGHT vs Official-B0 baseline identity so screening results can be labeled formally? [ref: C094 10ep]
+- Does the APG exposure gate actually fire at late tasks once its ratio is evaluated in a common gauge (C098 c098_sep_gauge / c098_gain_gauge), and does the released protection (~25% of the old-class suppression) improve t14/t19 without hurting t8/t13 retention? [ref: C095 10ep]
+- Are the P3 thin cells t8/t13 (retention) and t14/t19 (acquisition) causally independent, and which mechanism lifts one without the other? [ref: C095 10ep]
+- Does either mechanism survive 30ep seed0 and 200ep seeds [0,1], given the parent C074's 10ep->long-horizon degradation and its 200ep late-task acquisition collapse? [ref: C095 10ep]
+- Is the B0-H6WEIGHT vs Official-B0 reference identity resolved Controller-side, or do 10ep screens remain diagnostic screening only? [ref: C095 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not modify protected files, add task-index or protocol-literal branches, run Worker GPU training, or push Worker branches to GitHub. [ref: C092 10ep]
-- Do not tune DABC radii or revive dominance-aware shared/private clipping reallocation without a new independent directional-conflict result; C093 already falsified the norm-dominance premise at 10ep seed0. [ref: C094 10ep]
-- Do not treat MRAA activation counts or nonzero scalar loss as proof of adequate protection strength; measure the analytical feature-gradient norm directly. [ref: C094 10ep]
-- Do not tune the C095 sqrt(C/C0) multiplier in place after a gate failure; the taskbook requires stopping on any protocol failure. [ref: C094 10ep]
-- Do not claim 30ep/200ep robustness or cross-seed evidence from a single-seed 10ep screen; C074 passed 10ep and failed both longer stages. [ref: C094 10ep]
-- Do not present C096 as an unrelated independent algorithm: it is intentionally the paired fixed-unit ablation control for C095 per binding manual research, and the A/B independence conflict must remain explicit. [ref: C094 10ep]
+- Do not re-submit MRAA-CC's sqrt(C/C0) scalar compensation or the fixed-unit MRAA control (C094/C095/C096) without a materially new mechanism; the dilution premise is refuted by direct gradient-norm measurement and the dose is not the binding factor. [ref: C095 10ep]
+- Do not mix card effect_counters as a JSON list or reference diag_counts keys outside the four generic counters without emitting them in h6_* telemetry records. [ref: C095 10ep]
+- Do not treat six positive aggregate signed deltas, active counters or a nonzero auxiliary loss as coverage or gate success. [ref: C095 10ep]
+- Do not repeat DABC clip reallocation (C093, P0 1/10 P3 6/20), CMG margin hinge (C092), FSOR ov_old reference (C091), AR-APG/AQW/RGC-APG APG operator edits (C087/C088/C089), SPTR boundary-refit SNR penalty (C090), FDT affine-carrier transport (C084), DSR bypass release (C083), CVT clean-view refit (C073), or the old-base families (whitened-Fisher basis, ... [ref: C095 10ep]
+- Do not modify protected files, add task-index/protocol-literal branches, run Worker GPU training, or push Worker branches to GitHub. [ref: C095 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C083 -> knowledge_archive/C083.md
-- C084 -> knowledge_archive/C084.md
 - C085 -> knowledge_archive/C085.md
 - C086 -> knowledge_archive/C086.md
 - C087 -> knowledge_archive/C087.md
@@ -112,3 +111,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C092 -> knowledge_archive/C092.md
 - C093 -> knowledge_archive/C093.md
 - C094 -> knowledge_archive/C094.md
+- C095 -> knowledge_archive/C095.md
+- C096 -> knowledge_archive/C096.md

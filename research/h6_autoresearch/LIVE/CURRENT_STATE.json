@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "33bb31f15a9aa3e07a30e3204c59f443d1f16f37",
- "candidate_direction": "manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati",
- "candidate_hypothesis": "Ablation/null-control hypothesis for C095 MRAA-CC: the late-stream retention shortfall of C094 MRAA is not caused by old-class cardinality dilution of its feature gradient. With the applied cardinality multiplier fixed at exactly 1.0 and paired counterfactual telemetry, C096 should reproduce C094's 10ep trajectory while exposing whether the uncompensated analytical feature-gradient norm actually decays as ~1/sqrt(C) with growing stored old-class count; any canonical-metric difference between C095 and C096 then isolates the effect of the sqrt(C/C0) compensation rather than a different base objective or telemetry.",
+ "candidate_code_sha": "e8212189134311e53db6343a5d1b9993b510f834",
+ "candidate_direction": "manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA-",
+ "candidate_hypothesis": "The feature-gradient norm of the class-averaged memory-referenced angular anchor (MRAA) decays approximately as 1/sqrt(C) as the stored old-class count C grows, because the loss averages C per-prototype cosine-residual contributions with a 1/C factor. This cardinality dilution, rather than lack of activation, limits MRAA's late-stream protection. Rescaling the MRAA loss by sqrt(C/C0), where C0 is the stored old-class count at the first active MRAA batch of the run, restores the effective feature-gradient scale to its initial value and should improve late P3 retention cells (t8/t13) and F_last without destroying immediate acquisition if the weak-correlation scaling approximation is adequate.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "33bb31f15a9aa3e07a30e3204c59f443d1f16f37",
-    "updated_utc": "2026-12-28T14:41:47Z"
+    "trial_sha": "e8212189134311e53db6343a5d1b9993b510f834",
+    "updated_utc": "2026-12-28T14:44:37Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "33bb31f15a9aa3e07a30e3204c59f443d1f16f37",
-    "updated_utc": "2026-12-28T14:41:47Z"
+    "trial_sha": "e8212189134311e53db6343a5d1b9993b510f834",
+    "updated_utc": "2026-12-28T14:44:37Z"
    }
   }
  },
@@ -42,14 +42,14 @@
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
  "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C096",
+ "current_candidate": "C095",
  "current_cell_status": "COMPLETED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-28T14:41:47Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-28T14:45:17Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "33bb31f15a9aa3e07a30e3204c59f443d1f16f37",
-      "updated_utc": "2026-12-28T14:41:47Z"
+      "trial_sha": "e8212189134311e53db6343a5d1b9993b510f834",
+      "updated_utc": "2026-12-28T14:44:37Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,13 +75,13 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "33bb31f15a9aa3e07a30e3204c59f443d1f16f37",
-      "updated_utc": "2026-12-28T14:41:47Z"
+      "trial_sha": "e8212189134311e53db6343a5d1b9993b510f834",
+      "updated_utc": "2026-12-28T14:44:37Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C096",
+   "current_candidate": "C095",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -119,10 +119,10 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T13:15:05Z",
-  "candidate": "C094",
-  "decision_id": "D0106",
-  "evidence_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
+  "at": "2026-12-28T14:42:53Z",
+  "candidate": "C096",
+  "decision_id": "D0107",
+  "evidence_commit": "3c668cbf1eafb54d798c97208b57c94fd697b609",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
@@ -136,10 +136,10 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T14:41:48Z",
- "last_verified_evidence_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
- "last_verified_live_commit": "3fe4967d00273895cc00ea9e6ae07be268dbb7ca",
- "last_verified_sync_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
+ "last_updated_utc": "2026-12-28T14:45:38Z",
+ "last_verified_evidence_commit": "b34be2c5d317a530b9b63a0adeb8ce59962e1878",
+ "last_verified_live_commit": "aa35f545b28f046d851202256e592c1b26a6951d",
+ "last_verified_sync_commit": "b34be2c5d317a530b9b63a0adeb8ce59962e1878",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +149,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19653,
- "snapshot_seq": 4043,
+ "snapshot_event_seq": 19676,
+ "snapshot_seq": 4044,
  "stage_seed_policy": {
   "10ep": [
    0

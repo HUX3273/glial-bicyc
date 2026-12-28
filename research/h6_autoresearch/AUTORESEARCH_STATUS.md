@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T14:41:47Z
+Generated (snapshot): 2026-12-28T14:45:38Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T14:41:47Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-28T14:38:46Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T14:41:47Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3fe4967d0027` |
+| last_verified_live_commit (previous) | `aa35f545b28f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,32 +26,32 @@ Generated (snapshot): 2026-12-28T14:41:47Z
 
 | field | value |
 |---|---|
-| current_candidate | **C096** |
+| current_candidate | **C095** |
 | parent_candidate | C074 |
-| candidate_code_sha | `33bb31f15a9aa3e07a30e3204c59f443d1f16f37` |
-| direction / hypothesis | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati / Ablation/null-control hypothesis for C095 MRAA-CC: the late-stream retention shortfall of C094 MRAA is not caused by old-class cardinality dilution of its featu |
+| candidate_code_sha | `e8212189134311e53db6343a5d1b9993b510f834` |
+| direction / hypothesis | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- / The feature-gradient norm of the class-averaged memory-referenced angular anchor (MRAA) decays approximately as 1/sqrt(C) as the stored old-class count C grows, |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-28T13:15:05Z", "candidate": "C094", "decision_id": "D0106", "evidence_commit": "a0d50337a1275068f99245f5f275a26adc0ee697", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7560992063492158, "P0.d_A_last": 1.8599999999999994, "P0.d_F_last": 1.7499999999999982, "P3.d_A_inc": 0.9406738620426651, "P3.d_A_last": 1.58, "P3.d_F_last": 0.5899999999999963}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **GENERATING** |
-| last_verified_evidence_commit | `a0d50337a127` |
+| last_stage_gate | `{"at": "2026-12-28T14:42:53Z", "candidate": "C096", "decision_id": "D0107", "evidence_commit": "3c668cbf1eafb54d798c97208b57c94fd697b609", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7560992063492158, "P0.d_A_last": 1.8599999999999994, "P0.d_F_last": 1.7499999999999982, "P3.d_A_inc": 0.9406738620426651, "P3.d_A_last": 1.58, "P3.d_F_last": 0.5899999999999963}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `b34be2c5d317` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C096 | 10ep | - |
+| A | True | 10EP | C095 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `33bb31f15a9a` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `33bb31f15a9a` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `e82121891343` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `e82121891343` |  |
 
 ## Recent candidate outcomes
 
@@ -64,7 +64,7 @@ Generated (snapshot): 2026-12-28T14:41:47Z
 | C093 | manual research MR-20261228T092122Z-794da3: DABC dominance-aware block clipping  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.9737); P0.d_A_last not > 0 (-2.3200); P |
 | C094 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C095 | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- | stage10_running | - | - | - |  |
-| C096 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_running | - | - | - |  |
+| C096 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -168,12 +168,13 @@ Generated (snapshot): 2026-12-28T14:41:47Z
 | C092 | 10ep | SYNCED | True | `f9b4298e8b43` | 69 |
 | C093 | 10ep | SYNCED | True | `3edfcd95da0a` | 69 |
 | C094 | 10ep | SYNCED | True | `a0d50337a127` | 69 |
+| C095 | 10ep | SYNCED | True | `b34be2c5d317` | 69 |
+| C096 | 10ep | SYNCED | True | `3c668cbf1eaf` | 69 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
 | D0098 | 2026-12-28T01:55:12Z | C082 | 30ep | ALGORITHM_GATE_FAILED | 5 | `bbfe0462ebab` |
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
@@ -183,23 +184,24 @@ Generated (snapshot): 2026-12-28T14:41:47Z
 | D0104 | 2026-12-28T11:05:51Z | C092 | 10ep | ALGORITHM_GATE_FAILED | 6 | `f9b4298e8b43` |
 | D0105 | 2026-12-28T13:07:34Z | C093 | 10ep | ALGORITHM_GATE_FAILED | 2 | `3edfcd95da0a` |
 | D0106 | 2026-12-28T13:15:05Z | C094 | 10ep | ALGORITHM_GATE_FAILED | 6 | `a0d50337a127` |
+| D0107 | 2026-12-28T14:42:53Z | C096 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3c668cbf1eaf` |
 
-## Latest events (last 12 of 5220)
+## Latest events (last 12 of 5243)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19642 | 2026-12-28T14:04:08Z | CELL_QUEUED | C096 | 10ep | P0_s0 | QUEUED |
-| 19643 | 2026-12-28T14:04:08Z | CELL_STARTED | C096 | 10ep | P0_s0 | RUNNING |
-| 19644 | 2026-12-28T14:04:08Z | CELL_QUEUED | C096 | 10ep | P3_s0 | QUEUED |
-| 19645 | 2026-12-28T14:04:08Z | CELL_STARTED | C096 | 10ep | P3_s0 | RUNNING |
-| 19646 | 2026-12-28T14:04:25Z | STAGE_STARTED | C096 | 10ep | None | RUNNING |
-| 19647 | 2026-12-28T14:06:07Z | RESEARCH_MEMORY_SYNCED | C096 | 10ep | None | SYNCED |
-| 19648 | 2026-12-28T14:41:47Z | STATE_TRANSITION | C096 | 10ep | None | FINALIZING_10EP |
-| 19649 | 2026-12-28T14:41:47Z | CELL_COMPLETED | C096 | 10ep | P0_s0 | COMPLETED |
-| 19650 | 2026-12-28T14:41:47Z | CELL_COMPLETED | C096 | 10ep | P3_s0 | COMPLETED |
-| 19651 | 2026-12-28T14:41:47Z | STAGE_FINALIZED | C096 | 10ep | None | metrics_computed |
-| 19652 | 2026-12-28T14:41:47Z | STATE_TRANSITION | C096 | 10ep | None | ARCHIVING_10EP |
-| 19653 | 2026-12-28T14:41:47Z | EVIDENCE_GENERATING | C096 | 10ep | None | GENERATING |
+| 19665 | 2026-12-28T14:44:23Z | RESEARCH_MEMORY_SYNCED | C096 | 10ep | None | SYNCED |
+| 19666 | 2026-12-28T14:44:37Z | STATE_TRANSITION | C096 | 10ep | None | ERROR_RECOVERY |
+| 19667 | 2026-12-28T14:44:37Z | STATE_TRANSITION | C096 | 10ep | None | RUNNING_10EP |
+| 19668 | 2026-12-28T14:44:37Z | STATE_TRANSITION | C096 | 10ep | None | FINALIZING_10EP |
+| 19669 | 2026-12-28T14:44:37Z | CELL_COMPLETED | C095 | 10ep | P0_s0 | COMPLETED |
+| 19670 | 2026-12-28T14:44:37Z | CELL_COMPLETED | C095 | 10ep | P3_s0 | COMPLETED |
+| 19671 | 2026-12-28T14:44:37Z | STAGE_FINALIZED | C095 | 10ep | None | metrics_computed |
+| 19672 | 2026-12-28T14:44:37Z | STATE_TRANSITION | C095 | 10ep | None | ARCHIVING_10EP |
+| 19673 | 2026-12-28T14:44:37Z | EVIDENCE_GENERATING | C095 | 10ep | None | GENERATING |
+| 19674 | 2026-12-28T14:44:49Z | EVIDENCE_LOCAL_VALIDATED | C095 | 10ep | None | LOCAL_VALIDATED |
+| 19675 | 2026-12-28T14:45:37Z | EVIDENCE_REMOTE_VERIFIED | C095 | 10ep | None | REMOTE_VERIFIED |
+| 19676 | 2026-12-28T14:45:38Z | EVIDENCE_ARCHIVED | C095 | 10ep | None | ARCHIVED |
 
 ## Next planned transition / notes
 

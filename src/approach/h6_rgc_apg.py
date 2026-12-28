@@ -175,7 +175,7 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
         "rgc_H_eig_min": float(hw.min()), "rgc_H_eig_max": float(hw.max()),
         "rgc_H_cond": float(hw.max() / hw.min()),
         "rgc_P_symerr": parent_symerr,
-        "rgc_C_symerr": float(np.linalg.norm(composed-composed.T) / max(np.linalg.norm(composed), 1e-12)),
+        "rgc_C_symerr": composed_symerr,
         "rgc_C_eig_min": float(ew.min()), "rgc_C_eig_max": float(ew.max()),
     }
     for x in (p, composed, D, R, M, H):

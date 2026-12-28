@@ -156,6 +156,16 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C098 GSG: evaluate the APG separability gate in a common feature-scale
+    # gauge.  The parent ratio divides the transported between-class scatter
+    # (new frame) by the pre-transport within-class scatter (old frame), so
+    # the ~1.09-1.15x/hop transport dilation drives sep_loss to 0 and
+    # disables the gate at late tasks.  The gauge-consistent ratio uses the
+    # transported within-class scatter in the post-transport denominator.
+    # Off by default -> parent arithmetic bit-identical.  Appended last to
+    # preserve dataclass layout.
+    use_gauge_consistent_separability: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c098_gsg
 
 
 _FUSION_TO_BASE = {
@@ -684,7 +685,16 @@ class Appr(LEBTAppr, APGAppr):
                 and getattr(_hooks.cfg, "use_amap_separability_apg", False)):
             try:
                 _after_mu = self.means[:old_n].detach()
-                _sep_loss = amap_separability_loss(old_mu, _after_mu, old_cov)
+                _after_cov = self.covs[:old_n].detach()
+                _sep_legacy = amap_separability_loss(old_mu, _after_mu, old_cov)
+                _gsg_on = h6_c098_gsg.flag_enabled(getattr(_hooks, "cfg", None))
+                if _gsg_on:
+                    # C098 GSG: the post-transport ratio uses the transported
+                    # within-class scatter so a pure frame dilation cancels.
+                    _sep_loss = h6_c098_gsg.amap_separability_loss_gauge(
+                        old_mu, _after_mu, old_cov, _after_cov)
+                else:
+                    _sep_loss = _sep_legacy
                 _gain = _hooks.amap_apg_separability_gain(_sep_loss)
                 self._h6_apg_sep_loss = float(_sep_loss)
                 self._h6_apg_exposure_gain = float(_gain)
@@ -694,10 +704,37 @@ class Appr(LEBTAppr, APGAppr):
                     "event": "h6_apg_separability",
                     "task": int(t),
                     "sep_loss": float(_sep_loss),
+                    "sep_loss_legacy": float(_sep_legacy),
                     "exposure_gain": float(_gain),
                     "apg_old_proj_eff": float(self.apg_old_proj) * float(_gain),
                     "exposure_events": int(self._h6_apg_exposure_events),
                 })
+                if _gsg_on:
+                    _terms = h6_c098_gsg.separability_terms(
+                        old_mu, _after_mu, old_cov, _after_cov)
+                    _sb, _sbn, _sw, _swn = _terms if _terms is not None else (0.0, 0.0, 0.0, 0.0)
+                    _gain_legacy = h6_c098_gsg.exposure_gain_from_sep(
+                        _sep_legacy,
+                        float(getattr(getattr(_hooks, "cfg", None), "amap_separability_scale", 1.0)))
+                    self._c098_calls = int(getattr(self, "_c098_calls", 0)) + 1
+                    self._apg_emit({
+                        "event": "h6_c098_gsg",
+                        "phase": "boundary",
+                        "task": int(t),
+                        "c098_gsg_active": 1,
+                        "c098_gsg_calls": int(self._c098_calls),
+                        "c098_sep_legacy": float(_sep_legacy),
+                        "c098_sep_gauge": float(_sep_loss),
+                        "c098_gain_legacy": float(_gain_legacy),
+                        "c098_gain_gauge": float(_gain),
+                        "c098_gauge_excess": float(_sep_loss - _sep_legacy),
+                        "c098_sb": float(_sb),
+                        "c098_sw": float(_sw),
+                        "c098_sbn": float(_sbn),
+                        "c098_swn": float(_swn),
+                        "c098_swn_over_sw": float(_swn / max(_sw, 1e-12)),
+                        "c098_sbn_over_sb": float(_sbn / max(_sb, 1e-12)),
+                    })
             except Exception as _exc:  # diagnostics never break training
                 print(f"[h6-c009] apg separability telemetry skipped: {_exc!r}", flush=True)
         return out

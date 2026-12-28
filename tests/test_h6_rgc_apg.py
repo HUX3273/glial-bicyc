@@ -38,9 +38,9 @@ class TestRGCGeometry(unittest.TestCase):
         self.assertAlmostEqual(float(np.trace(installed.M)), 4.0, places=8)
         self.assertGreater(np.linalg.eigvalsh(installed.H).min(), 0.0)
         self.assertGreater(np.linalg.eigvalsh(installed.composed).min(), 0.0)
-        self.assertLessEqual(np.linalg.eigvalsh(installed.D).min(), 1e-8)
-        self.assertGreaterEqual(np.linalg.eigvalsh(installed.D).max(), -1e-8)
-        self.assertLessEqual(np.linalg.eigvalsh(installed.D).max(), 1.0 + 1e-8)
+        d_eigs = np.linalg.eigvalsh(installed.D)
+        self.assertGreaterEqual(float(d_eigs.min()), -1e-8)
+        self.assertLessEqual(float(d_eigs.max()), 1.0 + 1e-8)
 
     def test_parent_is_rebound_per_batch_but_window_version_is_fixed(self):
         tracker = RGCTracker(dim=4, window=10)

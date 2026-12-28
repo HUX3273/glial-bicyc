@@ -125,9 +125,9 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
     if not vectors:
         raise ValueError("no principal consensus directions")
     v = np.column_stack(vectors)
-    v, _ = np.linalg.qr(v, mode="reduced")
-    # Recompute principal reliability after QR: use the original paired vectors'
-    # sigma values, preserving the SVD order and truncating to the common rank.
+    gram_err = float(np.linalg.norm(v.T @ v - np.eye(v.shape[1])))
+    if gram_err > 1e-6:
+        raise np.linalg.LinAlgError("principal consensus vectors are not orthonormal")
     k = min(v.shape[1], singular.size)
     v = v[:, :k]
     sig = singular[:k]
@@ -236,8 +236,9 @@ class RGCTracker:
 
 class _RGCGradient(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x, operator, D):
+    def forward(ctx, x, operator, D, probe):
         ctx.save_for_backward(operator, D)
+        ctx.probe = probe
         return x.view_as(x)
 
     @staticmethod
@@ -249,7 +250,7 @@ class _RGCGradient(torch.autograd.Function):
         g_out_f = g_out.detach().float()
         R = torch.eye(D.shape[0], device=D.device, dtype=D.dtype) - D
         eps = 1e-12
-        ctx_probe = getattr(ctx, "probe", None)
+        ctx_probe = ctx.probe
         if ctx_probe is not None:
             for name, basis in (("D", D), ("R", R)):
                 before = g_in @ basis
@@ -259,7 +260,7 @@ class _RGCGradient(torch.autograd.Function):
             ctx_probe["rgc_ce_cosine"] = float(torch.nn.functional.cosine_similarity(
                 g_in.reshape(1, -1), g_out_f.reshape(1, -1), dim=1).item())
             ctx_probe["rgc_ce_norm_ratio"] = float(g_out_f.norm() / (g_in.norm() + eps))
-        return g_out, None, None
+        return g_out, None, None, None
 
 
 def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dict] = None):
@@ -268,17 +269,4 @@ def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dic
                                dtype=features.dtype).detach()
     D = torch.as_tensor(np.array(snapshot.D), device=features.device,
                         dtype=features.dtype).detach()
-    out = _RGCGradient.apply(features, operator, D)
-    # Function context is private to autograd; use a feature hook to add probes
-    # from the exact captured matrices without consulting mutable tracker state.
-    if probe is not None:
-        def _probe(grad):
-            gf = grad.detach().float()
-            df = D.detach().float()
-            rf = torch.eye(df.shape[0], device=df.device) - df
-            probe["rgc_ce_energy_D_out"] = float((gf @ df).pow(2).sum())
-            probe["rgc_ce_energy_R_out"] = float((gf @ rf).pow(2).sum())
-            probe["rgc_snapshot_version"] = int(snapshot.version)
-            return grad
-        out.register_hook(_probe)
-    return out
+    return _RGCGradient.apply(features, operator, D, probe)

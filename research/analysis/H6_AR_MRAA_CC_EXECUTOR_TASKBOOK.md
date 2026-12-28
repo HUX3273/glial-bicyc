@@ -67,7 +67,8 @@ Changed paths on this branch:
 
 Task-end APG telemetry:
 - Existing raw MRAA fields remain: `c094_mraa_loss_sum/mean`, `c094_mraa_absdiff_mean`.
-- New: `c095_mraa_cardinality_scale_sum`, `c095_mraa_cardinality_scale_mean`, `c095_mraa_reference_classes`, `c095_mraa_effective_loss_sum/mean`.
+- New: `c095_mraa_cardinality_scale_sum`, `c095_mraa_cardinality_scale_mean`, `c095_mraa_reference_classes`, `c095_mraa_effective_loss_sum/mean`, and exact analytical feature-gradient norm means `c095_mraa_feature_grad_norm_mean` / `c095_mraa_feature_grad_norm_per_sample_mean`.
+- The feature-gradient norm is computed analytically from the cosine-profile Jacobian (no extra backward pass); tests compare it against autograd. This directly tests whether the compensation offsets the expected dilution rather than relying on loss values alone.
 - Check reference count is constant within a run; P3 should begin at 25 and P0 at 50 for the currently configured LEBT onset. Do not hard-code these values in the implementation.
 
 ## 4. Stage 0 — CPU and identity validation (must pass before GPU)

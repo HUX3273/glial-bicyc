@@ -156,6 +156,10 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C101: symmetric removal of mutually conflicting CE/KD feature-gradient
+    # components. Default-off; leaves the original H6-AR path bit-identical.
+    use_symmetric_conflict_merge: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

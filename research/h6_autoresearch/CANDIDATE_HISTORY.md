@@ -79,21 +79,21 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C070 | C015 | autonomous (open direction): section 5B root-cause repair of the crashed C058 cy | stage10_failed | `b57061efb2af` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C070.md | `bf68754db079` |
 | C071 | C015 | autonomous (open direction): canonical readout discriminant completion (log-volu | stage10_failed | `6588746eee75` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C071.md | `6a9e15c1ad4c` |
 | C072 | C015 | autonomous (open direction): readout coordinate centring (prototype-centroid cos | stage10_failed | `d7d403bd03bb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C072.md | `b1db913bbfdc` |
-| C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `-` |
-| C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage200_failed | `3e2b536147e6` | STAGE_PASSED | ALGORITHM_GATE_FAILED | ALGORITHM_GATE_FAILED | knowledge_archive/C074.md | `-` |
-| C075 | C074 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_failed | `ef8a149bf8db` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C075.md | `-` |
-| C076 | C074 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage30_failed | `6cbba1d98c55` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C076.md | `-` |
+| C073 | C015 | autonomous (open): boundary transport refit covariate-view consistency (clean va | stage10_failed | `0139ce87b95e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C073.md | `5c69d095bd01` |
+| C074 | C015 | autonomous (open): query/prototype view-convention alignment (two-view flip-cons | stage200_failed | `3e2b536147e6` | STAGE_PASSED | ALGORITHM_GATE_FAILED | ALGORITHM_GATE_FAILED | knowledge_archive/C074.md | `7fe1d03e7395` |
+| C075 | C074 | autonomous: boundary backbone state transition / tail weight averaging (C075 BTW | stage10_failed | `ef8a149bf8db` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C075.md | `6b921fa3bbd6` |
+| C076 | C074 | autonomous: view-conditioned mixture prototype state and matched-view readout (C | stage30_failed | `6cbba1d98c55` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C076.md | `ea46f2e8711f` |
 | C077 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
 | C078 | C074 | open_direction | superseded | `-` | - | - | - | - | `-` |
 | C079 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C080 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
-| C081 | C074 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | `b95457ee4e68` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C081.md | `-` |
-| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_failed | `f51e37762ae0` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C082.md | `-` |
-| C083 | C074 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | `b19f9be15545` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C083.md | `-` |
-| C084 | C074 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | `c6455cdf17a3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C084.md | `-` |
-| C085 | C074 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | `8e773461b9a7` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C085.md | `-` |
-| C086 | C074 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | `2b3ac986702e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C086.md | `-` |
-| C087 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | `17520ad75308` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C087.md | `-` |
-| C088 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | `a4b587fe0cd0` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C088.md | `-` |
+| C081 | C074 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | `b95457ee4e68` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C081.md | `e96f12d23b2b` |
+| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_failed | `f51e37762ae0` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C082.md | `ff11ad3f8cda` |
+| C083 | C074 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | `b19f9be15545` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C083.md | `48e1b771d3ca` |
+| C084 | C074 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | `c6455cdf17a3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C084.md | `90a4610775dc` |
+| C085 | C074 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | `8e773461b9a7` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C085.md | `6622266ea376` |
+| C086 | C074 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | `2b3ac986702e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C086.md | `71c058e521be` |
+| C087 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | `17520ad75308` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C087.md | `038312d319cf` |
+| C088 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | `a4b587fe0cd0` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C088.md | `6aff45d4ab15` |
 | C089 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
 | C090 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T08:31:27Z
+Generated (snapshot): 2026-12-28T08:33:34Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T08:31:27Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2026-12-28T08:29:12Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T08:31:12Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `a053d3e79aaa` |
+| last_verified_live_commit (previous) | `b079a801995c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
 | current_error (lane A mirror) | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
@@ -180,12 +180,10 @@ Generated (snapshot): 2026-12-28T08:31:27Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5052)
+## Latest events (last 12 of 5054)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19474 | 2026-12-28T08:26:54Z | CANDIDATE_ARCHIVED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19475 | 2026-12-28T08:28:14Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
 | 19476 | 2026-12-28T08:28:16Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
 | 19477 | 2026-12-28T08:28:16Z | STATE_TRANSITION | C089 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 19478 | 2026-12-28T08:28:16Z | CANDIDATE_CREATED | C091 | 10ep | None | created |
@@ -196,6 +194,8 @@ Generated (snapshot): 2026-12-28T08:31:27Z
 | 19483 | 2026-12-28T08:29:52Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19484 | 2026-12-28T08:30:34Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19485 | 2026-12-28T08:31:35Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19486 | 2026-12-28T08:32:37Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19487 | 2026-12-28T08:33:39Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 
 ## Next planned transition / notes
 

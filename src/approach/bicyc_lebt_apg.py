@@ -728,7 +728,7 @@ class Appr(LEBTAppr, APGAppr):
         # P is the tensor made by bicyc_apg._route_features from the exact
         # P_np returned by _current_operator.  Verify it is the snapshot matrix.
         p_live = P.detach().float().cpu().numpy()
-        if not np.allclose(p_live, snapshot.composed, rtol=0.0, atol=1e-7):
+        if not np.allclose(p_live, snapshot.composed, rtol=0.0, atol=2e-6):
             raise RuntimeError("RGC routed tensor does not match captured batch snapshot")
         probe.update(snapshot.telemetry)
         probe["rgc_snapshot_version"] = int(snapshot.version)

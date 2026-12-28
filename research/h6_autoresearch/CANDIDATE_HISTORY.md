@@ -109,5 +109,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C100 | C074 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_failed | `dba21753357e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C100.md | `816064d0408c` |
 | C101 | C074 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | `08d06ee8c598` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C101.md | `9ec88b99b5d7` |
 | C102 | C074 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | `33db17df462f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C102.md | `9abe4081bd98` |
-| C103 | C074 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
-| C104 | C074 | affine_support_anchor | agent_waiting | `-` | - | - | - | - | `-` |
+| C103 | C074 | affine_support_anchor | stage10_running | `af0f3e6c171b` | - | - | - | knowledge_archive/C103.md | `-` |
+| C104 | C074 | affine_support_anchor | stage10_running | `71740bf94f3d` | - | - | - | knowledge_archive/C104.md | `-` |

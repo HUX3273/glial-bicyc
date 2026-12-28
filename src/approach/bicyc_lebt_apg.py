@@ -182,6 +182,9 @@ class Appr(LEBTAppr, APGAppr):
         self._rgc_active_snapshot = None
         self._rgc_batch_counter = 0
         self._rgc_task = -1
+        self._rgc_bound_batches = 0
+        self._rgc_parent_only_batches = 0
+        self._rgc_version_mismatches = 0
         if _variant == "RGC-APG":
             from approach.h6_rgc_apg import RGCTracker
             self._rgc_tracker = RGCTracker(dim=int(self.S), window=10)
@@ -226,6 +229,9 @@ class Appr(LEBTAppr, APGAppr):
             self._rgc_tracker.reset_task()
             self._rgc_active_snapshot = None
             self._rgc_task = int(t)
+            self._rgc_bound_batches = 0
+            self._rgc_parent_only_batches = 0
+            self._rgc_version_mismatches = 0
             self._rgc_emit({"event": "rgc_task_reset", "task": int(t),
                             "tracker_version": int(self._rgc_tracker.version)})
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
@@ -670,7 +676,7 @@ class Appr(LEBTAppr, APGAppr):
         rec.setdefault("task", int(getattr(self, "_rgc_task", -1)))
         self._apg_emit(rec)
 
-    def _rgc_after_optimizer_step(self, features, targets, task):
+    def _rgc_after_optimizer_step(self, features, targets, task, epoch, batch_idx, num_batches):
         tracker = getattr(self, "_rgc_tracker", None)
         if tracker is None:
             return
@@ -693,15 +699,29 @@ class Appr(LEBTAppr, APGAppr):
                 "tracker_version": int(tracker.version),
                 "reason": str(tracker.last_install_error),
             })
+        if (int(epoch) == int(self.nepochs) - 1
+                and int(batch_idx) == int(num_batches) - 1):
+            self._rgc_emit({
+                "event": "rgc_task_binding_summary", "task": int(task),
+                "tracker_version": int(tracker.version),
+                "rgc_bound_batches": int(self._rgc_bound_batches),
+                "rgc_parent_only_batches": int(self._rgc_parent_only_batches),
+                "rgc_version_mismatches": int(self._rgc_version_mismatches),
+                "rgc_observation_steps": int(tracker.steps),
+            })
 
     def _route_gradient(self, features, P, probe):
         """Use one immutable snapshot for both the actual backward map and its probes."""
         snapshot = getattr(self, "_rgc_active_snapshot", None)
         tracker = getattr(self, "_rgc_tracker", None)
         if snapshot is None or tracker is None:
+            if tracker is not None:
+                self._rgc_parent_only_batches = int(self._rgc_parent_only_batches) + 1
             return super()._route_gradient(features, P, probe)
         tracker_version = int(tracker.version)
+        self._rgc_bound_batches = int(self._rgc_bound_batches) + 1
         if int(snapshot.version) != tracker_version:
+            self._rgc_version_mismatches = int(self._rgc_version_mismatches) + 1
             raise RuntimeError(
                 "RGC snapshot/tracker version mismatch before backward: "
                 f"{snapshot.version} != {tracker_version}")

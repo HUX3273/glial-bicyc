@@ -7,7 +7,7 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "33db17df462f68aece479bc28680c5efe02a3f12",
+ "candidate_code_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
  "candidate_direction": "query-estimator convention completion of the two-view pooled readout (eval-side,",
  "candidate_hypothesis": "H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a query as the mean of the canonical quadratic form over the two separately L2-normalised views. For symmetric PSD P_c, 0.5[q_c(u+)+q_c(u-)] = q_c((u++u-)/2) + 0.25 (u+-u-)^T P_c (u+-u-), so TTFC keeps a class-dependent flip-chord penalty proportional to the class's own view displacement (and normalises views before averaging, which does not commute with the prototype's average-then-normalise convention). Hypothesis (PVQ): scoring the L2-normalised pooled raw query feature z_pool = 0.5(f(x)+f(flip x)) once with the unchanged stored prototypes/precisions removes that class-dependent chord penalty, matches the prototype's estimator convention exactly, and pools within-view query noise before the quadratic form (the mean is the sufficient statistic of two equal-covariance observations), sharpening the true-class margin and lifting the thin cross-task arbitration cells (P3 t8/t13/t14/t19, P0 t5/t9) at zero training cost and zero state change.",
  "cells": {
@@ -20,36 +20,62 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "33db17df462f68aece479bc28680c5efe02a3f12",
-    "updated_utc": "2026-12-28T20:02:14Z"
+    "state": "ARCHIVED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:57:33Z"
    },
    "P3_s0": {
-    "attempt": 0,
+    "attempt": 1,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "NOT_STARTED",
+    "state": "ARCHIVED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:57:33Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-28T19:22:08Z"
+    "updated_utc": "2026-12-28T20:03:26Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-28T20:03:26Z"
    }
   }
  },
- "completed_cells": 1,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C102",
- "current_cell_status": "COMPLETED",
+ "controller_status": "RUNNING_30EP",
+ "current_candidate": "C101",
+ "current_cell_status": "RUNNING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
+ "current_stage": "30ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T20:02:59Z",
+ "heartbeat_utc": "2026-12-28T20:06:59Z",
  "lanes": {
   "A": {
    "cells": {
@@ -78,13 +104,39 @@
       "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
       "updated_utc": "2026-12-28T19:57:33Z"
      }
+    },
+    "30ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-28T20:03:26Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-28T20:03:26Z"
+     }
     }
    },
    "completed_cells": 0,
    "current_candidate": "C101",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "30ep",
    "enabled": true,
    "error": null,
@@ -135,26 +187,26 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T19:57:33Z",
-  "candidate": "C101",
-  "decision_id": "D0113",
-  "evidence_commit": "9ec88b99b5d7de1cdd8fa880607180ab87b94c5a",
-  "gate_pass": true,
+  "at": "2026-12-28T20:03:25Z",
+  "candidate": "C102",
+  "decision_id": "D0114",
+  "evidence_commit": "9abe4081bd98ed8ae422aa10d00dc9566dc313c9",
+  "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.8277619047619034,
-   "P0.d_A_last": 2.0599999999999987,
-   "P0.d_F_last": 1.5999999999999979,
-   "P3.d_A_inc": 0.9652853061541116,
-   "P3.d_A_last": 1.7699999999999996,
-   "P3.d_F_last": 0.5899999999999999
+   "P0.d_A_inc": 0.8535674603174641,
+   "P0.d_A_last": 2.219999999999999,
+   "P0.d_F_last": 1.700000000000001,
+   "P3.d_A_inc": 1.0779364031221625,
+   "P3.d_A_last": 1.1899999999999995,
+   "P3.d_F_last": -0.13000000000000078
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T20:03:25Z",
+ "last_updated_utc": "2026-12-28T20:07:22Z",
  "last_verified_evidence_commit": "9abe4081bd98ed8ae422aa10d00dc9566dc313c9",
- "last_verified_live_commit": "ed7e8bab94d105b1ffe31cbf7e4b6f9286f3fcbb",
+ "last_verified_live_commit": "424227a7bc6d0b5d7b4ab7758e9d9fefa94e0483",
  "last_verified_sync_commit": "9abe4081bd98ed8ae422aa10d00dc9566dc313c9",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -165,8 +217,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19859,
- "snapshot_seq": 4116,
+ "snapshot_event_seq": 19874,
+ "snapshot_seq": 4117,
  "stage_seed_policy": {
   "10ep": [
    0

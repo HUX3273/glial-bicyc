@@ -1,25 +1,28 @@
-# Candidate C101
+# Candidate C102
 
-- status: `stage30_running`  stage_status: `30ep_confirmation`
-- direction: `query-estimator convention completion of the two-view pooled readout (eval-side,`  gate_policy: `v3_strict`
-- parent: `C074` (C101)  parent_sha: `3e2b536147e6`
-- branch: `ar/C101-10ep`  candidate_code_sha: `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`
-- hypothesis: H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a query as the mean of the canonical quadratic form over the two separately L2-normalised views. For symmetric PSD P_c, 0.5[q_c(u+)+q_c(u-)] = q_c((u++u-)/2) + 0.25 (u+-u-)^T P_c (u+-u-), so TTFC keeps a class-dependent flip-chord penalty proportional to the class's own view displacement (and normalises views before averaging, which does not commute with the prototype's average-then-normalise convention). Hypothesis (PVQ): scoring the L2-normalised pooled raw query feature z_pool = 0.5(f(x)+f(flip x)) once with the unchanged stored prototypes/precisions removes that class-dependent chord penalty, matches the prototype's estimator convention exactly, and pools within-view query noise before the quadratic form (the mean is the sufficient statistic of two equal-covariance observations), sharpening the true-class margin and lifting the thin cross-task arbitration cells (P3 t8/t13/t14/t19, P0 t5/t9) at zero training cost and zero state change.
-- created_utc: 2026-12-28T18:03:07Z  updated_utc: 2026-12-28T19:57:33Z
+- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
+- direction: `metric geometry of the paired backbone-reaching new->old anchor (training-side, `  gate_policy: `v3_strict`
+- parent: `C074` (C102)  parent_sha: `3e2b536147e6`
+- branch: `ar/C102-10ep`  candidate_code_sha: `33db17df462f68aece479bc28680c5efe02a3f12`
+- hypothesis: On LEBT-active tasks H6-AR's only backbone-reaching KD term is the paired new->old anchor L_new2old = mean_b ||D_g(z_new_b) - z_old_b||^2 weighted by lambda_bi = 2.95 and measured in the isotropic Euclidean metric. The frozen teacher batch Z_old has a strongly anisotropic empirical covariance whose scale grows 2-4x along P3 chains (C097/C100 telemetry: teacher feature power 16.4 P0 vs 121.3 P3; parent anchor MSE 2.1 vs 38.4), so coordinate MSE spends the largest anchor penalty on the broad current-task between-class directions where CE needs to move and the least on the narrow directions the canonical normalized readout resolves most sharply. Hypothesis (WCA): measuring the same paired residual in the Mahalanobis metric of the frozen teacher batch distribution, built with the canonical readout covariance transform (shrink 3, correlation-normalised) and trace-normalised to mean eigenvalue 1, releases anchor pressure on the broad current-task directions (acquisition-shaped cells t14/t19, P0 t9) while increasing paired per-instance protection on the narrow complement (retention-shaped cells t8/t13, F_last), at unchanged lambda_bi and unchanged pairing.
+- created_utc: None  updated_utc: 2026-12-28T20:03:25Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `08d06ee8c598` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `08d06ee8c598` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `33db17df462f` |
+| P3_s0 | P3 | 0 | NOT_STARTED | 0 | `` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.3022
-- deltas: `{"P0": {"d_A_inc": 0.8277619047619034, "d_A_last": 2.0599999999999987, "d_F_last": 1.5999999999999979}, "P3": {"d_A_inc": 0.9652853061541116, "d_A_last": 1.7699999999999996, "d_F_last": 0.5899999999999999}}`
-- coverage: `{"P0": "8/10", "P3": "16/20"}`
-- vector: `{"P0.d_A_inc": 0.8277619047619034, "P0.d_A_last": 2.0599999999999987, "P0.d_F_last": 1.5999999999999979, "P3.d_A_inc": 0.9652853061541116, "P3.d_A_last": 1.7699999999999996, "P3.d_F_last": 0.5899999999999999}`
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.1519
+- deltas: `{"P0": {"d_A_inc": 0.8535674603174641, "d_A_last": 2.219999999999999, "d_F_last": 1.700000000000001}, "P3": {"d_A_inc": 1.0779364031221625, "d_A_last": 1.1899999999999995, "d_F_last": -0.13000000000000078}}`
+- coverage: `{"P0": "8/10", "P3": "13/20"}`
+- vector: `{"P0.d_A_inc": 0.8535674603174641, "P0.d_A_last": 2.219999999999999, "P0.d_F_last": 1.700000000000001, "P3.d_A_inc": 1.0779364031221625, "P3.d_A_last": 1.1899999999999995, "P3.d_F_last": -0.13000000000000078}`
+
+## Failure reason
+10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 (80%)
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `08d06ee8c598` | keep | 1.3022 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `33db17df462f` | keep_or_complete | 1.1519 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

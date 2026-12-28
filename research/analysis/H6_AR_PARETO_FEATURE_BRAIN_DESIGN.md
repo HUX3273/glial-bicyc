@@ -2,9 +2,11 @@
 
 ## Decision summary
 
-C095 is closed. Its exact paired control C096 reproduces C094; the measured MRAA feature-gradient norm does not decay monotonically with old-class count. The remaining P3 failure is mixed:
-- t8/t13 have positive immediate acquisition but negative relative post-training advantage;
-- t10/t14/t19 have immediate acquisition deficits (t10 partly recovers later; t14 recovers some relative ground; t19 does not).
+C095 is closed. Its exact paired control C096 reproduces C094; the measured MRAA feature-gradient norm does not decay monotonically with old-class count. The remaining P3 failure is mixed, and the late-task interpretation matters:
+- t8/t13 have positive immediate acquisition but lose relative ground during later tasks.
+- t10/t14/t19 finish their own task below baseline. Their absolute accuracy can still increase during subsequent tasks, but that growth does not erase the initial gap: t10/t14 recover some relative ground; t19's relative gap remains unchanged (R=0), even though absolute accuracy may rise for both candidate and baseline.
+
+Therefore t10/t14/t19 are primarily **under-acquisition at the task's own training boundary with incomplete downstream compensation**, not simply forgetting. The design must improve current-task learning without destroying the later-task retention behavior.
 
 The next candidate is **C098 Norm-Preserving Pareto Feature Merge**, isolated on the clean H6-AR foundation. It does not add another loss or adjust a scalar weight. It modifies only the way the already-existing CE and KD feature gradients are combined when their directions conflict.
 
@@ -45,7 +47,7 @@ C096 P3:
 | 14 | -4.2 | +1.8 | -2.4 | acquisition deficit, partial later compensation |
 | 19 | -3.6 | 0.0 | -3.6 | acquisition deficit, no later relative change |
 
-A one-sided scalar increase cannot address both. The natural common variable is the shared representation gradient, where the current-task CE objective and old-teacher KD objective meet.
+A one-sided scalar increase cannot address both. The natural common variable is the shared representation gradient, where current-task CE and old-teacher KD meet. For t10/t14/t19, the immediate priority is to avoid KD cancelling useful CE descent; for t8/t13, the same directional arbitration must not discard KD's non-conflicting retention component.
 
 ## 3. Why the existing training path makes this a clean intervention
 
@@ -88,8 +90,8 @@ Any other feature gradient, including auxiliary AC, is carried through unchanged
 ## 5. Why this may address both failure families
 
 - When CE and KD conflict, the raw sum may suppress the current-task direction or point against the old-teacher direction. The Pareto direction avoids a negative first-order dot product with either objective.
-- On acquisition-shaped tasks, this can prevent the old-teacher objective from cancelling useful CE descent.
-- On retention-shaped tasks, it can prevent CE from cancelling useful KD descent.
+- On under-acquisition tasks (t10/t14/t19), this can prevent the old-teacher objective from cancelling useful current-task CE descent.
+- On relative-retention tasks (t8/t13), it can prevent CE from cancelling useful KD descent.
 - When the objectives agree, it does nothing; it does not globally amplify KD or CE.
 - Unlike DABC, it does not change private module update norms or the global clipping budget.
 - Unlike MRAA-CC, it does not assume loss/gradient decay with class count.
@@ -103,7 +105,9 @@ C098 is not justified merely by nonzero activation. It must show:
 2. active merges have finite values, norm ratio approximately 1, and nonnegative post-merge dots against both objectives;
 3. private parameter gradients remain unchanged in a synthetic integration test;
 4. P0/P3 strict 10ep gates and 80% terminal coverage both pass;
-5. the taskwise failures t8/t10/t13/t14/t19 improve in a pattern consistent with the measured conflict, not just aggregate fluctuation.
+5. the taskwise failures t8/t10/t13/t14/t19 improve in a pattern consistent with the measured conflict, not just aggregate fluctuation;
+6. for t10/t14/t19, compare within-task epoch_end.train_acc trajectories and diagonal evaluation accuracy: the candidate must reduce the own-task under-acquisition gap, not merely gain more accuracy later;
+7. for t8/t13, ensure the Pareto merge does not worsen the post-boundary relative-loss component.
 
 If conflict incidence is low, or the active merge does not improve weak-task outcomes, close C098. Do not introduce a tuned coefficient to force more activations.
 

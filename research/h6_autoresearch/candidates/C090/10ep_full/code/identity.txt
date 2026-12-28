@@ -1,0 +1,9 @@
+candidate_id: C090
+candidate_sha: ad5b29e22730286cdecf4c6f6ba0e282ed52087b
+base_sha: a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9
+branch: ar/C090-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C090-10ep
+Full code tree archive: C090_code_and_docs.tar.gz
+Exact diff vs base: C090_vs_base_a0337b1e.patch
+Scientific-only diff (src/approach + tests + research/h6_autoresearch): C090_scientific_only.patch
+Kind: SPTR support SNR-preserving transport refit penalty (manual MR-20261228T064421Z-c19005 Candidate B)

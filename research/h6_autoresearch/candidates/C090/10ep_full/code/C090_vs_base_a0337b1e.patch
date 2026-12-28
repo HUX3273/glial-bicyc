@@ -1,0 +1,1162 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C090-impl.md b/research/h6_autoresearch/candidate_cards/C090-impl.md
+new file mode 100644
+index 00000000..36cdb88e
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C090-impl.md
+@@ -0,0 +1,49 @@
++# C090 — SPTR Implementation Card
++
++- **candidate_id**: `C090` (variant_key **B**, `variant_worktrees[1]`)
++- **base commit**: `a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9` (parent lineage C074 `3e2b5361`; source tree identical to C074)
++- **kind**: evolve (failed reference C087; sibling C088; parent C074)
++- **manual research**: `MR-20261228T064421Z-c19005` (binding; RGC-APG algorithm is Candidate A; B adopts the causal/version-binding discipline and staged verification)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++H6-AR's boundary adapter `A` is fit on current-task image pairs and
++extrapolated to stored old-class Gaussians. The parent refit anchors old-class
++means but does not constrain local covariance dilation; C076's 200ep
++diagnostics measured within-class scatter growth ~13x vs between-class ~1.6x
++and old-class SNR 0.63 -> 0.19. SPTR adds a one-sided, scale-free support
++SNR-preservation penalty to both boundary refit loops: compare Cholesky-probe
++within-class covariance dilation `s_w,c` to mapped-mean between-class dilation
++`s_b` (detached), penalize `relu(log(s_w,c / s_b))^2` weighted by current-task
++feature variance. Identity/global-scale maps have ratio 1 and zero penalty;
++contraction is not penalized; only excess within-class dilation receives
++gradient.
++
++## Code changes
++
++- `src/approach/h6_c090_snr_transport.py` (new): flag, deterministic antithetic
++  `probe_eps_bank`, rotating `select_classes`, `snr_penalty`.
++- `src/approach/bicyc_lebt.py`: both `_adapt_unrouted_quadrature` and
++  `_adapt_routed` add the penalty before `loss.backward()` when the H6-AR flag
++  is on; accumulate per-task stats; emit `h6_c090_snr_transport` telemetry via
++  `_apg_emit`.
++- `src/approach/h6_invariant_ops.py`: appended-last flag
++  `use_support_snr_transport_refit: bool = False`.
++- `src/approach/glia61/config.py`: enables the flag on the stable `H6-AR`
++  entry.
++- `tests/test_h6_c090_snr_transport.py` (new): flag/config, deterministic
++  antithetic probes, rotating class selection, identity/global-scale null,
++  dilation penalty and gradient, one-sided contraction, invalid/Cholesky
++  fail-open.
++
++## Manual requirements
++
++All 11 points of `MR-20261228T064421Z-c19005` are addressed in
++`research/h6_autoresearch/variants/C090/research_spec.md` §7 and
++`research_evidence.md` §1. Candidate B does not introduce a versioned window
++or cache; it is independent from Candidate A's RGC-APG operator and does not
++merge it. CPU tests are executed in this round; no 30ep/200ep run is
++requested.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Repeated nonlinear boundary transport dilates stored old-class within-class covariance faster than between-class scatter, collapsing old-class SNR and thin-cell readout margins; a one-sided support SNR-preservation penalty comparing Cholesky-probe within-class dilation s_w,c to mapped-mean between-class dilation s_b during the boundary adapter refit should prevent excess relative dilation without changing the refit objective when no dilation occurs.", "falsifier": "Inert if c090_snr_events=0 on a cell; otherwise active telemetry with any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or c090_snr_ratio_mean never exceeding 1 (no relative dilation observed), or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"c090_snr_events": 1, "c090_snr_classes_sampled": 1}} -->
+diff --git a/research/h6_autoresearch/variants/C090/research_evidence.md b/research/h6_autoresearch/variants/C090/research_evidence.md
+new file mode 100644
+index 00000000..7edfd74b
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C090/research_evidence.md
+@@ -0,0 +1,158 @@
++# C090 — SPTR research evidence
++
++## 0. Startup Read Manifest (actual reads only)
++
++| # | Path / ref | Blob / version | Category | Complete? | Use |
++|---|---|---|---|---|---|
++| 1 | `session_agent.py list` output for `evolve_C089_01_14c29a5c` | task JSON generation 2 -> claimed generation 3; `manual_research.request_id=MR-20261228T064421Z-c19005`, `created_utc=2026-12-28T06:44:21Z` | constraints / task contract | yes | gates, output_schema, variant mapping, manual research |
++| 2 | `autoresearch-lifecycle/memory_snapshots/ms_84237648e90acebc/RESEARCH_CONSTITUTION.md` | snapshot `ms_84237648e90acebc` | constraints | yes (39 lines) | immutable rules |
++| 3 | `.../ms_84237648e90acebc/H6_CURRENT_ARCHITECTURE.md` | same snapshot | source navigation | yes (48 lines) | module map, pitfalls |
++| 4 | `.../ms_84237648e90acebc/RESEARCH_KNOWLEDGE.md` | `frontier_sha256=32f57d2f...a835`; claim check `stale=false`, live matches pinned | historical hypotheses | yes (112 lines; frontier block compacted) | C074/C076/C082/C087/C088 context |
++| 5 | `.../ms_84237648e90acebc/knowledge_archive/C074.md` | C074 design + 30ep + 200ep postmortems | historical evidence | yes | parent results, thin cells, 200ep collapse |
++| 6 | `.../ms_84237648e90acebc/knowledge_archive/C087.md` | C087 design record | historical hypotheses | yes | failed CE-operator sibling |
++| 7 | `.../ms_84237648e90acebc/knowledge_archive/C088.md` | C088 design record | historical hypotheses | yes | failed CE-operator sibling |
++| 8 | `.../ms_84237648e90acebc/mechanism_fingerprints.json` | 90 entries | historical hypotheses | partial (C020-C088 summary via script) | mechanism-level dedup |
++| 9 | `.../ms_84237648e90acebc/CANDIDATE_HISTORY.md` | snapshot | historical index | partial (grep only) | keyword search |
++| 10 | `glial-bicyc/autoresearch-lifecycle/verify/17520ad75308/result.json` and `report.md` | C087 sha `17520ad75308...` | raw gate evidence | yes | C087 six deltas and per-task terminal deltas |
++| 11 | `glial-bicyc/autoresearch-lifecycle/verify/3e2b536147e6/result.json` | C074 sha `3e2b5361...` | raw gate evidence | yes | C074 10ep per-task terminal deltas |
++| 12 | worktree `src/approach/bicyc_lebt.py` | base `a0337b1e` | source | partial (560-959, 1024-1643, 1644-1756) | `_distill_routed`, `_adapt_unrouted_quadrature`, `_adapt_routed`, readout |
++| 13 | worktree `src/approach/bicyc_apg.py` | base `a0337b1e` | source | partial (93-629, 815-1102) | APG operator, routing, train loop order |
++| 14 | worktree `src/approach/bicyc_lebt_apg.py` | base `a0337b1e` | source | yes (703 lines) | parent operator, H6-AR guards |
++| 15 | worktree `src/approach/bicyc.py` | base `a0337b1e` | source | partial (1-80, 300-658, 660-781) | loss_ac, CE, readout, prototype creation |
++| 16 | worktree `src/approach/glia61/config.py` | base `a0337b1e` | source | yes (379 lines) | H6-AR entry and flags |
++| 17 | worktree `src/approach/h6_invariant_ops.py` | base `a0337b1e` | source | partial (1-175, 547-760, 1040-1090, 1101-1169) | config flags, basis, support confidence |
++| 18 | worktree `src/approach/lebt_controller.py` | base `a0337b1e` | source | partial (779-1010 + grep) | basis build, masks |
++| 19 | worktree `src/approach/apg_geometry.py` | base `a0337b1e` | source | yes (477 lines) | APG operator form |
++| 20 | worktree `src/approach/h6_affine_support.py` | base `a0337b1e` | source | yes (65 lines) | existing mean-support anchor |
++| 21 | worktree `src/approach/h6_c074_ttfc.py` | base `a0337b1e` | source | yes (157 lines) | TTFC readout |
++| 22 | worktree `fsccl74/run_h6_reset.py` | base `a0337b1e` | source | partial (1-150, 150-240, 380-460) | runner flags and eval patch |
++| 23 | worktree `tools/autoresearch/identity_pins.json` | base `a0337b1e` | constraints | yes | protected files list |
++| 24 | `_controller_wt/tools/autoresearch/remote_runner.py` | `524f0a70...` | harness contract | partial (300-360) | diag_counts aggregation |
++| 25 | `_controller_wt/tools/autoresearch/lifecycle.py` | `a92f7bb...` | harness contract | partial (1730-1810) | H6_MECHANISM_EVIDENCE normalization |
++| 26 | `_controller_wt/tools/autoresearch/h6_rules.py` | `da08d739...` | harness contract | partial (coverage/gate lines) | gate rule details |
++| 27 | `_controller_wt/tools/autoresearch/h6_guard.py` | harness | constraints | partial (20-70) | forbidden patterns |
++
++**Missing / not fully read / caveats.**
++- `.../directions/F_OPEN_DIRECTION.md` and `task.long_horizon_brief_path` were not read.
++- `candidate_history.json` was not parsed directly; `CANDIDATE_HISTORY.md` was only keyword-grepped.
++- `RESEARCH_KNOWLEDGE.md` frontier block in the snapshot is compacted; `mechanism_fingerprints.json` is the fuller index. Claim-time check recorded `stale=false` with live frontier/knowledge hashes matching the pinned snapshot (`32f57d2f...a835`), so the snapshot was current at claim; still a curated view, not complete evidence search.
++
++---
++
++## 1. Manual research requirements (`MR-20261228T064421Z-c19005`) — point-by-point response
++
++1. **RGC window version vs APG parent operator version; do not cache window
++   parent.** The manual's RGC-APG algorithm is Candidate A's design. Candidate
++   B does not create a windowed tracker or cache any parent operator; its
++   support-SNR statistics are computed at each boundary refit step from the
++   stored Gaussians and the current map and discarded after that step. This
++   adopts the same causal discipline (no stale cross-step state) without
++   duplicating A's mechanism.
++2. **Window update only produces immutable `(H,D,M,gamma)` +
++   `tracker_version`.** Applies to A; B has no window state; its probe bank is
++   immutable and deterministic (fixed local generator seed, no global RNG).
++3. **Per-batch live parent `P_t` and `H^{1/2}P_tH^{1/2}`.** Applies to A; B
++   does not touch `P_t` or the CE plastic gradient route.
++4. **Forward route, backward probe and telemetry bind one batch snapshot.**
++   Applies to A; B adds no backward hook. Its telemetry values come from the
++   same local tensors used in the refit loss of that step.
++5. **Current-batch stats only after `optimizer.step()` and APG update.**
++   Applies to A's tracker. B's penalty is part of the refit loss before the
++   refit optimizer step (it shapes the adapter update itself); no batch
++   statistics are reused later.
++6. **GitHub branch `candidate/RGC-APG-version-bound` HEAD `7ba9d087...`,
++   implementation `2d73eb69...`, parent `3e2b5361`, 7 files, no merge/B0
++   change.** A's branch was fetched read-only and ported onto base `a0337b1e`;
++   B is independent and does not modify or merge RGC-APG. No push.
++7. **Version binding enforced in code/runtime checks/tests.** Implemented for
++   A; B's tests enforce null behavior, scale invariance, one-sidedness,
++   gradient flow, and fail-open behavior.
++8. **Modified file list.** A modifies the five manual files plus flag/alias
++   wiring; B independently modifies `h6_c090_snr_transport.py` (new),
++   `bicyc_lebt.py`, `h6_invariant_ops.py`, `glia61/config.py`, and tests.
++9. **Telemetry events/counters.** A emits `h6_rgc_*` with
++   `rgc_version_mismatches` expected 0; B emits `h6_c090_snr_transport` with
++   `c090_snr_events`, `c090_snr_ratio_mean/max`, `c090_snr_pen_mean`,
++   `c090_snr_skips` (`h6_*` records aggregated by `diag_counts`).
++10. **Tests authored but unexecuted on GitHub; CPU tests first; 10ep seed0
++    P0/P3 only; no 30ep/200ep authorization.** B's tests are executed on the
++    server CPU in this round; formal GPU experiments remain Controller-owned;
++    no 30ep/200ep requested.
++11. **Candidate at engineering-validation stage.** Delivered as
++    `IMPLEMENTATION_READY`; no GPU or gate claim.
++
++**Conflict noted.** The manual's intended launch `GLIA_H6_VARIANT=RGC-APG`
++conflicts with the official `candidate_variant=H6-AR`; for Candidate A we
++enabled the RGC flag on `H6-AR` and kept `RGC-APG` as alias. Candidate B does
++not need a new variant: its flag is enabled on the stable `H6-AR` entry.
++
++---
++
++## 2. Source facts and prior evidence used
++
++- Parent C074 10ep (`3e2b5361`, verify `3e2b536147e6/result.json`):
++  P0 `+1.99/+0.767/+1.74` coverage 8/10, terminal deltas
++  `[4.2, 0.9, 3.4, 1.6, 3.7, -0.4, 6.5, 0.5, 1.2, -1.7]`; P3
++  `+1.78/+0.924/+0.68` coverage 16/20, terminal deltas
++  `[1.0, 2.0, 1.0, 1.6, 5.2, 0.6, 7.2, 2.0, -0.8, 3.8, 1.0, 0.0, 8.6, -2.6,
++  -1.0, 0.6, 3.2, 1.0, 4.2, -3.0]`.
++- C087 10ep (`17520ad75308/result.json`): P0 `+1.790/+0.734/+1.650` cov 7/10;
++  P3 `+1.710/+0.949/+0.530` cov 13/20; all six deltas positive. C088 sibling
++  10ep: P3 coverage 15/20, all six deltas positive.
++- C076 200ep diagnostic: within-class scatter growth ~13x vs between-class
++  ~1.6x; old between/within SNR 0.63 -> 0.19; feature norm 12.5 -> ~32;
++  KD loss 1.34 -> 4.4; CE/KD feature-gradient ratio after APG 1.507 -> 0.873.
++- Source lines (base `a0337b1e`): `bicyc_lebt._adapt_unrouted_quadrature`
++  712-856 (adapter loop 768-804, old_means/old_covs 743-744); `_adapt_routed`
++  1226-1631 (old_means/old_covs 1244-1247, `A_g` 1266, adapter loop 1324-1454);
++  `h6_affine_support.support_anchor_loss` 46-56 (mean-only anchor);
++  `glia61/config.py` H6-AR entry 354-362; `bicyc_lebt.py` `h6_affine_support`
++  import and guard.
++- Nearest transport-family precedents checked for dedup: C042 (remove
++  `loss_ac` from adapter), C043 (correlation pooling), C044 (adapter EMA),
++  C048 (spherical Fréchet mean), C057 (adapter schedule), C058/C070 (cycle
++  closure), C059 (Gram shape penalty on old means), C060 (birth moment
++  estimator), C069 (centroid debias), C073 (clean-view refit), C075 (tail
++  weight averaging), C076 (VMMP), C082/C085 (GBLS covariance trace gauge),
++  C084 (frame decomposition). SPTR is distinct: it is the first to constrain
++  the ratio of within-class covariance pushforward dilation to between-class
++  scatter dilation during the boundary adapter refit.
++
++---
++
++## 3. Engineering verification (server CPU)
++
++**Local static check.** AST parse of all changed/added files in variant B:
++`src/approach/h6_c090_snr_transport.py`, `bicyc_lebt.py`,
++`h6_invariant_ops.py`, `glia61/config.py`, `tests/test_h6_c090_snr_transport.py`
++all passed. Local CPU unittest `test_h6_c090_snr_transport` 8/8 OK; key
++regression modules locally 75/75 + 29/30 (1 pre-existing
++`test_h6_ar_foundation` failure: H6-AR config `whitened_centers_fisher` vs
++QMC-GC-C003 `efm_grad`, same on pristine base).
++
++**Server CPU verification result (round r1, 2026-12-28).** Fresh remote
++directory `/tmp/h6_c089_task_c090_r1` (exact-named for C090/round r1; base
++`a0337b1e` from `git archive`, 10 payload files, per-file SHA256 mismatches
++= 0, remote AST rc=0). New tests `tests/test_h6_c090_snr_transport.py`: 8/8
++OK, rc=0 (flag/config, deterministic antithetic probes, rotating class
++selection, identity/global-scale null, dilation penalty and gradient,
++one-sided contraction, invalid/Cholesky fail-open). Related regression (15
++modules: `test_h6_c015_support_pold_calibration`, `test_h6_invariant_ops`,
++`test_r341_pgq`, `test_scope_inert`, `test_h6_affine_support`,
++`test_h6_c009_separability_apg_exposure`, `test_h6_c074_ttfc`,
++`test_r346_capsules`, `test_r342_1_readout_parity`,
++`test_r352_readout_scope`, `test_official_metrics`, `test_apg_onset`,
++`test_apg_refresh_cadence`, `test_r343_stage1_wiring`,
++`test_h6_ar_foundation`): 108 tests, 107 pass, 1 failure
++`test_h6_ar_foundation.test_variant_registered_and_equal_to_clean_foundation`
++reproduces on the pristine base (H6-AR config `whitened_centers_fisher` vs
++QMC-GC-C003 `efm_grad`; same pre-existing cause, not caused by C090). Remote
++directory removed rc=0. Evidence record:
++`_evidence_evolve_C089_01_14c29a5c/server_test_C090_r1.json` and
++`server_C090_r1.log`. No GPU training was started by Worker.
++
++---
++
++## 4. Candidate card body / mechanism evidence
++
++`<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Repeated nonlinear boundary transport dilates stored old-class within-class covariance faster than between-class scatter, collapsing old-class SNR and thin-cell readout margins; a one-sided support SNR-preservation penalty comparing Cholesky-probe within-class dilation s_w,c to mapped-mean between-class dilation s_b during the boundary adapter refit should prevent excess relative dilation without changing the refit objective when no dilation occurs.", "falsifier": "Inert if c090_snr_events=0 on a cell; otherwise active telemetry with any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or c090_snr_ratio_mean never exceeding 1 (no relative dilation observed), or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"c090_snr_events": 1, "c090_snr_classes_sampled": 1}} -->`
+diff --git a/research/h6_autoresearch/variants/C090/research_pseudocode.md b/research/h6_autoresearch/variants/C090/research_pseudocode.md
+new file mode 100644
+index 00000000..bc338c59
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C090/research_pseudocode.md
+@@ -0,0 +1,118 @@
++# C090 — SPTR pseudocode
++
++```
++# ---------------------------------------------------------------------------
++# Module constants (h6_c090_snr_transport.py)
++# ---------------------------------------------------------------------------
++LAMBDA_SNR = 0.5
++PROBE_PAIRS = 4
++MAX_CLASSES_PER_BATCH = 8
++PROBE_SEED = 1993
++JITTER_REL = 1e-4
++
++flag_enabled(cfg):
++    if env GLIA_H6_C090_SNR_TRANSPORT == "0": return False
++    return bool(getattr(cfg, "use_support_snr_transport_refit", False))
++
++probe_eps_bank(n_classes, dim, device):
++    gen = torch.Generator(); gen.manual_seed(PROBE_SEED)
++    half = randn([n_classes, PROBE_PAIRS, dim], generator=gen, dtype=float32)
++    bank = concat([half, -half], dim=1)       # [C, 2P, S], antithetic pairs
++    return bank.to(device=device, dtype=float32)
++
++select_classes(n_classes, step, device):
++    k = max(1, min(MAX_CLASSES_PER_BATCH, n_classes))
++    offset = (step * MAX_CLASSES_PER_BATCH) % n_classes
++    return ((arange(k, device=device) + offset) % n_classes).long()
++
++# ---------------------------------------------------------------------------
++# Penalty (differentiable; fail-open to None on invalid input)
++# ---------------------------------------------------------------------------
++snr_penalty(map_fn, old_means, old_covs, feature_var, class_indices, eps_bank,
++            lambda_snr=LAMBDA_SNR):
++    stats = {valid: 0, ...}
++    means = old_means.detach().float(); covs = old_covs.detach().float()
++    if means.ndim != 2 or covs.shape != [C,S,S] or C < 2: return None, stats
++    if nonfinite(means) or nonfinite(covs): return None, stats
++    idx = class_indices.long(); validate range
++
++    mapped_means = map_fn(means)                        # [C,S], graph kept
++    Mc = means - mean(means, dim=0, keepdim=True)
++    Yc = mapped_means - mean(mapped_means, dim=0, keepdim=True)
++    s_b = ||Yc||_F^2 / max(||Mc||_F^2, 1e-12)
++    if not finite(s_b): return None, stats
++
++    mu = means[idx]; cov = sym(covs[idx])
++    diag = diagonal(cov); jitter = 1e-4 * mean(diag) + 1e-8
++    try: chol = cholesky(cov + jitter * I)
++    except: return None, stats
++
++    eps = eps_bank[idx]                                 # [k,2P,S]
++    src = einsum("kps,kts->kpt", eps, chol)             # L eps per probe
++    probes = (mu[:,None,:] + src).reshape(-1, S)
++    mapped_probes = map_fn(probes).reshape(k, 2P, S)
++    y0 = mapped_means[idx]
++    delta = mapped_probes - y0[:,None,:]
++    src_sq = max(||src||^2, 1e-8)                       # per probe
++    delta_sq = ||delta||^2                              # per probe
++    s_w = mean_k(delta_sq / src_sq)                     # per class, null-exact 1
++    s_b_ref = max(s_b.detach(), 1e-12)                  # detached reference
++    ratio = s_w / s_b_ref
++    if not finite(ratio): return None, stats
++    pen = mean_c( relu(log(clamp_min(ratio,1e-12)))^2 )
++    if not finite(pen): return None, stats
++    loss = lambda_snr * feature_var.detach().float() * pen
++    stats = {valid:1, n_classes:k, s_b, s_w_mean, ratio_mean, ratio_max, pen}
++    return loss, stats
++
++# ---------------------------------------------------------------------------
++# Boundary adapter refit wiring (both loops in bicyc_lebt.py)
++# ---------------------------------------------------------------------------
++# Before epochs loop:
++_snr_on = flag_enabled(getattr(getattr(self, "_h6_hooks", None), "cfg", None))
++_snr_bank = None
++_snr_stats = {steps:0, events:0, skips:0, pen:0, ratio:0, ratio_max:0,
++              sb:0, sw:0, classes:0}
++
++for epoch in range(nepochs // 2):
++    for batch_idx, (images, targets) in enumerate(trn_loader):
++        z_new = model(images)                 # detached under no_grad
++        z_old = old_model(images)
++        z_old_to_new = A_map(z_old)           # adapter (unrouted) or A_g (routed)
++        loss = MSE(z_old_to_new, z_new)
++        [parent support anchor / alpha*loss_ac / margin terms as parent]
++
++        if _snr_on:
++            _snr_stats["steps"] += 1
++            try:
++                C = old_means.shape[0]
++                if _snr_bank is None or _snr_bank.shape[0] != C:
++                    _snr_bank = probe_eps_bank(C, S, old_means.device)
++                idx = select_classes(C, _snr_stats["steps"], old_means.device)
++                pen_loss, st = snr_penalty(A_map, old_means, old_covs,
++                                           z_new.detach().pow(2).mean(),
++                                           idx, _snr_bank)
++                if pen_loss is not None and st["valid"] > 0:
++                    loss = loss + pen_loss
++                    _snr_stats.events += 1
++                    accumulate pen, ratio_mean, ratio_max, s_b, s_w, classes
++                else:
++                    _snr_stats.skips += 1
++            except Exception:
++                _snr_stats.skips += 1
++
++        loss.backward()
++        clip_grad_norm_(adapter.parameters(), 1.0)
++        optimizer.step()
++    lr_scheduler.step()
++
++# After epochs loop (if _snr_on and self has _apg_emit):
++emit h6_c090_snr_transport(phase="adapter_refit_end", task=t,
++    c090_snr_steps, c090_snr_events, c090_snr_skips,
++    c090_snr_pen_mean = pen_sum / events,
++    c090_snr_ratio_mean = ratio_sum / events,
++    c090_snr_ratio_max,
++    c090_snr_between_scale_mean = sb_sum / events,
++    c090_snr_within_scale_mean = sw_sum / events,
++    c090_snr_classes_sampled)
++```
+diff --git a/research/h6_autoresearch/variants/C090/research_spec.md b/research/h6_autoresearch/variants/C090/research_spec.md
+new file mode 100644
+index 00000000..dd2ca6ef
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C090/research_spec.md
+@@ -0,0 +1,291 @@
++# C090 — SPTR: Support SNR-Preserving Boundary Transport Refit
++
++- **candidate_id**: `C090` (variant_key **B**, `variant_worktrees[1]`)
++- **base commit**: `a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9` (parent lineage C074 `3e2b5361`; `src/approach` identical to C074)
++- **kind**: evolve (failed reference C087; sibling C088; parent C074)
++- **manual research**: `MR-20261228T064421Z-c19005` (binding; RGC-APG implementation applies to Candidate A, but its causal/version-binding discipline and staged verification are adopted here)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++---
++
++## 1. Scientific question and hypothesis
++
++At every task boundary H6-AR transports the stored old-class Gaussians through
++a freshly refit adapter map `A` (`bicyc_lebt._adapt_routed` after LEBT onset;
++`bicyc_lebt._adapt_unrouted_quadrature` before onset). The adapter is fit by
++MSE on current-task image pairs `(old_model(x), model(x))`; the stored
++old-class support lies off those paired observations. The parent refit has an
++affine mean-support anchor (`h6_affine_support`) but no term constraining how
++the map's local Jacobian dilates the old-class covariance relative to the
++between-class separation.
++
++**Candidate B hypothesis (SPTR).** The recurring thin-cell/terminal-coverage
++loss is partly caused by **differential covariance dilation of the boundary
++transport map**: repeated nonlinear extrapolation stretches within-class
++directions much more than class-mean separations, collapsing the old-class
++between/within SNR. C076's 200ep diagnostics measured within-class scatter
++growth ~13x against between-class scatter growth ~1.6x and old-class SNR
++falling 0.63 -> 0.19. A one-sided, scale-free **support SNR-preservation
++penalty** added to the boundary adapter refit — comparing the within-class
++covariance pushforward dilation `s_w,c` estimated by Cholesky Gaussian probes
++against the mapped stored-mean between-class dilation `s_b` — should prevent
++excess within-class dilation while leaving the refit objective unchanged when
++no relative dilation occurs.
++
++```
++s_b(A)   = ||A(M) - mean_c A(M_c)||_F^2 / ||M - mean_c M_c||_F^2
++s_w,c(A) = mean_k ||A(mu_c + L_c eps_k) - A(mu_c)||^2 / ||L_c eps_k||^2
++r_c      = s_w,c(A) / s_b(A).detach()
++L_SNR    = mean_c [ relu(log r_c) ]^2
++L_refit  = L_parent + lambda_snr * mean(z_new^2).detach() * L_SNR
++```
++
++with `L_c L_c^T = Sigma_c + jitter I`, antithetic deterministic Gaussian probes
++`eps_k`, `lambda_snr = 0.5`, and `s_b` detached as the reference scale. When
++`r_c <= 1` for every sampled class, `L_SNR = 0` and its gradient is zero, so
++the parent refit arithmetic is unchanged; the penalty only acts when the map
++dilates within-class covariance faster than the between-class scale. The
++penalty is weighted by the current-task per-coordinate feature second moment,
++making it dimensionless relative to the refit MSE as feature norms grow.
++
++**Why this is not a variant of an already-studied mechanism.**
++
++- C059 added a Gram shape penalty on `A(old_means)` (between-class geometry,
++  scale-invariant, does not involve stored covariances or within-class
++  dilation); SPTR uses the stored old-class covariances and targets the
++  **within-class vs between-class dilation ratio (SNR)**.
++- C042 removed `loss_ac` from the adapter refit (variance pressure from the
++  anti-collapse term); SPTR does not touch `loss_ac` and acts on the transport
++  map's support covariance geometry.
++- C082/C085 GBLS gauge-fixed covariance traces in the LEBT/APG sufficient
++  statistics *after* transport; SPTR constrains the transport map *during*
++  refit.
++- C043 pooled correlation shapes, C054 tangent-projected readout covariance,
++  C058/C070 cycle closure, C069 centroid debias, C073 clean-view refit,
++  C084 frame decomposition: none compares the within-class covariance
++  pushforward to the between-class scatter scale.
++- Candidate A (C089 RGC-APG) changes the CE+AC plastic-channel gradient
++  operator by a reliability-gated metric congruence; SPTR changes the boundary
++  adapter refit objective and therefore the old-class Gaussian state transport.
++
++**Cross-protocol argument.** The penalty uses only stored old-class means and
++covariances and current-task features at the boundary; no task index, class
++count, protocol literal, epoch budget, or replay buffer enters. The ratio is
++dimensionless and scale-free (global scaling of `A` cancels exactly). P3 has
++twice as many boundaries as P0 (19 vs 9) and half the classes per task, so
++per-hop dilation compounds more; controlling the per-hop SNR ratio is expected
++to matter more on P3's long chain while using the same rule at 10/30/200ep.
++
++---
++
++## 2. Historical evidence basis
++
++- Parent C074 (`3e2b5361`, base `a0337b1e`): 10ep seed0 STAGE_PASSED P0
++  `+1.99/+0.767/+1.74` coverage 8/10; P3 `+1.78/+0.924/+0.68` coverage 16/20;
++  30ep failed (P0 coverage 7/10, d_F_last -0.23; P3 14/20); 200ep failed two
++  seeds (P0 A_last -0.16, coverage 6/10 & 6/10; P3 A_last +0.20, F_last +5.19,
++  coverage 9/20 & 10/20). Thin cells: P0 t5/t9; P3 t8/t13/t14/t19.
++- C087 AR-APG and C088 AQW both failed 10ep on coverage (P0 7/10 & P3 13/20;
++  P3 15/20) despite all six signed deltas positive; both acted on the CE
++  plastic gradient channel. This motivates Candidate B exploring a different
++  channel (boundary transport covariance geometry).
++- C076 200ep diagnostic: within-class scatter growth ~13x vs between-class
++  ~1.6x; old between/within SNR 0.63 -> 0.19; feature norm 12.5 -> ~32;
++  KD loss 1.34 -> 4.4; CE/KD feature-gradient ratio after APG 1.507 -> 0.873.
++- C042 (remove `loss_ac` from adapter), C059 (Gram shape penalty), C082/C085
++  GBLS (covariance trace gauge in LEBT/APG statistics), C043 (correlation
++  pooling), C058/C070 (cycle closure), C069 (centroid debias), C073 (clean
++  view refit), C084 (frame decomposition) are the nearest transport-family
++  precedents; all are distinct from the within/between SNR-ratio penalty.
++- Source facts (base `a0337b1e`): `_adapt_routed` lines 1226-1631 trains the
++  adapter for `nepochs // 2` epochs on current-task pairs, uses
++  `A_g = ctl.wrap(adapter, "A")`, then transports each old Gaussian via QMC;
++  `_adapt_unrouted_quadrature` lines 712-856 does the same with raw adapter
++  before LEBT onset; `old_means`/`old_covs` are cloned at the start of both
++  loops; `_h6_affine_support_teacher` anchors only the old means.
++
++---
++
++## 3. Mathematical derivation
++
++### 3.1 Definitions
++
++Let `M = [mu_1; ...; mu_C]` be the stored old-class means (`C = n_old`), and
++`Sigma_c` the stored old-class covariances (SPD after birth/transport
++processing). For the current refit map `A`:
++
++```
++s_b(A) = || (A(M) - bar{A(M)}) ||_F^2 / ( || M - bar{M} ||_F^2 + eps )
++```
++
++For each sampled class `c`, with `L_c` the Cholesky factor of
++`Sigma_c + jitter_c I`, `jitter_c = 1e-4 * mean(diag(Sigma_c)) + 1e-8`, and
++deterministic antithetic probes `eps_k ~ N(0, I)`, `k = 1..2P` (`P = 4` pairs,
++fixed local generator seed 1993, no global RNG use):
++
++```
++s_w,c(A) = (1/(2P)) sum_k ||A(mu_c + L_c eps_k) - A(mu_c)||^2 / ||L_c eps_k||^2
++```
++
++The per-probe ratio is exactly 1 for `A = identity` and exactly `alpha^2` for
++a global scale `A(x) = alpha x`, which cancels in `s_w,c / s_b` (both scale by
++`alpha^2`), so the penalty has no finite-probe bias on the no-dilation null.
++
++### 3.2 Penalty
++
++```
++r_c = s_w,c(A) / max(s_b(A).detach(), eps)
++L_SNR = mean_c [ max(0, log r_c) ]^2
++L_total = L_parent + lambda_snr * mean(z_new^2).detach() * L_SNR
++```
++
++with `lambda_snr = 0.5`. The `relu` makes the penalty one-sided: contraction
++(`r_c < 1`) is not penalized. Detaching `s_b` ensures the gradient reduces
++excess within-class dilation rather than inflating between-class scale. The
++feature-variance factor `mean(z_new^2)` (per-coordinate second moment of the
++current-task target features) has the same units as the refit MSE, so
++`lambda_snr` is dimensionless and the penalty strength scales with the target
++feature scale across 10/30/200ep.
++
++### 3.3 Properties
++
++- **Null behavior**: if `A` preserves the SNR ratio (`r_c <= 1`), `L_SNR = 0`
++  and its gradient is zero; the parent refit loss and trajectory are
++  unchanged.
++- **Scale invariance**: global scaling of `A` leaves `r_c` unchanged.
++- **Bounded computation**: `A` is evaluated on all `C` old means (for `s_b`)
++  plus `2P * min(8, C)` probes per batch; a deterministic rotating subset of
++  at most 8 classes is used, so all classes are covered across batches.
++- **Fail-open**: non-finite means/covs, Cholesky failure, or non-finite
++  ratios skip the penalty for that batch and increment `c090_snr_skips`; no
++  training crash and no silent replacement of the mechanism.
++- **No versioned window**: statistics are computed from stored Gaussians and
++  the current batch at the boundary refit step; no cross-batch cache exists.
++
++---
++
++## 4. Mechanism path and code mapping
++
++| File | Change |
++|---|---|
++| `src/approach/h6_c090_snr_transport.py` (new) | `flag_enabled`, deterministic antithetic `probe_eps_bank`, rotating `select_classes`, `snr_penalty` (s_b, per-probe s_w,c, detached reference, one-sided log-ratio penalty, stats). |
++| `src/approach/bicyc_lebt.py` | Both boundary refit loops (`_adapt_unrouted_quadrature` and `_adapt_routed`) add the SPTR penalty before `loss.backward()` when the H6-AR flag is on; accumulate per-task stats and emit `h6_c090_snr_transport` telemetry via `_apg_emit` at refit end. |
++| `src/approach/h6_invariant_ops.py` | Appended-last flag `use_support_snr_transport_refit: bool = False`. |
++| `src/approach/glia61/config.py` | Enables `use_support_snr_transport_refit=True` on the stable `H6-AR` entry. |
++| `tests/test_h6_c090_snr_transport.py` (new) | Flag/config, deterministic antithetic probes, rotating class selection, identity/global-scale null, dilation penalty and gradient, one-sided contraction, invalid/Cholesky fail-open. |
++
++Telemetry: one `h6_c090_snr_transport` record per adapter refit with numeric
++fields `c090_snr_steps`, `c090_snr_events`, `c090_snr_skips`,
++`c090_snr_pen_mean`, `c090_snr_ratio_mean`, `c090_snr_ratio_max`,
++`c090_snr_between_scale_mean`, `c090_snr_within_scale_mean`,
++`c090_snr_classes_sampled`. Emitted to `apg_s<seed>.jsonl` so
++`remote_runner.diag_counts` aggregates them.
++
++---
++
++## 5. Verification Contract
++
++1. **V1 Config**: `candidate_h6_config("H6-AR").use_support_snr_transport_refit`
++   is true; `flag_enabled` respects kill switch and returns false for `None`.
++2. **V2 Probes**: `probe_eps_bank` deterministic, shape `[C, 2P, S]`,
++   antithetic pairs `e`/`-e`; `select_classes` rotates deterministically,
++   bounded by `min(8, C)` and covers all classes.
++3. **V3 Null**: identity map yields `s_b = s_w = 1`, ratio 1, penalty 0; global
++   scale `c I` yields ratio 1 and penalty 0 (exact scale invariance).
++4. **V4 Activation**: anisotropic map that stretches off-separation directions
++   yields ratio > 1, positive penalty, and non-zero gradient through the map
++   parameters; contraction yields ratio < 1 and zero penalty (one-sided).
++5. **V5 Fail-open**: fewer than two classes, non-finite covariance, or non-PD
++   covariance returns `None` with `valid=0` instead of raising.
++6. **V6 Integration**: AST parse of all changed/added files; server CPU
++   unittest `test_h6_c090_snr_transport` plus related regression modules; no
++   GPU training started by Worker.
++
++---
++
++## 6. Falsification conditions and experiment plan
++
++**Falsifier.** If `c090_snr_events > 0` (mechanism active on the refit path)
++but the 10ep seed0 P0/P3 screen has any of the six signed deltas <= 0 or
++terminal coverage < 8/10 (P0) / < 16/20 (P3), the hypothesis is not supported
++under the registered gate. If `c090_snr_events == 0` on a cell, the mechanism
++is inert and the hypothesis is untested. If active telemetry shows
++`c090_snr_ratio_mean` never exceeds 1 (no relative dilation), the premise of
++the penalty is unsupported. A wrong-direction thin-cell regression is a
++failure of the mechanism as designed.
++
++**Formal plan (Controller-owned).** Per manual request
++`MR-20261228T064421Z-c19005`, the immediate formal step is **10ep seed0 P0 and
++P3 only** after CPU verification; no 30ep/200ep run is authorized in this
++round. Canonical metrics are recomputed by `src/official_metrics.py` from raw
++`acc_tag` matrices and compared with the protocol/budget/seed-matched official
++B0. Mechanism observables to read first: `c090_snr_events`, `c090_snr_skips`,
++`c090_snr_ratio_mean`, `c090_snr_ratio_max`, `c090_snr_between_scale_mean`,
++`c090_snr_within_scale_mean`, `c090_snr_pen_mean`, per-task terminal deltas,
++and coverage counts.
++
++**Predictions.** P0: the penalty activates on boundaries where the adapter
++stretches within-class covariance faster than between-class scatter
++(`c090_snr_ratio_max > 1`); thin cells t5/t9 should not regress and coverage
++should be >= 8/10 with six positive deltas. P3: 19 boundaries and 5 classes
++per task give more opportunities for compounding dilation; ratio control
++should help late-chain coverage (>= 16/20) with six positive deltas. Long
++horizon: at 30ep/200ep the same dimensionless rule applies; if the SNR
++collapse is a real long-horizon driver, cumulative within-class scatter and
++coverage stability should improve; this is a prediction, not an authorized
++run in this round.
++
++---
++
++## 7. Manual research requirements (`MR-20261228T064421Z-c19005`) — point-by-point response
++
++1. **Do not conflate RGC window version with APG parent operator version; do
++   not cache the window-install parent.** This requirement defines Candidate
++   A's RGC-APG implementation; Candidate B does not introduce a windowed
++   tracker or cache any parent operator. Its support-SNR statistics are
++   computed at each boundary refit step from the currently stored Gaussians
++   and the current adapter map, used in the same step, and discarded; no
++   cross-batch state can go stale. The causal principle is adopted
++   structurally: each refit step uses only state available at that step.
++2. **Window update only produces immutable `(H,D,M,gamma)` and
++   `tracker_version`.** Applies to A. B introduces no window state; its
++   probe bank is immutable and deterministic (fixed seed, no global RNG).
++3. **Per-batch live parent `P_t` and `H^{1/2}P_tH^{1/2}`.** Applies to A; B
++   does not modify `P_t` or the CE plastic route at all, so there is no
++   operator/version coupling to manage.
++4. **Forward routing, backward probes and telemetry bind one batch snapshot.**
++   Applies to A; B does not add any gradient hook or backward probe. Its
++   telemetry is computed from the same local tensors (`old_means`, `old_covs`,
++   `A_g`, `z_new`) used in the refit loss for that step.
++5. **Current-batch stats only after optimizer.step() and APG state update.**
++   Applies to A's tracker. B's penalty is part of the refit loss computed
++   before the refit optimizer step (it shapes the adapter update itself), not
++   a post-step online statistic; no batch's statistics are reused by a later
++   batch.
++6. **GitHub branch `candidate/RGC-APG-version-bound` HEAD `7ba9d087...`,
++   implementation `2d73eb69...`, parent `3e2b5361`, 7 files, no merge/B0
++   change.** A's branch was fetched read-only and ported onto worktree base
++   `a0337b1e`; B is an independent candidate and does not modify or merge the
++   RGC-APG code. No push performed.
++7. **Version binding enforced in code/tests.** Implemented for A; B has no
++   versioned operator. B's tests enforce null behavior, scale invariance,
++   one-sidedness, gradient flow, and fail-open behavior.
++8. **Modified file list.** A modifies the five manual files plus flag/alias
++   wiring; B independently modifies only `h6_c090_snr_transport.py` (new),
++   `bicyc_lebt.py`, `h6_invariant_ops.py`, `glia61/config.py`, and tests.
++9. **Telemetry events/counters.** A emits `h6_rgc_*` with
++   `rgc_version_mismatches` expected 0; B emits `h6_c090_snr_transport` with
++   `c090_snr_events`, `c090_snr_ratio_mean/max`, `c090_snr_pen_mean`,
++   `c090_snr_skips` (all `h6_*` records aggregated by `diag_counts`).
++10. **Tests authored but unexecuted on GitHub; CPU tests first; 10ep seed0
++    P0/P3 only; no 30ep/200ep authorization.** B's tests are executed on the
++    server CPU in this round; formal GPU experiments remain Controller-owned;
++    no 30ep/200ep requested.
++11. **Candidate at engineering-validation stage.** Delivered as
++    `IMPLEMENTATION_READY`; no GPU or gate claim.
++
++---
++
++## 8. Candidate card body marker
++
++`<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Repeated nonlinear boundary transport dilates stored old-class within-class covariance faster than between-class scatter, collapsing old-class SNR and thin-cell readout margins; a one-sided support SNR-preservation penalty comparing Cholesky-probe within-class dilation s_w,c to mapped-mean between-class dilation s_b during the boundary adapter refit should prevent excess relative dilation without changing the refit objective when no dilation occurs.", "falsifier": "Inert if c090_snr_events=0 on a cell; otherwise active telemetry with any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or c090_snr_ratio_mean never exceeding 1 (no relative dilation observed), or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"c090_snr_events": 1, "c090_snr_classes_sampled": 1}} -->`
+diff --git a/research/h6_autoresearch/variants/C090/scientific_fields.json b/research/h6_autoresearch/variants/C090/scientific_fields.json
+new file mode 100644
+index 00000000..ff6b6063
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C090/scientific_fields.json
+@@ -0,0 +1,32 @@
++{
++  "scientific_hypothesis": "Repeated nonlinear boundary transport in H6-AR dilates the stored old-class within-class covariance faster than the between-class scatter of class means, collapsing old-class SNR (C076 200ep: within-class scatter growth ~13x vs between-class ~1.6x, SNR 0.63 -> 0.19) and thin-cell readout margins. A one-sided, scale-free support SNR-preservation penalty added to the boundary adapter refit — comparing Cholesky-probe within-class covariance pushforward dilation s_w,c against mapped-mean between-class dilation s_b — prevents excess relative within-class dilation while leaving the parent refit objective unchanged when no relative dilation occurs.",
++  "mechanism_design": "New module src/approach/h6_c090_snr_transport.py: flag_enabled; deterministic antithetic probe_eps_bank (local generator seed 1993, no global RNG); rotating select_classes (at most 8 classes per batch, covering all classes); snr_penalty computing s_b from mapped stored class means and per-class s_w,c from per-probe ||A(mu_c + L_c eps) - A(mu_c)||^2 / ||L_c eps||^2 with L_c L_c^T = Sigma_c + jitter I, ratio r_c = s_w,c / s_b.detach(), one-sided penalty mean_c relu(log r_c)^2 weighted by current-task feature second moment and lambda_snr=0.5. Wiring: bicyc_lebt._adapt_unrouted_quadrature and _adapt_routed add the penalty before loss.backward() when the H6-AR flag use_support_snr_transport_refit is on, accumulate per-task stats, and emit h6_c090_snr_transport telemetry via _apg_emit; h6_invariant_ops appends the flag; glia61/config enables it on the stable H6-AR entry; no task index, class count, protocol literal, replay buffer, or cross-batch cache enters.",
++  "mathematical_derivation": "Let M=[mu_1;...;mu_C] be stored old-class means and Sigma_c their stored covariances. For boundary refit map A, define between-class scatter dilation s_b(A) = ||A(M) - mean_c A(M_c)||_F^2 / ||M - mean_c M_c||_F^2. With L_c the Cholesky factor of Sigma_c + (1e-4 mean(diag Sigma_c)+1e-8) I and antithetic probes eps_k ~ N(0,I), define per-class within-class dilation s_w,c(A) = (1/K) sum_k ||A(mu_c + L_c eps_k) - A(mu_c)||^2 / ||L_c eps_k||^2. The per-probe ratio is exactly 1 for identity A and exactly alpha^2 for global scale A(x)=alpha x, so s_w,c/s_b is invariant to global scaling and has no finite-probe bias on the no-dilation null. Penalty L_SNR = mean_c [max(0, log(s_w,c / max(s_b.detach(),eps)))]^2 is zero (value and gradient) whenever within-class dilation does not exceed the between-class reference; detaching s_b ensures the gradient only reduces excess within-class dilation. Refit loss L_total = L_parent + lambda_snr * mean(z_new^2).detach() * L_SNR with lambda_snr=0.5, so the weight is dimensionless relative to the MSE as feature norms grow. Cholesky/non-finite failures skip the penalty for that batch (fail-open, counted as skips).",
++  "predicted_effects": {
++    "P0": "On P0 (10 tasks x 10 classes, 9 boundaries, 190 batches/task at 10ep), the penalty activates whenever the boundary adapter dilates old-class within-class covariance faster than between-class scatter (c090_snr_ratio_max > 1); thin cells t5/t9 should not regress and terminal coverage should stay >= 8/10 with all three P0 signed deltas strictly positive; c090_snr_events > 0 on each cell.",
++    "P3": "On P3 (20 tasks x 5 classes, 19 boundaries, 90 batches/task at 10ep), twice as many transport hops compound per-hop dilation; the same dimensionless ratio rule applies without protocol literals. Prediction: c090_snr_ratio_mean/max reveal whether relative dilation occurs; late-chain thin cells t8/t13/t14/t19 should improve or be preserved and terminal coverage >= 16/20 with six strictly positive signed deltas.",
++    "long_horizon": "At 30ep/200ep the feature-variance weighting keeps the penalty in refit-MSE units while feature norms grow; the same rule should damp cumulative within-class scatter growth and SNR decay (C076: 13x vs 1.6x, SNR 0.63 -> 0.19) and improve terminal coverage stability. This is a prediction only; this manual round authorizes 10ep seed0 P0/P3 first and does not authorize 30ep/200ep."
++  },
++  "falsification_conditions": [
++    "Inert: c090_snr_events == 0 on a protocol cell (penalty never evaluated), so the hypothesis is untested.",
++    "Premise unsupported: active telemetry shows c090_snr_ratio_mean <= 1 on all refits (no relative within-class dilation observed), so the targeted pathology is absent.",
++    "Active but gate-failing: active telemetry (c090_snr_events > 0) yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage below 8/10 (P0) / 16/20 (P3).",
++    "Wrong-direction: active penalty with systematic thin-cell terminal regression (P0 t5/t9; P3 t8/t13/t14/t19) or acquisition loss.",
++    "Null violation: identity map or global scale map produces a non-zero penalty, or contraction produces a non-zero penalty in controlled tests."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Repeated nonlinear boundary transport dilates stored old-class within-class covariance faster than between-class scatter, collapsing old-class SNR and thin-cell readout margins; a one-sided support SNR-preservation penalty comparing Cholesky-probe within-class dilation s_w,c to mapped-mean between-class dilation s_b during the boundary adapter refit should prevent excess relative dilation without changing the refit objective when no dilation occurs.",
++    "falsifier": "Inert if c090_snr_events=0 on a cell; otherwise active telemetry with any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or c090_snr_ratio_mean never exceeding 1 (no relative dilation observed), or systematic thin-cell regression vs parent.",
++    "activation_counts": ["apg"],
++    "effect_counters": {"c090_snr_events": 1, "c090_snr_classes_sampled": 1}
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "Boundary transport maps A_g are fit on current-task pairs and extrapolated to stored old-class Gaussians without any constraint on local covariance dilation relative to between-class separation; C076 measured within-class scatter growth ~13x vs between-class ~1.6x and old-class SNR 0.63 -> 0.19 at 200ep, with thin-cell terminal coverage failures.",
++    "core_hypothesis": "A one-sided, scale-free support SNR-preservation penalty on the boundary adapter refit (within-class Cholesky-probe dilation s_w,c relative to mapped-mean between-class dilation s_b, s_b detached) prevents excess within-class covariance dilation and preserves old-class SNR, improving thin-cell coverage across protocols.",
++    "intervened_mechanism": "Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quadrature and _adapt_routed (added SPTR penalty before backward; old_means/old_covs and map A_g/raw adapter unchanged); new h6_c090_snr_transport.py; H6-AR flag use_support_snr_transport_refit.",
++    "key_math_change": "L_refit -> L_parent + lambda_snr * mean(z_new^2).detach() * mean_c relu(log(s_w,c / s_b.detach()))^2, s_w,c = mean_k ||A(mu_c+L_c eps_k)-A(mu_c)||^2 / ||L_c eps_k||^2, s_b = ||A(M)-mean A(M)||_F^2 / ||M-mean M||_F^2, lambda_snr=0.5, deterministic antithetic probes.",
++    "expected_path": "When transport dilates within-class covariance faster than between-class scatter (r_c>1), the penalty gradient reduces excess within-class dilation during refit -> lower cumulative covariance dilation / SNR decay -> wider old-class margins on thin cells -> coverage >= 8/10 (P0) and >= 16/20 (P3) with six positive deltas.",
++    "falsifying_prediction": "c090_snr_events=0 (inert); or active telemetry with any of six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or c090_snr_ratio_mean never > 1; or systematic thin-cell regression.",
++    "verification_result": "Engineering verification on server CPU (fresh exact-named dir /tmp/h6_c089_task_c090_r1, base a0337b1e git archive, 10 payload files, SHA256 mismatches 0, remote AST rc=0): tests/test_h6_c090_snr_transport.py 8/8 OK (rc=0: H6-AR flag/config, deterministic antithetic probe bank, rotating class selection, identity/global-scale null, anisotropic dilation penalty with non-zero gradient, one-sided contraction zero, invalid/Cholesky fail-open); 15 related regression modules 108 tests: 107 pass, 1 pre-existing test_h6_ar_foundation failure reproducing on pristine base (H6-AR whitened_centers_fisher vs QMC-GC-C003 efm_grad); remote dir cleaned rc=0. Formal 10ep seed0 P0/P3 Controller experiments pending; no 30ep/200ep authorization."
++  }
++}
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..b171f877 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -58,6 +58,7 @@ from approach import r346_capsule
+ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
++from approach import h6_c090_snr_transport
+ from approach import h6_affine_support
+ from approach import r358_diag
+ from approach import r359_state
+@@ -742,6 +743,12 @@ class Appr(OfficialAppr):
+         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+         old_means = self.means.clone()
+         old_covs = self.covs.clone()
++        _snr_on = h6_c090_snr_transport.flag_enabled(
++            getattr(getattr(self, "_h6_hooks", None), "cfg", None))
++        _snr_bank = None
++        _snr_stats = {"steps": 0, "events": 0, "skips": 0, "pen": 0.0,
++                      "ratio": 0.0, "ratio_max": 0.0, "sb": 0.0, "sw": 0.0,
++                      "classes": 0.0}
+         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+         if _cap is not None:
+             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
+@@ -796,12 +803,53 @@ class Appr(OfficialAppr):
+                 if _margin is not None:
+                     L_m, _mt = _margin.margin_loss(adapter)
+                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
++                if _snr_on:
++                    _snr_stats["steps"] += 1
++                    try:
++                        _n_old = int(old_means.shape[0])
++                        if _snr_bank is None or int(_snr_bank.shape[0]) != _n_old:
++                            _snr_bank = h6_c090_snr_transport.probe_eps_bank(
++                                _n_old, int(old_means.shape[1]), old_means.device)
++                        _idx = h6_c090_snr_transport.select_classes(
++                            _n_old, _snr_stats["steps"], old_means.device)
++                        _pen_loss, _st = h6_c090_snr_transport.snr_penalty(
++                            adapter, old_means, old_covs,
++                            z_new.detach().pow(2).mean(), _idx, _snr_bank)
++                        if _pen_loss is not None and _st.get("valid", 0.0) > 0.0:
++                            loss = loss + _pen_loss
++                            _snr_stats["events"] += 1
++                            _snr_stats["pen"] += _st["pen"]
++                            _snr_stats["ratio"] += _st["ratio_mean"]
++                            _snr_stats["ratio_max"] = max(_snr_stats["ratio_max"], _st["ratio_max"])
++                            _snr_stats["sb"] += _st["s_b"]
++                            _snr_stats["sw"] += _st["s_w_mean"]
++                            _snr_stats["classes"] = max(_snr_stats["classes"], _st["n_classes"])
++                        else:
++                            _snr_stats["skips"] += 1
++                    except Exception:
++                        _snr_stats["skips"] += 1
+                 loss.backward()
+                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
+                 optimizer.step()
+             lr_scheduler.step()
+             if epoch % 10 == 9:
+                 print(f"[adapt_distributions] epoch {epoch:03d}")
++        if _snr_on and getattr(self, "_apg_emit", None) is not None:
++            _ev = int(_snr_stats["events"])
++            self._apg_emit({
++                "event": "h6_c090_snr_transport",
++                "phase": "adapter_refit_end",
++                "task": int(t),
++                "c090_snr_steps": int(_snr_stats["steps"]),
++                "c090_snr_events": _ev,
++                "c090_snr_skips": int(_snr_stats["skips"]),
++                "c090_snr_pen_mean": float(_snr_stats["pen"] / _ev) if _ev else 0.0,
++                "c090_snr_ratio_mean": float(_snr_stats["ratio"] / _ev) if _ev else 0.0,
++                "c090_snr_ratio_max": float(_snr_stats["ratio_max"]),
++                "c090_snr_between_scale_mean": float(_snr_stats["sb"] / _ev) if _ev else 0.0,
++                "c090_snr_within_scale_mean": float(_snr_stats["sw"] / _ev) if _ev else 0.0,
++                "c090_snr_classes_sampled": float(_snr_stats["classes"]),
++            })
+         if _cap is not None:
+             _cap["tensors"]["adapter_state"] = {
+                 k: v.detach().to("cpu", dtype=torch.float32).clone()
+@@ -1249,6 +1297,12 @@ class Appr(OfficialAppr):
+             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
+             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
+         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
++        _snr_on = h6_c090_snr_transport.flag_enabled(
++            getattr(getattr(self, "_h6_hooks", None), "cfg", None))
++        _snr_bank = None
++        _snr_stats = {"steps": 0, "events": 0, "skips": 0, "pen": 0.0,
++                      "ratio": 0.0, "ratio_max": 0.0, "sb": 0.0, "sw": 0.0,
++                      "classes": 0.0}
+         sh = None
+         if ctl.shadow_enabled:
+             if ctl.shadow.get("uref_md5") is None:
+@@ -1442,6 +1496,31 @@ class Appr(OfficialAppr):
+                 if _margin is not None:
+                     L_m, _mt = _margin.margin_loss(A_g)
+                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
++                if _snr_on:
++                    _snr_stats["steps"] += 1
++                    try:
++                        _n_old = int(old_means.shape[0])
++                        if _snr_bank is None or int(_snr_bank.shape[0]) != _n_old:
++                            _snr_bank = h6_c090_snr_transport.probe_eps_bank(
++                                _n_old, int(old_means.shape[1]), old_means.device)
++                        _idx = h6_c090_snr_transport.select_classes(
++                            _n_old, _snr_stats["steps"], old_means.device)
++                        _pen_loss, _st = h6_c090_snr_transport.snr_penalty(
++                            A_g, old_means, old_covs,
++                            z_new.detach().pow(2).mean(), _idx, _snr_bank)
++                        if _pen_loss is not None and _st.get("valid", 0.0) > 0.0:
++                            loss = loss + _pen_loss
++                            _snr_stats["events"] += 1
++                            _snr_stats["pen"] += _st["pen"]
++                            _snr_stats["ratio"] += _st["ratio_mean"]
++                            _snr_stats["ratio_max"] = max(_snr_stats["ratio_max"], _st["ratio_max"])
++                            _snr_stats["sb"] += _st["s_b"]
++                            _snr_stats["sw"] += _st["s_w_mean"]
++                            _snr_stats["classes"] = max(_snr_stats["classes"], _st["n_classes"])
++                        else:
++                            _snr_stats["skips"] += 1
++                    except Exception:
++                        _snr_stats["skips"] += 1
+                 loss.backward()
+                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
+                 optimizer.step()
+@@ -1452,6 +1531,22 @@ class Appr(OfficialAppr):
+                 ctl._sh_cnt = 0
+             if epoch % 10 == 9:
+                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
++        if _snr_on and getattr(self, "_apg_emit", None) is not None:
++            _ev = int(_snr_stats["events"])
++            self._apg_emit({
++                "event": "h6_c090_snr_transport",
++                "phase": "adapter_refit_end",
++                "task": int(t),
++                "c090_snr_steps": int(_snr_stats["steps"]),
++                "c090_snr_events": _ev,
++                "c090_snr_skips": int(_snr_stats["skips"]),
++                "c090_snr_pen_mean": float(_snr_stats["pen"] / _ev) if _ev else 0.0,
++                "c090_snr_ratio_mean": float(_snr_stats["ratio"] / _ev) if _ev else 0.0,
++                "c090_snr_ratio_max": float(_snr_stats["ratio_max"]),
++                "c090_snr_between_scale_mean": float(_snr_stats["sb"] / _ev) if _ev else 0.0,
++                "c090_snr_within_scale_mean": float(_snr_stats["sw"] / _ev) if _ev else 0.0,
++                "c090_snr_classes_sampled": float(_snr_stats["classes"]),
++            })
+         if _cap is not None:
+             _cap["tensors"]["adapter_state"] = {
+                 k: v.detach().to("cpu", dtype=torch.float32).clone()
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..dbfc0e21 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_support_snr_transport_refit=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c090_snr_transport.py b/src/approach/h6_c090_snr_transport.py
+new file mode 100644
+index 00000000..817df28d
+--- /dev/null
++++ b/src/approach/h6_c090_snr_transport.py
+@@ -0,0 +1,168 @@
++"""C090 SPTR: support SNR-preserving boundary transport refit.
++
++Scientific object
++-----------------
++At every task boundary the stored old-class Gaussians are transported through
++the current-task adapter map ``A`` (``bicyc_lebt._adapt_routed`` after LEBT
++onset and ``_adapt_unrouted_quadrature`` before onset).  The adapter is fit on
++current-task image pairs ``(old_model(x), model(x))``; the stored old-class
++support lies off that paired support.  A nonlinear MLP extrapolated to the old
++Gaussians can stretch within-class directions much more than the class-mean
++separations: C076's 200ep diagnostics measured within-class scatter growth
++~13x against between-class scatter growth ~1.6x and an old-class
++between/within SNR fall from 0.63 to 0.19.
++
++The parent refit objective constrains neither the local covariance dilation nor
++its ratio to the between-class scale.  SPTR adds one scale-free, one-sided
++support SNR-preservation penalty to the refit loss:
++
++    s_b(A)   = ||A(M) - mean_c A(M_c)||_F^2 / ||M - mean_c M_c||_F^2
++    s_w,c(A) = mean_k ||A(mu_c + L_c eps_k) - A(mu_c)||^2 / ||L_c eps_k||^2
++    r_c      = s_w,c(A) / s_b(A)                (s_b detached as the reference)
++    L_SNR    = mean_c [ relu(log r_c) ]^2
++
++where ``M`` are the stored old-class means and ``L_c L_c^T = Sigma_c + jitter I``
++is the Cholesky factor of each stored old-class covariance.  The expectation is
++estimated with deterministic antithetic Gaussian probes drawn from a local
++fixed-seed generator (no global RNG consumption, no exemplar replay).  The
++penalty is zero (value and gradient) whenever within-class covariance does not
++dilate faster than the between-class scale, and its gradient only reduces
++excess within-class dilation because ``s_b`` is detached.  The penalty is
++weighted by the current-task feature second moment (per-coordinate variance)
++so its strength is dimensionless relative to the refit MSE as feature norms
++grow.  It is computed from stored Gaussians available at the boundary and
++affects only the current boundary refit; no cross-batch cache or versioned
++window state is introduced.
++"""
++from __future__ import annotations
++
++import math
++import os
++from typing import Dict, Optional, Tuple
++
++import torch
++import torch.nn.functional as F
++
++ENV_KILL = "GLIA_H6_C090_SNR_TRANSPORT"
++LAMBDA_SNR = 0.5
++PROBE_PAIRS = 4
++MAX_CLASSES_PER_BATCH = 8
++PROBE_SEED = 1993
++JITTER_REL = 1e-4
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the flag and env allows it."""
++    if str(os.environ.get(ENV_KILL, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_support_snr_transport_refit", False))
++
++
++@torch.no_grad()
++def probe_eps_bank(n_classes: int, dim: int, device) -> torch.Tensor:
++    """Deterministic antithetic standard-normal probes [C, 2*P, S]."""
++    n_classes = int(n_classes)
++    dim = int(dim)
++    if n_classes < 1 or dim < 1:
++        raise ValueError("n_classes and dim must be positive")
++    gen = torch.Generator()
++    gen.manual_seed(PROBE_SEED)
++    half = torch.randn((n_classes, PROBE_PAIRS, dim), generator=gen, dtype=torch.float32)
++    bank = torch.cat([half, -half], dim=1)
++    return bank.to(device=device, dtype=torch.float32)
++
++
++def select_classes(n_classes: int, step: int, device) -> torch.Tensor:
++    """Deterministic rotating subset of at most MAX_CLASSES_PER_BATCH classes."""
++    n_classes = int(n_classes)
++    k = max(1, min(MAX_CLASSES_PER_BATCH, n_classes))
++    offset = (int(step) * MAX_CLASSES_PER_BATCH) % n_classes
++    return ((torch.arange(k, device=device) + offset) % n_classes).long()
++
++
++def snr_penalty(
++    map_fn,
++    old_means: torch.Tensor,
++    old_covs: torch.Tensor,
++    feature_var: torch.Tensor,
++    class_indices: torch.Tensor,
++    eps_bank: torch.Tensor,
++    lambda_snr: float = LAMBDA_SNR,
++) -> Tuple[Optional[torch.Tensor], Dict[str, float]]:
++    """Return (penalty_loss, stats).  Returns (None, stats) on invalid input.
++
++    ``map_fn`` is the boundary transport map (raw adapter or the P_A-routed
++    ``A_g`` wrapper).  ``old_means`` [C,S] and ``old_covs`` [C,S,S] are the
++    stored pre-boundary Gaussians.  ``feature_var`` is the detached
++    per-coordinate second moment of the current-task target features.
++    """
++    stats: Dict[str, float] = {
++        "valid": 0.0, "n_classes": 0.0, "s_b": 0.0, "s_w_mean": 0.0,
++        "ratio_mean": 0.0, "ratio_max": 0.0, "pen": 0.0,
++    }
++    means = old_means.detach().float()
++    covs = old_covs.detach().float()
++    if means.ndim != 2 or covs.ndim != 3 or means.shape[0] < 2:
++        return None, stats
++    if covs.shape[0] < means.shape[0] or covs.shape[1:] != (means.shape[1], means.shape[1]):
++        return None, stats
++    if not (torch.isfinite(means).all() and torch.isfinite(covs).all()):
++        return None, stats
++    S = int(means.shape[1])
++    C = int(means.shape[0])
++    idx = class_indices.to(device=means.device, dtype=torch.long)
++    if idx.numel() == 0 or int(idx.min()) < 0 or int(idx.max()) >= C:
++        return None, stats
++
++    mapped_means = map_fn(means)
++    mc = means - means.mean(dim=0, keepdim=True)
++    yc = mapped_means - mapped_means.mean(dim=0, keepdim=True)
++    den_b = mc.pow(2).sum().clamp_min(1e-12)
++    s_b = yc.pow(2).sum() / den_b
++    if not bool(torch.isfinite(s_b).all()):
++        return None, stats
++
++    mu = means[idx]
++    cov = covs[idx]
++    cov = 0.5 * (cov + cov.transpose(1, 2))
++    diag = torch.diagonal(cov, dim1=1, dim2=2)
++    jitter = (JITTER_REL * diag.mean(dim=1, keepdim=True).clamp_min(1e-8) + 1e-8)
++    eye = torch.eye(S, device=cov.device, dtype=cov.dtype).unsqueeze(0)
++    try:
++        chol = torch.linalg.cholesky(cov + jitter.unsqueeze(-1) * eye)
++    except Exception:
++        return None, stats
++
++    eps = eps_bank[idx].to(device=means.device, dtype=torch.float32)
++    src = torch.einsum("kps,kts->kpt", eps, chol)          # [k, 2P, S]
++    K = int(src.shape[1])
++    probes = (mu.unsqueeze(1) + src).reshape(-1, S)
++    mapped_probes = map_fn(probes).reshape(idx.numel(), K, S)
++    y0 = mapped_means[idx]
++    delta = mapped_probes - y0.unsqueeze(1)
++    # Per-probe ratio ||delta||^2 / ||src||^2 is exactly 1 for the identity map
++    # and exactly c^2 for a global scale c (cancelled by s_b), so the estimator
++    # has no finite-probe bias on the no-dilation null hypothesis.
++    src_sq = src.pow(2).sum(dim=-1).clamp_min(1e-8)
++    delta_sq = delta.pow(2).sum(dim=-1)
++    s_w = (delta_sq / src_sq).mean(dim=1)                  # [k]
++    s_b_ref = s_b.detach().clamp_min(1e-12)
++    ratio = s_w / s_b_ref
++    if not bool(torch.isfinite(ratio).all()):
++        return None, stats
++    log_r = torch.log(ratio.clamp_min(1e-12))
++    pen_vec = F.relu(log_r).pow(2)
++    pen = pen_vec.mean()
++    if not bool(torch.isfinite(pen).all()):
++        return None, stats
++    loss = float(lambda_snr) * feature_var.detach().float() * pen
++    stats.update({
++        "valid": 1.0,
++        "n_classes": float(idx.numel()),
++        "s_b": float(s_b.detach()),
++        "s_w_mean": float(s_w.detach().mean()),
++        "ratio_mean": float(ratio.detach().mean()),
++        "ratio_max": float(ratio.detach().max()),
++        "pen": float(pen.detach()),
++    })
++    return loss, stats
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..f58bd64e 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,13 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C090 SPTR: one-sided support SNR-preservation penalty on the boundary
++    # adapter refit.  Estimates within-class covariance dilation s_w,c via
++    # Cholesky Gaussian probes and between-class scatter dilation s_b via the
++    # mapped stored class means, and penalizes relu(log(s_w,c / s_b))^2.
++    # Appended last to preserve positional dataclass layout.
++    use_support_snr_transport_refit: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c090_snr_transport.py b/tests/test_h6_c090_snr_transport.py
+new file mode 100644
+index 00000000..34817098
+--- /dev/null
++++ b/tests/test_h6_c090_snr_transport.py
+@@ -0,0 +1,125 @@
++"""C090 SPTR: support SNR-preserving boundary transport refit tests."""
++import os
++import sys
++import unittest
++
++import torch
++
++sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
++from approach import h6_c090_snr_transport as sptr
++from approach.glia61.config import candidate_h6_config
++
++
++class TestSPTRFlagAndConfig(unittest.TestCase):
++    def test_flag_enabled_on_h6_ar_only(self):
++        cfg = candidate_h6_config("H6-AR")
++        self.assertTrue(bool(getattr(cfg, "use_support_snr_transport_refit", False)))
++        self.assertTrue(sptr.flag_enabled(cfg))
++        self.assertFalse(sptr.flag_enabled(None))
++        old = os.environ.get(sptr.ENV_KILL)
++        try:
++            os.environ[sptr.ENV_KILL] = "0"
++            self.assertFalse(sptr.flag_enabled(cfg))
++        finally:
++            if old is None:
++                os.environ.pop(sptr.ENV_KILL, None)
++            else:
++                os.environ[sptr.ENV_KILL] = old
++
++
++class TestSPTRProbes(unittest.TestCase):
++    def test_probe_bank_deterministic_and_antithetic(self):
++        a = sptr.probe_eps_bank(5, 8, torch.device("cpu"))
++        b = sptr.probe_eps_bank(5, 8, torch.device("cpu"))
++        self.assertEqual(tuple(a.shape), (5, 2 * sptr.PROBE_PAIRS, 8))
++        self.assertTrue(torch.equal(a, b))
++        self.assertTrue(torch.allclose(a[:, 0], -a[:, sptr.PROBE_PAIRS]))
++        self.assertTrue(torch.allclose(a[:, 1], -a[:, sptr.PROBE_PAIRS + 1]))
++
++    def test_select_classes_rotates_and_stays_in_range(self):
++        seen = set()
++        for step in range(12):
++            idx = sptr.select_classes(20, step, torch.device("cpu"))
++            self.assertLessEqual(int(idx.numel()), sptr.MAX_CLASSES_PER_BATCH)
++            self.assertGreaterEqual(int(idx.min()), 0)
++            self.assertLess(int(idx.max()), 20)
++            seen.update(int(x) for x in idx.tolist())
++        self.assertEqual(seen, set(range(20)))
++
++
++def _toy_gaussians(n_classes=6, dim=8):
++    torch.manual_seed(0)
++    means = torch.zeros(n_classes, dim)
++    means[:, 0] = torch.linspace(-4.0, 4.0, n_classes)
++    means[:, 1] = torch.linspace(1.0, -1.0, n_classes)
++    covs = torch.eye(dim).unsqueeze(0).repeat(n_classes, 1, 1) * 0.25
++    return means, covs
++
++
++class TestSPTRPenalty(unittest.TestCase):
++    def _run(self, map_fn, means, covs, classes=(0, 1, 2)):
++        bank = sptr.probe_eps_bank(means.shape[0], means.shape[1], means.device)
++        idx = torch.tensor(list(classes), dtype=torch.long)
++        return sptr.snr_penalty(map_fn, means, covs, torch.tensor(2.0), idx, bank)
++
++    def test_identity_map_is_inert(self):
++        means, covs = _toy_gaussians()
++        loss, st = self._run(lambda x: x, means, covs)
++        self.assertIsNotNone(loss)
++        self.assertAlmostEqual(float(loss), 0.0, places=8)
++        self.assertAlmostEqual(st["ratio_mean"], 1.0, places=5)
++        self.assertEqual(st["valid"], 1.0)
++
++    def test_global_scale_is_ratio_invariant(self):
++        means, covs = _toy_gaussians()
++        loss, st = self._run(lambda x: 2.5 * x, means, covs)
++        self.assertIsNotNone(loss)
++        self.assertAlmostEqual(float(loss), 0.0, places=6)
++        self.assertAlmostEqual(st["ratio_mean"], 1.0, places=4)
++
++    def test_within_class_dilation_triggers_penalty_and_gradient(self):
++        means, covs = _toy_gaussians()
++        # Stretch off-separation coordinates (dims 2..) 3x, keep dim 0/1 scale.
++        scale = torch.ones(8)
++        scale[2:] = 3.0
++        w = torch.nn.Parameter(torch.diag(scale))
++        loss, st = self._run(lambda x: x @ w, means, covs)
++        self.assertIsNotNone(loss)
++        self.assertGreater(float(loss), 0.0)
++        self.assertGreater(st["ratio_mean"], 1.0)
++        loss.backward()
++        self.assertIsNotNone(w.grad)
++        self.assertGreater(float(w.grad.abs().sum()), 0.0)
++
++    def test_contraction_is_one_sided_zero(self):
++        means, covs = _toy_gaussians()
++        scale = torch.ones(8)
++        scale[2:] = 0.5
++        w = torch.nn.Parameter(torch.diag(scale))
++        loss, st = self._run(lambda x: x @ w, means, covs)
++        self.assertIsNotNone(loss)
++        self.assertAlmostEqual(float(loss), 0.0, places=8)
++        self.assertLess(st["ratio_mean"], 1.0)
++
++    def test_invalid_inputs_fail_open(self):
++        means, covs = _toy_gaussians()
++        bank = sptr.probe_eps_bank(6, 8, torch.device("cpu"))
++        idx = torch.tensor([0, 1], dtype=torch.long)
++        loss, st = sptr.snr_penalty(lambda x: x, means[:1], covs[:1], torch.tensor(1.0), idx, bank)
++        self.assertIsNone(loss)
++        self.assertEqual(st["valid"], 0.0)
++        bad = covs.clone()
++        bad[0, 0, 0] = float("nan")
++        loss2, st2 = sptr.snr_penalty(lambda x: x, means, bad, torch.tensor(1.0), idx, bank)
++        self.assertIsNone(loss2)
++        self.assertEqual(st2["valid"], 0.0)
++        # Non-PD covariance fails closed to None instead of raising.
++        bad2 = covs.clone()
++        bad2[0] = -torch.eye(8)
++        loss3, st3 = sptr.snr_penalty(lambda x: x, means, bad2, torch.tensor(1.0), idx, bank)
++        self.assertIsNone(loss3)
++        self.assertEqual(st3["valid"], 0.0)
++
++
++if __name__ == "__main__":
++    unittest.main()

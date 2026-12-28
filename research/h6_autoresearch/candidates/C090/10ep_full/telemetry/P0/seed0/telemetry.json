@@ -1,0 +1,860 @@
+{
+  "records": [
+    {
+      "cov_max_cond": 974.443603515625,
+      "cov_median_cond": 340.2830505371094,
+      "feature_effective_rank": 8.825982093811035,
+      "num_seen_classes": 10,
+      "operator_ad_cond": 11406.904296875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 974.443603515625,
+      "cov_median_cond": 340.2830505371094,
+      "feature_effective_rank": 9.022207260131836,
+      "num_seen_classes": 10,
+      "operator_ad_cond": 11406.904296875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 2805.90673828125,
+      "cov_median_cond": 475.7521667480469,
+      "feature_effective_rank": 10.166419982910156,
+      "num_seen_classes": 20,
+      "operator_ad_cond": 72199.8671875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 2805.90673828125,
+      "cov_median_cond": 475.7521667480469,
+      "feature_effective_rank": 9.613265991210938,
+      "num_seen_classes": 20,
+      "operator_ad_cond": 72199.8671875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 2805.90673828125,
+      "cov_median_cond": 475.7521667480469,
+      "feature_effective_rank": 7.164825439453125,
+      "num_seen_classes": 20,
+      "operator_ad_cond": 72199.8671875,
+      "recency_logit_gap": 129.06784057617188,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 2805.90673828125,
+      "cov_median_cond": 475.7521667480469,
+      "feature_effective_rank": 7.164825439453125,
+      "num_seen_classes": 20,
+      "operator_ad_cond": 72199.8671875,
+      "recency_logit_gap": 129.06784057617188,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 10.045385360717773,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 9.611784934997559,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 7.784938335418701,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 269.1181640625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 7.784938335418701,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 269.1181640625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 7.784938335418701,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 268.9476318359375,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 7018.75634765625,
+      "cov_median_cond": 750.9920654296875,
+      "feature_effective_rank": 7.784938335418701,
+      "num_seen_classes": 30,
+      "operator_ad_cond": 25011.591796875,
+      "recency_logit_gap": 268.9476318359375,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 9.91185188293457,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 10.029006958007812,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 348.23577880859375,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 348.23577880859375,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 348.23577880859375,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 348.23577880859375,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 346.506103515625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 9936.9736328125,
+      "cov_median_cond": 997.1357421875,
+      "feature_effective_rank": 8.142594337463379,
+      "num_seen_classes": 40,
+      "operator_ad_cond": 3814704.75,
+      "recency_logit_gap": 346.506103515625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 9.72572135925293,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 9.893669128417969,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.17303466796875,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.07830810546875,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 8.351533889770508,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 14899.1708984375,
+      "recency_logit_gap": 368.07830810546875,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 13793.388671875,
+      "cov_median_cond": 1276.801025390625,
+      "feature_effective_rank": 5.123789310455322,
+      "num_seen_classes": 50,
+      "operator_ad_cond": 1.0,
+      "recency_logit_gap": 0.0,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 10.905233383178711,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 10.534449577331543,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 8.799695014953613,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 38043.81640625,
+      "recency_logit_gap": 562.761962890625,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 19563.724609375,
+      "cov_median_cond": 1957.05126953125,
+      "feature_effective_rank": 5.1919450759887695,
+      "num_seen_classes": 60,
+      "operator_ad_cond": 1.0,
+      "recency_logit_gap": 0.0,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 11.400550842285156,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 10.728489875793457,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 818.4539184570312,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 816.661376953125,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 8.913956642150879,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 10144.0625,
+      "recency_logit_gap": 816.661376953125,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 24599.078125,
+      "cov_median_cond": 2774.292724609375,
+      "feature_effective_rank": 5.518024921417236,
+      "num_seen_classes": 70,
+      "operator_ad_cond": 1.0,
+      "recency_logit_gap": 0.0,
+      "task_id": 7
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 11.191222190856934,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 11.827320098876953,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.9153442382812,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.89599609375,
+      "task_id": 7
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 9.657721519470215,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 430383.0625,
+      "recency_logit_gap": 993.89599609375,
+      "task_id": 7
+    },
+    {
+      "cov_max_cond": 22163.88671875,
+      "cov_median_cond": 2889.849365234375,
+      "feature_effective_rank": 6.7054243087768555,
+      "num_seen_classes": 80,
+      "operator_ad_cond": 1.0,
+      "recency_logit_gap": 0.0,
+      "task_id": 8
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 12.412320137023926,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 12.095784187316895,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 0.0,
+      "task_id": 0
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 1
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 2
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 3
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 4
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 5
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 6
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 7
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.441650390625,
+      "task_id": 7
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.1788330078125,
+      "task_id": 8
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 9.66592788696289,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 136438.734375,
+      "recency_logit_gap": 1082.1788330078125,
+      "task_id": 8
+    },
+    {
+      "cov_max_cond": 23967.12890625,
+      "cov_median_cond": 3336.128173828125,
+      "feature_effective_rank": 6.983527183532715,
+      "num_seen_classes": 90,
+      "operator_ad_cond": 1.0,
+      "recency_logit_gap": 0.0,
+      "task_id": 9
+    }
+  ],
+  "variant": "H6-AR"
+}

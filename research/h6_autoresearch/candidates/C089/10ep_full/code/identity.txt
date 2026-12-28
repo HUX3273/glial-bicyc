@@ -1,0 +1,9 @@
+candidate_id: C089
+candidate_sha: 909cf745dcc33c2a9a4084f6e9296bb8431f8923
+base_sha: a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9
+branch: ar/C089-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C089-10ep
+Full code tree archive: C089_code_and_docs.tar.gz
+Exact diff vs base: C089_vs_base_a0337b1e.patch
+Scientific-only diff (src/approach + tests + research/h6_autoresearch): C089_scientific_only.patch
+Kind: RGC-APG-version-bound (Brain design port, manual MR-20261228T064421Z-c19005 Candidate A)

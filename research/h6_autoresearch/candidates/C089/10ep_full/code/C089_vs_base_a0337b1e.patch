@@ -1,0 +1,1865 @@
+diff --git a/fsccl74/run_h6_reset.py b/fsccl74/run_h6_reset.py
+index c1334a72..6e34ba00 100644
+--- a/fsccl74/run_h6_reset.py
++++ b/fsccl74/run_h6_reset.py
+@@ -342,7 +342,7 @@ def main() -> int:
+     os.environ["GLIA_H6_ASP_GEOMETRY"] = str(args.asp_geometry)
+     os.environ["GLIA_H6_A_RMAR"] = str(args.a_rmar)
+     _r341_variant = str(args.h6_variant).strip() or "legacy"
+-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR") or str(args.margin_arm) != "off":
++    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "RGC-APG") or str(args.margin_arm) != "off":
+         # PGQ Sobol seed is derived ONLY from the run seed and feature dimension;
+         # never from task index / protocol / class age / future information.
+         os.environ["GLIA_H6_RUN_SEED"] = str(int(args.seed))
+@@ -401,7 +401,7 @@ def main() -> int:
+         os.environ["GLIA_H6_ASP_DIAG_PATH"] = str(diag_root / f"asp_s{args.seed}.jsonl")
+     if str(args.a_rmar) == "on":
+         os.environ["GLIA_H6_A_RMAR_DIAG_PATH"] = str(diag_root / f"rmar_s{args.seed}.jsonl")
+-    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR"):
++    if _r341_variant in ("PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "RGC-APG"):
+         os.environ["GLIA_PGQ_DIAG_PATH"] = str(diag_root / f"pgq_s{args.seed}.jsonl")
+         os.environ["GLIA_PGQ_EVAL_DIAG_PATH"] = str(diag_root / f"pgq_eval_s{args.seed}.jsonl")
+     approach = "bicyc_lebt_apg"
+diff --git a/research/h6_autoresearch/candidate_cards/C089-impl.md b/research/h6_autoresearch/candidate_cards/C089-impl.md
+new file mode 100644
+index 00000000..c6c81945
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C089-impl.md
+@@ -0,0 +1,61 @@
++# C089 — RGC-APG (Version-Bound) Implementation Card
++
++- **candidate_id**: `C089` (variant_key **A**, `variant_worktrees[0]`)
++- **base commit**: `a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9` (parent lineage C074 `3e2b5361`; source tree identical to C074, harness synced)
++- **kind**: evolve (failed reference C087; sibling C088; parent C074)
++- **manual research**: `MR-20261228T064421Z-c19005` (binding)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++H6-AR's APG plastic-channel operator `P_t` protects old-class directions but
++cannot distinguish reliable current-task discriminative directions from noisy
++or weakly supported ones; it attenuates the CE+AC feature gradient on
++directions the current task still needs (C076: CE retention ~85% vs KD 100%,
++CE/KD ratio falling to ~0.86 late in P3). RGC-APG estimates split-half
++current-task Fisher bases over a 10-step window, measures their principal-angle
++consensus `D`, and applies a trace-normalized within-class metric `H` only on
++the residual `R = I - D`, scaled by the reliability mass `gamma`. Every batch
++composes the **live** parent `P_t` with the immutable window metric:
++`C_t = H^{1/2} P_t H^{1/2}`. Window version and batch snapshot ID are separate
++clocks; version/tensor mismatches fail closed before backward.
++
++## Code changes
++
++- `src/approach/h6_rgc_apg.py` (new): `RGCSnapshot`, `build_snapshot`,
++  `RGCTracker` (10-step window, monotonic version, task reset), `bind_parent`,
++  `_RGCGradient`, `route_gradient_snapshot`.
++- `src/approach/bicyc_apg.py`: `_route_gradient` extension point; `_route_features`
++  uses it for CE/AC; `_apg_batch_record` copies `rgc_*` probe fields;
++  `train_backbone` calls `_rgc_after_optimizer_step` only after
++  `optimizer.step()` and `self._apg.form(...)`; emits per-batch records while
++  tracker active.
++- `src/approach/bicyc_lebt_apg.py`: creates `RGCTracker` when
++  `use_rgc_apg_version_bound` or alias `RGC-APG`; `_current_parent_operator`
++  keeps the complete H6 parent; `_current_operator` rebinds live parent per
++  batch; `_route_gradient` verifies snapshot version/tensor and routes through
++  one immutable snapshot; `_rgc_after_optimizer_step` observes after
++  optimizer/APG update; `h6_rgc_*` telemetry.
++- `src/approach/glia61/config.py`: `H6-AR` entry enables
++  `use_rgc_apg_version_bound=True` (official stable `candidate_variant`);
++  `RGC-APG` kept as identical alias; `candidate_h6_config_ids()` includes it.
++- `src/approach/h6_invariant_ops.py`: appended-last flag
++  `use_rgc_apg_version_bound: bool = False`.
++- `src/approach/pgq_state.py`: registers `RGC-APG` in `VARIANT_TO_MODE`.
++- `src/approach/bicyc_lebt.py`, `src/approach/lebt_controller.py`,
++  `fsccl74/run_h6_reset.py`: H6-AR-only guard parity for the `RGC-APG` alias.
++- `tests/test_h6_rgc_apg.py` (new): algebra, cadence, task reset, live-parent
++  rebind, exact autograd, production override, fail-closed mismatch, H6-AR
++  flag and PGQ registration.
++
++## Manual requirements
++
++All 11 points of `MR-20261228T064421Z-c19005` are addressed in
++`research/h6_autoresearch/variants/C089/research_spec.md` §7 and
++`research_evidence.md` §1. One interface conflict is resolved explicitly:
++the manual's `GLIA_H6_VARIANT=RGC-APG` launch would not activate under the
++official `candidate_variant=H6-AR`; the mechanism is therefore enabled on the
++`H6-AR` entry (with `RGC-APG` alias identical). CPU tests are executed in
++this round; no 30ep/200ep run is requested.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; a split-half Fisher principal-angle reliability gate D with complementary within-class metric H on R=I-D, composed per batch as C_t=H^{1/2}P_tH^{1/2}, restores conditioned plastic updates on the residual while leaving the parent untouched on reliable directions.", "falsifier": "Inert if rgc_version=0 or rgc_bound_batches=0 on a cell; otherwise any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or any rgc_version_mismatches > 0 / routed tensor mismatch, or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"rgc_bound_batches": 1, "rgc_version": 1}} -->
+diff --git a/research/h6_autoresearch/variants/C089/research_evidence.md b/research/h6_autoresearch/variants/C089/research_evidence.md
+new file mode 100644
+index 00000000..427c25d8
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C089/research_evidence.md
+@@ -0,0 +1,179 @@
++# C089 — RGC-APG version-bound research evidence
++
++## 0. Startup Read Manifest (actual reads only)
++
++| # | Path / ref | Blob / version | Category | Complete? | Use |
++|---|---|---|---|---|---|
++| 1 | `session_agent.py list` output for `evolve_C089_01_14c29a5c` | task JSON generation 2 -> claimed generation 3; `manual_research.request_id=MR-20261228T064421Z-c19005`, `created_utc=2026-12-28T06:44:21Z` | constraints / task contract | yes | gates, output_schema, variant mapping, manual research |
++| 2 | `autoresearch-lifecycle/memory_snapshots/ms_84237648e90acebc/RESEARCH_CONSTITUTION.md` | snapshot `ms_84237648e90acebc` | constraints | yes (39 lines) | immutable rules, seeds, gates |
++| 3 | `.../ms_84237648e90acebc/H6_CURRENT_ARCHITECTURE.md` | same snapshot | source navigation | yes (48 lines) | module map, pitfalls |
++| 4 | `.../ms_84237648e90acebc/RESEARCH_KNOWLEDGE.md` | `frontier_sha256=32f57d2f...a835`; claim check `stale=false`, live matches pinned | historical hypotheses | yes (112 lines; frontier block compacted in snapshot) | C074/C076/C082/C083/C084/C085/C086/C087/C088 context |
++| 5 | `.../ms_84237648e90acebc/knowledge_archive/C074.md` | C074 design + 30ep + 200ep postmortems | historical evidence | yes | parent results, thin cells, 200ep collapse |
++| 6 | `.../ms_84237648e90acebc/knowledge_archive/C087.md` | C087 design record | historical hypotheses | yes | AR-APG hypothesis/do-not-repeat |
++| 7 | `.../ms_84237648e90acebc/knowledge_archive/C088.md` | C088 design record | historical hypotheses | yes | AQW sibling |
++| 8 | `.../ms_84237648e90acebc/knowledge_archive/C046.md` | C046 design record | historical hypotheses | partial (lines 1-26) | readout precision-trace precedent |
++| 9 | `.../ms_84237648e90acebc/mechanism_fingerprints.json` | 90 entries | historical hypotheses | partial (C020-C088 summary via script) | mechanism-level dedup |
++| 10 | `.../ms_84237648e90acebc/CANDIDATE_HISTORY.md` | snapshot | historical index | partial (grep only; not full read) | keyword search only |
++| 11 | `glial-bicyc/autoresearch-lifecycle/verify/17520ad75308/result.json` and `report.md` | C087 sha `17520ad75308...` | raw gate evidence | yes | C087 six deltas, per-task terminal deltas, coverage |
++| 12 | `glial-bicyc/autoresearch-lifecycle/verify/3e2b536147e6/result.json` | C074 sha `3e2b5361...` | raw gate evidence | yes | C074 10ep per-task terminal deltas |
++| 13 | worktree `src/approach/bicyc_lebt_apg.py` | base `a0337b1e` | source | yes (703 lines) | parent operator, hooks, config wiring |
++| 14 | worktree `src/approach/bicyc_apg.py` | base `a0337b1e` | source | partial (93-629, 815-1102) | routing, APG form, train loop order |
++| 15 | worktree `src/approach/bicyc_lebt.py` | base `a0337b1e` | source | partial (560-959, 1024-1643, 1644-1756) | LEBT losses, adapter refit, readout |
++| 16 | worktree `src/approach/bicyc.py` | base `a0337b1e` | source | partial (1-80, 300-658, 660-781) | loss_ac, CE, readout, prototype creation |
++| 17 | worktree `src/approach/glia61/config.py` | base `a0337b1e` | source | yes (379 lines) | FROZEN_H6_EFF, H6-AR entry, candidate ids |
++| 18 | worktree `src/approach/h6_c074_ttfc.py` | base `a0337b1e` | source | yes (157 lines) | TTFC readout |
++| 19 | worktree `src/approach/h6_invariant_ops.py` | base `a0337b1e` | source | partial (1-175, 547-760, 1040-1090, 1101-1169) | config flags, basis construction, support confidence |
++| 20 | worktree `src/approach/lebt_controller.py` | base `a0337b1e` | source | partial (779-1010 + grep) | basis build, masks, P_A/P_D |
++| 21 | worktree `src/approach/apg_geometry.py` | base `a0337b1e` | source | yes (477 lines) | APG operator `(I+beta K)^-1/2 + free_gain F` |
++| 22 | worktree `src/approach/h6_affine_support.py` | base `a0337b1e` | source | yes (65 lines) | affine support anchor |
++| 23 | worktree `fsccl74/run_h6_reset.py` | base `a0337b1e` | source | partial (1-150, 150-240, 380-460) | runner flags, H6-AR variant, eval patch |
++| 24 | worktree `tools/autoresearch/identity_pins.json` | base `a0337b1e` | constraints | yes | protected files list |
++| 25 | `_controller_wt/tools/autoresearch/remote_runner.py` | `524f0a70...` | harness contract | partial (300-360) | diag_counts aggregation rules |
++| 26 | `_controller_wt/tools/autoresearch/lifecycle.py` | `a92f7bb...` | harness contract | partial (1730-1810) | H6_MECHANISM_EVIDENCE normalization |
++| 27 | `_controller_wt/tools/autoresearch/h6_rules.py` | `da08d739...` | harness contract | partial (coverage/gate lines) | gate rule details |
++| 28 | `_controller_wt/tools/autoresearch/h6_guard.py` | harness | constraints | partial (20-70) | forbidden patterns |
++| 29 | GitHub `candidate/RGC-APG-version-bound` fetched into `_rgc_remote.git` | HEAD `7ba9d087eb69404c4f41c34c71529f1f07980935`; impl `2d73eb69a60adb005b8932769eff60fc3790065a`; parent `3e2b5361` | user-provided implementation | yes for `research/analysis/RGC_APG_IMPLEMENTATION_AUDIT.md`, `src/approach/h6_rgc_apg.py`, `tests/test_h6_rgc_apg.py`, diff of 4 src files | ported onto base; audit doc not copied (outside mutable scope) |
++| 30 | `_rgc_audit.md`, `_rgc_h6_rgc_apg.py`, `_rgc_test.py`, `_rgc_src.diff` (local extracts) | from ref `refs/heads/rgc` | source/audit | yes | ported and reviewed |
++
++**Missing / not fully read / caveats.**
++- `.../directions/F_OPEN_DIRECTION.md` and `task.long_horizon_brief_path` were not read (open-direction task; no fixed direction needed).
++- `candidate_history.json` was not parsed directly; `CANDIDATE_HISTORY.md` was only keyword-grepped, not fully read.
++- `RESEARCH_KNOWLEDGE.md` frontier block in the snapshot is compacted; `mechanism_fingerprints.json` is the fuller index. `task.memory_freshness.stale=false` and live frontier/knowledge hashes matched the pinned snapshot at claim (`live_frontier_sha256 == pinned_frontier_sha256 == 32f57d2f...a835`), so the snapshot was current at claim time, but this is still a curated memory view and not a complete search of all evidence.
++- `_rgc_remote.git` was fetched read-only; no Worker push to GitHub occurred.
++- `research/analysis/RGC_APG_IMPLEMENTATION_AUDIT.md` from the user branch was not copied into the worktree because `research/analysis/` is outside the allowed mutable scope (`src/approach/`, `tests/`, `research/h6_autoresearch/`, `fsccl74/run_h6_reset.py`); its technical content is captured in this file and `research_spec.md`.
++
++---
++
++## 1. Manual research requirements (`MR-20261228T064421Z-c19005`) — point-by-point response
++
++1. **Window version vs APG parent version must not be conflated; no permanent
++   cache of the window-install parent.** `RGCTracker` installs only immutable
++   `(H,D,M,gamma)` + `version`; every batch calls `bind_parent` with the live
++   `P_t` from `_current_parent_operator`; the install-time parent is only used
++   for the initial SPD/symmetry check in `build_snapshot` and is recomputed per
++   batch in `_current_operator`. Response recorded in `research_spec.md` §7.1.
++2. **Window update only produces immutable `(H,D,M,gamma)` and
++   `tracker_version`.** `RGCSnapshot` is a frozen dataclass; arrays
++   `writeable=False`; telemetry `MappingProxyType`; version increments only on
++   successful full-window install. §7.2.
++3. **Per-batch live parent `P_t` and `H^{1/2} P_t H^{1/2}`.** Implemented in
++   `bicyc_lebt_apg._current_parent_operator` + `_current_operator` +
++   `h6_rgc_apg.bind_parent`; test `test_current_operator_rebinds_live_parent_each_batch`
++   verifies different live parents give different composed matrices with the
++   same window version. §7.3.
++4. **Forward route, backward probe and telemetry bind one batch snapshot.**
++   `_route_gradient` verifies version and exact tensor, sets `rgc_*` probe
++   fields; `_RGCGradient` saves exact `operator` and `D` in
++   `ctx.saved_tensors`; backward only reads saved tensors. Tests
++   `test_backward_uses_exact_captured_composed_operator`,
++   `test_production_route_override_binds_tensor_and_snapshot`,
++   `test_probe_and_gradient_are_not_rebound_by_later_tracker_update`. §7.4.
++5. **Current-batch stats only after `optimizer.step()` and APG update.**
++   `bicyc_apg.train_backbone` calls `_rgc_after_optimizer_step` after
++   `optimizer.step()` and `self._apg.form(h_np, q)`; callback calls
++   `tracker.observe_after_step`. §7.5.
++6. **GitHub branch/commit identity and 7-file scope.** Fetched
++   `candidate/RGC-APG-version-bound` at `7ba9d087...`; implementation commit
++   `2d73eb69...`; parent `3e2b5361`; branch diff = 7 files
++   (`research/analysis/RGC_APG_IMPLEMENTATION_AUDIT.md`, `bicyc_apg.py`,
++   `bicyc_lebt_apg.py`, `glia61/config.py`, `h6_rgc_apg.py`, `pgq_state.py`,
++   `tests/test_h6_rgc_apg.py`). Ported source/test files onto worktree base
++   `a0337b1e` (source-identical to `3e2b5361`; only `tools/` differs). No
++   merge, no B0 change, no push. §7.6.
++7. **Version binding enforced structurally; tracker version vs batch
++   snapshot ID.** Implemented in `_route_gradient` (raises on version or
++   tensor mismatch), `bind_parent` (new batch id, same version), and tests
++   `test_production_route_fails_closed_on_version_mismatch`,
++   `test_production_route_fails_closed_on_operator_mismatch`,
++   `test_parent_is_rebound_per_batch_but_window_version_is_fixed`. §7.7.
++8. **Modified file list from manual.** All five manual files are changed
++   (`h6_rgc_apg.py`, `bicyc_lebt_apg.py`, `bicyc_apg.py`, `glia61/config.py`,
++   `pgq_state.py`); plus `h6_invariant_ops.py` flag, H6-AR-only guard parity in
++   `bicyc_lebt.py`/`lebt_controller.py`/`run_h6_reset.py`, and tests. §7.8.
++9. **Telemetry events and counters.** `h6_rgc_window_install`,
++   `h6_rgc_task_reset`, `h6_rgc_task_binding_summary`, `h6_rgc_window_rejected`,
++   `h6_rgc_fail_closed`, per-batch `rgc_*` fields; `rgc_version_mismatches`
++   expected 0 and `rgc_version_match` expected 1 on routed batches. §7.9.
++10. **Tests authored but unexecuted on GitHub; CPU tests first; 10ep seed0
++    P0/P3 only; no 30ep/200ep authorization.** CPU tests were executed in this
++    round on the server (see §3 below); formal GPU 10ep remains Controller's
++    job; no 30ep/200ep requested. §7.10.
++11. **Candidate at engineering-validation stage.** Delivered as
++    `IMPLEMENTATION_READY`; no GPU or gate claim. §7.11.
++
++**Conflict noted and resolved.** The manual says intended launch
++`GLIA_H6_VARIANT=RGC-APG`, while `stage_config.json` `candidate_variant` is
++`H6-AR` and Controller passes `--h6-variant H6-AR`. The user's branch only
++activated RGC when variant was exactly `RGC-APG` and added a separate config
++entry; under the official H6-AR run the mechanism would have been inert. We
++resolved this by enabling `use_rgc_apg_version_bound=True` on the `H6-AR`
++entry and keeping `RGC-APG` as an identical alias (registered in
++`pgq_state.VARIANT_TO_MODE` and `candidate_h6_config_ids`). The user's
++branch-parent identity is preserved: base `a0337b1e` has identical
++`src/approach` to `3e2b5361`.
++
++---
++
++## 2. Source facts and prior evidence used
++
++- Parent C074 10ep (`3e2b5361`, verify `3e2b536147e6/result.json`):
++  P0 deltas `+1.99/+0.767/+1.74`, coverage 8/10, terminal deltas
++  `[4.2, 0.9, 3.4, 1.6, 3.7, -0.4, 6.5, 0.5, 1.2, -1.7]` (misses t5, t9);
++  P3 deltas `+1.78/+0.924/+0.68`, coverage 16/20, terminal deltas
++  `[1.0, 2.0, 1.0, 1.6, 5.2, 0.6, 7.2, 2.0, -0.8, 3.8, 1.0, 0.0, 8.6, -2.6,
++  -1.0, 0.6, 3.2, 1.0, 4.2, -3.0]` (misses t8, t13, t14, t19; t11 tie).
++- C087 10ep (`17520ad75308/result.json`): P0 `+1.790/+0.734/+1.650` cov 7/10
++  (terminal t5 -0.8, t7 -0.1, t9 -1.8); P3 `+1.710/+0.949/+0.530` cov 13/20
++  (terminal t5 -0.8, t8 -2.4, t10 -0.2, t11 -0.2, t13 -2.2, t14 -2.0, t19 -2.8).
++  All six deltas positive; failure was coverage only.
++- C088 sibling 10ep: P3 coverage 15/20, all six deltas positive; failure
++  coverage only.
++- Source lines (base `a0337b1e`): `bicyc_apg._route_features` 385-435;
++  `train_backbone` `P_np` read 914, `optimizer.step()` 988, APG `form` 1029-1032;
++  `bicyc_lebt_apg._current_operator` 603-630; `h6_invariant_ops` basis
++  `whitened_centers_fisher` active path falls to class-centre scatter when
++  `grad_z=None` (build_full_discriminative_basis 699-760, discriminative_old_basis
++  1101-1110); `bicyc_lebt._h6_affine_support_teacher` 670-707 (H6-AR guard);
++  `glia61/config.py` H6-AR entry 354-362.
++- C076 200ep diagnostic (from C087/C088 archives): CE retention after APG
++  84.8-85.1% vs KD 100%; CE/KD feature-gradient ratio after APG 1.507/1.463
++  (T7-T10) -> 0.873/0.856 (T11-T20); operator trace ~59/64, min eig ~0.60.
++
++---
++
++## 3. Engineering verification (server CPU)
++
++**Local static check.** AST parse of all changed/added files in variant A:
++`src/approach/h6_rgc_apg.py`, `bicyc_apg.py`, `bicyc_lebt_apg.py`,
++`h6_invariant_ops.py`, `glia61/config.py`, `pgq_state.py`, `bicyc_lebt.py`,
++`lebt_controller.py`, `fsccl74/run_h6_reset.py`, `tests/test_h6_rgc_apg.py`
++all passed. Local CPU unittest `test_h6_rgc_apg` 14/14 OK; key regression
++modules locally 75/75 + 29/30 (1 pre-existing `test_h6_ar_foundation` failure:
++H6-AR config `whitened_centers_fisher` vs QMC-GC-C003 `efm_grad`, same on
++pristine base).
++
++**Server CPU verification result (round r1, 2026-12-28).** Fresh remote
++directory `/tmp/h6_c089_task_c089_r1` (exact-named for C089/round r1; base
++`a0337b1e` from `git archive`, 15 payload files, per-file SHA256 mismatches
++= 0, remote AST rc=0). New tests `tests/test_h6_rgc_apg.py`: 14/14 OK, rc=0
++(algebra, cadence, task reset, live-parent rebind, exact autograd, production
++override, version/operator fail-closed, H6-AR flag/alias/PGQ registration).
++Related regression (15 modules: `test_h6_c015_support_pold_calibration`,
++`test_h6_invariant_ops`, `test_r341_pgq`, `test_scope_inert`,
++`test_h6_affine_support`, `test_h6_c009_separability_apg_exposure`,
++`test_h6_c074_ttfc`, `test_r346_capsules`, `test_r342_1_readout_parity`,
++`test_r352_readout_scope`, `test_official_metrics`, `test_apg_onset`,
++`test_apg_refresh_cadence`, `test_r343_stage1_wiring`,
++`test_h6_ar_foundation`): 108 tests, 107 pass, 1 failure
++`test_h6_ar_foundation.test_variant_registered_and_equal_to_clean_foundation`
++reproduces on the pristine base (H6-AR config `whitened_centers_fisher` vs
++QMC-GC-C003 `efm_grad`; same pre-existing cause, not caused by C089). Remote
++directory removed rc=0. Evidence record:
++`_evidence_evolve_C089_01_14c29a5c/server_test_C089_r1.json` and
++`server_C089_r1.log`. No GPU training was started by Worker.
++
++---
++
++## 4. Candidate card body / mechanism evidence
++
++`<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; a split-half Fisher principal-angle reliability gate D with complementary within-class metric H on R=I-D, composed per batch as C_t=H^{1/2}P_tH^{1/2}, restores conditioned plastic updates on the residual while leaving the parent untouched on reliable directions.", "falsifier": "Inert if rgc_version=0 or rgc_bound_batches=0 on a cell; otherwise any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or any rgc_version_mismatches > 0 / routed tensor mismatch, or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"rgc_bound_batches": 1, "rgc_version": 1}} -->`
+diff --git a/research/h6_autoresearch/variants/C089/research_pseudocode.md b/research/h6_autoresearch/variants/C089/research_pseudocode.md
+new file mode 100644
+index 00000000..fa6e39fb
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C089/research_pseudocode.md
+@@ -0,0 +1,223 @@
++# C089 — RGC-APG version-bound pseudocode
++
++```
++# ---------------------------------------------------------------------------
++# State (created in bicyc_lebt_apg.Appr.__init__ when H6-AR flag or alias)
++# ---------------------------------------------------------------------------
++RGCTracker:
++    dim = S (64)
++    window = 10
++    version = 0                      # monotonic run-wide, increments on install
++    steps = 0                        # current-task observed steps
++    a, b, pool = per-class count/sum/second-moment stats for global ids 0..99
++    snapshot = None                  # immutable RGCSnapshot or None
++
++RGCSnapshot (frozen):
++    version, parent, composed, D, R, M, H, gamma, rank_a, rank_b,
++    cosines, telemetry (read-only mapping)
++    all ndarray fields writeable=False
++
++Appr fields:
++    _rgc_tracker, _rgc_active_snapshot, _rgc_batch_counter,
++    _rgc_task, _rgc_bound_batches, _rgc_parent_only_batches,
++    _rgc_version_mismatches
++
++# ---------------------------------------------------------------------------
++# Task boundary
++# ---------------------------------------------------------------------------
++pre_train_process(t, trn_loader):
++    super().pre_train_process(t, trn_loader)      # APG state initialized/kept
++    if _rgc_tracker is not None:
++        _rgc_tracker.reset_task()                 # clear stats + snapshot; keep version
++        _rgc_active_snapshot = None
++        _rgc_task = t
++        _rgc_bound_batches = 0
++        _rgc_parent_only_batches = 0
++        _rgc_version_mismatches = 0
++        emit h6_rgc_task_reset(task=t, tracker_version=version)
++
++# ---------------------------------------------------------------------------
++# Build immutable window snapshot (called only after a full window)
++# ---------------------------------------------------------------------------
++build_snapshot(parent, stats_a, stats_b, stats_pool, version):
++    validate parent is finite square symmetric (rel err <= 1e-8) and SPD
++    for h in (a, b):
++        present = classes with count >= 2
++        if len(present) < 2: raise unavailable
++        S_w,h = sum_c (Q_c - s_c s_c^T / n_c)
++        means_h, weights_h = per-class means, counts
++        center = weighted mean of means_h
++        S_b,h = sum_c n_c (mu_c - center)(mu_c - center)^T
++        ridge = 0.1 * tr(S_w,h) / S
++        A_h = S_w,h + ridge I
++        M_h = A_h^{-1/2} S_b,h A_h^{-1/2}
++        eigendecompose M_h; keep positive eigenvalues
++        raw_h = A_h^{-1/2} V_h ; QR -> orthonormal U_h (drop zero-rank cols)
++        if rank == 0: raise unavailable
++    cross = U_a^T U_b = L diag(sigma) R^T  (SVD, sigma in [0,1])
++    for each singular value sigma_i:
++        v_i = (U_a L_i + U_b R_i) / sqrt(2 (1 + sigma_i))
++    V = columns v_i ; verify V^T V = I (err <= 1e-6)
++    D = V diag(sigma^2) V^T ; R = I - D
++    validate 0 <= eig(D) <= 1 (tol 1e-8)
++    gamma = clip(tr(D) / max(1, min(C_a - 1, C_b - 1, S)), 0, 1)
++    compute S_w,pool from pool stats
++    A = S_w,pool + 0.1 * tr(S_w,pool)/S I
++    M = S * A^{-1/2} / tr(A^{-1/2})      # SPD, tr(M)=S
++    H = I + gamma * R (M - I) R
++    validate H SPD (eig > 0)
++    Hs = H^{1/2}
++    composed_raw = Hs @ parent @ Hs
++    validate symmetry (<=1e-8) and SPD of composed
++    freeze parent, composed, D, R, M, H (writeable=False)
++    return frozen RGCSnapshot(version, ..., telemetry)
++
++# ---------------------------------------------------------------------------
++# Tracker window update: ONLY after optimizer.step() and APG state update
++# ---------------------------------------------------------------------------
++RGCTracker.observe_after_step(features, targets, parent):
++    last_install_error = ""
++    validate shapes [B,S], global targets in [0,99]
++    if not finite(features):
++        last_install_error = "nonfinite_features"; snapshot=None; steps=0; reset stats
++        return None
++    add features[::2], targets[::2] to stats_a
++    add features[1::2], targets[1::2] to stats_b
++    add features, targets to stats_pool
++    steps += 1
++    if steps % window != 0:
++        return None
++    next_version = version + 1
++    try:
++        snap = build_snapshot(parent, stats_a, stats_b, stats_pool, next_version)
++    except Exception as exc:
++        last_install_error = type(exc).__name__ + ":" + str(exc)
++        snapshot = None                      # fail closed to live parent
++        reset stats
++        return None
++    snapshot = snap
++    version = next_version
++    reset stats
++    return snap
++
++# ---------------------------------------------------------------------------
++# Per-batch parent operator and batch snapshot binding
++# ---------------------------------------------------------------------------
++Appr._current_parent_operator():
++    P = super()._current_operator()          # APG operator (and base transforms)
++    if fusion_arm != "lebt_apg_transport_aware": return P
++    [apply task_proj if enabled; apply blend = apg_blend * frac_gain;
++     apply old-class projector P_old = I - proj * Q_eff Q_eff^T and mix]
++    return P                                 # exact H6 parent P_t
++
++Appr._current_operator():
++    P = _current_parent_operator()           # live P_t for THIS batch
++    tracker = _rgc_tracker
++    if tracker is None or tracker.snapshot is None:
++        _rgc_active_snapshot = None
++        return P
++    _rgc_batch_counter += 1
++    try:
++        snap = bind_parent(tracker.snapshot, P, _rgc_batch_counter)
++    except Exception as exc:
++        _rgc_active_snapshot = None
++        emit h6_rgc_fail_closed(reason, tracker_version, batch_id)
++        return P                             # fail closed to live parent
++    _rgc_active_snapshot = snap
++    return copy(snap.composed)
++
++bind_parent(snapshot, parent, batch_id):
++    validate parent shape, finite, symmetric, SPD
++    Hs = snapshot.H^{1/2}
++    composed = sym(Hs @ parent @ Hs)
++    validate symmetric and SPD
++    telemetry = copy(snapshot.telemetry); add batch_id and spectra
++    freeze parent, composed
++    return RGCSnapshot(same version, D/R/M/H/gamma, new parent/composed, telemetry)
++
++# ---------------------------------------------------------------------------
++# Routing and exact backward
++# ---------------------------------------------------------------------------
++train_backbone loop (bicyc_apg.py), per batch:
++    P_np = self._current_operator()          # binds live parent to window snapshot
++    features = self.model(images)
++    features_cls, features_kd, probes = self._route_features(features, t, P_np)
++        -> if gate open and features.requires_grad:
++             P = tensor(P_np, device, dtype)
++             features_cls = self._route_gradient(features, P, probe_cls)
++             features_kd  = features.view_as(features)   # identity KD path
++    compute cls_loss, total_loss, kd_loss ...
++    total_loss.backward()
++    ...
++    optimizer.step()
++    self._apg_event.update(h_np); self._apg.form(h_np, q)   # APG state update
++    if _rgc_tracker is not None:
++        _rgc_after_optimizer_step(features.detach(), targets.detach(),
++                                  t, epoch, batch_idx, len(trn_loader))
++
++Appr._route_gradient(features, P, probe):
++    snap = _rgc_active_snapshot; tracker = _rgc_tracker
++    if snap is None or tracker is None:
++        if tracker is not None: _rgc_parent_only_batches += 1
++        return super()._route_gradient(features, P, probe)
++    _rgc_bound_batches += 1
++    if snap.version != tracker.version:
++        _rgc_version_mismatches += 1
++        raise RuntimeError("RGC snapshot/tracker version mismatch before backward")
++    if not allclose(P.cpu().float().numpy(), snap.composed, rtol=0, atol=2e-6):
++        raise RuntimeError("RGC routed tensor does not match captured batch snapshot")
++    probe.update(snap.telemetry)
++    probe["rgc_snapshot_version"] = snap.version
++    probe["rgc_tracker_version_at_bind"] = tracker.version
++    probe["rgc_version_match"] = 1
++    probe["rgc_snapshot_batch_id"] = snap.telemetry["rgc_batch_id"]
++    probe["rgc_route_used"] = 1
++    return route_gradient_snapshot(features, snap, probe, operator=P)
++
++route_gradient_snapshot(features, snapshot, probe, operator):
++    if operator is None: operator = tensor(snapshot.composed, device, dtype)
++    operator = operator.detach()
++    D = tensor(snapshot.D, device, dtype).detach()
++    if probe is not None:
++        probe.setdefault(rgc_snapshot_version, snapshot.version)
++        probe.setdefault(rgc_snapshot_batch_id, snapshot.telemetry["rgc_batch_id"])
++        probe.setdefault(rgc_version_match, 1)
++        probe.setdefault(rgc_route_used, 1)
++    return _RGCGradient.apply(features, operator, D, probe)
++
++_RGCGradient:
++    forward(ctx, x, operator, D, probe):
++        ctx.save_for_backward(operator, D)   # exact immutable batch tensors
++        ctx.probe = probe
++        return x.view_as(x)
++    backward(ctx, grad_output):
++        operator, D = ctx.saved_tensors
++        g_in = grad_output.detach().float()
++        g_out = grad_output @ operator.T     # exact routed gradient
++        if ctx.probe is not None:
++            compute and store rgc_ce_energy_d_in/out, r_in/out,
++            rgc_ce_cosine, rgc_ce_norm_ratio using saved D and R=I-D
++        return g_out, None, None, None
++
++_rgc_after_optimizer_step(features, targets, task, epoch, batch_idx, num_batches):
++    global_targets = targets.cpu().numpy() + task_offset[task]
++    parent = _current_parent_operator()      # post-step/APG parent
++    installed = tracker.observe_after_step(features.cpu().numpy(), global_targets, parent)
++    if installed is not None:
++        emit h6_rgc_window_install(version, ranks, classes, cosines, tr_D, gamma,
++                                   M/H spectra, symmetry/SPD checks)
++    elif tracker.last_install_error:
++        emit h6_rgc_window_rejected(reason)
++    if epoch == nepochs - 1 and batch_idx == num_batches - 1:
++        emit h6_rgc_task_binding_summary(tracker_version, rgc_bound_batches,
++             rgc_parent_only_batches, rgc_version_mismatches, rgc_observation_steps)
++
++# ---------------------------------------------------------------------------
++# APG batch record integration
++# ---------------------------------------------------------------------------
++_apg_batch_record(...):
++    ... base fields ...
++    rec.update({k: v for k, v in probe_cls.items() if k.startswith("rgc_")})
++    return rec
++# train_backbone emits batch record on every batch while _rgc_tracker is not None
++```
+diff --git a/research/h6_autoresearch/variants/C089/research_spec.md b/research/h6_autoresearch/variants/C089/research_spec.md
+new file mode 100644
+index 00000000..a28ca10e
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C089/research_spec.md
+@@ -0,0 +1,388 @@
++# C089 — RGC-APG (Version-Bound): Reliability-Gated Complementary Metric on the APG Plastic Channel
++
++- **candidate_id**: `C089` (variant_key **A**, `variant_worktrees[0]`)
++- **base commit**: `a0337b1ed6ceb72d6ee62127c1325c2e5c2af1e9` (parent lineage C074 `3e2b5361`; `src/approach` identical to C074, harness files synced)
++- **kind**: evolve (failed reference C087; sibling failure C088; parent C074)
++- **manual research**: `MR-20261228T064421Z-c19005` (`binding: true`)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++---
++
++## 1. Scientific question and hypothesis
++
++H6-AR's CE + anti-collapse feature-gradient channel is routed by the APG
++operator. On the active H6-AR path (`bicyc_lebt_apg.Appr._current_operator`)
++the effective parent operator is
++
++```
++P_t = 0.975 I + 0.025 P_apg(K_t) - 0.375 * g_sep * Q_old diag(pold_w) Q_old^T
++```
++
++with `P_apg = (I + beta K_t)^(-1/2) + free_gain * F_support`. It protects old
++class directions but is also applied to the current task's CE + AC gradient:
++the operator cannot distinguish directions that old classes need to keep from
++directions that are noisy or weakly supported in the current task. C076's
++200ep feature-gradient diagnostics measured CE retention ~85% vs KD 100%
++after APG, with the CE/KD feature-gradient ratio falling to ~0.86 on late P3
++tasks. C087 tried to hard-reserve the current task's online generalized-Fisher
++subspace (`P_acq = U_t U_t^T + Q_t P Q_t`) and failed 10ep coverage (P0 7/10,
++P3 13/20) despite positive six deltas; C088 whitened the CE gradient globally
++by the current-task within-class covariance and failed P3 coverage (15/20).
++
++**Candidate A hypothesis (RGC-APG).** The useful object is not a hard
++reservation or a global whitening of the CE channel, but a **reliability-gated
++complementary metric** on the APG plastic channel:
++
++1. Estimate the current task's discriminative subspace from two independent
++   split halves of the current-task feature stream (global CIFAR-100 labels,
++   window of 10 optimizer steps, reset at every task boundary).
++2. Compute the principal-angle consensus between the two split-half Fisher
++   bases. Directions whose two halves agree are *reliable discriminative
++   directions*; their reliability matrix `D = V diag(sigma^2) V^T` lies in
++   `0 <= D <= I`, and the complement `R = I - D` collects directions that are
++   either non-discriminative or split-half unreliable.
++3. Build a guarded complementary whitening metric from the pooled within-class
++   covariance on `R` only:
++   `M = S * A^{-1/2} / tr(A^{-1/2})`, `A = S_w + 0.1 * tr(S_w)/S * I`,
++   `H = I + gamma * R (M - I) R`, with `gamma = tr(D) / min(C_a - 1, C_b - 1, S)`
++   clipped to `[0, 1]`.
++4. Compose the batch operator by congruence with the **live** parent operator:
++   `C_t = H^{1/2} P_t H^{1/2}`. On `span(D)` the reliability gate keeps the
++   parent operator untouched (eigenvalue 1 in `H`); on `R` the metric `H`
++   conditions plastic updates by the current task's within-class geometry,
++   scaled by the reliability mass `gamma`. When `gamma = 0` or `M = I`,
++   `H = I` and `C_t = P_t` exactly.
++
++The second, equally binding half of the hypothesis is **causal version
++binding**: the window statistics `(H, D, M, gamma)` are immutable and carry a
++`tracker_version`; the APG parent operator `P_t` changes every batch. A batch
++must never combine a cached window parent with live statistics. Every batch
++therefore binds the current window snapshot to the live `P_t` into a new
++immutable batch snapshot with its own `batch_id`, verifies that the tensor
++actually handed to the backward route equals that snapshot matrix, and uses
++only the saved snapshot tensors in the custom autograd backward and probes.
++Current-batch statistics are written to the window only after
++`optimizer.step()` and the APG state update, so they can affect the next batch
++but never the batch that generated them.
++
++**Difference from the closest studied mechanisms.**
++
++- C087 AR-APG (failed 10ep): hard orthogonal projection that sets `P` to
++  identity on an online generalized-Fisher subspace `U_t` and re-projects `P`
++  on its complement; no split-half reliability, no principal-angle consensus,
++  no within-class metric on the residual, and its implementation had the
++  operator/telemetry version mismatch that RGC-APG makes structurally
++  impossible.
++- C088 AQW (failed 10ep P3 coverage): global inverse-square-root within-class
++  whitening `M~ P` on the CE gradient, with no reliability gate and no
++  separation between reliable discriminative directions and the residual.
++- C083 DSR (failed 10ep): releases the *LEBT D-anchor bypass* on the online
++  between-class subspace, a different operator (KD anchor) and channel.
++
++**Cross-protocol argument.** The window is defined in optimizer steps and
++current-task features, not in task index, class count, protocol literal, or
++epoch budget. The reliability gate and the metric are dimensionless and
++scale-free: `D` depends only on normalized split-half Fisher agreement;
++`M` is trace-normalized (`tr(M) = S`); `gamma` is normalized by the achievable
++Fisher rank `min(C_a - 1, C_b - 1, S)`. The same rule therefore applies at
++10/30/200ep and on P0 (10 tasks x 10 classes) and P3 (20 tasks x 5 classes);
++P3's longer boundary chain and smaller per-task class count change the window
++content but not the mechanism.
++
++---
++
++## 2. Historical evidence basis
++
++- Parent C074 (`3e2b5361`, base `a0337b1e` source-identical): 10ep seed0
++  STAGE_PASSED P0 `+1.99/+0.767/+1.74` coverage 8/10; P3 `+1.78/+0.924/+0.68`
++  coverage 16/20; 30ep failed (P0 coverage 7/10, d_F_last -0.23; P3 14/20);
++  200ep failed two seeds (P0 A_last -0.16, coverage 6/10 & 6/10; P3 A_last
++  +0.20, F_last +5.19, coverage 9/20 & 10/20).
++- C087 (AR-APG) 10ep seed0: P0 terminal deltas `[4.0, 0.8, 3.5, 1.4, 3.8,
++  -0.8, 6.3, -0.1, 0.8, -1.8]` (coverage 7/10, missed t5/t7/t9); P3 terminal
++  deltas `[2.0, 2.8, 1.0, 2.0, 4.4, -0.8, 7.4, 1.2, -2.4, 4.6, -0.2, -0.2,
++  8.8, -2.2, -2.0, 1.6, 2.6, 1.8, 4.6, -2.8]` (coverage 13/20); all six
++  aggregate deltas positive (P0 `+0.734/+1.790/+1.650`; P3
++  `+0.949/+1.710/+0.530`). Verdict `ALGORITHM_GATE_FAILED` on coverage.
++- C088 (AQW) sibling 10ep seed0: `ALGORITHM_GATE_FAILED` with P3 coverage
++  15/20 < 16/20; all six signed deltas positive.
++- C076 200ep diagnostic (not official gate evidence): CE retention after APG
++  ~84.8-85.1% vs KD 100%; CE/KD feature-gradient ratio before APG 1.776/1.725
++  (T7-T10) -> 1.028/1.006 (T11-T20), after APG 1.507/1.463 -> 0.873/0.856;
++  APG operator spectrum stable (trace ~59/64, min eig ~0.60, max eig ~0.988);
++  LEBT old between/within SNR 0.63 -> 0.19.
++- Manual research request `MR-20261228T064421Z-c19005` (2026-12-28T06:44:21Z):
++  user-provided RGC-APG implementation on GitHub branch
++  `candidate/RGC-APG-version-bound`, HEAD `7ba9d087eb69404c4f41c34c71529f1f07980935`,
++  implementation commit `2d73eb69a60adb005b8932769eff60fc3790065a`, parent
++  `3e2b5361`. The branch was fetched read-only into a temporary bare repository
++  and ported onto this worktree's base; no branch push was performed.
++- Source facts verified in this worktree:
++  - `bicyc_apg._route_features` (lines 385-435) routes CE/AC through
++    `route_gradient(features, P, probe_cls)` and leaves KD as
++    `features.view_as(features)`; `train_backbone` reads
++    `P_np = self._current_operator()` before forward (line 914) and calls
++    `self._apg.form(h_np, q)` after `optimizer.step()` (lines 1029-1032).
++  - `bicyc_lebt_apg._current_operator` composes the parent `P_eff` described
++    in section 1; `_h6_affine_support_teacher` is restricted to `H6-AR`
++    (extended to `RGC-APG` alias for direct launch parity).
++  - `glia61/config.py` `H6-AR` entry is the stable official `candidate_variant`
++    used by Controller (`stage_config.json`); the manual's intended
++    `GLIA_H6_VARIANT=RGC-APG` would not activate under official runs. We
++    resolved this conflict by enabling `use_rgc_apg_version_bound=True` on the
++    `H6-AR` entry and keeping `RGC-APG` as an alias with identical fields.
++  - `pgq_state.VARIANT_TO_MODE` needs `RGC-APG` registered or the strict
++    QMC-GC validator rejects the alias at initialization; added.
++
++---
++
++## 3. Mathematical derivation
++
++### 3.1 Split-half current-task sufficient statistics
++
++For a 10-step window of batches with global labels `y in {0..99}`, split each
++batch by alternating sample index (`x[::2]` vs `x[1::2]`). For half
++`h in {a, b}` maintain per-class count `n_{h,c}`, sum `s_{h,c}` and second
++moment `Q_{h,c}`. With `P_h = {c : n_{h,c} >= 2}` and `C_h = |P_h|`, compute
++
++```
++S_{w,h} = sum_{c in P_h} (Q_{h,c} - s_{h,c} s_{h,c}^T / n_{h,c})
++mu_{h,c} = s_{h,c} / n_{h,c},   mu_h = average_c(mu_{h,c}; weights n_{h,c})
++S_{b,h} = sum_{c in P_h} n_{h,c} (mu_{h,c} - mu_h)(mu_{h,c} - mu_h)^T
++```
++
++The split-half Fisher basis whitens by the regularized within scatter
++`A_h = S_{w,h} + 0.1 * tr(S_{w,h})/S * I`:
++`M_h = A_h^{-1/2} S_{b,h} A_h^{-1/2}`, take positive eigenvectors `V_h` and
++form `raw_h = A_h^{-1/2} V_h`, QR-orthonormalize to `U_h` (rank `r_h`).
++The 0.1 relative ridge is fixed and dimensionless; no task/protocol scalar
++enters.
++
++### 3.2 Principal-angle reliability
++
++Let `U_a^T U_b = L diag(sigma) R^T` be the SVD with singular values
++`sigma_i in [0,1]` (principal-angle cosines). For each pair define the
++consensus direction
++
++```
++v_i = (U_a L_{:,i} + U_b R_{:,i}) / sqrt(2 (1 + sigma_i))
++```
++
++The `v_i` are orthonormal (verified numerically with tolerance `1e-6`).
++Set `D = sum_i sigma_i^2 v_i v_i^T`, `R = I - D`. Since `0 <= sigma_i^2 <= 1`,
++`0 <= D <= I` and `R` is a PSD complement. The reliability mass is
++
++```
++gamma = clip( tr(D) / max(1, min(C_a - 1, C_b - 1, S)), 0, 1 )
++```
++
++so `gamma` is 0 when split halves disagree completely and 1 when the
++achievable rank is fully reliable.
++
++### 3.3 Complementary within-class metric and congruence
++
++Pool all window samples (both halves) to compute `S_w,pool` and
++`A = S_w,pool + 0.1 * tr(S_w,pool)/S * I`; let `M = S * A^{-1/2} / tr(A^{-1/2})`
++so `tr(M) = S` and `M` is SPD with mean eigenvalue 1. Define
++
++```
++H = I + gamma * R (M - I) R
++```
++
++On `span(D)`, `R` annihilates the direction so `H` acts as identity; on
++`span(R)`, eigenvalues are `1 + gamma (m_i - 1) = (1 - gamma) + gamma m_i > 0`.
++`H` is SPD. For the live parent operator `P_t` (SPD, symmetric) define
++
++```
++C_t = H^{1/2} P_t H^{1/2}
++```
++
++`C_t` is symmetric SPD (congruence preserves inertia), and `C_t = P_t` when
++`gamma = 0` or `M = I` or `D = 0`. The backward route is
++`g_out = C_t g_in` (row convention `g_out = g_in C_t^T = g_in C_t`).
++
++### 3.4 Properties and boundary conditions
++
++- **No hard release / no projection**: `C_t` is a congruence of the parent,
++  not a projection; on reliable directions `H = I` so parent protection is
++  exactly preserved.
++- **Fail-closed**: invalid parent (non-symmetric, non-SPD), missing split-half
++  classes (`C_h < 2`), non-finite features, invalid Fisher/Cholesky/SPD
++  checks, or non-orthonormal consensus vectors cause the window to be
++  rejected (live parent retained) or the batch bind to fail closed to the
++  live parent; no silent stale snapshot is used.
++- **Version invariance**: a snapshot's `version` is the tracker version at
++  window install; `bind_parent` preserves `version` and creates a new
++  `batch_id`; `_route_gradient` raises if the snapshot version differs from
++  the live tracker version or if the actual routed tensor differs from
++  `snapshot.composed`.
++- **Causal order**: window stats are updated only in
++  `_rgc_after_optimizer_step`, invoked after `optimizer.step()` and
++  `self._apg.form(...)`; the installed window is therefore visible only to
++  subsequent batches.
++
++---
++
++## 4. Mechanism path and code mapping
++
++| File | Change |
++|---|---|
++| `src/approach/h6_rgc_apg.py` (new) | Split-half sufficient statistics, Fisher bases, principal-angle consensus, `D/R/gamma/M/H`, immutable `RGCSnapshot`, `bind_parent`, `RGCTracker` (10-step window, monotonic version, task reset), `_RGCGradient` custom autograd, `route_gradient_snapshot`. |
++| `src/approach/bicyc_apg.py` | Adds `_route_gradient` extension point; `_route_features` calls it for CE/AC; batch record copies `rgc_*` probe fields; `train_backbone` invokes optional `_rgc_after_optimizer_step` only after `self._apg.form(...)`; per-batch APG record emitted on every batch while RGC tracker is active. |
++| `src/approach/bicyc_lebt_apg.py` | Creates `RGCTracker(dim=S, window=10)` when `use_rgc_apg_version_bound` or alias `RGC-APG`; `_current_parent_operator` preserves the complete H6 parent; `_current_operator` binds the live parent each batch; `_route_gradient` verifies version/tensor and routes through one immutable snapshot; `_rgc_after_optimizer_step` observes after optimizer/APG update; `h6_rgc_*` telemetry events. |
++| `src/approach/glia61/config.py` | Appends `use_rgc_apg_version_bound=True` to the stable `H6-AR` entry; keeps `RGC-APG` as an identical alias; registers `RGC-APG` in `candidate_h6_config_ids()`. |
++| `src/approach/h6_invariant_ops.py` | Appends `use_rgc_apg_version_bound: bool = False` to `H6InvariantConfig`. |
++| `src/approach/pgq_state.py` | Adds `RGC-APG` to `VARIANT_TO_MODE` (`qmc_gaussian_closure`). |
++| `src/approach/bicyc_lebt.py`, `src/approach/lebt_controller.py`, `fsccl74/run_h6_reset.py` | Extends H6-AR-only guards to the `RGC-APG` alias for direct manual launch parity; `H6-AR` official path unchanged. |
++| `tests/test_h6_rgc_apg.py` (new) | Algebra, window cadence, version monotonicity, task reset, per-batch rebind, autograd exactness, production override, fail-closed mismatch tests, H6-AR flag/PGQ registration tests. |
++
++Telemetry: `h6_rgc_window_install` (version, split-half ranks, class counts,
++principal cosines, `rgc_tr_D`, `rgc_gamma`, `M/H` spectra, symmetry/SPD
++checks), `h6_rgc_task_reset`, `h6_rgc_task_binding_summary` (`rgc_bound_batches`,
++`rgc_parent_only_batches`, `rgc_version_mismatches`, `rgc_observation_steps`),
++`h6_rgc_window_rejected`, `h6_rgc_fail_closed`; per-batch `rgc_*` fields in
++the APG batch record. All `h6_*` records are emitted to `apg_s<seed>.jsonl`
++so `remote_runner.diag_counts` aggregates `rgc_bound_batches` and
++`rgc_version`.
++
++---
++
++## 5. Verification Contract
++
++1. **V1 Algebra**: split-half window install yields SPD `M`, `H`, `C`; `0 <=
++   D <= I`; `tr(M) = S`; `H` and `C` strictly positive definite.
++2. **V2 Version separation**: `bind_parent` changes `batch_id`/`composed`
++   when the live parent changes while preserving window `version`; arrays
++   read-only; telemetry mapping immutable.
++3. **V3 Cadence**: version increments only after a complete 10-step window;
++   partial windows do not install; task reset clears stats/snapshot but keeps
++   version monotonic.
++4. **V4 Exact autograd**: backward equals `g_out = g_in @ C_t.T` using the
++   exact saved snapshot tensor; later tracker mutation cannot alter a captured
++   backward.
++5. **V5 Production override**: direct call through
++   `bicyc_lebt_apg.Appr._route_gradient` binds the exact snapshot version,
++   tensor, and probe fields; version mismatch and operator mismatch raise
++   before backward.
++6. **V6 Config registration**: `H6-AR` and `RGC-APG` both enable the flag and
++   agree on QMC-GC mode; `RGC-APG` accepted by strict PGQ/QMC-GC validator.
++7. **V7 Fail-closed**: degenerate split-half window (one class) does not bump
++   version or install a snapshot; non-SPD parent raises in `bind_parent`.
++8. **V8 Integration smoke**: AST parse of all modified/added files; server
++   CPU unittest of `test_h6_rgc_apg` plus related regression modules; no GPU
++   training started by Worker.
++
++---
++
++## 6. Falsification conditions and experiment plan
++
++**Falsifier (mechanism-level).** If `rgc_bound_batches > 0` and window
++installs occur (active mechanism), but the 10ep seed0 P0/P3 screen shows any
++of the six signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3),
++or `rgc_version_mismatches > 0` / routed-tensor mismatch occurs, the
++hypothesis is not supported under the registered gate. If `rgc_version == 0`
++or `rgc_bound_batches == 0` on a cell, the mechanism is inert and the
++hypothesis is untested. A per-task terminal delta regression on the thin
++cells (P0 t5/t9; P3 t8/t13/t14/t19) with active telemetry is a wrong-direction
++result.
++
++**Formal plan (Controller-owned).** Per manual request
++`MR-20261228T064421Z-c19005`, the immediate formal step is **10ep seed0 P0 and
++P3 only** after CPU verification. No 30ep or 200ep run is authorized by this
++manual round; those stages remain Controller policy and require separate
++authorization/evidence. Canonical metrics are recomputed by
++`src/official_metrics.py` from raw `acc_tag` matrices and compared to the
++protocol/budget/seed-matched official B0. Mechanism observables to read first:
++`rgc_version`, `rgc_bound_batches`, `rgc_parent_only_batches`,
++`rgc_version_mismatches`, `rgc_gamma`, `rgc_tr_D`, per-batch
++`rgc_version_match`, `rgc_ce_energy_d_in/out`, `rgc_ce_energy_r_in/out`,
++`rgc_ce_cosine`, `rgc_ce_norm_ratio`, plus the per-task terminal matrix.
++
++**Predictions.** P0: with the APG gate active from t6 and a 10-step window,
++`rgc_bound_batches > 0` on late tasks; thin acquisition cells t5/t9 and the
++coverage count should not regress; all six deltas positive and coverage >=8/10
++if the guarded residual metric helps acquisition without losing protection.
++P3: 20 tasks x 5 classes give smaller split-half class counts (each half has
++only 5 classes per task); `min(C_a-1,C_b-1,S)` and `gamma` adapt without
++protocol literals; expected coverage >=16/20 with positive six deltas.
++Long horizon: the rule has no epoch/budget dependence; at 30ep/200ep the
++reliability gate should keep `gamma` bounded and avoid the C087 hard-release
++coverage loss if the hypothesis transfers; this is a prediction, not an
++authorized experiment in this round.
++
++---
++
++## 7. Manual research requirements (MR-20261228T064421Z-c19005) — point-by-point response
++
++1. **Do not conflate RGC window version with APG parent operator version;
++   do not cache the window-install parent permanently.** Addressed in
++   `RGCTracker` (window produces immutable `(H,D,M,gamma)` + `version`) and
++   `bind_parent(snapshot, P_t, batch_id)` called from
++   `bicyc_lebt_apg._current_operator` every batch with the live parent from
++   `_current_parent_operator`. The snapshot stored at install is never used
++   as the routed parent; only its `H,D,M` are reused and recomposed with the
++   live `P_t`.
++2. **Window update only produces immutable `(H,D,M,gamma)` and
++   `tracker_version`.** `build_snapshot` freezes all arrays (`write=False`),
++   wraps telemetry in `MappingProxyType`, and returns a frozen dataclass;
++   `observe_after_step` installs it and increments `version` only after a
++   complete window and successful SPD checks.
++3. **Each training batch reads the current H6 parent `P_t` and constructs
++   batch-specific `H^{1/2} P_t H^{1/2}`.** `_current_operator` calls
++   `_current_parent_operator()` first, then `bind_parent`; it returns the
++   batch `composed` matrix copy; no cached parent from window install is used.
++4. **Forward routing, backward gradient probe and telemetry all bind the
++   same batch snapshot.** `_route_gradient` checks snapshot version and exact
++   tensor equality, writes `rgc_snapshot_version` / `rgc_snapshot_batch_id`
++   / `rgc_version_match` / `rgc_route_used` into the same probe dict, and
++   `route_gradient_snapshot` saves the exact operator and `D` in
++   `ctx.saved_tensors`; `_RGCGradient.backward` reads only saved tensors and
++   updates the same probe dict.
++5. **Current-batch statistics enter the window only after `optimizer.step()`
++   and APG state update.** `bicyc_apg.train_backbone` calls
++   `_rgc_after_optimizer_step` after `optimizer.step()`, `self._apg.form(...)`,
++   and `self._apg` state update; the callback calls
++   `tracker.observe_after_step`, which can only install a snapshot for the
++   following batch.
++6. **GitHub branch `candidate/RGC-APG-version-bound` HEAD `7ba9d087...`,
++   implementation `2d73eb69...`, parent `3e2b5361`, 7 files changed, no merge
++   / no B0 change.** The branch was fetched read-only into a temporary bare
++   repo; the 6 source/test files were ported onto worktree base `a0337b1e`
++   (source-identical to `3e2b5361`; only `tools/` differs); the audit doc
++   `research/analysis/...` was not copied because that path is outside the
++   allowed mutable scope, and its content is recorded here. No push performed.
++7. **Version binding enforced in code/runtime checks/tests; tracker version
++   vs batch snapshot ID.** Implemented as above; tests V2/V4/V5/V7 cover
++   per-batch rebinding, exact saved tensor use, version mismatch raise,
++   operator mismatch raise, and immutable metadata. In addition, the
++   official `candidate_variant` is `H6-AR`, so the flag is enabled on
++   `H6-AR` (and `RGC-APG` kept as alias); otherwise the manual launch would
++   not activate under Controller.
++8. **Modified files listed in manual** (`h6_rgc_apg.py`, `bicyc_lebt_apg.py`,
++   `bicyc_apg.py`, `glia61/config.py`, `pgq_state.py`). All present; plus
++   `h6_invariant_ops.py` flag, H6-AR-only guard extensions in
++   `bicyc_lebt.py`/`lebt_controller.py`/`run_h6_reset.py` for alias parity,
++   and tests. No official B0/evaluator/dataset/protected file changed.
++9. **Telemetry fields** `rgc_window_install`, per-batch `rgc_*`,
++   `rgc_task_binding_summary`, `rgc_window_rejected`, `rgc_fail_closed`;
++   require `rgc_version_mismatches=0` and `rgc_version_match=1` on routed
++   batches. Implemented with `h6_rgc_*` event prefixes so the harness
++   `diag_counts` aggregates numeric mechanism counters; per-batch fields are
++   included in the APG batch record.
++10. **Tests authored but not executed on GitHub; Executor should run CPU
++    tests first, verify RGC-APG / `GLIA_H6_RUN_SEED` / QMC-GC /
++    `lebt_apg_transport_aware` init paths, check per-batch version/matrix
++    consistency, and only then run 10ep seed0 P0/P3; no 30ep/200ep
++    authorized.** Tests are actually executed on the server CPU in this
++    round; results are recorded in `research_evidence.md` and the final
++    report. Formal GPU experiments remain Controller-owned; no 30ep/200ep
++    run is requested.
++11. **Candidate is at engineering-validation stage, not GPU-ready.** This
++    delivery is `IMPLEMENTATION_READY`; no GPU experiment or gate claim is
++    made here.
++
++---
++
++## 8. Candidate card body marker
++
++`<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; a split-half Fisher principal-angle reliability gate D with complementary within-class metric H on R=I-D, composed per batch as C_t=H^{1/2}P_tH^{1/2}, restores conditioned plastic updates on the residual while leaving the parent untouched on reliable directions.", "falsifier": "Inert if rgc_version=0 or rgc_bound_batches=0 on a cell; otherwise any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or any rgc_version_mismatches > 0 / routed tensor mismatch, or systematic thin-cell regression vs parent.", "activation_counts": ["apg"], "effect_counters": {"rgc_bound_batches": 1, "rgc_version": 1}} -->`
+diff --git a/research/h6_autoresearch/variants/C089/scientific_fields.json b/research/h6_autoresearch/variants/C089/scientific_fields.json
+new file mode 100644
+index 00000000..31b92307
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C089/scientific_fields.json
+@@ -0,0 +1,32 @@
++{
++  "scientific_hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry (APG activity covariance plus old-class projection) and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; applying a reliability-gated complementary within-class metric on the residual complement of split-half Fisher consensus directions, composed per batch as C_t = H^{1/2} P_t H^{1/2}, conditions plastic updates where the current task needs them while leaving the parent untouched on reliable discriminative directions. The mechanism is only valid with strict causal version binding: window statistics are immutable and versioned, every batch composes the window metric with the live parent operator, and forward routing, backward probes and telemetry share the same immutable batch snapshot.",
++  "mechanism_design": "New module src/approach/h6_rgc_apg.py: per-class split-half sufficient statistics over a 10-optimizer-step current-task window (global CIFAR-100 labels), split-half regularized Fisher bases U_a/U_b, principal-angle SVD consensus directions V with D = V diag(sigma^2) V^T and R = I - D, reliability mass gamma = tr(D)/min(C_a-1,C_b-1,S), trace-normalized pooled within-class inverse-square-root metric M = S A^{-1/2}/tr(A^{-1/2}) (A = S_w + 0.1 tr(S_w)/S I), guarded metric H = I + gamma R (M - I) R, immutable RGCSnapshot, per-batch bind_parent(snapshot, P_t, batch_id) producing C_t = H^{1/2} P_t H^{1/2}, RGCTracker with monotonic version and task reset, custom autograd _RGCGradient saving exact operator and D, and route_gradient_snapshot. Wiring: bicyc_apg gains _route_gradient extension point and calls _rgc_after_optimizer_step only after optimizer.step() and self._apg.form(); bicyc_lebt_apg creates RGCTracker when H6InvariantConfig.use_rgc_apg_version_bound is true (enabled on H6-AR entry, RGC-APG alias kept identical), composes live parent per batch, verifies snapshot version and routed tensor equality before backward, and emits h6_rgc_* telemetry; h6_invariant_ops adds the appended-last flag; glia61/config enables it on H6-AR and registers RGC-APG alias; pgq_state registers RGC-APG for the strict QMC-GC validator.",
++  "mathematical_derivation": "For each window half h in {a,b}, compute S_w,h = sum_c (Q_c - s_c s_c^T/n_c), S_b,h = sum_c n_c (mu_c - mu_h)(mu_c - mu_h)^T, A_h = S_w,h + 0.1 tr(S_w,h)/S I, M_h = A_h^{-1/2} S_b,h A_h^{-1/2}, and orthonormal basis U_h = QR(A_h^{-1/2} V_h) over positive eigenvectors of M_h. Let U_a^T U_b = L diag(sigma) R^T (sigma in [0,1]) and v_i = (U_a L_i + U_b R_i)/sqrt(2(1+sigma_i)); V is orthonormal, D = V diag(sigma^2) V^T in [0,I], R = I - D. With pooled within scatter S_w,pool, A = S_w,pool + 0.1 tr(S_w,pool)/S I, M = S A^{-1/2}/tr(A^{-1/2}) has tr(M)=S and is SPD; H = I + gamma R(M-I)R is SPD with eigenvalues 1 on span(D) and (1-gamma)+gamma m_i > 0 on span(R), gamma = clip(tr(D)/max(1,min(C_a-1,C_b-1,S)),0,1). For live parent P_t SPD symmetric, C_t = H^{1/2} P_t H^{1/2} is symmetric SPD (Sylvester inertia), reduces exactly to P_t when gamma=0 or M=I or D=0, and preserves P_t on span(D). Backward applies g_out = g_in C_t^T = g_in C_t. Because P_t changes every batch while the window metric changes only on a completed 10-step window, binding is performed per batch: bind_parent preserves snapshot.version and creates a new batch_id; _route_gradient raises on version or tensor mismatch; _RGCGradient backward reads only saved immutable tensors.",
++  "predicted_effects": {
++    "P0": "On P0 (10 tasks x 10 classes; APG gate opens at t6; 19 batches/epoch so a 10-step window spans about half an epoch), rgc_version > 0 and rgc_bound_batches > 0 on late tasks; the guarded residual metric should condition CE+AC plastic updates without removing old-class protection on reliable directions. Prediction: all six P0/P3 signed deltas remain positive and P0 terminal coverage >= 8/10; thin cells t5/t9 should not regress; rgc_version_mismatches stays 0 and every routed batch has rgc_version_match=1.",
++    "P3": "On P3 (20 tasks x 5 classes; 9 batches/epoch; smaller per-task class counts C_a=C_b=5 in each half), gamma is normalized by min(C_a-1,C_b-1,S) and adapts without protocol literals; the window spans just over one epoch. Prediction: all six signed deltas positive and P3 terminal coverage >= 16/20; the thin cells t8/t13/t14/t19 are the first audit targets; if coverage drops with active telemetry the reliability gate or residual metric is wrong-direction on P3.",
++    "long_horizon": "The rule has no epoch, budget or task-index dependence: at 30ep/200ep the same 10-step window and per-batch congruence apply. The prediction is that bounded gamma and exact congruence avoid C087's hard-release coverage loss and preserve the parent's retention while conditioning residual plasticity; this is a prediction only, since this manual round authorizes 10ep seed0 P0/P3 first and does not authorize 30ep/200ep."
++  },
++  "falsification_conditions": [
++    "Inert: rgc_version == 0 or rgc_bound_batches == 0 on a protocol cell, so the mechanism did not route any batch and the hypothesis is untested.",
++    "Active but gate-failing: active telemetry (rgc_bound_batches > 0, rgc_version > 0) yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage below 8/10 (P0) / 16/20 (P3).",
++    "Binding violation: any rgc_version_mismatches > 0, or a routed tensor/snapshot mismatch exception, which invalidates the causal snapshot claim and must be fixed before interpretation.",
++    "Wrong-direction thin-cell regression: active telemetry with per-task terminal deltas turning negative on the parent's thin cells (P0 t5/t9; P3 t8/t13/t14/t19) or systematic acquisition loss.",
++    "Algebraic failure: D outside [0,I], H or C_t non-SPD, consensus vectors non-orthonormal, or C_t not equal to P_t when gamma=0/M=I in controlled tests."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; a split-half Fisher principal-angle reliability gate D with complementary within-class metric H on R=I-D, composed per batch as C_t=H^{1/2}P_tH^{1/2}, restores conditioned plastic updates on the residual while leaving the parent untouched on reliable directions.",
++    "falsifier": "Inert if rgc_version=0 or rgc_bound_batches=0 on a cell; otherwise any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3), or any rgc_version_mismatches > 0 / routed tensor mismatch, or systematic thin-cell regression vs parent.",
++    "activation_counts": ["apg"],
++    "effect_counters": {"rgc_bound_batches": 1, "rgc_version": 1}
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "H6-AR's APG plastic-channel operator P_t is built from persistent old-class activity/class-mean geometry and applies the same attenuation to the current task's CE+AC feature gradient, suppressing directions the current task needs to acquire (C076 measured CE retention ~85% vs KD 100%, CE/KD ratio falling to ~0.86 on late P3 tasks); C087's hard subspace release lost coverage and mixed stale operator/probe versions.",
++    "core_hypothesis": "A split-half Fisher principal-angle reliability gate D and a complementary within-class metric H on R=I-D, composed per batch as C_t=H^{1/2}P_tH^{1/2}, conditions plastic CE/AC updates on unreliable residual directions while leaving the parent operator exactly unchanged on reliable discriminative directions; strict per-batch snapshot/version binding makes the operator and its probes causally identical.",
++    "intervened_mechanism": "Effective APG plastic-channel operator returned by bicyc_lebt_apg._current_operator and applied to features_cls in bicyc_apg._route_features (CE+AC only; KD remains identity); new h6_rgc_apg.py tracker/snapshot/autograd; bicyc_apg._route_gradient extension and post-APG observation callback; H6-AR flag use_rgc_apg_version_bound.",
++    "key_math_change": "P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma R(M-I)R, D = V diag(sigma^2) V^T from split-half Fisher principal-angle consensus, R = I-D, M = S A^{-1/2}/tr(A^{-1/2}), A = S_w + 0.1 tr(S_w)/S I, gamma = clip(tr(D)/min(C_a-1,C_b-1,S),0,1); per batch bind_parent(snapshot, P_t, batch_id) recomputes C_t with live P_t while preserving snapshot.version.",
++    "expected_path": "Reliable discriminative directions stay protected exactly as parent (H=I on span(D)); residual directions get conditioned by current-task within-class geometry scaled by reliability mass gamma -> restored CE gradient energy on plastic directions and improved acquisition on thin/late cells without sacrificing old-class retention; version binding prevents stale operator/probe mismatch.",
++    "falsifying_prediction": "rgc_version=0 or rgc_bound_batches=0 (inert); or active telemetry with any of six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or rgc_version_mismatches > 0 / tensor mismatch; or thin-cell terminal regression.",
++    "verification_result": "Engineering verification on server CPU (fresh exact-named dir /tmp/h6_c089_task_c089_r1, base a0337b1e git archive, 15 payload files, SHA256 mismatches 0, remote AST rc=0): tests/test_h6_rgc_apg.py 14/14 OK (rc=0: split-half algebra/SPD invariants, 10-step cadence/version monotonicity, task reset, live-parent rebind, exact saved-tensor autograd, production override, version/operator mismatch fail-closed, H6-AR flag/alias/PGQ registration); 15 related regression modules 108 tests: 107 pass, 1 pre-existing test_h6_ar_foundation failure reproducing on pristine base (H6-AR whitened_centers_fisher vs QMC-GC-C003 efm_grad); remote dir cleaned rc=0. Formal 10ep seed0 P0/P3 Controller experiments pending; no 30ep/200ep authorization."
++  }
++}
+diff --git a/src/approach/bicyc_apg.py b/src/approach/bicyc_apg.py
+index 3bac07cd..fab84105 100644
+--- a/src/approach/bicyc_apg.py
++++ b/src/approach/bicyc_apg.py
+@@ -382,6 +382,10 @@ class Appr(OfficialAppr):
+             return apg_gate_open(n_old, self.apg_onset_classes, self.apg_end_task, t)
+         return t >= self.apg_start_task and t <= self.apg_end_task
+ 
++    def _route_gradient(self, features, P, probe):
++        """Extension point for immutable, batch-bound gradient operators."""
++        return route_gradient(features, P, probe)
++
+     def _route_features(
+         self,
+         features: torch.Tensor,
+@@ -418,10 +422,10 @@ class Appr(OfficialAppr):
+         handles = []
+ 
+         if self.apg_mode == "all":
+-            features_cls = route_gradient(features, P, probe_cls)
+-            features_kd = route_gradient(features, P, probe_kd)
++            features_cls = self._route_gradient(features, P, probe_cls)
++            features_kd = self._route_gradient(features, P, probe_kd)
+         elif self.apg_mode in ("plastic", "shuffled", "isotropic"):
+-            features_cls = route_gradient(features, P, probe_cls)
++            features_cls = self._route_gradient(features, P, probe_cls)
+             features_kd = features.view_as(features)
+ 
+             def _kd_hook(grad):
+@@ -569,6 +573,7 @@ class Appr(OfficialAppr):
+             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
+             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
+         }
++        rec.update({k: v for k, v in probe_cls.items() if str(k).startswith("rgc_")})
+         if self._apg_prev_P is None:
+             rec["P_delta_fro"] = 0.0
+         else:
+@@ -1030,6 +1035,14 @@ class Appr(OfficialAppr):
+                 q = self._apg_event.update(h_np)
+                 self._apg_last_q = q
+                 self._apg.form(h_np, q)
++                # Optional H6 extension point: current-batch evidence is observed
++                # only after optimizer.step AND APG state update, so it can affect
++                # the next batch but never the batch that generated it.
++                _rgc_after = getattr(self, "_rgc_after_optimizer_step", None)
++                if (_rgc_after is not None
++                        and getattr(self, "_rgc_tracker", None) is not None):
++                    _rgc_after(features.detach(), targets.detach(), int(t),
++                               int(epoch), int(batch_idx), int(len(trn_loader)))
+                 refreshed_delta = self._apg.refresh_count - refresh_before
+ 
+                 if os.environ.get("GLIA_FSCCL61_TRACE_PATH", "").strip():
+@@ -1049,7 +1062,8 @@ class Appr(OfficialAppr):
+                     except Exception as exc:
+                         print("[fsccl61-trace] failed:", repr(exc), flush=True)
+ 
+-                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
++                if (batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1
++                        or getattr(self, "_rgc_tracker", None) is not None):
+                     self._apg_emit(self._apg_batch_record(
+                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
+                         refreshed_delta,
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..3a4dc0eb 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -674,7 +674,7 @@ class Appr(OfficialAppr):
+         It is used only as a weak extrapolation anchor while fitting A; it never
+         changes the stored Gaussian state or the official evaluation path.
+         """
+-        if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR"
++        if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() not in ("H6-AR", "RGC-APG")
+                 or old_means is None or old_means.ndim != 2 or old_means.shape[0] == 0):
+             return None
+         dataset = trn_loader.dataset
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..4e015297 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -178,6 +178,21 @@ class Appr(LEBTAppr, APGAppr):
+             from approach.glia61.config import candidate_h6_config
+             self._h6_cfg = candidate_h6_config(_variant)
+             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
++        self._rgc_tracker = None
++        self._rgc_active_snapshot = None
++        self._rgc_batch_counter = 0
++        self._rgc_task = -1
++        self._rgc_bound_batches = 0
++        self._rgc_parent_only_batches = 0
++        self._rgc_version_mismatches = 0
++        _rgc_enabled = (bool(getattr(self._h6_cfg, "use_rgc_apg_version_bound", False))
++                        or _variant == "RGC-APG")
++        if _rgc_enabled:
++            from approach.h6_rgc_apg import RGCTracker
++            self._rgc_tracker = RGCTracker(dim=int(self.S), window=10)
++            if self.fusion_arm != "lebt_apg_transport_aware" or not bool(self.lebt_mode):
++                raise RuntimeError(
++                    "RGC-APG requires --apg-mode lebt_apg_transport_aware with GLIA_VAR=lebt")
+         if _c019_variant:
+             # Fail-closed evidence that the config and the runtime agree.
+             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
+@@ -215,6 +230,15 @@ class Appr(LEBTAppr, APGAppr):
+         if getattr(self, "_pgq", None) is not None:
+             self._pgq_stage_eval_active = False
+         super().pre_train_process(t, trn_loader)
++        if getattr(self, "_rgc_tracker", None) is not None:
++            self._rgc_tracker.reset_task()
++            self._rgc_active_snapshot = None
++            self._rgc_task = int(t)
++            self._rgc_bound_batches = 0
++            self._rgc_parent_only_batches = 0
++            self._rgc_version_mismatches = 0
++            self._rgc_emit({"event": "h6_rgc_task_reset", "task": int(t),
++                            "tracker_version": int(self._rgc_tracker.version)})
+         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
+         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
+         # current-task batch plus the stored old-class count -- no task id, no
+@@ -600,7 +624,8 @@ class Appr(LEBTAppr, APGAppr):
+         n_new = int(counts[-1]) if counts else 0
+         return frac_dose(self.apg_frac_mode, self.apg_frac_kappa, n_old, n_new)
+ 
+-    def _current_operator(self) -> np.ndarray:
++    def _current_parent_operator(self) -> np.ndarray:
++        """The complete existing H6 parent operator, before RGC composition."""
+         P = super()._current_operator()
+         if self.fusion_arm != "lebt_apg_transport_aware":
+             return P
+@@ -629,6 +654,102 @@ class Appr(LEBTAppr, APGAppr):
+             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+         return P
+ 
++    def _current_operator(self) -> np.ndarray:
++        P = self._current_parent_operator()
++        tracker = getattr(self, "_rgc_tracker", None)
++        if tracker is None or tracker.snapshot is None:
++            self._rgc_active_snapshot = None
++            return P
++        from approach.h6_rgc_apg import bind_parent
++        self._rgc_batch_counter = int(getattr(self, "_rgc_batch_counter", 0)) + 1
++        try:
++            snapshot = bind_parent(tracker.snapshot, P, self._rgc_batch_counter)
++        except Exception as exc:
++            self._rgc_active_snapshot = None
++            self._rgc_emit({
++                "event": "h6_rgc_fail_closed",
++                "reason": type(exc).__name__ + ":" + str(exc),
++                "tracker_version": int(tracker.version),
++                "batch_id": int(self._rgc_batch_counter),
++            })
++            return P
++        self._rgc_active_snapshot = snapshot
++        return np.asarray(snapshot.composed).copy()
++
++    def _rgc_emit(self, record):
++        rec = dict(record)
++        rec.setdefault("event", "h6_rgc_apg")
++        rec.setdefault("task", int(getattr(self, "_rgc_task", -1)))
++        self._apg_emit(rec)
++
++    def _rgc_after_optimizer_step(self, features, targets, task, epoch, batch_idx, num_batches):
++        tracker = getattr(self, "_rgc_tracker", None)
++        if tracker is None:
++            return
++        global_targets = (targets.detach().cpu().numpy().astype(np.int64)
++                          + int(self.task_offset[int(task)]))
++        parent = self._current_parent_operator()
++        installed = tracker.observe_after_step(
++            features.detach().float().cpu().numpy(), global_targets, parent)
++        if installed is not None:
++            rec = dict(installed.telemetry)
++            rec.update({
++                "event": "h6_rgc_window_install",
++                "task": int(task),
++                "tracker_version": int(installed.version),
++                "window_steps": int(tracker.window),
++            })
++            self._rgc_emit(rec)
++        elif tracker.last_install_error:
++            self._rgc_emit({
++                "event": "h6_rgc_window_rejected",
++                "task": int(task),
++                "tracker_version": int(tracker.version),
++                "reason": str(tracker.last_install_error),
++            })
++        if (int(epoch) == int(self.nepochs) - 1
++                and int(batch_idx) == int(num_batches) - 1):
++            self._rgc_emit({
++                "event": "h6_rgc_task_binding_summary",
++                "task": int(task),
++                "tracker_version": int(tracker.version),
++                "rgc_bound_batches": int(self._rgc_bound_batches),
++                "rgc_parent_only_batches": int(self._rgc_parent_only_batches),
++                "rgc_version_mismatches": int(self._rgc_version_mismatches),
++                "rgc_observation_steps": int(tracker.steps),
++            })
++
++    def _route_gradient(self, features, P, probe):
++        """Use one immutable snapshot for both the actual backward map and its probes."""
++        snapshot = getattr(self, "_rgc_active_snapshot", None)
++        tracker = getattr(self, "_rgc_tracker", None)
++        if snapshot is None or tracker is None:
++            if tracker is not None:
++                self._rgc_parent_only_batches = int(
++                    getattr(self, "_rgc_parent_only_batches", 0)) + 1
++            return super()._route_gradient(features, P, probe)
++        tracker_version = int(tracker.version)
++        self._rgc_bound_batches = int(getattr(self, "_rgc_bound_batches", 0)) + 1
++        if int(snapshot.version) != tracker_version:
++            self._rgc_version_mismatches = int(
++                getattr(self, "_rgc_version_mismatches", 0)) + 1
++            raise RuntimeError(
++                "RGC snapshot/tracker version mismatch before backward: "
++                f"{snapshot.version} != {tracker_version}")
++        # P is the tensor made by bicyc_apg._route_features from the exact
++        # P_np returned by _current_operator.  Verify it is the snapshot matrix.
++        p_live = P.detach().float().cpu().numpy()
++        if not np.allclose(p_live, snapshot.composed, rtol=0.0, atol=2e-6):
++            raise RuntimeError("RGC routed tensor does not match captured batch snapshot")
++        probe.update(snapshot.telemetry)
++        probe["rgc_snapshot_version"] = int(snapshot.version)
++        probe["rgc_tracker_version_at_bind"] = tracker_version
++        probe["rgc_version_match"] = 1
++        probe["rgc_snapshot_batch_id"] = int(snapshot.telemetry["rgc_batch_id"])
++        probe["rgc_route_used"] = 1
++        from approach.h6_rgc_apg import route_gradient_snapshot
++        return route_gradient_snapshot(features, snapshot, probe, operator=P)
++
+     def _build_old_class_basis(self):
+         """Top old-class between-class directions in the 64-D feature space."""
+         if self.apg_old_proj <= 0.0:
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..e0370184 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,22 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_rgc_apg_version_bound=True),
++        # RGC-APG: exact H6-AR foundation plus reliability-gated complementary
++        # metric on the CE+AC plastic feature-gradient route only.  Kept as an
++        # explicit alias for direct launch; the official H6-AR entry above
++        # enables the same flag so the stable candidate_variant activates it.
++        "RGC-APG": dict(use_continuous_gate=False, use_drift_refresh=False,
++                        spectral_basis_mode="whitened_centers_fisher",
++                        fisher_reg_rel=0.05, fisher_cover=0.90,
++                        use_adaptive_rank=True, min_rank=2, max_rank=12,
++                        use_soft_spectral_mask=True,
++                        quadrature_state_mode="qmc_gaussian_closure",
++                        use_amap_separability_apg=True, amap_separability_scale=1.0,
++                        use_apg_support_refresh=True,
++                        use_two_view_flip_consistent_readout=True,
++                        use_rgc_apg_version_bound=True),
+     }
+     if key not in table:
+         raise ValueError(
+@@ -376,4 +391,4 @@ def candidate_h6_config_ids():
+     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
++            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "RGC-APG", "REF_PROBE"]
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..49c90bdb 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,14 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C089 RGC-APG: reliability-gated complementary metric on the APG plastic
++    # feature-gradient operator, with strict per-batch snapshot/version binding
++    # (window statistics are installed only after optimizer.step and APG state
++    # update; every batch composes H^{1/2} P_t H^{1/2} with the live parent
++    # operator P_t and binds forward routing, backward probes and telemetry to
++    # that immutable snapshot).  Appended last to preserve positional layout.
++    use_rgc_apg_version_bound: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/src/approach/h6_rgc_apg.py b/src/approach/h6_rgc_apg.py
+new file mode 100644
+index 00000000..c717efd0
+--- /dev/null
++++ b/src/approach/h6_rgc_apg.py
+@@ -0,0 +1,361 @@
++"""RGC-APG: reliability-gated complementary metric for H6 plastic routing.
++
++All tracker state is current-task/current-window only.  A Snapshot is immutable:
++the same object supplies the matrix used by autograd and every diagnostic.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import Dict, Optional
++from types import MappingProxyType
++import math
++
++import numpy as np
++import torch
++
++
++@dataclass(frozen=True)
++class RGCSnapshot:
++    version: int
++    parent: np.ndarray
++    composed: np.ndarray
++    D: np.ndarray
++    R: np.ndarray
++    M: np.ndarray
++    H: np.ndarray
++    gamma: float
++    rank_a: int
++    rank_b: int
++    cosines: tuple
++    telemetry: dict
++
++
++def _sym(x):
++    return 0.5 * (x + x.T)
++
++
++def _invsqrt_spd(a):
++    w, v = np.linalg.eigh(_sym(np.asarray(a, dtype=np.float64)))
++    if not np.isfinite(w).all() or float(w.min()) <= 0.0:
++        raise np.linalg.LinAlgError("matrix is not finite SPD")
++    return (v * (1.0 / np.sqrt(w))) @ v.T
++
++
++def _scatter(stats, d):
++    counts, sums, seconds = stats
++    present = [c for c, n in enumerate(counts) if n >= 2]
++    if len(present) < 2:
++        return None, None, 0
++    sw = np.zeros((d, d), dtype=np.float64)
++    means = []
++    weights = []
++    for c in present:
++        n = int(counts[c])
++        mu = sums[c] / n
++        sw += seconds[c] - np.outer(sums[c], sums[c]) / n
++        means.append(mu)
++        weights.append(n)
++    means = np.asarray(means)
++    weights = np.asarray(weights, dtype=np.float64)
++    center = np.average(means, axis=0, weights=weights)
++    sb = np.zeros((d, d), dtype=np.float64)
++    for n, mu in zip(weights, means):
++        delta = mu - center
++        sb += n * np.outer(delta, delta)
++    sw = _sym(sw)
++    sb = _sym(sb)
++    return sw, sb, len(present)
++
++
++def _fisher_basis(stats, d):
++    sw, sb, nclass = _scatter(stats, d)
++    if sw is None:
++        return np.zeros((d, 0), dtype=np.float64), None, nclass
++    ridge = 0.1 * max(float(np.trace(sw)), 0.0) / d
++    if not math.isfinite(ridge) or ridge <= 0:
++        return np.zeros((d, 0), dtype=np.float64), None, nclass
++    a = sw + ridge * np.eye(d)
++    ai = _invsqrt_spd(a)
++    whitened = _sym(ai @ sb @ ai)
++    w, v = np.linalg.eigh(whitened)
++    order = np.argsort(w)[::-1]
++    w, v = w[order], v[:, order]
++    tol = np.finfo(np.float64).eps * max(d, nclass) * max(float(w.max()), 1.0)
++    keep = w > tol
++    if not np.any(keep):
++        return np.zeros((d, 0), dtype=np.float64), sw, nclass
++    raw = ai @ v[:, keep]
++    # Euclidean orthonormal basis is required for principal-angle geometry.
++    q, r = np.linalg.qr(raw, mode="reduced")
++    diag = np.abs(np.diag(r))
++    good = diag > np.finfo(np.float64).eps * max(1.0, float(diag.max()))
++    return q[:, good], sw, nclass
++
++
++def _metric(sw, d):
++    ridge = 0.1 * max(float(np.trace(sw)), 0.0) / d
++    if not math.isfinite(ridge) or ridge <= 0:
++        raise np.linalg.LinAlgError("invalid within-scatter ridge")
++    ai = _invsqrt_spd(sw + ridge * np.eye(d))
++    m = d * ai / float(np.trace(ai))
++    return _sym(m)
++
++
++def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
++    """Build one complete immutable operator snapshot; raise on invalid state."""
++    raw_p = np.asarray(parent, dtype=np.float64)
++    if raw_p.ndim != 2 or raw_p.shape[0] != raw_p.shape[1] or not np.isfinite(raw_p).all():
++        raise ValueError("invalid parent operator")
++    parent_symerr = float(np.linalg.norm(raw_p - raw_p.T) /
++                           max(np.linalg.norm(raw_p), 1e-12))
++    if parent_symerr > 1e-8:
++        raise np.linalg.LinAlgError("parent operator is not symmetric")
++    p = _sym(raw_p)
++    d = p.shape[0]
++    if float(np.linalg.eigvalsh(p).min()) <= 0:
++        raise np.linalg.LinAlgError("parent operator is not SPD")
++    ua, swa, ca = _fisher_basis(stats_a, d)
++    ub, swb, cb = _fisher_basis(stats_b, d)
++    if ua.shape[1] == 0 or ub.shape[1] == 0:
++        raise ValueError("split-half Fisher basis unavailable")
++    cross = ua.T @ ub
++    left, singular, right_t = np.linalg.svd(cross, full_matrices=False)
++    singular = np.clip(singular, 0.0, 1.0)
++    vectors = []
++    for i, sigma in enumerate(singular):
++        denom = math.sqrt(2.0 * (1.0 + float(sigma)))
++        if denom <= 0:
++            continue
++        v = (ua @ left[:, i] + ub @ right_t.T[:, i]) / denom
++        vectors.append(v)
++    if not vectors:
++        raise ValueError("no principal consensus directions")
++    v = np.column_stack(vectors)
++    gram_err = float(np.linalg.norm(v.T @ v - np.eye(v.shape[1])))
++    if gram_err > 1e-6:
++        raise np.linalg.LinAlgError("principal consensus vectors are not orthonormal")
++    k = min(v.shape[1], singular.size)
++    v = v[:, :k]
++    sig = singular[:k]
++    D = _sym((v * (sig ** 2)) @ v.T)
++    ev = np.linalg.eigvalsh(D)
++    if ev.min() < -1e-8 or ev.max() > 1.0 + 1e-8:
++        raise np.linalg.LinAlgError("reliability matrix outside [0,I]")
++    D = _sym((v * np.clip(sig ** 2, 0.0, 1.0)) @ v.T)
++    R = _sym(np.eye(d) - D)
++    gamma = float(np.trace(D)) / max(1, min(ca - 1, cb - 1, d))
++    gamma = float(np.clip(gamma, 0.0, 1.0))
++    sw_pool, _, cp = _scatter(stats_pool, d)
++    if sw_pool is None or cp < 2:
++        raise ValueError("pooled within scatter unavailable")
++    M = _metric(sw_pool, d)
++    H = _sym(np.eye(d) + gamma * R @ (M - np.eye(d)) @ R)
++    hw, hv = np.linalg.eigh(H)
++    if not np.isfinite(hw).all() or float(hw.min()) <= 0:
++        raise np.linalg.LinAlgError("guarded metric is not SPD")
++    hs = (hv * np.sqrt(hw)) @ hv.T
++    raw_composed = hs @ p @ hs
++    composed_symerr = float(np.linalg.norm(raw_composed - raw_composed.T) /
++                             max(np.linalg.norm(raw_composed), 1e-12))
++    if composed_symerr > 1e-8:
++        raise np.linalg.LinAlgError("per-batch congruence is not symmetric")
++    composed = _sym(raw_composed)
++    ew = np.linalg.eigvalsh(composed)
++    if not np.isfinite(ew).all() or float(ew.min()) <= 0:
++        raise np.linalg.LinAlgError("composed operator is not SPD")
++    telemetry = {
++        "rgc_active": 1, "rgc_version": int(version),
++        "rgc_rank_a": int(ua.shape[1]), "rgc_rank_b": int(ub.shape[1]),
++        "rgc_classes_a": int(ca), "rgc_classes_b": int(cb),
++        "rgc_classes_pool": int(cp), "rgc_cos_min": float(sig.min()),
++        "rgc_cos_mean": float(sig.mean()), "rgc_cos_max": float(sig.max()),
++        "rgc_tr_D": float(np.trace(D)), "rgc_gamma": gamma,
++        "rgc_M_eig_min": float(np.linalg.eigvalsh(M).min()),
++        "rgc_M_eig_max": float(np.linalg.eigvalsh(M).max()),
++        "rgc_H_eig_min": float(hw.min()), "rgc_H_eig_max": float(hw.max()),
++        "rgc_H_cond": float(hw.max() / hw.min()),
++        "rgc_P_symerr": parent_symerr,
++        "rgc_C_symerr": composed_symerr,
++        "rgc_C_eig_min": float(ew.min()), "rgc_C_eig_max": float(ew.max()),
++    }
++    for x in (p, composed, D, R, M, H):
++        x.setflags(write=False)
++    return RGCSnapshot(int(version), p, composed, D, R, M, H, gamma,
++                       int(ua.shape[1]), int(ub.shape[1]), tuple(float(x) for x in sig),
++                       MappingProxyType(dict(telemetry)))
++
++
++class RGCTracker:
++    """Ten-step current-task window with install-after-step causal semantics."""
++    def __init__(self, dim=64, window=10):
++        self.dim, self.window = int(dim), int(window)
++        self.version = 0
++        self.steps = 0
++        self._reset_stats()
++        self.snapshot: Optional[RGCSnapshot] = None
++        self.last_install_error = ""
++
++    def _new_stats(self, nclass):
++        return ([0] * nclass,
++                np.zeros((nclass, self.dim), dtype=np.float64),
++                np.zeros((nclass, self.dim, self.dim), dtype=np.float64))
++
++    def _reset_stats(self):
++        self.a = self._new_stats(100)
++        self.b = self._new_stats(100)
++        self.pool = self._new_stats(100)
++
++    def reset_task(self):
++        """Discard current-task evidence; keep a monotonic run-wide version counter."""
++        self.steps = 0
++        self._reset_stats()
++        self.snapshot = None
++        self.last_install_error = ""
++
++    @staticmethod
++    def _add(stats, x, y):
++        counts, sums, seconds = stats
++        for c in np.unique(y):
++            c = int(c)
++            z = x[y == c]
++            if z.size == 0:
++                continue
++            counts[c] += int(z.shape[0])
++            sums[c] += z.sum(axis=0)
++            seconds[c] += z.T @ z
++
++    def observe_after_step(self, features, targets, parent):
++        self.last_install_error = ""
++        x = np.asarray(features, dtype=np.float64)
++        y = np.asarray(targets, dtype=np.int64)
++        if x.ndim != 2 or x.shape[1] != self.dim or len(x) != len(y):
++            raise ValueError("RGC tracker received mis-shaped batch")
++        if y.size and (int(y.min()) < 0 or int(y.max()) >= len(self.a[0])):
++            raise ValueError("RGC tracker labels must be global CIFAR-100 ids in [0,99]")
++        if not np.isfinite(x).all():
++            self.last_install_error = "nonfinite_features"
++            self.snapshot = None
++            self.steps = 0
++            self._reset_stats()
++            return None
++        self._add(self.a, x[::2], y[::2])
++        self._add(self.b, x[1::2], y[1::2])
++        self._add(self.pool, x, y)
++        self.steps += 1
++        if self.steps % self.window:
++            return None
++        next_version = self.version + 1
++        try:
++            snap = build_snapshot(parent, self.a, self.b, self.pool, next_version)
++        except Exception as exc:
++            self.last_install_error = type(exc).__name__ + ":" + str(exc)
++            self.snapshot = None  # fail closed to the live parent operator
++            self._reset_stats()
++            return None
++        self.snapshot = snap
++        self.version = next_version
++        self.last_install_error = ""
++        self._reset_stats()
++        return snap
++
++
++class _RGCGradient(torch.autograd.Function):
++    @staticmethod
++    def forward(ctx, x, operator, D, probe):
++        ctx.save_for_backward(operator, D)
++        ctx.probe = probe
++        return x.view_as(x)
++
++    @staticmethod
++    def backward(ctx, grad_output):
++        operator, D = ctx.saved_tensors
++        # Exact same immutable snapshot tensors are used for routing and probes.
++        g_in = grad_output.detach().float()
++        g_out = grad_output @ operator.T
++        g_out_f = g_out.detach().float()
++        D_probe = D.detach().float()
++        R = torch.eye(D.shape[0], device=D.device, dtype=torch.float32) - D_probe
++        eps = 1e-12
++        ctx_probe = ctx.probe
++        if ctx_probe is not None:
++            scalars = []
++            for basis in (D_probe, R):
++                before = g_in @ basis
++                after = g_out_f @ basis
++                scalars.extend((before.pow(2).sum(), after.pow(2).sum()))
++            scalars.extend((
++                torch.nn.functional.cosine_similarity(
++                    g_in.reshape(1, -1), g_out_f.reshape(1, -1), dim=1).reshape(()),
++                g_out_f.norm() / (g_in.norm() + eps),
++            ))
++            values = torch.stack(scalars).detach().cpu().tolist()
++            ctx_probe.update({
++                "rgc_ce_energy_d_in": float(values[0]),
++                "rgc_ce_energy_d_out": float(values[1]),
++                "rgc_ce_energy_r_in": float(values[2]),
++                "rgc_ce_energy_r_out": float(values[3]),
++                "rgc_ce_cosine": float(values[4]),
++                "rgc_ce_norm_ratio": float(values[5]),
++            })
++        return g_out, None, None, None
++
++
++def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dict] = None,
++                             operator: Optional[torch.Tensor] = None):
++    """Route and measure with one immutable snapshot; no tracker reads in backward.
++
++    Production may pass the exact tensor constructed by the base APG router; tests
++    may omit it and exercise the standalone snapshot conversion path.
++    """
++    if operator is None:
++        operator = torch.as_tensor(np.array(snapshot.composed), device=features.device,
++                                   dtype=features.dtype).detach()
++    else:
++        operator = operator.detach()
++    D = torch.as_tensor(np.array(snapshot.D), device=features.device,
++                        dtype=features.dtype).detach()
++    if probe is not None:
++        probe.setdefault("rgc_snapshot_version", int(snapshot.version))
++        probe.setdefault("rgc_snapshot_batch_id",
++                         int(snapshot.telemetry.get("rgc_batch_id", -1)))
++        probe.setdefault("rgc_version_match", 1)
++        probe.setdefault("rgc_route_used", 1)
++    return _RGCGradient.apply(features, operator, D, probe)
++
++
++def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
++    """Bind the window metric to this batch's live parent APG operator."""
++    raw_p = np.asarray(parent, dtype=np.float64)
++    if raw_p.shape != snapshot.H.shape or not np.isfinite(raw_p).all():
++        raise ValueError("invalid per-batch parent operator")
++    parent_symerr = float(np.linalg.norm(raw_p - raw_p.T) /
++                           max(np.linalg.norm(raw_p), 1e-12))
++    if parent_symerr > 1e-8:
++        raise np.linalg.LinAlgError("per-batch parent operator is not symmetric")
++    p = _sym(raw_p)
++    if float(np.linalg.eigvalsh(p).min()) <= 0:
++        raise np.linalg.LinAlgError("per-batch parent operator is not SPD")
++    hw, hv = np.linalg.eigh(snapshot.H)
++    hs = (hv * np.sqrt(hw)) @ hv.T
++    raw_composed = hs @ p @ hs
++    composed_symerr = float(np.linalg.norm(raw_composed - raw_composed.T) /
++                             max(np.linalg.norm(raw_composed), 1e-12))
++    if composed_symerr > 1e-8:
++        raise np.linalg.LinAlgError("per-batch congruence is not symmetric")
++    composed = _sym(raw_composed)
++    ew = np.linalg.eigvalsh(composed)
++    if not np.isfinite(ew).all() or float(ew.min()) <= 0:
++        raise np.linalg.LinAlgError("per-batch composed operator is not SPD")
++    telem = dict(snapshot.telemetry)
++    telem.update({
++        "rgc_batch_id": int(batch_id),
++        "rgc_C_eig_min": float(ew.min()),
++        "rgc_C_eig_max": float(ew.max()),
++        "rgc_parent_symerr_batch": parent_symerr,
++        "rgc_C_symerr": composed_symerr,
++    })
++    for x in (p, composed):
++        x.setflags(write=False)
++    return RGCSnapshot(snapshot.version, p, composed, snapshot.D, snapshot.R,
++                       snapshot.M, snapshot.H, snapshot.gamma, snapshot.rank_a,
++                       snapshot.rank_b, snapshot.cosines, MappingProxyType(dict(telem)))
+diff --git a/src/approach/lebt_controller.py b/src/approach/lebt_controller.py
+index 7a33d0c7..05f9c368 100644
+--- a/src/approach/lebt_controller.py
++++ b/src/approach/lebt_controller.py
+@@ -850,11 +850,11 @@ class LEBTController(torch.nn.Module):
+                 _disc = None
+                 print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
+                 if (_cfg.spectral_basis_mode in ("mahalanobis_predictive_fisher", "whitened_centers_fisher")
+-                        or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR")):
++                        or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR", "RGC-APG")):
+                     raise RuntimeError(
+                         f"{os.environ.get('GLIA_H6_VARIANT', 'candidate')} discriminative basis failed closed"
+                     ) from _h6e
+-        if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR"):
++        if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR", "RGC-APG"):
+             raise RuntimeError(
+                 f"{os.environ.get('GLIA_H6_VARIANT')} requires the C003 class-centre routing basis; refusing covariance fallback")
+         if _disc is not None:
+diff --git a/src/approach/pgq_state.py b/src/approach/pgq_state.py
+index 4ff70021..15551baa 100644
+--- a/src/approach/pgq_state.py
++++ b/src/approach/pgq_state.py
+@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
+     "QMC-GC": "qmc_gaussian_closure",
+     "QMC-GC-C003": "qmc_gaussian_closure",
+     "H6-AR": "qmc_gaussian_closure",
++    "RGC-APG": "qmc_gaussian_closure",
+ }
+ 
+ # Predeclared numerical tolerances for the whitened quadrature design.
+diff --git a/tests/test_h6_rgc_apg.py b/tests/test_h6_rgc_apg.py
+new file mode 100644
+index 00000000..225e5948
+--- /dev/null
++++ b/tests/test_h6_rgc_apg.py
+@@ -0,0 +1,244 @@
++"""RGC-APG algebra, causal-window and exact-snapshot binding tests."""
++import os
++import sys
++import unittest
++
++import numpy as np
++import torch
++
++sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
++from approach.h6_rgc_apg import (
++    RGCTracker, bind_parent, route_gradient_snapshot,
++)
++from approach.bicyc_lebt_apg import Appr as H6LEBTAPGAppr
++from approach.pgq_state import validate_quadrature_config
++from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
++
++
++def synthetic_batch(seed, n=24, d=4):
++    rng = np.random.default_rng(seed)
++    labels = np.tile(np.arange(3), n // 3)
++    centers = np.asarray([
++        [2.0, 0.0, 0.0, 0.0],
++        [0.0, 2.0, 0.0, 0.0],
++        [0.0, 0.0, 2.0, 0.0],
++    ])
++    x = centers[labels] + rng.normal(scale=0.35, size=(n, d))
++    return x, labels
++
++
++class TestRGCRegistration(unittest.TestCase):
++    def test_variant_is_registered_consistently_across_config_and_pgq(self):
++        self.assertIn("RGC-APG", candidate_h6_config_ids())
++        cfg = candidate_h6_config("RGC-APG")
++        self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
++        resolved = validate_quadrature_config(
++            "RGC-APG", cfg.quadrature_state_mode, 10000, 64, "full", "0", "0")
++        self.assertEqual(resolved["variant"], "RGC-APG")
++        self.assertEqual(resolved["mode"], "qmc_gaussian_closure")
++
++
++class TestRGCGeometry(unittest.TestCase):
++    def test_window_install_and_spd_invariants(self):
++        tracker = RGCTracker(dim=4, window=10)
++        parent = np.diag([0.6, 0.8, 1.1, 1.3])
++        installed = None
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            installed = tracker.observe_after_step(x, y, parent)
++        self.assertIsNotNone(installed, tracker.last_install_error)
++        self.assertEqual(installed.version, 1)
++        self.assertTrue(np.allclose(installed.M, installed.M.T, atol=1e-10))
++        self.assertAlmostEqual(float(np.trace(installed.M)), 4.0, places=8)
++        self.assertGreater(np.linalg.eigvalsh(installed.H).min(), 0.0)
++        self.assertGreater(np.linalg.eigvalsh(installed.composed).min(), 0.0)
++        d_eigs = np.linalg.eigvalsh(installed.D)
++        self.assertGreaterEqual(float(d_eigs.min()), -1e-8)
++        self.assertLessEqual(float(d_eigs.max()), 1.0 + 1e-8)
++
++    def test_parent_is_rebound_per_batch_but_window_version_is_fixed(self):
++        tracker = RGCTracker(dim=4, window=10)
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            tracker.observe_after_step(x, y, np.eye(4))
++        base = tracker.snapshot
++        p1 = np.diag([0.5, 0.7, 0.9, 1.1])
++        p2 = np.diag([0.8, 0.9, 1.0, 1.2])
++        b1 = bind_parent(base, p1, batch_id=101)
++        b2 = bind_parent(base, p2, batch_id=102)
++        self.assertEqual(b1.version, b2.version)
++        self.assertNotEqual(b1.telemetry["rgc_batch_id"], b2.telemetry["rgc_batch_id"])
++        self.assertFalse(np.allclose(b1.composed, b2.composed))
++        self.assertFalse(b1.composed.flags.writeable)
++        self.assertTrue(np.allclose(b1.composed, b1.composed.T, atol=1e-10))
++        with self.assertRaises(TypeError):
++            b1.telemetry["rgc_version"] = 999
++
++    def test_tracker_installs_only_after_full_window_and_versions_monotonically(self):
++        tracker = RGCTracker(dim=4, window=10)
++        parent = np.eye(4)
++        for i in range(9):
++            x, y = synthetic_batch(i)
++            self.assertIsNone(tracker.observe_after_step(x, y, parent))
++        x, y = synthetic_batch(9)
++        first = tracker.observe_after_step(x, y, parent)
++        self.assertEqual(first.version, 1)
++        for i in range(10, 19):
++            x, y = synthetic_batch(i)
++            self.assertIsNone(tracker.observe_after_step(x, y, parent))
++        x, y = synthetic_batch(19)
++        second = tracker.observe_after_step(x, y, parent)
++        self.assertEqual(second.version, 2)
++
++    def test_task_reset_discards_previous_task_snapshot(self):
++        tracker = RGCTracker(dim=4, window=10)
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            tracker.observe_after_step(x, y, np.eye(4))
++        self.assertIsNotNone(tracker.snapshot)
++        version = tracker.version
++        tracker.reset_task()
++        self.assertIsNone(tracker.snapshot)
++        self.assertEqual(tracker.version, version)
++        self.assertEqual(tracker.steps, 0)
++
++
++class TestSnapshotGradientBinding(unittest.TestCase):
++    def _snapshot(self):
++        tracker = RGCTracker(dim=4, window=10)
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            tracker.observe_after_step(x, y, np.diag([0.7, 0.8, 0.9, 1.0]))
++        return bind_parent(tracker.snapshot, np.diag([0.6, 0.8, 1.0, 1.2]), 7)
++
++    def test_backward_uses_exact_captured_composed_operator(self):
++        snap = self._snapshot()
++        x = torch.randn(5, 4, requires_grad=True)
++        probe = {}
++        out = route_gradient_snapshot(x, snap, probe)
++        upstream = torch.randn_like(out)
++        (out * upstream).sum().backward()
++        expected = upstream @ torch.as_tensor(np.array(snap.composed), dtype=upstream.dtype).T
++        torch.testing.assert_close(x.grad, expected)
++        self.assertEqual(probe["rgc_snapshot_version"], snap.version)
++        self.assertEqual(probe["rgc_snapshot_batch_id"], 7)
++        self.assertIn("rgc_ce_energy_d_in", probe)
++        self.assertIn("rgc_ce_energy_r_out", probe)
++
++
++    def test_production_route_override_binds_tensor_and_snapshot(self):
++        snap = self._snapshot()
++        class TrackerStub:
++            version = snap.version
++        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
++        appr._rgc_active_snapshot = snap
++        appr._rgc_tracker = TrackerStub()
++        x = torch.randn(4, 4, requires_grad=True)
++        p = torch.as_tensor(np.array(snap.composed), dtype=x.dtype)
++        probe = {}
++        out = H6LEBTAPGAppr._route_gradient(appr, x, p, probe)
++        upstream = torch.randn_like(out)
++        (out * upstream).sum().backward()
++        expected = upstream @ p.T
++        torch.testing.assert_close(x.grad, expected)
++        self.assertEqual(probe["rgc_version_match"], 1)
++        self.assertEqual(probe["rgc_snapshot_version"], snap.version)
++        self.assertEqual(probe["rgc_route_used"], 1)
++
++    def test_production_route_fails_closed_on_version_mismatch(self):
++        snap = self._snapshot()
++        class TrackerStub:
++            version = snap.version + 1
++        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
++        appr._rgc_active_snapshot = snap
++        appr._rgc_tracker = TrackerStub()
++        x = torch.randn(2, 4, requires_grad=True)
++        p = torch.as_tensor(np.array(snap.composed), dtype=x.dtype)
++        with self.assertRaisesRegex(RuntimeError, "version mismatch"):
++            H6LEBTAPGAppr._route_gradient(appr, x, p, {})
++
++    def test_production_route_fails_closed_on_operator_mismatch(self):
++        snap = self._snapshot()
++        class TrackerStub:
++            version = snap.version
++        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
++        appr._rgc_active_snapshot = snap
++        appr._rgc_tracker = TrackerStub()
++        x = torch.randn(2, 4, requires_grad=True)
++        wrong_p = torch.eye(4, dtype=x.dtype)
++        with self.assertRaisesRegex(RuntimeError, "does not match"):
++            H6LEBTAPGAppr._route_gradient(appr, x, wrong_p, {})
++
++    def test_probe_and_gradient_are_not_rebound_by_later_tracker_update(self):
++        snap = self._snapshot()
++        captured = np.array(snap.composed, copy=True)
++        x = torch.randn(3, 4, requires_grad=True)
++        out = route_gradient_snapshot(x, snap, {})
++        # Mutate an unrelated live tracker after snapshot creation.
++        later = np.diag([1.2, 1.1, 0.9, 0.8])
++        self.assertFalse(np.allclose(captured, later))
++        upstream = torch.ones_like(out)
++        out.backward(upstream)
++        expected = upstream @ torch.as_tensor(captured, dtype=upstream.dtype).T
++        torch.testing.assert_close(x.grad, expected)
++
++
++class TestRGCProductionWiring(unittest.TestCase):
++    def test_h6_ar_entry_enables_rgc_and_alias_matches(self):
++        h6 = candidate_h6_config("H6-AR")
++        alias = candidate_h6_config("RGC-APG")
++        self.assertTrue(bool(getattr(h6, "use_rgc_apg_version_bound", False)))
++        self.assertTrue(bool(getattr(alias, "use_rgc_apg_version_bound", False)))
++        self.assertTrue(bool(h6.use_two_view_flip_consistent_readout))
++        self.assertTrue(bool(alias.use_two_view_flip_consistent_readout))
++        self.assertEqual(alias.quadrature_state_mode, h6.quadrature_state_mode)
++        self.assertIn("RGC-APG", candidate_h6_config_ids())
++
++    def test_tracker_rejects_degenerate_window_without_version_bump(self):
++        tracker = RGCTracker(dim=4, window=2)
++        x = np.random.default_rng(0).normal(size=(6, 4))
++        y = np.zeros(6, dtype=np.int64)          # only one class -> no Fisher basis
++        self.assertIsNone(tracker.observe_after_step(x, y, np.eye(4)))
++        self.assertIsNone(tracker.observe_after_step(x, y, np.eye(4)))
++        self.assertEqual(tracker.version, 0)
++        self.assertIsNone(tracker.snapshot)
++        self.assertTrue(bool(tracker.last_install_error))
++
++    def test_bind_parent_rejects_non_spd_parent(self):
++        tracker = RGCTracker(dim=4, window=10)
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            tracker.observe_after_step(x, y, np.eye(4))
++        with self.assertRaises(np.linalg.LinAlgError):
++            bind_parent(tracker.snapshot, np.diag([1.0, -0.1, 1.0, 1.0]), 1)
++
++    def test_current_operator_rebinds_live_parent_each_batch(self):
++        tracker = RGCTracker(dim=4, window=10)
++        for i in range(10):
++            x, y = synthetic_batch(i)
++            tracker.observe_after_step(x, y, np.eye(4))
++        class TrackerStub:
++            snapshot = tracker.snapshot
++            version = tracker.version
++        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
++        appr._rgc_tracker = TrackerStub()
++        appr._rgc_batch_counter = 0
++        appr._rgc_task = 0
++        appr._rgc_active_snapshot = None
++        p1 = np.diag([0.6, 0.8, 1.0, 1.2])
++        p2 = np.diag([0.9, 0.7, 1.1, 0.8])
++        appr._current_parent_operator = lambda: p1
++        out1 = H6LEBTAPGAppr._current_operator(appr)
++        s1 = appr._rgc_active_snapshot
++        appr._current_parent_operator = lambda: p2
++        out2 = H6LEBTAPGAppr._current_operator(appr)
++        s2 = appr._rgc_active_snapshot
++        self.assertEqual(s1.version, s2.version)
++        self.assertEqual(s1.telemetry["rgc_batch_id"] + 1, s2.telemetry["rgc_batch_id"])
++        self.assertFalse(np.allclose(out1, out2))
++        self.assertFalse(s1.composed.flags.writeable)
++        self.assertTrue(np.allclose(out2, s2.composed, atol=1e-12))
++
++
++if __name__ == "__main__":
++    unittest.main()

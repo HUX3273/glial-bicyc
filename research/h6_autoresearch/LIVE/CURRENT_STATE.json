@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "909cf745dcc33c2a9a4084f6e9296bb8431f8923",
- "candidate_direction": "F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili",
- "candidate_hypothesis": "H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry (APG activity covariance plus old-class projection) and cannot separate reliable current-task discriminative directions from noisy or weakly supported ones; applying a reliability-gated complementary within-class metric on the residual complement of split-half Fisher consensus directions, composed per batch as C_t = H^{1/2} P_t H^{1/2}, conditions plastic updates where the current task needs them while leaving the parent untouched on reliable discriminative directions. The mechanism is only valid with strict causal version binding: window statistics are immutable and versioned, every batch composes the window metric with the live parent operator, and forward routing, backward probes and telemetry share the same immutable batch snapshot.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -39,49 +39,22 @@
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json')",
  "controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C089",
+ "controller_status": "ERROR_RECOVERY",
+ "current_candidate": "C091",
  "current_cell_status": "ARCHIVED",
- "current_error": null,
+ "current_error": "prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json')",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T08:26:41Z",
+ "heartbeat_utc": "2026-12-28T08:29:12Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "909cf745dcc33c2a9a4084f6e9296bb8431f8923",
-      "updated_utc": "2026-12-28T08:26:05Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "909cf745dcc33c2a9a4084f6e9296bb8431f8923",
-      "updated_utc": "2026-12-28T08:26:05Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C089",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C091",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -92,7 +65,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C087",
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -136,9 +109,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T08:26:54Z",
+ "last_updated_utc": "2026-12-28T08:29:29Z",
  "last_verified_evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b",
- "last_verified_live_commit": "5c324adb17ba46d8c0aead9652a7560f2a7c22f0",
+ "last_verified_live_commit": "87ca39568c8c5e1f5e6216a49333be54e9ee6846",
  "last_verified_sync_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -149,8 +122,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
- "snapshot_event_seq": 19471,
- "snapshot_seq": 3926,
+ "snapshot_event_seq": 19481,
+ "snapshot_seq": 3927,
  "stage_seed_policy": {
   "10ep": [
    0

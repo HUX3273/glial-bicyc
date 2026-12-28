@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T08:26:54Z
+Generated (snapshot): 2026-12-28T08:29:25Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
-| controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-28T08:24:41Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| controller_status | **ERROR_RECOVERY** |
+| heartbeat_utc | 2026-12-28T08:26:41Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5c324adb17ba` |
+| last_verified_live_commit (previous) | `87ca39568c8c` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
+| current_error (lane A mirror) | prepare fused evolve branch failed: RuntimeError('harness snapshot missing tools/autoresearch/identity_pins.json') |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C089** |
+| current_candidate | **C091** |
 | parent_candidate | C074 |
-| candidate_code_sha | `909cf745dcc33c2a9a4084f6e9296bb8431f8923` |
-| direction / hypothesis | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili / H6-AR's APG plastic-channel parent operator P_t is built from persistent old-class geometry (APG activity covariance plus old-class projection) and cannot separ |
+| candidate_code_sha | `-` |
+| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-28T08:26:54Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C089 | 10ep | - |
+| A | True | IMPLEMENTING | C091 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,7 +57,6 @@ Generated (snapshot): 2026-12-28T08:26:54Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C083 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0800); coverage P3 seed0 13/20 < 16/20 |
 | C084 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 ( |
 | C085 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |
 | C086 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
@@ -65,6 +64,7 @@ Generated (snapshot): 2026-12-28T08:26:54Z
 | C088 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C089 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C090 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| C091 | affine_support_anchor | new | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -180,22 +180,22 @@ Generated (snapshot): 2026-12-28T08:26:54Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5038)
+## Latest events (last 12 of 5048)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19460 | 2026-12-28T08:26:05Z | CELL_COMPLETED | C089 | 10ep | P3_s0 | COMPLETED |
-| 19461 | 2026-12-28T08:26:05Z | STAGE_FINALIZED | C089 | 10ep | None | metrics_computed |
-| 19462 | 2026-12-28T08:26:05Z | STATE_TRANSITION | C089 | 10ep | None | ARCHIVING_10EP |
-| 19463 | 2026-12-28T08:26:05Z | EVIDENCE_GENERATING | C089 | 10ep | None | GENERATING |
-| 19464 | 2026-12-28T08:26:14Z | EVIDENCE_LOCAL_VALIDATED | C089 | 10ep | None | LOCAL_VALIDATED |
-| 19465 | 2026-12-28T08:26:53Z | EVIDENCE_REMOTE_VERIFIED | C089 | 10ep | None | REMOTE_VERIFIED |
-| 19466 | 2026-12-28T08:26:53Z | EVIDENCE_ARCHIVED | C089 | 10ep | None | ARCHIVED |
-| 19467 | 2026-12-28T08:26:54Z | CELL_ARCHIVED | C089 | 10ep | P0_s0 | ARCHIVED |
-| 19468 | 2026-12-28T08:26:54Z | CELL_ARCHIVED | C089 | 10ep | P3_s0 | ARCHIVED |
-| 19469 | 2026-12-28T08:26:54Z | GATE_EVALUATED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19470 | 2026-12-28T08:26:54Z | DECISION_RECORDED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19471 | 2026-12-28T08:26:54Z | GATE_FAILED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19472 | 2026-12-28T08:26:54Z | STATE_TRANSITION | C089 | 10ep | None | EVALUATING_10EP_GATE |
+| 19473 | 2026-12-28T08:26:54Z | STATE_TRANSITION | C089 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 19474 | 2026-12-28T08:26:54Z | CANDIDATE_ARCHIVED | C089 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19475 | 2026-12-28T08:28:14Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
+| 19476 | 2026-12-28T08:28:16Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
+| 19477 | 2026-12-28T08:28:16Z | STATE_TRANSITION | C089 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 19478 | 2026-12-28T08:28:16Z | CANDIDATE_CREATED | C091 | 10ep | None | created |
+| 19479 | 2026-12-28T08:28:18Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
+| 19480 | 2026-12-28T08:28:18Z | STATE_TRANSITION | C091 | 10ep | None | ERROR_RECOVERY |
+| 19481 | 2026-12-28T08:29:28Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

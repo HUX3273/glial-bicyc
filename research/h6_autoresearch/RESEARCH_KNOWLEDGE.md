@@ -12,20 +12,17 @@
 - C092 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0ebde93260a2 | 因果: A one-sided competition margin relu(d_own - d_old_min) on  | 干预: Training loss on the raw feature tensor in bicyc_apg.Appr.trai | 变化: total_loss += 1.0 * mean_i relu( (u_i - mhat_{y_
 - C093 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a951d35178db | 因果: Dominance-aware reallocation of the same global gradient b | 干预: bicyc_apg.Appr.train_backbone gradient clipping: single clip_g | 变化: g' = min(1, tau/(n+1e-6)) g  ->  if n>tau and n_
 - C094 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=f8a563fabb51 | 因果: Matching the new model's cosine profile to all stored old- | 干预: Training loss in bicyc_lebt._distill_routed on LEBT-active tas | 变化: kd -> kd + 1.0 * mean_{i,c}(u_new_i . m_c - u_ol
-- C095 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C096 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C095 [stage10_running|-] sha=e82121891343 | 因果: MRAA feature-gradient norm decays as ~1/sqrt(C) with old-c | 干预: Scalar rescaling of the existing MRAA loss in bicyc_lebt._dist | 变化: L_MRAA -> sqrt(C/C0) * L_MRAA, with C0 = stored 
+- C096 [stage10_running|-] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C092] C092 hypothesis that a one-sided readout-geometry competition-margin hinge relu(d_own - d_old_min) on current-task features alone
-- [C092] C091 hypothesis that restoring the full-support slow-Ca energy share as the ov_old reference (raising M_D on bulk modes) alone lif
-- [C092] Do not repeat C092 CMG's one-sided competition-margin hinge relu(d_own - d_old_min) in readout geometry without a materially new m
-- [C092] Do not repeat C091 FSOR's full-support slow-Ca ov_old reference change for the LEBT D-router without a materially new mechanism.
+- [C094] C094 hypothesis that adding the unit-weight MRAA angular anchor is sufficient to keep P3 terminal coverage >= 16/20 and restore la
+- [C094] C093 DABC hypothesis that private-block gradient-norm dominance justifies reallocating the shared/private update budget under the
+- [C094] Do not tune DABC radii or revive dominance-aware shared/private clipping reallocation without a new independent directional-confli
+- [C094] Do not treat MRAA activation counts or nonzero scalar loss as proof of adequate protection strength; measure the analytical featur
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C092] Does DABC (shared/private clipping reallocation, C093) lift immediate acquisition cells (t19/t14) and P3 terminal coverage to >= 1
-- [C092] Does MRAA (memory-referenced angular anchor, C094) improve relative retention cells (t13/t8) and F_last without hurting immediate/
-- [C092] Are the two mechanisms empirically distinguishable through telemetry (DABC: shared/private post-clip norm and strategy fractions;
-
+- [C094] Does the uncompensated MRAA analytical feature-gradient norm actually decay approximately as 1/sqrt(C) as stored old classes grow
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T03:03:41Z
+Generated (snapshot): 2026-12-28T03:05:38Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-28T03:03:41Z
 |---|---|
 | controller_run_id | `5b00484e2c63499a80fd365a89c3a511` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T03:01:58Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T03:03:28Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55425b6ea7bfc03a6a92fb8683e36c7509c30173:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 7f21b26648d8815cca60ed487964685446332941:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 55425b6ea7bfc03a6a92fb8683e36c7509c30173:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 7f21b26648d8815cca60ed487964685446332941:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
  |
 
 ## Current candidate & experiment
@@ -178,22 +178,22 @@ Generated (snapshot): 2026-12-28T03:03:41Z
 | D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
 | D0098 | 2026-12-28T01:55:12Z | C082 | 30ep | ALGORITHM_GATE_FAILED | 5 | `bbfe0462ebab` |
 
-## Latest events (last 12 of 4882)
+## Latest events (last 12 of 4888)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19304 | 2026-12-28T01:55:13Z | STATE_TRANSITION | C082 | 30ep | None | IMPLEMENTING_CANDIDATE |
-| 19305 | 2026-12-28T01:55:13Z | CANDIDATE_CREATED | C087 | 10ep | None | created |
-| 19306 | 2026-12-28T01:55:26Z | MANUAL_RESEARCH_DISPATCHED | C087 | 10ep | None | DISPATCHED |
-| 19307 | 2026-12-28T01:55:26Z | AGENT_STARTED | C087 | 10ep | None | RUNNING |
-| 19308 | 2026-12-28T01:55:26Z | AGENT_TASK_QUEUED | C087 | 10ep | None | WAITING |
-| 19309 | 2026-12-28T01:55:29Z | AGENT_TASK_WAITING | C087 | 10ep | None | WAITING |
 | 19310 | 2026-12-28T02:02:24Z | RESEARCH_MEMORY_SYNC_PENDING | C087 | 10ep | None | SYNC_PENDING |
 | 19311 | 2026-12-28T02:04:32Z | AGENT_TASK_WAITING | C087 | 10ep | None | WAITING |
 | 19312 | 2026-12-28T02:17:10Z | RESEARCH_MEMORY_SYNC_PENDING | C087 | 10ep | None | SYNC_PENDING |
 | 19313 | 2026-12-28T02:32:09Z | RESEARCH_MEMORY_SYNC_PENDING | C087 | 10ep | None | SYNC_PENDING |
 | 19314 | 2026-12-28T02:47:17Z | RESEARCH_MEMORY_SYNC_PENDING | C087 | 10ep | None | SYNC_PENDING |
 | 19315 | 2026-12-28T03:02:13Z | RESEARCH_MEMORY_SYNC_PENDING | C087 | 10ep | None | SYNC_PENDING |
+| 19316 | 2026-12-28T03:04:23Z | AGENT_OUTPUT_RECEIVED | C087 | 10ep | None | structured_output |
+| 19317 | 2026-12-28T03:04:25Z | AGENT_OUTPUT_REJECTED | C087 | 10ep | None | INVALID |
+| 19318 | 2026-12-28T03:04:52Z | MANUAL_RESEARCH_DISPATCHED | C087 | 10ep | None | DISPATCHED |
+| 19319 | 2026-12-28T03:04:52Z | AGENT_STARTED | C087 | 10ep | None | RUNNING |
+| 19320 | 2026-12-28T03:04:52Z | AGENT_TASK_QUEUED | C087 | 10ep | None | WAITING |
+| 19321 | 2026-12-28T03:04:54Z | AGENT_TASK_WAITING | C087 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

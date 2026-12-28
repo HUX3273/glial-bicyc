@@ -5,5 +5,5 @@
 - parent: `C074` (C087)  parent_sha: `3e2b536147e6`
 - branch: `ar/C087-10ep`  candidate_code_sha: `None`
 - hypothesis: [direction E] APG long-horizon readout exposure and interaction with the A-map
-- created_utc: 2026-12-28T01:55:13Z  updated_utc: 2026-12-28T01:55:26Z
+- created_utc: 2026-12-28T01:55:13Z  updated_utc: 2026-12-28T03:04:51Z
 

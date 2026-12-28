@@ -1052,11 +1052,20 @@ class Appr(OfficialAppr):
                 "c094_mraa_absdiff_max": 0.0,
                 "c094_mraa_active": 1.0,
             }
+        _cardinality_comp = bool(getattr(_cfg, "use_mraa_cardinality_compensation", False))
+        if _cardinality_comp:
+            _ref_classes = getattr(self, "_c095_mraa_reference_classes", None)
+            if _ref_classes is None or int(_ref_classes) < 1:
+                _ref_classes = int(_means.shape[0])
+                self._c095_mraa_reference_classes = _ref_classes
+        else:
+            _ref_classes = int(_means.shape[0])
         try:
             loss, st = h6_c094_mraa.memory_referenced_anchor(
                 z_new, z_old, _means,
                 bool(getattr(self, "is_normalization", False)),
-                weight=h6_c094_mraa.ANCHOR_WEIGHT)
+                weight=h6_c094_mraa.ANCHOR_WEIGHT,
+                reference_classes=_ref_classes)
         except Exception as _mraa_e:      # auxiliary term must never kill training
             print(f"[c094-mraa] skipped: {_mraa_e!r}", flush=True)
             return None
@@ -1064,6 +1073,11 @@ class Appr(OfficialAppr):
             return None
         acc = self._c094_stats
         acc["c094_mraa_batches"] += 1.0
+        acc["c095_mraa_cardinality_scale_sum"] = (
+            float(acc.get("c095_mraa_cardinality_scale_sum", 0.0))
+            + float(st.get("mraa_cardinality_scale", 1.0)))
+        acc["c095_mraa_reference_classes"] = float(
+            st.get("mraa_reference_classes", _ref_classes))
         acc["c094_mraa_samples"] += float(st.get("mraa_samples", 0.0))
         acc["c094_mraa_pairs"] += float(st.get("mraa_pairs", 0.0))
         acc["c094_mraa_loss_sum"] += float(st.get("mraa_loss", 0.0))

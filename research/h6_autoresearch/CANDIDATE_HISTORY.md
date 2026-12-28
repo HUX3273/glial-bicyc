@@ -110,4 +110,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C101 | C074 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | `08d06ee8c598` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C101.md | `9ec88b99b5d7` |
 | C102 | C074 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | `33db17df462f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C102.md | `9abe4081bd98` |
 | C103 | C074 | affine_support_anchor | stage10_failed | `af0f3e6c171b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C103.md | `644edfdcd3d3` |
-| C104 | C074 | affine_support_anchor | stage10_running | `71740bf94f3d` | - | - | - | knowledge_archive/C104.md | `-` |
+| C104 | C074 | affine_support_anchor | stage10_failed | `71740bf94f3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C104.md | `996c0bda116b` |

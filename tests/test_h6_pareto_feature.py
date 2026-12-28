@@ -62,6 +62,36 @@ class TestParetoFeatureMerge(unittest.TestCase):
         with self.assertRaises(FloatingPointError):
             pareto_feature_merge(bad, torch.ones_like(bad))
 
+    def test_feature_hook_preserves_auxiliary_and_private_parameter_gradients(self):
+        x = torch.tensor([[1.0, 2.0]], requires_grad=True)
+        classifier_w = torch.nn.Parameter(torch.tensor([1.0, 0.0]))
+        private_w = torch.nn.Parameter(torch.tensor([-0.5, 1.0]))
+        ce = (x * classifier_w).sum()
+        private_term = torch.tensor(0.7, requires_grad=True)
+        kd = (x * private_w).sum() + 3.0 * private_term
+        auxiliary = 0.25 * (x.square()).sum()
+
+        g_ce = torch.autograd.grad(ce, x, retain_graph=True)[0]
+        g_kd = torch.autograd.grad(kd, x, retain_graph=True)[0]
+        merged, stats = pareto_feature_merge(g_ce, g_kd)
+        self.assertEqual(stats["pareto_active"], 1.0)
+        g_aux = torch.autograd.grad(auxiliary, x, retain_graph=True)[0]
+        handle = x.register_hook(
+            lambda incoming: incoming - g_ce.detach() - g_kd.detach() + merged.detach())
+        (ce + kd + auxiliary).backward()
+        handle.remove()
+
+        self.assertTrue(torch.allclose(x.grad, merged + g_aux, atol=1e-6, rtol=1e-6))
+        self.assertTrue(torch.equal(classifier_w.grad, x.detach().reshape(-1)))
+        self.assertAlmostEqual(float(private_w.grad[0]), 1.0, places=7)
+        self.assertAlmostEqual(float(private_w.grad[1]), 2.0, places=7)
+        self.assertAlmostEqual(float(private_term.grad), 3.0, places=7)
+
+        # After hook removal, a fresh graph must use the untouched sum path.
+        x2 = torch.tensor([[1.0, 2.0]], requires_grad=True)
+        (x2 * classifier_w.detach()).sum().backward()
+        self.assertTrue(torch.equal(x2.grad, classifier_w.detach().reshape(1, -1)))
+
     def test_production_wiring_is_opt_in_and_feature_local(self):
         path = os.path.join(ROOT, "src", "approach", "bicyc_apg.py")
         with open(path, "r", encoding="utf-8") as fh:

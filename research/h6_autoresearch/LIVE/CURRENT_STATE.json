@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
- "candidate_direction": "affine_support_anchor",
- "candidate_hypothesis": "In H6-AR the retention objective (the KD anchor L_new2old, which pulls the unrouted feature tensor toward the frozen old model's coordinates) and the plasticity regularizer (the frozen anti-collapse loss_ac) act on different views of the shared tensor: the regularizer is computed on the APG-routed proxy view features_cls = P z, while the KD anchor moves the unrouted tensor z that the readout consumes. Because the APG operator suppresses the old-class directions in which the KD pull acts, the routed regularizer is structurally blind to the rank/scale collapse the KD objective induces in the unrouted tensor. Relocating the frozen anti-collapse functional to the unrouted feature tensor makes the regularizer see and limit that side effect at unchanged dose, without changing the CE channel, the KD anchor, the APG operator, the readout or any stored state.",
+ "candidate_code_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+ "candidate_direction": "Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR)",
+ "candidate_hypothesis": "Every stored prototype (old transported or newborn) is a two-view pooled statistic: create_distributions builds class means and covariances from the concatenation of f(x) and f(flip(x)), and the transported old prototypes are pushed through the boundary A-map. The boundary A-map (bicyc_lebt._adapt_routed and the pre-onset copy _adapt_unrouted_quadrature) and its paired ridge-affine teacher (_h6_affine_support_teacher) are regressed on single-view pairs (f_old(x), f_t(x)). The regression's source/target functionals are therefore single-view features while the objects they transport are two-view functionals; the view-specific component of each paired covariate acts as covariate noise (errors-in-variables attenuation) and the fitted map is not the map between the pooled statistics the prototypes represent. Pooling both sides of every boundary-refit pair over the two views, z^2v = 0.5(f(x) + f(flip x)) with the exact flip used by create_distributions, aligns the regression functional with the pooled prototype functional and halves the view-noise variance of the paired covariates at unchanged mean.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
-    "updated_utc": "2026-12-28T22:39:55Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-28T23:38:38Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
-    "updated_utc": "2026-12-28T22:39:55Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-28T23:38:38Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C104",
- "current_cell_status": "ARCHIVED",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C106",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T23:38:17Z",
+ "heartbeat_utc": "2026-12-28T23:41:48Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
-      "updated_utc": "2026-12-28T22:39:55Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-28T23:38:38Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,41 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
-      "updated_utc": "2026-12-28T22:39:55Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-28T23:38:38Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C104",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "completed_cells": 0,
+   "current_candidate": "C106",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-28T22:39:55Z",
-    "candidate": "C104",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.7624603174603237,
-     "P0.d_A_last": 1.9499999999999993,
-     "P0.d_F_last": 1.7799999999999994,
-     "P3.d_A_inc": 0.9635728325252373,
-     "P3.d_A_last": 1.7300000000000004,
-     "P3.d_F_last": 0.5
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C089",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -152,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T23:38:25Z",
+ "last_updated_utc": "2026-12-28T23:42:16Z",
  "last_verified_evidence_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c",
- "last_verified_live_commit": "ec2706fbe4e676c5b54b60c8ffdcee6fc205cf3a",
+ "last_verified_live_commit": "ec1479fbd0db9d5aa549bd6b4283ad4a078b819a",
  "last_verified_sync_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -165,8 +149,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19965,
- "snapshot_seq": 4175,
+ "snapshot_event_seq": 19977,
+ "snapshot_seq": 4176,
  "stage_seed_policy": {
   "10ep": [
    0

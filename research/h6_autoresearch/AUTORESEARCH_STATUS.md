@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T23:37:48Z
+Generated (snapshot): 2026-12-28T23:41:16Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T23:34:17Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-28T23:38:17Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ec2706fbe4e6` |
+| last_verified_live_commit (previous) | `ec1479fbd0db` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-28T23:37:48Z
 
 | field | value |
 |---|---|
-| current_candidate | **C104** |
+| current_candidate | **C106** |
 | parent_candidate | C074 |
-| candidate_code_sha | `71740bf94f3d3158ff7cf6966faf8355efded790` |
-| direction / hypothesis | affine_support_anchor / In H6-AR the retention objective (the KD anchor L_new2old, which pulls the unrouted feature tensor toward the frozen old model's coordinates) and the plasticity |
+| candidate_code_sha | `dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a` |
+| direction / hypothesis | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) / Every stored prototype (old transported or newborn) is a two-view pooled statistic: create_distributions builds class means and covariances from the concatenati |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T22:39:55Z", "candidate": "C104", "decision_id": "D0117", "evidence_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7624603174603237, "P0.d_A_last": 1.9499999999999993, "P0.d_F_last": 1.7799999999999994, "P3.d_A_inc": 0.9635728325252373, "P3.d_A_last": 1.7300000000000004, "P3.d_F_last": 0.5}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-28T23:37:48Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C104 | 10ep | - |
+| A | True | 10EP | C106 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `71740bf94f3d` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `71740bf94f3d` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -195,22 +195,22 @@ Generated (snapshot): 2026-12-28T23:37:48Z
 | D0116 | 2026-12-28T22:37:24Z | C103 | 10ep | ALGORITHM_GATE_FAILED | 4 | `644edfdcd3d3` |
 | D0117 | 2026-12-28T22:39:55Z | C104 | 10ep | ALGORITHM_GATE_FAILED | 6 | `996c0bda116b` |
 
-## Latest events (last 12 of 5532)
+## Latest events (last 12 of 5544)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19954 | 2026-12-28T22:39:55Z | CANDIDATE_ARCHIVED | C104 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19955 | 2026-12-28T22:41:24Z | RESEARCH_MEMORY_SYNCED | C104 | 10ep | None | SYNCED |
-| 19956 | 2026-12-28T22:41:26Z | STATE_TRANSITION | C104 | 10ep | None | DESIGNING_CANDIDATE |
-| 19957 | 2026-12-28T22:41:26Z | STATE_TRANSITION | C104 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 19958 | 2026-12-28T22:41:26Z | CANDIDATE_CREATED | C105 | 10ep | None | created |
-| 19959 | 2026-12-28T22:41:32Z | EVOLVE_TASK_QUEUED | C105 | 10ep | None | WAITING |
-| 19960 | 2026-12-28T22:42:58Z | RESEARCH_MEMORY_SYNCED | C105 | 10ep | None | SYNCED |
-| 19961 | 2026-12-28T22:43:00Z | EVOLVE_TASK_WAITING | C105 | 10ep | None | WAITING |
-| 19962 | 2026-12-28T23:01:56Z | EVOLVE_TASK_WAITING | C105 | 10ep | None | WAITING |
-| 19963 | 2026-12-28T23:37:08Z | RESEARCH_MEMORY_SYNCED | C105 | 10ep | None | SYNCED |
-| 19964 | 2026-12-28T23:37:08Z | POSTMORTEM_RECORDED | C104 | 10ep | None | KNOWLEDGE_APPENDED |
-| 19965 | 2026-12-28T23:38:25Z | RESEARCH_MEMORY_SYNCED | C104 | 10ep | None | SYNCED |
+| 19966 | 2026-12-28T23:38:26Z | CELL_QUEUED | C105 | 10ep | P0_s0 | QUEUED |
+| 19967 | 2026-12-28T23:38:26Z | CELL_STARTED | C105 | 10ep | P0_s0 | RUNNING |
+| 19968 | 2026-12-28T23:38:26Z | CELL_QUEUED | C105 | 10ep | P3_s0 | QUEUED |
+| 19969 | 2026-12-28T23:38:26Z | CELL_STARTED | C105 | 10ep | P3_s0 | RUNNING |
+| 19970 | 2026-12-28T23:38:37Z | STATE_TRANSITION | C105 | 10ep | None | RUNNING_10EP |
+| 19971 | 2026-12-28T23:38:37Z | STAGE_STARTED | C105 | 10ep | None | RUNNING |
+| 19972 | 2026-12-28T23:38:38Z | CELL_QUEUED | C106 | 10ep | P0_s0 | QUEUED |
+| 19973 | 2026-12-28T23:38:38Z | CELL_STARTED | C106 | 10ep | P0_s0 | RUNNING |
+| 19974 | 2026-12-28T23:38:38Z | CELL_QUEUED | C106 | 10ep | P3_s0 | QUEUED |
+| 19975 | 2026-12-28T23:38:38Z | CELL_STARTED | C106 | 10ep | P3_s0 | RUNNING |
+| 19976 | 2026-12-28T23:38:51Z | STAGE_STARTED | C106 | 10ep | None | RUNNING |
+| 19977 | 2026-12-28T23:40:14Z | RESEARCH_MEMORY_SYNCED | C106 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

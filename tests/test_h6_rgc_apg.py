@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from approach.h6_rgc_apg import (
     RGCTracker, bind_parent, route_gradient_snapshot,
 )
+from approach.bicyc_lebt_apg import Appr as H6LEBTAPGAppr
 
 
 def synthetic_batch(seed, n=24, d=4):
@@ -108,6 +109,26 @@ class TestSnapshotGradientBinding(unittest.TestCase):
         self.assertEqual(probe["rgc_snapshot_batch_id"], 7)
         self.assertIn("rgc_ce_energy_d_in", probe)
         self.assertIn("rgc_ce_energy_r_out", probe)
+
+
+    def test_production_route_override_binds_tensor_and_snapshot(self):
+        snap = self._snapshot()
+        class TrackerStub:
+            version = snap.version
+        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
+        appr._rgc_active_snapshot = snap
+        appr._rgc_tracker = TrackerStub()
+        x = torch.randn(4, 4, requires_grad=True)
+        p = torch.as_tensor(np.array(snap.composed), dtype=x.dtype)
+        probe = {}
+        out = H6LEBTAPGAppr._route_gradient(appr, x, p, probe)
+        upstream = torch.randn_like(out)
+        (out * upstream).sum().backward()
+        expected = upstream @ p.T
+        torch.testing.assert_close(x.grad, expected)
+        self.assertEqual(probe["rgc_version_match"], 1)
+        self.assertEqual(probe["rgc_snapshot_version"], snap.version)
+        self.assertEqual(probe["rgc_route_used"], 1)
 
     def test_probe_and_gradient_are_not_rebound_by_later_tracker_update(self):
         snap = self._snapshot()

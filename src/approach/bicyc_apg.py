@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c104_uac
 
 from approach.apg_geometry import (
     APG,
@@ -948,7 +949,17 @@ class Appr(OfficialAppr):
                                 total_loss = total_loss + self.lambda_fp_gn * gn
 
                     if self.alpha > 0:
-                        ac, _ = loss_ac(features_cls, self.beta)
+                        _uac_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                        if h6_c104_uac.flag_enabled(_uac_cfg):
+                            # C104 UAC: anti-collapse on the unrouted feature
+                            # tensor (the KD-pulled, readout-consumed view).
+                            ac, _uac_stats = h6_c104_uac.unrouted_anti_collapse(
+                                features_cls, features, self.beta, True)
+                            _uac_acc = getattr(self, "_c104_acc", None)
+                            if _uac_acc is not None:
+                                _uac_acc.update(_uac_stats)
+                        else:
+                            ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
 
                     stage_a_rec = None

@@ -156,6 +156,18 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C104 UAC: unrouted anti-collapse.  The frozen anti-collapse functional
+    # loss_ac is computed on the APG-routed proxy view features_cls = P z,
+    # while the KD anchor pulls the unrouted tensor z that the readout
+    # consumes; because P suppresses the old-class directions in which the
+    # KD pull acts, the routed regularizer is structurally blind to the
+    # collapse the KD objective induces.  When this flag is on, the same
+    # frozen functional (same alpha/beta, same position in total_loss) is
+    # computed on the unrouted feature tensor instead.  No new state, no new
+    # parameters; flag off reproduces the parent arithmetic bit-for-bit.
+    # Appended last to preserve positional dataclass layout.
+    use_unrouted_anti_collapse: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

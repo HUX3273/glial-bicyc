@@ -65,6 +65,28 @@ class IdentityPinsGuardTests(unittest.TestCase):
     def test_crlf_normalization_idempotent(self):
         self.assertEqual(PC.normalized_sha(b"a\r\nb\r\n"), PC.normalized_sha(b"a\nb\n"))
 
+    def test_here_relative_snapshot_must_be_prefixed(self):
+        # Regression: lifecycle._harness_snapshot() keys files relative to
+        # tools/autoresearch; feeding it raw to repair_snapshot raised
+        # "harness snapshot missing tools/autoresearch/identity_pins.json" and
+        # took the Controller down (INFRA BLOCKED) on the next auto candidate.
+        prefix = PC.TOOLS_PREFIX
+        here_snap = {k[len(prefix):]: v for k, v in _snapshot().items()}
+        with self.assertRaises(RuntimeError) as ctx:
+            PC.repair_snapshot(here_snap, CRITICAL, "raw here-relative must fail")
+        self.assertIn("harness snapshot missing", str(ctx.exception))
+        repo_snap = PC.add_tools_prefix(here_snap)
+        self.assertTrue(PC.check_snapshot_pins(repo_snap)[0])
+        self.assertEqual(PC.strip_tools_prefix(repo_snap), here_snap)
+        # Non-critical drift is still auto-healed through the converted view.
+        drift = dict(here_snap)
+        drift["lifecycle.py"] = b"print('lifecycle v3')\r\n"
+        healed_repo, changed = PC.repair_snapshot(
+            PC.add_tools_prefix(drift), CRITICAL, "test prefixed auto-heal")
+        self.assertEqual([c[0] for c in changed], ["tools/autoresearch/lifecycle.py"])
+        healed = PC.strip_tools_prefix(healed_repo)
+        self.assertTrue(PC.check_snapshot_pins(PC.add_tools_prefix(healed))[0])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

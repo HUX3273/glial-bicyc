@@ -26,6 +26,28 @@ import pathlib
 import time
 
 PINS_REL = "tools/autoresearch/identity_pins.json"
+TOOLS_PREFIX = "tools/autoresearch/"
+
+
+def add_tools_prefix(snapshot: dict) -> dict:
+    """Re-key a harness-dir-relative snapshot to repo-relative paths.
+
+    ``lifecycle._harness_snapshot()`` keys files relative to
+    ``tools/autoresearch`` (e.g. ``lifecycle.py``), while pins and this module
+    are repo-relative (``tools/autoresearch/lifecycle.py``).  Passing the raw
+    snapshot to :func:`repair_snapshot` raised
+    ``harness snapshot missing tools/autoresearch/identity_pins.json`` and took
+    the Controller down (INFRA BLOCKED).  Callers must convert with this helper
+    before pin checks and back with :func:`strip_tools_prefix` for file writes.
+    """
+    return {(k if k.startswith(TOOLS_PREFIX) else TOOLS_PREFIX + k): v
+            for k, v in snapshot.items()}
+
+
+def strip_tools_prefix(snapshot: dict) -> dict:
+    """Inverse of :func:`add_tools_prefix` (keys relative to tools/autoresearch)."""
+    return {(k[len(TOOLS_PREFIX):] if k.startswith(TOOLS_PREFIX) else k): v
+            for k, v in snapshot.items()}
 
 
 def normalized_sha(data: bytes) -> str:

@@ -1284,18 +1284,20 @@ def ensure_controller_pin_consistency():
     orchestration file (lifecycle.py / remote_runner.py) silently left stale
     pins that rejected every later candidate at landing time.
     """
-    ok, bad = PC.check_tree_pins(HERE)
+    # _harness_snapshot() keys are relative to tools/autoresearch while pins and
+    # pin_consistency are repo-relative; convert before checking (see 2026-12-28
+    # "harness snapshot missing identity_pins.json" INFRA BLOCKED incident).
+    snap = PC.add_tools_prefix(_harness_snapshot())
+    ok, bad = PC.check_snapshot_pins(snap)
     if ok:
         return True, []
     crit = PC.check_critical_mismatches(bad, _CRITICAL_PIN_PATHS)
     if crit:
         raise RuntimeError("critical identity pin drift in controller harness: %s" % crit)
-    pins_p = HERE / "identity_pins.json"
-    pins = json.loads(pins_p.read_text(encoding="utf-8"))
-    refreshed, changed = PC.refresh_pins_obj(
-        pins, lambda rel: (HERE / rel).read_bytes() if (HERE / rel).is_file() else None,
-        note="controller startup auto-heal: refreshed non-critical harness pins")
-    pins_p.write_text(json.dumps(refreshed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    healed, changed = PC.repair_snapshot(
+        snap, _CRITICAL_PIN_PATHS,
+        "controller startup auto-heal: refreshed non-critical harness pins")
+    (HERE / "identity_pins.json").write_bytes(healed[PC.PINS_REL])
     log("AUTO_HEAL controller identity pins at startup: %s" % changed)
     return True, changed
 
@@ -1622,13 +1624,14 @@ def sync_harness_into_branch(state, cand, snapshot=None):
     # would otherwise emit a candidate base whose own pins reject EVERY
     # candidate at landing time (DUAL_BUNDLE_REJECTED).  Auto-heal non-critical
     # drift in the authoritative snapshot and on disk; block on critical drift.
-    snap, pin_changes = PC.repair_snapshot(
-        snap, _CRITICAL_PIN_PATHS,
+    snap_repo, pin_changes = PC.repair_snapshot(
+        PC.add_tools_prefix(snap), _CRITICAL_PIN_PATHS,
         "controller auto-heal: refreshed non-critical harness pins before candidate base sync")
+    snap = PC.strip_tools_prefix(snap_repo)
     if pin_changes:
         log("AUTO_HEAL non-critical identity pins before harness sync: %s" % pin_changes)
         try:
-            (HERE / "identity_pins.json").write_bytes(snap[PC.PINS_REL])
+            (HERE / "identity_pins.json").write_bytes(snap["identity_pins.json"])
         except Exception as exc:  # noqa: BLE001
             log("auto-heal pins write warning: %r" % (exc,))
     changed = []

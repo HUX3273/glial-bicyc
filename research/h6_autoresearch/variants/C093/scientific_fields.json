@@ -1,0 +1,43 @@
+{
+  "candidate_id": "C093",
+  "scientific_hypothesis": "H6-AR's single global L2 gradient clip over the concatenated shared block (model + criterion) and private block (distiller + adapter) couples the two blocks: on P3 late tasks private KD gradients dominate the norm (private > shared on ~95% of profile rows), so the shared representation's update budget is scaled to ~0.25-0.5 post-clip norm and immediate acquisition is starved. Reallocating the same global trust-region bound only when the private block dominates (equal 1/sqrt(2) block radii) restores the shared update budget without increasing the total step budget, while falling back to the exact parent global clip whenever the shared block dominates or the combined norm is inside the ball.",
+  "mathematical_derivation": "Let g_S = grad_{model,criterion} L, g_P = grad_{distiller,adapter} L, n_S = ||g_S||_2, n_P = ||g_P||_2, n = sqrt(n_S^2 + n_P^2), tau = 1. Parent: g' = min(1, tau/(n+1e-6)) g. DABC: if n <= tau, no clip; if n > tau and n_P <= n_S, parent global clip; if n > tau and n_P > n_S > 0, set r = tau/sqrt(2) and g'_S = min(1, r/n_S) g_S, g'_P = min(1, r/n_P) g_P. Proof: in the changed branch ||g'_S||_2 <= r and ||g'_P||_2 <= r, so ||[g'_S, g'_P]||_2^2 <= 2 r^2 = tau^2. At n_P = n_S the global scale tau/n = tau/(sqrt(2) n_S) = r/n_S equals the balanced scale (continuous). Scaling is isotropic per block so intra-block gradient directions are preserved. For n_P >> n_S the shared post-norm rises from n_S tau/n to min(n_S, r), a gain approaching sqrt(1 + (n_P/n_S)^2)/sqrt(2) (about 2.6-3.0x at P3 late-task ratios). No loss, optimizer, learning rate, schedule, mask or state is changed; 1/sqrt(2) is derived from the inherited bound, not tuned.",
+  "mechanism_design": "New module src/approach/h6_dabc_clip.py implements validate_parameter_partition (disjoint exhaustive partition over flat_params) and dominance_aware_block_clip (returns strategy no_clip/global/private_dominant_balanced plus pre/post norms, scales, radii, global bound; raises if the inherited bound would be exceeded). src/approach/bicyc_apg.py adds Appr._clip_training_gradients(flat_params, criterion, distiller, adapter, task, epoch, batch) which, when H6InvariantConfig.use_dominance_aware_block_clip is on, partitions shared = model+criterion and private = distiller+adapter, applies DABC and records the trace in the enclosing APG batch record; flag off calls the exact original clip_grad_norm_(flat_params, 1.0) and returns None. Per-task summary event h6_dabc_task_summary aggregates private_dominant_fraction, balanced_clip_fraction, mean scales/norms and max_global_post_norm. param_groups.clip_scale remains the counterfactual global reference tagged clip_scale_is_reference. Config: H6InvariantConfig gains appended-last flag use_dominance_aware_block_clip=False; glia61/config.py enables it on the registered H6-AR entry (the Controller variant) and keeps H6-AR-DABC as an identical alias; pgq_state VARIANT_TO_MODE registers H6-AR-DABC. No protected file is touched.",
+  "predicted_effects": {
+    "P0": "On P0 (10 tasks x 10 classes, private dominates from task 1 onward at smaller ratios than P3), DABC raises shared post-clip norm on private-dominant batches while keeping the global norm bound <= 1; immediate/diagonal cells and the shared model/criterion updates strengthen modestly; risk is mildly higher forgetting because private KD steps are reduced from ~1.0 to <=0.707 norm. Expected canonical direction: six signed deltas remain positive (A_last/A_inc up, F_last not collapsing); P0 coverage should stay >= 8/10.",
+    "P3": "On P3 (20 tasks x 5 classes, 95% private-dominant rows, shared post-clip mean ~0.355, t13 ~0.262, t19 ~0.249), DABC raises the shared block budget ~2.6x on clipped late-task batches; predicted to lift immediate acquisition on t19/t14-type cells (diagonal deltas) and to reduce the shared-update starvation that compounds across the 15 LEBT boundaries; predicted P3 coverage improvement toward >= 16/20 with six positive signed deltas, while monitoring F_last and the relative retention cells t13/t8 for a stability trade-off.",
+    "long_horizon": "Because the rule is scale-free and batch-local with an exact parent fallback, it does not depend on task index, protocol length or budget; at 30ep/200ep the private/shared norm ratio may rebalance (C076 200ep sampled tasks 1/8/16 had shared >= private), in which case DABC naturally reverts to the parent global clip. Long-horizon expectation is that shared-update starvation is relieved without new instability; 10ep pass is not treated as evidence for 30ep/200ep (C074 passed 10ep and failed both longer budgets)."
+  },
+  "falsification_conditions": [
+    "Inert: private_dominant_fraction == 0 or mean_shared_scale == mean_global_reference_scale on every batch/task of a 10ep P0 or P3 cell (DABC never fires).",
+    "Active but insufficient at 10ep seed0: batches > 0, private_dominant_fraction > 0, max_global_post_norm <= 1 on all cells, yet any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) or < 16/20 (P3).",
+    "Retention trade-off: active and improves immediate/diagonal cells (t19/t14) but worsens F_last or the relative retention cells (t13/t8) so coverage still fails; this would falsify shared-budget starvation as a net cause of the P3 coverage failure.",
+    "Bound violation or non-finite path: any batch with global_post_norm > 1 + 1e-5 or a non-finite gradient being scaled (the implementation raises instead).",
+    "Long-horizon falsification: 10ep pass followed by 30ep seed0 or 200ep seeds [0,1] gate failure (single-seed 10ep is screening only)."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Global L2 clipping of model+criterion+distiller+adapter lets private KD gradients consume the shared model/criterion update budget on P3 late tasks; dominance-aware equal-radius reallocation of the same global bound restores shared acquisition without increasing the total step budget.",
+    "falsifier": "private_dominant_fraction == 0 or mean_shared_scale == mean_global_reference_scale on every task (inert); or verified active DABC telemetry (batches > 0, private_dominant_fraction > 0, max_global_post_norm <= 1) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or global_post_norm > 1 + 1e-5 on any batch.",
+    "activation_counts": [
+      "apg",
+      "lebt"
+    ],
+    "effect_counters": {
+      "batches": 1.0,
+      "private_dominant_fraction": 1e-06,
+      "max_global_post_norm": 1e-06
+    }
+  },
+  "predicted_observables": {
+    "telemetry": [
+      "dabc_clip.strategy / private_dominant / shared_scale / private_scale / global_post_norm per batch",
+      "h6_dabc_task_summary: batches, private_dominant_fraction, balanced_clip_fraction, mean_shared_post_norm, mean_private_post_norm, max_global_post_norm",
+      "param_groups.clip_scale_is_reference == true under DABC"
+    ],
+    "canonical_metrics": [
+      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched B0-H6WEIGHT",
+      "per-task terminal delta vector and terminal coverage P0 / P3",
+      "diagonal (immediate) vs terminal decomposition on t8/t13/t14/t19"
+    ]
+  }
+}

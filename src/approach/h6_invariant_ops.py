@@ -156,6 +156,12 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # DABC: dominance-aware block clipping.  Shared model+criterion gradients
+    # and private distiller+adapter gradients share the original global L2
+    # trust-region budget without allowing a larger private block to consume
+    # nearly all of the shared representation's update budget.
+    use_dominance_aware_block_clip: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

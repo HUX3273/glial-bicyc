@@ -31,6 +31,11 @@ class TestSymmetricConflictMerge(unittest.TestCase):
         self.assertAlmostEqual(float(merged.norm()), float((ce + kd).norm()), places=10)
         self.assertGreater(float((merged * ce).sum()), 0.0)
         self.assertGreater(float((merged * kd).sum()), 0.0)
+        self.assertAlmostEqual(stats["scc_ce_removed_ratio"],
+                               abs(stats["scc_cos"]), places=6)
+        self.assertAlmostEqual(stats["scc_kd_removed_ratio"],
+                               abs(stats["scc_cos"]), places=6)
+        self.assertAlmostEqual(stats["scc_norm_ratio"], 1.0, places=6)
 
         # Each objective loses only its component parallel to the other.
         dot = float((ce * kd).sum())

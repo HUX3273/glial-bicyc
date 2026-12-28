@@ -148,6 +148,9 @@ class TestMRAAProductionWiring(unittest.TestCase):
         self.assertEqual(alias, base)
         cc_alias = asdict(candidate_h6_config("H6-AR-MRAA-CC"))
         self.assertEqual(cc_alias, base)
+        resolved_cc = validate_quadrature_config(
+            "H6-AR-MRAA-CC", "qmc_gaussian_closure", 10000, 64, "full", "0", "0")
+        self.assertEqual(resolved_cc["variant"], "H6-AR-MRAA-CC")
         self.assertEqual(VARIANT_TO_MODE["H6-AR"], "qmc_gaussian_closure")
         self.assertEqual(VARIANT_TO_MODE["H6-AR-MRAA"], "qmc_gaussian_closure")
         resolved = validate_quadrature_config(

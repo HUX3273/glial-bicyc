@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T06:44:00Z
+Generated (snapshot): 2026-12-28T06:46:26Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T06:44:00Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T06:42:04Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T06:44:04Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `85263abfd295` |
+| last_verified_live_commit (previous) | `36ecc51f9ce5` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502
  |
@@ -180,12 +180,10 @@ Generated (snapshot): 2026-12-28T06:44:00Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4981)
+## Latest events (last 12 of 4983)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19403 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C085 | 30ep | None | REMOTE_VERIFIED |
-| 19404 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C086 | 10ep | None | REMOTE_VERIFIED |
 | 19405 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C087 | 10ep | None | REMOTE_VERIFIED |
 | 19406 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C088 | 10ep | None | REMOTE_VERIFIED |
 | 19407 | 2026-12-28T05:13:24Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
@@ -196,6 +194,8 @@ Generated (snapshot): 2026-12-28T06:44:00Z
 | 19412 | 2026-12-28T06:32:48Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
 | 19413 | 2026-12-28T06:35:33Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
 | 19414 | 2026-12-28T06:44:22Z | MANUAL_RESEARCH_WAITING | C089 | 10ep | None | WAITING |
+| 19415 | 2026-12-28T06:46:26Z | MANUAL_RESEARCH_DISPATCHED | C089 | 10ep | None | DISPATCHED |
+| 19416 | 2026-12-28T06:46:27Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

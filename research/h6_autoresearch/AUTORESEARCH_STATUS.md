@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T06:58:05Z
+Generated (snapshot): 2026-12-28T07:02:19Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T06:58:05Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T06:57:35Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T06:59:36Z |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `0d965bddf05c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `70517fa63c10` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 30c062d9437a4b9e2c6829ea809d138fcd31402b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Recv failure: Connection was reset
  |
@@ -180,11 +180,10 @@ Generated (snapshot): 2026-12-28T06:58:05Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4984)
+## Latest events (last 12 of 4985)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19406 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C088 | 10ep | None | REMOTE_VERIFIED |
 | 19407 | 2026-12-28T05:13:24Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
 | 19408 | 2026-12-28T05:13:24Z | STATE_TRANSITION | C089 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 19409 | 2026-12-28T05:13:24Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
@@ -196,6 +195,7 @@ Generated (snapshot): 2026-12-28T06:58:05Z
 | 19415 | 2026-12-28T06:46:26Z | MANUAL_RESEARCH_DISPATCHED | C089 | 10ep | None | DISPATCHED |
 | 19416 | 2026-12-28T06:46:27Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
 | 19417 | 2026-12-28T06:59:21Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
+| 19418 | 2026-12-28T07:02:19Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

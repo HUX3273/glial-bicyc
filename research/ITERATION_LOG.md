@@ -5760,3 +5760,8 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - 通过 `manual_research.py start` 创建手动请求 `MR-20261228T092122Z-794da3`（标题「H6-AR-DABC（Dominance-Aware Block Clipping）CPU 验证与 10ep」，`auto_resume=true`，要求全文原样归档 `autoresearch-lifecycle/manual_research/MR-20261228T092122Z-794da3.md`，SHA-256 `d8274c0eca08c4ecf03c45929fcc40326b46f73588ba95f932ad84e9666da461`）。
 - 要求全文包含：仅私有梯度占主导（`n_P>n_S>0` 且总范数>1）时按 `r=1/sqrt(2)` 重分配原全局裁剪预算 `tau=1`、总范数上限不变、共享参数主导/未超上限/单有效块/范数相等均退回原算法；`dabc_clip` 逐 batch 遥测与 `h6_dabc_task_summary`；执行顺序（保留 `executor/h6-infrastructure-v1@b54ff770` 修复 → 专项/ foundation/全量 CPU 测试 → 参数分组互斥与总范数≤1 → `H6-AR-DABC` 配置差异核验 → **Official-B0 基线身份核验**（B0-H6WEIGHT 不可冒充 Official-B0，否则仅诊断数据）→ 10ep seed0 P0/P3 `--variant H6-AR-DABC`；暂不授权 30/200ep）。
 - 当前状态：`state.manual_research.status=waiting_for_slot`（原因 `existing_auto_task_claimed:candidate_C091_01_f05d43fc`，17:00 Worker 自动化 `IN_PROGRESS`、有效租约，未打扰）；C091 任务 base `eb04bccd` identity pins 校验通过；3 个 Worker 自动化保持 17:00/17:20/17:40 错峰。Controller PID 69232 健康，下个 pending Worker 任务将自动绑定 DABC 手动要求。
+
+## 2026-12-28 19:11 — 向 Brain 汇报 DABC 手动科研派发状态（尚无算法结果）
+
+- 核验 `MR-20261228T092122Z-794da3` 已于 11:08:00Z 由 Controller 绑定到 `evolve_C093_01_b547ceac`（pending、gen 0、未认领；C093/C094 `agent_waiting`，`task.manual_research.binding=true`，原文 SHA `d8274c0e...` 一致）；因此本轮 DABC 尚无 CPU 测试或 10ep 算法结果，19:20 Worker 自动化为下一个认领窗口。
+- 推送 `evidence/DABC-manual-status` @ `f7506ce6`（基于 `evidence/RGC-APG-C089-C090-10ep` `9d7e868f`）：`research/h6_autoresearch/DABC_MANUAL_STATUS.md` + `manual_research/MR-20261228T092122Z-794da3.md` 原文归档，明确 C091/C092（FSOR/CMG）为自动科研候选、与 DABC 无关，并保留 Official-B0 基线身份核验等验收门槛。

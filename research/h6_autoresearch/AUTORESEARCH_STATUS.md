@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T21:51:42Z
+Generated (snapshot): 2026-12-28T21:56:10Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T21:48:40Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T21:52:40Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4a0ef55a1f9b` |
+| last_verified_live_commit (previous) | `2e6946178271` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,11 +26,11 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 
 | field | value |
 |---|---|
-| current_candidate | **C103** |
+| current_candidate | **C101** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
-| current_stage | 10ep |
+| candidate_code_sha | `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` |
+| direction / hypothesis | query-estimator convention completion of the two-view pooled readout (eval-side, / H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a  |
+| current_stage | 30ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -43,10 +43,10 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C103 | 10ep | - |
+| A | True | POSTMORTEM | C101 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -63,7 +63,7 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 | C100 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.6610); P3.d_A_last not > 0 (-1.4500); P |
 | C101 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.2150476190476098, "d_A_last": 1.049999 |
 | C102 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 |
-| C103 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C103 | affine_support_anchor | stage10_running | - | - | - |  |
 | C104 | affine_support_anchor | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -193,12 +193,10 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 | D0114 | 2026-12-28T20:03:25Z | C102 | 10ep | ALGORITHM_GATE_FAILED | 5 | `9abe4081bd98` |
 | D0115 | 2026-12-28T20:57:53Z | C101 | 30ep | ALGORITHM_GATE_FAILED | 4 | `bd00624669b6` |
 
-## Latest events (last 12 of 5468)
+## Latest events (last 12 of 5470)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19890 | 2026-12-28T20:57:53Z | DECISION_PUBLISHED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19891 | 2026-12-28T20:57:53Z | STATE_TRANSITION | C101 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 19892 | 2026-12-28T20:57:54Z | CANDIDATE_ARCHIVED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 19893 | 2026-12-28T20:59:25Z | RESEARCH_MEMORY_SYNCED | C101 | 30ep | None | SYNCED |
 | 19894 | 2026-12-28T20:59:26Z | STATE_TRANSITION | C101 | 30ep | None | DESIGNING_CANDIDATE |
@@ -209,6 +207,8 @@ Generated (snapshot): 2026-12-28T21:51:42Z
 | 19899 | 2026-12-28T21:00:56Z | RESEARCH_MEMORY_SYNCED | C103 | 10ep | None | SYNCED |
 | 19900 | 2026-12-28T21:00:58Z | EVOLVE_TASK_WAITING | C103 | 10ep | None | WAITING |
 | 19901 | 2026-12-28T21:01:40Z | EVOLVE_TASK_WAITING | C103 | 10ep | None | WAITING |
+| 19902 | 2026-12-28T21:56:10Z | RESEARCH_MEMORY_SYNCED | C103 | 10ep | None | SYNCED |
+| 19903 | 2026-12-28T21:56:10Z | POSTMORTEM_RECORDED | C101 | 30ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

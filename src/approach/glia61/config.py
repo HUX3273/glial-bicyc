@@ -361,6 +361,11 @@ def candidate_h6_config(name: str):
                       use_apg_support_refresh=True,
                       use_two_view_flip_consistent_readout=True),
     }
+    # DABC is an exact H6-AR clone with only the shared/private clipping
+    # geometry changed.  Keep the stable H6-AR entry untouched.
+    table["H6-AR-DABC"] = dict(
+        table["H6-AR"], use_dominance_aware_block_clip=True
+    )
     if key not in table:
         raise ValueError(
             f"unknown h6_variant {key!r}; expected legacy or one of "
@@ -376,4 +381,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-DABC", "REF_PROBE"]

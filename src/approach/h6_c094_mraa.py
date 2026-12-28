@@ -118,6 +118,7 @@ def memory_referenced_anchor(
             "mraa_cardinality_scale": float(cardinality_scale),
             "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
             "mraa_loss": float(loss_raw.detach()),
+            "mraa_effective_loss": float(loss.detach()),
             "mraa_absdiff_mean": float(diff.detach().abs().mean()),
             "mraa_absdiff_max": float(diff.detach().abs().max()),
         }

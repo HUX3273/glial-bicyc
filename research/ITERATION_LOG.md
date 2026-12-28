@@ -5776,3 +5776,10 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - C094：`/tmp/h6_c093_task_c094_r1`，7 payload 文件，`test_h6_c094_mraa` 12/12 OK (rc=0)；同一 15 模块回归 107/108 + 同一既有失败。
 - **Preflight / submit**：`--variant-index 0`、`--variant-index 1`、聚合三次 preflight 均 `ok=true, tree_ok=true, schema_ok=true, pin_ok=true`，无 warnings/forbidden hits；单次 `submit` 返回 `ok=true, errors=[]`，`status=done`；临时 `_out` 已删除。正式 10ep/30ep/200ep 结果待 Controller 调度，尚无任何 Gate 结论。
 - **证据留存**：`_evidence_C093/server_test_C093_r1.json`、`_evidence_C093/server_test_C094_r1.json`；两候选各自 worktree 内含 `research/h6_autoresearch/variants/{C093,C094}/` 四件套与 `candidate_cards/{C093,C094}-impl.md`（含 H6_MECHANISM_EVIDENCE）。
+
+## 2026-12-28 21:17 — DABC 手动科研 10ep 结果汇报 Brain（C093 DABC / C094 MRAA）
+
+- `MR-20261228T092122Z-794da3` 已完成（12:31:55Z），绑定任务 `evolve_C093_01_b547ceac` 产出 C093/C094，均 10ep `ALGORITHM_GATE_FAILED`，未晋级 30/200ep；Gate 参照仍为 **B0-H6WEIGHT（非 Official-B0）**，按 Brain 任务书作为诊断/筛查数据汇报。
+- **C093 `a951d351`（DABC）**：P0 d_A_inc −1.9737 / d_A_last −2.32 / d_F_last +0.38、覆盖 **1/10**；P3 −3.1964 / −2.43 / +1.29、覆盖 **6/20**。机制完全按设计激活：P0 2230 / P3 1870 clip trace，balanced 1530/1520，9/10、19/20 任务出现 balanced clip，`max_global_post_norm≤1`，共享预算相对原全局规则最高 2.49×（P0）/15.82×（P3），逐任务 mean_shared_post_norm≈mean_private_post_norm≈0.7071。P3 弱任务全面恶化（t8 −7.00、t13 −9.80、t14 −5.20、t19 −8.80），DABC 因果假设在 10ep 被证伪（非惰性）。
+- **C094 `f8a563fa`（MRAA，独立第二候选）**：P0 +0.7561/+1.86/+1.75 cov 8/10；P3 +0.9407/+1.58/+0.59 cov 15/20（差 1）；`h6_c094_mraa` 激活 850/1200 batches，P3 弱任务跌幅小于 C089/C090/C093。
+- 导出分支 `evidence/DABC-C093-C094-10ep` @ `85673d1b`（基于 `evidence/DABC-manual-status` `f7506ce6`）：顶层 `research/h6_autoresearch/DABC_C093_C094_BRAIN_REPORT.md` + 每候选 `10ep_full/`（完整代码归档/patch、逐任务矩阵、P0/P3 seed0 全量 diag 遥测、机制聚合、SHA-256 清单；服务器 diag SHA 抽检 4/4+4/4 一致）；代码分支 `ar/C093-10ep`、`ar/C094-10ep` 已在远端。

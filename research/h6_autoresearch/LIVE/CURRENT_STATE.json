@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "f8a563fabb51919a4aec17421d7b8c1c7b3e5912",
- "candidate_direction": "autonomous: retention-side memory-referenced angular anchor (MRAA) answering the",
- "candidate_hypothesis": "Retention of an acquired task's advantage in H6-AR is governed by how the shared feature map's angular relation to the stored old-class memory evolves on new-task data. The canonical readout is cosine-to-prototypes (precision matrices are ridge-dominated and close to identity), but the parent's only training-time stability anchor on the shared feature tensor is a coordinate MSE through a freshly re-initialised distiller that never references the stored old-class means. A two-sided memory-referenced angular anchor - matching the new model's cosine profile to all stored old-class means against the pre-task (old-model) profile on the current batch, with detached targets and unit weight - preserves the readout-relevant relation to stored memory during later training, reducing relative retention collapse of acquired tasks (t13/t8, F_last) without the coordinate pinning that blocks acquisition.",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "f8a563fabb51919a4aec17421d7b8c1c7b3e5912",
-    "updated_utc": "2026-12-28T13:14:16Z"
+    "updated_utc": "2026-12-28T13:15:05Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,56 +32,29 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "f8a563fabb51919a4aec17421d7b8c1c7b3e5912",
-    "updated_utc": "2026-12-28T13:14:16Z"
+    "updated_utc": "2026-12-28T13:15:05Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C094",
- "current_cell_status": "COMPLETED",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C095",
+ "current_cell_status": "ARCHIVED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "REMOTE_VERIFIED",
- "heartbeat_utc": "2026-12-28T13:14:40Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-28T13:17:40Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "f8a563fabb51919a4aec17421d7b8c1c7b3e5912",
-      "updated_utc": "2026-12-28T13:14:16Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "f8a563fabb51919a4aec17421d7b8c1c7b3e5912",
-      "updated_utc": "2026-12-28T13:14:16Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C094",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C095",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -92,7 +65,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C089",
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -119,26 +92,26 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T13:07:34Z",
-  "candidate": "C093",
-  "decision_id": "D0105",
-  "evidence_commit": "3edfcd95da0a482523bf3c3dbdddbbe2daedc630",
+  "at": "2026-12-28T13:15:05Z",
+  "candidate": "C094",
+  "decision_id": "D0106",
+  "evidence_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": -1.9737420634920646,
-   "P0.d_A_last": -2.3200000000000003,
-   "P0.d_F_last": 0.3800000000000008,
-   "P3.d_A_inc": -3.196367534340446,
-   "P3.d_A_last": -2.4299999999999997,
-   "P3.d_F_last": 1.2899999999999991
+   "P0.d_A_inc": 0.7560992063492158,
+   "P0.d_A_last": 1.8599999999999994,
+   "P0.d_F_last": 1.7499999999999982,
+   "P3.d_A_inc": 0.9406738620426651,
+   "P3.d_A_last": 1.58,
+   "P3.d_F_last": 0.5899999999999963
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T13:15:04Z",
+ "last_updated_utc": "2026-12-28T13:18:04Z",
  "last_verified_evidence_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
- "last_verified_live_commit": "299a32edf3dae28c62e11d572626c8cbbfb3fe65",
+ "last_verified_live_commit": "3400fb89294ac12037e283a3e444de825ca7661c",
  "last_verified_sync_commit": "a0d50337a1275068f99245f5f275a26adc0ee697",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -149,8 +122,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19610,
- "snapshot_seq": 4017,
+ "snapshot_event_seq": 19626,
+ "snapshot_seq": 4018,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -164,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

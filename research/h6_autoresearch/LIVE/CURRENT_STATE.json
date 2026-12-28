@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "8e773461b9a73fc1d46ac5b50dfd94d581be817e",
- "candidate_direction": "autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio",
- "candidate_hypothesis": "Boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched. This is the compliant resubmission of the C082 GBLS hypothesis, whose 10ep canonical metrics satisfied the strict gate but whose evidence block failed the schema guard; the Controller memory marks GBLS as explicitly NOT falsified.",
+ "candidate_code_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+ "candidate_direction": "autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics (",
+ "candidate_hypothesis": "The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -65,17 +65,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2f3115310c0ef42b10e512e91b36f9084437d389:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "controller_error": null,
  "controller_run_id": "4806768a535047349c22c8093a073747",
  "controller_status": "STOPPED",
- "current_candidate": "C085",
+ "current_candidate": "C082",
  "current_cell_status": "ARCHIVED",
  "current_error": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 1.1836468253968206, \"d_A_last\": 1.1499999999999986, \"d_F_last\": -0.33000000000000185}, \"P3\": {\"d_A_inc\": 1.2017636076513725, \"d_A_last\": 2.289999999999999, \"d_F_last\": 0.4399999999999995}}",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-28T00:57:43Z",
+ "evidence_sync_status": "NOT_CREATED",
+ "heartbeat_utc": "2026-12-28T00:59:14Z",
  "lanes": {
   "A": {
    "cells": {
@@ -89,8 +89,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "8e773461b9a73fc1d46ac5b50dfd94d581be817e",
-      "updated_utc": "2026-12-28T00:01:08Z"
+      "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+      "updated_utc": "2026-12-27T15:47:41Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -101,73 +101,40 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "8e773461b9a73fc1d46ac5b50dfd94d581be817e",
-      "updated_utc": "2026-12-28T00:01:08Z"
-     }
-    },
-    "30ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "8e773461b9a73fc1d46ac5b50dfd94d581be817e",
-      "updated_utc": "2026-12-28T00:55:51Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "8e773461b9a73fc1d46ac5b50dfd94d581be817e",
-      "updated_utc": "2026-12-28T00:55:51Z"
+      "trial_sha": "f51e37762ae0afc1c8e590f9e2eb938c23cc2602",
+      "updated_utc": "2026-12-27T15:47:41Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C085",
+   "completed_cells": 0,
+   "current_candidate": "C082",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "30ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C085",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "30ep confirmation gate failed: {\"P0\": {\"d_A_inc\": 1.1836468253968206, \"d_A_last\": 1.1499999999999986, \"d_F_last\": -0.33000000000000185}, \"P3\": {\"d_A_inc\": 1.2017636076513725, \"d_A_last\": 2.289999999999999, \"d_F_last\": 0.4399999999999995}}",
-    "stage": "30ep",
-    "timestamp": "2026-12-28T00:55:52Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-28T00:55:51Z",
-    "candidate": "C085",
+    "at": "2026-12-27T15:47:41Z",
+    "candidate": "C082",
     "evidence_commit": null,
-    "gate_pass": false,
+    "gate_pass": true,
     "gate_policy": "v3_strict",
-    "stage": "30ep",
+    "stage": "10ep",
     "vector": {
-     "P0.d_A_inc": 1.1836468253968135,
-     "P0.d_A_last": 1.1499999999999986,
-     "P0.d_F_last": -0.33000000000000185,
-     "P3.d_A_inc": 1.2017636076513725,
-     "P3.d_A_last": 2.289999999999999,
+     "P0.d_A_inc": 0.7363730158730206,
+     "P0.d_A_last": 1.7799999999999976,
+     "P0.d_F_last": 1.6799999999999997,
+     "P3.d_A_inc": 0.8961924472156717,
+     "P3.d_A_last": 1.5099999999999998,
      "P3.d_F_last": 0.4399999999999995
     },
-    "verdict": "ALGORITHM_GATE_FAILED"
+    "verdict": "STAGE_PASSED"
    },
-   "pending_postmortem": "C076",
-   "state": "POSTMORTEM",
+   "pending_postmortem": "C085",
+   "state": "30EP",
    "total_cells": 2
   },
   "B": {
@@ -200,6 +167,11 @@
   "evidence_commit": "f5bb82659dc6231b1bffc48e9912f5a7e3fed4a3",
   "gate_pass": false,
   "gate_policy": "v3_strict",
+  "reasons": [
+   "P0.d_F_last not > 0 (-0.3300)",
+   "coverage P0 seed0 7/10 < 8/10 (80%)",
+   "coverage P3 seed0 14/20 < 16/20 (80%)"
+  ],
   "stage": "30ep",
   "vector": {
    "P0.d_A_inc": 1.1836468253968135,
@@ -211,11 +183,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T00:57:45Z",
+ "last_updated_utc": "2026-12-28T00:59:52Z",
  "last_verified_evidence_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
  "last_verified_live_commit": "406057ebd9aef1384dffd5c4635878016e458889",
  "last_verified_sync_commit": "b1db913bbfdcb891a81beb8704f6de7f4fb1074a",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2f3115310c0ef42b10e512e91b36f9084437d389:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git cee6598f812b6ba67f3cde9cb492fb5e233e9208:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -225,7 +197,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "4806768a535047349c22c8093a073747",
  "snapshot_event_seq": 19269,
- "snapshot_seq": 3692,
+ "snapshot_seq": 3693,
  "stage_seed_policy": {
   "10ep": [
    0

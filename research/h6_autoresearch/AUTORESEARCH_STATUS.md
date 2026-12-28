@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T00:55:55Z
+Generated (snapshot): 2026-12-28T00:59:52Z
 
 ## Controller
 
@@ -13,38 +13,37 @@ Generated (snapshot): 2026-12-28T00:55:55Z
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
 | controller_status | **STOPPED** |
-| heartbeat_utc | 2026-12-28T00:55:43Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T00:59:14Z |
+| heartbeat freshness | **FRESH** (age 38 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2f3115310c0ef42b10e512e91b36f9084437d389:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
- |
+| controller_error | - |
 | current_error (lane A mirror) | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.1499999999999986, "d_F_last": -0.33000000000000185}, "P3": {"d_A_inc": 1.2017636076513725, "d_A_last": 2.289999999999999, "d_F_last": 0.4399999999999995}} |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C085** |
+| current_candidate | **C082** |
 | parent_candidate | C074 |
-| candidate_code_sha | `8e773461b9a73fc1d46ac5b50dfd94d581be817e` |
-| direction / hypothesis | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio / Boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A |
+| candidate_code_sha | `f51e37762ae0afc1c8e590f9e2eb938c23cc2602` |
+| direction / hypothesis | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( / The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian  |
 | current_stage | 30ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-28T00:55:51Z", "candidate": "C085", "decision_id": "D0097", "evidence_commit": "f5bb82659dc6231b1bffc48e9912f5a7e3fed4a3", "gate_pass": false, "gate_policy": "v3_strict", "stage": "30ep", "vector": {"P0.d_A_inc": 1.1836468253968135, "P0.d_A_last": 1.1499999999999986, "P0.d_F_last": -0.33000000000000185, "P3.d_A_inc": 1.2017636076513725, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
+| last_stage_gate | `{"at": "2026-12-28T00:55:51Z", "candidate": "C085", "decision_id": "D0097", "evidence_commit": "f5bb82659dc6231b1bffc48e9912f5a7e3fed4a3", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3300)", "coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1836468253968135, "P0.d_A_last": 1.1499999999999986, "P0.d_F_last": -0.33000000000000185, "P3.d_A_inc": 1.2017636076513725, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `b1db913bbfdc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C085 | 30ep | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.1499999999999986, "d_F_last": -0.330 |
+| A | True | 30EP | C082 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (30ep)
@@ -61,7 +60,7 @@ Generated (snapshot): 2026-12-28T00:55:55Z
 | C079 | affine_support_anchor | superseded | - | - | - |  |
 | C080 | affine_support_anchor | superseded | - | - | - |  |
 | C081 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
+| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_running | STAGE_PASSED | - | - |  |
 | C083 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0800); coverage P3 seed0 13/20 < 16/20 |
 | C084 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 ( |
 | C085 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |

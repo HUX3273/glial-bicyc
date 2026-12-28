@@ -6,6 +6,8 @@
 - Branch: `candidate/H6-AR-SymmetricConflict`.
 - Controller-facing variant: `H6-AR-SCC`.
 - Base: H6-AR / C074 foundation at `fc93a035577de87e73ad7814a860ec5af2c2dfea`.
+- Code snapshot at handoff: helper `h6_symmetric_conflict.py` blob `8ffcdeea25b053296a604a36c21beb97cd3676ee`; APG `bicyc_apg.py` blob `f94bf74588e805d15cd6617971e6953b62d01db7`; test `test_h6_symmetric_conflict.py` blob `4978c6ec3cd1c9ea9e93fc5b87a8365b55d2fad6`.
+- The branch contains 10 commits ahead of the base and 0 behind at handoff.
 - Design: `research/analysis/H6_AR_SCC_BRAIN_DESIGN.md`.
 - Scope: Stage 0 CPU validation, then **10ep seed0 P0/P3 only**.
 - No 30ep or 200ep without a separate Brain decision.

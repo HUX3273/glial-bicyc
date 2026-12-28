@@ -11,6 +11,8 @@ from approach.h6_rgc_apg import (
     RGCTracker, bind_parent, route_gradient_snapshot,
 )
 from approach.bicyc_lebt_apg import Appr as H6LEBTAPGAppr
+from approach.pgq_state import validate_quadrature_config
+from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
 
 
 def synthetic_batch(seed, n=24, d=4):
@@ -23,6 +25,17 @@ def synthetic_batch(seed, n=24, d=4):
     ])
     x = centers[labels] + rng.normal(scale=0.35, size=(n, d))
     return x, labels
+
+
+class TestRGCRegistration(unittest.TestCase):
+    def test_variant_is_registered_consistently_across_config_and_pgq(self):
+        self.assertIn("RGC-APG", candidate_h6_config_ids())
+        cfg = candidate_h6_config("RGC-APG")
+        self.assertEqual(cfg.quadrature_state_mode, "qmc_gaussian_closure")
+        resolved = validate_quadrature_config(
+            "RGC-APG", cfg.quadrature_state_mode, 10000, 64, "full", "0", "0")
+        self.assertEqual(resolved["variant"], "RGC-APG")
+        self.assertEqual(resolved["mode"], "qmc_gaussian_closure")
 
 
 class TestRGCGeometry(unittest.TestCase):

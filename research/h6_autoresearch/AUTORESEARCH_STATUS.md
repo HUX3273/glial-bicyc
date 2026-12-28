@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T10:22:33Z
+Generated (snapshot): 2026-12-28T10:25:38Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T10:22:33Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T10:19:25Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T10:22:26Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `30d817b86df1` |
+| last_verified_live_commit (previous) | `4e14e517212d` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-28T10:22:33Z
 | C088 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C089 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C090 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
-| C091 | affine_support_anchor | agent_waiting | - | - | - |  |
-| C092 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C091 | autonomous: LEBT D-router core/bridge overlap reference support (FSOR) | stage10_running | - | - | - |  |
+| C092 | autonomous: readout-geometry old-prototype competition margin (CMG) | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -180,13 +180,10 @@ Generated (snapshot): 2026-12-28T10:22:33Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5072)
+## Latest events (last 12 of 5075)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19494 | 2026-12-28T08:38:48Z | STATE_TRANSITION | C091 | 10ep | None | PAUSED |
-| 19495 | 2026-12-28T08:48:47Z | STATE_TRANSITION | C091 | 10ep | None | RECOVERING |
-| 19496 | 2026-12-28T08:48:47Z | CONTROLLER_STARTED | C091 | 10ep | None | RECOVERING |
 | 19497 | 2026-12-28T08:49:05Z | STATE_TRANSITION | C091 | 10ep | None | IDLE |
 | 19498 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | DESIGNING_CANDIDATE |
 | 19499 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -196,6 +193,9 @@ Generated (snapshot): 2026-12-28T10:22:33Z
 | 19503 | 2026-12-28T08:50:47Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
 | 19504 | 2026-12-28T09:04:21Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
 | 19505 | 2026-12-28T09:21:23Z | MANUAL_RESEARCH_WAITING | C091 | 10ep | None | WAITING |
+| 19506 | 2026-12-28T10:24:44Z | MANUAL_RESEARCH_WAITING | C091 | 10ep | None | WAITING |
+| 19507 | 2026-12-28T10:24:44Z | AGENT_OUTPUT_RECEIVED | C091 | 10ep | None | structured_output |
+| 19508 | 2026-12-28T10:26:24Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

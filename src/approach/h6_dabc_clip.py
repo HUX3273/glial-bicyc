@@ -81,14 +81,16 @@ def dominance_aware_block_clip(
     global_norm = math.hypot(shared_norm, private_norm)
     global_reference_scale = min(1.0, tau / (global_norm + 1e-6))
     active_blocks = int(shared_norm > 0.0) + int(private_norm > 0.0)
-    private_dominant = bool(private_norm > shared_norm)
+    private_dominant = bool(
+        private_norm > shared_norm and shared_norm > 0.0 and private_norm > 0.0
+    )
 
     block_radius = None
     if global_norm <= tau:
         strategy = "no_clip"
         shared_scale = 1.0
         private_scale = 1.0
-    elif private_dominant and shared_norm > 0.0 and private_norm > 0.0:
+    elif private_dominant:
         strategy = "private_dominant_balanced"
         block_radius = tau / math.sqrt(2.0)
         shared_scale = min(1.0, block_radius / (shared_norm + 1e-6))

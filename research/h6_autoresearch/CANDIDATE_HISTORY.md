@@ -102,4 +102,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C093 | C074 | manual research MR-20261228T092122Z-794da3: DABC dominance-aware block clipping  | stage10_failed | `a951d35178db` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C093.md | `3edfcd95da0a` |
 | C094 | C074 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_failed | `f8a563fabb51` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C094.md | `a0d50337a127` |
 | C095 | C074 | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- | stage10_running | `e82121891343` | - | - | - | knowledge_archive/C095.md | `-` |
-| C096 | C074 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_running | `33bb31f15a9a` | - | - | - | knowledge_archive/C096.md | `-` |
+| C096 | C074 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | `33bb31f15a9a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C096.md | `3c668cbf1eaf` |

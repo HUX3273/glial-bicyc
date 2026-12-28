@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "dfd61c3e5a774e24caab17d530ed86ff437a1b5a",
- "candidate_direction": "autonomous: LEBT D-router core/bridge overlap reference support (FSOR)",
- "candidate_hypothesis": "C074/C074-parent thin-cell coverage losses are cross-task absorption: the candidate's within-task accuracy (acc_taw) is at or above B0 on nearly every cell (P3 t19 +12.0, t8 +13.6, t14 +2.6, t13 0.0; P0 t9 0.0), yet old-class prototypes beat the true new class in the full argmin by up to +15.0pp more than B0 (P3 t19, t8). One source is the D-router core/bridge gate: with the discriminative-basis router wired in, the old-memory reference profile e_old returned by build_full_discriminative_basis is soft-mask truncated (support only the top k_eff<=12 modes; zero on >=52 of 64), so _overlap clamps the reference at 1e-12 and ov_old saturates to 1 on those modes: core=ca_old*(1-ov_old) collapses to 0, bridge=ca_old, and M_D = 0.15+0.55*ca_old instead of the core value 0.15+0.85*ca_old. That leaves the raw identity pin 1-M_D systematically stronger on the bulk modes and holds new-task features inside the old-frame region. Restoring the documented full-support slow-Ca energy share v_old/sum(v_old) as the ov_old reference (the same reference the A-side ov_new already uses) raises M_D by 0.30*ca_old*(1-ov') >= 0 on the saturated modes, shifts weight from the coordinate pin to the learned distiller D, and should reduce the cross-task absorption on the thin cells without losing the six positive signed deltas.",
+ "candidate_code_sha": "0ebde93260a2868c885c633983e1916d2ac64b02",
+ "candidate_direction": "autonomous: readout-geometry old-prototype competition margin (CMG)",
+ "candidate_hypothesis": "C074's thin-cell terminal losses (P0 t5/t9; P3 t8/t13/t14/t19) are cross-task absorption: the candidate's within-task accuracy (acc_taw) is at or above B0 on nearly every cell (P3 t19 +12.0, t8 +13.6, t14 +2.6, t13 0.0; P0 t9 0.0), yet stored old-class prototypes win the full argmin on those queries by up to +15.0pp more than B0. During LEBT-active training the only terms touching the current-task feature tensor are the APG-routed CE/AC channel and the new->old KD anchor, which on the plastic modes of P_D degenerates into a raw coordinate pin toward the previous frame; nothing asks a current-task feature to be closer to its own class centroid than to the nearest stored old prototype in the readout's own metric. Adding a one-sided hinge relu(d_own - d_old_min) on the raw feature tensor, evaluated with the exact canonical readout geometry (normalized features and means, covs_inverted precisions, detached running class centroid under the mean old precision), penalises exactly the samples the old prototypes would steal and should reduce absorption at learning time, lifting the thin terminal cells without touching masks, transport, anchor or readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "dfd61c3e5a774e24caab17d530ed86ff437a1b5a",
-    "updated_utc": "2026-12-28T11:02:44Z"
+    "state": "ARCHIVED",
+    "trial_sha": "0ebde93260a2868c885c633983e1916d2ac64b02",
+    "updated_utc": "2026-12-28T11:05:51Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "dfd61c3e5a774e24caab17d530ed86ff437a1b5a",
-    "updated_utc": "2026-12-28T11:02:44Z"
+    "state": "ARCHIVED",
+    "trial_sha": "0ebde93260a2868c885c633983e1916d2ac64b02",
+    "updated_utc": "2026-12-28T11:05:51Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C091",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C092",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-28T11:02:28Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-28T11:05:29Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "dfd61c3e5a774e24caab17d530ed86ff437a1b5a",
-      "updated_utc": "2026-12-28T11:02:44Z"
+      "state": "ARCHIVED",
+      "trial_sha": "0ebde93260a2868c885c633983e1916d2ac64b02",
+      "updated_utc": "2026-12-28T11:05:51Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "dfd61c3e5a774e24caab17d530ed86ff437a1b5a",
-      "updated_utc": "2026-12-28T11:02:44Z"
+      "state": "ARCHIVED",
+      "trial_sha": "0ebde93260a2868c885c633983e1916d2ac64b02",
+      "updated_utc": "2026-12-28T11:05:51Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C091",
+   "current_candidate": "C092",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C092",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-28T11:05:51Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-28T11:05:51Z",
+    "candidate": "C092",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.7427658730158839,
+     "P0.d_A_last": 1.7099999999999973,
+     "P0.d_F_last": 1.3099999999999987,
+     "P3.d_A_inc": 0.9418194981832748,
+     "P3.d_A_last": 1.5500000000000007,
+     "P3.d_F_last": 0.2699999999999996
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C089",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,31 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T08:26:54Z",
-  "candidate": "C089",
-  "decision_id": "D0102",
-  "evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b",
+  "at": "2026-12-28T11:05:51Z",
+  "candidate": "C092",
+  "decision_id": "D0104",
+  "evidence_commit": "f9b4298e8b437cf67aed5d5e9b6a3bfdf5e92502",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "reasons": [
-   "coverage P0 seed0 7/10 < 8/10 (80%)",
-   "coverage P3 seed0 15/20 < 16/20 (80%)"
-  ],
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.7349404761904879,
-   "P0.d_A_last": 1.75,
-   "P0.d_F_last": 1.6899999999999995,
-   "P3.d_A_inc": 0.8892883108463572,
-   "P3.d_A_last": 1.5999999999999996,
-   "P3.d_F_last": 0.3699999999999992
+   "P0.d_A_inc": 0.7427658730158839,
+   "P0.d_A_last": 1.7099999999999973,
+   "P0.d_F_last": 1.3099999999999987,
+   "P3.d_A_inc": 0.9418194981832748,
+   "P3.d_A_last": 1.5500000000000007,
+   "P3.d_F_last": 0.2699999999999996
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T11:02:44Z",
- "last_verified_evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b",
- "last_verified_live_commit": "64a661aa3425b52c46c369798521c9a9ad8642eb",
- "last_verified_sync_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b",
+ "last_updated_utc": "2026-12-28T11:05:51Z",
+ "last_verified_evidence_commit": "f9b4298e8b437cf67aed5d5e9b6a3bfdf5e92502",
+ "last_verified_live_commit": "dee3db110b48d160e6d444e06db8ca5aa7a70e95",
+ "last_verified_sync_commit": "f9b4298e8b437cf67aed5d5e9b6a3bfdf5e92502",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -153,8 +172,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19526,
- "snapshot_seq": 3979,
+ "snapshot_event_seq": 19557,
+ "snapshot_seq": 3980,
  "stage_seed_policy": {
   "10ep": [
    0

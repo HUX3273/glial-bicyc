@@ -68,7 +68,11 @@ def symmetric_conflict_merge(
             # The projected direction collapses as the objectives approach
             # exact antiparallelism. In that case no stable common direction
             # exists; preserve the original sum rather than amplify noise.
-            if (float(projected_norm) > eps
+            # Near-antiparallel objectives have no stable common descent
+            # direction even if finite precision leaves a tiny residual.
+            # Detect the angle directly before restoring the original norm.
+            if (float(cosine) > -1.0 + 1e-6
+                    and float(projected_norm) > eps
                     and float(original_norm) > eps
                     and float(projected_norm) > 1e-6 * float(original_norm)):
                 candidate = projected * (original_norm / projected_norm)

@@ -7,7 +7,7 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "33db17df462f68aece479bc28680c5efe02a3f12",
+ "candidate_code_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
  "candidate_direction": "query-estimator convention completion of the two-view pooled readout (eval-side,",
  "candidate_hypothesis": "H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a query as the mean of the canonical quadratic form over the two separately L2-normalised views. For symmetric PSD P_c, 0.5[q_c(u+)+q_c(u-)] = q_c((u++u-)/2) + 0.25 (u+-u-)^T P_c (u+-u-), so TTFC keeps a class-dependent flip-chord penalty proportional to the class's own view displacement (and normalises views before averaging, which does not commute with the prototype's average-then-normalise convention). Hypothesis (PVQ): scoring the L2-normalised pooled raw query feature z_pool = 0.5(f(x)+f(flip x)) once with the unchanged stored prototypes/precisions removes that class-dependent chord penalty, matches the prototype's estimator convention exactly, and pools within-view query noise before the quadratic form (the mean is the sufficient statistic of two equal-covariance observations), sharpening the true-class margin and lifting the thin cross-task arbitration cells (P3 t8/t13/t14/t19, P0 t5/t9) at zero training cost and zero state change.",
  "cells": {
@@ -20,36 +20,36 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "QUEUED",
-    "trial_sha": null,
-    "updated_utc": "2026-12-28T19:22:08Z"
+    "state": "COMPLETED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:55:55Z"
    },
    "P3_s0": {
-    "attempt": 0,
+    "attempt": 1,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "NOT_STARTED",
-    "trial_sha": null,
-    "updated_utc": "2026-12-28T19:22:08Z"
+    "state": "COMPLETED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:55:55Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C102",
- "current_cell_status": "QUEUED",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C101",
+ "current_cell_status": "COMPLETED",
  "current_error": null,
- "current_protocol": "P0",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T19:51:57Z",
+ "heartbeat_utc": "2026-12-28T19:57:28Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-28T19:21:26Z"
+      "state": "COMPLETED",
+      "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+      "updated_utc": "2026-12-28T19:55:55Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-28T19:21:26Z"
+      "state": "COMPLETED",
+      "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+      "updated_utc": "2026-12-28T19:55:55Z"
      }
     }
    },
-   "completed_cells": 0,
+   "completed_cells": 2,
    "current_candidate": "C101",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,10 +136,10 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T19:52:05Z",
- "last_verified_evidence_commit": "816064d0408cadbcd6ca5863afa9adf9265baf75",
- "last_verified_live_commit": "46ac1aa2b72692d910d82cce99e7ee8b0a5748bf",
- "last_verified_sync_commit": "816064d0408cadbcd6ca5863afa9adf9265baf75",
+ "last_updated_utc": "2026-12-28T19:57:33Z",
+ "last_verified_evidence_commit": "9ec88b99b5d7de1cdd8fa880607180ab87b94c5a",
+ "last_verified_live_commit": "775d5360dfd3fba5ea9b762e4615aa3d4f608641",
+ "last_verified_sync_commit": "9ec88b99b5d7de1cdd8fa880607180ab87b94c5a",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +149,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19830,
- "snapshot_seq": 4114,
+ "snapshot_event_seq": 19840,
+ "snapshot_seq": 4115,
  "stage_seed_policy": {
   "10ep": [
    0

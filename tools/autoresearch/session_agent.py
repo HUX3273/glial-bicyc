@@ -35,6 +35,7 @@ if str(HERE) not in sys.path:
 import h6_common as C  # noqa: E402
 import native_agent as NA  # noqa: E402
 import research_memory as RM  # noqa: E402
+import pin_consistency as PC  # noqa: E402
 
 TASKS_DIRNAME = "tasks"
 # Lease must be materially longer than the hourly automation interval.
@@ -477,6 +478,30 @@ def rewrite_pending_task_dual(lifecycle_dir, task_id, task_payload, variant_cand
         rec["variant_candidates"] = list(variant_candidates or [])
         rec["worktree_isolation"] = True
         rec["variant_worktrees"] = None
+        _write_task_locked(lifecycle_dir, rec, expected_generation=int(rec.get("generation", 0) or 0))
+        return True
+
+
+def attach_manual_research_to_pending(lifecycle_dir, task_id, manual_payload):
+    """Attach user manual-research requirements to an unclaimed PENDING task.
+
+    Preserves task_id/generation/claim fields; refuses if the task is already
+    claimed/done or already carries manual_research.  Atomic under the queue lock.
+    """
+    payload = dict(manual_payload or {})
+    if not payload or not str(payload.get("requirements") or "").strip():
+        return False
+    with _cross_process_lock(_lock_path(lifecycle_dir), purpose="attach_manual"):
+        rec = read_task(lifecycle_dir, task_id)
+        if not isinstance(rec, dict) or rec.get("status") != "pending":
+            return False
+        td = rec.get("task")
+        if not isinstance(td, dict) or td.get("manual_research"):
+            return False
+        td["manual_research"] = payload
+        td["user_requirements"] = payload.get("requirements")
+        rec["task"] = td
+        rec["manual_research_request_id"] = payload.get("request_id")
         _write_task_locked(lifecycle_dir, rec, expected_generation=int(rec.get("generation", 0) or 0))
         return True
 
@@ -1370,6 +1395,16 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
         if not n_ok:
             res["warnings"].append("schema still failing after auto-normalization: %s" % n_errs)
     wt = pathlib.Path(worktree or rec.get("worktree") or str(life.resolve().parent))
+    try:
+        pin_ok, bad_pins = PC.check_tree_pins(wt)
+        res["pin_ok"] = bool(pin_ok)
+        if not pin_ok:
+            res["warnings"].append(
+                "identity_pins mismatch in worktree (harness bug; Worker must NOT edit tools/): %s"
+                % bad_pins[:4])
+    except Exception as exc:
+        res["pin_ok"] = False
+        res["warnings"].append("identity_pins check failed: %r" % (exc,))
     if rec.get("kind") in ("candidate", "evolve"):
         try:
             import re as _re
@@ -1424,6 +1459,8 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
         checks.append(bool(res["schema_ok"]))
     if res["tree_ok"] is not None:
         checks.append(bool(res["tree_ok"]) and not res.get("forbidden_hits"))
+    if res.get("pin_ok") is not None:
+        checks.append(bool(res["pin_ok"]))
     res["ok"] = bool(checks and all(checks))
     return res
 

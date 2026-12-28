@@ -5732,3 +5732,8 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - **清理**：本地快进推送三分支到远端并核对：`autoresearch-evidence` `038312d3`（覆盖全部 17 bundle，含 C087/C088 10ep 失败证据）、`autoresearch-memory` `4908cdf7`（随后 Controller 自动推进到 `cbfa1978`）、`autoresearch-live` 前进到 `97379f95`（随后自动到 `79b5bd3e`）。在 `glial-bicyc` 本地 `.git/config` 固化 `http.sslVerify=false` 与空 `credential.helper`，使 Controller 自身所有 git 调用可用。
 - **启动防护修正**：首次重启暴露新加的 `ensure_controller_pin_consistency` 路径 bug（`HERE / PC.PINS_REL` 重复拼 `tools/autoresearch`），已修复为 `HERE / "identity_pins.json"` 并以 `b5c4db61` 推送（`_controller_wt` 同步）。新 Controller PID **49248**（后台 `1ec8jk`）启动成功，日志 `AUTO_HEAL controller identity pins at startup: []`，随后自动完成 `deferred evidence sync verified 17 bundle(s)` 与 `memory_sync SYNCED`。
 - **终态**：`deferred_sync {attempts=0, pending_count=0, last_error=null}`，`memory_sync {status=SYNCED, commit=cbfa1978, last_error=null}`；远端五分支 tips 全部核对一致。
+
+## 2026-12-28 13:30 — C087 10ep 完整代码/逐任务矩阵/运行时 telemetry 导出给 Brain（GitHub）
+
+- 代码分支 `ar/C087-10ep` @ `17520ad7` 已推 GitHub；完整导出分支 `evidence/C087-10ep-full` @ `8819a53e`（基于 `autoresearch-evidence` `038312d3`，同分支同时包含 C076 10ep/30ep/200ep_full_diag 以便逐阶段逐任务对照）。
+- 导出路径 `research/h6_autoresearch/candidates/C087/10ep_full/`：`code/C087_code_and_docs.tar.gz`（src/tests/fsccl74/tools/autoresearch/research/h6_autoresearch 全树）、`code/C087_vs_parent_3e2b5361.patch`、`code/identity.txt`；`matrices/{result.json,verify_result.json,report.md,taskwise_decomposition.json,taskwise_report.md}`；`telemetry/{P0,P3}/seed0/`（diag 四类 JSONL + env/run_record/summary/identity_audit/telemetry.json 等 13 文件/格，P0/P3 行数 368/10/55/19 与 738/20/210/39，服务器 SHA-256 抽检 9/9 一致）；`telemetry_inventory.json`（37 文件 SHA-256/大小/行数）与 `README.md`。

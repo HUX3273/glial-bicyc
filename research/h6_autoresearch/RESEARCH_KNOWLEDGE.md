@@ -12,20 +12,17 @@
 - C094 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=f8a563fabb51 | 因果: Matching the new model's cosine profile to all stored old- | 干预: Training loss in bicyc_lebt._distill_routed on LEBT-active tas | 变化: kd -> kd + 1.0 * mean_{i,c}(u_new_i . m_c - u_ol
 - C095 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=e82121891343 | 因果: MRAA feature-gradient norm decays as ~1/sqrt(C) with old-c | 干预: Scalar rescaling of the existing MRAA loss in bicyc_lebt._dist | 变化: L_MRAA -> sqrt(C/C0) * L_MRAA, with C0 = stored 
 - C096 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
-- C097 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C098 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C097 [stage10_running|-] sha=ff3b4d0e093d | 因果: Expressing the backbone anchor in feature-scale-relative u | 干预: The LEBT new->old anchor term L_new2old in bicyc_lebt.Appr._di | 变化: L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 
+- C098 [stage10_running|-] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C094] C094 hypothesis that adding the unit-weight MRAA angular anchor is sufficient to keep P3 terminal coverage >= 16/20 and restore la
-- [C094] C093 DABC hypothesis that private-block gradient-norm dominance justifies reallocating the shared/private update budget under the
-- [C094] Do not tune DABC radii or revive dominance-aware shared/private clipping reallocation without a new independent directional-confli
-- [C094] Do not treat MRAA activation counts or nonzero scalar loss as proof of adequate protection strength; measure the analytical featur
+- [C095] C095's cardinality-dilution hypothesis that the class-averaged MRAA feature-gradient norm decays approximately as 1/sqrt(C) is fal
+- [C095] The claim that cardinality compensation of the MRAA angular anchor restores P3 terminal coverage at the 10ep seed0 screen is not s
+- [C095] Do not re-submit MRAA-CC's sqrt(C/C0) scalar compensation or the fixed-unit MRAA control (C094/C095/C096) without a materially new
+- [C095] Do not mix card effect_counters as a JSON list or reference diag_counts keys outside the four generic counters without emitting th
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C094] Does the uncompensated MRAA analytical feature-gradient norm actually decay approximately as 1/sqrt(C) as stored old classes grow
-- [C094] Does sqrt(C/C0) compensation restore the effective feature-gradient scale and improve late retention cells t8/t13 and F_last witho
-- [C094] Do t14/t19 acquisition failures share any causal relation to MRAA cardinality, or do they require a separate acquisition-side mech
-
+- [C095] Does the frozen teacher's batch feature power actually grow along P3 as the stored within-class trace does (~6.7x over t5-t19)? C0
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

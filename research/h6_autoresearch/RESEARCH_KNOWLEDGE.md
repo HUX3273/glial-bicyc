@@ -12,8 +12,8 @@
 - C082 [stage10_failed|10ep:GUARD_FAILED] sha=f51e37762ae0 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
 - C083 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b19f9be15545 | 因果: Releasing the anchor bypass pin exactly on the current tas | 干预: D-router matrix of the new->old anchor inside bicyc_lebt._dist | 变化: P_D -> P_D^rel = P_D + (I-P_D)^{1/2} Q (I-P_D)^{
 - C084 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=c6455cdf17a3 | 因果: Decomposing the boundary transport into the ridge-affine f | 干预: Boundary state write map in bicyc_lebt._adapt_routed: old Gaus | 变化: A_g(x) = x + (A(x)-x)P_A  ->  A_g^FDT(x) = x + (
-- C085 [stage10_running|-] sha=8e773461b9a7 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
-- C086 [stage10_running|-] sha=2b3ac986702e | 因果: Rebuilding the APG operator when the same-probe frame-moti | 干预: APG operator refresh trigger inside bicyc_apg.train_backbone ( | 变化: refresh cadence: fixed step count only (step % 1
+- C085 [stage30_running|10ep:STAGE_PASSED] sha=8e773461b9a7 | 因果: Gauge-fixing each stored covariance to unit mean diagonal  | 干预: LEBT/APG state sufficient statistics: lebt_controller.LEBTCont | 变化: mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S)
+- C086 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2b3ac986702e | 因果: Rebuilding the APG operator when the same-probe frame-moti | 干预: APG operator refresh trigger inside bicyc_apg.train_backbone ( | 变化: refresh cadence: fixed step count only (step % 1
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C083] C083 DSR hypothesis (releasing the D-anchor bypass pin on the current task's online between-class discriminant subspace Q, rank <=
@@ -26,7 +26,6 @@
 - [C083] Does GBLS (resubmitted as C085 with a compliant evidence block) pass the 30ep and 200ep confirmation stages, given C082 passed the
 - [C083] Does the drift-triggered APG refresh (C086) actually fire on real H6-AR runs (drf_events > 0), and does it improve the thin P3 lat
 
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

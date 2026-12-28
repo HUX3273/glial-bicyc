@@ -1,0 +1,47 @@
+{
+  "candidate_id": "C095",
+  "scientific_hypothesis": "The feature-gradient norm of the class-averaged memory-referenced angular anchor (MRAA) decays approximately as 1/sqrt(C) as the stored old-class count C grows, because the loss averages C per-prototype cosine-residual contributions with a 1/C factor. This cardinality dilution, rather than lack of activation, limits MRAA's late-stream protection. Rescaling the MRAA loss by sqrt(C/C0), where C0 is the stored old-class count at the first active MRAA batch of the run, restores the effective feature-gradient scale to its initial value and should improve late P3 retention cells (t8/t13) and F_last without destroying immediate acquisition if the weak-correlation scaling approximation is adequate.",
+  "mathematical_derivation": "Let z_new (B x S) be the shared feature tensor carrying gradient, z_old = f_{t-1}(x) the frozen pre-task features (detached), and mu_c (c = 1..C) the stored old-class means (detached). With u_new = normalize(z_new), u_old = normalize(z_old), m_c = normalize(mu_c): s_new[i,c] = u_new_i . m_c, s_old[i,c] = u_old_i . m_c, delta[i,c] = s_new[i,c] - s_old[i,c], L_MRAA = (1/(B*C)) * sum_{i,c} delta[i,c]^2. Its feature gradient is g = (1/(B*C)) * sum_{i,c} J_ic^T delta_ic. Under weakly correlated per-prototype contributions, E||sum_c g_c||^2 ~ C * E||g_c||^2, so ||g|| ~ sqrt(C)/C = 1/sqrt(C). C095 records C0 once at the first active call and applies s(C) = sqrt(C/C0): L_MRAA-CC = s(C) * L_MRAA. Then s(C0) = 1 (first active batch identical to C094), and s(C) * ||g(C)|| ~ ||g(C0)||. With the configured LEBT onset this gives P0 50 -> 90 old classes (scale 1.342) and P3 25 -> 95 (scale 1.949), derived from state rather than literals. The exact analytical gradient used for telemetry is: with w_eff = weight * s(C) and p = 2*w_eff/(B*C), if normalize=True, g_u = p * (delta @ m - (delta * s_new).sum(dim=1, keepdim=True) * u_new), g_z = g_u / ||z_new||; if normalize=False, g_z = p * (delta @ m). Properties: positive-rescaling invariant (normalize=True), invariant to duplicating old-class means in the base objective, zero iff s_new == s_old, gradient only through z_new, fixed weight 1.0, no task index/epoch/protocol literal/future information. If prototype gradients are strongly correlated, the compensation can be over-strong; the acquisition cells and strict coverage gate are the falsifier.",
+  "mechanism_design": "New module src/approach/h6_c094_mraa.py implements flag_enabled (env GLIA_H6_C094=0 kill switch) and memory_referenced_anchor(z_new, z_old, old_means, normalize, weight=1.0, reference_classes=None) returning (loss, stats) with shape validation, detached targets, cosine-profile MSE, sqrt(n_old/n_ref) cardinality multiplier, raw vs effective loss, and exact analytical feature-gradient norm telemetry computed inside torch.no_grad (no extra backward, no graph retention). src/approach/bicyc_lebt.py imports the module, adds Appr._c094_mraa_term(t, z_new, z_old) (flag and stored-class guards, per-task stats accumulator, run-fixed reference class count captured once at first active call, exception safety) and calls it once in _distill_routed after L_engram, adding _mraa_term to kd. src/approach/bicyc_lebt_apg.py post_train_process flushes one h6_c094_mraa telemetry event per task via _apg_emit (raw/effective loss, scale, reference count, feature-gradient norm means) and resets the accumulator. Config: H6InvariantConfig gains appended-last use_mraa_anchor=False and use_mraa_cardinality_compensation=False; glia61/config.py enables both on the registered H6-AR entry and keeps H6-AR-MRAA and H6-AR-MRAA-CC as identical aliases; pgq_state VARIANT_TO_MODE registers both aliases. No clipping, optimizer, learning rate, transport, mask, readout or protected file is changed.",
+  "predicted_effects": {
+    "P0": "On P0 (10 tasks x 10 classes, LEBT-active from 50 stored classes to 90, scale 1.0 -> 1.342), compensation is mild; expected to retain C094-like P0 metrics (all three signed deltas positive, coverage >= 8/10) with small additional protection on late tasks; risk is over-constraint if the anchor blocks new-class separation.",
+    "P3": "On P3 (20 tasks x 5 classes, old classes 25 -> 95, scale 1.0 -> 1.949), the stronger late multiplier should raise the effective MRAA feature-gradient norm and improve late retention cells t8/t13 and F_last toward >= 16/20 terminal coverage with six positive signed deltas; immediate acquisition cells t14/t19 must not degrade. If the weak-correlation approximation fails, the anchor is over-strong and acquisition/coverage will fall.",
+    "long_horizon": "The multiplier depends only on the state-derived ratio C/C0, so its meaning is stable across protocols, budgets and task granularities. At 30ep/200ep the stored old-class set grows further and the same cardinality normalization applies at every boundary; expected slower accumulation of readout-relevant feature drift relative to stored memory. A 10ep pass is screening only (C074 passed 10ep then failed 30ep/200ep)."
+  },
+  "falsification_conditions": [
+    "Inert: c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task/cell.",
+    "Active but non-binding at 10ep seed0: active telemetry on all cells yet any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).",
+    "Wrong side: late retention cells t8/t13 and F_last do not improve while aggregates move, so the cardinality-dilution protection hypothesis is not supported.",
+    "Over-constraint: the compensation over-strengthens the anchor and degrades immediate acquisition cells t14/t19 or coverage.",
+    "Gradient-level falsification: the measured analytical MRAA feature-gradient norm does not decay with growing C in the fixed-scale control, or the compensated effective gradient fails to recover strength, so the dilution explanation is insufficient.",
+    "Long-horizon falsification: 10ep pass followed by 30ep seed0 or 200ep seeds [0,1] gate failure (single-seed 10ep is screening only)."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "The class-averaged MRAA cosine-profile residual has a feature-gradient norm that decays approximately as 1/sqrt(C) with stored old-class count C; a state-derived multiplier sqrt(C/C0) with run-fixed first-active reference C0 restores the effective gradient strength and should improve late-stream retention without protocol-specific constants.",
+    "falsifier": "c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task (inert); or active MRAA-CC telemetry yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or retention cells t8/t13 and F_last fail to improve while aggregates move; or acquisition cells degrade under the multiplier.",
+    "activation_counts": [
+      "apg",
+      "lebt"
+    ],
+    "effect_counters": {
+      "c094_mraa_batches": 1.0,
+      "c094_mraa_pairs": 1.0,
+      "c094_mraa_loss_sum": 1e-09,
+      "c095_mraa_effective_loss_sum": 1e-09,
+      "c095_mraa_feature_grad_norm_sum": 1e-09,
+      "c095_mraa_cardinality_scale_sum": 1.0
+    }
+  },
+  "predicted_observables": {
+    "telemetry": [
+      "h6_c094_mraa per task: c094_mraa_batches, c094_mraa_samples, c094_mraa_pairs, c094_mraa_loss_sum, c094_mraa_absdiff_sum, c094_mraa_absdiff_max, c094_mraa_loss_mean, c094_mraa_absdiff_mean",
+      "C095 per task: c095_mraa_reference_classes, c095_mraa_cardinality_scale_sum/mean, c095_mraa_effective_loss_sum/mean, c095_mraa_feature_grad_norm_sum/mean, c095_mraa_feature_grad_norm_per_sample_sum/mean"
+    ],
+    "canonical_metrics": [
+      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched active baseline",
+      "per-task terminal delta vector and terminal coverage P0 / P3",
+      "diagonal (immediate) vs terminal decomposition on t8/t13/t14/t19"
+    ]
+  },
+  "research_notes": "Manual research MR-20261228T133132Z-558498 (binding) requires Candidate A to be the faithful port of candidate/H6-AR-MRAA-CC @ 26ffb626 (parent C094 f8a563fa) with Stage 0 CPU verification of the analytical feature-gradient telemetry against autograd, then Controller-scheduled Stage 1 10ep seed0 P0/P3. C095 implements exactly this port onto base fc93a035. C094's 10ep result was against B0-H6WEIGHT (diagnostic screening only, not Official-B0); the current round preserves that identity caveat. C096 is the requested paired fixed-unit ablation control; the tension with the general A/B independence requirement is stated explicitly in C096 and in the bundle research_notes."
+}

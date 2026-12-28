@@ -455,6 +455,34 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C094 MRAA: per-task telemetry flush ---------------------------
+        _mraa_st = getattr(self, "_c094_stats", None)
+        if _mraa_st and float(_mraa_st.get("c094_mraa_batches", 0.0)) > 0.0:
+            try:
+                _rec = {"event": "h6_c094_mraa", "phase": "task_end", "task": int(t)}
+                _rec.update(_mraa_st)
+                _nb = max(float(_mraa_st.get("c094_mraa_batches", 1.0)), 1.0)
+                _rec["c094_mraa_loss_mean"] = float(
+                    _mraa_st.get("c094_mraa_loss_sum", 0.0)) / _nb
+                _rec["c094_mraa_absdiff_mean"] = float(
+                    _mraa_st.get("c094_mraa_absdiff_sum", 0.0)) / _nb
+                _rec["c095_mraa_effective_loss_mean"] = float(
+                    _mraa_st.get("c095_mraa_effective_loss_sum", 0.0)) / _nb
+                _rec["c095_mraa_cardinality_scale_mean"] = float(
+                    _mraa_st.get("c095_mraa_cardinality_scale_sum", _nb)) / _nb
+                _rec["c095_mraa_reference_classes"] = int(
+                    _mraa_st.get("c095_mraa_reference_classes", 0.0))
+                _rec["c095_mraa_feature_grad_norm_mean"] = float(
+                    _mraa_st.get("c095_mraa_feature_grad_norm_sum", 0.0)) / _nb
+                _rec["c095_mraa_feature_grad_norm_per_sample_mean"] = float(
+                    _mraa_st.get("c095_mraa_feature_grad_norm_per_sample_sum", 0.0)) / _nb
+                self._apg_emit(_rec)
+                print(f"[c094-mraa] task {int(t)} batches={_mraa_st['c094_mraa_batches']:.0f} "
+                      f"loss={_rec['c094_mraa_loss_mean']:.4g} "
+                      f"absdiff={_rec['c094_mraa_absdiff_mean']:.4g}", flush=True)
+            except Exception as _mraa_e:
+                print(f"[c094-mraa] telemetry skipped: {_mraa_e!r}", flush=True)
+            self._c094_stats = None
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

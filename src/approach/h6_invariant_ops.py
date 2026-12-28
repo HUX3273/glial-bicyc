@@ -156,6 +156,18 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C094 MRAA: memory-referenced angular anchor on the shared feature
+    # tensor: two-sided MSE on the cosine profile of current-task features
+    # against all stored old-class means, added to the routed KD total on
+    # LEBT-active tasks.  No new parameter, no task index, no protocol
+    # literal.  Appended last to preserve positional dataclass layout.
+    use_mraa_anchor: bool = False
+
+    # C095: compensate the expected 1/sqrt(old-class-count) decay in the
+    # feature-gradient norm of the class-averaged MRAA profile loss.  Reference
+    # count is captured on first LEBT activation; no task/protocol schedule.
+    use_mraa_cardinality_compensation: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

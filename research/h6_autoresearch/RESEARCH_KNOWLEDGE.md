@@ -13,7 +13,7 @@
 - C093 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a951d35178db | 因果: Dominance-aware reallocation of the same global gradient b | 干预: bicyc_apg.Appr.train_backbone gradient clipping: single clip_g | 变化: g' = min(1, tau/(n+1e-6)) g  ->  if n>tau and n_
 - C094 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=f8a563fabb51 | 因果: Matching the new model's cosine profile to all stored old- | 干预: Training loss in bicyc_lebt._distill_routed on LEBT-active tas | 变化: kd -> kd + 1.0 * mean_{i,c}(u_new_i . m_c - u_ol
 - C095 [stage10_running|-] sha=e82121891343 | 因果: MRAA feature-gradient norm decays as ~1/sqrt(C) with old-c | 干预: Scalar rescaling of the existing MRAA loss in bicyc_lebt._dist | 变化: L_MRAA -> sqrt(C/C0) * L_MRAA, with C0 = stored 
-- C096 [stage10_running|-] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
+- C096 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C094] C094 hypothesis that adding the unit-weight MRAA angular anchor is sufficient to keep P3 terminal coverage >= 16/20 and restore la
@@ -22,7 +22,6 @@
 - [C094] Do not treat MRAA activation counts or nonzero scalar loss as proof of adequate protection strength; measure the analytical featur
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C094] Does the uncompensated MRAA analytical feature-gradient norm actually decay approximately as 1/sqrt(C) as stored old classes grow
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

@@ -132,6 +132,30 @@ class TestSnapshotGradientBinding(unittest.TestCase):
         self.assertEqual(probe["rgc_snapshot_version"], snap.version)
         self.assertEqual(probe["rgc_route_used"], 1)
 
+    def test_production_route_fails_closed_on_version_mismatch(self):
+        snap = self._snapshot()
+        class TrackerStub:
+            version = snap.version + 1
+        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
+        appr._rgc_active_snapshot = snap
+        appr._rgc_tracker = TrackerStub()
+        x = torch.randn(2, 4, requires_grad=True)
+        p = torch.as_tensor(np.array(snap.composed), dtype=x.dtype)
+        with self.assertRaisesRegex(RuntimeError, "version mismatch"):
+            H6LEBTAPGAppr._route_gradient(appr, x, p, {})
+
+    def test_production_route_fails_closed_on_operator_mismatch(self):
+        snap = self._snapshot()
+        class TrackerStub:
+            version = snap.version
+        appr = H6LEBTAPGAppr.__new__(H6LEBTAPGAppr)
+        appr._rgc_active_snapshot = snap
+        appr._rgc_tracker = TrackerStub()
+        x = torch.randn(2, 4, requires_grad=True)
+        wrong_p = torch.eye(4, dtype=x.dtype)
+        with self.assertRaisesRegex(RuntimeError, "does not match"):
+            H6LEBTAPGAppr._route_gradient(appr, x, wrong_p, {})
+
     def test_probe_and_gradient_are_not_rebound_by_later_tracker_update(self):
         snap = self._snapshot()
         captured = np.array(snap.composed, copy=True)

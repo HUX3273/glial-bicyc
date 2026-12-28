@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T08:48:47Z
+Generated (snapshot): 2026-12-28T08:51:56Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-28T08:48:47Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `daa1d9e51164` |
+| last_verified_live_commit (previous) | `9188d38e85d6` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-28T08:48:47Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C084 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 ( |
 | C085 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |
 | C086 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C087 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C088 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C089 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C090 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
-| C091 | affine_support_anchor | new | - | - | - |  |
+| C091 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C092 | affine_support_anchor | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -180,22 +180,22 @@ Generated (snapshot): 2026-12-28T08:48:47Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5063)
+## Latest events (last 12 of 5070)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19485 | 2026-12-28T08:31:35Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19486 | 2026-12-28T08:32:37Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19487 | 2026-12-28T08:33:39Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19488 | 2026-12-28T08:34:41Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19489 | 2026-12-28T08:35:43Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19490 | 2026-12-28T08:36:44Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19491 | 2026-12-28T08:37:46Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19492 | 2026-12-28T08:38:48Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19493 | 2026-12-28T08:38:48Z | CONTROLLER_BLOCKED | C091 | 10ep | None | BLOCKED |
 | 19494 | 2026-12-28T08:38:48Z | STATE_TRANSITION | C091 | 10ep | None | PAUSED |
 | 19495 | 2026-12-28T08:48:47Z | STATE_TRANSITION | C091 | 10ep | None | RECOVERING |
 | 19496 | 2026-12-28T08:48:47Z | CONTROLLER_STARTED | C091 | 10ep | None | RECOVERING |
+| 19497 | 2026-12-28T08:49:05Z | STATE_TRANSITION | C091 | 10ep | None | IDLE |
+| 19498 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | DESIGNING_CANDIDATE |
+| 19499 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 19500 | 2026-12-28T08:49:11Z | AGENT_STARTED | C091 | 10ep | None | RUNNING |
+| 19501 | 2026-12-28T08:49:11Z | AGENT_TASK_QUEUED | C091 | 10ep | None | WAITING |
+| 19502 | 2026-12-28T08:50:44Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
+| 19503 | 2026-12-28T08:50:47Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

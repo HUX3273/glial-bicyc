@@ -5765,3 +5765,14 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 
 - 核验 `MR-20261228T092122Z-794da3` 已于 11:08:00Z 由 Controller 绑定到 `evolve_C093_01_b547ceac`（pending、gen 0、未认领；C093/C094 `agent_waiting`，`task.manual_research.binding=true`，原文 SHA `d8274c0e...` 一致）；因此本轮 DABC 尚无 CPU 测试或 10ep 算法结果，19:20 Worker 自动化为下一个认领窗口。
 - 推送 `evidence/DABC-manual-status` @ `f7506ce6`（基于 `evidence/RGC-APG-C089-C090-10ep` `9d7e868f`）：`research/h6_autoresearch/DABC_MANUAL_STATUS.md` + `manual_research/MR-20261228T092122Z-794da3.md` 原文归档，明确 C091/C092（FSOR/CMG）为自动科研候选、与 DABC 无关，并保留 Official-B0 基线身份核验等验收门槛。
+
+## 2026-12-28 19:55 — evolve_C093 完成：C093 DABC + C094 MRAA 双候选提交（实现/CPU 验证/preflight/submit）
+
+- **任务**：`evolve_C093_01_b547ceac`（gen 1，base `951d503c` = C074 `3e2b5361` + harness `b54ff770`，失败参考 C092 CMG、兄弟 C091 FSOR；两者 10ep seed0 六项 delta 全正但 P3 覆盖 14/20）。手动科研 `MR-20261228T092122Z-794da3` 绑定。
+- **C093 = DABC（Dominance-Aware Block Clipping）**：移植 Brain 分支 `candidate/H6-AR-DABC` @ `a09a261b`（父 `3e2b5361`）到 base `951d503c`；新增 `src/approach/h6_dabc_clip.py`，`bicyc_apg.py` 以 `_clip_training_gradients` 替换单一 `clip_grad_norm_(flat_params,1.0)`（仅私有块占优 `n_P>n_S>0` 且 `n>tau` 时两块各限 `tau/sqrt(2)`，否则完全退回父全局裁剪；flag 关闭逐位父路径），逐 batch `dabc_clip` 与逐 task `h6_dabc_task_summary` 遥测。**关键适配**：Controller 固定 `--h6-variant H6-AR`，故 flag 开在 `H6-AR` 配置项上、`H6-AR-DABC` 作为完全等价别名（同 C089 移植 RGC-APG 分支的做法），并同步更新专项测试断言。共享=model+criterion，私有=distiller+adapter。
+- **C094 = MRAA（Memory-Referenced Angular Anchor）**：独立保留侧机制（回答手动要求第二问「哪些已获得的任务优势需要在后续训练中保住」，非梯度预算方案）。新增 `src/approach/h6_c094_mraa.py`：在 LEBT-active `bicyc_lebt._distill_routed` 中加 `L_MRAA = mean_{i,c}(cos(z_new_i,mu_c)-cos(z_old_i,mu_c))^2`（z_old 与存储旧类均值均 detach，单位权重 1.0，仅梯度走 z_new），`kd += _mraa_term`；`bicyc_lebt_apg.post_train_process` 逐 task 发 `h6_c094_mraa` 遥测。依据源码事实：readout 用 L2 归一化特征/均值且精度经 `shrink_cov(cov,3)` 岭项主导（近似 cosine 最近原型），而父唯一共享特征锚是经新建 distiller 的坐标 MSE、从不引用存储旧类均值（且其特征梯度约为 routed CE/AC 的 8-12 倍）。
+- **独立服务器 CPU 验证**（全新精确命名目录，逐文件 SHA256 核对 0 mismatch，远端 AST rc=0，测后清理）：
+  - C093：`/tmp/h6_c093_task_c093_r1`，6 payload 文件，`test_h6_dabc_clip` 12/12 OK (rc=0)；15 模块回归 108 测试 107 通过 + 1 个既有 `test_h6_ar_foundation` 配置失败（在 pristine base `951d503c` 复现）。
+  - C094：`/tmp/h6_c093_task_c094_r1`，7 payload 文件，`test_h6_c094_mraa` 12/12 OK (rc=0)；同一 15 模块回归 107/108 + 同一既有失败。
+- **Preflight / submit**：`--variant-index 0`、`--variant-index 1`、聚合三次 preflight 均 `ok=true, tree_ok=true, schema_ok=true, pin_ok=true`，无 warnings/forbidden hits；单次 `submit` 返回 `ok=true, errors=[]`，`status=done`；临时 `_out` 已删除。正式 10ep/30ep/200ep 结果待 Controller 调度，尚无任何 Gate 结论。
+- **证据留存**：`_evidence_C093/server_test_C093_r1.json`、`_evidence_C093/server_test_C094_r1.json`；两候选各自 worktree 内含 `research/h6_autoresearch/variants/{C093,C094}/` 四件套与 `candidate_cards/{C093,C094}-impl.md`（含 H6_MECHANISM_EVIDENCE）。

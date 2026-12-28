@@ -309,7 +309,12 @@ def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
         raise np.linalg.LinAlgError("per-batch parent operator is not SPD")
     hw, hv = np.linalg.eigh(snapshot.H)
     hs = (hv * np.sqrt(hw)) @ hv.T
-    composed = _sym(hs @ p @ hs)
+    raw_composed = hs @ p @ hs
+    composed_symerr = float(np.linalg.norm(raw_composed - raw_composed.T) /
+                             max(np.linalg.norm(raw_composed), 1e-12))
+    if composed_symerr > 1e-8:
+        raise np.linalg.LinAlgError("per-batch congruence is not symmetric")
+    composed = _sym(raw_composed)
     ew = np.linalg.eigvalsh(composed)
     if not np.isfinite(ew).all() or float(ew.min()) <= 0:
         raise np.linalg.LinAlgError("per-batch composed operator is not SPD")

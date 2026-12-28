@@ -62,6 +62,16 @@ class TestParetoFeatureMerge(unittest.TestCase):
         with self.assertRaises(FloatingPointError):
             pareto_feature_merge(bad, torch.ones_like(bad))
 
+    def test_production_wiring_is_opt_in_and_feature_local(self):
+        path = os.path.join(ROOT, "src", "approach", "bicyc_apg.py")
+        with open(path, "r", encoding="utf-8") as fh:
+            source = fh.read()
+        self.assertIn("pareto_feature_merge", source)
+        self.assertIn("use_pareto_feature_merge", source)
+        self.assertIn("features.register_hook(_pareto_feature_hook)", source)
+        self.assertIn("grad - _g_ce_fixed - _g_kd_fixed", source)
+        self.assertIn("probe_cls.update(_pareto_stats)", source)
+
     def test_variant_identity_and_pgq_resolution(self):
         self.assertIn("H6-AR-PARETO", candidate_h6_config_ids())
         base = candidate_h6_config("H6-AR")

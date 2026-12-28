@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T08:39:40Z
+Generated (snapshot): 2026-12-28T08:48:47Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
-| controller_status | **PAUSED** |
-| heartbeat_utc | 2026-12-28T08:37:42Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-28T08:48:47Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2ac079d3dac3` |
+| last_verified_live_commit (previous) | `daa1d9e51164` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -35,8 +35,8 @@ Generated (snapshot): 2026-12-28T08:39:40Z
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-28T08:26:54Z", "candidate": "C089", "decision_id": "D0102", "evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7349404761904879, "P0.d_A_last": 1.75, "P0.d_F_last": 1.6899999999999995, "P3.d_A_inc": 0.8892883108463572, "P3.d_A_last": 1.5999999999999996, "P3.d_F_last": 0.3699999999999992}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-28T08:26:54Z", "candidate": "C089", "decision_id": "D0102", "evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7349404761904879, "P0.d_A_last": 1.75, "P0.d_F_last": 1.6899999999999995, "P3.d_A_inc": 0.8892883108463572, "P3.d_A_last": 1.5999999999999996, "P3.d_F_last": 0.3699999999999992}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `aa04e0ae8879` |
 
 ## Lanes
@@ -180,12 +180,10 @@ Generated (snapshot): 2026-12-28T08:39:40Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5061)
+## Latest events (last 12 of 5063)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19483 | 2026-12-28T08:29:52Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
-| 19484 | 2026-12-28T08:30:34Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19485 | 2026-12-28T08:31:35Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19486 | 2026-12-28T08:32:37Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19487 | 2026-12-28T08:33:39Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
@@ -196,6 +194,8 @@ Generated (snapshot): 2026-12-28T08:39:40Z
 | 19492 | 2026-12-28T08:38:48Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19493 | 2026-12-28T08:38:48Z | CONTROLLER_BLOCKED | C091 | 10ep | None | BLOCKED |
 | 19494 | 2026-12-28T08:38:48Z | STATE_TRANSITION | C091 | 10ep | None | PAUSED |
+| 19495 | 2026-12-28T08:48:47Z | STATE_TRANSITION | C091 | 10ep | None | RECOVERING |
+| 19496 | 2026-12-28T08:48:47Z | CONTROLLER_STARTED | C091 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

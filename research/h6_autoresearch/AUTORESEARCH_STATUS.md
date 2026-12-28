@@ -5,22 +5,24 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T01:01:52Z
+Generated (snapshot): 2026-12-28T01:02:26Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5b00484e2c63499a80fd365a89c3a511` |
-| controller_status | **RECOVERING** |
+| controller_status | **RUNNING_30EP** |
 | heartbeat_utc | 2026-12-28T01:01:52Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2dd9b85ba2de812c49d74c350bd92d091d6285e1:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2dd9b85ba2de812c49d74c350bd92d091d6285e1:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+ |
 
 ## Current candidate & experiment
 
@@ -31,9 +33,9 @@ Generated (snapshot): 2026-12-28T01:01:52Z
 | candidate_code_sha | `f51e37762ae0afc1c8e590f9e2eb938c23cc2602` |
 | direction / hypothesis | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( / The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian  |
 | current_stage | 30ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T00:55:51Z", "candidate": "C085", "decision_id": "D0097", "evidence_commit": "f5bb82659dc6231b1bffc48e9912f5a7e3fed4a3", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3300)", "coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1836468253968135, "P0.d_A_last": 1.1499999999999986, "P0.d_F_last": -0.33000000000000185, "P3.d_A_inc": 1.2017636076513725, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -50,8 +52,8 @@ Generated (snapshot): 2026-12-28T01:01:52Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `8e773461b9a7` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `8e773461b9a7` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -175,22 +177,22 @@ Generated (snapshot): 2026-12-28T01:01:52Z
 | D0096 | 2026-12-28T00:02:05Z | C086 | 10ep | ALGORITHM_GATE_FAILED | 6 | `71c058e521be` |
 | D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
 
-## Latest events (last 12 of 4838)
+## Latest events (last 12 of 4847)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19260 | 2026-12-28T00:55:51Z | CELL_ARCHIVED | C085 | 30ep | P0_s0 | ARCHIVED |
-| 19261 | 2026-12-28T00:55:51Z | CELL_ARCHIVED | C085 | 30ep | P3_s0 | ARCHIVED |
-| 19262 | 2026-12-28T00:55:51Z | GATE_EVALUATED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19263 | 2026-12-28T00:55:51Z | DECISION_RECORDED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19264 | 2026-12-28T00:55:51Z | GATE_FAILED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19265 | 2026-12-28T00:55:51Z | DECISION_PUBLISHED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19266 | 2026-12-28T00:55:52Z | STATE_TRANSITION | C085 | 30ep | None | CREATING_NEXT_CANDIDATE |
-| 19267 | 2026-12-28T00:55:52Z | CANDIDATE_ARCHIVED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19268 | 2026-12-28T00:55:55Z | STATE_TRANSITION | C085 | 30ep | None | STOPPED |
 | 19269 | 2026-12-28T00:55:55Z | CONTROLLER_STOPPED | C085 | 30ep | None | STOPPED |
 | 19270 | 2026-12-28T01:01:52Z | STATE_TRANSITION | C082 | 30ep | None | RECOVERING |
 | 19271 | 2026-12-28T01:01:52Z | CONTROLLER_STARTED | C082 | 30ep | None | RECOVERING |
+| 19272 | 2026-12-28T01:01:58Z | STATE_TRANSITION | C082 | 30ep | None | IDLE |
+| 19273 | 2026-12-28T01:02:24Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 30ep | None | SYNC_PENDING |
+| 19274 | 2026-12-28T01:02:26Z | STATE_TRANSITION | C082 | 30ep | None | ERROR_RECOVERY |
+| 19275 | 2026-12-28T01:02:26Z | STATE_TRANSITION | C082 | 30ep | None | RUNNING_30EP |
+| 19276 | 2026-12-28T01:02:26Z | CELL_QUEUED | C082 | 30ep | P0_s0 | QUEUED |
+| 19277 | 2026-12-28T01:02:26Z | CELL_STARTED | C082 | 30ep | P0_s0 | RUNNING |
+| 19278 | 2026-12-28T01:02:26Z | CELL_QUEUED | C082 | 30ep | P3_s0 | QUEUED |
+| 19279 | 2026-12-28T01:02:26Z | CELL_STARTED | C082 | 30ep | P3_s0 | RUNNING |
+| 19280 | 2026-12-28T01:02:52Z | STAGE_STARTED | C082 | 30ep | None | RUNNING |
 
 ## Next planned transition / notes
 

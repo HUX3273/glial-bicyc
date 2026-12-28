@@ -60,6 +60,7 @@ def memory_referenced_anchor(
     old_means: torch.Tensor,
     normalize: bool,
     weight: float = ANCHOR_WEIGHT,
+    reference_classes: int = None,
 ):
     """Two-sided cosine-profile anchor of ``z_new`` on the stored old means.
 
@@ -99,11 +100,22 @@ def memory_referenced_anchor(
         s_old = u_old @ u_means.t()             # [B, n_old]
     diff = s_new - s_old
     loss_raw = diff.pow(2).mean()
-    loss = float(weight) * loss_raw
+    n_old = int(old_means.shape[0])
+    n_ref = n_old if reference_classes is None else int(reference_classes)
+    if n_ref < 1:
+        raise ValueError("MRAA reference_classes must be positive")
+    # The squared mean averages each class residual with 1/n_old.  Under
+    # weakly-correlated prototype residuals, the feature-gradient norm then
+    # decays approximately as 1/sqrt(n_old).  Compensate only the growth
+    # relative to the first active memory size; no protocol/task schedule.
+    cardinality_scale = (float(n_old) / float(n_ref)) ** 0.5
+    loss = float(weight) * cardinality_scale * loss_raw
     with torch.no_grad():
         stats = {
             "mraa_samples": int(z_new.shape[0]),
-            "mraa_classes": int(old_means.shape[0]),
+            "mraa_classes": n_old,
+            "mraa_reference_classes": n_ref,
+            "mraa_cardinality_scale": float(cardinality_scale),
             "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
             "mraa_loss": float(loss_raw.detach()),
             "mraa_absdiff_mean": float(diff.detach().abs().mean()),

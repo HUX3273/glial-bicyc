@@ -701,9 +701,14 @@ class Appr(LEBTAppr, APGAppr):
         tracker = getattr(self, "_rgc_tracker", None)
         # Capture the live version before forward/backward; the closure below
         # never dereferences the mutable tracker.
+        tracker_version_at_bind = int(tracker.version) if tracker is not None else -1
         version_match_at_bind = bool(
             tracker is not None and snapshot is not None
-            and int(snapshot.version) == int(tracker.version))
+            and int(snapshot.version) == tracker_version_at_bind)
+        if snapshot is not None and not version_match_at_bind:
+            raise RuntimeError(
+                "RGC snapshot/tracker version mismatch before backward: "
+                f"{snapshot.version} != {tracker_version_at_bind}")
         if snapshot is not None and features_cls is not features:
             # This hook sees the exact upstream CE+AC gradient immediately before
             # GradientPrecondition applies the P_np passed to this batch.
@@ -726,7 +731,7 @@ class Appr(LEBTAppr, APGAppr):
                 probe["rgc_ce_norm_ratio"] = float(g_out.norm() / (g_in.norm() + eps))
                 probe["rgc_snapshot_version"] = int(snap.version)
                 probe["rgc_snapshot_batch_id"] = int(snap.telemetry["rgc_batch_id"])
-                probe["rgc_tracker_version_at_bind"] = int(snap.version)
+                probe["rgc_tracker_version_at_bind"] = int(tracker_version_at_bind)
                 probe["rgc_version_match"] = int(version_match)
                 return grad
             handles.append(features_cls.register_hook(_rgc_bound_probe))

@@ -5,7 +5,7 @@ Status: **implemented on an isolated candidate branch; CPU tests authored but no
 - Candidate branch: `candidate/H6-AR-DABC`
 - Frozen parent: `3e2b536147e670a70c746673df5307fc30363518` (C074 H6-AR foundation)
 - Candidate variant: `H6-AR-DABC`
-- Launch identity: use the canonical H6-AR runner and change only `GLIA_H6_VARIANT=H6-AR-DABC`; keep the existing transport-aware APG arm and QMC-GC settings unchanged.
+- Launch identity: use the current Controller/Executor runner with candidate variant `H6-AR-DABC` (the harness passes `--variant` to `remote_runner.py`, which passes `--h6-variant` to `run_h6_reset.py`). Keep the existing transport-aware APG arm and QMC-GC settings unchanged; do not rely on a manually injected environment variable.
 - The stable `H6-AR` config remains unchanged. The new config is an exact H6-AR clone plus one opt-in flag.
 - No Controller, Executor, official B0, frozen H6, loss, optimizer, learning-rate, or schedule changes.
 
@@ -181,7 +181,7 @@ DABC emits every batch, plus one `h6_dabc_task_summary` per task. Required invar
    - task0/no-private-gradient path matches the original global clip;
    - every DABC trace is aligned with its exact task/epoch/batch.
 5. Only after CPU tests and wiring checks pass, run **10ep seed0 P0 and P3** with the canonical runner.
-6. Compare against the same-protocol/same-budget/same-seed **official B0**. B0-H6WEIGHT may be shown as a secondary historical comparison only; never substitute it for official B0.
+6. **Baseline identity is a pre-run blocker to verify.** The current `executor/h6-infrastructure-v1` `h6_verify.py` and `tools/autoresearch/reference/b0_10ep.json` still point to `B0-H6WEIGHT`. The official launcher `fsccl74/run_b0_official.py` distinguishes `Official-B0` from `B0-H6WEIGHT`. Under the project's acceptance rule, compare against same-protocol/same-budget/same-seed **Official-B0**. If the active Controller still reads B0-H6WEIGHT references, its output is diagnostic only and must not be promoted as an official-B0 gate result; do not silently relabel the reference.
 7. Apply the existing strict screening gate: all three canonical metrics strictly beat official B0 and terminal task coverage is at least 80% (P0 8/10, P3 16/20). Preserve the full `acc_tag` matrix, immediate-acquisition/terminal decomposition, and complete per-batch DABC/APG telemetry.
 8. No 30ep or 200ep run is authorized by this handoff. Promotion is decided after the 10ep evidence is reviewed.
 

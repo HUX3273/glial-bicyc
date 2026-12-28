@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c087_arapg
 
 
 _FUSION_TO_BASE = {
@@ -247,6 +248,30 @@ class Appr(LEBTAppr, APGAppr):
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+        # ---- C087 AR-APG: online current-task discriminative subspace ------
+        # The tracker consumes only this task's training features and labels
+        # from the current window of optimizer steps; the operator reservation
+        # is applied only when the existing APG routing gate is open, so every
+        # pre-onset task keeps the exact parent operator.
+        self._arapg_tracker = None
+        self._arapg_probe_on = False
+        self._arapg_last_stats = {}
+        self._arapg_grad_acc = {
+            "calls": 0, "e_before": 0.0, "e_after": 0.0,
+            "att_u": 0.0, "norm_ratio": 0.0,
+        }
+        _arapg_cfg = getattr(self, "_h6_cfg", None)
+        if (h6_c087_arapg.flag_enabled(_arapg_cfg)
+                and bool(self._apg_gate_open(int(t)))):
+            try:
+                _arapg_every = int(os.environ.get("GLIA_ARAPG_EVERY", "10") or 10)
+                self._arapg_tracker = h6_c087_arapg.OnlineFisherTracker(
+                    self.S, every=_arapg_every)
+                self._arapg_probe_on = True
+            except Exception as _arapg_e:
+                print(f"[c087-arapg] tracker init skipped: {_arapg_e!r}", flush=True)
+                self._arapg_tracker = None
+                self._arapg_probe_on = False
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -455,6 +480,45 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C087 AR-APG: per-stage acquisition-reservation telemetry ------
+        _arapg_cfg = getattr(self, "_h6_cfg", None)
+        if h6_c087_arapg.flag_enabled(_arapg_cfg):
+            try:
+                _tr = getattr(self, "_arapg_tracker", None)
+                _info = dict(getattr(_tr, "info", {}) or {}) if _tr is not None else {}
+                _acc = dict(getattr(self, "_arapg_grad_acc", {}) or {})
+                _st = dict(getattr(self, "_arapg_last_stats", {}) or {})
+                _calls = int(_acc.get("calls", 0) or 0)
+                _den = float(max(_calls, 1))
+                _rec = {
+                    "event": "h6_c087_arapg",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "c087_active": int(_tr is not None and getattr(_tr, "U", None) is not None),
+                    "c087_installs": int(getattr(_tr, "installs", 0)) if _tr is not None else 0,
+                    "c087_steps": int(getattr(_tr, "steps", 0)) if _tr is not None else 0,
+                    "c087_windows": int(getattr(_tr, "windows", 0)) if _tr is not None else 0,
+                    "c087_rank": int(_info.get("rank", 0) or 0),
+                    "c087_n_present": int(_info.get("n_present", 0) or 0),
+                    "c087_eig_top": float(_info.get("eig_top", 0.0) or 0.0),
+                    "c087_eig_min_sel": float(_info.get("eig_min_selected", 0.0) or 0.0),
+                    "c087_energy_frac": float(_info.get("energy_frac", 0.0) or 0.0),
+                    "c087_trace_delta": float(_st.get("trace_delta", 0.0) or 0.0),
+                    "c087_release_on_u": float(_st.get("release_on_u", 0.0) or 0.0),
+                    "c087_grad_calls": _calls,
+                    "c087_ce_energy_u": float(_acc.get("e_before", 0.0)) / _den,
+                    "c087_ce_energy_u_after": float(_acc.get("e_after", 0.0)) / _den,
+                    "c087_ce_u_atten": float(_acc.get("att_u", 0.0)) / _den,
+                    "c087_grad_norm_ratio": float(_acc.get("norm_ratio", 0.0)) / _den,
+                }
+                self._apg_emit(_rec)
+                print(f"[c087-arapg] task {int(t)} active={_rec['c087_active']} "
+                      f"installs={_rec['c087_installs']} rank={_rec['c087_rank']} "
+                      f"release={_rec['c087_release_on_u']:.4g} "
+                      f"ce_u={_rec['c087_ce_energy_u']:.4g} "
+                      f"atten={_rec['c087_ce_u_atten']:.4g}", flush=True)
+            except Exception as _arapg_e:
+                print(f"[c087-arapg] telemetry skipped: {_arapg_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
@@ -627,6 +691,14 @@ class Appr(LEBTAppr, APGAppr):
             else:
                 P_old = np.eye(dim) - _proj * (Q @ Q.T)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+        # ---- C087 AR-APG: reserve the current-task discriminative subspace --
+        _arapg_tr = getattr(self, "_arapg_tracker", None)
+        if _arapg_tr is not None and getattr(_arapg_tr, "U", None) is not None:
+            try:
+                P, _arapg_st = h6_c087_arapg.reserve_operator(P, _arapg_tr.U)
+                self._arapg_last_stats = dict(_arapg_st)
+            except Exception as _arapg_e:
+                print(f"[c087-arapg] operator skipped: {_arapg_e!r}", flush=True)
         return P
 
     def _build_old_class_basis(self):

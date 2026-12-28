@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c087_arapg
 
 from approach.apg_geometry import (
     APG,
@@ -917,9 +918,24 @@ class Appr(OfficialAppr):
                 features = self.model(images)
                 if epoch < int(self.nepochs * 0.01):
                     features = features.detach()
+                # C087 AR-APG: feed the online current-task Fisher tracker
+                # (only present when the flag is on and the APG gate is open).
+                _arapg_tr = getattr(self, "_arapg_tracker", None)
+                if _arapg_tr is not None:
+                    try:
+                        _arapg_tr.observe(features, targets)
+                        _arapg_tr.step()
+                    except Exception as _arapg_e:
+                        print(f"[c087-arapg] tracker skipped: {_arapg_e!r}", flush=True)
+                        self._arapg_tracker = None
 
                 features_cls, features_kd, probe_cls, probe_kd, handles = \
                     self._route_features(features, t, P_np)
+                if features_cls is not features:
+                    _arapg_h = h6_c087_arapg.maybe_attach_grad_probe(
+                        self, features_cls, P_np)
+                    if _arapg_h is not None:
+                        handles.append(_arapg_h)
 
                 try:
                     cls_loss, logits = criterion(features_cls, targets)

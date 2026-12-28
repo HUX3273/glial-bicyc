@@ -156,6 +156,13 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C087 AR-APG: reserve the current task's generalized-Fisher discriminative
+    # subspace U_t (rank <= C - 1) inside the APG plastic-channel operator,
+    # P_acq = U_t U_t^T + Q_t P Q_t with Q_t = I - U_t U_t^T.  On span(U_t) the
+    # CE feature gradient is no longer attenuated; the orthogonal complement
+    # keeps the parent protection Q_t P Q_t.  Appended last for layout stability.
+    use_acquisition_reserved_apg: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

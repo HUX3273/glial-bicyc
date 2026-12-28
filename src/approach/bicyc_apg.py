@@ -1030,6 +1030,12 @@ class Appr(OfficialAppr):
                 q = self._apg_event.update(h_np)
                 self._apg_last_q = q
                 self._apg.form(h_np, q)
+                # Optional H6 extension point: current-batch evidence is observed
+                # only after optimizer.step AND APG state update, so it can affect
+                # the next batch but never the batch that generated it.
+                _rgc_after = getattr(self, "_rgc_after_optimizer_step", None)
+                if _rgc_after is not None:
+                    _rgc_after(features.detach(), targets.detach(), int(t))
                 refreshed_delta = self._apg.refresh_count - refresh_before
 
                 if os.environ.get("GLIA_FSCCL61_TRACE_PATH", "").strip():

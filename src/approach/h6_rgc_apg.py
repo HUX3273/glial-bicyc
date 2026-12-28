@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Dict, Optional
+from types import MappingProxyType
 import math
 
 import numpy as np
@@ -181,7 +182,7 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
         x.setflags(write=False)
     return RGCSnapshot(int(version), p, composed, D, R, M, H, gamma,
                        int(ua.shape[1]), int(ub.shape[1]), tuple(float(x) for x in sig),
-                       telemetry)
+                       MappingProxyType(dict(telemetry)))
 
 
 class RGCTracker:
@@ -325,4 +326,4 @@ def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
         x.setflags(write=False)
     return RGCSnapshot(snapshot.version, p, composed, snapshot.D, snapshot.R,
                        snapshot.M, snapshot.H, snapshot.gamma, snapshot.rank_a,
-                       snapshot.rank_b, snapshot.cosines, telem)
+                       snapshot.rank_b, snapshot.cosines, MappingProxyType(dict(telem)))

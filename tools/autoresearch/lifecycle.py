@@ -66,6 +66,7 @@ import session_agent as SA  # noqa: E402
 import research_memory as RM  # noqa: E402
 import experiment_supervisor as ES
 import gpu_check as GC  # noqa: E402
+import pin_consistency as PC  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -1276,6 +1277,29 @@ _CRITICAL_PIN_PATHS = frozenset({
 })
 
 
+def ensure_controller_pin_consistency():
+    """Fail-closed on critical pin drift; auto-heal non-critical drift at startup.
+
+    Prevents the C087/C088 bug class where an infra edit to a pinned
+    orchestration file (lifecycle.py / remote_runner.py) silently left stale
+    pins that rejected every later candidate at landing time.
+    """
+    ok, bad = PC.check_tree_pins(HERE)
+    if ok:
+        return True, []
+    crit = PC.check_critical_mismatches(bad, _CRITICAL_PIN_PATHS)
+    if crit:
+        raise RuntimeError("critical identity pin drift in controller harness: %s" % crit)
+    pins_p = HERE / PC.PINS_REL
+    pins = json.loads(pins_p.read_text(encoding="utf-8"))
+    refreshed, changed = PC.refresh_pins_obj(
+        pins, lambda rel: (HERE / rel).read_bytes() if (HERE / rel).is_file() else None,
+        note="controller startup auto-heal: refreshed non-critical harness pins")
+    pins_p.write_text(json.dumps(refreshed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log("AUTO_HEAL controller identity pins at startup: %s" % changed)
+    return True, changed
+
+
 def prepromotion_guard(cand, sha, res):
     """Lightweight identity/correctness guard required before promoting to 30ep.
 
@@ -1401,11 +1425,18 @@ def prepromotion_guard(cand, sha, res):
         if spec is not None and "__parse_error__" in spec:
             ok = ok and add("mechanism_evidence", False, "malformed block: %s" % spec["__parse_error__"])
         else:
-            mok, mdet = R.evaluate_mechanism_evidence(spec, cells)
-            if spec is None:
-                add("mechanism_evidence", True, "no block declared; generic activation checked")
+            spec_norm, spec_err = _normalize_mechanism_spec(spec)
+            if spec_err:
+                ok = ok and add("mechanism_evidence", False, spec_err)
             else:
-                ok = ok and add("mechanism_evidence", mok, "; ".join(mdet))
+                mok, mdet = R.evaluate_mechanism_evidence(spec_norm, cells)
+                if spec_norm is None:
+                    add("mechanism_evidence", True, "no block declared; generic activation checked")
+                else:
+                    avail = sorted({k for c in cells for k in (c.get("diag_counts") or {})})
+                    mdet = [("%s (available counters: %s)" % (d, ",".join(avail[:24])) if "=0" in d else d)
+                            for d in mdet]
+                    ok = ok and add("mechanism_evidence", mok, "; ".join(mdet))
     except Exception as exc:  # noqa: BLE001
         ok = ok and add("mechanism_evidence", False, repr(exc))
     try:
@@ -1586,6 +1617,20 @@ def sync_harness_into_branch(state, cand, snapshot=None):
     experiment always runs with the current authoritative harness.
     """
     snap = snapshot if snapshot is not None else _harness_snapshot()
+    # Fail-closed guard against the C087/C088 class of harness bug: an infra
+    # edit to a pinned orchestration file without refreshing identity_pins.json
+    # would otherwise emit a candidate base whose own pins reject EVERY
+    # candidate at landing time (DUAL_BUNDLE_REJECTED).  Auto-heal non-critical
+    # drift in the authoritative snapshot and on disk; block on critical drift.
+    snap, pin_changes = PC.repair_snapshot(
+        snap, _CRITICAL_PIN_PATHS,
+        "controller auto-heal: refreshed non-critical harness pins before candidate base sync")
+    if pin_changes:
+        log("AUTO_HEAL non-critical identity pins before harness sync: %s" % pin_changes)
+        try:
+            (HERE / PC.PINS_REL).write_bytes(snap[PC.PINS_REL])
+        except Exception as exc:  # noqa: BLE001
+            log("auto-heal pins write warning: %r" % (exc,))
     changed = []
     for rel, data in sorted(snap.items()):
         dst = ROOT / "tools" / "autoresearch" / rel
@@ -1687,6 +1732,69 @@ def check_identity_pins_tree(commit=None, root=None):
     return (not bad), bad
 
 
+def _normalize_mechanism_spec(spec):
+    """Normalize a candidate-card H6_MECHANISM_EVIDENCE block before guard use.
+
+    Returns (normalized_spec, error).  Never raises on malformed user JSON.
+    Canonical form:
+      activation_counts: [str]   (diag_counts keys that must be > 0)
+      effect_counters:   {str: number}  (counter -> minimum value)
+    Legacy Worker cards sometimes emit ``effect_counters`` as a list of
+    counter names; coerce that form to ``{name: 1e-9}`` (strictly positive,
+    so both ratio statistics and integer counters are accepted while inert
+    zero counters still fail) instead of letting ``dict.items()`` crash the
+    post-training guard.  Custom counters emitted inside ``h6_*`` telemetry
+    JSONL are aggregated into ``diag_counts`` by remote_runner.diag_counts,
+    so they are valid here too.
+    """
+    if spec is None:
+        return None, None
+    if not isinstance(spec, dict):
+        return None, "H6_MECHANISM_EVIDENCE must be an object"
+    if "__parse_error__" in spec:
+        return None, "malformed block: %s" % spec["__parse_error__"]
+    if not str(spec.get("hypothesis", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing hypothesis"
+    if not str(spec.get("falsifier", "")).strip():
+        return None, "H6_MECHANISM_EVIDENCE missing falsifier"
+    ac = spec.get("activation_counts") or []
+    ec = spec.get("effect_counters") or {}
+    if isinstance(ac, str):
+        ac = [ac]
+    elif isinstance(ac, dict):
+        ac = list(ac.keys())
+    elif not isinstance(ac, (list, tuple)):
+        return None, "H6_MECHANISM_EVIDENCE activation_counts must be a list of counter names"
+    if not all(isinstance(x, str) and x.strip() for x in ac):
+        return None, "H6_MECHANISM_EVIDENCE activation_counts entries must be strings"
+    ac = [x.strip() for x in ac]
+    if isinstance(ec, dict):
+        eff = {}
+        for k, v in ec.items():
+            if not isinstance(k, str) or not k.strip():
+                return None, "H6_MECHANISM_EVIDENCE effect_counters keys must be strings"
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                return None, "H6_MECHANISM_EVIDENCE effect_counters[%r] must be a number" % (k,)
+            if fv != fv or fv in (float("inf"), float("-inf")):
+                return None, "H6_MECHANISM_EVIDENCE effect_counters[%r] must be finite" % (k,)
+            eff[k.strip()] = fv
+    elif isinstance(ec, (list, tuple)):
+        if not all(isinstance(x, str) and x.strip() for x in ec):
+            return None, "H6_MECHANISM_EVIDENCE effect_counters list entries must be counter names"
+        eff = {x.strip(): 1e-9 for x in ec}
+    elif isinstance(ec, str):
+        eff = {ec.strip(): 1e-9}
+    else:
+        return None, "H6_MECHANISM_EVIDENCE effect_counters must be an object {name: min_value} or a list of names"
+    if not ac and not eff:
+        return None, "H6_MECHANISM_EVIDENCE needs activation_counts or effect_counters"
+    return {"hypothesis": str(spec["hypothesis"]).strip(),
+            "falsifier": str(spec["falsifier"]).strip(),
+            "activation_counts": ac, "effect_counters": eff}, None
+
+
 def _parse_card_spec(text):
     import re as _re
     m = _re.search(r"<!--\s*H6_MECHANISM_EVIDENCE\s*(\{.*?\})\s*-->", text or "", _re.S)
@@ -1696,15 +1804,7 @@ def _parse_card_spec(text):
         spec = json.loads(m.group(1))
     except Exception as exc:  # noqa: BLE001
         return None, "candidate card H6_MECHANISM_EVIDENCE invalid JSON: %r" % (exc,)
-    if not isinstance(spec, dict):
-        return None, "H6_MECHANISM_EVIDENCE must be an object"
-    if not str(spec.get("hypothesis", "")).strip():
-        return None, "H6_MECHANISM_EVIDENCE missing hypothesis"
-    if not str(spec.get("falsifier", "")).strip():
-        return None, "H6_MECHANISM_EVIDENCE missing falsifier"
-    if not (spec.get("activation_counts") or spec.get("effect_counters")):
-        return None, "H6_MECHANISM_EVIDENCE needs activation_counts or effect_counters"
-    return spec, None
+    return _normalize_mechanism_spec(spec)
 
 
 def _diff_added_lines(diff_text):
@@ -1846,6 +1946,13 @@ def _synthesize_mechanism_spec(cand, out):
     # activation counters (lebt/apg) are always emitted by the H6 harness.
     ac = m_ev.get("activation_counts") or out.get("activation_counts")
     ec = m_ev.get("effect_counters") or out.get("effect_counters")
+    if isinstance(ac, str):
+        ac = [ac]
+    if isinstance(ec, (list, tuple)):
+        # Canonicalise legacy list-of-names form into {name: 1e-9} (strictly
+        # positive) before writing the card so the post-training guard never
+        # sees a list here.
+        ec = {str(x).strip(): 1e-9 for x in ec if isinstance(x, str) and x.strip()}
     if isinstance(ac, list) and ac:
         spec["activation_counts"] = ac
         spec["effect_counters"] = ec if isinstance(ec, dict) else {}
@@ -2895,6 +3002,11 @@ def poll_agent_waiting(state, cand):
 def run_agent_candidate(state, cand):
     """Invoke the Executor-native Agent to design + implement one candidate."""
     cid = cand["id"]
+    if _manual_hold_blocks_auto(state):
+        _emit_wait_once("manual_hold:candidate:%s" % cid, "MANUAL_RESEARCH_HOLD",
+                        candidate_id=cid, stage="10ep", outcome="WAITING",
+                        details={"reason": "manual_research_hold_auto"})
+        return
     if cand.get("resume_existing") and not cand.get("candidate_sha"):
         return adopt_existing_candidate(state, cand)
     try:
@@ -2920,6 +3032,10 @@ def run_agent_candidate(state, cand):
             _attach_dual_task_fields(task, cand, _sib_cd, "candidate")
             _sib_cd["agent_attempts"] = attempt
             task["agent_feedback"] = cand.get("agent_feedback")
+        _manual_req = _manual_request_for_task(
+            state, [cand["id"]] + ([_sib_cd["id"]] if _sib_cd is not None else []))
+        if _manual_req is not None:
+            _attach_manual_to_task(task, _manual_req)
         prepare_task_refs(task, state, lane_id=lane_id)
         _ttl = (int((C.CFG.get("dual_algorithm") or {}).get("claim_ttl_seconds", 14400))
                 if _sib_cd is not None else SA.DEFAULT_CLAIM_TTL)
@@ -2932,6 +3048,9 @@ def run_agent_candidate(state, cand):
         cand["stage_status"] = "agent_task_queued"
         cand["updated_at"] = utc()
         save_state(state)
+        if _manual_req is not None:
+            _mark_manual_dispatched(state, _manual_req, sa_rec["task_id"],
+                                    task.get("variant_candidates") or [cid])
         live_event("AGENT_STARTED", candidate_id=cid, stage="10ep", outcome="RUNNING",
                    details={"attempt": attempt, "adapter_kind": "in_app_session",
                             "agent_binary": None, "agent_version": None,
@@ -5231,6 +5350,259 @@ def apply_evolve_output(state, failed_cand, next_cand, out, task, attempt, rec=N
     apply_agent_output(state, next_cand, out, rec or {}, attempt, meta=meta)
 
 
+# --------------------------------------------------------------------------
+# Manual research entry (one-time Worker round with user requirements)
+# --------------------------------------------------------------------------
+MANUAL_REQUEST_FILENAME = "manual_research_request.json"
+
+
+def _manual_request_path():
+    return LIFECYCLE / MANUAL_REQUEST_FILENAME
+
+
+def read_manual_request():
+    p = _manual_request_path()
+    if not p.is_file():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def write_manual_request(req):
+    if not isinstance(req, dict):
+        return None
+    out = dict(req)
+    out["updated_utc"] = utc()
+    C.write_json_atomic(_manual_request_path(), out)
+    return out
+
+
+def _manual_payload_for_task(req):
+    return {
+        "request_id": req.get("request_id"),
+        "title": req.get("title") or "Manual research request",
+        "requirements": req.get("requirements") or "",
+        "created_utc": req.get("created_utc"),
+        "requested_by": req.get("requested_by") or "user",
+        "binding": True,
+        "kind": "one_time_manual_worker",
+        "note": (
+            "User-provided research requirements for this one-time manual Worker round. "
+            "You MUST explicitly consider these requirements when proposing the two new algorithm "
+            "candidates (within immutable engineering/gate/identity/A-B-independence constraints). "
+            "In research_spec.md and research_notes, explain how each requirement shaped your "
+            "hypotheses, mechanism choices and falsification tests. If a requirement conflicts with "
+            "a hard constraint, state the conflict and satisfy the closest allowed interpretation."
+        ),
+    }
+
+
+def _attach_manual_to_task(task, req):
+    if not isinstance(task, dict) or not isinstance(req, dict):
+        return task
+    payload = _manual_payload_for_task(req)
+    task["manual_research"] = payload
+    task["user_requirements"] = payload["requirements"]
+    return task
+
+
+def _mark_manual_dispatched(state, req, task_id, candidate_ids):
+    now = utc()
+    req["status"] = "dispatched"
+    req["task_id"] = task_id
+    req["candidate_ids"] = list(candidate_ids or [])
+    req["dispatched_utc"] = now
+    req["last_error"] = None
+    write_manual_request(req)
+    state["manual_research"] = {
+        "active": True,
+        "request_id": req.get("request_id"),
+        "status": "dispatched",
+        "title": req.get("title"),
+        "auto_resume": bool(req.get("auto_resume", True)),
+        "hold_auto": False,
+        "task_id": task_id,
+        "candidate_ids": list(candidate_ids or []),
+        "requirements_sha256": hashlib.sha256(str(req.get("requirements") or "").encode("utf-8")).hexdigest(),
+        "dispatched_utc": now,
+    }
+    save_state(state)
+    log_event(state, "manual_research_dispatched", event_result="DISPATCHED",
+              details={"request_id": req.get("request_id"), "task_id": task_id,
+                       "candidate_ids": list(candidate_ids or []),
+                       "title": req.get("title")})
+    live_event("MANUAL_RESEARCH_DISPATCHED", candidate_id=(list(candidate_ids or [None])[0]),
+               stage="10ep", outcome="DISPATCHED",
+               details={"request_id": req.get("request_id"), "task_id": task_id,
+                        "candidate_ids": list(candidate_ids or [])})
+
+
+def _manual_request_pending(state=None):
+    req = read_manual_request()
+    if isinstance(req, dict) and req.get("status") == "requested":
+        return req
+    return None
+
+
+def _manual_request_for_task(state, candidate_ids):
+    """Request eligible to be attached to a task being created now (incl. retries)."""
+    req = read_manual_request()
+    if not isinstance(req, dict):
+        return None
+    st = str(req.get("status") or "")
+    if st == "requested":
+        return req
+    if st == "dispatched":
+        old_tid = req.get("task_id")
+        old = SA.read_task(LIFECYCLE, old_tid) if old_tid else None
+        if isinstance(old, dict) and old.get("status") in ("done", "superseded", "cancelled"):
+            rc = set(req.get("candidate_ids") or [])
+            if rc & set(candidate_ids or []):
+                return req
+    return None
+
+
+def _manual_hold_blocks_auto(state):
+    mr = state.get("manual_research") if isinstance(state.get("manual_research"), dict) else {}
+    if not mr.get("hold_auto"):
+        return False
+    return _manual_request_pending(state) is None
+
+
+def _current_worker_task_state(state):
+    ln = _lane(state, "A")
+    tids = []
+    if ln.get("evolve_task_id"):
+        tids.append(ln["evolve_task_id"])
+    cand = (state.get("candidates") or {}).get(ln.get("current_candidate") or "")
+    if isinstance(cand, dict) and cand.get("agent_task_id"):
+        tids.append(cand["agent_task_id"])
+    for tid in dict.fromkeys(tids):
+        rec = SA.read_task(LIFECYCLE, tid)
+        if isinstance(rec, dict) and rec.get("status") in ("pending", "claimed"):
+            return tid, rec.get("status")
+    return None, None
+
+
+def _try_attach_manual_to_pending(state, req):
+    payload = _manual_payload_for_task(req)
+    try:
+        pending = SA.list_tasks(LIFECYCLE, statuses=("pending",), lane_id="A")
+    except Exception:
+        pending = []
+    for rec in pending:
+        if not isinstance(rec, dict):
+            continue
+        tid = rec.get("task_id")
+        td = rec.get("task")
+        if not tid or not isinstance(td, dict) or td.get("manual_research"):
+            continue
+        if SA.attach_manual_research_to_pending(LIFECYCLE, tid, payload):
+            cids = list(td.get("variant_candidates")
+                        or ([rec.get("candidate_id")] if rec.get("candidate_id") else []))
+            return tid, cids
+    return None
+
+
+def _maybe_handle_manual_research(state):
+    """Advance the manual-research request lifecycle (called every main-loop tick)."""
+    req = read_manual_request()
+    if not isinstance(req, dict):
+        return
+    status = str(req.get("status") or "")
+    mr = state.get("manual_research") if isinstance(state.get("manual_research"), dict) else {}
+    if status == "completed" and req.get("hold_auto") is False and mr.get("hold_auto"):
+        mr["hold_auto"] = False
+        state["manual_research"] = mr
+        save_state(state)
+        log_event(state, "manual_research_auto_resumed", event_result="AUTO_RESUMED",
+                  details={"request_id": req.get("request_id")})
+        live_event("MANUAL_RESEARCH_AUTO_RESUMED", outcome="RUNNING",
+                   details={"request_id": req.get("request_id")})
+        return
+    if status == "cancelled":
+        if mr.get("active"):
+            mr["active"] = False
+            mr["status"] = "cancelled"
+            state["manual_research"] = mr
+            save_state(state)
+            log_event(state, "manual_research_cancelled", event_result="CANCELLED",
+                      details={"request_id": req.get("request_id")})
+        return
+    if status in ("requested", "dispatched"):
+        hit = _try_attach_manual_to_pending(state, req)
+        if hit:
+            _mark_manual_dispatched(state, req, hit[0], hit[1])
+            return
+        if status == "requested":
+            tid, tst = _current_worker_task_state(state)
+            reason = ("waiting_for_worker_slot" if not tid
+                      else "existing_auto_task_%s:%s" % (tst, tid))
+            if (mr.get("request_id") != req.get("request_id")
+                    or mr.get("status") != "waiting_for_slot"
+                    or mr.get("wait_reason") != reason):
+                state["manual_research"] = {
+                    "active": True,
+                    "request_id": req.get("request_id"),
+                    "status": "waiting_for_slot",
+                    "title": req.get("title"),
+                    "auto_resume": bool(req.get("auto_resume", True)),
+                    "hold_auto": bool(mr.get("hold_auto", False)),
+                    "wait_reason": reason,
+                    "waiting_since_utc": utc(),
+                }
+                save_state(state)
+                log_event(state, "manual_research_waiting", event_result="WAITING",
+                          details={"request_id": req.get("request_id"), "reason": reason})
+                live_event("MANUAL_RESEARCH_WAITING", outcome="WAITING",
+                           details={"request_id": req.get("request_id"), "reason": reason})
+            return
+        cids = list(req.get("candidate_ids") or [])
+        if cids and all(((state.get("candidates") or {}).get(c) or {}).get("candidate_sha") for c in cids):
+            now = utc()
+            hold = not bool(req.get("auto_resume", True))
+            req["status"] = "completed"
+            req["completed_utc"] = now
+            req["hold_auto"] = hold
+            write_manual_request(req)
+            state["manual_research"] = {
+                "active": False,
+                "request_id": req.get("request_id"),
+                "status": "completed",
+                "title": req.get("title"),
+                "auto_resume": not hold,
+                "hold_auto": hold,
+                "task_id": req.get("task_id"),
+                "candidate_ids": cids,
+                "requirements_sha256": hashlib.sha256(str(req.get("requirements") or "").encode("utf-8")).hexdigest(),
+                "dispatched_utc": req.get("dispatched_utc"),
+                "completed_utc": now,
+            }
+            save_state(state)
+            log_event(state, "manual_research_completed", event_result="COMPLETED",
+                      details={"request_id": req.get("request_id"), "task_id": req.get("task_id"),
+                               "candidate_ids": cids, "hold_auto": hold,
+                               "title": req.get("title")})
+            live_event("MANUAL_RESEARCH_COMPLETED", candidate_id=(cids[0] if cids else None),
+                       stage="10ep", outcome="COMPLETED",
+                       details={"request_id": req.get("request_id"), "candidate_ids": cids,
+                                "hold_auto": hold})
+            return
+        tid = req.get("task_id")
+        trec = SA.read_task(LIFECYCLE, tid) if tid else None
+        if isinstance(trec, dict) and trec.get("status") in ("superseded", "cancelled"):
+            req["status"] = "requested"
+            req["task_id"] = None
+            req["candidate_ids"] = []
+            req["dispatched_utc"] = None
+            write_manual_request(req)
+            log_event(state, "manual_research_requeued", event_result="REQUEUED",
+                      details={"request_id": req.get("request_id"), "old_task_id": tid})
+
+
 def maybe_run_evolve(state, lane_id="A"):
     """Run the single fused postmortem+successor task for one lane; returns True when landed."""
     ln = _lane(state, lane_id)
@@ -5311,6 +5683,11 @@ def maybe_run_evolve(state, lane_id="A"):
         apply_evolve_output(state, failed_cand, next_cand, sub.get("output") or {},
                             task.get("task") or {}, attempt, rec=rec, meta=sub)
         return bool(next_cand.get("candidate_sha"))
+    if _manual_hold_blocks_auto(state):
+        _emit_wait_once("manual_hold:evolve:%s" % lane_id, "MANUAL_RESEARCH_HOLD",
+                        candidate_id=next_cand.get("id"), stage="10ep", outcome="WAITING",
+                        details={"reason": "manual_research_hold_auto", "lane_id": lane_id})
+        return False
     # Create the successor and prepare its branch, then dispatch ONE fused task.
     try:
         snap = _harness_snapshot()
@@ -5330,6 +5707,10 @@ def maybe_run_evolve(state, lane_id="A"):
     if _sib_ev is not None:
         _attach_dual_task_fields(task, next_cand, _sib_ev, "evolve")
         _sib_ev["agent_attempts"] = attempt
+    _manual_req = _manual_request_for_task(
+        state, [next_cand["id"]] + ([_sib_ev["id"]] if _sib_ev is not None else []))
+    if _manual_req is not None:
+        _attach_manual_to_task(task, _manual_req)
     prepare_task_refs(task, state, lane_id=lane_id)
     _ttl = (int((C.CFG.get("dual_algorithm") or {}).get("claim_ttl_seconds", 14400))
             if _sib_ev is not None else SA.DEFAULT_CLAIM_TTL)
@@ -5343,6 +5724,9 @@ def maybe_run_evolve(state, lane_id="A"):
         _sib_ev["postmortem_task_id"] = sa_rec["task_id"]
     _set_lane_state(state, lane_id, "IMPLEMENTING")
     save_state(state)
+    if _manual_req is not None:
+        _mark_manual_dispatched(state, _manual_req, sa_rec["task_id"],
+                                task.get("variant_candidates") or [next_cand["id"]])
     live_event("EVOLVE_TASK_QUEUED", candidate_id=next_cand["id"], stage="10ep", outcome="WAITING",
                details={"task_id": sa_rec["task_id"], "failed_candidate_id": failed_cand["id"],
                         "attempt": attempt, "backend": "in_app_session_agent",
@@ -6159,6 +6543,11 @@ def main():
                       event_result=why)
 
     status = str(state.get("status") or "")
+    try:
+        ensure_controller_pin_consistency()
+    except RuntimeError as exc:
+        log("CONTROLLER PIN INCONSISTENCY (fail-closed): %s" % exc)
+        return 3
     if status == "STOPPED_BY_SESSION":
         # Explicit Controller start after a clean session stop = user authorization to resume.
         log("resuming from clean session stop (shutdown_reason=%s); running startup recovery audit" % (
@@ -6328,6 +6717,10 @@ def main():
                 _poll_experiments(state)
             except Exception as exc:  # noqa: BLE001
                 log("experiment poll warning: %r" % (exc,))
+            try:
+                _maybe_handle_manual_research(state)
+            except Exception as exc:  # noqa: BLE001
+                log("manual research handler warning: %r" % (exc,))
             for _lid in _lane_ids(state):
                 if _step_lane(state, _lid):
                     stepped = True

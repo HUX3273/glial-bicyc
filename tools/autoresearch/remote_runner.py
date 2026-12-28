@@ -310,7 +310,26 @@ def next_attempt_number(cell_dir: str) -> int:
     return best + 1
 
 
+# Structural fields in h6_* candidate telemetry JSONL that are not mechanism
+# counters (they are kept out of diag_counts so declared effect_counters can
+# only reference genuine mechanism statistics).
+_TELEMETRY_STRUCTURAL_KEYS = frozenset({
+    "event", "phase", "task", "stage", "nepochs", "seed", "protocol", "epoch",
+    "rho", "alpha", "top_k", "beta", "mode", "apg_base_mode",
+    "op_refresh_count", "op_step", "op_refresh_every", "step", "batch",
+})
+
+
 def diag_counts(run_dir, seed):
+    """Per-cell activation counts plus candidate-specific mechanism counters.
+
+    The four generic JSONL line counts (pgq/pgq_eval/lebt/apg) are always
+    present.  In addition, numeric fields emitted inside ``h6_*`` telemetry
+    records (e.g. ``gbls_gauge_cv``, ``gbls_sites_total``) are aggregated as
+    their maximum observed value so the mechanism-effect guard can verify
+    declared effect_counters without re-reading raw telemetry.  Kept bounded
+    and fail-closed: malformed JSON lines never invalidate a cell.
+    """
     counts = {}
     diag = os.path.join(run_dir, "diag")
     for prefix in ("pgq", "pgq_eval", "lebt", "apg"):
@@ -319,8 +338,30 @@ def diag_counts(run_dir, seed):
         if os.path.isfile(path):
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
                 for line in fh:
-                    if line.strip():
-                        n += 1
+                    if not line.strip():
+                        continue
+                    n += 1
+                    if '"event"' not in line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    if not isinstance(rec, dict) or not str(rec.get("event", "")).startswith("h6_"):
+                        continue
+                    for k, v in rec.items():
+                        if k in _TELEMETRY_STRUCTURAL_KEYS or k in ("pgq", "pgq_eval", "lebt", "apg"):
+                            continue
+                        if isinstance(v, bool) or not isinstance(v, (int, float)):
+                            continue
+                        try:
+                            fv = float(v)
+                        except Exception:
+                            continue
+                        if fv != fv:  # NaN
+                            continue
+                        prev = counts.get(k)
+                        counts[k] = fv if prev is None else max(float(prev), fv)
         counts[prefix] = n
     return counts
 

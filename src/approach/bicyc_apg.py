@@ -971,27 +971,31 @@ class Appr(OfficialAppr):
                     _pareto_stats = None
                     if (t > 0 and features.requires_grad and kd_loss.requires_grad
                             and bool(getattr(_h6_cfg, "use_pareto_feature_merge", False))):
+                        if not cls_loss.requires_grad or not kd_loss.requires_grad:
+                            raise RuntimeError(
+                                "H6-AR-PARETO requires differentiable CE and KD losses")
                         _g_ce = torch.autograd.grad(
                             cls_loss, features, retain_graph=True,
                             create_graph=False, allow_unused=True)[0]
                         _g_kd = torch.autograd.grad(
                             kd_loss, features, retain_graph=True,
                             create_graph=False, allow_unused=True)[0]
-                        if _g_ce is not None and _g_kd is not None:
-                            _g_merged, _pareto_stats = pareto_feature_merge(_g_ce, _g_kd)
-                            probe_cls.update(_pareto_stats)
-                            if _pareto_stats["pareto_active"] > 0.5:
-                                _g_ce_fixed = _g_ce.detach()
-                                _g_kd_fixed = _g_kd.detach()
-                                _g_merged_fixed = _g_merged.detach()
+                        if _g_ce is None or _g_kd is None:
+                            raise RuntimeError(
+                                "H6-AR-PARETO could not observe both CE and KD "
+                                "gradients at the shared feature tensor")
+                        _g_merged, _pareto_stats = pareto_feature_merge(_g_ce, _g_kd)
+                        probe_cls.update(_pareto_stats)
+                        if _pareto_stats["pareto_active"] > 0.5:
+                            _g_ce_fixed = _g_ce.detach()
+                            _g_kd_fixed = _g_kd.detach()
+                            _g_merged_fixed = _g_merged.detach()
 
-                                def _pareto_feature_hook(grad):
-                                    return (grad - _g_ce_fixed - _g_kd_fixed
-                                            + _g_merged_fixed)
+                            def _pareto_feature_hook(grad):
+                                return (grad - _g_ce_fixed - _g_kd_fixed
+                                        + _g_merged_fixed)
 
-                                handles.append(features.register_hook(_pareto_feature_hook))
-                            else:
-                                probe_cls.update(_pareto_stats)
+                            handles.append(features.register_hook(_pareto_feature_hook))
 
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")

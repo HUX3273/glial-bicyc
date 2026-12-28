@@ -66,6 +66,10 @@ def check_snapshot_pins(snapshot: dict) -> tuple[bool, list[tuple[str, str, str]
     pins = read_pins_from_snapshot(snapshot)
     bad = []
     for rel, expected in sorted((pins.get("files") or {}).items()):
+        if not rel.startswith(TOOLS_PREFIX):
+            # Harness snapshots only cover tools/autoresearch; repo-level pins
+            # (src/, fsccl74/) are checked by check_tree_pins on full trees.
+            continue
         data = snapshot.get(rel)
         if data is None:
             bad.append((rel, str(expected), "MISSING"))

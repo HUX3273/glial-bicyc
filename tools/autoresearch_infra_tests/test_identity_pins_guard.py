@@ -87,6 +87,23 @@ class IdentityPinsGuardTests(unittest.TestCase):
         healed = PC.strip_tools_prefix(healed_repo)
         self.assertTrue(PC.check_snapshot_pins(PC.add_tools_prefix(healed))[0])
 
+    def test_snapshot_scope_ignores_repo_level_pins(self):
+        # Pins also cover src/ and fsccl74/ files that are not part of the
+        # tools/autoresearch harness snapshot; they must not be reported MISSING
+        # (which would look like critical pin drift and block Controller start).
+        snap = _snapshot()
+        pins = PC.read_pins_from_snapshot(snap)
+        pins["files"]["src/official_metrics.py"] = "0" * 64
+        pins["files"]["fsccl74/run_b0_official.py"] = "0" * 64
+        snap["tools/autoresearch/identity_pins.json"] = (json.dumps(pins) + "\n").encode("utf-8")
+        ok, bad = PC.check_snapshot_pins(snap)
+        self.assertTrue(ok, bad)
+        # Missing harness-scope pinned file is still fail-closed.
+        del snap["tools/autoresearch/lifecycle.py"]
+        ok2, bad2 = PC.check_snapshot_pins(snap)
+        self.assertFalse(ok2)
+        self.assertEqual(bad2[0][0], "tools/autoresearch/lifecycle.py")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

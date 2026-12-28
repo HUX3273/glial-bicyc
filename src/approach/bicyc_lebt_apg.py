@@ -740,7 +740,7 @@ class Appr(LEBTAppr, APGAppr):
         probe["rgc_snapshot_batch_id"] = int(snapshot.telemetry["rgc_batch_id"])
         probe["rgc_route_used"] = 1
         from approach.h6_rgc_apg import route_gradient_snapshot
-        return route_gradient_snapshot(features, snapshot, probe)
+        return route_gradient_snapshot(features, snapshot, probe, operator=P)
 
     def _build_old_class_basis(self):
         """Top old-class between-class directions in the 64-D feature space."""

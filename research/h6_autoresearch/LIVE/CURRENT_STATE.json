@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "17520ad753080ede99f11604fa6e367a0e6df60c",
+ "candidate_direction": "manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG)",
+ "candidate_hypothesis": "H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by APG's old-class protection operator P attenuating the current task's own discriminative directions on the CE feature-gradient channel. P = 0.975 I + 0.025 P_apg - 0.375 g Q_old diag(pold_w) Q_old^T acts on CE+AC only (KD uses an identity view) and C076's 200ep feature-gradient hook measured ~85% CE retention vs 100% KD retention and a CE/KD ratio falling to ~0.86 after APG while the operator spectrum stayed stable (trace ~59/64, min eig ~0.60). Reserving the current task's generalized-Fisher discriminative subspace U_t (rank <= C-1, estimated online from current-task S_B and S_W only) inside P via P_acq = U_t U_t^T + Q_t P Q_t (Q_t = I - U_t U_t^T) restores identity on span(U_t) while keeping the parent old-class protection on the orthogonal complement, improving immediate acquisition without globally weakening protection, changing KD, LEBT transport, Gaussian state, readout or hyper-parameters.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -42,31 +42,74 @@
  "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b52dc0fa14b94f3b5cfd26faf546ad8e76a7d52f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C089",
+ "current_candidate": "C087",
  "current_cell_status": "ARCHIVED",
  "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b52dc0fa14b94f3b5cfd26faf546ad8e76a7d52f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 \n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T07:45:09Z",
+ "heartbeat_utc": "2026-12-28T07:47:39Z",
  "lanes": {
   "A": {
-   "cells": {},
-   "completed_cells": 0,
-   "current_candidate": "C089",
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "17520ad753080ede99f11604fa6e367a0e6df60c",
+      "updated_utc": "2026-12-28T04:28:02Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "17520ad753080ede99f11604fa6e367a0e6df60c",
+      "updated_utc": "2026-12-28T04:28:02Z"
+     }
+    }
+   },
+   "completed_cells": 2,
+   "current_candidate": "C087",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": null,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C089_01_14c29a5c",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-28T04:28:02Z",
+    "candidate": "C087",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.7338809523809573,
+     "P0.d_A_last": 1.7899999999999991,
+     "P0.d_F_last": 1.6499999999999986,
+     "P3.d_A_inc": 0.9489495646682151,
+     "P3.d_A_last": 1.7100000000000009,
+     "P3.d_F_last": 0.5299999999999994
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C087",
-   "state": "IMPLEMENTING",
-   "total_cells": 0
+   "state": "POSTMORTEM",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -113,9 +156,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T07:45:21Z",
+ "last_updated_utc": "2026-12-28T07:47:40Z",
  "last_verified_evidence_commit": "5c69d095bd0128458c374fe716fe8f98ab136ecd",
- "last_verified_live_commit": "744bbda1ab977d8a0bdb0aab48446bf9a30bb93d",
+ "last_verified_live_commit": "c57d3a4dfcc652d455a0450910edf1021861e494",
  "last_verified_sync_commit": "5c69d095bd0128458c374fe716fe8f98ab136ecd",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -126,8 +169,8 @@
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
- "snapshot_event_seq": 19421,
- "snapshot_seq": 3911,
+ "snapshot_event_seq": 19423,
+ "snapshot_seq": 3912,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -140,6 +183,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

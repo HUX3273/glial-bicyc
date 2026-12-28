@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T07:44:21Z
+Generated (snapshot): 2026-12-28T07:47:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T07:42:09Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T07:45:09Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `744bbda1ab97` |
+| last_verified_live_commit (previous) | `c57d3a4dfcc6` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b52dc0fa14b94f3b5cfd26faf546ad8e76a7d52f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
  |
@@ -28,13 +28,13 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 
 | field | value |
 |---|---|
-| current_candidate | **C089** |
+| current_candidate | **C087** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `17520ad753080ede99f11604fa6e367a0e6df60c` |
+| direction / hypothesis | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) / H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by APG's old-class protection operator P attenuating the current task's own  |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T04:28:02Z", "candidate": "C087", "decision_id": "D0100", "evidence_commit": "038312d319cf59cceddf02243d2267f01e19e34b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 13/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7338809523809573, "P0.d_A_last": 1.7899999999999991, "P0.d_F_last": 1.6499999999999986, "P3.d_A_inc": 0.9489495646682151, "P3.d_A_last": 1.7100000000000009, "P3.d_F_last": 0.5299999999999994}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -45,7 +45,7 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C089 | - | - |
+| A | True | POSTMORTEM | C087 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -65,8 +65,8 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 | C086 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C087 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C088 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C089 | open_direction | agent_waiting | - | - | - |  |
-| C090 | open_direction | agent_waiting | - | - | - |  |
+| C089 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_running | - | - | - |  |
+| C090 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -180,12 +180,10 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4988)
+## Latest events (last 12 of 4990)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19410 | 2026-12-28T05:14:03Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
-| 19411 | 2026-12-28T05:14:26Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
 | 19412 | 2026-12-28T06:32:48Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
 | 19413 | 2026-12-28T06:35:33Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
 | 19414 | 2026-12-28T06:44:22Z | MANUAL_RESEARCH_WAITING | C089 | 10ep | None | WAITING |
@@ -196,6 +194,8 @@ Generated (snapshot): 2026-12-28T07:44:21Z
 | 19419 | 2026-12-28T07:05:25Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
 | 19420 | 2026-12-28T07:17:34Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
 | 19421 | 2026-12-28T07:25:37Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
+| 19422 | 2026-12-28T07:47:39Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
+| 19423 | 2026-12-28T07:47:39Z | POSTMORTEM_RECORDED | C087 | 10ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

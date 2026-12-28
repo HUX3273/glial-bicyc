@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from dataclasses import asdict
 
 import torch
 
@@ -108,9 +109,11 @@ class TestParetoFeatureMerge(unittest.TestCase):
         cand = candidate_h6_config("H6-AR-PARETO")
         self.assertFalse(base.use_pareto_feature_merge)
         self.assertTrue(cand.use_pareto_feature_merge)
-        for field in ("quadrature_state_mode", "use_apg_support_refresh",
-                      "use_two_view_flip_consistent_readout", "use_adaptive_rank"):
-            self.assertEqual(getattr(base, field), getattr(cand, field))
+        base_fields = asdict(base)
+        cand_fields = asdict(cand)
+        self.assertTrue(cand_fields.pop("use_pareto_feature_merge"))
+        self.assertFalse(base_fields.pop("use_pareto_feature_merge"))
+        self.assertEqual(cand_fields, base_fields)
         self.assertEqual(VARIANT_TO_MODE["H6-AR-PARETO"], "qmc_gaussian_closure")
         resolved = validate_quadrature_config(
             "H6-AR-PARETO", cand.quadrature_state_mode, 10000, 64,

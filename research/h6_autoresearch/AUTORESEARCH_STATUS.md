@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T09:02:13Z
+Generated (snapshot): 2026-12-28T09:04:59Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T09:02:13Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T08:59:18Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T09:01:48Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `0236eaf37997` |
+| last_verified_live_commit (previous) | `6af78b4b8d3b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -180,11 +180,10 @@ Generated (snapshot): 2026-12-28T09:02:13Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5070)
+## Latest events (last 12 of 5071)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19492 | 2026-12-28T08:38:48Z | CONTROLLER_EXCEPTION | C091 | 10ep | None | error |
 | 19493 | 2026-12-28T08:38:48Z | CONTROLLER_BLOCKED | C091 | 10ep | None | BLOCKED |
 | 19494 | 2026-12-28T08:38:48Z | STATE_TRANSITION | C091 | 10ep | None | PAUSED |
 | 19495 | 2026-12-28T08:48:47Z | STATE_TRANSITION | C091 | 10ep | None | RECOVERING |
@@ -196,6 +195,7 @@ Generated (snapshot): 2026-12-28T09:02:13Z
 | 19501 | 2026-12-28T08:49:11Z | AGENT_TASK_QUEUED | C091 | 10ep | None | WAITING |
 | 19502 | 2026-12-28T08:50:44Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
 | 19503 | 2026-12-28T08:50:47Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
+| 19504 | 2026-12-28T09:04:21Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

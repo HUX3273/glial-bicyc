@@ -98,4 +98,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C089 | C074 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | `909cf745dcc3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C089.md | `aa04e0ae8879` |
 | C090 | C074 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | `ad5b29e22730` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C090.md | `1e611e1478fa` |
 | C091 | C074 | autonomous: LEBT D-router core/bridge overlap reference support (FSOR) | stage10_failed | `dfd61c3e5a77` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C091.md | `84baa89fa74e` |
-| C092 | C074 | autonomous: readout-geometry old-prototype competition margin (CMG) | stage10_running | `0ebde93260a2` | - | - | - | knowledge_archive/C092.md | `-` |
+| C092 | C074 | autonomous: readout-geometry old-prototype competition margin (CMG) | stage10_failed | `0ebde93260a2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C092.md | `f9b4298e8b43` |

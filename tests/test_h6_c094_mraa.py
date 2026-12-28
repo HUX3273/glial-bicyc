@@ -56,6 +56,21 @@ class TestMRAAGeometry(unittest.TestCase):
         self.assertEqual(st["mraa_pairs"], 20)
         self.assertGreater(st["mraa_absdiff_mean"], 0.0)
         self.assertGreaterEqual(st["mraa_absdiff_max"], st["mraa_absdiff_mean"])
+        self.assertGreater(st["mraa_feature_grad_norm"], 0.0)
+        self.assertGreater(st["mraa_feature_grad_norm_per_sample"], 0.0)
+
+    def test_feature_gradient_norm_telemetry_matches_autograd(self):
+        torch.manual_seed(42)
+        z_new = torch.randn(6, 9, requires_grad=True)
+        z_old = torch.randn(6, 9)
+        means = torch.randn(7, 9)
+        loss, st = memory_referenced_anchor(
+            z_new, z_old, means, normalize=True, reference_classes=3)
+        grad = torch.autograd.grad(loss, z_new)[0]
+        self.assertAlmostEqual(float(grad.norm()), st["mraa_feature_grad_norm"], places=5)
+        self.assertAlmostEqual(
+            float(grad.norm(dim=-1).mean()),
+            st["mraa_feature_grad_norm_per_sample"], places=5)
 
     def test_zero_when_features_equal_old_model(self):
         torch.manual_seed(1)

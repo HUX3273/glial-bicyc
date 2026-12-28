@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T15:37:29Z
+Generated (snapshot): 2026-12-28T15:41:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T15:33:51Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T15:38:22Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `956077bc0c4f` |
+| last_verified_live_commit (previous) | `e00247c68f1e` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 
 | field | value |
 |---|---|
-| current_candidate | **C097** |
+| current_candidate | **C095** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| candidate_code_sha | `e8212189134311e53db6343a5d1b9993b510f834` |
+| direction / hypothesis | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- / The feature-gradient norm of the class-averaged memory-referenced angular anchor (MRAA) decays approximately as 1/sqrt(C) as the stored old-class count C grows, |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C097 | 10ep | - |
+| A | True | POSTMORTEM | C095 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 | C094 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C095 | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C096 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C097 | lebt_basis_geometry | agent_waiting | - | - | - |  |
-| C098 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C097 | feature-scale gauge of the stability anchor (acquisition-side, training dynamics | stage10_running | - | - | - |  |
+| C098 | gauge consistency of the APG separability exposure gate (retention/protection-si | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -186,14 +186,10 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 | D0107 | 2026-12-28T14:42:53Z | C096 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3c668cbf1eaf` |
 | D0108 | 2026-12-28T14:45:38Z | C095 | 10ep | ALGORITHM_GATE_FAILED | 6 | `b34be2c5d317` |
 
-## Latest events (last 12 of 5260)
+## Latest events (last 12 of 5264)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19682 | 2026-12-28T14:45:39Z | STATE_TRANSITION | C095 | 10ep | None | EVALUATING_10EP_GATE |
-| 19683 | 2026-12-28T14:45:39Z | STATE_TRANSITION | C095 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 19684 | 2026-12-28T14:45:39Z | CANDIDATE_ARCHIVED | C095 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19685 | 2026-12-28T14:47:32Z | RESEARCH_MEMORY_SYNCED | C095 | 10ep | None | SYNCED |
 | 19686 | 2026-12-28T14:47:34Z | STATE_TRANSITION | C095 | 10ep | None | DESIGNING_CANDIDATE |
 | 19687 | 2026-12-28T14:47:34Z | STATE_TRANSITION | C095 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 19688 | 2026-12-28T14:47:34Z | CANDIDATE_CREATED | C097 | 10ep | None | created |
@@ -202,6 +198,10 @@ Generated (snapshot): 2026-12-28T15:37:29Z
 | 19691 | 2026-12-28T14:49:42Z | EVOLVE_TASK_WAITING | C097 | 10ep | None | WAITING |
 | 19692 | 2026-12-28T15:01:40Z | EVOLVE_TASK_WAITING | C097 | 10ep | None | WAITING |
 | 19693 | 2026-12-28T15:13:38Z | MANUAL_RESEARCH_WAITING | C097 | 10ep | None | WAITING |
+| 19694 | 2026-12-28T15:39:35Z | MANUAL_RESEARCH_WAITING | C097 | 10ep | None | WAITING |
+| 19695 | 2026-12-28T15:41:26Z | RESEARCH_MEMORY_SYNCED | C097 | 10ep | None | SYNCED |
+| 19696 | 2026-12-28T15:41:27Z | POSTMORTEM_RECORDED | C095 | 10ep | None | KNOWLEDGE_APPENDED |
+| 19697 | 2026-12-28T15:42:39Z | RESEARCH_MEMORY_SYNCED | C095 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

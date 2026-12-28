@@ -1,0 +1,84 @@
+{
+ "acc_tag_sha256": "8a2a1c48b93a65229fa534fcc65973935f606b5e84a98e276d7c64fa38675ad4",
+ "b0_metrics": {
+  "A_inc": 30.093686507936503,
+  "A_last": 17.53,
+  "F_last": 10.24
+ },
+ "budget": "10ep",
+ "candidate_metrics": {
+  "A_inc": 30.802099206349208,
+  "A_last": 18.88,
+  "F_last": 11.57
+ },
+ "diag_counts": {
+  "apg": 363,
+  "apg_old_proj_eff": 0.5,
+  "dma_active": 1.0,
+  "dma_batches": 170.0,
+  "dma_flip_frac": 0.4259880514705882,
+  "dma_margin_viol_mean": 0.0027099980424870464,
+  "dma_mean_gap": 0.06862699286464383,
+  "dma_old_classes": 90.0,
+  "exposure_events": 9.0,
+  "exposure_gain": 1.0,
+  "free_gain_removed_last": 0.10311355802970452,
+  "free_gain_removed_total": 9.518978576205487,
+  "lebt": 10,
+  "pgq": 19,
+  "pgq_eval": 55,
+  "pold_weight_argmax": 0.0,
+  "pold_weight_max": 1.0,
+  "pold_weight_mean": 0.4585350915789608,
+  "pold_weight_min": 0.13226935267448425,
+  "pold_weight_nonzero": 16.0,
+  "pold_weight_std": 0.31133954939654923,
+  "refresh_count": 223.0,
+  "sep_loss": 0.10612611138008898,
+  "support_conf_argmax": 0.0,
+  "support_conf_max": 0.7177382111549377,
+  "support_conf_mean": 0.32910815477371236,
+  "support_conf_min": 0.07618196308612823,
+  "support_conf_nonzero": 16.0,
+  "support_conf_std": 0.22346028972850146,
+  "support_events": 153.0,
+  "support_install_attempts": 10.0,
+  "support_install_events": 9.0,
+  "support_installed": 1.0,
+  "support_rank": 16.0,
+  "support_trace_fraction_last": 0.009820338859971862,
+  "ttfc_active": 1.0,
+  "ttfc_changed_delta": 8638.0,
+  "ttfc_changed_frac_delta": 0.1745050505050505,
+  "ttfc_flip_dist_mean_delta": 0.5041615507927808,
+  "ttfc_queries_delta": 49500.0
+ },
+ "epochs": 10,
+ "identity_audit_subset": {
+  "candidate_keys": {
+   "GLIA_H6_VARIANT": "H6-AR"
+  },
+  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+ },
+ "protocol": "P0",
+ "run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/af0f3e6c171b/10ep/P0_s0/attempt1/H6-RESET_s0_af0f3e6c171b_0d81adeab69c_AR10ep_af0f3e6_P0_s0",
+ "seed": 0,
+ "signed_deltas": {
+  "d_A_inc": 0.7084126984127046,
+  "d_A_last": 1.3499999999999979,
+  "d_F_last": -1.33
+ },
+ "terminal_coverage_count": 6,
+ "terminal_deltas": [
+  -1.3000000000000007,
+  -0.5,
+  -2.4999999999999964,
+  0.09999999999999964,
+  -3.700000000000003,
+  0.20000000000000107,
+  6.399999999999999,
+  2.6999999999999993,
+  5.100000000000003,
+  6.9999999999999964
+ ]
+}

@@ -1,0 +1,112 @@
+# -*- coding: utf-8 -*-
+"""C094 MRAA — Memory-Referenced Angular Anchor.
+
+Scientific object
+-----------------
+The canonical H6-AR readout (``bicyc.Appr.eval`` with TTFC) classifies a query
+by the L2-normalised Mahalanobis distance to every stored class prototype::
+
+    u = normalize(f(x)),  m_c = normalize(mu_c),
+    d_c(u) = (u - m_c)^T P_c (u - m_c)
+
+so the readout consumes the *angular* relation between a query feature and
+every stored class mean, not raw feature coordinates.  During LEBT-active
+backbone training the only stability force on the shared feature tensor is
+the coordinate MSE anchor ``L_new2old = ||D_g(z_new) - z_old||^2`` passed
+through the freshly re-initialised distiller ``D_g``.  That anchor pins raw
+coordinates through an un-trained Jacobian and never references the stored
+old-class memory whose geometry the readout actually evaluates.
+
+MRAA adds a two-sided, memory-referenced angular anchor on the shared feature
+tensor of the current batch::
+
+    s_new[i, c] = cos(z_new[i], mu_c),    s_old[i, c] = cos(z_old[i], mu_c)
+    L_MRAA      = (1 / (B * n_old)) sum_{i,c} (s_new[i, c] - s_old[i, c])^2
+
+where ``z_old = old_model(images)`` and ``mu_c`` are the stored old-class
+means (both already in the old frame at the start of the task) and both are
+detached targets.  The term pulls the current model's feature-to-memory
+similarity profile back to the pre-task profile on the current-task batch:
+it preserves exactly the readout-relevant relation of features to stored old
+prototypes, is invariant to a common positive rescaling of features (the
+readout normalises), averages over all old classes (scale-free in the class
+count and protocol-generic), and carries no task index, class count,
+protocol literal or tuned scalar.  It is added to the routed KD total with a
+fixed unit weight (``ANCHOR_WEIGHT = 1.0``) on LEBT-active tasks only, and
+only when the H6-AR config flag ``use_mraa_anchor`` is on; flag off is
+bit-identical to the parent.
+"""
+from __future__ import annotations
+
+import os
+
+import torch
+import torch.nn.functional as F
+
+ENV_FLAG = "GLIA_H6_C094"
+ANCHOR_WEIGHT = 1.0
+
+
+def flag_enabled(cfg) -> bool:
+    """True only when the H6 config carries the MRAA flag and env allows it."""
+    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
+        return False
+    return bool(getattr(cfg, "use_mraa_anchor", False))
+
+
+def memory_referenced_anchor(
+    z_new: torch.Tensor,
+    z_old: torch.Tensor,
+    old_means: torch.Tensor,
+    normalize: bool,
+    weight: float = ANCHOR_WEIGHT,
+):
+    """Two-sided cosine-profile anchor of ``z_new`` on the stored old means.
+
+    ``z_new`` carries the gradient (shared feature tensor); ``z_old`` and
+    ``old_means`` are detached targets.  Returns ``(loss, stats)`` where
+    ``loss = weight * mean_{i,c} (cos(z_new_i, mu_c) - cos(z_old_i, mu_c))^2``
+    and ``stats`` holds raw (unweighted) observables for telemetry.
+    """
+    if z_new.ndim != 2 or z_old.ndim != 2 or old_means.ndim != 2:
+        raise ValueError(
+            "MRAA expects 2-D z_new, z_old and old_means, got %s %s %s"
+            % (tuple(z_new.shape), tuple(z_old.shape), tuple(old_means.shape)))
+    if z_new.shape != z_old.shape:
+        raise ValueError(
+            "MRAA z_new/z_old shape mismatch: %s vs %s"
+            % (tuple(z_new.shape), tuple(z_old.shape)))
+    if old_means.shape[1] != z_new.shape[1]:
+        raise ValueError(
+            "MRAA feature-dim mismatch: z_new %s vs old_means %s"
+            % (tuple(z_new.shape), tuple(old_means.shape)))
+    if old_means.shape[0] < 1 or z_new.shape[0] < 1:
+        raise ValueError("MRAA needs at least one sample and one old class")
+
+    target_old = z_old.detach().to(device=z_new.device, dtype=z_new.dtype)
+    means = old_means.detach().to(device=z_new.device, dtype=z_new.dtype)
+    if normalize:
+        u_new = F.normalize(z_new, p=2, dim=-1, eps=1e-12)
+        u_old = F.normalize(target_old, p=2, dim=-1, eps=1e-12)
+        u_means = F.normalize(means, p=2, dim=-1, eps=1e-12)
+    else:
+        u_new = z_new
+        u_old = target_old
+        u_means = means
+
+    s_new = u_new @ u_means.t()                 # [B, n_old]
+    with torch.no_grad():
+        s_old = u_old @ u_means.t()             # [B, n_old]
+    diff = s_new - s_old
+    loss_raw = diff.pow(2).mean()
+    loss = float(weight) * loss_raw
+    with torch.no_grad():
+        stats = {
+            "mraa_samples": int(z_new.shape[0]),
+            "mraa_classes": int(old_means.shape[0]),
+            "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
+            "mraa_loss": float(loss_raw.detach()),
+            "mraa_absdiff_mean": float(diff.detach().abs().mean()),
+            "mraa_absdiff_max": float(diff.detach().abs().max()),
+        }
+    return loss, stats

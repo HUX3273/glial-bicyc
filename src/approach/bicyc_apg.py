@@ -1096,6 +1096,12 @@ class Appr(OfficialAppr):
                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
                         refreshed_delta,
                     ))
+                if _pareto_stats is not None:
+                    self._apg_emit({
+                        "event": "h6_pareto_feature",
+                        "task": int(t), "epoch": int(epoch), "batch": int(batch_idx),
+                        **_pareto_stats,
+                    })
 
                 with torch.no_grad():
                     if logits is not None:

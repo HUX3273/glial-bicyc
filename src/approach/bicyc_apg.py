@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c088_aqw
 
 from approach.apg_geometry import (
     APG,
@@ -917,9 +918,24 @@ class Appr(OfficialAppr):
                 features = self.model(images)
                 if epoch < int(self.nepochs * 0.01):
                     features = features.detach()
+                # C088 AQW: feed the online current-task within-class tracker
+                # (only present when the flag is on and the APG gate is open).
+                _aqw_tr = getattr(self, "_aqw_tracker", None)
+                if _aqw_tr is not None:
+                    try:
+                        _aqw_tr.observe(features, targets)
+                        _aqw_tr.step()
+                    except Exception as _aqw_e:
+                        print(f"[c088-aqw] tracker skipped: {_aqw_e!r}", flush=True)
+                        self._aqw_tracker = None
 
                 features_cls, features_kd, probe_cls, probe_kd, handles = \
                     self._route_features(features, t, P_np)
+                if features_cls is not features:
+                    _aqw_h = h6_c088_aqw.maybe_attach_grad_probe(
+                        self, features_cls, P_np)
+                    if _aqw_h is not None:
+                        handles.append(_aqw_h)
 
                 try:
                     cls_loss, logits = criterion(features_cls, targets)

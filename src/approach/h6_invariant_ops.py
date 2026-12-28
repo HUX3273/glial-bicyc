@@ -156,6 +156,13 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C088 AQW: whitening the CE feature gradient by the current task's
+    # regularised within-class covariance M~ = S * (S_W + rho * mean_var I)^(-1/2)
+    # / tr(...) before the parent APG operator: g_out = M~ P g_in.  The operator
+    # depends only on the current-task within-class covariance shape (scale
+    # invariant); isotropic S_W reduces it to the exact parent.  Appended last.
+    use_acquisition_metric_whitening: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

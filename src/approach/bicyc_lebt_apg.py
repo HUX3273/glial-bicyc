@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c088_aqw
 
 
 _FUSION_TO_BASE = {
@@ -247,6 +248,30 @@ class Appr(LEBTAppr, APGAppr):
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+        # ---- C088 AQW: online current-task within-class whitening metric ---
+        # The tracker consumes only this task's training features and labels
+        # from the current window of optimizer steps; the metric is composed
+        # with the operator only when the existing APG routing gate is open.
+        self._aqw_tracker = None
+        self._aqw_probe_on = False
+        self._aqw_last_stats = {}
+        self._aqw_parent_np = None
+        self._aqw_grad_acc = {
+            "calls": 0, "cos_before": 0.0, "cos_after": 0.0,
+            "norm_ratio_before": 0.0, "norm_ratio_after": 0.0,
+        }
+        _aqw_cfg = getattr(self, "_h6_cfg", None)
+        if (h6_c088_aqw.flag_enabled(_aqw_cfg)
+                and bool(self._apg_gate_open(int(t)))):
+            try:
+                _aqw_every = int(os.environ.get("GLIA_AQW_EVERY", "10") or 10)
+                self._aqw_tracker = h6_c088_aqw.OnlineWithinClassTracker(
+                    self.S, every=_aqw_every)
+                self._aqw_probe_on = True
+            except Exception as _aqw_e:
+                print(f"[c088-aqw] tracker init skipped: {_aqw_e!r}", flush=True)
+                self._aqw_tracker = None
+                self._aqw_probe_on = False
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.
@@ -455,6 +480,47 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C088 AQW: per-stage acquisition-whitening telemetry -----------
+        _aqw_cfg = getattr(self, "_h6_cfg", None)
+        if h6_c088_aqw.flag_enabled(_aqw_cfg):
+            try:
+                _tr = getattr(self, "_aqw_tracker", None)
+                _info = dict(getattr(_tr, "info", {}) or {}) if _tr is not None else {}
+                _acc = dict(getattr(self, "_aqw_grad_acc", {}) or {})
+                _st = dict(getattr(self, "_aqw_last_stats", {}) or {})
+                _calls = int(_acc.get("calls", 0) or 0)
+                _den = float(max(_calls, 1))
+                _rec = {
+                    "event": "h6_c088_aqw",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "aqw_active": int(_tr is not None and getattr(_tr, "M", None) is not None),
+                    "aqw_installs": int(getattr(_tr, "installs", 0)) if _tr is not None else 0,
+                    "aqw_steps": int(getattr(_tr, "steps", 0)) if _tr is not None else 0,
+                    "aqw_windows": int(getattr(_tr, "windows", 0)) if _tr is not None else 0,
+                    "aqw_n_present": int(_info.get("n_present", 0) or 0),
+                    "aqw_n_samples": int(_info.get("n_samples", 0) or 0),
+                    "aqw_aniso": float(_info.get("aniso", 0.0) or 0.0),
+                    "aqw_gain_max": float(_info.get("gain_max", 1.0) or 1.0),
+                    "aqw_gain_min": float(_info.get("gain_min", 1.0) or 1.0),
+                    "aqw_mean_abs_log_gain": float(_info.get("mean_abs_log_gain", 0.0) or 0.0),
+                    "aqw_trace_before": float(_st.get("trace_before", 0.0) or 0.0),
+                    "aqw_trace_after": float(_st.get("trace_after", 0.0) or 0.0),
+                    "aqw_fro_ratio": float(_st.get("fro_ratio", 1.0) or 1.0),
+                    "aqw_grad_calls": _calls,
+                    "aqw_cos_before": float(_acc.get("cos_before", 0.0)) / _den,
+                    "aqw_cos_after": float(_acc.get("cos_after", 0.0)) / _den,
+                    "aqw_norm_ratio_before": float(_acc.get("norm_ratio_before", 0.0)) / _den,
+                    "aqw_norm_ratio_after": float(_acc.get("norm_ratio_after", 0.0)) / _den,
+                }
+                self._apg_emit(_rec)
+                print(f"[c088-aqw] task {int(t)} active={_rec['aqw_active']} "
+                      f"installs={_rec['aqw_installs']} aniso={_rec['aqw_aniso']:.4g} "
+                      f"gain=[{_rec['aqw_gain_min']:.3g},{_rec['aqw_gain_max']:.3g}] "
+                      f"cos={_rec['aqw_cos_before']:.4g}->{_rec['aqw_cos_after']:.4g}",
+                      flush=True)
+            except Exception as _aqw_e:
+                print(f"[c088-aqw] telemetry skipped: {_aqw_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
@@ -627,6 +693,15 @@ class Appr(LEBTAppr, APGAppr):
             else:
                 P_old = np.eye(dim) - _proj * (Q @ Q.T)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
+        # ---- C088 AQW: acquisition-metric whitening of the CE gradient ------
+        self._aqw_parent_np = P
+        _aqw_tr = getattr(self, "_aqw_tracker", None)
+        if _aqw_tr is not None and getattr(_aqw_tr, "M", None) is not None:
+            try:
+                P, _aqw_st = h6_c088_aqw.compose_operator(P, _aqw_tr.M)
+                self._aqw_last_stats = dict(_aqw_st)
+            except Exception as _aqw_e:
+                print(f"[c088-aqw] operator skipped: {_aqw_e!r}", flush=True)
         return P
 
     def _build_old_class_basis(self):

@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
-                      use_two_view_flip_consistent_readout=True),
+                      use_two_view_flip_consistent_readout=True,
+                      use_acquisition_metric_whitening=True),
     }
     if key not in table:
         raise ValueError(

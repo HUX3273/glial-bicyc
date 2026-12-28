@@ -12,18 +12,17 @@
 - C096 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
 - C097 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ff3b4d0e093d | 因果: Expressing the backbone anchor in feature-scale-relative u | 干预: The LEBT new->old anchor term L_new2old in bicyc_lebt.Appr._di | 变化: L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 
 - C098 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
-- C099 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
-- C100 [agent_waiting|-] sha=- | 因果: [direction E] APG long-horizon readout exposure and intera | 干预: -
+- C099 [stage10_running|-] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
+- C100 [stage10_running|-] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C095] C095's cardinality-dilution hypothesis that the class-averaged MRAA feature-gradient norm decays approximately as 1/sqrt(C) is fal
-- [C095] The claim that cardinality compensation of the MRAA angular anchor restores P3 terminal coverage at the 10ep seed0 screen is not s
-- [C095] Do not re-submit MRAA-CC's sqrt(C/C0) scalar compensation or the fixed-unit MRAA control (C094/C095/C096) without a materially new
-- [C095] Do not mix card effect_counters as a JSON list or reference diag_counts keys outside the four generic counters without emitting th
+- [C098] C098 hypothesis that evaluating the APG separability gate in a common gauge restores late-task release and lifts P3 terminal cover
+- [C098] C097 hypothesis that normalising the backbone anchor by frozen-teacher feature power restores late-task plasticity/coverage is not
+- [C098] Do not re-submit C098 gauge-consistent separability gate or C097 scale-gauge-normalised anchor without a materially new mechanism;
+- [C098] Do not re-submit MRAA/MRAA-CC/fixed-unit control (C094/C095/C096) or DABC clip reallocation (C093) without new theory; DABC falsif
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C095] Does the frozen teacher's batch feature power actually grow along P3 as the stored within-class trace does (~6.7x over t5-t19)? C0
-- [C095] Does releasing the anchor dose in proportion to the feature-power growth (C097) improve the late acquisition cells (P0 t9, P3 t14/
+- [C098] What is the actual incidence, cosine distribution and alpha of CE/KD feature-gradient conflict on LEBT-active batches in H6-AR (C0
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

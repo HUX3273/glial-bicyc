@@ -156,6 +156,13 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C090 SPTR: one-sided support SNR-preservation penalty on the boundary
+    # adapter refit.  Estimates within-class covariance dilation s_w,c via
+    # Cholesky Gaussian probes and between-class scatter dilation s_b via the
+    # mapped stored class means, and penalizes relu(log(s_w,c / s_b))^2.
+    # Appended last to preserve positional dataclass layout.
+    use_support_snr_transport_refit: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

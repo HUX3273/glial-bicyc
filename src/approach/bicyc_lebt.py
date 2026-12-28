@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import h6_c090_snr_transport
 from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
@@ -742,6 +743,12 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        _snr_on = h6_c090_snr_transport.flag_enabled(
+            getattr(getattr(self, "_h6_hooks", None), "cfg", None))
+        _snr_bank = None
+        _snr_stats = {"steps": 0, "events": 0, "skips": 0, "pen": 0.0,
+                      "ratio": 0.0, "ratio_max": 0.0, "sb": 0.0, "sw": 0.0,
+                      "classes": 0.0}
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
@@ -796,12 +803,53 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _snr_on:
+                    _snr_stats["steps"] += 1
+                    try:
+                        _n_old = int(old_means.shape[0])
+                        if _snr_bank is None or int(_snr_bank.shape[0]) != _n_old:
+                            _snr_bank = h6_c090_snr_transport.probe_eps_bank(
+                                _n_old, int(old_means.shape[1]), old_means.device)
+                        _idx = h6_c090_snr_transport.select_classes(
+                            _n_old, _snr_stats["steps"], old_means.device)
+                        _pen_loss, _st = h6_c090_snr_transport.snr_penalty(
+                            adapter, old_means, old_covs,
+                            z_new.detach().pow(2).mean(), _idx, _snr_bank)
+                        if _pen_loss is not None and _st.get("valid", 0.0) > 0.0:
+                            loss = loss + _pen_loss
+                            _snr_stats["events"] += 1
+                            _snr_stats["pen"] += _st["pen"]
+                            _snr_stats["ratio"] += _st["ratio_mean"]
+                            _snr_stats["ratio_max"] = max(_snr_stats["ratio_max"], _st["ratio_max"])
+                            _snr_stats["sb"] += _st["s_b"]
+                            _snr_stats["sw"] += _st["s_w_mean"]
+                            _snr_stats["classes"] = max(_snr_stats["classes"], _st["n_classes"])
+                        else:
+                            _snr_stats["skips"] += 1
+                    except Exception:
+                        _snr_stats["skips"] += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _snr_on and getattr(self, "_apg_emit", None) is not None:
+            _ev = int(_snr_stats["events"])
+            self._apg_emit({
+                "event": "h6_c090_snr_transport",
+                "phase": "adapter_refit_end",
+                "task": int(t),
+                "c090_snr_steps": int(_snr_stats["steps"]),
+                "c090_snr_events": _ev,
+                "c090_snr_skips": int(_snr_stats["skips"]),
+                "c090_snr_pen_mean": float(_snr_stats["pen"] / _ev) if _ev else 0.0,
+                "c090_snr_ratio_mean": float(_snr_stats["ratio"] / _ev) if _ev else 0.0,
+                "c090_snr_ratio_max": float(_snr_stats["ratio_max"]),
+                "c090_snr_between_scale_mean": float(_snr_stats["sb"] / _ev) if _ev else 0.0,
+                "c090_snr_within_scale_mean": float(_snr_stats["sw"] / _ev) if _ev else 0.0,
+                "c090_snr_classes_sampled": float(_snr_stats["classes"]),
+            })
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1249,6 +1297,12 @@ class Appr(OfficialAppr):
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        _snr_on = h6_c090_snr_transport.flag_enabled(
+            getattr(getattr(self, "_h6_hooks", None), "cfg", None))
+        _snr_bank = None
+        _snr_stats = {"steps": 0, "events": 0, "skips": 0, "pen": 0.0,
+                      "ratio": 0.0, "ratio_max": 0.0, "sb": 0.0, "sw": 0.0,
+                      "classes": 0.0}
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1442,6 +1496,31 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _snr_on:
+                    _snr_stats["steps"] += 1
+                    try:
+                        _n_old = int(old_means.shape[0])
+                        if _snr_bank is None or int(_snr_bank.shape[0]) != _n_old:
+                            _snr_bank = h6_c090_snr_transport.probe_eps_bank(
+                                _n_old, int(old_means.shape[1]), old_means.device)
+                        _idx = h6_c090_snr_transport.select_classes(
+                            _n_old, _snr_stats["steps"], old_means.device)
+                        _pen_loss, _st = h6_c090_snr_transport.snr_penalty(
+                            A_g, old_means, old_covs,
+                            z_new.detach().pow(2).mean(), _idx, _snr_bank)
+                        if _pen_loss is not None and _st.get("valid", 0.0) > 0.0:
+                            loss = loss + _pen_loss
+                            _snr_stats["events"] += 1
+                            _snr_stats["pen"] += _st["pen"]
+                            _snr_stats["ratio"] += _st["ratio_mean"]
+                            _snr_stats["ratio_max"] = max(_snr_stats["ratio_max"], _st["ratio_max"])
+                            _snr_stats["sb"] += _st["s_b"]
+                            _snr_stats["sw"] += _st["s_w_mean"]
+                            _snr_stats["classes"] = max(_snr_stats["classes"], _st["n_classes"])
+                        else:
+                            _snr_stats["skips"] += 1
+                    except Exception:
+                        _snr_stats["skips"] += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -1452,6 +1531,22 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _snr_on and getattr(self, "_apg_emit", None) is not None:
+            _ev = int(_snr_stats["events"])
+            self._apg_emit({
+                "event": "h6_c090_snr_transport",
+                "phase": "adapter_refit_end",
+                "task": int(t),
+                "c090_snr_steps": int(_snr_stats["steps"]),
+                "c090_snr_events": _ev,
+                "c090_snr_skips": int(_snr_stats["skips"]),
+                "c090_snr_pen_mean": float(_snr_stats["pen"] / _ev) if _ev else 0.0,
+                "c090_snr_ratio_mean": float(_snr_stats["ratio"] / _ev) if _ev else 0.0,
+                "c090_snr_ratio_max": float(_snr_stats["ratio_max"]),
+                "c090_snr_between_scale_mean": float(_snr_stats["sb"] / _ev) if _ev else 0.0,
+                "c090_snr_within_scale_mean": float(_snr_stats["sw"] / _ev) if _ev else 0.0,
+                "c090_snr_classes_sampled": float(_snr_stats["classes"]),
+            })
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

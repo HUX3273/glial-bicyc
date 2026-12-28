@@ -194,6 +194,13 @@ class RGCTracker:
         self.b = self._new_stats(100)
         self.pool = self._new_stats(100)
 
+    def reset_task(self):
+        """Discard current-task evidence; keep a monotonic run-wide version counter."""
+        self.steps = 0
+        self._reset_stats()
+        self.snapshot = None
+        self.last_install_error = ""
+
     @staticmethod
     def _add(stats, x, y):
         counts, sums, seconds = stats
@@ -225,6 +232,7 @@ class RGCTracker:
             snap = build_snapshot(parent, self.a, self.b, self.pool, next_version)
         except Exception as exc:
             self.last_install_error = type(exc).__name__ + ":" + str(exc)
+            self.snapshot = None  # fail closed to the live parent operator
             self._reset_stats()
             return None
         self.snapshot = snap
@@ -270,3 +278,32 @@ def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dic
     D = torch.as_tensor(np.array(snapshot.D), device=features.device,
                         dtype=features.dtype).detach()
     return _RGCGradient.apply(features, operator, D, probe)
+
+
+def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
+    """Bind the window metric to this batch's live parent APG operator."""
+    p = _sym(np.asarray(parent, dtype=np.float64))
+    if p.shape != snapshot.H.shape or not np.isfinite(p).all():
+        raise ValueError("invalid per-batch parent operator")
+    if float(np.linalg.eigvalsh(p).min()) <= 0:
+        raise np.linalg.LinAlgError("per-batch parent operator is not SPD")
+    hw, hv = np.linalg.eigh(snapshot.H)
+    hs = (hv * np.sqrt(hw)) @ hv.T
+    composed = _sym(hs @ p @ hs)
+    ew = np.linalg.eigvalsh(composed)
+    if not np.isfinite(ew).all() or float(ew.min()) <= 0:
+        raise np.linalg.LinAlgError("per-batch composed operator is not SPD")
+    telem = dict(snapshot.telemetry)
+    telem.update({
+        "rgc_batch_id": int(batch_id),
+        "rgc_parent_version_batch": int(batch_id),
+        "rgc_C_eig_min": float(ew.min()),
+        "rgc_C_eig_max": float(ew.max()),
+        "rgc_C_symerr": float(np.linalg.norm(composed-composed.T) /
+                               max(np.linalg.norm(composed), 1e-12)),
+    })
+    for x in (p, composed):
+        x.setflags(write=False)
+    return RGCSnapshot(snapshot.version, p, composed, snapshot.D, snapshot.R,
+                       snapshot.M, snapshot.H, snapshot.gamma, snapshot.rank_a,
+                       snapshot.rank_b, snapshot.cosines, telem)

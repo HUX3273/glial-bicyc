@@ -178,6 +178,13 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        self._rgc_tracker = None
+        self._rgc_active_snapshot = None
+        self._rgc_batch_counter = 0
+        self._rgc_task = -1
+        if _variant == "RGC-APG":
+            from approach.h6_rgc_apg import RGCTracker
+            self._rgc_tracker = RGCTracker(dim=int(self.S), window=10)
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -215,6 +222,12 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        if getattr(self, "_rgc_tracker", None) is not None:
+            self._rgc_tracker.reset_task()
+            self._rgc_active_snapshot = None
+            self._rgc_task = int(t)
+            self._rgc_emit({"event": "rgc_task_reset", "task": int(t),
+                            "tracker_version": int(self._rgc_tracker.version)})
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no
@@ -600,7 +613,8 @@ class Appr(LEBTAppr, APGAppr):
         n_new = int(counts[-1]) if counts else 0
         return frac_dose(self.apg_frac_mode, self.apg_frac_kappa, n_old, n_new)
 
-    def _current_operator(self) -> np.ndarray:
+    def _current_parent_operator(self) -> np.ndarray:
+        """The complete existing H6 parent operator, before RGC composition."""
         P = super()._current_operator()
         if self.fusion_arm != "lebt_apg_transport_aware":
             return P
@@ -628,6 +642,89 @@ class Appr(LEBTAppr, APGAppr):
                 P_old = np.eye(dim) - _proj * (Q @ Q.T)
             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
         return P
+
+    def _current_operator(self) -> np.ndarray:
+        P = self._current_parent_operator()
+        tracker = getattr(self, "_rgc_tracker", None)
+        if tracker is None or tracker.snapshot is None:
+            self._rgc_active_snapshot = None
+            return P
+        from approach.h6_rgc_apg import bind_parent
+        self._rgc_batch_counter = int(getattr(self, "_rgc_batch_counter", 0)) + 1
+        try:
+            snapshot = bind_parent(tracker.snapshot, P, self._rgc_batch_counter)
+        except Exception as exc:
+            self._rgc_active_snapshot = None
+            self._rgc_emit({
+                "event": "rgc_fail_closed", "reason": type(exc).__name__ + ":" + str(exc),
+                "tracker_version": int(tracker.version),
+                "batch_id": int(self._rgc_batch_counter),
+            })
+            return P
+        self._rgc_active_snapshot = snapshot
+        return np.asarray(snapshot.composed).copy()
+
+    def _rgc_emit(self, record):
+        rec = dict(record)
+        rec.setdefault("event", "h6_rgc_apg")
+        rec.setdefault("task", int(getattr(self, "_rgc_task", -1)))
+        self._apg_emit(rec)
+
+    def _rgc_after_optimizer_step(self, features, targets, task):
+        tracker = getattr(self, "_rgc_tracker", None)
+        if tracker is None:
+            return
+        from approach.h6_rgc_apg import RGCTracker
+        global_targets = targets.detach().cpu().numpy().astype(np.int64) + int(self.task_offset[int(task)])
+        parent = self._current_parent_operator()
+        installed = tracker.observe_after_step(
+            features.detach().float().cpu().numpy(), global_targets, parent)
+        if installed is not None:
+            rec = dict(installed.telemetry)
+            rec.update({
+                "event": "rgc_window_install", "task": int(task),
+                "tracker_version": int(installed.version),
+                "window_steps": int(tracker.window),
+            })
+            self._rgc_emit(rec)
+        elif tracker.last_install_error:
+            self._rgc_emit({
+                "event": "rgc_window_rejected", "task": int(task),
+                "tracker_version": int(tracker.version),
+                "reason": str(tracker.last_install_error),
+            })
+
+    def _route_features(self, features, t, P_np):
+        result = super()._route_features(features, t, P_np)
+        features_cls, features_kd, probe_cls, probe_kd, handles = result
+        snapshot = getattr(self, "_rgc_active_snapshot", None)
+        if snapshot is not None and features_cls is not features:
+            # This hook sees the exact upstream CE+AC gradient immediately before
+            # GradientPrecondition applies the P_np passed to this batch.
+            # The closure owns an immutable batch snapshot; it never reads tracker state.
+            def _rgc_bound_probe(grad, snap=snapshot, probe=probe_cls):
+                g_in = grad.detach().float()
+                p = torch.as_tensor(np.array(snap.composed), device=grad.device,
+                                    dtype=torch.float32)
+                d = torch.as_tensor(np.array(snap.D), device=grad.device,
+                                    dtype=torch.float32)
+                g_out = g_in @ p.T
+                r = torch.eye(d.shape[0], device=d.device) - d
+                eps = 1e-12
+                for name, basis in (("D", d), ("R", r)):
+                    probe["rgc_ce_energy_" + name.lower() + "_in"] = float((g_in @ basis).pow(2).sum())
+                    probe["rgc_ce_energy_" + name.lower() + "_out"] = float((g_out @ basis).pow(2).sum())
+                probe["rgc_ce_cosine"] = float(torch.nn.functional.cosine_similarity(
+                    g_in.reshape(1, -1), g_out.reshape(1, -1), dim=1).item())
+                probe["rgc_ce_norm_ratio"] = float(g_out.norm() / (g_in.norm() + eps))
+                probe["rgc_snapshot_version"] = int(snap.version)
+                probe["rgc_snapshot_batch_id"] = int(snap.telemetry["rgc_batch_id"])
+                probe["rgc_tracker_version_at_use"] = int(snap.version)
+                probe["rgc_version_match"] = int(
+                    snap.version == int(snap.telemetry["rgc_version"]))
+                return grad
+            handles.append(features_cls.register_hook(_rgc_bound_probe))
+        return features_cls, features_kd, probe_cls, probe_kd, handles
 
     def _build_old_class_basis(self):
         """Top old-class between-class directions in the 64-D feature space."""

@@ -102,10 +102,15 @@ def _metric(sw, d):
 
 def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
     """Build one complete immutable operator snapshot; raise on invalid state."""
-    p = _sym(np.asarray(parent, dtype=np.float64))
-    d = p.shape[0]
-    if p.shape != (d, d) or not np.isfinite(p).all():
+    raw_p = np.asarray(parent, dtype=np.float64)
+    if raw_p.ndim != 2 or raw_p.shape[0] != raw_p.shape[1] or not np.isfinite(raw_p).all():
         raise ValueError("invalid parent operator")
+    parent_symerr = float(np.linalg.norm(raw_p - raw_p.T) /
+                           max(np.linalg.norm(raw_p), 1e-12))
+    if parent_symerr > 1e-8:
+        raise np.linalg.LinAlgError("parent operator is not symmetric")
+    p = _sym(raw_p)
+    d = p.shape[0]
     if float(np.linalg.eigvalsh(p).min()) <= 0:
         raise np.linalg.LinAlgError("parent operator is not SPD")
     ua, swa, ca = _fisher_basis(stats_a, d)
@@ -148,7 +153,12 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
     if not np.isfinite(hw).all() or float(hw.min()) <= 0:
         raise np.linalg.LinAlgError("guarded metric is not SPD")
     hs = (hv * np.sqrt(hw)) @ hv.T
-    composed = _sym(hs @ p @ hs)
+    raw_composed = hs @ p @ hs
+    composed_symerr = float(np.linalg.norm(raw_composed - raw_composed.T) /
+                             max(np.linalg.norm(raw_composed), 1e-12))
+    if composed_symerr > 1e-8:
+        raise np.linalg.LinAlgError("per-batch congruence is not symmetric")
+    composed = _sym(raw_composed)
     ew = np.linalg.eigvalsh(composed)
     if not np.isfinite(ew).all() or float(ew.min()) <= 0:
         raise np.linalg.LinAlgError("composed operator is not SPD")
@@ -163,7 +173,7 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
         "rgc_M_eig_max": float(np.linalg.eigvalsh(M).max()),
         "rgc_H_eig_min": float(hw.min()), "rgc_H_eig_max": float(hw.max()),
         "rgc_H_cond": float(hw.max() / hw.min()),
-        "rgc_P_symerr": float(np.linalg.norm(p-p.T) / max(np.linalg.norm(p), 1e-12)),
+        "rgc_P_symerr": parent_symerr,
         "rgc_C_symerr": float(np.linalg.norm(composed-composed.T) / max(np.linalg.norm(composed), 1e-12)),
         "rgc_C_eig_min": float(ew.min()), "rgc_C_eig_max": float(ew.max()),
     }
@@ -214,12 +224,16 @@ class RGCTracker:
             seconds[c] += z.T @ z
 
     def observe_after_step(self, features, targets, parent):
+        self.last_install_error = ""
         x = np.asarray(features, dtype=np.float64)
         y = np.asarray(targets, dtype=np.int64)
         if x.ndim != 2 or x.shape[1] != self.dim or len(x) != len(y):
             raise ValueError("RGC tracker received mis-shaped batch")
         if not np.isfinite(x).all():
             self.last_install_error = "nonfinite_features"
+            self.snapshot = None
+            self.steps = 0
+            self._reset_stats()
             return None
         self._add(self.a, x[::2], y[::2])
         self._add(self.b, x[1::2], y[1::2])
@@ -282,9 +296,14 @@ def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dic
 
 def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
     """Bind the window metric to this batch's live parent APG operator."""
-    p = _sym(np.asarray(parent, dtype=np.float64))
-    if p.shape != snapshot.H.shape or not np.isfinite(p).all():
+    raw_p = np.asarray(parent, dtype=np.float64)
+    if raw_p.shape != snapshot.H.shape or not np.isfinite(raw_p).all():
         raise ValueError("invalid per-batch parent operator")
+    parent_symerr = float(np.linalg.norm(raw_p - raw_p.T) /
+                           max(np.linalg.norm(raw_p), 1e-12))
+    if parent_symerr > 1e-8:
+        raise np.linalg.LinAlgError("per-batch parent operator is not symmetric")
+    p = _sym(raw_p)
     if float(np.linalg.eigvalsh(p).min()) <= 0:
         raise np.linalg.LinAlgError("per-batch parent operator is not SPD")
     hw, hv = np.linalg.eigh(snapshot.H)
@@ -299,8 +318,8 @@ def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
         "rgc_parent_version_batch": int(batch_id),
         "rgc_C_eig_min": float(ew.min()),
         "rgc_C_eig_max": float(ew.max()),
-        "rgc_C_symerr": float(np.linalg.norm(composed-composed.T) /
-                               max(np.linalg.norm(composed), 1e-12)),
+        "rgc_parent_symerr_batch": parent_symerr,
+        "rgc_C_symerr": composed_symerr,
     })
     for x in (p, composed):
         x.setflags(write=False)

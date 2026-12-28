@@ -5696,3 +5696,9 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - 新增 `tools/autoresearch_infra_tests/test_mechanism_evidence_guard.py` 5 项 hermetic 回归（5/5 通过），覆盖 C082 卡片、列表 coercion、非法类型、诊断计数聚合与惰性候选仍判失败。
   - 未改 `_CRITICAL_PIN_PATHS` 内任何文件（h6_rules/h6_guard 字节不变），无需刷新 `identity_pins.json`，在途候选身份不受影响。
 - **C082 复核与恢复**：只读回放守卫（`_c082_guard_replay.json`，用 df2d45ed 逻辑 + 服务器 `apg_s0.jsonl` 聚合的 `diag_counts`）10/10 检查全过；C082 10ep 应判 `STAGE_PASSED` 并晋级 30ep。因 C085/C086 10ep 正在运行，禁止重启 Controller；已备好 fail-closed 恢复脚本 `_restore_c082_promotion.py`（仅在无在途实验且 Controller 停止后 `--apply`），待 C085/C086 结束后执行并重启 Controller 续跑 C082 30ep。
+
+## 2026-12-28 09:05 — C082 30ep 自动恢复上线（C085/C086 终态后安全切换，手动科研任务保全）
+
+- **触发链**：C085 10ep `STAGE_PASSED` 后自动进入 30ep，30ep `ALGORITHM_GATE_FAILED`；C086 10ep `ALGORITHM_GATE_FAILED`。后台守护 `_auto_restore_c082_when_clear.py` 在 C085/C086 全终态且 `inflight=[]` 时写 `STOP_CONTROLLER`，旧 Controller PID 55716 干净退出（日志 `controller stopped cleanly: reason=restore_c082_30ep_after_c085_c086`）。守护进程内 Git Bash 的 `/FI` 路径转换使 tasklist 进程存活检查误判，随后由 Agent 直接核验进程已退出并手工执行恢复脚本；修复了 `_restore_c082_promotion.py` 对 `STOPPED_BY_SESSION` 残留 pid 的判定与 GBK 解码，以及恢复后 `status` 必须为 `STOPPED_BY_SESSION` 才能触发启动自恢复。
+- **恢复结果**：`state.json` 备份 `state.json.pre_restore_C082_20261228_085946`；C082（`f51e37762ae0`）恢复为 `stage30_running / 30ep_confirmation`，`stage10_summary` 标 `STAGE_PASSED` 与 `guard_failure_remediated=df2d45ed`；清空 lane A 的 `pending_postmortem`/`evolve_task_id` 调度指针（否则 `_step_lane` 的 fused-evolve 优先会阻断 C082 30ep），不取消任何 pending 任务。新 Controller PID **36044**（后台任务 `AIQGIj`，`_controller_wt` @ `df2d45ed`）已于 09:02 启动并派发 `EXP-C082-30ep-1-67691895`（PID 81408）。
+- **手动科研保全**：`MR-20261227T235453Z-24fece`（C076 200ep → AR-APG）全程保持 `active / waiting_for_slot`，`auto_resume=true`，未取消或修改；3 个 Worker 自动化短暂 PAUSED 后已恢复 ACTIVE，当前队列为空，C082 30ep 结束后下一个 Worker 任务将自动绑定该手动要求。

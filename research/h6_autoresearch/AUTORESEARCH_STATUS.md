@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T19:05:35Z
+Generated (snapshot): 2026-12-28T19:12:44Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T19:05:35Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T18:59:45Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T19:06:16Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `50896a3e137c` |
+| last_verified_live_commit (previous) | `93e2be7a012c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -190,11 +190,10 @@ Generated (snapshot): 2026-12-28T19:05:35Z
 | D0111 | 2026-12-28T17:57:41Z | C099 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3c5770b7cfd9` |
 | D0112 | 2026-12-28T18:00:24Z | C100 | 10ep | ALGORITHM_GATE_FAILED | 3 | `816064d0408c` |
 
-## Latest events (last 12 of 5384)
+## Latest events (last 12 of 5385)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19806 | 2026-12-28T18:00:24Z | STATE_TRANSITION | C100 | 10ep | None | EVALUATING_10EP_GATE |
 | 19807 | 2026-12-28T18:00:24Z | STATE_TRANSITION | C100 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19808 | 2026-12-28T18:00:24Z | CANDIDATE_ARCHIVED | C100 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19809 | 2026-12-28T18:03:03Z | RESEARCH_MEMORY_SYNCED | C100 | 10ep | None | SYNCED |
@@ -206,6 +205,7 @@ Generated (snapshot): 2026-12-28T19:05:35Z
 | 19815 | 2026-12-28T18:05:22Z | EVOLVE_TASK_WAITING | C101 | 10ep | None | WAITING |
 | 19816 | 2026-12-28T18:22:08Z | EVOLVE_TASK_WAITING | C101 | 10ep | None | WAITING |
 | 19817 | 2026-12-28T18:22:48Z | MANUAL_RESEARCH_WAITING | C101 | 10ep | None | WAITING |
+| 19818 | 2026-12-28T19:12:53Z | MANUAL_RESEARCH_WAITING | C101 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

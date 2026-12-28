@@ -382,6 +382,10 @@ class Appr(OfficialAppr):
             return apg_gate_open(n_old, self.apg_onset_classes, self.apg_end_task, t)
         return t >= self.apg_start_task and t <= self.apg_end_task
 
+    def _route_gradient(self, features, P, probe):
+        """Extension point for immutable, batch-bound gradient operators."""
+        return route_gradient(features, P, probe)
+
     def _route_features(
         self,
         features: torch.Tensor,
@@ -418,10 +422,10 @@ class Appr(OfficialAppr):
         handles = []
 
         if self.apg_mode == "all":
-            features_cls = route_gradient(features, P, probe_cls)
-            features_kd = route_gradient(features, P, probe_kd)
+            features_cls = self._route_gradient(features, P, probe_cls)
+            features_kd = self._route_gradient(features, P, probe_kd)
         elif self.apg_mode in ("plastic", "shuffled", "isotropic"):
-            features_cls = route_gradient(features, P, probe_cls)
+            features_cls = self._route_gradient(features, P, probe_cls)
             features_kd = features.view_as(features)
 
             def _kd_hook(grad):
@@ -569,6 +573,7 @@ class Appr(OfficialAppr):
             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
         }
+        rec.update({k: v for k, v in probe_cls.items() if str(k).startswith("rgc_")})
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0
         else:
@@ -1030,6 +1035,14 @@ class Appr(OfficialAppr):
                 q = self._apg_event.update(h_np)
                 self._apg_last_q = q
                 self._apg.form(h_np, q)
+                # Optional H6 extension point: current-batch evidence is observed
+                # only after optimizer.step AND APG state update, so it can affect
+                # the next batch but never the batch that generated it.
+                _rgc_after = getattr(self, "_rgc_after_optimizer_step", None)
+                if (_rgc_after is not None
+                        and getattr(self, "_rgc_tracker", None) is not None):
+                    _rgc_after(features.detach(), targets.detach(), int(t),
+                               int(epoch), int(batch_idx), int(len(trn_loader)))
                 refreshed_delta = self._apg.refresh_count - refresh_before
 
                 if os.environ.get("GLIA_FSCCL61_TRACE_PATH", "").strip():
@@ -1049,7 +1062,8 @@ class Appr(OfficialAppr):
                     except Exception as exc:
                         print("[fsccl61-trace] failed:", repr(exc), flush=True)
 
-                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
+                if (batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1
+                        or getattr(self, "_rgc_tracker", None) is not None):
                     self._apg_emit(self._apg_batch_record(
                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
                         refreshed_delta,

@@ -674,7 +674,7 @@ class Appr(OfficialAppr):
         It is used only as a weak extrapolation anchor while fitting A; it never
         changes the stored Gaussian state or the official evaluation path.
         """
-        if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() != "H6-AR"
+        if (str(os.environ.get("GLIA_H6_VARIANT", "legacy")).strip() not in ("H6-AR", "RGC-APG")
                 or old_means is None or old_means.ndim != 2 or old_means.shape[0] == 0):
             return None
         dataset = trn_loader.dataset

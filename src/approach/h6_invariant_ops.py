@@ -156,6 +156,14 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C089 RGC-APG: reliability-gated complementary metric on the APG plastic
+    # feature-gradient operator, with strict per-batch snapshot/version binding
+    # (window statistics are installed only after optimizer.step and APG state
+    # update; every batch composes H^{1/2} P_t H^{1/2} with the live parent
+    # operator P_t and binds forward routing, backward probes and telemetry to
+    # that immutable snapshot).  Appended last to preserve positional layout.
+    use_rgc_apg_version_bound: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

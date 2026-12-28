@@ -850,11 +850,11 @@ class LEBTController(torch.nn.Module):
                 _disc = None
                 print(f"[h6-router] build task {t} skipped: {_h6e!r}", flush=True)
                 if (_cfg.spectral_basis_mode in ("mahalanobis_predictive_fisher", "whitened_centers_fisher")
-                        or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR")):
+                        or os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR", "RGC-APG")):
                     raise RuntimeError(
                         f"{os.environ.get('GLIA_H6_VARIANT', 'candidate')} discriminative basis failed closed"
                     ) from _h6e
-        if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR"):
+        if _disc is None and os.environ.get("GLIA_H6_VARIANT", "").strip() in ("QMC-GC-C003", "H6-AR", "RGC-APG"):
             raise RuntimeError(
                 f"{os.environ.get('GLIA_H6_VARIANT')} requires the C003 class-centre routing basis; refusing covariance fallback")
         if _disc is not None:

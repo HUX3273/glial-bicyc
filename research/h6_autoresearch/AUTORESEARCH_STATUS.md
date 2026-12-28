@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T21:00:21Z
+Generated (snapshot): 2026-12-28T21:03:52Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T21:00:21Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T20:57:04Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T21:00:35Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `a6e5b79df806` |
+| last_verified_live_commit (previous) | `806b3d0fdb3b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -193,12 +193,10 @@ Generated (snapshot): 2026-12-28T21:00:21Z
 | D0114 | 2026-12-28T20:03:25Z | C102 | 10ep | ALGORITHM_GATE_FAILED | 5 | `9abe4081bd98` |
 | D0115 | 2026-12-28T20:57:53Z | C101 | 30ep | ALGORITHM_GATE_FAILED | 4 | `bd00624669b6` |
 
-## Latest events (last 12 of 5466)
+## Latest events (last 12 of 5468)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19888 | 2026-12-28T20:57:53Z | DECISION_RECORDED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 19889 | 2026-12-28T20:57:53Z | GATE_FAILED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 19890 | 2026-12-28T20:57:53Z | DECISION_PUBLISHED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 19891 | 2026-12-28T20:57:53Z | STATE_TRANSITION | C101 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 19892 | 2026-12-28T20:57:54Z | CANDIDATE_ARCHIVED | C101 | 30ep | None | ALGORITHM_GATE_FAILED |
@@ -209,6 +207,8 @@ Generated (snapshot): 2026-12-28T21:00:21Z
 | 19897 | 2026-12-28T20:59:33Z | MANUAL_RESEARCH_DISPATCHED | C103 | 10ep | None | DISPATCHED |
 | 19898 | 2026-12-28T20:59:33Z | EVOLVE_TASK_QUEUED | C103 | 10ep | None | WAITING |
 | 19899 | 2026-12-28T21:00:56Z | RESEARCH_MEMORY_SYNCED | C103 | 10ep | None | SYNCED |
+| 19900 | 2026-12-28T21:00:58Z | EVOLVE_TASK_WAITING | C103 | 10ep | None | WAITING |
+| 19901 | 2026-12-28T21:01:40Z | EVOLVE_TASK_WAITING | C103 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

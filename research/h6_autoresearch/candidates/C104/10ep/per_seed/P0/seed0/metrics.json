@@ -1,0 +1,85 @@
+{
+ "acc_tag_sha256": "d5d1ea7be0242f8ce8f4472cc0444c4dbb4b73c736573c2a714d122d80c372b8",
+ "b0_metrics": {
+  "A_inc": 30.093686507936503,
+  "A_last": 17.53,
+  "F_last": 10.24
+ },
+ "budget": "10ep",
+ "candidate_metrics": {
+  "A_inc": 30.856146825396827,
+  "A_last": 19.48,
+  "F_last": 8.46
+ },
+ "diag_counts": {
+  "apg": 368,
+  "apg_old_proj_eff": 0.5,
+  "exposure_events": 9.0,
+  "exposure_gain": 1.0,
+  "free_gain_removed_last": 0.10311355802970452,
+  "free_gain_removed_total": 7.757532024975306,
+  "lebt": 10,
+  "pgq": 19,
+  "pgq_eval": 55,
+  "pold_weight_argmax": 0.0,
+  "pold_weight_max": 1.0,
+  "pold_weight_mean": 0.4585350915789608,
+  "pold_weight_min": 0.09062214940786362,
+  "pold_weight_nonzero": 16.0,
+  "pold_weight_std": 0.31133954939654923,
+  "refresh_count": 223.0,
+  "sep_loss": 0.06072399188551969,
+  "support_conf_argmax": 0.0,
+  "support_conf_max": 0.7177382111549377,
+  "support_conf_mean": 0.32910815477371236,
+  "support_conf_min": 0.048323433846235275,
+  "support_conf_nonzero": 16.0,
+  "support_conf_std": 0.22346028972850146,
+  "support_events": 153.0,
+  "support_install_attempts": 10.0,
+  "support_install_events": 9.0,
+  "support_installed": 1.0,
+  "support_rank": 16.0,
+  "support_trace_fraction_last": 0.009820338859971862,
+  "ttfc_active": 1.0,
+  "ttfc_changed_delta": 8098.0,
+  "ttfc_changed_frac_delta": 0.1635959595959596,
+  "ttfc_flip_dist_mean_delta": 0.5041615507927808,
+  "ttfc_queries_delta": 49500.0,
+  "uac_active": 1.0,
+  "uac_batches": 700.0,
+  "uac_gap": 0.9957720588235294,
+  "uac_routed_ch_diag_mean": 0.0,
+  "uac_routed_viol_frac": 0.0,
+  "uac_unrouted_ch_diag_mean": 1.5783124629188987,
+  "uac_unrouted_viol_frac": 0.9957720588235294
+ },
+ "epochs": 10,
+ "identity_audit_subset": {
+  "candidate_keys": {
+   "GLIA_H6_VARIANT": "H6-AR"
+  },
+  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+ },
+ "protocol": "P0",
+ "run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/71740bf94f3d/10ep/P0_s0/attempt1/H6-RESET_s0_71740bf94f3d_0d81adeab69c_AR10ep_71740bf_P0_s0",
+ "seed": 0,
+ "signed_deltas": {
+  "d_A_inc": 0.7624603174603237,
+  "d_A_last": 1.9499999999999993,
+  "d_F_last": 1.7799999999999994
+ },
+ "terminal_coverage_count": 8,
+ "terminal_deltas": [
+  4.299999999999997,
+  1.3000000000000007,
+  3.3000000000000007,
+  1.5,
+  3.799999999999997,
+  -0.29999999999999893,
+  6.199999999999999,
+  0.40000000000000213,
+  0.9000000000000004,
+  -1.9000000000000021
+ ]
+}

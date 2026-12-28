@@ -1,0 +1,1350 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C096-impl.md b/research/h6_autoresearch/candidate_cards/C096-impl.md
+new file mode 100644
+index 00000000..4a06d476
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C096-impl.md
+@@ -0,0 +1,108 @@
++# C096 — MRAA-CTRL: Fixed-Unit-Cardinality Ablation Control of MRAA-CC (implementation card)
++
++- **cid**: C096
++- **variant_key**: B (`variant_worktrees[1]`)
++- **task**: `evolve_C095_01_8c53af7d` (generation 3)
++- **worktree base**: `fc93a035577de87e73ad7814a860ec5af2c2dfea`
++- **mechanism family**: MRAA base (C094); paired control for C095 MRAA-CC
++- **manual research**: `MR-20261228T133132Z-558498` (binding)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Role and core hypothesis
++
++C096 is the paired ablation/control requested by the operator clarification for
++this manual research round: instead of designing an unrelated second algorithm,
++Candidate B keeps the exact C094 MRAA objective with the applied cardinality
++multiplier fixed at 1.0, while recording the same run-fixed reference class
++count `C0`, the counterfactual `sqrt(C/C0)` multiplier, raw/effective loss and
++exact analytical feature-gradient norm as C095. The control hypothesis is that
++C094's late retention shortfall is not caused by old-class cardinality dilution
++of the MRAA feature gradient; C096 reproduces C094's trajectory and exposes
++whether the uncompensated gradient norm actually decays with growing C. Any
++metric or gradient-norm difference between C095 and C096 isolates the effect of
++the `sqrt(C/C0)` compensation.
++
++## Mathematical mechanism
++
++```
++u_new = normalize(z_new)             # z_new = shared features (gradient path)
++u_old = normalize(z_old)             # old_model(images), detached
++m_c   = normalize(mu_c)              # stored old-class means, detached
++s_new[i,c] = u_new_i . m_c,  s_old[i,c] = u_old_i . m_c
++L_MRAA     = (1/(B*C)) * sum_{i,c} (s_new[i,c] - s_old[i,c])^2
++L_CTRL     = 1.0 * L_MRAA            # applied multiplier fixed at 1.0
++C0         = stored old-class count at first active MRAA call (run-fixed)
++s_cf(C)    = sqrt(C / C0)            # counterfactual telemetry only
++```
++
++The applied loss is identical to C094 (weight `ANCHOR_WEIGHT = 1.0`). The
++analytical feature gradient uses the cosine normalization Jacobian in
++`torch.no_grad` (no extra backward, no graph retention) and is checked against
++PyTorch autograd in both normalized and raw modes. Counterfactual gradient norm
++is `s_cf(C) * ||g_applied||`.
++
++## Code changes
++
++- `src/approach/h6_c096_mraa_control.py` (new): `flag_enabled` (`GLIA_H6_C096=0`
++  kill switch; requires `use_mraa_anchor` and `use_mraa_cardinality_control`),
++  `memory_referenced_anchor_control` with validation, detached targets,
++  fixed-scale cosine-profile MSE, counterfactual scale and analytical
++  feature-gradient norm telemetry.
++- `src/approach/bicyc_lebt.py`: import; `Appr._c096_mraa_control_term` with
++  run-fixed `_c096_mraa_reference_classes`, per-task stats accumulator and
++  exception safety; call after `L_engram` in `_distill_routed`; add to `kd`.
++- `src/approach/bicyc_lebt_apg.py`: task-end `h6_c096_mraa_control` telemetry
++  flush via `_apg_emit` and accumulator reset.
++- `src/approach/h6_invariant_ops.py`: appended-last `use_mraa_anchor` and
++  `use_mraa_cardinality_control` flags (default False).
++- `src/approach/glia61/config.py`: both flags enabled on registered `H6-AR`;
++  identical alias `H6-AR-MRAA-CTRL`; ids list updated.
++- `src/approach/pgq_state.py`: alias mapped to `qmc_gaussian_closure`.
++- `tests/test_h6_c096_mraa_control.py`: 16 tests (flag gating, exact fixed-scale
++  formula, fixed-vs-counterfactual scale, autograd match in normalized and raw
++  modes, zero condition, gradient path, rescaling invariance, class-count
++  averaging, validation, config/alias/PGQ identity, hook accumulation/reset with
++  run-fixed reference, source dispatch/telemetry).
++
++## Manual research response and §5C conflict
++
++- **R1** DABC stop: respected; no clipping change.
++- **R2** C094 decomposition: C096 is the control arm for the cardinality-
++  dilution feature and measures the same observables as C095.
++- **R3** MRAA-CC formula: C096 applies it with multiplier fixed at 1.0 and
++  records the counterfactual multiplier.
++- **R4** direct gradient telemetry: same analytical formula, separate `c096_*`
++  counters, explicit counterfactual gradient norm.
++- **R5** Stage 0 CPU validation; Stage 1 10ep seed0 P0/P3 Controller-scheduled;
++  B0-H6WEIGHT vs Official-B0 caveat recorded.
++- **R6 / §5C conflict**: the operator clarification explicitly directs Candidate
++  B to be an ablation/control of the same MRAA-CC mechanism (compensation fixed
++  to 1 / telemetry-only reproduction of C094) rather than an unrelated new
++  algorithm. This conflicts with the general §3 requirement that A and B have
++  different core scientific hypotheses/mechanisms. We follow the binding manual
++  requirement and state the conflict explicitly: C096 shares the MRAA base with
++  C095 by design and differs only in the applied cardinality multiplier (1.0 vs
++  `sqrt(C/C0)`) and paired telemetry; it is a controlled ablation, not an
++  independent algorithm. The two still have distinct hypothesis statements,
++  implementations and worktrees and can be scheduled independently.
++
++## Verification summary
++
++Local AST: all 7 changed Python files parse OK. Local CPU unit tests:
++`test_h6_c096_mraa_control` 16/16 OK (rc=0, torch 2.15.0+cpu). Server CPU
++independent fresh-directory verification (12 payload files, SHA256 mismatches 0,
++remote AST rc=0, dirs removed): r1 `test_h6_c096_mraa_control` 16/16 OK,
++15-module regression 108 tests 107 pass + 1 pre-existing foundation-config
++failure reproduced on pristine base; r2 extended 29-module regression 166 tests
++165 pass + the same single pre-existing failure. Evidence:
++`_evidence_evolve_C095_01_8c53af7d/server_test_C096_r{1,2}.json`. No GPU training
++was run by Worker.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Fixed-unit-cardinality MRAA control (applied multiplier 1.0) reproduces C094 and provides the paired uncompensated reference: its analytical feature-gradient norm and counterfactual sqrt(C/C0) scale let C095's compensated effective gradient and canonical metrics be compared against an identical MRAA base.", "falsifier": "c096_mraa_batches == 0 or c096_mraa_loss_sum == 0 on every task (inert); or C096 fails to reproduce C094-like behavior; or its analytical feature-gradient norm does not decay with C; or C095 and C096 metrics are identical despite counterfactual scale ~1.95 late in P3.", "activation_counts": ["apg", "lebt"], "effect_counters": {"c096_mraa_batches": 1.0, "c096_mraa_pairs": 1.0, "c096_mraa_loss_sum": 1e-09, "c096_mraa_effective_loss_sum": 1e-09, "c096_mraa_feature_grad_norm_sum": 1e-09, "c096_mraa_counterfactual_scale_sum": 1.0}} -->
++
++## Falsifier summary
++
++Inert; control-reproduction failure; analytical feature-gradient norm does not
++decay with C; C095/C096 metrics identical despite counterfactual scale ~1.95
++late in P3; or any strict gate failure (six signed deltas <= 0 or coverage
++< 8/10 P0 / < 16/20 P3). Formal Gate verdicts are Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C096/research_evidence.md b/research/h6_autoresearch/variants/C096/research_evidence.md
+new file mode 100644
+index 00000000..8ff215d8
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C096/research_evidence.md
+@@ -0,0 +1,117 @@
++# C096 — MRAA-CTRL research evidence
++
++## 1. Startup Read Manifest (actual reads this session)
++
++| Path / ref | Version / id | Category | Read | Use |
++|---|---|---|---|---|
++| claim result + task JSON (`_claim_C095_02.json`) | task `evolve_C095_01_8c53af7d`, gen 3, base `fc93a035577de87e73ad7814a860ec5af2c2dfea`, snapshot `ms_ff054552c8cc47eb` | constraint | parsed full JSON; all contract/gate/postmortem/manual fields read | contract, gates, failure context, manual research |
++| `task.manual_research` | `MR-20261228T133132Z-558498`, `binding: true`, created 2026-12-28T13:31:32Z | user_requirements | full (requirements + operator clarification note) | R1-R6 and §5C conflict |
++| `task.memory_freshness` / `task.research_frontier` | stale=false, frontier sha `b7cb5cf8...a6ee71` | constraint | full | freshness, frontier index (not directive) |
++| snapshot `RESEARCH_CONSTITUTION.md` | `ms_ff054552c8cc47eb` | constraint | full | immutable constraints |
++| snapshot `H6_CURRENT_ARCHITECTURE.md` | `ms_ff054552c8cc47eb` | navigation | full | module map |
++| snapshot `RESEARCH_KNOWLEDGE.md` | `ms_ff054552c8cc47eb` | historical hypotheses | full (117 lines) | verified findings, open questions, do-not-repeat |
++| snapshot `knowledge_archive/C094.md`, `C093.md` | `ms_ff054552c8cc47eb` | historical hypotheses | full | failed reference and sibling design knowledge |
++| snapshot `CANDIDATE_HISTORY.md` | `ms_ff054552c8cc47eb` | historical index | tail (C093/C094 rows and lineage) | parent/failed candidate identity |
++| snapshot `mechanism_fingerprints.json` | `ms_ff054552c8cc47eb` | historical fingerprints | selective (`C093`, `C094`, `C095`, `C096` entries) | mechanism-level dedup |
++| C094 evidence bundle `research/h6_autoresearch/candidates/C094/10ep/` | `autoresearch-evidence` commit `a0d50337a1275068f99245f5f275a26adc0ee697` | raw evidence | `report.md` full; `result.json` key fields; `acc_tag_matrix.json` / `b0_acc_tag_matrix.json` P0/P3 seed0 full parsed; `diag_counts.json` relevant MRAA/LEBT fields | exact metrics, taskwise decomposition, activation counters |
++| `research/analysis/H6_AR_MRAA_CC_BRAIN_DESIGN.md`, `..._EXECUTOR_TASKBOOK.md` | branch `candidate/H6-AR-MRAA-CC` @ `26ffb626272d717d743cc2a65c8a685054663fdd` | user_requirements / design | full | C095 formula, taskbook, stop policy, operator clarification |
++| branch C094 deliverables `candidate_cards/C094-impl.md`, `variants/C094/{research_spec.md,research_evidence.md,research_pseudocode.md,scientific_fields.json}` | `26ffb626` | historical design | full | MRAA base semantics and verification contract |
++| branch source diff `fc93a035..26ffb626 -- src/approach tests` | `26ffb626` | source | full | C094/C095 base implementation reference |
++| worktree B base source `src/approach/{bicyc_lebt.py,bicyc_lebt_apg.py,glia61/config.py,h6_invariant_ops.py,pgq_state.py}` | `fc93a035` | source | selective sections (imports, `_distill_routed`, `post_train_process`, config tables, dataclass tail, variant map) | hook placement, config identity |
++| `_controller_wt/tools/autoresearch/{lifecycle.py,session_agent.py,native_agent.py,h6_guard.py}` | local controller worktree `b54ff770` | constraint | selective preflight/validation sections | mutable scope, forbidden patterns, changed_files rule |
++| `stage_config.json` (`mutable_scope`) | base `fc93a035` | constraint | selective | allowed paths |
++| `服务器使用手册.txt`, `_run_server_cpu_test_c093.py` | local workspace | tooling | head / full | server CPU test procedure |
++
++Missing / not read: `task.agent_feedback` is null; earlier `CANDIDATE_HISTORY.md`
++rows and other `knowledge_archive/*.md` not read; C094 raw per-batch telemetry
++JSONL is not present in the immutable evidence bundle; live memory file not read
++separately because the task snapshot matches live memory (stale=false).
++
++## 2. Source locations
++
++Base `fc93a035` (worktree B):
++
++- `src/approach/h6_c096_mraa_control.py` (new): `flag_enabled` requiring
++  `use_mraa_anchor` and `use_mraa_cardinality_control`;
++  `memory_referenced_anchor_control` with fixed `fixed_scale = 1.0`,
++  `counterfactual_scale = (n_old/n_ref)**0.5`, loss `weight * loss_raw`,
++  analytical feature-gradient norm and counterfactual norm in `torch.no_grad()`.
++- `src/approach/bicyc_lebt.py`: import; `_c096_mraa_control_term` inserted before
++  `_distill_routed`; call after `L_engram`; `kd = kd + _mraa_ctrl_term`.
++- `src/approach/bicyc_lebt_apg.py`: task-end `h6_c096_mraa_control` telemetry
++  flush in `post_train_process` after C074 TTFC block.
++- `src/approach/h6_invariant_ops.py`: appended-last `use_mraa_anchor` and
++  `use_mraa_cardinality_control`.
++- `src/approach/glia61/config.py`: registered `H6-AR` enables both flags;
++  `H6-AR-MRAA-CTRL` identical alias; ids list updated.
++- `src/approach/pgq_state.py`: `VARIANT_TO_MODE["H6-AR-MRAA-CTRL"] =
++  "qmc_gaussian_closure"`.
++- `tests/test_h6_c096_mraa_control.py`: 16 tests covering V1-V12.
++
++## 3. Historical evidence and mechanism-level dedup
++
++C094 MRAA (`f8a563fa`, 10ep seed0 vs B0-H6WEIGHT, diagnostic screening):
++P0 d_A_last +1.860, d_A_inc +0.756, d_F_last +1.750, coverage 8/10;
++P3 d_A_last +1.580, d_A_inc +0.941, d_F_last +0.590, coverage 15/20; gate
++`ALGORITHM_GATE_FAILED` only for `coverage P3 seed0 15/20 < 16/20`.
++Taskwise P3: t8 I+3.0 / D-1.4 / R-4.4; t13 I+2.6 / D-2.2 / R-4.8;
++t14 I-4.2 / D-2.4 / R+1.8; t19 I-3.6 / D-3.6 / R0.0.
++MRAA activation: `c094_mraa_batches` 170 (P0) / 80 (P3); `c094_mraa_loss_sum`
++1.503 / 3.742; `c094_mraa_pairs` 3,916,800 / 1,945,600.
++
++C096 7-field distinction as a control:
++
++- **failure_source**: same C094 retention shortfall; C096 isolates whether
++  cardinality dilution is its cause by removing the compensation.
++- **core_hypothesis**: null-control hypothesis — fixed multiplier 1.0
++  reproduces C094 and does not recover the decaying MRAA feature-gradient norm.
++- **intervened_mechanism**: same MRAA term in `_distill_routed` with applied
++  multiplier fixed at 1.0 plus paired counterfactual telemetry.
++- **key_math_change**: `L_MRAA-CTRL = 1.0 * L_MRAA`; counterfactual
++  `sqrt(C/C0)` reported but not applied.
++- **expected_path**: reproduces C094 trajectory and exposes the uncompensated
++  gradient-norm trend for direct comparison with C095.
++- **falsifying_prediction**: no decay of analytical feature-gradient norm with C,
++  or C095/C096 metrics identical despite scale reaching ~1.95 late in P3.
++- **verification_result**: engineering verification only; formal Gate
++  verdicts Controller-owned and not yet available.
++
++Mechanism-level novelty: C096 is intentionally not a new mechanism; it is the
++paired ablation/control of C095 requested by binding manual research
++`MR-20261228T133132Z-558498`. The §3 A/B independence conflict is stated
++explicitly in spec §9.
++
++## 4. Implementation evidence (this round)
++
++- Worktree B changes are the new control module, wiring, 16 tests, and C096
++  research deliverables/card; no file is shared with worktree A.
++- Local AST: all 7 changed Python files parse OK.
++- Local CPU unit tests: `test_h6_c096_mraa_control` 16/16 OK (rc=0, torch
++  2.15.0+cpu).
++- Server CPU verification (independent fresh directory, 12 payload files, SHA256
++  mismatches 0, remote AST rc=0, remote dir removed rc=0):
++  - round r1 (`/tmp/h6_c095_task_c096_r1`): `test_h6_c096_mraa_control` 16/16
++    OK (rc=0); 15-module regression 108 tests, 107 pass, 1 pre-existing failure
++    `test_h6_ar_foundation::test_variant_registered_and_equal_to_clean_foundation`
++    reproduced identically on pristine base `fc93a035`.
++  - round r2 (`/tmp/h6_c095_task_c096_r2`): 29-module extended regression 166
++    tests, 165 pass, the same single pre-existing failure;
++    `test_h6_c096_mraa_control` 16/16 OK (rc=0).
++  - Evidence JSON: `_evidence_evolve_C095_01_8c53af7d/server_test_C096_r1.json`
++    and `server_test_C096_r2.json`. No GPU training was run by the Worker.
++
++## 5. Manual research requirements — response (see spec §9 for detail)
++
++- **R1** DABC stop / no radius tuning: respected.
++- **R2** decompose C094 and test actionable feature: C096 is the fixed-scale
++  control arm for the cardinality-dilution feature.
++- **R3** MRAA-CC formula: C096 applies the formula with multiplier fixed at 1.0
++  and records the counterfactual multiplier.
++- **R4** direct gradient telemetry: same analytical formula and autograd checks,
++  separate `c096_*` counters, explicit counterfactual gradient norm.
++- **R5** Stage 0 CPU then Controller Stage 1 10ep seed0 P0/P3; baseline identity
++  caveat recorded; stop on gate failure; no 30ep/200ep.
++- **R6 / §5C conflict**: follows operator clarification (B is an
++  ablation/control of the same MRAA-CC mechanism, not an unrelated algorithm);
++  explicitly states the conflict with general §3 A/B independence in spec §9 and
++  bundle `research_notes`.
+diff --git a/research/h6_autoresearch/variants/C096/research_pseudocode.md b/research/h6_autoresearch/variants/C096/research_pseudocode.md
+new file mode 100644
+index 00000000..74c2c12b
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C096/research_pseudocode.md
+@@ -0,0 +1,199 @@
++# C096 — MRAA-CTRL statement-level pseudocode
++
++## 1. Module helpers (`src/approach/h6_c096_mraa_control.py`)
++
++```
++ENV_FLAG = "GLIA_H6_C096"
++ANCHOR_WEIGHT = 1.0
++
++FUNCTION flag_enabled(cfg):
++    IF os.environ.get(ENV_FLAG, "") == "0": RETURN False
++    RETURN bool(getattr(cfg, "use_mraa_anchor", False))
++           AND bool(getattr(cfg, "use_mraa_cardinality_control", False))
++
++FUNCTION memory_referenced_anchor_control(z_new, z_old, old_means, normalize,
++                                          weight=ANCHOR_WEIGHT,
++                                          reference_classes=None):
++    # shapes: z_new [B,S], z_old [B,S], old_means [C,S]
++    IF any input not 2-D: RAISE ValueError
++    IF z_new.shape != z_old.shape: RAISE ValueError
++    IF old_means.shape[1] != z_new.shape[1]: RAISE ValueError
++    IF old_means.shape[0] < 1 or z_new.shape[0] < 1: RAISE ValueError
++
++    target_old = z_old.detach().to(device=z_new.device, dtype=z_new.dtype)
++    means      = old_means.detach().to(device=z_new.device, dtype=z_new.dtype)
++
++    IF normalize:
++        u_new   = F.normalize(z_new, p=2, dim=-1, eps=1e-12)      # gradient path
++        u_old   = F.normalize(target_old, p=2, dim=-1, eps=1e-12)
++        u_means = F.normalize(means, p=2, dim=-1, eps=1e-12)
++    ELSE:
++        u_new, u_old, u_means = z_new, target_old, means
++
++    s_new = u_new @ u_means.t()                  # [B, C], differentiable
++    WITH no_grad:
++        s_old = u_old @ u_means.t()              # [B, C], detached target
++    diff = s_new - s_old
++    loss_raw = diff.pow(2).mean()                # mean over B*C pairs
++    n_old = int(old_means.shape[0])
++    n_ref = n_old IF reference_classes is None ELSE int(reference_classes)
++    IF n_ref < 1: RAISE ValueError
++
++    fixed_scale           = 1.0                  # ablation: applied multiplier fixed
++    counterfactual_scale  = sqrt(float(n_old) / float(n_ref))   # telemetry only
++    effective_weight      = float(weight) * fixed_scale
++    loss = effective_weight * loss_raw           # identical to C094 MRAA
++
++    WITH no_grad:
++        batch_size  = int(z_new.shape[0])
++        class_count = n_old
++        IF normalize:
++            z_norm = ||z_new.detach()||_2 per row, clamp_min(1e-12)
++            grad_u = (2 * effective_weight / (batch_size * class_count))
++                     * (diff.detach() @ u_means
++                        - sum_c(diff.detach() * s_new.detach()) per row
++                          * u_new.detach())
++            grad_z = grad_u / z_norm
++        ELSE:
++            grad_z = (2 * effective_weight / (batch_size * class_count))
++                     * (diff.detach() @ u_means)
++        per_sample_grad_norm = ||grad_z[i]||_2 per row
++        feature_grad_norm = ||grad_z||_F
++        stats = {
++            mraa_samples: batch_size,
++            mraa_classes: n_old,
++            mraa_reference_classes: n_ref,
++            mraa_cardinality_scale_fixed: fixed_scale,
++            mraa_counterfactual_scale: counterfactual_scale,
++            mraa_pairs: batch_size * n_old,
++            mraa_loss: loss_raw.detach(),
++            mraa_effective_loss: loss.detach(),
++            mraa_feature_grad_norm: feature_grad_norm,
++            mraa_feature_grad_norm_per_sample: mean(per_sample_grad_norm),
++            mraa_feature_grad_norm_counterfactual:
++                feature_grad_norm * counterfactual_scale,
++            mraa_absdiff_mean: mean(|diff.detach()|),
++            mraa_absdiff_max: max(|diff.detach()|),
++        }
++    RETURN loss, stats
++```
++
++## 2. Training hook (`bicyc_lebt.Appr._c096_mraa_control_term`)
++
++```
++FUNCTION _c096_mraa_control_term(self, t, z_new, z_old):
++    hooks = getattr(self, "_h6_hooks", None)
++    cfg   = getattr(hooks, "cfg", None) if hooks is not None else None
++    IF NOT h6_c096_mraa_control.flag_enabled(cfg): RETURN None
++    means = getattr(self, "means", None)
++    IF means is None or means.shape[0] < 1: RETURN None
++
++    IF getattr(self, "_c096_task", None) != int(t):
++        self._c096_task = int(t)
++        self._c096_stats = {c096_mraa_batches: 0, c096_mraa_samples: 0,
++                            c096_mraa_pairs: 0, c096_mraa_loss_sum: 0,
++                            c096_mraa_absdiff_sum: 0, c096_mraa_absdiff_max: 0,
++                            c096_mraa_active: 1}
++
++    ref = getattr(self, "_c096_mraa_reference_classes", None)
++    IF ref is None or int(ref) < 1:
++        ref = int(means.shape[0])                 # C0 at first active call
++        self._c096_mraa_reference_classes = ref
++
++    TRY:
++        loss, st = h6_c096_mraa_control.memory_referenced_anchor_control(
++            z_new, z_old, means, bool(self.is_normalization),
++            weight=h6_c096_mraa_control.ANCHOR_WEIGHT,
++            reference_classes=ref)
++    EXCEPT Exception: print skip; RETURN None
++    IF loss is None OR NOT torch.isfinite(loss): RETURN None
++
++    acc = self._c096_stats
++    acc[c096_mraa_batches] += 1
++    acc[c096_mraa_counterfactual_scale_sum] += st.mraa_counterfactual_scale
++    acc[c096_mraa_reference_classes] = st.mraa_reference_classes
++    acc[c096_mraa_samples] += st.mraa_samples
++    acc[c096_mraa_pairs] += st.mraa_pairs
++    acc[c096_mraa_loss_sum] += st.mraa_loss
++    acc[c096_mraa_effective_loss_sum] += st.mraa_effective_loss
++    acc[c096_mraa_feature_grad_norm_sum] += st.mraa_feature_grad_norm
++    acc[c096_mraa_feature_grad_norm_per_sample_sum]
++        += st.mraa_feature_grad_norm_per_sample
++    acc[c096_mraa_feature_grad_norm_counterfactual_sum]
++        += st.mraa_feature_grad_norm_counterfactual
++    acc[c096_mraa_absdiff_sum] += st.mraa_absdiff_mean
++    acc[c096_mraa_absdiff_max] = max(acc[c096_mraa_absdiff_max],
++                                     st.mraa_absdiff_max)
++    RETURN loss
++```
++
++## 3. Loss integration inside `bicyc_lebt.Appr._distill_routed`
++
++```
++# LEBT-active path (t > 0, ctl.P_A is not None)
++WITH no_grad:
++    z_old = self.old_model(images)
++...
++z_new = features                      # identity-view backbone feature tensor
++...
++L_new2old = ...                       # parent coordinate anchor through D_g (unchanged)
++L_old2new = ...                       # parent adapter objective (unchanged)
++... L_cycle_new, L_cycle_old, L_pair, L_engram (unchanged) ...
++L_engram = ctl.ecaf_engram_loss(A_g)
++_mraa_ctrl_term = None
++_mraa_ctrl_fn = getattr(self, "_c096_mraa_control_term", None)
++IF _mraa_ctrl_fn is not None:
++    _mraa_ctrl_term = _mraa_ctrl_fn(t, z_new, z_old)
++lam_bi = float(self.lambda_bi) * (task/budget/frac scales, unchanged)
++kd = lam_bi * (L_new2old + L_old2new)
++   + lambda_cycle * (L_cycle_new + L_cycle_old)
++   + lambda_pair * L_pair
++IF L_tctc_geom is not None: kd += tctc_geom * L_tctc_geom
++IF L_engram   is not None: kd += ecaf_leng * L_engram
++IF _mraa_ctrl_term is not None: kd = kd + _mraa_ctrl_term   # fixed scale 1.0
++RETURN base_loss + kd, kd
++```
++
++Pre-LEBT tasks take `_distill_bidirectional_raw -> super().distill_bidirectional`
++and never reach `_distill_routed`; MRAA-CTRL is active only on LEBT-active tasks.
++
++## 4. Task-end telemetry (`bicyc_lebt_apg.Appr.post_train_process`)
++
++```
++_mraa_ctrl_st = getattr(self, "_c096_stats", None)
++IF _mraa_ctrl_st and _mraa_ctrl_st.c096_mraa_batches > 0:
++    TRY:
++        rec = {event: "h6_c096_mraa_control", phase: "task_end", task: int(t)}
++        rec.update(_mraa_ctrl_st)
++        nb = max(_mraa_ctrl_st.c096_mraa_batches, 1)
++        rec.c096_mraa_loss_mean = _mraa_ctrl_st.c096_mraa_loss_sum / nb
++        rec.c096_mraa_absdiff_mean = _mraa_ctrl_st.c096_mraa_absdiff_sum / nb
++        rec.c096_mraa_effective_loss_mean =
++            _mraa_ctrl_st.c096_mraa_effective_loss_sum / nb
++        rec.c096_mraa_counterfactual_scale_mean =
++            _mraa_ctrl_st.c096_mraa_counterfactual_scale_sum / nb
++        rec.c096_mraa_reference_classes =
++            int(_mraa_ctrl_st.c096_mraa_reference_classes)
++        rec.c096_mraa_feature_grad_norm_mean =
++            _mraa_ctrl_st.c096_mraa_feature_grad_norm_sum / nb
++        rec.c096_mraa_feature_grad_norm_per_sample_mean =
++            _mraa_ctrl_st.c096_mraa_feature_grad_norm_per_sample_sum / nb
++        rec.c096_mraa_feature_grad_norm_counterfactual_mean =
++            _mraa_ctrl_st.c096_mraa_feature_grad_norm_counterfactual_sum / nb
++        self._apg_emit(rec)                  # written to apg diag JSONL
++        print("[c096-mraa] task ...")
++    EXCEPT: print skip
++    self._c096_stats = None
++```
++
++## 5. Config registration
++
++```
++table["H6-AR"] = dict(..., use_mraa_anchor=True,
++                      use_mraa_cardinality_control=True)   # Controller variant
++table["H6-AR-MRAA-CTRL"] = dict(table["H6-AR"])            # identical alias
++VARIANT_TO_MODE["H6-AR-MRAA-CTRL"] = "qmc_gaussian_closure"
++candidate_h6_config_ids() includes "H6-AR-MRAA-CTRL"
++H6InvariantConfig.use_mraa_anchor: bool = False            # appended last
++H6InvariantConfig.use_mraa_cardinality_control: bool = False
++```
+diff --git a/research/h6_autoresearch/variants/C096/research_spec.md b/research/h6_autoresearch/variants/C096/research_spec.md
+new file mode 100644
+index 00000000..3a125ff4
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C096/research_spec.md
+@@ -0,0 +1,214 @@
++# C096 — MRAA-CTRL: Fixed-Unit-Cardinality Ablation Control of MRAA-CC (research spec)
++
++- **Candidate**: C096 (variant B, `variant_worktrees[1]`)
++- **Task**: `evolve_C095_01_8c53af7d` (failed reference C094, sibling C093), generation 3
++- **Worktree base**: `fc93a035577de87e73ad7814a860ec5af2c2dfea`
++- **Mechanism family**: same MRAA base as C094/C095; fixed unit cardinality multiplier
++- **Manual research**: `MR-20261228T133132Z-558498` (`binding: true`)
++- **Status**: IMPLEMENTATION_READY (engineering only; formal experiments are Controller-owned)
++
++## 1. Problem and role of this candidate
++
++C094 MRAA anchored the current model's cosine profile to all stored old-class
++means on LEBT-active batches. It was active on P0/P3 and produced six positive
++aggregate deltas at 10ep seed0 vs B0-H6WEIGHT (P0 d_A_last +1.860, d_A_inc
+++0.756, d_F_last +1.750, coverage 8/10; P3 d_A_last +1.580, d_A_inc +0.941,
++d_F_last +0.590, coverage 15/20; gate failed only on P3 coverage 15/20 < 16/20).
++The manual research round proposes that MRAA's class-averaged feature-gradient
++norm decays as `1/sqrt(C)` with old-class count C, and C095 (Candidate A) tests
++the compensation `sqrt(C/C0)`.
++
++C096 is the **paired ablation/control** requested by the operator clarification:
++it keeps the exact C094 MRAA objective with the applied cardinality multiplier
++**fixed at 1.0** and instruments the same run-fixed reference count `C0`, the
++counterfactual `sqrt(C/C0)` multiplier, and the exact analytical
++feature-gradient norm. C095 and C096 therefore share the same MRAA base and the
++same telemetry definitions; the only difference is the applied scalar
++(`sqrt(C/C0)` vs `1.0`). Any canonical-metric or gradient-norm difference between
++the two candidates is attributable to the cardinality compensation itself.
++
++## 2. Core scientific hypothesis (ablation / null-control hypothesis)
++
++The null-control hypothesis is that the late-stream MRAA protection shortfall is
++**not** caused by old-class cardinality dilution of the feature gradient: with
++the multiplier fixed at 1.0, MRAA reproduces C094's trajectory and its measured
++analytical feature-gradient norm does not fall enough with growing C to explain
++the residual P3 coverage failures; equivalently, any C095 gain over C096 isolates
++the effect of the `sqrt(C/C0)` compensation rather than a different base
++objective or telemetry. This is a falsifiable control claim: if C096's
++feature-gradient norm decays as ~`1/sqrt(C)` and C095's compensated effective
++gradient stays flat while canonical metrics diverge in the predicted direction,
++the control supports the dilution hypothesis; if C095 and C096 behave identically
++despite the multiplier reaching ~1.95 on late P3, the compensation has no
++measurable effect; if C096 reproduces C094 exactly, the control confirms that the
++new telemetry instrumentation itself does not alter training.
++
++## 3. Mathematical derivation
++
++Same base variables as C094/C095: `z_new` (`B x S`, gradient path),
++`z_old = f_{t-1}(x)` (detached), `mu_c` (`C x S`, detached stored old-class
++means), `u_new = normalize(z_new)`, `u_old = normalize(z_old)`,
++`m_c = normalize(mu_c)` when `is_normalization` is true:
++
++    s_new[i, c] = u_new_i . m_c,    s_old[i, c] = u_old_i . m_c
++    delta[i, c] = s_new[i, c] - s_old[i, c]
++    L_MRAA      = (1 / (B * C)) * sum_{i,c} delta[i, c]^2
++
++C096 applies:
++
++    L_MRAA-CTRL = 1.0 * L_MRAA          (applied multiplier fixed at 1.0)
++    C0          = C at the first active MRAA call in the run (run-fixed)
++    s_cf(C)     = sqrt(C / C0)          (counterfactual telemetry only)
++    ||g_cf||    = s_cf(C) * ||g_CTRL||  (linear counterfactual gradient norm)
++
++The analytical gradient of the applied loss (used only for telemetry, no extra
++backward) with `p = 2 * weight / (B * C)`:
++
++- `normalize=True`: `g_u = p * (delta @ m - (delta * s_new).sum(dim=1, keepdim=True) * u_new)`,
++  `g_z = g_u / ||z_new||` per row.
++- `normalize=False`: `g_z = p * (delta @ m)`.
++
++The counterfactual multiplier is the ratio C095 would apply at the same state;
++reporting it lets C095/C096 be compared on identical task boundaries without
++recomputing state from logs. No cardinality factor enters the C096 loss, so the
++first and all later active batches are mathematically identical to C094.
++
++## 4. Mechanism path and code mapping
++
++| File | Change |
++|---|---|
++| `src/approach/h6_c096_mraa_control.py` (new) | `flag_enabled` (`GLIA_H6_C096=0` kill switch; requires both `use_mraa_anchor` and `use_mraa_cardinality_control`), `memory_referenced_anchor_control(z_new, z_old, old_means, normalize, weight=1.0, reference_classes=None)` returning `(loss, stats)`; validation, detached targets, fixed-scale cosine-profile MSE, counterfactual scale and exact analytical feature-gradient norm telemetry |
++| `src/approach/bicyc_lebt.py` | import module; new `Appr._c096_mraa_control_term(t, z_new, z_old)` with flag/old-class guards, per-task stats accumulator, run-fixed `_c096_mraa_reference_classes` captured once, exception safety; called once in `_distill_routed` after `L_engram`; `kd = kd + _mraa_ctrl_term` |
++| `src/approach/bicyc_lebt_apg.py` | task-end `h6_c096_mraa_control` telemetry flush via `_apg_emit` with raw/effective loss, fixed/counterfactual scale, reference count, feature-gradient norm means; accumulator reset |
++| `src/approach/h6_invariant_ops.py` | appended-last flags `use_mraa_anchor: bool = False` and `use_mraa_cardinality_control: bool = False` |
++| `src/approach/glia61/config.py` | enables both flags on registered `H6-AR`; identical alias `H6-AR-MRAA-CTRL`; ids list updated |
++| `src/approach/pgq_state.py` | registers `H6-AR-MRAA-CTRL` to `qmc_gaussian_closure` |
++| `tests/test_h6_c096_mraa_control.py` | 16 contract tests (V1-V12 below) |
++
++Telemetry fields (task-end `h6_c096_mraa_control` event, aggregated into
++`diag_counts`): `c096_mraa_batches`, `c096_mraa_samples`, `c096_mraa_pairs`,
++`c096_mraa_loss_sum`, `c096_mraa_absdiff_sum`, `c096_mraa_absdiff_max`,
++`c096_mraa_active`, `c096_mraa_counterfactual_scale_sum`,
++`c096_mraa_reference_classes`, `c096_mraa_effective_loss_sum`,
++`c096_mraa_feature_grad_norm_sum`,
++`c096_mraa_feature_grad_norm_per_sample_sum`,
++`c096_mraa_feature_grad_norm_counterfactual_sum`, plus task-end means
++`c096_mraa_loss_mean`, `c096_mraa_absdiff_mean`,
++`c096_mraa_effective_loss_mean`, `c096_mraa_counterfactual_scale_mean`,
++`c096_mraa_feature_grad_norm_mean`,
++`c096_mraa_feature_grad_norm_per_sample_mean`,
++`c096_mraa_feature_grad_norm_counterfactual_mean`.
++
++## 5. Invariants
++
++- Applied cardinality multiplier is exactly `1.0` for every batch; `loss` equals
++  `ANCHOR_WEIGHT * raw cosine-profile MSE` and equals `mraa_effective_loss`.
++- Flag off: `_c096_mraa_control_term` returns `None` before touching tensors;
++  parent loss path is bit-identical.
++- Targets `z_old` and old-class means are detached; gradient flows only through
++  `z_new`.
++- `ANCHOR_WEIGHT = 1.0`; no task-index, task-position, epoch, protocol literal,
++  dataset literal, future information or external controller.
++- `C0` captured once at first active call and held for the run; task change
++  resets per-task stats but keeps `C0`.
++- Exceptions and non-finite losses skip the auxiliary term; active only in
++  `_distill_routed` (LEBT-active tasks) where stored old means exist.
++- Clipping, optimizer, learning rate, APG, LEBT routing, Gaussian transport,
++  readout and schedule are unchanged.
++
++## 6. Verification Contract (implemented in `tests/test_h6_c096_mraa_control.py`)
++
++- V1 flag gating requires both `use_mraa_anchor` and
++  `use_mraa_cardinality_control`; `GLIA_H6_C096=0` kill switch.
++- V2 exact fixed-scale cosine-profile formula and stats.
++- V3 applied multiplier fixed at 1.0 even when `reference_classes=2` and `C=8`;
++  counterfactual scale reported as `sqrt(8/2)=2.0`; counterfactual gradient norm
++  equals applied norm times 2.0.
++- V4 analytical feature-gradient norm and per-sample norm match autograd in both
++  normalized and raw modes.
++- V5 zero loss / zero absdiff when `z_new == z_old`.
++- V6 gradient flows only through `z_new`; `z_old` / `old_means` grads None.
++- V7 positive-rescaling invariance with `normalize=True` (contrast raw mode).
++- V8 invariance to duplicating old-class means (fixed scale).
++- V9 reference count must be positive; shape validation.
++- V10 `H6-AR` carries both flags; `H6-AR-MRAA-CTRL` exact clone; PGQ mapping and
++  quadrature validation resolve aliases.
++- V11 hook returns None when flag off; inert without stored old classes;
++  per-task accumulation/reset; run-fixed `C0` held across tasks (means 3 -> 12
++  gives cumulative counterfactual scale 1.0 + 2.0 = 3.0 while effective loss
++  remains equal to raw loss and reference stays 3).
++- V12 source dispatch: `_distill_routed` calls
++  `_c096_mraa_control_term(t, z_new, z_old)` and adds it to `kd`;
++  `bicyc_lebt_apg` emits `h6_c096_mraa_control`.
++
++## 7. Falsification / decision criteria
++
++- **Inert**: `c096_mraa_batches == 0` or `c096_mraa_loss_sum == 0` on every task.
++- **Control reproduction**: C096 should reproduce C094's 10ep seed0 canonical
++  metrics (same objective, same seed, same base source semantics); a large
++  deviation would indicate an implementation or instrumentation error rather
++  than an algorithmic effect.
++- **Dilution falsifier**: if C096's analytical feature-gradient norm does not
++  decay with growing C, the `1/sqrt(C)` premise is wrong; if C095's compensated
++  effective gradient does not recover relative to C096, compensation is not
++  restoring gradient strength.
++- **Metric discrimination**: if C095 and C096 canonical metrics are identical
++  despite the counterfactual multiplier reaching ~1.95 on late P3, the
++  compensation has no measurable effect at this dose.
++- **Gate / stop policy**: any protocol failing strict metrics or coverage
++  (< 8/10 P0, < 16/20 P3) stops C096; no coefficient tuning, no 30ep/200ep
++  without a separate Brain decision.
++
++## 8. Experiment plan (Controller-owned; Worker runs no GPU training)
++
++1. **Stage 0 CPU**: 16 C096 tests, `test_h6_ar_foundation.py`, related
++   regression modules, config/alias/PGQ identity, run-fixed reference check.
++2. **Stage 1 10ep seed0 P0/P3**: `v3_strict` vs matched active baseline
++   (B0-H6WEIGHT diagnostic screening; Official-B0 identity caveat Controller-
++   owned). Expected control outcome: reproduces C094's 10ep metrics.
++3. **Paired readout**: compare C095 vs C096 per task on raw/effective loss,
++   counterfactual scale, analytical feature-gradient norm and per-sample norm,
++   plus canonical metrics and t8/t13/t14/t19 decomposition.
++4. No Worker GPU training; formal scheduling/gates/evidence Controller-owned.
++
++## 9. Manual research requirements — item-by-item response and §5C conflict statement
++
++- **R1 (DABC stop; no radius tuning)**: respected; C096 does not touch clipping
++  or DABC.
++- **R2 (decompose C094; find actionable feature)**: C096 is the control arm for
++  the cardinality-dilution feature; it reproduces C094 while measuring the same
++  gradient-norm observables as C095.
++- **R3 (MRAA-CC formula)**: C096 is the explicit fixed-multiplier ablation of
++  that formula; the counterfactual multiplier is recorded but not applied.
++- **R4 (direct gradient telemetry)**: implemented with the same analytical
++  cosine-Jacobian formula and autograd checks as C095, with separate `c096_*`
++  counters and explicit counterfactual gradient norm.
++- **R5 (Executor taskbook Stage 0/Stage 1/stop)**: followed; baseline identity
++  caveat recorded; no 30ep/200ep.
++- **R6 / §5C conflict statement**: the operator clarification for
++  `MR-20261228T133132Z-558498` explicitly directs Candidate B to be an
++  ablation/control of the same MRAA-CC mechanism (compensation factor fixed to
++  1 / telemetry-only reproduction of C094) rather than an unrelated new
++  algorithm, because the Brain recommends not designing another parallel
++  algorithm before C095's gradient telemetry and taskwise results are read. This
++  conflicts with the general §3 requirement that A and B represent different
++  core scientific hypotheses/mechanisms. We follow the binding manual
++  requirement and state the conflict explicitly: C096 shares the MRAA base with
++  C095 by design and differs only in the applied cardinality multiplier (1.0 vs
++  `sqrt(C/C0)`) and paired telemetry; it is a controlled ablation, not an
++  independent algorithm. C095 and C096 nevertheless have distinct falsifiable
++  hypothesis statements and distinct implementations/worktrees, and can be
++  independently scheduled and compared. If the Controller requires strict §3
++  independence, this pair should be treated as C095 plus its control rather than
++  as two unrelated algorithms.
++
++## 10. Candidate card body
++
++C096 = MRAA-CTRL: fixed-unit-cardinality ablation control for C095 MRAA-CC. It
++keeps the exact C094 MRAA cosine-profile anchor with the applied multiplier
++fixed at 1.0, and records the same run-fixed reference class count `C0`, the
++counterfactual `sqrt(C/C0)` multiplier, raw/effective loss and exact analytical
++feature-gradient norm as C095. The pair isolates the effect of cardinality
++compensation from base objective and telemetry differences; C096 is a control,
++not an unrelated second algorithm, per binding manual research
++`MR-20261228T133132Z-558498`.
+diff --git a/research/h6_autoresearch/variants/C096/scientific_fields.json b/research/h6_autoresearch/variants/C096/scientific_fields.json
+new file mode 100644
+index 00000000..edc6f242
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C096/scientific_fields.json
+@@ -0,0 +1,46 @@
++{
++  "candidate_id": "C096",
++  "scientific_hypothesis": "Ablation/null-control hypothesis for C095 MRAA-CC: the late-stream retention shortfall of C094 MRAA is not caused by old-class cardinality dilution of its feature gradient. With the applied cardinality multiplier fixed at exactly 1.0 and paired counterfactual telemetry, C096 should reproduce C094's 10ep trajectory while exposing whether the uncompensated analytical feature-gradient norm actually decays as ~1/sqrt(C) with growing stored old-class count; any canonical-metric difference between C095 and C096 then isolates the effect of the sqrt(C/C0) compensation rather than a different base objective or telemetry.",
++  "mathematical_derivation": "Let z_new (B x S) carry gradient, z_old = f_{t-1}(x) and stored old-class means mu_c (C x S) be detached, with u_new = normalize(z_new), u_old = normalize(z_old), m_c = normalize(mu_c) when is_normalization is true. Define s_new[i,c] = u_new_i . m_c, s_old[i,c] = u_old_i . m_c, delta[i,c] = s_new[i,c] - s_old[i,c], L_MRAA = (1/(B*C)) * sum_{i,c} delta[i,c]^2. C096 applies L_MRAA-CTRL = 1.0 * L_MRAA (identical to C094) and records C0 at the first active call plus the counterfactual scale s_cf(C) = sqrt(C/C0), which is not applied. The analytical gradient of the applied loss is: with p = 2*weight/(B*C), if normalize=True, g_u = p * (delta @ m - (delta * s_new).sum(dim=1, keepdim=True) * u_new), g_z = g_u / ||z_new||; if normalize=False, g_z = p * (delta @ m). The counterfactual gradient norm is s_cf(C) * ||g_z|| (linear in the scalar). Because the applied objective, weight 1.0, base source semantics and seed are identical to C094, deterministic 10ep seed0 behavior should reproduce C094's canonical metrics, making C096 a clean control for C095.",
++  "mechanism_design": "New module src/approach/h6_c096_mraa_control.py implements flag_enabled (requires use_mraa_anchor and use_mraa_cardinality_control; env GLIA_H6_C096=0 kill switch) and memory_referenced_anchor_control(z_new, z_old, old_means, normalize, weight=1.0, reference_classes=None) returning (loss, stats): validation, detached targets, fixed-scale cosine-profile MSE, counterfactual sqrt(C/C0) scale, exact analytical feature-gradient norm and counterfactual gradient norm inside torch.no_grad. src/approach/bicyc_lebt.py adds Appr._c096_mraa_control_term(t, z_new, z_old) with flag/old-class guards, per-task stats accumulator, run-fixed reference class count captured once, exception safety; called once in _distill_routed after L_engram and added to kd. src/approach/bicyc_lebt_apg.py post_train_process flushes one h6_c096_mraa_control event per task via _apg_emit and resets the accumulator. Config: H6InvariantConfig gains appended-last use_mraa_anchor=False and use_mraa_cardinality_control=False; glia61/config.py enables both on the registered H6-AR entry and keeps H6-AR-MRAA-CTRL as an identical alias; pgq_state VARIANT_TO_MODE registers the alias. Clipping, optimizer, learning rate, transport, mask, readout and protected files are unchanged.",
++  "predicted_effects": {
++    "P0": "On P0, C096 is mathematically identical to C094 MRAA (fixed multiplier 1.0, same base source semantics and seed); predicted to reproduce C094-like P0 metrics (all three signed deltas positive, coverage >= 8/10) and expose whether its feature-gradient norm changes with old-class count 50 -> 90.",
++    "P3": "On P3, C096 is the uncompensated control for C095: predicted to reproduce C094's 10ep P3 metrics (d_A_last +1.580, d_A_inc +0.941, d_F_last +0.590, coverage 15/20) while recording counterfactual scale rising 1.0 -> ~1.95 and analytical feature-gradient norm across tasks. If the dilution hypothesis is right, its uncompensated gradient norm should decay with C while C095's compensated norm stays flatter and C095 metrics should differ in the predicted retention direction.",
++    "long_horizon": "As a fixed-scale control, C096 provides the long-horizon baseline for separating cardinality-compensation effects from generic MRAA effects; it is not expected to be a promotion candidate by itself. Its multiplier is fixed at 1.0 at all budgets, so its meaning is stable but uncompensated dilution would persist at 30ep/200ep."
++  },
++  "falsification_conditions": [
++    "Inert: c096_mraa_batches == 0 or c096_mraa_loss_sum == 0 on every task/cell.",
++    "Control-reproduction failure: C096 does not reproduce C094's 10ep seed0 metrics despite identical objective/weight/base semantics, indicating an implementation or instrumentation error rather than an algorithmic effect.",
++    "Dilution falsifier: the measured analytical MRAA feature-gradient norm of C096 does not decay with growing C, so the 1/sqrt(C) premise is not supported.",
++    "No-effect falsifier: C095 and C096 canonical metrics are identical despite the counterfactual multiplier reaching ~1.95 on late P3, so the compensation has no measurable effect at this dose.",
++    "Gate stop: any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); no in-place tuning or 30ep/200ep without separate Brain authorization."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Fixed-unit-cardinality MRAA control (applied multiplier 1.0) reproduces C094 and provides the paired uncompensated reference: its analytical feature-gradient norm and counterfactual sqrt(C/C0) scale let C095's compensated effective gradient and canonical metrics be compared against an identical MRAA base.",
++    "falsifier": "c096_mraa_batches == 0 or c096_mraa_loss_sum == 0 on every task (inert); or C096 fails to reproduce C094-like behavior; or its analytical feature-gradient norm does not decay with C; or C095 and C096 metrics are identical despite counterfactual scale ~1.95 late in P3.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {
++      "c096_mraa_batches": 1.0,
++      "c096_mraa_pairs": 1.0,
++      "c096_mraa_loss_sum": 1e-09,
++      "c096_mraa_effective_loss_sum": 1e-09,
++      "c096_mraa_feature_grad_norm_sum": 1e-09,
++      "c096_mraa_counterfactual_scale_sum": 1.0
++    }
++  },
++  "predicted_observables": {
++    "telemetry": [
++      "h6_c096_mraa_control per task: c096_mraa_batches, c096_mraa_samples, c096_mraa_pairs, c096_mraa_loss_sum, c096_mraa_absdiff_sum, c096_mraa_absdiff_max, c096_mraa_loss_mean, c096_mraa_absdiff_mean",
++      "C096 paired diagnostics per task: c096_mraa_reference_classes, c096_mraa_counterfactual_scale_sum/mean, c096_mraa_effective_loss_sum/mean, c096_mraa_feature_grad_norm_sum/mean, c096_mraa_feature_grad_norm_per_sample_sum/mean, c096_mraa_feature_grad_norm_counterfactual_sum/mean"
++    ],
++    "canonical_metrics": [
++      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched active baseline",
++      "per-task terminal delta vector and terminal coverage P0 / P3",
++      "paired C095-vs-C096 comparison of metrics and gradient-norm trajectories"
++    ]
++  },
++  "research_notes": "Manual research MR-20261228T133132Z-558498 (binding) and operator clarification direct Candidate B to be an ablation/control of the same MRAA-CC mechanism (compensation factor fixed to 1 / telemetry-only reproduction of C094) rather than an unrelated new algorithm, because the Brain recommends not designing another parallel algorithm before C095's gradient telemetry and taskwise results are read. This intentionally conflicts with the general §3 requirement that A and B represent different core scientific hypotheses/mechanisms; the conflict is stated explicitly in research_spec.md §9 and bundle research_notes. C096 implements the fixed-multiplier control with identical MRAA base and paired telemetry in its own worktree with distinct source files, counters and falsifiable control hypothesis. C094's 10ep result was against B0-H6WEIGHT (diagnostic screening only, not Official-B0); that identity caveat is preserved."
++}
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..578724a8 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -59,6 +59,7 @@ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
+ from approach import h6_affine_support
++from approach import h6_c096_mraa_control
+ from approach import r358_diag
+ from approach import r359_state
+ from approach.apg_geometry import route_gradient
+@@ -1021,6 +1022,81 @@ class Appr(OfficialAppr):
+     # ------------------------------------------------------------------------
+     # Routed implementations (verbatim from code_v1, only names changed)
+     # ------------------------------------------------------------------------
++    # ------------------------------------------------------------------------
++    # C096 MRAA-CTRL: fixed-unit-cardinality ablation control of MRAA-CC
++    # ------------------------------------------------------------------------
++    def _c096_mraa_control_term(self, t, z_new, z_old):
++        """Return the fixed-scale MRAA loss on LEBT-active batches, else None.
++
++        Inert unless the H6-AR config flags ``use_mraa_anchor`` and
++        ``use_mraa_cardinality_control`` are on and at least one stored
++        old-class mean exists.  Targets (z_old, old means) are detached inside
++        ``h6_c096_mraa_control.memory_referenced_anchor_control``; only
++        ``z_new`` carries the gradient.  The applied cardinality multiplier is
++        fixed at 1.0; a run-fixed first-active reference class count and the
++        counterfactual multiplier are recorded for paired ablation telemetry.
++        """
++        _hooks = getattr(self, "_h6_hooks", None)
++        _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
++        if not h6_c096_mraa_control.flag_enabled(_cfg):
++            return None
++        _means = getattr(self, "means", None)
++        if _means is None or int(_means.shape[0]) < 1:
++            return None
++        if getattr(self, "_c096_task", None) != int(t):
++            self._c096_task = int(t)
++            self._c096_stats = {
++                "c096_mraa_batches": 0.0,
++                "c096_mraa_samples": 0.0,
++                "c096_mraa_pairs": 0.0,
++                "c096_mraa_loss_sum": 0.0,
++                "c096_mraa_absdiff_sum": 0.0,
++                "c096_mraa_absdiff_max": 0.0,
++                "c096_mraa_active": 1.0,
++            }
++        _ref_classes = getattr(self, "_c096_mraa_reference_classes", None)
++        if _ref_classes is None or int(_ref_classes) < 1:
++            _ref_classes = int(_means.shape[0])
++            self._c096_mraa_reference_classes = _ref_classes
++        try:
++            loss, st = h6_c096_mraa_control.memory_referenced_anchor_control(
++                z_new, z_old, _means,
++                bool(getattr(self, "is_normalization", False)),
++                weight=h6_c096_mraa_control.ANCHOR_WEIGHT,
++                reference_classes=_ref_classes)
++        except Exception as _mraa_e:      # auxiliary term must never kill training
++            print(f"[c096-mraa] skipped: {_mraa_e!r}", flush=True)
++            return None
++        if loss is None or not bool(torch.isfinite(loss)):
++            return None
++        acc = self._c096_stats
++        acc["c096_mraa_batches"] += 1.0
++        acc["c096_mraa_counterfactual_scale_sum"] = (
++            float(acc.get("c096_mraa_counterfactual_scale_sum", 0.0))
++            + float(st.get("mraa_counterfactual_scale", 1.0)))
++        acc["c096_mraa_reference_classes"] = float(
++            st.get("mraa_reference_classes", _ref_classes))
++        acc["c096_mraa_samples"] += float(st.get("mraa_samples", 0.0))
++        acc["c096_mraa_pairs"] += float(st.get("mraa_pairs", 0.0))
++        acc["c096_mraa_loss_sum"] += float(st.get("mraa_loss", 0.0))
++        acc["c096_mraa_effective_loss_sum"] = (
++            float(acc.get("c096_mraa_effective_loss_sum", 0.0))
++            + float(st.get("mraa_effective_loss", st.get("mraa_loss", 0.0))))
++        acc["c096_mraa_feature_grad_norm_sum"] = (
++            float(acc.get("c096_mraa_feature_grad_norm_sum", 0.0))
++            + float(st.get("mraa_feature_grad_norm", 0.0)))
++        acc["c096_mraa_feature_grad_norm_per_sample_sum"] = (
++            float(acc.get("c096_mraa_feature_grad_norm_per_sample_sum", 0.0))
++            + float(st.get("mraa_feature_grad_norm_per_sample", 0.0)))
++        acc["c096_mraa_feature_grad_norm_counterfactual_sum"] = (
++            float(acc.get("c096_mraa_feature_grad_norm_counterfactual_sum", 0.0))
++            + float(st.get("mraa_feature_grad_norm_counterfactual", 0.0)))
++        acc["c096_mraa_absdiff_sum"] += float(st.get("mraa_absdiff_mean", 0.0))
++        acc["c096_mraa_absdiff_max"] = max(
++            float(acc.get("c096_mraa_absdiff_max", 0.0)),
++            float(st.get("mraa_absdiff_max", 0.0)))
++        return loss
++
+     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
+         """LEBT: glia-organised directional spectral transport + selective cycle."""
+         ctl = self._lebt
+@@ -1204,6 +1280,11 @@ class Appr(OfficialAppr):
+         # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
+         # prototypes under the A router (adapter parameters only; no new parameters).
+         L_engram = ctl.ecaf_engram_loss(A_g)
++        # C096 MRAA-CTRL: fixed-unit-cardinality ablation control (LEBT-active).
++        _mraa_ctrl_term = None
++        _mraa_ctrl_fn = getattr(self, "_c096_mraa_control_term", None)
++        if _mraa_ctrl_fn is not None:
++            _mraa_ctrl_term = _mraa_ctrl_fn(t, z_new, z_old)
+         lam_bi = float(self.lambda_bi)
+         if getattr(self, "_glia_action", None):
+             # FSCCL-20: task-agnostic state-conditioned budget.  The H6
+@@ -1220,6 +1301,8 @@ class Appr(OfficialAppr):
+             kd = kd + self.tctc_geom * L_tctc_geom
+         if L_engram is not None:
+             kd = kd + ctl.ecaf_leng * L_engram
++        if _mraa_ctrl_term is not None:
++            kd = kd + _mraa_ctrl_term
+         ctl.log_cycle(r_new, r_old)
+         return base_loss + kd, kd
+ 
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..b183e597 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -455,6 +455,36 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C096 MRAA-CTRL: per-task telemetry flush -----------------------
++        _mraa_ctrl_st = getattr(self, "_c096_stats", None)
++        if _mraa_ctrl_st and float(_mraa_ctrl_st.get("c096_mraa_batches", 0.0)) > 0.0:
++            try:
++                _rec = {"event": "h6_c096_mraa_control", "phase": "task_end", "task": int(t)}
++                _rec.update(_mraa_ctrl_st)
++                _nb = max(float(_mraa_ctrl_st.get("c096_mraa_batches", 1.0)), 1.0)
++                _rec["c096_mraa_loss_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_loss_sum", 0.0)) / _nb
++                _rec["c096_mraa_absdiff_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_absdiff_sum", 0.0)) / _nb
++                _rec["c096_mraa_effective_loss_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_effective_loss_sum", 0.0)) / _nb
++                _rec["c096_mraa_counterfactual_scale_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_counterfactual_scale_sum", _nb)) / _nb
++                _rec["c096_mraa_reference_classes"] = int(
++                    _mraa_ctrl_st.get("c096_mraa_reference_classes", 0.0))
++                _rec["c096_mraa_feature_grad_norm_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_feature_grad_norm_sum", 0.0)) / _nb
++                _rec["c096_mraa_feature_grad_norm_per_sample_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_feature_grad_norm_per_sample_sum", 0.0)) / _nb
++                _rec["c096_mraa_feature_grad_norm_counterfactual_mean"] = float(
++                    _mraa_ctrl_st.get("c096_mraa_feature_grad_norm_counterfactual_sum", 0.0)) / _nb
++                self._apg_emit(_rec)
++                print(f"[c096-mraa] task {int(t)} batches={_mraa_ctrl_st['c096_mraa_batches']:.0f} "
++                      f"loss={_rec['c096_mraa_loss_mean']:.4g} "
++                      f"absdiff={_rec['c096_mraa_absdiff_mean']:.4g}", flush=True)
++            except Exception as _mraa_ctrl_e:
++                print(f"[c096-mraa] telemetry skipped: {_mraa_ctrl_e!r}", flush=True)
++            self._c096_stats = None
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..d7952d09 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,8 +359,15 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_mraa_anchor=True,
++                      use_mraa_cardinality_control=True),
+     }
++    # C096 MRAA-CTRL is the fixed-unit-cardinality ablation control of the
++    # C095 MRAA-CC mechanism: the registered H6-AR entry activates the MRAA
++    # anchor with the applied multiplier fixed at 1.0 and paired telemetry.
++    # The alias is an identical copy retained for explicit candidate identity.
++    table["H6-AR-MRAA-CTRL"] = dict(table["H6-AR"])
+     if key not in table:
+         raise ValueError(
+             f"unknown h6_variant {key!r}; expected legacy or one of "
+@@ -376,4 +383,4 @@ def candidate_h6_config_ids():
+     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
++            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-MRAA-CTRL", "REF_PROBE"]
+diff --git a/src/approach/h6_c096_mraa_control.py b/src/approach/h6_c096_mraa_control.py
+new file mode 100644
+index 00000000..7d7bef66
+--- /dev/null
++++ b/src/approach/h6_c096_mraa_control.py
+@@ -0,0 +1,131 @@
++# -*- coding: utf-8 -*-
++"""C096 MRAA-CTRL — fixed-unit-cardinality ablation control for MRAA-CC.
++
++Scientific object
++-----------------
++C095 (MRAA-CC) rescales the memory-referenced angular anchor (MRAA) loss by
++``sqrt(n_old / n_ref)`` to counter the expected ``1/sqrt(C)`` decay of its
++feature-gradient norm under weakly-correlated old-prototype contributions.
++C096 is the paired ablation/control required by the manual research round: it
++keeps the exact C094 MRAA objective with a **fixed unit cardinality multiplier**
++(``scale == 1.0`` always), while instrumenting the same run-fixed reference
++count ``C0``, the counterfactual ``sqrt(C / C0)`` multiplier, and the exact
++analytical feature-gradient norm of the applied loss.
++
++Thus C095 vs C096 isolates only the applied cardinality scaling; any difference
++between the two candidates cannot come from a different base objective or a
++different telemetry definition.  The term is added to routed KD on LEBT-active
++tasks with fixed unit weight ``ANCHOR_WEIGHT = 1.0`` and only when the H6-AR
++config flags are on; flag off is bit-identical to the parent.
++"""
++from __future__ import annotations
++
++import os
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_C096"
++ANCHOR_WEIGHT = 1.0
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries both control flags and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return (bool(getattr(cfg, "use_mraa_anchor", False))
++            and bool(getattr(cfg, "use_mraa_cardinality_control", False)))
++
++
++def memory_referenced_anchor_control(
++    z_new: torch.Tensor,
++    z_old: torch.Tensor,
++    old_means: torch.Tensor,
++    normalize: bool,
++    weight: float = ANCHOR_WEIGHT,
++    reference_classes: int = None,
++):
++    """Two-sided cosine-profile anchor with fixed unit cardinality multiplier.
++
++    ``z_new`` carries the gradient (shared feature tensor); ``z_old`` and
++    ``old_means`` are detached targets.  Returns ``(loss, stats)`` where
++    ``loss = weight * mean_{i,c} delta[i,c]^2`` (identical to C094; the applied
++    cardinality multiplier is exactly 1.0).  ``reference_classes`` only drives
++    the counterfactual diagnostic multiplier ``sqrt(n_old / reference_classes)``
++    and the counterfactual gradient-norm telemetry; it never rescales ``loss``.
++    """
++    if z_new.ndim != 2 or z_old.ndim != 2 or old_means.ndim != 2:
++        raise ValueError(
++            "MRAA expects 2-D z_new, z_old and old_means, got %s %s %s"
++            % (tuple(z_new.shape), tuple(z_old.shape), tuple(old_means.shape)))
++    if z_new.shape != z_old.shape:
++        raise ValueError(
++            "MRAA z_new/z_old shape mismatch: %s vs %s"
++            % (tuple(z_new.shape), tuple(z_old.shape)))
++    if old_means.shape[1] != z_new.shape[1]:
++        raise ValueError(
++            "MRAA feature-dim mismatch: z_new %s vs old_means %s"
++            % (tuple(z_new.shape), tuple(old_means.shape)))
++    if old_means.shape[0] < 1 or z_new.shape[0] < 1:
++        raise ValueError("MRAA needs at least one sample and one old class")
++
++    target_old = z_old.detach().to(device=z_new.device, dtype=z_new.dtype)
++    means = old_means.detach().to(device=z_new.device, dtype=z_new.dtype)
++    if normalize:
++        u_new = F.normalize(z_new, p=2, dim=-1, eps=1e-12)
++        u_old = F.normalize(target_old, p=2, dim=-1, eps=1e-12)
++        u_means = F.normalize(means, p=2, dim=-1, eps=1e-12)
++    else:
++        u_new = z_new
++        u_old = target_old
++        u_means = means
++
++    s_new = u_new @ u_means.t()                 # [B, n_old]
++    with torch.no_grad():
++        s_old = u_old @ u_means.t()             # [B, n_old]
++    diff = s_new - s_old
++    loss_raw = diff.pow(2).mean()
++    n_old = int(old_means.shape[0])
++    n_ref = n_old if reference_classes is None else int(reference_classes)
++    if n_ref < 1:
++        raise ValueError("MRAA reference_classes must be positive")
++    # Ablation control: the applied multiplier is fixed at exactly 1.0 (C094).
++    fixed_scale = 1.0
++    counterfactual_scale = (float(n_old) / float(n_ref)) ** 0.5
++    effective_weight = float(weight) * fixed_scale
++    loss = effective_weight * loss_raw
++    # Exact analytical gradient of the APPLIED (fixed-scale) MRAA term with
++    # respect to z_new.  Diagnostic-only telemetry: no extra autograd pass and
++    # no graph retention.  The counterfactual gradient norm is the applied
++    # gradient norm multiplied by the linear counterfactual scale.
++    with torch.no_grad():
++        batch_size = int(z_new.shape[0])
++        class_count = n_old
++        if normalize:
++            z_norm = z_new.detach().norm(p=2, dim=-1, keepdim=True).clamp_min(1e-12)
++            grad_u = (2.0 * effective_weight / float(batch_size * class_count)) * (
++                diff.detach() @ u_means
++                - (diff.detach() * s_new.detach()).sum(dim=1, keepdim=True) * u_new.detach())
++            grad_z = grad_u / z_norm
++        else:
++            grad_z = (2.0 * effective_weight / float(batch_size * class_count)) * (
++                diff.detach() @ u_means)
++        per_sample_grad_norm = grad_z.norm(p=2, dim=-1)
++        feature_grad_norm = grad_z.norm(p=2)
++        stats = {
++            "mraa_samples": batch_size,
++            "mraa_classes": n_old,
++            "mraa_reference_classes": n_ref,
++            "mraa_cardinality_scale_fixed": float(fixed_scale),
++            "mraa_counterfactual_scale": float(counterfactual_scale),
++            "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
++            "mraa_loss": float(loss_raw.detach()),
++            "mraa_effective_loss": float(loss.detach()),
++            "mraa_feature_grad_norm": float(feature_grad_norm),
++            "mraa_feature_grad_norm_per_sample": float(per_sample_grad_norm.mean()),
++            "mraa_feature_grad_norm_counterfactual": float(
++                feature_grad_norm) * float(counterfactual_scale),
++            "mraa_absdiff_mean": float(diff.detach().abs().mean()),
++            "mraa_absdiff_max": float(diff.detach().abs().max()),
++        }
++    return loss, stats
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..7e791d6a 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,19 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C096 MRAA-CTRL: memory-referenced angular anchor on the shared feature
++    # tensor with a FIXED unit cardinality multiplier (ablation control for
++    # C095 MRAA-CC).  Two-sided MSE on the cosine profile of current-task
++    # features against all stored old-class means, added to the routed KD total
++    # on LEBT-active tasks.  No new parameter, no task index, no protocol
++    # literal.  Appended last to preserve positional dataclass layout.
++    use_mraa_anchor: bool = False
++
++    # C096 ablation gate: enables the fixed-unit-cardinality MRAA control with
++    # paired counterfactual sqrt(C/C0) telemetry (the multiplier is NOT applied
++    # to the loss).
++    use_mraa_cardinality_control: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/src/approach/pgq_state.py b/src/approach/pgq_state.py
+index 4ff70021..b9be2a3e 100644
+--- a/src/approach/pgq_state.py
++++ b/src/approach/pgq_state.py
+@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
+     "QMC-GC": "qmc_gaussian_closure",
+     "QMC-GC-C003": "qmc_gaussian_closure",
+     "H6-AR": "qmc_gaussian_closure",
++    "H6-AR-MRAA-CTRL": "qmc_gaussian_closure",
+ }
+ 
+ # Predeclared numerical tolerances for the whitened quadrature design.
+diff --git a/tests/test_h6_c096_mraa_control.py b/tests/test_h6_c096_mraa_control.py
+new file mode 100644
+index 00000000..3c2ff5b8
+--- /dev/null
++++ b/tests/test_h6_c096_mraa_control.py
+@@ -0,0 +1,274 @@
++# -*- coding: utf-8 -*-
++"""C096 MRAA-CTRL — verification contract tests.
++
++C096 is the fixed-unit-cardinality ablation control for C095 MRAA-CC.  Tests
++cover flag gating (V1), exact fixed-scale cosine-profile formula (V2), exact
++analytical feature-gradient telemetry vs autograd in both normalized and raw
++modes (V3), gradient path (V4), zero condition (V5), rescaling invariance
++(V6), class-count averaging (V7), validation (V8), H6-AR production wiring
++(V9-V10), hook accumulation with a run-fixed reference count (V11), and
++source-level dispatch checks (V12).
++"""
++import os
++import pathlib
++import unittest
++from dataclasses import asdict
++from types import SimpleNamespace
++
++import torch
++
++from approach.h6_c096_mraa_control import (
++    ANCHOR_WEIGHT,
++    flag_enabled,
++    memory_referenced_anchor_control,
++)
++from approach.bicyc_lebt import Appr as LEBTAppr
++from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
++from approach.pgq_state import VARIANT_TO_MODE, validate_quadrature_config
++
++HERE = pathlib.Path(__file__).resolve().parent
++ROOT = HERE.parent
++
++
++class TestMRAAControlGeometry(unittest.TestCase):
++    def test_flag_gating_and_kill_switch(self):
++        self.assertFalse(flag_enabled(SimpleNamespace(
++            use_mraa_anchor=False, use_mraa_cardinality_control=True)))
++        self.assertFalse(flag_enabled(SimpleNamespace(
++            use_mraa_anchor=True, use_mraa_cardinality_control=False)))
++        self.assertTrue(flag_enabled(SimpleNamespace(
++            use_mraa_anchor=True, use_mraa_cardinality_control=True)))
++        os.environ["GLIA_H6_C096"] = "0"
++        try:
++            self.assertFalse(flag_enabled(SimpleNamespace(
++                use_mraa_anchor=True, use_mraa_cardinality_control=True)))
++        finally:
++            os.environ.pop("GLIA_H6_C096", None)
++        self.assertTrue(flag_enabled(SimpleNamespace(
++            use_mraa_anchor=True, use_mraa_cardinality_control=True)))
++
++    def test_exact_cosine_profile_formula(self):
++        torch.manual_seed(0)
++        z_new = torch.randn(5, 8)
++        z_old = torch.randn(5, 8)
++        means = torch.randn(4, 8)
++        loss, st = memory_referenced_anchor_control(
++            z_new, z_old, means, normalize=True, weight=1.0)
++        un = torch.nn.functional.normalize(z_new, dim=-1)
++        uo = torch.nn.functional.normalize(z_old, dim=-1)
++        um = torch.nn.functional.normalize(means, dim=-1)
++        expected = ((un @ um.t() - uo @ um.t()) ** 2).mean()
++        self.assertAlmostEqual(float(loss), float(expected), places=6)
++        self.assertAlmostEqual(float(loss), float(ANCHOR_WEIGHT) * float(expected),
++                               places=6)
++        self.assertEqual(st["mraa_samples"], 5)
++        self.assertEqual(st["mraa_classes"], 4)
++        self.assertEqual(st["mraa_pairs"], 20)
++        self.assertAlmostEqual(st["mraa_cardinality_scale_fixed"], 1.0, places=6)
++        self.assertAlmostEqual(st["mraa_counterfactual_scale"], 1.0, places=6)
++        self.assertGreater(st["mraa_absdiff_mean"], 0.0)
++        self.assertGreaterEqual(st["mraa_absdiff_max"], st["mraa_absdiff_mean"])
++        self.assertGreater(st["mraa_feature_grad_norm"], 0.0)
++        self.assertGreater(st["mraa_feature_grad_norm_per_sample"], 0.0)
++
++    def test_applied_multiplier_is_fixed_at_one_while_counterfactual_reported(self):
++        torch.manual_seed(41)
++        z_new = torch.randn(4, 7)
++        z_old = torch.randn(4, 7)
++        means = torch.randn(8, 7)
++        loss, st = memory_referenced_anchor_control(
++            z_new, z_old, means, normalize=True, reference_classes=2)
++        un = torch.nn.functional.normalize(z_new, dim=-1)
++        uo = torch.nn.functional.normalize(z_old, dim=-1)
++        um = torch.nn.functional.normalize(means, dim=-1)
++        raw = ((un @ um.t() - uo @ um.t()) ** 2).mean()
++        # Ablation: loss is NOT rescaled by sqrt(8/2) = 2.0.
++        self.assertAlmostEqual(float(loss), float(raw), places=6)
++        self.assertAlmostEqual(float(loss), st["mraa_effective_loss"], places=6)
++        self.assertAlmostEqual(st["mraa_cardinality_scale_fixed"], 1.0, places=6)
++        self.assertAlmostEqual(st["mraa_counterfactual_scale"], 2.0, places=6)
++        self.assertEqual(st["mraa_reference_classes"], 2)
++        # Counterfactual gradient norm is the applied grad norm times sqrt(C/C0).
++        self.assertAlmostEqual(
++            st["mraa_feature_grad_norm_counterfactual"],
++            st["mraa_feature_grad_norm"] * 2.0, places=5)
++
++    def test_feature_gradient_norm_telemetry_matches_autograd_normalized(self):
++        torch.manual_seed(42)
++        z_new = torch.randn(6, 9, requires_grad=True)
++        z_old = torch.randn(6, 9)
++        means = torch.randn(7, 9)
++        loss, st = memory_referenced_anchor_control(
++            z_new, z_old, means, normalize=True, reference_classes=3)
++        grad = torch.autograd.grad(loss, z_new)[0]
++        self.assertAlmostEqual(float(grad.norm()), st["mraa_feature_grad_norm"], places=5)
++        self.assertAlmostEqual(
++            float(grad.norm(dim=-1).mean()),
++            st["mraa_feature_grad_norm_per_sample"], places=5)
++
++    def test_feature_gradient_norm_telemetry_matches_autograd_raw(self):
++        torch.manual_seed(43)
++        z_new = torch.randn(5, 8, requires_grad=True)
++        z_old = torch.randn(5, 8)
++        means = torch.randn(6, 8)
++        loss, st = memory_referenced_anchor_control(
++            z_new, z_old, means, normalize=False, reference_classes=2)
++        grad = torch.autograd.grad(loss, z_new)[0]
++        self.assertAlmostEqual(float(grad.norm()), st["mraa_feature_grad_norm"], places=5)
++        self.assertAlmostEqual(
++            float(grad.norm(dim=-1).mean()),
++            st["mraa_feature_grad_norm_per_sample"], places=5)
++
++    def test_zero_when_features_equal_old_model(self):
++        torch.manual_seed(1)
++        z = torch.randn(6, 8)
++        means = torch.randn(3, 8)
++        loss, st = memory_referenced_anchor_control(z, z.clone(), means, normalize=True)
++        self.assertEqual(float(loss), 0.0)
++        self.assertEqual(st["mraa_absdiff_mean"], 0.0)
++        self.assertEqual(st["mraa_absdiff_max"], 0.0)
++
++    def test_gradient_flows_only_through_new_features(self):
++        torch.manual_seed(2)
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        means = torch.randn(3, 6)
++        loss, _ = memory_referenced_anchor_control(z_new, z_old, means, normalize=True)
++        loss.backward()
++        self.assertIsNotNone(z_new.grad)
++        self.assertTrue(bool(torch.isfinite(z_new.grad).all()))
++        self.assertGreater(float(z_new.grad.abs().sum()), 0.0)
++        self.assertIsNone(z_old.grad)
++        self.assertIsNone(means.grad)
++
++    def test_positive_rescaling_invariance_matches_normalised_readout(self):
++        torch.manual_seed(3)
++        z_new = torch.randn(5, 7)
++        z_old = torch.randn(5, 7)
++        means = torch.randn(4, 7)
++        base, _ = memory_referenced_anchor_control(z_new, z_old, means, normalize=True)
++        scaled, _ = memory_referenced_anchor_control(
++            z_new * 3.5, z_old * 0.2, means * 2.0, normalize=True)
++        self.assertAlmostEqual(float(base), float(scaled), places=6)
++        raw_base, _ = memory_referenced_anchor_control(
++            z_new, z_old, means, normalize=False)
++        raw_scaled, _ = memory_referenced_anchor_control(
++            z_new * 3.5, z_old * 0.2, means * 2.0, normalize=False)
++        self.assertNotAlmostEqual(float(raw_base), float(raw_scaled), places=4)
++
++    def test_class_count_averaging_is_invariant_to_mean_duplication(self):
++        torch.manual_seed(4)
++        z_new = torch.randn(5, 7)
++        z_old = torch.randn(5, 7)
++        means = torch.randn(3, 7)
++        l1, _ = memory_referenced_anchor_control(z_new, z_old, means, normalize=True)
++        l2, _ = memory_referenced_anchor_control(
++            z_new, z_old, torch.cat([means, means], 0), normalize=True)
++        self.assertAlmostEqual(float(l1), float(l2), places=6)
++
++    def test_reference_classes_must_be_positive(self):
++        z = torch.randn(2, 4)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor_control(z, z.clone(), torch.randn(3, 4),
++                                             normalize=True, reference_classes=0)
++
++    def test_shape_validation(self):
++        z = torch.randn(3, 5)
++        means = torch.randn(2, 5)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor_control(z, torch.randn(4, 5), means, True)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor_control(z, z.clone(), torch.randn(2, 6), True)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor_control(z, z.clone(), torch.randn(0, 5), True)
++
++
++class TestMRAAControlProductionWiring(unittest.TestCase):
++    def test_variant_is_exact_h6_ar_clone_with_control_flags(self):
++        self.assertIn("H6-AR-MRAA-CTRL", candidate_h6_config_ids())
++        base = asdict(candidate_h6_config("H6-AR"))
++        alias = asdict(candidate_h6_config("H6-AR-MRAA-CTRL"))
++        self.assertTrue(base["use_mraa_anchor"])
++        self.assertTrue(base["use_mraa_cardinality_control"])
++        self.assertEqual(alias, base)
++        resolved_alias = validate_quadrature_config(
++            "H6-AR-MRAA-CTRL", "qmc_gaussian_closure", 10000, 64, "full", "0", "0")
++        self.assertEqual(resolved_alias["variant"], "H6-AR-MRAA-CTRL")
++        self.assertEqual(VARIANT_TO_MODE["H6-AR"], "qmc_gaussian_closure")
++        self.assertEqual(VARIANT_TO_MODE["H6-AR-MRAA-CTRL"], "qmc_gaussian_closure")
++        resolved_ar = validate_quadrature_config(
++            "H6-AR", "qmc_gaussian_closure", 10000, 64, "full", "0", "0")
++        self.assertEqual(resolved_ar["variant"], "H6-AR")
++
++    def test_hook_returns_none_when_flag_off(self):
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(
++            use_mraa_anchor=False, use_mraa_cardinality_control=True))
++        fake.means = torch.randn(3, 6)
++        fake.is_normalization = True
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        out = LEBTAppr._c096_mraa_control_term(fake, 3, z_new, z_old)
++        self.assertIsNone(out)
++        self.assertFalse(hasattr(fake, "_c096_stats"))
++
++    def test_hook_is_inert_without_stored_old_classes(self):
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(
++            use_mraa_anchor=True, use_mraa_cardinality_control=True))
++        fake.means = torch.zeros(0, 6)
++        fake.is_normalization = True
++        out = LEBTAppr._c096_mraa_control_term(fake, 0, torch.randn(2, 6), torch.randn(2, 6))
++        self.assertIsNone(out)
++
++    def test_hook_accumulates_stats_and_keeps_run_fixed_reference(self):
++        torch.manual_seed(5)
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(
++            use_mraa_anchor=True, use_mraa_cardinality_control=True))
++        fake.means = torch.randn(3, 6)
++        fake.is_normalization = True
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        loss = LEBTAppr._c096_mraa_control_term(fake, 3, z_new, z_old)
++        self.assertIsNotNone(loss)
++        self.assertTrue(bool(torch.isfinite(loss)))
++        self.assertEqual(fake._c096_stats["c096_mraa_batches"], 1.0)
++        self.assertEqual(fake._c096_stats["c096_mraa_pairs"], 12.0)
++        self.assertGreater(fake._c096_stats["c096_mraa_loss_sum"], 0.0)
++        self.assertEqual(fake._c096_mraa_reference_classes, 3)
++        self.assertAlmostEqual(
++            fake._c096_stats["c096_mraa_counterfactual_scale_sum"], 1.0, places=6)
++        self.assertAlmostEqual(
++            fake._c096_stats["c096_mraa_effective_loss_sum"],
++            fake._c096_stats["c096_mraa_loss_sum"], places=6)
++        # Growing memory: applied scale stays 1, counterfactual scale = sqrt(12/3)=2.
++        fake.means = torch.randn(12, 6)
++        LEBTAppr._c096_mraa_control_term(fake, 3, z_new, z_old)
++        self.assertAlmostEqual(
++            fake._c096_stats["c096_mraa_counterfactual_scale_sum"], 3.0, places=6)
++        self.assertAlmostEqual(
++            fake._c096_stats["c096_mraa_effective_loss_sum"],
++            fake._c096_stats["c096_mraa_loss_sum"], places=6)
++        # Task change resets per-task stats but keeps the run-fixed reference C0.
++        LEBTAppr._c096_mraa_control_term(fake, 4, z_new, z_old)
++        self.assertEqual(fake._c096_task, 4)
++        self.assertEqual(fake._c096_stats["c096_mraa_batches"], 1.0)
++        self.assertEqual(fake._c096_mraa_reference_classes, 3)
++        self.assertAlmostEqual(
++            fake._c096_stats["c096_mraa_counterfactual_scale_sum"], 2.0, places=6)
++
++    def test_source_dispatch_and_telemetry_wiring(self):
++        lebt = (ROOT / "src" / "approach" / "bicyc_lebt.py").read_text(
++            encoding="utf-8")
++        fused = (ROOT / "src" / "approach" / "bicyc_lebt_apg.py").read_text(
++            encoding="utf-8")
++        self.assertIn("def _c096_mraa_control_term", lebt)
++        self.assertIn("_mraa_ctrl_term = _mraa_ctrl_fn(t, z_new, z_old)", lebt)
++        self.assertIn("kd = kd + _mraa_ctrl_term", lebt)
++        self.assertIn('"event": "h6_c096_mraa_control"', fused)
++        self.assertIn("c096_mraa_loss_mean", fused)
++
++
++if __name__ == "__main__":
++    unittest.main()

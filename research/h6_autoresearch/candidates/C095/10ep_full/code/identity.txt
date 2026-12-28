@@ -1,0 +1,6 @@
+candidate_id: C095
+candidate_sha: e8212189134311e53db6343a5d1b9993b510f834
+base_sha: fc93a035577de87e73ad7814a860ec5af2c2dfea
+branch: ar/C095-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C095-10ep
+Kind: MRAA-CC (class-count cardinality-compensated MRAA; Brain manual MR-20261228T133132Z-558498 Candidate A)

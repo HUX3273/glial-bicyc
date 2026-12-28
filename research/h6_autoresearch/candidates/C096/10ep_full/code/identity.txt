@@ -1,0 +1,6 @@
+candidate_id: C096
+candidate_sha: 33bb31f15a9aa3e07a30e3204c59f443d1f16f37
+base_sha: fc93a035577de87e73ad7814a860ec5af2c2dfea
+branch: ar/C096-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C096-10ep
+Kind: MRAA fixed-unit ablation control with paired counterfactual gradient telemetry (Candidate B in the same manual bundle)

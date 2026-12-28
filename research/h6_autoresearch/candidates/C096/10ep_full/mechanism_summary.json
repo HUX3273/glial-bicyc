@@ -1,0 +1,274 @@
+{
+ "candidate": "C096",
+ "event_family": "h6_c096_mraa_control",
+ "cells": {
+  "P0": {
+   "aggregate": {
+    "n_events": 5,
+    "reference_classes": 50,
+    "scale_max": 1.3416407864998783,
+    "gnorm_first": 0.00011949781529598541,
+    "gnorm_last": 0.00011728623512146227,
+    "gnorm_min": 0.00011728623512146227,
+    "gnorm_max": 0.0002484279587994987,
+    "gnorm_cf_last": 0.0001573559967339678
+   },
+   "tasks": [
+    {
+     "task": 5,
+     "c096_mraa_batches": 170.0,
+     "c096_mraa_loss_mean": 0.00281532648813856,
+     "c096_mraa_absdiff_mean": 0.04262318881776403,
+     "c096_mraa_reference_classes": 50,
+     "c096_mraa_counterfactual_scale_mean": 1.0,
+     "c096_mraa_effective_loss_mean": 0.00281532648813856,
+     "c096_mraa_feature_grad_norm_mean": 0.00011949781529598541,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 6.770014813221624e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00011949781529598541
+    },
+    {
+     "task": 6,
+     "c096_mraa_batches": 170.0,
+     "c096_mraa_loss_mean": 0.008842558701358296,
+     "c096_mraa_absdiff_mean": 0.07856146568322883,
+     "c096_mraa_reference_classes": 50,
+     "c096_mraa_counterfactual_scale_mean": 1.0954451150103346,
+     "c096_mraa_effective_loss_mean": 0.008842558701358296,
+     "c096_mraa_feature_grad_norm_mean": 0.0002484279587994987,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.419697550505482e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.000272139193898899
+    },
+    {
+     "task": 7,
+     "c096_mraa_batches": 170.0,
+     "c096_mraa_loss_mean": 0.004517709491226603,
+     "c096_mraa_absdiff_mean": 0.0518547689432607,
+     "c096_mraa_reference_classes": 50,
+     "c096_mraa_counterfactual_scale_mean": 1.1832159566199252,
+     "c096_mraa_effective_loss_mean": 0.004517709491226603,
+     "c096_mraa_feature_grad_norm_mean": 0.00012630966961938505,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 7.166685945241411e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0001494516165690472
+    },
+    {
+     "task": 8,
+     "c096_mraa_batches": 170.0,
+     "c096_mraa_loss_mean": 0.0037128608406740513,
+     "c096_mraa_absdiff_mean": 0.049561804291956564,
+     "c096_mraa_reference_classes": 50,
+     "c096_mraa_counterfactual_scale_mean": 1.2649110640673489,
+     "c096_mraa_effective_loss_mean": 0.0037128608406740513,
+     "c096_mraa_feature_grad_norm_mean": 0.00013191758309189668,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 7.291877335881188e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00016686401039796444
+    },
+    {
+     "task": 9,
+     "c096_mraa_batches": 170.0,
+     "c096_mraa_loss_mean": 0.005834354435586754,
+     "c096_mraa_absdiff_mean": 0.06074728542829261,
+     "c096_mraa_reference_classes": 50,
+     "c096_mraa_counterfactual_scale_mean": 1.3416407864998783,
+     "c096_mraa_effective_loss_mean": 0.005834354435586754,
+     "c096_mraa_feature_grad_norm_mean": 0.00011728623512146227,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 6.67890097193937e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0001573559967339678
+    }
+   ]
+  },
+  "P3": {
+   "aggregate": {
+    "n_events": 15,
+    "reference_classes": 25,
+    "scale_max": 1.949358868961792,
+    "gnorm_first": 0.00019031004630960525,
+    "gnorm_last": 0.00024018227395572467,
+    "gnorm_min": 0.00012675873258558568,
+    "gnorm_max": 0.0004599401156156091,
+    "gnorm_cf_last": 0.0004682014459030029
+   },
+   "tasks": [
+    {
+     "task": 5,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.005551224376540631,
+     "c096_mraa_absdiff_mean": 0.05616596238687634,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.0,
+     "c096_mraa_effective_loss_mean": 0.005551224376540631,
+     "c096_mraa_feature_grad_norm_mean": 0.00019031004630960525,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 9.749607312414809e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00019031004630960525
+    },
+    {
+     "task": 6,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.01922174569917843,
+     "c096_mraa_absdiff_mean": 0.1093399016186595,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.095445115010334,
+     "c096_mraa_effective_loss_mean": 0.01922174569917843,
+     "c096_mraa_feature_grad_norm_mean": 0.000364612564953859,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.8530967281549238e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00039941305315009207
+    },
+    {
+     "task": 7,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.007194407886709086,
+     "c096_mraa_absdiff_mean": 0.06338504618033766,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.183215956619922,
+     "c096_mraa_effective_loss_mean": 0.007194407886709086,
+     "c096_mraa_feature_grad_norm_mean": 0.00017392141762684332,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 9.007114022097084e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00020578659653403857
+    },
+    {
+     "task": 8,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.017074614769080655,
+     "c096_mraa_absdiff_mean": 0.09721343815326691,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.2649110640673495,
+     "c096_mraa_effective_loss_mean": 0.017074614769080655,
+     "c096_mraa_feature_grad_norm_mean": 0.00026296223823010225,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.3167303040972911e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.000332623844569171
+    },
+    {
+     "task": 9,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.012622607772937045,
+     "c096_mraa_absdiff_mean": 0.08867726372554899,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.3416407864998763,
+     "c096_mraa_effective_loss_mean": 0.012622607772937045,
+     "c096_mraa_feature_grad_norm_mean": 0.0002688725202460773,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.3534290235384106e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00036073033953115045
+    },
+    {
+     "task": 10,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.012939013022696599,
+     "c096_mraa_absdiff_mean": 0.08341953372582793,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.4142135623730934,
+     "c096_mraa_effective_loss_mean": 0.012939013022696599,
+     "c096_mraa_feature_grad_norm_mean": 0.00021210047980275705,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.0398028047120534e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00029995537512289984
+    },
+    {
+     "task": 11,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.04676999291405082,
+     "c096_mraa_absdiff_mean": 0.1694754594936967,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.4832396974191338,
+     "c096_mraa_effective_loss_mean": 0.04676999291405082,
+     "c096_mraa_feature_grad_norm_mean": 0.0004599401156156091,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 2.3678644947722204e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.000682201437916617
+    },
+    {
+     "task": 12,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.021038451697677374,
+     "c096_mraa_absdiff_mean": 0.10965836523100733,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.5491933384829655,
+     "c096_mraa_effective_loss_mean": 0.021038451697677374,
+     "c096_mraa_feature_grad_norm_mean": 0.00030793083296885013,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.4595628852021036e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00047704439514885356
+    },
+    {
+     "task": 13,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.009160100150620566,
+     "c096_mraa_absdiff_mean": 0.07160602826625109,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.6124515496597103,
+     "c096_mraa_effective_loss_mean": 0.009160100150620566,
+     "c096_mraa_feature_grad_norm_mean": 0.00016469238744321046,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 8.28884566317356e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0002655584953499621
+    },
+    {
+     "task": 14,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.005379727383842692,
+     "c096_mraa_absdiff_mean": 0.05510558215901255,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.6733200530681525,
+     "c096_mraa_effective_loss_mean": 0.005379727383842692,
+     "c096_mraa_feature_grad_norm_mean": 0.00012675873258558568,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 6.272647141258858e-06,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00021210792913696383
+    },
+    {
+     "task": 15,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.03374446535017341,
+     "c096_mraa_absdiff_mean": 0.14094257904216648,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.732050807568878,
+     "c096_mraa_effective_loss_mean": 0.03374446535017341,
+     "c096_mraa_feature_grad_norm_mean": 0.000344595689966809,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.7029375248966973e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.000596857243091766
+    },
+    {
+     "task": 16,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.019870481989346444,
+     "c096_mraa_absdiff_mean": 0.10719348508864641,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.7888543819998308,
+     "c096_mraa_effective_loss_mean": 0.019870481989346444,
+     "c096_mraa_feature_grad_norm_mean": 0.0002155306150598335,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.0944445654104129e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0003855528852049022
+    },
+    {
+     "task": 17,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.03650308810174465,
+     "c096_mraa_absdiff_mean": 0.1519397626630962,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.8439088914585782,
+     "c096_mraa_effective_loss_mean": 0.03650308810174465,
+     "c096_mraa_feature_grad_norm_mean": 0.0004283811584173236,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 2.1570763738054666e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0007898958269390285
+    },
+    {
+     "task": 18,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.020467017649207265,
+     "c096_mraa_absdiff_mean": 0.10738794421777129,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.897366596101025,
+     "c096_mraa_effective_loss_mean": 0.020467017649207265,
+     "c096_mraa_feature_grad_norm_mean": 0.0002247699234430911,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.0917064673776623e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.00042647094454910644
+    },
+    {
+     "task": 19,
+     "c096_mraa_batches": 80.0,
+     "c096_mraa_loss_mean": 0.022744367364794016,
+     "c096_mraa_absdiff_mean": 0.11662442423403263,
+     "c096_mraa_reference_classes": 25,
+     "c096_mraa_counterfactual_scale_mean": 1.949358868961792,
+     "c096_mraa_effective_loss_mean": 0.022744367364794016,
+     "c096_mraa_feature_grad_norm_mean": 0.00024018227395572467,
+     "c096_mraa_feature_grad_norm_per_sample_mean": 1.2002694313650864e-05,
+     "c096_mraa_feature_grad_norm_counterfactual_mean": 0.0004682014459030029
+    }
+   ]
+  }
+ }
+}

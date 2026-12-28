@@ -1,0 +1,6 @@
+candidate_id: C093
+candidate_sha: a951d35178dbac8d5bd0c2b079936d4b230e1f2d
+base_sha: 951d503c81e9c15eb8930eab2e484bed990d809b
+branch: ar/C093-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C093-10ep
+Kind: DABC (Dominance-Aware Block Clipping; Brain manual MR-20261228T092122Z-794da3 Candidate A)

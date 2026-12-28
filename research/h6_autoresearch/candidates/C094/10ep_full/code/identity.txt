@@ -1,0 +1,6 @@
+candidate_id: C094
+candidate_sha: f8a563fabb51919a4aec17421d7b8c1c7b3e5912
+base_sha: 951d503c81e9c15eb8930eab2e484bed990d809b
+branch: ar/C094-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C094-10ep
+Kind: MRAA (Memory-Referenced Angular Anchor; independent Candidate B in the same manual bundle)

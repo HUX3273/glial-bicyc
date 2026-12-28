@@ -1,0 +1,1082 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C094-impl.md b/research/h6_autoresearch/candidate_cards/C094-impl.md
+new file mode 100644
+index 00000000..56d5bc0a
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C094-impl.md
+@@ -0,0 +1,94 @@
++# C094 — MRAA: Memory-Referenced Angular Anchor (implementation card)
++
++- **cid**: C094
++- **variant_key**: B (`variant_worktrees[1]`)
++- **base**: `951d503c81e9c15eb8930eab2e484bed990d809b` (C074 TTFC + harness sync b54ff770)
++- **parent**: C074 (`3e2b536147e670a70c746673df5307fc30363518`)
++- **manual research**: `MR-20261228T092122Z-794da3` (binding)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++The P3 coverage shortfall has two distinct modes: immediate acquisition deficit (t19,
++t14) and post-training relative retention collapse (t13 immediate +2.4..+3.8 but terminal
++-2.0..-3.0; t8 similar). C094 targets the retention mode with a mechanism that is not a
++gradient-budget or clipping change (that is C093). The canonical readout classifies by
++`(u - m_c)^T P_c (u - m_c)` on L2-normalised features/means; because `P_c` is built with
++a `3 * diag_mean` ridge, it is close to identity and the readout is dominated by
++`2(1 - cos(u, m_c))`. Yet the only stability anchor on the shared feature tensor is the
++coordinate MSE `||D_g(z_new) - z_old||^2` through a freshly re-initialised distiller,
++which never references the stored old-class means whose geometry the readout evaluates
++(and dominates the shared feature gradient ~8-12:1 over routed CE/AC). A two-sided
++memory-referenced angular anchor that keeps the current model's cosine profile to all
++stored old-class means equal to the pre-task old-model profile on the current batch
++preserves the readout-relevant relation to stored memory without pinning raw
++coordinates.
++
++## Mathematical mechanism
++
++```
++u_new = normalize(z_new)            # z_new = features (gradient path)
++u_old = normalize(z_old)            # old_model(images), detached
++m_c   = normalize(mu_c)             # stored old-class means, detached
++s_new[i,c] = u_new_i . m_c,  s_old[i,c] = u_old_i . m_c
++L_MRAA = (1/(B*n_old)) * sum_{i,c} (s_new[i,c] - s_old[i,c])^2
++```
++
++With the near-isotropic precision of the deployed readout,
++`L_MRAA = (1/4) * mean_{i,c} (d_c(u_new_i) - d_c(u_old_i))^2` in the isotropic limit:
++the term penalises the drift of the readout distances of current-task samples to every
++stored old prototype relative to the old model. Positive-rescaling invariant
++(`normalize=True`), invariant to duplicating old-class means, zero iff
++`s_new == s_old`, gradient only through `z_new`, fixed unit weight
++`ANCHOR_WEIGHT = 1.0`, no task index / class count / protocol literal. Active only on
++LEBT-active tasks (`_distill_routed`), where stored old means exist.
++
++## Code changes
++
++- `src/approach/h6_c094_mraa.py` (new): `flag_enabled` (`GLIA_H6_C094=0` kill switch),
++  `memory_referenced_anchor` (validation, detached targets, cosine-profile MSE, stats).
++- `src/approach/bicyc_lebt.py`: import; `Appr._c094_mraa_term(t, z_new, z_old)` with
++  per-task stats accumulator and exception safety; call in `_distill_routed` after
++  `L_engram`; `kd = kd + _mraa_term`.
++- `src/approach/bicyc_lebt_apg.py`: task-end `h6_c094_mraa` telemetry event via
++  `_apg_emit` and accumulator reset in `post_train_process`.
++- `src/approach/h6_invariant_ops.py`: appended-last `use_mraa_anchor: bool = False`.
++- `src/approach/glia61/config.py`: enabled on the registered `H6-AR` entry (the
++  Controller runs `--h6-variant H6-AR`); `H6-AR-MRAA` kept as an identical alias and in
++  `candidate_h6_config_ids()`.
++- `src/approach/pgq_state.py`: `VARIANT_TO_MODE["H6-AR-MRAA"] = "qmc_gaussian_closure"`.
++- `tests/test_h6_c094_mraa.py`: 12 tests (flag gating, exact formula, zero condition,
++  gradient path, scaling invariance, class-count averaging, shape validation, config
++  identity, hook dispatch/stats/reset, inert without old classes, source wiring).
++
++## Manual research response
++
++- R1/R2: the two P3 failure modes are accepted as raw observations; C094 answers the
++  retention question ("which acquired task advantages must be preserved in later
++  training") with a memory-referenced angular anchor, not a gradient-enhancement or
++  RGC/SPTR scaling; acquisition is addressed by the independent C093 (DABC).
++- R3: acknowledged as C093's hypothesis; MRAA leaves clipping, loss weights, optimizer
++  and lr untouched.
++- R4: the user branch `candidate/H6-AR-DABC` belongs to C093; C094 is the independent
++  second candidate required by the dual-candidate contract. Baseline identity caveat
++  (`B0-H6WEIGHT` vs `Official-B0`) recorded, Controller-owned.
++- R5: base already includes b54ff770; server CPU tests/regression run; formal 10ep
++  seed0 P0/P3 is Controller-scheduled; no 30ep/200ep.
++
++## Verification summary
++
++- Local AST ok; server CPU (fresh dir `/tmp/h6_c093_task_c094_r1`, 7 payload files,
++  SHA256 mismatches 0, remote AST rc=0): `tests/test_h6_c094_mraa.py` 12/12 OK (rc=0);
++  15-module regression 108 tests, 107 pass, 1 pre-existing failure
++  `test_h6_ar_foundation::test_variant_registered_and_equal_to_clean_foundation`
++  reproduced on pristine base `951d503c`; remote dir removed. Logs:
++  `_evidence_C093/server_test_C094_r1.json`.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "The canonical readout is cosine-to-prototypes while the only stability anchor on the shared feature tensor is a coordinate MSE through a fresh distiller that never references stored old-class means; a two-sided memory-referenced angular anchor matching the current model's cosine profile to all stored old-class means against the pre-task profile preserves readout-relevant memory geometry and reduces relative retention collapse of acquired tasks without blocking acquisition.", "falsifier": "c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task (inert); or verified active MRAA telemetry (c094_mraa_batches > 0, c094_mraa_loss_sum > 0, c094_mraa_pairs > 0) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or retention cells t13/t8 and F_last fail to improve while aggregates move.", "activation_counts": ["apg", "lebt"], "effect_counters": {"c094_mraa_batches": 1.0, "c094_mraa_pairs": 1.0, "c094_mraa_loss_sum": 1e-09}} -->
++
++## Falsifier summary
++
++Inert (term never fires); active but non-binding at 10ep seed0 (any signed delta <= 0 or
++coverage below 8/10 / 16/20); wrong side (aggregates move but t13/t8 retention or F_last
++does not improve); over-constraint (immediate cells degrade); or 30ep/200ep gate failure
++after a 10ep pass. Formal Gate verdicts are Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C094/research_evidence.md b/research/h6_autoresearch/variants/C094/research_evidence.md
+new file mode 100644
+index 00000000..8fe35861
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C094/research_evidence.md
+@@ -0,0 +1,109 @@
++# C094 — MRAA research evidence
++
++## 1. Startup Read Manifest (actual reads this session)
++
++| Path / ref | Version / id | Category | Read | Use |
++|---|---|---|---|---|
++| `_claim_C093.json` (claim result + task JSON) | task `evolve_C093_01_b547ceac`, gen 1, base `951d503c81e9c15eb8930eab2e484bed990d809b`, snapshot `ms_b865bb58e9c04a67` | constraint | full | contract, gates, postmortem, manual_research |
++| `task.manual_research` | `MR-20261228T092122Z-794da3`, `binding: true` | user_requirements | full (3873 chars) | R1-R5 below |
++| `task.memory_freshness` | `stale=false`, frontier sha `614637f8...c949443` | constraint | full | snapshot freshness |
++| snapshot `RESEARCH_CONSTITUTION.md`, `H6_CURRENT_ARCHITECTURE.md` | ms_b865bb58e9c04a67 | constraint / navigation | full | immutable constraints, code map |
++| snapshot `RESEARCH_KNOWLEDGE.md`, `CANDIDATE_HISTORY.md`, `mechanism_fingerprints.json` | ms_b865bb58e9c04a67 | historical hypotheses | full / selective (C005, C051, C053, C060-C068, C073-C076, C081-C092) | dedup, failure boundaries |
++| snapshot `knowledge_archive/{C074,C089,C090,C091,C092}.md` | ms_b865bb58e9c04a67 | historical hypotheses | full | parent and recent failure analysis |
++| `autoresearch-lifecycle/verify/{dfd61c3e5a77,0ebde93260a2,909cf745dcc3,ad5b29e22730}/result.json` + `evidence/C09{1,2}/10ep/mechanism_diagnostics/diag_counts.json` | local Controller verify/evidence | raw evidence | full for matrices/diag summaries | thin cells, activation counters |
++| `_rgcapg_brain_export_wt/.../C089/10ep_full/telemetry/P3/seed0/diag/{apg,lebt,pgq_eval}_s0.jsonl` | export worktree | raw evidence | aggregated/sampled | feature-gradient probes (`grad_cls_norm_before` ~0.01 vs `grad_distill_norm_before` ~0.08-0.12), private/shared norms, per-class accuracy |
++| worktree base `951d503c` `src/approach/{bicyc.py,bicyc_apg.py,bicyc_lebt.py,bicyc_lebt_apg.py,lebt_controller.py,h6_invariant_ops.py,glia61/config.py,pgq_state.py}` | base `951d503c` (src identical to C074 `3e2b5361`) | source | selective sections | readout arithmetic (`eval`, `shrink_cov`, `norm_cov`), `_distill_routed`, `post_train_process`, config |
++| worktree base `fsccl74/{run_h6_reset.py,run_b0_official.py}` | base `951d503c` | source | selective | active hyperparameters, B0 arms |
++| `_dabc_inspect/repo.git` branch `dabc` (`candidate/H6-AR-DABC` `a09a261b`) | read-only temp bare repo | manual deliverable | taskbook + diffs | C093 only; confirms independence of C094 |
++
++Missing / not read: `task.agent_feedback` null; live memory file not read separately
++(snapshot fresh); C091/C092 raw telemetry JSONL not present locally; C089/C090 P0 telemetry
++not scanned; full C074 30ep/200ep evidence only via knowledge archive summary.
++
++## 2. Source locations (base `951d503c`)
++
++- `src/approach/bicyc.py:682-745`: canonical eval readout — `features`/`means` are L2
++  normalised when `is_normalization`, distance is `(u - m_c)^T covs_inverted[c] (u - m_c)`;
++  TTFC branch averages the quadratic form over two views.
++- `src/approach/bicyc.py:363-365,747-761`: `covs[i] = sym(shrink_cov(covs[i], 3))`,
++  `covs = norm_cov(covs)`, `covs_inverted = inv(covs)`; `shrink_cov(cov, 3) = cov +
++  3*diag_mean*I + 1e-8 I`; `norm_cov` divides by `sqrt(diag_i diag_j)`. Because the ridge
++  `3*diag_mean*I` dominates, the precision is close to identity and the readout is
++  dominated by `2(1 - cos(u, m_c))`; the cosine profile to stored means is the leading
++  discriminant.
++- `src/approach/bicyc_lebt.py:1024-1224`: `_distill_routed` — `z_old = old_model(images)`
++  under `no_grad`; `z_new = features` (identity-view `features_kd`); `L_new2old` through
++  `D_g`; `L_old2new` through `A_g`; cycles/pair/engram; `kd = lam_bi*(...)` returned as
++  `base_loss + kd, kd`.
++- `src/approach/bicyc_lebt.py:573-636`: pre-LEBT `distill_bidirectional` path (official
++  BiCyc), never reaches `_distill_routed`.
++- `src/approach/bicyc_apg.py:921-952`: training loop calls
++  `distill_bidirectional(..., features=features_kd, ...)`; `total_loss.backward()` at
++  970; `clip_grad_norm_(flat_params, 1.0)` at 978.
++- `src/approach/glia61/config.py:354-362`: `H6-AR` entry; `stage_config.json:16`
++  `candidate_variant: "H6-AR"`.
++- `fsccl74/run_h6_reset.py:405-440`: active argv (`--lambda-bi 2.95`, `--lambda-cycle 2.0`,
++  `--pair-preserve --lambda-pair 0.05`, `--batch-size 256`, `--lr 0.1`, `--weight-decay
++  5e-4`, `--alpha 1.0 --beta 1.0`, `--normalize --rotation`).
++
++## 3. Historical evidence and mechanism-level dedup
++
++Recent failures (all 10ep seed0, six deltas positive where noted):
++- C074 TTFC (parent, readout two-view): 10ep pass (P0 8/10, P3 16/20), 30ep fail (P0 d_F_last
++  -0.23, cov 7/10; P3 14/20), 200ep fail (P0 d_A_last -0.16, cov 6/10; P3 9-10/20).
++- C089 RGC-APG: P3 15/20; C090 SPTR: P3 14/20; C091 FSOR: P0 9/10, P3 14/20 (active:
++  `c091_ov_before_mean` 0.948/0.973, `c091_md_delta_mean` 0.0879/0.1011); C092 CMG: P0
++  8/10, P3 14/20 (active: `c092_cmg_violation_frac` 0.937/0.978, `c092_cmg_hinge_mean`
++  0.341/0.489).
++- P3 thin cells across C074/C089-C092: t19 diagonal = terminal (-2.2..-3.2), t13 immediate
++  +2.4..+3.8 but terminal -2.0..-3.0, t14 immediate -3.8..-4.4 with partial recovery, t8
++  immediate +2.4..+3.4 but terminal -0.8..-3.2.
++
++Mechanism-level distinction of MRAA (7-field check against the closest prior work):
++- C020/C021/C022/C023 changed the *D-direction target* (posterior/angular/decision space)
++  of `L_new2old` through `D_g`; MRAA is a direct loss on the shared feature tensor
++  `z_new` that references the stored old-class means and does not pass through `D_g`.
++- C081 SPMA changed the metric of the coordinate anchor to `P_D`; C083 DSR released a
++  subspace of `P_D`; C091 FSOR changed the `ov_old` support; all are operator/mask edits
++  inside `L_new2old`. MRAA leaves `D_g`, `P_D`, `M_D` untouched.
++- C092 CMG added a one-sided hinge `relu(d_own - d_old_min)` pushing current-task
++  features away from old prototypes; MRAA is a two-sided *profile preservation* matching
++  the old model's cosine-to-all-old-prototypes profile, not a competition margin, and
++  does not need per-class centroids or `covs_inverted`.
++- C051 SRWA re-weighted the coordinate `L_new2old` per sample by old-support cosine; MRAA
++  is an additive angular-profile term whose gradient direction is the cosine-profile
++  residual, not a scalar reweighting of coordinate MSE.
++- C065 FGC projected the KD feature gradient away from the CE gradient (PCGrad); MRAA
++  changes the stability objective itself (relational geometry) and adds no projection.
++- C063 parameter-space anchor / C064 within-task KD time ramp / C005-C057 boundary
++  optimizer continuity: different objects (parameters / schedule / adapter optimizer).
++- C060 VMWB and C076 VMMP changed prototype birth/view representation; C074 TTFC changed
++  the readout; MRAA changes the training-time anchor geometry.
++- C093 DABC (this round's sibling) changes gradient-clipping budget allocation; MRAA
++  changes the anchor loss and does not touch clipping, optimizer or lr.
++
++## 4. MRAA implementation evidence (this round)
++
++- Files: `src/approach/h6_c094_mraa.py` (new), `src/approach/bicyc_lebt.py` (import,
++  `_c094_mraa_term`, call in `_distill_routed`, `kd = kd + _mraa_term`),
++  `src/approach/bicyc_lebt_apg.py` (`h6_c094_mraa` task-end emit),
++  `src/approach/h6_invariant_ops.py` (`use_mraa_anchor: bool = False`),
++  `src/approach/glia61/config.py` (`H6-AR` flag + `H6-AR-MRAA` alias + ids),
++  `src/approach/pgq_state.py` (`VARIANT_TO_MODE`), `tests/test_h6_c094_mraa.py` (new).
++- Local + server CPU verification: 12/12 new tests OK (rc=0); 15-module regression 108
++  tests, 107 pass, 1 pre-existing failure
++  `test_h6_ar_foundation::test_variant_registered_and_equal_to_clean_foundation`
++  reproduced on pristine base `951d503c` on local and server; payload SHA256 mismatches 0
++  (7 files), remote AST rc=0, remote dir `/tmp/h6_c093_task_c094_r1` removed. Logs:
++  `_evidence_C093/server_test_C094_r1.json`.
++
++## 5. Manual research requirements — response (see spec §9 for detail)
++
++- R1/R2: MRAA answers the retention question (protect acquired task advantages in later
++  training) with a non-gradient-budget mechanism; acquisition is addressed by C093 (DABC).
++- R3: acknowledged as C093's hypothesis; MRAA does not touch clipping/loss weights/
++  optimizer/lr and is not a second gradient-enhancement scheme.
++- R4: user branch is C093 only; MRAA is the independent second candidate required by the
++  dual-candidate contract and the manual requirement's second question.
++- R5: base already includes b54ff770; server CPU tests/regression run; formal 10ep is
++  Controller-scheduled; no 30ep/200ep.
+diff --git a/research/h6_autoresearch/variants/C094/research_pseudocode.md b/research/h6_autoresearch/variants/C094/research_pseudocode.md
+new file mode 100644
+index 00000000..9e38c1c4
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C094/research_pseudocode.md
+@@ -0,0 +1,132 @@
++# C094 — MRAA statement-level pseudocode
++
++## 1. Module helpers (`src/approach/h6_c094_mraa.py`)
++
++```
++ENV_FLAG = "GLIA_H6_C094"
++ANCHOR_WEIGHT = 1.0
++
++FUNCTION flag_enabled(cfg):
++    IF os.environ.get(ENV_FLAG, "") == "0": RETURN False
++    RETURN bool(getattr(cfg, "use_mraa_anchor", False))
++
++FUNCTION memory_referenced_anchor(z_new, z_old, old_means, normalize, weight=ANCHOR_WEIGHT):
++    # shapes: z_new [B,S], z_old [B,S], old_means [C,S]
++    IF any input not 2-D: RAISE ValueError
++    IF z_new.shape != z_old.shape: RAISE ValueError
++    IF old_means.shape[1] != z_new.shape[1]: RAISE ValueError
++    IF old_means.shape[0] < 1 or z_new.shape[0] < 1: RAISE ValueError
++
++    target_old = z_old.detach().to(device=z_new.device, dtype=z_new.dtype)
++    means      = old_means.detach().to(device=z_new.device, dtype=z_new.dtype)
++
++    IF normalize:
++        u_new   = F.normalize(z_new, p=2, dim=-1, eps=1e-12)      # gradient path
++        u_old   = F.normalize(target_old, p=2, dim=-1, eps=1e-12)
++        u_means = F.normalize(means, p=2, dim=-1, eps=1e-12)
++    ELSE:
++        u_new, u_old, u_means = z_new, target_old, means
++
++    s_new = u_new @ u_means.t()                  # [B, C], differentiable
++    WITH no_grad:
++        s_old = u_old @ u_means.t()              # [B, C], detached target
++    diff = s_new - s_old
++    loss_raw = diff.pow(2).mean()                # mean over B*C pairs
++    loss = weight * loss_raw
++    WITH no_grad:
++        stats = {mraa_samples: B, mraa_classes: C, mraa_pairs: B*C,
++                 mraa_loss: loss_raw, mraa_absdiff_mean: mean(|diff|),
++                 mraa_absdiff_max: max(|diff|)}
++    RETURN loss, stats
++```
++
++## 2. Training hook (`bicyc_lebt.Appr._c094_mraa_term`)
++
++```
++FUNCTION _c094_mraa_term(self, t, z_new, z_old):
++    hooks = getattr(self, "_h6_hooks", None)
++    cfg   = getattr(hooks, "cfg", None) if hooks is not None else None
++    IF NOT h6_c094_mraa.flag_enabled(cfg): RETURN None
++    means = getattr(self, "means", None)
++    IF means is None or means.shape[0] < 1: RETURN None
++
++    IF getattr(self, "_c094_task", None) != int(t):
++        self._c094_task = int(t)
++        self._c094_stats = {c094_mraa_batches: 0.0, c094_mraa_samples: 0.0,
++                            c094_mraa_pairs: 0.0, c094_mraa_loss_sum: 0.0,
++                            c094_mraa_absdiff_sum: 0.0, c094_mraa_absdiff_max: 0.0,
++                            c094_mraa_active: 1.0}
++
++    TRY:
++        loss, st = h6_c094_mraa.memory_referenced_anchor(
++            z_new, z_old, means, bool(self.is_normalization),
++            weight=h6_c094_mraa.ANCHOR_WEIGHT)
++    EXCEPT Exception: print skip; RETURN None
++    IF loss is None OR NOT torch.isfinite(loss): RETURN None
++
++    acc = self._c094_stats
++    acc[c094_mraa_batches]     += 1
++    acc[c094_mraa_samples]     += st.mraa_samples
++    acc[c094_mraa_pairs]       += st.mraa_pairs
++    acc[c094_mraa_loss_sum]    += st.mraa_loss
++    acc[c094_mraa_absdiff_sum] += st.mraa_absdiff_mean
++    acc[c094_mraa_absdiff_max]  = max(acc[c094_mraa_absdiff_max], st.mraa_absdiff_max)
++    RETURN loss
++```
++
++## 3. Loss integration inside `bicyc_lebt.Appr._distill_routed`
++
++```
++# at top of _distill_routed (LEBT-active, t > 0, ctl.P_A is not None):
++WITH no_grad:
++    z_old = self.old_model(images)
++...
++z_new = features                      # identity-view backbone feature tensor
++...
++L_new2old = ...                       # parent coordinate anchor through D_g (unchanged)
++L_old2new = ...                       # parent adapter objective (unchanged)
++... L_cycle_new, L_cycle_old, L_pair, L_engram (unchanged) ...
++_mraa_term = None
++_mraa_fn = getattr(self, "_c094_mraa_term", None)
++IF _mraa_fn is not None:
++    _mraa_term = _mraa_fn(t, z_new, z_old)
++lam_bi = float(self.lambda_bi) * (task/bh/frac scale)        # unchanged
++kd = lam_bi * (L_new2old + L_old2new)
++   + lambda_cycle * (L_cycle_new + L_cycle_old)
++   + lambda_pair * L_pair
++IF L_tctc_geom is not None: kd += tctc_geom * L_tctc_geom
++IF L_engram   is not None: kd += ecaf_leng * L_engram
++IF _mraa_term is not None: kd = kd + _mraa_term              # NEW (fixed weight 1.0)
++RETURN base_loss + kd, kd
++```
++
++Pre-LEBT tasks take `_distill_bidirectional_raw -> super().distill_bidirectional`
++(official BiCyc) and never reach `_distill_routed`; MRAA is therefore active only on
++LEBT-active tasks (t >= LEBT onset), which is where the P3 thin cells live.
++
++## 4. Task-end telemetry (`bicyc_lebt_apg.Appr.post_train_process`)
++
++```
++_mraa_st = getattr(self, "_c094_stats", None)
++IF _mraa_st and _mraa_st.c094_mraa_batches > 0:
++    TRY:
++        rec = {event: "h6_c094_mraa", phase: "task_end", task: int(t)}
++        rec.update(_mraa_st)
++        nb = max(_mraa_st.c094_mraa_batches, 1)
++        rec.c094_mraa_loss_mean    = _mraa_st.c094_mraa_loss_sum    / nb
++        rec.c094_mraa_absdiff_mean = _mraa_st.c094_mraa_absdiff_sum / nb
++        self._apg_emit(rec)                  # written to apg diag JSONL
++        print("[c094-mraa] task ...")
++    EXCEPT: print skip
++    self._c094_stats = None
++```
++
++## 5. Config registration
++
++```
++table["H6-AR"] = dict(..., use_mraa_anchor=True)        # Controller variant
++table["H6-AR-MRAA"] = dict(table["H6-AR"])              # identical alias
++VARIANT_TO_MODE["H6-AR-MRAA"] = "qmc_gaussian_closure"
++candidate_h6_config_ids() includes "H6-AR-MRAA"
++H6InvariantConfig.use_mraa_anchor: bool = False         # appended last
++```
+diff --git a/research/h6_autoresearch/variants/C094/research_spec.md b/research/h6_autoresearch/variants/C094/research_spec.md
+new file mode 100644
+index 00000000..3b7349c8
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C094/research_spec.md
+@@ -0,0 +1,191 @@
++# C094 — MRAA: Memory-Referenced Angular Anchor (research spec)
++
++- **Candidate**: C094 (variant B, `variant_worktrees[1]`)
++- **Parent**: C074 H6-AR (`3e2b536147e670a70c746673df5307fc30363518`), worktree base
++  `951d503c81e9c15eb8930eab2e484bed990d809b` (C074 + Executor harness sync b54ff770)
++- **Task**: `evolve_C093_01_b547ceac` (failed reference C092, sibling C091)
++- **Manual research**: `MR-20261228T092122Z-794da3` (`binding: true`)
++- **Status**: IMPLEMENTATION_READY (engineering only; formal experiments are Controller-owned)
++
++## 1. Problem and raw observation
++
++The P3 coverage shortfall recurs on the same cells (t8, t13, t14, t19) across C074 and
++C089-C092, with two distinct failure modes:
++
++- **Immediate acquisition deficit** (P3 t19 diagonal = terminal, -3.0; t14 immediate
++  -3.8..-4.4 with partial recovery).
++- **Relative retention collapse** (P3 t13: immediate +2.4..+3.8 but terminal
++  -2.0..-3.0; C074 drops 9.8 -> 7.4 while B0 rises 7.0 -> 10.0).
++
++C093 (DABC) answers the acquisition/shared-update-budget side. C094 answers the
++**retention question**: which acquired task advantages are lost during subsequent
++training, and can a mechanism protect them without being another gradient-budget scheme?
++
++Source facts on the parent (base `951d503c`, `src/approach` identical to C074):
++
++- The canonical readout (`bicyc.Appr.eval`, TTFC branch) classifies a query by
++  `d_c(u) = (u - m_c)^T P_c (u - m_c)` with `u = normalize(f(x))`,
++  `m_c = normalize(mu_c)`, `P_c = covs_inverted[c]`; i.e. it consumes the *angular*
++  relation between a feature and every stored class mean.
++- `P_c` is built from `shrink_cov(cov, 3)` (ridge `3 * diag_mean * I`) then `norm_cov`
++  (correlation) then inverse; the ridge dominates, so `P_c` is close to identity and
++  `d_c(u) = 2(1 - cos(u, m_c)) + O(off-diagonal correlation)`. The readout is
++  essentially a cosine-to-prototypes rule; the cosine profile to stored means is the
++  leading discriminant.
++- During LEBT-active training (`bicyc_lebt._distill_routed`), the only stability force
++  on the shared feature tensor `z_new` is the coordinate MSE anchor
++  `L_new2old = ||D_g(z_new) - z_old||^2` through a freshly re-initialised distiller
++  `D_g`, weighted `lambda_bi = 2.95` (times task/budget scale). Nothing in the objective
++  references the stored old-class memory `means[:n_old]` whose geometry the readout
++  evaluates; and at the feature tensor the KD anchor gradient is ~8-12x the routed
++  CE/AC gradient (C089 P3 APG probes), so it dominates the shared update without
++  constraining the readout-relevant relation.
++
++## 2. Core scientific hypothesis
++
++Retention of an acquired task's advantage is governed by how the shared feature map's
++*angular relation to the stored old-class memory* evolves on new-task data. The current
++coordinate anchor protects raw coordinates through an un-trained distiller Jacobian and
++never references the stored prototypes; it therefore both over-pins coordinates that the
++readout ignores and under-specifies the cosine profile the readout consumes. A two-sided
++**memory-referenced angular anchor** that matches the new model's cosine profile to all
++stored old-class means against the pre-task (old-model) profile on the current batch
++should preserve the readout-relevant memory geometry during later training, reducing
++the relative retention collapse of acquired tasks (t13/t8, F_last) without blocking
++new-task acquisition through coordinate pinning. It is not a gradient-budget or clipping
++mechanism (that is C093) and not a transport/readout/operator edit.
++
++## 3. Mathematical derivation
++
++At a LEBT-active training batch (task t, old-class means `mu_c`, c = 1..n_old, stored in
++the old frame; `z_old = old_model(images)` in the same frame, detached):
++
++    u_new = normalize(z_new)            (z_new = features, gradient flows)
++    u_old = normalize(z_old)            (detached target)
++    m_c   = normalize(mu_c)             (detached stored old means)
++
++    s_new[i, c] = u_new_i . m_c,   s_old[i, c] = u_old_i . m_c
++
++    L_MRAA = (1 / (B * n_old)) * sum_{i,c} (s_new[i, c] - s_old[i, c])^2
++
++Properties:
++
++- **Readout link**: with the near-isotropic precision of the deployed readout,
++  `d_c(u) = 2 - 2 s_c(u) + O(correlation)`, so
++  `L_MRAA = (1/4) * mean_{i,c} (d_c(u_new_i) - d_c(u_old_i))^2` in that limit: the term
++  penalises exactly the drift of the readout distances of current-task samples to every
++  stored old prototype, relative to the old model.
++- **Scale invariance**: replacing `z_new -> a z_new` (a > 0) and `mu_c -> b mu_c` (b > 0)
++  leaves all cosines and `L_MRAA` unchanged (the readout also normalises). With
++  `normalize=False` the raw inner products are matched (the code follows
++  `self.is_normalization`, which is True for H6-AR).
++- **Class-count averaging**: averaging over `(i, c)` makes the loss invariant to
++  duplicating the old-class set and independent of `n_old`; no class-count or protocol
++  literal enters.
++- **Zero condition**: `L_MRAA = 0` iff `s_new == s_old` on the batch (in particular when
++  `z_new == z_old`).
++- **Gradient path**: targets `z_old` and `mu_c` are detached; the gradient flows only
++  through `z_new` (shared backbone), with a fixed unit weight `ANCHOR_WEIGHT = 1.0`.
++- **No-op**: flag off, or no stored old classes, or non-finite loss -> term absent;
++  `_distill_routed` is the only call site (LEBT-active tasks), so pre-LEBT tasks are
++  untouched.
++
++## 4. Mechanism path and code mapping
++
++| File | Change |
++|---|---|
++| `src/approach/h6_c094_mraa.py` (new) | `flag_enabled` (`GLIA_H6_C094=0` kill switch), `memory_referenced_anchor(z_new, z_old, old_means, normalize, weight)` returning `(loss, stats)` with input validation and finite telemetry |
++| `src/approach/bicyc_lebt.py` | import `h6_c094_mraa`; new `Appr._c094_mraa_term(t, z_new, z_old)` (flag + old-class guard, per-task stats accumulation, exception-safe); called once in `_distill_routed` after `L_engram`; `kd = kd + _mraa_term` before `return base_loss + kd, kd` |
++| `src/approach/bicyc_lebt_apg.py` | `post_train_process` flushes one `h6_c094_mraa` event per task (`c094_mraa_batches/samples/pairs/loss_sum/absdiff_sum/absdiff_max/active`, `c094_mraa_loss_mean`, `c094_mraa_absdiff_mean`) via `_apg_emit`; resets the accumulator |
++| `src/approach/h6_invariant_ops.py` | appended-last `H6InvariantConfig.use_mraa_anchor: bool = False` |
++| `src/approach/glia61/config.py` | `use_mraa_anchor=True` on the registered `H6-AR` entry (the Controller runs `--h6-variant H6-AR`); `H6-AR-MRAA` kept as an identical alias and in `candidate_h6_config_ids()` |
++| `src/approach/pgq_state.py` | `VARIANT_TO_MODE["H6-AR-MRAA"] = "qmc_gaussian_closure"` |
++| `tests/test_h6_c094_mraa.py` | 12 tests: flag gating, exact formula, zero condition, gradient path, scaling invariance, class-count averaging, shape validation, config identity, hook dispatch/stats/reset, inert without old classes, source wiring |
++
++## 5. Invariants
++
++- Flag off: `_c094_mraa_term` returns None before touching any tensor; loss is
++  bit-identical to the parent.
++- Targets (`z_old`, `old_means`) are detached; only `z_new` receives gradient.
++- `ANCHOR_WEIGHT = 1.0` fixed a priori (not tuned); no task index, task-position branch,
++  protocol literal, class count or future information.
++- The auxiliary term can never kill training: exceptions are caught and printed; a
++  non-finite loss is skipped.
++- Telemetry is emitted only on LEBT-active tasks with at least one traced batch.
++
++## 6. Verification contract (implemented in `tests/test_h6_c094_mraa.py`)
++
++- V1 flag gating and `GLIA_H6_C094=0` kill switch.
++- V2 exact cosine-profile formula and stats (`samples/classes/pairs/loss/absdiff`).
++- V3 zero loss and zero absdiff when `z_new == z_old`.
++- V4 gradient flows only through `z_new` (finite, non-zero); `z_old`/`old_means` grads None.
++- V5 positive rescaling invariance under `normalize=True` (contrast with raw mode).
++- V6 invariance to duplicating the old-class means (class-count averaging).
++- V7 shape validation raises on mismatched sample/feature dims or empty old means.
++- V8 config: `H6-AR` carries `use_mraa_anchor=True`; `H6-AR-MRAA` identical; pgq
++  mapping; quadrature validator resolves both.
++- V9 hook returns None when flag off; inert without stored old classes.
++- V10 hook accumulates per-batch stats and resets on task change.
++- V11 source dispatch: `_distill_routed` calls `_c094_mraa_term(t, z_new, z_old)` and
++  adds `_mraa_term` to `kd`; `bicyc_lebt_apg` emits the `h6_c094_mraa` event.
++- V12 legacy/parent path untouched when the flag is off.
++
++## 7. Falsification / failure conditions
++
++- **Inert**: `c094_mraa_batches == 0` or `c094_mraa_loss_sum == 0` on every cell/task.
++- **Active but non-binding at 10ep seed0**: `c094_mraa_batches > 0` and
++  `c094_mraa_loss_sum > 0` on all cells yet any of the six signed deltas <= 0 or
++  terminal coverage < 8/10 (P0) / < 16/20 (P3).
++- **Wrong side**: if the term helps only acquisition cells and not the relative
++  retention cells (t13/t8, F_last), the retention hypothesis is not supported even if
++  aggregates move.
++- **Over-constraint**: if preservation of the old cosine profile blocks new-task
++  separation and degrades immediate/diagonal cells, the anchor dose is harmful.
++- **Long horizon**: 10ep pass does not establish 30ep/200ep (C074 passed 10ep and failed
++  both); those verdicts are Controller-owned.
++
++## 8. Experiment plan (Controller-owned; Worker runs no GPU training)
++
++1. 10ep seed0 P0/P3 vs matched B0-H6WEIGHT, `v3_strict`: six signed deltas strictly > 0
++   and terminal coverage >= 8/10 (P0), >= 16/20 (P3).
++2. Read first: `h6_c094_mraa` telemetry (`c094_mraa_loss_mean`, `c094_mraa_absdiff_mean`
++   per task; activation counters); per-task acc_tag matrices with diagonal vs terminal
++   decomposition on t8/t13/t14/t19; F_last.
++3. Only if 10ep passes: 30ep seed0 confirmation, then 200ep seeds [0,1] per
++   `stage_config.json` / `task.gates`. No extra seeds, budgets or Worker GPU runs.
++
++## 9. Manual research requirements — item-by-item response
++
++- **R1 (two distinct failure modes: immediate acquisition vs post-training relative
++  retention collapse)**: accepted as the motivating observation. C094 addresses the
++  retention mode (t13-type relative collapse) with a mechanism that is not a
++  gradient-enhancement scheme; the acquisition mode is addressed by C093 (DABC).
++- **R2 (next algorithm must answer both questions; not just scale RGC/SPTR)**:
++  C094 answers "which acquired task advantages must be preserved in later training":
++  the current model's angular relation to every stored old-class prototype on
++  current-task data is anchored to the pre-task profile. Neither RGC nor SPTR is
++  touched.
++- **R3 (shared/private clipping coupling; DABC rule)**: acknowledged as the C093
++  hypothesis; C094 does not alter clipping, losses' weights, optimizer or lr and does
++  not duplicate DABC; the two candidates are separate worktrees and separate mechanisms.
++- **R4 (user branch `candidate/H6-AR-DABC` HEAD `a09a261b`)**: the branch belongs to
++  C093; C094 is an independent hypothesis required by the dual-candidate contract and
++  the manual requirement's second question, not a re-implementation of DABC. Baseline
++  identity (`B0-H6WEIGHT` vs `Official-B0`) is Controller-owned and recorded, not
++  altered.
++- **R5 (execution order; no 30/200)**: base already includes b54ff770; server CPU
++  verification ran the 12 MRAA tests (12/12) and 15-module regression (108 tests, 107
++  pass + 1 pre-existing foundation-config failure reproduced on pristine base); formal
++  10ep is Controller-scheduled; no 30ep/200ep is authorized here.
++
++## 10. Candidate card body
++
++C094 = MRAA: memory-referenced angular anchor. The canonical readout is cosine-to-
++prototype; the parent's only stability anchor on the shared feature tensor is a
++coordinate MSE through a fresh distiller that never references the stored old-class
++memory. MRAA adds a two-sided MSE between the current model's cosine profile and the
++old model's cosine profile against all stored old-class means on the current batch,
++with detached targets, unit weight, flag-gated on LEBT-active tasks. It preserves the
++readout-relevant relation of features to stored memory, is scale- and class-count-
++invariant, and is independent from C093 (DABC), which reallocates the gradient-clip
++budget instead of changing the anchor geometry.
+diff --git a/research/h6_autoresearch/variants/C094/scientific_fields.json b/research/h6_autoresearch/variants/C094/scientific_fields.json
+new file mode 100644
+index 00000000..24e79715
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C094/scientific_fields.json
+@@ -0,0 +1,41 @@
++{
++  "candidate_id": "C094",
++  "scientific_hypothesis": "Retention of an acquired task's advantage in H6-AR is governed by how the shared feature map's angular relation to the stored old-class memory evolves on new-task data. The canonical readout is cosine-to-prototypes (precision matrices are ridge-dominated and close to identity), but the parent's only training-time stability anchor on the shared feature tensor is a coordinate MSE through a freshly re-initialised distiller that never references the stored old-class means. A two-sided memory-referenced angular anchor - matching the new model's cosine profile to all stored old-class means against the pre-task (old-model) profile on the current batch, with detached targets and unit weight - preserves the readout-relevant relation to stored memory during later training, reducing relative retention collapse of acquired tasks (t13/t8, F_last) without the coordinate pinning that blocks acquisition.",
++  "mathematical_derivation": "Let z_new = f_t(x) be the shared feature tensor (gradient path), z_old = f_{t-1}(x) the frozen pre-task features (detached), and mu_c (c = 1..n_old) the stored old-class means (old frame, detached). With u_new = normalize(z_new), u_old = normalize(z_old), m_c = normalize(mu_c): s_new[i,c] = u_new_i . m_c, s_old[i,c] = u_old_i . m_c, L_MRAA = (1/(B*n_old)) * sum_{i,c} (s_new[i,c] - s_old[i,c])^2. Since the deployed readout uses d_c(u) = (u - m_c)^T P_c (u - m_c) with P_c = inv(norm_cov(sym(cov + 3*diag_mean*I + 1e-8 I))) close to identity (ridge 3*diag_mean dominates), d_c(u) = 2 - 2 s_c(u) + O(correlation), so in that limit L_MRAA = (1/4) * mean_{i,c} (d_c(u_new_i) - d_c(u_old_i))^2: it penalises exactly the drift of readout distances of current-task samples to every stored old prototype relative to the old model. Properties: invariant to positive rescaling of features and means (normalize=True); invariant to duplicating old-class means (averaging over c); zero iff s_new == s_old (in particular when z_new == z_old); gradient flows only through z_new (targets detached); fixed unit weight ANCHOR_WEIGHT = 1.0; active only on LEBT-active tasks where stored old means exist.",
++  "mechanism_design": "New module src/approach/h6_c094_mraa.py implements flag_enabled (env GLIA_H6_C094=0 kill switch) and memory_referenced_anchor(z_new, z_old, old_means, normalize, weight=1.0) returning (loss, stats) with shape validation, detached targets, exact cosine-profile MSE and finite telemetry. src/approach/bicyc_lebt.py imports the module, adds Appr._c094_mraa_term(t, z_new, z_old) (flag and stored-class guards, per-task stats accumulator with exception safety) and calls it once in _distill_routed after L_engram, adding _mraa_term to kd before returning base_loss + kd, kd. src/approach/bicyc_lebt_apg.py post_train_process flushes one h6_c094_mraa telemetry event per task (c094_mraa_batches/samples/pairs/loss_sum/absdiff_sum/absdiff_max/active, c094_mraa_loss_mean, c094_mraa_absdiff_mean) via _apg_emit and resets the accumulator. Config: H6InvariantConfig gains appended-last use_mraa_anchor=False; glia61/config.py enables it on the registered H6-AR entry (the Controller runs --h6-variant H6-AR) and keeps H6-AR-MRAA as an identical alias; pgq_state VARIANT_TO_MODE registers H6-AR-MRAA. No clipping, optimizer, learning rate, transport, mask, readout or protected file is changed.",
++  "predicted_effects": {
++    "P0": "On P0 (10 tasks x 10 classes, 5 LEBT-active tasks, lambda_bi=2.95), MRAA adds a readout-aligned retention gradient on the shared backbone; predicted small positive effect on F_last and on relative retention cells, with six signed deltas remaining positive and P0 coverage >= 8/10; risk is over-constraint if the old cosine profile blocks separation of new classes (watch diagonal/immediate cells).",
++    "P3": "On P3 (20 tasks x 5 classes, 15 LEBT-active tasks), the t13-type cells show immediate advantage (+2.4..+3.8) followed by relative terminal loss (-2.0..-3.0) while the parent's coordinate anchor dominates the shared feature gradient ~8-12:1; predicted MRAA reduces the drift of readout distances to stored prototypes during tasks 14-19 (lower c094_mraa_absdiff_mean across tasks) and lifts relative retention cells (t13/t8) and F_last toward >= 16/20 terminal coverage with six positive signed deltas; predicted little change on the t19 acquisition cell, which is the acquisition-side mechanism's job (C093).",
++    "long_horizon": "The term is scale-free, class-count-averaged and task-index-free, so its meaning is stable across protocols and budgets; at 30ep/200ep the stored old-class set grows and the same angular-profile preservation applies to every boundary. Long-horizon expectation: slower accumulation of readout-relevant feature drift relative to stored memory, supporting coverage stability; 10ep pass is not treated as 30ep/200ep evidence (C074 passed 10ep and failed both)."
++  },
++  "falsification_conditions": [
++    "Inert: c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task/cell (MRAA never fires).",
++    "Active but non-binding at 10ep seed0: c094_mraa_batches > 0 and c094_mraa_loss_sum > 0 on all cells yet any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).",
++    "Wrong side: active term improves only aggregate or acquisition cells but does not improve the relative retention cells (t13/t8) or F_last, so the retention hypothesis is not supported.",
++    "Over-constraint: active term preserves the old cosine profile so strongly that new-task separation degrades (immediate/diagonal cells fall, coverage drops).",
++    "Long-horizon falsification: 10ep pass followed by 30ep seed0 or 200ep seeds [0,1] gate failure (single-seed 10ep is screening only)."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Preserving the current model's cosine similarity profile to all stored old-class means against the pre-task old-model profile on the current batch (memory-referenced angular anchor, unit weight, detached targets) protects the readout-relevant relation of features to stored memory during later training and reduces relative retention collapse of acquired tasks without blocking acquisition.",
++    "falsifier": "c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task (inert); or verified active MRAA telemetry (c094_mraa_batches > 0, c094_mraa_loss_sum > 0, c094_mraa_pairs > 0) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or retention cells t13/t8 and F_last fail to improve while aggregates move.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {
++      "c094_mraa_batches": 1.0,
++      "c094_mraa_pairs": 1.0,
++      "c094_mraa_loss_sum": 1e-09
++    }
++  },
++  "predicted_observables": {
++    "telemetry": [
++      "h6_c094_mraa per task: c094_mraa_batches, c094_mraa_samples, c094_mraa_pairs, c094_mraa_loss_sum, c094_mraa_absdiff_sum, c094_mraa_absdiff_max, c094_mraa_loss_mean, c094_mraa_absdiff_mean"
++    ],
++    "canonical_metrics": [
++      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched B0-H6WEIGHT",
++      "per-task terminal delta vector and terminal coverage P0 / P3",
++      "diagonal (immediate) vs terminal decomposition on t8/t13/t14/t19"
++    ]
++  }
++}
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..7fd8df83 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -59,6 +59,7 @@ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
+ from approach import h6_affine_support
++from approach import h6_c094_mraa
+ from approach import r358_diag
+ from approach import r359_state
+ from approach.apg_geometry import route_gradient
+@@ -1021,6 +1022,57 @@ class Appr(OfficialAppr):
+     # ------------------------------------------------------------------------
+     # Routed implementations (verbatim from code_v1, only names changed)
+     # ------------------------------------------------------------------------
++    # ------------------------------------------------------------------------
++    # C094 MRAA: memory-referenced angular anchor on the shared feature tensor
++    # ------------------------------------------------------------------------
++    def _c094_mraa_term(self, t, z_new, z_old):
++        """Return the MRAA loss scalar on LEBT-active batches, else None.
++
++        Inert unless the H6-AR config flag ``use_mraa_anchor`` is on and at
++        least one stored old-class mean exists.  Targets (z_old, old means)
++        are detached inside ``h6_c094_mraa.memory_referenced_anchor``; only
++        ``z_new`` carries the gradient.  Telemetry counters are accumulated
++        per task and flushed once at task end.
++        """
++        _hooks = getattr(self, "_h6_hooks", None)
++        _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
++        if not h6_c094_mraa.flag_enabled(_cfg):
++            return None
++        _means = getattr(self, "means", None)
++        if _means is None or int(_means.shape[0]) < 1:
++            return None
++        if getattr(self, "_c094_task", None) != int(t):
++            self._c094_task = int(t)
++            self._c094_stats = {
++                "c094_mraa_batches": 0.0,
++                "c094_mraa_samples": 0.0,
++                "c094_mraa_pairs": 0.0,
++                "c094_mraa_loss_sum": 0.0,
++                "c094_mraa_absdiff_sum": 0.0,
++                "c094_mraa_absdiff_max": 0.0,
++                "c094_mraa_active": 1.0,
++            }
++        try:
++            loss, st = h6_c094_mraa.memory_referenced_anchor(
++                z_new, z_old, _means,
++                bool(getattr(self, "is_normalization", False)),
++                weight=h6_c094_mraa.ANCHOR_WEIGHT)
++        except Exception as _mraa_e:      # auxiliary term must never kill training
++            print(f"[c094-mraa] skipped: {_mraa_e!r}", flush=True)
++            return None
++        if loss is None or not bool(torch.isfinite(loss)):
++            return None
++        acc = self._c094_stats
++        acc["c094_mraa_batches"] += 1.0
++        acc["c094_mraa_samples"] += float(st.get("mraa_samples", 0.0))
++        acc["c094_mraa_pairs"] += float(st.get("mraa_pairs", 0.0))
++        acc["c094_mraa_loss_sum"] += float(st.get("mraa_loss", 0.0))
++        acc["c094_mraa_absdiff_sum"] += float(st.get("mraa_absdiff_mean", 0.0))
++        acc["c094_mraa_absdiff_max"] = max(
++            float(acc.get("c094_mraa_absdiff_max", 0.0)),
++            float(st.get("mraa_absdiff_max", 0.0)))
++        return loss
++
+     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
+         """LEBT: glia-organised directional spectral transport + selective cycle."""
+         ctl = self._lebt
+@@ -1204,6 +1256,11 @@ class Appr(OfficialAppr):
+         # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
+         # prototypes under the A router (adapter parameters only; no new parameters).
+         L_engram = ctl.ecaf_engram_loss(A_g)
++        # C094 MRAA: memory-referenced angular anchor (flag-gated, LEBT-active).
++        _mraa_term = None
++        _mraa_fn = getattr(self, "_c094_mraa_term", None)
++        if _mraa_fn is not None:
++            _mraa_term = _mraa_fn(t, z_new, z_old)
+         lam_bi = float(self.lambda_bi)
+         if getattr(self, "_glia_action", None):
+             # FSCCL-20: task-agnostic state-conditioned budget.  The H6
+@@ -1220,6 +1277,8 @@ class Appr(OfficialAppr):
+             kd = kd + self.tctc_geom * L_tctc_geom
+         if L_engram is not None:
+             kd = kd + ctl.ecaf_leng * L_engram
++        if _mraa_term is not None:
++            kd = kd + _mraa_term
+         ctl.log_cycle(r_new, r_old)
+         return base_loss + kd, kd
+ 
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..c61acd24 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -455,6 +455,24 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C094 MRAA: per-task telemetry flush ---------------------------
++        _mraa_st = getattr(self, "_c094_stats", None)
++        if _mraa_st and float(_mraa_st.get("c094_mraa_batches", 0.0)) > 0.0:
++            try:
++                _rec = {"event": "h6_c094_mraa", "phase": "task_end", "task": int(t)}
++                _rec.update(_mraa_st)
++                _nb = max(float(_mraa_st.get("c094_mraa_batches", 1.0)), 1.0)
++                _rec["c094_mraa_loss_mean"] = float(
++                    _mraa_st.get("c094_mraa_loss_sum", 0.0)) / _nb
++                _rec["c094_mraa_absdiff_mean"] = float(
++                    _mraa_st.get("c094_mraa_absdiff_sum", 0.0)) / _nb
++                self._apg_emit(_rec)
++                print(f"[c094-mraa] task {int(t)} batches={_mraa_st['c094_mraa_batches']:.0f} "
++                      f"loss={_rec['c094_mraa_loss_mean']:.4g} "
++                      f"absdiff={_rec['c094_mraa_absdiff_mean']:.4g}", flush=True)
++            except Exception as _mraa_e:
++                print(f"[c094-mraa] telemetry skipped: {_mraa_e!r}", flush=True)
++            self._c094_stats = None
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..32cff187 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,8 +359,13 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_mraa_anchor=True),
+     }
++    # C094 MRAA is active on the registered H6-AR candidate entry (the
++    # Controller runs --h6-variant H6-AR).  H6-AR-MRAA is an identical alias
++    # kept for the candidate identity only.
++    table["H6-AR-MRAA"] = dict(table["H6-AR"])
+     if key not in table:
+         raise ValueError(
+             f"unknown h6_variant {key!r}; expected legacy or one of "
+@@ -376,4 +381,4 @@ def candidate_h6_config_ids():
+     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
++            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-MRAA", "REF_PROBE"]
+diff --git a/src/approach/h6_c094_mraa.py b/src/approach/h6_c094_mraa.py
+new file mode 100644
+index 00000000..d1fbf6bd
+--- /dev/null
++++ b/src/approach/h6_c094_mraa.py
+@@ -0,0 +1,112 @@
++# -*- coding: utf-8 -*-
++"""C094 MRAA — Memory-Referenced Angular Anchor.
++
++Scientific object
++-----------------
++The canonical H6-AR readout (``bicyc.Appr.eval`` with TTFC) classifies a query
++by the L2-normalised Mahalanobis distance to every stored class prototype::
++
++    u = normalize(f(x)),  m_c = normalize(mu_c),
++    d_c(u) = (u - m_c)^T P_c (u - m_c)
++
++so the readout consumes the *angular* relation between a query feature and
++every stored class mean, not raw feature coordinates.  During LEBT-active
++backbone training the only stability force on the shared feature tensor is
++the coordinate MSE anchor ``L_new2old = ||D_g(z_new) - z_old||^2`` passed
++through the freshly re-initialised distiller ``D_g``.  That anchor pins raw
++coordinates through an un-trained Jacobian and never references the stored
++old-class memory whose geometry the readout actually evaluates.
++
++MRAA adds a two-sided, memory-referenced angular anchor on the shared feature
++tensor of the current batch::
++
++    s_new[i, c] = cos(z_new[i], mu_c),    s_old[i, c] = cos(z_old[i], mu_c)
++    L_MRAA      = (1 / (B * n_old)) sum_{i,c} (s_new[i, c] - s_old[i, c])^2
++
++where ``z_old = old_model(images)`` and ``mu_c`` are the stored old-class
++means (both already in the old frame at the start of the task) and both are
++detached targets.  The term pulls the current model's feature-to-memory
++similarity profile back to the pre-task profile on the current-task batch:
++it preserves exactly the readout-relevant relation of features to stored old
++prototypes, is invariant to a common positive rescaling of features (the
++readout normalises), averages over all old classes (scale-free in the class
++count and protocol-generic), and carries no task index, class count,
++protocol literal or tuned scalar.  It is added to the routed KD total with a
++fixed unit weight (``ANCHOR_WEIGHT = 1.0``) on LEBT-active tasks only, and
++only when the H6-AR config flag ``use_mraa_anchor`` is on; flag off is
++bit-identical to the parent.
++"""
++from __future__ import annotations
++
++import os
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_C094"
++ANCHOR_WEIGHT = 1.0
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the MRAA flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_mraa_anchor", False))
++
++
++def memory_referenced_anchor(
++    z_new: torch.Tensor,
++    z_old: torch.Tensor,
++    old_means: torch.Tensor,
++    normalize: bool,
++    weight: float = ANCHOR_WEIGHT,
++):
++    """Two-sided cosine-profile anchor of ``z_new`` on the stored old means.
++
++    ``z_new`` carries the gradient (shared feature tensor); ``z_old`` and
++    ``old_means`` are detached targets.  Returns ``(loss, stats)`` where
++    ``loss = weight * mean_{i,c} (cos(z_new_i, mu_c) - cos(z_old_i, mu_c))^2``
++    and ``stats`` holds raw (unweighted) observables for telemetry.
++    """
++    if z_new.ndim != 2 or z_old.ndim != 2 or old_means.ndim != 2:
++        raise ValueError(
++            "MRAA expects 2-D z_new, z_old and old_means, got %s %s %s"
++            % (tuple(z_new.shape), tuple(z_old.shape), tuple(old_means.shape)))
++    if z_new.shape != z_old.shape:
++        raise ValueError(
++            "MRAA z_new/z_old shape mismatch: %s vs %s"
++            % (tuple(z_new.shape), tuple(z_old.shape)))
++    if old_means.shape[1] != z_new.shape[1]:
++        raise ValueError(
++            "MRAA feature-dim mismatch: z_new %s vs old_means %s"
++            % (tuple(z_new.shape), tuple(old_means.shape)))
++    if old_means.shape[0] < 1 or z_new.shape[0] < 1:
++        raise ValueError("MRAA needs at least one sample and one old class")
++
++    target_old = z_old.detach().to(device=z_new.device, dtype=z_new.dtype)
++    means = old_means.detach().to(device=z_new.device, dtype=z_new.dtype)
++    if normalize:
++        u_new = F.normalize(z_new, p=2, dim=-1, eps=1e-12)
++        u_old = F.normalize(target_old, p=2, dim=-1, eps=1e-12)
++        u_means = F.normalize(means, p=2, dim=-1, eps=1e-12)
++    else:
++        u_new = z_new
++        u_old = target_old
++        u_means = means
++
++    s_new = u_new @ u_means.t()                 # [B, n_old]
++    with torch.no_grad():
++        s_old = u_old @ u_means.t()             # [B, n_old]
++    diff = s_new - s_old
++    loss_raw = diff.pow(2).mean()
++    loss = float(weight) * loss_raw
++    with torch.no_grad():
++        stats = {
++            "mraa_samples": int(z_new.shape[0]),
++            "mraa_classes": int(old_means.shape[0]),
++            "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
++            "mraa_loss": float(loss_raw.detach()),
++            "mraa_absdiff_mean": float(diff.detach().abs().mean()),
++            "mraa_absdiff_max": float(diff.detach().abs().max()),
++        }
++    return loss, stats
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..259ce56e 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,13 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C094 MRAA: memory-referenced angular anchor on the shared feature
++    # tensor: two-sided MSE on the cosine profile of current-task features
++    # against all stored old-class means, added to the routed KD total on
++    # LEBT-active tasks.  No new parameter, no task index, no protocol
++    # literal.  Appended last to preserve positional dataclass layout.
++    use_mraa_anchor: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/src/approach/pgq_state.py b/src/approach/pgq_state.py
+index 4ff70021..1588771b 100644
+--- a/src/approach/pgq_state.py
++++ b/src/approach/pgq_state.py
+@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
+     "QMC-GC": "qmc_gaussian_closure",
+     "QMC-GC-C003": "qmc_gaussian_closure",
+     "H6-AR": "qmc_gaussian_closure",
++    "H6-AR-MRAA": "qmc_gaussian_closure",
+ }
+ 
+ # Predeclared numerical tolerances for the whitened quadrature design.
+diff --git a/tests/test_h6_c094_mraa.py b/tests/test_h6_c094_mraa.py
+new file mode 100644
+index 00000000..732d6901
+--- /dev/null
++++ b/tests/test_h6_c094_mraa.py
+@@ -0,0 +1,186 @@
++# -*- coding: utf-8 -*-
++"""C094 MRAA — verification contract tests.
++
++Covers the mechanism algebra (V2-V3), gradient path (V4), readout-geometry
++invariance (V5-V6), input validation (V7), H6-AR production wiring (V8-V9)
++and source-level dispatch checks (V10).
++"""
++import os
++import pathlib
++import unittest
++from dataclasses import asdict
++from types import SimpleNamespace
++
++import torch
++
++from approach.h6_c094_mraa import (
++    ANCHOR_WEIGHT,
++    flag_enabled,
++    memory_referenced_anchor,
++)
++from approach.bicyc_lebt import Appr as LEBTAppr
++from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
++from approach.pgq_state import VARIANT_TO_MODE, validate_quadrature_config
++
++HERE = pathlib.Path(__file__).resolve().parent
++ROOT = HERE.parent
++
++
++class TestMRAAGeometry(unittest.TestCase):
++    def test_flag_gating_and_kill_switch(self):
++        self.assertFalse(flag_enabled(SimpleNamespace(use_mraa_anchor=False)))
++        self.assertTrue(flag_enabled(SimpleNamespace(use_mraa_anchor=True)))
++        os.environ["GLIA_H6_C094"] = "0"
++        try:
++            self.assertFalse(flag_enabled(SimpleNamespace(use_mraa_anchor=True)))
++        finally:
++            os.environ.pop("GLIA_H6_C094", None)
++        self.assertTrue(flag_enabled(SimpleNamespace(use_mraa_anchor=True)))
++
++    def test_exact_cosine_profile_formula(self):
++        torch.manual_seed(0)
++        z_new = torch.randn(5, 8)
++        z_old = torch.randn(5, 8)
++        means = torch.randn(4, 8)
++        loss, st = memory_referenced_anchor(
++            z_new, z_old, means, normalize=True, weight=1.0)
++        un = torch.nn.functional.normalize(z_new, dim=-1)
++        uo = torch.nn.functional.normalize(z_old, dim=-1)
++        um = torch.nn.functional.normalize(means, dim=-1)
++        expected = ((un @ um.t() - uo @ um.t()) ** 2).mean()
++        self.assertAlmostEqual(float(loss), float(expected), places=6)
++        self.assertAlmostEqual(float(loss), float(ANCHOR_WEIGHT) * float(expected),
++                               places=6)
++        self.assertEqual(st["mraa_samples"], 5)
++        self.assertEqual(st["mraa_classes"], 4)
++        self.assertEqual(st["mraa_pairs"], 20)
++        self.assertGreater(st["mraa_absdiff_mean"], 0.0)
++        self.assertGreaterEqual(st["mraa_absdiff_max"], st["mraa_absdiff_mean"])
++
++    def test_zero_when_features_equal_old_model(self):
++        torch.manual_seed(1)
++        z = torch.randn(6, 8)
++        means = torch.randn(3, 8)
++        loss, st = memory_referenced_anchor(z, z.clone(), means, normalize=True)
++        self.assertEqual(float(loss), 0.0)
++        self.assertEqual(st["mraa_absdiff_mean"], 0.0)
++        self.assertEqual(st["mraa_absdiff_max"], 0.0)
++
++    def test_gradient_flows_only_through_new_features(self):
++        torch.manual_seed(2)
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        means = torch.randn(3, 6)
++        loss, _ = memory_referenced_anchor(z_new, z_old, means, normalize=True)
++        loss.backward()
++        self.assertIsNotNone(z_new.grad)
++        self.assertTrue(bool(torch.isfinite(z_new.grad).all()))
++        self.assertGreater(float(z_new.grad.abs().sum()), 0.0)
++        self.assertIsNone(z_old.grad)
++        self.assertIsNone(means.grad)
++
++    def test_positive_rescaling_invariance_matches_normalised_readout(self):
++        torch.manual_seed(3)
++        z_new = torch.randn(5, 7)
++        z_old = torch.randn(5, 7)
++        means = torch.randn(4, 7)
++        base, _ = memory_referenced_anchor(z_new, z_old, means, normalize=True)
++        scaled, _ = memory_referenced_anchor(
++            z_new * 3.5, z_old * 0.2, means * 2.0, normalize=True)
++        self.assertAlmostEqual(float(base), float(scaled), places=6)
++        raw_base, _ = memory_referenced_anchor(z_new, z_old, means, normalize=False)
++        raw_scaled, _ = memory_referenced_anchor(
++            z_new * 3.5, z_old * 0.2, means * 2.0, normalize=False)
++        self.assertNotAlmostEqual(float(raw_base), float(raw_scaled), places=4)
++
++    def test_class_count_averaging_is_invariant_to_mean_duplication(self):
++        torch.manual_seed(4)
++        z_new = torch.randn(5, 7)
++        z_old = torch.randn(5, 7)
++        means = torch.randn(3, 7)
++        l1, _ = memory_referenced_anchor(z_new, z_old, means, normalize=True)
++        l2, _ = memory_referenced_anchor(
++            z_new, z_old, torch.cat([means, means], 0), normalize=True)
++        self.assertAlmostEqual(float(l1), float(l2), places=6)
++
++    def test_shape_validation(self):
++        z = torch.randn(3, 5)
++        means = torch.randn(2, 5)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor(z, torch.randn(4, 5), means, True)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor(z, z.clone(), torch.randn(2, 6), True)
++        with self.assertRaises(ValueError):
++            memory_referenced_anchor(z, z.clone(), torch.randn(0, 5), True)
++
++
++class TestMRAAProductionWiring(unittest.TestCase):
++    def test_variant_is_exact_h6_ar_clone_plus_one_flag(self):
++        self.assertIn("H6-AR-MRAA", candidate_h6_config_ids())
++        base = asdict(candidate_h6_config("H6-AR"))
++        alias = asdict(candidate_h6_config("H6-AR-MRAA"))
++        # The Controller runs --h6-variant H6-AR: MRAA must be active on the
++        # registered H6-AR entry itself; H6-AR-MRAA is an identical alias.
++        self.assertTrue(base["use_mraa_anchor"])
++        self.assertEqual(alias, base)
++        self.assertEqual(VARIANT_TO_MODE["H6-AR"], "qmc_gaussian_closure")
++        self.assertEqual(VARIANT_TO_MODE["H6-AR-MRAA"], "qmc_gaussian_closure")
++        resolved = validate_quadrature_config(
++            "H6-AR-MRAA", "qmc_gaussian_closure", 10000, 64, "full", "0", "0")
++        self.assertEqual(resolved["variant"], "H6-AR-MRAA")
++        resolved_ar = validate_quadrature_config(
++            "H6-AR", "qmc_gaussian_closure", 10000, 64, "full", "0", "0")
++        self.assertEqual(resolved_ar["variant"], "H6-AR")
++
++    def test_hook_returns_none_when_flag_off(self):
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(use_mraa_anchor=False))
++        fake.means = torch.randn(3, 6)
++        fake.is_normalization = True
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        out = LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
++        self.assertIsNone(out)
++        self.assertFalse(hasattr(fake, "_c094_stats"))
++
++    def test_hook_accumulates_stats_and_resets_per_task(self):
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(use_mraa_anchor=True))
++        fake.means = torch.randn(3, 6)
++        fake.is_normalization = True
++        z_new = torch.randn(4, 6, requires_grad=True)
++        z_old = torch.randn(4, 6)
++        loss = LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
++        self.assertIsNotNone(loss)
++        self.assertTrue(bool(torch.isfinite(loss)))
++        self.assertEqual(fake._c094_stats["c094_mraa_batches"], 1.0)
++        self.assertEqual(fake._c094_stats["c094_mraa_pairs"], 12.0)
++        self.assertGreater(fake._c094_stats["c094_mraa_loss_sum"], 0.0)
++        LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
++        self.assertEqual(fake._c094_stats["c094_mraa_batches"], 2.0)
++        LEBTAppr._c094_mraa_term(fake, 4, z_new, z_old)
++        self.assertEqual(fake._c094_task, 4)
++        self.assertEqual(fake._c094_stats["c094_mraa_batches"], 1.0)
++
++    def test_hook_is_inert_without_stored_old_classes(self):
++        fake = LEBTAppr.__new__(LEBTAppr)
++        fake._h6_hooks = SimpleNamespace(cfg=SimpleNamespace(use_mraa_anchor=True))
++        fake.means = torch.zeros(0, 6)
++        fake.is_normalization = True
++        out = LEBTAppr._c094_mraa_term(fake, 0, torch.randn(2, 6), torch.randn(2, 6))
++        self.assertIsNone(out)
++
++    def test_source_dispatch_and_telemetry_wiring(self):
++        lebt = (ROOT / "src" / "approach" / "bicyc_lebt.py").read_text(
++            encoding="utf-8")
++        fused = (ROOT / "src" / "approach" / "bicyc_lebt_apg.py").read_text(
++            encoding="utf-8")
++        self.assertIn("def _c094_mraa_term", lebt)
++        self.assertIn("_mraa_term = _mraa_fn(t, z_new, z_old)", lebt)
++        self.assertIn("kd = kd + _mraa_term", lebt)
++        self.assertIn('"event": "h6_c094_mraa"', fused)
++        self.assertIn("c094_mraa_loss_mean", fused)
++
++
++if __name__ == "__main__":
++    unittest.main()

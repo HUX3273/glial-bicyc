@@ -1,0 +1,1080 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C093-impl.md b/research/h6_autoresearch/candidate_cards/C093-impl.md
+new file mode 100644
+index 00000000..9c35aa7d
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C093-impl.md
+@@ -0,0 +1,86 @@
++# C093 — DABC: Dominance-Aware Block Clipping (implementation card)
++
++- **cid**: C093
++- **variant_key**: A (`variant_worktrees[0]`)
++- **base**: `951d503c81e9c15eb8930eab2e484bed990d809b` (C074 TTFC + harness sync b54ff770)
++- **parent**: C074 (`3e2b536147e670a70c746673df5307fc30363518`)
++- **manual research**: `MR-20261228T092122Z-794da3` (binding)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++H6-AR clips the concatenated gradient of `model + criterion + distiller + adapter` into
++one global L2 ball (`clip_grad_norm_(flat_params, 1.0)`). On P3 late tasks the private KD
++modules (distiller + adapter) carry much larger pre-clip gradient norm than the shared
++model + classifier block (C089/C090 telemetry: private > shared on ~95% of P3 profile
++rows; shared post-clip norm mean 0.355, task 13 0.262, task 19 0.249), so the shared
++representation's update budget is starved and immediate acquisition on recurring thin
++cells (t19/t14) is suppressed. DABC reallocates the *same* global trust-region bound only
++when the private block dominates: each block is capped at `tau/sqrt(2)`. When the shared
++block dominates, or the combined norm is inside the ball, the exact parent global clip is
++used. Loss, optimizer, learning rate, schedule, masks, transport, anchors and readout are
++unchanged.
++
++## Mathematical mechanism
++
++```
++g_S = grad_{model,criterion} L,  g_P = grad_{distiller,adapter} L
++n_S = ||g_S||, n_P = ||g_P||, n = sqrt(n_S^2 + n_P^2), tau = 1.0
++n <= tau                      -> no clip (exact no-op)
++n > tau, n_P <= n_S           -> parent global clip min(1, tau/(n+1e-6)) g
++n > tau, n_P > n_S > 0        -> r = tau/sqrt(2); g'_S = min(1, r/n_S) g_S; g'_P = min(1, r/n_P) g_P
++```
++
++Norm bound: `||g'_S||^2 + ||g'_P||^2 <= 2 r^2 = tau^2`. Continuity at `n_P = n_S`:
++`tau/n = tau/(sqrt(2) n_S) = r/n_S`. Isotropic per block; no new tuned scalar.
++
++## Code changes
++
++- `src/approach/h6_dabc_clip.py` (new): `validate_parameter_partition`,
++  `dominance_aware_block_clip` (full per-batch trace; raises on bound violation or
++  non-finite gradients).
++- `src/approach/bicyc_apg.py`: `_clip_training_gradients` replaces the single global clip
++  in `train_backbone` when `use_dominance_aware_block_clip` is on (flag off = exact
++  parent path); per-batch `dabc_clip` trace in `_apg_batch_record`; per-task
++  `h6_dabc_task_summary` event; `param_groups.clip_scale` tagged reference under DABC.
++- `src/approach/h6_invariant_ops.py`: appended-last `use_dominance_aware_block_clip: bool = False`.
++- `src/approach/glia61/config.py`: enabled on the registered `H6-AR` entry (the Controller
++  runs `--h6-variant H6-AR`); `H6-AR-DABC` kept as an identical alias and in
++  `candidate_h6_config_ids()`.
++- `src/approach/pgq_state.py`: `VARIANT_TO_MODE["H6-AR-DABC"] = "qmc_gaussian_closure"`.
++- `tests/test_h6_dabc_clip.py`: 12 tests (geometry, boundary, no-op, partition,
++  non-finite, config identity, production dispatch, batch identity, legacy inertness).
++
++## Manual research response
++
++- R1/R2: the two P3 failure modes (immediate acquisition vs relative retention collapse)
++  are accepted as raw observations; C093 addresses the acquisition/shared-budget side and
++  leaves the retention side to the independent Candidate B (C094, MRAA), not to a second
++  gradient-budget tweak.
++- R3: DABC rule implemented exactly (same total bound, only private-dominant branch
++  changes, exact fallback otherwise).
++- R4: user branch `candidate/H6-AR-DABC` HEAD `a09a261b` ported onto base `951d503c`
++  (src/approach + tests identical to C074; harness b54ff770 already present); activation
++  adapted to the live Controller variant `H6-AR` (same pattern as C089's port of the
++  RGC-APG branch); baseline-identity caveat (`B0-H6WEIGHT` vs `Official-B0`) recorded,
++  Controller-owned, not altered.
++- R5: tests, foundation tests and regression run on server CPU; partition/norm/config
++  invariants asserted; formal 10ep seed0 P0/P3 is Controller-scheduled; no 30ep/200ep.
++
++## Verification summary
++
++- Local AST ok; server CPU (fresh dir `/tmp/h6_c093_task_c093_r1`, 6 payload files,
++  SHA256 mismatches 0, remote AST rc=0): `tests/test_h6_dabc_clip.py` 12/12 OK (rc=0);
++  15-module regression 108 tests, 107 pass, 1 pre-existing failure
++  `test_h6_ar_foundation::test_variant_registered_and_equal_to_clean_foundation`
++  reproduced on pristine base `951d503c`; remote dir removed. Logs:
++  `_evidence_C093/server_test_C093_r1.json`.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's single global L2 clip over model+criterion+distiller+adapter lets private KD gradients dominate the shared update budget on P3 late tasks; dominance-aware equal-radius (1/sqrt(2)) reallocation of the same global bound only when private dominates restores shared acquisition without increasing the total step budget.", "falsifier": "private_dominant_fraction == 0 or mean_shared_scale == mean_global_reference_scale on every task (inert); or verified active DABC telemetry (batches > 0, private_dominant_fraction > 0, max_global_post_norm <= 1) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or global_post_norm > 1 + 1e-5 on any batch.", "activation_counts": ["apg", "lebt"], "effect_counters": {"batches": 1.0, "private_dominant_fraction": 1e-06, "max_global_post_norm": 1e-06}} -->
++
++## Falsifier summary
++
++Inert (DABC never fires); active but insufficient at 10ep seed0 (any signed delta <= 0 or
++coverage below 8/10 / 16/20); retention trade-off (immediate cells improve but F_last or
++t13/t8 relative retention worsens); bound violation; or 30ep/200ep gate failure after a
++10ep pass. Formal Gate verdicts are Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C093/research_evidence.md b/research/h6_autoresearch/variants/C093/research_evidence.md
+new file mode 100644
+index 00000000..3f1c54be
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C093/research_evidence.md
+@@ -0,0 +1,94 @@
++# C093 — DABC research evidence
++
++## 1. Startup Read Manifest (actual reads this session)
++
++| Path / ref | Version / id | Category | Read | Use |
++|---|---|---|---|---|
++| `_claim_C093.json` (claim result + task JSON) | task `evolve_C093_01_b547ceac`, gen 1, base `951d503c81e9c15eb8930eab2e484bed990d809b`, snapshot `ms_b865bb58e9c04a67` | constraint | full | contract, gates, postmortem, manual_research, variant mapping |
++| `task.manual_research` | `MR-20261228T092122Z-794da3`, created 2026-12-28T09:21:22Z, `binding: true` | user_requirements | full (3873 chars) | R1-R5 below |
++| `task.memory_freshness` | `stale=false`, frontier sha `614637f8...c949443` | constraint | full | snapshot freshness verified |
++| snapshot `RESEARCH_CONSTITUTION.md` | ms_b865bb58e9c04a67 | constraint | full | immutable constraints |
++| snapshot `H6_CURRENT_ARCHITECTURE.md` | ms_b865bb58e9c04a67 | source navigation | full | code map |
++| snapshot `RESEARCH_KNOWLEDGE.md` | ms_b865bb58e9c04a67 | historical hypotheses | full | frontier, falsified mechanisms, lessons |
++| snapshot `CANDIDATE_HISTORY.md` | ms_b865bb58e9c04a67 | historical index | full | candidate lineage C001-C094 |
++| snapshot `mechanism_fingerprints.json` | ms_b865bb58e9c04a67 | historical hypotheses | selective (C005, C051, C053, C060, C061-C068, C073-C076, C081-C092) | mechanism-level dedup |
++| snapshot `knowledge_archive/C074.md`, `C089.md`, `C090.md`, `C091.md`, `C092.md` | ms_b865bb58e9c04a67 | historical hypotheses / raw summaries | full | parent and recent failure analysis |
++| `autoresearch-lifecycle/verify/{dfd61c3e5a77,0ebde93260a2,909cf745dcc3,ad5b29e22730}/result.json` + `evidence/C09{0,1,2}/10ep/report.md` + `evidence/C09{1,2}/10ep/mechanism_diagnostics/diag_counts.json` | local Controller verify/evidence | raw evidence | full for result matrices/diag summaries | per-task terminal/immediate deltas, C091/C092 activation counters |
++| `_rgcapg_brain_export_wt/.../C089/10ep_full/telemetry/P3/seed0/diag/{apg,lebt,pgq_eval}_s0.jsonl` | export worktree | raw evidence | sampled/aggregated (all 400 profile batch rows for param_groups; all 20 lebt rows; 210 pgq_eval rows scanned for task-13 classes) | private/shared gradient norms, LEBT SNR, per-class accuracy |
++| `evidence/C092/10ep/source_snapshot/src/approach/{h6_c092_cmg.py,bicyc_lebt_apg.py}` | C092 sha `0ebde93260a2` | source | partial | telemetry/emit pattern reference only |
++| worktree base `951d503c` `src/approach/{bicyc.py,bicyc_apg.py,bicyc_lebt.py,bicyc_lebt_apg.py,lebt_controller.py,h6_invariant_ops.py,glia61/config.py,pgq_state.py}` | base `951d503c` (src identical to C074 `3e2b5361`) | source | selective sections | training loop, clipping site, config, telemetry |
++| worktree base `fsccl74/{run_h6_reset.py,run_b0_official.py}` | base `951d503c` | source | selective (argv, protocols, B0 arms) | active hyperparameters, baseline identity caveat |
++| `_dabc_inspect/repo.git` branch `dabc` = `candidate/H6-AR-DABC` HEAD `a09a261b980ce41025f6096d04e7c9da7291f112` (12 commits above `3e2b5361`) | remote branch fetched read-only into a temp bare repo | source / manual deliverable | full for `research/analysis/H6_AR_DABC_EXECUTOR_TASKBOOK.md`, `src/approach/h6_dabc_clip.py`, diff of 5 src files, `tests/test_h6_dabc_clip.py` | ported implementation and taskbook |
++
++Missing / not read: `task.agent_feedback` is null; the live memory file was not read separately
++(snapshot marked fresh); C091/C092 full raw telemetry JSONL not present locally (only diag
++summaries); C089/C090 full P0 telemetry not scanned (P3 seed0 used); the DABC branch commits
++`31902c0`/`fb09499`/`a09a261` beyond the 7 listed files were not applied (harness/docs only, and
++the base already carries the b54ff770 harness sync).
++
++## 2. Source locations (base `951d503c`, identical `src/approach` to C074 `3e2b5361`)
++
++- `src/approach/bicyc_apg.py:858-859`: `flat_params = model.parameters() + criterion.parameters() + distiller.parameters() + adapter.parameters()`.
++- `src/approach/bicyc_apg.py:978`: `torch.nn.utils.clip_grad_norm_(flat_params, 1.0)` (the single global clip replaced by DABC when flagged).
++- `src/approach/bicyc_apg.py:456-490`: `_apg_capture_gradients` already computes per-group pre-clip norms (backbone/classifier/distiller/adapter) and `clip_scale = min(1, 1/(total+1e-6))`.
++- `src/approach/bicyc_apg.py:815-1102`: `train_backbone` loop (loss, backward, clip, optimizer.step, telemetry).
++- `src/approach/bicyc_lebt.py:1024-1224`: `_distill_routed` (CE routed by APG P; KD anchor L_new2old through D_g; lambda_bi = 2.95 scaled by task/bh/frac).
++- `src/approach/bicyc_lebt.py:573-636`: `distill_bidirectional` / `_distill_bidirectional_raw` (pre-LEBT tasks use official BiCyc loss).
++- `src/approach/glia61/config.py:354-362`: `H6-AR` config entry (the Controller runs `--h6-variant H6-AR`; `stage_config.json:16 candidate_variant: "H6-AR"`).
++- `src/approach/h6_invariant_ops.py:157`: `use_two_view_flip_consistent_readout` (last field before DABC's appended flag).
++- `fsccl74/run_h6_reset.py:405-440`: active H6-AR argv (`--batch-size 256`, `--lambda-bi 2.95`, `--lambda-cycle 2.0`, `--pair-preserve --lambda-pair 0.05`, `--lr 0.1`, `--weight-decay 5e-4`, `--alpha 1.0 --beta 1.0`, `--normalize --rotation`).
++- `fsccl74/run_b0_official.py:130-160`: `B0-H6WEIGHT` (lambda_bi 2.95) vs `Official-B0` (lambda_bi 5.0) distinction noted in the manual taskbook.
++
++## 3. Historical evidence used
++
++- C074 parent 10ep seed0 (verify `3e2b5361` / evidence C074): P0 deltas +1.990/+0.767/+1.740 cov 8/10;
++  P3 +1.780/+0.924/+0.680 cov 16/20; 30ep failed P0 d_F_last -0.23 and cov 7/10 / P3 14/20;
++  200ep failed P0 d_A_last -0.16 and cov 6/10, P3 cov 9-10/20.
++- C092 CMG 10ep seed0 (verify `0ebde93260a2`): P0 +1.710/+0.743/+1.310 cov 8/10; P3
++  +1.550/+0.942/+0.270 cov 14/20; gate fail only on P3 coverage. CMG active:
++  `c092_cmg_violation_frac` 0.937 (P0) / 0.978 (P3), `c092_cmg_hinge_mean` 0.341/0.489.
++- C091 FSOR 10ep seed0 (verify `dfd61c3e5a77`): P0 +1.930/+0.805/+1.530 cov 9/10; P3
++  +1.070/+0.686/+0.060 cov 14/20; active: `c091_ov_before_mean` 0.948/0.973,
++  `c091_md_delta_mean` 0.0879/0.1011, core mass 3.93/2.10 -> 22.03/23.26.
++- C089 RGC-APG and C090 SPTR 10ep seed0: P3 coverage 15/20 and 14/20; all six deltas positive.
++- C089 P3 APG profile batch rows (400 rows): mean pre-clip norms by task (backbone / classifier /
++  distiller / adapter): t0 3.4/1.4/0/0, t5 13.3/2.9/17.9/21.5, t10 40.0/5.5/136.6/62.9,
++  t13 46.7/11.7/177.2/86.3, t19 49.0/10.4/194.5/108.1; mean `clip_scale` 0.337 (t0),
++  0.0355 (t5), 0.0071 (t10), 0.00546 (t13), 0.00493 (t19). Private block dominates from t1.
++- Manual research taskbook table (C089/C090, 10ep): private norm > shared norm on 95.0% of P3
++  profile rows; mean shared post-norm 0.355 (C089) / 0.357 (C090) under the global clip vs
++  DABC counterfactual 0.722/0.722; t13 shared/private pre-norms 48.25/197.65, global factor
++  0.00546, shared post 0.262; t19 50.16/222.83, factor 0.00493, shared post 0.249.
++- P3 thin-cell decomposition (C074/C089/C091/C092): t19 diagonal = terminal (acquisition),
++  t13 immediate +2.4..+3.8 but terminal -2.0..-3.0 (relative retention collapse),
++  t14 immediate -3.8..-4.4 with partial relative recovery.
++
++## 4. DABC port evidence (this round)
++
++- Branch `candidate/H6-AR-DABC` HEAD `a09a261b980ce41025f6096d04e7c9da7291f112`, parent
++  `3e2b536147e670a70c746673df5307fc30363518`; diff vs parent: 7 files (+590/-3):
++  `src/approach/h6_dabc_clip.py`, `src/approach/bicyc_apg.py`, `src/approach/glia61/config.py`,
++  `src/approach/h6_invariant_ops.py`, `src/approach/pgq_state.py`,
++  `tests/test_h6_dabc_clip.py`, `research/analysis/H6_AR_DABC_EXECUTOR_TASKBOOK.md`.
++- Port to base `951d503c`: src/approach and tests are byte-identical to `3e2b5361`
++  (`git diff --stat 3e2b5361 951d503c -- src/approach tests` empty), so the branch files were
++  copied verbatim except the required activation adaptation: `H6-AR` now carries
++  `use_dominance_aware_block_clip=True` and `H6-AR-DABC` is an identical alias (Controller runs
++  `--h6-variant H6-AR`); the corresponding assertion in `test_h6_dabc_clip.py` was updated.
++- Local + server CPU verification: new tests 12/12 OK (rc=0), 15-module regression 108 tests,
++  107 pass, 1 pre-existing failure `test_h6_ar_foundation::test_variant_registered_and_equal_to_clean_foundation`
++  reproduced on pristine base `951d503c` on both local and server. Payload SHA256 mismatches 0
++  (6 files), remote AST rc=0, remote dir `/tmp/h6_c093_task_c093_r1` removed. Logs:
++  `_evidence_C093/server_test_C093_r1.json`.
++
++## 5. Manual research requirements — response (see spec §9 for detail)
++
++- R1/R2: accepted; DABC answers the acquisition/shared-budget side; retention side is delegated to
++  independent C094 (MRAA) rather than a second gradient-budget tweak.
++- R3: DABC rule implemented exactly as specified (equal `1/sqrt(2)` radii only when
++  `n_P > n_S > 0` and `n > tau`; exact global fallback otherwise; norm-bound proof in spec §3).
++- R4: user branch ported onto the task base; activation adapted to the live Controller variant
++  (`H6-AR`); baseline-identity caveat recorded, not altered (Controller-owned).
++- R5: infrastructure base already includes b54ff770; tests/foundation/regression run on server
++  CPU; partition/norm/config invariants asserted; formal 10ep is Controller-scheduled; no
++  30ep/200ep authorized here.
+diff --git a/research/h6_autoresearch/variants/C093/research_pseudocode.md b/research/h6_autoresearch/variants/C093/research_pseudocode.md
+new file mode 100644
+index 00000000..95f0f47a
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C093/research_pseudocode.md
+@@ -0,0 +1,130 @@
++# C093 — DABC statement-level pseudocode
++
++## 1. Parameter partition validation (`h6_dabc_clip.validate_parameter_partition`)
++
++```
++FUNCTION validate_parameter_partition(flat_params, shared_params, private_params):
++    flat_ids   = [id(p) for p in flat_params]
++    shared_ids = [id(p) for p in shared_params]
++    private_ids= [id(p) for p in private_params]
++    IF len(flat_ids) != len(set(flat_ids)): RAISE ValueError duplicate flat params
++    IF len(shared_ids + private_ids) != len(set(shared_ids + private_ids)):
++        RAISE ValueError blocks overlap
++    IF set(flat_ids) != set(shared_ids + private_ids):
++        RAISE ValueError blocks do not cover flat_params
++    RETURN {flat_parameter_tensors: len(flat_ids),
++            shared_parameter_tensors: len(shared_ids),
++            private_parameter_tensors: len(private_ids)}
++```
++
++## 2. Dominance-aware block clip (`h6_dabc_clip.dominance_aware_block_clip`)
++
++```
++FUNCTION dominance_aware_block_clip(flat_params, shared_params, private_params, max_norm=1.0):
++    tau = float(max_norm); IF not finite or tau <= 0: RAISE ValueError
++    shared_norm  = float(clip_grad_norm_(shared_params,  inf, error_if_nonfinite=True))  # norm only, no scaling
++    private_norm = float(clip_grad_norm_(private_params, inf, error_if_nonfinite=True))
++    global_norm  = hypot(shared_norm, private_norm)
++    global_reference_scale = min(1.0, tau / (global_norm + 1e-6))
++    active_blocks = (shared_norm > 0) + (private_norm > 0)
++    private_dominant = (private_norm > shared_norm and shared_norm > 0 and private_norm > 0)
++
++    IF global_norm <= tau:
++        strategy = "no_clip"; shared_scale = 1.0; private_scale = 1.0   # exact no-op
++    ELIF private_dominant:
++        strategy = "private_dominant_balanced"
++        block_radius = tau / sqrt(2)
++        shared_scale  = min(1.0, block_radius / (shared_norm  + 1e-6))
++        private_scale = min(1.0, block_radius / (private_norm + 1e-6))
++        scale_gradients(shared_params,  shared_scale)     # g *= scale (only if scale < 1)
++        scale_gradients(private_params, private_scale)
++    ELSE:
++        strategy = "global"
++        shared_scale = private_scale = global_reference_scale
++        scale_gradients(flat_params, global_reference_scale)   # exact parent rule
++
++    shared_post  = shared_norm  * shared_scale
++    private_post = private_norm * private_scale
++    global_post  = hypot(shared_post, private_post)
++    IF global_post > tau + 1e-5: RAISE RuntimeError bound exceeded
++    RETURN {strategy, private_dominant, active_blocks, global_bound=tau,
++            block_radius, shared_pre_norm, private_pre_norm, global_pre_norm,
++            shared_scale, private_scale, global_reference_scale,
++            shared_post_norm, private_post_norm, global_post_norm}
++```
++
++## 3. Training-loop dispatch (`bicyc_apg.Appr._clip_training_gradients`)
++
++```
++FUNCTION _clip_training_gradients(self, flat_params, criterion, distiller, adapter, task, epoch, batch):
++    cfg = getattr(self, "_h6_cfg", None)
++    IF NOT bool(getattr(cfg, "use_dominance_aware_block_clip", False)):
++        self._dabc_last_clip = None
++        clip_grad_norm_(flat_params, 1.0)          # exact parent path (flag off)
++        RETURN None
++    shared  = list(self.model.parameters()) + list(criterion.parameters())
++    private = list(distiller.parameters()) + list(adapter.parameters())
++    IF NOT self._dabc_partition_validated:
++        self._dabc_partition = validate_parameter_partition(flat_params, shared, private)
++        self._dabc_partition_validated = True
++    trace = dominance_aware_block_clip(flat_params, shared, private, max_norm=1.0)
++    trace.update({task: int(task), epoch: int(epoch), batch: int(batch)})
++    self._dabc_last_clip = trace
++    self._dabc_task_traces.append(trace)
++    RETURN trace
++```
++
++## 4. Integration inside `bicyc_apg.Appr.train_backbone`
++
++```
++flat_params = model.params + criterion.params + distiller.params + adapter.params
++optimizer, lr_scheduler = get_optimizer(flat_params if not pretrained else param_groups, t, wd)
++
++_dabc_enabled = cfg.use_dominance_aware_block_clip
++self._dabc_last_clip = None; self._dabc_task_traces = []; self._dabc_partition_validated = False
++
++FOR epoch IN range(nepochs):
++    FOR batch_idx, (images, targets) IN enumerate(trn_loader):
++        optimizer.zero_grad()
++        ...
++        total_loss = distill_bidirectional(...)   # unchanged: CE + alpha*AC + KD/cycle/pair
++        total_loss.backward()
++        self._apg_capture_gradients(param_groups, batch_idx, len(trn_loader))
++        _dabc_trace = self._clip_training_gradients(
++            flat_params, criterion, distiller, adapter, int(t), int(epoch), int(batch_idx))
++        self._apg_capture_postclip(param_groups)
++        optimizer.step()
++        self._apg_capture_updates(param_groups)
++        ...
++        IF _dabc_enabled OR batch_idx % 100 == 0 OR batch_idx == len(trn_loader) - 1:
++            self._apg_emit(self._apg_batch_record(t, epoch, batch_idx, q, P_np,
++                                                  probe_cls, probe_kd, refreshed_delta))
++            # _apg_batch_record appends rec["dabc_clip"] = dict(self._dabc_last_clip)
++
++IF _dabc_enabled and self._dabc_task_traces:
++    emit event "h6_dabc_task_summary" with task, batches,
++         private_dominant_fraction = mean(row["private_dominant"]),
++         balanced_clip_fraction    = mean(row["strategy"] == "private_dominant_balanced"),
++         mean_shared_scale, mean_private_scale, mean_global_reference_scale,
++         mean_shared_pre_norm, mean_private_pre_norm,
++         mean_shared_post_norm, mean_private_post_norm,
++         max_global_post_norm, partition
++```
++
++## 5. Telemetry contract
++
++- `param_groups.clip_scale` stays the counterfactual global-reference scale and is
++  tagged `clip_scale_is_reference = True` under DABC; the applied scales are
++  `dabc_clip.shared_scale` and `dabc_clip.private_scale`.
++- Per-batch `dabc_clip.task/epoch/batch` equals the enclosing APG batch record.
++- Per-task `h6_dabc_task_summary` is emitted only when DABC is enabled and at least one
++  batch was traced.
++
++## 6. Config registration
++
++```
++table["H6-AR"] = dict(..., use_dominance_aware_block_clip=True)   # Controller variant
++table["H6-AR-DABC"] = dict(table["H6-AR"])                        # identical alias
++VARIANT_TO_MODE["H6-AR-DABC"] = "qmc_gaussian_closure"
++candidate_h6_config_ids() includes "H6-AR-DABC"
++```
+diff --git a/research/h6_autoresearch/variants/C093/research_spec.md b/research/h6_autoresearch/variants/C093/research_spec.md
+new file mode 100644
+index 00000000..b8b76c9b
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C093/research_spec.md
+@@ -0,0 +1,185 @@
++# C093 — DABC: Dominance-Aware Block Clipping (research spec)
++
++- **Candidate**: C093 (variant A, `variant_worktrees[0]`)
++- **Parent**: C074 H6-AR (`3e2b536147e670a70c746673df5307fc30363518`), worktree base
++  `951d503c81e9c15eb8930eab2e484bed990d809b` (C074 + Executor harness sync b54ff770)
++- **Task**: `evolve_C093_01_b547ceac` (failed reference C092, sibling C091)
++- **Manual research**: `MR-20261228T092122Z-794da3` (`binding: true`)
++- **Status**: IMPLEMENTATION_READY (engineering only; formal experiments are Controller-owned)
++
++## 1. Problem and raw observation
++
++The failed reference C092 (CMG) and sibling C091 (FSOR) both produced valid 10ep seed0
++canonical matrices with all six signed deltas positive, yet both failed only on P3
++terminal coverage (14/20 < 16/20). Together with the parent C074 (10ep pass at exactly
++8/10 and 16/20; 30ep/200ep fail) and C089/C090 (P3 15/20 and 14/20), the P3 shortfall is
++concentrated on recurring cells (t8, t13, t14, t19; occasionally t5/t10/t11) and is not
++one mechanism:
++
++- **Immediate acquisition deficit** (e.g. P3 t19: terminal = immediate, delta -3.0 for
++  C074/C089/C092; t14 immediate -3.8/-4.4 with partial relative recovery).
++- **Relative retention collapse** (e.g. P3 t13: immediate +2.4..+3.8 but terminal
++  -2.0..-3.0; C074 drop 9.8 -> 7.4 while B0 improves 7.0 -> 10.0).
++
++The manual research requirement (binding) further reports from the C089/C090 APG
++telemetry that **private KD modules (distiller + adapter) carry larger pre-clip gradient
++norm than the shared model + classifier block on 95% of P3 profile rows**; under the
++single global L2 clip `torch.nn.utils.clip_grad_norm_(flat_params, 1.0)` the shared
++block is scaled by ~0.004-0.006 (mean shared post-clip norm 0.355/0.357 on P3; task 13
++0.262; task 19 0.249). This is a code-level cross-block coupling, not a loss-weight
++issue.
++
++## 2. Core scientific hypothesis
++
++H6-AR trains `model + criterion + distiller + adapter` in one SGD group and clips the
++concatenated gradient into one global L2 ball of radius tau = 1.0. The two blocks serve
++different roles: the **shared block** (`model + criterion`) carries the representation
++and readout used for both current-task acquisition and old-task evaluation, while the
++**private block** (`distiller + adapter`) is a per-task KD/transport module. When the
++private block dominates, the global ball silently shrinks the shared model's update
++budget by an order of magnitude. This suppresses immediate acquisition on late P3 tasks
++and contributes to the recurring coverage shortfall. A dominance-aware reallocation of
++the *same* global bound - equal per-block radii only when the private block dominates -
++should restore the shared update budget without increasing the total step budget and
++without changing the loss, optimizer, learning rate, schedule, or state.
++
++## 3. Mathematical derivation
++
++Let the batch gradient be partitioned into disjoint, exhaustive blocks
++
++    g_S = grad_{model, criterion} L,     g_P = grad_{distiller, adapter} L,
++    n_S = ||g_S||_2,   n_P = ||g_P||_2,   n = sqrt(n_S^2 + n_P^2),   tau = 1.0.
++
++Parent global clip: `g' = min(1, tau / (n + 1e-6)) g` (both blocks scaled identically).
++
++DABC projection (parameter-free, batch-local):
++
++1. `n <= tau`: no clipping (exact parent no-op).
++2. `n > tau` and `n_P <= n_S`: original global clip unchanged.
++3. `n > tau`, `n_P > n_S > 0`: equal block radii `r = tau / sqrt(2)`:
++
++       g'_S = min(1, r / n_S) g_S,     g'_P = min(1, r / n_P) g_P.
++
++**Norm bound.** In the changed branch `||g'_S||_2 <= r` and `||g'_P||_2 <= r`, hence
++
++    ||[g'_S, g'_P]||_2^2 = ||g'_S||_2^2 + ||g'_P||_2^2 <= 2 r^2 = tau^2.
++
++**Continuity at the switch boundary.** If `n_P = n_S` and `n > tau`, the global scale is
++`tau / n = tau / (sqrt(2) n_S) = r / n_S`, so the global branch and the balanced branch
++agree exactly at the boundary. Both blocks are scaled isotropically: directions inside
++each block are unchanged. The only constant `1/sqrt(2)` follows from preserving the
++inherited global bound, not from tuning.
++
++**Shared-budget gain.** In the clipped private-dominant regime the parent gives shared
++post-norm `n_S tau / n`; DABC gives `min(n_S, r)`. For `n_P >> n_S` the ratio approaches
++`sqrt(1 + (n_P/n_S)^2) / sqrt(2)` (about 2.6-3.0x on P3 late tasks at n_P/n_S ~ 4-5).
++
++## 4. Mechanism path and code mapping
++
++| File | Change |
++|---|---|
++| `src/approach/h6_dabc_clip.py` (new) | `validate_parameter_partition`, `dominance_aware_block_clip` (returns the full per-batch trace; raises if the inherited bound were exceeded) |
++| `src/approach/bicyc_apg.py` | `_clip_training_gradients(flat_params, criterion, distiller, adapter, task, epoch, batch)` replaces the single `clip_grad_norm_` call in `train_backbone`; when the flag is off it calls the original global clip and returns None; per-batch `dabc_clip` trace bound into `_apg_batch_record`; per-task `h6_dabc_task_summary` emitted at task end; `param_groups.clip_scale` tagged `clip_scale_is_reference` under DABC |
++| `src/approach/h6_invariant_ops.py` | appended-last `H6InvariantConfig.use_dominance_aware_block_clip: bool = False` |
++| `src/approach/glia61/config.py` | `use_dominance_aware_block_clip=True` on the registered `H6-AR` entry (the Controller runs `--h6-variant H6-AR`); `H6-AR-DABC` kept as an identical alias and in `candidate_h6_config_ids()` |
++| `src/approach/pgq_state.py` | `VARIANT_TO_MODE["H6-AR-DABC"] = "qmc_gaussian_closure"` |
++| `tests/test_h6_dabc_clip.py` | 12 tests: geometry, boundaries, no-op, partition, non-finite failure, config identity, production dispatch, batch identity |
++
++Path: `train_backbone` computes `flat_params = model + criterion + distiller + adapter`;
++after `total_loss.backward()` and `_apg_capture_gradients`, `_clip_training_gradients`
++applies DABC before `_apg_capture_postclip` and `optimizer.step()`. No loss, optimizer,
++lr, schedule, mask, transport, anchor, readout or data path is touched.
++
++## 5. Invariants
++
++- Flag off: `_clip_training_gradients` executes the exact original
++  `clip_grad_norm_(flat_params, 1.0)` and returns None; `_dabc_last_clip` stays None.
++- Every DABC batch satisfies `global_post_norm <= 1 + 1e-5` (runtime check raises
++  otherwise); non-finite gradients fail closed before any scaling.
++- Partition is disjoint and exhaustive over `flat_params` (validated once per task).
++- No task index, task-position branch, protocol literal, class count or future
++  information enters the rule; the rule is a pure function of the batch's gradient
++  norms.
++- `H6-AR-DABC` config equals `H6-AR` exactly; both map to `qmc_gaussian_closure`.
++
++## 6. Verification contract (implemented in `tests/test_h6_dabc_clip.py`)
++
++- V1 private-dominant branch: radii `1/sqrt(2)`, global post norm <= 1, per-block
++  directions intact, shared scale > global reference, private scale < global reference.
++- V2 shared-dominant branch: exact original global clip.
++- V3 inside-ball no-op: gradients bit-identical.
++- V4 single active block: original full radius.
++- V5 equal-norm boundary: global and balanced branches coincide.
++- V6 shared-only block: original full radius.
++- V7 non-finite gradient: raises before scaling.
++- V8 partition disjoint/exhaustive and rejects overlap.
++- V9 config: H6-AR carries the flag; H6-AR-DABC identical; pgq mapping; quadrature
++  validator resolves both.
++- V10 production dispatch: flagged object uses DABC, binds task/epoch/batch identity;
++  unflagged object returns None and stays inside the ball.
++- V11 batch record binds `dabc_clip` identity to the enclosing record.
++- V12 legacy dispatch remains global and inert.
++
++## 7. Falsification / failure conditions
++
++- **Inert**: `private_dominant_fraction == 0` or `mean_shared_scale ==
++  mean_global_reference_scale` on every batch/task of a cell.
++- **Insufficient at 10ep**: telemetry active (`batches > 0`,
++  `private_dominant_fraction > 0`, `max_global_post_norm <= 1`) yet any of the six
++  signed P0/P3 seed0 deltas is <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).
++- **Retention trade-off**: active and improves immediate/diagonal cells (t19/t14) but
++  worsens F_last or the relative retention cells (t13/t8) so coverage does not reach
++  the gate; this would falsify the claim that shared-budget starvation is a net cause
++  of the coverage failure.
++- **Long horizon**: passing 10ep does not predict 30ep/200ep; C074 passed 10ep and
++  failed 30ep/200ep. Any 30ep/200ep verdict is Controller-owned.
++
++## 8. Experiment plan (Controller-owned; Worker runs no GPU training)
++
++1. 10ep seed0 P0/P3 against matched B0-H6WEIGHT, `v3_strict` screening: six signed
++   deltas strictly > 0 and terminal coverage >= 8/10 (P0), >= 16/20 (P3).
++2. Telemetry to read first: `dabc_clip` per-batch strategy fractions and
++   shared/private pre/post norms; `h6_dabc_task_summary` per task; per-task acc_tag
++   matrices (diagonal vs terminal decomposition; t8/t13/t14/t19).
++3. Only if 10ep passes: 30ep seed0 confirmation, then 200ep seeds [0,1] per
++   `stage_config.json` / `task.gates`. No extra seeds, budgets or Worker GPU runs.
++
++## 9. Manual research requirements — item-by-item response
++
++- **R1 (two distinct P3 failure modes: immediate acquisition vs post-training relative
++  retention collapse)**: accepted as the motivating raw observation; the per-task
++  matrices of C074/C089-C092 confirm the t19 (acquisition) vs t13 (retention) split.
++  C093 attacks the shared-update starvation that suppresses immediate acquisition.
++- **R2 (next algorithm must answer both questions; do not simply scale RGC/SPTR)**:
++  C093 is the acquisition/shared-budget answer; it does not touch RGC or SPTR. The
++  retention question is answered by the independent Candidate B (C094, MRAA) so the two
++  failure modes are tested by two mechanisms with different causal stories.
++- **R3 (global clipping cross-block coupling; DABC rule)**: implemented exactly:
++  partition shared = model + criterion, private = distiller + adapter; balanced
++  `1/sqrt(2)` radii only when `n_P > n_S > 0` and `n > tau`; original global clip when
++  shared dominates or inside the ball; no new cap, loss, optimizer or lr change.
++- **R4 (user branch `candidate/H6-AR-DABC` HEAD `a09a261b`, parent C074 `3e2b5361`,
++  taskbook)**: the branch's 7 files were ported onto the task base `951d503c`
++  (identical `src/approach` + `tests` to C074; harness sync b54ff770 already present).
++  Engineering adaptation required by the live Controller contract: the Controller runs
++  `--h6-variant H6-AR`, so the flag is enabled on the `H6-AR` entry itself and
++  `H6-AR-DABC` is an identical alias (same pattern as C089's port of the RGC-APG
++  branch). Baseline identity (`B0-H6WEIGHT` reference vs `Official-B0`) is
++  Controller-owned and cannot be changed by the Worker; this spec records the caveat
++  from the taskbook without claiming any relabeling.
++- **R5 (execution order: keep infrastructure `b54ff770` pins; run DABC tests,
++  foundation tests, unit tests; verify partition/norm bound/config identity; then
++  10ep seed0 P0/P3 with variant H6-AR-DABC; no 30/200)**: base already includes
++  b54ff770; server CPU verification ran the 12 DABC tests (12/12) and 15-module
++  regression (108 tests, 107 pass + 1 pre-existing foundation-config failure reproduced
++  on pristine base); partition/norm/config invariants are asserted in tests. Formal
++  10ep is Controller-scheduled; no 30ep/200ep is authorized by this Worker round.
++
++## 10. Candidate card body
++
++C093 = DABC: dominance-aware block clipping. Under one global L2 trust region over
++shared (model+criterion) and private (distiller+adapter) gradients, private KD gradients
++dominate on P3 and starve the shared representation's update budget. DABC reallocates
++the same radius only when private dominates (`r = 1/sqrt(2)` per block), preserving the
++global norm bound and exact parent behavior otherwise. Independent from C094 (MRAA),
++which changes the retention-side anchor geometry rather than the gradient budget.
+diff --git a/research/h6_autoresearch/variants/C093/scientific_fields.json b/research/h6_autoresearch/variants/C093/scientific_fields.json
+new file mode 100644
+index 00000000..48f10ac3
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C093/scientific_fields.json
+@@ -0,0 +1,43 @@
++{
++  "candidate_id": "C093",
++  "scientific_hypothesis": "H6-AR's single global L2 gradient clip over the concatenated shared block (model + criterion) and private block (distiller + adapter) couples the two blocks: on P3 late tasks private KD gradients dominate the norm (private > shared on ~95% of profile rows), so the shared representation's update budget is scaled to ~0.25-0.5 post-clip norm and immediate acquisition is starved. Reallocating the same global trust-region bound only when the private block dominates (equal 1/sqrt(2) block radii) restores the shared update budget without increasing the total step budget, while falling back to the exact parent global clip whenever the shared block dominates or the combined norm is inside the ball.",
++  "mathematical_derivation": "Let g_S = grad_{model,criterion} L, g_P = grad_{distiller,adapter} L, n_S = ||g_S||_2, n_P = ||g_P||_2, n = sqrt(n_S^2 + n_P^2), tau = 1. Parent: g' = min(1, tau/(n+1e-6)) g. DABC: if n <= tau, no clip; if n > tau and n_P <= n_S, parent global clip; if n > tau and n_P > n_S > 0, set r = tau/sqrt(2) and g'_S = min(1, r/n_S) g_S, g'_P = min(1, r/n_P) g_P. Proof: in the changed branch ||g'_S||_2 <= r and ||g'_P||_2 <= r, so ||[g'_S, g'_P]||_2^2 <= 2 r^2 = tau^2. At n_P = n_S the global scale tau/n = tau/(sqrt(2) n_S) = r/n_S equals the balanced scale (continuous). Scaling is isotropic per block so intra-block gradient directions are preserved. For n_P >> n_S the shared post-norm rises from n_S tau/n to min(n_S, r), a gain approaching sqrt(1 + (n_P/n_S)^2)/sqrt(2) (about 2.6-3.0x at P3 late-task ratios). No loss, optimizer, learning rate, schedule, mask or state is changed; 1/sqrt(2) is derived from the inherited bound, not tuned.",
++  "mechanism_design": "New module src/approach/h6_dabc_clip.py implements validate_parameter_partition (disjoint exhaustive partition over flat_params) and dominance_aware_block_clip (returns strategy no_clip/global/private_dominant_balanced plus pre/post norms, scales, radii, global bound; raises if the inherited bound would be exceeded). src/approach/bicyc_apg.py adds Appr._clip_training_gradients(flat_params, criterion, distiller, adapter, task, epoch, batch) which, when H6InvariantConfig.use_dominance_aware_block_clip is on, partitions shared = model+criterion and private = distiller+adapter, applies DABC and records the trace in the enclosing APG batch record; flag off calls the exact original clip_grad_norm_(flat_params, 1.0) and returns None. Per-task summary event h6_dabc_task_summary aggregates private_dominant_fraction, balanced_clip_fraction, mean scales/norms and max_global_post_norm. param_groups.clip_scale remains the counterfactual global reference tagged clip_scale_is_reference. Config: H6InvariantConfig gains appended-last flag use_dominance_aware_block_clip=False; glia61/config.py enables it on the registered H6-AR entry (the Controller variant) and keeps H6-AR-DABC as an identical alias; pgq_state VARIANT_TO_MODE registers H6-AR-DABC. No protected file is touched.",
++  "predicted_effects": {
++    "P0": "On P0 (10 tasks x 10 classes, private dominates from task 1 onward at smaller ratios than P3), DABC raises shared post-clip norm on private-dominant batches while keeping the global norm bound <= 1; immediate/diagonal cells and the shared model/criterion updates strengthen modestly; risk is mildly higher forgetting because private KD steps are reduced from ~1.0 to <=0.707 norm. Expected canonical direction: six signed deltas remain positive (A_last/A_inc up, F_last not collapsing); P0 coverage should stay >= 8/10.",
++    "P3": "On P3 (20 tasks x 5 classes, 95% private-dominant rows, shared post-clip mean ~0.355, t13 ~0.262, t19 ~0.249), DABC raises the shared block budget ~2.6x on clipped late-task batches; predicted to lift immediate acquisition on t19/t14-type cells (diagonal deltas) and to reduce the shared-update starvation that compounds across the 15 LEBT boundaries; predicted P3 coverage improvement toward >= 16/20 with six positive signed deltas, while monitoring F_last and the relative retention cells t13/t8 for a stability trade-off.",
++    "long_horizon": "Because the rule is scale-free and batch-local with an exact parent fallback, it does not depend on task index, protocol length or budget; at 30ep/200ep the private/shared norm ratio may rebalance (C076 200ep sampled tasks 1/8/16 had shared >= private), in which case DABC naturally reverts to the parent global clip. Long-horizon expectation is that shared-update starvation is relieved without new instability; 10ep pass is not treated as evidence for 30ep/200ep (C074 passed 10ep and failed both longer budgets)."
++  },
++  "falsification_conditions": [
++    "Inert: private_dominant_fraction == 0 or mean_shared_scale == mean_global_reference_scale on every batch/task of a 10ep P0 or P3 cell (DABC never fires).",
++    "Active but insufficient at 10ep seed0: batches > 0, private_dominant_fraction > 0, max_global_post_norm <= 1 on all cells, yet any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) or < 16/20 (P3).",
++    "Retention trade-off: active and improves immediate/diagonal cells (t19/t14) but worsens F_last or the relative retention cells (t13/t8) so coverage still fails; this would falsify shared-budget starvation as a net cause of the P3 coverage failure.",
++    "Bound violation or non-finite path: any batch with global_post_norm > 1 + 1e-5 or a non-finite gradient being scaled (the implementation raises instead).",
++    "Long-horizon falsification: 10ep pass followed by 30ep seed0 or 200ep seeds [0,1] gate failure (single-seed 10ep is screening only)."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Global L2 clipping of model+criterion+distiller+adapter lets private KD gradients consume the shared model/criterion update budget on P3 late tasks; dominance-aware equal-radius reallocation of the same global bound restores shared acquisition without increasing the total step budget.",
++    "falsifier": "private_dominant_fraction == 0 or mean_shared_scale == mean_global_reference_scale on every task (inert); or verified active DABC telemetry (batches > 0, private_dominant_fraction > 0, max_global_post_norm <= 1) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or global_post_norm > 1 + 1e-5 on any batch.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {
++      "batches": 1.0,
++      "private_dominant_fraction": 1e-06,
++      "max_global_post_norm": 1e-06
++    }
++  },
++  "predicted_observables": {
++    "telemetry": [
++      "dabc_clip.strategy / private_dominant / shared_scale / private_scale / global_post_norm per batch",
++      "h6_dabc_task_summary: batches, private_dominant_fraction, balanced_clip_fraction, mean_shared_post_norm, mean_private_post_norm, max_global_post_norm",
++      "param_groups.clip_scale_is_reference == true under DABC"
++    ],
++    "canonical_metrics": [
++      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched B0-H6WEIGHT",
++      "per-task terminal delta vector and terminal coverage P0 / P3",
++      "diagonal (immediate) vs terminal decomposition on t8/t13/t14/t19"
++    ]
++  }
++}
+diff --git a/src/approach/bicyc_apg.py b/src/approach/bicyc_apg.py
+index 3bac07cd..79e90869 100644
+--- a/src/approach/bicyc_apg.py
++++ b/src/approach/bicyc_apg.py
+@@ -484,6 +484,11 @@ class Appr(OfficialAppr):
+         total = float(total_sq ** 0.5)
+         metrics["all"] = {"grad_norm_preclip": total}
+         metrics["clip_scale"] = float(min(1.0, 1.0 / (total + 1e-6)))
++        metrics["clip_scale_global_reference"] = metrics["clip_scale"]
++        metrics["clip_scale_is_reference"] = bool(
++            getattr(getattr(self, "_h6_cfg", None),
++                    "use_dominance_aware_block_clip", False)
++        )
+         self._apg_group_metrics = metrics
+         self._apg_group_snapshot = snapshot
+         if getattr(self, "_bh", None) is not None:
+@@ -496,6 +501,37 @@ class Appr(OfficialAppr):
+         for name, params in groups:
+             self._apg_group_metrics[name]["grad_norm_postclip"] = self._apg_param_norm(params)
+ 
++    def _clip_training_gradients(
++        self, flat_params, criterion, distiller, adapter, task, epoch, batch
++    ):
++        """Apply the opt-in DABC rule; legacy variants keep global clipping."""
++        cfg = getattr(self, "_h6_cfg", None)
++        if not bool(getattr(cfg, "use_dominance_aware_block_clip", False)):
++            self._dabc_last_clip = None
++            torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
++            return None
++
++        from approach.h6_dabc_clip import (
++            dominance_aware_block_clip, validate_parameter_partition,
++        )
++        shared = list(self.model.parameters()) + list(criterion.parameters())
++        private = list(distiller.parameters()) + list(adapter.parameters())
++        if not getattr(self, "_dabc_partition_validated", False):
++            self._dabc_partition = validate_parameter_partition(
++                flat_params, shared, private
++            )
++            self._dabc_partition_validated = True
++
++        trace = dominance_aware_block_clip(
++            flat_params, shared, private, max_norm=1.0
++        )
++        trace.update({
++            "task": int(task), "epoch": int(epoch), "batch": int(batch),
++        })
++        self._dabc_last_clip = trace
++        self._dabc_task_traces.append(trace)
++        return trace
++
+     def _apg_capture_updates(self, param_groups):
+         if self._apg_group_metrics is None or self._apg_group_snapshot is None:
+             return
+@@ -575,6 +611,8 @@ class Appr(OfficialAppr):
+             rec["P_delta_fro"] = float(np.linalg.norm(P_np - self._apg_prev_P, ord="fro"))
+         if self._apg_group_metrics is not None:
+             rec["param_groups"] = self._apg_group_metrics
++        if getattr(self, "_dabc_last_clip", None) is not None:
++            rec["dabc_clip"] = dict(self._dabc_last_clip)
+         self._apg_prev_P = P_np.copy()
+         return rec
+ 
+@@ -878,6 +916,13 @@ class Appr(OfficialAppr):
+         if 0 in self._func_ckpt_epochs:
+             self._save_func_checkpoint(t, 0)
+ 
++        _dabc_enabled = bool(getattr(
++            getattr(self, "_h6_cfg", None),
++            "use_dominance_aware_block_clip", False,
++        ))
++        self._dabc_last_clip = None
++        self._dabc_task_traces = []
++        self._dabc_partition_validated = False
+         for epoch in range(self.nepochs):
+             self._apg_epoch = int(epoch)
+             self.model.train()
+@@ -975,7 +1020,10 @@ class Appr(OfficialAppr):
+                     for handle in handles:
+                         handle.remove()
+ 
+-                torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
++                _dabc_trace = self._clip_training_gradients(
++                    flat_params, criterion, distiller, adapter,
++                    int(t), int(epoch), int(batch_idx),
++                )
+                 self._apg_capture_postclip(param_groups)
+                 _glia_lr = (float(self._glia_action.get("lr_mult", 1.0))
+                             if getattr(self, "_glia_action", None) else 1.0)
+@@ -1049,7 +1097,8 @@ class Appr(OfficialAppr):
+                     except Exception as exc:
+                         print("[fsccl61-trace] failed:", repr(exc), flush=True)
+ 
+-                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
++                if (_dabc_enabled or batch_idx % 100 == 0
++                        or batch_idx == len(trn_loader) - 1):
+                     self._apg_emit(self._apg_batch_record(
+                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
+                         refreshed_delta,
+@@ -1076,6 +1125,34 @@ class Appr(OfficialAppr):
+             if int(epoch + 1) in self._func_ckpt_epochs:
+                 self._save_func_checkpoint(t, int(epoch + 1))
+ 
++        if _dabc_enabled and self._dabc_task_traces:
++            rows = self._dabc_task_traces
++            def _dabc_mean(key):
++                values = [float(row[key]) for row in rows
++                          if isinstance(row.get(key), (int, float))]
++                return float(sum(values) / len(values)) if values else 0.0
++            self._apg_emit({
++                "event": "h6_dabc_task_summary",
++                "task": int(t),
++                "batches": int(len(rows)),
++                "private_dominant_fraction": _dabc_mean("private_dominant"),
++                "balanced_clip_fraction": float(sum(
++                    row.get("strategy") == "private_dominant_balanced"
++                    for row in rows
++                ) / len(rows)),
++                "mean_shared_scale": _dabc_mean("shared_scale"),
++                "mean_private_scale": _dabc_mean("private_scale"),
++                "mean_global_reference_scale": _dabc_mean("global_reference_scale"),
++                "mean_shared_pre_norm": _dabc_mean("shared_pre_norm"),
++                "mean_private_pre_norm": _dabc_mean("private_pre_norm"),
++                "mean_shared_post_norm": _dabc_mean("shared_post_norm"),
++                "mean_private_post_norm": _dabc_mean("private_post_norm"),
++                "max_global_post_norm": float(max(
++                    row.get("global_post_norm", 0.0) for row in rows
++                )),
++                "partition": dict(self._dabc_partition or {}),
++            })
++
+         self.distiller_module = copy.deepcopy(distiller).eval()
+         self.adapter_module = copy.deepcopy(adapter).eval()
+         # R358 telemetry only: preserve the current task's trained CE head for
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..ca72b206 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,8 +359,13 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_dominance_aware_block_clip=True),
+     }
++    # DABC is active on the registered H6-AR candidate entry (the Controller
++    # runs --h6-variant H6-AR).  Keep H6-AR-DABC as an identical alias so the
++    # manual-research branch identity and the production entry agree exactly.
++    table["H6-AR-DABC"] = dict(table["H6-AR"])
+     if key not in table:
+         raise ValueError(
+             f"unknown h6_variant {key!r}; expected legacy or one of "
+@@ -376,4 +381,4 @@ def candidate_h6_config_ids():
+     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
++            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-DABC", "REF_PROBE"]
+diff --git a/src/approach/h6_dabc_clip.py b/src/approach/h6_dabc_clip.py
+new file mode 100644
+index 00000000..cc5fab8d
+--- /dev/null
++++ b/src/approach/h6_dabc_clip.py
+@@ -0,0 +1,129 @@
++"""DABC: dominance-aware clipping for H6 shared/private parameter blocks.
++
++The original H6 loop clips the concatenated gradient of
++(model + classifier criterion + distiller + adapter) to one L2 ball.
++DABC keeps that same global norm bound, but when the private KD modules
++dominate the shared model/criterion block, it projects each block into an
++equal-radius sub-ball.  The branch is parameter-free and batch-local.
++"""
++from __future__ import annotations
++
++import math
++from typing import Iterable, Sequence
++
++import torch
++
++
++def validate_parameter_partition(flat_params, shared_params, private_params):
++    """Require shared/private blocks to be a disjoint exhaustive partition."""
++    flat_ids = [id(p) for p in flat_params]
++    shared_ids = [id(p) for p in shared_params]
++    private_ids = [id(p) for p in private_params]
++    block_ids = shared_ids + private_ids
++    if len(flat_ids) != len(set(flat_ids)):
++        raise ValueError("flat_params contains duplicate parameter objects")
++    if len(block_ids) != len(set(block_ids)):
++        raise ValueError("DABC shared/private blocks overlap")
++    if set(flat_ids) != set(block_ids):
++        raise ValueError("DABC shared/private blocks do not cover flat_params")
++    return {
++        "flat_parameter_tensors": len(flat_ids),
++        "shared_parameter_tensors": len(shared_ids),
++        "private_parameter_tensors": len(private_ids),
++    }
++
++
++def _block_norm(params: Sequence[torch.nn.Parameter]) -> float:
++    # clip_grad_norm_ with an infinite cap is a no-op for finite gradients and
++    # uses PyTorch's optimized foreach norm implementation.  Non-finite norms
++    # fail before any gradient is modified.
++    norm = torch.nn.utils.clip_grad_norm_(
++        params, float("inf"), error_if_nonfinite=True
++    )
++    return float(norm.detach().cpu())
++
++
++def _scale_gradients(params: Sequence[torch.nn.Parameter], scale: float) -> None:
++    if scale >= 1.0:
++        return
++    with torch.no_grad():
++        for parameter in params:
++            if parameter.grad is not None:
++                parameter.grad.mul_(float(scale))
++
++
++def dominance_aware_block_clip(
++    flat_params: Sequence[torch.nn.Parameter],
++    shared_params: Sequence[torch.nn.Parameter],
++    private_params: Sequence[torch.nn.Parameter],
++    max_norm: float = 1.0,
++):
++    """Clip one H6 batch while preventing private-block dominance.
++
++    Let g_S be gradients of the shared feature model + classifier criterion,
++    and g_P gradients of the private distiller + adapter.  The inherited
++    global trust-region radius is tau=max_norm.
++
++    - If ||g|| <= tau, do nothing.
++    - If ||g_P|| <= ||g_S||, retain the exact original global clipping rule.
++    - If ||g_P|| > ||g_S|| > 0 and ||g|| > tau, clip both blocks to
++      tau/sqrt(2).  Their concatenated norm therefore remains <= tau.
++
++    At ||g_P||=||g_S|| the two branches agree exactly whenever clipping is
++    active.  No loss, optimizer, learning-rate, or schedule is changed.
++    """
++    tau = float(max_norm)
++    if not math.isfinite(tau) or tau <= 0.0:
++        raise ValueError(f"max_norm must be finite and positive, got {max_norm!r}")
++
++    shared_norm = _block_norm(shared_params)
++    private_norm = _block_norm(private_params)
++    global_norm = math.hypot(shared_norm, private_norm)
++    global_reference_scale = min(1.0, tau / (global_norm + 1e-6))
++    active_blocks = int(shared_norm > 0.0) + int(private_norm > 0.0)
++    private_dominant = bool(
++        private_norm > shared_norm and shared_norm > 0.0 and private_norm > 0.0
++    )
++
++    block_radius = None
++    if global_norm <= tau:
++        strategy = "no_clip"
++        shared_scale = 1.0
++        private_scale = 1.0
++    elif private_dominant:
++        strategy = "private_dominant_balanced"
++        block_radius = tau / math.sqrt(2.0)
++        shared_scale = min(1.0, block_radius / (shared_norm + 1e-6))
++        private_scale = min(1.0, block_radius / (private_norm + 1e-6))
++        _scale_gradients(shared_params, shared_scale)
++        _scale_gradients(private_params, private_scale)
++    else:
++        strategy = "global"
++        shared_scale = global_reference_scale
++        private_scale = global_reference_scale
++        _scale_gradients(flat_params, global_reference_scale)
++
++    shared_post = shared_norm * shared_scale
++    private_post = private_norm * private_scale
++    global_post = math.hypot(shared_post, private_post)
++    if global_post > tau + 1e-5:
++        raise RuntimeError(
++            f"DABC exceeded inherited global norm bound: {global_post} > {tau}"
++        )
++
++    return {
++        "strategy": strategy,
++        "private_dominant": int(private_dominant),
++        "active_blocks": int(active_blocks),
++        "global_bound": tau,
++        "block_radius": block_radius,
++        "shared_pre_norm": shared_norm,
++        "private_pre_norm": private_norm,
++        "global_pre_norm": global_norm,
++        "shared_scale": float(shared_scale),
++        "private_scale": float(private_scale),
++        "global_reference_scale": float(global_reference_scale),
++        "shared_post_norm": float(shared_post),
++        "private_post_norm": float(private_post),
++        "global_post_norm": float(global_post),
++    }
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..4fd59bdc 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,12 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # DABC: dominance-aware block clipping.  Shared model+criterion gradients
++    # and private distiller+adapter gradients share the original global L2
++    # trust-region budget without allowing a larger private block to consume
++    # nearly all of the shared representation's update budget.
++    use_dominance_aware_block_clip: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/src/approach/pgq_state.py b/src/approach/pgq_state.py
+index 4ff70021..d22a1a9e 100644
+--- a/src/approach/pgq_state.py
++++ b/src/approach/pgq_state.py
+@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
+     "QMC-GC": "qmc_gaussian_closure",
+     "QMC-GC-C003": "qmc_gaussian_closure",
+     "H6-AR": "qmc_gaussian_closure",
++    "H6-AR-DABC": "qmc_gaussian_closure",
+ }
+ 
+ # Predeclared numerical tolerances for the whitened quadrature design.
+diff --git a/tests/test_h6_dabc_clip.py b/tests/test_h6_dabc_clip.py
+new file mode 100644
+index 00000000..c7b4b94a
+--- /dev/null
++++ b/tests/test_h6_dabc_clip.py
+@@ -0,0 +1,183 @@
++import unittest
++from dataclasses import asdict
++import numpy as np
++from types import SimpleNamespace
++
++import torch
++from torch import nn
++
++from approach.h6_dabc_clip import (
++    dominance_aware_block_clip,
++    validate_parameter_partition,
++)
++from approach.bicyc_apg import Appr as APGAppr
++from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids
++from approach.pgq_state import VARIANT_TO_MODE, validate_quadrature_config
++
++
++def _parameter_with_grad(values):
++    p = nn.Parameter(torch.zeros(len(values), dtype=torch.float64))
++    p.grad = torch.tensor(values, dtype=torch.float64)
++    return p
++
++
++class TestDABCGeometry(unittest.TestCase):
++    def test_private_dominance_reallocates_budget_without_exceeding_global_bound(self):
++        shared = [_parameter_with_grad([3.0, 4.0])]   # norm 5
++        private = [_parameter_with_grad([6.0, 8.0])]  # norm 10
++        flat = shared + private
++        trace = dominance_aware_block_clip(flat, shared, private, max_norm=1.0)
++
++        self.assertEqual(trace["strategy"], "private_dominant_balanced")
++        self.assertAlmostEqual(trace["block_radius"], 2 ** -0.5, places=10)
++        self.assertAlmostEqual(trace["shared_post_norm"], 2 ** -0.5, places=6)
++        self.assertAlmostEqual(trace["private_post_norm"], 2 ** -0.5, places=6)
++        self.assertLessEqual(trace["global_post_norm"], 1.0 + 1e-6)
++        # Each block is scaled isotropically; its gradient direction is intact.
++        torch.testing.assert_close(shared[0].grad / shared[0].grad.norm(),
++                                   torch.tensor([0.6, 0.8], dtype=torch.float64))
++        torch.testing.assert_close(private[0].grad / private[0].grad.norm(),
++                                   torch.tensor([0.6, 0.8], dtype=torch.float64))
++        self.assertGreater(trace["shared_scale"], trace["global_reference_scale"])
++        self.assertLess(trace["private_scale"], trace["global_reference_scale"])
++
++    def test_shared_dominance_keeps_original_global_clip(self):
++        shared = [_parameter_with_grad([6.0, 8.0])]  # norm 10
++        private = [_parameter_with_grad([3.0, 4.0])]  # norm 5
++        trace = dominance_aware_block_clip(shared + private, shared, private)
++        self.assertEqual(trace["strategy"], "global")
++        self.assertAlmostEqual(trace["shared_scale"], trace["global_reference_scale"])
++        self.assertAlmostEqual(trace["private_scale"], trace["global_reference_scale"])
++        self.assertAlmostEqual(trace["global_post_norm"], 1.0, places=6)
++
++    def test_no_clip_when_combined_norm_is_inside_original_ball(self):
++        shared = [_parameter_with_grad([0.3, 0.0])]
++        private = [_parameter_with_grad([0.0, 0.4])]
++        before = [p.grad.clone() for p in shared + private]
++        trace = dominance_aware_block_clip(shared + private, shared, private)
++        self.assertEqual(trace["strategy"], "no_clip")
++        for p, old in zip(shared + private, before):
++            torch.testing.assert_close(p.grad, old)
++
++    def test_single_active_block_uses_original_full_radius(self):
++        shared = [_parameter_with_grad([0.0, 0.0])]
++        private = [_parameter_with_grad([0.0, 2.0])]
++        trace = dominance_aware_block_clip(shared + private, shared, private)
++        self.assertEqual(trace["strategy"], "global")
++        self.assertAlmostEqual(trace["private_post_norm"], 1.0, places=6)
++
++    def test_equal_norm_boundary_matches_global_projection(self):
++        shared = [_parameter_with_grad([3.0, 4.0])]
++        private = [_parameter_with_grad([0.0, 5.0])]
++        trace = dominance_aware_block_clip(shared + private, shared, private)
++        self.assertEqual(trace["strategy"], "global")
++        self.assertAlmostEqual(trace["shared_post_norm"], 2 ** -0.5, places=6)
++        self.assertAlmostEqual(trace["private_post_norm"], 2 ** -0.5, places=6)
++
++    def test_shared_only_uses_original_full_radius(self):
++        shared = [_parameter_with_grad([0.0, 2.0])]
++        private = [_parameter_with_grad([0.0, 0.0])]
++        trace = dominance_aware_block_clip(shared + private, shared, private)
++        self.assertEqual(trace["strategy"], "global")
++        self.assertAlmostEqual(trace["shared_post_norm"], 1.0, places=6)
++
++    def test_nonfinite_gradient_fails_before_scaling(self):
++        shared = [_parameter_with_grad([float("nan"), 1.0])]
++        private = [_parameter_with_grad([1.0, 0.0])]
++        with self.assertRaises(RuntimeError):
++            dominance_aware_block_clip(shared + private, shared, private)
++
++    def test_partition_is_disjoint_and_exhaustive(self):
++        model = nn.Linear(3, 4)
++        criterion = nn.Linear(4, 2)
++        distiller = nn.Linear(4, 4)
++        adapter = nn.Linear(4, 4)
++        shared = list(model.parameters()) + list(criterion.parameters())
++        private = list(distiller.parameters()) + list(adapter.parameters())
++        flat = shared + private
++        report = validate_parameter_partition(flat, shared, private)
++        self.assertEqual(report["flat_parameter_tensors"], len(flat))
++        with self.assertRaises(ValueError):
++            validate_parameter_partition(flat, shared, shared)
++
++
++class TestDABCProductionWiring(unittest.TestCase):
++    def test_variant_is_exact_h6_ar_clone_plus_one_flag(self):
++        self.assertIn("H6-AR-DABC", candidate_h6_config_ids())
++        base = asdict(candidate_h6_config("H6-AR"))
++        candidate = asdict(candidate_h6_config("H6-AR-DABC"))
++        # The Controller runs --h6-variant H6-AR: DABC must be active on the
++        # registered H6-AR entry itself, and H6-AR-DABC is an identical alias.
++        self.assertTrue(base["use_dominance_aware_block_clip"])
++        self.assertEqual(candidate, base)
++        self.assertEqual(VARIANT_TO_MODE["H6-AR"], "qmc_gaussian_closure")
++        self.assertEqual(VARIANT_TO_MODE["H6-AR-DABC"], "qmc_gaussian_closure")
++        resolved = validate_quadrature_config(
++            "H6-AR-DABC", "qmc_gaussian_closure", 10000, 64, "full", "0", "0"
++        )
++        self.assertEqual(resolved["variant"], "H6-AR-DABC")
++        resolved_ar = validate_quadrature_config(
++            "H6-AR", "qmc_gaussian_closure", 10000, 64, "full", "0", "0"
++        )
++        self.assertEqual(resolved_ar["variant"], "H6-AR")
++
++    def test_production_clip_dispatch_uses_dabc_only_when_flagged(self):
++        appr = APGAppr.__new__(APGAppr)
++        appr.model = nn.Linear(2, 2)
++        criterion = nn.Linear(2, 1)
++        distiller = nn.Linear(2, 2)
++        adapter = nn.Linear(2, 2)
++        flat = (list(appr.model.parameters()) + list(criterion.parameters())
++                + list(distiller.parameters()) + list(adapter.parameters()))
++        for p in flat:
++            p.grad = torch.ones_like(p)
++        appr._h6_cfg = SimpleNamespace(use_dominance_aware_block_clip=True)
++        appr._dabc_partition_validated = False
++        appr._dabc_task_traces = []
++        trace = APGAppr._clip_training_gradients(
++            appr, flat, criterion, distiller, adapter, 3, 0, 0
++        )
++        self.assertEqual(trace["strategy"], "private_dominant_balanced")
++        self.assertEqual(trace["task"], 3)
++        self.assertEqual(trace["batch"], 0)
++        self.assertTrue(appr._dabc_partition_validated)
++
++    def test_batch_record_binds_dabc_clip_to_enclosing_batch_identity(self):
++        appr = APGAppr.__new__(APGAppr)
++        appr.S = 2
++        appr._apg = SimpleNamespace(K=np.zeros((2, 2)))
++        appr._apg_prev_P = None
++        appr._apg_group_metrics = None
++        appr._dabc_last_clip = {
++            "task": 4, "epoch": 6, "batch": 7,
++            "strategy": "private_dominant_balanced",
++        }
++        rec = APGAppr._apg_batch_record(
++            appr, 4, 6, 7, np.zeros(2), np.eye(2), {}, {}, 0
++        )
++        self.assertEqual(rec["dabc_clip"]["task"], rec["task"])
++        self.assertEqual(rec["dabc_clip"]["epoch"], rec["epoch"])
++        self.assertEqual(rec["dabc_clip"]["batch"], rec["batch"])
++
++    def test_legacy_dispatch_remains_global_and_inert(self):
++        appr = APGAppr.__new__(APGAppr)
++        appr.model = nn.Linear(2, 2)
++        criterion = nn.Linear(2, 1)
++        distiller = nn.Linear(2, 2)
++        adapter = nn.Linear(2, 2)
++        flat = (list(appr.model.parameters()) + list(criterion.parameters())
++                + list(distiller.parameters()) + list(adapter.parameters()))
++        for p in flat:
++            p.grad = torch.ones_like(p)
++        appr._h6_cfg = SimpleNamespace(use_dominance_aware_block_clip=False)
++        trace = APGAppr._clip_training_gradients(
++            appr, flat, criterion, distiller, adapter, 1, 0, 0
++        )
++        self.assertIsNone(trace)
++        self.assertIsNone(appr._dabc_last_clip)
++        total = torch.sqrt(sum(p.grad.pow(2).sum() for p in flat))
++        self.assertLessEqual(float(total), 1.0 + 1e-6)
++
++
++if __name__ == "__main__":
++    unittest.main()

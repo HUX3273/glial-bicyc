@@ -1,0 +1,266 @@
+{
+ "candidate": "C094",
+ "event_family": "h6_c094_mraa",
+ "cells": {
+  "P0": {
+   "aggregate": {
+    "n_events": 5,
+    "batches_sum": 850,
+    "loss_sum": 4.372877692687325,
+    "absdiff_mean_avg": 0.05666970263290054
+   },
+   "tasks": [
+    {
+     "task": 5,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 170.0,
+     "c094_mraa_samples": 43520.0,
+     "c094_mraa_pairs": 2176000.0,
+     "c094_mraa_loss_sum": 0.4786055029835552,
+     "c094_mraa_loss_mean": 0.00281532648813856,
+     "c094_mraa_absdiff_sum": 7.245942099019885,
+     "c094_mraa_absdiff_mean": 0.04262318881776403,
+     "c094_mraa_absdiff_max": 0.29895082116127014
+    },
+    {
+     "task": 6,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 170.0,
+     "c094_mraa_samples": 43520.0,
+     "c094_mraa_pairs": 2611200.0,
+     "c094_mraa_loss_sum": 1.5032349792309105,
+     "c094_mraa_loss_mean": 0.008842558701358296,
+     "c094_mraa_absdiff_sum": 13.355449166148901,
+     "c094_mraa_absdiff_mean": 0.07856146568322883,
+     "c094_mraa_absdiff_max": 0.424872487783432
+    },
+    {
+     "task": 7,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 170.0,
+     "c094_mraa_samples": 43520.0,
+     "c094_mraa_pairs": 3046400.0,
+     "c094_mraa_loss_sum": 0.7680106135085225,
+     "c094_mraa_loss_mean": 0.004517709491226603,
+     "c094_mraa_absdiff_sum": 8.815310720354319,
+     "c094_mraa_absdiff_mean": 0.0518547689432607,
+     "c094_mraa_absdiff_max": 0.36028939485549927
+    },
+    {
+     "task": 8,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 170.0,
+     "c094_mraa_samples": 43520.0,
+     "c094_mraa_pairs": 3481600.0,
+     "c094_mraa_loss_sum": 0.6311863429145887,
+     "c094_mraa_loss_mean": 0.0037128608406740513,
+     "c094_mraa_absdiff_sum": 8.425506729632616,
+     "c094_mraa_absdiff_mean": 0.049561804291956564,
+     "c094_mraa_absdiff_max": 0.3519478142261505
+    },
+    {
+     "task": 9,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 170.0,
+     "c094_mraa_samples": 43520.0,
+     "c094_mraa_pairs": 3916800.0,
+     "c094_mraa_loss_sum": 0.9918402540497482,
+     "c094_mraa_loss_mean": 0.005834354435586754,
+     "c094_mraa_absdiff_sum": 10.327038522809744,
+     "c094_mraa_absdiff_mean": 0.06074728542829261,
+     "c094_mraa_absdiff_max": 0.5685315132141113
+    }
+   ]
+  },
+  "P3": {
+   "aggregate": {
+    "n_events": 15,
+    "batches_sum": 1200,
+    "loss_sum": 23.222504490287974,
+    "absdiff_mean_avg": 0.10187565174574655
+   },
+   "tasks": [
+    {
+     "task": 5,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 512000.0,
+     "c094_mraa_loss_sum": 0.4440979501232505,
+     "c094_mraa_loss_mean": 0.005551224376540631,
+     "c094_mraa_absdiff_sum": 4.493276990950108,
+     "c094_mraa_absdiff_mean": 0.05616596238687634,
+     "c094_mraa_absdiff_max": 0.5444176197052002
+    },
+    {
+     "task": 6,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 614400.0,
+     "c094_mraa_loss_sum": 1.5377396559342742,
+     "c094_mraa_loss_mean": 0.01922174569917843,
+     "c094_mraa_absdiff_sum": 8.74719212949276,
+     "c094_mraa_absdiff_mean": 0.1093399016186595,
+     "c094_mraa_absdiff_max": 0.7649734020233154
+    },
+    {
+     "task": 7,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 716800.0,
+     "c094_mraa_loss_sum": 0.5755526309367269,
+     "c094_mraa_loss_mean": 0.007194407886709086,
+     "c094_mraa_absdiff_sum": 5.070803694427013,
+     "c094_mraa_absdiff_mean": 0.06338504618033766,
+     "c094_mraa_absdiff_max": 0.7237433195114136
+    },
+    {
+     "task": 8,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 819200.0,
+     "c094_mraa_loss_sum": 1.3659691815264523,
+     "c094_mraa_loss_mean": 0.017074614769080655,
+     "c094_mraa_absdiff_sum": 7.7770750522613525,
+     "c094_mraa_absdiff_mean": 0.09721343815326691,
+     "c094_mraa_absdiff_max": 0.9479736685752869
+    },
+    {
+     "task": 9,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 921600.0,
+     "c094_mraa_loss_sum": 1.0098086218349636,
+     "c094_mraa_loss_mean": 0.012622607772937045,
+     "c094_mraa_absdiff_sum": 7.094181098043919,
+     "c094_mraa_absdiff_mean": 0.08867726372554899,
+     "c094_mraa_absdiff_max": 0.7470899820327759
+    },
+    {
+     "task": 10,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1024000.0,
+     "c094_mraa_loss_sum": 1.035121041815728,
+     "c094_mraa_loss_mean": 0.012939013022696599,
+     "c094_mraa_absdiff_sum": 6.673562698066235,
+     "c094_mraa_absdiff_mean": 0.08341953372582793,
+     "c094_mraa_absdiff_max": 0.8932616710662842
+    },
+    {
+     "task": 11,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1126400.0,
+     "c094_mraa_loss_sum": 3.7415994331240654,
+     "c094_mraa_loss_mean": 0.04676999291405082,
+     "c094_mraa_absdiff_sum": 13.558036759495735,
+     "c094_mraa_absdiff_mean": 0.1694754594936967,
+     "c094_mraa_absdiff_max": 1.0917212963104248
+    },
+    {
+     "task": 12,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1228800.0,
+     "c094_mraa_loss_sum": 1.68307613581419,
+     "c094_mraa_loss_mean": 0.021038451697677374,
+     "c094_mraa_absdiff_sum": 8.772669218480587,
+     "c094_mraa_absdiff_mean": 0.10965836523100733,
+     "c094_mraa_absdiff_max": 1.215956687927246
+    },
+    {
+     "task": 13,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1331200.0,
+     "c094_mraa_loss_sum": 0.7328080120496452,
+     "c094_mraa_loss_mean": 0.009160100150620566,
+     "c094_mraa_absdiff_sum": 5.728482261300087,
+     "c094_mraa_absdiff_mean": 0.07160602826625109,
+     "c094_mraa_absdiff_max": 0.7618734240531921
+    },
+    {
+     "task": 14,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1433600.0,
+     "c094_mraa_loss_sum": 0.43037819070741534,
+     "c094_mraa_loss_mean": 0.005379727383842692,
+     "c094_mraa_absdiff_sum": 4.4084465727210045,
+     "c094_mraa_absdiff_mean": 0.05510558215901255,
+     "c094_mraa_absdiff_max": 0.6840323805809021
+    },
+    {
+     "task": 15,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1536000.0,
+     "c094_mraa_loss_sum": 2.699557228013873,
+     "c094_mraa_loss_mean": 0.03374446535017341,
+     "c094_mraa_absdiff_sum": 11.275406323373318,
+     "c094_mraa_absdiff_mean": 0.14094257904216648,
+     "c094_mraa_absdiff_max": 1.1802626848220825
+    },
+    {
+     "task": 16,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1638400.0,
+     "c094_mraa_loss_sum": 1.5896385591477156,
+     "c094_mraa_loss_mean": 0.019870481989346444,
+     "c094_mraa_absdiff_sum": 8.575478807091713,
+     "c094_mraa_absdiff_mean": 0.10719348508864641,
+     "c094_mraa_absdiff_max": 1.1388243436813354
+    },
+    {
+     "task": 17,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1740800.0,
+     "c094_mraa_loss_sum": 2.920247048139572,
+     "c094_mraa_loss_mean": 0.03650308810174465,
+     "c094_mraa_absdiff_sum": 12.155181013047695,
+     "c094_mraa_absdiff_mean": 0.1519397626630962,
+     "c094_mraa_absdiff_max": 1.2029370069503784
+    },
+    {
+     "task": 18,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1843200.0,
+     "c094_mraa_loss_sum": 1.6373614119365811,
+     "c094_mraa_loss_mean": 0.020467017649207265,
+     "c094_mraa_absdiff_sum": 8.591035537421703,
+     "c094_mraa_absdiff_mean": 0.10738794421777129,
+     "c094_mraa_absdiff_max": 1.2096991539001465
+    },
+    {
+     "task": 19,
+     "c094_mraa_active": 1.0,
+     "c094_mraa_batches": 80.0,
+     "c094_mraa_samples": 20480.0,
+     "c094_mraa_pairs": 1945600.0,
+     "c094_mraa_loss_sum": 1.8195493891835213,
+     "c094_mraa_loss_mean": 0.022744367364794016,
+     "c094_mraa_absdiff_sum": 9.32995393872261,
+     "c094_mraa_absdiff_mean": 0.11662442423403263,
+     "c094_mraa_absdiff_max": 1.0718225240707397
+    }
+   ]
+  }
+ }
+}

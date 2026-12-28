@@ -1,0 +1,6 @@
+candidate_id: C100
+candidate_sha: dba21753357e6c5d1c9dc970b527bfce083a8097
+base_sha: d7f2b93ca2feb7b62e087da5393352b91561f9f3
+branch: ar/C100-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C100-10ep
+Kind: Moment-Sufficient KD anchor (Bures-Wasserstein vs paired MSE; independent Candidate B in the same manual bundle)

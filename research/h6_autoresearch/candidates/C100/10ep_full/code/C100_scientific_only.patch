@@ -1,0 +1,1254 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C100-impl.md b/research/h6_autoresearch/candidate_cards/C100-impl.md
+new file mode 100644
+index 00000000..6b84627f
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C100-impl.md
+@@ -0,0 +1,77 @@
++# C100 — MSKD: Moment-Sufficient Knowledge Distillation anchor (implementation card)
++
++- **cid**: C100
++- **variant_key**: B (`variant_worktrees[1]`)
++- **base**: `d7f2b93ca2feb7b62e087da5393352b91561f9f3` (C074 + harness sync)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++H6-AR's only backbone-reaching KD term is the instance-wise MSE
++`L_new2old = mean||D_g(z_new) - z_old||²`. Its exact expansion contains
++`−2 tr(Cov(D_g(z_new), z_old))`, a sample-pairing term that depends on
++arbitrary row correspondence and is not part of H6's moment-based memory
++(class Gaussian mean/cov) or its quadratic normalized readout. Replacing the
++paired MSE with the permutation-invariant squared 2-Wasserstein
++(Bures–Wasserstein) distance between the two batch empirical Gaussians,
++`W2²/S = [||Δμ||² + tr(Σ_new+Σ_old − 2(Σ_old^{1/2}Σ_newΣ_old^{1/2})^{1/2})]/S`,
++removes the non-memory pairing excess (≥ 0 by optimal coupling) while still
++matching the batch mean and covariance geometry; `lambda_bi`, all other KD
++terms, masks, transport, prototypes, readout, optimizer and clip are
++untouched.
++
++## Mathematical mechanism
++
++```
++mu_new = mean_b D_g(z_new)_b,   Sigma_new = cov_b D_g(z_new)
++mu_old = mean_b z_old_b,        Sigma_old = cov_b z_old  (detached)
++L_MSKD = ( ||mu_new-mu_old||^2 + tr(Sigma_new)+tr(Sigma_old)
++           - 2 tr((Sigma_old^{1/2} Sigma_new Sigma_old^{1/2})^{1/2}) ) / S
++```
++
++- `L_MSKD >= 0`, zero iff batch means and covariances match; identity input →
++  zero.
++- Permutation invariant (no pairing); parent `parent_mse − L_MSKD >= 0` is
++  logged as `c100_pairing_excess`.
++- Gauge-homogeneous degree 2: `z -> alpha z` scales both parent MSE and
++  `L_MSKD` by `alpha²`.
++- Shared scale-adaptive jitter `eps=1e-6` on both covariances keeps both PSD
++  square roots differentiable (identity stays zero); fp16 promoted to fp32;
++  non-finite/shape/B<2 raises (fail-closed).
++
++## Code changes
++
++- `src/approach/h6_c100_mskd.py` (new): `flag_enabled` (`GLIA_H6_MSKD=0`
++  kill switch), `bures_wasserstein_anchor`, `MomentAnchorStats`.
++- `src/approach/bicyc_lebt.py`: imports module; in `_distill_routed` default
++  D-anchor branch replaces `L_new2old = F.mse_loss(z_old_hat, z_old)` with
++  `bures_wasserstein_anchor(z_old_hat, z_old)` when the H6 flag is enabled
++  and updates `_c100_acc`.
++- `src/approach/h6_invariant_ops.py`: appended-last
++  `use_moment_sufficient_anchor: bool = False`.
++- `src/approach/glia61/config.py`: `use_moment_sufficient_anchor=True` on
++  `H6-AR` only; `FROZEN_H6_EFF` hash unchanged.
++- `src/approach/bicyc_lebt_apg.py`: imports module; `__init__` creates
++  `self._c100_acc = MomentAnchorStats()` when flag active; `post_train_process`
++  emits one `h6_c100_mskd` record per LEBT-active task via `_apg_emit` and
++  resets.
++- `tests/test_h6_c100_mskd.py`: 10 CPU tests (V1–V10 in spec).
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's backbone-reaching KD anchor L_new2old = mean||D_g(z_new)-z_old||^2 is an instance-wise paired MSE whose expansion contains a non-memory cross-covariance pairing term; H6's stored memory and readout use only class Gaussian means and covariances. Replacing the paired MSE by the permutation-invariant squared Bures-Wasserstein distance between the D-mapped and teacher batch Gaussians (mean + covariance, same MSE units and degree-2 gauge) removes the pairing excess to free current-task acquisition while preserving the batch feature geometry used by the canonical readout.", "falsifier": "c100_w2_ratio_mean approx 1 and c100_pairing_excess_mean approx 0 on LEBT tasks (moment anchor equals parent MSE, inert); or active moment anchor (w2_ratio_mean materially < 1, positive pairing excess) yet any of six P0/P3 10ep/30ep seed0 signed deltas <= 0 or terminal coverage below 8/10 (P0) / 16/20 (P3); or d_F_last / P3 t8-t13 relative retention collapses while acquisition improves; or P3 t14/t19 and P0 t9 diagonals fail to improve despite large pairing excess.", "activation_counts": ["apg", "lebt"], "effect_counters": {}} -->
++
++## Verification contract summary
++
++- V1 identity zero; V2 translation decomposition; V3 Bures covariance
++  scaling formula; V4 degree-2 gauge homogeneity; V5 permutation invariance
++  vs non-invariant parent MSE; V6 float64 finite-difference gradient check;
++  V7 fail-closed validation; V8 autograd through companion map; V9 H6-AR flag
++  / kill switch / frozen hash / stats accumulator; V10 source wiring.
++- Server CPU: 16-module related regression; numbers in
++  `research_evidence.md` §5 and bundle `verification_plan`.
++
++## Falsifier summary
++
++Inert (`w2_ratio≈1`), active but non-binding (any signed delta <=0 or
++coverage shortfall), retention collapse, acquisition non-response, or
++protocol-specific/long-horizon reversal. Formal 10ep seed0 screen, 30ep
++seed0 confirmation and 200ep seeds [0,1] are Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C100/research_evidence.md b/research/h6_autoresearch/variants/C100/research_evidence.md
+new file mode 100644
+index 00000000..0f69023c
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C100/research_evidence.md
+@@ -0,0 +1,179 @@
++# C100 — evidence register and startup read manifest
++
++## 0. Task and identity anchors
++
++- Task: `evolve_C099_01_46fc120a`, dual-variant bundle, generation 1 after
++  claim (attempt 1), kind `evolve`, lane A.
++- Failed reference `C098` (`GSG`, sha
++  `fbae807f5fd4b33413646c89dcd9d861bb7494e1`, parent
++  `3e2b536147e670a70c746673df5307fc30363518`); sibling `C097` (`SGNA`, sha
++  `ff3b4d0e093d71e6799f605802d3e44504ee87c5`). Both 10ep seed0
++  `ALGORITHM_GATE_FAILED` on coverage only (C098 P0 8/10 P3 15/20; C097 P0
++  7/10 P3 15/20) with all six signed deltas positive.
++- Claim fields: `variant_candidates=["C099","C100"]`,
++  `variant_worktrees[1] = .../worktrees/evolve_C099_01_46fc120a_v2_g1`,
++  `worktree_base_sha=d7f2b93ca2feb7b62e087da5393352b91561f9f3` (C074 +
++  harness sync).
++- Memory snapshot `ms_9a5e079055ec5c50`, claim freshness `stale=false`;
++  binding manual research `MR-20261228T151336Z-aabfdb` read complete.
++- Live gates (`task.candidate.gates`): 10ep/30ep seed 0, 200ep seeds [0,1],
++  `v3_strict` (six signed deltas strictly > 0 and terminal coverage >= 80%:
++  P0 >= 8/10, P3 >= 16/20). Matches prompt summary.
++
++## 1. Startup Read Manifest (actual reads)
++
++Snapshot files under
++`glial-bicyc/autoresearch-lifecycle/memory_snapshots/ms_9a5e079055ec5c50/`;
++source blob prefixes are git blob ids at base `d7f2b93c`.
++
++| Path / ref | SHA256 / blob | Purpose category | Extent |
++|---|---|---|---|
++| `list`/`claim` JSON (`_evidence_evolve_C099_01_46fc120a/claim.json`) | n/a | task contract, gates, worktrees, postmortem | structured fields read (token not recorded in research notes) |
++| `task.candidate`, `task.postmortem`, `task.research_frontier` dumps | n/a | raw failure context, hypothesis of C098, sibling summary, Layer-1 index | complete structured fields / 26 frontier lines |
++| `RESEARCH_CONSTITUTION.md` | sha256:`139968998dd5a7d4...` | immutable constraints | complete (39 lines) |
++| `H6_CURRENT_ARCHITECTURE.md` | sha256:`297c93afe4c5ce3c...` | module navigation | complete (48 lines) |
++| `RESEARCH_KNOWLEDGE.md` | sha256:`aa6706d6502d18d0...` | prior lessons / frontier | complete (113 lines) |
++| `CANDIDATE_HISTORY.md` | sha256:`9b25f3aa2c7ed9a5...` | candidate index | partial: head + recent rows (index ends at C094 in snapshot) |
++| `candidate_history.json` | n/a | structured recent statuses | complete list of 10 entries C091–C100 printed |
++| `knowledge_archive/C098.md`, `C097.md` | n/a | prior design hypotheses (unvalidated) | complete both |
++| `knowledge_archive/C089.md`–`C094.md` | n/a | failure boundaries / do-not-repeat context | partial (design sections + summaries) |
++| `mechanism_fingerprints.json` | n/a | 7-field dedup scan | partial: scripted keyword queries + C001–C100 summaries |
++| `directions/*.md`, `LONG_HORIZON_BRIEF.md` | n/a | non-binding clues | **not read** |
++| `verify/fbae807f5fd4/{result.json,report.md}` | n/a | C098 10ep gate result/metrics | complete result + report head |
++| `verify/ff3b4d0e093d/report.md` | n/a | C097 10ep result | complete head |
++| `autoresearch-evidence` C098/C097 `acc_tag_matrix.json` + `b0_acc_tag_matrix.json` (P0/P3) | branch @ `04123d535c8b` | raw per-task matrices; I/R/D decomposition | complete matrices parsed |
++| C098/C097 `mechanism_diagnostics/diag_counts.json` | n/a | telemetry schema | complete |
++| `_manual_research_C098_Pareto.md` / `task.manual_research` | n/a | user design + requirements | complete (179 lines / 5041 chars) |
++| upstream `candidate/H6-AR-ParetoFeature` @ `7bad8da9` docs/code | GitHub API tarball | understand candidate A and user intent | complete design doc, taskbook, h6_pareto_feature.py, test; diff for 4 wired files |
++| worktree `src/approach/bicyc_lebt.py` | blob `78282ea8ec78` | `_distill_routed` anchor branch, `distill_bidirectional`, adaptation | partial: lines 560–679, 890–1024, 1024–1243 + grep |
++| worktree `src/approach/bicyc_apg.py` | blob `3bac07cdc8b4` | `train_backbone`, `_route_features`, APG probe/telemetry | partial: lines 330–449, 505–590, 815–1102 |
++| worktree `src/approach/bicyc.py` | blob `5882c77dec17` | `train_loop`, `create_distributions`, readout, optimizers | partial: lines 200–440, 500–775 |
++| worktree `src/approach/h6_invariant_ops.py` | blob `ce47d75e0a72` | config dataclass, hooks, separability helpers | partial: lines 1–165, 1020–1170 |
++| worktree `src/approach/glia61/config.py` | blob `688d87039901` | H6-AR flag table | complete (379 lines) |
++| worktree `src/approach/h6_c074_ttfc.py` | blob `76de9aac2ba6` | flag/kill-switch & telemetry convention | complete (157 lines) |
++| worktree `src/approach/criterions/ce.py` | blob `fc214479547f` | CE head loss | complete (23 lines) |
++| worktree `src/approach/pgq_state.py` | blob `4ff70021c9b5` | QMC mode map | partial (lines 30–45) |
++| worktree `src/approach/bicyc_lebt_apg.py` | blob `2f9d6b0163fe` | init/config wiring, post_train_process telemetry hooks | partial: lines 62–211, 415–520, 590–703 |
++| worktree `fsccl74/run_h6_reset.py` | blob `c1334a721121` | runner optimizer/LR config | partial: grep + lines 150–170, 410–430 |
++| worktree `src/datasets/dataset_config.py` | blob `93982ecf518d` | CIFAR100 transforms | partial: lines 1–160 |
++| prior `C076` research files/card in old worktree | n/a | format reference | partial read |
++
++### Missing / stale / unread
++
++- Live `RESEARCH_KNOWLEDGE.md` not re-read separately: claim confirmed
++  `stale=false` and equal hashes to snapshot.
++- `CANDIDATE_HISTORY.md` snapshot ends before C095–C098 rows; those statuses
++  came from `candidate_history.json` + verify/evidence.
++- No external web literature search; novelty check is on the local 100-entry
++  mechanism fingerprint snapshot + archives.
++- `mechanism_fingerprints.json` and large source files read selectively, not
++  line-by-line; no prior-worker C095/C096 source tree was available (only
++  summaries/archives).
++
++## 2. Source facts used by the design
++
++- Anchor anatomy: `bicyc_lebt.py:1024-1224` `_distill_routed`;
++  `L_new2old = F.mse_loss(z_old_hat, z_old)` where `z_old_hat = D_g(z_new)`
++  and `z_new = features`; only this term has a non-detached feature target
++  reaching the backbone. `L_old2new` target is `z_new.detach()`; cycles use
++  detached inner maps; `L_pair` detached; `L_engram` on `A_g`;
++  `kd = lam_bi*(L_new2old+L_old2new) + lambda_cycle*(...) + lambda_pair*L_pair`
++  plus optional TCTC and engram terms (`lambda_bi=2.95` in FROZEN_H6_EFF).
++- Shared feature path: `bicyc_apg.py:385-435` `_route_features`:
++  `features_cls = route_gradient(features, P)`, `features_kd =
++  features.view_as(features)` (identity backward); CE criterion on
++  `features_cls`, KD on `features_kd`; single `clip_grad_norm_(flat_params,
++  1.0)` over model+criterion+distiller+adapter.
++- Memory/readout are moment-based: `bicyc.py:550-590` `create_distributions`
++  stores per-class pooled two-view mean/covariance (plus raw covariance);
++  `bicyc.py:360-366` builds `covs_inverted` as
++  `inv(norm_cov(shrink_cov(covs_i, 3)))`; `bicyc.py:700-760` canonical
++  readout compares normalized query to normalized prototypes through the
++  quadratic form with `covs_inverted`.
++- Config: H6-AR entry `glia61/config.py:354-362` enables QMC-GC, Fisher basis,
++  adaptive rank [2,12], `use_amap_separability_apg`, `use_apg_support_refresh`,
++  `use_two_view_flip_consistent_readout`; `FROZEN_H6_EFF` hash unchanged
++  `2d93f81d...b287`.
++- Historical evidence (attributed): C096 P3 taskwise I/R/D from manual
++  research (t8 +3.0/−4.4/−1.4; t10 −2.0/+1.8/−0.2; t13 +2.6/−4.8/−2.2;
++  t14 −4.2/+1.8/−2.4; t19 −3.6/0.0/−3.6); C098 10ep P0
++  +1.950/+0.760/+1.760 cov 8/10, P3 +1.630/+0.911/+0.520 cov 15/20 (gate fail
++  only P3 coverage); C097 10ep P0 +1.670/+0.724/+1.490 cov 7/10, P3
++  +1.960/+1.053/+0.470 cov 15/20; C089 APG probes: grad_cls_norm_before ~0.01
++  vs grad_distill_norm_before ~0.08–0.12 on LEBT tasks; C093 DABC reallocated
++  clip and failed badly (P0 1/10, P3 6/20), so clip unchanged here.
++- Parent profiles used as risk baselines: C074 TTFC 10ep pass (P0
++  8/10, P3 16/20), 30ep fail (P0 d_F_last −0.23 cov 7/10, P3 14/20), 200ep
++  fail; recurring P3 thin cells t5/t8/t13/t14/t19.
++
++## 3. Novelty and mechanism-level dedup (7 fields)
++
++| field | C100 |
++|---|---|
++| failure_source | The only backbone-reaching KD anchor `L_new2old = mean||D_g(z_new)-z_old||²` is an instance-wise pairing statistic whose expansion contains a cross-covariance term `−2tr(Cov(D(z),z_old))` that the moment-based class memory and quadratic readout never use; it spends shared-backbone capacity matching arbitrary instance correspondences, limiting acquisition (`I`) while not specifically constraining the Gaussian moments that retention uses (`R`) |
++| core_hypothesis | Replacing the paired MSE anchor by the permutation-invariant squared Bures–Wasserstein distance between the D-mapped and teacher batch Gaussians (`W2²/S`, mean + covariance) removes the non-memory pairing excess and preserves the batch mean/covariance geometry, improving current-task acquisition while protecting old-class retention geometry |
++| intervened_mechanism | `bicyc_lebt.Appr._distill_routed` default `L_new2old` branch (the only KD term with backbone gradient); new `h6_c100_mskd.py` (`bures_wasserstein_anchor`, `MomentAnchorStats`); flag `use_moment_sufficient_anchor=True` on H6-AR; telemetry `h6_c100_mskd` via `bicyc_lebt_apg.post_train_process` |
++| key_math_change | `L_new2old = mean_{b,s}(D(z)_bs−z_old_bs)² -> (1/S)[||mu_new−mu_old||² + tr(Σ_new+Σ_old−2(Σ_old^{1/2}Σ_newΣ_old^{1/2})^{1/2})]`; `lambda_bi=2.95` and all other terms unchanged; degree-2 homogeneous; shared scale-adaptive jitter `1e-6`; `pairing_excess = parent_mse − W2²/S ≥ 0` |
++| expected_path | Flatter, pairing-invariant anchor gradient leaves instance-level feature capacity to CE (helps P3 t14/t19, P0 t9 diagonals); mean+cov batch matching preserves inter-class spread and within-class covariance of teacher features that the stored Gaussian readout uses (protects P3 t8/t13 relative retention and F_last) |
++| falsifying_prediction | `w2_ratio_mean≈1` / zero pairing excess (inert); or active moment anchor with `w2_ratio_mean < 1` yet any signed delta ≤ 0 or coverage shortfall; or retention collapse (`d_F_last`, t8/t13 `R`) despite acquisition gains; or acquisition diagonals fail to improve despite large pairing excess |
++| verification_result | Engineering verified locally (10/10 new tests; AST/import ok) and on server CPU (see §5 / `mechanism_fingerprint.verification_result`); formal 10ep/30ep/200ep Controller experiments pending |
++
++Nearest prior mechanisms checked (no duplicate):
++
++- **C094 MRAA / C095 MRAA-CC / C096 control**: additive sample-wise angular
++  anchor `mean cos(z_new, m_c) − cos(z_old, m_c)`; still pairs samples and
++  modifies the loss additively; C100 replaces the functional by a joint
++  moment divergence, no additive term, no coefficient.
++- **C097 SGNA**: rescales the same instance-wise MSE by teacher feature-power
++  gauge; C100 changes the statistic itself (mean+cov vs paired coordinates),
++  and is gauge-homogeneous degree 2 without an explicit factor.
++- **C081 SPMA**: imposes `P_D` metric on the same sample-wise MSE; C100 drops
++  the sample pairing and uses the Gaussian Bures metric (mean+cov equality).
++- **C051 SRWA**: weights samples in the same paired MSE; C100 has no
++  instance weights.
++- **C020/C021 posterior transport**: per-sample KL on `D(z_new)` old-class
++  posteriors; C100 matches the distribution's first two moments in feature
++  space, no class posteriors/prototypes.
++- **C042/C069/C070/C073/C084/C090**: boundary adapter refit/transport
++  changes, different mechanism and locus.
++- **C065 FGC / C093 DABC / C099 Pareto**: CE/KD gradient conflict or clip
++  budget; different causal story and locus (C100 never inspects cosine signs).
++- **C066 BNC** (BatchNorm cumulative estimator) and **C068 IWO** (companion
++  MLP init) are auxiliary state/initialization changes; C100 modifies the
++  training anchor objective on the exact existing feature path.
++
++## 4. Manual research mapping (evidence-level)
++
++- Requirement 1 (I/R/D two failure families): C100 is designed against the
++  same decomposition and explicitly predicts both an acquisition channel
++  (removing pairing excess) and a retention channel (mean/cov preservation),
++  with per-task I/R/D + `epoch_end.train_acc` observables in §8 of
++  `research_spec.md`.
++- Requirements 2–3 (Pareto candidate + hardening): delivered as C099 in its
++  own worktree; C100 is an independent second hypothesis, not a parameter
++  variant of Pareto (independence table in `research_spec.md` §2).
++- Requirements 4–5 (Stage 0 checks/trajectory analysis; close if conflict
++  low or weak cells don't move; baseline caveat): reflected in §7–§9 of
++  `research_spec.md` and bundle notes; C100's analogous stop rule is the
++  falsifier set (`w2_ratio≈1` inert or active non-binding).
++- No conflict with a hard constraint was needed for C100; no manual
++  requirement assigns a second specific algorithm, so C100 uses the closest
++  legal interpretation (independent hypothesis on the same two-failure
++  problem within H6 internals).
++
++## 5. Verification evidence (this round)
++
++- Local AST: all new/edited Python files parse (rc=0); imports of
++  `approach.bicyc_lebt_apg`, `approach.bicyc_lebt`, `approach.h6_c100_mskd`
++  succeed.
++- Local new tests: `tests/test_h6_c100_mskd.py` 10/10 OK (`Ran 10 tests`,
++  `OK`, rc=0); local `test_h6_invariant_ops.py` 29/29 OK.
++- Local numerical checks included in tests: float64 finite-difference
++  gradient agreement, covariance scaling formula, degree-2 gauge homogeneity,
++  row-permutation invariance with parent MSE contrast, identity zero.
++- Server CPU (independent fresh dir `/tmp/h6_c099task_c100_r1`, exact base
++  `d7f2b93c` git archive + 11-file payload overlay): payload SHA256 0
++  mismatches; remote AST rc=0; `test_h6_c100_mskd` 10/10 OK rc=0; 16-module
++  related regression 112/112 OK rc=0; remote dir removed rc=0. Evidence:
++  `_evidence_evolve_C099_01_46fc120a/server_test_C100_r1.json` (and final
++  re-verification `server_test_C100_r2.json` on the final payload).
+diff --git a/research/h6_autoresearch/variants/C100/research_pseudocode.md b/research/h6_autoresearch/variants/C100/research_pseudocode.md
+new file mode 100644
+index 00000000..1f7284a2
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C100/research_pseudocode.md
+@@ -0,0 +1,140 @@
++# C100 — MSKD moment-sufficient anchor (statement-level pseudocode)
++
++## 1. Pure anchor (`src/approach/h6_c100_mskd.py`)
++
++```python
++ENV_FLAG = "GLIA_H6_MSKD"
++
++def flag_enabled(cfg):
++    if env[ENV_FLAG] == "0": return False
++    return bool(getattr(cfg, "use_moment_sufficient_anchor", False))
++
++def bures_wasserstein_anchor(z_hat, z_old, *, eps=1e-6):
++    # z_hat [B,S] differentiable (D_g(z_new)); z_old [B,S] frozen teacher
++    if z_hat.ndim != 2 or z_old.ndim != 2: raise ValueError
++    if z_hat.shape != z_old.shape: raise ValueError
++    if B < 2: raise ValueError("needs batch >= 2 for covariance")
++    if z_hat.device != z_old.device: raise ValueError
++
++    work_dtype = float32 if dtype in (fp16, bf16) else dtype
++    new = z_hat.to(work_dtype)
++    old = z_old.detach().to(work_dtype)
++    if not (isfinite(new).all() and isfinite(old).all()):
++        raise FloatingPointError
++
++    mu_new = new.mean(dim=0)
++    mu_old = old.mean(dim=0)
++    mean_term = ||mu_new - mu_old||^2 / S
++
++    xn = new - mu_new;  xo = old - mu_old
++    cov_n = sym((xn^T xn) / B)
++    cov_o = sym((xo^T xo) / B)
++
++    # shared scale-adaptive jitter so both square roots are differentiable;
++    # identical jitter keeps the identity case exactly zero
++    var_scale = 0.5 * (trace(cov_n.detach()) + trace(cov_o)) / S
++    jitter = eps * clamp(var_scale, min=1e-8)
++    cov_n = cov_n + jitter * I
++    cov_o = cov_o + jitter * I
++
++    with no_grad():
++        evals_o, evecs_o = eigh(cov_o)
++        sqrt_o = sym((evecs_o * sqrt(clamp(evals_o, min=0))) @ evecs_o^T)
++
++    mid = sym(sqrt_o @ cov_n @ sqrt_o)
++    evals_m, _ = eigh(mid)
++    trace_sqrt = sqrt(clamp(evals_m, min=1e-12)).sum()
++
++    cov_cost = (trace(cov_n) + trace(cov_o).detach() - 2 * trace_sqrt) / S
++    loss = mean_term + cov_cost
++
++    with no_grad():
++        parent_mse = mse_loss(new.detach(), old)      # counterfactual comparison
++        stats = {c100_w2_total, c100_w2_mean_term, c100_w2_cov_term,
++                 c100_parent_mse, c100_pairing_excess, c100_feature_power}
++    return loss, stats
++
++class MomentAnchorStats:
++    update(stats): batches += 1; sum six keys
++    task_record(t): {event: h6_c100_mskd, phase: task_end, task: t,
++                     c100_mskd_active: 1 if batches>0 else 0,
++                     c100_mskd_batches, c100_w2_total_mean, c100_w2_mean_term_mean,
++                     c100_w2_cov_term_mean, c100_parent_mse_mean,
++                     c100_pairing_excess_mean, c100_feature_power_mean,
++                     c100_w2_ratio_mean}
++    reset()
++```
++
++Derivation of the covariance term: for `N(0,Σ₁), N(0,Σ₂)` the squared
++2-Wasserstein distance is `tr(Σ₁+Σ₂−2(Σ₁^{1/2}Σ₂Σ₁^{1/2})^{1/2})`; divide
++by `S` so both terms have the parent MSE per-entry units and degree-2 scale
++homogeneity (`z -> alpha z => loss -> alpha² loss`).
++
++## 2. Training-path wiring (`bicyc_lebt.Appr._distill_routed`)
++
++```python
++# ... in the D-direction anchor branch, default (_w is None, _dmode == "mse"):
++elif _w is None:
++    _mskd_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++    if h6_c100_mskd.flag_enabled(_mskd_cfg):
++        L_new2old, _mskd_stats = h6_c100_mskd.bures_wasserstein_anchor(
++            z_old_hat, z_old)
++        _mskd_acc = getattr(self, "_c100_acc", None)
++        if _mskd_acc is not None:
++            _mskd_acc.update(_mskd_stats)
++    else:
++        L_new2old = F.mse_loss(z_old_hat, z_old)
++
++# unchanged after the anchor:
++L_old2new = F.mse_loss(z_new_hat, z_new.detach())
++# ... cycles, pair, TCTC, engram, kd = lam_bi*(L_new2old + L_old2new) + ...
++# return base_loss + kd, kd
++```
++
++Only `L_new2old` changes; `lambda_bi`, masks, transport, prototypes, readout,
++optimizer and clip are untouched. Backbone receives the anchor gradient
++through `D_g(z_new)`; `D_g` is also trained by the same moment loss.
++
++## 3. Telemetry wiring (`bicyc_lebt_apg.Appr`)
++
++```python
++# __init__ after self._h6_cfg is built:
++self._c100_acc = None
++if self._h6_cfg is not None and h6_c100_mskd.flag_enabled(self._h6_cfg):
++    self._c100_acc = h6_c100_mskd.MomentAnchorStats()
++
++# post_train_process(t), after super() and TTFC telemetry:
++acc = getattr(self, "_c100_acc", None)
++if acc is not None and acc.batches > 0:
++    self._apg_emit(acc.task_record(int(t)))
++    acc.reset()
++```
++
++## 4. Config
++
++```python
++# h6_invariant_ops.H6InvariantConfig (appended last, default False)
++use_moment_sufficient_anchor: bool = False
++
++# glia61.config.H6-AR (stable Controller variant): add
++use_moment_sufficient_anchor=True
++# FROZEN_H6_EFF and config_hash unchanged (2d93f81d...b287)
++```
++
++## 5. Verification pseudocode (CPU tests)
++
++```
++V1 identity:      loss(z,z) == 0 within 1e-9, cov_term == 0
++V2 translation:   z + delta -> mean_term == ||delta||^2/S, cov_term == 0
++V3 covariance:    z_hat = alpha*z_old (centered) -> cov_term == (alpha-1)^2 tr(cov)/S
++V4 gauge:         loss(3 z_hat, 3 z_old) == 9 loss(z_hat, z_old)
++V5 permutation:   loss(perm(z_hat), z_old) == loss(z_hat, z_old);
++                  grad field equal; parent mse changes
++V6 gradcheck:     float64 finite-difference check on sampled entries
++V7 validation:    shape mismatch / B<2 / NaN raise
++V8 autograd:      z_hat = tanh(z_feat @ w); backward finite nonzero grads
++V9 config:        H6-AR flag True; default/ref False; env kill switch;
++                  frozen hash; MomentAnchorStats means/ratio/reset
++V10 wiring:       source contains bures_wasserstein_anchor, flag_enabled,
++                  MomentAnchorStats, _apg_emit(acc.task_record...), config flag
++```
+diff --git a/research/h6_autoresearch/variants/C100/research_spec.md b/research/h6_autoresearch/variants/C100/research_spec.md
+new file mode 100644
+index 00000000..5a1903c9
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C100/research_spec.md
+@@ -0,0 +1,301 @@
++# C100 — MSKD: Moment-Sufficient Knowledge Distillation anchor (Bures–Wasserstein batch-Gaussian matching)
++
++- **candidate_id**: `C100` (variant B, `variant_worktrees[1]`)
++- **worktree_base_sha**: `d7f2b93ca2feb7b62e087da5393352b91561f9f3` (C074 TTFC + harness sync)
++- **parent lineage**: C074 → C015 (H6-AR)
++- **status**: research design + implementation-ready; formal experiments are Controller-owned.
++
++## 1. Research problem
++
++The failed round reference C098 (`GSG`) and sibling C097 (`SGNA`) both had
++all six signed 10ep seed0 canonical deltas positive but missed terminal
++coverage (C098 P0 8/10, P3 15/20; C097 P0 7/10, P3 15/20). The recurring P3
++thin cells are `t5, t8, t13, t14, t19`. Decomposing the canonical `acc_tag`
++matrix into `I` (own-task-end diagonal difference), `R` (later relative
++change) and `D = I + R` gives two distinct failure shapes (C096 P3, manual
++research): acquisition deficits on t10/t14/t19 (t14 I=−4.2, t19 I=−3.6) and
++acquired-then-eroded tasks t8/t13 (I=+3.0/+2.6, R=−4.4/−4.8). A solution
++must improve current-task acquisition **and** preserve the retention geometry
++of already stored classes.
++
++Source anatomy of H6-AR's stability channel (`bicyc_lebt._distill_routed`):
++the only KD term whose gradient reaches the shared backbone is
++
++```
++L_new2old = mean_{b,s} ( D_g(z_new_b)_s - z_old_b,s )^2,
++```
++
++weighted by the frozen `lambda_bi = 2.95`; it trains both the distiller
++`D_g` and (through `D_g(z_new)`) the backbone. All other routed terms detach
++their feature target (`L_old2new` target `z_new.detach()`, cycles detach the
++inner map, `L_pair` uses detached `z_new`, `L_engram` acts on `A_g`).
++C089 P3 APG probes show this single KD feature gradient has norm ~0.08–0.12
++versus ~0.01 for the routed CE term on LEBT-active tasks, and C093 showed the
++global clip is dominated by private distiller/adapter norms (~200–350), so
++the shared feature-gradient composition (the locus of variant A) matters.
++C100 targets a different scientific question: **what statistical functional
++of the teacher–student feature relation should the backbone anchor actually
++preserve?**
++
++H6's entire memory is moment-based: each class is one Gaussian
++`(mu_c, Sigma_c)`, transported by QMC to match mean and covariance, and the
++canonical readout scores queries by a quadratic form of L2-normalised
++features and prototypes. The instance-wise MSE, however, is not a function
++of the two batches' moment state alone: expanding it gives
++
++```
++E||D(z) - z_old||^2 = ||mu_new - mu_old||^2
++                      + tr(Sigma_new) + tr(Sigma_old)
++                      - 2 tr(Cov(D(z), z_old)) ,
++```
++
++where the last cross-covariance term depends on the arbitrary **sample
++pairing** between the two batches (and on instance-level idiosyncrasies of
++an out-of-domain teacher response on current-task images). Two batches with
++identical means and covariances can have very different parent MSE if their
++rows are permuted. The pairing term consumes backbone capacity without
++being part of the object the Gaussian memory and quadratic readout preserve.
++
++## 2. Core scientific hypothesis
++
++**H_B (moment sufficiency of the backbone stability anchor):** The backbone
++anchor should constrain the *distribution* of the D-mapped student features
++to the frozen teacher's batch feature distribution at the level the memory
++and readout actually use — first and second moments — rather than pinning
++arbitrary instance correspondences. Replacing `L_new2old` by the squared
++2-Wasserstein (Bures–Wasserstein) distance between the two batch empirical
++Gaussians divides the anchor gradient into a mean-matching and a
++covariance-matching component, removes the non-memory sample-pairing excess
++(non-negative by the optimal-coupling inequality), and is permutation
++invariant. Because the removed part is instance noise, the backbone has more
++capacity for current-task CE acquisition (`I`); because mean and covariance
++of the batch (including between-class spread and inter-class geometry) are
++still matched, the stored Gaussian decision geometry is preserved (`R`).
++The replacement uses no new coefficient, keeps the same MSE units and the
++same degree-2 scale gauge, and is protocol-generic.
++
++### Why this is a distinct scientific hypothesis (A/B independence)
++
++| dimension | Candidate A (C099 Pareto merge) | Candidate B (C100 MSKD) |
++|---|---|---|
++| core causal explanation | The two objectives **conflict in direction** at the shared tensor; the vector sum cancels descent for CE and/or KD | The anchor's **statistical functional is over-parameterised**: instance-wise coordinate pairing penalises directions the Gaussian memory/readout does not use and allocates backbone plasticity away from CE; the problem is excess sample-level constraint, not vector cancellation |
++| math mechanism | Post-hoc nonlinear operator on the already-computed CE and KD gradients: minimum-norm convex combination rescaled to the sum norm, implemented as a feature-tensor backward hook `g_in − g_c − g_k + g_new` | Replacement of the anchor loss itself by a permutation-invariant two-moment divergence `W2²/S = ||Δμ||²/S + Tr(Σ₁+Σ₂−2(Σ₁^{1/2}Σ₂Σ₁^{1/2})^{1/2})/S` between batch Gaussians; changes the KD gradient field at its source (D_g output and backbone through D_g) |
++| falsifying prediction | Low conflict incidence (`pareto_active≈0`), or valid active merges (norm ratio 1, dots≥0) that fail to improve weak cells / worsen retention | Small or zero pairing excess (`parent_mse − W2²/S ≈ 0`, `w2_ratio≈1`) making it inert/identity, or active moment matching that fails to improve acquisition even though pairing excess is large, or loses old-class retention (`F_last`, t8/t13 `R`) because second moments under-determine class-conditional memory |
++| action path | Feature-tensor backward hook after CE and KD are both computed; classifier/private gradients untouched | Inside `bicyc_lebt.Appr._distill_routed`'s `L_new2old` branch before `kd` is assembled: modifies both the distiller `D_g` gradient and the backbone gradient through `D_g(z_new)`; CE path untouched |
++
++They can act simultaneously and are separately testable: A activates only on
++negative-cosine batches with valid convex combination; B changes the anchor
++on every LEBT-active batch where the student/teacher batch Gaussians differ
++(and its target does not depend on cosine signs).
++
++Closest prior candidates checked (none is a duplicate):
++C094/C095/C096 MRAA additive angular anchor (sample-wise cosine residual),
++C097 SGNA anchor scale-gauge rescaling (still instance-wise MSE),
++C081 P_D-metric anchor (changes metric inside the same sample-wise MSE),
++C020/C021 posterior transport (replaces D-gradient target by per-sample KL
++posterior), C042/C069/C070/C073/C084/C090 boundary adapter refit/transport
++(function of A-map state, not the backbone anchor functional), C051 SRWA
++per-sample weights on `L_new2old` (still sample-wise squared error),
++C065 FGC per-sample gradient conflict projection, C093 DABC clip reallocation.
++No candidate replaced the instance-wise anchor by a permutation-invariant
++batch moment divergence.
++
++## 3. Mathematical formulation
++
++For a current-task training batch `z_old = old_model(images)` (frozen,
++detached) and `z_hat = D_g(z_new)` (`z_new = features` of the new model,
++differentiable), define empirical batch moments (`B ≥ 2`, `S = 64`):
++
++```
++mu_old = mean_b z_old_b,          Sigma_old = (1/B) sum_b (z_old_b - mu_old)(·)^T
++mu_new = mean_b z_hat_b,          Sigma_new = (1/B) sum_b (z_hat_b - mu_new)(·)^T
++```
++
++C100 anchor (matching the parent per-entry MSE units by division by `S`):
++
++```
++L_MSKD = W2^2( N(mu_new,Sigma_new), N(mu_old,Sigma_old) ) / S
++       = (1/S) [ ||mu_new - mu_old||^2
++                 + tr(Sigma_new) + tr(Sigma_old)
++                 - 2 tr( (Sigma_old^{1/2} Sigma_new Sigma_old^{1/2})^{1/2} ) ]
++```
++
++Properties and derivation:
++
++1. **Non-negativity and identity**: each term is the squared 2-Wasserstein
++   distance between two Gaussians; `L_MSKD ≥ 0` with equality iff
++   `mu_new = mu_old` and `Sigma_new = Sigma_old`. If `z_hat == z_old` then
++   `L_MSKD = 0` while the parent MSE is also 0.
++2. **Optimal-coupling excess**: the parent MSE is the transport cost of the
++   *paired* coupling, so `W2^2/S ≤ MSE_parent`; the difference
++   `pairing_excess = MSE_parent − W2^2/S ≥ 0` is precisely the price of the
++   arbitrary instance pairing that C100 removes (logged as telemetry).
++3. **Permutation invariance**: `L_MSKD` and its gradient field depend only on
++   batch moments; permuting rows of either input leaves the loss and the
++   gradient assigned to each row unchanged as a function of the batch. (The
++   parent MSE is not permutation invariant.)
++4. **Gauge homogeneity**: under `z -> alpha z` both `L_parent` and
++   `L_MSKD` scale as `alpha^2` (mean term `alpha^2`, covariance term
++   `alpha^2` from trace and `alpha` squared in the matrix square root);
++   unlike naive unscaled covariance matching, no extra dose drift with the
++   feature-scale gauge is introduced. `L_MSKD` is dimensionless in the same
++   way as the parent per-entry MSE.
++5. **Gradient path**: `L_MSKD` depends on `z_hat` only through `mu_new` and
++   `Sigma_new`; autograd flows through the covariance and matrix square root
++   into `D_g`'s output and back to the backbone through `D_g(z_new)`. The
++   teacher moments are detached constants. Numerical stability: both
++   covariances receive the same scale-adaptive jitter
++   `eps * 0.5(trΣ_new+trΣ_old)/S` (`eps=1e-6`) so both square roots are
++   differentiable and the identity case stays exactly zero; `eigh` is used
++   (fp32/float64; fp16 is promoted to fp32); non-finite input raises.
++6. **Dose continuity**: `lambda_bi = 2.95` and every other term
++   (`L_old2new`, `L_cycle_new`, `L_cycle_old`, `L_pair`, TCTC, engram, AC)
++   stay unchanged; `L_MSKD` replaces only the `L_new2old` statistic in the
++   default MSE branch of `_distill_routed`. No new weight, no task index, no
++   class count, no protocol literal, no replay or future information enters.
++
++## 4. Mechanism path and code mapping (worktree B, base `d7f2b93c`)
++
++- `src/approach/h6_c100_mskd.py` (new): `flag_enabled(cfg)` (`GLIA_H6_MSKD=0`
++  kill switch + `use_moment_sufficient_anchor`), `bures_wasserstein_anchor`
++  as defined above returning `(loss, stats)`, and `MomentAnchorStats`
++  accumulator (mean total/mean/cov/parent MSE/pairing excess/feature power/
++  ratio per task).
++- `src/approach/bicyc_lebt.py`: imports module; in
++  `_distill_routed`'s default branch (`_dmode == "mse"` / no sample weights)
++  the parent `L_new2old = F.mse_loss(z_old_hat, z_old)` is replaced, when
++  the H6 flag is enabled, by `bures_wasserstein_anchor(z_old_hat, z_old)`
++  and passed to `_c100_acc.update(stats)`. All other loss terms and the
++  entire `kd = lam_bi*(L_new2old+L_old2new)+...` composition are unchanged.
++- `src/approach/h6_invariant_ops.py`: appended-last dataclass field
++  `use_moment_sufficient_anchor: bool = False`.
++- `src/approach/glia61/config.py`: sets the flag `True` on the stable
++  `H6-AR` entry only; `FROZEN_H6_EFF` hash untouched (`2d93f81d...b287`).
++- `src/approach/bicyc_lebt_apg.py`: imports module; `__init__` constructs
++  `self._c100_acc = MomentAnchorStats()` when the H6 flag is active and the
++  kill switch allows; `post_train_process` emits one `h6_c100_mskd` JSONL
++  record per LEBT-active task via `_apg_emit` (aggregated means over that
++  task's batches) and resets the accumulator.
++- `tests/test_h6_c100_mskd.py`: 10 CPU tests covering the Verification
++  Contract (identity, translation/covariance decomposition, gauge
++  homogeneity, permutation invariance vs parent MSE, finite-difference
++  gradient check, fail-closed validation, autograd through a companion MLP,
++  config/kill-switch/frozen hash/stats, source wiring).
++
++## 5. Why the mechanism should transfer across protocols
++
++- The anchor is defined from batch moments only; it has no task index,
++  protocol literal, boundary count, class count or schedule. P0 (5 LEBT
++  tasks) and P3 (15 LEBT tasks) instantiate the same estimator on every
++  routed batch.
++- `L_MSKD` is scale-homogeneous degree 2 exactly like the parent anchor, so
++  the per-hop feature-scale dilation does not change the effective dose of
++  the anchor relative to CE beyond what the parent already had (unlike
++  C097's explicit gauge normalisation, no gauge factor is introduced).
++- Because `L_MSKD` removes only the pairing excess (which grows with the
++  number of samples and the teacher/student instance noise), the predicted
++  effect is generic across budgets; at longer horizons / larger feature
++  power the excess share may change and the telemetry (`w2_ratio_mean`,
++  `pairing_excess_mean`) measures it directly.
++
++## 6. Expected effects and side effects
++
++- **P0 (10ep seed0)**: parent C098 profile +1.950/+0.760/+1.760, coverage
++  8/10 (uncovered t5, t9). Expect all six signed deltas positive and
++  coverage >= 8/10; t5/t9 diagonals are acquisition-shaped and should
++  benefit from freeing instance-level anchor capacity. Telemetry should show
++  `w2_ratio_mean < 1` (moment loss smaller than paired MSE) and positive
++  `pairing_excess_mean` on LEBT tasks.
++- **P3 (10ep seed0)**: parent C098 profile +1.630/+0.911/+0.520, coverage
++  15/20 (uncovered t5, t8, t13, t14, t19). Expect improved diagonals on
++  t14/t19 (acquisition) and preserved or improved relative retention on
++  t8/t13 (mean+cov preservation of the batch feature geometry). Risk: the
++  Gaussian memory stores *class-conditional* moments, whereas the batch
++  moments mix current classes; if class-conditional structure or higher
++  moments carry retention value that instance-wise MSE implicitly preserved,
++  `d_F_last` or t8/t13 `R` can degrade. A second risk: removing the pairing
++  term reduces the effective anchor gradient (by the excess), which could
++  weaken old-class stability if the pairing term was load-bearing rather
++  than noise.
++- **Long horizon**: no dose schedule or task-indexed parameter; the
++  representation-level gauge is preserved; at 30ep/200ep the pairing excess
++  and `w2_ratio_mean` trend indicate whether the effect persists or vanishes.
++
++## 7. Verification contract
++
++| ID | Check | Test |
++|---|---|---|
++| V1 | identity: `z_hat == z_old` gives exact zero loss/covariance term | `test_identity_is_exact_zero` |
++| V2 | translation equivariance: constant shift changes only mean term by `||delta||²/S` | `test_translation_only_changes_mean_term` |
++| V3 | Bures covariance formula: scaling `z_old` covariance by `alpha` gives `(alpha-1)² tr(Σ)/S` | `test_covariance_scaling_has_bures_formula` |
++| V4 | gauge homogeneity degree 2: scaling both inputs by `s` scales loss by `s²` | `test_gauge_homogeneity_degree_two` |
++| V5 | permutation invariance of loss and gradient field, while parent MSE changes | `test_permutation_invariance_discards_pairing` |
++| V6 | gradient finite/nonzero and matches finite differences in float64 | `test_gradient_finite_and_matches_finite_difference` |
++| V7 | fail-closed validation (shape, B<2, non-finite) | `test_fail_closed_validation` |
++| V8 | autograd integration through companion map: finite nonzero grads for features and map weights | `test_autograd_through_companion_map` |
++| V9 | flag on H6-AR, default false elsewhere, kill switch `GLIA_H6_MSKD=0`, frozen hash unchanged, stats accumulator semantics | `test_config_flag_kill_switch_and_stats` |
++| V10 | production wiring source assertions (`bicyc_lebt`, `bicyc_lebt_apg`, `h6_invariant_ops`) | `test_production_wiring_source` |
++| V11 | server CPU related-regression subset green | server run (see `research_evidence.md`) |
++
++Telemetry keys emitted per LEBT task (diag_counts aggregates per task):
++`c100_mskd_active`, `c100_mskd_batches`, `c100_w2_total_mean`,
++`c100_w2_mean_term_mean`, `c100_w2_cov_term_mean`, `c100_parent_mse_mean`,
++`c100_pairing_excess_mean`, `c100_feature_power_mean`, `c100_w2_ratio_mean`.
++
++## 8. Falsification conditions and decisive observables
++
++1. **Inert**: `c100_w2_ratio_mean` ≈ 1 and `c100_pairing_excess_mean` ≈ 0
++   on LEBT tasks (the paired MSE and the moment divergence coincide), so the
++   functional change is a no-op; untested, no coefficient may be added.
++2. **Active but non-binding**: `w2_ratio_mean` materially < 1 and positive
++   pairing excess, yet any of the six 10ep seed0 signed deltas ≤ 0 or
++   terminal coverage < 8/10 (P0) / 16/20 (P3).
++3. **Retention collapse**: acquisition diagonals improve but `d_F_last`
++   drops or P3 t8/t13 relative retention `R` worsens vs the parent profile,
++   showing second-moment batch matching under-protects class-conditional
++   memory.
++4. **Acquisition does not improve**: pairing excess is large but P3 t14/t19
++   and P0 t9 diagonals do not move, showing the removed pairing term was not
++   the binding constraint on backbone plasticity.
++5. **Protocol-specific / long-horizon reversal**: gain on one protocol only,
++   or 10ep gain reversing at 30ep/200ep; non-finite/eigh failure in
++   production (must raise, never silently skip).
++
++Decisive observables: `c100_w2_ratio_mean`, `c100_pairing_excess_mean`,
++`c100_w2_mean_term_mean` vs `c100_w2_cov_term_mean`, `c100_feature_power_mean`;
++per-task canonical terminal deltas and I/R/D decomposition (P0 t5/t9; P3
++t5/t8/t13/t14/t19); `epoch_end.train_acc` trajectory for t10/t14/t19 and
++post-boundary relative change for t8/t13.
++
++## 9. Experimental plan (Controller schedules; Worker does not run it)
++
++- Stage 0 CPU: worktree B's `tests/test_h6_c100_mskd.py` plus 16-module
++  related regression on CPU; no GPU training in Worker.
++- Stage 1 10ep seed0 P0/P3 under live `task.gates` (`v3_strict`: six signed
++  deltas strictly > 0, coverage >= 80% P0 8/10, P3 16/20). Stop on any
++  failure; no coefficient tuning, no 30ep/200ep.
++- If both protocols pass: 30ep seed0 confirmation and 200ep seeds [0,1] per
++  Controller policy.
++- Baseline caveat preserved: B0-H6WEIGHT vs Official-B0 identity is unresolved
++  in inspected harness; 10ep results are diagnostic screening under the live
++  Controller gate, no Official-B0 promotion claim.
++
++## 10. Manual research requirements — item-by-item response
++
++| Requirement (MR-20261228T151336Z-aabfdb) | How C100 responds |
++|---|---|
++| Distinguish I/R/D; solve both under-acquisition and relative-erosion; do not only add loss multiplier or only boost plasticity | C100 implements an independent hypothesis on the same two failure families: remove non-memory instance-pairing excess to free acquisition (`I`) while preserving batch mean/covariance geometry that the Gaussian memory/readout uses (`R`); no coefficient added, `lambda_bi` unchanged |
++| User's C098 H6-AR-PARETO rule and its hardening | Delivered as Candidate A (C099) on its own worktree; C100 is the required second independent hypothesis, not a variant/parameter direction of Pareto (see §2 independence table) |
++| Stage 0 CPU checks (autograd, gradients, invariants, kill switch) | V1–V11 in §7; tests include float64 finite-difference gradient check, permutation invariance, config/kill switch/frozen hash |
++| Stage 1 taskwise trajectory analysis (t10/t14/t19 acquisition; t8/t13 retention) | Encoded in §8 observables and predicted effects; Controller executes; no tuning on failure |
++| B0-H6WEIGHT vs Official-B0 caveat | Preserved verbatim in §9 and bundle notes |
++
++## 11. Novelty summary
++
++No prior candidate in C001–C098 replaced the backbone's instance-wise new→old
++MSE anchor with a permutation-invariant batch-Gaussian Bures–Wasserstein
++moment divergence. Closest families modify the anchor's weight/dose
++(C051/C097), its metric (C081), its per-sample geometry (C094–C096), or the
++boundary transport/adapter state (C042/C069/C070/C073/C084/C090); none
++removes the sample-pairing excess implied by the exact decomposition of the
++parent MSE.
+diff --git a/research/h6_autoresearch/variants/C100/scientific_fields.json b/research/h6_autoresearch/variants/C100/scientific_fields.json
+new file mode 100644
+index 00000000..47ba1915
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C100/scientific_fields.json
+@@ -0,0 +1,36 @@
++{
++  "scientific_hypothesis": "H6-AR's only backbone-reaching KD term L_new2old = mean_b||D_g(z_new_b)-z_old_b||^2 is an instance-wise paired MSE; expanding it gives ||mu_new-mu_old||^2 + tr(Sigma_new)+tr(Sigma_old) - 2 tr(Cov(D_g(z_new),z_old)), where the cross-covariance term depends on arbitrary sample pairing and on instance-level idiosyncrasies of an out-of-domain teacher response. H6's class memory (one Gaussian mean/covariance per class), boundary QMC transport and canonical quadratic readout use only first and second moments. Replacing the paired MSE anchor by the permutation-invariant squared Bures-Wasserstein distance between the two batch empirical Gaussians (mean+cov, divided by S to match MSE units, degree-2 gauge-homogeneous) removes the non-memory pairing excess (>=0 by optimal coupling) and preserves batch mean/covariance geometry: it should free backbone capacity for current-task acquisition (I on P3 t14/t19, P0 t9) while protecting the Gaussian decision geometry behind relative retention (R on P3 t8/t13) without touching lambda_bi, other losses, masks, transport, readout, optimizer or clip. This is an independent hypothesis from the CE/KD directional-conflict mechanism (C099): it acts on the statistical functional of the anchor gradient field, not on vector cancellation between objectives.",
++  "mathematical_derivation": "Batch moments: mu_new=mean_b z_hat_b, Sigma_new=(1/B) sum_b (z_hat_b-mu_new)(.)^T with z_hat=D_g(z_new); mu_old, Sigma_old the same on detached z_old. The squared 2-Wasserstein distance between Gaussians is W2^2=||mu_new-mu_old||^2 + tr(Sigma_new)+tr(Sigma_old) - 2 tr((Sigma_old^{1/2} Sigma_new Sigma_old^{1/2})^{1/2}); L_MSKD=W2^2/S. Properties: (1) L_MSKD>=0 with equality iff both means and covariances coincide, and z_hat==z_old gives 0; (2) the parent paired MSE is a valid coupling cost, so W2^2/S <= MSE_parent and pairing_excess=MSE_parent-W2^2/S>=0 is the removed sample-pairing price; (3) permutation invariance: the loss and gradient field depend only on batch moments, unlike the parent MSE; (4) gauge homogeneity: under z->alpha z both L_parent and L_MSKD scale as alpha^2 (mean term alpha^2; covariance terms alpha^2 because trace ~alpha^2 and sqrt(alpha^2 Sigma)=alpha sqrt(Sigma)); (5) gradient flows through mu_new and Sigma_new/eigh square root into D_g's output and backbone via D_g(z_new); teacher terms detached; shared scale-adaptive jitter eps=1e-6*0.5(trSigma_new+trSigma_old)/S keeps both square roots differentiable and identity zero; (6) lambda_bi=2.95 and every other term unchanged, only the default L_new2old statistic is replaced in bicyc_lebt._distill_routed; no new coefficient, task index, class count or protocol literal.",
++  "mechanism_design": "New module src/approach/h6_c100_mskd.py: flag_enabled (H6InvariantConfig.use_moment_sufficient_anchor and GLIA_H6_MSKD=0 kill switch), bures_wasserstein_anchor(z_hat,z_old) -> (loss, stats: c100_w2_total, c100_w2_mean_term, c100_w2_cov_term, c100_parent_mse, c100_pairing_excess, c100_feature_power), MomentAnchorStats (per-task means/ratio). H6InvariantConfig gains appended-last use_moment_sufficient_anchor=False; glia61/config.py sets it True on the stable H6-AR entry only. bicyc_lebt._distill_routed default D-anchor branch replaces L_new2old=F.mse_loss(z_old_hat,z_old) by bures_wasserstein_anchor when flag enabled and updates self._c100_acc; all other terms (L_old2new, cycles, pair, TCTC, engram, AC) and kd composition unchanged. bicyc_lebt_apg.Appr.__init__ builds self._c100_acc=MomentAnchorStats() when enabled; post_train_process emits one h6_c100_mskd record per LEBT-active task via _apg_emit and resets. Fail-closed on shape/device/B<2/non-finite input.",
++  "predicted_effects": {
++    "P0": "Parent C098 profile +1.950/+0.760/+1.760, coverage 8/10 (uncovered t5,t9). Expect six signed deltas positive, coverage >=8/10, improved P0 t5/t9 acquisition diagonals from relaxing instance-level anchor capacity, with telemetry c100_w2_ratio_mean < 1 and positive c100_pairing_excess_mean on LEBT tasks (t5-t9). If the paired term was load-bearing for old-class protection, P0 d_F_last could shrink.",
++    "P3": "Parent C098 profile +1.630/+0.911/+0.520, coverage 15/20 (uncovered t5,t8,t13,t14,t19). Removing pairing excess should lift under-acquisition diagonals t14/t19 while mean+covariance matching preserves the stored Gaussian geometry behind relative retention t8/t13; target six positive deltas and coverage >=16/20. Main risk: batch moments mix current classes and omit class-conditional/higher-order information, so t8/t13 relative retention R or d_F_last may degrade if instance-wise MSE implicitly preserved it.",
++    "long_horizon": "The estimator has no task/schedule/dose parameter and is degree-2 gauge-homogeneous like the parent anchor, so it should not add scale drift at 30ep seed0 or 200ep seeds [0,1]. c100_w2_ratio_mean and c100_pairing_excess_mean track whether the removed excess share grows with feature power/hops; if retention requires class-conditional moments not captured by batch moments, the long-horizon check will reveal a d_F_last/coverage reversal."
++  },
++  "falsification_conditions": [
++    "Inert: c100_w2_ratio_mean approx 1 and c100_pairing_excess_mean approx 0 on LEBT tasks (the moment divergence equals the paired MSE), so the functional replacement is a no-op and the hypothesis is untested; no coefficient may be added.",
++    "Active but non-binding: w2_ratio_mean materially < 1 with positive pairing excess yet any of the six P0/P3 10ep/30ep seed0 signed deltas <= 0 or terminal coverage below 8/10 (P0) / 16/20 (P3).",
++    "Retention collapse: acquisition diagonals improve but d_F_last drops or P3 t8/t13 relative retention R worsens vs the parent profile, showing second-moment batch matching under-protects class-conditional memory.",
++    "Acquisition non-response: pairing excess is large yet P3 t14/t19 and P0 t9 diagonals do not move, showing the removed pairing term was not the binding constraint on backbone plasticity.",
++    "Protocol-specific / long-horizon reversal, or production numerical failure (eigh/shape/non-finite must raise; never silently skip)."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "H6-AR's backbone-reaching KD anchor L_new2old = mean||D_g(z_new)-z_old||^2 is an instance-wise paired MSE whose expansion contains a non-memory cross-covariance pairing term; H6's stored memory and readout use only class Gaussian means and covariances. Replacing the paired MSE by the permutation-invariant squared Bures-Wasserstein distance between the D-mapped and teacher batch Gaussians (mean + covariance, same MSE units and degree-2 gauge) removes the pairing excess to free current-task acquisition while preserving the batch feature geometry used by the canonical readout.",
++    "falsifier": "c100_w2_ratio_mean approx 1 and c100_pairing_excess_mean approx 0 on LEBT tasks (moment anchor equals parent MSE, inert); or active moment anchor (w2_ratio_mean materially < 1, positive pairing excess) yet any of six P0/P3 10ep/30ep seed0 signed deltas <= 0 or terminal coverage below 8/10 (P0) / 16/20 (P3); or d_F_last / P3 t8-t13 relative retention collapses while acquisition improves; or P3 t14/t19 and P0 t9 diagonals fail to improve despite large pairing excess.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {}
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "H6-AR's only backbone-reaching KD term is an instance-wise paired MSE (L_new2old); its expansion contains -2 tr(Cov(D_g(z_new), z_old)), an arbitrary sample-pairing term that the moment-based Gaussian memory and quadratic readout never use, spending backbone capacity on instance correspondences instead of current-task acquisition while not specifically constraining the moments that retention needs.",
++    "core_hypothesis": "Replacing the paired MSE anchor by the permutation-invariant squared Bures-Wasserstein distance between the D-mapped and teacher batch Gaussians (mean+cov, per-entry MSE units, degree-2 gauge) removes the non-memory pairing excess to improve acquisition while preserving batch moment geometry for retention, with no new coefficient or schedule.",
++    "intervened_mechanism": "bicyc_lebt.Appr._distill_routed default L_new2old branch (the only KD term with backbone gradient); new h6_c100_mskd.bures_wasserstein_anchor + MomentAnchorStats; H6InvariantConfig.use_moment_sufficient_anchor enabled on H6-AR; h6_c100_mskd telemetry emitted via bicyc_lebt_apg.post_train_process.",
++    "key_math_change": "L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1/S)[||mu_new-mu_old||^2 + tr(Sigma_new+Sigma_old - 2(Sigma_old^{1/2}Sigma_newSigma_old^{1/2})^{1/2})]; lambda_bi=2.95 and all other terms unchanged; permutation invariant; degree-2 gauge homogeneous; shared jitter 1e-6; parent MSE minus L_MSKD logged as pairing excess >=0.",
++    "expected_path": "Removing the pairing term flattens the anchor gradient field along instance-noise directions -> more shared-backbone capacity for CE (P3 t14/t19, P0 t9 diagonals); matching batch mean and covariance preserves inter-class spread and within-class covariance used by the Gaussian readout (P3 t8/t13 relative retention, F_last) -> six positive signed deltas and coverage >=80%.",
++    "falsifying_prediction": "c100_w2_ratio_mean approx 1 / zero pairing excess (inert); or active moment anchor with w2_ratio_mean materially <1 yet any signed delta <=0 or coverage shortfall; or retention collapse (d_F_last, t8/t13 R) despite acquisition gains; or weak-task diagonals fail to move despite large pairing excess.",
++    "verification_result": "Server CPU (fresh /tmp/h6_c099task_c100_r1, base d7f2b93c archive + 11-file payload, SHA256 0 mismatches): remote AST rc=0; test_h6_c100_mskd 10/10 OK rc=0; 16-module regression 112/112 OK rc=0; remote dir removed rc=0. Local: AST/import OK, new tests 10/10, test_h6_invariant_ops 29/29. Formal 10ep/30ep/200ep Controller experiments pending."
++  },
++  "research_notes": "Independent hypothesis B for evolve_C099_01_46fc120a; base d7f2b93c; manual research MR-20261228T151336Z-aabfdb responded to in research_spec section 10; no training/GPU/GitHub push."
++}
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..1f23858b 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -58,6 +58,7 @@ from approach import r346_capsule
+ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
++from approach import h6_c100_mskd
+ from approach import h6_affine_support
+ from approach import r358_diag
+ from approach import r359_state
+@@ -1136,7 +1137,15 @@ class Appr(OfficialAppr):
+                 if "scale" in _angst:
+                     ctl.probe("c022_scale", _angst["scale"])
+             elif _w is None:
+-                L_new2old = F.mse_loss(z_old_hat, z_old)
++                _mskd_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++                if h6_c100_mskd.flag_enabled(_mskd_cfg):
++                    L_new2old, _mskd_stats = h6_c100_mskd.bures_wasserstein_anchor(
++                        z_old_hat, z_old)
++                    _mskd_acc = getattr(self, "_c100_acc", None)
++                    if _mskd_acc is not None:
++                        _mskd_acc.update(_mskd_stats)
++                else:
++                    L_new2old = F.mse_loss(z_old_hat, z_old)
+             else:
+                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
+         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..395d0c9f 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c100_mskd
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -178,6 +179,11 @@ class Appr(LEBTAppr, APGAppr):
+             from approach.glia61.config import candidate_h6_config
+             self._h6_cfg = candidate_h6_config(_variant)
+             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
++        # C100 MSKD per-task telemetry accumulator (only when the H6 flag is
++        # on and the GLIA_H6_MSKD kill switch allows it).
++        self._c100_acc = None
++        if self._h6_cfg is not None and h6_c100_mskd.flag_enabled(self._h6_cfg):
++            self._c100_acc = h6_c100_mskd.MomentAnchorStats()
+         if _c019_variant:
+             # Fail-closed evidence that the config and the runtime agree.
+             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
+@@ -455,6 +461,14 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C100 MSKD: per-task moment-anchor telemetry --------------------
++        _c100_acc = getattr(self, "_c100_acc", None)
++        if _c100_acc is not None and _c100_acc.batches > 0:
++            try:
++                self._apg_emit(_c100_acc.task_record(int(t)))
++                _c100_acc.reset()
++            except Exception as _c100_e:      # telemetry must never break a run
++                print(f"[c100-mskd] telemetry skipped: {_c100_e!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..1c771f54 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_moment_sufficient_anchor=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c100_mskd.py b/src/approach/h6_c100_mskd.py
+new file mode 100644
+index 00000000..5bf0f80f
+--- /dev/null
++++ b/src/approach/h6_c100_mskd.py
+@@ -0,0 +1,190 @@
++# -*- coding: utf-8 -*-
++"""C100 MSKD — Moment-Sufficient Knowledge Distillation anchor.
++
++Scientific object
++-----------------
++H6-AR's new->old distillation anchor is the instance-wise coordinate MSE
++
++    L_parent = mean_{b,s} ( D_g(z_new_b)_s - z_old_b,s )^2,
++
++which is the *only* KD term whose gradient reaches the shared backbone.
++H6's memory, however, is moment-based (one Gaussian mean/covariance per
++class) and the canonical readout is a quadratic form of L2-normalised
++features.  The pointwise MSE is additionally tied to an arbitrary
++sample-to-sample pairing: it spends backbone capacity matching idiosyncratic
++instance coordinates of the frozen teacher on *new-task* images (an
++out-of-domain teacher response), which is exactly the capacity the current
++task's CE needs (acquisition), while its marginal value for preserving the
++stored Gaussian geometry is limited.
++
++C100 replaces the pairing statistic by the two-moment distributional
++divergence between the batch empirical Gaussians of D_g(z_new) = D_g(z_new) and
++Z_old = z_old: the squared 2-Wasserstein (Bures-Wasserstein) distance
++
++    W2^2 = ||mu_new - mu_old||^2
++           + Tr( Sigma_new + Sigma_old - 2 (Sigma_old^{1/2} Sigma_new Sigma_old^{1/2})^{1/2} )
++
++divided by the feature dimension S so its units match the parent per-entry
++MSE (mean squared feature distance) and its scale gauge is identical: under
++z -> alpha z both L_parent and W2^2/S scale by alpha^2.
++
++Properties:
++  * W2^2/S >= 0 and == 0 iff the batch means and covariances coincide.
++  * permutation invariant in the batch (no sample-pairing term).
++  * no new coefficient, no task index, no protocol literal, no replay.
++  * fail-closed on malformed/non-finite input; B < 2 raises.
++
++The module exposes ``flag_enabled`` (H6-AR flag + ``GLIA_H6_MSKD=0`` kill
++switch) and ``MomentAnchorStats`` for per-task JSONL telemetry.
++"""
++from __future__ import annotations
++
++import os
++from typing import Dict, Tuple
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_MSKD"
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the MSKD flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_moment_sufficient_anchor", False))
++
++
++def _sym(mat: torch.Tensor) -> torch.Tensor:
++    return 0.5 * (mat + mat.transpose(-1, -2))
++
++
++def bures_wasserstein_anchor(
++    z_hat: torch.Tensor,
++    z_old: torch.Tensor,
++    *,
++    eps: float = 1e-6,
++) -> Tuple[torch.Tensor, Dict[str, float]]:
++    """Return ``(loss, stats)`` for the moment-sufficient KD anchor.
++
++    ``z_hat`` ``[B, S]`` is differentiable (the D_g-mapped new-model batch);
++    ``z_old`` ``[B, S]`` is the frozen teacher batch (detached here).
++    The loss is the squared Bures-Wasserstein distance between the two batch
++    empirical Gaussians divided by ``S``:
++
++        loss = ||mu_new - mu_old||^2 / S
++             + [tr(Sigma_new) + tr(Sigma_old)
++                - 2 tr((Sigma_old^{1/2} Sigma_new Sigma_old^{1/2})^{1/2})] / S
++
++    Identical to the parent per-entry MSE units and gauge-homogeneous of
++    degree 2.  A scale-adaptive shared jitter keeps every matrix square root
++    differentiable; the identity case (z_hat == z_old) still gives exactly 0
++    because the same jitter is added to both covariances.
++    """
++    if z_hat.ndim != 2 or z_old.ndim != 2:
++        raise ValueError("bures_wasserstein_anchor expects [B, S] tensors")
++    if z_hat.shape != z_old.shape:
++        raise ValueError(
++            f"MSKD anchor shape mismatch: {tuple(z_hat.shape)} vs {tuple(z_old.shape)}")
++    if int(z_hat.shape[0]) < 2:
++        raise ValueError("MSKD anchor needs batch size >= 2 for a covariance")
++    if z_hat.device != z_old.device:
++        raise ValueError("MSKD anchor inputs must share a device")
++
++    work_dtype = (torch.float32 if z_hat.dtype in (torch.float16, torch.bfloat16)
++                  else z_hat.dtype)
++    new = z_hat.to(work_dtype)
++    old = z_old.detach().to(work_dtype)
++    if not (torch.isfinite(new).all() and torch.isfinite(old).all()):
++        raise FloatingPointError("non-finite MSKD anchor input")
++
++    B, S = int(new.shape[0]), int(new.shape[1])
++    mu_new = new.mean(dim=0)
++    mu_old = old.mean(dim=0)
++    mean_term = (mu_new - mu_old).pow(2).sum() / float(S)
++
++    xn = new - mu_new
++    xo = old - mu_old
++    cov_n = _sym((xn.transpose(0, 1) @ xn) / float(B))
++    cov_o = _sym((xo.transpose(0, 1) @ xo) / float(B))
++
++    # Shared, scale-adaptive jitter for the PSD square roots.  The teacher
++    # covariance is a constant; its eigendecomposition is detached.
++    var_scale = 0.5 * (torch.trace(cov_n.detach()) + torch.trace(cov_o)) / float(S)
++    jitter = float(eps) * float(torch.clamp(var_scale, min=1e-8).detach())
++    eye = torch.eye(S, device=new.device, dtype=work_dtype)
++    cov_n = cov_n + jitter * eye
++    cov_o = cov_o + jitter * eye
++
++    with torch.no_grad():
++        evals_o, evecs_o = torch.linalg.eigh(cov_o)
++        evals_o = evals_o.clamp_min(0.0)
++        sqrt_o = (evecs_o * torch.sqrt(evals_o)) @ evecs_o.transpose(0, 1)
++        sqrt_o = _sym(sqrt_o)
++
++    mid = _sym(sqrt_o @ cov_n @ sqrt_o)
++    evals_m, _ = torch.linalg.eigh(mid)
++    trace_sqrt = torch.sqrt(evals_m.clamp_min(1e-12)).sum()
++
++    tr_n = torch.trace(cov_n)
++    tr_o = torch.trace(cov_o).detach()
++    cov_cost = (tr_n + tr_o - 2.0 * trace_sqrt) / float(S)
++    loss = mean_term + cov_cost
++
++    with torch.no_grad():
++        parent_mse = F.mse_loss(new.detach(), old)
++        stats = {
++            "c100_w2_total": float(loss.detach()),
++            "c100_w2_mean_term": float(mean_term.detach()),
++            "c100_w2_cov_term": float(cov_cost.detach()),
++            "c100_parent_mse": float(parent_mse),
++            "c100_pairing_excess": float(parent_mse) - float(loss.detach()),
++            "c100_feature_power": float(var_scale.detach()),
++            "c100_batches": 1.0,
++        }
++    return loss, stats
++
++
++class MomentAnchorStats:
++    """Per-task accumulator for MSKD telemetry (emitted once at task end)."""
++
++    _SUM_KEYS = (
++        "c100_w2_total",
++        "c100_w2_mean_term",
++        "c100_w2_cov_term",
++        "c100_parent_mse",
++        "c100_pairing_excess",
++        "c100_feature_power",
++    )
++
++    def __init__(self):
++        self.reset()
++
++    def reset(self):
++        self.batches = 0
++        self.sums = {k: 0.0 for k in self._SUM_KEYS}
++
++    def update(self, stats: Dict[str, float]) -> None:
++        self.batches += 1
++        for k in self._SUM_KEYS:
++            v = float(stats.get(k, 0.0))
++            if v == v and abs(v) != float("inf"):
++                self.sums[k] += v
++
++    def task_record(self, task: int) -> Dict[str, float]:
++        n = max(int(self.batches), 1)
++        rec = {
++            "event": "h6_c100_mskd",
++            "phase": "task_end",
++            "task": int(task),
++            "c100_mskd_active": 1.0 if self.batches > 0 else 0.0,
++            "c100_mskd_batches": float(self.batches),
++        }
++        for k in self._SUM_KEYS:
++            rec[k + "_mean"] = float(self.sums[k]) / float(n)
++        if self.sums["c100_parent_mse"] > 0.0:
++            rec["c100_w2_ratio_mean"] = float(
++                self.sums["c100_w2_total"] / self.sums["c100_parent_mse"])
++        else:
++            rec["c100_w2_ratio_mean"] = 0.0
++        return rec
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..290b0a8a 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,14 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C100 MSKD: replace the instance-wise new->old MSE anchor (the only KD
++    # term whose gradient reaches the shared backbone) by the squared
++    # 2-Wasserstein / Bures-Wasserstein distance between the batch empirical
++    # Gaussians of D_g(z_new) and z_old: moment-sufficient (mean+covariance)
++    # distributional matching, permutation invariant, same MSE units and
++    # scale gauge, no sample pairing.  Appended last for layout stability.
++    use_moment_sufficient_anchor: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c100_mskd.py b/tests/test_h6_c100_mskd.py
+new file mode 100644
+index 00000000..6a5c666d
+--- /dev/null
++++ b/tests/test_h6_c100_mskd.py
+@@ -0,0 +1,188 @@
++import os
++import sys
++import unittest
++
++import torch
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++sys.path.insert(0, os.path.join(ROOT, "src"))
++
++from approach.h6_c100_mskd import (
++    MomentAnchorStats,
++    bures_wasserstein_anchor,
++    flag_enabled,
++)
++from approach.glia61.config import (
++    FROZEN_H6_EFF,
++    candidate_h6_config,
++    config_hash,
++)
++
++
++class TestMomentSufficientAnchor(unittest.TestCase):
++    def test_identity_is_exact_zero(self):
++        torch.manual_seed(0)
++        z = torch.randn(32, 8, dtype=torch.float64)
++        loss, stats = bures_wasserstein_anchor(z, z.clone())
++        self.assertLess(abs(float(loss)), 1e-9)
++        self.assertLess(abs(stats["c100_w2_total"]), 1e-9)
++        self.assertLess(abs(stats["c100_w2_cov_term"]), 1e-9)
++        self.assertGreaterEqual(stats["c100_feature_power"], 0.0)
++
++    def test_translation_only_changes_mean_term(self):
++        torch.manual_seed(1)
++        B, S = 24, 6
++        z_old = torch.randn(B, S, dtype=torch.float64)
++        delta = torch.linspace(-1.0, 1.0, S, dtype=torch.float64)
++        loss, stats = bures_wasserstein_anchor(z_old + delta, z_old)
++        expected_mean = float((delta ** 2).sum() / S)
++        self.assertAlmostEqual(float(stats["c100_w2_mean_term"]), expected_mean, places=10)
++        self.assertAlmostEqual(float(stats["c100_w2_cov_term"]), 0.0, places=9)
++        self.assertAlmostEqual(float(loss), expected_mean, places=10)
++
++    def test_covariance_scaling_has_bures_formula(self):
++        torch.manual_seed(2)
++        B, S = 64, 5
++        z_old = torch.randn(B, S, dtype=torch.float64)
++        z_old = z_old - z_old.mean(0)
++        alpha = 2.0
++        z_hat = alpha * z_old
++        loss, stats = bures_wasserstein_anchor(z_hat, z_old)
++        cov = (z_old.T @ z_old) / B
++        expected = ((alpha - 1.0) ** 2) * float(torch.trace(cov) / S)
++        self.assertAlmostEqual(float(stats["c100_w2_mean_term"]), 0.0, places=10)
++        self.assertAlmostEqual(float(stats["c100_w2_cov_term"]), expected, places=5)
++        self.assertAlmostEqual(float(loss), expected, places=5)
++
++    def test_gauge_homogeneity_degree_two(self):
++        torch.manual_seed(3)
++        B, S = 16, 4
++        z_old = torch.randn(B, S, dtype=torch.float64)
++        z_hat = torch.randn(B, S, dtype=torch.float64)
++        loss1, _ = bures_wasserstein_anchor(z_hat, z_old)
++        loss2, _ = bures_wasserstein_anchor(3.0 * z_hat, 3.0 * z_old)
++        self.assertAlmostEqual(float(loss2), 9.0 * float(loss1), places=8)
++
++    def test_permutation_invariance_discards_pairing(self):
++        torch.manual_seed(4)
++        B, S = 16, 4
++        z_old = torch.randn(B, S, dtype=torch.float64)
++        z_hat = torch.randn(B, S, dtype=torch.float64, requires_grad=True)
++        loss, _ = bures_wasserstein_anchor(z_hat, z_old)
++        perm = torch.randperm(B)
++        loss_p, _ = bures_wasserstein_anchor(z_hat[perm], z_old)
++        self.assertAlmostEqual(float(loss), float(loss_p), places=10)
++        g1 = torch.autograd.grad(loss, z_hat, retain_graph=True)[0]
++        g2 = torch.autograd.grad(loss_p, z_hat, retain_graph=True)[0]
++        # The moment loss is invariant as a function of the batch rows, so
++        # permuting the rows of the input leaves the gradient field unchanged.
++        self.assertTrue(torch.allclose(g1, g2, atol=1e-8, rtol=1e-8))
++        # The counterfactual parent MSE is NOT permutation invariant.
++        p1 = torch.nn.functional.mse_loss(z_hat.detach(), z_old)
++        p2 = torch.nn.functional.mse_loss(z_hat.detach()[perm], z_old)
++        self.assertGreater(abs(float(p1 - p2)), 1e-4)
++
++    def test_gradient_finite_and_matches_finite_difference(self):
++        torch.manual_seed(5)
++        B, S = 10, 4
++        z_old = torch.randn(B, S, dtype=torch.float64)
++        base = torch.randn(B, S, dtype=torch.float64)
++        z = base.clone().requires_grad_(True)
++        loss, _ = bures_wasserstein_anchor(z, z_old)
++        self.assertTrue(bool(torch.isfinite(loss)))
++        g = torch.autograd.grad(loss, z, retain_graph=True)[0]
++        self.assertTrue(bool(torch.isfinite(g).all()))
++        self.assertGreater(float(g.norm()), 0.0)
++        h = 1e-6
++        idx = [(0, 0), (3, 2), (7, 1)]
++        for b, s in idx:
++            zp = base.clone()
++            zp[b, s] += h
++            lp, _ = bures_wasserstein_anchor(zp, z_old)
++            fd = (float(lp) - float(loss)) / h
++            self.assertAlmostEqual(float(g[b, s]), fd, delta=2e-4 * (1.0 + abs(fd)))
++
++    def test_fail_closed_validation(self):
++        with self.assertRaises(ValueError):
++            bures_wasserstein_anchor(torch.zeros(4, 3), torch.zeros(4, 4))
++        with self.assertRaises(ValueError):
++            bures_wasserstein_anchor(torch.zeros(1, 3), torch.zeros(1, 3))
++        with self.assertRaises(ValueError):
++            bures_wasserstein_anchor(torch.zeros(4, 3, 1), torch.zeros(4, 3, 1))
++        bad = torch.ones(4, 3)
++        bad[0, 0] = float("nan")
++        with self.assertRaises(FloatingPointError):
++            bures_wasserstein_anchor(bad, torch.zeros(4, 3))
++
++    def test_autograd_through_companion_map(self):
++        torch.manual_seed(6)
++        B, S = 32, 5
++        z_old = torch.randn(B, S)
++        z_feat = torch.randn(B, S, requires_grad=True)
++        w = torch.randn(S, S, requires_grad=True)
++        z_hat = torch.tanh(z_feat @ w)
++        loss, stats = bures_wasserstein_anchor(z_hat, z_old)
++        loss.backward()
++        self.assertTrue(bool(torch.isfinite(z_feat.grad).all()))
++        self.assertTrue(bool(torch.isfinite(w.grad).all()))
++        self.assertGreater(float(z_feat.grad.norm()), 0.0)
++        self.assertGreater(float(w.grad.norm()), 0.0)
++        self.assertGreaterEqual(stats["c100_pairing_excess"], -1e-6)
++
++    def test_config_flag_kill_switch_and_stats(self):
++        h6 = candidate_h6_config("H6-AR")
++        ref = candidate_h6_config("REF_PROBE")
++        self.assertTrue(h6.use_moment_sufficient_anchor)
++        self.assertFalse(ref.use_moment_sufficient_anchor)
++        self.assertTrue(flag_enabled(h6))
++        old = os.environ.get("GLIA_H6_MSKD")
++        try:
++            os.environ["GLIA_H6_MSKD"] = "0"
++            self.assertFalse(flag_enabled(h6))
++        finally:
++            if old is None:
++                os.environ.pop("GLIA_H6_MSKD", None)
++            else:
++                os.environ["GLIA_H6_MSKD"] = old
++        self.assertEqual(
++            config_hash(FROZEN_H6_EFF),
++            "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287")
++        acc = MomentAnchorStats()
++        acc.update({"c100_w2_total": 1.0, "c100_w2_mean_term": 0.2,
++                    "c100_w2_cov_term": 0.8, "c100_parent_mse": 2.0,
++                    "c100_pairing_excess": 1.0, "c100_feature_power": 4.0})
++        acc.update({"c100_w2_total": 3.0, "c100_w2_mean_term": 0.4,
++                    "c100_w2_cov_term": 2.6, "c100_parent_mse": 4.0,
++                    "c100_pairing_excess": 1.0, "c100_feature_power": 8.0})
++        rec = acc.task_record(7)
++        self.assertEqual(rec["event"], "h6_c100_mskd")
++        self.assertEqual(rec["task"], 7)
++        self.assertEqual(rec["c100_mskd_active"], 1.0)
++        self.assertEqual(rec["c100_mskd_batches"], 2.0)
++        self.assertAlmostEqual(rec["c100_w2_total_mean"], 2.0)
++        self.assertAlmostEqual(rec["c100_w2_ratio_mean"], 4.0 / 6.0)
++        acc.reset()
++        self.assertEqual(acc.batches, 0)
++        self.assertEqual(acc.task_record(8)["c100_mskd_active"], 0.0)
++
++    def test_production_wiring_source(self):
++        with open(os.path.join(ROOT, "src", "approach", "bicyc_lebt.py"),
++                  "r", encoding="utf-8") as fh:
++            src = fh.read()
++        self.assertIn("h6_c100_mskd.bures_wasserstein_anchor", src)
++        self.assertIn("h6_c100_mskd.flag_enabled", src)
++        self.assertIn("L_new2old, _mskd_stats", src)
++        with open(os.path.join(ROOT, "src", "approach", "bicyc_lebt_apg.py"),
++                  "r", encoding="utf-8") as fh:
++            src2 = fh.read()
++        self.assertIn("MomentAnchorStats", src2)
++        self.assertIn("h6_c100_mskd", src2)
++        self.assertIn("_apg_emit(_c100_acc.task_record", src2)
++        with open(os.path.join(ROOT, "src", "approach", "h6_invariant_ops.py"),
++                  "r", encoding="utf-8") as fh:
++            src3 = fh.read()
++        self.assertIn("use_moment_sufficient_anchor", src3)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T10:25:38Z
+Generated (snapshot): 2026-12-28T10:28:50Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T10:22:26Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-28T10:25:56Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4e14e517212d` |
+| last_verified_live_commit (previous) | `673b705c1d0a` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-28T10:25:38Z
 
 | field | value |
 |---|---|
-| current_candidate | **C091** |
+| current_candidate | **C092** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
+| candidate_code_sha | `0ebde93260a2868c885c633983e1916d2ac64b02` |
+| direction / hypothesis | autonomous: readout-geometry old-prototype competition margin (CMG) / C074's thin-cell terminal losses (P0 t5/t9; P3 t8/t13/t14/t19) are cross-task absorption: the candidate's within-task accuracy (acc_taw) is at or above B0 on ne |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T08:26:54Z", "candidate": "C089", "decision_id": "D0102", "evidence_commit": "aa04e0ae8879142e652b90d16fbbabacc2ffa71b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7349404761904879, "P0.d_A_last": 1.75, "P0.d_F_last": 1.6899999999999995, "P3.d_A_inc": 0.8892883108463572, "P3.d_A_last": 1.5999999999999996, "P3.d_F_last": 0.3699999999999992}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-28T10:25:38Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C091 | 10ep | - |
+| A | True | 10EP | C092 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `909cf745dcc3` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `909cf745dcc3` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -180,22 +180,22 @@ Generated (snapshot): 2026-12-28T10:25:38Z
 | D0101 | 2026-12-28T08:23:50Z | C090 | 10ep | ALGORITHM_GATE_FAILED | 6 | `1e611e1478fa` |
 | D0102 | 2026-12-28T08:26:54Z | C089 | 10ep | ALGORITHM_GATE_FAILED | 6 | `aa04e0ae8879` |
 
-## Latest events (last 12 of 5075)
+## Latest events (last 12 of 5087)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19497 | 2026-12-28T08:49:05Z | STATE_TRANSITION | C091 | 10ep | None | IDLE |
-| 19498 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | DESIGNING_CANDIDATE |
-| 19499 | 2026-12-28T08:49:09Z | STATE_TRANSITION | C091 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 19500 | 2026-12-28T08:49:11Z | AGENT_STARTED | C091 | 10ep | None | RUNNING |
-| 19501 | 2026-12-28T08:49:11Z | AGENT_TASK_QUEUED | C091 | 10ep | None | WAITING |
-| 19502 | 2026-12-28T08:50:44Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
-| 19503 | 2026-12-28T08:50:47Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
-| 19504 | 2026-12-28T09:04:21Z | AGENT_TASK_WAITING | C091 | 10ep | None | WAITING |
-| 19505 | 2026-12-28T09:21:23Z | MANUAL_RESEARCH_WAITING | C091 | 10ep | None | WAITING |
-| 19506 | 2026-12-28T10:24:44Z | MANUAL_RESEARCH_WAITING | C091 | 10ep | None | WAITING |
-| 19507 | 2026-12-28T10:24:44Z | AGENT_OUTPUT_RECEIVED | C091 | 10ep | None | structured_output |
-| 19508 | 2026-12-28T10:26:24Z | RESEARCH_MEMORY_SYNCED | C091 | 10ep | None | SYNCED |
+| 19509 | 2026-12-28T10:26:25Z | CELL_QUEUED | C091 | 10ep | P0_s0 | QUEUED |
+| 19510 | 2026-12-28T10:26:25Z | CELL_STARTED | C091 | 10ep | P0_s0 | RUNNING |
+| 19511 | 2026-12-28T10:26:25Z | CELL_QUEUED | C091 | 10ep | P3_s0 | QUEUED |
+| 19512 | 2026-12-28T10:26:25Z | CELL_STARTED | C091 | 10ep | P3_s0 | RUNNING |
+| 19513 | 2026-12-28T10:26:37Z | STATE_TRANSITION | C091 | 10ep | None | RUNNING_10EP |
+| 19514 | 2026-12-28T10:26:37Z | STAGE_STARTED | C091 | 10ep | None | RUNNING |
+| 19515 | 2026-12-28T10:26:37Z | CELL_QUEUED | C092 | 10ep | P0_s0 | QUEUED |
+| 19516 | 2026-12-28T10:26:37Z | CELL_STARTED | C092 | 10ep | P0_s0 | RUNNING |
+| 19517 | 2026-12-28T10:26:37Z | CELL_QUEUED | C092 | 10ep | P3_s0 | QUEUED |
+| 19518 | 2026-12-28T10:26:37Z | CELL_STARTED | C092 | 10ep | P3_s0 | RUNNING |
+| 19519 | 2026-12-28T10:26:50Z | STAGE_STARTED | C092 | 10ep | None | RUNNING |
+| 19520 | 2026-12-28T10:28:00Z | RESEARCH_MEMORY_SYNCED | C092 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

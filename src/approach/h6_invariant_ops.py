@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C097 SGNA: express the new->old anchor (L_new2old) in feature-scale
+    # relative units, f_t = min(1, s_ref^2 / s_t^2) with s_t^2 the frozen
+    # teacher's batch feature power and s_ref^2 captured at the first routed
+    # batch.  The readout and the CE term are scale-gauge invariant while the
+    # raw-coordinate anchor scales as alpha^2, so the frozen lambda_bi drifts
+    # with the accumulated feature-scale gauge.  Off by default -> parent
+    # arithmetic bit-identical.  Appended last to preserve dataclass layout.
+    use_scale_gauge_normalized_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

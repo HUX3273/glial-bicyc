@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c097_sgna
 
 
 _FUSION_TO_BASE = {
@@ -178,6 +179,11 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C097 SGNA: run-fixed feature-scale reference for the new->old anchor.
+        # None (flag off) keeps every parent code path bit-identical.
+        self._sgna = None
+        if h6_c097_sgna.flag_enabled(getattr(self, "_h6_cfg", None)):
+            self._sgna = h6_c097_sgna.AnchorScaleGauge()
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -455,6 +461,35 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C097 SGNA: per-stage feature-scale gauge telemetry -----------
+        # Read-only record of the anchor dose factor actually applied by
+        # bicyc_lebt._distill_routed on this task (max-aggregated into
+        # diag_counts by the harness).  Emitted for every task so the effect
+        # counters exist on every per-seed cell.
+        _sgna = getattr(self, "_sgna", None)
+        if _sgna is not None:
+            try:
+                _sg = _sgna.stats()
+                _sg_rec = {
+                    "event": "h6_c097_sgna",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "c097_sgna_active": 1,
+                    "c097_sgna_batches": int(_sg["batches"]),
+                    "c097_sgna_ref2": float(_sg["ref2"]),
+                    "c097_sgna_s2_last": float(_sg["s2_last"]),
+                    "c097_sgna_growth_max": float(_sg["growth_max"]),
+                    "c097_sgna_factor_last": float(_sg["factor_last"]),
+                    "c097_sgna_factor_min": float(_sg["factor_min"]),
+                    "c097_sgna_factor_mean": float(_sg["factor_mean"]),
+                    "c097_sgna_weaken_max": float(_sg["weaken_max"]),
+                }
+                self._apg_emit(_sg_rec)
+                print(f"[c097-sgna] task {int(t)} batches={_sg['batches']} "
+                      f"ref2={_sg['ref2']:.4g} growth={_sg['growth_max']:.4g} "
+                      f"factor_last={_sg['factor_last']:.4g}", flush=True)
+            except Exception as _sg_e:        # telemetry must never break a run
+                print(f"[c097-sgna] telemetry skipped: {_sg_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

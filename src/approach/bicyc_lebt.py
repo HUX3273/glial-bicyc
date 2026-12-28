@@ -1139,6 +1139,16 @@ class Appr(OfficialAppr):
                 L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
+        # C097 SGNA: express the new->old anchor in feature-scale relative
+        # units.  The readout and the CE term are invariant to a global
+        # rescaling of the feature frame, the raw-coordinate anchor is not
+        # (it scales as alpha^2), so the frozen lambda_bi drifts with the
+        # accumulated feature-scale gauge.  f_t = min(1, s_ref^2 / s_t^2) is
+        # 1 at the first routed batch and decreases with the teacher feature
+        # power growth; flag off -> _sgna is None -> parent arithmetic.
+        _sgna = getattr(self, "_sgna", None)
+        if _sgna is not None:
+            L_new2old = L_new2old * _sgna.observe(z_old)
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
         if getattr(self, "_glia40", None) is not None:
             _w2 = self._glia40.sample_distill_weights(

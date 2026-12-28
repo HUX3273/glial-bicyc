@@ -5,66 +5,68 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T01:54:57Z
+Generated (snapshot): 2026-12-28T01:56:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `5b00484e2c63499a80fd365a89c3a511` |
-| controller_status | **ARCHIVING_30EP** |
-| heartbeat_utc | 2026-12-28T01:53:24Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-28T01:54:54Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0ef2aa0d5c401fe3878d4cac8049fe2714c2b5cd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0ef2aa0d5c401fe3878d4cac8049fe2714c2b5cd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+ |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C082** |
+| current_candidate | **C087** |
 | parent_candidate | C074 |
-| candidate_code_sha | `f51e37762ae0afc1c8e590f9e2eb938c23cc2602` |
-| direction / hypothesis | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( / The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian  |
-| current_stage | 30ep |
+| candidate_code_sha | `-` |
+| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
-| current_cell_status | COMPLETED |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-28T00:55:51Z", "candidate": "C085", "decision_id": "D0097", "evidence_commit": "f5bb82659dc6231b1bffc48e9912f5a7e3fed4a3", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.3300)", "coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.1836468253968135, "P0.d_A_last": 1.1499999999999986, "P0.d_F_last": -0.33000000000000185, "P3.d_A_inc": 1.2017636076513725, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **LOCAL_VALIDATED** |
+| last_stage_gate | `{"at": "2026-12-28T01:55:12Z", "candidate": "C082", "decision_id": "D0098", "evidence_commit": "bbfe0462ebabc37fee9e342a1e7df78b69385125", "gate_pass": false, "gate_policy": "v3_strict", "stage": "30ep", "vector": {"P0.d_A_inc": 1.1836468253968135, "P0.d_A_last": 1.1499999999999986, "P0.d_F_last": -0.33000000000000185, "P3.d_A_inc": 1.2017636076513725, "P3.d_A_last": 2.289999999999999, "P3.d_F_last": 0.4399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **SYNC_PENDING** |
 | last_verified_evidence_commit | `b1db913bbfdc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 30EP | C082 | 30ep | - |
+| A | True | IMPLEMENTING | C087 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `f51e37762ae0` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `f51e37762ae0` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `f51e37762ae0` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C079 | affine_support_anchor | superseded | - | - | - |  |
-| C080 | affine_support_anchor | superseded | - | - | - |  |
 | C081 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 14/20 < |
-| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_running | STAGE_PASSED | - | - |  |
+| C082 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |
 | C083 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.0800); coverage P3 seed0 13/20 < 16/20 |
 | C084 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.6600); coverage P0 seed0 7/10 < 8/10 ( |
 | C085 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |
 | C086 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
+| C087 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C088 | apg_long_horizon | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -154,6 +156,7 @@ Generated (snapshot): 2026-12-28T01:54:57Z
 | C076 | 30ep | SYNC_PENDING | False | `None` | 69 |
 | C081 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C082 | 10ep | SYNC_PENDING | False | `None` | 69 |
+| C082 | 30ep | SYNC_PENDING | False | `None` | 69 |
 | C083 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C084 | 10ep | SYNC_PENDING | False | `None` | 69 |
 | C085 | 10ep | SYNC_PENDING | False | `None` | 69 |
@@ -164,7 +167,6 @@ Generated (snapshot): 2026-12-28T01:54:57Z
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0088 | 2026-12-27T11:24:38Z | C075 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6b921fa3bbd6` |
 | D0089 | 2026-12-27T11:26:22Z | C076 | 10ep | STAGE_PASSED | 6 | `ea46f2e8711f` |
 | D0090 | 2026-12-27T12:24:09Z | C076 | 30ep | ALGORITHM_GATE_FAILED | 5 | `63c974e3d0cd` |
 | D0091 | 2026-12-27T15:34:58Z | C081 | 10ep | ALGORITHM_GATE_FAILED | 6 | `e96f12d23b2b` |
@@ -174,23 +176,24 @@ Generated (snapshot): 2026-12-28T01:54:57Z
 | D0095 | 2026-12-28T00:01:08Z | C085 | 10ep | STAGE_PASSED | 6 | `6622266ea376` |
 | D0096 | 2026-12-28T00:02:05Z | C086 | 10ep | ALGORITHM_GATE_FAILED | 6 | `71c058e521be` |
 | D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
+| D0098 | 2026-12-28T01:55:12Z | C082 | 30ep | ALGORITHM_GATE_FAILED | 5 | `bbfe0462ebab` |
 
-## Latest events (last 12 of 4857)
+## Latest events (last 12 of 4876)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19279 | 2026-12-28T01:02:26Z | CELL_STARTED | C082 | 30ep | P3_s0 | RUNNING |
-| 19280 | 2026-12-28T01:02:52Z | STAGE_STARTED | C082 | 30ep | None | RUNNING |
-| 19281 | 2026-12-28T01:17:16Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 30ep | None | SYNC_PENDING |
-| 19282 | 2026-12-28T01:32:07Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 30ep | None | SYNC_PENDING |
-| 19283 | 2026-12-28T01:47:12Z | RESEARCH_MEMORY_SYNC_PENDING | C082 | 30ep | None | SYNC_PENDING |
-| 19284 | 2026-12-28T01:54:53Z | STATE_TRANSITION | C082 | 30ep | None | FINALIZING_30EP |
-| 19285 | 2026-12-28T01:54:53Z | CELL_COMPLETED | C082 | 30ep | P0_s0 | COMPLETED |
-| 19286 | 2026-12-28T01:54:53Z | CELL_COMPLETED | C082 | 30ep | P3_s0 | COMPLETED |
-| 19287 | 2026-12-28T01:54:53Z | STAGE_FINALIZED | C082 | 30ep | None | metrics_computed |
-| 19288 | 2026-12-28T01:54:53Z | STATE_TRANSITION | C082 | 30ep | None | ARCHIVING_30EP |
-| 19289 | 2026-12-28T01:54:53Z | EVIDENCE_GENERATING | C082 | 30ep | None | GENERATING |
-| 19290 | 2026-12-28T01:54:57Z | EVIDENCE_LOCAL_VALIDATED | C082 | 30ep | None | LOCAL_VALIDATED |
+| 19298 | 2026-12-28T01:55:12Z | DECISION_RECORDED | C082 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 19299 | 2026-12-28T01:55:12Z | GATE_FAILED | C082 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 19300 | 2026-12-28T01:55:12Z | DECISION_PUBLISHED | C082 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 19301 | 2026-12-28T01:55:12Z | STATE_TRANSITION | C082 | 30ep | None | CREATING_NEXT_CANDIDATE |
+| 19302 | 2026-12-28T01:55:12Z | CANDIDATE_ARCHIVED | C082 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 19303 | 2026-12-28T01:55:13Z | STATE_TRANSITION | C082 | 30ep | None | DESIGNING_CANDIDATE |
+| 19304 | 2026-12-28T01:55:13Z | STATE_TRANSITION | C082 | 30ep | None | IMPLEMENTING_CANDIDATE |
+| 19305 | 2026-12-28T01:55:13Z | CANDIDATE_CREATED | C087 | 10ep | None | created |
+| 19306 | 2026-12-28T01:55:26Z | MANUAL_RESEARCH_DISPATCHED | C087 | 10ep | None | DISPATCHED |
+| 19307 | 2026-12-28T01:55:26Z | AGENT_STARTED | C087 | 10ep | None | RUNNING |
+| 19308 | 2026-12-28T01:55:26Z | AGENT_TASK_QUEUED | C087 | 10ep | None | WAITING |
+| 19309 | 2026-12-28T01:55:29Z | AGENT_TASK_WAITING | C087 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

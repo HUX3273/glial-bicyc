@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T06:30:05Z
+Generated (snapshot): 2026-12-28T06:31:05Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-28T06:30:05Z
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T06:28:03Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T06:31:03Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `3b17735b84f9` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502
+ |
 
 ## Current candidate & experiment
 
@@ -178,11 +180,10 @@ Generated (snapshot): 2026-12-28T06:30:05Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4978)
+## Latest events (last 12 of 4979)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19400 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C083 | 10ep | None | REMOTE_VERIFIED |
 | 19401 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C084 | 10ep | None | REMOTE_VERIFIED |
 | 19402 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C085 | 10ep | None | REMOTE_VERIFIED |
 | 19403 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C085 | 30ep | None | REMOTE_VERIFIED |
@@ -194,6 +195,7 @@ Generated (snapshot): 2026-12-28T06:30:05Z
 | 19409 | 2026-12-28T05:13:24Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
 | 19410 | 2026-12-28T05:14:03Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
 | 19411 | 2026-12-28T05:14:26Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
+| 19412 | 2026-12-28T06:32:48Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

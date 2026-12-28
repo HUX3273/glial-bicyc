@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502\n",
  "controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C089",
  "current_cell_status": "ARCHIVED",
- "current_error": null,
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T06:31:03Z",
+ "heartbeat_utc": "2026-12-28T06:33:03Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -113,21 +113,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T06:31:05Z",
+ "last_updated_utc": "2026-12-28T06:33:19Z",
  "last_verified_evidence_commit": "5c69d095bd0128458c374fe716fe8f98ab136ecd",
  "last_verified_live_commit": "3b17735b84f911b3487d4fc139c861d0e13082c9",
  "last_verified_sync_commit": "5c69d095bd0128458c374fe716fe8f98ab136ecd",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_8494c02b failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': The requested URL returned error: 502\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
  "predecessor_run_id": "c343105beff54de8b72fe60f95f7e025",
  "schema_version": 1,
  "snapshot_controller_run_id": "7590e45243624d8a893b7dfec77cebe3",
- "snapshot_event_seq": 19411,
- "snapshot_seq": 3884,
+ "snapshot_event_seq": 19412,
+ "snapshot_seq": 3885,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,37 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T07:47:39Z
+Generated (snapshot): 2026-12-28T07:49:53Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T07:45:09Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-28T07:47:39Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c57d3a4dfcc6` |
+| last_verified_live_commit (previous) | `37ea20edfd0a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b52dc0fa14b94f3b5cfd26faf546ad8e76a7d52f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b52dc0fa14b94f3b5cfd26faf546ad8e76a7d52f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C087** |
+| current_candidate | **C090** |
 | parent_candidate | C074 |
-| candidate_code_sha | `17520ad753080ede99f11604fa6e367a0e6df60c` |
-| direction / hypothesis | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) / H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by APG's old-class protection operator P attenuating the current task's own  |
+| candidate_code_sha | `ad5b29e22730286cdecf4c6f6ba0e282ed52087b` |
+| direction / hypothesis | F: support SNR-preserving boundary transport refit (independent mechanism on bou / Repeated nonlinear boundary transport in H6-AR dilates the stored old-class within-class covariance faster than the between-class scatter of class means, collap |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T04:28:02Z", "candidate": "C087", "decision_id": "D0100", "evidence_commit": "038312d319cf59cceddf02243d2267f01e19e34b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 13/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7338809523809573, "P0.d_A_last": 1.7899999999999991, "P0.d_F_last": 1.6499999999999986, "P3.d_A_inc": 0.9489495646682151, "P3.d_A_last": 1.7100000000000009, "P3.d_F_last": 0.5299999999999994}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-28T07:47:39Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C087 | 10ep | - |
+| A | True | 10EP | C090 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `17520ad75308` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `17520ad75308` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -180,22 +178,22 @@ Generated (snapshot): 2026-12-28T07:47:39Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4990)
+## Latest events (last 12 of 5004)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19412 | 2026-12-28T06:32:48Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
-| 19413 | 2026-12-28T06:35:33Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
-| 19414 | 2026-12-28T06:44:22Z | MANUAL_RESEARCH_WAITING | C089 | 10ep | None | WAITING |
-| 19415 | 2026-12-28T06:46:26Z | MANUAL_RESEARCH_DISPATCHED | C089 | 10ep | None | DISPATCHED |
-| 19416 | 2026-12-28T06:46:27Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
-| 19417 | 2026-12-28T06:59:21Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
-| 19418 | 2026-12-28T07:02:19Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
-| 19419 | 2026-12-28T07:05:25Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
-| 19420 | 2026-12-28T07:17:34Z | LIVE_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
-| 19421 | 2026-12-28T07:25:37Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
-| 19422 | 2026-12-28T07:47:39Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
-| 19423 | 2026-12-28T07:47:39Z | POSTMORTEM_RECORDED | C087 | 10ep | None | KNOWLEDGE_APPENDED |
+| 19426 | 2026-12-28T07:48:43Z | CELL_QUEUED | C089 | 10ep | P0_s0 | QUEUED |
+| 19427 | 2026-12-28T07:48:43Z | CELL_STARTED | C089 | 10ep | P0_s0 | RUNNING |
+| 19428 | 2026-12-28T07:48:43Z | CELL_QUEUED | C089 | 10ep | P3_s0 | QUEUED |
+| 19429 | 2026-12-28T07:48:43Z | CELL_STARTED | C089 | 10ep | P3_s0 | RUNNING |
+| 19430 | 2026-12-28T07:48:51Z | STATE_TRANSITION | C089 | 10ep | None | RUNNING_10EP |
+| 19431 | 2026-12-28T07:48:51Z | STAGE_STARTED | C089 | 10ep | None | RUNNING |
+| 19432 | 2026-12-28T07:48:52Z | CELL_QUEUED | C090 | 10ep | P0_s0 | QUEUED |
+| 19433 | 2026-12-28T07:48:52Z | CELL_STARTED | C090 | 10ep | P0_s0 | RUNNING |
+| 19434 | 2026-12-28T07:48:52Z | CELL_QUEUED | C090 | 10ep | P3_s0 | QUEUED |
+| 19435 | 2026-12-28T07:48:52Z | CELL_STARTED | C090 | 10ep | P3_s0 | RUNNING |
+| 19436 | 2026-12-28T07:49:04Z | STAGE_STARTED | C090 | 10ep | None | RUNNING |
+| 19437 | 2026-12-28T07:50:02Z | RESEARCH_MEMORY_SYNCED | C090 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

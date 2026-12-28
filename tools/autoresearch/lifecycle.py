@@ -1290,7 +1290,7 @@ def ensure_controller_pin_consistency():
     crit = PC.check_critical_mismatches(bad, _CRITICAL_PIN_PATHS)
     if crit:
         raise RuntimeError("critical identity pin drift in controller harness: %s" % crit)
-    pins_p = HERE / PC.PINS_REL
+    pins_p = HERE / "identity_pins.json"
     pins = json.loads(pins_p.read_text(encoding="utf-8"))
     refreshed, changed = PC.refresh_pins_obj(
         pins, lambda rel: (HERE / rel).read_bytes() if (HERE / rel).is_file() else None,
@@ -1628,7 +1628,7 @@ def sync_harness_into_branch(state, cand, snapshot=None):
     if pin_changes:
         log("AUTO_HEAL non-critical identity pins before harness sync: %s" % pin_changes)
         try:
-            (HERE / PC.PINS_REL).write_bytes(snap[PC.PINS_REL])
+            (HERE / "identity_pins.json").write_bytes(snap[PC.PINS_REL])
         except Exception as exc:  # noqa: BLE001
             log("auto-heal pins write warning: %r" % (exc,))
     changed = []

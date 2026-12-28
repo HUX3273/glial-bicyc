@@ -41,8 +41,8 @@ CE and KD are computed through distinct feature paths and meet at the shared bac
 - KD path: `features_kd`, identity in the transport-aware H6-AR mode.
 
 The current implementation simply adds their gradients at the shared feature tensor. If they are anti-aligned, the sum can partially cancel one objective or point against one objective. This can plausibly contribute to both:
-- acquisition-shaped failures (current CE direction opposed by KD);
-- retention-shaped failures (KD's old-teacher direction opposed by current CE).
+- under-acquisition failures (current CE direction opposed by KD, leaving the task below baseline at its own boundary);
+- relative-retention failures (KD's old-teacher direction opposed by current CE, causing an initially positive task advantage to erode during later tasks).
 
 C098 tests whether a Pareto compromise at the shared feature tensor is better than an unexamined vector sum.
 
@@ -134,7 +134,9 @@ Strict screening:
 - all three canonical signed deltas strictly positive in P0 and P3;
 - terminal taskwise coverage >=8/10 P0 and >=16/20 P3;
 - inspect P3 t8/t10/t13/t14/t19 separately;
-- report acquisition I, terminal D, relative post-training component R;
+- report acquisition I, terminal D, relative post-training component R, and absolute per-task accuracy growth after the task boundary;
+- use existing APG `epoch_end.train_acc` records to compare the candidate's within-task learning curve against matched B0-H6WEIGHT and Official-B0 logs where available; report the final-epoch training accuracy separately from diagonal evaluation accuracy (they are not interchangeable);
+- for t10/t14/t19, explicitly test whether the candidate starts behind and gains accuracy later without closing the gap; for t8/t13, test whether the candidate starts ahead and then loses relative ground;
 - report per-task conflict fraction, cosine distribution, alpha, degeneracy fraction, norm ratio, and post-merge dot products;
 - compare Pareto-active vs inactive sampled batches and relate them to subsequent taskwise retention, without treating correlation as causality.
 

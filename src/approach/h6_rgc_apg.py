@@ -143,7 +143,7 @@ def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
         raise np.linalg.LinAlgError("reliability matrix outside [0,I]")
     D = _sym((v * np.clip(sig ** 2, 0.0, 1.0)) @ v.T)
     R = _sym(np.eye(d) - D)
-    gamma = float(np.trace(D)) / max(1, min(ca - 1, d))
+    gamma = float(np.trace(D)) / max(1, min(ca - 1, cb - 1, d))
     gamma = float(np.clip(gamma, 0.0, 1.0))
     sw_pool, _, cp = _scatter(stats_pool, d)
     if sw_pool is None or cp < 2:

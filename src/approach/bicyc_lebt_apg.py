@@ -710,10 +710,12 @@ class Appr(LEBTAppr, APGAppr):
         p_live = P.detach().float().cpu().numpy()
         if not np.allclose(p_live, snapshot.composed, rtol=0.0, atol=1e-7):
             raise RuntimeError("RGC routed tensor does not match captured batch snapshot")
+        probe.update(snapshot.telemetry)
         probe["rgc_snapshot_version"] = int(snapshot.version)
         probe["rgc_tracker_version_at_bind"] = tracker_version
         probe["rgc_version_match"] = 1
         probe["rgc_snapshot_batch_id"] = int(snapshot.telemetry["rgc_batch_id"])
+        probe["rgc_route_used"] = 1
         from approach.h6_rgc_apg import route_gradient_snapshot
         return route_gradient_snapshot(features, snapshot, probe)
 

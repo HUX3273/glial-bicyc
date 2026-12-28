@@ -35,6 +35,7 @@ if str(HERE) not in sys.path:
 import h6_common as C  # noqa: E402
 import native_agent as NA  # noqa: E402
 import research_memory as RM  # noqa: E402
+import pin_consistency as PC  # noqa: E402
 
 TASKS_DIRNAME = "tasks"
 # Lease must be materially longer than the hourly automation interval.
@@ -1394,6 +1395,16 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
         if not n_ok:
             res["warnings"].append("schema still failing after auto-normalization: %s" % n_errs)
     wt = pathlib.Path(worktree or rec.get("worktree") or str(life.resolve().parent))
+    try:
+        pin_ok, bad_pins = PC.check_tree_pins(wt)
+        res["pin_ok"] = bool(pin_ok)
+        if not pin_ok:
+            res["warnings"].append(
+                "identity_pins mismatch in worktree (harness bug; Worker must NOT edit tools/): %s"
+                % bad_pins[:4])
+    except Exception as exc:
+        res["pin_ok"] = False
+        res["warnings"].append("identity_pins check failed: %r" % (exc,))
     if rec.get("kind") in ("candidate", "evolve"):
         try:
             import re as _re
@@ -1448,6 +1459,8 @@ def preflight_task(lifecycle_dir, task_id, claim_token=None, generation=None,
         checks.append(bool(res["schema_ok"]))
     if res["tree_ok"] is not None:
         checks.append(bool(res["tree_ok"]) and not res.get("forbidden_hits"))
+    if res.get("pin_ok") is not None:
+        checks.append(bool(res["pin_ok"]))
     res["ok"] = bool(checks and all(checks))
     return res
 

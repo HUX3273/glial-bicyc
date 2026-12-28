@@ -66,6 +66,7 @@ import session_agent as SA  # noqa: E402
 import research_memory as RM  # noqa: E402
 import experiment_supervisor as ES
 import gpu_check as GC  # noqa: E402
+import pin_consistency as PC  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -1276,6 +1277,29 @@ _CRITICAL_PIN_PATHS = frozenset({
 })
 
 
+def ensure_controller_pin_consistency():
+    """Fail-closed on critical pin drift; auto-heal non-critical drift at startup.
+
+    Prevents the C087/C088 bug class where an infra edit to a pinned
+    orchestration file (lifecycle.py / remote_runner.py) silently left stale
+    pins that rejected every later candidate at landing time.
+    """
+    ok, bad = PC.check_tree_pins(HERE)
+    if ok:
+        return True, []
+    crit = PC.check_critical_mismatches(bad, _CRITICAL_PIN_PATHS)
+    if crit:
+        raise RuntimeError("critical identity pin drift in controller harness: %s" % crit)
+    pins_p = HERE / PC.PINS_REL
+    pins = json.loads(pins_p.read_text(encoding="utf-8"))
+    refreshed, changed = PC.refresh_pins_obj(
+        pins, lambda rel: (HERE / rel).read_bytes() if (HERE / rel).is_file() else None,
+        note="controller startup auto-heal: refreshed non-critical harness pins")
+    pins_p.write_text(json.dumps(refreshed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    log("AUTO_HEAL controller identity pins at startup: %s" % changed)
+    return True, changed
+
+
 def prepromotion_guard(cand, sha, res):
     """Lightweight identity/correctness guard required before promoting to 30ep.
 
@@ -1593,6 +1617,20 @@ def sync_harness_into_branch(state, cand, snapshot=None):
     experiment always runs with the current authoritative harness.
     """
     snap = snapshot if snapshot is not None else _harness_snapshot()
+    # Fail-closed guard against the C087/C088 class of harness bug: an infra
+    # edit to a pinned orchestration file without refreshing identity_pins.json
+    # would otherwise emit a candidate base whose own pins reject EVERY
+    # candidate at landing time (DUAL_BUNDLE_REJECTED).  Auto-heal non-critical
+    # drift in the authoritative snapshot and on disk; block on critical drift.
+    snap, pin_changes = PC.repair_snapshot(
+        snap, _CRITICAL_PIN_PATHS,
+        "controller auto-heal: refreshed non-critical harness pins before candidate base sync")
+    if pin_changes:
+        log("AUTO_HEAL non-critical identity pins before harness sync: %s" % pin_changes)
+        try:
+            (HERE / PC.PINS_REL).write_bytes(snap[PC.PINS_REL])
+        except Exception as exc:  # noqa: BLE001
+            log("auto-heal pins write warning: %r" % (exc,))
     changed = []
     for rel, data in sorted(snap.items()):
         dst = ROOT / "tools" / "autoresearch" / rel
@@ -6505,6 +6543,11 @@ def main():
                       event_result=why)
 
     status = str(state.get("status") or "")
+    try:
+        ensure_controller_pin_consistency()
+    except RuntimeError as exc:
+        log("CONTROLLER PIN INCONSISTENCY (fail-closed): %s" % exc)
+        return 3
     if status == "STOPPED_BY_SESSION":
         # Explicit Controller start after a clean session stop = user authorization to resume.
         log("resuming from clean session stop (shutdown_reason=%s); running startup recovery audit" % (

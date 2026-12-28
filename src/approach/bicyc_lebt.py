@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c105_bras
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1263,6 +1264,30 @@ class Appr(OfficialAppr):
                   "uref_md5": ctl.shadow["uref_md5"], "r_epoch": [], "classes": []}
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
+        # ---- C105 BRAS: refresh the LEBT A-router's new-space basis from the
+        # POST-training model's current-task activity (flag-gated; inert unless
+        # the H6-AR config enables use_boundary_router_refresh).  Only the
+        # boundary transport (refit + QMC push-forward) sees the refreshed
+        # P_A / U_new / M_A; backbone training is already finished and the next
+        # task's pre_train_process rebuilds the controller from scratch.
+        _c105_hooks = getattr(self, "_h6_hooks", None)
+        _c105_cfg = getattr(_c105_hooks, "cfg", None) if _c105_hooks is not None else None
+        if (h6_c105_bras.flag_enabled(_c105_cfg) and ctl is not None
+                and getattr(ctl, "P_A", None) is not None):
+            try:
+                _z_c105 = ctl._collect(self, trn_loader)
+                _st_c105 = h6_c105_bras.refresh_new_space_basis(
+                    ctl, _z_c105, adapter=adapter, old_means=old_means)
+                if _st_c105 is not None:
+                    _emit_c105 = getattr(self, "_apg_emit", None)
+                    if _emit_c105 is not None:
+                        _emit_c105(h6_c105_bras.telemetry_record(_st_c105, t))
+                    print(f"[c105-bras] task {t} basis_change="
+                          f"{_st_c105['c105_basis_change']:.4g} "
+                          f"pa_delta_rel={_st_c105['c105_pa_delta_rel']:.4g} "
+                          f"proto_shift={_st_c105['c105_proto_shift']:.4g}", flush=True)
+            except Exception as _c105_e:      # diagnostics must never break training
+                print(f"[c105-bras] task {t} skipped: {_c105_e!r}", flush=True)
         A_g = ctl.wrap(adapter, "A")
         # ---- R351 margin (default-off) ----
         _margin = None

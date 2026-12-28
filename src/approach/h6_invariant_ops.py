@@ -156,6 +156,17 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C105 BRAS: boundary-refreshed new-space A-router basis.  The LEBT
+    # A-router footprint P_A = U_new diag(M_A) U_new^T is fixed at
+    # pre_train_process from the OLD model's activity on the new task; the
+    # boundary transport of the stored old-class Gaussians runs after the
+    # backbone has trained on that task.  Rebuild U_new (and M_A / P_A /
+    # W_cyc_new) from the POST-training model's current-task activity with
+    # the identical build() formulas immediately before the boundary refit
+    # and QMC transport, so the transport acts in the frame the model
+    # actually converged to.  Appended last to preserve positional layout.
+    use_boundary_router_refresh: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -1039,7 +1039,8 @@ class Appr(OfficialAppr):
                 # only after optimizer.step AND APG state update, so it can affect
                 # the next batch but never the batch that generated it.
                 _rgc_after = getattr(self, "_rgc_after_optimizer_step", None)
-                if _rgc_after is not None:
+                if (_rgc_after is not None
+                        and getattr(self, "_rgc_tracker", None) is not None):
                     _rgc_after(features.detach(), targets.detach(), int(t),
                                int(epoch), int(batch_idx), int(len(trn_loader)))
                 refreshed_delta = self._apg.refresh_count - refresh_before

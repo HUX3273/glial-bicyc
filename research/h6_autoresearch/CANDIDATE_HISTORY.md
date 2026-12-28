@@ -93,5 +93,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C084 | C074 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | `c6455cdf17a3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C084.md | `-` |
 | C085 | C074 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | `8e773461b9a7` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C085.md | `-` |
 | C086 | C074 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | `2b3ac986702e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C086.md | `-` |
-| C087 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
-| C088 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C087 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_running | `17520ad75308` | - | - | - | knowledge_archive/C087.md | `-` |
+| C088 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_running | `a4b587fe0cd0` | - | - | - | knowledge_archive/C088.md | `-` |

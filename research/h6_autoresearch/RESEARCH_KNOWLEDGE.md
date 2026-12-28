@@ -13,7 +13,7 @@
 - C087 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=17520ad75308 | 因果: Reserving the current task's generalized-Fisher discrimina | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P -> P_acq = U_t U_t^T + (I - U_t U_t^T) P (I - 
 - C088 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a4b587fe0cd0 | 因果: Whitening the CE feature gradient by the current task's re | 干预: CE/AC plastic-channel feature-gradient operator: compose the p | 变化: P -> C = M~ P with M~ = S (S_W + rho tr(S_W)/S I
 - C089 [stage10_running|-] sha=909cf745dcc3 | 因果: A split-half Fisher principal-angle reliability gate D and | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma 
-- C090 [stage10_running|-] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
+- C090 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C087] C087 AR-APG hypothesis (reserving the current task's online generalized-Fisher subspace inside the APG plastic operator via P_acq
@@ -22,7 +22,6 @@
 - [C087] Do not repeat C088 AQW's global within-class inverse-square-root whitening M~ P of the CE feature gradient without a materially ne
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C087] Does C089 RGC-APG pass the 10ep seed0 P0/P3 strict coverage gate (P0 >=8/10, P3 >=16/20) and keep rgc_version_mismatches=0 with rg
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

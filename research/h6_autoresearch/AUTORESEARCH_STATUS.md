@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T05:09:52Z
+Generated (snapshot): 2026-12-28T05:14:03Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `7590e45243624d8a893b7dfec77cebe3` |
-| controller_status | **RECOVERING** |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
 | heartbeat_utc | 2026-12-28T05:09:52Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `406057ebd9ae` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `2c54cbb738e7` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -36,8 +36,8 @@ Generated (snapshot): 2026-12-28T05:09:52Z
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-28T04:28:02Z", "candidate": "C087", "decision_id": "D0100", "evidence_commit": "038312d319cf59cceddf02243d2267f01e19e34b", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P0 seed0 7/10 < 8/10 (80%)", "coverage P3 seed0 13/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7338809523809573, "P0.d_A_last": 1.7899999999999991, "P0.d_F_last": 1.6499999999999986, "P3.d_A_inc": 0.9489495646682151, "P3.d_A_last": 1.7100000000000009, "P3.d_F_last": 0.5299999999999994}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
-| last_verified_evidence_commit | `b1db913bbfdc` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `5c69d095bd01` |
 
 ## Lanes
 
@@ -145,23 +145,23 @@ Generated (snapshot): 2026-12-28T05:09:52Z
 | C070 | 10ep | SYNCED | True | `bf68754db079` | 68 |
 | C071 | 10ep | SYNCED | True | `6a9e15c1ad4c` | 68 |
 | C072 | 10ep | SYNCED | True | `b1db913bbfdc` | 68 |
-| C073 | 10ep | SYNC_PENDING | False | `None` | 68 |
-| C074 | 10ep | SYNC_PENDING | False | `None` | 68 |
-| C074 | 200ep | SYNC_PENDING | False | `None` | 78 |
-| C074 | 30ep | SYNC_PENDING | False | `None` | 68 |
-| C075 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C076 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C076 | 30ep | SYNC_PENDING | False | `None` | 69 |
-| C081 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C082 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C082 | 30ep | SYNC_PENDING | False | `None` | 69 |
-| C083 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C084 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C085 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C085 | 30ep | SYNC_PENDING | False | `None` | 69 |
-| C086 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C087 | 10ep | SYNC_PENDING | False | `None` | 69 |
-| C088 | 10ep | SYNC_PENDING | False | `None` | 69 |
+| C073 | 10ep | SYNCED | True | `5c69d095bd01` | 68 |
+| C074 | 10ep | SYNCED | True | `7fe1d03e7395` | 68 |
+| C074 | 200ep | SYNCED | True | `7f08d218edd5` | 78 |
+| C074 | 30ep | SYNCED | True | `2624a7a9ae74` | 68 |
+| C075 | 10ep | SYNCED | True | `6b921fa3bbd6` | 69 |
+| C076 | 10ep | SYNCED | True | `ea46f2e8711f` | 69 |
+| C076 | 30ep | SYNCED | True | `63c974e3d0cd` | 69 |
+| C081 | 10ep | SYNCED | True | `e96f12d23b2b` | 69 |
+| C082 | 10ep | SYNCED | True | `ff11ad3f8cda` | 69 |
+| C082 | 30ep | SYNCED | True | `bbfe0462ebab` | 69 |
+| C083 | 10ep | SYNCED | True | `48e1b771d3ca` | 69 |
+| C084 | 10ep | SYNCED | True | `90a4610775dc` | 69 |
+| C085 | 10ep | SYNCED | True | `6622266ea376` | 69 |
+| C085 | 30ep | SYNCED | True | `f5bb82659dc6` | 69 |
+| C086 | 10ep | SYNCED | True | `71c058e521be` | 69 |
+| C087 | 10ep | SYNCED | True | `038312d319cf` | 69 |
+| C088 | 10ep | SYNCED | True | `6aff45d4ab15` | 69 |
 
 ## Recent gate decisions
 
@@ -178,22 +178,22 @@ Generated (snapshot): 2026-12-28T05:09:52Z
 | D0099 | 2026-12-28T04:27:28Z | C088 | 10ep | ALGORITHM_GATE_FAILED | 6 | `6aff45d4ab15` |
 | D0100 | 2026-12-28T04:28:02Z | C087 | 10ep | ALGORITHM_GATE_FAILED | 6 | `038312d319cf` |
 
-## Latest events (last 12 of 4953)
+## Latest events (last 12 of 4978)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19375 | 2026-12-28T04:28:02Z | GATE_FAILED | C087 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19376 | 2026-12-28T04:28:02Z | STATE_TRANSITION | C087 | 10ep | None | EVALUATING_10EP_GATE |
-| 19377 | 2026-12-28T04:28:02Z | STATE_TRANSITION | C087 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 19378 | 2026-12-28T04:28:02Z | CANDIDATE_ARCHIVED | C087 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19379 | 2026-12-28T04:28:06Z | STATE_TRANSITION | C087 | 10ep | None | DESIGNING_CANDIDATE |
-| 19380 | 2026-12-28T04:28:06Z | STATE_TRANSITION | C087 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 19381 | 2026-12-28T04:28:06Z | CANDIDATE_CREATED | C089 | 10ep | None | created |
-| 19382 | 2026-12-28T04:28:10Z | EVOLVE_TASK_QUEUED | C089 | 10ep | None | WAITING |
-| 19383 | 2026-12-28T04:28:12Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
-| 19384 | 2026-12-28T04:32:41Z | RESEARCH_MEMORY_SYNC_PENDING | C089 | 10ep | None | SYNC_PENDING |
-| 19385 | 2026-12-28T05:09:52Z | STATE_TRANSITION | C089 | 10ep | None | RECOVERING |
-| 19386 | 2026-12-28T05:09:52Z | CONTROLLER_STARTED | C089 | 10ep | None | RECOVERING |
+| 19400 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C083 | 10ep | None | REMOTE_VERIFIED |
+| 19401 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C084 | 10ep | None | REMOTE_VERIFIED |
+| 19402 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C085 | 10ep | None | REMOTE_VERIFIED |
+| 19403 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C085 | 30ep | None | REMOTE_VERIFIED |
+| 19404 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C086 | 10ep | None | REMOTE_VERIFIED |
+| 19405 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C087 | 10ep | None | REMOTE_VERIFIED |
+| 19406 | 2026-12-28T05:13:22Z | EVIDENCE_REMOTE_VERIFIED | C088 | 10ep | None | REMOTE_VERIFIED |
+| 19407 | 2026-12-28T05:13:24Z | STATE_TRANSITION | C089 | 10ep | None | DESIGNING_CANDIDATE |
+| 19408 | 2026-12-28T05:13:24Z | STATE_TRANSITION | C089 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 19409 | 2026-12-28T05:13:24Z | EVOLVE_TASK_WAITING | C089 | 10ep | None | WAITING |
+| 19410 | 2026-12-28T05:14:03Z | LIVE_SYNC_VERIFIED | C089 | 10ep | None | SYNCED |
+| 19411 | 2026-12-28T05:14:26Z | RESEARCH_MEMORY_SYNCED | C089 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

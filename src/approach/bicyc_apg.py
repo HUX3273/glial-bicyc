@@ -969,7 +969,7 @@ class Appr(OfficialAppr):
                     # remain exactly on their original paths.
                     _h6_cfg = getattr(self, "_h6_cfg", None)
                     _pareto_stats = None
-                    if (t > 0 and features.requires_grad and kd_loss.requires_grad
+                    if (t > 0 and features.requires_grad
                             and bool(getattr(_h6_cfg, "use_pareto_feature_merge", False))):
                         if not cls_loss.requires_grad or not kd_loss.requires_grad:
                             raise RuntimeError(

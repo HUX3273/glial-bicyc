@@ -12,7 +12,7 @@
 - C088 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a4b587fe0cd0 | 因果: Whitening the CE feature gradient by the current task's re | 干预: CE/AC plastic-channel feature-gradient operator: compose the p | 变化: P -> C = M~ P with M~ = S (S_W + rho tr(S_W)/S I
 - C089 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=909cf745dcc3 | 因果: A split-half Fisher principal-angle reliability gate D and | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma 
 - C090 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
-- C091 [agent_running|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C091 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 - C092 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

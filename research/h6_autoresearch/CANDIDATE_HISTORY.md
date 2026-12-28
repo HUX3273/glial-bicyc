@@ -107,5 +107,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C098 | C074 | gauge consistency of the APG separability exposure gate (retention/protection-si | stage10_failed | `fbae807f5fd4` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C098.md | `04123d535c8b` |
 | C099 | C074 | manual research MR-20261228T151336Z-aabfdb: CE/KD directional conflict at the sh | stage10_failed | `6a7d402fc618` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C099.md | `3c5770b7cfd9` |
 | C100 | C074 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_failed | `dba21753357e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C100.md | `816064d0408c` |
-| C101 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
-| C102 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
+| C101 | C074 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage10_running | `08d06ee8c598` | - | - | - | knowledge_archive/C101.md | `-` |
+| C102 | C074 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_running | `33db17df462f` | - | - | - | knowledge_archive/C102.md | `-` |

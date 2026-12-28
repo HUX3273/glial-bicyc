@@ -31,6 +31,7 @@ import torch
 
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
+from approach.h6_pareto_feature import pareto_feature_merge
 from approach import r358_diag
 
 from approach.apg_geometry import (
@@ -950,6 +951,36 @@ class Appr(OfficialAppr):
                     if self.alpha > 0:
                         ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
+
+                    # C098: Pareto merge only the two objective gradients that
+                    # meet at the shared feature tensor. Distiller/adapter
+                    # parameter gradients and all auxiliary (e.g. AC) gradients
+                    # remain exactly on their original paths.
+                    _h6_cfg = getattr(self, "_h6_cfg", None)
+                    _pareto_stats = None
+                    if (t > 0 and features.requires_grad and kd_loss.requires_grad
+                            and bool(getattr(_h6_cfg, "use_pareto_feature_merge", False))):
+                        _g_ce = torch.autograd.grad(
+                            cls_loss, features, retain_graph=True,
+                            create_graph=False, allow_unused=True)[0]
+                        _g_kd = torch.autograd.grad(
+                            kd_loss, features, retain_graph=True,
+                            create_graph=False, allow_unused=True)[0]
+                        if _g_ce is not None and _g_kd is not None:
+                            _g_merged, _pareto_stats = pareto_feature_merge(_g_ce, _g_kd)
+                            probe_cls.update(_pareto_stats)
+                            if _pareto_stats["pareto_active"] > 0.5:
+                                _g_ce_fixed = _g_ce.detach()
+                                _g_kd_fixed = _g_kd.detach()
+                                _g_merged_fixed = _g_merged.detach()
+
+                                def _pareto_feature_hook(grad):
+                                    return (grad - _g_ce_fixed - _g_kd_fixed
+                                            + _g_merged_fixed)
+
+                                handles.append(features.register_hook(_pareto_feature_hook))
+                            else:
+                                probe_cls.update(_pareto_stats)
 
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")

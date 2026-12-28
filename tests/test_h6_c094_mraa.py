@@ -116,6 +116,7 @@ class TestMRAAGeometry(unittest.TestCase):
         raw = ((un @ um.t() - uo @ um.t()) ** 2).mean()
         self.assertAlmostEqual(float(loss), float(raw) * 2.0, places=6)
         self.assertAlmostEqual(st["mraa_cardinality_scale"], 2.0, places=6)
+        self.assertAlmostEqual(float(loss), st["mraa_effective_loss"], places=6)
         self.assertEqual(st["mraa_reference_classes"], 2)
 
     def test_cardinality_reference_must_be_positive(self):
@@ -187,7 +188,7 @@ class TestMRAAProductionWiring(unittest.TestCase):
         LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
         self.assertAlmostEqual(fake._c094_stats["c095_mraa_cardinality_scale_sum"], 3.0)
         LEBTAppr._c094_mraa_term(fake, 3, z_new, z_old)
-        self.assertEqual(fake._c094_stats["c094_mraa_batches"], 2.0)
+        self.assertEqual(fake._c094_stats["c094_mraa_batches"], 3.0)
         LEBTAppr._c094_mraa_term(fake, 4, z_new, z_old)
         self.assertEqual(fake._c094_task, 4)
         self.assertEqual(fake._c094_stats["c094_mraa_batches"], 1.0)

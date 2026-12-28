@@ -105,3 +105,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C096 | C074 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | `33bb31f15a9a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C096.md | `3c668cbf1eaf` |
 | C097 | C074 | feature-scale gauge of the stability anchor (acquisition-side, training dynamics | stage10_failed | `ff3b4d0e093d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C097.md | `be8cde39cd12` |
 | C098 | C074 | gauge consistency of the APG separability exposure gate (retention/protection-si | stage10_failed | `fbae807f5fd4` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C098.md | `04123d535c8b` |
+| C099 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C100 | C074 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |

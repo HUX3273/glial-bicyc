@@ -1040,7 +1040,8 @@ class Appr(OfficialAppr):
                 # the next batch but never the batch that generated it.
                 _rgc_after = getattr(self, "_rgc_after_optimizer_step", None)
                 if _rgc_after is not None:
-                    _rgc_after(features.detach(), targets.detach(), int(t))
+                    _rgc_after(features.detach(), targets.detach(), int(t),
+                               int(epoch), int(batch_idx), int(len(trn_loader)))
                 refreshed_delta = self._apg.refresh_count - refresh_before
 
                 if os.environ.get("GLIA_FSCCL61_TRACE_PATH", "").strip():
@@ -1060,7 +1061,8 @@ class Appr(OfficialAppr):
                     except Exception as exc:
                         print("[fsccl61-trace] failed:", repr(exc), flush=True)
 
-                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
+                if (batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1
+                        or getattr(self, "_rgc_tracker", None) is not None):
                     self._apg_emit(self._apg_batch_record(
                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
                         refreshed_delta,

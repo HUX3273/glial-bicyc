@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T18:03:52Z
+Generated (snapshot): 2026-12-28T18:08:36Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T18:03:52Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T17:58:34Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T18:04:35Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `12dc25b70f26` |
+| last_verified_live_commit (previous) | `a3c462969adb` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -190,12 +190,10 @@ Generated (snapshot): 2026-12-28T18:03:52Z
 | D0111 | 2026-12-28T17:57:41Z | C099 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3c5770b7cfd9` |
 | D0112 | 2026-12-28T18:00:24Z | C100 | 10ep | ALGORITHM_GATE_FAILED | 3 | `816064d0408c` |
 
-## Latest events (last 12 of 5380)
+## Latest events (last 12 of 5382)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19802 | 2026-12-28T18:00:24Z | CELL_ARCHIVED | C100 | 10ep | P3_s0 | ARCHIVED |
-| 19803 | 2026-12-28T18:00:24Z | GATE_EVALUATED | C100 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19804 | 2026-12-28T18:00:24Z | DECISION_RECORDED | C100 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19805 | 2026-12-28T18:00:24Z | GATE_FAILED | C100 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19806 | 2026-12-28T18:00:24Z | STATE_TRANSITION | C100 | 10ep | None | EVALUATING_10EP_GATE |
@@ -206,6 +204,8 @@ Generated (snapshot): 2026-12-28T18:03:52Z
 | 19811 | 2026-12-28T18:03:08Z | STATE_TRANSITION | C100 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 19812 | 2026-12-28T18:03:08Z | CANDIDATE_CREATED | C101 | 10ep | None | created |
 | 19813 | 2026-12-28T18:03:16Z | EVOLVE_TASK_QUEUED | C101 | 10ep | None | WAITING |
+| 19814 | 2026-12-28T18:05:19Z | RESEARCH_MEMORY_SYNCED | C101 | 10ep | None | SYNCED |
+| 19815 | 2026-12-28T18:05:22Z | EVOLVE_TASK_WAITING | C101 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

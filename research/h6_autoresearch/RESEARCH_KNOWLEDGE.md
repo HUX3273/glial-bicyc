@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=104; latest=C104; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=106; latest=C106; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C097 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ff3b4d0e093d | 因果: Expressing the backbone anchor in feature-scale-relative u | 干预: The LEBT new->old anchor term L_new2old in bicyc_lebt.Appr._di | 变化: L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 
-- C098 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
 - C099 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
 - C100 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
 - C101 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=08d06ee8c598 | 因果: Scoring the L2-normalised pooled raw two-view query featur | 干预: bicyc.Appr.eval bayes-branch query scoring (canonical acc_tag  | 变化: s_c(x)=0.5[q_c(u_+)+q_c(u_-)] -> s_c(x)=q_c(norm
 - C102 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33db17df462f | 因果: Measuring the same paired residual in the Mahalanobis metr | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = (1/(B S)) sum_b r_b^T I r_b -> (1/(B
 - C103 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af0f3e6c171b | 因果: protecting the readout's old-class argmin decision structu | 干预: the default anchor branch of bicyc_lebt.Appr._distill_routed ( | 变化: L_new2old: mean_b ||D_g(z_new_b) - z_old_b||^2 -
-- C104 [stage10_running|-] sha=71740bf94f3d | 因果: a plasticity regularizer computed on a filtered proxy view | 干预: the anti-collapse call site of bicyc_apg.Appr.train_backbone ( | 变化: ac: loss_ac(P z, beta) -> loss_ac(z, beta); the 
+- C104 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=71740bf94f3d | 因果: a plasticity regularizer computed on a filtered proxy view | 干预: the anti-collapse call site of bicyc_apg.Appr.train_backbone ( | 变化: ac: loss_ac(P z, beta) -> loss_ac(z, beta); the 
+- C105 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C106 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C101] C101 PVQ hypothesis that scoring the L2-normalised pooled raw two-view query feature once (matching the prototype's estimator conv
@@ -22,6 +22,8 @@
 - [C101] Do not re-submit C102's teacher-batch Mahalanobis anchor metric (WCA): it failed 10ep on P3 retention and coverage; do not tune th
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C101] Does the decision-margin anchor (C103) preserve retention (F_last, P3 t8/t13) at 30ep/200ep while improving acquisition, or does f
+- [C101] Does the unrouted anti-collapse (C104) close a real blind spot (uac_gap > 0 on real batches) and limit KD-induced collapse without
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

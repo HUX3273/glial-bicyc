@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T23:33:33Z
+Generated (snapshot): 2026-12-28T23:37:48Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T23:30:17Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T23:34:17Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `bc2bab9af96e` |
+| last_verified_live_commit (previous) | `ec2706fbe4e6` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 
 | field | value |
 |---|---|
-| current_candidate | **C105** |
+| current_candidate | **C104** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `71740bf94f3d3158ff7cf6966faf8355efded790` |
+| direction / hypothesis | affine_support_anchor / In H6-AR the retention objective (the KD anchor L_new2old, which pulls the unrouted feature tensor toward the frozen old model's coordinates) and the plasticity |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C105 | 10ep | - |
+| A | True | POSTMORTEM | C104 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 | C102 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 |
 | C103 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-1.3300); P3.d_F_last not > 0 (-3.1500);  |
 | C104 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C105 | a_map_continuity | agent_waiting | - | - | - |  |
-| C106 | a_map_continuity | agent_waiting | - | - | - |  |
+| C105 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_running | - | - | - |  |
+| C106 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -195,13 +195,10 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 | D0116 | 2026-12-28T22:37:24Z | C103 | 10ep | ALGORITHM_GATE_FAILED | 4 | `644edfdcd3d3` |
 | D0117 | 2026-12-28T22:39:55Z | C104 | 10ep | ALGORITHM_GATE_FAILED | 6 | `996c0bda116b` |
 
-## Latest events (last 12 of 5529)
+## Latest events (last 12 of 5532)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19951 | 2026-12-28T22:39:55Z | GATE_FAILED | C104 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19952 | 2026-12-28T22:39:55Z | STATE_TRANSITION | C104 | 10ep | None | EVALUATING_10EP_GATE |
-| 19953 | 2026-12-28T22:39:55Z | STATE_TRANSITION | C104 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19954 | 2026-12-28T22:39:55Z | CANDIDATE_ARCHIVED | C104 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19955 | 2026-12-28T22:41:24Z | RESEARCH_MEMORY_SYNCED | C104 | 10ep | None | SYNCED |
 | 19956 | 2026-12-28T22:41:26Z | STATE_TRANSITION | C104 | 10ep | None | DESIGNING_CANDIDATE |
@@ -211,6 +208,9 @@ Generated (snapshot): 2026-12-28T23:33:33Z
 | 19960 | 2026-12-28T22:42:58Z | RESEARCH_MEMORY_SYNCED | C105 | 10ep | None | SYNCED |
 | 19961 | 2026-12-28T22:43:00Z | EVOLVE_TASK_WAITING | C105 | 10ep | None | WAITING |
 | 19962 | 2026-12-28T23:01:56Z | EVOLVE_TASK_WAITING | C105 | 10ep | None | WAITING |
+| 19963 | 2026-12-28T23:37:08Z | RESEARCH_MEMORY_SYNCED | C105 | 10ep | None | SYNCED |
+| 19964 | 2026-12-28T23:37:08Z | POSTMORTEM_RECORDED | C104 | 10ep | None | KNOWLEDGE_APPENDED |
+| 19965 | 2026-12-28T23:38:25Z | RESEARCH_MEMORY_SYNCED | C104 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

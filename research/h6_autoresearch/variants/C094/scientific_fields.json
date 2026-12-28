@@ -1,0 +1,41 @@
+{
+  "candidate_id": "C094",
+  "scientific_hypothesis": "Retention of an acquired task's advantage in H6-AR is governed by how the shared feature map's angular relation to the stored old-class memory evolves on new-task data. The canonical readout is cosine-to-prototypes (precision matrices are ridge-dominated and close to identity), but the parent's only training-time stability anchor on the shared feature tensor is a coordinate MSE through a freshly re-initialised distiller that never references the stored old-class means. A two-sided memory-referenced angular anchor - matching the new model's cosine profile to all stored old-class means against the pre-task (old-model) profile on the current batch, with detached targets and unit weight - preserves the readout-relevant relation to stored memory during later training, reducing relative retention collapse of acquired tasks (t13/t8, F_last) without the coordinate pinning that blocks acquisition.",
+  "mathematical_derivation": "Let z_new = f_t(x) be the shared feature tensor (gradient path), z_old = f_{t-1}(x) the frozen pre-task features (detached), and mu_c (c = 1..n_old) the stored old-class means (old frame, detached). With u_new = normalize(z_new), u_old = normalize(z_old), m_c = normalize(mu_c): s_new[i,c] = u_new_i . m_c, s_old[i,c] = u_old_i . m_c, L_MRAA = (1/(B*n_old)) * sum_{i,c} (s_new[i,c] - s_old[i,c])^2. Since the deployed readout uses d_c(u) = (u - m_c)^T P_c (u - m_c) with P_c = inv(norm_cov(sym(cov + 3*diag_mean*I + 1e-8 I))) close to identity (ridge 3*diag_mean dominates), d_c(u) = 2 - 2 s_c(u) + O(correlation), so in that limit L_MRAA = (1/4) * mean_{i,c} (d_c(u_new_i) - d_c(u_old_i))^2: it penalises exactly the drift of readout distances of current-task samples to every stored old prototype relative to the old model. Properties: invariant to positive rescaling of features and means (normalize=True); invariant to duplicating old-class means (averaging over c); zero iff s_new == s_old (in particular when z_new == z_old); gradient flows only through z_new (targets detached); fixed unit weight ANCHOR_WEIGHT = 1.0; active only on LEBT-active tasks where stored old means exist.",
+  "mechanism_design": "New module src/approach/h6_c094_mraa.py implements flag_enabled (env GLIA_H6_C094=0 kill switch) and memory_referenced_anchor(z_new, z_old, old_means, normalize, weight=1.0) returning (loss, stats) with shape validation, detached targets, exact cosine-profile MSE and finite telemetry. src/approach/bicyc_lebt.py imports the module, adds Appr._c094_mraa_term(t, z_new, z_old) (flag and stored-class guards, per-task stats accumulator with exception safety) and calls it once in _distill_routed after L_engram, adding _mraa_term to kd before returning base_loss + kd, kd. src/approach/bicyc_lebt_apg.py post_train_process flushes one h6_c094_mraa telemetry event per task (c094_mraa_batches/samples/pairs/loss_sum/absdiff_sum/absdiff_max/active, c094_mraa_loss_mean, c094_mraa_absdiff_mean) via _apg_emit and resets the accumulator. Config: H6InvariantConfig gains appended-last use_mraa_anchor=False; glia61/config.py enables it on the registered H6-AR entry (the Controller runs --h6-variant H6-AR) and keeps H6-AR-MRAA as an identical alias; pgq_state VARIANT_TO_MODE registers H6-AR-MRAA. No clipping, optimizer, learning rate, transport, mask, readout or protected file is changed.",
+  "predicted_effects": {
+    "P0": "On P0 (10 tasks x 10 classes, 5 LEBT-active tasks, lambda_bi=2.95), MRAA adds a readout-aligned retention gradient on the shared backbone; predicted small positive effect on F_last and on relative retention cells, with six signed deltas remaining positive and P0 coverage >= 8/10; risk is over-constraint if the old cosine profile blocks separation of new classes (watch diagonal/immediate cells).",
+    "P3": "On P3 (20 tasks x 5 classes, 15 LEBT-active tasks), the t13-type cells show immediate advantage (+2.4..+3.8) followed by relative terminal loss (-2.0..-3.0) while the parent's coordinate anchor dominates the shared feature gradient ~8-12:1; predicted MRAA reduces the drift of readout distances to stored prototypes during tasks 14-19 (lower c094_mraa_absdiff_mean across tasks) and lifts relative retention cells (t13/t8) and F_last toward >= 16/20 terminal coverage with six positive signed deltas; predicted little change on the t19 acquisition cell, which is the acquisition-side mechanism's job (C093).",
+    "long_horizon": "The term is scale-free, class-count-averaged and task-index-free, so its meaning is stable across protocols and budgets; at 30ep/200ep the stored old-class set grows and the same angular-profile preservation applies to every boundary. Long-horizon expectation: slower accumulation of readout-relevant feature drift relative to stored memory, supporting coverage stability; 10ep pass is not treated as 30ep/200ep evidence (C074 passed 10ep and failed both)."
+  },
+  "falsification_conditions": [
+    "Inert: c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task/cell (MRAA never fires).",
+    "Active but non-binding at 10ep seed0: c094_mraa_batches > 0 and c094_mraa_loss_sum > 0 on all cells yet any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).",
+    "Wrong side: active term improves only aggregate or acquisition cells but does not improve the relative retention cells (t13/t8) or F_last, so the retention hypothesis is not supported.",
+    "Over-constraint: active term preserves the old cosine profile so strongly that new-task separation degrades (immediate/diagonal cells fall, coverage drops).",
+    "Long-horizon falsification: 10ep pass followed by 30ep seed0 or 200ep seeds [0,1] gate failure (single-seed 10ep is screening only)."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Preserving the current model's cosine similarity profile to all stored old-class means against the pre-task old-model profile on the current batch (memory-referenced angular anchor, unit weight, detached targets) protects the readout-relevant relation of features to stored memory during later training and reduces relative retention collapse of acquired tasks without blocking acquisition.",
+    "falsifier": "c094_mraa_batches == 0 or c094_mraa_loss_sum == 0 on every task (inert); or verified active MRAA telemetry (c094_mraa_batches > 0, c094_mraa_loss_sum > 0, c094_mraa_pairs > 0) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or retention cells t13/t8 and F_last fail to improve while aggregates move.",
+    "activation_counts": [
+      "apg",
+      "lebt"
+    ],
+    "effect_counters": {
+      "c094_mraa_batches": 1.0,
+      "c094_mraa_pairs": 1.0,
+      "c094_mraa_loss_sum": 1e-09
+    }
+  },
+  "predicted_observables": {
+    "telemetry": [
+      "h6_c094_mraa per task: c094_mraa_batches, c094_mraa_samples, c094_mraa_pairs, c094_mraa_loss_sum, c094_mraa_absdiff_sum, c094_mraa_absdiff_max, c094_mraa_loss_mean, c094_mraa_absdiff_mean"
+    ],
+    "canonical_metrics": [
+      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched B0-H6WEIGHT",
+      "per-task terminal delta vector and terminal coverage P0 / P3",
+      "diagonal (immediate) vs terminal decomposition on t8/t13/t14/t19"
+    ]
+  }
+}

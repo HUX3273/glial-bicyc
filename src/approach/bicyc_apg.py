@@ -425,7 +425,7 @@ class Appr(OfficialAppr):
             features_cls = self._route_gradient(features, P, probe_cls)
             features_kd = self._route_gradient(features, P, probe_kd)
         elif self.apg_mode in ("plastic", "shuffled", "isotropic"):
-            features_cls = route_gradient(features, P, probe_cls)
+            features_cls = self._route_gradient(features, P, probe_cls)
             features_kd = features.view_as(features)
 
             def _kd_hook(grad):

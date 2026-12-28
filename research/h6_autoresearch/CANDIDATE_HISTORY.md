@@ -103,3 +103,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C094 | C074 | autonomous: retention-side memory-referenced angular anchor (MRAA) answering the | stage10_failed | `f8a563fabb51` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C094.md | `a0d50337a127` |
 | C095 | C074 | manual research MR-20261228T133132Z-558498: MRAA cardinality compensation (MRAA- | stage10_failed | `e82121891343` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C095.md | `b34be2c5d317` |
 | C096 | C074 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | `33bb31f15a9a` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C096.md | `3c668cbf1eaf` |
+| C097 | C074 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C098 | C074 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |

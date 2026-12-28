@@ -382,6 +382,10 @@ class Appr(OfficialAppr):
             return apg_gate_open(n_old, self.apg_onset_classes, self.apg_end_task, t)
         return t >= self.apg_start_task and t <= self.apg_end_task
 
+    def _route_gradient(self, features, P, probe):
+        """Extension point for immutable, batch-bound gradient operators."""
+        return route_gradient(features, P, probe)
+
     def _route_features(
         self,
         features: torch.Tensor,
@@ -418,8 +422,8 @@ class Appr(OfficialAppr):
         handles = []
 
         if self.apg_mode == "all":
-            features_cls = route_gradient(features, P, probe_cls)
-            features_kd = route_gradient(features, P, probe_kd)
+            features_cls = self._route_gradient(features, P, probe_cls)
+            features_kd = self._route_gradient(features, P, probe_kd)
         elif self.apg_mode in ("plastic", "shuffled", "isotropic"):
             features_cls = route_gradient(features, P, probe_cls)
             features_kd = features.view_as(features)

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T14:04:08Z
+Generated (snapshot): 2026-12-28T14:07:18Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T14:04:08Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-28T14:00:13Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T14:03:44Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `6889b64f985d` |
+| last_verified_live_commit (previous) | `9ac1985b0096` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -184,12 +184,10 @@ Generated (snapshot): 2026-12-28T14:04:08Z
 | D0105 | 2026-12-28T13:07:34Z | C093 | 10ep | ALGORITHM_GATE_FAILED | 2 | `3edfcd95da0a` |
 | D0106 | 2026-12-28T13:15:05Z | C094 | 10ep | ALGORITHM_GATE_FAILED | 6 | `a0d50337a127` |
 
-## Latest events (last 12 of 5212)
+## Latest events (last 12 of 5214)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19634 | 2026-12-28T14:03:46Z | RESEARCH_MEMORY_SYNCED | C094 | 10ep | None | SYNCED |
-| 19635 | 2026-12-28T14:03:49Z | MANUAL_RESEARCH_COMPLETED | C095 | 10ep | None | COMPLETED |
 | 19636 | 2026-12-28T14:03:50Z | CELL_QUEUED | C095 | 10ep | P0_s0 | QUEUED |
 | 19637 | 2026-12-28T14:03:50Z | CELL_STARTED | C095 | 10ep | P0_s0 | RUNNING |
 | 19638 | 2026-12-28T14:03:50Z | CELL_QUEUED | C095 | 10ep | P3_s0 | QUEUED |
@@ -200,6 +198,8 @@ Generated (snapshot): 2026-12-28T14:04:08Z
 | 19643 | 2026-12-28T14:04:08Z | CELL_STARTED | C096 | 10ep | P0_s0 | RUNNING |
 | 19644 | 2026-12-28T14:04:08Z | CELL_QUEUED | C096 | 10ep | P3_s0 | QUEUED |
 | 19645 | 2026-12-28T14:04:08Z | CELL_STARTED | C096 | 10ep | P3_s0 | RUNNING |
+| 19646 | 2026-12-28T14:04:25Z | STAGE_STARTED | C096 | 10ep | None | RUNNING |
+| 19647 | 2026-12-28T14:06:07Z | RESEARCH_MEMORY_SYNCED | C096 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -111,16 +111,35 @@ def memory_referenced_anchor(
     # decays approximately as 1/sqrt(n_old).  Compensate only the growth
     # relative to the first active memory size; no protocol/task schedule.
     cardinality_scale = (float(n_old) / float(n_ref)) ** 0.5
-    loss = float(weight) * cardinality_scale * loss_raw
+    effective_weight = float(weight) * cardinality_scale
+    loss = effective_weight * loss_raw
+    # Exact analytical gradient of the MRAA term with respect to z_new.
+    # This is diagnostic-only telemetry: no extra autograd pass or graph
+    # retention is introduced into the training step.
     with torch.no_grad():
+        batch_size = int(z_new.shape[0])
+        class_count = n_old
+        if normalize:
+            z_norm = z_new.detach().norm(p=2, dim=-1, keepdim=True).clamp_min(1e-12)
+            grad_u = (2.0 * effective_weight / float(batch_size * class_count)) * (
+                diff.detach() @ u_means
+                - (diff.detach() * s_new.detach()).sum(dim=1, keepdim=True) * u_new.detach())
+            grad_z = grad_u / z_norm
+        else:
+            grad_z = (2.0 * effective_weight / float(batch_size * class_count)) * (
+                diff.detach() @ u_means)
+        per_sample_grad_norm = grad_z.norm(p=2, dim=-1)
+        feature_grad_norm = grad_z.norm(p=2)
         stats = {
-            "mraa_samples": int(z_new.shape[0]),
+            "mraa_samples": batch_size,
             "mraa_classes": n_old,
             "mraa_reference_classes": n_ref,
             "mraa_cardinality_scale": float(cardinality_scale),
             "mraa_pairs": int(z_new.shape[0] * old_means.shape[0]),
             "mraa_loss": float(loss_raw.detach()),
             "mraa_effective_loss": float(loss.detach()),
+            "mraa_feature_grad_norm": float(feature_grad_norm),
+            "mraa_feature_grad_norm_per_sample": float(per_sample_grad_norm.mean()),
             "mraa_absdiff_mean": float(diff.detach().abs().mean()),
             "mraa_absdiff_max": float(diff.detach().abs().max()),
         }

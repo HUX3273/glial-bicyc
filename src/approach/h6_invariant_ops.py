@@ -156,6 +156,13 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C099 (port of H6-AR-PARETO): when CE and KD gradients at the shared
+    # feature tensor conflict (<0), replace their sum by the norm-preserving
+    # minimum-norm Pareto direction.  Identity when the inner product is
+    # non-negative; no parameter-block clipping or loss-weight change.
+    # Appended last to preserve positional dataclass layout.
+    use_pareto_feature_merge: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

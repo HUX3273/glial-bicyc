@@ -31,6 +31,7 @@ import torch
 
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
+from approach.h6_pareto_feature import pareto_feature_merge
 from approach import r358_diag
 
 from approach.apg_geometry import (
@@ -568,6 +569,17 @@ class Appr(OfficialAppr):
             "grad_cls_norm_after": float(probe_cls.get("after", 0.0)),
             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
+            "pareto_active": float(probe_cls.get("pareto_active", 0.0)),
+            "pareto_degenerate": float(probe_cls.get("pareto_degenerate", 0.0)),
+            "pareto_cos": float(probe_cls.get("pareto_cos", 0.0)),
+            "pareto_alpha_ce": float(probe_cls.get("pareto_alpha_ce", 0.5)),
+            "pareto_ce_norm": float(probe_cls.get("pareto_ce_norm", 0.0)),
+            "pareto_kd_norm": float(probe_cls.get("pareto_kd_norm", 0.0)),
+            "pareto_original_norm": float(probe_cls.get("pareto_original_norm", 0.0)),
+            "pareto_merged_norm": float(probe_cls.get("pareto_merged_norm", 0.0)),
+            "pareto_norm_ratio": float(probe_cls.get("pareto_norm_ratio", 1.0)),
+            "pareto_dot_ce_after": float(probe_cls.get("pareto_dot_ce_after", 0.0)),
+            "pareto_dot_kd_after": float(probe_cls.get("pareto_dot_kd_after", 0.0)),
         }
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0
@@ -951,6 +963,41 @@ class Appr(OfficialAppr):
                         ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
 
+                    # C099 (port of H6-AR-PARETO): Pareto merge only the two
+                    # objective gradients that meet at the shared feature
+                    # tensor.  Distiller/adapter parameter gradients and all
+                    # auxiliary (e.g. AC) gradients remain exactly on their
+                    # original paths.
+                    _h6_cfg = getattr(self, "_h6_cfg", None)
+                    _pareto_stats = None
+                    if (t > 0 and features.requires_grad
+                            and bool(getattr(_h6_cfg, "use_pareto_feature_merge", False))):
+                        if not cls_loss.requires_grad or not kd_loss.requires_grad:
+                            raise RuntimeError(
+                                "H6-AR-PARETO requires differentiable CE and KD losses")
+                        _g_ce = torch.autograd.grad(
+                            cls_loss, features, retain_graph=True,
+                            create_graph=False, allow_unused=True)[0]
+                        _g_kd = torch.autograd.grad(
+                            kd_loss, features, retain_graph=True,
+                            create_graph=False, allow_unused=True)[0]
+                        if _g_ce is None or _g_kd is None:
+                            raise RuntimeError(
+                                "H6-AR-PARETO could not observe both CE and KD "
+                                "gradients at the shared feature tensor")
+                        _g_merged, _pareto_stats = pareto_feature_merge(_g_ce, _g_kd)
+                        probe_cls.update(_pareto_stats)
+                        if _pareto_stats["pareto_active"] > 0.5:
+                            _g_ce_fixed = _g_ce.detach()
+                            _g_kd_fixed = _g_kd.detach()
+                            _g_merged_fixed = _g_merged.detach()
+
+                            def _pareto_feature_hook(grad):
+                                return (grad - _g_ce_fixed - _g_kd_fixed
+                                        + _g_merged_fixed)
+
+                            handles.append(features.register_hook(_pareto_feature_hook))
+
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")
                     if stage_a_path:
@@ -1054,6 +1101,12 @@ class Appr(OfficialAppr):
                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
                         refreshed_delta,
                     ))
+                if _pareto_stats is not None:
+                    self._apg_emit({
+                        "event": "h6_pareto_feature",
+                        "task": int(t), "epoch": int(epoch), "batch": int(batch_idx),
+                        **_pareto_stats,
+                    })
 
                 with torch.no_grad():
                     if logits is not None:

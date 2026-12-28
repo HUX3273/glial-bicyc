@@ -472,6 +472,10 @@ class Appr(LEBTAppr, APGAppr):
                     _mraa_st.get("c095_mraa_cardinality_scale_sum", _nb)) / _nb
                 _rec["c095_mraa_reference_classes"] = int(
                     _mraa_st.get("c095_mraa_reference_classes", 0.0))
+                _rec["c095_mraa_feature_grad_norm_mean"] = float(
+                    _mraa_st.get("c095_mraa_feature_grad_norm_sum", 0.0)) / _nb
+                _rec["c095_mraa_feature_grad_norm_per_sample_mean"] = float(
+                    _mraa_st.get("c095_mraa_feature_grad_norm_per_sample_sum", 0.0)) / _nb
                 self._apg_emit(_rec)
                 print(f"[c094-mraa] task {int(t)} batches={_mraa_st['c094_mraa_batches']:.0f} "
                       f"loss={_rec['c094_mraa_loss_mean']:.4g} "

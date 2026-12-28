@@ -1,0 +1,46 @@
+{
+  "candidate_id": "C096",
+  "scientific_hypothesis": "Ablation/null-control hypothesis for C095 MRAA-CC: the late-stream retention shortfall of C094 MRAA is not caused by old-class cardinality dilution of its feature gradient. With the applied cardinality multiplier fixed at exactly 1.0 and paired counterfactual telemetry, C096 should reproduce C094's 10ep trajectory while exposing whether the uncompensated analytical feature-gradient norm actually decays as ~1/sqrt(C) with growing stored old-class count; any canonical-metric difference between C095 and C096 then isolates the effect of the sqrt(C/C0) compensation rather than a different base objective or telemetry.",
+  "mathematical_derivation": "Let z_new (B x S) carry gradient, z_old = f_{t-1}(x) and stored old-class means mu_c (C x S) be detached, with u_new = normalize(z_new), u_old = normalize(z_old), m_c = normalize(mu_c) when is_normalization is true. Define s_new[i,c] = u_new_i . m_c, s_old[i,c] = u_old_i . m_c, delta[i,c] = s_new[i,c] - s_old[i,c], L_MRAA = (1/(B*C)) * sum_{i,c} delta[i,c]^2. C096 applies L_MRAA-CTRL = 1.0 * L_MRAA (identical to C094) and records C0 at the first active call plus the counterfactual scale s_cf(C) = sqrt(C/C0), which is not applied. The analytical gradient of the applied loss is: with p = 2*weight/(B*C), if normalize=True, g_u = p * (delta @ m - (delta * s_new).sum(dim=1, keepdim=True) * u_new), g_z = g_u / ||z_new||; if normalize=False, g_z = p * (delta @ m). The counterfactual gradient norm is s_cf(C) * ||g_z|| (linear in the scalar). Because the applied objective, weight 1.0, base source semantics and seed are identical to C094, deterministic 10ep seed0 behavior should reproduce C094's canonical metrics, making C096 a clean control for C095.",
+  "mechanism_design": "New module src/approach/h6_c096_mraa_control.py implements flag_enabled (requires use_mraa_anchor and use_mraa_cardinality_control; env GLIA_H6_C096=0 kill switch) and memory_referenced_anchor_control(z_new, z_old, old_means, normalize, weight=1.0, reference_classes=None) returning (loss, stats): validation, detached targets, fixed-scale cosine-profile MSE, counterfactual sqrt(C/C0) scale, exact analytical feature-gradient norm and counterfactual gradient norm inside torch.no_grad. src/approach/bicyc_lebt.py adds Appr._c096_mraa_control_term(t, z_new, z_old) with flag/old-class guards, per-task stats accumulator, run-fixed reference class count captured once, exception safety; called once in _distill_routed after L_engram and added to kd. src/approach/bicyc_lebt_apg.py post_train_process flushes one h6_c096_mraa_control event per task via _apg_emit and resets the accumulator. Config: H6InvariantConfig gains appended-last use_mraa_anchor=False and use_mraa_cardinality_control=False; glia61/config.py enables both on the registered H6-AR entry and keeps H6-AR-MRAA-CTRL as an identical alias; pgq_state VARIANT_TO_MODE registers the alias. Clipping, optimizer, learning rate, transport, mask, readout and protected files are unchanged.",
+  "predicted_effects": {
+    "P0": "On P0, C096 is mathematically identical to C094 MRAA (fixed multiplier 1.0, same base source semantics and seed); predicted to reproduce C094-like P0 metrics (all three signed deltas positive, coverage >= 8/10) and expose whether its feature-gradient norm changes with old-class count 50 -> 90.",
+    "P3": "On P3, C096 is the uncompensated control for C095: predicted to reproduce C094's 10ep P3 metrics (d_A_last +1.580, d_A_inc +0.941, d_F_last +0.590, coverage 15/20) while recording counterfactual scale rising 1.0 -> ~1.95 and analytical feature-gradient norm across tasks. If the dilution hypothesis is right, its uncompensated gradient norm should decay with C while C095's compensated norm stays flatter and C095 metrics should differ in the predicted retention direction.",
+    "long_horizon": "As a fixed-scale control, C096 provides the long-horizon baseline for separating cardinality-compensation effects from generic MRAA effects; it is not expected to be a promotion candidate by itself. Its multiplier is fixed at 1.0 at all budgets, so its meaning is stable but uncompensated dilution would persist at 30ep/200ep."
+  },
+  "falsification_conditions": [
+    "Inert: c096_mraa_batches == 0 or c096_mraa_loss_sum == 0 on every task/cell.",
+    "Control-reproduction failure: C096 does not reproduce C094's 10ep seed0 metrics despite identical objective/weight/base semantics, indicating an implementation or instrumentation error rather than an algorithmic effect.",
+    "Dilution falsifier: the measured analytical MRAA feature-gradient norm of C096 does not decay with growing C, so the 1/sqrt(C) premise is not supported.",
+    "No-effect falsifier: C095 and C096 canonical metrics are identical despite the counterfactual multiplier reaching ~1.95 on late P3, so the compensation has no measurable effect at this dose.",
+    "Gate stop: any of the six P0/P3 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); no in-place tuning or 30ep/200ep without separate Brain authorization."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Fixed-unit-cardinality MRAA control (applied multiplier 1.0) reproduces C094 and provides the paired uncompensated reference: its analytical feature-gradient norm and counterfactual sqrt(C/C0) scale let C095's compensated effective gradient and canonical metrics be compared against an identical MRAA base.",
+    "falsifier": "c096_mraa_batches == 0 or c096_mraa_loss_sum == 0 on every task (inert); or C096 fails to reproduce C094-like behavior; or its analytical feature-gradient norm does not decay with C; or C095 and C096 metrics are identical despite counterfactual scale ~1.95 late in P3.",
+    "activation_counts": [
+      "apg",
+      "lebt"
+    ],
+    "effect_counters": {
+      "c096_mraa_batches": 1.0,
+      "c096_mraa_pairs": 1.0,
+      "c096_mraa_loss_sum": 1e-09,
+      "c096_mraa_effective_loss_sum": 1e-09,
+      "c096_mraa_feature_grad_norm_sum": 1e-09,
+      "c096_mraa_counterfactual_scale_sum": 1.0
+    }
+  },
+  "predicted_observables": {
+    "telemetry": [
+      "h6_c096_mraa_control per task: c096_mraa_batches, c096_mraa_samples, c096_mraa_pairs, c096_mraa_loss_sum, c096_mraa_absdiff_sum, c096_mraa_absdiff_max, c096_mraa_loss_mean, c096_mraa_absdiff_mean",
+      "C096 paired diagnostics per task: c096_mraa_reference_classes, c096_mraa_counterfactual_scale_sum/mean, c096_mraa_effective_loss_sum/mean, c096_mraa_feature_grad_norm_sum/mean, c096_mraa_feature_grad_norm_per_sample_sum/mean, c096_mraa_feature_grad_norm_counterfactual_sum/mean"
+    ],
+    "canonical_metrics": [
+      "six signed P0/P3 deltas (A_last, A_inc, F_last) vs matched active baseline",
+      "per-task terminal delta vector and terminal coverage P0 / P3",
+      "paired C095-vs-C096 comparison of metrics and gradient-norm trajectories"
+    ]
+  },
+  "research_notes": "Manual research MR-20261228T133132Z-558498 (binding) and operator clarification direct Candidate B to be an ablation/control of the same MRAA-CC mechanism (compensation factor fixed to 1 / telemetry-only reproduction of C094) rather than an unrelated new algorithm, because the Brain recommends not designing another parallel algorithm before C095's gradient telemetry and taskwise results are read. This intentionally conflicts with the general §3 requirement that A and B represent different core scientific hypotheses/mechanisms; the conflict is stated explicitly in research_spec.md §9 and bundle research_notes. C096 implements the fixed-multiplier control with identical MRAA base and paired telemetry in its own worktree with distinct source files, counters and falsifiable control hypothesis. C094's 10ep result was against B0-H6WEIGHT (diagnostic screening only, not Official-B0); that identity caveat is preserved."
+}

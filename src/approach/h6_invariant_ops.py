@@ -156,6 +156,19 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C096 MRAA-CTRL: memory-referenced angular anchor on the shared feature
+    # tensor with a FIXED unit cardinality multiplier (ablation control for
+    # C095 MRAA-CC).  Two-sided MSE on the cosine profile of current-task
+    # features against all stored old-class means, added to the routed KD total
+    # on LEBT-active tasks.  No new parameter, no task index, no protocol
+    # literal.  Appended last to preserve positional dataclass layout.
+    use_mraa_anchor: bool = False
+
+    # C096 ablation gate: enables the fixed-unit-cardinality MRAA control with
+    # paired counterfactual sqrt(C/C0) telemetry (the multiplier is NOT applied
+    # to the loss).
+    use_mraa_cardinality_control: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

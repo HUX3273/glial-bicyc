@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c096_mraa_control
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1021,6 +1022,81 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------------------
     # Routed implementations (verbatim from code_v1, only names changed)
     # ------------------------------------------------------------------------
+    # ------------------------------------------------------------------------
+    # C096 MRAA-CTRL: fixed-unit-cardinality ablation control of MRAA-CC
+    # ------------------------------------------------------------------------
+    def _c096_mraa_control_term(self, t, z_new, z_old):
+        """Return the fixed-scale MRAA loss on LEBT-active batches, else None.
+
+        Inert unless the H6-AR config flags ``use_mraa_anchor`` and
+        ``use_mraa_cardinality_control`` are on and at least one stored
+        old-class mean exists.  Targets (z_old, old means) are detached inside
+        ``h6_c096_mraa_control.memory_referenced_anchor_control``; only
+        ``z_new`` carries the gradient.  The applied cardinality multiplier is
+        fixed at 1.0; a run-fixed first-active reference class count and the
+        counterfactual multiplier are recorded for paired ablation telemetry.
+        """
+        _hooks = getattr(self, "_h6_hooks", None)
+        _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        if not h6_c096_mraa_control.flag_enabled(_cfg):
+            return None
+        _means = getattr(self, "means", None)
+        if _means is None or int(_means.shape[0]) < 1:
+            return None
+        if getattr(self, "_c096_task", None) != int(t):
+            self._c096_task = int(t)
+            self._c096_stats = {
+                "c096_mraa_batches": 0.0,
+                "c096_mraa_samples": 0.0,
+                "c096_mraa_pairs": 0.0,
+                "c096_mraa_loss_sum": 0.0,
+                "c096_mraa_absdiff_sum": 0.0,
+                "c096_mraa_absdiff_max": 0.0,
+                "c096_mraa_active": 1.0,
+            }
+        _ref_classes = getattr(self, "_c096_mraa_reference_classes", None)
+        if _ref_classes is None or int(_ref_classes) < 1:
+            _ref_classes = int(_means.shape[0])
+            self._c096_mraa_reference_classes = _ref_classes
+        try:
+            loss, st = h6_c096_mraa_control.memory_referenced_anchor_control(
+                z_new, z_old, _means,
+                bool(getattr(self, "is_normalization", False)),
+                weight=h6_c096_mraa_control.ANCHOR_WEIGHT,
+                reference_classes=_ref_classes)
+        except Exception as _mraa_e:      # auxiliary term must never kill training
+            print(f"[c096-mraa] skipped: {_mraa_e!r}", flush=True)
+            return None
+        if loss is None or not bool(torch.isfinite(loss)):
+            return None
+        acc = self._c096_stats
+        acc["c096_mraa_batches"] += 1.0
+        acc["c096_mraa_counterfactual_scale_sum"] = (
+            float(acc.get("c096_mraa_counterfactual_scale_sum", 0.0))
+            + float(st.get("mraa_counterfactual_scale", 1.0)))
+        acc["c096_mraa_reference_classes"] = float(
+            st.get("mraa_reference_classes", _ref_classes))
+        acc["c096_mraa_samples"] += float(st.get("mraa_samples", 0.0))
+        acc["c096_mraa_pairs"] += float(st.get("mraa_pairs", 0.0))
+        acc["c096_mraa_loss_sum"] += float(st.get("mraa_loss", 0.0))
+        acc["c096_mraa_effective_loss_sum"] = (
+            float(acc.get("c096_mraa_effective_loss_sum", 0.0))
+            + float(st.get("mraa_effective_loss", st.get("mraa_loss", 0.0))))
+        acc["c096_mraa_feature_grad_norm_sum"] = (
+            float(acc.get("c096_mraa_feature_grad_norm_sum", 0.0))
+            + float(st.get("mraa_feature_grad_norm", 0.0)))
+        acc["c096_mraa_feature_grad_norm_per_sample_sum"] = (
+            float(acc.get("c096_mraa_feature_grad_norm_per_sample_sum", 0.0))
+            + float(st.get("mraa_feature_grad_norm_per_sample", 0.0)))
+        acc["c096_mraa_feature_grad_norm_counterfactual_sum"] = (
+            float(acc.get("c096_mraa_feature_grad_norm_counterfactual_sum", 0.0))
+            + float(st.get("mraa_feature_grad_norm_counterfactual", 0.0)))
+        acc["c096_mraa_absdiff_sum"] += float(st.get("mraa_absdiff_mean", 0.0))
+        acc["c096_mraa_absdiff_max"] = max(
+            float(acc.get("c096_mraa_absdiff_max", 0.0)),
+            float(st.get("mraa_absdiff_max", 0.0)))
+        return loss
+
     def _distill_routed(self, t, base_loss, features, distiller, adapter, images):
         """LEBT: glia-organised directional spectral transport + selective cycle."""
         ctl = self._lebt
@@ -1204,6 +1280,11 @@ class Appr(OfficialAppr):
         # ECAF layer 5: capture-weighted between-class angular geometry of the OLD
         # prototypes under the A router (adapter parameters only; no new parameters).
         L_engram = ctl.ecaf_engram_loss(A_g)
+        # C096 MRAA-CTRL: fixed-unit-cardinality ablation control (LEBT-active).
+        _mraa_ctrl_term = None
+        _mraa_ctrl_fn = getattr(self, "_c096_mraa_control_term", None)
+        if _mraa_ctrl_fn is not None:
+            _mraa_ctrl_term = _mraa_ctrl_fn(t, z_new, z_old)
         lam_bi = float(self.lambda_bi)
         if getattr(self, "_glia_action", None):
             # FSCCL-20: task-agnostic state-conditioned budget.  The H6
@@ -1220,6 +1301,8 @@ class Appr(OfficialAppr):
             kd = kd + self.tctc_geom * L_tctc_geom
         if L_engram is not None:
             kd = kd + ctl.ecaf_leng * L_engram
+        if _mraa_ctrl_term is not None:
+            kd = kd + _mraa_ctrl_term
         ctl.log_cycle(r_new, r_old)
         return base_loss + kd, kd
 

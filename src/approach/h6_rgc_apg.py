@@ -230,6 +230,8 @@ class RGCTracker:
         y = np.asarray(targets, dtype=np.int64)
         if x.ndim != 2 or x.shape[1] != self.dim or len(x) != len(y):
             raise ValueError("RGC tracker received mis-shaped batch")
+        if y.size and (int(y.min()) < 0 or int(y.max()) >= len(self.a[0])):
+            raise ValueError("RGC tracker labels must be global CIFAR-100 ids in [0,99]")
         if not np.isfinite(x).all():
             self.last_install_error = "nonfinite_features"
             self.snapshot = None
@@ -271,11 +273,12 @@ class _RGCGradient(torch.autograd.Function):
         g_in = grad_output.detach().float()
         g_out = grad_output @ operator.T
         g_out_f = g_out.detach().float()
-        R = torch.eye(D.shape[0], device=D.device, dtype=D.dtype) - D
+        D_probe = D.detach().float()
+        R = torch.eye(D.shape[0], device=D.device, dtype=torch.float32) - D_probe
         eps = 1e-12
         ctx_probe = ctx.probe
         if ctx_probe is not None:
-            for name, basis in (("D", D), ("R", R)):
+            for name, basis in (("D", D_probe), ("R", R)):
                 before = g_in @ basis
                 after = g_out_f @ basis
                 ctx_probe["rgc_ce_energy_" + name.lower() + "_in"] = float(before.pow(2).sum())

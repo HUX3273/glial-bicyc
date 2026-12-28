@@ -156,6 +156,19 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C091 FSOR: full-support slow-Ca overlap reference for the D-router
+    # core/bridge gate.  With the discriminative-basis router wired in, `e_old`
+    # is the soft-mask truncated energy profile (zero outside the top-k_eff
+    # discriminative modes, k_eff <= max_rank = 12), so `_overlap` clamps the
+    # reference at 1e-12 and ov_old saturates to ~1 on the remaining >=52 modes
+    # (core -> 0, bridge -> ca_old, M_D -> floor_D + bridge_D*ca_old).  When on,
+    # ov_old is computed against the full-support slow-Ca energy share
+    # v_old/sum(v_old) -- the same reference the A-side ov_new already uses --
+    # restoring the core/bridge distinction on all S modes.  Parameter-free,
+    # no task index/class count/protocol literal; flag off -> parent identical.
+    # Appended last to preserve positional dataclass layout.
+    use_full_support_overlap_ref: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

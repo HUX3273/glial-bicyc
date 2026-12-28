@@ -215,6 +215,17 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        # C091 FSOR telemetry: emit the D-router overlap-reference diagnostics
+        # computed inside LEBTController.build() at this boundary (flag-gated:
+        # build() only fills _c091_fsor_stats when the flag is on).
+        _fsor_ctl = getattr(self, "_lebt", None)
+        _fsor_st = getattr(_fsor_ctl, "_c091_fsor_stats", None) if _fsor_ctl is not None else None
+        if _fsor_st:
+            try:
+                self._apg_emit({"event": "h6_c091_fsor", "phase": "boundary",
+                                "task": int(t), **_fsor_st})
+            except Exception as _fsor_e:
+                print(f"[c091-fsor] telemetry skipped: {_fsor_e!r}", flush=True)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no

@@ -992,7 +992,45 @@ class LEBTController(torch.nn.Module):
                               "r_j": [round(float(x), 6) for x in dg]}
                              for dg, md in zip(diag_terms[1:], self.r1_carry_meta[1:])
                              if md.get("kind") == "injection"]})
-        ov_old = self._overlap(e_cur_old, e_old, width=self.ov_width)
+        # ---- C091 FSOR: full-support slow-Ca overlap reference for ov_old ----
+        # With the discriminative-basis router wired in, `e_old` is the
+        # soft-mask truncated energy profile (support only the top k_eff<=12
+        # modes; zero elsewhere).  `_overlap` clamps the reference at 1e-12, so
+        # on the remaining >=52 modes log(e_ref) = log(1e-12) and ov_old
+        # saturates to ~1 (bridge), collapsing core = ca_old*(1-ov_old) to 0
+        # exactly where the core/bridge distinction should act.  FSOR passes
+        # the full-support slow-Ca energy share v_old/sum(v_old) (the same
+        # reference the A-side ov_new already uses) so core/bridge is
+        # evaluated on all S modes.  Flag off -> bit-identical parent.
+        _fsor_cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        _fsor_on = bool(getattr(_fsor_cfg, "use_full_support_overlap_ref", False))
+        _ov_ref_old = e_old
+        self._c091_fsor_stats = None
+        if _fsor_on:
+            _v_ref = v_old / v_old.sum().clamp_min(1e-8)
+            _ov_before = self._overlap(e_cur_old, e_old, width=self.ov_width)
+            _ov_after = self._overlap(e_cur_old, _v_ref, width=self.ov_width)
+            _core_b = ca_old * (1.0 - _ov_before); _bridge_b = ca_old * _ov_before
+            _core_a = ca_old * (1.0 - _ov_after); _bridge_a = ca_old * _ov_after
+            _md_b = self.floor_D + (1.0 - self.floor_D) * _core_b + self.bridge_D * _bridge_b
+            _md_a = self.floor_D + (1.0 - self.floor_D) * _core_a + self.bridge_D * _bridge_a
+            self._c091_fsor_stats = {
+                "c091_fsor_active": 1.0,
+                "c091_ov_ref_saturated_frac": float((e_old <= 1e-12).float().mean()),
+                "c091_ov_before_mean": float(_ov_before.mean()),
+                "c091_ov_after_mean": float(_ov_after.mean()),
+                "c091_ov_changed_frac": float(((_ov_after - _ov_before).abs() > 1e-6).float().mean()),
+                "c091_core_mass_before": float(_core_b.sum()),
+                "c091_core_mass_after": float(_core_a.sum()),
+                "c091_bridge_mass_before": float(_bridge_b.sum()),
+                "c091_bridge_mass_after": float(_bridge_a.sum()),
+                "c091_md_mean_before": float(_md_b.mean()),
+                "c091_md_mean_after": float(_md_a.mean()),
+                "c091_md_delta_mean": float((_md_a - _md_b).mean()),
+                "c091_md_delta_max": float((_md_a - _md_b).max()),
+            }
+            _ov_ref_old = _v_ref
+        ov_old = self._overlap(e_cur_old, _ov_ref_old, width=self.ov_width)
         ov_new = self._overlap(e_cur_new, v_new / v_new.sum().clamp_min(1e-8), width=self.ov_width)
         align = ((U_old.t() @ U_new).abs().max(1).values).mean()        # diagnostic only
         if self.shuffle:

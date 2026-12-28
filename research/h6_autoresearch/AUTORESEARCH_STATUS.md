@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T11:05:51Z
+Generated (snapshot): 2026-12-28T11:09:29Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T11:02:28Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-28T11:05:29Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `dee3db110b48` |
+| last_verified_live_commit (previous) | `42599a282b04` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C092** |
+| current_candidate | **C093** |
 | parent_candidate | C074 |
-| candidate_code_sha | `0ebde93260a2868c885c633983e1916d2ac64b02` |
-| direction / hypothesis | autonomous: readout-geometry old-prototype competition margin (CMG) / C074's thin-cell terminal losses (P0 t5/t9; P3 t8/t13/t14/t19) are cross-task absorption: the candidate's within-task accuracy (acc_taw) is at or above B0 on ne |
+| candidate_code_sha | `-` |
+| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-28T11:05:51Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C092 | 10ep | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| A | True | IMPLEMENTING | C093 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-28T11:05:51Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C085 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.149999 |
-| C086 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C087 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < |
 | C088 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C089 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C090 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C091 | autonomous: LEBT D-router core/bridge overlap reference support (FSOR) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C092 | autonomous: readout-geometry old-prototype competition margin (CMG) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| C093 | a_map_continuity | agent_waiting | - | - | - |  |
+| C094 | a_map_continuity | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -182,22 +182,22 @@ Generated (snapshot): 2026-12-28T11:05:51Z
 | D0103 | 2026-12-28T11:03:35Z | C091 | 10ep | ALGORITHM_GATE_FAILED | 6 | `84baa89fa74e` |
 | D0104 | 2026-12-28T11:05:51Z | C092 | 10ep | ALGORITHM_GATE_FAILED | 6 | `f9b4298e8b43` |
 
-## Latest events (last 12 of 5124)
+## Latest events (last 12 of 5132)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19546 | 2026-12-28T11:05:03Z | EVIDENCE_GENERATING | C092 | 10ep | None | GENERATING |
-| 19547 | 2026-12-28T11:05:12Z | EVIDENCE_LOCAL_VALIDATED | C092 | 10ep | None | LOCAL_VALIDATED |
-| 19548 | 2026-12-28T11:05:50Z | EVIDENCE_REMOTE_VERIFIED | C092 | 10ep | None | REMOTE_VERIFIED |
-| 19549 | 2026-12-28T11:05:51Z | EVIDENCE_ARCHIVED | C092 | 10ep | None | ARCHIVED |
-| 19550 | 2026-12-28T11:05:51Z | CELL_ARCHIVED | C092 | 10ep | P0_s0 | ARCHIVED |
-| 19551 | 2026-12-28T11:05:51Z | CELL_ARCHIVED | C092 | 10ep | P3_s0 | ARCHIVED |
-| 19552 | 2026-12-28T11:05:51Z | GATE_EVALUATED | C092 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 19553 | 2026-12-28T11:05:51Z | DECISION_RECORDED | C092 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19554 | 2026-12-28T11:05:51Z | GATE_FAILED | C092 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19555 | 2026-12-28T11:05:51Z | STATE_TRANSITION | C092 | 10ep | None | EVALUATING_10EP_GATE |
 | 19556 | 2026-12-28T11:05:51Z | STATE_TRANSITION | C092 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 19557 | 2026-12-28T11:05:51Z | CANDIDATE_ARCHIVED | C092 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 19558 | 2026-12-28T11:07:53Z | RESEARCH_MEMORY_SYNCED | C092 | 10ep | None | SYNCED |
+| 19559 | 2026-12-28T11:07:55Z | STATE_TRANSITION | C092 | 10ep | None | DESIGNING_CANDIDATE |
+| 19560 | 2026-12-28T11:07:55Z | STATE_TRANSITION | C092 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 19561 | 2026-12-28T11:07:55Z | CANDIDATE_CREATED | C093 | 10ep | None | created |
+| 19562 | 2026-12-28T11:08:01Z | MANUAL_RESEARCH_DISPATCHED | C093 | 10ep | None | DISPATCHED |
+| 19563 | 2026-12-28T11:08:01Z | EVOLVE_TASK_QUEUED | C093 | 10ep | None | WAITING |
+| 19564 | 2026-12-28T11:09:21Z | RESEARCH_MEMORY_SYNCED | C093 | 10ep | None | SYNCED |
+| 19565 | 2026-12-28T11:09:23Z | EVOLVE_TASK_WAITING | C093 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

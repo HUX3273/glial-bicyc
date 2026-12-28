@@ -12,7 +12,7 @@
 - C098 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
 - C099 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
 - C100 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
-- C101 [stage10_running|-] sha=08d06ee8c598 | 因果: Scoring the L2-normalised pooled raw two-view query featur | 干预: bicyc.Appr.eval bayes-branch query scoring (canonical acc_tag  | 变化: s_c(x)=0.5[q_c(u_+)+q_c(u_-)] -> s_c(x)=q_c(norm
+- C101 [stage30_running|10ep:STAGE_PASSED] sha=08d06ee8c598 | 因果: Scoring the L2-normalised pooled raw two-view query featur | 干预: bicyc.Appr.eval bayes-branch query scoring (canonical acc_tag  | 变化: s_c(x)=0.5[q_c(u_+)+q_c(u_-)] -> s_c(x)=q_c(norm
 - C102 [stage10_running|-] sha=33db17df462f | 因果: Measuring the same paired residual in the Mahalanobis metr | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = (1/(B S)) sum_b r_b^T I r_b -> (1/(B
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

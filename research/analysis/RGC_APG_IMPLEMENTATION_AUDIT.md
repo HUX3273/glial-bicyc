@@ -85,7 +85,7 @@ No GitHub Actions check runs were present when inspected (`check_runs=0`), and n
 1. Checkout this branch at the exact commit recorded in the branch head; do not cherry-pick onto a different H6 base.
 2. Run:
    ```bash
-   python -m unittest tests.test_h6_rgc_apg -v
+   python -m unittest discover -s tests -p 'test_h6_rgc_apg.py' -v
    python -m unittest discover -s tests -p 'test_*.py'
    ```
 3. Run an import/config smoke test for `approach.bicyc_lebt_apg.Appr`, `candidate_h6_config_ids()`, and `RGC-APG`. Confirm `RGC-APG` resolves to the same H6-AR config fields, with no mutation of frozen H6 defaults.

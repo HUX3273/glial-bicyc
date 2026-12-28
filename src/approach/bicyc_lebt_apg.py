@@ -188,6 +188,9 @@ class Appr(LEBTAppr, APGAppr):
         if _variant == "RGC-APG":
             from approach.h6_rgc_apg import RGCTracker
             self._rgc_tracker = RGCTracker(dim=int(self.S), window=10)
+            if self.fusion_arm != "lebt_apg_transport_aware" or not bool(self.lebt_mode):
+                raise RuntimeError(
+                    "RGC-APG requires --apg-mode lebt_apg_transport_aware with GLIA_VAR=lebt")
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):

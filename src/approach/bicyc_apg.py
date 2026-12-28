@@ -569,6 +569,7 @@ class Appr(OfficialAppr):
             "grad_distill_norm_before": float(probe_kd.get("before", 0.0)),
             "grad_distill_norm_after": float(probe_kd.get("after", 0.0)),
         }
+        rec.update({k: v for k, v in probe_cls.items() if str(k).startswith("rgc_")})
         if self._apg_prev_P is None:
             rec["P_delta_fro"] = 0.0
         else:

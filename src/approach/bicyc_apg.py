@@ -933,6 +933,16 @@ class Appr(OfficialAppr):
                         images=images,
                     )
 
+                    # C092 CMG: optional competition-margin term on the raw
+                    # feature tensor (inert unless the appr defines the hook and
+                    # the H6-AR flag is on; returns (None, None) otherwise).
+                    _cmg_hook = getattr(self, "_c092_competition_margin", None)
+                    if _cmg_hook is not None:
+                        _cmg_loss, _cmg_st = _cmg_hook(t, features, targets)
+                        if _cmg_loss is not None:
+                            total_loss = total_loss + _cmg_loss
+                            kd_loss = kd_loss + _cmg_loss
+
                     if (t == 0) and (self.rho_ce > 0) and (self.lambda_fp_ce > 0):
                         def _ce_loss_fn(z_):
                             l, _ = criterion(z_, targets)

@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c092_cmg
 
 
 _FUSION_TO_BASE = {
@@ -209,6 +210,61 @@ class Appr(LEBTAppr, APGAppr):
                 run_seed=_vcfg["run_seed"], device=self.device,
                 diag_path=os.environ.get("GLIA_PGQ_DIAG_PATH", ""),
                 eval_diag_path=os.environ.get("GLIA_PGQ_EVAL_DIAG_PATH", ""))
+
+    def _c092_competition_margin(self, t, features, targets):
+        """C092 CMG: competition margin of current-task features vs old prototypes.
+
+        Returns ``(loss_scalar, stats_dict)`` when active, else ``(None, None)``.
+        Inert unless the H6-AR ``use_competition_margin`` flag is on, LEBT is
+        active (old classes + precisions exist) and the batch has labelled
+        current-task samples.  Running class centroids are reset per task.
+        """
+        _hooks = getattr(self, "_h6_hooks", None)
+        _cfg = getattr(_hooks, "cfg", None) if _hooks is not None else None
+        if not h6_c092_cmg.flag_enabled(_cfg):
+            return None, None
+        if not bool(getattr(self, "lebt_active", False)):
+            return None, None
+        old_means = getattr(self, "means", None)
+        old_prec = getattr(self, "covs_inverted", None)
+        if old_means is None or old_prec is None or int(old_means.shape[0]) < 1:
+            return None, None
+        counts = getattr(self, "classes_in_tasks", None) or []
+        n_new = int(counts[-1]) if counts else 0
+        if n_new <= 0:
+            return None, None
+        if getattr(self, "_c092_task", None) != int(t):
+            self._c092_task = int(t)
+            self._c092_sum = torch.zeros((n_new, int(self.S)), device=features.device,
+                                         dtype=torch.float32)
+            self._c092_cnt = torch.zeros((n_new,), device=features.device, dtype=torch.float32)
+            self._c092_stats = {
+                "c092_cmg_batches": 0.0,
+                "c092_cmg_samples": 0.0,
+                "c092_cmg_violations": 0.0,
+                "c092_cmg_hinge_sum": 0.0,
+                "c092_cmg_d_own_sum": 0.0,
+                "c092_cmg_d_old_min_sum": 0.0,
+                "c092_cmg_active": 1.0,
+            }
+        try:
+            with torch.no_grad():
+                h6_c092_cmg.update_running(self._c092_sum, self._c092_cnt,
+                                           features.detach(), targets.detach(), n_new)
+            loss, st = h6_c092_cmg.competition_margin_loss(
+                features, targets, old_means, old_prec,
+                self._c092_sum, self._c092_cnt)
+        except Exception as _c092_e:      # auxiliary term must never kill training
+            print(f"[c092-cmg] skipped: {_c092_e!r}", flush=True)
+            return None, None
+        if loss is None:
+            return None, None
+        acc = self._c092_stats
+        acc["c092_cmg_batches"] += 1.0
+        for k in ("c092_cmg_samples", "c092_cmg_violations", "c092_cmg_hinge_sum",
+                  "c092_cmg_d_own_sum", "c092_cmg_d_old_min_sum"):
+            acc[k] += float(st.get(k, 0.0))
+        return float(h6_c092_cmg.MARGIN_WEIGHT) * loss, st
 
     def pre_train_process(self, t, trn_loader):
         """Rebuild LEBT/APG state, then snapshot the old-class subspace."""
@@ -455,6 +511,27 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        _cmg_st = getattr(self, "_c092_stats", None)
+        if _cmg_st and float(_cmg_st.get("c092_cmg_samples", 0.0)) > 0.0:
+            try:
+                _rec = {"event": "h6_c092_cmg", "phase": "task_end", "task": int(t)}
+                _rec.update(_cmg_st)
+                _ns = max(float(_cmg_st.get("c092_cmg_samples", 1.0)), 1.0)
+                _rec["c092_cmg_violation_frac"] = float(
+                    _cmg_st.get("c092_cmg_violations", 0.0)) / _ns
+                _rec["c092_cmg_hinge_mean"] = float(
+                    _cmg_st.get("c092_cmg_hinge_sum", 0.0)) / _ns
+                _rec["c092_cmg_d_own_mean"] = float(
+                    _cmg_st.get("c092_cmg_d_own_sum", 0.0)) / _ns
+                _rec["c092_cmg_d_old_min_mean"] = float(
+                    _cmg_st.get("c092_cmg_d_old_min_sum", 0.0)) / _ns
+                self._apg_emit(_rec)
+                print(f"[c092-cmg] task {int(t)} batches={_cmg_st['c092_cmg_batches']:.0f} "
+                      f"viol_frac={_rec['c092_cmg_violation_frac']:.4g} "
+                      f"hinge={_rec['c092_cmg_hinge_mean']:.4g}", flush=True)
+            except Exception as _cmg_e:
+                print(f"[c092-cmg] telemetry skipped: {_cmg_e!r}", flush=True)
+            self._c092_stats = None
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

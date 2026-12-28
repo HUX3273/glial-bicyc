@@ -156,6 +156,20 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C092 CMG: one-sided competition margin on current-task features in the
+    # canonical readout geometry.  The C074 parent's within-task accuracy
+    # (acc_taw) is at or above B0 nearly everywhere, but cross-task absorption
+    # (own new class nearest among the current task's classes, yet a stored OLD
+    # class prototype closer in the full argmin) exceeds B0 by up to +15pp on
+    # the thin coverage cells.  When on, a hinge relu(d_own - d_old_min) is
+    # added to the LEBT-active KD total on the raw feature tensor: d_old_min is
+    # the nearest stored old-class Mahalanobis distance in the exact eval
+    # geometry (normalized means, covs_inverted), d_own is the distance to the
+    # detached running class centroid under the mean old precision.  Only
+    # samples whose nearest old prototype is closer than their own centroid
+    # carry gradient.  Appended last to preserve positional dataclass layout.
+    use_competition_margin: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

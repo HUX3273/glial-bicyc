@@ -156,6 +156,17 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C103 DMA: decision-margin anchor.  Replace the paired coordinate target
+    # of the backbone-reaching new->old KD term L_new2old by a per-instance
+    # decision-margin anchor: D_g(z_new) must keep the same old-class argmin
+    # decision as the frozen teacher response z_old under the stored readout
+    # statistics, with a fixed margin.  Scale-invariant by construction (the
+    # scores are computed on L2-normalised features), per-instance pairing
+    # preserved.  Only the anchor's target structure changes; the KD budget,
+    # gradient channel and all other terms are the parent's.  Appended last
+    # to preserve positional dataclass layout.
+    use_decision_margin_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

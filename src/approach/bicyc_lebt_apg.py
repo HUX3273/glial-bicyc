@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c103_dma
 
 
 _FUSION_TO_BASE = {
@@ -178,6 +179,11 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        # C103 DMA per-task telemetry accumulator (only when the H6 flag is on
+        # and the GLIA_H6_DMA kill switch allows it).
+        self._c103_acc = None
+        if self._h6_cfg is not None and h6_c103_dma.flag_enabled(self._h6_cfg):
+            self._c103_acc = h6_c103_dma.DMAStats()
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -455,6 +461,14 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C103 DMA: per-task decision-margin-anchor telemetry ------------
+        _c103_acc = getattr(self, "_c103_acc", None)
+        if _c103_acc is not None and _c103_acc.batches > 0:
+            try:
+                self._apg_emit(_c103_acc.task_record(int(t)))
+                _c103_acc.reset()
+            except Exception as _c103_e:      # telemetry must never break a run
+                print(f"[c103-dma] telemetry skipped: {_c103_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

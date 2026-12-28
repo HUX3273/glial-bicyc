@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c103_dma
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1136,7 +1137,22 @@ class Appr(OfficialAppr):
                 if "scale" in _angst:
                     ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
-                L_new2old = F.mse_loss(z_old_hat, z_old)
+                _dma_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                if h6_c103_dma.flag_enabled(_dma_cfg):
+                    # C103 DMA: decision-margin anchor on the paired
+                    # new->old residual.  The target decision is the old-class
+                    # argmin of the stored readout scores on the frozen teacher
+                    # response; D_g(z_new) must keep it with a fixed margin.
+                    _n_old = int(self.task_offset[int(t)]) if getattr(
+                        self, "task_offset", None) else 0
+                    L_new2old, _dma_stats = h6_c103_dma.decision_margin_anchor(
+                        z_old, z_old_hat, self.means, self.covs_inverted,
+                        _n_old, self.is_normalization)
+                    _dma_acc = getattr(self, "_c103_acc", None)
+                    if _dma_acc is not None:
+                        _dma_acc.update(_dma_stats)
+                else:
+                    L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())

@@ -38,19 +38,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C082 10ep (GUARD_FAILED)): "Evolve task for the failed candidate C082 (GBLS, gauge-balanced LEBT sufficient statistics) and its sibling C081 (SPMA, P_D-metric new->old anchor) on parent C074 (TTFC, base 3e2b5361), single-seed seed0 v3_strict. C082 is NOT an algorithm gate failure: its 10ep canonical result satisfies the strict gate (verify f51e37762ae0 result.json gate_verdict STAGE_PA"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C087 10ep (ALGORITHM_GATE_FAILED)): "Evolve task for failed reference C087 (AR-APG, 10ep seed0 ALGORITHM_GATE_FAILED) and sibling C088 (AQW, 10ep seed0 ALGORITHM_GATE_FAILED) on parent C074 (base 3e2b5361 / worktree base a0337b1e), with manual research MR-20261228T064421Z-c19005. C087 produced valid canonical metrics with all six P0/P3 signed deltas positive (P0 d_A_last +1.790, d_A_inc +0.734,"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。 [ref: C009 30ep]
-- Source fact: H6-AR active build() uses the class-centre scatter (grad_z=None) for U_old; whitened_centers_fisher_basis is not on the active path. [ref: C082 10ep]
-- C082 GBLS 10ep canonical metrics satisfied the strict gate (P0 +0.736/+1.78/+1.68 cov 8/10; P3 +0.896/+1.51/+0.44 cov 16/20) but the bundle failed the evidence-schema guard because activation_counts contained gbls_sites_total (not a diag_counts key) and effect_counters was a list; GBLS is explicitly NOT falsified. [ref: C083 10ep]
-- Source facts (base c69709ac): H6-AR active build() calls build_full_discriminative_basis with grad_z=None, which falls to the raw class-centre scatter and does not invoke whitened_centers_fisher_basis; D_g(x)=x+(D(x)-x)P_D with M_D=0.15+0.85 core+0.55 bridge; A_g(x)=x+(A(x)-x)P_A with M_A=0.15+0.85 ca_new; APG operator P=(I+beta K)^(-1/2)+free_gain F ... [ref: C083 10ep]
-- Gate policy live in task.gates: 10ep/30ep seed0 v3_strict (six signed deltas strictly > 0 and terminal coverage P0 >= 8/10, P3 >= 16/20); 200ep seeds [0,1] two-seed mean six deltas > 0 and per-seed coverage >= 8/10 and >= 16/20. [ref: C083 10ep]
-- C082 10ep canonical result f51e37762ae0 is STAGE_PASSED: P0 d_A_inc +0.7364 / d_A_last +1.78 / d_F_last +1.68, coverage 8/10; P3 +0.8962 / +1.51 / +0.44, coverage 16/20 (all six deltas > 0). [ref: C082 10ep_guard_bug_remediated]
-- C082 10ep GUARD_FAILED was a harness schema bug, not an algorithm failure: prepromotion_guard.json had 9/10 checks true and mechanism_evidence AttributeError("'list' object has no attribute 'items'") from list-form effect_counters on the candidate card. [ref: C082 10ep_guard_bug_remediated]
-- C082 server h6_c082_gbls telemetry is active on both cells (P0 s0 gbls_gauge_cv 0.2696, gbls_sw_delta_rel 0.9235, gbls_sites_total 14; P3 s0 0.3414, 0.9672, 34). Read-only replay with df2d45ed guard passes 10/10 (evidence _c082_guard_replay.json). [ref: C082 10ep_guard_bug_remediated]
+- Evidence commit 2ca43bc4a141473127b386dde87502f9c5e5b145 was synced and verified for C010 10ep. [ref: C010 10ep]
+- C088 AQW sibling 10ep seed0 failed only on P3 coverage 15/20 < 16/20 with all six signed deltas positive (task failure_context). [ref: C087 10ep]
+- Parent C074 TTFC 10ep seed0 passed both protocols (P0 +1.990/+0.767/+1.740 coverage 8/10; P3 +1.780/+0.924/+0.680 coverage 16/20) and failed 30ep/200ep with coverage collapse; its 10ep thin cells were P0 t5/t9 and P3 t8/t13/t14/t19 (t11 tie counted). [ref: C087 10ep]
+- C076 200ep diagnostic (not official gate evidence): CE retention after APG ~85% vs KD 100%, CE/KD feature-gradient ratio after APG 1.507/1.463 (T7-T10) -> 0.873/0.856 (T11-T20), APG operator trace ~59/64 min eig ~0.60; within-class scatter growth ~13x vs between-class ~1.6x, old between/within SNR 0.63 -> 0.19. [ref: C087 10ep]
+- Source fact (base a0337b1e): bicyc_apg._route_features routes CE/AC through route_gradient and leaves KD as an identity view; train_backbone reads P_np=_current_operator() before forward and calls _apg.form after optimizer.step(); bicyc_lebt_apg._current_operator composes 0.975 I + 0.025 P_apg - 0.375 g_sep Q_old diag(pold_w) Q_old^T. [ref: C087 10ep]
+- Source fact: glia61/config.py H6-AR entry is the stable candidate_variant used by Controller; the user's RGC-APG branch added a separate RGC-APG variant that would not activate under --h6-variant H6-AR, so C089 enables use_rgc_apg_version_bound on H6-AR and keeps RGC-APG as an identical alias. [ref: C087 10ep]
+- Source fact: boundary adapter refit loops (_adapt_unrouted_quadrature, _adapt_routed) fit A on current-task pairs with an affine mean-support anchor but no constraint on local covariance dilation; stored old_means/old_covs are available at both loops. [ref: C087 10ep]
+- Memory freshness at claim: snapshot ms_84237648e90acebc stale=false; live frontier sha256 32f57d2f8d3bcc701a08be02097cf4879ca813a5e38306b322764c7cc291a835 and knowledge sha256 matched pinned values. [ref: C087 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -58,48 +58,47 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
+- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
+- : [ref: C037 10ep]
 - 9 [ref: C039 10ep]
-- The inherited C015/C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC readout) stayed active in both siblings. [ref: C082 10ep]
-- C083 DSR hypothesis (releasing the D-anchor bypass pin on the current task's online between-class discriminant subspace Q, rank <= C-1, lifts LEBT-era acquisition while the complement keeps retention) is not supported at 10ep seed0: A_inc fell below the parent on both protocols, P3 d_F_last turned negative (-0.08 vs +0.68) and P3 coverage dropped 16 -> 13. ... [ref: C083 10ep]
-- C084 FDT hypothesis (decomposing the boundary transport into a unit-gain ridge-affine frame carrier plus P_A-routed residual removes the closed-mode frame lag without cost) is not supported at 10ep seed0: coverage fell on both protocols (P0 7/10, P3 15/20) and P3 d_F_last was -0.66. Scope: single-seed 10ep screening. [ref: C083 10ep]
-- The recurring assumption that a training-path change to the LEBT/APG boundary geometry preserves the parent's zero-margin P3 coverage (16/20) is again refuted: both C083 and C084 kept some positive aggregate deltas while losing coverage cells. [ref: C083 10ep]
-- C083 DSR was active on the training path (online discriminant projector installed and its released P_D used by the D anchor) and moved all six canonical cells below the parent; active but ineffective/harmful at 10ep. [ref: C083 10ep]
 - C084 FDT was active on the boundary write map (old Gaussians transported by the frame-decomposed map) and moved metrics below the parent on both protocols; active but ineffective at 10ep. [ref: C083 10ep]
 - The inherited C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC two-view readout) stayed active in both siblings without preventing the gate failures. [ref: C083 10ep]
+- C087 AR-APG hypothesis (reserving the current task's online generalized-Fisher subspace inside the APG plastic operator via P_acq = U_t U_t^T + Q_t P Q_t restores acquisition while keeping protection) is not supported at 10ep seed0: all six signed deltas were positive but terminal coverage fell to P0 7/10 and P3 13/20; scope is single-seed 10ep screening, ... [ref: C087 10ep]
+- C088 AQW hypothesis (global current-task within-class inverse-square-root whitening of the CE feature gradient) is not supported at 10ep seed0 P3 coverage (15/20 < 16/20) despite six positive signed deltas; scope single-seed 10ep screening. [ref: C087 10ep]
+- The implicit assumption that positive six aggregate deltas from a CE-channel modification preserve the parent's 10ep coverage margin (P0 8/10, P3 16/20) is refuted by both C087 and C088. [ref: C087 10ep]
+- C087 and C088 produced valid canonical matrices and positive six aggregate deltas, so their CE-channel edits moved aggregate metrics, but they did not preserve terminal coverage on thin cells; task failure_context is controller gate metrics only, so no claim is made here about their internal activation counters. [ref: C087 10ep]
+- Inherited C074 stack (QMC-GC quadrature state, class-centre-scatter LEBT basis, APG support refresh, amap separability gate, affine support anchor, TTFC readout) remained active in C087/C088 without preventing coverage failure. [ref: C087 10ep]
 
 ## Cross-experiment lessons
 - **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- 融合 evolve 任务首次在 C009 失败后正确创建（C010），复盘与新候选在同一任务中完成。 [ref: C009 30ep]
-- A dead code path (DriftAdaptiveRefresher/use_drift_refresh, no caller in src/) is not an active mechanism; wiring it with an explicit scale-free same-input probe drift measure (C086) is a genuinely untested lever, distinct from the anchor/transport families that just failed. [ref: C083 10ep]
 - Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
-- H6_MECHANISM_EVIDENCE effect_counters must be a dict {counter_name: minimum} (or legacy list-of-names coerced to strictly positive), not a raw JSON list; activation_counts must list diag_counts keys. Submission-time card validation must match the post-training guard schema so malformed cards fail before GPU training. [ref: C082 10ep_guard_bug_remediated]
-- Candidate-specific counters emitted into h6_* telemetry JSONL must be aggregated into diag_counts; otherwise mechanism-effect guards cannot verify them and active mechanisms are misclassified as inert. [ref: C082 10ep_guard_bug_remediated]
+- Changes to the CE plastic-channel operator can move aggregate metrics while flipping thin coverage cells; coverage must be read from per-task terminal deltas before attributing benefit to an acquisition mechanism. [ref: C087 10ep]
+- Windowed statistics and per-batch parent operators are two clocks; C087's operator/telemetry version mismatch must be eliminated structurally (immutable snapshots, per-batch bind, fail-closed version/tensor checks) rather than documented after the fact. [ref: C087 10ep]
+- The boundary transport map is fit on current-task pairs and extrapolated to stored old-class Gaussians; its within-class covariance dilation relative to between-class scatter is a distinct, previously unpenalized error channel (C076: 13x vs 1.6x, SNR 0.63 -> 0.19). [ref: C087 10ep]
+- Single-seed 10ep screening is not cross-seed robustness and cannot predict 30ep/200ep (C074 passed 10ep and failed both longer budgets). [ref: C087 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
+- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
 - Can a mechanism preserve C074's early P3 forgetting gain (F_last +5.19) while restoring late-task acquisition across 20 boundaries? [ref: C076 30ep]
-- Does GBLS (resubmitted as C085 with a compliant evidence block) pass the 30ep and 200ep confirmation stages, given C082 passed the strict 10ep metric gate? [ref: C083 10ep]
-- Does the drift-triggered APG refresh (C086) actually fire on real H6-AR runs (drf_events > 0), and does it improve the thin P3 late cells without losing retention? [ref: C083 10ep]
-- What is the actual per-class covariance gauge spread (g085_gauge_cv, g085_sw_delta_rel) on real H6-AR states at 10/30/200ep, and does it grow with task index as predicted? [ref: C083 10ep]
-- Is the D-anchor pin's retention benefit separable from its acquisition cost at 200ep (e.g., releasing only after a budget threshold or on a different subspace than rank C-1)? [ref: C083 10ep]
+- Does C089 RGC-APG pass the 10ep seed0 P0/P3 strict coverage gate (P0 >=8/10, P3 >=16/20) and keep rgc_version_mismatches=0 with rgc_bound_batches>0 on all cells? [ref: C087 10ep]
+- Does C090 SPTR activate on real H6-AR boundaries (c090_snr_ratio_max > 1) and preserve or improve terminal coverage on the thin cells? [ref: C087 10ep]
+- Which channel dominates the long-horizon coverage bottleneck: CE plastic-channel attenuation (C087/C088/C089), boundary transport within-class covariance dilation (C090), or boundary feature-state drift? [ref: C087 10ep]
+- Would either mechanism survive 30ep/200ep if it passes 10ep, given C074's 10ep-to-30ep/200ep degradation? No 30ep/200ep run is authorized in this round. [ref: C087 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- 不要用 10ep 全正推断 30ep 或 200ep 收益；不要用单 seed 声称跨种子稳健性。 [ref: C009 30ep]
-- Do not treat C082 GBLS as falsified or exhausted: it passed the 10ep metric gate, was rejected only by the evidence-schema guard, and is being resubmitted as C085 with a compliant evidence block. [ref: C083 10ep]
-- Do not put candidate-specific counter names in activation_counts or a JSON list in effect_counters: use activation_counts in {pgq, pgq_eval, lebt, apg} and effect_counters as a dict over the same keys (or {}), emitting custom counters only to the telemetry JSONL. [ref: C083 10ep]
-- Do not repeat C074 TTFC alone, C073 CVT, C069/C070/C071/C072 or C081 SPMA as coverage fixes (carried forward). [ref: C083 10ep]
 - Do not add task-index or protocol-literal branches, modify protected files, run Worker GPU training, or push Worker branches to GitHub. [ref: C083 10ep]
-- Do not record C082 GBLS as algorithm-falsified at 10ep: its canonical gate passed and the GUARD_FAILED was a harness schema/telemetry-aggregation bug fixed in df2d45ed; await real 30ep/200ep results before any falsification claim. [ref: C082 10ep_guard_bug_remediated]
+- Do not repeat C088 AQW's global within-class inverse-square-root whitening M~ P of the CE feature gradient without a materially new mechanism; it failed 10ep P3 coverage 15/20. [ref: C087 10ep]
+- Do not repeat C074 TTFC alone as a claimed fix for 30ep/200ep coverage; it passed 10ep and failed 30ep/200ep. [ref: C087 10ep]
+- Do not claim 30ep/200ep results or cross-seed robustness from single-seed 10ep screening; do not run seeds 2/3 or extra budgets. [ref: C087 10ep]
+- Do not modify protected files (tools/autoresearch, official_metrics.py, dataset_config.py, identity_pins, B0 references), do not add task-index/protocol-literal branches, do not run Worker GPU training, and do not push Worker branches to GitHub. [ref: C087 10ep]
+- Do not put candidate-specific counter names in activation_counts or a JSON list in effect_counters: use activation_counts in {pgq,pgq_eval,lebt,apg} and effect_counters as a dict over diag_counts keys (or {}). [ref: C087 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C071 -> knowledge_archive/C071.md
-- C072 -> knowledge_archive/C072.md
 - C073 -> knowledge_archive/C073.md
 - C074 -> knowledge_archive/C074.md
 - C075 -> knowledge_archive/C075.md
@@ -110,3 +109,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C084 -> knowledge_archive/C084.md
 - C085 -> knowledge_archive/C085.md
 - C086 -> knowledge_archive/C086.md
+- C087 -> knowledge_archive/C087.md
+- C088 -> knowledge_archive/C088.md

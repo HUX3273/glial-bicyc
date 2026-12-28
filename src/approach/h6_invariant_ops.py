@@ -156,6 +156,17 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C106 2VBR: two-view pooled boundary-refit pairs.  Stored prototypes are
+    # two-view pooled statistics (create_distributions pools f(x) and
+    # f(flip(x))) while the boundary A-map and its paired ridge-affine teacher
+    # are regressed on single-view pairs (f_old(x), f_new(x)).  Pool both
+    # sides of every refit pair over the two views (mean of f(x) and
+    # f(flip x)) so the regression functional matches the pooled prototype
+    # functional and the view-specific component stops acting as covariate
+    # noise.  Boundary refit only; flag off reproduces the parent arithmetic
+    # bit-for-bit with no extra forward pass.  Appended last for layout.
+    use_boundary_refit_two_view_pairs: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

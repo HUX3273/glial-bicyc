@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c106_2vbr
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -689,11 +690,20 @@ class Appr(OfficialAppr):
             drop_last=False,
         )
         source, target = [], []
+        _c106_hooks = getattr(self, "_h6_hooks", None)
+        _c106_cfg = getattr(_c106_hooks, "cfg", None) if _c106_hooks is not None else None
+        _c106_teacher = h6_c106_2vbr.flag_enabled(_c106_cfg)
         with torch.no_grad():
             for images, _ in pair_loader:
                 images = images.to(self.device, non_blocking=True)
-                source.append(self.old_model(images).detach().float().cpu())
-                target.append(self.model(images).detach().float().cpu())
+                if _c106_teacher:
+                    _src, _ = h6_c106_2vbr.two_view_pooled(self.old_model, images)
+                    _tgt, _ = h6_c106_2vbr.two_view_pooled(self.model, images)
+                    source.append(_src.detach().float().cpu())
+                    target.append(_tgt.detach().float().cpu())
+                else:
+                    source.append(self.old_model(images).detach().float().cpu())
+                    target.append(self.model(images).detach().float().cpu())
         if not source:
             return None
         weight, bias = h6_affine_support.fit_ridge_affine(
@@ -760,6 +770,11 @@ class Appr(OfficialAppr):
             _asp = h6_support_probes.build_probe_support(
                 self, t, trn_loader, old_means, self.device, run_seed=_run_seed)
             _asp_gen = h6_support_probes.make_generator(_run_seed, t)
+        # ---- C106 2VBR: two-view pooled boundary-refit pairs (flag-gated) ----
+        _c106_hooks = getattr(self, "_h6_hooks", None)
+        _c106_cfg = getattr(_c106_hooks, "cfg", None) if _c106_hooks is not None else None
+        _c106_on = h6_c106_2vbr.flag_enabled(_c106_cfg)
+        _c106_stats = h6_c106_2vbr.RefitPairStats() if _c106_on else None
         diag_pairs_old = None
         diag_pairs_new = None
         if r358_diag.enabled():
@@ -771,8 +786,8 @@ class Appr(OfficialAppr):
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
                 with torch.no_grad():
-                    z_new = self.model(images)
-                    z_old = self.old_model(images)
+                    z_new, z_old, _ = h6_c106_2vbr.refit_pair_features(
+                        self.model, self.old_model, images, _c106_on, _c106_stats)
                 if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
                     diag_pairs_old.append(z_old.detach().to("cpu").clone())
                     diag_pairs_new.append(z_new.detach().to("cpu").clone())
@@ -802,6 +817,14 @@ class Appr(OfficialAppr):
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _c106_on and _c106_stats is not None:
+            _rec_c106 = _c106_stats.record(int(t), int(self.nepochs // 2))
+            _emit_c106 = getattr(self, "_apg_emit", None)
+            if _emit_c106 is not None:
+                _emit_c106(_rec_c106)
+            print(f"[c106-2vbr] task {t} pooled_batches={_rec_c106['c106_pooled_batches']} "
+                  f"gap_old={_rec_c106['c106_view_gap_old']:.4g} "
+                  f"gap_new={_rec_c106['c106_view_gap_new']:.4g}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1315,6 +1338,11 @@ class Appr(OfficialAppr):
             else:
                 st_old = None
                 print("[ecafr] no frozen distiller / P_D -> A support disabled", flush=True)
+        # ---- C106 2VBR: two-view pooled boundary-refit pairs (flag-gated) ----
+        _c106_hooks = getattr(self, "_h6_hooks", None)
+        _c106_cfg = getattr(_c106_hooks, "cfg", None) if _c106_hooks is not None else None
+        _c106_on = h6_c106_2vbr.flag_enabled(_c106_cfg)
+        _c106_stats = h6_c106_2vbr.RefitPairStats() if _c106_on else None
         diag_pairs_old = None
         diag_pairs_new = None
         if r358_diag.enabled():
@@ -1326,8 +1354,8 @@ class Appr(OfficialAppr):
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
                 with torch.no_grad():
-                    z_new = self.model(images)
-                    z_old = self.old_model(images)
+                    z_new, z_old, _ = h6_c106_2vbr.refit_pair_features(
+                        self.model, self.old_model, images, _c106_on, _c106_stats)
                 if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
                     diag_pairs_old.append(z_old.detach().to("cpu").clone())
                     diag_pairs_new.append(z_new.detach().to("cpu").clone())
@@ -1452,6 +1480,14 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _c106_on and _c106_stats is not None:
+            _rec_c106 = _c106_stats.record(int(t), int(self.nepochs // 2))
+            _emit_c106 = getattr(self, "_apg_emit", None)
+            if _emit_c106 is not None:
+                _emit_c106(_rec_c106)
+            print(f"[c106-2vbr] task {t} pooled_batches={_rec_c106['c106_pooled_batches']} "
+                  f"gap_old={_rec_c106['c106_view_gap_old']:.4g} "
+                  f"gap_new={_rec_c106['c106_view_gap_new']:.4g}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

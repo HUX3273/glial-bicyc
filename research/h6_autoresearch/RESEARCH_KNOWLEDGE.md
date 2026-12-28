@@ -12,7 +12,7 @@
 - C086 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2b3ac986702e | 因果: Rebuilding the APG operator when the same-probe frame-moti | 干预: APG operator refresh trigger inside bicyc_apg.train_backbone ( | 变化: refresh cadence: fixed step count only (step % 1
 - C087 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=17520ad75308 | 因果: Reserving the current task's generalized-Fisher discrimina | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P -> P_acq = U_t U_t^T + (I - U_t U_t^T) P (I - 
 - C088 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a4b587fe0cd0 | 因果: Whitening the CE feature gradient by the current task's re | 干预: CE/AC plastic-channel feature-gradient operator: compose the p | 变化: P -> C = M~ P with M~ = S (S_W + rho tr(S_W)/S I
-- C089 [stage10_running|-] sha=909cf745dcc3 | 因果: A split-half Fisher principal-angle reliability gate D and | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma 
+- C089 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=909cf745dcc3 | 因果: A split-half Fisher principal-angle reliability gate D and | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma 
 - C090 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

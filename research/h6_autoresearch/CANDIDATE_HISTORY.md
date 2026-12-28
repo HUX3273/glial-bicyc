@@ -97,3 +97,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C088 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | `a4b587fe0cd0` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C088.md | `6aff45d4ab15` |
 | C089 | C074 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_failed | `909cf745dcc3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C089.md | `aa04e0ae8879` |
 | C090 | C074 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_failed | `ad5b29e22730` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C090.md | `1e611e1478fa` |
+| C091 | C074 | affine_support_anchor | new | `-` | - | - | - | - | `-` |

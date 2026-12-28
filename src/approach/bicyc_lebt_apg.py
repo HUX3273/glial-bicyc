@@ -694,49 +694,28 @@ class Appr(LEBTAppr, APGAppr):
                 "reason": str(tracker.last_install_error),
             })
 
-    def _route_features(self, features, t, P_np):
-        result = super()._route_features(features, t, P_np)
-        features_cls, features_kd, probe_cls, probe_kd, handles = result
+    def _route_gradient(self, features, P, probe):
+        """Use one immutable snapshot for both the actual backward map and its probes."""
         snapshot = getattr(self, "_rgc_active_snapshot", None)
         tracker = getattr(self, "_rgc_tracker", None)
-        # Capture the live version before forward/backward; the closure below
-        # never dereferences the mutable tracker.
-        tracker_version_at_bind = int(tracker.version) if tracker is not None else -1
-        version_match_at_bind = bool(
-            tracker is not None and snapshot is not None
-            and int(snapshot.version) == tracker_version_at_bind)
-        if snapshot is not None and not version_match_at_bind:
+        if snapshot is None or tracker is None:
+            return super()._route_gradient(features, P, probe)
+        tracker_version = int(tracker.version)
+        if int(snapshot.version) != tracker_version:
             raise RuntimeError(
                 "RGC snapshot/tracker version mismatch before backward: "
-                f"{snapshot.version} != {tracker_version_at_bind}")
-        if snapshot is not None and features_cls is not features:
-            # This hook sees the exact upstream CE+AC gradient immediately before
-            # GradientPrecondition applies the P_np passed to this batch.
-            # The closure owns an immutable batch snapshot; it never reads tracker state.
-            def _rgc_bound_probe(grad, snap=snapshot, probe=probe_cls,
-                                 version_match=version_match_at_bind,
-                                 tracker_version=tracker_version_at_bind):
-                g_in = grad.detach().float()
-                p = torch.as_tensor(np.array(snap.composed), device=grad.device,
-                                    dtype=torch.float32)
-                d = torch.as_tensor(np.array(snap.D), device=grad.device,
-                                    dtype=torch.float32)
-                g_out = g_in @ p.T
-                r = torch.eye(d.shape[0], device=d.device) - d
-                eps = 1e-12
-                for name, basis in (("D", d), ("R", r)):
-                    probe["rgc_ce_energy_" + name.lower() + "_in"] = float((g_in @ basis).pow(2).sum())
-                    probe["rgc_ce_energy_" + name.lower() + "_out"] = float((g_out @ basis).pow(2).sum())
-                probe["rgc_ce_cosine"] = float(torch.nn.functional.cosine_similarity(
-                    g_in.reshape(1, -1), g_out.reshape(1, -1), dim=1).item())
-                probe["rgc_ce_norm_ratio"] = float(g_out.norm() / (g_in.norm() + eps))
-                probe["rgc_snapshot_version"] = int(snap.version)
-                probe["rgc_snapshot_batch_id"] = int(snap.telemetry["rgc_batch_id"])
-                probe["rgc_tracker_version_at_bind"] = int(tracker_version)
-                probe["rgc_version_match"] = int(version_match)
-                return grad
-            handles.append(features_cls.register_hook(_rgc_bound_probe))
-        return features_cls, features_kd, probe_cls, probe_kd, handles
+                f"{snapshot.version} != {tracker_version}")
+        # P is the tensor made by bicyc_apg._route_features from the exact
+        # P_np returned by _current_operator.  Verify it is the snapshot matrix.
+        p_live = P.detach().float().cpu().numpy()
+        if not np.allclose(p_live, snapshot.composed, rtol=0.0, atol=1e-7):
+            raise RuntimeError("RGC routed tensor does not match captured batch snapshot")
+        probe["rgc_snapshot_version"] = int(snapshot.version)
+        probe["rgc_tracker_version_at_bind"] = tracker_version
+        probe["rgc_version_match"] = 1
+        probe["rgc_snapshot_batch_id"] = int(snapshot.telemetry["rgc_batch_id"])
+        from approach.h6_rgc_apg import route_gradient_snapshot
+        return route_gradient_snapshot(features, snapshot, probe)
 
     def _build_old_class_basis(self):
         """Top old-class between-class directions in the 64-D feature space."""

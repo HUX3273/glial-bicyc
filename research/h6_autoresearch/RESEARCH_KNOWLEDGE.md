@@ -12,7 +12,7 @@
 - C096 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33bb31f15a9a | 因果: Null-control hypothesis: fixing the cardinality multiplier | 干预: Same MRAA term in bicyc_lebt._distill_routed with applied mult | 变化: L_MRAA-CTRL = 1.0 * L_MRAA; counterfactual scale
 - C097 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ff3b4d0e093d | 因果: Expressing the backbone anchor in feature-scale-relative u | 干预: The LEBT new->old anchor term L_new2old in bicyc_lebt.Appr._di | 变化: L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 
 - C098 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fbae807f5fd4 | 因果: Evaluating the post-transport separability ratio in a comm | 干预: The scalar sep_loss that drives exposure_gain = 1/(1+sep_loss) | 变化: sep_loss = clip(1 - [sbn/(sbn+sw)]/[sb/(sb+sw)],
-- C099 [stage10_running|-] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
+- C099 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6a7d402fc618 | 因果: Norm-preserving minimum-norm convex combination (two-objec | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook on features  | 变化: g_in -> g_in - g_c - g_k + g_new; if <g_c,g_k><0
 - C100 [stage10_running|-] sha=dba21753357e | 因果: Replacing the paired MSE anchor by the permutation-invaria | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = mean_{b,s}(D_g(z_new)-z_old)^2 -> (1
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
@@ -22,7 +22,6 @@
 - [C098] Do not re-submit MRAA/MRAA-CC/fixed-unit control (C094/C095/C096) or DABC clip reallocation (C093) without new theory; DABC falsif
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C098] What is the actual incidence, cosine distribution and alpha of CE/KD feature-gradient conflict on LEBT-active batches in H6-AR (C0
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

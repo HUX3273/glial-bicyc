@@ -1,0 +1,6 @@
+candidate_id: C087
+candidate_sha: 17520ad753080ede99f11604fa6e367a0e6df60c
+parent_sha: 3e2b536147e670a70c746673df5307fc30363518
+branch: ar/C087-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C087-10ep
+Complete code tree (src, tests, fsccl74, tools/autoresearch, research/h6_autoresearch) archived as C087_code_and_docs.tar.gz; exact diff vs parent in C087_vs_parent_3e2b5361.patch.

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "dba21753357e6c5d1c9dc970b527bfce083a8097",
- "candidate_direction": "independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G",
- "candidate_hypothesis": "H6-AR's only backbone-reaching KD term L_new2old = mean_b||D_g(z_new_b)-z_old_b||^2 is an instance-wise paired MSE; expanding it gives ||mu_new-mu_old||^2 + tr(Sigma_new)+tr(Sigma_old) - 2 tr(Cov(D_g(z_new),z_old)), where the cross-covariance term depends on arbitrary sample pairing and on instance-level idiosyncrasies of an out-of-domain teacher response. H6's class memory (one Gaussian mean/covariance per class), boundary QMC transport and canonical quadratic readout use only first and second moments. Replacing the paired MSE anchor by the permutation-invariant squared Bures-Wasserstein distance between the two batch empirical Gaussians (mean+cov, divided by S to match MSE units, degree-2 gauge-homogeneous) removes the non-memory pairing excess (>=0 by optimal coupling) and preserves batch mean/covariance geometry: it should free backbone capacity for current-task acquisition (I on P3 t14/t19, P0 t9) while protecting the Gaussian decision geometry behind relative retention (R on P3 t8/t13) without touching lambda_bi, other losses, masks, transport, readout, optimizer or clip. This is an independent hypothesis from the CE/KD directional-conflict mechanism (C099): it acts on the statistical functional of the anchor gradient field, not on vector cancellation between objectives.",
+ "candidate_code_sha": "6a7d402fc6188e788eda54839644c934d500e605",
+ "candidate_direction": "manual research MR-20261228T151336Z-aabfdb: CE/KD directional conflict at the sh",
+ "candidate_hypothesis": "The routed CE gradient g_CE = dL_CE/dz (APG plastic channel) and the identity-path KD gradient g_KD = dL_KD/dz (only L_new2old reaches the backbone in H6-AR) meet additively at the shared 64-D feature tensor. On LEBT-active tasks the KD feature-gradient norm dominates CE by roughly 8-12x (C089 probes). When <g_CE,g_KD> < 0 the raw sum partially cancels descent directions for one or both objectives: KD can cancel useful CE descent on under-acquisition tasks (P3 t14/t19, P0 t9) and CE can cancel KD's retention descent on relative-erosion tasks (P3 t8/t13). Replacing a conflicting sum by the minimum-norm convex combination (two-objective MGDA direction) rescaled to the original combined-norm budget gives a common first-order descent direction (<g_new,g_c> >= 0 and <g_new,g_k> >= 0) without changing private/classifier parameter gradients, losses, weights, masks, state transport, readout or the global clip; non-conflicting batches are an exact identity. This arbitration is parameter-free and protocol-generic, so it should address both I (own-task acquisition) and R (relative retention) failure families identified by the manual research.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-28T17:19:32Z"
+    "state": "ARCHIVED",
+    "trial_sha": "6a7d402fc6188e788eda54839644c934d500e605",
+    "updated_utc": "2026-12-28T17:57:41Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-28T17:19:32Z"
+    "state": "ARCHIVED",
+    "trial_sha": "6a7d402fc6188e788eda54839644c934d500e605",
+    "updated_utc": "2026-12-28T17:57:41Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C100",
- "current_cell_status": "RUNNING",
- "current_error": null,
- "current_protocol": "P0",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C099",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T17:56:04Z",
+ "heartbeat_utc": "2026-12-28T17:58:34Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-28T17:19:32Z"
+      "state": "ARCHIVED",
+      "trial_sha": "6a7d402fc6188e788eda54839644c934d500e605",
+      "updated_utc": "2026-12-28T17:57:41Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-28T17:19:32Z"
+      "state": "ARCHIVED",
+      "trial_sha": "6a7d402fc6188e788eda54839644c934d500e605",
+      "updated_utc": "2026-12-28T17:57:41Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C100",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C099",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C099",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-28T17:57:42Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-28T17:57:41Z",
+    "candidate": "C099",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.1959801587301655,
+     "P0.d_A_last": 1.5399999999999991,
+     "P0.d_F_last": 1.950000000000001,
+     "P3.d_A_inc": 0.9118555497220378,
+     "P3.d_A_last": 1.9100000000000001,
+     "P3.d_F_last": 0.33999999999999986
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C089",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,27 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T16:23:24Z",
-  "candidate": "C098",
-  "decision_id": "D0110",
-  "evidence_commit": "04123d535c8bd667b09f2c3a7f4b240250deabbf",
+  "at": "2026-12-28T17:57:41Z",
+  "candidate": "C099",
+  "decision_id": "D0111",
+  "evidence_commit": "3c5770b7cfd9df3eb910360a7c8d2a2f6d905fb0",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.7602380952380976,
-   "P0.d_A_last": 1.9499999999999993,
-   "P0.d_F_last": 1.7599999999999998,
-   "P3.d_A_inc": 0.9109544235434335,
-   "P3.d_A_last": 1.6300000000000008,
-   "P3.d_F_last": 0.5199999999999996
+   "P0.d_A_inc": 0.1959801587301655,
+   "P0.d_A_last": 1.5399999999999991,
+   "P0.d_F_last": 1.950000000000001,
+   "P3.d_A_inc": 0.9118555497220378,
+   "P3.d_A_last": 1.9100000000000001,
+   "P3.d_F_last": 0.33999999999999986
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T17:56:15Z",
- "last_verified_evidence_commit": "04123d535c8bd667b09f2c3a7f4b240250deabbf",
- "last_verified_live_commit": "8e00da68d4e84eb216c05f61d802000fb2626ad5",
- "last_verified_sync_commit": "04123d535c8bd667b09f2c3a7f4b240250deabbf",
+ "last_updated_utc": "2026-12-28T17:59:02Z",
+ "last_verified_evidence_commit": "3c5770b7cfd9df3eb910360a7c8d2a2f6d905fb0",
+ "last_verified_live_commit": "c3a2e2bb2b63130ae3c972ad7cd76d6bf3516daa",
+ "last_verified_sync_commit": "3c5770b7cfd9df3eb910360a7c8d2a2f6d905fb0",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +172,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19771,
- "snapshot_seq": 4094,
+ "snapshot_event_seq": 19789,
+ "snapshot_seq": 4095,
  "stage_seed_policy": {
   "10ep": [
    0

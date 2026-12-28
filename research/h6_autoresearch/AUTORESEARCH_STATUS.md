@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T17:14:10Z
+Generated (snapshot): 2026-12-28T17:18:50Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T17:10:59Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-28T17:15:00Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e9998b3f2fc6` |
+| last_verified_live_commit (previous) | `f36a1e5336a9` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 
 | field | value |
 |---|---|
-| current_candidate | **C099** |
+| current_candidate | **C098** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `fbae807f5fd4b33413646c89dcd9d861bb7494e1` |
+| direction / hypothesis | gauge consistency of the APG separability exposure gate (retention/protection-si / The H6-AR APG exposure gate (exposure_gain = 1/(1+sep_loss), multiplying apg_old_proj inside the composite APG operator) is specified in mixed feature-scale gau |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C099 | 10ep | - |
+| A | True | POSTMORTEM | C098 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 | C096 | manual research MR-20261228T133132Z-558498: paired fixed-unit-cardinality ablati | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C097 | feature-scale gauge of the stability anchor (acquisition-side, training dynamics | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C098 | gauge consistency of the APG separability exposure gate (retention/protection-si | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C099 | apg_long_horizon | agent_waiting | - | - | - |  |
-| C100 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C099 | manual research MR-20261228T151336Z-aabfdb: CE/KD directional conflict at the sh | stage10_running | - | - | - |  |
+| C100 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -188,13 +188,10 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 | D0109 | 2026-12-28T16:19:25Z | C097 | 10ep | ALGORITHM_GATE_FAILED | 6 | `be8cde39cd12` |
 | D0110 | 2026-12-28T16:23:24Z | C098 | 10ep | ALGORITHM_GATE_FAILED | 6 | `04123d535c8b` |
 
-## Latest events (last 12 of 5322)
+## Latest events (last 12 of 5325)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19744 | 2026-12-28T16:23:24Z | STATE_TRANSITION | C098 | 10ep | None | EVALUATING_10EP_GATE |
-| 19745 | 2026-12-28T16:23:24Z | STATE_TRANSITION | C098 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 19746 | 2026-12-28T16:23:24Z | CANDIDATE_ARCHIVED | C098 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 19747 | 2026-12-28T16:24:46Z | RESEARCH_MEMORY_SYNCED | C098 | 10ep | None | SYNCED |
 | 19748 | 2026-12-28T16:24:47Z | STATE_TRANSITION | C098 | 10ep | None | DESIGNING_CANDIDATE |
 | 19749 | 2026-12-28T16:24:47Z | STATE_TRANSITION | C098 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -204,6 +201,9 @@ Generated (snapshot): 2026-12-28T17:14:10Z
 | 19753 | 2026-12-28T16:26:19Z | RESEARCH_MEMORY_SYNCED | C099 | 10ep | None | SYNCED |
 | 19754 | 2026-12-28T16:26:20Z | EVOLVE_TASK_WAITING | C099 | 10ep | None | WAITING |
 | 19755 | 2026-12-28T16:41:42Z | EVOLVE_TASK_WAITING | C099 | 10ep | None | WAITING |
+| 19756 | 2026-12-28T17:17:45Z | RESEARCH_MEMORY_SYNCED | C099 | 10ep | None | SYNCED |
+| 19757 | 2026-12-28T17:17:45Z | POSTMORTEM_RECORDED | C098 | 10ep | None | KNOWLEDGE_APPENDED |
+| 19758 | 2026-12-28T17:19:15Z | RESEARCH_MEMORY_SYNCED | C098 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

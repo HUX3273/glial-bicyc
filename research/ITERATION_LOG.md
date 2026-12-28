@@ -5737,3 +5737,11 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 
 - 代码分支 `ar/C087-10ep` @ `17520ad7` 已推 GitHub；完整导出分支 `evidence/C087-10ep-full` @ `8819a53e`（基于 `autoresearch-evidence` `038312d3`，同分支同时包含 C076 10ep/30ep/200ep_full_diag 以便逐阶段逐任务对照）。
 - 导出路径 `research/h6_autoresearch/candidates/C087/10ep_full/`：`code/C087_code_and_docs.tar.gz`（src/tests/fsccl74/tools/autoresearch/research/h6_autoresearch 全树）、`code/C087_vs_parent_3e2b5361.patch`、`code/identity.txt`；`matrices/{result.json,verify_result.json,report.md,taskwise_decomposition.json,taskwise_report.md}`；`telemetry/{P0,P3}/seed0/`（diag 四类 JSONL + env/run_record/summary/identity_audit/telemetry.json 等 13 文件/格，P0/P3 行数 368/10/55/19 与 738/20/210/39，服务器 SHA-256 抽检 9/9 一致）；`telemetry_inventory.json`（37 文件 SHA-256/大小/行数）与 `README.md`。
+
+## 2026-12-28 14:10 — 为 Brain FG-CBW 审计导出 C082 GBLS（10/30ep）与 C088 AQW（10ep）完整代码/逐任务矩阵/运行时 telemetry
+
+- 代码分支已推 GitHub：`ar/C082-10ep` @ `f51e3776`、`ar/C088-10ep` @ `a4b587fe`（另有 `ar/C087-10ep` @ `17520ad7`）。
+- 导出分支 `evidence/FG-CBW-audit` @ `4c089a9c`（基于 `evidence/C087-10ep-full`，同分支含 C076 10/30/200ep 与 C087 10ep_full）：`research/h6_autoresearch/FG_CBW_BRAIN_DATA.md` 汇总入口。
+- 每候选 `candidates/<cid>/full/`：`code/{cid}_code_and_docs.tar.gz`、`code/{cid}_scientific_only.patch`、`code/{cid}_vs_base_*.patch`；`matrices/<stage>/{result.json,report.md,taskwise_decomposition.json,taskwise_report.md}`；`telemetry/<stage>/{P0,P3}/seed0/`（diag 四类 JSONL + env/run_record/summary/identity_audit/telemetry.json 等 13 文件/格）；`telemetry_inventory.json`。
+- C082 追加 `matrices/C082_10ep_to_30ep_comparison.md`（逐任务 10ep→30ep 终态/即时变化）；C088 遥测含 `h6_c088_aqw` 逐任务事件（P0 t6–t9、P3 t6–t19 的 aniso/gain/cos/norm_ratio）。
+- 代码级审计结论写入 `FG_CBW_BRAIN_DATA.md`：C082 仅改 `LEBTController.build` 的 slow-Ca `Sig`（`covs_raw[:n_old]` 逐类 `tr/S` 归一后平均）与 `apg_support_confidence` 的 within 项（`gauge_normalize_covs`），between 项/存储状态/readout/amap_separability 未动；C088 在 `bicyc_lebt_apg._current_operator` 把父算子 `P` 合成为 `C = M~ P`（`M~ = S A^{-1/2}/tr(A^{-1/2})`，`A=S_W+0.1 tr(S_W)/S I`，仅当前任务在线 10 步窗口统计），`_route_features` 对 CE 通道作用 `g_out = M~ P g_in`，KD 恒等不变。

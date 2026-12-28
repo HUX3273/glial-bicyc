@@ -324,7 +324,6 @@ def bind_parent(snapshot: RGCSnapshot, parent, batch_id: int) -> RGCSnapshot:
     telem = dict(snapshot.telemetry)
     telem.update({
         "rgc_batch_id": int(batch_id),
-        "rgc_parent_version_batch": int(batch_id),
         "rgc_C_eig_min": float(ew.min()),
         "rgc_C_eig_max": float(ew.max()),
         "rgc_parent_symerr_batch": parent_symerr,

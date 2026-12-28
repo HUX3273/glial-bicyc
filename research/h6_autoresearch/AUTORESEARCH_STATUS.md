@@ -5,21 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-28T00:55:52Z
+Generated (snapshot): 2026-12-28T00:55:55Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `4806768a535047349c22c8093a073747` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-28T00:53:43Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| controller_status | **STOPPED** |
+| heartbeat_utc | 2026-12-28T00:55:43Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `406057ebd9ae` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2f3115310c0ef42b10e512e91b36f9084437d389:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': SSL certificate problem: unable to get local issuer certificate
+ |
 | current_error (lane A mirror) | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1836468253968206, "d_A_last": 1.1499999999999986, "d_F_last": -0.33000000000000185}, "P3": {"d_A_inc": 1.2017636076513725, "d_A_last": 2.289999999999999, "d_F_last": 0.4399999999999995}} |
 
 ## Current candidate & experiment
@@ -175,12 +176,10 @@ Generated (snapshot): 2026-12-28T00:55:52Z
 | D0096 | 2026-12-28T00:02:05Z | C086 | 10ep | ALGORITHM_GATE_FAILED | 6 | `71c058e521be` |
 | D0097 | 2026-12-28T00:55:51Z | C085 | 30ep | ALGORITHM_GATE_FAILED | 5 | `f5bb82659dc6` |
 
-## Latest events (last 12 of 4834)
+## Latest events (last 12 of 4836)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 19256 | 2026-12-28T00:55:50Z | EVIDENCE_SYNC_PENDING | C085 | 30ep | None | SYNC_PENDING |
-| 19257 | 2026-12-28T00:55:51Z | EVIDENCE_SYNC_PENDING | C085 | 30ep | None | SYNC_PENDING |
 | 19258 | 2026-12-28T00:55:51Z | EVIDENCE_SYNC_DEFERRED | C085 | 30ep | None | DEFERRED_REMOTE_SYNC |
 | 19259 | 2026-12-28T00:55:51Z | STATE_TRANSITION | C085 | 30ep | None | EVALUATING_30EP_GATE |
 | 19260 | 2026-12-28T00:55:51Z | CELL_ARCHIVED | C085 | 30ep | P0_s0 | ARCHIVED |
@@ -191,6 +190,8 @@ Generated (snapshot): 2026-12-28T00:55:52Z
 | 19265 | 2026-12-28T00:55:51Z | DECISION_PUBLISHED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 19266 | 2026-12-28T00:55:52Z | STATE_TRANSITION | C085 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 19267 | 2026-12-28T00:55:52Z | CANDIDATE_ARCHIVED | C085 | 30ep | None | ALGORITHM_GATE_FAILED |
+| 19268 | 2026-12-28T00:55:55Z | STATE_TRANSITION | C085 | 30ep | None | STOPPED |
+| 19269 | 2026-12-28T00:55:55Z | CONTROLLER_STOPPED | C085 | 30ep | None | STOPPED |
 
 ## Next planned transition / notes
 

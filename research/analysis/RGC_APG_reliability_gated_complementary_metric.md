@@ -131,7 +131,7 @@ The existing gradient router then applies (g_{out}=P_{RGC}g_{in}). KD remains id
    [
    v_i^TP_{RGC}v_i=v_i^TPv_i.
    ]
-   For imperfect agreement, the metric correction to that direction's quadratic form is attenuated by ((1-\sigma_i^2)^2).
+   For imperfect agreement, the correction matrix itself obeys (v_i^T(H-I)v_i=\\gamma(1-\\sigma_i^2)^2v_i^T(M-I)v_i); this is an exact identity for (H), not a claim that the final routed Rayleigh quotient has the same scalar formula.
 4. **C087/C088 telemetry race:** every batch must capture an immutable snapshot ((P,H,M,D,\gamma,version)) before forward; the gradient hook must close over that exact snapshot. Tracker updates after the optimizer step affect only the next snapshot. No hook may read mutable `tracker.U` or `tracker.M` after the snapshot is created.
 5. **Long-horizon acquisition vs retention:** the candidate changes only the plastic CE+AC feature-gradient geometry; it does not weaken LEBT, change Gaussian state, touch KD, or modify the readout. The hypothesis is that better-conditioned updates in the unreliable/non-discriminative complement improve acquisition while preserving parent APG protection on stable discriminant directions. This is a hypothesis, not yet established.
 

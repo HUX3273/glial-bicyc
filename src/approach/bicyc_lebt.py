@@ -58,6 +58,7 @@ from approach import r346_capsule
 from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
+from approach import h6_c100_mskd
 from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
@@ -1136,7 +1137,15 @@ class Appr(OfficialAppr):
                 if "scale" in _angst:
                     ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
-                L_new2old = F.mse_loss(z_old_hat, z_old)
+                _mskd_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                if h6_c100_mskd.flag_enabled(_mskd_cfg):
+                    L_new2old, _mskd_stats = h6_c100_mskd.bures_wasserstein_anchor(
+                        z_old_hat, z_old)
+                    _mskd_acc = getattr(self, "_c100_acc", None)
+                    if _mskd_acc is not None:
+                        _mskd_acc.update(_mskd_stats)
+                else:
+                    L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())

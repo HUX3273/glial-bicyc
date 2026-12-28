@@ -156,6 +156,14 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C100 MSKD: replace the instance-wise new->old MSE anchor (the only KD
+    # term whose gradient reaches the shared backbone) by the squared
+    # 2-Wasserstein / Bures-Wasserstein distance between the batch empirical
+    # Gaussians of D_g(z_new) and z_old: moment-sufficient (mean+covariance)
+    # distributional matching, permutation invariant, same MSE units and
+    # scale gauge, no sample pairing.  Appended last for layout stability.
+    use_moment_sufficient_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

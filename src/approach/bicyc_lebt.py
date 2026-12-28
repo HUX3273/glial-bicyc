@@ -1081,6 +1081,9 @@ class Appr(OfficialAppr):
         acc["c094_mraa_samples"] += float(st.get("mraa_samples", 0.0))
         acc["c094_mraa_pairs"] += float(st.get("mraa_pairs", 0.0))
         acc["c094_mraa_loss_sum"] += float(st.get("mraa_loss", 0.0))
+        acc["c095_mraa_effective_loss_sum"] = (
+            float(acc.get("c095_mraa_effective_loss_sum", 0.0))
+            + float(st.get("mraa_effective_loss", st.get("mraa_loss", 0.0))))
         acc["c094_mraa_absdiff_sum"] += float(st.get("mraa_absdiff_mean", 0.0))
         acc["c094_mraa_absdiff_max"] = max(
             float(acc.get("c094_mraa_absdiff_max", 0.0)),

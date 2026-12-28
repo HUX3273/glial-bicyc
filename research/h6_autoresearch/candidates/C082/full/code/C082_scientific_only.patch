@@ -1,0 +1,1122 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C082-impl.md b/research/h6_autoresearch/candidate_cards/C082-impl.md
+new file mode 100644
+index 00000000..dffa348c
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C082-impl.md
+@@ -0,0 +1,74 @@
++# C082 — GBLS: Gauge-Balanced LEBT Sufficient Statistics (implementation card)
++
++- **cid**: C082
++- **variant_key**: B (`variant_worktrees[1]`)
++- **base**: `226504551a66a13a5be7e7f1709863e6ad8cad02` (C074 TTFC + harness sync; parent lineage C015 -> C074)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++Every LEBT-active boundary re-estimates each old-class covariance from the mapped QMC
++cloud (`Sigma_c' = Cov(A_g(X_c))`), so the covariance trace follows the local Jacobian of
++`A_g` (~1.09-1.10x per hop, C069 archive).  A class born at task `s` reaches task `t`
++with a per-class covariance gauge ~ `1.1^(t-s)` (about 4x at t=15 on P3).
++
++The readout is gauge-free (`norm_cov` divides each class by its own diagonal), but the
++**active** cross-class covariance averages of the LEBT/APG state are not:
++
++1. `lebt_controller.build`: `Sig = appr.covs_raw[:n_old].mean(0)` -> trace-normalised
++   `Sig_n` -> `C_slow` (EMA tau=0.5) -> `v_old/v_new` -> consolidation/overlap ->
++   `M_A`, `M_D`, `P_A`, `P_D`, `W_cyc`.
++2. `apg_support_confidence`: `w_j = mean_c q_j^T Sigma_c q_j` (within-class term of the
++   per-direction support confidence -> `c_j`, `pold_w`, free-gain channel).
++
++A class whose gauge grew ~4x contributes ~4x the weight of a newborn class to these
++averages; as boundaries accumulate the routing geometry is dominated by the oldest
++classes' inflated covariance structure.
++
++Source fact (verified on the base tree): H6-AR's active `build()` calls
++`build_full_discriminative_basis(centres, covs=...)` with `grad_z=None`, which uses the
++class-centre scatter `zc^T zc / B` and does NOT call `whitened_centers_fisher_basis`.
++GBLS therefore touches only the two active covariance averages above.
++
++## Mathematical mechanism
++
++```
++Sigma~_c   = Sigma_c / (tr(Sigma_c)/S)                    per-class gauge removed (trace = S)
++Sig^GBLS   = mean_c Sigma~_c    (slow-Ca Sig; lebt_controller.build)
++w_j^GBLS   = mean_c q_j^T Sigma~_c q_j   (apg_support_confidence within term)
++```
++
++- exact for arbitrary per-class gauges: `GBLS(a_c Sigma_c) == GBLS(Sigma_c)` for any `a_c > 0`;
++- no-op when all class gauges are equal (up to one common scalar);
++- `amap_separability_loss` `sw = mean_c tr(Sigma_c)` is a scalar mean -> per-class gauge
++  normalisation is a mathematical no-op there and is deliberately left untouched;
++- no new parameter, no task index, no class count, no protocol literal, no data.
++
++## Code changes
++
++- `src/approach/h6_c082_gbls.py` (new): `flag_enabled` (`GLIA_H6_GBLS=0` kill switch),
++  `gauge_normalize_covs`, `gauge_balanced_mean_cov`, `gauge_cv`, `sw_relative_change`,
++  `subspace_overlap`.
++- `src/approach/h6_invariant_ops.py`: appended-last
++  `use_gauge_balanced_lebt_stats: bool = False`; `apg_support_confidence(...,
++  gauge_normalize=False)` normalises `cov_sym` per class before the within average.
++- `src/approach/glia61/config.py`: enabled on the `H6-AR` entry only.
++- `src/approach/lebt_controller.py`: import `h6_c082_gbls`; in `build()`, `Sig` uses
++  `gauge_balanced_mean_cov(covs_raw[:n_old])` when the flag is on (counter
++  `_gbls_sig_applied`), else the parent `.mean(0)`.
++- `src/approach/bicyc_lebt_apg.py`: import `h6_c082_gbls`;
++  `_install_apg_support_prior` passes `gauge_normalize=_gbls_on` and counts
++  `_g082_conf_calls`; `post_train_process` emits one `h6_c082_gbls` record per stage
++  (`gbls_active`, `gbls_classes`, `gbls_gauge_cv`, `gbls_sw_delta_rel`,
++  `gbls_conf_site_calls`, `gbls_slow_ca_site_calls`, `gbls_sites_total`).
++- `tests/test_h6_c082_gbls.py` (new): Verification Contract V1-V8 (9 tests).
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Boundary transport inflates each stored class covariance trace by the local Jacobian of A_g (~1.1x per hop), so older classes carry larger covariance gauges; the active cross-class covariance averages of the LEBT/APG state (slow-Ca mean covariance Sig driving C_slow/masks, and the within-class term w_j of the APG support confidence) are therefore dominated by the oldest classes. Normalising each class covariance to unit mean diagonal inside those two averages removes the age bias exactly with no new parameter.", "falsifier": "gbls_gauge_cv ~ 0 or gbls_sw_delta_rel ~ 0 on every boundary or gbls_sites_total not increasing (inert); or verified active telemetry (gauge_cv > 0, sw_delta_rel > 0, sites_total > 0) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or systematic retention/thin-cell regression vs the C074/C076 base.", "activation_counts": ["lebt", "apg", "gbls_sites_total"], "effect_counters": ["gbls_gauge_cv", "gbls_sw_delta_rel", "gbls_conf_site_calls", "gbls_slow_ca_site_calls"]} -->
++
++## Falsifier summary
++
++Inert (`gbls_gauge_cv ~ 0` or `gbls_sw_delta_rel ~ 0` or stagnant site counters); active
++but non-binding (active telemetry yet any six signed deltas <= 0 or coverage below
++8/10 / 16/20); wrong direction (balanced statistics degrade retention/thin cells vs the
++C074/C076 base); harmful (coverage drop).  Formal 10ep/30ep/200ep Gate verdicts are
++Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C082/research_evidence.md b/research/h6_autoresearch/variants/C082/research_evidence.md
+new file mode 100644
+index 00000000..2721d93b
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C082/research_evidence.md
+@@ -0,0 +1,103 @@
++# C082 GBLS — research evidence
++
++## 0. Startup Read Manifest
++
++| # | path / ref | kind | purpose | read |
++|---|---|---|---|---|
++| 1 | `session_agent.py list` task JSON for `evolve_C081_01_fab96388` (saved `_claim_evolve_C081.json`) | task contract | task id, candidates C081/C082, gates, parent, postmortem C076, sibling C075, manual_research (absent) | full (fields) |
++| 2 | `memory_snapshots/ms_a5676cde578b2700/RESEARCH_CONSTITUTION.md` | constraint | immutable rules (protocols, seeds, gates, hard algorithm constraints) | full (39 lines) |
++| 3 | `memory_snapshots/ms_a5676cde578b2700/H6_CURRENT_ARCHITECTURE.md` | source navigation | entry/module overview, pitfalls | full (48 lines) |
++| 4 | `memory_snapshots/ms_a5676cde578b2700/RESEARCH_KNOWLEDGE.md` | frontier (Layer 1) | frontier, verified findings, do-not-repeat; `stale=false`, frontier sha `4d2213cc…` matches live | full (122 lines) |
++| 5 | `memory_snapshots/ms_a5676cde578b2700/CANDIDATE_HISTORY.md` | history index | per-candidate status / stage verdicts C001–C082 | full (89 lines) |
++| 6 | `memory_snapshots/ms_a5676cde578b2700/mechanism_fingerprints.json` | mechanism dedup (7-field) | C040–C082 7-field digest; C001–C039 compact digest; C077–C082 empty placeholder | partial (digest fields) |
++| 7 | `memory_snapshots/.../knowledge_archive/C074.md` | postmortem evidence | C074 30ep + 200ep postmortem, per-task deltas, unresolved questions | full |
++| 8 | `memory_snapshots/.../knowledge_archive/C075.md` | postmortem evidence | C075 BTWA hypothesis / 10ep failure | full |
++| 9 | `memory_snapshots/.../knowledge_archive/C076.md` | postmortem evidence | C076 VMMP hypothesis, do-not-repeat | full |
++| 10 | `memory_snapshots/.../knowledge_archive/C069.md` | prior evidence | grep only: per-hop covariance trace growth (~1.09–1.10×/hop) | partial (2 matches) |
++| 11 | `memory_snapshots/.../directions/A_A_MAP.md` | direction clue (non-binding) | lane-A historical clue and its failure notes | full |
++| 12 | `src/approach/bicyc.py` | source | base Appr (train loop, prototypes, adapt, eval, cov utilities) | full (782 lines) |
++| 13 | `src/approach/bicyc_lebt.py` | source | `_distill_routed`, `_adapt_routed`, `_adapt_unrouted_quadrature`, eval | full (2 chunks) |
++| 14 | `src/approach/bicyc_lebt_apg.py` | source | H6-AR class, `_install_apg_support_prior`, `_current_operator`, `post_train_process` | full (703 lines) |
++| 15 | `src/approach/bicyc_apg.py` | source | APG training loop and operator routing | full (1102 lines) |
++| 16 | `src/approach/glia61/config.py` | source | `FROZEN_H6_EFF`, `H6-AR` config entry | full (379 lines) |
++| 17 | `src/approach/h6_c074_ttfc.py` | source (base candidate) | TTFC readout module (flag/telemetry pattern) | full (157 lines) |
++| 18 | `src/approach/h6_invariant_ops.py` | source | `H6InvariantConfig`, `apg_support_confidence`, `amap_separability_loss`, `DiscriminativeSpectralRouter` incl. `build_full_discriminative_basis` / `whitened_centers_fisher_basis`, hooks | partial (lines 1–479, 534–800, 1023–1169) |
++| 19 | `src/approach/lebt_controller.py` | source | `build()` (Sig→C_slow→masks), `fisher_discriminative_basis`, `wrap`, `LEBTSpectralTransport` | partial (52–226, 430–452, 695–1190, 2500–2560) |
++| 20 | `src/approach/pgq_state.py` | source | QMC-GC quadrature state transport | full (610 lines) |
++| 21 | `src/approach/h6_affine_support.py` | source | ridge-affine support teacher | full (65 lines) |
++| 22 | `fsccl74/run_h6_reset.py` | source | runner flags, H6-AR timing (LEBT start 5, APG start 6), eval patch | full (649 lines) |
++| 23 | `fsccl74/run_b0_official.py`, `tools/autoresearch/h6_rules.py`, `src/official_metrics.py` | source (read-only) | B0 definition, gate coverage formula, canonical metric formulas | partial |
++| 24 | Evidence commits `7fe1d03e`, `2624a7a9`, `7f08d218`, `ea46f2e8`, `6b921fa3`, `63c974e3` | raw evidence | result.json, per-seed acc_tag / b0 matrices, diag_counts, report | fields + matrices |
++| 25 | `autoresearch-lifecycle/validation/C076/30ep/*`, `validation/C074/{30ep,200ep}/result.json` | raw evidence | gate vectors / reasons | full |
++| 26 | `tests/test_h6_c074_ttfc.py`, `tests/test_h6_c015_support_pold_calibration.py`, `tests/test_h6_invariant_ops.py` | test conventions | fake-Appr harness, router tests | partial (relevant functions) |
++| 27 | `research/h6_autoresearch/variants/C074/*` + `candidate_cards/C074-impl.md` | format reference | research file / card / scientific_fields format | full |
++
++Missing / not read: `candidate_history.json` (`.md` mirror read instead); `peer_registry` lane
++snapshots (not needed); `mechanism_fingerprints.json` raw entries C001–C039 beyond digest;
++`manual_research` / `user_requirements` are **absent** in this task.
++
++## 1. Raw observations (task evidence)
++
++- Task evolve `evolve_C081_01_fab96388`, lane A, failed candidate C076 (parent sha `3e2b5361` =
++  C074), base `22650455`, candidates C081/C082.
++- C076 30ep `ALGORITHM_GATE_FAILED`: P0 `+1.1746/+1.1600/−0.3500` cov 7/10; P3
++  `+1.1382/+2.2900/+0.4800` cov 18/20 (reasons: P0 d_F_last −0.35, P0 cov 7/10).
++  C076 10ep passed: `P0 +0.767/+1.94/+1.77 cov 8/10; P3 +0.974/+1.77/+0.59 cov 16/20`.
++- C075 (BTWA) 10ep failed only P3 coverage 15/20 (six deltas positive).
++- C074 (base) 30ep: P0 `+1.198/+1.360/−0.230` cov 7/10, P3 `+1.192/+2.410/+0.520` cov 14/20;
++  200ep: P0 A_last −0.16, cov 6/10 both seeds; P3 A_last +0.20, F_last +5.19, cov 9/20, 10/20;
++  P3 second-half immediate accuracy collapse (diag delta −8 to −23), P0 t7/t9 negative.
++- Per-hop covariance trace growth ≈ 1.09–1.10× (C069 archive, unresolved-question line), i.e.
++  a class transported k times carries a covariance gauge ~1.1^k relative to a newborn class.
++
++## 2. Source facts (base 22650455)
++
++- `LEBTController.build` (lebt_controller.py:794): `Sig = appr.covs_raw[:n_old].mean(0)`
++  → `Sig_n = Sig / tr(Sig)` → `C_slow = tau*C_slow + (1−tau)*Sig_n` (tau=0.5)
++  → `v_old = diag(U_oldᵀ C_slow U_old)`, `v_new = diag(U_newᵀ C_slow U_new)`
++  → `ca_old/ca_new` (`_consolidation` on the relative energy profile), `ov_old/ov_new`
++  → `M_A`, `M_D`, `P_A`, `P_D`, `W_cyc`, `W_cyc_new`.
++- `bicyc_lebt_apg._install_apg_support_prior` → `apg_support_confidence(self.means,
++  self.covs, self._apg_old_q)`: `b_j = mean_c (q_jᵀ(mu_c − mu_bar))²`,
++  `within = mean_c q_jᵀ Sigma_c q_j`, `c_j = b_j/(b_j + within + 1e-8)`;
++  `pold_w = c_j / max c`.  Used by the APG old-class projector `P_old` and the free-gain channel.
++- `amap_separability_loss` uses `sw = mean_c tr(Sigma_c)` — a scalar mean: per-class gauge
++  normalisation is a mathematical no-op there (mean of normalised traces == mean trace), so GBLS
++  deliberately does not touch it.
++- **`whitened_centers_fisher_basis` is not on the H6-AR active build path**: `build()` calls
++  `discriminative_old_basis(centres, covs=...)` → `build_full_discriminative_basis(...,
++  grad_z=None)`, whose mode dispatch requires `grad_z is not None` for `whitened_centers_fisher`
++  and otherwise falls to the class-centre scatter `zcᵀzc/B` (means only).  `whitened_centers_fisher_basis`
++  is only reachable via `extract_subspace_and_weights` (and that method's signature lacks `covs`).
++  GBLS therefore targets the two active cross-class covariance averages only.
++- `covs_raw`, `covs` are written in `_adapt_routed` as `cov_raw_new = torch.cov(samples_new.t())`
++  of the mapped QMC cloud (`shrink=0`, so `covs ≈ covs_raw + 1e-8 I`).
++
++## 3. Novelty / dedup vs prior mechanisms (7-field)
++
++| candidate | object | relation to C082 |
++|---|---|---|
++| C016 cov gauge closure | readout precision gauge invariance (`P_c(λΣ)=P_c(Σ)`) | readout-side; GBLS acts on LEBT/APG cross-class covariance averages |
++| C039 normalised full-support QMC C_slow | trace-normalised C_slow covariance update | normalises the *overall* matrix; GBLS normalises *per class* before averaging (heterogeneity) |
++| C033 boundary-covariant C_slow | Jacobian-whitened C_slow transport | temporal transport covariance of C_slow; GBLS is a static gauge fix of the input average |
++| C043 pooled correlation shapes | readout covariance pooling across classes | readout; different objects |
++| C046 precision trace equalisation | readout precision scaling | readout; different |
++| C049 FMRP | re-allocates ca_old/ov_old via whitened Rayleigh quotients | changes the *statistic* computed from the masks; GBLS changes the *input weighting* of the slow-Ca mean covariance and of the support-confidence within term |
++| C014/C015 support refresh / pold calibration | confidence formula and relative calibration | keeps the formulas; only removes the per-class gauge from the within-term average |
++| C011 skew closure / C032 moment closure | QMC moment write | state write; GBLS does not touch the write |
++
++No prior candidate normalises per-class covariance gauge in the cross-class sufficient
++statistics of the LEBT/APG state (7-field search over `mechanism_fingerprints.json` C001–C082:
++no `key_math_change` mentions per-class trace normalisation in LEBT statistics; C043/C046/C054
++are readout-side correlation/precision edits).
++
++## 4. Engineering verification (this session)
++
++- Local AST parse of all modified/added files.
++- Local CPU unit tests: `tests/test_h6_c082_gbls.py` 9/9 OK (exact gauge normalisation, gauge
++  invariance, active-build-basis gauge-freedom, support-confidence equivalence and default
++  bit-identity, `_install_apg_support_prior` flag-on/off integration, stats helpers, source wiring).
++- Local related regression (worktree B): `test_h6_invariant_ops`,
++  `test_h6_c015_support_pold_calibration`, `test_h6_c009_separability_apg_exposure`,
++  `test_scope_inert`, `test_h6_c074_ttfc` → 53 tests OK.
++- Server CPU independent-copy verification recorded in `_evidence_evolve_C081_01_fab96388/`.
+diff --git a/research/h6_autoresearch/variants/C082/research_pseudocode.md b/research/h6_autoresearch/variants/C082/research_pseudocode.md
+new file mode 100644
+index 00000000..ac597947
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C082/research_pseudocode.md
+@@ -0,0 +1,115 @@
++# C082 GBLS — statement-level pseudocode
++
++Notation: `C` stored classes, `S` feature dim, `Sigma_c` `(S,S)` stored covariance of class c,
++`q_j` orthonormal columns of the APG old-class basis `Q` (`self._apg_old_q`), `n_old` number of
++stored old classes at the boundary.
++
++```
++# ---------------------------------------------------------------------------
++# module h6_c082_gbls.py
++# ---------------------------------------------------------------------------
++ENV_FLAG = "GLIA_H6_GBLS"
++
++def flag_enabled(cfg):
++    if env(ENV_FLAG).strip() == "0": return False
++    return bool(getattr(cfg, "use_gauge_balanced_lebt_stats", False))
++
++def gauge_normalize_covs(covs, eps=1e-12):
++    # covs: (C, S, S) -> per-class scalar gauge removed, mean diagonal = 1 (trace = S)
++    if covs.ndim != 3 or covs.shape[1] != covs.shape[2]: raise ValueError
++    x         = detach(covs).float()
++    mean_diag = mean_over_i( diag(x, dim1=-2, dim2=-1) )        # (C,)
++    mean_diag = clamp_min(mean_diag, eps)
++    return x / mean_diag[:, None, None]
++
++def gauge_balanced_mean_cov(covs, eps=1e-12):
++    return mean_over_c( gauge_normalize_covs(covs, eps) )       # (S,S)
++
++@no_grad
++def gauge_cv(covs):                  # coefficient of variation of per-class mean diagonal
++    m = clamp_min(mean_diag(covs), 1e-12)
++    return std(m, unbiased=False) / mean(m)      # 0.0 if C < 2
++
++@no_grad
++def sw_relative_change(covs):        # effect counter: balanced vs raw mean covariance
++    raw = mean_c(covs); bal = gauge_balanced_mean_cov(covs)
++    return ||bal - raw||_F / max(||raw||_F, 1e-12)
++
++@no_grad
++def subspace_overlap(U_a, U_b, rank):   # mean squared cosine of top-rank subspaces
++    ...
++
++# ---------------------------------------------------------------------------
++# H6InvariantConfig (h6_invariant_ops.py) — appended last
++# ---------------------------------------------------------------------------
++use_gauge_balanced_lebt_stats: bool = False
++
++# glia61/config.py — H6-AR entry only
++"H6-AR": dict(..., use_two_view_flip_consistent_readout=True,
++                   use_gauge_balanced_lebt_stats=True)
++
++# ---------------------------------------------------------------------------
++# SITE 1 — slow-Ca mean covariance  (lebt_controller.LEBTController.build)
++# ---------------------------------------------------------------------------
++# parent:   Sig = appr.covs_raw[:n_old].mean(0);  Sig = sym(Sig);
++#           Sig_n = Sig / sum(diag(Sig));  C_slow <- tau*C_slow + (1-tau)*Sig_n
++cfg = getattr(getattr(appr, "_h6_hooks", None), "cfg", None)
++if h6_c082_gbls.flag_enabled(cfg):
++    Sig = h6_c082_gbls.gauge_balanced_mean_cov(appr.covs_raw[:n_old])
++    self._gbls_sig_applied += 1
++else:
++    Sig = appr.covs_raw[:n_old].mean(0)
++Sig   = 0.5 * (Sig + Sig.t())
++Sig_n = Sig / clamp_min(sum(diag(Sig)), 1e-8)        # unchanged downstream
++# then unchanged: lam, U_old = eigh(Sig_n) fallback; C_slow EMA; v_old/v_new;
++# consolidation / overlap; M_A, M_D, P_A, P_D, W_cyc ...
++
++# ---------------------------------------------------------------------------
++# SITE 2 — APG support confidence  (h6_invariant_ops.apg_support_confidence)
++# ---------------------------------------------------------------------------
++def apg_support_confidence(old_means, old_covs, basis, gauge_normalize=False):
++    ... q <- unit columns of basis; centered <- old_means - mean
++    between   = mean_c( (centered @ q)^2 )                       # (k,) unchanged
++    cov_sym   = 0.5 * (old_covs + old_covs^T)
++    if gauge_normalize:
++        cov_sym = h6_c082_gbls.gauge_normalize_covs(cov_sym)     # per-class mean diag -> 1
++    within_all = einsum("sa,cst,ta->ca", q, cov_sym, q)          # unchanged
++    within     = clamp_min(mean_c(within_all), 0)
++    conf       = between / (between + within + 1e-8)
++    return clamp(conf, 0, 1)
++
++# caller: bicyc_lebt_apg.Appr._install_apg_support_prior(t)
++gbls_on = h6_c082_gbls.flag_enabled(getattr(_hooks, "cfg", None))
++conf    = apg_support_confidence(self.means, self.covs, self._apg_old_q,
++                                 gauge_normalize=gbls_on)
++if gbls_on: self._g082_conf_calls += 1
++# unchanged downstream: conf -> pold_w = max-calibrated weights -> _apg.set_support_prior
++
++# ---------------------------------------------------------------------------
++# bicyc_lebt_apg.Appr.post_train_process(t, trn_loader) — telemetry only
++# ---------------------------------------------------------------------------
++if h6_c082_gbls.flag_enabled(cfg):
++    n   = min(means.shape[0], covs_raw.shape[0])
++    cv  = h6_c082_gbls.gauge_cv(covs_raw[:n])
++    dsw = h6_c082_gbls.sw_relative_change(covs_raw[:n])
++    conf_n = self._g082_conf_calls                      # site 2 calls so far
++    sig_n  = self._lebt._gbls_sig_applied               # site 1 calls so far
++    emit via _apg_emit({
++        event: "h6_c082_gbls", phase: "task_end", task: t, gbls_active: 1,
++        gbls_classes: n, gbls_gauge_cv: cv, gbls_sw_delta_rel: dsw,
++        gbls_conf_site_calls: conf_n, gbls_slow_ca_site_calls: sig_n,
++        gbls_sites_total: conf_n + sig_n})
++```
++
++## State and safety invariants
++
++- Both sites are inside `torch.no_grad()` contexts (the helper detaches to float32); stored
++  `means`/`covs`/`covs_raw` are read-only, no in-place writes.
++- Flag off, or a config object without the attribute (`getattr(..., False)`): both sites take
++  the parent branch bit-for-bit (the C015 fake-Appr test passes a `SimpleNamespace` without the
++  attribute and stays identical).
++- `gauge_balanced_mean_cov(g_c * Sigma_c) == gauge_balanced_mean_cov(Sigma_c)` for any positive
++  per-class gauges; `gauge_normalize_covs` is a no-op (up to one common scalar) iff all class
++  gauges are equal.
++- `gbls_cv`, `gbls_sw_delta_rel` are finite floats (empty/degenerate inputs return 0.0).
++- No new parameter, no RNG, no task index, no protocol literal, no data, no label.
+diff --git a/research/h6_autoresearch/variants/C082/research_spec.md b/research/h6_autoresearch/variants/C082/research_spec.md
+new file mode 100644
+index 00000000..d4b5ad1c
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C082/research_spec.md
+@@ -0,0 +1,193 @@
++# C082 — GBLS: Gauge-Balanced LEBT Sufficient Statistics
++
++- **candidate_id**: C082 (variant_key B, `variant_worktrees[1]`)
++- **base**: `226504551a66a13a5be7e7f1709863e6ad8cad02` (C074 TTFC + harness sync; parent lineage C015 → C074)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++- **lane**: B (assigned clue `a_map_continuity` non-binding; hypothesis derived from source + boundary state math, §0)
++
++## 0. Starting point (raw observation + source)
++
++The evolve task's failure context is C076 (VMMP) at 30ep (P0 d_F_last −0.35, P0 coverage 7/10;
++P3 18/20) and sibling C075 (BTWA) at 10ep (P3 coverage 15/20).  The C074 lineage keeps failing
++narrowly on retention/coverage at 30ep while its 200ep run shows the opposite (strong F_last
+++5.19 on P3, but late-chain acquisition collapse).  Both directions share one state-side fact
++that no candidate has touched: **the stored per-class covariances are re-scaled at every
++boundary transport and their scale is not re-balanced before the cross-class statistics are
++formed.**
++
++Source path: at every boundary `_adapt_routed` maps the QMC cloud `X_c = mu_c + Z L_cᵀ` through
++`A_g` and writes `Sigma_c' = Cov(A_g(X_c))`.  The trace therefore follows the local Jacobian of
++`A_g` at each hop (measured ~1.09–1.10× per LEBT hop, C069 archive).  A class born at task `s`
++has been transported `t−s` times at task `t`, so by `t=15` on P3 the oldest classes carry a
++covariance gauge ≈ 1.1¹⁵ ≈ 4.2× that of newborn classes.
++
++The readout is gauge-free (`norm_cov` divides each covariance by its own diagonal), so this
++drift is invisible there.  But the **active** LEBT/APG statistics that average covariances
++*across classes* use the raw matrices:
++
++1. `lebt_controller.build` line 794: `Sig = appr.covs_raw[:n_old].mean(0)` → trace-normalised
++   `Sig_n` → `C_slow` (EMA, tau=0.5) → `v_old = diag(U_oldᵀ C_slow U_old)`,
++   `v_new = diag(U_newᵀ C_slow U_new)` → `ca_old/ca_new`, `ov_old/ov_new` → `M_A`, `M_D`,
++   `P_A`, `P_D`, `W_cyc`, `W_cyc_new`.  Every LEBT mask is a function of this mean covariance.
++2. `bicyc_lebt_apg._install_apg_support_prior` → `apg_support_confidence(self.means,
++   self.covs, self._apg_old_q)`: `b_j = mean_c (q_jᵀ(mu_c−mu_bar))²`,
++   `w_j = mean_c q_jᵀ Sigma_c q_j`, `c_j = b_j/(b_j+w_j)`; `pold_w = c_j/max c`.
++
++A class whose gauge grew ~4× contributes ~4× the weight of a newborn class to each of these
++averages, so as boundaries accumulate the routing geometry (mask profiles, support confidence)
++is increasingly dictated by the oldest classes' (inflated) covariance scale rather than by a
++class-balanced view of stored memory.
++
++Scope fact (verified on the base tree): H6-AR's active `build()` calls
++`discriminative_old_basis(centres, covs=...)` → `build_full_discriminative_basis` with
++`grad_z=None`, which falls to the class-centre scatter `zcᵀzc/B`; the
++`whitened_centers_fisher_basis` helper is NOT on the active build path (it is only reached via
++`extract_subspace_and_weights`).  GBLS therefore targets exactly the two active cross-class
++covariance averages above and does not claim any whitening-matrix effect.
++
++## 1. Hypothesis
++
++**Problem.** Boundary transport introduces a per-class covariance *gauge* (trace factor) that
++grows with the number of hops a class has survived.  Cross-class covariance averages in the
++LEBT/APG state are therefore age-biased: old classes dominate the slow-Ca operator and the
++within-class term of the support confidence even though the readout treats all classes
++gauge-free.
++
++**Hypothesis (falsifiable).** Replacing each class covariance by its unit-mean-diagonal shape
++inside those two cross-class averages,
++
++```
++Sigma~_c = Sigma_c / (tr(Sigma_c)/S)     (tr Sigma~_c = S)
++S_w^bal  = mean_c Sigma~_c  (slow-Ca Sig)      and      w_j^bal = mean_c q_jᵀ Sigma~_c q_j
++```
++
++removes the age bias: the slow-Ca direction / consolidation / overlap profiles and the support
++confidence become representative of the stored class shapes rather than of the oldest classes.
++The map is parameter-free and exact: if all classes share the same gauge every downstream
++quantity is invariant (common-scale invariance of the trace-normalised `Sig_n`/`C_slow`, and of
++`c_j = b_j/(b_j+w_j)`), while under heterogeneous gauges the cross-class weighting becomes
++uniform.  Stored means/covs/covs_raw, the readout, the mask definitions and the training loss
++are untouched.
++
++**Why it is protocol-generic.**  The normalization uses only each class's own covariance trace
++and the fixed feature dimension `S`; no task index, class count, protocol literal, dataset
++constant or future information enters.  P0 (5 LEBT-active boundaries) and P3 (15) run the same
++rule; P3's longer chain simply accumulates more gauge spread (the regime where the mechanism
++bites hardest).
++
++## 2. Mathematical derivation
++
++Let `Sigma_c` (c=1..C) be stored covariances, `g_c = tr(Sigma_c)/S > 0` the per-class gauge,
++`Sigma~_c = Sigma_c / g_c`.
++
++- **Gauge equivariance of the raw average**: for `Sigma_c = g_c Sigma_c^0`,
++  `mean_c Sigma_c = mean_c g_c Sigma_c^0`, i.e. weights `g_c`; `mean_c Sigma~_c = mean_c Sigma_c^0`
++  (uniform weights).  The relative influence of class c is `g_c / mean g` instead of 1.
++- **Common-gauge effect**: if `Sigma_c = g Sigma_c^0` for all c, the raw within-term is
++  `w_j = g w_j^0` and `c_j = b_j/(b_j + g w_j^0)`; the slow-Ca path is invariant to `g` because
++  `Sig` is trace-normalised (`Sig/tr(Sig)`), while the support confidence is the one field where
++  the absolute gauge enters.  GBLS replaces `g w_j^0` by the shape dispersion `w_j^0`.
++- **Fisher-ratio decomposition**: `c_j = b_j/(b_j + w_j)` with `b_j` a between-class mean
++  scatter (gauge-free) and `w_j` the mean within-class variance.  With heterogeneous `g_c`,
++  `w_j = mean_c g_c (q_jᵀ Sigma_c^0 q_j)` (a `g_c`-weighted average); with GBLS,
++  `w_j^bal = mean_c q_jᵀ Sigma_c^0 q_j` (uniform).
++- **Slow-Ca spectrum**: `v_old = diag(U_oldᵀ C_slow U_old)` and `v_new = diag(U_newᵀ C_slow U_new)`
++  are functions of the direction of `C_slow`; `consolidation` thresholds the *relative* energy
++  profile (sum-normalised), so a biased direction changes `ca`, `ov`, `M_A`, `M_D` (the mask
++  spectra) — the routing protection pattern follows the biased covariance structure.
++- **Exactness**: with `Sigma_c = g_c Sigma_c^0` and `g_c` arbitrary, the balanced average is
++  exactly `mean_c Sigma_c^0`; gauge-normalisation is a no-op iff all `g_c` are equal.
++
++No new parameter, no data, no labels, no task index.
++
++## 3. Mechanism path and code mapping
++
++- `src/approach/h6_c082_gbls.py` (new): `flag_enabled(cfg)` (flag
++  `use_gauge_balanced_lebt_stats`, H6-AR only; `GLIA_H6_GBLS=0` kill switch),
++  `gauge_normalize_covs(covs)`, `gauge_balanced_mean_cov(covs)`, `gauge_cv(covs)`,
++  `sw_relative_change(covs)`, `subspace_overlap(U_a, U_b, rank)` (telemetry helpers).
++- `src/approach/h6_invariant_ops.py`: appended-last config field
++  `use_gauge_balanced_lebt_stats: bool = False`; `apg_support_confidence(..., gauge_normalize=False)`
++  normalises `cov_sym` per class before the `within` average when set (default keeps parent
++  arithmetic bit-for-bit).
++- `src/approach/glia61/config.py`: `use_gauge_balanced_lebt_stats=True` on H6-AR only.
++- `src/approach/lebt_controller.py`: in `build()`, `Sig = gauge_balanced_mean_cov(covs_raw[:n_old])`
++  when the flag is on (else the parent `.mean(0)`); counter `_gbls_sig_applied`.
++- `src/approach/bicyc_lebt_apg.py`: `_install_apg_support_prior` passes
++  `gauge_normalize=_gbls_on` to `apg_support_confidence` and increments `_g082_conf_calls`;
++  `post_train_process` emits one `h6_c082_gbls` record per stage via `_apg_emit`
++  (`gbls_active`, `gbls_classes`, `gbls_gauge_cv`, `gbls_sw_delta_rel`,
++  `gbls_conf_site_calls`, `gbls_slow_ca_site_calls`, `gbls_sites_total`).
++- Deliberately untouched: stored `means`/`covs`/`covs_raw`, readout & `covs_inverted`, masks,
++  losses, optimizer, transport, APG operator; `amap_separability_loss`'s `sw = mean_c tr(Sigma_c)`
++  (a scalar mean — per-class gauge normalisation is a mathematical no-op on a mean of scalars).
++
++## 4. Invariants
++
++- Flag off: every site is the parent arithmetic bit-for-bit (`apg_support_confidence` default
++  `gauge_normalize=False`; `lebt_controller.build` takes the `.mean(0)` branch).
++- Gauge-normalisation is exact and common-scale equivariant
++  (`gauge_normalize_covs(c·Sigma) == gauge_normalize_covs(Sigma)` for `c>0`).
++- `gauge_balanced_mean_cov(g_c Sigma_c) == gauge_balanced_mean_cov(Sigma_c)` for any positive
++  per-class gauges (verified).
++- The stored state tensors are read-only in both sites; no RNG, no data, no state mutation.
++- The active H6-AR basis (class-centre scatter, `grad_z=None`) is covariance-free and is not
++  modified by this candidate (verified by test).
++
++## 5. Verification Contract
++
++- V1 flag only on H6-AR; env kill switch `GLIA_H6_GBLS=0`.
++- V2 `gauge_normalize_covs`: per-class mean diagonal → 1; null under common and per-class
++  rescaling; shape/device preserved; rejects non-3D.
++- V3 `gauge_balanced_mean_cov` equals the explicit mean of normalised covariances and is
++  invariant to per-class gauges while the raw mean is not.
++- V4 the H6-AR active build basis (`build_full_discriminative_basis`, `grad_z=None`) is
++  unaffected by the flag and by covariance gauges (documents the source fact).
++- V5 `apg_support_confidence(gauge_normalize=True)` equals the manual normalised-confidence;
++  default arg bit-identical to parent; heterogeneous gauges change the confidence.
++- V6 `gauge_cv`, `sw_relative_change`, `subspace_overlap` exact on constructed inputs.
++- V7 `_install_apg_support_prior` integration on a fake Appr: flag on passes the normalised
++  covariance into the confidence (matches manual), increments `_g082_conf_calls`, flag off
++  leaves parent confidence and counter 0.
++- V8 source wiring (ops / lebt_controller / bicyc_lebt_apg / config).
++
++Server CPU verification: see `research_evidence.md` / bundle `verification_plan`.
++
++## 6. Predicted effects
++
++- **P0 (5 LEBT-active boundaries, 10 classes/task)**: the heterogeneous-gauge bias is mild at
++  5 boundaries (oldest class gauge ~1.1⁵ ≈ 1.6× newborn), so the expected effect is small but
++  should be in the direction of a class-balanced Fisher/slow-Ca geometry and confidence:
++  stabilise the routing protection profile, avoid over-protecting the oldest classes' variance
++  directions; expected gain on mid/late retention cells (P0 t5..t9) and no loss on early ones.
++- **P3 (15 LEBT-active boundaries, 5 classes/task)**: the gauge spread reaches ~4×, so the
++  slow-Ca direction and support confidence are most biased here; balancing them should make
++  the mask profiles track the actual class shapes and reduce the late-chain misallocation
++  (P3 t10..t19), the region that fails coverage at 200ep.
++- **Long horizon (200ep)**: gauge spread grows with the number of boundaries and with the
++  transport step size (more training per task → larger `A_g` Jacobian); the gauge-normalised
++  statistics stay well-defined at any horizon (exact scaling), so the effect should not decay
++  with budget or epoch count.
++
++## 7. Falsification conditions
++
++1. **Inert**: `gbls_gauge_cv` ~ 0 at stage ends (no covariance gauge spread), or
++   `gbls_sw_delta_rel` ~ 0 at every LEBT boundary (balanced mean == raw mean), or
++   `gbls_sites_total` not increasing.
++2. **Active but non-binding**: `gbls_gauge_cv > 0` and non-zero `gbls_sw_delta_rel` with
++   counter increments at every routed task, yet any six P0/P3 signed deltas ≤ 0 or coverage
++   < 8/10 (P0) / < 16/20 (P3).
++3. **Wrong direction**: the balanced slow-Ca/confidence degrades retention or thin cells
++   relative to the C074/C076 base with active telemetry.
++4. **Harmful / crash**: non-finite statistics or exceptions (all sites fail closed to parent
++   arithmetic via `flag_enabled` and are covered by getattr/text guards).
++
++## 8. Experimental plan (Controller-owned)
++
++- 10ep seed0 screen (P0/P3) → 30ep seed0 confirmation → 200ep seeds [0,1] only if passed;
++  `v3_strict`: six signed deltas > 0 and terminal coverage ≥ 8/10, ≥ 16/20; single-seed
++  evidence labelled `single_seed`.
++- Read first: per-stage `h6_c082_gbls` records (`gbls_gauge_cv`, `gbls_sw_delta_rel`,
++  `gbls_sites_total`, `gbls_conf_site_calls`, `gbls_slow_ca_site_calls`); then C015-style
++  support-confidence counters (support_conf_mean/min/max) and per-task diag/terminal deltas.
++- Stop rule: on any failed gate record as failed candidate; no Worker-side changes.
+diff --git a/research/h6_autoresearch/variants/C082/scientific_fields.json b/research/h6_autoresearch/variants/C082/scientific_fields.json
+new file mode 100644
+index 00000000..414a3654
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C082/scientific_fields.json
+@@ -0,0 +1,31 @@
++{
++  "scientific_hypothesis": "The boundary transport re-estimates each stored old-class covariance from the mapped QMC cloud at every hop, so the covariance trace follows the local Jacobian of A_g (~1.09-1.10x per LEBT hop) and a class born at task s reaches task t with a covariance gauge ~1.1^(t-s) (up to ~4x at t=15 on P3). The readout is gauge-free (norm_cov normalises each class by its own diagonal), but the ACTIVE cross-class covariance averages of the LEBT/APG state are not: the slow-Ca mean covariance Sig = mean_c covs_raw_c (which drives C_slow, the consolidation/overlap profiles and hence M_A, M_D, P_A, P_D, W_cyc) and the within-class term w_j = mean_c q_j^T Sigma_c q_j of the APG support confidence (which drives pold_w and the free-gain channel). Weighting by the un-normalised traces lets the oldest classes dominate these averages as boundaries accumulate. Replacing each class covariance by its unit-mean-diagonal shape Sigma~_c = Sigma_c/(tr(Sigma_c)/S) inside those two averages removes the age bias without any new parameter, leaving stored state, masks' definitions, losses and readout untouched.",
++  "mechanism_design": "New module src/approach/h6_c082_gbls.py: flag_enabled(cfg) (H6InvariantConfig.use_gauge_balanced_lebt_stats, True on H6-AR only; GLIA_H6_GBLS=0 kill switch), gauge_normalize_covs (per-class mean diagonal -> 1, trace -> S), gauge_balanced_mean_cov, gauge_cv / sw_relative_change / subspace_overlap (telemetry). Wiring: (1) lebt_controller.LEBTController.build replaces Sig = appr.covs_raw[:n_old].mean(0) with h6_c082_gbls.gauge_balanced_mean_cov(appr.covs_raw[:n_old]) when the flag is on (counter _gbls_sig_applied), so C_slow and every derived profile (ca/ov -> M_A/M_D/P_A/P_D/W_cyc) sees class-balanced covariances; (2) h6_invariant_ops.apg_support_confidence gains an optional gauge_normalize=False argument that normalises cov_sym per class before the within-class einsum (default keeps parent arithmetic bit-for-bit); bicyc_lebt_apg._install_apg_support_prior passes gauge_normalize=flag and counts _g082_conf_calls; post_train_process emits one h6_c082_gbls record per stage via _apg_emit (gbls_active, gbls_classes, gbls_gauge_cv, gbls_sw_delta_rel, gbls_conf_site_calls, gbls_slow_ca_site_calls, gbls_sites_total). Deliberately excluded: amap_separability_loss sw (a scalar mean of traces where per-class normalisation is a no-op), the H6-AR active basis (class-centre scatter, covariance-free) and the whitened_centers_fisher_basis helper (not on the active H6-AR build path).",
++  "mathematical_derivation": "Let Sigma_c (c=1..C) be stored covariances with gauge g_c = tr(Sigma_c)/S > 0 and shape Sigma~_c = Sigma_c/g_c. Raw cross-class average: mean_c Sigma_c = mean_c g_c Sigma~_c, i.e. class c weighs g_c / (sum_l g_l / C) times the uniform weight. GBLS: mean_c Sigma~_c = mean_c Sigma_c/g_c (uniform weights, any per-class gauge removed exactly: mean_c (a_c Sigma_c)/(tr(a_c Sigma_c)/S) = mean_c Sigma_c/(tr(Sigma_c)/S) for any a_c > 0). (i) Slow Ca: Sig_n = Sig/tr(Sig) is invariant to a common gauge; under heterogeneous gauges Sig's direction is biased toward the largest-g_c classes, and v_old = diag(U_old^T C_slow U_old), v_new = diag(U_new^T C_slow U_new) (C_slow = 0.5 C_slow + 0.5 Sig_n) inherit that bias; consolidation thresholds the relative energy profile, so ca/ov and M_A/M_D shift with it. (ii) Support confidence: c_j = b_j/(b_j + w_j + 1e-8) with b_j = mean_c(q_j^T(mu_c-mu_bar))^2 (gauge-free) and w_j = mean_c q_j^T Sigma_c q_j; raw w_j = mean_c g_c (q_j^T Sigma~_c q_j), balanced w_j^bal = mean_c q_j^T Sigma~_c q_j. For a common gauge g the slow-Ca path is invariant while w_j = g w_j^0 and c_j = b_j/(b_j + g w_j^0); GBLS uses w_j^0. (iii) No-op criterion: Sigma~_c = Sigma_c (up to a common scalar) iff all g_c are equal. (iv) Per-class gauge normalisation of a scalar mean of traces is a no-op: mean_c tr(Sigma_c/g_c)/... = mean_c tr(Sigma~_c) after removing g_c equals the mean of unit traces; so amap_separability_loss is left untouched. (v) No new parameter, no data, no labels, no task index.",
++  "predicted_effects": {
++    "P0": "P0 has 5 LEBT-active boundaries, so the per-class gauge spread is modest (oldest classes ~1.1^5 ~ 1.6x newborn) and the expected effect is a small class-balancing of the routing masks and support confidence: late/task-5..9 protection patterns track class shapes rather than the oldest classes' inflated traces; stabilise P0 mid/late retention cells without hurting early ones; six P0/P3 signed deltas positive and coverage >= 8/10.",
++    "P3": "P3 has 15 LEBT-active boundaries and the gauge spread reaches ~4x, so the slow-Ca direction and the support-confidence within term are most biased here; balancing them should make the consolidation/overlap profiles and pold_w reflect the actual shapes and reduce late-chain mask misallocation (P3 t10..t19, the region that fails coverage at 200ep); coverage >= 16/20.",
++    "long_horizon": "The gauge spread grows with the number of boundaries and with the per-task transport magnitude (larger A_g Jacobian at 200ep than at 10ep), while the gauge-normalised statistics are exact at any scale; the mechanism is epoch- and budget-independent (no schedule), so its effect does not decay with horizon and is most relevant where the gauge heterogeneity is largest (30ep/200ep)."
++  },
++  "falsification_conditions": [
++    "Inert: gbls_gauge_cv ~ 0 at stage ends (all class covariances share a gauge), or gbls_sw_delta_rel ~ 0 on every boundary (balanced mean equals raw mean), or gbls_sites_total stagnant (flag/wiring inactive).",
++    "Active but non-binding: verified gbls_gauge_cv > 0, gbls_sw_delta_rel > 0 and gbls_sites_total growing on every routed task, yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).",
++    "Wrong direction: the balanced slow-Ca/confidence degrades retention or thin cells vs the C074/C076 base with active telemetry (age-weighting was load-bearing).",
++    "Harmful: consistent coverage drop or thin-cell regression (P0 t1/t3/t5, P3 t1/t2) with active telemetry."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Boundary transport inflates each stored class covariance trace by the local Jacobian of A_g (~1.1x per hop), so older classes carry larger covariance gauges; the active cross-class covariance averages of the LEBT/APG state (slow-Ca mean covariance Sig driving C_slow/masks, and the within-class term w_j of the APG support confidence) are therefore dominated by the oldest classes. Normalising each class covariance to unit mean diagonal inside those two averages removes the age bias exactly with no new parameter.",
++    "falsifier": "gbls_gauge_cv ~ 0 or gbls_sw_delta_rel ~ 0 on every boundary or gbls_sites_total not increasing (inert); or verified active telemetry (gauge_cv > 0, sw_delta_rel > 0, sites_total > 0) yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or systematic retention/thin-cell regression vs the C074/C076 base.",
++    "activation_counts": ["lebt", "apg", "gbls_sites_total"],
++    "effect_counters": ["gbls_gauge_cv", "gbls_sw_delta_rel", "gbls_conf_site_calls", "gbls_slow_ca_site_calls"]
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "Per-hop covariance-trace dilation of the boundary transport (~1.09-1.10x per LEBT hop) makes the gauge of stored old-class covariances heterogeneous and increasing with class age; the active cross-class covariance averages of the LEBT/APG state (slow-Ca Sig = mean_c covs_raw, APG support confidence within term w_j = mean_c q_j^T Sigma_c q_j) weight classes by that un-normalised trace, so as boundaries accumulate the routing geometry (C_slow mask profiles, support confidence / pold_w) is dominated by the oldest classes rather than by a class-balanced view of stored shapes.",
++    "core_hypothesis": "Gauge-fixing each stored covariance to unit mean diagonal inside those two cross-class averages (Sigma~_c = Sigma_c/(tr(Sigma_c)/S)) removes the age bias exactly and parameter-free; the slow-Ca direction and the support confidence then reflect the stored class shapes uniformly, restoring class-balanced LEBT mask profiles and APG protection weights across protocols and horizons.",
++    "intervened_mechanism": "LEBT/APG state sufficient statistics: lebt_controller.LEBTController.build Sig (slow-Ca mean covariance from covs_raw[:n_old]) and h6_invariant_ops.apg_support_confidence within term via a gauge_normalize flag passed from bicyc_lebt_apg._install_apg_support_prior; new module h6_c082_gbls.py + H6InvariantConfig flag use_gauge_balanced_lebt_stats (H6-AR only); per-stage h6_c082_gbls telemetry via _apg_emit. Stored means/covs/covs_raw, readout, masks' definitions, losses and optimizer untouched.",
++    "key_math_change": "mean_c Sigma_c -> mean_c Sigma_c/(tr(Sigma_c)/S) in the slow-Ca Sig (and w_j = mean_c q_j^T Sigma_c q_j -> mean_c q_j^T [Sigma_j/tr(Sigma_j)*S] q_j in the support confidence): per-class trace gauge removed before cross-class averaging; exact no-op when all gauges are equal; invariance to arbitrary per-class positive gauges of the inputs; no new parameter.",
++    "expected_path": "Class-balanced slow-Ca covariance -> consolidation/overlap profiles and thus M_A/M_D/P_A/P_D reflect stored class shapes rather than the oldest classes' inflated traces; class-balanced support confidence -> pold_w no longer over-protects directions selected by old-class covariance inflation; expected small lift of mid/late retention cells and coverage, largest on P3 (15 LEBT boundaries) and at 30ep/200ep.",
++    "falsifying_prediction": "gbls_gauge_cv ~ 0 or gbls_sw_delta_rel ~ 0 on every boundary or gbls_sites_total not increasing (inert); or verified active telemetry yet any of the six P0/P3 10ep/30ep signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or systematic retention/thin-cell regression vs the C074/C076 base.",
++    "verification_result": "Engineering verified in this session: local AST ok; local CPU tests tests/test_h6_c082_gbls.py 9/9 OK (gauge normalisation exact/invariant, active-build-basis gauge-free, support confidence equivalence + parent default identity, _install_apg_support_prior flag-on/off integration, stats helpers, source wiring); local related regression 53 tests OK; server CPU independent-copy verification recorded in _evidence_evolve_C081_01_fab96388/server_test_C082_*.json. Formal 10ep/30ep/200ep Controller experiments pending."
++  }
++}
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..a985587b 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c082_gbls
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -272,7 +273,15 @@ class Appr(LEBTAppr, APGAppr):
+             self._h6_apg_pold_weights = None
+             _apg.set_support_prior(None, None)
+             return
+-        _conf = apg_support_confidence(self.means, self.covs, self._apg_old_q)
++        # C082 GBLS: when the gauge-balanced sufficient-statistics flag is on,
++        # the per-class covariance gauge is removed before the cross-class
++        # within-term average, so a class's weight in the support confidence
++        # does not grow with its transport age.  Off -> parent arithmetic.
++        _gbls_on = h6_c082_gbls.flag_enabled(getattr(_hooks, "cfg", None))
++        _conf = apg_support_confidence(self.means, self.covs, self._apg_old_q,
++                                       gauge_normalize=_gbls_on)
++        if _gbls_on:
++            self._g082_conf_calls = int(getattr(self, "_g082_conf_calls", 0)) + 1
+         if _conf.numel() != int(self._apg_old_q.shape[1]):
+             raise RuntimeError(
+                 "C014 support confidence unavailable: "
+@@ -455,6 +464,47 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C082 GBLS: per-stage gauge-balance telemetry ----
++        # Emits the per-class covariance gauge spread, the relative change of
++        # the cross-class mean covariance under the gauge fix, and per-site
++        # call counts.  Read-only; the statistics themselves are computed inside
++        # h6_invariant_ops / lebt_controller when the flag is on.
++        _gbls_hooks = getattr(self, "_h6_hooks", None)
++        _gbls_cfg = getattr(_gbls_hooks, "cfg", None) if _gbls_hooks is not None else None
++        if h6_c082_gbls.flag_enabled(_gbls_cfg):
++            try:
++                _gbls_means = getattr(self, "means", None)
++                _gbls_raw = getattr(self, "covs_raw", None)
++                _gbls_n = 0
++                if _gbls_means is not None and _gbls_raw is not None:
++                    _gbls_n = int(min(_gbls_means.shape[0], int(_gbls_raw.shape[0])))
++                _gbls_cv = 0.0
++                _gbls_dsw = 0.0
++                if _gbls_n >= 1:
++                    _gbls_covs = _gbls_raw[:_gbls_n]
++                    _gbls_cv = h6_c082_gbls.gauge_cv(_gbls_covs)
++                    _gbls_dsw = h6_c082_gbls.sw_relative_change(_gbls_covs)
++                _gbls_conf_n = int(getattr(self, "_g082_conf_calls", 0))
++                _gbls_sig_n = int(getattr(getattr(self, "_lebt", None),
++                                          "_gbls_sig_applied", 0))
++                _gbls_rec = {
++                    "event": "h6_c082_gbls",
++                    "phase": "task_end",
++                    "task": int(t),
++                    "gbls_active": 1,
++                    "gbls_classes": int(_gbls_n),
++                    "gbls_gauge_cv": float(_gbls_cv),
++                    "gbls_sw_delta_rel": float(_gbls_dsw),
++                    "gbls_conf_site_calls": _gbls_conf_n,
++                    "gbls_slow_ca_site_calls": _gbls_sig_n,
++                    "gbls_sites_total": int(_gbls_conf_n + _gbls_sig_n),
++                }
++                self._apg_emit(_gbls_rec)
++                print(f"[c082-gbls] task {int(t)} classes={_gbls_n} "
++                      f"gauge_cv={_gbls_cv:.4g} sw_delta_rel={_gbls_dsw:.4g} "
++                      f"sites={_gbls_rec['gbls_sites_total']}", flush=True)
++            except Exception as _gbls_tele:   # telemetry must never break a run
++                print(f"[c082-gbls] telemetry skipped: {_gbls_tele!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..585b9c3d 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_gauge_balanced_lebt_stats=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c082_gbls.py b/src/approach/h6_c082_gbls.py
+new file mode 100644
+index 00000000..993fe42b
+--- /dev/null
++++ b/src/approach/h6_c082_gbls.py
+@@ -0,0 +1,145 @@
++# -*- coding: utf-8 -*-
++"""C082 GBLS — gauge-balanced LEBT sufficient statistics.
++
++Scientific object
++-----------------
++Every LEBT-active boundary pushes each stored old-class Gaussian through the
++boundary map ``A_g`` and re-estimates its moments from the mapped QMC cloud::
++
++    mu_c' = mean(A_g(X_c)),   Sigma_c' = Cov(A_g(X_c)),   X_c = mu_c + Z L_c^T .
++
++The stored covariance trace is therefore re-scaled by the local Jacobian of
++``A_g`` at every hop (measured ~1.09-1.10x per LEBT hop, C069 archive).  A
++class born at task ``s`` has been transported ``t - s`` times, so at task ``t``
++the stored old-class covariances carry a **heterogeneous gauge**::
++
++    Sigma_c  ~  g_c * Sigma_c^0 ,    g_c ~ (1.1)^(t - s_c)   (up to ~4x at t=15 on P3)
++
++The readout itself is gauge-free (``norm_cov`` divides each covariance by its
++own diagonal), so this drift is invisible there.  But every active LEBT/APG
++statistic that averages covariances *across classes* uses the raw stored
++matrices:
++
++  1. ``lebt_controller.build``: ``Sig = mean_c covs_raw_c`` -> trace-normalised
++     ``Sig_n`` -> the slow Ca operator ``C_slow`` (EMA with tau=0.5).  Every
++     LEBT mask is a function of C_slow: ``v_old = diag(U_old^T C_slow U_old)``
++     and ``v_new = diag(U_new^T C_slow U_new)`` drive the consolidation /
++     overlap profiles ``ca_*`` / ``ov_*`` and therefore ``M_A``, ``M_D``,
++     ``P_A``, ``P_D`` and the cycle weights ``W_cyc``.
++  2. ``apg_support_confidence``: ``w_j = mean_c q_j^T Sigma_c q_j`` (the
++     within-class term of the per-direction support confidence, computed on
++     ``self.covs``).  It drives the APG support prior (free-gain channel) and
++     the calibrated old-class protection weights ``pold_w`` (C015).
++
++A class whose gauge grew by ~4x contributes ~4x the weight of a newborn class
++to each of these cross-class averages.  As boundaries accumulate the routing
++geometry is therefore dominated by the oldest classes' (inflated) covariance
++structure rather than by a class-balanced view of stored memory.
++
++Scope note (source fact, verified on the base tree): the H6-AR active build
++path calls ``build_full_discriminative_basis(centres, covs=...)`` with
++``grad_z=None``, which falls to the class-centre scatter ``zc^T zc / B`` and
++does NOT invoke ``whitened_centers_fisher_basis`` (that helper is only reached
++through ``extract_subspace_and_weights``).  GBLS therefore targets exactly the
++two active cross-class covariance averages above and makes no claim about a
++whitening-matrix site.
++
++Mechanism
++---------
++Gauge-fix the sufficient statistics: inside those cross-class averages, use
++each class's **shape** covariance with its mean diagonal normalised to one::
++
++    Sigma~_c = Sigma_c / (tr(Sigma_c) / S)     (trace(Sigma~_c) = S)
++
++The map is exact and parameter-free:
++
++  * if all classes share the same gauge (tr Sigma_c / S = const), Sigma~_c
++    equals Sigma_c up to that common scalar and the downstream quantities are
++    unchanged (a common rescaling of every covariance only rescales the
++    trace-normalised Sig_n / C_slow and the confidence ratio
++    c_j = b_j / (b_j + w_j) is invariant);
++  * if gauges differ, the cross-class weighting becomes uniform by
++    construction: no class's influence grows with its age (number of hops);
++  * the raw stored state (means, covs, covs_raw) is NOT modified; the readout
++    is NOT modified; the mask definitions are NOT modified -- only the inputs
++    of the two cross-class covariance averages named above.
++
++Scalar averages of the trace (e.g. ``amap_separability_loss``'s sw = mean_c
++tr(Sigma_c)) are deliberately left untouched: normalising each class before
++averaging a scalar leaves the mean of the normalised traces equal to the mean
++trace (a no-op), so there is nothing to balance there.
++
++Telemetry counters emitted per stage as an ``h6_c082_gbls`` record:
++``gbls_active``, ``gbls_classes``, ``gbls_gauge_cv`` (coefficient of variation
++of per-class mean diagonal at stage end), ``gbls_sw_delta_rel`` (relative
++Frobenius change between the gauge-balanced and raw mean covariance), and the
++per-site call counts (``gbls_conf_site_calls``, ``gbls_slow_ca_site_calls``,
++``gbls_sites_total``).
++"""
++from __future__ import annotations
++
++import os
++
++import torch
++
++ENV_FLAG = "GLIA_H6_GBLS"
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the GBLS flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_gauge_balanced_lebt_stats", False))
++
++
++def gauge_normalize_covs(covs: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
++    """Return ``covs`` with each class's mean diagonal rescaled to 1.
++
++    ``covs`` is ``(C, S, S)``; the output has the same shape, float32 dtype and
++    device, with ``tr(Sigma~_c) = S`` for every class (per-class scalar gauge
++    only, shape/correlation structure preserved exactly).
++    """
++    if not torch.is_tensor(covs) or covs.ndim != 3 or covs.shape[1] != covs.shape[2]:
++        raise ValueError(f"covs must be (C, S, S), got {tuple(getattr(covs, 'shape', ()))}")
++    x = covs.detach().float()
++    mean_diag = torch.diagonal(x, dim1=-2, dim2=-1).mean(dim=-1).clamp_min(float(eps))
++    return x / mean_diag[:, None, None]
++
++
++def gauge_balanced_mean_cov(covs: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
++    """Class-balanced mean covariance ``mean_c Sigma_c / (tr Sigma_c / S)``."""
++    return gauge_normalize_covs(covs, eps=eps).mean(dim=0)
++
++
++@torch.no_grad()
++def gauge_cv(covs: torch.Tensor) -> float:
++    """Coefficient of variation of per-class mean-diagonal covariance scale."""
++    if not torch.is_tensor(covs) or covs.ndim != 3 or covs.shape[0] < 2:
++        return 0.0
++    m = torch.diagonal(covs.detach().float(), dim1=-2, dim2=-1).mean(dim=-1).clamp_min(1e-12)
++    return float(m.std(unbiased=False) / m.mean())
++
++
++@torch.no_grad()
++def sw_relative_change(covs: torch.Tensor, eps: float = 1e-12) -> float:
++    """Relative Frobenius change between gauge-balanced and raw mean covariance."""
++    if not torch.is_tensor(covs) or covs.ndim != 3 or covs.shape[0] < 1:
++        return 0.0
++    x = covs.detach().float()
++    raw = x.mean(dim=0)
++    bal = gauge_normalize_covs(x, eps=eps).mean(dim=0)
++    return float((bal - raw).norm() / raw.norm().clamp_min(1e-12))
++
++
++@torch.no_grad()
++def subspace_overlap(U_a: torch.Tensor, U_b: torch.Tensor, rank: int) -> float:
++    """Mean squared cosine between the top-``rank`` column subspaces (telemetry)."""
++    if U_a is None or U_b is None:
++        return 0.0
++    r = int(max(1, min(int(rank), U_a.shape[1], U_b.shape[1])))
++    a = U_a[:, :r].detach().float()
++    b = U_b[:, :r].detach().float()
++    a = a / a.norm(dim=0, keepdim=True).clamp_min(1e-12)
++    b = b / b.norm(dim=0, keepdim=True).clamp_min(1e-12)
++    c = a.t() @ b
++    return float((c * c).sum() / float(r))
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..b7599ef4 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -23,6 +23,11 @@ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+ 
++try:  # C082 GBLS gauge-balanced sufficient statistics helper
++    from . import h6_c082_gbls
++except ImportError:  # pragma: no cover - direct module import fallback
++    import h6_c082_gbls
++
+ 
+ @dataclass
+ class H6InvariantConfig:
+@@ -156,12 +161,22 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C082 GBLS: gauge-balance the cross-class covariance sufficient statistics
++    # used by the LEBT/APG state (whitened Fisher S_w, APG support confidence
++    # within term, slow-Ca mean covariance) by normalising each class's
++    # covariance to unit mean diagonal before averaging.  Removes the
++    # per-hop covariance-trace gauge drift (older classes inflated ~1.1^hops)
++    # so class influence no longer grows with class age.  State statistics
++    # only; raw stored means/covs/covs_raw and the readout are untouched.
++    # Appended last to preserve positional dataclass layout.
++    use_gauge_balanced_lebt_stats: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+ # ==============================================================================
+ 
+-def apg_support_confidence(old_means, old_covs, basis):
++def apg_support_confidence(old_means, old_covs, basis, gauge_normalize=False):
+     """Per-direction Fisher confidence of stored old-class support.
+ 
+     ``basis`` has orthonormal columns q_j.  With stored old-class means mu_c
+@@ -178,6 +193,10 @@ def apg_support_confidence(old_means, old_covs, basis):
+     1 (well determined, should stay protected); a direction dominated by
+     spread gets c_j near 0 (released).  Degenerate or non-finite inputs return
+     an empty tensor so callers can fail closed.
++
++    ``gauge_normalize`` (C082 GBLS): normalise each class's covariance to unit
++    mean diagonal before the cross-class ``w_j`` average, so a class's weight
++    in the within-class term does not grow with its transport age.
+     """
+     with torch.no_grad():
+         om = torch.as_tensor(old_means, dtype=torch.float32)
+@@ -196,6 +215,8 @@ def apg_support_confidence(old_means, old_covs, basis):
+         centered = om - om.mean(dim=0, keepdim=True)
+         between = ((centered @ q) ** 2).mean(dim=0)
+         cov_sym = 0.5 * (oc + oc.transpose(-1, -2))
++        if bool(gauge_normalize):
++            cov_sym = h6_c082_gbls.gauge_normalize_covs(cov_sym)
+         within_all = torch.einsum("sa,cst,ta->ca", q, cov_sym, q)
+         within = within_all.mean(dim=0).clamp_min(0.0)
+         conf = between / (between + within + 1e-8)
+diff --git a/src/approach/lebt_controller.py b/src/approach/lebt_controller.py
+index 7a33d0c7..e46776ea 100644
+--- a/src/approach/lebt_controller.py
++++ b/src/approach/lebt_controller.py
+@@ -25,6 +25,10 @@ import torch
+ import torch.nn.functional as F
+ 
+ from .glial_mask import build_from_env as _build_glial
++try:  # C082 GBLS gauge-balanced sufficient statistics helper
++    from . import h6_c082_gbls
++except ImportError:  # pragma: no cover - direct module import fallback
++    import h6_c082_gbls
+ 
+ 
+ # =============================================================================
+@@ -791,7 +795,16 @@ class LEBTController(torch.nn.Module):
+         if t == 0 or n_old == 0 or appr.covs_raw is None or appr.covs_raw.shape[0] < n_old:
+             return False
+         # --- old-space structure from stored engrams (exemplar-free) ---
+-        Sig = appr.covs_raw[:n_old].mean(0)
++        # C082 GBLS: when enabled, average the per-class covariance *shapes*
++        # (each class's covariance normalised to unit mean diagonal) so the
++        # slow-Ca direction profile is not dominated by classes whose stored
++        # covariance gauge has been inflated by more boundary transports.
++        _gbls_cfg = getattr(getattr(appr, "_h6_hooks", None), "cfg", None)
++        if h6_c082_gbls.flag_enabled(_gbls_cfg):
++            Sig = h6_c082_gbls.gauge_balanced_mean_cov(appr.covs_raw[:n_old])
++            self._gbls_sig_applied = int(getattr(self, "_gbls_sig_applied", 0)) + 1
++        else:
++            Sig = appr.covs_raw[:n_old].mean(0)
+         Sig = 0.5 * (Sig + Sig.t())
+         Sig_n = Sig / torch.diagonal(Sig).clamp_min(1e-8).sum()
+         lam, U_old = torch.linalg.eigh(Sig_n)
+diff --git a/tests/test_h6_c082_gbls.py b/tests/test_h6_c082_gbls.py
+new file mode 100644
+index 00000000..ab3ddf33
+--- /dev/null
++++ b/tests/test_h6_c082_gbls.py
+@@ -0,0 +1,235 @@
++"""C082 GBLS: gauge-balanced LEBT sufficient statistics.
++
++CPU contract tests (no GPU, no training).  Covers:
++  V1  the flag exists only on the H6-AR H6InvariantConfig entry (default False
++      everywhere else) and honours the GLIA_H6_GBLS=0 environment override;
++  V2  gauge_normalize_covs rescales each class covariance to unit mean
++      diagonal (trace -> S) and is invariant to a common scalar rescaling;
++  V3  gauge_balanced_mean_cov equals the explicit mean of gauge-normalised
++      class covariances, and is invariant to per-class scalar gauges
++      (gauge_balanced_mean_cov(diag(c_c) . Sigma_c) == gauge_balanced_mean_cov(Sigma_c));
++  V4  the H6-AR active build basis (build_full_discriminative_basis with
++      whitened_centers_fisher and grad_z=None, i.e. the class-centre scatter)
++      is independent of covariances and therefore unchanged by the flag
++      (documents that the gauge flag does not touch the mean-only basis);
++  V5  apg_support_confidence(gauge_normalize=True) equals the explicit
++      confidence computed on gauge-normalised covariances, differs from the
++      raw confidence under heterogeneous gauges, and the default argument
++      keeps the parent arithmetic bit-for-bit; _install_apg_support_prior
++      passes the flag through and increments the site counter only when on;
++  V6  gauge_cv / sw_relative_change / subspace_overlap exact on constructed
++      inputs (zero for degenerate/empty inputs);
++  V7  source wiring: apg_support_confidence gates the within-term gauge fix;
++      lebt_controller.build uses gauge_balanced_mean_cov; bicyc_lebt_apg
++      passes gauge_normalize and emits the h6_c082_gbls record;
++      glia61/config.py enables the flag on H6-AR only.
++"""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c082_gbls as GBLS  # noqa: E402
++from approach.glia61.config import candidate_h6_config  # noqa: E402
++from approach.h6_invariant_ops import (  # noqa: E402
++    DiscriminativeSpectralRouter, H6InvariantConfig, apg_support_confidence,
++)
++
++
++def _rand_covs(C, S, seed, scales=None):
++    g = torch.Generator().manual_seed(int(seed))
++    out = []
++    for c in range(C):
++        a = torch.randn(S, S, generator=g)
++        cov = a @ a.T / S + 0.25 * torch.eye(S)
++        if scales is not None:
++            cov = cov * float(scales[c])
++        out.append(cov)
++    return torch.stack(out, 0)
++
++
++class TestC082GBLS(unittest.TestCase):
++    def test_config_flag_only_on_h6_ar(self):
++        self.assertFalse(bool(H6InvariantConfig().use_gauge_balanced_lebt_stats))
++        self.assertIsNone(candidate_h6_config("legacy"))
++        for cid in ["C001", "C015", "QMC-GC", "REF_PROBE"]:
++            cfg = candidate_h6_config(cid)
++            self.assertFalse(
++                bool(getattr(cfg, "use_gauge_balanced_lebt_stats", False)),
++                f"{cid} must not enable the C082 flag")
++        self.assertTrue(bool(candidate_h6_config("H6-AR").use_gauge_balanced_lebt_stats))
++
++    def test_flag_enabled_respects_env_override(self):
++        cfg = candidate_h6_config("H6-AR")
++        os.environ.pop(GBLS.ENV_FLAG, None)
++        self.assertTrue(GBLS.flag_enabled(cfg))
++        self.assertFalse(GBLS.flag_enabled(None))
++        os.environ[GBLS.ENV_FLAG] = "0"
++        try:
++            self.assertFalse(GBLS.flag_enabled(cfg))
++        finally:
++            os.environ.pop(GBLS.ENV_FLAG, None)
++
++    def test_gauge_normalize_covs_exact(self):
++        covs = _rand_covs(4, 5, seed=0, scales=[1.0, 2.0, 4.0, 0.5])
++        n = GBLS.gauge_normalize_covs(covs)
++        self.assertEqual(n.shape, covs.shape)
++        md = torch.diagonal(n, dim1=-2, dim2=-1).mean(dim=-1)
++        self.assertTrue(torch.allclose(md, torch.ones(4), atol=1e-5))
++        # common scalar rescaling is null
++        n2 = GBLS.gauge_normalize_covs(3.7 * covs)
++        self.assertTrue(torch.allclose(n, n2, atol=1e-5))
++        # per-class rescaling is null (each class is normalised on its own)
++        perm = torch.diagonal(covs, dim1=-2, dim2=-1).mean(dim=-1)
++        n3 = GBLS.gauge_normalize_covs(covs * perm[:, None, None])
++        self.assertTrue(torch.allclose(n, n3, atol=1e-5))
++        with self.assertRaises(ValueError):
++            GBLS.gauge_normalize_covs(torch.zeros(4, 5))
++
++    def test_gauge_balanced_mean_cov_exact_and_gauge_invariant(self):
++        covs = _rand_covs(3, 6, seed=1, scales=[1.0, 3.0, 9.0])
++        bal = GBLS.gauge_balanced_mean_cov(covs)
++        manual = GBLS.gauge_normalize_covs(covs).mean(0)
++        self.assertTrue(torch.allclose(bal, manual, atol=1e-6))
++        # invariant to arbitrary per-class gauges
++        gauges = torch.tensor([2.0, 0.3, 7.0])
++        covs2 = covs * gauges[:, None, None]
++        bal2 = GBLS.gauge_balanced_mean_cov(covs2)
++        self.assertTrue(torch.allclose(bal, bal2, atol=1e-5))
++        # raw mean is NOT gauge invariant
++        self.assertFalse(torch.allclose(covs.mean(0), covs2.mean(0), atol=1e-4))
++
++    def test_active_build_basis_is_covariance_gauge_free(self):
++        # Source fact: H6-AR's active build path calls
++        # build_full_discriminative_basis(centres, covs=...) with grad_z=None,
++        # which uses the class-centre scatter (means only).  The gauge flag
++        # must therefore not (and does not) alter that basis; the two active
++        # GBLS sites are the slow-Ca mean covariance and the APG support
++        # confidence within term.
++        C, S = 12, 16
++        g = torch.Generator().manual_seed(2)
++        centres = torch.randn(C, S, generator=g)
++        covs = _rand_covs(C, S, seed=3, scales=[1.0 + 0.5 * i for i in range(C)])
++        cfg_on = H6InvariantConfig(
++            spectral_basis_mode="whitened_centers_fisher", fisher_reg_rel=0.05,
++            fisher_cover=0.90, use_adaptive_rank=True, min_rank=2, max_rank=12,
++            use_soft_spectral_mask=True, use_gauge_balanced_lebt_stats=True)
++        cfg_off = H6InvariantConfig(
++            spectral_basis_mode="whitened_centers_fisher", fisher_reg_rel=0.05,
++            fisher_cover=0.90, use_adaptive_rank=True, min_rank=2, max_rank=12,
++            use_soft_spectral_mask=True, use_gauge_balanced_lebt_stats=False)
++        U_on, e_on = DiscriminativeSpectralRouter(cfg_on).build_full_discriminative_basis(
++            centres, covs=covs)
++        U_off, e_off = DiscriminativeSpectralRouter(cfg_off).build_full_discriminative_basis(
++            centres, covs=covs)
++        self.assertTrue(torch.allclose(U_on, U_off, atol=1e-6))
++        self.assertTrue(torch.allclose(e_on, e_off, atol=1e-7))
++        covs_g = covs * torch.tensor([2.0, 0.3, 7.0, 1.0] * 3)[:, None, None]
++        U_g, _ = DiscriminativeSpectralRouter(cfg_on).build_full_discriminative_basis(
++            centres, covs=covs_g)
++        self.assertTrue(torch.allclose(U_on, U_g, atol=1e-6))
++
++    def test_install_apg_support_prior_gauge_flag_on_vs_off(self):
++        import types
++        from approach.bicyc_lebt_apg import Appr
++
++        class _DummyAPG:
++            def __init__(self):
++                self.prior = None
++                self.refresh_count = 4
++
++            def set_support_prior(self, basis, confidence):
++                self.prior = (basis, confidence)
++
++        C, S = 4, 6
++        g = torch.Generator().manual_seed(11)
++        means = torch.randn(C, S, generator=g)
++        covs = _rand_covs(C, S, seed=12, scales=[1.0, 1.0, 8.0, 24.0])
++        basis = torch.randn(S, 3, generator=g)
++        outs = {}
++        for flag_on in (False, True):
++            obj = Appr.__new__(Appr)
++            obj._h6_hooks = types.SimpleNamespace(cfg=types.SimpleNamespace(
++                use_apg_support_refresh=True,
++                use_gauge_balanced_lebt_stats=flag_on))
++            obj._apg = _DummyAPG()
++            obj._h6_apg_support_install_attempts = 0
++            obj._h6_apg_support_install_events = 0
++            obj._apg_old_q = basis
++            obj.means = means
++            obj.covs = covs
++            obj._h6_apg_support_conf = None
++            obj._h6_apg_pold_weights = None
++            records = []
++            obj._apg_emit = records.append
++            obj._install_apg_support_prior(1)
++            outs[flag_on] = {
++                "conf": obj._h6_apg_support_conf.copy(),
++                "pold": obj._h6_apg_pold_weights.copy(),
++                "calls": int(getattr(obj, "_g082_conf_calls", 0)),
++            }
++        manual = apg_support_confidence(means, GBLS.gauge_normalize_covs(covs), basis)
++        self.assertTrue(torch.allclose(torch.from_numpy(outs[True]["conf"]),
++                                       manual.detach().double(), atol=1e-6))
++        self.assertEqual(outs[False]["calls"], 0)
++        self.assertEqual(outs[True]["calls"], 1)
++        self.assertFalse(torch.allclose(torch.from_numpy(outs[False]["conf"]).float(),
++                                        torch.from_numpy(outs[True]["conf"]).float(),
++                                        atol=1e-4))
++
++    def test_apg_support_confidence_gauge_balanced(self):
++        C, S = 3, 5
++        g = torch.Generator().manual_seed(4)
++        means = torch.randn(C, S, generator=g)
++        covs = _rand_covs(C, S, seed=5, scales=[1.0, 1.0, 25.0])
++        basis = torch.randn(S, 3, generator=g)
++        raw = apg_support_confidence(means, covs, basis)
++        bal = apg_support_confidence(means, covs, basis, gauge_normalize=True)
++        manual = apg_support_confidence(means, GBLS.gauge_normalize_covs(covs), basis)
++        self.assertTrue(torch.allclose(bal, manual, atol=1e-6))
++        # default argument keeps the parent arithmetic bit-for-bit
++        self.assertTrue(torch.equal(raw, apg_support_confidence(means, covs, basis)))
++        # heterogeneous gauge actually changes the confidence
++        self.assertFalse(torch.allclose(raw, bal, atol=1e-4))
++
++    def test_stats_helpers_exact(self):
++        covs = torch.stack([
++            torch.eye(4) * 1.0,
++            torch.eye(4) * 2.0,
++            torch.eye(4) * 4.0,
++        ], 0)
++        m = torch.tensor([1.0, 2.0, 4.0])
++        cv = float(m.std(unbiased=False) / m.mean())
++        self.assertAlmostEqual(GBLS.gauge_cv(covs), cv, places=6)
++        self.assertEqual(GBLS.gauge_cv(torch.eye(4).unsqueeze(0)), 0.0)
++        same = torch.stack([torch.eye(4), torch.eye(4)], 0)
++        self.assertAlmostEqual(GBLS.sw_relative_change(same), 0.0, places=7)
++        self.assertGreaterEqual(GBLS.sw_relative_change(covs), 0.0)
++        self.assertAlmostEqual(GBLS.subspace_overlap(torch.eye(4), torch.eye(4), rank=2), 1.0, places=6)
++        self.assertEqual(GBLS.subspace_overlap(None, torch.eye(4), rank=2), 0.0)
++
++    def test_source_wiring(self):
++        ops = (ROOT / "src" / "approach" / "h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertIn("use_gauge_balanced_lebt_stats: bool = False", ops)
++        self.assertIn("gauge_normalize=False", ops)
++        self.assertIn("h6_c082_gbls.gauge_normalize_covs(cov_sym)", ops)
++        lc = (ROOT / "src" / "approach" / "lebt_controller.py").read_text(encoding="utf-8")
++        self.assertIn("h6_c082_gbls.flag_enabled", lc)
++        self.assertIn("h6_c082_gbls.gauge_balanced_mean_cov(appr.covs_raw[:n_old])", lc)
++        apg = (ROOT / "src" / "approach" / "bicyc_lebt_apg.py").read_text(encoding="utf-8")
++        self.assertIn("h6_c082_gbls.flag_enabled", apg)
++        self.assertIn("gauge_normalize=_gbls_on", apg)
++        self.assertIn('"event": "h6_c082_gbls"', apg)
++        cfg = (ROOT / "src" / "approach" / "glia61" / "config.py").read_text(encoding="utf-8")
++        self.assertIn("use_gauge_balanced_lebt_stats=True", cfg)
++        self.assertIn("import h6_c082_gbls", lc)
++
++
++if __name__ == "__main__":
++    unittest.main()

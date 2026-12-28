@@ -1,0 +1,8 @@
+candidate_id: C088
+candidate_sha: a4b587fe0cd03a560d81552646ae7ed53e066980
+base_sha: c69709aca12b066af23ba6fd38bd49dfc79976d6
+branch: ar/C088-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C088-10ep
+Full code tree archive: C088_code_and_docs.tar.gz
+Exact diff vs own base: C088_vs_base_c69709ac.patch
+Scientific-only diff (src/approach + tests + research/h6_autoresearch): C088_scientific_only.patch

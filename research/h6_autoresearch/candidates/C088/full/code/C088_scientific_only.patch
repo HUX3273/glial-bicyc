@@ -1,0 +1,988 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C088-impl.md b/research/h6_autoresearch/candidate_cards/C088-impl.md
+new file mode 100644
+index 00000000..b2c60fb2
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C088-impl.md
+@@ -0,0 +1,27 @@
++# C088 — implementation card (restored)
++
++- cid: C088
++- base: `88007b19c3d77a833a103943b4a4f2957fcf5396` (fixed identity pins)
++- restored_from: `candidate_C087_01_f9fd79c0.output.json` + r2-verified impl_snapshot
++
++## Core hypothesis
++H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by a metric misalignment between the CE feature gradient and the canonical readout geometry: the CE head is affine on the raw 64-D feature so its gradient lives in the raw Euclidean metric, whereas the canonical readout is a unit-sphere Mahalanobis discriminant with per-class precision matrices; directions with large current-task within-class variance receive the same gradient weight as low-variance discriminative directions even though the readout down-weights them. C076 records within-class scatter growth far exceeding between-class growth and a feature-norm drift (12.5 -> ~32). Whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root, composed after the unchanged parent APG operator P (C = M~ P with M~ = S (S_W + rho m I)^(-1/2) / tr(...), rho = 0.1), aligns the acquisition update with the discriminative geometry of the current task and improves immediate acquisition without touching old-class protection, KD, LEBT transport, Gaussian state, readout or hyper-parameters.
++
++## Mathematical derivation
++Windowed current-task sufficient statistics: per class c, count n_c, sum s_c = sum z_i, second moment Q_c = sum z_i z_i^T, mu_c = s_c/n_c; S_W = sum_c (Q_c - n_c mu_c mu_c^T) (PSD, S x S), m = tr(S_W)/S, eps = rho m with fixed rho = 0.1, A = S_W + eps I = V diag(a) V^T (a_j >= eps), M = A^{-1/2} = V diag(a_j^{-1/2}) V^T, M~ = S M / tr(M) (tr(M~) = S, mean eigenvalue 1). With the parent effective APG operator P (symmetric PSD, from _current_operator) the routed operator is C = M~ P (not symmetrised); GradientPrecondition.backward (grad_output @ C^T, row convention) maps the CE feature gradient g to the column gradient M~ P g. Properties: scale invariance (z -> a z scales S_W, m, eps by a^2, M by a^{-1}, leaves M~ and C unchanged); isotropic limit S_W = c I gives M~ = I and C = P exactly; gain bounds from A in [eps, lambda_max(S_W)+eps] give gain_max/gain_min <= sqrt((lambda_max+eps)/eps) with no clamp; tr(M~) = S preserves mean gain; causality (C read before the forward pass, S_W updated after from detached features). Observables: aqw_aniso = lambda_max(A)/m, aqw_gain_min/max, aqw_mean_abs_log_gain, cos_before = cos(g, P g) vs cos_after = cos(g, M~ P g), norm ratios before/after.
++
++## Mechanism design
++New module src/approach/h6_c088_aqw.py: flag_enabled (H6InvariantConfig.use_acquisition_metric_whitening, True on H6-AR only, env kill switch GLIA_H6_AQW=0), within_scatter_from_stats (S_W = sum_c (Q_c - n_c mu_c mu_c^T) from windowed per-class counts/sums/second moments), whitening_operator (A = S_W + rho * (tr(S_W)/S) I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S, eigen-gain statistics), compose_operator (C = M~ P, parent P unchanged, M=None returns P), grad_probe_stats (cos_before/cos_after and norm ratios of the routed CE gradient), OnlineWithinClassTracker (window of 10 optimizer steps, install and reset, degenerate window keeps previous M), maybe_attach_grad_probe (read-only hook on the routed CE feature tensor using parent and composed operators). Wiring: appended-last H6InvariantConfig flag; glia61/config.py enables it on the H6-AR entry only; bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and the existing APG gate is open; bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affecting only the next batch's operator) and attaches the gradient hook when routing happened (handle removed in the existing finally); bicyc_lebt_apg.post_train_process emits one h6_c088_aqw telemetry record per task via _apg_emit. KD, LEBT transport, QMC state, prototypes, readout and all hyper-parameters are untouched; no gradient projection; GBLS not merged (C082/C085 failed 30ep).
++
++## Implementation summary
++Implemented AQW (acquisition-metric whitening of the CE feature gradient): new src/approach/h6_c088_aqw.py (within_scatter_from_stats; whitening_operator: A = S_W + 0.1 tr(S_W)/S I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S and eigen-gain statistics; compose_operator: C = M~ P with parent P unchanged; grad_probe_stats; OnlineWithinClassTracker with every=10 step window install and reset; maybe_attach_grad_probe). Wiring: appended-last H6InvariantConfig flag use_acquisition_metric_whitening (default False, True on H6-AR only, env kill switch GLIA_H6_AQW=0); bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and _apg_gate_open(t); bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affects only the next batch's operator) and attaches the read-only gradient probe hook when routing happened (removed in the existing finally); bicyc_lebt_apg.post_train_process emits the h6_c088_aqw telemetry record. KD, LEBT transport, QMC state, prototypes, readout and hyper-parameters are untouched; no gradient projection; no GBLS merged.
++
++## Falsification conditions
++- Inert: aqw_installs == 0 on all APG-active tasks, or aqw_aniso ~ 1 / aqw_mean_abs_log_gain ~ 0 on every task (current-task within-class covariance is isotropic so M~ = I and C = P exactly).
++- Active but non-binding: verified active telemetry (installs > 0, aniso > 1, mean_abs_log_gain > 0, cos_before != cos_after) yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).
++- Wrong-direction cohort effect: per-task diagonal acquisition deltas on LEBT-era tasks (P0 t6..t9, P3 t6..t19, P3 T11..T19 at 200ep) do not improve relative to the C074 parent, or the thin cells (P0 t5/t9, P3 t8/t13/t14/t19) regress, documented with per-stage h6_c088_aqw telemetry.
++- Harmful: consistent regression of the six canonical deltas or coverage relative to the C074 parent profile with active telemetry.
++- If only terminal readout metrics improve while diagonal acquisition does not, the C076 core problem is not solved and the hypothesis is not supported for its stated purpose.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by a metric misalignment between the CE feature gradient and the canonical readout geometry: the CE head is affine on the raw 64-D feature so its gradient lives in the raw Euclidean metric, whereas the canonical readout is a unit-sphere Mahalanobis discriminant with per-class precision matrices; directions with large current-task within-class variance receive the same gradient weight as low-variance discriminative directions even though the readout down-weights them. C076 records within-class scatter growth far exceeding between-class growth and a feature-norm drift (12.5 -> ~32). Whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root, composed after the unchanged parent APG operator P (C = M~ P with M~ = S (S_W + rho m I)^(-1/2) / tr(...), rho = 0.1), aligns the acquisition update with the discriminative geometry of the current task and improves immediate acquisition without touching old-class protection, KD, LEBT transport, Gaussian state, readout or hyper-parameters.", "falsifier": "aqw_installs == 0 or aqw_aniso ~ 1 or aqw_mean_abs_log_gain ~ 0 on all APG-active tasks (inert), or verified active telemetry yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or per-task diagonal acquisition deltas on LEBT-era tasks fail to improve with active telemetry.", "activation_counts": ["apg", "lebt"], "effect_counters": {}} -->
++
+diff --git a/research/h6_autoresearch/variants/C088/research_evidence.md b/research/h6_autoresearch/variants/C088/research_evidence.md
+new file mode 100644
+index 00000000..d3744119
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C088/research_evidence.md
+@@ -0,0 +1,9 @@
++# C088 — evidence
++
++Manual research round MR-20261227T235453Z-24fece (binding) + dual-candidate task contract. C088 is the independent second candidate: it targets the same long-horizon immediate acquisition problem but with a different causal explanation (CE gradient metric misaligned with the readout's within-class precision geometry), a different statistic (current-task within-class covariance S_W only, no S_B generalized eigen), and a different mathematical operator (full-rank regularised inverse-square-root metric C = M~ P vs rank-(C-1) subspace identity reservation). Requirement handling: R1 selects the statistics/metric axis; R2/R3 keep all H6 mechanisms and the parent operator intact (no global weakening); R4 PGQ/VMMP/Stage-A untouched; R5 GBLS not merged (C082/C085 failed 30ep); R7 no gradient-conflict projection (and the deferred one-sided projection is not revived because C065 FGC failed 10ep); R8 observables include LEBT-era diagonal acquisition and aqw_cos_before/after alignment; R9 implementation-ready only, no training launched. Conflict resolved: the manual's 'deliver AR-APG as one complete candidate / do not hand to Executor yet' is honored for C087 and the task contract's two-candidate requirement is met by C088 as a separate independent hypothesis, not a variant of AR-APG; Controller schedules all formal experiments.
++
++## Implementation summary
++Implemented AQW (acquisition-metric whitening of the CE feature gradient): new src/approach/h6_c088_aqw.py (within_scatter_from_stats; whitening_operator: A = S_W + 0.1 tr(S_W)/S I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S and eigen-gain statistics; compose_operator: C = M~ P with parent P unchanged; grad_probe_stats; OnlineWithinClassTracker with every=10 step window install and reset; maybe_attach_grad_probe). Wiring: appended-last H6InvariantConfig flag use_acquisition_metric_whitening (default False, True on H6-AR only, env kill switch GLIA_H6_AQW=0); bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and _apg_gate_open(t); bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affects only the next batch's operator) and attaches the read-only gradient probe hook when routing happened (removed in the existing finally); bicyc_lebt_apg.post_train_process emits the h6_c088_aqw telemetry record. KD, LEBT transport, QMC state, prototypes, readout and hyper-parameters are untouched; no gradient projection; no GBLS merged.
++
++## Verification plan
++CPU contract tests tests/test_h6_c088_aqw.py V1-V7 (12 tests): config flag default False/True on H6-AR only/appended last/env kill switch; within_scatter_from_stats exactness; whitening_operator isotropic limit M=I, exact scale invariance M(a^2 S_W)=M(S_W), tr(M)=S, symmetry, regularised gain bound sqrt((lambda_max+eps)/eps), degenerate inputs None; compose_operator C=M P, M=None parent, P=I -> C=M; tracker cadence/window reset/direct-fit equality/degenerate inputs/fresh tracker; grad_probe_stats exact cos/norm ratios and P=C, P=I limits; hook integration with GradientPrecondition (gradient equals g C^T, accumulators match); source wiring. Server CPU verification on the exact final 11-file payload in an independent fresh exact-named directory (/tmp/h6_c087task_c088_r2) with SHA256 0 mismatches, remote AST rc=0, new tests 12/12 OK rc=0, 15-module related regression 108/108 OK rc=0, remote directory removed. Formal 10ep seed0, 30ep seed0 and 200ep seeds [0,1] P0/P3 experiments (matched B0-H6WEIGHT, v3_strict gates from task.gates) are Controller-owned; read per-task diagonal deltas on LEBT-era tasks (P3 t11-t19, P0 t6-t9), six signed deltas/coverage, and h6_c088_aqw telemetry (aqw_installs, aqw_aniso, aqw_gain_min/max, aqw_mean_abs_log_gain, aqw_cos_before/after, aqw_norm_ratio_before/after).
+diff --git a/research/h6_autoresearch/variants/C088/research_pseudocode.md b/research/h6_autoresearch/variants/C088/research_pseudocode.md
+new file mode 100644
+index 00000000..af1bd0f2
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C088/research_pseudocode.md
+@@ -0,0 +1,3 @@
++# C088 — pseudocode
++
++New module src/approach/h6_c088_aqw.py: flag_enabled (H6InvariantConfig.use_acquisition_metric_whitening, True on H6-AR only, env kill switch GLIA_H6_AQW=0), within_scatter_from_stats (S_W = sum_c (Q_c - n_c mu_c mu_c^T) from windowed per-class counts/sums/second moments), whitening_operator (A = S_W + rho * (tr(S_W)/S) I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S, eigen-gain statistics), compose_operator (C = M~ P, parent P unchanged, M=None returns P), grad_probe_stats (cos_before/cos_after and norm ratios of the routed CE gradient), OnlineWithinClassTracker (window of 10 optimizer steps, install and reset, degenerate window keeps previous M), maybe_attach_grad_probe (read-only hook on the routed CE feature tensor using parent and composed operators). Wiring: appended-last H6InvariantConfig flag; glia61/config.py enables it on the H6-AR entry only; bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and the existing APG gate is open; bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affecting only the next batch's operator) and attaches the gradient hook when routing happened (handle removed in the existing finally); bicyc_lebt_apg.post_train_process emits one h6_c088_aqw telemetry record per task via _apg_emit. KD, LEBT transport, QMC state, prototypes, readout and all hyper-parameters are untouched; no gradient projection; GBLS not merged (C082/C085 failed 30ep).
+diff --git a/research/h6_autoresearch/variants/C088/research_spec.md b/research/h6_autoresearch/variants/C088/research_spec.md
+new file mode 100644
+index 00000000..264edd2a
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C088/research_spec.md
+@@ -0,0 +1,23 @@
++# C088 — research specification (restored from submitted bundle)
++
++Restored from `agents/tasks/candidate_C087_01_f9fd79c0.output.json` after
++the harness identity-pins rejection (evidence `_evidence_candidate_C087_01_f9fd79c0`).
++All source, test and `scientific_fields.json` files are byte-exact to the
++r2 server CPU verification payload.
++
++## Scientific hypothesis
++H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by a metric misalignment between the CE feature gradient and the canonical readout geometry: the CE head is affine on the raw 64-D feature so its gradient lives in the raw Euclidean metric, whereas the canonical readout is a unit-sphere Mahalanobis discriminant with per-class precision matrices; directions with large current-task within-class variance receive the same gradient weight as low-variance discriminative directions even though the readout down-weights them. C076 records within-class scatter growth far exceeding between-class growth and a feature-norm drift (12.5 -> ~32). Whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root, composed after the unchanged parent APG operator P (C = M~ P with M~ = S (S_W + rho m I)^(-1/2) / tr(...), rho = 0.1), aligns the acquisition update with the discriminative geometry of the current task and improves immediate acquisition without touching old-class protection, KD, LEBT transport, Gaussian state, readout or hyper-parameters.
++
++## Mathematical derivation
++Windowed current-task sufficient statistics: per class c, count n_c, sum s_c = sum z_i, second moment Q_c = sum z_i z_i^T, mu_c = s_c/n_c; S_W = sum_c (Q_c - n_c mu_c mu_c^T) (PSD, S x S), m = tr(S_W)/S, eps = rho m with fixed rho = 0.1, A = S_W + eps I = V diag(a) V^T (a_j >= eps), M = A^{-1/2} = V diag(a_j^{-1/2}) V^T, M~ = S M / tr(M) (tr(M~) = S, mean eigenvalue 1). With the parent effective APG operator P (symmetric PSD, from _current_operator) the routed operator is C = M~ P (not symmetrised); GradientPrecondition.backward (grad_output @ C^T, row convention) maps the CE feature gradient g to the column gradient M~ P g. Properties: scale invariance (z -> a z scales S_W, m, eps by a^2, M by a^{-1}, leaves M~ and C unchanged); isotropic limit S_W = c I gives M~ = I and C = P exactly; gain bounds from A in [eps, lambda_max(S_W)+eps] give gain_max/gain_min <= sqrt((lambda_max+eps)/eps) with no clamp; tr(M~) = S preserves mean gain; causality (C read before the forward pass, S_W updated after from detached features). Observables: aqw_aniso = lambda_max(A)/m, aqw_gain_min/max, aqw_mean_abs_log_gain, cos_before = cos(g, P g) vs cos_after = cos(g, M~ P g), norm ratios before/after.
++
++## Mechanism design
++New module src/approach/h6_c088_aqw.py: flag_enabled (H6InvariantConfig.use_acquisition_metric_whitening, True on H6-AR only, env kill switch GLIA_H6_AQW=0), within_scatter_from_stats (S_W = sum_c (Q_c - n_c mu_c mu_c^T) from windowed per-class counts/sums/second moments), whitening_operator (A = S_W + rho * (tr(S_W)/S) I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S, eigen-gain statistics), compose_operator (C = M~ P, parent P unchanged, M=None returns P), grad_probe_stats (cos_before/cos_after and norm ratios of the routed CE gradient), OnlineWithinClassTracker (window of 10 optimizer steps, install and reset, degenerate window keeps previous M), maybe_attach_grad_probe (read-only hook on the routed CE feature tensor using parent and composed operators). Wiring: appended-last H6InvariantConfig flag; glia61/config.py enables it on the H6-AR entry only; bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and the existing APG gate is open; bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affecting only the next batch's operator) and attaches the gradient hook when routing happened (handle removed in the existing finally); bicyc_lebt_apg.post_train_process emits one h6_c088_aqw telemetry record per task via _apg_emit. KD, LEBT transport, QMC state, prototypes, readout and all hyper-parameters are untouched; no gradient projection; GBLS not merged (C082/C085 failed 30ep).
++
++## Predicted effects
++{
++ "P0": "P0 has 10 classes per task and 4 APG-routed tasks at 10ep (t6..t9, 190 batches/task); the within-class covariance of the current task is anisotropic (per-class precision is used by the readout), so M~ is non-identity and rotates the routed CE gradient toward low-within-variance directions. Prediction: per-task diagonal acquisition deltas on t6..t9 improve relative to the C074 parent, six signed deltas stay strictly positive, coverage >= 8/10; aqw_installs > 0, aqw_aniso > 1, aqw_mean_abs_log_gain > 0 and cos_after != cos_before on routed tasks.",
++ "P3": "P3 has 5 classes per task and 14 APG-routed tasks at 10ep (t6..t19, 90 batches/task), with 15 boundary hops and the deepest immediate acquisition collapse (C076 P3 T11..T19 I = -13.06 pp at 200ep). Prediction: the metric whitening reallocates acquisition gain toward the readout's discriminative directions on the late thin cells (t13/t14/t19) and the T11..T19 block, six signed deltas > 0 and coverage >= 16/20, with aqw_aniso/mean_abs_log_gain positive on late tasks.",
++ "long_horizon": "M~ depends only on the shape of the current-task within-class covariance: it is exactly invariant to the feature-norm drift measured in C076 (12.5 -> ~32) and is rebuilt every 10 optimizer steps from the current task's own features on every APG-active task (no epoch onset, no schedule, no dose scalar, no protocol literal). At 30ep/200ep the same operator therefore keeps re-metrizing acquisition in the current representation; the falsifiable prediction is that the LEBT-era diagonal collapse shrinks while the C074 F_last advantage on old classes is preserved. Stored old-class statistics and the readout are untouched, so LEBT between/within SNR is logged only to separate the metric axis from the statistics axis."
++}
++
+diff --git a/research/h6_autoresearch/variants/C088/scientific_fields.json b/research/h6_autoresearch/variants/C088/scientific_fields.json
+new file mode 100644
+index 00000000..bd8fbcf3
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C088/scientific_fields.json
+@@ -0,0 +1,35 @@
++{
++  "scientific_hypothesis": "H6-AR's long-horizon immediate acquisition deficit on later tasks is caused in part by a metric misalignment between the CE feature gradient and the canonical readout geometry: the CE head is affine on the raw 64-D feature so its gradient lives in the raw Euclidean metric, whereas the canonical readout is a unit-sphere Mahalanobis discriminant with per-class precision matrices; directions with large current-task within-class variance receive the same gradient weight as low-variance discriminative directions even though the readout down-weights them. C076 records within-class scatter growth far exceeding between-class growth and a feature-norm drift (12.5 -> ~32). Whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root, composed after the unchanged parent APG operator P (C = M~ P with M~ = S (S_W + rho m I)^(-1/2) / tr(...), rho = 0.1), aligns the acquisition update with the discriminative geometry of the current task and improves immediate acquisition without touching old-class protection, KD, LEBT transport, Gaussian state, readout or hyper-parameters.",
++  "mechanism_design": "New module src/approach/h6_c088_aqw.py: flag_enabled (H6InvariantConfig.use_acquisition_metric_whitening, True on H6-AR only, env kill switch GLIA_H6_AQW=0), within_scatter_from_stats (S_W = sum_c (Q_c - n_c mu_c mu_c^T) from windowed per-class counts/sums/second moments), whitening_operator (A = S_W + rho * (tr(S_W)/S) I, M = A^{-1/2} via symmetric eigh, M~ = S M / tr(M) with tr(M~) = S, eigen-gain statistics), compose_operator (C = M~ P, parent P unchanged, M=None returns P), grad_probe_stats (cos_before/cos_after and norm ratios of the routed CE gradient), OnlineWithinClassTracker (window of 10 optimizer steps, install and reset, degenerate window keeps previous M), maybe_attach_grad_probe (read-only hook on the routed CE feature tensor using parent and composed operators). Wiring: appended-last H6InvariantConfig flag; glia61/config.py enables it on the H6-AR entry only; bicyc_lebt_apg.pre_train_process resets per-task state and creates the tracker when the flag is on and the existing APG gate is open; bicyc_lebt_apg._current_operator stores the parent operator and composes C = M~ P; bicyc_apg.train_backbone observes (features, targets) after the forward pass (affecting only the next batch's operator) and attaches the gradient hook when routing happened (handle removed in the existing finally); bicyc_lebt_apg.post_train_process emits one h6_c088_aqw telemetry record per task via _apg_emit. KD, LEBT transport, QMC state, prototypes, readout and all hyper-parameters are untouched; no gradient projection; GBLS not merged (C082/C085 failed 30ep).",
++  "mathematical_derivation": "Windowed current-task sufficient statistics: per class c, count n_c, sum s_c = sum z_i, second moment Q_c = sum z_i z_i^T, mu_c = s_c/n_c; S_W = sum_c (Q_c - n_c mu_c mu_c^T) (PSD, S x S), m = tr(S_W)/S, eps = rho m with fixed rho = 0.1, A = S_W + eps I = V diag(a) V^T (a_j >= eps), M = A^{-1/2} = V diag(a_j^{-1/2}) V^T, M~ = S M / tr(M) (tr(M~) = S, mean eigenvalue 1). With the parent effective APG operator P (symmetric PSD, from _current_operator) the routed operator is C = M~ P (not symmetrised); GradientPrecondition.backward (grad_output @ C^T, row convention) maps the CE feature gradient g to the column gradient M~ P g. Properties: scale invariance (z -> a z scales S_W, m, eps by a^2, M by a^{-1}, leaves M~ and C unchanged); isotropic limit S_W = c I gives M~ = I and C = P exactly; gain bounds from A in [eps, lambda_max(S_W)+eps] give gain_max/gain_min <= sqrt((lambda_max+eps)/eps) with no clamp; tr(M~) = S preserves mean gain; causality (C read before the forward pass, S_W updated after from detached features). Observables: aqw_aniso = lambda_max(A)/m, aqw_gain_min/max, aqw_mean_abs_log_gain, cos_before = cos(g, P g) vs cos_after = cos(g, M~ P g), norm ratios before/after.",
++  "predicted_effects": {
++    "P0": "P0 has 10 classes per task and 4 APG-routed tasks at 10ep (t6..t9, 190 batches/task); the within-class covariance of the current task is anisotropic (per-class precision is used by the readout), so M~ is non-identity and rotates the routed CE gradient toward low-within-variance directions. Prediction: per-task diagonal acquisition deltas on t6..t9 improve relative to the C074 parent, six signed deltas stay strictly positive, coverage >= 8/10; aqw_installs > 0, aqw_aniso > 1, aqw_mean_abs_log_gain > 0 and cos_after != cos_before on routed tasks.",
++    "P3": "P3 has 5 classes per task and 14 APG-routed tasks at 10ep (t6..t19, 90 batches/task), with 15 boundary hops and the deepest immediate acquisition collapse (C076 P3 T11..T19 I = -13.06 pp at 200ep). Prediction: the metric whitening reallocates acquisition gain toward the readout's discriminative directions on the late thin cells (t13/t14/t19) and the T11..T19 block, six signed deltas > 0 and coverage >= 16/20, with aqw_aniso/mean_abs_log_gain positive on late tasks.",
++    "long_horizon": "M~ depends only on the shape of the current-task within-class covariance: it is exactly invariant to the feature-norm drift measured in C076 (12.5 -> ~32) and is rebuilt every 10 optimizer steps from the current task's own features on every APG-active task (no epoch onset, no schedule, no dose scalar, no protocol literal). At 30ep/200ep the same operator therefore keeps re-metrizing acquisition in the current representation; the falsifiable prediction is that the LEBT-era diagonal collapse shrinks while the C074 F_last advantage on old classes is preserved. Stored old-class statistics and the readout are untouched, so LEBT between/within SNR is logged only to separate the metric axis from the statistics axis."
++  },
++  "falsification_conditions": [
++    "Inert: aqw_installs == 0 on all APG-active tasks, or aqw_aniso ~ 1 / aqw_mean_abs_log_gain ~ 0 on every task (current-task within-class covariance is isotropic so M~ = I and C = P exactly).",
++    "Active but non-binding: verified active telemetry (installs > 0, aniso > 1, mean_abs_log_gain > 0, cos_before != cos_after) yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3).",
++    "Wrong-direction cohort effect: per-task diagonal acquisition deltas on LEBT-era tasks (P0 t6..t9, P3 t6..t19, P3 T11..T19 at 200ep) do not improve relative to the C074 parent, or the thin cells (P0 t5/t9, P3 t8/t13/t14/t19) regress, documented with per-stage h6_c088_aqw telemetry.",
++    "Harmful: consistent regression of the six canonical deltas or coverage relative to the C074 parent profile with active telemetry.",
++    "If only terminal readout metrics improve while diagonal acquisition does not, the C076 core problem is not solved and the hypothesis is not supported for its stated purpose."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "The CE feature gradient is measured in the raw Euclidean metric while the canonical readout uses per-class precision geometry; whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root (C = M~ P, composed after the unchanged parent APG operator) aligns acquisition with the current task's discriminative geometry and improves immediate acquisition.",
++    "falsifier": "aqw_installs == 0 or aqw_aniso ~ 1 or aqw_mean_abs_log_gain ~ 0 on all APG-active tasks (inert), or verified active telemetry yet any of the six P0/P3 10ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or per-task diagonal acquisition deltas on LEBT-era tasks fail to improve with active telemetry.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {}
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "H6-AR long-horizon immediate acquisition deficit on later tasks: the CE head is affine on raw 64-D features so its feature gradient lives in the raw Euclidean metric, while the canonical readout is a unit-sphere Mahalanobis discriminant with per-class precision; with growing anisotropic within-class scatter (C076: within-class growth ~13x vs between ~1.6x; feature norm 12.5 -> ~32) acquisition updates are spent on high-within-variance directions the readout down-weights.",
++    "core_hypothesis": "Whitening the CE feature gradient by the current task's regularised within-class covariance inverse square root, composed after the unchanged parent APG operator P (C = M~ P, M~ = S (S_W + rho m I)^(-1/2)/tr(...), rho = 0.1), aligns acquisition with the readout's discriminative geometry and restores immediate acquisition without touching old-class protection or the readout.",
++    "intervened_mechanism": "CE/AC plastic-channel feature-gradient operator: compose the parent effective operator from bicyc_lebt_apg._current_operator with the current-task within-class whitening metric (C = M~ P); KD channel, LEBT P_A/P_D, QMC state, prototypes, readout and hyper-parameters untouched; new module h6_c088_aqw.py with OnlineWithinClassTracker + whitening_operator + compose_operator + gradient probe; H6InvariantConfig flag use_acquisition_metric_whitening (H6-AR only).",
++    "key_math_change": "P -> C = M~ P with M~ = S (S_W + rho tr(S_W)/S I)^(-1/2) / tr(...), tr(M~) = S; g_out = M~ P g; scale invariant (z -> a z leaves M~ unchanged); isotropic S_W gives M~ = I and C = P exactly; eigen gains bounded by sqrt((lambda_max+eps)/eps).",
++    "expected_path": "Acquisition gradient gain is redistributed from high-within-variance directions toward low-variance discriminative directions (the readout's precision geometry) -> the current task separates faster in the directions that determine its terminal readout accuracy -> per-task diagonal acquisition rises on LEBT-era tasks -> six signed deltas stay positive and coverage >= 8/10 (P0) / >= 16/20 (P3) while F_last is preserved.",
++    "falsifying_prediction": "aqw_installs == 0 or aqw_aniso ~ 1 or aqw_mean_abs_log_gain ~ 0 on all APG-active tasks (inert); or active telemetry yet any of the six signed deltas <= 0 or coverage < 8/10 (P0) / < 16/20 (P3); or LEBT-era diagonal acquisition does not improve vs the C074 parent.",
++    "verification_result": "Engineering verification only (no formal training): local AST/import OK; local CPU unit tests tests/test_h6_c088_aqw.py 12/12 OK; server CPU verification in an independent fresh exact-named directory (/tmp/h6_c087task_c088_r2, base eeda10ac git archive + 11-file payload): payload SHA256 0 mismatches, remote AST rc=0, new tests 12/12 OK (rc=0), 15-module related regression 108/108 OK (rc=0), remote directory removed. Formal 10ep/30ep/200ep Controller experiments pending."
++  }
++}
+diff --git a/src/approach/bicyc_apg.py b/src/approach/bicyc_apg.py
+index 3bac07cd..bfd5fbd0 100644
+--- a/src/approach/bicyc_apg.py
++++ b/src/approach/bicyc_apg.py
+@@ -32,6 +32,7 @@ import torch
+ from approach.bicyc import Appr as OfficialAppr
+ from approach.bicyc import compute_rotations, loss_ac
+ from approach import r358_diag
++from approach import h6_c088_aqw
+ 
+ from approach.apg_geometry import (
+     APG,
+@@ -917,9 +918,24 @@ class Appr(OfficialAppr):
+                 features = self.model(images)
+                 if epoch < int(self.nepochs * 0.01):
+                     features = features.detach()
++                # C088 AQW: feed the online current-task within-class tracker
++                # (only present when the flag is on and the APG gate is open).
++                _aqw_tr = getattr(self, "_aqw_tracker", None)
++                if _aqw_tr is not None:
++                    try:
++                        _aqw_tr.observe(features, targets)
++                        _aqw_tr.step()
++                    except Exception as _aqw_e:
++                        print(f"[c088-aqw] tracker skipped: {_aqw_e!r}", flush=True)
++                        self._aqw_tracker = None
+ 
+                 features_cls, features_kd, probe_cls, probe_kd, handles = \
+                     self._route_features(features, t, P_np)
++                if features_cls is not features:
++                    _aqw_h = h6_c088_aqw.maybe_attach_grad_probe(
++                        self, features_cls, P_np)
++                    if _aqw_h is not None:
++                        handles.append(_aqw_h)
+ 
+                 try:
+                     cls_loss, logits = criterion(features_cls, targets)
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..fb275991 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c088_aqw
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -247,6 +248,30 @@ class Appr(LEBTAppr, APGAppr):
+         self._install_apg_support_prior(t)
+         if self.task_proj > 0.0:
+             self._build_task_conditioned_basis(t, trn_loader)
++        # ---- C088 AQW: online current-task within-class whitening metric ---
++        # The tracker consumes only this task's training features and labels
++        # from the current window of optimizer steps; the metric is composed
++        # with the operator only when the existing APG routing gate is open.
++        self._aqw_tracker = None
++        self._aqw_probe_on = False
++        self._aqw_last_stats = {}
++        self._aqw_parent_np = None
++        self._aqw_grad_acc = {
++            "calls": 0, "cos_before": 0.0, "cos_after": 0.0,
++            "norm_ratio_before": 0.0, "norm_ratio_after": 0.0,
++        }
++        _aqw_cfg = getattr(self, "_h6_cfg", None)
++        if (h6_c088_aqw.flag_enabled(_aqw_cfg)
++                and bool(self._apg_gate_open(int(t)))):
++            try:
++                _aqw_every = int(os.environ.get("GLIA_AQW_EVERY", "10") or 10)
++                self._aqw_tracker = h6_c088_aqw.OnlineWithinClassTracker(
++                    self.S, every=_aqw_every)
++                self._aqw_probe_on = True
++            except Exception as _aqw_e:
++                print(f"[c088-aqw] tracker init skipped: {_aqw_e!r}", flush=True)
++                self._aqw_tracker = None
++                self._aqw_probe_on = False
+ 
+     def _install_apg_support_prior(self, t):
+         """Install C014's per-direction support prior or fail closed.
+@@ -455,6 +480,47 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C088 AQW: per-stage acquisition-whitening telemetry -----------
++        _aqw_cfg = getattr(self, "_h6_cfg", None)
++        if h6_c088_aqw.flag_enabled(_aqw_cfg):
++            try:
++                _tr = getattr(self, "_aqw_tracker", None)
++                _info = dict(getattr(_tr, "info", {}) or {}) if _tr is not None else {}
++                _acc = dict(getattr(self, "_aqw_grad_acc", {}) or {})
++                _st = dict(getattr(self, "_aqw_last_stats", {}) or {})
++                _calls = int(_acc.get("calls", 0) or 0)
++                _den = float(max(_calls, 1))
++                _rec = {
++                    "event": "h6_c088_aqw",
++                    "phase": "task_end",
++                    "task": int(t),
++                    "aqw_active": int(_tr is not None and getattr(_tr, "M", None) is not None),
++                    "aqw_installs": int(getattr(_tr, "installs", 0)) if _tr is not None else 0,
++                    "aqw_steps": int(getattr(_tr, "steps", 0)) if _tr is not None else 0,
++                    "aqw_windows": int(getattr(_tr, "windows", 0)) if _tr is not None else 0,
++                    "aqw_n_present": int(_info.get("n_present", 0) or 0),
++                    "aqw_n_samples": int(_info.get("n_samples", 0) or 0),
++                    "aqw_aniso": float(_info.get("aniso", 0.0) or 0.0),
++                    "aqw_gain_max": float(_info.get("gain_max", 1.0) or 1.0),
++                    "aqw_gain_min": float(_info.get("gain_min", 1.0) or 1.0),
++                    "aqw_mean_abs_log_gain": float(_info.get("mean_abs_log_gain", 0.0) or 0.0),
++                    "aqw_trace_before": float(_st.get("trace_before", 0.0) or 0.0),
++                    "aqw_trace_after": float(_st.get("trace_after", 0.0) or 0.0),
++                    "aqw_fro_ratio": float(_st.get("fro_ratio", 1.0) or 1.0),
++                    "aqw_grad_calls": _calls,
++                    "aqw_cos_before": float(_acc.get("cos_before", 0.0)) / _den,
++                    "aqw_cos_after": float(_acc.get("cos_after", 0.0)) / _den,
++                    "aqw_norm_ratio_before": float(_acc.get("norm_ratio_before", 0.0)) / _den,
++                    "aqw_norm_ratio_after": float(_acc.get("norm_ratio_after", 0.0)) / _den,
++                }
++                self._apg_emit(_rec)
++                print(f"[c088-aqw] task {int(t)} active={_rec['aqw_active']} "
++                      f"installs={_rec['aqw_installs']} aniso={_rec['aqw_aniso']:.4g} "
++                      f"gain=[{_rec['aqw_gain_min']:.3g},{_rec['aqw_gain_max']:.3g}] "
++                      f"cos={_rec['aqw_cos_before']:.4g}->{_rec['aqw_cos_after']:.4g}",
++                      flush=True)
++            except Exception as _aqw_e:
++                print(f"[c088-aqw] telemetry skipped: {_aqw_e!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+@@ -627,6 +693,15 @@ class Appr(LEBTAppr, APGAppr):
+             else:
+                 P_old = np.eye(dim) - _proj * (Q @ Q.T)
+             P = (1.0 - self.apg_old_mix) * P + self.apg_old_mix * P_old
++        # ---- C088 AQW: acquisition-metric whitening of the CE gradient ------
++        self._aqw_parent_np = P
++        _aqw_tr = getattr(self, "_aqw_tracker", None)
++        if _aqw_tr is not None and getattr(_aqw_tr, "M", None) is not None:
++            try:
++                P, _aqw_st = h6_c088_aqw.compose_operator(P, _aqw_tr.M)
++                self._aqw_last_stats = dict(_aqw_st)
++            except Exception as _aqw_e:
++                print(f"[c088-aqw] operator skipped: {_aqw_e!r}", flush=True)
+         return P
+ 
+     def _build_old_class_basis(self):
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..61357a81 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_acquisition_metric_whitening=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c088_aqw.py b/src/approach/h6_c088_aqw.py
+new file mode 100644
+index 00000000..9c7074eb
+--- /dev/null
++++ b/src/approach/h6_c088_aqw.py
+@@ -0,0 +1,385 @@
++# -*- coding: utf-8 -*-
++"""C088 AQW — Acquisition-metric whitening of the CE feature gradient.
++
++Scientific object
++-----------------
++On APG-active tasks the CE feature gradient is routed through the effective
++operator ``P`` built in ``bicyc_lebt_apg.Appr._current_operator`` while the
++canonical readout is a unit-sphere Mahalanobis discriminant with per-class
++precision matrices.  The CE head is an affine map on the raw 64-D feature, so
++its feature gradient lives in the raw Euclidean metric: directions with large
++current-task within-class variance receive the same weight as low-variance
++directions, although the readout's precision down-weights the former.  The C076
++200ep telemetry records a feature-norm drift (12.5 -> ~32), within-class
++scatter growth far exceeding between-class growth, and an immediate (diagonal)
++acquisition collapse on later tasks.
++
++Mechanism
++---------
++Accumulate the current task's class-conditional sufficient statistics from the
++current window of optimizer steps (training features and labels only).  Form
++the window within-class scatter
++
++    S_W = sum_c sum_{i in c} (z_i - mu_c)(z_i - mu_c)^T,
++
++regularise ``A = S_W + eps I`` with ``eps = rho * tr(S_W) / S`` (rho = 0.1),
++and build the trace-normalised inverse square root
++
++    M = A^{-1/2},        M~ = S * M / tr(M)     (tr(M~) = S, mean gain 1).
++
++The CE feature gradient is then preconditioned as
++
++    g_out = M~ P g_in,
++
++i.e. the operator passed to the gradient-routing autograd node is the composed
++matrix ``C = M~ P`` (row convention: ``grad_input = grad_output @ C^T``).
++``P`` itself, the old-class protection, the KD channel, the LEBT transport and
++the readout are untouched.
++
++Properties
++----------
++* Scale invariance: multiplying features by a > 0 scales S_W by a^2, M by
++  a^{-1}, and leaves M~ exactly unchanged (the operator depends only on the
++  shape of the current-task within-class covariance).
++* Isotropic limit: S_W proportional to I gives M~ = I and C = P exactly
++  (bit-identical parent operator).
++* Dose: tr(M~) = S keeps the mean gain at one; the mechanism redistributes
++  gradient gain across directions (the optimizer clips the global gradient
++  norm at 1.0, so the effective change is directional).
++* Regularisation: eigenvalues of A lie in [eps, lambda_max + eps], bounding the
++  gain spread of M~ without any clamp or fallback.
++
++``flag_enabled`` gates the mechanism on the H6-AR config flag
++``use_acquisition_metric_whitening`` (environment kill switch ``GLIA_H6_AQW=0``).
++"""
++from __future__ import annotations
++
++from typing import Dict, Optional, Tuple
++
++import numpy as np
++
++ENV_FLAG = "GLIA_H6_AQW"
++_EPS = 1e-12
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the flag and the env allows it."""
++    import os
++
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_acquisition_metric_whitening", False))
++
++
++def _as_numpy_f64(x) -> np.ndarray:
++    if hasattr(x, "detach"):
++        x = x.detach()
++    if hasattr(x, "cpu"):
++        x = x.cpu()
++    if hasattr(x, "numpy"):
++        x = x.numpy()
++    return np.asarray(x, dtype=np.float64)
++
++
++def _as_numpy_i64(x) -> np.ndarray:
++    if hasattr(x, "detach"):
++        x = x.detach()
++    if hasattr(x, "cpu"):
++        x = x.cpu()
++    if hasattr(x, "numpy"):
++        x = x.numpy()
++    return np.asarray(x, dtype=np.int64).reshape(-1)
++
++
++def within_scatter_from_stats(
++    counts: np.ndarray, sums: np.ndarray, second: np.ndarray
++) -> Tuple[Optional[np.ndarray], int, int]:
++    """Within-class scatter from class sufficient statistics.
++
++    Returns (S_W, n_present, n_samples); S_W is None when fewer than two
++    classes have at least two samples or the scatter is degenerate.
++    """
++    counts = np.asarray(counts, dtype=np.float64).reshape(-1)
++    sums = np.asarray(sums, dtype=np.float64)
++    second = np.asarray(second, dtype=np.float64)
++    if sums.ndim != 2 or second.ndim != 3:
++        return None, 0, 0
++    if sums.shape[0] != counts.shape[0] or second.shape[:2] != sums.shape:
++        return None, 0, 0
++    dim = int(sums.shape[1])
++    if second.shape[2] != dim or dim < 1:
++        return None, 0, 0
++    valid = counts >= 2.0
++    n_present = int(np.sum(valid))
++    n_samples = int(round(float(np.sum(counts[valid])))) if n_present else 0
++    if n_present < 2 or n_samples < 4:
++        return None, n_present, n_samples
++    c = counts[valid]
++    s = sums[valid]
++    q = second[valid]
++    sw = np.sum(q, axis=0) - (s / c[:, None]).T @ s
++    sw = 0.5 * (sw + sw.T)
++    if not np.isfinite(sw).all():
++        return None, n_present, n_samples
++    return sw, n_present, n_samples
++
++
++def whitening_operator(
++    sw: np.ndarray, rho: float = 0.1
++) -> Tuple[Optional[np.ndarray], Dict[str, float]]:
++    """Trace-normalised inverse square root of ``S_W + rho * mean_var * I``.
++
++    Returns (M, info); M is [S, S] symmetric PSD with tr(M) = S, or None when
++    the scatter is degenerate.
++    """
++    info: Dict[str, float] = {
++        "aniso": 0.0, "gain_max": 1.0, "gain_min": 1.0,
++        "mean_abs_log_gain": 0.0, "eps": 0.0, "mean_var": 0.0,
++    }
++    sw = np.asarray(sw, dtype=np.float64)
++    if sw.ndim != 2 or sw.shape[0] != sw.shape[1]:
++        raise ValueError(f"S_W must be square, got {sw.shape}")
++    dim = int(sw.shape[0])
++    sw = 0.5 * (sw + sw.T)
++    mean_var = float(np.trace(sw)) / float(dim)
++    info["mean_var"] = mean_var
++    if not np.isfinite(mean_var) or mean_var <= 0.0:
++        return None, info
++    eps = float(rho) * mean_var
++    if not np.isfinite(eps) or eps <= 0.0:
++        eps = max(mean_var, 1.0) * 1e-12
++    info["eps"] = float(eps)
++    A = sw + eps * np.eye(dim, dtype=np.float64)
++    wa, Va = np.linalg.eigh(0.5 * (A + A.T))
++    wa = np.clip(wa, 1e-30, None)
++    info["aniso"] = float(wa[-1] / max(mean_var, _EPS))
++    raw = (Va * (1.0 / np.sqrt(wa))[None, :]) @ Va.T
++    tr_raw = float(np.trace(raw))
++    if not np.isfinite(tr_raw) or tr_raw <= 0.0:
++        return None, info
++    M = raw * (float(dim) / tr_raw)
++    M = 0.5 * (M + M.T)
++    if not np.isfinite(M).all():
++        return None, info
++    ev = np.linalg.eigvalsh(M)
++    info.update({
++        "gain_max": float(ev[-1]),
++        "gain_min": float(ev[0]),
++        "mean_abs_log_gain": float(np.mean(np.abs(np.log(np.clip(ev, 1e-12, None))))),
++    })
++    return M, info
++
++
++def compose_operator(
++    P: np.ndarray, M: Optional[np.ndarray]
++) -> Tuple[np.ndarray, Dict[str, float]]:
++    """Return ``C = M P`` and its statistics; M=None returns P unchanged."""
++    P = np.asarray(P, dtype=np.float64)
++    if P.ndim != 2 or P.shape[0] != P.shape[1]:
++        raise ValueError(f"P must be square, got {P.shape}")
++    Ps = 0.5 * (P + P.T)
++    if M is None:
++        return Ps.copy(), {
++            "trace_before": float(np.trace(Ps)),
++            "trace_after": float(np.trace(Ps)),
++            "sym_min_eig": float(np.min(np.linalg.eigvalsh(Ps))),
++            "sym_max_eig": float(np.max(np.linalg.eigvalsh(Ps))),
++            "fro_ratio": 1.0,
++        }
++    M = np.asarray(M, dtype=np.float64)
++    if M.shape != Ps.shape:
++        raise ValueError(f"M shape {M.shape} does not match P shape {Ps.shape}")
++    if not np.isfinite(M).all() or not np.isfinite(Ps).all():
++        raise ValueError("non-finite operator or metric")
++    C = M @ Ps
++    sym = 0.5 * (C + C.T)
++    ev = np.linalg.eigvalsh(sym)
++    fro_p = float(np.linalg.norm(Ps, ord="fro"))
++    stats = {
++        "trace_before": float(np.trace(Ps)),
++        "trace_after": float(np.trace(C)),
++        "sym_min_eig": float(ev[0]),
++        "sym_max_eig": float(ev[-1]),
++        "fro_ratio": float(np.linalg.norm(C, ord="fro") / max(fro_p, _EPS)),
++    }
++    return C, stats
++
++
++def grad_probe_stats(
++    grad: np.ndarray, P: np.ndarray, C: np.ndarray
++) -> Dict[str, float]:
++    """Feature-gradient direction statistics for one routed batch.
++
++    ``grad`` is the pre-routing gradient [B, S] of the CE loss; the parent
++    routing gives ``grad @ P.T`` and the whitened routing ``grad @ C.T``.
++    """
++    g = np.asarray(grad, dtype=np.float64)
++    if g.ndim != 2:
++        raise ValueError(f"grad must be [B,S], got {g.shape}")
++    P = np.asarray(P, dtype=np.float64)
++    C = np.asarray(C, dtype=np.float64)
++    gp = g @ P.T
++    gc = g @ C.T
++    g2 = float(np.sum(g * g))
++    gp2 = float(np.sum(gp * gp))
++    gc2 = float(np.sum(gc * gc))
++    denom_b = max((g2 * gp2) ** 0.5, _EPS)
++    denom_a = max((g2 * gc2) ** 0.5, _EPS)
++    cos_b = float(np.sum(g * gp)) / denom_b
++    cos_a = float(np.sum(g * gc)) / denom_a
++    return {
++        "calls": 1,
++        "cos_before": float(cos_b),
++        "cos_after": float(cos_a),
++        "norm_ratio_before": float((gp2 ** 0.5) / max(g2 ** 0.5, _EPS)),
++        "norm_ratio_after": float((gc2 ** 0.5) / max(g2 ** 0.5, _EPS)),
++    }
++
++
++class OnlineWithinClassTracker:
++    """Windowed current-task within-class scatter -> whitening operator."""
++
++    def __init__(self, dim: int, every: int = 10, rho: float = 0.1):
++        self.dim = int(dim)
++        if self.dim <= 0:
++            raise ValueError(f"dim must be positive, got {dim}")
++        self.every = max(1, int(every))
++        self.rho = float(rho)
++        self.M: Optional[np.ndarray] = None
++        self.info: Dict[str, float] = {}
++        self.steps = 0
++        self.windows = 0
++        self.installs = 0
++        self.last_install_step = -1
++        self._counts: Optional[np.ndarray] = None
++        self._sums: Optional[np.ndarray] = None
++        self._second: Optional[np.ndarray] = None
++
++    def _ensure(self, n_classes: int) -> None:
++        if self._counts is not None and int(self._counts.shape[0]) >= n_classes:
++            return
++        C = max(int(n_classes), 2)
++        counts = np.zeros(C, dtype=np.float64)
++        sums = np.zeros((C, self.dim), dtype=np.float64)
++        second = np.zeros((C, self.dim, self.dim), dtype=np.float64)
++        if self._counts is not None:
++            k = min(C, int(self._counts.shape[0]))
++            counts[:k] = self._counts[:k]
++            sums[:k] = self._sums[:k]
++            second[:k] = self._second[:k]
++        self._counts, self._sums, self._second = counts, sums, second
++
++    def observe(self, features, labels) -> None:
++        z = _as_numpy_f64(features)
++        y = _as_numpy_i64(labels)
++        if z.ndim != 2 or int(z.shape[1]) != self.dim:
++            return
++        if int(y.shape[0]) != int(z.shape[0]) or int(z.shape[0]) == 0:
++            return
++        if not np.isfinite(z).all():
++            return
++        if int(y.min()) < 0:
++            return
++        n_classes = int(y.max()) + 1
++        self._ensure(n_classes)
++        for c in range(n_classes):
++            mask = y == c
++            k = int(np.sum(mask))
++            if k == 0:
++                continue
++            zc = z[mask]
++            self._counts[c] += float(k)
++            self._sums[c] += np.sum(zc, axis=0)
++            self._second[c] += zc.T @ zc
++
++    def install(self) -> bool:
++        if self._counts is None:
++            return False
++        sw, n_present, n_samples = within_scatter_from_stats(
++            self._counts, self._sums, self._second)
++        self.windows += 1
++        self._counts.fill(0.0)
++        self._sums.fill(0.0)
++        self._second.fill(0.0)
++        info: Dict[str, float] = {
++            "n_present": float(n_present), "n_samples": float(n_samples),
++        }
++        if sw is None:
++            self.info = info
++            return False
++        M, winfo = whitening_operator(sw, rho=self.rho)
++        info.update(winfo)
++        self.info = info
++        if M is None:
++            return False
++        self.M = M
++        self.installs += 1
++        self.last_install_step = int(self.steps)
++        return True
++
++    def step(self) -> bool:
++        self.steps += 1
++        if self.steps % self.every == 0:
++            return self.install()
++        return False
++
++    def flush(self) -> bool:
++        if self._counts is None or float(np.sum(self._counts)) <= 0.0:
++            return False
++        return self.install()
++
++
++def maybe_attach_grad_probe(appr, features_cls, P_routed):
++    """Read-only hook measuring the whitening rotation of the CE gradient.
++
++    Uses the parent operator and the composed operator stored by
++    ``_current_operator`` (falls back to ``P_routed`` for both when absent).
++    Returns None so the gradient is untouched.
++    """
++    if not bool(getattr(appr, "_aqw_probe_on", False)):
++        return None
++    tracker = getattr(appr, "_aqw_tracker", None)
++    if tracker is None or getattr(tracker, "M", None) is None:
++        return None
++    if not getattr(features_cls, "requires_grad", False):
++        return None
++    import torch
++
++    P_par = getattr(appr, "_aqw_parent_np", None)
++    if P_par is None:
++        P_par = P_routed
++    P_t = torch.as_tensor(
++        np.asarray(P_par, dtype=np.float32), device=features_cls.device,
++        dtype=torch.float32)
++    C_t = torch.as_tensor(
++        np.asarray(P_routed, dtype=np.float32), device=features_cls.device,
++        dtype=torch.float32)
++    acc = getattr(appr, "_aqw_grad_acc", None)
++    if not isinstance(acc, dict):
++        acc = {}
++        appr._aqw_grad_acc = acc
++    for k in ("cos_before", "cos_after", "norm_ratio_before", "norm_ratio_after"):
++        acc.setdefault(k, 0.0)
++    acc.setdefault("calls", 0)
++
++    def _hook(grad):
++        with torch.no_grad():
++            g = grad.detach().float()
++            gp = g @ P_t.t()
++            gc = g @ C_t.t()
++            g2 = float(g.pow(2).sum())
++            gp2 = float(gp.pow(2).sum())
++            gc2 = float(gc.pow(2).sum())
++            eps = _EPS
++            acc["calls"] = int(acc.get("calls", 0)) + 1
++            acc["cos_before"] = float(acc.get("cos_before", 0.0)) + float(
++                torch.sum(g * gp)) / max((g2 * gp2) ** 0.5, eps)
++            acc["cos_after"] = float(acc.get("cos_after", 0.0)) + float(
++                torch.sum(g * gc)) / max((g2 * gc2) ** 0.5, eps)
++            acc["norm_ratio_before"] = float(acc.get("norm_ratio_before", 0.0)) + (
++                (gp2 ** 0.5) / max(g2 ** 0.5, eps))
++            acc["norm_ratio_after"] = float(acc.get("norm_ratio_after", 0.0)) + (
++                (gc2 ** 0.5) / max(g2 ** 0.5, eps))
++        return None
++
++    return features_cls.register_hook(_hook)
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..bb72e5e4 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,13 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C088 AQW: whitening the CE feature gradient by the current task's
++    # regularised within-class covariance M~ = S * (S_W + rho * mean_var I)^(-1/2)
++    # / tr(...) before the parent APG operator: g_out = M~ P g_in.  The operator
++    # depends only on the current-task within-class covariance shape (scale
++    # invariant); isotropic S_W reduces it to the exact parent.  Appended last.
++    use_acquisition_metric_whitening: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c088_aqw.py b/tests/test_h6_c088_aqw.py
+new file mode 100644
+index 00000000..ed7ab099
+--- /dev/null
++++ b/tests/test_h6_c088_aqw.py
+@@ -0,0 +1,288 @@
++"""C088 AQW: acquisition-metric whitening of the CE feature gradient.
++
++CPU contract tests (no GPU, no training).  Covers:
++  V1  config flag: default off, H6-AR only, appended last, env kill switch.
++  V2  within-class scatter and whitening operator: exact scatter from stats,
++      isotropic limit M = I, scale invariance, trace/mean-gain normalisation,
++      regularised eigen bounds, degenerate inputs return None.
++  V3  compose_operator: C = M P, M=None parent, P=I -> C = M, spectrum stats.
++  V4  OnlineWithinClassTracker: window cadence, window reset, direct-fit
++      equality, degenerate inputs.
++  V5  grad_probe_stats: exact direction/norm statistics incl. P=C limit.
++  V6  maybe_attach_grad_probe: hook measures the pre-routing CE gradient and
++      the routed gradient equals g C^T (autograd consistency).
++  V7  source wiring.
++"""
++import dataclasses
++import sys
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++import torch
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c088_aqw as AQW  # noqa: E402
++from approach.glia61.config import candidate_h6_config  # noqa: E402
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++
++
++def _make_pd(dim, m_low=0.15, seed=0):
++    g = torch.Generator().manual_seed(int(seed))
++    a = torch.randn(dim, dim, generator=g)
++    q, _ = torch.linalg.qr(a)
++    m = torch.rand(dim, generator=g) * (1.0 - m_low) + m_low
++    P = (q * m.unsqueeze(0)) @ q.t()
++    return P.numpy().astype(np.float64)
++
++
++def _window_stats(feats, labels):
++    z = np.asarray(feats, dtype=np.float64)
++    y = np.asarray(labels)
++    C = int(y.max()) + 1
++    counts = np.zeros(C, dtype=np.float64)
++    sums = np.zeros((C, z.shape[1]), dtype=np.float64)
++    second = np.zeros((C, z.shape[1], z.shape[1]), dtype=np.float64)
++    for c in range(C):
++        zc = z[y == c]
++        counts[c] = zc.shape[0]
++        sums[c] = zc.sum(0)
++        second[c] = zc.T @ zc
++    return counts, sums, second
++
++
++def _synth_batch(g, S, K, bs=32, sep=2.0):
++    y = torch.arange(K).repeat(bs // K)
++    mu = torch.zeros(K, S)
++    mu[torch.arange(K), torch.arange(K) % S] = sep
++    z = torch.stack([mu[int(c)] + torch.randn(S, generator=g) for c in y])
++    return z, y
++
++
++class TestV1Config(unittest.TestCase):
++    def test_flag_default_h6ar_only_appended(self):
++        self.assertFalse(H6InvariantConfig().use_acquisition_metric_whitening)
++        self.assertTrue(candidate_h6_config("H6-AR").use_acquisition_metric_whitening)
++        self.assertFalse(candidate_h6_config("C015").use_acquisition_metric_whitening)
++        self.assertFalse(candidate_h6_config("PGQ").use_acquisition_metric_whitening)
++        names = [f.name for f in dataclasses.fields(H6InvariantConfig)]
++        self.assertEqual(names[-1], "use_acquisition_metric_whitening")
++        self.assertIsNone(candidate_h6_config("legacy"))
++
++    def test_env_kill_switch(self):
++        import os
++        cfg = candidate_h6_config("H6-AR")
++        saved = os.environ.pop(AQW.ENV_FLAG, None)
++        try:
++            self.assertTrue(AQW.flag_enabled(cfg))
++            os.environ[AQW.ENV_FLAG] = "0"
++            self.assertFalse(AQW.flag_enabled(cfg))
++            os.environ[AQW.ENV_FLAG] = "1"
++            self.assertTrue(AQW.flag_enabled(cfg))
++        finally:
++            if saved is None:
++                os.environ.pop(AQW.ENV_FLAG, None)
++            else:
++                os.environ[AQW.ENV_FLAG] = saved
++
++
++class TestV2Whitening(unittest.TestCase):
++    def test_exact_scatter_and_isotropic_limit(self):
++        g = torch.Generator().manual_seed(5)
++        S, K = 10, 4
++        feats, labels = _synth_batch(g, S, K, bs=32)
++        counts, sums, second = _window_stats(feats, labels)
++        sw, n_present, n_samples = AQW.within_scatter_from_stats(counts, sums, second)
++        self.assertEqual(n_present, K)
++        self.assertEqual(n_samples, 32)
++        z = feats.numpy().astype(np.float64)
++        y = labels.numpy()
++        sw_ref = np.zeros((S, S))
++        for c in range(K):
++            zc = z[y == c]
++            d = zc - zc.mean(0, keepdims=True)
++            sw_ref += d.T @ d
++        self.assertTrue(np.allclose(sw, sw_ref, atol=1e-8))
++        # isotropic scatter -> M = I
++        M_iso, info = AQW.whitening_operator(np.eye(S) * 3.0, rho=0.1)
++        self.assertTrue(np.allclose(M_iso, np.eye(S), atol=1e-10))
++        self.assertAlmostEqual(info["gain_max"], 1.0, places=9)
++        self.assertAlmostEqual(info["gain_min"], 1.0, places=9)
++        self.assertAlmostEqual(float(np.trace(M_iso)), float(S), places=8)
++
++    def test_scale_invariance_and_bounds(self):
++        rng = np.random.default_rng(6)
++        S = 10
++        a = rng.normal(size=(S, S))
++        sw = a @ a.T + 0.5 * np.eye(S)
++        M1, info1 = AQW.whitening_operator(sw, rho=0.1)
++        M2, info2 = AQW.whitening_operator(sw * 7.3 ** 2, rho=0.1)
++        self.assertTrue(np.allclose(M1, M2, atol=1e-9))
++        self.assertAlmostEqual(float(np.trace(M1)), float(S), places=8)
++        self.assertTrue(np.allclose(M1, M1.T, atol=1e-10))
++        ev = np.linalg.eigvalsh(M1)
++        self.assertGreater(ev.min(), 0.0)
++        self.assertGreater(ev.max(), ev.min())
++        # regularised gain spread bound: sqrt((lmax + eps) / eps)
++        eps = info1["eps"]
++        lmax = float(np.linalg.eigvalsh(0.5 * (sw + sw.T))[-1])
++        self.assertLessEqual(info1["gain_max"] / info1["gain_min"],
++                             np.sqrt((lmax + eps) / eps) + 1e-6)
++
++    def test_degenerate_inputs(self):
++        sw, n_present, n_samples = AQW.within_scatter_from_stats(
++            np.array([5.0]), np.zeros((1, 4)), np.zeros((1, 4, 4)))
++        self.assertIsNone(sw)
++        self.assertEqual(n_present, 1)
++        M, info = AQW.whitening_operator(np.zeros((6, 6)), rho=0.1)
++        self.assertIsNone(M)
++
++
++class TestV3Compose(unittest.TestCase):
++    def test_compose_and_parent_limits(self):
++        S = 12
++        P = _make_pd(S, seed=3)
++        rng = np.random.default_rng(4)
++        a = rng.normal(size=(S, S))
++        M, _ = AQW.whitening_operator(a @ a.T + np.eye(S), rho=0.1)
++        C, st = AQW.compose_operator(P, M)
++        self.assertTrue(np.allclose(C, M @ P, atol=1e-10))
++        self.assertAlmostEqual(st["trace_before"], float(np.trace(P)), places=8)
++        self.assertAlmostEqual(st["trace_after"], float(np.trace(C)), places=8)
++        self.assertTrue(np.isfinite(st["fro_ratio"]))
++        # M=None -> exact parent
++        C0, st0 = AQW.compose_operator(P, None)
++        self.assertTrue(np.allclose(C0, 0.5 * (P + P.T)))
++        self.assertAlmostEqual(st0["fro_ratio"], 1.0, places=9)
++        # P=I -> C=M
++        C1, _ = AQW.compose_operator(np.eye(S), M)
++        self.assertTrue(np.allclose(C1, M, atol=1e-9))
++
++
++class TestV4Tracker(unittest.TestCase):
++    def test_cadence_reset_and_direct_fit(self):
++        S = 10
++        trk = AQW.OnlineWithinClassTracker(S, every=3, rho=0.1)
++        g = torch.Generator().manual_seed(8)
++        feats, labels = [], []
++        for _ in range(4):
++            z, y = _synth_batch(g, S, 4, bs=24)
++            feats.append(z)
++            labels.append(y)
++            trk.observe(z, y)
++            trk.step()
++        self.assertEqual(trk.steps, 4)
++        self.assertEqual(trk.installs, 1)
++        self.assertIsNotNone(trk.M)
++        trk.flush()
++        self.assertEqual(trk.installs, 2)
++        counts, sums, second = _window_stats(feats[3], labels[3])
++        sw, _, _ = AQW.within_scatter_from_stats(counts, sums, second)
++        M_ref, _ = AQW.whitening_operator(sw, rho=0.1)
++        self.assertTrue(np.allclose(trk.M, M_ref, atol=1e-9))
++
++    def test_degenerate_and_fresh_tracker(self):
++        S = 8
++        trk = AQW.OnlineWithinClassTracker(S, every=2)
++        trk.observe(torch.randn(4, S), torch.arange(4))
++        trk.observe(torch.randn(4, S + 1), torch.arange(4))
++        trk.observe(torch.randn(4, S), torch.zeros(4, dtype=torch.long))
++        self.assertFalse(trk.install())
++        self.assertFalse(trk.flush())
++        self.assertIsNone(trk.M)
++        fresh = AQW.OnlineWithinClassTracker(S, every=2)
++        self.assertIsNone(fresh.M)
++
++
++class TestV5GradProbeStats(unittest.TestCase):
++    def test_values_and_limits(self):
++        rng = np.random.default_rng(9)
++        g = rng.normal(size=(6, 8))
++        P = _make_pd(8, seed=13)
++        a = rng.normal(size=(8, 8))
++        M, _ = AQW.whitening_operator(a @ a.T + np.eye(8), rho=0.1)
++        C = M @ P
++        st = AQW.grad_probe_stats(g, P, C)
++        gp = g @ P.T
++        gc = g @ C.T
++        cos_b = float((g * gp).sum() / np.linalg.norm(g) / np.linalg.norm(gp))
++        cos_a = float((g * gc).sum() / np.linalg.norm(g) / np.linalg.norm(gc))
++        self.assertAlmostEqual(st["cos_before"], cos_b, places=9)
++        self.assertAlmostEqual(st["cos_after"], cos_a, places=9)
++        self.assertAlmostEqual(st["norm_ratio_before"],
++                               float(np.linalg.norm(gp) / np.linalg.norm(g)), places=9)
++        st_same = AQW.grad_probe_stats(g, P, P)
++        self.assertAlmostEqual(st_same["cos_before"], st_same["cos_after"], places=9)
++        self.assertAlmostEqual(st_same["norm_ratio_before"], st_same["norm_ratio_after"], places=9)
++        st_id = AQW.grad_probe_stats(g, np.eye(8), np.eye(8))
++        self.assertAlmostEqual(st_id["cos_before"], 1.0, places=9)
++        self.assertAlmostEqual(st_id["norm_ratio_before"], 1.0, places=9)
++
++
++class TestV6HookIntegration(unittest.TestCase):
++    def test_hook_measures_and_gradient_uses_composed_operator(self):
++        from approach.apg_geometry import route_gradient
++        S = 8
++        torch.manual_seed(31)
++        x = torch.randn(6, S, dtype=torch.float64, requires_grad=True)
++        P_np = _make_pd(S, seed=32)
++        rng = np.random.default_rng(33)
++        a = rng.normal(size=(S, S))
++        M, _ = AQW.whitening_operator(a @ a.T + np.eye(S), rho=0.1)
++        C_np, _ = AQW.compose_operator(P_np, M)
++        C = torch.as_tensor(C_np, dtype=torch.float64)
++        tracker = SimpleNamespace(M=M)
++        fake = SimpleNamespace(
++            _aqw_probe_on=True, _aqw_tracker=tracker, _aqw_parent_np=P_np,
++            _aqw_grad_acc={"calls": 0, "cos_before": 0.0, "cos_after": 0.0,
++                           "norm_ratio_before": 0.0, "norm_ratio_after": 0.0},
++        )
++        y = route_gradient(x, C)
++        h = AQW.maybe_attach_grad_probe(fake, y, C_np)
++        self.assertIsNotNone(h)
++        g_out = torch.ones_like(y, dtype=torch.float64)
++        y.backward(g_out)
++        expected = g_out @ C.T
++        self.assertTrue(torch.allclose(x.grad, expected, atol=1e-10))
++        acc = fake._aqw_grad_acc
++        self.assertEqual(int(acc["calls"]), 1)
++        st = AQW.grad_probe_stats(g_out.numpy().astype(np.float64), P_np, C_np)
++        self.assertAlmostEqual(float(acc["cos_before"]), float(st["cos_before"]), places=6)
++        self.assertAlmostEqual(float(acc["cos_after"]), float(st["cos_after"]), places=6)
++        h.remove()
++
++    def test_hook_absent_without_metric(self):
++        from approach.apg_geometry import route_gradient
++        S = 6
++        x = torch.randn(4, S, dtype=torch.float64, requires_grad=True)
++        P = torch.as_tensor(_make_pd(S, seed=34), dtype=torch.float64)
++        y = route_gradient(x, P)
++        fake = SimpleNamespace(_aqw_probe_on=True, _aqw_tracker=None, _aqw_grad_acc={})
++        self.assertIsNone(AQW.maybe_attach_grad_probe(fake, y, P.numpy()))
++        fake2 = SimpleNamespace(_aqw_probe_on=False, _aqw_tracker=None, _aqw_grad_acc={})
++        self.assertIsNone(AQW.maybe_attach_grad_probe(fake2, y, P.numpy()))
++
++
++class TestV7Wiring(unittest.TestCase):
++    def test_source_wiring(self):
++        root = Path(__file__).resolve().parents[1]
++        lapg = (root / "src" / "approach" / "bicyc_lebt_apg.py").read_text(encoding="utf-8")
++        self.assertIn("h6_c088_aqw", lapg)
++        self.assertIn("OnlineWithinClassTracker", lapg)
++        self.assertIn("compose_operator", lapg)
++        self.assertIn("_aqw_tracker", lapg)
++        apg = (root / "src" / "approach" / "bicyc_apg.py").read_text(encoding="utf-8")
++        self.assertIn("_aqw_tr.observe(features, targets)", apg)
++        self.assertIn("maybe_attach_grad_probe", apg)
++        cfg = (root / "src" / "approach" / "glia61" / "config.py").read_text(encoding="utf-8")
++        self.assertIn("use_acquisition_metric_whitening=True", cfg)
++        ops = (root / "src" / "approach" / "h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertIn("use_acquisition_metric_whitening: bool = False", ops)
++
++
++if __name__ == "__main__":
++    unittest.main()

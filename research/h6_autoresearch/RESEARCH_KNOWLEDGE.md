@@ -12,18 +12,17 @@
 - C102 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33db17df462f | 因果: Measuring the same paired residual in the Mahalanobis metr | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = (1/(B S)) sum_b r_b^T I r_b -> (1/(B
 - C103 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af0f3e6c171b | 因果: protecting the readout's old-class argmin decision structu | 干预: the default anchor branch of bicyc_lebt.Appr._distill_routed ( | 变化: L_new2old: mean_b ||D_g(z_new_b) - z_old_b||^2 -
 - C104 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=71740bf94f3d | 因果: a plasticity regularizer computed on a filtered proxy view | 干预: the anti-collapse call site of bicyc_apg.Appr.train_backbone ( | 变化: ac: loss_ac(P z, beta) -> loss_ac(z, beta); the 
-- C105 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C106 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C105 [stage10_running|-] sha=0a13211ab497 | 因果: rebuilding the new-space basis U_new (with M_A, P_A, W_cyc | 干预: LEBTController new-space A-router state (U_new, ca_new, ov_new | 变化: U_new, P_A: HypergraphBasis(Z_pre = f_old(D_t), 
+- C106 [stage10_running|-] sha=dc3cbc1edcab | 因果: pooling both sides of every boundary-refit pair over the t | 干预: the per-batch paired feature construction inside bicyc_lebt.Ap | 变化: (z_old, z_new) = (f_old(x), f_t(x)) -> (0.5(f_ol
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C101] C101 PVQ hypothesis that scoring the L2-normalised pooled raw two-view query feature once (matching the prototype's estimator conv
-- [C101] C102 WCA hypothesis that measuring the same paired new->old residual in the frozen teacher batch Mahalanobis metric (trace-normali
-- [C101] Do not re-submit C101's pooled-view query readout (PVQ) as a coverage fix: its 30ep result was worse than the parent on P0 forgett
-- [C101] Do not re-submit C102's teacher-batch Mahalanobis anchor metric (WCA): it failed 10ep on P3 retention and coverage; do not tune th
+- [C104] C103 DMA hypothesis that protecting the readout's old-class argmin decision structure (decision-margin anchor with margin 0.05, no
+- [C104] C104 UAC hypothesis is NOT falsified by its 10ep outcome and must not be listed as refuted: all six signed deltas are positive (P0
+- [C104] Do not re-submit C103's decision-margin anchor or tune its margin / mix it with the coordinate anchor: it failed 10ep with d_F_las
+- [C104] Do not describe C104 as an algorithmically falsified design: it failed only the P3 coverage count (15/20) with all six deltas posi
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C101] Does the decision-margin anchor (C103) preserve retention (F_last, P3 t8/t13) at 30ep/200ep while improving acquisition, or does f
-- [C101] Does the unrouted anti-collapse (C104) close a real blind spot (uac_gap > 0 on real batches) and limit KD-induced collapse without
+- [C104] Is the C104 routed-vs-unrouted collapse gap positive on real batches, and does the C104 relocation close one P3 terminal cell at 3
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

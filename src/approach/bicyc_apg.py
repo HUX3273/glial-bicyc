@@ -484,6 +484,11 @@ class Appr(OfficialAppr):
         total = float(total_sq ** 0.5)
         metrics["all"] = {"grad_norm_preclip": total}
         metrics["clip_scale"] = float(min(1.0, 1.0 / (total + 1e-6)))
+        metrics["clip_scale_global_reference"] = metrics["clip_scale"]
+        metrics["clip_scale_is_reference"] = bool(
+            getattr(getattr(self, "_h6_cfg", None),
+                    "use_dominance_aware_block_clip", False)
+        )
         self._apg_group_metrics = metrics
         self._apg_group_snapshot = snapshot
         if getattr(self, "_bh", None) is not None:
@@ -495,6 +500,37 @@ class Appr(OfficialAppr):
         groups = self._apg_group_params(param_groups, self._apg_group_names)
         for name, params in groups:
             self._apg_group_metrics[name]["grad_norm_postclip"] = self._apg_param_norm(params)
+
+    def _clip_training_gradients(
+        self, flat_params, criterion, distiller, adapter, task, epoch, batch
+    ):
+        """Apply the opt-in DABC rule; legacy variants keep global clipping."""
+        cfg = getattr(self, "_h6_cfg", None)
+        if not bool(getattr(cfg, "use_dominance_aware_block_clip", False)):
+            self._dabc_last_clip = None
+            torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+            return None
+
+        from approach.h6_dabc_clip import (
+            dominance_aware_block_clip, validate_parameter_partition,
+        )
+        shared = list(self.model.parameters()) + list(criterion.parameters())
+        private = list(distiller.parameters()) + list(adapter.parameters())
+        if not getattr(self, "_dabc_partition_validated", False):
+            self._dabc_partition = validate_parameter_partition(
+                flat_params, shared, private
+            )
+            self._dabc_partition_validated = True
+
+        trace = dominance_aware_block_clip(
+            flat_params, shared, private, max_norm=1.0
+        )
+        trace.update({
+            "task": int(task), "epoch": int(epoch), "batch": int(batch),
+        })
+        self._dabc_last_clip = trace
+        self._dabc_task_traces.append(trace)
+        return trace
 
     def _apg_capture_updates(self, param_groups):
         if self._apg_group_metrics is None or self._apg_group_snapshot is None:
@@ -575,6 +611,8 @@ class Appr(OfficialAppr):
             rec["P_delta_fro"] = float(np.linalg.norm(P_np - self._apg_prev_P, ord="fro"))
         if self._apg_group_metrics is not None:
             rec["param_groups"] = self._apg_group_metrics
+        if getattr(self, "_dabc_last_clip", None) is not None:
+            rec["dabc_clip"] = dict(self._dabc_last_clip)
         self._apg_prev_P = P_np.copy()
         return rec
 
@@ -878,6 +916,13 @@ class Appr(OfficialAppr):
         if 0 in self._func_ckpt_epochs:
             self._save_func_checkpoint(t, 0)
 
+        _dabc_enabled = bool(getattr(
+            getattr(self, "_h6_cfg", None),
+            "use_dominance_aware_block_clip", False,
+        ))
+        self._dabc_last_clip = None
+        self._dabc_task_traces = []
+        self._dabc_partition_validated = False
         for epoch in range(self.nepochs):
             self._apg_epoch = int(epoch)
             self.model.train()
@@ -975,7 +1020,10 @@ class Appr(OfficialAppr):
                     for handle in handles:
                         handle.remove()
 
-                torch.nn.utils.clip_grad_norm_(flat_params, 1.0)
+                _dabc_trace = self._clip_training_gradients(
+                    flat_params, criterion, distiller, adapter,
+                    int(t), int(epoch), int(batch_idx),
+                )
                 self._apg_capture_postclip(param_groups)
                 _glia_lr = (float(self._glia_action.get("lr_mult", 1.0))
                             if getattr(self, "_glia_action", None) else 1.0)
@@ -1049,7 +1097,8 @@ class Appr(OfficialAppr):
                     except Exception as exc:
                         print("[fsccl61-trace] failed:", repr(exc), flush=True)
 
-                if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
+                if (_dabc_enabled or batch_idx % 100 == 0
+                        or batch_idx == len(trn_loader) - 1):
                     self._apg_emit(self._apg_batch_record(
                         t, epoch, batch_idx, q, P_np, probe_cls, probe_kd,
                         refreshed_delta,
@@ -1075,6 +1124,34 @@ class Appr(OfficialAppr):
             })
             if int(epoch + 1) in self._func_ckpt_epochs:
                 self._save_func_checkpoint(t, int(epoch + 1))
+
+        if _dabc_enabled and self._dabc_task_traces:
+            rows = self._dabc_task_traces
+            def _dabc_mean(key):
+                values = [float(row[key]) for row in rows
+                          if isinstance(row.get(key), (int, float))]
+                return float(sum(values) / len(values)) if values else 0.0
+            self._apg_emit({
+                "event": "h6_dabc_task_summary",
+                "task": int(t),
+                "batches": int(len(rows)),
+                "private_dominant_fraction": _dabc_mean("private_dominant"),
+                "balanced_clip_fraction": float(sum(
+                    row.get("strategy") == "private_dominant_balanced"
+                    for row in rows
+                ) / len(rows)),
+                "mean_shared_scale": _dabc_mean("shared_scale"),
+                "mean_private_scale": _dabc_mean("private_scale"),
+                "mean_global_reference_scale": _dabc_mean("global_reference_scale"),
+                "mean_shared_pre_norm": _dabc_mean("shared_pre_norm"),
+                "mean_private_pre_norm": _dabc_mean("private_pre_norm"),
+                "mean_shared_post_norm": _dabc_mean("shared_post_norm"),
+                "mean_private_post_norm": _dabc_mean("private_post_norm"),
+                "max_global_post_norm": float(max(
+                    row.get("global_post_norm", 0.0) for row in rows
+                )),
+                "partition": dict(self._dabc_partition or {}),
+            })
 
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()

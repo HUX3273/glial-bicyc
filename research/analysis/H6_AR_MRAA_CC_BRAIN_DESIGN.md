@@ -85,6 +85,7 @@ The run must report per task:
 - old class count C and fixed run reference C0;
 - scale sqrt(C/C0);
 - raw MRAA loss and effective compensated loss;
+- exact analytical MRAA feature-gradient norm (batch Frobenius and mean per-sample norm), checked against autograd in CPU tests. This avoids treating loss magnitude as a proxy for the actual feature-gradient force.
 - immediate acquisition I, terminal delta D, and relative post-diagonal component R;
 - old SNR, between/within energy, P_D trace;
 - all canonical metrics and terminal coverage.

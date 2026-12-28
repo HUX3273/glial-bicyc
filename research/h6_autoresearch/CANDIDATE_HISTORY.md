@@ -95,5 +95,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C086 | C074 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | `2b3ac986702e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C086.md | `71c058e521be` |
 | C087 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-reserved APG (AR-APG) | stage10_failed | `17520ad75308` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C087.md | `038312d319cf` |
 | C088 | C074 | manual research MR-20261227T235453Z-24fece: acquisition-metric whitening (AQW),  | stage10_failed | `a4b587fe0cd0` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C088.md | `6aff45d4ab15` |
-| C089 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
-| C090 | C074 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
+| C089 | C074 | F / manual research MR-20261228T064421Z-c19005: RGC-APG version-bound (reliabili | stage10_running | `909cf745dcc3` | - | - | - | knowledge_archive/C089.md | `-` |
+| C090 | C074 | F: support SNR-preserving boundary transport refit (independent mechanism on bou | stage10_running | `ad5b29e22730` | - | - | - | knowledge_archive/C090.md | `-` |

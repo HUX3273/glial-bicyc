@@ -1,28 +1,28 @@
-# Candidate C083
+# Candidate C086
 
 - status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `autonomous: training-path anchor-bypass geometry (subspace-selective release)`  gate_policy: `v3_strict`
-- parent: `C074` (C083)  parent_sha: `3e2b536147e6`
-- branch: `ar/C083-10ep`  candidate_code_sha: `b19f9be15545218b8bad0b6f23497793c8005fe6`
-- hypothesis: On H6-AR's LEBT-active tasks the new->old distillation anchor D_g(x) = x + (D(x)-x)P_D has a bypass term (I-P_D) that pins the current-task feature z_new to the previous-frame feature z_old on every mode with M_D < 1 (M_D = 0.15 + 0.85 core + 0.55 bridge lies in ~[0.4, 0.9] on most modes). The pin is useful at short horizon (it stabilises the frame so the transported old-class Gaussians stay valid: C045/C047 removed it and lost P3 retention) but it biases the stationary point of the current task: minimising CE + lambda_bi * ||(z_new - z_old)(I-P_D)||^2 trades current-task separation for frame proximity, and the displacement needed to carve a new task out of a feature space already occupied by 50-95 old classes grows with task index. This is the budget-growing LEBT-era acquisition collapse observed at 200ep (P3 seed0 diagonal t5 -3.2 -> t18 -22.4; P0 t5 -1.2 -> t7 -5.7; B0 flat). A C-class linear head needs at most C-1 directions: releasing the bypass pin only on the current task's online between-class discriminant subspace Q (rank <= C-1, from the live training features and labels) via P_D^rel = P_D + (I-P_D)^{1/2} Q (I-P_D)^{1/2} lets the CE separate the current task using Q exactly as in B0 while the remaining S-(C-1) modes keep the frame pin that carries H6's retention advantage.
-- created_utc: 2026-12-27T15:47:44Z  updated_utc: 2026-12-27T17:56:28Z
+- direction: `autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord `  gate_policy: `v3_strict`
+- parent: `C074` (C086)  parent_sha: `3e2b536147e6`
+- branch: `ar/C086-10ep`  candidate_code_sha: `2b3ac986702e29df05493e704b8df0554a241a06`
+- hypothesis: The APG plastic-channel operator P = (I + beta K)^(-1/2) + free_gain F(K) is rebuilt from the accumulated activity covariance K only on a fixed 10-batch cadence while the 64-D feature frame drifts during training. Between rebuilds the shield direction U_topk and the metric (I + beta K)^(-1/2) describe an older iterate, not the batch whose CE gradient is being routed; on P3 (19 boundaries, 15 LEBT-routed, longer chain and larger accumulated frame motion) the operator is more often stale than on P0. The repository carries a DriftAdaptiveRefresher and a use_drift_refresh switch that have no caller in src/ (dead code). Measuring the same-probe frame-motion chord drift d_b = mean_i ||normalize(f_theta(x_probe)) - normalize(f_theta_ref(x_probe))|| on a fixed task probe and rebuilding P when the accumulated drift since the last rebuild crosses a threshold (after a min-step guard, bounded by max steps) keeps the plastic-channel operator aligned with the current frame without touching the APG state law, the support prior, the routing equation, the losses, the LEBT routers or the readout.
+- created_utc: None  updated_utc: 2026-12-28T00:02:05Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b19f9be15545` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b19f9be15545` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `2b3ac986702e` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `2b3ac986702e` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.0091
-- deltas: `{"P0": {"d_A_inc": 0.7471984126984168, "d_A_last": 1.7699999999999996, "d_F_last": 1.6499999999999986}, "P3": {"d_A_inc": 0.7676220420016833, "d_A_last": 1.1999999999999993, "d_F_last": -0.08000000000000007}}`
-- coverage: `{"P0": "8/10", "P3": "13/20"}`
-- vector: `{"P0.d_A_inc": 0.7471984126984168, "P0.d_A_last": 1.7699999999999996, "P0.d_F_last": 1.6499999999999986, "P3.d_A_inc": 0.7676220420016833, "P3.d_A_last": 1.1999999999999993, "P3.d_F_last": -0.08000000000000007}`
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.2345
+- deltas: `{"P0": {"d_A_inc": 0.7565992063492146, "d_A_last": 1.8900000000000006, "d_F_last": 1.6399999999999988}, "P3": {"d_A_inc": 1.0005046695650428, "d_A_last": 1.6799999999999997, "d_F_last": 0.4399999999999995}}`
+- coverage: `{"P0": "8/10", "P3": "15/20"}`
+- vector: `{"P0.d_A_inc": 0.7565992063492146, "P0.d_A_last": 1.8900000000000006, "P0.d_F_last": 1.6399999999999988, "P3.d_A_inc": 1.0005046695650428, "P3.d_A_last": 1.6799999999999997, "P3.d_F_last": 0.4399999999999995}`
 
 ## Failure reason
-10ep screening gate failed: P3.d_F_last not > 0 (-0.0800); coverage P3 seed0 13/20 < 16/20 (80%)
+10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `b19f9be15545` | keep_or_complete | 1.0091 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 1 | `2b3ac986702e` | keep_or_complete | 1.2345 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

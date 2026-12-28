@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "af0f3e6c171b0929b9eb5e330b6021d13c405520",
+ "candidate_code_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
  "candidate_direction": "affine_support_anchor",
- "candidate_hypothesis": "H6-AR's only backbone-reaching KD term, the paired coordinate anchor L_new2old = mean_b ||D_g(z_new_b) - z_old_b||^2, protects raw feature coordinates that the scale-invariant canonical readout never consumes, and its unnormalised Euclidean dose grows along the chain (teacher feature power 2.16x P0 / 4.13x P3; anchor MSE 2.10 vs 38.36), crowding out acquisition. Replacing the coordinate target by a per-instance decision-margin anchor that requires D_g(z_new) to keep the same old-class argmin decision as the frozen teacher response z_old under the stored readout statistics, with a fixed margin, preserves exactly the decision invariant retention needs, is scale-invariant by construction, keeps the load-bearing per-instance pairing, and frees the radial/coordinate KD budget for acquisition and long-horizon coverage.",
+ "candidate_hypothesis": "In H6-AR the retention objective (the KD anchor L_new2old, which pulls the unrouted feature tensor toward the frozen old model's coordinates) and the plasticity regularizer (the frozen anti-collapse loss_ac) act on different views of the shared tensor: the regularizer is computed on the APG-routed proxy view features_cls = P z, while the KD anchor moves the unrouted tensor z that the readout consumes. Because the APG operator suppresses the old-class directions in which the KD pull acts, the routed regularizer is structurally blind to the rank/scale collapse the KD objective induces in the unrouted tensor. Relocating the frozen anti-collapse functional to the unrouted feature tensor makes the regularizer see and limit that side effect at unchanged dose, without changing the CE channel, the KD anchor, the APG operator, the readout or any stored state.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "af0f3e6c171b0929b9eb5e330b6021d13c405520",
-    "updated_utc": "2026-12-28T22:36:35Z"
+    "state": "ARCHIVED",
+    "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
+    "updated_utc": "2026-12-28T22:39:55Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "af0f3e6c171b0929b9eb5e330b6021d13c405520",
-    "updated_utc": "2026-12-28T22:36:35Z"
+    "state": "ARCHIVED",
+    "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
+    "updated_utc": "2026-12-28T22:39:55Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C103",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C104",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-28T22:37:13Z",
+ "heartbeat_utc": "2026-12-28T22:41:13Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "af0f3e6c171b0929b9eb5e330b6021d13c405520",
-      "updated_utc": "2026-12-28T22:36:35Z"
+      "state": "ARCHIVED",
+      "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
+      "updated_utc": "2026-12-28T22:39:55Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "af0f3e6c171b0929b9eb5e330b6021d13c405520",
-      "updated_utc": "2026-12-28T22:36:35Z"
+      "state": "ARCHIVED",
+      "trial_sha": "71740bf94f3d3158ff7cf6966faf8355efded790",
+      "updated_utc": "2026-12-28T22:39:55Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C103",
+   "current_candidate": "C104",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C104",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-28T22:39:55Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-28T22:39:55Z",
+    "candidate": "C104",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v3_strict",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.7624603174603237,
+     "P0.d_A_last": 1.9499999999999993,
+     "P0.d_F_last": 1.7799999999999994,
+     "P3.d_A_inc": 0.9635728325252373,
+     "P3.d_A_last": 1.7300000000000004,
+     "P3.d_F_last": 0.5
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C089",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,27 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-28T20:57:53Z",
-  "candidate": "C101",
-  "decision_id": "D0115",
-  "evidence_commit": "bd00624669b6129edbc4d5a3e092ced62a4dc0b5",
+  "at": "2026-12-28T22:39:55Z",
+  "candidate": "C104",
+  "decision_id": "D0117",
+  "evidence_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c",
   "gate_pass": false,
   "gate_policy": "v3_strict",
-  "stage": "30ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.2150476190476027,
-   "P0.d_A_last": 1.0499999999999972,
-   "P0.d_F_last": -0.9200000000000017,
-   "P3.d_A_inc": 1.3204383476001098,
-   "P3.d_A_last": 2.59,
-   "P3.d_F_last": -0.010000000000001563
+   "P0.d_A_inc": 0.7624603174603237,
+   "P0.d_A_last": 1.9499999999999993,
+   "P0.d_F_last": 1.7799999999999994,
+   "P3.d_A_inc": 0.9635728325252373,
+   "P3.d_A_last": 1.7300000000000004,
+   "P3.d_F_last": 0.5
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-28T22:37:24Z",
- "last_verified_evidence_commit": "644edfdcd3d386ac47090e3dde801d06e60ea2bd",
- "last_verified_live_commit": "c4b949f40d57becb7a8a450ecdbc85493a2608f1",
- "last_verified_sync_commit": "644edfdcd3d386ac47090e3dde801d06e60ea2bd",
+ "last_updated_utc": "2026-12-28T22:41:25Z",
+ "last_verified_evidence_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c",
+ "last_verified_live_commit": "de92b5dc682249211e50e9eead6079f06aecc228",
+ "last_verified_sync_commit": "996c0bda116b8d7e1b244b104d072fdd75c8b70c",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +172,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19926,
- "snapshot_seq": 4158,
+ "snapshot_event_seq": 19955,
+ "snapshot_seq": 4159,
  "stage_seed_policy": {
   "10ep": [
    0

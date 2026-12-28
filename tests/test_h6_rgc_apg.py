@@ -58,6 +58,8 @@ class TestRGCGeometry(unittest.TestCase):
         self.assertFalse(np.allclose(b1.composed, b2.composed))
         self.assertFalse(b1.composed.flags.writeable)
         self.assertTrue(np.allclose(b1.composed, b1.composed.T, atol=1e-10))
+        with self.assertRaises(TypeError):
+            b1.telemetry["rgc_version"] = 999
 
     def test_tracker_installs_only_after_full_window_and_versions_monotonically(self):
         tracker = RGCTracker(dim=4, window=10)

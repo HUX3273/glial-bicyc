@@ -466,6 +466,12 @@ class Appr(LEBTAppr, APGAppr):
                     _mraa_st.get("c094_mraa_loss_sum", 0.0)) / _nb
                 _rec["c094_mraa_absdiff_mean"] = float(
                     _mraa_st.get("c094_mraa_absdiff_sum", 0.0)) / _nb
+                _rec["c095_mraa_effective_loss_mean"] = float(
+                    _mraa_st.get("c095_mraa_effective_loss_sum", 0.0)) / _nb
+                _rec["c095_mraa_cardinality_scale_mean"] = float(
+                    _mraa_st.get("c095_mraa_cardinality_scale_sum", _nb)) / _nb
+                _rec["c095_mraa_reference_classes"] = int(
+                    _mraa_st.get("c095_mraa_reference_classes", 0.0))
                 self._apg_emit(_rec)
                 print(f"[c094-mraa] task {int(t)} batches={_mraa_st['c094_mraa_batches']:.0f} "
                       f"loss={_rec['c094_mraa_loss_mean']:.4g} "

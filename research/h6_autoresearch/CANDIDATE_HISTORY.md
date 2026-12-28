@@ -88,8 +88,8 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C079 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C080 | C074 | affine_support_anchor | superseded | `-` | - | - | - | - | `-` |
 | C081 | C074 | autonomous (training-path anchor metric): spectral-mask-aligned new->old distill | stage10_failed | `b95457ee4e68` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C081.md | `-` |
-| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage10_failed | `f51e37762ae0` | GUARD_FAILED | - | - | knowledge_archive/C082.md | `-` |
+| C082 | C074 | autonomous (state-statistics gauge): gauge-balanced LEBT sufficient statistics ( | stage30_running | `f51e37762ae0` | STAGE_PASSED | - | - | knowledge_archive/C082.md | `-` |
 | C083 | C074 | autonomous: training-path anchor-bypass geometry (subspace-selective release) | stage10_failed | `b19f9be15545` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C083.md | `-` |
 | C084 | C074 | transport_composition (direction C): frame-decomposed boundary transport | stage10_failed | `c6455cdf17a3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C084.md | `-` |
-| C085 | C074 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_running | `8e773461b9a7` | STAGE_PASSED | - | - | knowledge_archive/C085.md | `-` |
+| C085 | C074 | autonomous: gauge-balanced LEBT/APG sufficient statistics (compliant resubmissio | stage30_failed | `8e773461b9a7` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C085.md | `-` |
 | C086 | C074 | autonomous: drift-triggered APG operator refresh (same-probe frame-motion chord  | stage10_failed | `2b3ac986702e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C086.md | `-` |

@@ -1,0 +1,284 @@
+"""RGC-APG: reliability-gated complementary metric for H6 plastic routing.
+
+All tracker state is current-task/current-window only.  A Snapshot is immutable:
+the same object supplies the matrix used by autograd and every diagnostic.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, Optional
+import math
+
+import numpy as np
+import torch
+
+
+@dataclass(frozen=True)
+class RGCSnapshot:
+    version: int
+    parent: np.ndarray
+    composed: np.ndarray
+    D: np.ndarray
+    R: np.ndarray
+    M: np.ndarray
+    H: np.ndarray
+    gamma: float
+    rank_a: int
+    rank_b: int
+    cosines: tuple
+    telemetry: dict
+
+
+def _sym(x):
+    return 0.5 * (x + x.T)
+
+
+def _invsqrt_spd(a):
+    w, v = np.linalg.eigh(_sym(np.asarray(a, dtype=np.float64)))
+    if not np.isfinite(w).all() or float(w.min()) <= 0.0:
+        raise np.linalg.LinAlgError("matrix is not finite SPD")
+    return (v * (1.0 / np.sqrt(w))) @ v.T
+
+
+def _scatter(stats, d):
+    counts, sums, seconds = stats
+    present = [c for c, n in enumerate(counts) if n >= 2]
+    if len(present) < 2:
+        return None, None, 0
+    sw = np.zeros((d, d), dtype=np.float64)
+    means = []
+    weights = []
+    for c in present:
+        n = int(counts[c])
+        mu = sums[c] / n
+        sw += seconds[c] - np.outer(sums[c], sums[c]) / n
+        means.append(mu)
+        weights.append(n)
+    means = np.asarray(means)
+    weights = np.asarray(weights, dtype=np.float64)
+    center = np.average(means, axis=0, weights=weights)
+    sb = np.zeros((d, d), dtype=np.float64)
+    for n, mu in zip(weights, means):
+        delta = mu - center
+        sb += n * np.outer(delta, delta)
+    sw = _sym(sw)
+    sb = _sym(sb)
+    return sw, sb, len(present)
+
+
+def _fisher_basis(stats, d):
+    sw, sb, nclass = _scatter(stats, d)
+    if sw is None:
+        return np.zeros((d, 0), dtype=np.float64), None, nclass
+    ridge = 0.1 * max(float(np.trace(sw)), 0.0) / d
+    if not math.isfinite(ridge) or ridge <= 0:
+        return np.zeros((d, 0), dtype=np.float64), None, nclass
+    a = sw + ridge * np.eye(d)
+    ai = _invsqrt_spd(a)
+    whitened = _sym(ai @ sb @ ai)
+    w, v = np.linalg.eigh(whitened)
+    order = np.argsort(w)[::-1]
+    w, v = w[order], v[:, order]
+    tol = np.finfo(np.float64).eps * max(d, nclass) * max(float(w.max()), 1.0)
+    keep = w > tol
+    if not np.any(keep):
+        return np.zeros((d, 0), dtype=np.float64), sw, nclass
+    raw = ai @ v[:, keep]
+    # Euclidean orthonormal basis is required for principal-angle geometry.
+    q, r = np.linalg.qr(raw, mode="reduced")
+    diag = np.abs(np.diag(r))
+    good = diag > np.finfo(np.float64).eps * max(1.0, float(diag.max()))
+    return q[:, good], sw, nclass
+
+
+def _metric(sw, d):
+    ridge = 0.1 * max(float(np.trace(sw)), 0.0) / d
+    if not math.isfinite(ridge) or ridge <= 0:
+        raise np.linalg.LinAlgError("invalid within-scatter ridge")
+    ai = _invsqrt_spd(sw + ridge * np.eye(d))
+    m = d * ai / float(np.trace(ai))
+    return _sym(m)
+
+
+def build_snapshot(parent, stats_a, stats_b, stats_pool, version):
+    """Build one complete immutable operator snapshot; raise on invalid state."""
+    p = _sym(np.asarray(parent, dtype=np.float64))
+    d = p.shape[0]
+    if p.shape != (d, d) or not np.isfinite(p).all():
+        raise ValueError("invalid parent operator")
+    if float(np.linalg.eigvalsh(p).min()) <= 0:
+        raise np.linalg.LinAlgError("parent operator is not SPD")
+    ua, swa, ca = _fisher_basis(stats_a, d)
+    ub, swb, cb = _fisher_basis(stats_b, d)
+    if ua.shape[1] == 0 or ub.shape[1] == 0:
+        raise ValueError("split-half Fisher basis unavailable")
+    cross = ua.T @ ub
+    left, singular, right_t = np.linalg.svd(cross, full_matrices=False)
+    singular = np.clip(singular, 0.0, 1.0)
+    vectors = []
+    for i, sigma in enumerate(singular):
+        denom = math.sqrt(2.0 * (1.0 + float(sigma)))
+        if denom <= 0:
+            continue
+        v = (ua @ left[:, i] + ub @ right_t.T[:, i]) / denom
+        vectors.append(v)
+    if not vectors:
+        raise ValueError("no principal consensus directions")
+    v = np.column_stack(vectors)
+    v, _ = np.linalg.qr(v, mode="reduced")
+    # Recompute principal reliability after QR: use the original paired vectors'
+    # sigma values, preserving the SVD order and truncating to the common rank.
+    k = min(v.shape[1], singular.size)
+    v = v[:, :k]
+    sig = singular[:k]
+    D = _sym((v * (sig ** 2)) @ v.T)
+    ev = np.linalg.eigvalsh(D)
+    if ev.min() < -1e-8 or ev.max() > 1.0 + 1e-8:
+        raise np.linalg.LinAlgError("reliability matrix outside [0,I]")
+    D = _sym((v * np.clip(sig ** 2, 0.0, 1.0)) @ v.T)
+    R = _sym(np.eye(d) - D)
+    gamma = float(np.trace(D)) / max(1, min(ca - 1, d))
+    gamma = float(np.clip(gamma, 0.0, 1.0))
+    sw_pool, _, cp = _scatter(stats_pool, d)
+    if sw_pool is None or cp < 2:
+        raise ValueError("pooled within scatter unavailable")
+    M = _metric(sw_pool, d)
+    H = _sym(np.eye(d) + gamma * R @ (M - np.eye(d)) @ R)
+    hw, hv = np.linalg.eigh(H)
+    if not np.isfinite(hw).all() or float(hw.min()) <= 0:
+        raise np.linalg.LinAlgError("guarded metric is not SPD")
+    hs = (hv * np.sqrt(hw)) @ hv.T
+    composed = _sym(hs @ p @ hs)
+    ew = np.linalg.eigvalsh(composed)
+    if not np.isfinite(ew).all() or float(ew.min()) <= 0:
+        raise np.linalg.LinAlgError("composed operator is not SPD")
+    telemetry = {
+        "rgc_active": 1, "rgc_version": int(version),
+        "rgc_rank_a": int(ua.shape[1]), "rgc_rank_b": int(ub.shape[1]),
+        "rgc_classes_a": int(ca), "rgc_classes_b": int(cb),
+        "rgc_classes_pool": int(cp), "rgc_cos_min": float(sig.min()),
+        "rgc_cos_mean": float(sig.mean()), "rgc_cos_max": float(sig.max()),
+        "rgc_tr_D": float(np.trace(D)), "rgc_gamma": gamma,
+        "rgc_M_eig_min": float(np.linalg.eigvalsh(M).min()),
+        "rgc_M_eig_max": float(np.linalg.eigvalsh(M).max()),
+        "rgc_H_eig_min": float(hw.min()), "rgc_H_eig_max": float(hw.max()),
+        "rgc_H_cond": float(hw.max() / hw.min()),
+        "rgc_P_symerr": float(np.linalg.norm(p-p.T) / max(np.linalg.norm(p), 1e-12)),
+        "rgc_C_symerr": float(np.linalg.norm(composed-composed.T) / max(np.linalg.norm(composed), 1e-12)),
+        "rgc_C_eig_min": float(ew.min()), "rgc_C_eig_max": float(ew.max()),
+    }
+    for x in (p, composed, D, R, M, H):
+        x.setflags(write=False)
+    return RGCSnapshot(int(version), p, composed, D, R, M, H, gamma,
+                       int(ua.shape[1]), int(ub.shape[1]), tuple(float(x) for x in sig),
+                       telemetry)
+
+
+class RGCTracker:
+    """Ten-step current-task window with install-after-step causal semantics."""
+    def __init__(self, dim=64, window=10):
+        self.dim, self.window = int(dim), int(window)
+        self.version = 0
+        self.steps = 0
+        self._reset_stats()
+        self.snapshot: Optional[RGCSnapshot] = None
+        self.last_install_error = ""
+
+    def _new_stats(self, nclass):
+        return ([0] * nclass,
+                np.zeros((nclass, self.dim), dtype=np.float64),
+                np.zeros((nclass, self.dim, self.dim), dtype=np.float64))
+
+    def _reset_stats(self):
+        self.a = self._new_stats(100)
+        self.b = self._new_stats(100)
+        self.pool = self._new_stats(100)
+
+    @staticmethod
+    def _add(stats, x, y):
+        counts, sums, seconds = stats
+        for c in np.unique(y):
+            c = int(c)
+            z = x[y == c]
+            if z.size == 0:
+                continue
+            counts[c] += int(z.shape[0])
+            sums[c] += z.sum(axis=0)
+            seconds[c] += z.T @ z
+
+    def observe_after_step(self, features, targets, parent):
+        x = np.asarray(features, dtype=np.float64)
+        y = np.asarray(targets, dtype=np.int64)
+        if x.ndim != 2 or x.shape[1] != self.dim or len(x) != len(y):
+            raise ValueError("RGC tracker received mis-shaped batch")
+        if not np.isfinite(x).all():
+            self.last_install_error = "nonfinite_features"
+            return None
+        self._add(self.a, x[::2], y[::2])
+        self._add(self.b, x[1::2], y[1::2])
+        self._add(self.pool, x, y)
+        self.steps += 1
+        if self.steps % self.window:
+            return None
+        next_version = self.version + 1
+        try:
+            snap = build_snapshot(parent, self.a, self.b, self.pool, next_version)
+        except Exception as exc:
+            self.last_install_error = type(exc).__name__ + ":" + str(exc)
+            self._reset_stats()
+            return None
+        self.snapshot = snap
+        self.version = next_version
+        self.last_install_error = ""
+        self._reset_stats()
+        return snap
+
+
+class _RGCGradient(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, operator, D):
+        ctx.save_for_backward(operator, D)
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        operator, D = ctx.saved_tensors
+        # Exact same immutable snapshot tensors are used for routing and probes.
+        g_in = grad_output.detach().float()
+        g_out = grad_output @ operator.T
+        g_out_f = g_out.detach().float()
+        R = torch.eye(D.shape[0], device=D.device, dtype=D.dtype) - D
+        eps = 1e-12
+        ctx_probe = getattr(ctx, "probe", None)
+        if ctx_probe is not None:
+            for name, basis in (("D", D), ("R", R)):
+                before = g_in @ basis
+                after = g_out_f @ basis
+                ctx_probe["rgc_ce_energy_" + name.lower() + "_in"] = float(before.pow(2).sum())
+                ctx_probe["rgc_ce_energy_" + name.lower() + "_out"] = float(after.pow(2).sum())
+            ctx_probe["rgc_ce_cosine"] = float(torch.nn.functional.cosine_similarity(
+                g_in.reshape(1, -1), g_out_f.reshape(1, -1), dim=1).item())
+            ctx_probe["rgc_ce_norm_ratio"] = float(g_out_f.norm() / (g_in.norm() + eps))
+        return g_out, None, None
+
+
+def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dict] = None):
+    """Route and measure with one immutable snapshot; no tracker reads in backward."""
+    operator = torch.as_tensor(np.array(snapshot.composed), device=features.device,
+                               dtype=features.dtype).detach()
+    D = torch.as_tensor(np.array(snapshot.D), device=features.device,
+                        dtype=features.dtype).detach()
+    out = _RGCGradient.apply(features, operator, D)
+    # Function context is private to autograd; use a feature hook to add probes
+    # from the exact captured matrices without consulting mutable tracker state.
+    if probe is not None:
+        def _probe(grad):
+            gf = grad.detach().float()
+            df = D.detach().float()
+            rf = torch.eye(df.shape[0], device=df.device) - df
+            probe["rgc_ce_energy_D_out"] = float((gf @ df).pow(2).sum())
+            probe["rgc_ce_energy_R_out"] = float((gf @ rf).pow(2).sum())
+            probe["rgc_snapshot_version"] = int(snapshot.version)
+            return grad
+        out.register_hook(_probe)
+    return out

@@ -278,21 +278,40 @@ class _RGCGradient(torch.autograd.Function):
         eps = 1e-12
         ctx_probe = ctx.probe
         if ctx_probe is not None:
-            for name, basis in (("D", D_probe), ("R", R)):
+            scalars = []
+            for basis in (D_probe, R):
                 before = g_in @ basis
                 after = g_out_f @ basis
-                ctx_probe["rgc_ce_energy_" + name.lower() + "_in"] = float(before.pow(2).sum())
-                ctx_probe["rgc_ce_energy_" + name.lower() + "_out"] = float(after.pow(2).sum())
-            ctx_probe["rgc_ce_cosine"] = float(torch.nn.functional.cosine_similarity(
-                g_in.reshape(1, -1), g_out_f.reshape(1, -1), dim=1).item())
-            ctx_probe["rgc_ce_norm_ratio"] = float(g_out_f.norm() / (g_in.norm() + eps))
+                scalars.extend((before.pow(2).sum(), after.pow(2).sum()))
+            scalars.extend((
+                torch.nn.functional.cosine_similarity(
+                    g_in.reshape(1, -1), g_out_f.reshape(1, -1), dim=1).reshape(()),
+                g_out_f.norm() / (g_in.norm() + eps),
+            ))
+            values = torch.stack(scalars).detach().cpu().tolist()
+            ctx_probe.update({
+                "rgc_ce_energy_d_in": float(values[0]),
+                "rgc_ce_energy_d_out": float(values[1]),
+                "rgc_ce_energy_r_in": float(values[2]),
+                "rgc_ce_energy_r_out": float(values[3]),
+                "rgc_ce_cosine": float(values[4]),
+                "rgc_ce_norm_ratio": float(values[5]),
+            })
         return g_out, None, None, None
 
 
-def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dict] = None):
-    """Route and measure with one immutable snapshot; no tracker reads in backward."""
-    operator = torch.as_tensor(np.array(snapshot.composed), device=features.device,
-                               dtype=features.dtype).detach()
+def route_gradient_snapshot(features, snapshot: RGCSnapshot, probe: Optional[Dict] = None,
+                             operator: Optional[torch.Tensor] = None):
+    """Route and measure with one immutable snapshot; no tracker reads in backward.
+
+    Production may pass the exact tensor constructed by the base APG router; tests
+    may omit it and exercise the standalone snapshot conversion path.
+    """
+    if operator is None:
+        operator = torch.as_tensor(np.array(snapshot.composed), device=features.device,
+                                   dtype=features.dtype).detach()
+    else:
+        operator = operator.detach()
     D = torch.as_tensor(np.array(snapshot.D), device=features.device,
                         dtype=features.dtype).detach()
     return _RGCGradient.apply(features, operator, D, probe)

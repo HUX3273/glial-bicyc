@@ -44,6 +44,8 @@ The source-level operator is (P_{res}=U U^T+(I-UU^T)P(I-UU^T)), where (U) is a g
 
 The C087 *accuracy matrices* remain valid run outcomes: six signed aggregate deltas were positive, but coverage failed (P0 7/10; P3 13/20). They do not identify which internal operator component caused the gains/losses.
 
+C088 has a related but narrower bookkeeping issue: the batch's parent/composed operator is built before the forward pass; the tracker can install a newer (M) after observing that batch. Its gradient hook uses the actual routed (P_{np}), so the per-batch cosine/norm probe is tied to the operator used. However, the task-end `aqw_aniso/gain` fields are read from the mutable current tracker while `aqw_trace_after/fro_ratio` were written by the last operator build; those summary fields can describe adjacent versions. Future telemetry must version-tag both rather than treating them as one same-window tuple.
+
 ### C076 long-budget reference
 
 The C076 200ep diagnostic taskwise report shows the core tension: P3 immediate acquisition on late tasks becomes strongly negative (T11–T19 mean immediate gap about -14.78pp), while the candidate's relative diagonal-to-terminal trajectory remains better than the comparator. This is a diagnostic rerun, not official C076 Gate evidence. RGC-APG must therefore target acquisition without casually removing the existing retention/protection structure.

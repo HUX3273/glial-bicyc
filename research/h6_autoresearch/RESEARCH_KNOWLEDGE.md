@@ -12,8 +12,8 @@
 - C088 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=a4b587fe0cd0 | 因果: Whitening the CE feature gradient by the current task's re | 干预: CE/AC plastic-channel feature-gradient operator: compose the p | 变化: P -> C = M~ P with M~ = S (S_W + rho tr(S_W)/S I
 - C089 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=909cf745dcc3 | 因果: A split-half Fisher principal-angle reliability gate D and | 干预: Effective APG plastic-channel operator returned by bicyc_lebt_ | 变化: P_t -> C_t = H^{1/2} P_t H^{1/2}, H = I + gamma 
 - C090 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ad5b29e22730 | 因果: A one-sided, scale-free support SNR-preservation penalty o | 干预: Boundary adapter refit loss in bicyc_lebt._adapt_unrouted_quad | 变化: L_refit -> L_parent + lambda_snr * mean(z_new^2)
-- C091 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C092 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C091 [stage10_running|-] sha=dfd61c3e5a77 | 因果: The old-memory overlap reference for the D-router core/bri | 干预: LEBTController.build() D-router core/bridge gating: ov_old = _ | 变化: ov_old reference e_old (zero outside top k_eff<=
+- C092 [stage10_running|-] sha=0ebde93260a2 | 因果: A one-sided competition margin relu(d_own - d_old_min) on  | 干预: Training loss on the raw feature tensor in bicyc_apg.Appr.trai | 变化: total_loss += 1.0 * mean_i relu( (u_i - mhat_{y_
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C087] C087 AR-APG hypothesis (reserving the current task's online generalized-Fisher subspace inside the APG plastic operator via P_acq
@@ -23,7 +23,6 @@
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
 - [C087] Does C089 RGC-APG pass the 10ep seed0 P0/P3 strict coverage gate (P0 >=8/10, P3 >=16/20) and keep rgc_version_mismatches=0 with rg
-- [C087] Does C090 SPTR activate on real H6-AR boundaries (c090_snr_ratio_max > 1) and preserve or improve terminal coverage on the thin ce
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

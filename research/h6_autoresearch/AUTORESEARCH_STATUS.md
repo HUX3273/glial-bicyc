@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:50:22Z
+Generated (snapshot): 2026-12-29T14:55:00Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-29T14:46:20Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-29T14:51:21Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `a82ad9270c9e` |
+| last_verified_live_commit (previous) | `56572533fcd4` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
@@ -33,7 +33,7 @@ Generated (snapshot): 2026-12-29T14:50:22Z
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RETRYING |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T14:50:22Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 4 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
-| P3_s0 | P3 | 0 | RETRYING | 4 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
+| P0_s0 | P0 | 0 | RUNNING | 5 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 5 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -64,7 +64,7 @@ Generated (snapshot): 2026-12-29T14:50:22Z
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | - | - | - | 10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE |
-| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
+| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T14:50:22Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6378)
+## Latest events (last 12 of 6386)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20800 | 2026-12-29T14:44:04Z | STATE_TRANSITION | C118 | 10ep | None | ERROR_RECOVERY |
-| 20801 | 2026-12-29T14:44:04Z | STATE_TRANSITION | C118 | 10ep | None | RUNNING_10EP |
-| 20802 | 2026-12-29T14:44:04Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
-| 20803 | 2026-12-29T14:46:20Z | STATE_TRANSITION | C117 | 10ep | None | RECOVERING |
-| 20804 | 2026-12-29T14:46:20Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
-| 20805 | 2026-12-29T14:46:21Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 20806 | 2026-12-29T14:46:21Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
-| 20807 | 2026-12-29T14:46:21Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
 | 20808 | 2026-12-29T14:46:21Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
 | 20809 | 2026-12-29T14:46:21Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
 | 20810 | 2026-12-29T14:46:39Z | STATE_TRANSITION | C118 | 10ep | None | IDLE |
 | 20811 | 2026-12-29T14:48:41Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
+| 20812 | 2026-12-29T14:51:22Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
+| 20813 | 2026-12-29T14:51:22Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
+| 20814 | 2026-12-29T14:51:22Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
+| 20815 | 2026-12-29T14:51:22Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
+| 20816 | 2026-12-29T14:52:20Z | STATE_TRANSITION | C118 | 10ep | None | ERROR_RECOVERY |
+| 20817 | 2026-12-29T14:52:20Z | STATE_TRANSITION | C118 | 10ep | None | RUNNING_10EP |
+| 20818 | 2026-12-29T14:52:20Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
+| 20819 | 2026-12-29T14:54:12Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

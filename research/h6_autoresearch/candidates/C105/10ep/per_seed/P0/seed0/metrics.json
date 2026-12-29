@@ -1,0 +1,85 @@
+{
+ "acc_tag_sha256": "d8b4e69a5abb0cf66ee8259c451a0256e42557ca0d2231efedb8d7396cb5b309",
+ "b0_metrics": {
+  "A_inc": 30.093686507936503,
+  "A_last": 17.53,
+  "F_last": 10.24
+ },
+ "budget": "10ep",
+ "candidate_metrics": {
+  "A_inc": 30.86098015873016,
+  "A_last": 19.32,
+  "F_last": 8.760000000000002
+ },
+ "diag_counts": {
+  "apg": 363,
+  "apg_old_proj_eff": 0.5,
+  "c105_basis_change": 0.822166696190834,
+  "c105_basis_overlap": 0.2015758603811264,
+  "c105_n_old": 90.0,
+  "c105_pa_delta_rel": 0.20590674996507466,
+  "c105_proto_shift": 0.07901303259521962,
+  "c105_refresh_events": 1.0,
+  "c105_trace_ratio": 1.0259182180862003,
+  "exposure_events": 9.0,
+  "exposure_gain": 1.0,
+  "free_gain_removed_last": 0.10311355802970452,
+  "free_gain_removed_total": 7.8385503933163765,
+  "lebt": 10,
+  "pgq": 19,
+  "pgq_eval": 55,
+  "pold_weight_argmax": 0.0,
+  "pold_weight_max": 1.0,
+  "pold_weight_mean": 0.4585350915789608,
+  "pold_weight_min": 0.09062214940786362,
+  "pold_weight_nonzero": 16.0,
+  "pold_weight_std": 0.31133954939654923,
+  "refresh_count": 223.0,
+  "sep_loss": 0.04953032519584755,
+  "support_conf_argmax": 0.0,
+  "support_conf_max": 0.7177382111549377,
+  "support_conf_mean": 0.32910815477371236,
+  "support_conf_min": 0.048323433846235275,
+  "support_conf_nonzero": 16.0,
+  "support_conf_std": 0.22346028972850146,
+  "support_events": 153.0,
+  "support_install_attempts": 10.0,
+  "support_install_events": 9.0,
+  "support_installed": 1.0,
+  "support_rank": 16.0,
+  "support_trace_fraction_last": 0.009820338859971862,
+  "ttfc_active": 1.0,
+  "ttfc_changed_delta": 7883.0,
+  "ttfc_changed_frac_delta": 0.15925252525252526,
+  "ttfc_flip_dist_mean_delta": 0.5041615507927808,
+  "ttfc_queries_delta": 49500.0
+ },
+ "epochs": 10,
+ "identity_audit_subset": {
+  "candidate_keys": {
+   "GLIA_H6_VARIANT": "H6-AR"
+  },
+  "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287"
+ },
+ "protocol": "P0",
+ "run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/0a13211ab497/10ep/P0_s0/attempt1/H6-RESET_s0_0a13211ab497_0d81adeab69c_AR10ep_0a13211_P0_s0",
+ "seed": 0,
+ "signed_deltas": {
+  "d_A_inc": 0.7672936507936576,
+  "d_A_last": 1.7899999999999991,
+  "d_F_last": 1.4799999999999986
+ },
+ "terminal_coverage_count": 9,
+ "terminal_deltas": [
+  4.299999999999997,
+  1.3000000000000007,
+  3.0,
+  0.40000000000000036,
+  2.799999999999997,
+  0.40000000000000036,
+  5.400000000000002,
+  0.10000000000000142,
+  1.9000000000000004,
+  -1.700000000000001
+ ]
+}

@@ -7,13 +7,13 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "96a8e502f3e1ccd89833c7e3d317efcbbfd8f63f",
- "candidate_direction": "Protocol-invariant stored-class-state activation of LEBT routing and APG protect",
- "candidate_hypothesis": "The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-dependent constants: at the same index P0 holds 50/60 stored old-class Gaussians while P3 holds only 25/30, so on P3 the state-estimated operators act on a rank-deficient old-class geometry (whitened Fisher rank <= 24 of 64; APG top-16 protection basis spans 16/24 = 67% of the achievable between-class subspace versus 16/49 = 33% on P0) and for 75%/70% of the chain instead of 50%/40%. Replacing the task-index indicator with a stored-class-count indicator on n_old, thresholded at the verified P0 reference onset state (LEBT n_old >= 50, APG n_old >= 60), makes the mechanism's operating point protocol-invariant: P0 is reproduced bit-for-bit and P3 opens both mechanisms at the same stored-class state (tasks 10 and 12), testing whether the fixed-index activation regime is a cause of the recurring P3 terminal coverage deficit (thin cells t8/t13/t14/t19).",
+ "candidate_code_sha": "a2bf6297db95d052c418ff218bed7ac2bf17fb83",
+ "candidate_direction": "Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio",
+ "candidate_hypothesis": "At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs//2 epochs (5/15/100 at 10/30/200ep; 45/135/900 steps on P3 and 95/285/1900 on P0), so the boundary optimization size is tied to the global training budget while the fitted map is extrapolated to out-of-support stored old-class Gaussians. The boundary operator should instead be fitted to the same convergence state at every budget and protocol: a fixed horizon-invariant epoch cap (6) with a plateau stopping rule on the epoch-mean refit loss removes the budget dependence (200ep: 100 -> <=6 epochs, preventing boundary over-fit; 30ep: 15 -> <=6; 10ep: 5 -> <=6, a one-epoch perturbation of the verified C074 reference), addressing the per-boundary update-size axis of mechanism generalisation and the 30ep/200ep forgetting/coverage degradation of the H6-AR lineage.",
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 11,
+    "attempt": 12,
     "cell_id": "P0_s0",
     "epochs": 10,
     "error": "INFRA_RETRYING: verify rc=0",
@@ -22,10 +22,10 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T12:42:44Z"
+    "updated_utc": "2026-12-29T12:45:35Z"
    },
    "P3_s0": {
-    "attempt": 11,
+    "attempt": 12,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": "INFRA_RETRYING: verify rc=0",
@@ -34,7 +34,7 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T12:42:44Z"
+    "updated_utc": "2026-12-29T12:45:35Z"
    }
   }
  },
@@ -42,20 +42,20 @@
  "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b23b3cc81f95874396487f7b59859cc2e73da633:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "controller_run_id": "7929a505c52f4a45b8460581e3e52649",
  "controller_status": "RUNNING_10EP",
- "current_candidate": "C115",
+ "current_candidate": "C116",
  "current_cell_status": "RETRYING",
  "current_error": "10ep verification failure INFRA_RETRYING; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T12:44:03Z",
+ "heartbeat_utc": "2026-12-29T12:46:33Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 11,
+      "attempt": 12,
       "cell_id": "P0_s0",
       "epochs": 10,
       "error": "INFRA_RETRYING: verify rc=0",
@@ -64,10 +64,10 @@
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T12:42:44Z"
+      "updated_utc": "2026-12-29T12:45:35Z"
      },
      "P3_s0": {
-      "attempt": 11,
+      "attempt": 12,
       "cell_id": "P3_s0",
       "epochs": 10,
       "error": "INFRA_RETRYING: verify rc=0",
@@ -76,24 +76,24 @@
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T12:42:44Z"
+      "updated_utc": "2026-12-29T12:45:35Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C115",
+   "current_candidate": "C116",
    "current_cell_status": "RETRYING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": {
-    "candidate_id": "C115",
+    "candidate_id": "C116",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
     "message": "10ep verification failure INFRA_RETRYING; retry same candidate",
     "stage": "10ep",
-    "timestamp": "2026-12-29T12:42:44Z"
+    "timestamp": "2026-12-29T12:45:35Z"
    },
    "evolve_task_id": null,
    "lane_id": "A",
@@ -142,9 +142,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T12:44:10Z",
+ "last_updated_utc": "2026-12-29T12:46:42Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "1be72918aee3ef2e45c81ca4e9e42c69f9e838cd",
+ "last_verified_live_commit": "1d81b21290f25137dedcb6b442c2fe291613d7e4",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -155,8 +155,8 @@
  "predecessor_run_id": "25b9af4532e545ad8f23fe4e9c670f14",
  "schema_version": 1,
  "snapshot_controller_run_id": "7929a505c52f4a45b8460581e3e52649",
- "snapshot_event_seq": 20582,
- "snapshot_seq": 4338,
+ "snapshot_event_seq": 20594,
+ "snapshot_seq": 4339,
  "stage_seed_policy": {
   "10ep": [
    0

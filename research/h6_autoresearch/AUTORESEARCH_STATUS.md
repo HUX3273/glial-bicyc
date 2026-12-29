@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T05:13:41Z
+Generated (snapshot): 2026-12-29T05:19:52Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T05:13:41Z
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T05:07:49Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T05:14:20Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2c8e0cc00315` |
+| last_verified_live_commit (previous) | `ac94d8fd2746` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -198,12 +198,10 @@ Generated (snapshot): 2026-12-29T05:13:41Z
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 | D0120 | 2026-12-29T05:12:18Z | C101 | 200ep | ALGORITHM_GATE_FAILED | 6 | `62b0c696d804` |
 
-## Latest events (last 12 of 5644)
+## Latest events (last 12 of 5646)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20066 | 2026-12-29T05:12:18Z | GATE_EVALUATED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 20067 | 2026-12-29T05:12:18Z | DECISION_RECORDED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20068 | 2026-12-29T05:12:18Z | GATE_FAILED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20069 | 2026-12-29T05:12:18Z | DECISION_PUBLISHED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20070 | 2026-12-29T05:12:18Z | STATE_TRANSITION | C101 | 200ep | None | CREATING_NEXT_CANDIDATE |
@@ -214,6 +212,8 @@ Generated (snapshot): 2026-12-29T05:13:41Z
 | 20075 | 2026-12-29T05:12:32Z | MANUAL_RESEARCH_DISPATCHED | C109 | 10ep | None | DISPATCHED |
 | 20076 | 2026-12-29T05:12:32Z | AGENT_STARTED | C109 | 10ep | None | RUNNING |
 | 20077 | 2026-12-29T05:12:32Z | AGENT_TASK_QUEUED | C109 | 10ep | None | WAITING |
+| 20078 | 2026-12-29T05:14:42Z | RESEARCH_MEMORY_SYNCED | C109 | 10ep | None | SYNCED |
+| 20079 | 2026-12-29T05:14:44Z | AGENT_TASK_WAITING | C109 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

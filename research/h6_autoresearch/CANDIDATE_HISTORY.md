@@ -111,5 +111,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C102 | C074 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | `33db17df462f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C102.md | `9abe4081bd98` |
 | C103 | C074 | affine_support_anchor | stage10_failed | `af0f3e6c171b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C103.md | `644edfdcd3d3` |
 | C104 | C074 | affine_support_anchor | stage10_failed | `71740bf94f3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C104.md | `996c0bda116b` |
-| C105 | C074 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_running | `0a13211ab497` | - | - | - | knowledge_archive/C105.md | `-` |
+| C105 | C074 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | `0a13211ab497` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C105.md | `056b6d8bfd3a` |
 | C106 | C074 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_running | `dc3cbc1edcab` | - | - | - | knowledge_archive/C106.md | `-` |

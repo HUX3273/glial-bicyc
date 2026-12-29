@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T15:38:11Z
+Generated (snapshot): 2026-12-29T15:42:32Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T15:38:11Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T15:34:55Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T15:38:56Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `70b30458374e` |
+| last_verified_live_commit (previous) | `b924b4226d44` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
@@ -33,7 +33,7 @@ Generated (snapshot): 2026-12-29T15:38:11Z
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RETRYING |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T15:38:11Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 6 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
-| P3_s0 | P3 | 0 | RETRYING | 6 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P0_s0 | P0 | 0 | RUNNING | 7 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 7 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -64,7 +64,7 @@ Generated (snapshot): 2026-12-29T15:38:11Z
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | - | - | - | 10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE |
-| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
+| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T15:38:11Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6404)
+## Latest events (last 12 of 6410)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20826 | 2026-12-29T15:32:54Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
-| 20827 | 2026-12-29T15:32:54Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
-| 20828 | 2026-12-29T15:32:54Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
-| 20829 | 2026-12-29T15:32:54Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
-| 20830 | 2026-12-29T15:33:57Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
-| 20831 | 2026-12-29T15:35:24Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 | 20832 | 2026-12-29T15:35:26Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
 | 20833 | 2026-12-29T15:35:26Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
 | 20834 | 2026-12-29T15:35:26Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
 | 20835 | 2026-12-29T15:35:26Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
 | 20836 | 2026-12-29T15:35:26Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
 | 20837 | 2026-12-29T15:36:41Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
+| 20838 | 2026-12-29T15:40:28Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
+| 20839 | 2026-12-29T15:40:28Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
+| 20840 | 2026-12-29T15:40:28Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
+| 20841 | 2026-12-29T15:40:28Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
+| 20842 | 2026-12-29T15:41:22Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
+| 20843 | 2026-12-29T15:43:02Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

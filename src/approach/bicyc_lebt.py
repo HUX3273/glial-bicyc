@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c120_vpl
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -815,6 +816,19 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
+        # C120 VPL: closed-form variable-projection closure of the linear
+        # output layer of the refit adapter (flag off -> parent bit-identical).
+        _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+            _vpl_st = h6_c120_vpl.varpro_close_last_layer(
+                adapter, self.old_model, self.model, trn_loader, self.device)
+            self._h6_c120_vpl_stats = _vpl_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c120_vpl.telemetry_record(_vpl_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c120-vpl] telemetry skipped: {_vpl_e!r}", flush=True)
         adapter.eval()
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
@@ -1465,6 +1479,19 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
+        # C120 VPL: closed-form variable-projection closure of the linear
+        # output layer of the refit adapter (flag off -> parent bit-identical).
+        _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+            _vpl_st = h6_c120_vpl.varpro_close_last_layer(
+                adapter, self.old_model, self.model, trn_loader, self.device)
+            self._h6_c120_vpl_stats = _vpl_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c120_vpl.telemetry_record(_vpl_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c120-vpl] telemetry skipped: {_vpl_e!r}", flush=True)
         adapter.eval()
         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
         # adaptation point.  Hooks are inert in legacy mode (log_task returns

@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C120 VPL: after the boundary adapter refit, replace the linear output
+    # layer of the 64->2048->64 adapter by the exact ridge least-squares
+    # (variable-projection) optimum given the SGD-trained hidden features, in
+    # float64 from streamed normal equations; applied only if the pair-MSE on
+    # the same boundary pairs does not increase.  State/transport optimization
+    # only; no loss, mask, epoch, LR or readout change.  Appended last to
+    # preserve positional dataclass layout.
+    use_refit_last_layer_varpro: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

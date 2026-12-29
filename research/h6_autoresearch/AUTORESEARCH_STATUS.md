@@ -5,37 +5,39 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T01:19:36Z
+Generated (snapshot): 2026-12-29T01:28:03Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `a05060a3435542b7939f4bde1794537d` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T01:12:55Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| controller_run_id | `76fad4b102e547209002623563c0ca8d` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-29T01:28:02Z |
+| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `85593084ba65` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file
+ |
+| current_error (lane A mirror) | git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file
+ |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C107** |
+| current_candidate | **C101** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
-| current_cell_status | ARCHIVED |
+| candidate_code_sha | `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` |
+| direction / hypothesis | query-estimator convention completion of the two-view pooled readout (eval-side, / H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a  |
+| current_stage | 200ep |
+| current_protocol / seed | None / None |
+| cells completed / total | **0 / 4** |
+| current_cell_status | None |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-29T00:22:16Z", "candidate": "C106", "decision_id": "D0119", "evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7023849206349269, "P0.d_A_last": 1.8900000000000006, "P0.d_F_last": 0.8000000000000007, "P3.d_A_inc": 1.036364648938953, "P3.d_A_last": 1.58, "P3.d_F_last": 0.009999999999999787}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| last_stage_gate | `{"at": "2026-12-29T01:27:44Z", "candidate": "C101", "decision_id": "D0115", "evidence_commit": "bd00624669b6129edbc4d5a3e092ced62a4dc0b5", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.9200)", "P3.d_F_last not > 0 (-0.0100)", "coverage P0 seed0 6/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.2150476190476027, "P0.d_A_last": 1.0499999999999972, "P0.d_F_last": -0.9200000000000017, "P3.d_A_inc": 1.3204383476001098, "P3.d_A_last": 2.59, "P3.d_F_last": -0.010000000000001563}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `8ee8b9e38bc2` |
 
@@ -43,27 +45,20 @@ Generated (snapshot): 2026-12-29T01:19:36Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C107 | - | - |
+| A | True | 200EP | C101 | 200ep | - |
 | B | False | IDLE | - | - | - |
-
-### Cells (10ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `dc3cbc1edcab` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `dc3cbc1edcab` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C101 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.2150476190476098, "d_A_last": 1.049999 |
+| C101 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage200_running | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |  |
 | C102 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 |
 | C103 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-1.3300); P3.d_F_last not > 0 (-3.1500);  |
 | C104 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C105 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C106 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
-| C107 | transport_composition | agent_waiting | - | - | - |  |
+| C107 | transport_composition | agent_retry | - | - | - |  |
 | C108 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -197,14 +192,10 @@ Generated (snapshot): 2026-12-29T01:19:36Z
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 
-## Latest events (last 12 of 5598)
+## Latest events (last 12 of 5602)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20020 | 2026-12-29T00:25:48Z | RESEARCH_MEMORY_SYNCED | C107 | 10ep | None | SYNCED |
-| 20021 | 2026-12-29T00:25:49Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
-| 20022 | 2026-12-29T00:41:53Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
-| 20023 | 2026-12-29T00:47:16Z | STATE_TRANSITION | C107 | 10ep | None | STOPPED |
 | 20024 | 2026-12-29T00:47:16Z | CONTROLLER_STOPPED | C107 | 10ep | None | STOPPED |
 | 20025 | 2026-12-29T00:50:20Z | STATE_TRANSITION | C107 | 10ep | None | RECOVERING |
 | 20026 | 2026-12-29T00:50:20Z | CONTROLLER_STARTED | C107 | 10ep | None | RECOVERING |
@@ -213,6 +204,10 @@ Generated (snapshot): 2026-12-29T01:19:36Z
 | 20029 | 2026-12-29T00:51:08Z | STATE_TRANSITION | C107 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 20030 | 2026-12-29T00:51:08Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
 | 20031 | 2026-12-29T00:51:37Z | MANUAL_RESEARCH_WAITING | C107 | 10ep | None | WAITING |
+| 20032 | 2026-12-29T01:25:01Z | MANUAL_RESEARCH_WAITING | C107 | 10ep | None | WAITING |
+| 20033 | 2026-12-29T01:28:02Z | STATE_TRANSITION | C101 | 200ep | None | RECOVERING |
+| 20034 | 2026-12-29T01:28:02Z | CONTROLLER_STARTED | C101 | 200ep | None | RECOVERING |
+| 20035 | 2026-12-29T01:28:16Z | LIVE_SYNC_PENDING | C101 | 200ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 
